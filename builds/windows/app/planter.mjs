@@ -151,12 +151,12 @@ function createCollisionWorld(bounds, colliders2, height2, climb, storey) {
     ...climb === void 0 ? {} : { climb },
     ...storey === void 0 ? {} : { storey },
     query: (x, z) => cells5.get(key5(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none5,
-    swap(remove, fresh) {
+    swap(remove, fresh2) {
       const gone2 = new Set(remove);
       const touched = /* @__PURE__ */ new Set();
       for (const c2 of remove) eachCell(c2, (k) => touched.add(k));
       for (const k of touched) cells5.set(k, cells5.get(k)?.filter((c2) => !gone2.has(c2)) ?? []);
-      add(fresh);
+      add(fresh2);
     }
   };
 }
@@ -778,15 +778,15 @@ var SHORT = 84;
 var LONG = 150;
 var TILE = 512;
 function createFields(sites) {
-  const near4 = /* @__PURE__ */ new Map(), out3 = { edge: 0, crop: "grass", dice: 0 }, key5 = (i, j6) => (i + 64) * 256 + j6 + 64;
+  const near4 = /* @__PURE__ */ new Map(), out3 = { edge: 0, crop: "grass", dice: 0 }, key5 = (i, j7) => (i + 64) * 256 + j7 + 64;
   sites.forEach((q, n2) => {
     const reach = REACH[q.kind];
     if (!reach) return;
-    const far3 = reach * 1.55, f = { x: q.x, z: q.z, r: q.r, reach, s: Math.sin(q.yaw), c: Math.cos(q.yaw), n: n2 + 1 };
-    for (let j6 = Math.floor((q.z - far3) / TILE); j6 <= Math.floor((q.z + far3) / TILE); j6++) for (let i = Math.floor((q.x - far3) / TILE); i <= Math.floor((q.x + far3) / TILE); i++) {
-      const l = near4.get(key5(i, j6));
+    const far4 = reach * 1.55, f = { x: q.x, z: q.z, r: q.r, reach, s: Math.sin(q.yaw), c: Math.cos(q.yaw), n: n2 + 1 };
+    for (let j7 = Math.floor((q.z - far4) / TILE); j7 <= Math.floor((q.z + far4) / TILE); j7++) for (let i = Math.floor((q.x - far4) / TILE); i <= Math.floor((q.x + far4) / TILE); i++) {
+      const l = near4.get(key5(i, j7));
       if (l) l.push(f);
-      else near4.set(key5(i, j6), [f]);
+      else near4.set(key5(i, j7), [f]);
     }
   });
   return (x, z) => {
@@ -864,8 +864,8 @@ var foldOf = (here, a, b2, c2, d) => Math.max(0, Math.min(1, 0.5 + ((a + b2 + c2
 function foldsRound(land2, cx, cz) {
   const margin = REACH2 * ROUNDS, i0 = Math.floor((cx * CELL_M - margin) / FOLD_M) - 1, j0 = Math.floor((cz * CELL_M - margin) / FOLD_M) - 1, n2 = Math.ceil((CELL_M + 2 * margin) / FOLD_M) + 4;
   let h = null;
-  const at4 = (i, j6) => {
-    const o = (j6 - j0) * n2 + i - i0;
+  const at4 = (i, j7) => {
+    const o = (j7 - j0) * n2 + i - i0;
     return foldOf(h[o], h[o - 1], h[o + 1], h[o - n2], h[o + n2]);
   };
   return (x, z) => {
@@ -874,8 +874,8 @@ function foldsRound(land2, cx, cz) {
       if (land2.sampleGrid) land2.sampleGrid(i0 * FOLD_M, j0 * FOLD_M, FOLD_M, n2, { height: h });
       else for (let o = 0; o < h.length; o++) h[o] = land2.height((i0 + o % n2) * FOLD_M, (j0 + Math.floor(o / n2)) * FOLD_M);
     }
-    const X = x / FOLD_M, Z = z / FOLD_M, i = Math.floor(X), j6 = Math.floor(Z), u = X - i, v = Z - j6;
-    return (at4(i, j6) * (1 - u) + at4(i + 1, j6) * u) * (1 - v) + (at4(i, j6 + 1) * (1 - u) + at4(i + 1, j6 + 1) * u) * v;
+    const X = x / FOLD_M, Z = z / FOLD_M, i = Math.floor(X), j7 = Math.floor(Z), u = X - i, v = Z - j7;
+    return (at4(i, j7) * (1 - u) + at4(i + 1, j7) * u) * (1 - v) + (at4(i, j7 + 1) * (1 - u) + at4(i + 1, j7 + 1) * u) * v;
   };
 }
 var HEDGEROW = [["hawthorn", 0.6, 0.7, 1.15], ["fieldelm", 0.27, 0.8, 1.15], ["appletree", 0.13, 0.9, 1.1]];
@@ -907,8 +907,8 @@ function growCell(land2, cx, cz, clear2) {
   }
   const near4 = Math.ceil(REACH2 / STEP2) + 1, next = new Array(all3.length);
   for (let round10 = 0; round10 < ROUNDS; round10++) {
-    all3.forEach((q, j6) => {
-      next[j6] = q.state;
+    all3.forEach((q, j7) => {
+      next[j7] = q.state;
       if (q.state) return;
       let first = true;
       const gi = q.ix - x0, gk = q.iz - z0;
@@ -916,15 +916,15 @@ function growCell(land2, cx, cz, clear2) {
         const o = grid[k * W6 + i];
         if (!o || o === q || o.state === 2 || (o.x - q.x) ** 2 + (o.z - q.z) ** 2 >= Math.min(REACH2, (o.gap + q.gap) / 2) ** 2) continue;
         if (o.state === 1) {
-          next[j6] = 2;
+          next[j7] = 2;
           return;
         }
         if (o.dice > q.dice) first = false;
       }
-      if (first) next[j6] = 1;
+      if (first) next[j7] = 1;
     });
-    all3.forEach((q, j6) => {
-      q.state = next[j6];
+    all3.forEach((q, j7) => {
+      q.state = next[j7];
     });
   }
   const out3 = [], here = (x, z) => Math.floor(x / CELL_M) === cx && Math.floor(z / CELL_M) === cz;
@@ -994,8 +994,8 @@ var GROWTH_SETS = {
 };
 var SET_M = 192;
 function setsNear(land2, x, z, r, clear2) {
-  const out3 = [], far3 = r * Math.SQRT2 + 30;
-  for (let k = Math.floor((z - far3) / SET_M); k <= Math.floor((z + far3) / SET_M); k++) for (let i = Math.floor((x - far3) / SET_M); i <= Math.floor((x + far3) / SET_M); i++) {
+  const out3 = [], far4 = r * Math.SQRT2 + 30;
+  for (let k = Math.floor((z - far4) / SET_M); k <= Math.floor((z + far4) / SET_M); k++) for (let i = Math.floor((x - far4) / SET_M); i <= Math.floor((x + far4) / SET_M); i++) {
     const sx = (i + 0.25 + 0.5 * roll(i, k, 21)) * SET_M, sz = (k + 0.25 + 0.5 * roll(i, k, 22)) * SET_M, odds = BIOME_GROWTH[biomeByDice(land2, sx, sz, 0)].sets;
     if (!odds) continue;
     let q = roll(i, k, 23), id = null;
@@ -1081,8 +1081,8 @@ var PLACE_SPAN = {
   plank_walk: { long: 4, wide: 1.4, rise: 0 }
 };
 var E = Math.PI / 2;
-var ring = (kind2, n2, d, from2 = 0, turn2 = Math.PI) => Array.from({ length: n2 }, (_, i) => {
-  const a = from2 + i / n2 * Math.PI * 2;
+var ring = (kind2, n2, d, from3 = 0, turn2 = Math.PI) => Array.from({ length: n2 }, (_, i) => {
+  const a = from3 + i / n2 * Math.PI * 2;
   return [kind2, Math.sin(a) * d, Math.cos(a) * d, a + turn2];
 });
 var PLACE_LOOKS = {
@@ -1282,7 +1282,7 @@ function createGround(data) {
     const sum = (2 * v2 - v - v3) * (a0 * H[o0 + c0] + a1 * H[o0 + c2] + a2 * H[o0 + c22] + a3 * H[o0 + c3]) + (2 - 5 * v2 + 3 * v3) * (a0 * H[o1 + c0] + a1 * H[o1 + c2] + a2 * H[o1 + c22] + a3 * H[o1 + c3]) + (v + 4 * v2 - 3 * v3) * (a0 * H[o2 + c0] + a1 * H[o2 + c2] + a2 * H[o2 + c22] + a3 * H[o2 + c3]) + (v3 - v2) * (a0 * H[o3 + c0] + a1 * H[o3 + c2] + a2 * H[o3 + c22] + a3 * H[o3 + c3]);
     return low + step * 0.25 * sum;
   }
-  const say = new Float64Array(6), corner = new Float64Array(24);
+  const say = new Float64Array(6), corner2 = new Float64Array(24);
   let square = -1;
   function ask2(x, z) {
     const most3 = mn - 1.001;
@@ -1294,16 +1294,16 @@ function createGround(data) {
       square = at4;
       for (let k = 0; k < 4; k++) {
         const i = at4 + (k >> 1) * mn + (k & 1), wa = biomeW[i] / 255, wb = 1 - wa, a = biomeA[i], b2 = biomeB[i], o = k * 6;
-        corner[o] = wa * rough[a] + wb * rough[b2];
-        corner[o + 1] = wa * rock[a] + wb * rock[b2];
-        corner[o + 2] = wa * tuft[a] + wb * tuft[b2];
-        corner[o + 3] = wa * ripple[a] + wb * ripple[b2];
-        corner[o + 4] = calm2[i] / 255;
-        corner[o + 5] = crag[i] / 255;
+        corner2[o] = wa * rough[a] + wb * rough[b2];
+        corner2[o + 1] = wa * rock[a] + wb * rock[b2];
+        corner2[o + 2] = wa * tuft[a] + wb * tuft[b2];
+        corner2[o + 3] = wa * ripple[a] + wb * ripple[b2];
+        corner2[o + 4] = calm2[i] / 255;
+        corner2[o + 5] = crag[i] / 255;
       }
     }
     const w0 = (1 - u) * (1 - v), w1 = u * (1 - v), w2 = (1 - u) * v, w3 = u * v;
-    for (let q = 0; q < 6; q++) say[q] = w0 * corner[q] + w1 * corner[6 + q] + w2 * corner[12 + q] + w3 * corner[18 + q];
+    for (let q = 0; q < 6; q++) say[q] = w0 * corner2[q] + w1 * corner2[6 + q] + w2 * corner2[12 + q] + w3 * corner2[18 + q];
   }
   function detail(x, z) {
     ask2(x, z);
@@ -1435,8 +1435,8 @@ function createLand(meta, layers) {
           if (riv.start[m] <= i) lo = m;
           else hi = m;
         }
-        const lava = riv.kinds[lo] === "lava", t3 = q.d / (q.half + LAP), v = (lava ? 0.35 : 0.5 + 4.5 * Math.sqrt(fall > 0 ? fall > 0.6 ? 0.6 : fall : 0)) * (1 - 0.8 * t3 * t3);
-        wet2.kind = lava ? 5 : 3;
+        const lava2 = riv.kinds[lo] === "lava", t3 = q.d / (q.half + LAP), v = (lava2 ? 0.35 : 0.5 + 4.5 * Math.sqrt(fall > 0 ? fall > 0.6 ? 0.6 : fall : 0)) * (1 - 0.8 * t3 * t3);
+        wet2.kind = lava2 ? 5 : 3;
         wet2.level = q.level;
         wet2.x = dx / len * v;
         wet2.z = dz / len * v;
@@ -1505,8 +1505,8 @@ function createLand(meta, layers) {
   };
   const claims = /* @__PURE__ */ new Map();
   for (const s of meta.sites) {
-    const far3 = s.r * 1.3 + 12;
-    for (let tz = tileOf(s.z - far3); tz <= tileOf(s.z + far3); tz++) for (let tx = tileOf(s.x - far3); tx <= tileOf(s.x + far3); tx++) {
+    const far4 = s.r * 1.3 + 12;
+    for (let tz = tileOf(s.z - far4); tz <= tileOf(s.z + far4); tz++) for (let tx = tileOf(s.x - far4); tx <= tileOf(s.x + far4); tx++) {
       const k = tz * TILES + tx, l = claims.get(k);
       if (l) l.push(s);
       else claims.set(k, [s]);
@@ -1634,16 +1634,16 @@ for (const [a, b2] of NODE_EDGES) {
 }
 var neighbors = (id) => adjacency.get(id);
 var hops = /* @__PURE__ */ new Map();
-for (const from2 of NODE_IDS) {
-  const seen = /* @__PURE__ */ new Map([[from2, 0]]);
-  const queue = [from2];
+for (const from3 of NODE_IDS) {
+  const seen = /* @__PURE__ */ new Map([[from3, 0]]);
+  const queue = [from3];
   for (let cur = queue.shift(); cur; cur = queue.shift()) {
     for (const nb of neighbors(cur)) if (!seen.has(nb)) {
       seen.set(nb, seen.get(cur) + 1);
       queue.push(nb);
     }
   }
-  for (const [to, d] of seen) hops.set(`${from2}|${to}`, d);
+  for (const [to, d] of seen) hops.set(`${from3}|${to}`, d);
 }
 
 // packages/shared/src/frontier/terrain.ts
@@ -1842,11 +1842,62 @@ var FIND_FOOTPRINTS = {
   f_winch: box3(1.1, 0.5, 2.6)
 };
 
+// packages/shared/src/town/kinds.ts
+var TOWN_FOOTPRINTS = {
+  garden_gate: { k: "gate", open: 0.62, hx: 0.82, hz: 0.12, h: 1.2 },
+  rose_arch: { k: "gate", open: 0.72, hx: 0.95, hz: 0.3, h: 2.5 },
+  veg_bed: { k: "none" },
+  bean_row: { k: "box", hx: 1.6, hz: 0.28, h: 1.9 },
+  flower_border: { k: "none" },
+  hen_house: { k: "box", hx: 0.95, hz: 0.75, h: 1.6 },
+  shed: { k: "box", hx: 1.35, hz: 1.05, h: 2.6 },
+  compost: { k: "box", hx: 1, hz: 0.55, h: 0.9 },
+  wash_line: { k: "none" },
+  rain_barrel: { k: "circle", r: 0.4, h: 1 },
+  hand_cart: { k: "box", hx: 0.55, hz: 0.95, h: 0.9 },
+  planter_box: { k: "box", hx: 0.7, hz: 0.28, h: 0.6 },
+  bollard: { k: "circle", r: 0.17, h: 0.9 },
+  pump: { k: "circle", r: 0.45, h: 1.4 },
+  trough: { k: "box", hx: 1.1, hz: 0.4, h: 0.7 },
+  produce: { k: "box", hx: 1.15, hz: 0.5, h: 0.9 },
+  dovecote: { k: "circle", r: 0.25, h: 4 },
+  pig_sty: { k: "box", hx: 1.6, hz: 1.3, h: 1.4 },
+  chop_block: { k: "circle", r: 0.4, h: 0.6 },
+  street_sign: { k: "circle", r: 0.12, h: 2.7 },
+  stone_bench: { k: "box", hx: 0.95, hz: 0.28, h: 0.5 },
+  cold_frame: { k: "box", hx: 1, hz: 0.6, h: 0.5 },
+  fruit_wall: { k: "box", hx: 1.6, hz: 0.14, h: 1.9 },
+  tool_rack: { k: "box", hx: 0.9, hz: 0.25, h: 1.6 },
+  anvil_block: { k: "circle", r: 0.42, h: 1 },
+  grind_stone: { k: "box", hx: 0.5, hz: 0.4, h: 1 },
+  sack_heap: { k: "circle", r: 0.75, h: 0.8 },
+  gate_post: { k: "box", hx: 0.3, hz: 0.3, h: 1.5 },
+  terrace_step: { k: "none" },
+  garden_bush: { k: "none" },
+  corn: { k: "none" },
+  herb_patch: { k: "none" },
+  market_cross: { k: "circle", r: 1.85, h: 5 },
+  stocks: { k: "box", hx: 1.15, hz: 0.45, h: 1.2 },
+  bread_oven: { k: "box", hx: 1.4, hz: 1.35, h: 2.9 },
+  ale_pole: { k: "circle", r: 0.12, h: 3.6 },
+  dung_heap: { k: "circle", r: 1.2, h: 0.8 },
+  wattle: { k: "box", hx: 1.5, hz: 0.08, h: 1.15 },
+  pond: { k: "none" },
+  gable_house: { k: "box", hx: 2.4, hz: 4.3, h: 9 },
+  byre: { k: "box", hx: 3.1, hz: 2, h: 4.4 },
+  tithe_barn: { k: "box", hx: 7, hz: 3.9, h: 8 },
+  tolbooth: { k: "gate", open: 3.45, hx: 4.2, hz: 2.8, h: 10 },
+  high_house: { k: "box", hx: 2.4, hz: 4.3, h: 13 },
+  lane_arch: { k: "gate", open: 1.9, hx: 2.12, hz: 1.5, h: 8 }
+};
+var LOW = { veg_bed: [1.8, 0.65], flower_border: [1.2, 0.38], wash_line: [1.9, 0.3], garden: [2.65, 1.55], flower_bed: [1.15, 1.15], terrace_step: [0.8, 0.5], field: [5.5, 4.5], alley_arch: [1.2, 0.3], garden_bush: [0.7, 0.7], corn: [1.95, 1.2], herb_patch: [1.25, 0.8], pond: [5, 4.2], rowboat: [1, 2.2], dock: [1.4, 5] };
+
 // packages/shared/src/frontier/layout.ts
 var FOOTPRINTS = {
   ...PLACE_FOOTPRINTS,
   ...HOST_FOOTPRINTS,
   ...FIND_FOOTPRINTS,
+  ...TOWN_FOOTPRINTS,
   waystone: { k: "circle", r: 0.9, h: 3.4 },
   campfire: { k: "circle", r: 0.7, h: 0.6 },
   tent: { k: "circle", r: 1.7, h: 2.2 },
@@ -2020,6 +2071,24 @@ var FOOTPRINTS = {
   hay_cover: { k: "box", hx: 2.6, hz: 2.6, h: 7 },
   harvest_wagon: { k: "box", hx: 1.55, hz: 3, h: 4 },
   tread_crane: { k: "box", hx: 1.7, hz: 2.5, h: 8 },
+  wreck_prow: { k: "box", hx: 1.9, hz: 2.6, h: 8 },
+  reed_stand: { k: "box", hx: 2.5, hz: 0.4, h: 4.2 },
+  reed_bittern: { k: "circle", r: 1.3, h: 7 },
+  lantern_tree: { k: "circle", r: 0.35, h: 10 },
+  peat_bank: { k: "box", hx: 3.7, hz: 1.7, h: 3.4 },
+  blind_light: { k: "circle", r: 3.6, h: 25 },
+  great_bell: { k: "circle", r: 2.1, h: 7 },
+  shear_legs: { k: "gate", open: 2.3, hx: 3.4, hz: 0.4, h: 9 },
+  sunk_coach: { k: "box", hx: 1.3, hz: 1.7, h: 2 },
+  face_post: { k: "circle", r: 0.5, h: 4 },
+  salt_arch: { k: "gate", open: 3.4, hx: 5, hz: 0.8, h: 13 },
+  root_plate: { k: "box", hx: 4.2, hz: 1.1, h: 9 },
+  string_house: { k: "none" },
+  sunk_house: { k: "box", hx: 3.1, hz: 2.55, h: 4.6 },
+  open_shelf: { k: "box", hx: 2.45, hz: 0.42, h: 4.1 },
+  drowned_wheel: { k: "box", hx: 7.8, hz: 1, h: 4.4 },
+  sluice: { k: "box", hx: 3, hz: 0.45, h: 6.8 },
+  stopped_whirl: { k: "none" },
   straw_king: { k: "circle", r: 2.5, h: 8 },
   drowned_spire: { k: "circle", r: 3.4, h: 20 },
   faceless_lord: { k: "circle", r: 3, h: 9 },
@@ -2187,13 +2256,13 @@ var AREAS = {
 };
 var AREA_IDS = Object.keys(AREAS);
 function beyond(outline, x, z) {
-  let best = Infinity, inside2 = false;
-  for (let i = 0, j6 = outline.length - 1; i < outline.length; j6 = i++) {
-    const a = outline[j6], b2 = outline[i], ax = a[0], az = a[1], bx = b2[0], bz = b2[1], dx = bx - ax, dz = bz - az, t3 = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), ox = x - ax - dx * t3, oz = z - az - dz * t3;
+  let best = Infinity, inside3 = false;
+  for (let i = 0, j7 = outline.length - 1; i < outline.length; j7 = i++) {
+    const a = outline[j7], b2 = outline[i], ax = a[0], az = a[1], bx = b2[0], bz = b2[1], dx = bx - ax, dz = bz - az, t3 = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), ox = x - ax - dx * t3, oz = z - az - dz * t3;
     best = Math.min(best, ox * ox + oz * oz);
-    if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) inside2 = !inside2;
+    if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) inside3 = !inside3;
   }
-  return Math.sqrt(best) * (inside2 ? -1 : 1);
+  return Math.sqrt(best) * (inside3 ? -1 : 1);
 }
 var TOWN_WALL = [[-12, -48], [12, -48], [32, -43], [45, -28], [48, -11], [48, 12], [54, 29], [41, 46], [19, 57], [-3, 51], [-25, 58], [-45, 44], [-48, 12], [-48, -11], [-53, -29], [-35, -46]];
 var TOWN = {
@@ -2419,8 +2488,8 @@ function barrowReach(b2, x, z) {
   return Math.hypot((dx * s + dz * c2) / b2.long, (dx * c2 - dz * s) / b2.wide);
 }
 function onRamp(x, z) {
-  const dx = x - QUARRY.x - QUARRY.mouth[0], dz = z - QUARRY.z - QUARRY.mouth[1], along2 = dx * QUARRY.up[0] + dz * QUARRY.up[1], across2 = Math.abs(dx * QUARRY.up[1] - dz * QUARRY.up[0]);
-  return (1 - smooth5(3.6, 8.5, across2)) * smooth5(-22, -12, along2);
+  const dx = x - QUARRY.x - QUARRY.mouth[0], dz = z - QUARRY.z - QUARRY.mouth[1], along2 = dx * QUARRY.up[0] + dz * QUARRY.up[1], across4 = Math.abs(dx * QUARRY.up[1] - dz * QUARRY.up[0]);
+  return (1 - smooth5(3.6, 8.5, across4)) * smooth5(-22, -12, along2);
 }
 
 // packages/shared/src/sense/reach.ts
@@ -2941,6 +3010,7 @@ var HOUSE = /cottage|longhouse|lodge|^inn|townhouse|fine_house|smithy|^store|arm
 var isHouse = (kind2) => HOUSE.test(kind2) && !INSIDE.test(kind2) && !/ruin|burnt/.test(kind2);
 var INSIDE = /_in$|_room$/;
 var VERGE = 0.5;
+var HOUSE_M = 1.5;
 
 // packages/shared/src/sense/clear.ts
 var ROWS = /wall|fence|hedge$|_rail|barricade|stakes|red_thread|web_veil|hurdle/;
@@ -2963,12 +3033,12 @@ function rimOf(s, step = 0.5) {
   return out3;
 }
 function besideRoads(list13, road2, stays = () => false) {
-  const far3 = (s) => {
+  const far4 = (s) => {
     const b2 = REACH3[s.kind] ?? [-0.5, 0.5, -0.5, 0.5];
     return Math.max(...b2.map(Math.abs)) * 1.42 * Math.max(1, s.s);
   };
   return list13.flatMap((s) => {
-    if (THROUGH.test(s.kind) || PART_OF.test(s.kind) || isHouse(s.kind) || stays(s) || road2(s.x, s.z) > far3(s) + VERGE) return [s];
+    if (THROUGH.test(s.kind) || PART_OF.test(s.kind) || isHouse(s.kind) || stays(s) || road2(s.x, s.z) > far4(s) + VERGE) return [s];
     let x = s.x, z = s.z, moved2 = 0;
     for (let i = 0; i < 14; i++) {
       let least = Infinity, px = x, pz = z;
@@ -3043,16 +3113,16 @@ function doorsOf(houses2, keepers, town2 = () => null) {
       if (k.sign !== null) signs.set(best.s, k.sign);
     }
   }
-  const towns = /* @__PURE__ */ new Map();
+  const towns2 = /* @__PURE__ */ new Map();
   for (const { s } of doors3) {
     const t3 = HOMES.has(s.kind) ? town2(s) : null;
     if (t3 !== null) {
-      const l = towns.get(t3);
+      const l = towns2.get(t3);
       if (l) l.push(s);
-      else towns.set(t3, [s]);
+      else towns2.set(t3, [s]);
     }
   }
-  for (const list13 of towns.values()) {
+  for (const list13 of towns2.values()) {
     const free = Math.max(1, Math.round(list13.length / ONE_IN)), shut = list13.filter((s) => !open3.has(s)).sort((a, b2) => dice(a) - dice(b2));
     for (const s of shut.slice(0, Math.max(0, free))) open3.add(s);
   }
@@ -3176,9 +3246,9 @@ var VALE_KEEPERS = VALE_PERSON_IDS.map((id) => VALE_PEOPLE[id]).flatMap((p) => {
 var facing = (x, z, atX, atZ) => Math.atan2(atX - x, atZ - z);
 var list2 = [];
 var rng = mulberry32(hashString("briarvale"));
-var dice2 = (from2) => {
+var dice2 = (from3) => {
   rng = mulberry32(hashString("briarvale"));
-  for (let i = 0; i < from2; i++) rng();
+  for (let i = 0; i < from3; i++) rng();
 };
 var put = (kind2, x, z, yaw = 0, s = 1) => {
   const [px, pz, a] = squarely(kind2, x, z, yaw);
@@ -3221,7 +3291,7 @@ function along(kind2, corners, gaps = [], ox = 0, oz = 0) {
   let k = 0;
   for (let i = 0; i + 1 < corners.length; i++) {
     const [ax, az] = corners[i], [bx, bz] = corners[i + 1], len = Math.hypot(bx - ax, bz - az), n2 = Math.max(1, Math.round(len / (half * 2))), yaw = Math.atan2(-(bz - az), bx - ax);
-    for (let j6 = 0; j6 < n2; j6++) if (!gaps.includes(k++)) put(kind2, ox + ax + (bx - ax) * (j6 + 0.5) / n2, oz + az + (bz - az) * (j6 + 0.5) / n2, yaw, len / n2 / (half * 2));
+    for (let j7 = 0; j7 < n2; j7++) if (!gaps.includes(k++)) put(kind2, ox + ax + (bx - ax) * (j7 + 0.5) / n2, oz + az + (bz - az) * (j7 + 0.5) / n2, yaw, len / n2 / (half * 2));
   }
 }
 function enclosure(cx, cz, outline, wall, gate3, gates, tower, corners, fallen = [], inset = 0) {
@@ -3235,8 +3305,8 @@ function enclosure(cx, cz, outline, wall, gate3, gates, tower, corners, fallen =
   outline.forEach(([ax, az], side) => {
     const [bx, bz] = outline[(side + 1) % outline.length], len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, gone2 = fallen.filter((f) => f[0] === side).map((f) => f[1]);
     const through = gates.find(([dx, dz]) => Math.abs((dx - ax) * uz - (dz - az) * ux) < 1.2 && (dx - ax) * ux + (dz - az) * uz > 0 && (dx - ax) * ux + (dz - az) * uz < len);
-    const run = (from2, to) => {
-      if (to - from2 > 0.8) row(wall, cx + ax + ux * from2, cz + az + uz * from2, cx + ax + ux * to, cz + az + uz * to, gone2);
+    const run = (from3, to) => {
+      if (to - from3 > 0.8) row(wall, cx + ax + ux * from3, cz + az + uz * from3, cx + ax + ux * to, cz + az + uz * to, gone2);
     };
     if (!through) {
       run(0, len);
@@ -3266,36 +3336,36 @@ var WEST = -Math.PI / 2;
 var SOUTH = 0;
 {
   const t3 = at2(TOWN.x, TOWN.z), look = (dx, dz) => facing(dx, dz, 0, 0);
-  const house = (kind2, dx, dz, yaw = look(dx, dz)) => t3(kind2, dx, dz, yaw);
+  const house2 = (kind2, dx, dz, yaw = look(dx, dz)) => t3(kind2, dx, dz, yaw);
   enclosure(TOWN.x, TOWN.z, TOWN.outline, "palisade", "palisade_gate", [[0, -48, NORTH2], [48, 0, EAST2], [-48, 0, WEST]], "watchtower", [0, 1, 4, 5, 8, 10, 12, 13]);
   t3("fountain", 0, 0);
   t3("waystone", -9.5, 15.5);
   t3("tree_ring", LIME.x - TOWN.x, LIME.z - TOWN.z);
   plant("oak", LIME.x, LIME.z, 0.95);
-  house("guildhall", 0, 28);
-  house("inn", -21, -17);
-  house("store", -25, 9.5, EAST2);
-  house("smithy", 19, -17);
-  house("armory", 28, -9.5, facing(28, -9.5, 14, 0));
-  house("chapel", 24, 23);
-  house("storehouse", 14.5, 21, NORTH2);
-  house("mage_tower", -23, 26);
-  for (const [i, dz] of [-22.6, -28.4, -34.2, -40].entries()) house(i % 2 ? "townhouse" : "fine_house", -8.7, dz, EAST2);
-  house("townhouse", 8.7, -22.6, WEST);
-  house("fine_house", 8.7, -28.4, WEST);
-  house("townhouse", 8.7, -34.2, WEST);
-  house("watch_house", 9.4, -40.6, WEST);
-  house("stone_gate", -17.4, 0, EAST2);
-  house("longhouse", -33.4, -8.4, SOUTH);
-  house("cottage", -33.4, 9.3, NORTH2);
-  house("cottage", -40.4, 9.6, NORTH2);
+  house2("guildhall", 0, 28);
+  house2("inn", -21, -17);
+  house2("store", -25, 9.5, EAST2);
+  house2("smithy", 19, -17);
+  house2("armory", 28, -9.5, facing(28, -9.5, 14, 0));
+  house2("chapel", 24, 23);
+  house2("storehouse", 14.5, 21, NORTH2);
+  house2("mage_tower", -23, 26);
+  for (const [i, dz] of [-22.6, -28.4, -34.2, -40].entries()) house2(i % 2 ? "townhouse" : "fine_house", -8.7, dz, EAST2);
+  house2("townhouse", 8.7, -22.6, WEST);
+  house2("fine_house", 8.7, -28.4, WEST);
+  house2("townhouse", 8.7, -34.2, WEST);
+  house2("watch_house", 9.4, -40.6, WEST);
+  house2("stone_gate", -17.4, 0, EAST2);
+  house2("longhouse", -33.4, -8.4, SOUTH);
+  house2("cottage", -33.4, 9.3, NORTH2);
+  house2("cottage", -40.4, 9.6, NORTH2);
   for (const z of [-20, -15.5, -11]) t3("archery_butt", -42, z, EAST2);
   t3("weapon_rack", -31, -22, SOUTH);
   t3("pelt_rack", -37.4, -12.9, NORTH2);
   t3("barrels", -29.2, -4.6);
   t3("crates", -37, 4.6);
   t3("cart", -44.6, 14.6, 0.15);
-  house("stables", 39.4, -13.7, SOUTH);
+  house2("stables", 39.4, -13.7, SOUTH);
   t3("cart", 36, -7.2, WEST);
   t3("log_pile", 24.5, -20.5, 0.4);
   t3("barrels", 25, -14.5);
@@ -3306,11 +3376,11 @@ var SOUTH = 0;
   t3("banner", 29.6, 5);
   t3("banner", 42.4, 6.6);
   t3("weapon_rack", 41.6, 14.6, -2.6);
-  house("cottage", -37, 19);
-  house("cottage", -12, 39);
-  house("cottage", 12, 40);
-  house("cottage", -25.5, 34.5);
-  house("cottage", 32, 30.5);
+  house2("cottage", -37, 19);
+  house2("cottage", -12, 39);
+  house2("cottage", 12, 40);
+  house2("cottage", -25.5, 34.5);
+  house2("cottage", 32, 30.5);
   t3("garden", -1, 41.6, 0);
   t3("bench", -5, 37.4, 0.4);
   t3("hedge", -5.6, 44.6, 0.3);
@@ -3322,10 +3392,10 @@ var SOUTH = 0;
   for (const [x, z, y] of [[31.4, 20.6, 0.1], [33.6, 21.4, -0.1], [35.8, 21, 0.05], [38.4, 21.6, 0.2], [34, 24.4, 0], [36.4, 24.8, -0.15], [39, 25, 0.1], [41.4, 23.6, 0.3]]) t3("gravestone", x, z, y);
   t3("angel_statue", 44.4, 26.6, -1.9, 0.8);
   plant("rowan", TOWN.x + 40.6, TOWN.z + 30.6, 0.9);
-  house("cottage", 18.6, -29.6, SOUTH);
-  house("townhouse", 26, -32);
-  house("cottage", -29, -33);
-  house("cottage", -20.4, -36, SOUTH);
+  house2("cottage", 18.6, -29.6, SOUTH);
+  house2("townhouse", 26, -32);
+  house2("cottage", -29, -33);
+  house2("cottage", -20.4, -36, SOUTH);
   t3("tent", 9.6, -59, 2.6);
   t3("tent", 16.4, -54.6, -2.4);
   t3("campfire", 10.8, -53);
@@ -3363,12 +3433,12 @@ var SOUTH = 0;
   t3("signpost", 4.2, -44, 0);
   t3("signpost", -43.5, -4, 0);
   t3("signpost", 39, 5, 0);
-  house("cottage", -73, -21, 0.3);
-  house("cottage", -73, 12.6, NORTH2 + 0.2);
-  house("cottage", 69.6, -11.7, 0.1);
-  house("cottage", 78, 9, NORTH2 - 0.1);
-  house("warehouse", 68, 24, NORTH2 - 0.15);
-  house("stables", -66, -34, 0.25);
+  house2("cottage", -73, -21, 0.3);
+  house2("cottage", -73, 12.6, NORTH2 + 0.2);
+  house2("cottage", 69.6, -11.7, 0.1);
+  house2("cottage", 78, 9, NORTH2 - 0.1);
+  house2("warehouse", 68, 24, NORTH2 - 0.15);
+  house2("stables", -66, -34, 0.25);
   for (const [x, z, y] of [[-82, -26, 0.3], [-64, 21, 0.2], [84, -13, 0.1], [87, 12, -0.1]]) t3("garden", x, z, y);
   along("fence", [[-88, -31], [-88, -20], [-79, -16]], [3], TOWN.x, TOWN.z);
   along("fence", [[-60, 14], [-60, 26], [-78, 26]], [2, 4], TOWN.x, TOWN.z);
@@ -4188,17 +4258,17 @@ dice2(1504);
   b2("door_wall", 12, 19.6, -0.35);
   b2("door_wall", -14.6, 20.4, 0.4);
   b2("wind_hurdle", 26, 13.4, -1.8);
-  const camp = (x, z, n2, turn2, r = 6.8) => {
+  const camp2 = (x, z, n2, turn2, r = 6.8) => {
     b2("campfire", x, z);
     for (let i = 0; i < n2; i++) {
       const a = turn2 + i / (n2 + 1) * Math.PI * 2;
       b2("bandit_tent", x + Math.sin(a) * r, z + Math.cos(a) * (r + 0.8), a + Math.PI);
     }
   };
-  camp(-15, 8, 3, 2.9);
-  camp(18, 8, 3, 4.6);
-  camp(-16, -25, 2, 3.4, 5.4);
-  camp(21, -9, 1, 1.5, 6);
+  camp2(-15, 8, 3, 2.9);
+  camp2(18, 8, 3, 4.6);
+  camp2(-16, -25, 2, 3.4, 5.4);
+  camp2(21, -9, 1, 1.5, 6);
   for (const [x, z, y] of [[-6.6, 31, 0.2], [7.6, 31.6, -0.3], [-4, -8, 0.7], [15, -4, -0.8]]) b2("barricade", x, z, y);
   for (const [x, z] of [[2, -13.5], [15.5, -27], [-24.6, 11.8], [27, 5]]) b2("loot_pile", x, z, rng() * 6);
   b2("crates", -14, 12.6);
@@ -4471,14 +4541,14 @@ var VALE_OPEN = open;
 
 // packages/shared/src/heightfield.ts
 function createHeightfield(bounds, cell, raw) {
-  const cols2 = Math.round((bounds.maxX - bounds.minX) / cell) + 1, rows4 = Math.round((bounds.maxZ - bounds.minZ) / cell) + 1;
+  const cols2 = Math.round((bounds.maxX - bounds.minX) / cell) + 1, rows5 = Math.round((bounds.maxZ - bounds.minZ) / cell) + 1;
   let data = null;
   const grid = () => {
     if (!data) {
-      data = new Float32Array(cols2 * rows4);
-      for (let r = 0; r < rows4; r++) for (let c2 = 0; c2 < cols2; c2++) data[r * cols2 + c2] = raw(bounds.minX + c2 * cell, bounds.minZ + r * cell);
+      data = new Float32Array(cols2 * rows5);
+      for (let r = 0; r < rows5; r++) for (let c2 = 0; c2 < cols2; c2++) data[r * cols2 + c2] = raw(bounds.minX + c2 * cell, bounds.minZ + r * cell);
     }
-    return { data, cols: cols2, rows: rows4 };
+    return { data, cols: cols2, rows: rows5 };
   };
   return {
     bounds,
@@ -4486,7 +4556,7 @@ function createHeightfield(bounds, cell, raw) {
     grid,
     height(x, z) {
       const d = data ?? grid().data;
-      const gx = Math.max(0, Math.min(cols2 - 1.0001, (x - bounds.minX) / cell)), gz = Math.max(0, Math.min(rows4 - 1.0001, (z - bounds.minZ) / cell));
+      const gx = Math.max(0, Math.min(cols2 - 1.0001, (x - bounds.minX) / cell)), gz = Math.max(0, Math.min(rows5 - 1.0001, (z - bounds.minZ) / cell));
       const c2 = Math.floor(gx), r = Math.floor(gz), fx = gx - c2, fz = gz - r, i = r * cols2 + c2;
       const h00 = d[i], h10 = d[i + 1], h01 = d[i + cols2], h11 = d[i + cols2 + 1];
       return fx >= fz ? h00 + (h10 - h00) * fx + (h11 - h10) * fz : h00 + (h11 - h01) * fx + (h01 - h00) * fz;
@@ -4623,6 +4693,14 @@ function roomOf(s) {
   return all3[s.seed % all3.length];
 }
 var wide = (s) => FOOTPRINTS[s.kind].k === "box" ? s.s : 1;
+function onFloor(s, r, x, z, spare = 0) {
+  const box5 = FOOTPRINTS[s.kind].k === "box", k = box5 ? 1 : s.s, c2 = Math.cos(s.yaw), n2 = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z, u = (dx * c2 - dz * n2) / k / (box5 ? s.s : 1), v = (dx * n2 + dz * c2) / k, q = spare / k;
+  for (let i = 0; i < r.floor.length; i++) {
+    const f = r.floor[i];
+    if (u > f[0] - q && u < f[1] + q && v > f[2] - q && v < f[3] + q) return true;
+  }
+  return false;
+}
 function roomColliders(s, r) {
   const k = FOOTPRINTS[s.kind].k === "box" ? 1 : s.s, c2 = Math.cos(s.yaw), n2 = Math.sin(s.yaw), f = FOOTPRINTS[s.kind], tall = f.k === "none" ? 4 : f.h * k;
   const w = wide(s), [ox, oz] = r.core ?? [0, 0], whole = [s.x + (ox * w * c2 + oz * n2) * k, s.z + (-ox * w * n2 + oz * c2) * k];
@@ -4641,7 +4719,7 @@ function stair(u, v) {
   if (v < -C) return u < -C ? h3 : h2 + (C - u) / (2 * C) * (h3 - h2);
   return Math.min(top, h3 + (v + C) / 3.6 * (top - h3));
 }
-var planks = (half, from2, to, top) => (u, v) => Math.abs(u) > half || v < from2 - 1 || v > to ? null : top - Math.max(0, from2 + 0.5 - v) * 0.8;
+var planks = (half, from3, to, top) => (u, v) => Math.abs(u) > half || v < from3 - 1 || v > to ? null : top - Math.max(0, from3 + 0.5 - v) * 0.8;
 var arch = (half, long2, rise) => (u, v) => Math.abs(u) > half || Math.abs(v) > long2 + 0.6 ? null : BRIDGE_UP - 0.05 + rise * Math.max(0, 1 - (v / long2) ** 2) - Math.max(0, Math.abs(v) - long2) * 0.7;
 var gallery = (u, v) => {
   if (u > -11.5 && u < -3.3 && v > 2.4 && v < 6.5) return 4;
@@ -4863,8 +4941,8 @@ function rawHeight2(x, z) {
   if (cliffs > 0.01) h = mix2(h, stepped(h + 0.8 * Math.sin(x * 0.19) * Math.sin(z * 0.17)), cliffs);
   if (h < 2.2) h = 1.2 + Math.exp(h - 2.2);
   for (let i = 0; i < SITES.length; i++) {
-    const s = SITES[i], dx = x - s[0], dz = z - s[1], least = s[2], soft = s[3], far3 = least * 1.45 + soft, d2 = dx * dx + dz * dz;
-    if (d2 > far3 * far3) continue;
+    const s = SITES[i], dx = x - s[0], dz = z - s[1], least = s[2], soft = s[3], far4 = least * 1.45 + soft, d2 = dx * dx + dz * dz;
+    if (d2 > far4 * far4) continue;
     const r = least * sprawl(Math.atan2(dx, dz), i + 1);
     h = mix2(s[4], h, smooth5(r, r + soft, Math.sqrt(d2)));
   }
@@ -4904,9 +4982,9 @@ function rawHeight2(x, z) {
   let sum = 0, weight = 0, most3 = 0;
   const yards = padsOf();
   for (let i = 0; i < yards.length; i++) {
-    const p = yards[i], dx = x - p.x, dz = z - p.z, far3 = p.r + SOFT;
-    if (dx > far3 || dx < -far3 || dz > far3 || dz < -far3) continue;
-    const w = 1 - smooth5(p.r, far3, Math.sqrt(dx * dx + dz * dz));
+    const p = yards[i], dx = x - p.x, dz = z - p.z, far4 = p.r + SOFT;
+    if (dx > far4 || dx < -far4 || dz > far4 || dz < -far4) continue;
+    const w = 1 - smooth5(p.r, far4, Math.sqrt(dx * dx + dz * dz));
     if (w <= 0) continue;
     const own3 = w / (1.002 - w);
     sum += p.y * own3;
@@ -4985,18 +5063,18 @@ function lark(x, z, wobble) {
 }
 function valeGround(x, z) {
   const wobble = Math.sin(x * 0.07 + 1.3) * 5 + Math.sin(z * 0.061 - x * 0.023) * 6;
-  const within6 = (id, soft) => {
+  const within7 = (id, soft) => {
     const { r } = AREAS[id];
     return 1 - smooth5(r - soft, r + soft * 0.5, areaReach(id, x, z) * r + wobble);
   };
   const edge = Math.min(x - VALE_BOUNDS.minX, VALE_BOUNDS.maxX - x, z - VALE_BOUNDS.minZ, VALE_BOUNDS.maxZ - z), way = valeRoadDistance(x, z);
-  const web = within6("webwood", 26), town2 = townDistance(x, z);
-  const farm = farmAt(x, z), grave = within6("barrowfield", 24), blight = 1 - smooth5(5, 42, keepDistance(x, z) + wobble * 1.6), stone = Math.max(1 - smooth5(10, 19, quarryDistance(x, z) + wobble * 0.5), 1 - smooth5(3, 8, galleryDistance(x, z)));
-  const south = within6("southwood", 24), high = Math.max(smooth5(TREELINE[0], TREELINE[1], valeHeight(x, z) + wobble * 0.22), 1 - smooth5(-125, -85, z + wobble)) * (1 - south), d = drift(x, z);
+  const web = within7("webwood", 26), town2 = townDistance(x, z);
+  const farm = farmAt(x, z), grave = within7("barrowfield", 24), blight = 1 - smooth5(5, 42, keepDistance(x, z) + wobble * 1.6), stone = Math.max(1 - smooth5(10, 19, quarryDistance(x, z) + wobble * 0.5), 1 - smooth5(3, 8, galleryDistance(x, z)));
+  const south = within7("southwood", 24), high = Math.max(smooth5(TREELINE[0], TREELINE[1], valeHeight(x, z) + wobble * 0.22), 1 - smooth5(-125, -85, z + wobble)) * (1 - south), d = drift(x, z);
   const free = (1 - web) * (1 - grave) * (1 - blight) * (1 - stone) * (1 - smooth5(0.55, 0.95, farm));
   const rim = 1 - smooth5(18, 58, edge + wobble), deep2 = Math.max(rim, south);
-  const sunny = Math.max(within6("hives", 14), within6("orchard", 5)), bare = within6("highfold", 16);
-  const wood = Math.max(deep2, 1 - smooth5(0.66, 0.84, d)) * smooth5(4, 15, town2 + wobble * 0.5) * (1 - 0.92 * sunny), moor = Math.max(smooth5(0.4, 0.6, d) * (1 - rim), 0.9 * bare);
+  const sunny = Math.max(within7("hives", 14), within7("orchard", 5)), bare2 = within7("highfold", 16);
+  const wood = Math.max(deep2, 1 - smooth5(0.66, 0.84, d)) * smooth5(4, 15, town2 + wobble * 0.5) * (1 - 0.92 * sunny), moor = Math.max(smooth5(0.4, 0.6, d) * (1 - rim), 0.9 * bare2);
   return {
     town: 1 - smooth5(-5, 1, town2),
     road: 1 - smooth5(-0.6, 1.4, way),
@@ -5045,14 +5123,14 @@ var NEAR = 80;
 var FAR = 430;
 var CROWN = { oak: [0.4, 0.34], beech: [0.3, 0.36], fir: [0.17, 0.2], webtree: [0.17, 0.25], birch: [0.16, 0.36], willow: [0.42, 0.25], snag: [0.08, 0.4], chestnut: [0.3, 0.34], mossoak: [0.4, 0.34], fieldelm: [0.32, 0.36], poplar: [0.1, 0.12], spruce: [0.17, 0.16], larch: [0.18, 0.2], rowan: [0.3, 0.35], appletree: [0.45, 0.3], burnttree: [0.1, 0.4] };
 function overLand(x, z, m) {
-  const y = valeHeight(x, z) + EYE, far3 = Math.hypot(m.x - x, m.z - z);
-  if (far3 < NEAR || far3 > FAR) return null;
+  const y = valeHeight(x, z) + EYE, far4 = Math.hypot(m.x - x, m.z - z);
+  if (far4 < NEAR || far4 > FAR) return null;
   const aim = valeHeight(m.x, m.z) + (m.top < 2 ? 0 : m.low + (m.top - m.low) * (m.wide > 30 ? 0.3 : 0.35));
-  for (let d = 10; d < far3 - (m.top < 2 ? 34 : 12); d += 7) {
-    const t3 = d / far3;
+  for (let d = 10; d < far4 - (m.top < 2 ? 34 : 12); d += 7) {
+    const t3 = d / far4;
     if (valeHeight(x + (m.x - x) * t3, z + (m.z - z) * t3) + 0.8 > y + (aim - y) * t3) return null;
   }
-  return { x, y, z, to: m, far: far3, aim };
+  return { x, y, z, to: m, far: far4, aim };
 }
 function hides(s, p, room3) {
   const dx = (s.to.x - s.x) / s.far, dz = (s.to.z - s.z) / s.far, ox = p.x - s.x, oz = p.z - s.z, on = ox * dx + oz * dz;
@@ -5127,7 +5205,7 @@ var BASE = {
 var girth = (k) => k in BASE ? BASE[k] : GROWTH[k];
 var YOUNG = /* @__PURE__ */ new Set(["tree", "pine", "deadtree", "boulder", "stump", "log", "tor", "menhir"]);
 var HANGING = /* @__PURE__ */ new Set(["rowan", "willow", "spruce", "larch", "birch"]);
-var LOW = /* @__PURE__ */ new Set(["boulder", "stump", "log", "tor", "menhir"]);
+var LOW2 = /* @__PURE__ */ new Set(["boulder", "stump", "log", "tor", "menhir"]);
 var MIXES = {
   forest: [["beech", 0.37], ["oak", 0.23], ["chestnut", 0.11], ["mossoak", 0.09], ["birch", 0.08], ["tree", 0.04], ["log", 0.03], ["stump", 0.02], ["boulder", 0.03]],
   pine: [["fir", 0.46], ["spruce", 0.19], ["larch", 0.12], ["pine", 0.05], ["birch", 0.04], ["snag", 0.03], ["stump", 0.02], ["log", 0.025], ["tor", 5e-3], ["boulder", 0.06]],
@@ -5160,10 +5238,10 @@ var scattered = null;
 var MOST = 3400;
 function valeScatter() {
   if (scattered) return scattered;
-  const r = mulberry32(77031), out3 = [], b2 = VALE_BOUNDS, CELL6 = 7;
-  const near4 = /* @__PURE__ */ new Map(), key5 = (x, z) => Math.floor((x + 400) / CELL6) * 1e3 + Math.floor((z + 400) / CELL6);
+  const r = mulberry32(77031), out3 = [], b2 = VALE_BOUNDS, CELL7 = 7;
+  const near4 = /* @__PURE__ */ new Map(), key5 = (x, z) => Math.floor((x + 400) / CELL7) * 1e3 + Math.floor((z + 400) / CELL7);
   const crowded = (x, z, young, wide2) => {
-    for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) if (near4.get(key5(x + i * CELL6, z + k * CELL6))?.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (young || YOUNG.has(o.kind) ? 4.5 : wide2) ** 2)) return true;
+    for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) if (near4.get(key5(x + i * CELL7, z + k * CELL7))?.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (young || YOUNG.has(o.kind) ? 4.5 : wide2) ** 2)) return true;
     return false;
   };
   for (const [i, p] of VALE_PLANTED.entries()) {
@@ -5183,9 +5261,9 @@ function valeScatter() {
     const clump = 0.5 + 0.5 * Math.sin(x * 0.047 + 2.2) * Math.cos(z * 0.043 - 0.7), hall2 = hallAt(x, z);
     const density = Math.max(0.12 + 0.2 * clump * clump, g2.forest, g2.pine * 0.95, g2.web * 0.92, g2.heath * (0.16 + 0.3 * clump * clump)) * (1 - 0.8 * g2.farm) * (1 - 0.72 * g2.grave) * (1 - 0.6 * g2.blight) * (1 - 0.7 * g2.stone) * (0.12 + 0.88 * Math.min(1, Math.max(0, way - 3) / 9)) * (1 - 0.88 * hall2);
     if (roll3 > density) continue;
-    const mix3 = MIXES[countryAt(g2, lake)];
-    let kind2 = mix3[mix3.length - 1][0];
-    for (const [k, odds] of mix3) {
+    const mix4 = MIXES[countryAt(g2, lake)];
+    let kind2 = mix4[mix4.length - 1][0];
+    for (const [k, odds] of mix4) {
       if (pick2 < odds) {
         kind2 = k;
         break;
@@ -5194,9 +5272,9 @@ function valeScatter() {
     }
     const steep2 = valeSlope(x, z);
     if ((kind2 === "tree" || kind2 === "pine") && steep2 < 0.55 && Math.min(x - b2.minX, b2.maxX - x, z - b2.minZ, b2.maxZ - z) > 30) continue;
-    if (z < -284 && Math.abs(x + 36) < 78 && !LOW.has(kind2) && kind2 !== "snag" && kind2 !== "deadtree") continue;
+    if (z < -284 && Math.abs(x + 36) < 78 && !LOW2.has(kind2) && kind2 !== "snag" && kind2 !== "deadtree") continue;
     if (way < 6.5 && HANGING.has(kind2)) continue;
-    if (crowded(x, z, YOUNG.has(kind2), 6.2 + 6.4 * hall2) || VALE_OPEN.some((c2) => Math.hypot(c2.x - x, c2.z - z) < c2.r) || solid.some((s2) => Math.hypot(s2.x - x, s2.z - z) < s2.r + girth(kind2).r + 1.2) || steep2 > (LOW.has(kind2) ? 0.62 : 1)) continue;
+    if (crowded(x, z, YOUNG.has(kind2), 6.2 + 6.4 * hall2) || VALE_OPEN.some((c2) => Math.hypot(c2.x - x, c2.z - z) < c2.r) || solid.some((s2) => Math.hypot(s2.x - x, s2.z - z) < s2.r + girth(kind2).r + 1.2) || steep2 > (LOW2.has(kind2) ? 0.62 : 1)) continue;
     const s = kind2 === "tor" || kind2 === "log" || kind2 === "stump" ? 0.55 + size * 0.4 : YOUNG.has(kind2) ? 0.8 + size * 0.5 : 0.92 + size * 0.36, base12 = girth(kind2);
     const p = { kind: kind2, x, z, r: base12.r * s, h: base12.h * s, s, yaw, seed };
     if (!clearOf(kind2, s, way)) continue;
@@ -6196,8 +6274,8 @@ function xpToNext(level2) {
 var realmId = (region4, name) => name.includes(":") ? name : `${region4}:${name}`;
 var realmTaleId = (region4, name) => name.startsWith("tale:") ? name : `tale:${region4}:${name}`;
 var regionOf = (id) => {
-  const bare = id.startsWith("tale:") ? id.slice(5) : id, i = bare.indexOf(":");
-  return i < 0 ? null : bare.slice(0, i);
+  const bare2 = id.startsWith("tale:") ? id.slice(5) : id, i = bare2.indexOf(":");
+  return i < 0 ? null : bare2.slice(0, i);
 };
 
 // packages/shared/src/realm/archetypes.ts
@@ -6254,7 +6332,7 @@ var ANIMALS = /* @__PURE__ */ new Set([
 var lootOf = (d) => d.loot ?? (d.kind === "swarm" ? "none" : (d.rank ?? "normal") === "normal" && ANIMALS.has(d.body) ? "scant" : RANKS[d.rank ?? "normal"].loot);
 var round4 = (v, step) => Math.round(v / step) * step;
 function enemyFrom(region4, name, d) {
-  const k = KINDS[d.kind], rank = RANKS[d.rank ?? "normal"], tough = (d.tough ?? 1) * k.hp * rank.hp, fierce = (d.fierce ?? 1) * k.power * rank.power, scale = d.scale ?? 1, big = Math.max(1, scale);
+  const k = KINDS[d.kind], rank3 = RANKS[d.rank ?? "normal"], tough = (d.tough ?? 1) * k.hp * rank3.hp, fierce = (d.fierce ?? 1) * k.power * rank3.power, scale = d.scale ?? 1, big = Math.max(1, scale);
   return {
     id: realmId(region4, name),
     name: d.name,
@@ -6268,20 +6346,20 @@ function enemyFrom(region4, name, d) {
     hpPerLevel: round4(HP.per * tough, 0.1),
     power: round4(powerAt(d.level) * fierce, 0.1),
     powerPerLevel: round4(POWER.per * fierce, 0.01),
-    armor: Math.max(0, k.armor + rank.armor + HIDES[d.hide ?? "leather"] + 6 * (d.level - 5)),
+    armor: Math.max(0, k.armor + rank3.armor + HIDES[d.hide ?? "leather"] + 6 * (d.level - 5)),
     speed: d.speed ?? k.speed,
     chaseSpeed: d.chase ?? k.chaseSpeed,
     radius: round4(k.radius * big, 0.05),
-    aggroRadius: k.aggroRadius + rank.aggro,
+    aggroRadius: k.aggroRadius + rank3.aggro,
     assistRadius: d.rank === void 0 || d.rank === "normal" ? k.assistRadius : 0,
-    leashRadius: rank.leash,
-    respawnMs: rank.respawnMs,
+    leashRadius: rank3.leash,
+    respawnMs: rank3.respawnMs,
     preferredRange: k.preferredRange < 5 ? round4(k.preferredRange + (big - 1) * 0.9, 0.1) : k.preferredRange,
     auto: { ...k.auto, range: round4(k.auto.range + (big - 1) * 1.6, 0.1), school: d.school ?? "physical" },
     abilities: [...d.abilities],
-    abilityGapMs: [Math.round(k.abilityGapMs[0] * rank.gap), Math.round(k.abilityGapMs[1] * rank.gap)],
+    abilityGapMs: [Math.round(k.abilityGapMs[0] * rank3.gap), Math.round(k.abilityGapMs[1] * rank3.gap)],
     ...d.rank === "champion" || d.rank === "boss" ? { stunImmune: true, crowd: 1 } : {},
-    xp: Math.max(1, Math.round(xpAt(d.level) * rank.xp * (d.kind === "swarm" ? 0.3 : 1))),
+    xp: Math.max(1, Math.round(xpAt(d.level) * rank3.xp * (d.kind === "swarm" ? 0.3 : 1))),
     loot: lootOf(d),
     spoils: d.carries
   };
@@ -6331,7 +6409,7 @@ var lift = { t: "lift" };
 var across = { t: "across" };
 var hurt = (share) => ({ t: "hurt", share });
 var foes = (who, then = [], after) => ({ t: "foes", who, then, ...after ? { after } : {} });
-var reveal = (n2 = 3, within6 = 900) => ({ t: "reveal", n: n2, within: within6 });
+var reveal = (n2 = 3, within7 = 900) => ({ t: "reveal", n: n2, within: within7 });
 var luck = (...of) => ({ t: "luck", of: of.map(([w, says, ...gives]) => ({ w, says, gives })) });
 var may = (text2, says, gives = [], more = {}) => ({ text: text2, says, gives, ...more });
 var throwDice = (copper, note) => ({ text: `Throw for ${copper >= 100 ? `${copper / 100} silver` : `${copper} copper`}`, ...note ? { note } : {}, costs: { copper }, gives: [{ t: "dice", stake: copper }], says: "", open: true, again: 0 });
@@ -9355,7 +9433,7 @@ var by = (name, dir, dist, seek2) => typeof dir === "string" ? { by: name, dir, 
 var between = (a, b2, share = 0.5, more = {}) => ({ by: a, toward: b2, share, ...more });
 var many = (v) => typeof v === "string" ? [v] : v;
 var kill = (enemies, count, label, area2, more = {}) => ({ t: "kill", enemies: many(enemies), count, label, area: area2, ...more });
-var collect = (from2, count, label, area2, chance = 0.45) => ({ t: "collect", from: many(from2), chance, count, label, area: area2 });
+var collect = (from3, count, label, area2, chance = 0.45) => ({ t: "collect", from: many(from3), chance, count, label, area: area2 });
 var use = (thing2, count, label, area2) => ({ t: "use", thing: thing2, count, label, area: area2 });
 var see = (label) => ({ t: "talk", label });
 var ask = (who, label, says) => ({ t: "talk", who, label, says });
@@ -38621,6 +38699,30 @@ var LORDS = {
   right_hand: lord("The Right Hand", "Marshal of Everything Else", 49, "host_levy", 1.9, "fighter", ["h_press", "h_open_door", "h_shut_door", "h_call_levies"], { tint: [SOOT2, 0.45], tough: 0.8 }),
   potter: lord("The Potter", "Whose Hand It Is", 50, "the_potter", 1, "brute", ["h_wheel", "h_centre", "h_thumb", "h_wedge", "h_kiln_day", "h_call_fired"], { hide: "stone", tough: 1.6, fierce: 1.1 })
 };
+var WARLORDS = {
+  tallow_keep: "host:carrow",
+  cold_shears: "host:cope",
+  mudwall: "host:reedmaster",
+  hewn_hall: "host:jory",
+  saltjaw: "host:vane",
+  ashhand_keep: "host:provost",
+  taxmans_hill: "host:dame_tully",
+  iron_byre: "host:grindstone",
+  wheelwreck: "host:khesh",
+  bitter_kraal: "host:anzhe",
+  green_stockade: "host:greenglaze",
+  mouldering_keep: "host:mirewater",
+  sandlock: "host:vizier",
+  bleached_keep: "host:osh",
+  rimewall: "host:hrold",
+  blind_keep: "host:wickless",
+  court_of_shovels: "host:purser",
+  bellows: "host:bellows",
+  quench: "host:asche",
+  rodhouse: "host:rodman",
+  scalebreak: "host:vess",
+  splint: "host:fourth"
+};
 var drafts = { ...RANKS2, ...CAPTAINS, ...LORDS };
 var SHARE = { normal: { tough: 0.66, fierce: 0.62, xp: 0.7 }, elite: { tough: 0.85, fierce: 0.72, xp: 0.9 }, champion: { tough: 0.85, fierce: 0.72, xp: 1 }, boss: { tough: 0.92, fierce: 1, xp: 1 } };
 var wrath = (level2, kind2) => (kind2 === "caster" ? 0.84 : 0.6) - Math.max(0, level2 - 14) * (kind2 === "caster" ? 7e-3 : 68e-4);
@@ -38630,6 +38732,42 @@ var enlist = (id, d) => {
 };
 var HOST_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, d]) => [`host:${k}`, enlist(`host:${k}`, d)]));
 var HOST_ABILITIES = Object.entries({ ...HOST_ABILITY_DRAFTS, ...OWN }).map(([id, a]) => asAbility(id, a));
+var ROLES = {
+  foot: [["levy", 0, 26, 3], ["pike", 0, 34, 3], ["veteran", 18, 99, 4], ["sapper", 12, 40, 0.6]],
+  shot: [["potter_boy", 0, 24, 3], ["crossbow", 8, 99, 3]],
+  fire: [["potter_boy", 0, 9, 1], ["stoker", 10, 99, 3], ["glazier", 22, 99, 2]],
+  hound: [["hound", 0, 99, 1]],
+  heavy: [["ganger", 0, 30, 3], ["ogre", 14, 40, 2], ["fired", 16, 99, 2.5], ["drake", 30, 99, 1.2], ["slagger", 38, 99, 1.6], ["oathed", 38, 99, 2.4]]
+};
+function hostFor(role, level2, rng2) {
+  const list13 = ROLES[role].filter(([, from3, to]) => level2 >= from3 && level2 <= to), sum = list13.reduce((n2, [, , , w]) => n2 + w, 0);
+  let k = rng2() * sum;
+  for (const [id, , , w] of list13) {
+    k -= w;
+    if (k <= 0) return `host:${id}`;
+  }
+  return `host:${list13[0][0]}`;
+}
+var FORT_CAPTAINS = [["pell", 0, 18], ["mag_sour", 0, 20], ["odger", 13, 27], ["tarn", 14, 30], ["brickbat", 19, 36], ["ilse_rake", 20, 40], ["gorm", 24, 38], ["vantry", 28, 44], ["smoulder", 32, 47], ["hask", 36, 50], ["runnel", 40, 50], ["sessaly", 43, 50]];
+function captainFor(id, kind2, level2, luck3) {
+  const pick2 = (l) => l[Math.floor(luck3 * 997) % l.length];
+  switch (kind2) {
+    case "watch":
+      return "host:keeper";
+    case "toll":
+      return "host:toller";
+    case "camp":
+      return "host:camp_sergeant";
+    case "works":
+      return "host:overseer";
+    case "fort":
+      return `host:${pick2(FORT_CAPTAINS.filter(([, a, b2]) => level2 >= a && level2 <= b2))[0]}`;
+    case "stronghold":
+      return WARLORDS[id] ?? pick2(Object.values(WARLORDS).filter((w) => Math.abs(HOST_ENEMIES[w].level - level2) < 7));
+    case "kiln":
+      return "host:potter";
+  }
+}
 
 // packages/shared/src/data/enemies.ts
 var abilityList = [
@@ -39050,7 +39188,7 @@ var peaceful = (x, z) => Math.hypot(x - TOWN.x, z - TOWN.z) > TOWN.safe + 11 && 
 var outside = (id, x, z) => Math.hypot(x - AREAS[id].x, z - AREAS[id].z) - areaEdge(id, Math.atan2(x - AREAS[id].x, z - AREAS[id].z));
 var GENTLE = ["goldmeadow", "sowhollow", "orchard", "hives"];
 var KEEPS_OFF = [["goldmeadow", 3, 6], ["goldmeadow", 4, 34], ["sowhollow", 4, 34], ["orchard", 4, 34], ["hives", 4, 22]];
-var beyondBeginners = (x, z, level2, n2) => KEEPS_OFF.some(([id, from2, m]) => level2 >= from2 && outside(id, x, z) < m) || n2 > 1 && outside("hives", x, z) < 14 || level2 >= 3 && Math.hypot(x - TOWN.x, z - TOWN.z) < 96;
+var beyondBeginners = (x, z, level2, n2) => KEEPS_OFF.some(([id, from3, m]) => level2 >= from3 && outside(id, x, z) < m) || n2 > 1 && outside("hives", x, z) < 14 || level2 >= 3 && Math.hypot(x - TOWN.x, z - TOWN.z) < 96;
 function find2(rng2, w, taken2, body, calm2 = true, fits3 = () => true) {
   const a = AREAS[w.area], b2 = VALE_BOUNDS;
   let best = null, room3 = Infinity;
@@ -39194,30 +39332,30 @@ var spawns = null;
 function valeSpawns() {
   if (spawns) return spawns;
   const rng2 = mulberry32(5150), out3 = [], taken2 = NAMED17.map((n2) => ({ x: n2.x, z: n2.z, gap: NAMED_APART }));
-  let camp = 0;
+  let camp2 = 0;
   for (const n2 of NAMED17) {
     const p = collisionOf().settle(n2.x, n2.z, 1.6);
-    out3.push({ enemy: n2.enemy, x: p.x, z: p.z, roam: 1.5, level: n2.level, area: n2.area, camp: camp++ });
+    out3.push({ enemy: n2.enemy, x: p.x, z: p.z, roam: 1.5, level: n2.level, area: n2.area, camp: camp2++ });
   }
   for (const r of RARES) {
     const haunts = r.haunts.map(([x, z]) => near(x, z, r.mild ? 0 : aggroReach(ENEMIES17[r.enemy], r.level, r.level - BELOW) + 5)).filter((h, i, all3) => r.mild || nearestOpenRoad(h.x, h.z) >= RARE_ROOM_M || all3.every((o) => nearestOpenRoad(o.x, o.z) < RARE_ROOM_M)), at4 = haunts[0];
     for (const h of haunts) taken2.push({ ...h, gap: r.mild ? 15 : 24 });
-    out3.push({ enemy: r.enemy, ...at4, roam: 5, level: r.level, area: null, camp: camp++, haunts, ...r.mild ? { mild: true } : {} });
+    out3.push({ enemy: r.enemy, ...at4, roam: 5, level: r.level, area: null, camp: camp2++, haunts, ...r.mild ? { mild: true } : {} });
   }
   for (const r of ROUNDS2) {
     const route = r.way.map(([x2, z2]) => ({ x: x2, z: z2 })), [x, z] = r.way[0];
     for (const p of route) taken2.push({ ...p, gap: 15 });
     r.who.forEach((enemy3, k) => {
       const s = collisionOf().settle(x + k * 1.6, z, 0.6);
-      out3.push({ enemy: enemy3, x: s.x, z: s.z, roam: 0, level: r.level, area: r.area, camp, route });
+      out3.push({ enemy: enemy3, x: s.x, z: s.z, roam: 0, level: r.level, area: r.area, camp: camp2, route });
     });
-    camp++;
+    camp2++;
   }
   for (const p of PLACES) for (let i = 0; i < p.n; i++) {
     const a = i / p.n * Math.PI * 2 + 0.5, to = p.to ? { x: p.to[0], z: p.to[1] } : { x: p.x, z: p.z }, s = p.ring ? collisionOf().settle(p.x + Math.sin(a) * p.ring, p.z + Math.cos(a) * p.ring, 0.8) : collisionOf().settle(p.x + (i ? 4 : -4), p.z, 0.6);
     taken2.push({ x: s.x, z: s.z, gap: 15 });
-    out3.push({ enemy: p.who, x: s.x, z: s.z, roam: p.roam, level: p.level, area: p.area, camp, habit: { doing: p.doing, ...to }, ...p.mild ? { mild: true } : {} });
-    if (p.ring || i === p.n - 1) camp++;
+    out3.push({ enemy: p.who, x: s.x, z: s.z, roam: p.roam, level: p.level, area: p.area, camp: camp2, habit: { doing: p.doing, ...to }, ...p.mild ? { mild: true } : {} });
+    if (p.ring || i === p.n - 1) camp2++;
   }
   for (const p of PACKS) for (let i = 0; i < p.n; i++) {
     const gap = p.who.length > 1 ? Math.max(p.gap ?? 15, p.only === back ? PAIRS_APART_PIT : p.level >= NORTH_FROM ? PAIRS_APART_NORTH : PAIRS_APART) : p.gap ?? 15;
@@ -39227,9 +39365,9 @@ function valeSpawns() {
     const turn2 = rng2() * Math.PI * 2;
     p.who.forEach((enemy3, k) => {
       const a = turn2 + k / p.who.length * Math.PI * 2, d = p.who.length === 1 ? 0 : 1.9, s = collisionOf().settle(at4.x + Math.sin(a) * d, at4.z + Math.cos(a) * d, 0.8);
-      out3.push({ enemy: enemy3, x: s.x, z: s.z, roam: p.roam ?? 3, level: p.level, area: p.area, camp, ...p.mild ? { mild: true } : {} });
+      out3.push({ enemy: enemy3, x: s.x, z: s.z, roam: p.roam ?? 3, level: p.level, area: p.area, camp: camp2, ...p.mild ? { mild: true } : {} });
     });
-    camp++;
+    camp2++;
   }
   const doors3 = /* @__PURE__ */ new Set();
   for (const p of WITHIN) for (const s of VALE_STRUCTURES) {
@@ -39241,17 +39379,17 @@ function valeSpawns() {
     if (areaAt(s.x, s.z) !== p.area || p.kind !== "crypt" && out3.some((o) => spots.some((q) => Math.hypot(o.x - q.x, o.z - q.z) < 7))) continue;
     for (const [i, q] of spots.entries()) {
       taken2.push({ ...q, gap: 9 });
-      out3.push({ enemy: p.who[i], ...collisionOf().settle(q.x, q.z, 0.5), roam: 0, level: p.level, area: p.area, camp, habit: { doing: p.doing, ...to } });
+      out3.push({ enemy: p.who[i], ...collisionOf().settle(q.x, q.z, 0.5), roam: 0, level: p.level, area: p.area, camp: camp2, habit: { doing: p.doing, ...to } });
     }
-    if (p.kind === "crypt") doors3.add(camp);
-    camp++;
+    if (p.kind === "crypt") doors3.add(camp2);
+    camp2++;
   }
   if (!out3.some((o) => CHAMBER.at.some(([x, z]) => Math.hypot(o.x - x, o.z - z) < 7))) {
     for (const [x, z] of CHAMBER.at) {
       taken2.push({ x, z, gap: 12 });
-      out3.push({ enemy: CHAMBER.who, ...collisionOf().settle(x, z, 0.5), roam: 0, level: CHAMBER.level, area: "candlepit", camp, habit: { doing: "warm", ...CHAMBER.to } });
+      out3.push({ enemy: CHAMBER.who, ...collisionOf().settle(x, z, 0.5), roam: 0, level: CHAMBER.level, area: "candlepit", camp: camp2, habit: { doing: "warm", ...CHAMBER.to } });
     }
-    camp++;
+    camp2++;
   }
   for (const [r, road2] of VALE_ROADS.entries()) for (let i = 1, gone2 = 0, next = ROADSIDE.every * 0.5, side = r % 2 ? 1 : -1; i < road2.points.length; i++) {
     const a = road2.points[i - 1], b2 = road2.points[i], len = Math.hypot(b2.x - a.x, b2.z - a.z);
@@ -39266,9 +39404,9 @@ function valeSpawns() {
         taken2.push({ x, z, gap: ROADSIDE.gap });
         who.who.forEach((enemy3, m) => {
           const p = collisionOf().settle(x + m * 2.1, z + m * 0.8, 0.8);
-          out3.push({ enemy: enemy3, x: p.x, z: p.z, roam: 5, level: who.level, area: easy ? null : placeWithEnemies(x, z), camp, ...GRAZES.has(enemy3) ? { mild: true } : {} });
+          out3.push({ enemy: enemy3, x: p.x, z: p.z, roam: 5, level: who.level, area: easy ? null : placeWithEnemies(x, z), camp: camp2, ...GRAZES.has(enemy3) ? { mild: true } : {} });
         });
-        camp++;
+        camp2++;
         side = -side;
         break;
       }
@@ -39283,10 +39421,10 @@ function valeSpawns() {
       const beasts = z > -60 ? ["boar", "boar"] : ["bear"], level2 = Math.max(beasts[0] === "bear" ? 4 : 1, wildLevel(x, z));
       beasts.forEach((enemy3, m) => {
         const w = collisionOf().settle(x + m * 2.4, z + m * 1.1, 0.8);
-        out3.push({ enemy: enemy3, x: w.x, z: w.z, roam: 4, level: level2, area: null, camp, mild: true });
+        out3.push({ enemy: enemy3, x: w.x, z: w.z, roam: 4, level: level2, area: null, camp: camp2, mild: true });
       });
       taken2.push({ x, z, gap: 12 });
-      camp++;
+      camp2++;
       break;
     }
   }
@@ -39302,7 +39440,7 @@ function valeSpawns() {
         const l = wildLevel(p.x, p.z);
         return beyondBeginners(p.x, p.z, l, 1) ? 2 : l;
       })));
-      out3.push({ enemy: "late_walker", ...route[0], roam: 0, level: level2, area: null, camp: camp++, route, night: true, ear: 9, respawnMs: 24e4 });
+      out3.push({ enemy: "late_walker", ...route[0], roam: 0, level: level2, area: null, camp: camp2++, route, night: true, ear: 9, respawnMs: 24e4 });
     }
   }
   for (let i = 0; i < 5e3 && taken2.length < WILD_UNTIL; i++) {
@@ -39310,7 +39448,7 @@ function valeSpawns() {
     if (areaAt(x, z) || !peaceful(x, z) || valeRoadDistance(x, z) < 9 || lakeAt(x, z) < 1.5 || brookAt(x, z).d < 6 || quarryDistance(x, z) < 26 || taken2.some((o) => Math.hypot(o.x - x, o.z - z) < 24) || !collisionOf().free(x, z, 1.4)) continue;
     const level2 = beyondBeginners(x, z, wildLevel(x, z), 1) ? 2 : wildLevel(x, z);
     taken2.push({ x, z, gap: 24 });
-    out3.push({ enemy: level2 <= 2 ? pick2 < 0.6 ? "boar" : "wolf" : pick2 < 0.25 ? "bear" : pick2 < 0.6 ? "boar" : "wolf", x, z, roam: 7, level: level2, area: null, camp: camp++ });
+    out3.push({ enemy: level2 <= 2 ? pick2 < 0.6 ? "boar" : "wolf" : pick2 < 0.25 ? "bear" : pick2 < 0.6 ? "boar" : "wolf", x, z, roam: 7, level: level2, area: null, camp: camp2++ });
   }
   stepBack(out3, doors3);
   thinOut(out3, doors3);
@@ -39323,14 +39461,14 @@ function ownGround(out3) {
   const gone2 = /* @__PURE__ */ new Set();
   for (const [i, a] of out3.entries()) for (const b2 of out3.slice(i + 1)) {
     if (a.camp === b2.camp || a.night || b2.night || gone2.has(a.camp) || gone2.has(b2.camp) || Math.hypot(a.x - b2.x, a.z - b2.z) >= LAP_M) continue;
-    const goes = b2.route || b2.habit ? a : b2;
-    if (!goes.route && !goes.habit) gone2.add(goes.camp);
+    const goes2 = b2.route || b2.habit ? a : b2;
+    if (!goes2.route && !goes2.habit) gone2.add(goes2.camp);
   }
   for (let i = out3.length - 1; i >= 0; i--) if (gone2.has(out3[i].camp)) out3.splice(i, 1);
 }
 var DOORSTEP_M = 15;
 function stepBack(out3, doors3) {
-  const inside2 = out3.filter((o) => doors3.has(o.camp)), late = new Set([...new Set(out3.map((o) => o.camp))].filter((c2) => !doors3.has(c2) && out3.some((o) => o.camp === c2 && !o.route && inside2.some((d) => Math.hypot(o.x - d.x, o.z - d.z) < DOORSTEP_M))));
+  const inside3 = out3.filter((o) => doors3.has(o.camp)), late = new Set([...new Set(out3.map((o) => o.camp))].filter((c2) => !doors3.has(c2) && out3.some((o) => o.camp === c2 && !o.route && inside3.some((d) => Math.hypot(o.x - d.x, o.z - d.z) < DOORSTEP_M))));
   for (const c2 of late) {
     const own3 = out3.filter((o) => o.camp === c2), rest = out3.filter((o) => o.camp !== c2);
     const good3 = (dx, dz) => own3.every((o) => open2(o.x + dx, o.z + dz) && areaAt(o.x + dx, o.z + dz) === o.area && rest.every((r) => Math.hypot(r.x - o.x - dx, r.z - o.z - dz) >= (doors3.has(r.camp) ? DOORSTEP_M : 14)));
@@ -39584,9 +39722,9 @@ function buildGround(def, solid) {
       const n2 = Math.max(1, Math.round((c2[1] - c2[0]) * e.len / 0.5));
       let since = -1;
       for (let k = 0; k <= n2; k++) {
-        const m = c2[0] + (c2[1] - c2[0]) * (k + 0.5) / n2, mx = e.ax + (e.bx - e.ax) * m, mz = e.az + (e.bz - e.az) * m, over = k < n2 && pieceAt(mx - ox, mz - oz) === p && pieceAt(mx + ox, mz + oz) === q;
-        if (over && since < 0) since = k;
-        if (over || since < 0) continue;
+        const m = c2[0] + (c2[1] - c2[0]) * (k + 0.5) / n2, mx = e.ax + (e.bx - e.ax) * m, mz = e.az + (e.bz - e.az) * m, over2 = k < n2 && pieceAt(mx - ox, mz - oz) === p && pieceAt(mx + ox, mz + oz) === q;
+        if (over2 && since < 0) since = k;
+        if (over2 || since < 0) continue;
         const t0 = c2[0] + (c2[1] - c2[0]) * since / n2, t1 = c2[0] + (c2[1] - c2[0]) * k / n2;
         since = -1;
         lintels.push({ ax: e.ax + (e.bx - e.ax) * t0, az: e.az + (e.bz - e.az) * t0, bx: e.ax + (e.bx - e.ax) * t1, bz: e.az + (e.bz - e.az) * t1, nx: -e.nx, nz: -e.nz, from: theirs.top, top: mine.top, room: mine.id, to: theirs.id });
@@ -39667,7 +39805,7 @@ var ROOMS2 = [
   room2("undercroft", "The Undercroft", 0, -4.6, "barrel", "undercroft", "bell")
 ];
 var floor = (r, shape, y, more = {}) => ({ room: r, shape, y, ...more });
-var slope2 = (r, shape, from2, y0, to, y1) => ({ room: r, shape, y: y0, ramp: { from: from2, to, y: y1 } });
+var slope2 = (r, shape, from3, y0, to, y1) => ({ room: r, shape, y: y0, ramp: { from: from3, to, y: y1 } });
 var BELL2 = { x: 0, z: -10 };
 var WELL = { x: 36, z: 34 };
 var WALK = -0.6;
@@ -39839,9 +39977,9 @@ var out2 = [];
 var put2 = (kind2, x, z, yaw = 0, more = {}) => {
   out2.push({ kind: kind2, x, z, ...yaw ? { yaw } : {}, ...more });
 };
-var pair = (kind2, dx, z, about = 0, yaw = 0, more = {}) => {
-  put2(kind2, about - dx, z, yaw, more);
-  put2(kind2, about + dx, z, -yaw, more);
+var pair = (kind2, dx, z, about2 = 0, yaw = 0, more = {}) => {
+  put2(kind2, about2 - dx, z, yaw, more);
+  put2(kind2, about2 + dx, z, -yaw, more);
 };
 var Q = Math.PI / 2;
 pair("column", 5.6, 60.5);
@@ -40656,7 +40794,7 @@ var DYED = ["wine", "teal", "midnight", "forest", "plum", "bone", "ochre"];
 var METAL = ["iron", "bronze", "steel", "verdigris", "crimson", "blackiron"];
 var NOBLE = ["silver", "gold", "crimson", "midnight", "bone"];
 var LIT = ["ember", "frost", "storm", "gloam", "venom", "blood", "tide", "dawn"];
-var families = (kind2, rows4) => rows4.map(([id, note, palettes], i) => ({ id, kind: kind2, band: i, note, palettes }));
+var families = (kind2, rows5) => rows5.map(([id, note, palettes], i) => ({ id, kind: kind2, band: i, note, palettes }));
 var special = (id, kind2, like, band, note, palettes) => ({ id, kind: kind2, like, band, note, palettes });
 var CLOTHES = [
   ...families("cloth", [
@@ -42493,7 +42631,7 @@ var STEADY = new Set(Object.values(ABILITIES17).filter((a) => a.effects.some((f)
 
 // packages/shared/src/talents/kit.ts
 function talent(id, name, row4, col, v, text2, mods, needs) {
-  const at4 = (rank) => v[Math.max(1, Math.min(v.length, rank)) - 1];
+  const at4 = (rank3) => v[Math.max(1, Math.min(v.length, rank3)) - 1];
   return { id, name, row: row4, col, max: v.length, text: (r) => text2(at4(r)), mods: (r) => r < 1 ? [] : mods(at4(r), Math.min(r, v.length)), ...needs ? { needs } : {} };
 }
 var steps2 = (step, n2) => Array.from({ length: n2 }, (_, i) => Math.round(step * (i + 1) * 1e3) / 1e3);
@@ -42683,7 +42821,7 @@ var HEARTHKEEPER = {
     talent("singed_fingers", "Singed Fingers", 2, 2, steps2(2, 3), (v) => `Firebolt, Arcane Blast and Rime Lance do ${v}% more damage.`, (v) => [ability(["firebolt", "arcane_blast", "rime_lance"], { might: pc(v) })], "kindly_fire"),
     teaches("learn_hearthward", "Four Walls", 3, 1, "hearthward", "Teaches Hearthward: blows that never arrive."),
     talent("thrifty_hands", "Thrifty Hands", 3, 2, steps2(4, 3), (v) => `Healing and warding costs ${v}% less Mana.`, (v) => [ability(HEALING, { cost: -pc(v) })]),
-    talent("wool_blanket", "Wool Blanket", 3, 3, steps2(2, 3), (v) => `Whoever you mend takes ${v}% less damage for 8 sec.`, (_v, rank) => [{ t: "also", of: "arcane_mend", effects: [{ t: "aura", aura: "wool_blanket", on: "target" }] }, ...rank > 1 ? [aura2(["wool_blanket"], { taken: -pc(2 * (rank - 1)) })] : []]),
+    talent("wool_blanket", "Wool Blanket", 3, 3, steps2(2, 3), (v) => `Whoever you mend takes ${v}% less damage for 8 sec.`, (_v, rank3) => [{ t: "also", of: "arcane_mend", effects: [{ t: "aura", aura: "wool_blanket", on: "target" }] }, ...rank3 > 1 ? [aura2(["wool_blanket"], { taken: -pc(2 * (rank3 - 1)) })] : []]),
     talent("second_helping", "Second Helping", 4, 0, steps2(1, 3), (v) => `Critical healing goes on for another 6 sec${v === 1 ? "" : v === 2 ? ", twice as warm" : ", three times as warm"}.`, (v) => [proc({ on: "healCrit", chance: 1, then: [{ t: "aura", aura: "second_helping", on: "target" }] }), ...v > 1 ? [aura2(["second_helping"], { might: v - 1 })] : []]),
     talent("thick_walls", "Thick Walls", 4, 1, steps2(10, 2), (v) => `Hearthward swallows ${v}% more.`, (v) => [aura2(["hearthward"], { might: pc(v) })], "learn_hearthward"),
     teaches("learn_gather", "Shift Up a Little", 4, 2, "gather_round", "Teaches Gather Round: enough for five."),
@@ -42724,7 +42862,7 @@ var BULWARK = {
     talent("what_does_not_break", "What Does Not Break", 5, 1, steps2(0.4, 3), (v) => `Every blow the shield catches gives back ${v}% of your health.`, (v) => [proc({ on: "block", chance: 1, everyMs: 1e3, then: [{ t: "recover", share: pc(v) }] })], "stubborn"),
     talent("unbowed", "Unbowed", 6, 0, steps2(4, 3), (v) => `Magic does ${v}% less to you.`, (v) => [self({ takenMagic: -pc(v) })]),
     talent("thicker_door", "Thicker Door", 6, 1, steps2(10, 3), (v) => `Brace swallows ${v}% more.`, (v) => [aura2(["braced"], { might: pc(v) })]),
-    talent("ringing_ears", "Ringing Ears", 6, 2, steps2(3, 3), (v) => `Whoever meets your Shield Slam hits ${v}% less hard for 8 sec.`, (_v, rank) => [{ t: "also", of: "shield_slam", effects: [{ t: "aura", aura: "ringing_ears", on: "target" }] }, ...rank > 1 ? [aura2(["ringing_ears"], { done: -pc(3 * (rank - 1)) })] : []]),
+    talent("ringing_ears", "Ringing Ears", 6, 2, steps2(3, 3), (v) => `Whoever meets your Shield Slam hits ${v}% less hard for 8 sec.`, (_v, rank3) => [{ t: "also", of: "shield_slam", effects: [{ t: "aura", aura: "ringing_ears", on: "target" }] }, ...rank3 > 1 ? [aura2(["ringing_ears"], { done: -pc(3 * (rank3 - 1)) })] : []]),
     teaches("learn_last_stone", "The Wall Fell. You Did Not", 7, 2, "last_stone", "Teaches The Last Stone Standing.", "ringing_ears")
   ]
 };
@@ -42752,7 +42890,7 @@ var RED_HARVEST = {
     talent("red_mist", "Red Mist", 5, 1, steps2(3, 3), (v) => `Whenever one of your wounds bleeds, there is a ${v}% chance that Savage Strike is ready at once.`, (v) => [proc({ on: "tick", of: ["deep_wound", "gutted", "open_vein"], chance: pc(v), everyMs: 1e3, then: [{ t: "cooldown", of: ["savage_strike"] }] })], "last_breath"),
     talent("waste_nothing", "Waste Nothing", 5, 2, steps2(1.5, 2), (v) => `Bring In the Harvest is ready ${v} sec sooner and costs nothing.`, (v) => [ability(["harvest"], { cooldownMs: -v * 1e3, cost: -1 })], "learn_harvest"),
     talent("heavy_hand", "Heavy Hand", 5, 3, steps2(6, 3), (v) => `Critical hits with Savage Strike, Gut and Put Down do ${v}% more.`, (v) => [ability(["savage_strike", "gut", "put_down"], { critDamage: pc(v) })]),
-    talent("nowhere_to_go", "Nowhere to Go", 6, 0, steps2(15, 2), (v) => `Gut doubles them over: the target walks ${v + 15}% slower for 6 sec.`, (_v, rank) => [{ t: "also", of: "gut", effects: [{ t: "aura", aura: "gut_wound", on: "target" }] }, ...rank > 1 ? [aura2(["gut_wound"], { speed: -0.15 })] : []]),
+    talent("nowhere_to_go", "Nowhere to Go", 6, 0, steps2(15, 2), (v) => `Gut doubles them over: the target walks ${v + 15}% slower for 6 sec.`, (_v, rank3) => [{ t: "also", of: "gut", effects: [{ t: "aura", aura: "gut_wound", on: "target" }] }, ...rank3 > 1 ? [aura2(["gut_wound"], { speed: -0.15 })] : []]),
     talent("butchers_bill", "The Butcher's Bill", 6, 2, steps2(4, 3), (v) => `Whatever you kill pays for it: ${v}% of your health back.`, (v) => [proc({ on: "kill", chance: 1, then: [{ t: "recover", share: pc(v) }] })]),
     talent("bad_blood", "Bad Blood", 6, 3, steps2(3, 2), (v) => `Gut bleeds ${v} sec longer.`, (v) => [aura2(["gutted"], { ms: v * 1e3 })]),
     teaches("learn_red_work", "Red to the Elbows", 7, 1, "red_work", "Teaches Red Work.", "red_mist")
@@ -43043,7 +43181,7 @@ var MAX_RANK = 10;
 var RANK_LEVELS = 5;
 var headStart = (a) => a.talent || taughtAt(a) <= RANK_LEVELS ? 0 : Math.floor(taughtAt(a) / RANK_LEVELS);
 var ranksOf = (a) => grows(a) ? MAX_RANK - headStart(a) : 1;
-var cost = (level2, rank) => rank === 1 ? 12 * level2 : Math.round(9 * level2 ** 1.75);
+var cost = (level2, rank3) => rank3 === 1 ? 12 * level2 : Math.round(9 * level2 ** 1.75);
 var auraGrows = (id) => {
   const a = AURAS[id];
   return a?.tick !== void 0 || a?.absorb !== void 0 || a?.pulse !== void 0;
@@ -43058,9 +43196,9 @@ function lessonsFor(c2) {
   const early = mine.filter((a) => grows(a) && taughtAt(a) <= RANK_LEVELS);
   for (const a of mine.filter(grows)) {
     const first = early.includes(a) ? early.indexOf(a) : taughtAt(a);
-    for (let rank = 2; rank <= ranksOf(a); rank++) {
-      const level2 = Math.min(MAX_LEVEL, RANK_LEVELS * (rank - 1) + first);
-      out3.push({ abil: a.id, rank, level: level2, cost: cost(level2, rank) });
+    for (let rank3 = 2; rank3 <= ranksOf(a); rank3++) {
+      const level2 = Math.min(MAX_LEVEL, RANK_LEVELS * (rank3 - 1) + first);
+      out3.push({ abil: a.id, rank: rank3, level: level2, cost: cost(level2, rank3) });
     }
   }
   return out3.sort((a, b2) => a.level - b2.level || a.rank - b2.rank);
@@ -43073,7 +43211,7 @@ var QUICK_AT = [[6, QUICK.potion], [7, QUICK.food]];
 
 // packages/shared/src/data/tales.ts
 var list12 = [];
-var SHARE2 = [1, 1, 1, 0.9, 0.75, 0.55, 0.48, 0.47, 0.45, 0.43, 0.43];
+var SHARE2 = [1, 1, 1, 0.9, 0.75, 0.66, 0.7, 0.7, 0.8, 0.68, 0.35];
 var valeWork = (level2) => (110 + 115 * level2) * SHARE2[Math.min(level2, SHARE2.length - 1)];
 function tale(id, level2, name, giver, r) {
   const w = r.weight ?? 1;
@@ -43103,8 +43241,8 @@ function tale(id, level2, name, giver, r) {
 tale("welcome", 1, "A New Name in the Ledger", "alda", {
   weight: 0.25,
   ender: "hobb",
-  text: "Put your name there, under the others. The ones with a line through them won't be needing theirs.\n\nThen go and see Sergeant Hobb. When you've learnt something, come back to me.",
-  calls: "Up by the fountain! He needs somebody with both boots!",
+  text: "Put your name there, under the others. The ones with a line through them won't be needing theirs.\n\nThen go and see Sergeant Hobb.",
+  calls: "Up by the fountain! He needs somebody with both boots!\n\nWhen you've learnt something, come back to me!",
   wait: "Hobb's just north of the fountain. If he's asleep on his feet, wake him gently.",
   done: "So Alda's still writing names. I'd begun to think we'd run out of ink before we ran out of trouble.",
   goals: [{ t: "talk", label: "Speak with Sergeant Hobb" }]
@@ -43116,7 +43254,7 @@ tale("lesson", 1, "Ask Somebody Who Knows", "hobb", {
   text: "The last three I sent out had courage. We found two of them.\n\nSo you'll see your trainer first.",
   calls: "Dame Ysolde, by the east road! Quillon has the tower! Tamsin's behind the inn!",
   wait: "Your trainer. I'd rather bury you later than tomorrow.",
-  done: "So Hobb's still sending them to me first. You know two things and do both of them badly, which is more than most bring.",
+  done: "You know two things and do both of them badly. That's more than most bring.",
   goals: [{ t: "talk", label: "Speak with your class trainer" }],
   pay: { lesson: true, goods: { potion: 2, bread: 4 } }
 });
@@ -43129,7 +43267,7 @@ drill(
   "The first one's free. That's a shield, and it isn't for hiding behind.\n\nShow me, on him. He's stuffed with straw and he's still won more than you have.",
   "Not so close to the rack! I've got to put that back!",
   "He's beside the weapon rack. He hasn't moved. He's very disciplined.",
-  "Better. You shut your eyes. Everybody does, the first time.\n\nTake a proper one. It was left here, and he won't be back for it.",
+  "You shut your eyes. Everybody does, the first time.\n\nTake a proper one. He won't be back for it.",
   "And keep the elbow in!"
 );
 drill(
@@ -43162,16 +43300,18 @@ tale("farm", 1, "Once Round: Goldmeadow", "alda", {
   text: "Everybody new walks the bounds: once round the vale, and at every door you ask who needs help. It's how we start heroes. The ones who started with a dragon are on another page.\n\nOdo first, at Goldmeadow.",
   calls: "Get them to sign! Some of them can!",
   wait: "West gate, first track on the left. And don't run it. My mother ran it, and she never could say afterwards where anything was.",
-  done: "Walking the bounds, are you? Just the one of you. No, I'm not complaining. Give me the book, I'll do my O.\n\nWatch where you step, they've opened half the field.",
+  done: "Walking the bounds, are you? Just the one of you. No, I'm not complaining.",
+  cheers: "There's my O!\n\nWatch where you step, they've opened half the field!",
   goals: [{ t: "talk", label: "Ask at Goldmeadow who needs help" }]
 });
 tale("boars", 2, "Rooting Out Trouble", "odo", {
   after: ["farm"],
   minLevel: 1,
-  text: "They were in the family plot first. My father, my brother, turned up like turnips.\n\nKill six of them, down in Sowhollow, where they sleep.",
+  text: "They were in the family plot first. My father, my brother, turned up like turnips.\n\nThey sleep down in Sowhollow.",
   calls: "Past the end of my track! They go home before it's light, like men coming off a shift!",
   wait: "Down the track, past the last fence, until you hear snoring. I sleep with the shovel now. I can hear them come by through the wall.",
-  done: "Quiet. Listen to that.\n\nTake this, it was my brother's, and I'd sooner see it on somebody breathing.",
+  done: "Take this, it was my brother's. I'd sooner see it on somebody breathing.",
+  cheers: "Quiet! Listen to that!",
   goals: [{ t: "kill", enemies: ["boar"], count: 6, label: "Briar Boars slain", area: "sowhollow" }],
   pay: { gear: { slot: "chest", ilvl: 2, rarity: "common" } }
 });
@@ -43192,7 +43332,7 @@ tale("hens", 1, "What the Fox Left", "pip", {
   text: "I was meant to watch the hens. Then something came under the door and I watched it.\n\nFour got out alive.",
   calls: "They're in the wheat! I don't go in the wheat any more!",
   wait: "They go sideways when you run at them. I would too.",
-  done: "All four. He was meant to watch them, was he? He's seven. I'd have watched it, too.\n\nTake this. It came up with the turnips. There was a hand on it.",
+  done: "He's seven. I'd have watched it, too.\n\nTake this. It came up with the turnips. There was a hand on it.",
   cheers: "That one's lost an eye! She'll still lay!",
   goals: [{ t: "use", thing: "lost_hen", count: 4, label: "Hens caught", area: "goldmeadow" }],
   pay: { gear: { slot: "ring", ilvl: 2, rarity: "common" } }
@@ -43200,22 +43340,22 @@ tale("hens", 1, "What the Fox Left", "pip", {
 tale("sacks", 3, "Sixteen Sacks", "marta", {
   minLevel: 2,
   after: ["seed"],
-  text: "Shut the door. I told the grey men twenty-four sacks. It was forty.\n\nThe other sixteen are in Sowhollow, under the brambles. Feel whether they've kept dry.",
+  text: "Shut the door. I told the grey men twenty-four sacks. It was forty.\n\nThe rest are in Sowhollow, under the brambles. Are they dry?",
   calls: "Not a word to Odo. He can't lie, it comes out of his ears.",
   wait: "Put your hand right in. If something in there breathes, that's not one of mine.",
-  done: "Dry. All five.\n\nThey hanged a man at Barrow Cross for nine. Sixteen sacks is forty people until June.",
-  cheers: "I count them when I can't sleep. Not the sacks.",
+  done: "Dry. They hanged a man at Barrow Cross for nine.",
+  cheers: "Sixteen sacks is forty people until June.\n\nI count them when I can't sleep. Not the sacks.",
   goals: [{ t: "use", thing: "buried_sack", count: 5, label: "Sacks found dry", area: "sowhollow" }],
   pay: { gear: { slot: "waist", ilvl: 3, rarity: "uncommon" } }
 });
 tale("wax", 3, "They Have Been at the Wax", "ambrose", {
   minLevel: 2,
   after: ["farm"],
-  text: "Lower, please.\n\nSomebody scraped out the wax and left the honey in a heap on the step, like washing. Small feet all round it, and a candle end.",
+  text: "Lower, please.\n\nSomebody took the wax, and left the honey on the step, like washing. Small feet all round it, and a candle end.",
   calls: "They're still about, in the long grass. Six lumps. Quietly.",
   wait: "It's yellow, and it smells of June. Theirs smells of something else. You'll know which is which.",
-  done: "Look. They're coming out to see. You can put your hand there, they won't mind it now.",
-  cheers: "My wife used to do the telling. Then I had to come out here and tell them about her.",
+  done: "Put your hand there. They won't mind it now.",
+  cheers: "Look, they're coming out to see!\n\nMy wife used to do the telling. Then I had to come out here and tell them about her.",
   goals: [{ t: "collect", from: ["burrowkin"], chance: 0.7, count: 5, label: "Lumps of beeswax", area: "hives" }],
   pay: { goods: { potion: 2, swift: 1 } }
 });
@@ -43224,22 +43364,22 @@ tale("bees", 3, "Once Round: The Orchard", "odo", {
   minLevel: 2,
   after: ["boars", "seed"],
   ender: "dilys",
-  text: "Dilys Cobb's next in the book. Apples, and five husbands, all of them under the trees.\n\nNothing's setting, she says, for want of bees. So go round by Ambrose Fell, and carry her some.",
+  text: "Dilys Cobb's next in the book. Apples, and five husbands, all of them under the trees.\n\nShe wants bees. Go round by Ambrose Fell, and carry her some.",
   calls: "Over the hill, behind the hollow! Say it's for Harold! He did like Harold!",
   wait: "They come in a basket with a cloth on. Walk, don't trot. They know a trot when they feel one.",
-  done: "Listen to that! Harold, you've got visitors.\n\nAnd you're walking the bounds, dear. There. I've signed for all six of us.",
+  done: "Harold, you've got visitors.\n\nThere, dear. I've signed for all six of us.",
   cheers: "He went up the hill to ask those grey people for his cart back. They gave him a receipt for it.",
-  goals: [{ t: "talk", who: "ambrose", label: "Ask Ambrose Fell for a swarm", says: "For Dilys? For Harold? Yes. I've signed your book. That's wax, and that's my thumb.\n\nTake the basket. The queen's in the middle. If it starts to sound like a kettle, stand still, and tell them something nice." }, { t: "talk", label: "Carry the basket to Dilys Cobb" }],
+  goals: [{ t: "talk", who: "ambrose", label: "Ask Ambrose Fell for a swarm", says: "For Dilys? For Harold? Yes. That's wax, and that's my thumb.\n\nTake the basket. If it starts to sound like a kettle, stand still, and tell them something nice." }, { t: "talk", label: "Carry the basket to Dilys Cobb" }],
   pay: { goods: { stew: 2 }, gear: { slot: "back", ilvl: 4, rarity: "common" } }
 });
 tale("windfalls", 3, "Windfalls", "dilys", {
   minLevel: 2,
   after: ["bees"],
-  text: "They've been at the windfalls, and they're drunk, dear. A drunk pig doesn't go round things. It's been through Edwin twice.\n\nSix of them. Edwin never could stand singing.",
+  text: "They've been at the windfalls, and they're drunk, dear. They've been through Edwin twice.\n\nEdwin never could stand singing.",
   calls: "They lean! Hit the side they're leaning on!",
   wait: "Up and down the rows. You'll hear them first. One of them's got a favourite.",
-  done: "Quiet. That's Edwin settled.\n\nHave his hat, dear. He's not wearing it. There's a tree in the way.",
-  cheers: "It suits you! It never suited Edwin!",
+  done: "Have his hat, dear. He's not wearing it. There's a tree in the way.",
+  cheers: "That's Edwin settled!\n\nIt suits you! It never suited Edwin!",
   goals: [{ t: "kill", enemies: ["boar"], count: 6, label: "Boars, none of them sober", area: "orchard" }],
   pay: { gear: { slot: "head", ilvl: 4, rarity: "uncommon" } }
 });
@@ -43248,33 +43388,32 @@ tale("half", 5, "Once Round: Half Way", "hesk", {
   weight: 0.8,
   after: ["nets", "lamps"],
   ender: "alda",
-  text: "That's my name, and hers is under it. Hers is bigger. That's this side of the vale done.\n\nTake the book home to Alda for a night. She likes to see who's still writing.",
+  text: "That's my name, and hers under it. Hers is bigger.\n\nTake it home to Alda. She likes to see who's still writing.",
   calls: "And tell Posy it's smoked! She'll say that she wanted fresh!",
   wait: "Back along the lake road, and in by the east gate. You've earned a chair.",
-  done: "Odo's O. Ambrose's thumb. Harold, Edwin, she's signed for all of them. And a cross.\n\nGood. That was the kind half. Sit down before I show you the other one.",
+  done: "Good. That was the kind half. Sit down before I show you the other one.",
+  cheers: "Odo's O! And that's Ambrose's thumb!",
   goals: [{ t: "talk", label: "Bring the book home to Alda" }],
   pay: { goods: { stew: 3 }, gear: { slot: "shoulders", ilvl: 6, rarity: "uncommon" } }
 });
 tale("assessor", 6, "A Man With a Table", "hobb", {
   after: ["half"],
-  text: "There's a man sits up by the north road with a table. It's got a cloth on it.\n\nAsk him what Larkwell owes. Be civil.",
+  text: "There's a man by the north road with a table. It's got a cloth on it.\n\nBe civil.",
   calls: "The last town that put one in a sack got another one the week after! And four hundred men!",
   wait: "Civil. Take your hat off, if you've got one. And count how many pens he has.",
-  done: `Deferred. He said "deferred".
-
-I've stood on that wall for four years waiting for them to come over it.`,
-  cheers: "They've been here the whole time. They've got a TABLE.",
-  goals: [{ t: "talk", who: "pym", label: "Ask the man at the table what Larkwell owes", says: "Larkwell. Two hundred and fourteen. One tenth of grain, rendered. One tenth of hands, deferred, you have been so very short of hands. It falls due in the spring.\n\nDo tell your sergeant. He is one of the hands." }, { t: "talk", label: "Tell Hobb what he said" }],
+  done: 'Deferred. He said "deferred".',
+  cheers: "I've stood on that wall for four years waiting for them to come over it.\n\nThey've been here the whole time. They've got a TABLE.",
+  goals: [{ t: "talk", who: "pym", label: "Ask the man at the table what Larkwell owes", says: "Larkwell. One tenth of grain, rendered. One tenth of hands, deferred until spring.\n\nDo tell your sergeant. He is one of the hands." }, { t: "talk", label: "Tell Hobb what he said" }],
   pay: { gear: { slot: "wrists", ilvl: 6, rarity: "uncommon" } }
 });
 tale("short", 6, "One Short", "hobb", {
   minLevel: 5,
   after: ["assessor"],
-  text: "They count themselves every evening, up at the Tithe Post, and nobody eats until it comes out right.\n\nSo make it come out wrong. Five of them, from the edge.",
+  text: "They count themselves every evening, up at the Tithe Post, and nobody eats until it comes out right.\n\nMake it come out wrong.",
   calls: "They'll be out there all night with a lantern! Starting again!",
   wait: "Up the north road, and west at the table. From the edge. There's always one who's gone behind a tree.",
-  done: "We could hear them from the wall. Somebody counting, then somebody shouting, then from the beginning. Till four in the morning.",
-  cheers: "The lads brought chairs.",
+  done: "We could hear them from the wall. Till four in the morning.",
+  cheers: "Counting, then shouting, then from the beginning!\n\nThe lads brought chairs.",
   goals: [{ t: "kill", enemies: ["levyman", "levy_bow"], count: 5, label: "Gone missing from the count", area: "tithepost" }],
   pay: { goods: { might: 1, stew: 3 } }
 });
@@ -43282,13 +43421,11 @@ tale("crossed_out", 4, "Three Bowls", "bet", {
   weight: 0.7,
   minLevel: 3,
   ender: "alda",
-  text: "All right, you saw three bowls. The grey ones take anybody over fifteen, and Ned's sixteen in May.\n\nThere's a woman in Larkwell who writes down who's dead.",
+  text: "You saw three bowls. The grey ones take anybody over fifteen. Ned's sixteen in May.\n\nThere's a woman in Larkwell who writes down who's dead.",
   calls: "Edmund Ashlock. Get her to put a line through it.",
   wait: "She'll not like it. Ask her anyway. If she says no, ask her how old hers were.",
-  done: `Say that again, and shut the door first.
-
-Edmund. Ashlock. There. "Of a fever." You couldn't tell it from the others, could you?`,
-  cheers: "I don't care for how easy it was.",
+  done: 'Shut the door first.\n\nEdmund. Ashlock. There. "Of a fever."',
+  cheers: "You couldn't tell it from the others, could you?\n\nI don't care for how easy it was.",
   goals: [{ t: "talk", label: "Ask the Reeve to tell a lie" }]
 });
 tale("roll", 7, "A Line in Their Book", "alda", {
@@ -43296,11 +43433,11 @@ tale("roll", 7, "A Line in Their Book", "alda", {
   after: ["crossed_out", "assessor"],
   text: `He's dead in my book. He's still alive in theirs.
 
-They keep a roll up at the Tithe Post, in the big tent. One line through Edmund Ashlock, and "fever".`,
-  calls: "And blow on it! There'll be people in the way who aren't clerks!",
+One line through him, and "fever".`,
+  calls: "It's in the big tent! And blow on it!\n\nThere'll be people in the way who aren't clerks!",
   wait: "Don't bring the book away with you. If the book goes, they'll come and count again.",
-  done: "And you blew on it? Good.\n\nWas I in there? No, don't tell me. Only whether it was a high number or a low one.",
-  cheers: "I'll send Bet Ashlock a loaf. No note.",
+  done: "Was I in there? No, don't tell me.",
+  cheers: "Only whether it was a high number or a low one!\n\nI'll send Bet Ashlock a loaf. No note.",
   goals: [{ t: "use", thing: "tithe_roll", count: 1, label: "One line put through it", area: "tithepost" }, { t: "kill", enemies: ["levyman", "levy_bow"], count: 6, label: "Levymen out of the way", area: "tithepost" }],
   pay: { gear: { slot: "chest", ilvl: 7, rarity: "uncommon" } }
 });
@@ -43310,40 +43447,42 @@ tale("trapper", 4, "Once Round: The Southwood", "dilys", {
   minLevel: 2,
   after: ["bees", "windfalls"],
   ender: "jory",
-  text: "Jory Wick's next, dear. He comes by every fourth day for his cider, and it's been nine. He's missed two weddings, but he's never missed his cider.\n\nTake him a jug, and the book.",
+  text: "Jory Wick's next, dear. He's missed two weddings, but he's never missed his cider, and it's been nine days.\n\nTake him a jug, and the book.",
   calls: "Along the cart track, and into the trees! If you don't find him, drink it yourself!",
   wait: "East along the track, into the wood. Look for his smoke. No smoke, then look for him.",
-  done: "Nine days, and it's Dilys who sends somebody. No, I'm alive. I've got a fire, and my back to a wall.\n\nWhere do I sign? That's blood. It'll dry.",
+  done: "Nine days, and it's Dilys who sends somebody.\n\nWhere do I sign? That's blood. It'll dry.",
+  cheers: "No, I'm alive! I've got a fire, and my back to a wall!",
   goals: [{ t: "talk", label: "Find Jory Wick in the Southwood" }]
 });
 tale("wolves", 6, "Carts Stop Here", "hobb", {
   after: ["half"],
   weight: 1.2,
-  text: "The wolves have the north road, because that's where the carts stop.\n\nBut there's one wagon they won't go near, and nor will my lads. Clear a few off, and have a look.",
+  text: "There's one wagon on the north road the wolves won't go near, and nor will my lads.\n\nGo and have a look.",
   calls: "Pull one and its friends come with it! Choose which one you wake!",
   wait: "North gate, and on, until the wagon with its load all over the road. Don't ask my lads. They go red.",
   done: "So that's what it was. My lads said it was a ghost. Then they said it was a big one.",
   goals: [
     { t: "kill", enemies: ["road_wolf"], count: 4, label: "Road Wolves slain", area: "crossways" },
-    { t: "talk", who: "dog", stage: 1, label: "See what is at the wagon", says: "There's a carter in the coat. Nine days, by the look of him, and not a wolf has been near.\n\nShe looks at you, and at the stones by the road, and at you." },
+    { t: "talk", who: "dog", stage: 1, label: "See what is at the wagon", says: "There's a carter in the coat. Nine days, by the look of him.\n\nShe looks at you, and at the stones by the road." },
     { t: "defend", thing: "carters_coat", stage: 2, waves: [["road_wolf"], ["road_wolf", "road_wolf"]], level: 6, label: "Lay stones over the carter", area: "crossways" },
-    { t: "talk", who: "dog", stage: 3, or: "dog", mark: "home", label: "Take her home to Larkwell", say: "Come on, then. There's a sergeant who could do with you.", says: "She goes round the stones once. Then she looks at you, as if it was you who'd been keeping everybody waiting." },
-    { t: "talk", who: "dog", stage: 3, or: "dog", mark: "stays", label: "Leave her on her road", say: "Leave her your supper. It's her road.", says: "She eats it with one eye on the bend. Then she lies down again, on the side where the carts come from." },
+    { t: "talk", who: "dog", stage: 3, or: "dog", mark: "home", label: "Take her home to Larkwell", say: "Come on, then. There's a sergeant who could do with you.", says: "She goes round the stones once. Then she looks at you, as if you'd been keeping everybody waiting." },
+    { t: "talk", who: "dog", stage: 3, or: "dog", mark: "stays", label: "Leave her on her road", say: "Leave her your supper. It's her road.", says: "She eats it with one eye on the bend, and lies down again where the carts come from." },
     { t: "escort", who: "dog", to: "larkwell", stage: 4, given: "home", waves: [["road_wolf", "road_wolf"]], level: 6, label: "Walk her to Larkwell", says: "Wuff." }
   ],
   ends: {
-    home: { done: "Sit.\n\nShe's sat. That's better than I get from the lads. Nine days, did you say? Then that's her number.", cheers: "What does she EAT?" },
-    stays: { done: "You were right. That road's had nobody on it all year who wasn't leaving.\n\nI'll send a bone up with the watch.", cheers: "She's the only post I've got that never asked to be relieved!" }
+    home: { done: "Sit.\n\nShe's sat. That's better than I get from the lads.", cheers: "Nine days, did you say? Then that's her number.\n\nWhat does she EAT?" },
+    stays: { done: "That road's had nobody on it all year who wasn't leaving.", cheers: "I'll send a bone up with the watch!\n\nShe's the only post I've got that never asked to be relieved!" }
   },
   pay: { gear: { slot: "weapon", ilvl: 7, rarity: "uncommon" } }
 });
 tale("snares", 4, "What the Snares Caught", "jory", {
   after: ["trapper"],
   minLevel: 3,
-  text: "Six of my snares have gone off with nothing in them. No fur, no blood. Something's been springing them with a stick, to see how they work.",
+  text: "Six of my snares have gone off with nothing in them. Something's been springing them with a stick, to see how they work.",
   calls: "Press until it clicks! If it doesn't click, let go!",
   wait: "Until it clicks. You'll know the other sound when you hear it.",
-  done: "All six, and you can still count them on your own hands. Eat, there's trout. I haven't had the stomach.",
+  done: "All six, and you can still count them on your own hands.",
+  cheers: "Eat, there's trout! I haven't had the stomach!",
   goals: [{ t: "use", thing: "wolf_snare", count: 6, label: "Snares reset", area: "southwood" }],
   pay: { goods: { trout: 4 }, gear: { slot: "back", ilvl: 5, rarity: "uncommon" } }
 });
@@ -43354,8 +43493,8 @@ tale("pelts", 4, "Measured Twice", "jory", {
   text: "Greta Ashhand wants wolf. Six hides, and the necks whole. I asked who it was for, and she went on measuring something very small.",
   calls: "Mind the neck when you cut! It's the only piece that turns a blade!",
   wait: "Six necks, with wolf on them. Then take them in to Greta, by the anvil.",
-  done: "From Jory? So he's alive. Good. I'm making them small. That's what you were going to ask. The big ones have all got something by now.",
-  cheers: "That one's worn a collar, poor thing.",
+  done: "I'm making them small. The big ones have all got something by now.",
+  cheers: "So he's alive, is he? Good!\n\nThat one's worn a collar, poor thing.",
   goals: [{ t: "collect", from: ["wolf"], chance: 0.6, count: 6, label: "Wolf hides", area: "southwood" }],
   pay: { gear: { slot: "chest", ilvl: 5, rarity: "uncommon" } }
 });
@@ -43366,7 +43505,8 @@ tale("greymaw", 5, "The One That Taught Them", "jory", {
   text: "I saw him by the old oaks. He looked at the snare, he looked at me, and he put his paw down next to it, very carefully.",
   calls: "He leaps! Where the ground goes red, don't be!",
   wait: "South-east, as deep as it goes. He'll have heard you by the first oak.",
-  done: "So he bled like the others. I'd wondered. Wear this and walk slowly past the trees, let them get a good look.",
+  done: "So he bled like the others. I'd wondered.",
+  cheers: "Walk slowly past the trees in that! Let them get a good look!",
   goals: [{ t: "kill", enemies: ["greymaw"], count: 1, label: "Greymaw slain", area: "southwood" }],
   pay: { gear: { slot: "legs", ilvl: 6, rarity: "uncommon" } }
 });
@@ -43375,37 +43515,38 @@ tale("lake", 4, "Once Round: Stillmere", "jory", {
   weight: 0.6,
   after: ["snares"],
   ender: "hesk",
-  text: "Old Hesk is next, down at the lake. He's two carts late with the fish, and he's never late. He's only rude.\n\nGo by the Smoulder. There's smoke in there that keeps low, and I'd like to know whose.",
-  calls: "East through the trees! Follow your nose!",
+  text: "Old Hesk's next, at the lake. He's two carts late with the fish.\n\nGo by the Smoulder, and see whose smoke that is.",
+  calls: "East through the trees! Follow your nose!\n\nHe's never late! He's only rude!",
   wait: "East of here for the smoke. Then out to the road, and down to the water. Look at it from a distance first.",
-  done: "The bounds? I walked them. You could see the bottom of the lake, that year.\n\nI've not had a line in since they took my nephew off the end of the dock. Boglings.",
-  goals: [{ t: "talk", who: "bet", label: "See whose smoke it is", says: "That's far enough. A book? It doesn't go to the grey ones?\n\nThen I'll put a cross. I can write. I'd only sooner nobody knew it." }, { t: "talk", label: "Find Old Hesk at Stillmere" }]
+  done: "I've not had a line in since they took my nephew off the dock. Boglings.",
+  cheers: "You could see the bottom, the year I walked the bounds!",
+  goals: [{ t: "talk", who: "bet", label: "See whose smoke it is", says: "That's far enough. It doesn't go to the grey ones?\n\nThen I'll put a cross. I can write. I'd sooner nobody knew it." }, { t: "talk", label: "Find Old Hesk at Stillmere" }]
 });
 tale("boglings", 5, "What the Lake Dragged In", "moll", {
   after: ["across"],
-  text: "They sit along here in rows, looking over at his side, the way people wait in church. I can't so much as mend a rope.\n\nPut eight of them back in it.",
+  text: "They sit along here in rows, looking over at his side, the way people wait in church.",
   calls: "They jump! Don't stand where you stood!",
   wait: "All along here. If you hear laughing, that's them, or it's me.",
-  done: "There's the shore again. Nothing grows where they've been sitting. Take the fish, he sent far too much of it.",
+  done: "There's the shore again. Take the fish, he sent far too much of it.",
   goals: [{ t: "kill", enemies: ["bogling", "bogling_caller"], count: 8, label: "Boglings slain", area: "farshore" }],
   pay: { goods: { trout: 6 }, gear: { slot: "waist", ilvl: 6, rarity: "uncommon" } }
 });
 tale("nets", 5, "Cut Loose", "hesk", {
   after: ["lake"],
-  text: "Four nets, gone over to the far side. My nephew was hauling them in when he went under, and I'd like to know he's not still in one.",
+  text: "Four nets, gone over to the far side. My nephew went under with them, and I'd like to know he's not still in one.",
   calls: "Wade out. It's not deep. That's what I told him.",
   wait: "Look for the floats. If one's heavy, look before you lift it.",
   done: "It was here before you were. It came up by the dock, and put down a boot, and went and sat at the end.",
   goals: [
     { t: "use", thing: "fishing_net", count: 3, label: "Nets hauled in", area: "farshore" },
-    { t: "talk", who: "boot", stage: 1, label: "Look into the heavy one", says: "It isn't him. It's one of them, a small one, holding on to a boot with both arms.\n\nIt looks at your knife, and then it shuts its eyes." },
+    { t: "talk", who: "boot", stage: 1, label: "Look into the heavy one", says: "It's one of them, a small one, holding on to a boot with both arms.\n\nIt looks at your knife, and shuts its eyes." },
     { t: "talk", who: "boot", stage: 2, or: "boot", mark: "loose", label: "Cut it loose", say: "Hold still. This is the sharp side.", says: "There are others coming along the shore. They can see the knife. They can't see what it's for." },
     { t: "talk", who: "boot", stage: 2, or: "boot", mark: "sack", label: "Take it to Hesk as it is", say: "Hesk will want to see you.", says: "It doesn't struggle. It only moves the boot round to the side where you aren't." },
     { t: "defend", thing: "heavy_net", stage: 3, given: "loose", waves: [["bogling"], ["bogling_caller"], ["bogling"]], level: 5, label: "Cut him out, whoever comes", area: "farshore" }
   ],
   ends: {
-    loose: { done: "It came up by the dock, and put down a boot, and went and sat at the end.\n\nI greased that boot. So somebody was with him. I'd only ever thought of him down there by himself.", cheers: "It's picked up a net! Not like THAT! Give it here!" },
-    sack: { done: "I've had a knife by the door for one of these, since the day.\n\nAnd it's got his boot, and it won't give it up. Well. Hold that edge. We'll do it slowly.", cheers: "There. Off you go! Keep it! It never fitted him anyway." }
+    loose: { done: "It put down a boot by the dock. I greased that boot. So somebody was with him.", cheers: "I'd only ever thought of him down there by himself.\n\nIt's picked up a net! Not like THAT! Give it here!" },
+    sack: { done: "It won't give up his boot. Well. Hold that edge. We'll do it slowly.", cheers: "I've had a knife by the door for one of these.\n\nOff you go! Keep it! It never fitted him anyway." }
   },
   pay: { gear: { slot: "neck", ilvl: 6, rarity: "uncommon" } }
 });
@@ -43413,21 +43554,21 @@ tale("across", 5, "It Washed Up", "hesk", {
   weight: 0.7,
   after: ["lake"],
   ender: "moll",
-  text: "There's a woman on the far side. She had the ferry, and she got out on the wrong bank.\n\nGive her this. It's smoked eel, and dry socks.",
+  text: "There's a woman stuck on the far side. She had the ferry.\n\nGive her this. Smoked eel, and dry socks.",
   calls: "Don't say it's from me! Say it washed up!",
   wait: "South about, past the reeds, and keep the water on your left. If she asks how I look, say well. Say busy.",
-  done: "Washed up, did it? With the socks rolled in a pair?\n\nThirty years I've been married to that man.",
-  cheers: "He's got thin. Tell him the eel was dry.",
+  done: "Washed up, did it? With the socks rolled in a pair?",
+  cheers: "Thirty years I've been married to that man.\n\nHe's got thin. Tell him the eel was dry.",
   goals: [{ t: "talk", label: "Find somebody on the Far Shore" }]
 });
 tale("lamps", 5, "For the Boats", "moll", {
   minLevel: 4,
   after: ["across"],
   ender: "hesk",
-  text: "There were seven lamps round this water. The boglings won't have a light, it shows them what they look like.\n\nLight me five of them. It's for the boats.",
+  text: "The boglings won't have a light, it shows them what they look like.\n\nLight me five. It's for the boats.",
   calls: "I know there aren't any boats!",
   wait: "It's for the boats.",
-  done: `I saw. One, and then the next one, all along the shore. She's put hers out, look, and lit it again. That's "goodnight".`,
+  done: `She's put hers out, look, and lit it again. That's "goodnight".`,
   cheers: "We never settled on that. She just started doing it.",
   goals: [{ t: "use", thing: "shore_lamp", count: 5, label: "Lamps lit round the water", area: "stillmere" }],
   pay: { goods: { trout: 5, bark: 1 } }
@@ -43435,11 +43576,11 @@ tale("lamps", 5, "For the Boats", "moll", {
 tale("well", 5, "Lake in the Well", "hesk", {
   after: ["nets"],
   ender: "posy",
-  text: "Posy's sent me a jug. Taste that. No, spit it out, I should have said.\n\nThat's this lake, in Larkwell's well. Five fewer of the ones who talk to water would be a start.",
+  text: "Taste that. No, spit it out, I should have said.\n\nThat's Larkwell's well. It's the ones who talk to water.",
   calls: "On Tuesday there was a frog in the butter!",
   wait: "All along this bank, the ones with the sticks. If your boots fill up from the inside, you're close. Then tell Posy.",
-  done: "It's coming up clear. You can hear the bucket land. They let me down that on a rope when I was eight, to fetch the cat.",
-  cheers: "I never did get her!",
+  done: "It's coming up clear.",
+  cheers: "They let me down that on a rope when I was eight, to fetch the cat!\n\nI never did get her!",
   goals: [{ t: "kill", enemies: ["bogling_caller"], count: 5, label: "Tidecallers silenced", area: "stillmere" }],
   pay: { goods: { stew: 4, potion: 2 }, gear: { slot: "hands", ilvl: 6, rarity: "uncommon" } }
 });
@@ -43447,11 +43588,11 @@ tale("mudwallow", 6, "Drinker of the Lake", "hesk", {
   weight: 1.5,
   hard: true,
   after: ["nets", "lamps"],
-  text: "I'll tell you what they're waiting for. North shore, the size of a barn. Every night they walk something out to him, and it's still kicking.",
+  text: "They're waiting for him. North shore, the size of a barn. Every night they walk something out to him, still kicking.",
   calls: "When he fills his cheeks, get out from in front of him!",
   wait: "North shore. You'll hear the breathing before you see the eyes.",
-  done: "Then he's dead, and so's the story my grandfather told. This came out with the rest, and it's too good to put back.",
-  cheers: "Don't ask me what else was in him.",
+  done: "This came out with the rest. It's too good to put back.",
+  cheers: "So that's the end of my grandfather's story!\n\nDon't ask me what else was in him.",
   goals: [{ t: "kill", enemies: ["mudwallow"], count: 1, label: "Old Mudwallow slain", area: "stillmere" }],
   pay: { gear: { slot: "weapon", ilvl: 7, rarity: "uncommon" } }
 });
@@ -43460,38 +43601,41 @@ tale("quarry", 7, "Once Round: The Candlepit", "borin", {
   weight: 0.8,
   after: ["half", "wolves", "assessor"],
   ender: "dunn",
-  text: "NO COPPER. NO TIN. When I'm out of door hinges we'll be throwing the doors.\n\nForty men went down the Candlepit for me a month ago. Alda says it's the next page anyhow.",
+  text: "NO COPPER. NO TIN. When I'm out of door hinges we'll be throwing the doors.\n\nForty men went down the Candlepit for me.",
   calls: "FIND FOREMAN DUNN! ASK HIM WHERE MY MEN ARE!",
   wait: "WEST GATE. STAY ON THE ROAD. If you're falling, you've found it.",
-  done: "He'll have to shout louder than that. One morning there were candles burning in tunnels we hadn't dug, and by evening I had eleven.\n\nPut the book there. That's stone dust, it won't blot.",
+  done: "He'll have to shout louder. There's eleven of us.\n\nThat's stone dust. It won't blot.",
+  cheers: "One morning there were candles in tunnels we hadn't dug!",
   goals: [{ t: "talk", label: "Find Foreman Dunn at the Candlepit" }]
 });
 tale("burrowkin", 7, "Candles in the Dark", "dunn", {
   after: ["quarry"],
-  text: "Burrowkin. They come up to your knee, and there's always one more than you counted. The candles are tallow. I didn't ask what kind.\n\nPut out ten.",
+  text: "Burrowkin. Up to your knee, and always one more than you counted. Their candles are tallow. I didn't ask what kind.",
   calls: "The ones with kegs first, if you like your face!",
   wait: "Down the ramp. You'll smell it. It smells like cooking.",
-  done: "Ten fewer lights. I count them from the edge every night, one for each of mine. Take this, its owner's one of the ones I stopped looking for.",
+  done: "Ten fewer lights. I count them every night, one for each of mine.",
+  cheers: "I've stopped looking for whoever that belonged to.",
   goals: [{ t: "kill", enemies: ["burrowkin", "fusetosser"], count: 10, label: "Burrowkin slain", area: "candlepit" }],
   pay: { gear: { slot: "feet", ilvl: 7, rarity: "uncommon" } }
 });
 tale("powder", 7, "A Short Fuse", "dunn", {
   after: ["quarry"],
-  text: "They've got our powder. Six kegs of it under the town road, with a hundred candles burning round them.\n\nTake my flask and soak the lot.",
+  text: "They've got our powder. Six kegs, and a hundred candles burning round them.\n\nTake my flask and soak the lot.",
   calls: "Then I'll have only the other things to lie awake over!",
   wait: "Water on the powder. Slowly, and nowhere near a flame.",
-  done: "All six? And you're still the right number of pieces. I think I'll just sit here a while.",
+  done: "And you're still the right number of pieces.",
+  cheers: "I think I'll just sit here a while!",
   goals: [{ t: "use", thing: "powder_keg", count: 6, label: "Kegs soaked", area: "candlepit" }],
   pay: { goods: { potion: 3 }, gear: { slot: "wrists", ilvl: 7, rarity: "uncommon" } }
 });
 tale("wicks", 7, "What They Burn", "dunn", {
   after: ["burrowkin"],
   ender: "elsbeth",
-  text: "I took one of their candles to bits. The wick's spider silk, and the Webwood's a long way on short legs.\n\nFive hanks. Elsbeth could tell whether it's been cut, or whether it's been given.",
+  text: "The wicks are spider silk, and the Webwood's a long way on short legs.\n\nAsk Elsbeth. Has it been cut, or given?",
   calls: "Don't pull it off them! She'll want the ends!",
   wait: "North up the track until the birds stop. Don't pull it off them. Unwind it. Then show Elsbeth the ends.",
-  done: "That's not been cut. That's been tied off. So they know each other, his lot and mine. Like a butcher and a baker.",
-  cheers: "I'd thought it was bad luck, that's all.",
+  done: "That's not been cut. So they know each other, his lot and mine.",
+  cheers: "Like a butcher and a baker.\n\nI'd thought it was bad luck, that's all.",
   goals: [{ t: "collect", from: ["spinner"], chance: 0.55, count: 5, label: "Hanks of silk", area: "webwood" }],
   pay: { gear: { slot: "neck", ilvl: 8, rarity: "uncommon" } }
 });
@@ -43499,20 +43643,21 @@ tale("tallowick", 7, "Lord of Candles", "dunn", {
   weight: 1.6,
   hard: true,
   after: ["burrowkin", "powder"],
-  text: "They crowned one. Tallowick. He wears the candles on his head, lit, the wax run down over his eyes so long ago that he's stopped needing them.",
+  text: "They've crowned one. Tallowick. Candles on his head, lit, and the wax down over his eyes. He's stopped needing them.",
   calls: "If one of my lads calls from behind him, it isn't one of my lads!",
   wait: "At the back of the pit, on top of everything they've taken. It's a tall heap.",
-  done: "I saw the light go out from up here. There's eleven names I can tell Borin, and twenty-nine I have to go and tell their wives.",
+  done: "I saw the light go out. That's eleven names for Borin.",
+  cheers: "And twenty-nine I have to go and tell their wives.",
   goals: [{ t: "kill", enemies: ["tallowick"], count: 1, label: "Tallowick slain", area: "candlepit" }],
   pay: { gear: { slot: "weapon", ilvl: 8, rarity: "rare" } }
 });
-tale("moonpetal", 7, "Moonpetal", "elsbeth", {
+tale("moonpetal", 8, "Moonpetal", "elsbeth", {
   after: ["warden"],
   ender: "wren",
-  text: "Sister Wren's got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight, and it only grows under this lot.\n\nEight open ones. Take them in to her.",
+  text: "Sister Wren's got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight.",
   calls: "Look up while you're picking!",
   wait: "White, with a blue heart. If it moves, it's not the flower.",
-  done: "Eight. That's two arms, a leg, and a boy who might see spring. Keep the first of it.",
+  done: "Eight. That's two arms, a leg, and a boy who might see spring.",
   cheers: "You'll be on my floor soon enough, going on like this.",
   goals: [{ t: "use", thing: "moonpetal", count: 8, label: "Moonpetals gathered", area: "webwood" }],
   pay: { goods: { potion: 4, bark: 1 } }
@@ -43522,10 +43667,11 @@ tale("warden", 7, "Once Round: The Webwood", "dunn", {
   weight: 0.8,
   after: ["burrowkin", "powder"],
   ender: "elsbeth",
-  text: "Elsbeth's next, up at the wood. She used to send a bird over of a morning, to say she was awake. The last one had a thread round its foot. I broke my pliers on it.",
+  text: "Elsbeth's next, up at the wood. Her last bird had a thread round its foot. I broke my pliers on it.",
   calls: "Up the quarry track! See how much of her is left!",
   wait: "North, up the track, until the birds stop.",
-  done: "I wrote. I wrote six times. That's how many birds I had.\n\nGive me the book. Now keep low, and look at what they've done to my wood.",
+  done: "There, signed. I wrote six times. That's how many birds I had.",
+  cheers: "Keep low, and look at what they've done to my wood!",
   goals: [{ t: "talk", label: "Find Warden Elsbeth at the Webwood" }]
 });
 tale("birds", 7, "Once Round: Six Letters", "elsbeth", {
@@ -43533,20 +43679,20 @@ tale("birds", 7, "Once Round: Six Letters", "elsbeth", {
   weight: 1.3,
   after: ["warden", "spinners"],
   ender: "alda",
-  text: "Six letters I sent to Alda, and the thread brought every one of them down, somewhere between here and her window.\n\nShe'll want her post. And she'll want to see how full the book is.",
+  text: "Six letters I sent to Alda, and the thread brought down every one.\n\nShe'll want her post.",
   calls: "Six white bundles! Mind the ink, he cried on one! He's a pigeon, I don't know what about!",
   wait: "South-east, as a bird would go. Look for white where there shouldn't be any.",
-  done: `"Alda, something's hung a deer up." This one's only got my name on it. And the last. "Don't send anybody who's afraid of heights."`,
+  done: `"Alda, something's hung a deer up." "Don't send anybody who's afraid of heights."`,
   cheers: `She crossed it out. She put, "Don't send anybody." And it never got here. So I did.`,
   goals: [{ t: "use", thing: "fallen_bird", count: 6, label: "Letters found on the way to Larkwell", area: "crossways" }],
   pay: { gear: { slot: "ring", ilvl: 8, rarity: "uncommon" } }
 });
-tale("spinners", 7, "Eight Legs Too Many", "elsbeth", {
+tale("spinners", 8, "Eight Legs Too Many", "elsbeth", {
   after: ["warden"],
-  text: "Twenty years I've kept this wood and I know every spider in it. I don't know these. They hung my forester up alive.\n\nKill ten.",
+  text: "I know every spider in this wood. I don't know these. They hung my forester up alive.",
   calls: "They spit to slow you! Break the spit, and they have to come to you!",
   wait: "Don't run in a straight line. The straight lines are theirs.",
-  done: "I found the others while you were busy. I cut them down, all of them. Have this, it was on a peg in his hut.",
+  done: "I've cut the others down. This was on a peg in his hut.",
   goals: [{ t: "kill", enemies: ["spinner"], count: 10, label: "Webwood Spinners slain", area: "webwood" }],
   pay: { gear: { slot: "hands", ilvl: 8, rarity: "uncommon" } }
 });
@@ -43554,10 +43700,10 @@ tale("silkmother", 8, "Heart of the Webwood", "elsbeth", {
   weight: 1.7,
   hard: true,
   after: ["spinners"],
-  text: "So many of them need a mother. I crept near enough to hear her. She was humming. It was a tune my forester used to hum.",
+  text: "So many of them need a mother. I've heard her. She hums. It's a tune my forester used to hum.",
   calls: "The hollow in the south-west! When she's hurt her young come out of the walls!",
   wait: "She already knows where you are. She's been plucking the threads since you came up the track.",
-  done: "It's stopped. I'd got so used to the humming I only noticed when it stopped. This was my mother's.",
+  done: "It's stopped. I only noticed the humming when it stopped. This was my mother's.",
   goals: [{ t: "kill", enemies: ["silkmother"], count: 1, label: "The Silkmother slain", area: "webwood" }],
   pay: { gear: { slot: "trinket", ilvl: 9, rarity: "rare" } }
 });
@@ -43566,71 +43712,69 @@ tale("north", 8, "Once Round: Northwatch", "hobb", {
   weight: 1,
   after: ["birds"],
   ender: "vane",
-  text: "Northwatch is the next page, and after that they get thin. My corporal's got two dozen men. It was three dozen in autumn.\n\nI'm sending him the best I have, which is a letter and you.",
+  text: "My corporal had three dozen men in autumn. It's two dozen now.\n\nI'm sending him the best I have, which is a letter and you.",
   calls: "Until somebody puts a spear to your throat! Then say my name!",
   wait: "North gate, straight on. Don't stop for the wolves, and don't stop for anyone who's lying in the road.",
-  done: "Reinforcements! With a letter saying there are no reinforcements. And a book for me to sign.\n\nHobb always did hate waste.",
-  cheers: "Step over him. He'll be moved when the ground's soft enough.",
+  done: "Reinforcements! With a letter saying there are no reinforcements.",
+  cheers: "Hobb always did hate waste!\n\nStep over him. He'll be moved when the ground's soft enough.",
   goals: [{ t: "talk", label: "Report to Corporal Vane at Northwatch" }],
   pay: { goods: { stew: 3 } }
 });
 tale("sashes", 8, "Red Sashes", "vane", {
   after: ["north"],
-  text: "They were ours once. One of them's still got my shirt on. I was buried in it, they thought.\n\nThin them out. And if you meet my shirt, don't put a hole in it.",
+  text: "They were ours once. They buried me, and one of them kept my shirt.\n\nThin them out. Don't put a hole in the shirt.",
   calls: "When an archer draws a line on the ground, step off the line!",
   wait: "East of here, round the broken tower. If a patrol waves at you, it isn't mine.",
   done: "No carts burning this morning. The lads noticed.",
   goals: [
     { t: "kill", enemies: ["cutthroat", "poacher"], count: 4, label: "Redsash bandits slain", area: "redsash" },
-    { t: "talk", who: "shirt", stage: 1, label: "Find the man in the shirt", says: "I've got my hands up! I'm the one who dug him out. I only had it off him because it was wet, and then there was never a good moment.\n\nThere's more of us who'd go back." },
+    { t: "talk", who: "shirt", stage: 1, label: "Find the man in the shirt", says: "I dug him out! I only took it because it was wet, and then there was never a good moment.\n\nThere's more of us who'd go back." },
     { t: "talk", who: "shirt", stage: 2, or: "shirt", mark: "in", label: "Send them home", say: "Give me the shirt. I'll show it to them.", says: "They won't listen until they're on their knees. Then hold it up.\n\nAnd say there's stew. Is there stew?" },
     { t: "talk", who: "shirt", stage: 2, or: "shirt", mark: "out", label: "Send him home, and finish it", say: "You go home. The others have burnt too many carts.", says: "They have. I held the horses.\n\nI'll take it back to him. I'll iron it first." },
     { t: "useOn", stage: 3, given: "in", tool: "Vane's Shirt", doing: "Holding up the shirt", enemies: ["cutthroat", "poacher"], when: "weak", count: 4, label: "Shown the shirt", area: "redsash", leaves: { to: "vane", says: ["Is that HIS?", "Is there really stew?", "I never liked the sash.", "He's ALIVE?", "Which way's home from here?"] } },
     { t: "kill", stage: 3, given: "out", enemies: ["cutthroat", "poacher"], count: 6, label: "Redsash bandits slain", area: "redsash" }
   ],
   ends: {
-    in: { done: "Four of them, up the road in a row. They asked if it was true about the stew.\n\nMy lads didn't say a word. Then one of them moved up on the bench.", cheers: "I let him keep the shirt! It's a terrible shirt!" },
-    out: { done: `No carts burning this morning.
-
-He came in by himself, with my shirt over his arm. I said, "Where's the rest of you?" and he did up all the buttons.`, cheers: "He did it with a hot stone! There isn't a crease in it!" }
+    in: { done: "Four of them. Nobody said a word. Then one of my lads moved up on the bench.", cheers: "They asked if it was true about the stew!\n\nI let him keep the shirt! It's a terrible shirt!" },
+    out: { done: `He brought my shirt. I said, "Where's the rest of you?" and he did up all the buttons.`, cheers: "He did it with a hot stone! There isn't a crease in it!" }
   },
   pay: { gear: { slot: "weapon", ilvl: 9, rarity: "uncommon" } }
 });
-tale("signal", 8, "One Puff for a Man", "vane", {
+tale("signal", 9, "One Puff for a Man", "vane", {
   weight: 1.3,
   after: ["sashes"],
-  text: "See that smoke? East, over the lake. One puff when one of mine goes out for wood, and two for two. That's eleven I've buried.\n\nGo and see who's so good at it.",
+  text: "See that smoke? One puff for one of mine, two for two. I've buried eleven.\n\nGo and see who's so good at it.",
   calls: "And mind the big fellow with the lantern! He's counted you already!",
   wait: "Don't creep. They had you before you were out of the gate.",
   done: "It's been out since noon. I sent six for water, in a row, whistling.",
   goals: [
-    { t: "talk", who: "nat", label: "Find whoever makes the smoke", says: "Look at that one. Round as a plate! Thirty years I did chimneys, and nobody ever looked up.\n\nOne for a man, two for two. I never asked what for. What IS it for?" },
-    { t: "talk", who: "nat", stage: 1, or: "nat", mark: "out", label: "Tell him, and put it out", say: "It's for shooting them. Eleven, so far.", says: "I did eleven. They were good ones, too.\n\nKick it out. They'll all come up to see why. I'll stand in the way, I'm wide enough." },
-    { t: "talk", who: "nat", stage: 1, or: "nat", mark: "forty", label: "Tell him, and ask for forty", say: "It's for shooting them. Could you do me forty?", says: "Shooting them.\n\nForty. That's never been done. I'd want damp bracken, there's some down behind the rocks. And stand well back. It's going to be beautiful." },
+    { t: "talk", who: "nat", label: "Find whoever makes the smoke", says: "Round as a plate! Thirty years I did chimneys, and nobody ever looked up.\n\nOne for a man, two for two. What IS it for?" },
+    { t: "talk", who: "nat", stage: 1, or: "nat", mark: "out", label: "Tell him, and put it out", say: "It's for shooting them. Eleven, so far.", says: "I did eleven. They were good ones, too.\n\nKick it out. They'll come. I'll stand in the way, I'm wide enough." },
+    { t: "talk", who: "nat", stage: 1, or: "nat", mark: "forty", label: "Tell him, and ask for forty", say: "It's for shooting them. Could you do me forty?", says: "Shooting them.\n\nForty. That's never been done. I'd want damp bracken, from behind the rocks. It's going to be beautiful." },
     { t: "defend", thing: "signal_fire", stage: 2, given: "out", waves: [["levyman"], ["levy_bow"], ["levyman"]], level: 8, label: "The fire kept out", area: "lookout" },
     { t: "use", thing: "damp_bracken", stage: 2, given: "forty", count: 3, label: "Damp bracken for the fire", area: "lookout" }
   ],
   ends: {
-    out: { done: "I sent six for water, in a row, whistling.\n\nA wide sort of man came by, with soot on him. He stopped at the graves, and he counted them. He left his hat.", cheers: "It's a good hat! I don't know what to do with it!" },
-    forty: { done: "Forty! I watched that whole hill run. I've got twenty-three. I went and counted them again, in case.\n\nHe's in the yard. He wants to know who does our chimney.", cheers: "Soup's on! Look at that! He's done a SPOON!" }
+    out: { done: "A wide man came by, with soot on him. He counted the graves. He left his hat.", cheers: "I sent six for water, whistling!\n\nIt's a good hat! I don't know what to do with it!" },
+    forty: { done: "Forty! I watched that whole hill run.", cheers: "He wants to know who does our chimney!\n\nSoup's on! Look at that! He's done a SPOON!" }
   },
   pay: { gear: { slot: "shoulders", ilvl: 9, rarity: "uncommon" } }
 });
 tale("code", 7, "Long, Short, Short, Long", "quillon", {
   after: ["assessor"],
-  text: "Don't touch that. Smoke is a language, and one goes up in the north every evening at six, long, short, short, long.\n\nFour leaves of their signal book, please. Those at the Tithe Post have them.",
+  text: "Don't touch that. Somebody in the north says something in smoke, every evening at six.\n\nFour leaves of their signal book, please.",
   calls: "It's sewn into their collars! I dislike not knowing what's being said about me!",
   wait: `I said "about me". I don't know why I said that. It's only a feeling.`,
-  done: 'Long, short, short, long. Here we are. "Tower, south-west corner. One light. Still awake." Every evening. For a year.',
+  done: '"Tower, south-west corner. One light. Still awake." Every evening. For a year.',
   cheers: "I haven't had anybody to play against since I lost the other tower.",
   goals: [{ t: "collect", from: ["levyman", "levy_bow"], chance: 0.5, count: 4, label: "Leaves of the signal book", area: "tithepost" }],
   pay: { goods: { might: 2, potion: 2 } }
 });
-tale("grole", 8, "Good Eyes", "vane", {
+tale("grole", 9, "Good Eyes", "vane", {
   weight: 1.5,
   hard: true,
   after: ["signal"],
-  text: "Somebody's been looking at us. Big fellow, up on that hill, with a lantern he doesn't need. He was counting, and I was in it.\n\nI'd send the lads. He knows how many that is.",
+  text: "There's a big fellow up on that hill, with a lantern he doesn't need.\n\nI'd send the lads. He knows how many that is.",
   calls: "He'll be so busy counting you that he'll forget to do anything!",
   wait: "Go straight at him. Make a noise. You're good at that.",
   done: 'What number were you?\n\n"One." Out loud. Well, he was right.',
@@ -43640,71 +43784,67 @@ tale("grole", 8, "Good Eyes", "vane", {
 });
 tale("stolen", 9, "Return to Sender", "vane", {
   after: ["orders"],
-  text: "Every cart that took this road since autumn has ended up over the rim, north of the Redsash, under grey flags, with our blankets in a heap.\n\nTake back six crates.",
+  text: "Every cart we've lost since autumn is over the rim, with our blankets in a heap.",
   calls: "There are children in Larkwell sleeping two to a sack! Look by the fires!",
   wait: "East to the Redsash, and then follow the ruts. By the fires. They sit on the good ones.",
-  done: "Blankets. Medicine. This one's got a dress in it, with a note pinned on. I'll take that one down myself.",
+  done: "Blankets. Medicine. A dress, with a note pinned on. I'll take that one down myself.",
   cheers: "She'll want to know what happened to him.",
   goals: [{ t: "use", thing: "stolen_crate", count: 6, label: "Crates recovered", area: "wagonroad" }],
   pay: { goods: { potion: 3, might: 1 }, gear: { slot: "ring", ilvl: 10, rarity: "uncommon" } }
 });
-tale("deserter", 8, "A Square Fire", "vane", {
+tale("deserter", 9, "A Square Fire", "vane", {
   weight: 0.7,
   after: ["signal"],
   ender: "luddock",
-  text: "There's a fire at Highfold. It's small, and it's square, and it goes out at ten. That's a soldier's fire, and he isn't one of ours.\n\nI've seen my lads looking at the rope.",
+  text: "There's a fire at Highfold. Small, square, and out at ten. That's a soldier's.\n\nI've seen my lads looking at the rope.",
   calls: "Up the castle road, then west over the moor! Be quicker than my lads!",
   wait: "If he salutes, he's theirs. Ours stopped that in October.",
-  done: "Luddock, Third Levy, number four-one-one!\n\nIs it you they've sent? Can I get my boots on? You're not one of theirs.",
-  cheers: "Eleven days without the whistle. I've slept like a baby.",
+  done: "Luddock, Third Levy, number four-one-one! Can I get my boots on?",
+  cheers: "Oh. You're not one of theirs.\n\nEleven days without the whistle. I've slept like a baby.",
   goals: [{ t: "talk", label: "Find whoever is at Highfold" }]
 });
-tale("eggs", 8, "Before They Hatch", "luddock", {
+tale("eggs", 9, "Before They Hatch", "luddock", {
   after: ["deserter"],
-  text: "I thought that they were barrels, in the wall. I was a cooper. I put my ear on one.\n\nIt ticks. There's seven. I'd have burnt them, only then somebody sees the smoke, and it's me.",
+  text: "I thought they were barrels. I was a cooper.\n\nThey tick. I'd burn them, only then somebody sees the smoke, and it's me.",
   calls: "Take a stick out of my fire! If one's open already, leave quickly!",
   wait: "Pale, round, all along the old walls. If one's split open already, don't look what's in it.",
-  done: "I counted seven smokes. I heard them, too. I hadn't thought they'd make a sound.\n\nI slept right in the middle of that.",
+  done: "Seven smokes. I heard them, too.\n\nI slept right in the middle of that.",
   goals: [{ t: "use", thing: "egg_sac", count: 7, label: "Clutches burned", area: "highfold" }],
   pay: { goods: { swift: 2, potion: 2 }, gear: { slot: "feet", ilvl: 9, rarity: "uncommon" } }
 });
-tale("levy", 8, "Four-One-One", "luddock", {
+tale("levy", 9, "Four-One-One", "luddock", {
   weight: 1.4,
   after: ["deserter", "eggs"],
   ender: "vane",
-  text: "I was a cooper. I never did any harm. That's not true. I held the lamp. When they empty a house, somebody's got to hold the lamp.\n\nI know where the wagons go.",
+  text: "I never did any harm. That's not true. When they empty a house, somebody's got to hold the lamp.\n\nI know where the wagons go.",
   calls: "Would you go in front? I'm used to there being somebody in front.",
   wait: "Are we going now? Do I march, or do I just walk? I don't mind which. I'd only like to know.",
-  done: "He saluted me. My lads were going to hang him, up until about supper. Then he told them how he'd held the lamp, and after a bit somebody gave him a blanket.",
-  cheers: "I don't suppose there's one of us who hasn't held a lamp.",
-  goals: [{ t: "escort", who: "luddock", to: "northwatch", waves: [["levyman"], ["levyman", "levy_bow"], ["levyman", "levyman"]], level: 8, label: "Luddock brought to Northwatch", says: "That's a gate. That's a real gate, with people inside. Luddock, Third Levy, sir. Formerly. I've come to be shouted at." }],
+  done: "My lads were going to hang him. Then he told them about the lamp.",
+  cheers: "Somebody gave him a blanket.\n\nI don't suppose there's one of us who hasn't held a lamp.",
+  goals: [{ t: "escort", who: "luddock", to: "northwatch", waves: [["levyman"], ["levyman", "levy_bow"], ["levyman", "levyman"]], level: 8, label: "Luddock brought to Northwatch", says: "That's a real gate, with people inside. Luddock, Third Levy, sir. Formerly. I've come to be shouted at." }],
   pay: { gear: { slot: "hands", ilvl: 10, rarity: "uncommon" } }
 });
 tale("orders", 9, "Somebody Pays Them", "vane", {
   after: ["sashes"],
   ender: "hobb",
-  text: "A deserter doesn't buy new boots. Somebody's paying them.\n\nIt comes down the road from the rim. Find who carries it, and if there's anything written, take it to Hobb.",
+  text: "A deserter doesn't buy new boots. Somebody's paying them.\n\nIf there's anything written, take it to Hobb.",
   calls: "Not to me! I'd march up there, and then there'd be nobody on this road at all!",
   wait: "Past the hold, to the east, on the road to the barrows. He sits down there for his bread. Nobody's ever stopped him. He looks so harmless.",
   done: `Give it here. "Hold the road until the King has risen. Let no priest pass north." There's been no king here in two hundred years.`,
   goals: [
-    { t: "talk", who: "wilf", label: "Find who carries the money", says: `Wilf Halfpenny! That's the bag, and that's the letter. I can't read. What's it say?
+    { t: "talk", who: "wilf", label: "Find who carries the money", says: `That's the bag, and that's the letter. I can't read. What's it say?
 
 "Let no priest pass north."
 
-Oh. But Cassian comes by here of an evening. He gives me half his bread.` },
+Oh. But Cassian gives me half his bread.` },
     { t: "talk", who: "wilf", stage: 1, or: "wilf", mark: "bag", label: "Stop the money", say: "Then this is as far as it goes. Sit on the bag.", says: "I'm good at sitting. Only they can see the road from up there. And it's pay day." },
-    { t: "talk", who: "wilf", stage: 1, or: "wilf", mark: "on", label: "Send him on, to count them", say: "Carry on, as if you'd never met me. And count them for us.", says: "I can count! Nobody's ever asked.\n\nOnly there's some up there who look at everybody twice. If they saw my lips move." },
+    { t: "talk", who: "wilf", stage: 1, or: "wilf", mark: "on", label: "Send him on, to count them", say: "Carry on, as if you'd never met me. And count them for us.", says: "I can count! Nobody's ever asked.\n\nOnly some of them look at everybody twice. If they saw my lips move." },
     { t: "defend", thing: "pay_bag", stage: 2, given: "bag", waves: [["poacher"], ["cutthroat"], ["poacher"]], level: 8, label: "Nobody gets paid", area: "redsash" },
     { t: "kill", stage: 2, given: "on", enemies: ["cutthroat", "poacher"], count: 3, label: "Those who look at everybody twice", area: "redsash" }
   ],
   ends: {
-    bag: { done: `"Hold the road until the King has risen." There's been no king here in two hundred years.
-
-And Vane writes that his lads have been paid. By the enemy, up to Michaelmas.`, cheers: "I walked past that castle as a boy. The door was warm." },
-    on: { done: `"Hold the road until the King has risen." There's been no king here in two hundred years.
-
-And what's this? Knots, in a bit of string. Thirty-one, and one with a bow on. That'll be Rusk.`, cheers: "I walked past that castle as a boy. The door was warm." }
+    bag: { done: `"Hold the road until the King has risen." There's been no king here in two hundred years.`, cheers: "And Vane's lads have been paid! By the enemy, up to Michaelmas!\n\nI walked past that castle as a boy. The door was warm." },
+    on: { done: `"Hold the road until the King has risen." There's been no king here in two hundred years.`, cheers: "Thirty-one knots, and one with a bow on! That'll be Rusk!\n\nI walked past that castle as a boy. The door was warm." }
   },
   pay: { gear: { slot: "chest", ilvl: 10, rarity: "uncommon" } }
 });
@@ -43712,23 +43852,24 @@ tale("rusk", 9, "The Captain's Price", "hobb", {
   weight: 1.7,
   hard: true,
   after: ["orders"],
-  text: "I knew Rusk. He gave me his share the winter we ate the horses. He's at the foot of that tower now, taking money to let something wake up.",
+  text: "I knew Rusk. He gave me his share the winter we ate the horses. Now he takes money to let something wake up.",
   calls: "He'll come at you in a straight line, very fast! Be beside the line!",
   wait: "I'm not asking you to like it. I'm asking you because I can't.",
-  done: "His sash. Leave it there on the table. No, leave it. He won it off me at dice. I don't want it in the house.",
+  done: "His sash. No, leave it there. He won it off me at dice.",
+  cheers: "I don't want it in the house.",
   goals: [{ t: "kill", enemies: ["rusk"], count: 1, label: "Captain Rusk slain", area: "redsash" }],
   pay: { gear: { slot: "weapon", ilvl: 10, rarity: "rare" } }
 });
-tale("receipts", 9, "Never a Penny Out", "vane", {
+tale("receipts", 10, "Never a Penny Out", "vane", {
   weight: 1.8,
   hard: true,
   after: ["levy", "stolen", "burrowkin"],
   ender: "dunn",
-  text: "They pay by the head. There's a man in that camp called Dole who counts out the money and writes a receipt, and the wagons go over the rim with their tailgates nailed.\n\nI want the receipts.",
-  calls: "And I want him to stop!",
+  text: "There's a man in that camp called Dole who pays by the head, and writes a receipt.\n\nI want the receipts.",
+  calls: "The wagons go over the rim nailed shut!\n\nAnd I want him to stop!",
   wait: "The box is by his tent. Get him away from it first. He'd follow you a mile for a farthing.",
-  done: 'Read it to me.\n\n"Quarrymen, nineteen, sound. Delivered to Hollowdown, at four silver."\n\nI stood in all those kitchens, and I told them.',
-  cheers: "Read me the names.",
+  done: '"Quarrymen, nineteen, sound. Delivered to Hollowdown, at four silver."',
+  cheers: "I stood in all those kitchens, and I told them.\n\nRead me the names.",
   goals: [{ t: "kill", enemies: ["dole"], count: 1, label: "Paymaster Dole slain", area: "wagonroad" }, { t: "use", thing: "strongbox", count: 1, label: "Receipts taken", area: "wagonroad" }],
   pay: { gear: { slot: "chest", ilvl: 11, rarity: "rare" } }
 });
@@ -43737,55 +43878,51 @@ tale("barrows", 9, "Once Round: The Barrowfield", "vane", {
   weight: 1,
   after: ["sashes", "signal"],
   ender: "cassian",
-  text: "There's one name left in that book, and he's a monk. He says a prayer for the dead, out at the barrows, every night. My sentry likes it.\n\nLast night he heard the answer. From a great many people.",
+  text: "The last name's a monk. He prays for the dead every night.\n\nYesterday my sentry heard the answer. From a great many people.",
   calls: "East, past the Redsash! Bring me him, or whatever's wearing his robe!",
   wait: "Follow the road east, past the bandits. Look for one small fire.",
-  done: "The book? Give it here. It'll be a change to write in one where they're alive.\n\nLeave? There are forty rows of them, and I'm the last one who knows the names.",
-  cheers: "Stand with your back to the fire a while, and tell me what's behind me.",
+  done: "It'll be a change to write in one where they're alive.",
+  cheers: "Leave? There are forty rows, and I'm the last who knows the names.\n\nStand with your back to the fire a while, and tell me what's behind me.",
   goals: [{ t: "talk", label: "Find Brother Cassian at the Barrowfield" }]
 });
-tale("bones", 9, "Lie Down Again", "cassian", {
+tale("bones", 10, "Lie Down Again", "cassian", {
   after: ["barrows"],
   weight: 1.2,
-  text: "I say the words and they lie down, and an hour later they're up again, all together. Something calls them.\n\nLay five of them down, and then go and listen.",
-  calls: "If you can, be kind. They still flinch.",
+  text: "They lie down when I say the words. An hour later they're up again. Something calls them.",
+  calls: "If you can, be kind. They still flinch.\n\nAnd when it's quiet, listen!",
   wait: "When one lifts its blade over its head, step aside. And when it's quiet, listen. It's a sort of a scraping.",
   done: "So that's who it was. We only ever had him down as Cook.",
   goals: [
     { t: "kill", enemies: ["skeleton", "wight", "barrow_guard"], count: 5, label: "Restless dead laid down", area: "barrowfield" },
-    { t: "talk", who: "cook", stage: 1, label: "Find out what calls them", says: `He's scraping round a pot with nothing in it.
+    { t: "talk", who: "cook", stage: 1, label: "Find out what calls them", says: `He's scraping an empty pot.
 
 "Two hundred years I've kept it warm," he says. "I hear them get up. And then nobody comes."` },
-    { t: "talk", who: "cook", stage: 2, or: "cook", mark: "supper", label: "Say that supper is ready", say: "It's ready. Call them in.", says: `He looks into the pot for a long time. "It is," he says.
-
-"You'd better do the banging. And mind the captains, they never did let anybody eat."` },
+    { t: "talk", who: "cook", stage: 2, or: "cook", mark: "supper", label: "Say that supper is ready", say: "It's ready. Call them in.", says: 'He looks into the pot for a long time. "It is," he says.\n\n"You do the banging. And mind the captains, they never did let anybody eat."' },
     { t: "talk", who: "cook", stage: 2, or: "cook", mark: "ladle", label: "Tell him that he can stop", say: "You can put the ladle down. The harvest's in.", says: `"Nobody told the kitchen," he says.
 
-He holds the ladle out to you, handle first. Then he looks for somewhere to lie down that isn't in anybody's way.` },
+He gives you the ladle, handle first, and looks for somewhere to lie down where he isn't in the way.` },
     { t: "defend", thing: "supper_pot", stage: 3, given: "supper", waves: [["wight"], ["skeleton"], ["wight"], ["skeleton"]], level: 9, label: "Bang on the pot, and keep the captains off", area: "barrowfield" },
     { t: "kill", stage: 3, given: "ladle", enemies: ["skeleton", "wight", "barrow_guard"], count: 5, label: "Those still waiting, laid down", area: "barrowfield" }
   ],
   ends: {
-    supper: { done: "Every one of them got up and walked out on me.\n\nAll this time I've been forgiving them. They didn't want to be forgiven. They wanted their supper.", cheers: "What was in it? No. Don't tell me." },
-    ladle: { done: "His ladle. We only ever had him down as Cook. I looked for his name once, for a whole winter.\n\nI'll put it in with him.", cheers: `I've written "Cook" again. I've written it larger.` }
+    supper: { done: "They didn't want to be forgiven. They wanted their supper.", cheers: "They all got up and walked out on me!\n\nWhat was in it? No. Don't tell me." },
+    ladle: { done: "We only ever had him down as Cook. I looked for his name once, for a whole winter.", cheers: `I've written "Cook" again. I've written it larger.` }
   },
   pay: { gear: { slot: "head", ilvl: 10, rarity: "uncommon" } }
 });
-tale("words", 9, "The Words", "cassian", {
+tale("words", 10, "The Words", "cassian", {
   after: ["barrows"],
-  text: `They're not all here. The rest fell outside the rows, and somebody put a stone on them and went home.
-
-Say it so they'll believe it. "Rest. The harvest is in."`,
+  text: 'Some fell outside the rows. Somebody put a stone on them and went home.\n\nSay it. "Rest. The harvest is in."',
   calls: "It wasn't. It rotted in the fields. Say it anyway.",
   wait: "Rest. The harvest is in.",
-  done: "I felt it, every time. Like a door being closed in another part of the house. Seven quiet.",
+  done: "I felt it, every time. Like a door being closed in another part of the house.",
   goals: [{ t: "use", thing: "restless_grave", count: 7, label: "Graves calmed", area: "barrowfield" }],
   pay: { gear: { slot: "neck", ilvl: 10, rarity: "uncommon" } }
 });
 tale("crown", 10, "A Crown in Pieces", "cassian", {
   after: ["bones", "words"],
   minLevel: 9,
-  text: "When the last lord of Thornkeep died they broke his crown and buried it with his captains, one piece each, nailed through the hand.\n\nThe captains have walked home. Bring me four pieces.",
+  text: "They buried the king's crown with his captains, one piece each, nailed through the hand.\n\nThe captains have walked home.",
   calls: "Without them he's only a voice. I've grown almost used to the voice.",
   wait: "It's cold, even through a glove. You'll know it. It'll know you.",
   done: "All four. Listen. I've had him in my ear since harvest and he's stopped.",
@@ -43799,7 +43936,7 @@ tale("king", 10, "The Hollow King", "cassian", {
   minLevel: 9,
   after: ["crown"],
   ender: "alda",
-  text: "He's in his chair up there, with a hole where they took his heart out to be sure. He'll go on sending until there's nobody between him and Larkwell.\n\nWhen it's done don't tell me. Tell the Reeve, she keeps the book.",
+  text: "He's in his chair up there, with a hole where they took his heart out, to be sure.\n\nWhen it's done, tell the Reeve.",
   calls: "When he begins to speak, don't let him finish! When the thorns come, stand right beside him!",
   wait: "He was a man once. Remember it on the way there, and forget it at the door.",
   done: `"Thornkeep, last lord of." My grandmother left that line open, and my mother, and I've had the pen in my hand for forty years.
@@ -43833,22 +43970,23 @@ tale("road", 10, "The Dawnhold Road", "alda", {
   minLevel: 10,
   after: ["barrows"],
   ender: "bram",
-  text: "You're going to outgrow us. I've seen the look before.\n\nPast the east gate the road runs to Dawnhold, where whole towns are built in a season and burned in a night. They need you more than we do.",
+  text: "You're going to outgrow us. I've seen the look before.\n\nIn Dawnhold whole towns are built in a season and burned in a night.",
   calls: "Tell Bram that Larkwell pays! There's no hurry! I mean that!",
   wait: "East gate, then keep walking until the walls. There's no hurry. I mean that.",
-  done: "Larkwell pays, does it? That'd be a first. Climb up whenever you're ready. I drive back as well, though I've not had much call for it.",
+  done: "Larkwell pays, does it? That'd be a first.",
+  cheers: "I drive back as well! I've not had much call for it!",
   goals: [{ t: "talk", label: "Find Carter Bram on the Dawnhold Road" }],
   pay: { goods: { stew: 4, potion: 2 } }
 });
-tale("nineteen", 9, "Nineteen Kitchens", "dunn", {
+tale("nineteen", 10, "Nineteen Kitchens", "dunn", {
   minLevel: 9,
   after: ["receipts"],
   ender: "hollowdown:garrod",
-  text: "I've been round again. The same nineteen kitchens.\n\nIt's Hollowdown they were taken to, and there's a woman by the milestone there who writes down whatever comes by. Take her the list.",
+  text: "The same nineteen kitchens, again.\n\nIn Hollowdown there's a woman by the milestone who writes down whatever comes by. Take her the list.",
   calls: "Nineteen men, grey with stone! You can't hide a quarryman! They sing!",
   wait: "Out by the east road, and tell Bram that I sent you. Take that list, I've got another. I've got it by heart.",
-  done: `Five weeks back, at night. "Two wagons, nailed. Singing." I thought that it was drink. They went down the Wethercross road, and they've not come back up it.`,
-  cheers: "Write to the old man. Tell him that they were in tune.",
+  done: '"Two wagons, nailed. Singing." I thought that it was drink.',
+  cheers: "They went down the Wethercross road, and they've not come back up it.\n\nWrite to the old man. Tell him that they were in tune.",
   goals: [{ t: "talk", label: "Take the list to the milestone in Hollowdown" }],
   pay: { goods: { stew: 4, potion: 3 }, gear: { slot: "back", ilvl: 11, rarity: "rare" } }
 });
@@ -43875,9 +44013,560 @@ var TOGETHER = [
   [/log_step|broad_step/, /log_step|broad_step|statue|rubble/],
   [/gallery_/, /./],
   [/bramble|field|garden/, /bone_pile|scarecrow|bramble/],
+  [/^bramble$/, /ruin|burnt|broken/],
   [/carpet_roof/, /door_wall/],
+  [/^host_post$/, /host_palisade|host_wall/],
+  [/^awning$/, /f_dice|bench|table|crates|barrels|rack/],
+  [/^long_pier$/, /^long_pier$/],
+  [/crane/, /quay|dock|jetty/],
+  [/^triple_tree$/, /rubble/],
+  [/^f_nest$/, /^sow_nest$/],
+  [/^stopped_whirl$/, /pit/],
+  [/^peat_bank$/, /^peat_bank$/],
+  [/f_spill/, /cart|wagon|crates|barrels/],
   [/mage_base/, /mage/]
 ];
+var belongTogether = (a, b2) => TOGETHER.some(([p, q]) => p.test(a) && q.test(b2) || p.test(b2) && q.test(a));
+var SOFT2 = /^(bush|fernclump|berrybush|hazel|gorse|heatherbush|thornbush|blightbush|mushrooms|gloomshrooms|twigs|papyrus|shells|skull|bones|stones|mossstones|blackstones|crop_row|stook|grain|corn|bean_row|herb_patch|veg_bed|flower_border|garden_bush|reed_stand|driftwood|field|lavender|flower_bed)$/;
+var isSoft = (kind2) => SOFT2.test(kind2);
+
+// packages/shared/src/sense/lean.ts
+var LEVEL3 = /cottage|house|longhouse|lodge|^inn|smithy|^store|armory|guildhall|stables|chapel|barn|mill|tower|crypt|keep|hall|pavilion|tent|burnt|broken|ruin_house|stair|step|cliff|cut_face|entrance|dock|boardwalk|bridge|boat|raft|stilt|spire|crane|statue|shepherd|saint|straw_king|faceless|obelisk|outlook|scaffold|beacon|hut|sail|carpet_roof|hay_cover|market|abbey|castle|throne|silk_tree|fallen_oak|kiln|forge|fountain|clamp/;
+var ROW4 = /fence|hedge|low_wall|fold_wall|palisade|spike_wall|barricade|stakes|_rail|red_thread|bee_bole|cord_wood|ruin_wall|stone_wall|castle_wall|abbey_wall|gate|_arch/;
+var isLevel = (kind2) => LEVEL3.test(kind2) && !ROW4.test(kind2);
+
+// packages/shared/src/sense/cover.ts
+var COVER = {
+  abbey_arch: [-3.11, 3.11, -1.71, 1.94],
+  abbey_front: [-5.67, 5.66, -2.94, 2.72],
+  abbey_pillar: [-1.33, 1.91, -1.54, 1.77],
+  abbey_saint: [-0.65, 0.65, -0.65, 0.65],
+  abbey_tomb: [-0.85, 1.5, -1.45, 1.63],
+  abbey_tower: [-3.07, 3.07, -3.07, 3.07],
+  abbey_wall: [-3.02, 3.02, -1.94, 2.06],
+  ale_pole: [-0.07, 1.46, -0.37, 0.25],
+  alley_arch: [-2, 1.63, -0.87, 1.09],
+  altar_stone: [-1.91, 2.07, -1.46, 1.52],
+  angel_statue: [-1.18, 1.18, -0.75, 0.75],
+  anvil_block: [-0.63, 0.62, -0.34, 0.33],
+  apple_heap: [-1.73, 1.59, -1.3, 1.64],
+  apple_ladder: [-1.17, 1.12, -1.21, 1.06],
+  archery_butt: [-0.68, 0.68, -0.49, 0.9],
+  armory: [-3.76, 3.76, -3.3, 4.47],
+  aunt_stone: [-2.24, 2.2, -1.7, 1.7],
+  awning: [-1.8, 1.8, -1.46, 1.57],
+  bandit_tent: [-1.9, 1.9, -1.82, 1.75],
+  banner: [-0.5, 0.5, -0.08, 0.13],
+  barge: [-2.21, 2.21, -6.64, 6.79],
+  barn: [-4.96, 5.28, -6.62, 7.8],
+  barrels: [-0.76, 0.81, -0.88, 1],
+  barricade: [-2.19, 2, -0.68, 0.53],
+  barrow_door: [-4.12, 4.23, -0.73, 1.28],
+  basket_heap: [-1.64, 1.69, -1.39, 1.4],
+  bean_row: [-2.13, 2.06, -0.74, 0.72],
+  bee_bole: [-2.59, 2.52, -0.18, 0.73],
+  bench: [-0.9, 0.9, -0.21, 0.21],
+  blind_light: [-3.53, 3.53, -3.54, 4.3],
+  boardwalk: [-1.2, 1.22, -3, 3],
+  boat: [-1.44, 1.44, -4.6, 6.39],
+  bollard: [-0.17, 0.17, -0.17, 0.17],
+  bone_pile: [-1.99, 1.57, -1.48, 1.6],
+  bone_totem: [-0.99, 1.01, -0.46, 0.7],
+  bramble: [-3.17, 2.71, -3.17, 2.7],
+  bread_oven: [-1.64, 1.64, -1.58, 1.58],
+  bridge: [-2.48, 2.48, -1.27, 1.27],
+  broad_step: [-2.73, 2.75, -0.8, 0.67],
+  broken_tower: [-4.97, 5.03, -5.27, 5.04],
+  burnt_barn: [-5.58, 5.41, -5.15, 5.15],
+  burnt_frame: [-3.37, 3.56, -3.09, 3.58],
+  burnt_house: [-3.83, 3.86, -2.6, 3.38],
+  burrow_hut: [-2.02, 1.96, -2.07, 2.02],
+  byre: [-3.36, 3.36, -2.82, 2.83],
+  cage: [-1.19, 1.19, -1.16, 1.21],
+  cage_wagon: [-1.91, 3.72, -1.71, 1.7],
+  campfire: [-0.81, 0.82, -0.81, 0.81],
+  candle_boats: [-1.9, 1.9, -0.38, 0.44],
+  candle_cluster: [-0.84, 0.85, -0.92, 0.79],
+  carpet_roof: [-4.75, 4.8, -3.5, 3.5],
+  cart: [-0.99, 0.99, -1.79, 1.93],
+  carved_post: [-0.32, 0.32, -0.31, 0.36],
+  castle_gate: [-4.92, 4.92, -3.3, 5.5],
+  castle_tower: [-3.15, 3.15, -3.05, 3.13],
+  castle_wall: [-3.02, 3.02, -1.63, 1.58],
+  chapel: [-3.29, 4.74, -4.96, 7.06],
+  chest_stack: [-2.05, 1.78, -0.4, 1.52],
+  chimney_stack: [-1.61, 1.64, -1.44, 1.57],
+  chop_block: [-0.67, 0.76, -0.36, 0.78],
+  cider_press: [-1.5, 2.22, -1.15, 1.76],
+  cinder_citadel: [-10.49, 10.51, -10.5, 10.5],
+  cistern: [-2.2, 2.21, -2.2, 2.21],
+  clamp: [-4.47, 4.59, -4.48, 4.84],
+  cliff: [-4.13, 4.25, -4.02, 4.04],
+  coal_sacks: [-1.49, 1.52, -0.45, 1.15],
+  cocoon: [-1.19, 1.17, -1.17, 1.21],
+  cold_frame: [-1.03, 1.03, -0.82, 0.61],
+  colossus_head: [-2.63, 2.87, -2.47, 2.45],
+  compost: [-0.98, 0.98, -0.52, 0.52],
+  cord_wood: [-2.16, 2.16, -0.56, 0.56],
+  corn: [-2.37, 2.29, -1.48, 1.44],
+  cottage: [-3.55, 3.6, -3.45, 4.16],
+  crane: [-1.1, 1.32, -1.46, 4.7],
+  crates: [-0.83, 0.92, -0.65, 0.83],
+  crib_wall: [-2.38, 2.42, -1.4, 0.24],
+  crow_tree: [-0.31, 0.44, -0.33, 0.4],
+  crypt: [-2.81, 3.23, -3.35, 7.98],
+  cut_face: [-3.94, 3.93, -3.6, 2.75],
+  cut_stones: [-1.48, 1.5, -1.36, 1.4],
+  dark_keep: [-6.33, 6.33, -5.83, 6.46],
+  dock: [-1.14, 1.71, -3.9, 7.1],
+  door_wall: [-2.11, 2.11, -0.19, 0.24],
+  dovecote: [-0.11, 0.11, -0.11, 0.11],
+  drawn_clamp: [-3.47, 3.52, -3.59, 3.5],
+  driftwood: [-4.31, 3.82, -0.94, 0.92],
+  drowned_spire: [-2.89, 3.23, -2.95, 3.16],
+  drowned_wheel: [-8.05, 8.05, -1.04, 1.02],
+  drying_sail: [-2.22, 4.25, -1.65, 1.46],
+  duckboard: [-1.81, 1.82, -0.71, 0.73],
+  dug_pit: [-3.95, 1.95, -2.48, 1.6],
+  dung_heap: [-1.41, 1.59, -1.2, 1.2],
+  ember_brazier: [-0.51, 0.51, -0.45, 0.59],
+  f_asking: [-1.2, 1.2, -0.87, 0.89],
+  f_basin: [-1.17, 1.17, -1.17, 1.19],
+  f_bell: [-0.82, 0.58, -0.1, 0.19],
+  f_bones: [-2.17, 2.18, -3.15, 4.31],
+  f_bottle: [-0.73, 0.82, -0.74, 0.47],
+  f_cairn: [-1.25, 1.2, -1.2, 1.2],
+  f_carved: [-0.88, 0.88, -0.71, 0.72],
+  f_cloak: [-0.39, 0.96, -1.26, 0.92],
+  f_dice: [-0.8, 0.8, -0.43, 0.43],
+  f_dugout: [-0.87, 0.95, -0.81, 0.91],
+  f_fruit: [-0.93, 1.02, -1.08, 0.96],
+  f_goat: [-0.26, 1.01, -0.67, 1.04],
+  f_grave: [-0.68, 0.67, -0.26, 2.2],
+  f_herb: [-0.41, 0.42, -0.41, 0.42],
+  f_hive: [-0.51, 0.53, -0.48, 0.55],
+  f_idol: [-0.86, 0.86, -0.7, 0.87],
+  f_lookout: [-0.94, 0.34, -0.24, 0.54],
+  f_mound: [-2.76, 2.79, -2.67, 2.76],
+  f_nest: [-1.56, 1.5, -1.51, 1.6],
+  f_notice: [-0.6, 0.64, -0.11, 0.24],
+  f_ore: [-1.21, 1.21, -1.16, 1.08],
+  f_page: [-0.27, 0.31, -0.26, 0.32],
+  f_pennant: [-0.38, 0.39, -0.45, 0.43],
+  f_raft: [-1.37, 1.05, -1.8, 1.79],
+  f_ribbons: [-1.8, 1.72, -1.77, 1.91],
+  f_ribs: [-1.42, 1.42, -2.9, 3.27],
+  f_rod: [-1.18, 1.01, -0.75, 2.98],
+  f_shrine: [-0.75, 0.75, -0.6, 0.93],
+  f_snare: [-0.6, 0.62, -0.24, 0.54],
+  f_spill: [-1.24, 1.36, -1.48, 1.59],
+  f_strongbox: [-0.49, 0.54, -0.4, 0.5],
+  f_trapdoor: [-0.98, 0.98, -0.95, 0.95],
+  f_wagon: [-2.31, 2.31, -2.12, 3.79],
+  f_winch: [-1.17, 1.31, -10, 1.62],
+  face_post: [-0.51, 0.51, -0.5, 0.89],
+  faceless_lord: [-3.93, 4, -3.21, 3.42],
+  fallen_bell: [-1.1, 1.27, -1.12, 1.1],
+  fallen_oak: [-4.9, 11.43, -3.84, 2.63],
+  felled: [-3.77, 3.82, -3.7, 4.11],
+  fence: [-2.03, 2.03, -0.14, 0.16],
+  ferry_post: [-1.26, 1.26, -3.08, 10.18],
+  field: [-6.1, 6.07, -5.06, 5.12],
+  fine_house: [-2.71, 3.05, -2.99, 3.72],
+  fish_rack: [-1.45, 1.45, -0.31, 0.31],
+  flower_bed: [-1.23, 1.23, -1.26, 1.26],
+  flower_border: [-1.37, 1.37, -0.52, 0.55],
+  fold_wall: [-2.44, 2.03, -0.54, 0.58],
+  fountain: [-2.65, 2.65, -2.65, 2.65],
+  free_banner: [-0.54, 0.69, -0.47, 0.48],
+  free_shelter: [-2, 2, -1.76, 1.5],
+  frozen_tower: [-4.29, 3.46, -3.78, 2.91],
+  frozen_wall: [-3.13, 3.32, -1.79, 1.79],
+  fruit_wall: [-1.97, 1.94, -0.54, 0.54],
+  gable_house: [-2.51, 2.93, -4.77, 5.82],
+  garden: [-2.72, 2.72, -1.6, 1.6],
+  garden_bush: [-1.66, 1.49, -1.67, 1.43],
+  garden_gate: [-0.84, 0.84, -1.07, 0.1],
+  gate_post: [-0.34, 0.34, -0.34, 0.34],
+  gibbet: [-0.59, 1.83, -0.57, 0.66],
+  glow_post: [-0.76, 0.76, -0.46, 0.46],
+  grand_spire: [-6.22, 6.22, -6.21, 6.7],
+  grand_stand: [-5.09, 5.09, -2.78, 2.04],
+  grave_light: [-0.43, 0.41, -0.44, 0.43],
+  gravestone: [-0.43, 0.52, -0.25, 1.87],
+  great_bell: [-2.75, 2.75, -2.25, 2.25],
+  grind_stone: [-0.3, 0.44, -0.37, 0.37],
+  guildhall: [-5.29, 5.33, -4.16, 5.53],
+  hand_cart: [-0.44, 0.44, -1.1, 1.51],
+  harbour_house: [-4.76, 4.67, -3.48, 5.06],
+  harvest_wagon: [-1.56, 1.62, -2.98, 5.21],
+  hay_cover: [-2.72, 3.5, -2.75, 2.69],
+  haystack: [-1.77, 1.64, -1.59, 1.66],
+  hedge: [-2.18, 2.21, -0.74, 0.73],
+  hedge_arch: [-3.57, 3.57, -0.85, 1.13],
+  hen_house: [-0.93, 0.93, -0.7, 1.53],
+  herb_patch: [-1.22, 1.23, -0.77, 0.77],
+  hide_hut: [-2.49, 2.51, -2.5, 2.45],
+  high_hedge: [-3.72, 3.58, -1.17, 1.17],
+  high_house: [-2.52, 2.73, -4.48, 5.82],
+  hive_gate: [-1.98, 1.98, -0.43, 0.43],
+  horn_arch: [-3, 2.99, -0.74, 0.75],
+  horse_line: [-2.6, 2.6, -0.27, 0.44],
+  host_banner: [-0.96, 0.92, -0.53, 0.55],
+  host_barracks: [-5.86, 5.86, -2.7, 3.47],
+  host_bastion: [-3.32, 3.32, -3.32, 3.4],
+  host_bastion_cold: [-3.32, 3.32, -3.32, 3.32],
+  host_beacon: [-2.33, 1.84, -2.24, 2.32],
+  host_beacon_cold: [-3.51, 4.46, -5.44, 3.05],
+  host_board: [-0.97, 0.89, -0.11, 0.16],
+  host_cage: [-1.17, 1.17, -1.5, 1.81],
+  host_cage_open: [-1.17, 1.4, -1.5, 1.81],
+  host_crane: [-1.36, 1.36, -1.38, 5.73],
+  host_dump: [-2.26, 2.29, -1.42, 1.37],
+  host_engine: [-1.78, 1.78, -2.9, 2.9],
+  host_engine_burnt: [-2.24, 2.26, -4.03, 2.81],
+  host_forge: [-3.34, 3.27, -2.69, 2.69],
+  host_gate: [-4.85, 4.87, -3.2, 0.97],
+  host_gate_burnt: [-4.91, 5.19, -1.55, 3.05],
+  host_gatehouse: [-7.34, 7.34, -2.14, 2.5],
+  host_gatehouse_free: [-7.34, 7.34, -2.14, 2.5],
+  host_hall: [-7.39, 7.39, -5.39, 7.6],
+  host_hall_burnt: [-7.39, 7.4, -5.39, 8.1],
+  host_hearth: [-1.22, 1.72, -1.24, 1.53],
+  host_hearth_out: [-1.25, 1.5, -1.4, 1.52],
+  host_kiln: [-3.68, 4.49, -3.72, 3.99],
+  host_kiln_cold: [-5.03, 5.29, -5.25, 5.01],
+  host_palisade: [-3.09, 3.16, -1.79, 0.54],
+  host_palisade_burnt: [-3.24, 3.21, -0.99, 1.76],
+  host_pavilion: [-4.22, 4.22, -4.02, 5.16],
+  host_pit: [-5.64, 5.62, -5.78, 5.16],
+  host_post: [-0.68, 0.77, -0.58, 0.9],
+  host_pots: [-1.16, 1.25, -1, 1.13],
+  host_rack: [-1.2, 1.2, -0.16, 0.58],
+  host_scaffold: [-2.52, 3.38, -1.26, 1.46],
+  host_slag: [-2.69, 2.72, -2.5, 2.62],
+  host_stakes: [-2.4, 2.41, -0.81, 0.81],
+  host_tent: [-2.76, 2.76, -2.95, 3.38],
+  host_tent_burnt: [-2.36, 1.98, -2.2, 2.64],
+  host_tollbar: [-4.26, 3.25, -0.23, 0.54],
+  host_tower: [-1.7, 1.7, -1.69, 2.3],
+  host_tower_burnt: [-1.79, 2.16, -2.45, 2.65],
+  host_wagon: [-1.22, 1.22, -2.05, 3.21],
+  host_wall: [-3.03, 3.05, -1.27, 1.74],
+  host_wall_broken: [-3.27, 3.38, -2.64, 2.73],
+  hull_house: [-1.99, 2.08, -3.56, 4.25],
+  hung_flock: [-1.96, 1.97, -0.53, 0.53],
+  husband_post: [-0.5, 0.63, -0.29, 0.29],
+  ice_throne: [-2.29, 2.41, -1.6, 1.58],
+  inn: [-6.36, 6.36, -4.61, 4.42],
+  iron_fence: [-2.12, 2.12, -0.17, 0.17],
+  jetty: [-1.35, 1.35, -1.83, 1.82],
+  keep: [-14.63, 14.69, -9.64, 9.67],
+  kiln_gate: [-18.17, 18.17, -6.33, 6.56],
+  kiln_great: [-15.08, 15.08, -15.04, 20.86],
+  kiln_seat: [-22.28, 22.28, -20.27, 28.91],
+  kiln_stack: [-3.23, 3.23, -3.25, 3.7],
+  kiln_tower: [-6.11, 6.11, -6.11, 6.46],
+  kiln_wall: [-8.1, 8.1, -3.39, 5.6],
+  lake_gate: [-4.05, 4.06, -0.78, 0.81],
+  lamp_post: [-0.18, 0.18, -0.18, 0.18],
+  lane_arch: [-2.27, 2.27, -1.43, 1.43],
+  lantern_tree: [-1.33, 1.33, -3.03, 3.07],
+  lava_forge: [-3.61, 3.61, -3.04, 3.04],
+  lavender: [-2.77, 2.69, -1.56, 1.55],
+  living_arch: [-3.35, 3.38, -0.92, 0.96],
+  lodge: [-4.18, 4.16, -3.87, 4.42],
+  log_pile: [-1.41, 1.34, -0.85, 0.84],
+  log_step: [-1.4, 1.35, -0.52, 0.22],
+  long_pier: [-1.4, 1.38, -7.01, 7.01],
+  long_table: [-2.8, 3.65, -1.4, 1.4],
+  longhouse: [-6.22, 6.2, -4.08, 4.46],
+  loot_pile: [-1.16, 0.99, -0.9, 0.96],
+  low_wall: [-2.01, 2.02, -0.27, 0.33],
+  mage_tower: [-3.2, 3.2, -3.21, 3.55],
+  market: [-2, 2, -1.04, 1.54],
+  market_cross: [-1.74, 1.74, -1.74, 1.73],
+  marsh_lantern: [-0.39, 0.76, -0.1, 0.1],
+  mead_hall: [-4.5, 4.5, -8.5, 8.5],
+  mill_wheel: [-1.45, 1.45, -5.93, 3.54],
+  mine_entrance: [-3.5, 3.59, -2.01, 2.7],
+  mother_hive: [-2.16, 2.16, -2.17, 2.35],
+  mud_house: [-2.98, 2.98, -2.58, 4.09],
+  name_wall: [-2.3, 2.51, -0.2, 0.33],
+  net_rack: [-1.7, 1.7, -0.22, 0.38],
+  notice_board: [-1.25, 1.25, -0.43, 0.43],
+  oak_stair: [-5, 5.18, -5.03, 4.8],
+  obelisk: [-2.14, 1.15, -1.15, 1.86],
+  obsidian_gate: [-5.59, 5.59, -1.62, 1.68],
+  obsidian_tower: [-2.29, 2.29, -2.29, 2.29],
+  obsidian_wall: [-2.51, 2.51, -0.93, 0.98],
+  ogre_table: [-2.64, 3, -1.55, 3.64],
+  old_stone: [-1.26, 1.14, -1.16, 1.09],
+  open_shelf: [-2.46, 2.46, -0.36, 0.38],
+  ore_cart: [-0.86, 0.73, -1.01, 1.01],
+  osier_rack: [-1.8, 1.8, -0.82, 0.83],
+  outlook: [-2.57, 2.57, -4.1, 7.1],
+  palisade: [-2.55, 2.52, -1.13, 0.32],
+  palisade_gate: [-3.61, 3.61, -2.72, 0.63],
+  pay_wagon: [-2.56, 4.62, -2.07, 3.55],
+  peat_bank: [-3.71, 3.71, -1.77, 2.55],
+  pelt_rack: [-1.2, 1.2, -0.26, 0.24],
+  penny_hand: [-1.6, 1.9, -1.5, 1.5],
+  pig_sty: [-1.77, 1.79, -1.4, 1.34],
+  pit_gate: [-4.36, 4.39, -0.77, 1],
+  plank_bridge: [-1.98, 1.98, -6.11, 6.11],
+  plank_walk: [-0.8, 0.79, -2, 1.99],
+  planter_box: [-0.79, 0.82, -0.29, 0.36],
+  pond: [-5.65, 4.87, -4.06, 4.82],
+  produce: [-1.1, 1.1, -0.45, 0.45],
+  pump: [-0.4, 0.64, -0.2, 0.75],
+  quay: [-2.03, 2.03, -0.02, 0.72],
+  quay_wall: [-2.52, 2.52, -0.94, 0.94],
+  queue_rail: [-2, 2, -0.06, 0.06],
+  rain_barrel: [-0.37, 0.37, -0.37, 0.36],
+  red_thread: [-3.31, 3.2, -0.11, 0.17],
+  reed_bittern: [-1.05, 1.13, -2.92, 1.31],
+  reed_hut: [-2.95, 2.95, -2.93, 2.93],
+  reed_stand: [-2.64, 2.57, -0.39, 0.47],
+  rider_tent: [-3.22, 3.22, -2.17, 2.9],
+  root_house: [-4.11, 4.04, -4.04, 4.01],
+  root_plate: [-6.29, 5.32, -11.71, 2.21],
+  rope_bridge: [-0.97, 0.97, -8.32, 8.32],
+  rose_arch: [-1.41, 1.47, -0.71, 0.7],
+  rosette_post: [-0.62, 0.63, -0.11, 0.19],
+  round_tower: [-2.35, 2.35, -2.36, 2.33],
+  rowboat: [-0.69, 0.69, -1.85, 1.86],
+  rubble: [-1.33, 1.23, -1.31, 1.25],
+  ruin_house: [-2.8, 2.8, -2.3, 2.58],
+  ruin_wall: [-2.37, 2.38, -1.22, 1.24],
+  rune_stone: [-0.94, 0.94, -0.8, 0.81],
+  sack_heap: [-0.64, 0.58, -0.42, 0.71],
+  salt_arch: [-5.56, 5.73, -1.4, 1.38],
+  sash_mast: [-3.71, 3.71, -3.71, 3.71],
+  scaffold: [-2.15, 2.15, -1.06, 1.65],
+  scarecrow: [-1.14, 1.1, -0.41, 0.4],
+  serpent_pillar: [-1.58, 1.46, -1.42, 1.44],
+  shear_legs: [-3.18, 3.18, -7.2, 3.25],
+  shed: [-1.37, 1.37, -1.09, 1.76],
+  shield_rail: [-2.1, 2.1, -0.08, 0.35],
+  signpost: [-0.74, 1.1, -1, 1.1],
+  silk_shroud: [-2.33, 2.61, -2.28, 2.22],
+  silk_tree: [-13.37, 13.14, -14.41, 14.11],
+  skep: [-0.47, 0.47, -0.43, 0.44],
+  skull_gate: [-2.72, 2.81, -0.29, 0.29],
+  sluice: [-3, 3, -2.49, 0.36],
+  smithy: [-3.76, 3.74, -3.23, 3.31],
+  sod_hut: [-2.87, 2.86, -2.82, 2.74],
+  sow_nest: [-4.15, 3.53, -3.62, 3.35],
+  spike_gate: [-4.64, 4.64, -0.57, 0.57],
+  spike_wall: [-2.5, 2.55, -0.45, 0.87],
+  spirit_poles: [-0.92, 0.88, -0.85, 0.9],
+  spring_head: [-4.41, 4.25, -3.68, 1.66],
+  stables: [-5.46, 5.49, -4.01, 4.01],
+  stair_tower: [-4.65, 4.66, -4.66, 4.65],
+  statue: [-1.2, 1.2, -1.2, 1.2],
+  steps: [0, 0, 0, 0],
+  stilt_house: [-2.9, 2.89, -3.05, 3.15],
+  stilt_hut: [-1.96, 1.96, -2.59, 2.51],
+  stocks: [-1.11, 1.11, -0.92, 0.09],
+  stone_bench: [-0.93, 0.93, -0.25, 0.25],
+  stone_bridge: [-4.31, 4.34, -7.09, 7.09],
+  stone_gate: [-4.88, 4.88, -3.3, 1.55],
+  stone_shepherd: [-1.43, 1.39, -1.36, 1.42],
+  stone_sled: [-1.8, 5.01, -1.34, 1.16],
+  stone_wall: [-2.51, 2.51, -0.74, 1.06],
+  stopped_whirl: [-4.69, 5.18, -5.24, 5.1],
+  store: [-4.36, 4.36, -3.21, 3.52],
+  storehouse: [-4.21, 4.21, -3.52, 4.57],
+  straw_ewe: [-0.76, 0.76, -0.38, 0.38],
+  straw_king: [-2.61, 2.56, -2.6, 2.47],
+  street_sign: [-0.18, 1.09, -0.18, 0.95],
+  string_house: [-2.96, 2.97, -2.46, 3.26],
+  sunk_coach: [-2.75, 2.82, -2.88, 2.67],
+  sunk_house: [-4.31, 4.88, -3.06, 5.56],
+  tavern_table: [-1.05, 1.05, -0.77, 0.77],
+  temple_face: [-2.72, 2.61, -2.65, 2.59],
+  temple_gate: [-4.43, 4.42, -1.85, 1.86],
+  temple_stair: [-5.7, 6.17, -5.63, 6.71],
+  temple_wall: [-3.62, 3.55, -1.77, 1.79],
+  tent: [-1.61, 1.61, -1.45, 2.64],
+  terrace_step: [-0.8, 0.8, -0.52, 0.18],
+  thorn_arch: [-7.53, 8.11, -2.43, 2.4],
+  thorn_wall: [-2.22, 2.12, -2.16, 2.26],
+  throne_ruin: [-2.6, 2.6, -1.13, 1],
+  tithe_barn: [-7.36, 7.36, -4.29, 6.12],
+  tithe_desk: [-2.45, 1.6, -1.45, 0.87],
+  tithe_heap: [-1.7, 1.76, -1.25, 1.45],
+  tithe_scale: [-5.55, 1.64, -1.35, 1.35],
+  tolbooth: [-4.2, 4.2, -2.76, 4.56],
+  tomb_column: [-1.39, 1.89, -1.71, 1.89],
+  tomb_gate: [-6.74, 6.54, -1.72, 3.15],
+  tomb_guardian: [-2.02, 2.17, -3.82, 3.72],
+  tomb_steps: [-7.16, 7.25, -6.89, 7.09],
+  tomb_wall: [-3.57, 3.34, -2.04, 1.71],
+  tool_rack: [-0.9, 0.9, -0.05, 0.2],
+  topiary: [-2.48, 1.92, -1.01, 1.01],
+  tor_stack: [-7.24, 7.07, -5.43, 5.21],
+  townhouse: [-2.81, 2.98, -2.88, 4.07],
+  training_dummy: [-0.97, 0.76, -0.38, 0.38],
+  tread_crane: [-1.63, 1.65, -3.3, 1.5],
+  tree_house: [-2.99, 3.16, -2.91, 3.05],
+  tree_ring: [-2.87, 2.87, -2.87, 2.87],
+  triple_tree: [-4.03, 4.03, -0.83, 6.19],
+  trough: [-1.1, 1.1, -0.45, 0.45],
+  veg_bed: [-1.83, 1.83, -0.69, 0.73],
+  wagon_house: [-2.01, 2.01, -2.55, 4.01],
+  waiting_sail: [-4.17, 4.17, -3.5, 3.5],
+  wallow: [-3.38, 3.38, -2.73, 2.66],
+  war_banner: [-0.73, 0.74, -0.13, 0.15],
+  war_table: [-2.5, 2.5, -2.1, 2.17],
+  war_tent: [-2.16, 2.05, -2.08, 1.9],
+  warehouse: [-5.05, 5.07, -4.07, 6.24],
+  wash_line: [-1.9, 1.9, -0.31, 0.31],
+  watch_beacon: [-3.31, 3.34, -3.31, 3.25],
+  watch_house: [-3.16, 3.18, -2.98, 4.01],
+  watch_kettle: [-0.97, 2.38, -0.84, 1.02],
+  watchtower: [-1.24, 1.25, -1.25, 1.78],
+  wattle: [-1.54, 1.55, -0.11, 0.11],
+  waystone: [-1.54, 1.54, -1.54, 1.52],
+  weapon_rack: [-1.1, 1.1, -0.36, 0.36],
+  web_gate: [-6.21, 6.21, -0.44, 1.11],
+  web_veil: [-6.21, 6.21, -0.44, 1.11],
+  web_wall: [-3.82, 3.82, -0.33, 0.46],
+  well: [-1.35, 1.35, -1.27, 1.27],
+  wheel_post: [-0.38, 0.38, -0.38, 0.38],
+  wind_hurdle: [-1.68, 1.68, -1.06, 0.12],
+  wind_tower: [-1.43, 1.43, -1.43, 1.43],
+  windmill: [-2.92, 2.92, -2.92, 3.01],
+  wood_bridge: [-1.67, 1.7, -5.01, 5.01],
+  worksite: [-3.4, 3.4, -2.8, 4.05],
+  wreck_prow: [-2.38, 2.38, -0.54, 2.85],
+  yard_gate: [-1.64, 1.8, -1.43, 0.76],
+  yurt: [-3.01, 3.01, -2.96, 4.5]
+};
+
+// packages/shared/src/sense/tidy.ts
+var ROWS3 = /wall|fence|hedge$|_rail|barricade|stakes|red_thread|web_veil|hurdle/;
+var FAR_M = 3.2;
+var HOUSE_FAR_M = 6;
+var DEEP_M = 0.16;
+var CELL4 = 12;
+var NONE3 = [-0.5, 0.5, -0.5, 0.5];
+function plateOf(s) {
+  const b2 = COVER[s.kind] ?? NONE3, f = FOOTPRINTS[s.kind].k, kx = f === "gate" ? 1 : s.s, kz = f === "gate" || f === "box" ? 1 : s.s, x0 = b2[0] * kx, x1 = b2[1] * kx, z0 = b2[2] * kz, z1 = b2[3] * kz, c2 = Math.cos(s.yaw), n2 = Math.sin(s.yaw), u = (x0 + x1) / 2, v = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2;
+  return { s, cx: s.x + u * c2 + v * n2, cz: s.z - u * n2 + v * c2, hx, hz, c: c2, n: n2, r: Math.hypot(hx, hz) };
+}
+function push(a, b2) {
+  const dx = a.cx - b2.cx, dz = a.cz - b2.cz;
+  if (dx * dx + dz * dz > (a.r + b2.r) ** 2) return null;
+  let deep2 = Infinity, x = 0, z = 0;
+  for (const p of [a, b2]) for (const [ax, az] of [[p.c, -p.n], [p.n, p.c]]) {
+    const ra = Math.abs(a.c * ax - a.n * az) * a.hx + Math.abs(a.n * ax + a.c * az) * a.hz, rb = Math.abs(b2.c * ax - b2.n * az) * b2.hx + Math.abs(b2.n * ax + b2.c * az) * b2.hz, d = dx * ax + dz * az, over2 = ra + rb - Math.abs(d);
+    if (over2 <= 0) return null;
+    if (over2 < deep2) {
+      deep2 = over2;
+      x = d < 0 ? -ax : ax;
+      z = d < 0 ? -az : az;
+    }
+  }
+  return { deep: deep2, x, z };
+}
+var rank = (s) => {
+  const p = plateOf(s);
+  return (isHouse(s.kind) ? 1e3 : ROWS3.test(s.kind) || THROUGH.test(s.kind) ? 90 : 0) + Math.min(400, p.hx * p.hz * 4);
+};
+function tidy(list13, o) {
+  const grid = /* @__PURE__ */ new Map(), key5 = (i, k) => (i + 4096) * 8192 + k + 4096;
+  const add = (p) => {
+    for (let i = Math.floor((p.cx - p.r) / CELL4); i <= Math.floor((p.cx + p.r) / CELL4); i++) for (let k = Math.floor((p.cz - p.r) / CELL4); k <= Math.floor((p.cz + p.r) / CELL4); k++) {
+      const q = key5(i, k), l = grid.get(q);
+      if (l) l.push(p);
+      else grid.set(q, [p]);
+    }
+  };
+  const inside3 = (p) => {
+    if (isSoft(p.s.kind)) return null;
+    let worst = null;
+    for (let i = Math.floor((p.cx - p.r) / CELL4); i <= Math.floor((p.cx + p.r) / CELL4); i++) for (let k = Math.floor((p.cz - p.r) / CELL4); k <= Math.floor((p.cz + p.r) / CELL4); k++) for (const q of grid.get(key5(i, k)) ?? []) {
+      if (isSoft(q.s.kind) || belongTogether(p.s.kind, q.s.kind)) continue;
+      const d = push(p, q);
+      if (d && d.deep > DEEP_M && d.deep > (worst?.deep ?? 0)) worst = d;
+    }
+    return worst;
+  };
+  const inWay = (p) => {
+    const { s } = p;
+    if (THROUGH.test(s.kind) || PART_OF.test(s.kind)) return null;
+    const need = isHouse(s.kind) ? HOUSE_M : VERGE;
+    if (o.road(p.cx, p.cz) > p.r + need) return null;
+    let least = Infinity, px = p.cx, pz = p.cz;
+    const nx = Math.max(2, Math.ceil(p.hx * 3)), nz = Math.max(2, Math.ceil(p.hz * 3)), at4 = (u, v) => {
+      const x2 = p.cx + u * p.c + v * p.n, z2 = p.cz - u * p.n + v * p.c, d = o.road(x2, z2);
+      if (d < least) {
+        least = d;
+        px = x2;
+        pz = z2;
+      }
+    };
+    for (let i = 0; i <= nx; i++) {
+      const u = i / nx * 2 - 1;
+      at4(u * p.hx, -p.hz);
+      at4(u * p.hx, p.hz);
+    }
+    for (let i = 1; i < nz; i++) {
+      const v = i / nz * 2 - 1;
+      at4(-p.hx, v * p.hz);
+      at4(p.hx, v * p.hz);
+    }
+    at4(0, 0);
+    if (least >= need) return null;
+    const e = 0.25;
+    let x = o.road(p.cx + e, p.cz) - o.road(p.cx - e, p.cz), z = o.road(p.cx, p.cz + e) - o.road(p.cx, p.cz - e);
+    if (Math.hypot(x, z) < 0.05) {
+      x = o.road(px + e, pz) - o.road(px - e, pz);
+      z = o.road(px, pz + e) - o.road(px, pz - e);
+    }
+    const l = Math.hypot(x, z) || 1;
+    return { deep: need + 0.05 - least, x: x / l, z: z / l };
+  };
+  for (const s of o.others) add(plateOf(s));
+  const out3 = list13.map((s) => s), order = [];
+  list13.forEach((s, i) => {
+    if (o.stays(s)) add(plateOf(s));
+    else order.push(i);
+  });
+  const ranks = new Map(order.map((i) => [i, rank(list13[i])]));
+  order.sort((a, b2) => ranks.get(b2) - ranks.get(a) || a - b2);
+  for (const i of order) {
+    let s = list13[i], p = plateOf(s), ok = false;
+    const from3 = s, row4 = ROWS3.test(s.kind), most3 = isHouse(s.kind) ? HOUSE_FAR_M : row4 ? 1.2 : s.kind === "field" ? 9 : FAR_M;
+    for (let t3 = 0; t3 < 12; t3++) {
+      const w = inWay(p) ?? inside3(p);
+      if (!w) {
+        ok = true;
+        break;
+      }
+      const by4 = Math.min(w.deep + 0.04, 1.6);
+      s = { ...s, x: s.x + w.x * by4, z: s.z + w.z * by4 };
+      p = plateOf(s);
+      if (Math.hypot(s.x - from3.x, s.z - from3.z) > most3) break;
+    }
+    if (!ok && !row4) for (let r = 0.8; r <= most3 && !ok; r += 0.8) for (let k = 0; k < 10 && !ok; k++) {
+      const a = k / 10 * Math.PI * 2 + r;
+      s = { ...from3, x: from3.x + Math.sin(a) * r, z: from3.z + Math.cos(a) * r };
+      p = plateOf(s);
+      ok = !inWay(p) && !inside3(p) && o.room(s);
+    }
+    if (ok && s !== from3 && !o.room(s)) ok = false;
+    out3[i] = ok ? s : null;
+    if (ok) add(p);
+  }
+  return out3.filter((s) => s !== null);
+}
+function covers(s, x, z, spare) {
+  const p = plateOf(s), dx = x - p.cx, dz = z - p.cz;
+  return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare;
+}
 
 // packages/shared/src/vale/day.ts
 var t2 = (dx, dz, yaw, doing, early, day, late) => ({ x: TOWN.x + dx, z: TOWN.z + dz, yaw, doing, early, day, late });
@@ -44259,8 +44948,8 @@ var COMMON2 = {
 // packages/shared/src/finds/spots.ts
 var SPOTS = {
   hollowdown: [
-    ["bait", 1, -3069.6, 2905.6, 2.09, 11],
-    ["bait", 2, -1493.8, 1990.8, 1.31, 12],
+    ["bait", 1, -3088.9, 2877.7, 1.83, 11],
+    ["bait", 2, -1393.7, 2412.8, 4.19, 12],
     ["beast", 1, -831.4, 2197.5, 6.02, 11],
     ["beast", 2, -1288.5, 1566.8, 3.36, 12],
     ["bees", 1, -1034.4, 2515.5, 1.7, 11],
@@ -44290,12 +44979,12 @@ var SPOTS = {
     ["deserter", 1, -2803.6, 2074.3, 0.83, 9],
     ["deserter", 2, -1734.1, 2771.8, 1.75, 12],
     ["dicer", 1, -1647.5, 1890.8, 1.83, 12],
-    ["drover", 1, -1812.5, 1415.7, 1.05, 12],
+    ["drover", 1, -1812.5, 1415.7, 1.05, 11],
     ["eyrie", 1, -1115.5, 2686, 5.87, 12],
     ["eyrie", 2, -1546.6, 1157.2, 0.85, 11],
     ["fishing", 1, -2694.3, 2746.2, 0.39, 11],
     ["fishing", 2, -2294.1, 2351.8, 1.57, 10],
-    ["fishing", 3, -3163.1, 1631.1, 2.36, 8],
+    ["fishing", 3, -3178.2, 1608.9, 0, 8],
     ["fishing", 4, -3652.3, 1414.9, 3.14, 10],
     ["fishing", 6, -3939.7, 2783.1, 5.5, 9],
     ["fruit", 1, -4166.4, 2692.2, 1.61, 9],
@@ -44322,7 +45011,7 @@ var SPOTS = {
     ["heart", 12, -1875.05, 2424.1, 4.79, 13],
     ["heart", 13, -1522.7, 1617.1, 5.27, 12],
     ["heart", 14, -1099.8, 1936.1, 1.86, 11],
-    ["herb", 1, -1342.1, 1957.9, 5.1, 12],
+    ["herb", 1, -1342.1, 1957.9, 5.1, 11],
     ["herb", 2, -1541.4, 2703.3, 0.47, 12],
     ["herb", 3, -2481.6, 2773, 3.6, 10],
     ["herb", 4, -3616, 2827, 0.78, 11],
@@ -44334,17 +45023,17 @@ var SPOTS = {
     ["hollow", 1, -894.6, 2499.2, 3.56, 11],
     ["hollow", 2, -506.7, 2195.8, 5.48, 11],
     ["hollow", 3, -2956.4, 2829.3, 2.92, 11],
-    ["hollow", 4, -3381.1, 1789, 2.92, 9],
+    ["hollow", 4, -3396.5, 1758, 4.16, 9],
     ["hollow", 6, -4062.4, 2316, 3.29, 9],
     ["hunt", 1, -678.2, 2080.1, 5.51, 11],
     ["idol", 1, -2243, 1992.9, 1.65, 9],
-    ["mired", 1, -2685.2, 1469.1, 0, 8],
+    ["mired", 1, -3091.8, 1464.1, 2.62, 8],
     ["mound", 1, -3825, 2895.9, 5.21, 10],
-    ["mound", 2, -3089.8, 1841.2, 4.09, 8],
+    ["mound", 2, -3069.9, 1892.5, 5.69, 8],
     ["notice", 1, -1394.9, 2331.3, 1.57, 12],
     ["ore", 1, -1276.4, 1448.2, 1.8, 12],
     ["ore", 2, -879.2, 1869, 0.87, 11],
-    ["ore", 3, -2379.8, 2722.1, 1.84, 10],
+    ["ore", 3, -2379.8, 2722.1, 1.84, 11],
     ["ore", 4, -4111, 2633.6, 0.62, 9],
     ["ore", 5, -3411.7, 1121.8, 4.61, 10],
     ["page", 1, -2870.8, 2736.2, 4.32, 11],
@@ -44389,7 +45078,7 @@ var SPOTS = {
     ["wreck", 2, -1869.6, 1295.5, 0.6, 10]
   ],
   sallowfen: [
-    ["bait", 1, -3804.1, 3557.1, 0.79, 14],
+    ["bait", 1, -3112.3, 3285.3, 0.26, 13],
     ["beast", 1, -2749.7, 2858.2, 1.32, 12],
     ["bell", 1, -2805.9, 4573.2, 0.83, 17],
     ["bones", 1, -3602.9, 4001.8, 4.52, 16],
@@ -44415,7 +45104,7 @@ var SPOTS = {
     ["heart", 5, -3212.9, 3732.8, 0.84, 14],
     ["heart", 6, -3646.35, 3623.9, 6.02, 13],
     ["heart", 7, -2642.6, 3615.55, 3.34, 13],
-    ["heart", 8, -4169.95, 3675.3, 1.21, 13],
+    ["heart", 8, -4058.75, 3702.05, 1.94, 13],
     ["heart", 9, -1953.25, 3150.9, 0.45, 14],
     ["heart", 10, -2139.35, 3881.9, 1, 14],
     ["heart", 11, -2140.4, 2680.3, 5.05, 14],
@@ -44461,9 +45150,8 @@ var SPOTS = {
     ["stone", 2, -2397.3, 3117.5, 1.75, 13],
     ["stone", 3, -3193.9, 3420.2, 3.1, 12],
     ["stone", 4, -3088.8, 4336.3, 0.4, 17],
-    ["stone", 5, -1903.8, 3640.7, 5.24, 15],
+    ["stone", 5, -1903.8, 3640.7, 5.24, 14],
     ["stone", 6, -2733.6, 4353.6, 2.9, 16],
-    ["tinker", 1, -2409.7, 3832.4, 1.83, 14],
     ["view", 1, -1830.4, 3457.6, 0.83, 14],
     ["view", 2, -2731.3, 4936.8, 2.1, 16],
     ["wagon", 1, -3411.4, 3339.4, 0.26, 13],
@@ -44478,7 +45166,7 @@ var SPOTS = {
     ["bones", 1, -2650.1, 730.5, 4.9, 15],
     ["cache", 1, -3876.5, 1006.7, 1.85, 14, 2],
     ["cache", 2, -3280.4, -255.9, 0.19, 16, 1],
-    ["captive", 1, -3138.1, 339.1, 4.24, 15],
+    ["captive", 1, -3138.1, 339.1, 4.24, 16],
     ["cellar", 1, -3092.7, -676.7, 5.33, 17],
     ["chart", 1, -3414.4, -1510.3, 4.66, 19, 2],
     ["chart", 2, -3990.3, -859.6, 2.49, 18, 1],
@@ -44507,7 +45195,7 @@ var SPOTS = {
     ["ore", 1, -2968.6, -525.2, 2.27, 17],
     ["ore", 2, -3701.7, 1004.6, 4.84, 14],
     ["page", 1, -3054.6, -318.5, 0.87, 17],
-    ["page", 2, -3431.2, 785.7, 4.78, 14],
+    ["page", 2, -3431.2, 785.7, 4.78, 15],
     ["page", 3, -2822.3, 125.5, 1.73, 16],
     ["page", 4, -2818.4, -1303.7, 3.01, 19],
     ["page", 5, -4616.7, -13.4, 1.27, 16],
@@ -44532,7 +45220,7 @@ var SPOTS = {
     ["tinker", 1, -3516.7, 34.1, 4.97, 17],
     ["view", 1, -3103.6, -1645.1, 1.61, 19],
     ["view", 2, -2533.4, -247.6, 3.08, 17],
-    ["wagon", 1, -3482.9, -81, 4.45, 17],
+    ["wagon", 1, -3498.7, 118.9, 2.09, 17],
     ["wagon", 2, -3196.8, -403.5, 4.45, 17],
     ["well", 1, -4295.2, -509.1, 5.63, 18],
     ["wreck", 1, -3360.9, -80.5, 3.2, 16]
@@ -44544,12 +45232,12 @@ var SPOTS = {
     ["bones", 1, -4825.3, -2357.3, 2.82, 18],
     ["cache", 1, -3585.8, -2393.8, 4.13, 18, 2],
     ["cache", 2, -4636.9, -2375.8, 5.97, 18, 1],
-    ["captive", 1, -3518.6, -2465.4, 4.64, 18],
-    ["cellar", 1, -4317, -2494.4, 3.99, 18],
+    ["captive", 1, -3485.9, -2797.5, 2.28, 17],
+    ["cellar", 1, -4484.7, -2395.9, 5.49, 17],
     ["chart", 1, -3957.6, -3468.9, 2.24, 19, 2],
     ["chart", 2, -3767.3, -1407.6, 2.83, 18, 1],
     ["courier", 1, -3972.2, -1404.1, 0, 19],
-    ["den", 1, -3618.6, -2194.3, 2.47, 17],
+    ["den", 1, -3618.6, -2194.3, 2.47, 18],
     ["deserter", 1, -4739.7, -2171.4, 3.03, 18],
     ["dicer", 1, -3682.8, -2257.4, 0.26, 18],
     ["drover", 1, -3803.6, -2153, 2.88, 18],
@@ -44580,7 +45268,7 @@ var SPOTS = {
     ["riddle", 1, -3750.2, -2325.3, 5, 17],
     ["runaway", 1, -3480.7, -2308.2, 4.81, 18],
     ["shrine", 1, -4160.8, -1613, 1.76, 20],
-    ["shrine", 2, -4114, -2645, 5.51, 18],
+    ["shrine", 2, -3706.3, -2432.1, 5.83, 17],
     ["spring", 1, -3006.4, -1766.9, 3.77, 17],
     ["stone", 1, -3532.9, -3161.2, 5.95, 18],
     ["stone", 2, -3721.4, -1629.8, 4.66, 18],
@@ -44591,8 +45279,8 @@ var SPOTS = {
     ["view", 1, -3562.6, -1649.2, 1.05, 18],
     ["view", 2, -4060.6, -3479.3, 2.91, 19],
     ["wagon", 1, -3418.3, -2837.1, 1.83, 18],
-    ["wagon", 2, -4242.9, -3159.5, 2.88, 19],
-    ["well", 1, -3500.3, -2771.3, 3.45, 17]
+    ["wagon", 2, -4196.2, -3158.3, 2.62, 19],
+    ["well", 1, -3295.7, -2951.2, 2.71, 18]
   ],
   dawnreach: [
     ["bait", 1, -1354.8, 227.8, 4.19, 19],
@@ -44687,7 +45375,7 @@ var SPOTS = {
     ["snare", 2, -2684.2, -1360.5, 2.22, 22],
     ["spring", 2, -1461.3, 755.4, 2.69, 19],
     ["stone", 1, -1156, -1852.9, 3.24, 23],
-    ["stone", 2, -403.7, 445.9, 6.02, 20],
+    ["stone", 2, -426.2, 373.8, 2.16, 20],
     ["stone", 3, -2413, -1592.3, 6.12, 23],
     ["stone", 4, -881, 1231.2, 4.43, 22],
     ["stone", 5, -1118.3, -1426.6, 0.43, 23],
@@ -44717,18 +45405,18 @@ var SPOTS = {
     ["cellar", 2, -27.1, -1480.4, 0.33, 25],
     ["chart", 1, 38.1, 427.5, 4.39, 23, 2],
     ["chart", 2, 514.2, 1722.4, 5.45, 24, 1],
-    ["chart", 3, 58, -673.1, 3.83, 25, 3],
+    ["chart", 3, 52.5, -730.4, 4.67, 25, 3],
     ["courier", 1, -373.6, 1906.1, 0, 22],
     ["courier", 2, 648, 1737, 0, 24],
     ["den", 1, 564.8, 1174.1, 5.87, 24],
     ["den", 2, 516.1, 121.8, 1.52, 22],
     ["den", 3, -302.5, -1337.6, 3.26, 24],
-    ["den", 4, -760.4, 1958.9, 2.39, 22],
+    ["den", 4, -640.7, 1992.2, 5.39, 22],
     ["den", 5, -436.3, 137.3, 5.57, 21],
     ["den", 6, -299.2, -730.3, 1.11, 23],
     ["den", 7, 236.7, 1671.4, 2.18, 23],
     ["deserter", 1, -171.1, -1493.2, 4.4, 25],
-    ["dicer", 1, -762.5, 1854.9, 3.14, 22],
+    ["dicer", 1, 816.8, 1515.3, 2.62, 25],
     ["drover", 1, 713.8, 1434.8, 2.62, 24],
     ["eyrie", 1, -83.3, -286.2, 2.21, 23],
     ["fishing", 1, -603.4, 664.6, 2.36, 21],
@@ -44760,7 +45448,7 @@ var SPOTS = {
     ["herb", 14, -453.5, -1608, 0, 24],
     ["hermit", 2, -117.3, 346.5, 5.46, 22],
     ["hollow", 1, -199.2, 428.8, 4.2, 22],
-    ["hollow", 2, 174.8, 1496.6, 0.86, 24],
+    ["hollow", 2, -130.6, 1582.8, 6.21, 23],
     ["hollow", 3, 1075.7, 955.9, 2.77, 24],
     ["hollow", 4, -475.8, 2198.2, 3.52, 22],
     ["hollow", 5, 751.4, 1638.4, 1.15, 24],
@@ -44770,7 +45458,7 @@ var SPOTS = {
     ["mired", 1, 916.9, 1484.7, 0.79, 25],
     ["mound", 1, -49, 532.7, 2.51, 23],
     ["notice", 1, 645.6, 1363.6, 5.76, 24],
-    ["ore", 1, -609.9, 1602, 2.5, 22],
+    ["ore", 1, -578.5, 1598.5, 0.39, 22],
     ["ore", 2, -539, 5.2, 4.22, 21],
     ["ore", 3, 426.1, 1208.1, 4.86, 24],
     ["ore", 4, 126.4, -469.8, 0.15, 24],
@@ -44779,14 +45467,13 @@ var SPOTS = {
     ["ore", 8, -917, 1631.6, 4.3, 21],
     ["page", 1, -490, -1336.2, 5.46, 24],
     ["page", 2, -50.1, -1336.3, 3.77, 25],
-    ["page", 3, -574.4, 1924.9, 5.16, 22],
+    ["page", 3, -554.1, 1925.5, 3.16, 22],
     ["page", 4, -270.6, 294.1, 0.25, 21],
     ["page", 5, 483.2, 243.9, 3.41, 22],
     ["page", 6, 408.8, 532.4, 2.76, 24],
     ["perch", 1, 339.2, 1632.1, 2.36, 24],
     ["perch", 2, -148, -1185.4, 5.23, 25],
     ["quarrel", 1, -304.5, -1632.4, 0, 24],
-    ["raft", 1, -837.4, 1688.5, 3.71, 21],
     ["ribbons", 1, -507.3, 857, 5.45, 20],
     ["riddle", 1, 426.5, 426.6, 2.71, 25],
     ["runaway", 1, 1173.9, 1077.3, 1.66, 25],
@@ -44798,7 +45485,7 @@ var SPOTS = {
     ["stone", 2, 560.7, -830.4, 5.34, 25],
     ["stone", 3, 223.9, 1973.9, 4.73, 23],
     ["stone", 4, -85.9, 1331.2, 0.16, 22],
-    ["stone", 5, -103.4, -621.6, 1.93, 23],
+    ["stone", 5, 171.6, -541.8, 3.48, 25],
     ["tinker", 1, -408.5, -333.3, 0.79, 23],
     ["view", 1, 126.5, 1226.7, 0.13, 23],
     ["view", 2, 783.7, 329, 5.95, 25],
@@ -44808,7 +45495,7 @@ var SPOTS = {
     ["view", 6, 324.2, 372.7, 4.94, 22],
     ["view", 8, 906.5, 600.8, 3.19, 25],
     ["wagon", 1, -489.1, 1786.6, 3.93, 22],
-    ["wagon", 2, -95, 1496.1, 3.4, 23],
+    ["wagon", 2, -527, -318.6, 0.26, 23],
     ["well", 1, -264.6, 1129, 1.56, 20],
     ["wreck", 2, -300.4, 1870.9, 2.42, 22]
   ],
@@ -44884,7 +45571,7 @@ var SPOTS = {
     ["herb", 16, 2438.5, 278.5, 1.97, 26],
     ["herb", 18, 3487, 1105.8, 4.51, 26],
     ["herb", 19, 3723.9, 1752.1, 1.12, 26],
-    ["herb", 20, 1597.4, -761.4, 2.54, 28],
+    ["herb", 20, 1554.1, -796.4, 1.67, 28],
     ["herb", 21, 1138.8, 1905, 3.46, 26],
     ["herb", 25, 3644.3, 2095, 0.26, 26],
     ["herb", 26, 1839.7, -1341.2, 6.15, 29],
@@ -44893,7 +45580,7 @@ var SPOTS = {
     ["herb", 31, 2162.4, 1230.9, 1.15, 26],
     ["herb", 32, 2792.6, 443.3, 0.83, 25],
     ["herb", 36, 2671.4, -1271.5, 0.06, 29],
-    ["herb", 37, 2147.4, -661.2, 3.3, 29],
+    ["herb", 37, 1976.4, -538.4, 1.32, 28],
     ["herb", 38, 1449.9, 1443.6, 4.73, 26],
     ["hermit", 3, 2485.5, 2005, 4.38, 27],
     ["hermit", 4, 2419.4, -457, 4.06, 27],
@@ -44918,10 +45605,10 @@ var SPOTS = {
     ["notice", 3, 1670.3, 531.2, 0.79, 26],
     ["ore", 1, 1871.9, 547, 1.12, 26],
     ["ore", 3, 3619.9, 1450.1, 4.9, 26],
-    ["ore", 5, 3401.7, 120, 1.52, 28],
+    ["ore", 5, 3389.6, 121.2, 5.53, 28],
     ["ore", 6, 2739.6, -137.2, 3.45, 27],
     ["ore", 7, 1395.8, 1070.8, 4.06, 26],
-    ["ore", 8, 2674.8, 873.9, 2.65, 24],
+    ["ore", 8, 2720, 821, 1.09, 24],
     ["ore", 10, 3864.4, 2030.4, 0.89, 26],
     ["ore", 12, 3338.2, 1072.2, 5.53, 25],
     ["ore", 16, 2641.7, 1925, 2.59, 26],
@@ -44964,7 +45651,7 @@ var SPOTS = {
     ["view", 20, 1834.9, -1208.5, 1.85, 29],
     ["view", 21, 2061.8, 6.7, 4.92, 26],
     ["view", 22, 2827.8, -1151.9, 6.19, 29],
-    ["wagon", 4, 2091.7, -332.9, 5.5, 27],
+    ["wagon", 4, 2195, -265.6, 5.76, 27],
     ["wagon", 5, 3485.5, 834.5, 2.09, 26],
     ["well", 1, 2773.3, 551, 3.72, 24],
     ["wreck", 4, 2744.4, 1802.3, 5.65, 26],
@@ -45007,7 +45694,7 @@ var SPOTS = {
     ["drover", 1, 1128.2, 4114.3, 3.4, 30],
     ["eyrie", 1, 967.7, 4742.4, 3.01, 28],
     ["eyrie", 2, 924.4, 3128.3, 3.45, 30],
-    ["fishing", 1, -378, 3872.8, 2.36, 27],
+    ["fishing", 1, -378, 3872.8, 2.36, 28],
     ["fishing", 2, 542.3, 4535.2, 3.93, 28],
     ["fishing", 3, 1216.1, 3460.6, 5.11, 30],
     ["fishing", 4, -302.4, 4343, 0, 26],
@@ -45039,7 +45726,7 @@ var SPOTS = {
     ["herb", 7, 226.6, 3147, 2.66, 28],
     ["herb", 8, 1144.2, 2488.3, 0.52, 30],
     ["herb", 9, 833.4, 1752.9, 4.3, 29],
-    ["herb", 10, -526.1, 3926.3, 0.61, 27],
+    ["herb", 10, -523.5, 3910.1, 0.71, 27],
     ["herb", 11, 358.7, 2044.8, 1.22, 29],
     ["herb", 12, -166.2, 2418, 4.65, 29],
     ["herb", 13, -898.1, 3350.2, 1.56, 28],
@@ -45061,7 +45748,7 @@ var SPOTS = {
     ["mired", 1, 713, 4132, 2.88, 30],
     ["mound", 1, 410.3, 3130.1, 1.82, 28],
     ["mound", 2, 1451.1, 3215.5, 3.83, 30],
-    ["notice", 1, -34.6, 3965.8, 4.71, 28],
+    ["notice", 1, -67, 3593.4, 2.36, 29],
     ["ore", 1, 1326.8, 3133.8, 2.72, 30],
     ["ore", 2, 1394.1, 3535.6, 5.07, 30],
     ["ore", 3, 601.4, 2345.2, 1.85, 29],
@@ -45107,7 +45794,7 @@ var SPOTS = {
     ["view", 3, -673.6, 2584.7, 3.17, 28],
     ["view", 4, 69.2, 2752.9, 5.51, 29],
     ["view", 5, -896.6, 4390.8, 0.35, 27],
-    ["view", 6, 768.2, 3015.6, 0.85, 30],
+    ["view", 6, 780.6, 3010.9, 0.38, 30],
     ["view", 7, 837.3, 4815.4, 4.75, 28],
     ["view", 8, -1151.1, 2877.8, 4.21, 28],
     ["wagon", 1, 107.2, 3688.7, 0.26, 29],
@@ -45150,7 +45837,7 @@ var SPOTS = {
     ["deserter", 1, 2790.9, 3166.6, 3.38, 30],
     ["deserter", 2, 4120.3, 2871.8, 0.21, 33],
     ["dicer", 1, 3610.4, 4148.4, 5.5, 33],
-    ["drover", 1, 2805.2, 2515.8, 5.5, 31],
+    ["drover", 1, 2618.7, 3912.2, 6.02, 31],
     ["eyrie", 1, 3876.7, 3761.7, 4.64, 32],
     ["eyrie", 2, 2058.8, 2536.2, 3.64, 31],
     ["fishing", 1, 4153.1, 4766.4, 4.32, 33],
@@ -45180,7 +45867,7 @@ var SPOTS = {
     ["herb", 6, 3761.2, 2413.2, 5.16, 33],
     ["herb", 7, 2571.2, 2197.6, 0.86, 31],
     ["herb", 8, 4435.9, 3543, 5.92, 33],
-    ["herb", 9, 2350.2, 3605.8, 1.09, 29],
+    ["herb", 9, 2386.5, 3589.3, 4.76, 29],
     ["herb", 10, 3859.2, 3467.5, 0.72, 32],
     ["herb", 11, 1513.7, 2225.9, 4.72, 31],
     ["herb", 12, 1533, 2501.7, 4.21, 30],
@@ -45243,7 +45930,6 @@ var SPOTS = {
     ["stone", 3, 2532.9, 4334.9, 1.45, 30],
     ["stone", 4, 3694.6, 2261.9, 3.84, 34],
     ["stone", 5, 3280.7, 4284.7, 5.04, 31],
-    ["tinker", 1, 2242.9, 3570.3, 4.71, 29],
     ["view", 1, 1376.1, 2378.9, 1.14, 30],
     ["view", 2, 3248.5, 3355.5, 1.2, 32],
     ["view", 3, 4267.8, 2387.1, 6.17, 34],
@@ -45256,7 +45942,7 @@ var SPOTS = {
     ["view", 10, 2620.7, 2943, 4.64, 30],
     ["view", 11, 2842.8, 3657.7, 1.87, 31],
     ["wagon", 1, 3522.5, 4067.6, 5.76, 32],
-    ["wagon", 2, 2350.7, 3695.1, 0, 29],
+    ["wagon", 2, 2873.3, 2095.7, 4.45, 31],
     ["well", 1, 3759.1, 2996.3, 3.51, 32],
     ["wreck", 1, 3247.5, 3075.9, 6.19, 31],
     ["wreck", 2, 4302.3, 4745.2, 5.59, 33]
@@ -45270,7 +45956,7 @@ var SPOTS = {
     ["bones", 1, -743.6, -3739.2, 1.17, 34],
     ["cache", 2, -1851.8, -3571.2, 0.07, 33, 1],
     ["cache", 3, 293.2, -1761.2, 4.9, 33, 2],
-    ["captive", 2, -1342, -2975.5, 3.93, 32],
+    ["captive", 2, -1428, -2956.2, 3.35, 32],
     ["cellar", 2, 152.2, -1749.9, 2.68, 33],
     ["chart", 1, -1070.1, -3038.9, 4.46, 33, 2],
     ["chart", 2, -743.6, -3468.9, 2.53, 35, 3],
@@ -45280,7 +45966,7 @@ var SPOTS = {
     ["den", 4, -1734.8, -3414.7, 4.94, 33],
     ["den", 5, 362.1, -3720.3, 6.19, 34],
     ["deserter", 2, 478.2, -3093.9, 5.85, 34],
-    ["dicer", 1, -1395.5, -3752.9, 2.62, 33],
+    ["dicer", 1, -1371, -3636.2, 1.83, 33],
     ["drover", 2, 121.1, -2255.3, 6.02, 33],
     ["eyrie", 1, 36.4, -2141, 3.21, 33],
     ["fishing", 1, 341.1, -3473.3, 3.53, 34],
@@ -45309,20 +45995,20 @@ var SPOTS = {
     ["hollow", 3, 753.7, -2902.6, 1.92, 33],
     ["hollow", 4, -1376.4, -2380, 5.11, 32],
     ["hollow", 6, -1013.5, -3584.1, 4.38, 34],
-    ["hollow", 7, -1425.5, -2836.2, 4.77, 32],
+    ["hollow", 7, -1155.1, -3007.9, 1.51, 33],
     ["hunt", 1, -1458.3, -3684.3, 2.99, 33],
     ["idol", 2, -389.1, -3715.6, 1.38, 34],
     ["mired", 2, -1267.9, -3447.8, 2.62, 33],
     ["mound", 1, -116.6, -1871.5, 2.84, 32],
     ["notice", 1, -304, -2329.8, 3.4, 32],
-    ["notice", 2, -1339.3, -3653.5, 4.71, 33],
+    ["notice", 2, -1301.6, -3346.2, 0.52, 33],
     ["ore", 2, -2007.5, -3376.8, 3.09, 33],
     ["ore", 5, -68.4, -2017.7, 1.34, 33],
     ["ore", 8, -866.3, -3682.9, 3.3, 34],
     ["page", 1, -595.7, -3632.1, 2.34, 35],
     ["page", 2, 458, -2242.1, 4.37, 33],
     ["page", 3, -661.5, -3348.5, 5.08, 35],
-    ["page", 4, -493.5, -2560.5, 5.03, 31],
+    ["page", 4, -493.5, -2560.5, 5.03, 32],
     ["page", 5, 51.4, -3735.7, 1.34, 35],
     ["page", 6, -1716.7, -3514.3, 0.36, 33],
     ["perch", 1, -233.1, -2124.4, 2.74, 32],
@@ -45335,12 +46021,12 @@ var SPOTS = {
     ["shrine", 1, -1374.4, -3502.8, 2.69, 33],
     ["shrine", 3, -710.1, -3837.5, 6.14, 33],
     ["spring", 1, 56, -1761.4, 0.29, 33],
-    ["stone", 1, -1425.2, -3826.4, 1.45, 33],
+    ["stone", 1, -1456.2, -3802.4, 1.04, 33],
     ["stone", 2, -645.6, -3497.2, 6.18, 35],
     ["stone", 3, 67.3, -3452.2, 0.01, 36],
     ["stone", 4, -763.4, -2581.5, 0.5, 32],
     ["stone", 5, -1136.8, -3093.3, 2.72, 33],
-    ["tinker", 1, -1258.7, -3020.9, 4.71, 33],
+    ["tinker", 1, -1251.1, -2191.7, 4.45, 32],
     ["view", 1, -1608.3, -3291.2, 4.35, 33],
     ["view", 2, 460.4, -2426.9, 1.77, 33],
     ["view", 4, -408.5, -2171.3, 2.06, 31],
@@ -45355,21 +46041,21 @@ var SPOTS = {
   ],
   gloamwood: [
     ["bait", 1, -2224.9, -1711.4, 5.24, 36],
-    ["beast", 1, -1898.5, -2220.2, 0.69, 37],
-    ["bell", 1, -1710.8, -1848.9, 3.19, 35],
+    ["beast", 1, -1884.4, -2254.6, 5.11, 37],
+    ["bell", 1, -1677.2, -1794.6, 5.99, 36],
     ["bones", 1, -2665.5, -2322.7, 3.46, 38],
     ["cache", 1, -1541.6, -1615.7, 0.95, 36, 3],
     ["cache", 2, -2327.6, -1727.1, 1.61, 35, 2],
     ["captive", 1, -3161.7, -3690.4, 4.41, 39],
-    ["cellar", 1, -2595, -2951, 5.99, 38],
+    ["cellar", 1, -2611.9, -2972.6, 1.78, 38],
     ["chart", 2, -2628.7, -1866.9, 0.51, 37, 2],
     ["chart", 3, -1341, -2307.2, 2.51, 37, 1],
     ["courier", 1, -2510.4, -3040.3, 0, 40],
     ["den", 1, -1785.7, -1819, 0.06, 37],
     ["deserter", 1, -3276.8, -3654.1, 4.21, 39],
-    ["dicer", 1, -1832.4, -1934.1, 2.62, 36],
+    ["dicer", 1, -3414.6, -2806, 1.31, 40],
     ["eyrie", 1, -3010.3, -3715.6, 3.16, 39],
-    ["fruit", 1, -3429.5, -2747.5, 0.17, 40],
+    ["fruit", 1, -3110.5, -2992.8, 2.87, 38],
     ["grave", 1, -2696.4, -3481.6, 3.67, 39],
     ["grave", 2, -2787, -1883.3, 0.87, 38],
     ["herb", 1, -3110.3, -3752.2, 2.84, 39],
@@ -45377,7 +46063,7 @@ var SPOTS = {
     ["herb", 3, -3363.2, -3656.2, 2.4, 39],
     ["hermit", 1, -1666.3, -1700.9, 0.33, 36],
     ["hollow", 1, -3361.7, -2838.6, 3.48, 40],
-    ["hunt", 1, -2448, -2053.9, 1.39, 36],
+    ["hunt", 1, -2444.4, -2015.6, 1.85, 36],
     ["idol", 1, -2033.4, -2873.5, 3.1, 40],
     ["mound", 1, -1578.8, -1684.5, 5.43, 36],
     ["notice", 1, -2770.2, -2515.7, 5.76, 38],
@@ -45387,11 +46073,11 @@ var SPOTS = {
     ["page", 2, -3104.2, -3261.7, 1.46, 39],
     ["page", 3, -1922, -2886.8, 2.6, 39],
     ["page", 4, -2412.9, -2380.8, 2.32, 38],
-    ["page", 5, -2527.1, -1938.1, 2.28, 36],
+    ["page", 5, -2527.1, -1938.1, 2.28, 37],
     ["page", 6, -2685.3, -2236.9, 2.28, 38],
-    ["perch", 1, -3224.5, -3042.5, 2.9, 38],
+    ["perch", 1, -3224.5, -3042.5, 2.9, 39],
     ["quarrel", 1, -1852.6, -2729.9, 0, 40],
-    ["raft", 1, -2031.8, -2151, 0.91, 36],
+    ["raft", 1, -2047.4, -2160, 1.99, 36],
     ["ribbons", 1, -2868.1, -3721.2, 2.97, 39],
     ["riddle", 1, -1423.7, -2277.6, 2.63, 36],
     ["runaway", 1, -2873.5, -1915.5, 1.51, 38],
@@ -45406,12 +46092,11 @@ var SPOTS = {
     ["view", 2, -2921.4, -1836.6, 2.34, 38],
     ["view", 3, -1171, -2119.5, 1.09, 36],
     ["wagon", 1, -1286.7, -2221.9, 1.31, 36],
-    ["wagon", 2, -2527.7, -2033.9, 1.83, 37],
     ["well", 1, -1883.3, -2817.6, 1.87, 40]
   ],
   palewaste: [
     ["bait", 1, 273.2, -4108.7, 2.36, 39],
-    ["beast", 7, -1207.3, -3665.9, 4.81, 37],
+    ["beast", 7, -1171.1, -3635.7, 0.8, 37],
     ["bell", 1, 136, -3956.8, 4.26, 38],
     ["bones", 2, -2275.3, -3550.5, 3.63, 37],
     ["cache", 1, -832.4, -4366.4, 1.48, 38, 2],
@@ -45428,7 +46113,7 @@ var SPOTS = {
     ["den", 13, -2292.1, -4078.3, 2.93, 37],
     ["den", 14, 696.4, -4621.8, 5.53, 41],
     ["deserter", 1, -2289.3, -4300.7, 2.17, 38],
-    ["dicer", 2, 34, -4231.7, 3.67, 39],
+    ["dicer", 2, 579.4, -3855.5, 5.5, 39],
     ["drover", 2, -1087.9, -3858.4, 3.93, 37],
     ["eyrie", 1, -1733.6, -3856.8, 0.68, 36],
     ["fruit", 1, -714.5, -3938.2, 3.48, 37],
@@ -45441,7 +46126,7 @@ var SPOTS = {
     ["grave", 1, -2601.5, -4433.2, 3.87, 38],
     ["grave", 2, -2141.5, -3569.1, 2.85, 37],
     ["herb", 1, -3104.5, -3937.7, 2.62, 38],
-    ["herb", 7, -2294.7, -4193.5, 1.61, 38],
+    ["herb", 7, -2306, -4198, 1.31, 38],
     ["herb", 9, -2007.3, -3653.6, 1.36, 37],
     ["herb", 11, 277.1, -3889.5, 0.81, 39],
     ["herb", 13, -2871.4, -4193.6, 1.03, 38],
@@ -45474,7 +46159,7 @@ var SPOTS = {
     ["ore", 19, 956.9, -4591.3, 2.58, 41],
     ["page", 1, -2717.7, -3893.2, 4.9, 37],
     ["page", 2, -561.8, -4415.1, 3.55, 39],
-    ["page", 3, -2173.3, -4301.9, 2.74, 38],
+    ["page", 3, -2193.6, -4366.9, 5.08, 38],
     ["page", 4, -1883.3, -3740.9, 4.36, 37],
     ["page", 5, -1203.1, -3991.8, 4.14, 37],
     ["page", 6, -969.2, -3775.4, 5.11, 37],
@@ -45486,17 +46171,16 @@ var SPOTS = {
     ["shrine", 1, -2423.9, -4129.8, 0.61, 38],
     ["shrine", 2, 495.5, -4062, 3.06, 40],
     ["spring", 1, -163.3, -4692.3, 5.75, 40],
-    ["stone", 1, -1207.3, -3910.7, 4.56, 37],
+    ["stone", 1, -1081.2, -3630.7, 3.32, 37],
     ["stone", 2, 669.8, -4096.7, 5.49, 40],
     ["stone", 3, 1095.3, -4175.7, 1.53, 41],
     ["stone", 4, -2515.2, -4282.6, 0.94, 38],
     ["stone", 5, 324.1, -4403.9, 4.62, 39],
-    ["tinker", 2, -52.2, -4246.2, 0.26, 40],
+    ["tinker", 2, -1869.7, -4094.6, 2.62, 37],
     ["view", 3, -2917.7, -3925.6, 2.03, 38],
     ["view", 5, -1934.2, -4735.8, 4.61, 39],
     ["view", 7, 444.1, -4605.1, 6.11, 40],
     ["wagon", 1, -521.4, -4146.6, 3.4, 40],
-    ["wagon", 2, 227.9, -4177.8, 2.36, 39],
     ["well", 1, -2717.4, -3720.5, 0.21, 37],
     ["wreck", 2, -949.8, -4447.1, 2.65, 38]
   ],
@@ -45515,7 +46199,7 @@ var SPOTS = {
     ["cellar", 1, 2261.6, -2329.2, 2.21, 41],
     ["chart", 1, 3013.2, -4311.5, 3.26, 43, 2],
     ["chart", 2, 2569.6, -3937.8, 1.51, 43, 1],
-    ["chart", 3, 4219.2, -2547.7, 4.98, 43, 3],
+    ["chart", 3, 4251.8, -2678.7, 1.85, 43, 3],
     ["courier", 1, 4422, -4438.3, 0, 44],
     ["courier", 2, 4375.8, -3434, 0, 45],
     ["courier", 3, 3470.5, -3700.9, 0, 43],
@@ -45524,7 +46208,7 @@ var SPOTS = {
     ["den", 7, 2284.5, -2563.9, 3.49, 41],
     ["deserter", 1, 2315.5, -2447.3, 4.22, 41],
     ["deserter", 2, 2245.3, -3820.9, 0.55, 43],
-    ["dicer", 1, 3127.3, -2560.6, 1.31, 42],
+    ["dicer", 1, 3454.7, -2823, 0.26, 42],
     ["drover", 1, 2366.4, -3092.6, 3.93, 42],
     ["eyrie", 1, 4180.9, -4400.9, 5.38, 44],
     ["eyrie", 2, 4300.8, -2849.5, 3.93, 44],
@@ -45535,7 +46219,7 @@ var SPOTS = {
     ["fruit", 10, 3488.7, -3891.4, 4.79, 43],
     ["grave", 1, 2312.5, -2917, 0.2, 42],
     ["grave", 2, 4117.2, -3800.7, 1.21, 44],
-    ["grave", 3, 3811.3, -2311.4, 4.8, 42],
+    ["grave", 3, 3811.3, -2311.4, 4.8, 43],
     ["herb", 2, 3586.6, -3787.5, 4.25, 43],
     ["herb", 3, 3010.5, -3599.3, 0.52, 43],
     ["herb", 4, 4066.7, -2749.1, 3.79, 43],
@@ -45588,7 +46272,7 @@ var SPOTS = {
     ["view", 3, 3772.5, -2120.9, 0.01, 42],
     ["view", 4, 3353.8, -1899.4, 4.44, 40],
     ["view", 7, 4354.1, -4484.2, 4.81, 44],
-    ["wagon", 2, 3213.2, -2600.6, 3.93, 42],
+    ["wagon", 2, 3636.9, -2802.3, 0, 45],
     ["wagon", 3, 2402.5, -2495.6, 2.09, 40],
     ["well", 1, 2997.3, -2340.9, 5.54, 41],
     ["wreck", 1, 4200.7, -2222.9, 3.07, 43]
@@ -45599,7 +46283,7 @@ var SPOTS = {
     ["bones", 1, 1767.9, 444.2, 4.49, 45],
     ["cache", 1, 1061.2, -1291.2, 2.38, 45, 2],
     ["cache", 2, 730.5, -593.2, 5.27, 44, 1],
-    ["cellar", 1, 584, -111.9, 3.4, 42],
+    ["cellar", 1, 852.6, -711.3, 0.48, 44],
     ["chart", 1, 663.8, 187, 1.39, 43, 2],
     ["chart", 2, 1224.1, -183.9, 4.34, 44, 1],
     ["courier", 1, 1329, 85.6, 0, 45],
@@ -45619,22 +46303,22 @@ var SPOTS = {
     ["herb", 3, 1175.1, -2104, 1.55, 45],
     ["herb", 4, 1208.2, -1732.6, 1.59, 45],
     ["herb", 5, 1223.3, -764.5, 5.45, 44],
-    ["herb", 6, 578.5, -405.7, 3.72, 44],
+    ["herb", 6, 549.8, -423.2, 1.86, 43],
     ["hermit", 1, 1495.8, -1780.1, 1.76, 45],
     ["hollow", 1, 464.3, -1746.6, 5.54, 43],
     ["hunt", 1, 917, -775.5, 5.09, 44],
-    ["idol", 1, 1162.5, 1.9, 4.88, 43],
+    ["idol", 1, 1162.5, 1.9, 4.88, 44],
     ["mired", 1, 698.2, -2118.1, 4.97, 44],
     ["notice", 1, 768.8, -2173.4, 3.93, 44],
     ["ore", 1, 1581.9, 376.1, 5.11, 45],
-    ["ore", 2, 668.1, -84.8, 2.79, 42],
+    ["ore", 2, 649.7, 0.9, 2.35, 43],
     ["page", 1, 1332.6, 851, 5.63, 44],
     ["page", 2, 1395.5, 276.5, 0.42, 44],
     ["page", 3, 696.4, -420.8, 5.68, 44],
     ["page", 4, 650, -1167.1, 6.07, 44],
     ["page", 5, 1005.9, -2085.9, 1.19, 44],
     ["perch", 1, 905.9, 379.3, 2.75, 43],
-    ["quarrel", 1, 601.9, -1886.1, 5.76, 44],
+    ["quarrel", 1, 733.9, -2270.8, 2.36, 44],
     ["ribbons", 1, 990.5, -639, 5.49, 43],
     ["riddle", 1, 1707, 340.2, 5.69, 45],
     ["runaway", 1, 578.9, -2088, 5.61, 44],
@@ -45644,7 +46328,7 @@ var SPOTS = {
     ["stone", 1, 834.2, -644, 3.15, 44],
     ["stone", 2, 925.3, -1289.5, 5.82, 45],
     ["stone", 3, 1655.1, 442.1, 0.87, 45],
-    ["stone", 4, 1055.9, 6.8, 4.39, 42],
+    ["stone", 4, 1055.9, 6.8, 4.39, 43],
     ["stone", 5, 717.9, 272.4, 5.83, 43],
     ["tinker", 1, 1308.8, 991.5, 1.57, 44],
     ["view", 1, 1536.9, 191.4, 1.07, 45],
@@ -45682,7 +46366,7 @@ var SPOTS = {
     ["herb", 4, 1212.5, -3003.9, 0.78, 48],
     ["herb", 6, 1650.4, -2391.6, 4.21, 46],
     ["herb", 10, 1673.1, -3838.1, 2.82, 48],
-    ["hermit", 3, 882.6, -3294.2, 0.91, 47],
+    ["hermit", 3, 1860.4, -3244.2, 0.39, 46],
     ["hollow", 4, 1633.5, -3651.6, 5.11, 48],
     ["hunt", 1, 866.1, -3146, 2.07, 47],
     ["idol", 2, 716.1, -3160.9, 3.98, 47],
@@ -45740,10 +46424,9 @@ var SPOTS = {
     ["den", 4, 3556.8, -1235.6, 3.37, 48],
     ["den", 6, 2842, -946.6, 1.05, 48],
     ["deserter", 2, 3558.5, -1030.5, 4.35, 48],
-    ["dicer", 1, 3577.4, -798.3, 0.52, 48],
     ["eyrie", 1, 3468, -1387.8, 3.34, 48],
     ["fishing", 5, 2739.1, -1494.3, 0, 48],
-    ["fruit", 3, 4317.1, 583.4, 1.44, 49],
+    ["fruit", 3, 4103.2, 407.6, 5.87, 49],
     ["fruit", 4, 2807.8, -1288.9, 2.98, 48],
     ["fruit", 5, 4153.4, -996.7, 1.29, 48],
     ["fruit", 7, 3129, -216, 0.38, 48],
@@ -45754,7 +46437,7 @@ var SPOTS = {
     ["herb", 1, 2890.6, -1014.4, 2.96, 48],
     ["herb", 3, 2727.4, -1609.3, 3.74, 48],
     ["herb", 5, 3349.8, -133.7, 1.83, 48],
-    ["herb", 10, 4085.7, 685, 1.75, 48],
+    ["herb", 10, 4033.2, 668.3, 0.65, 48],
     ["herb", 14, 4690.5, 239.8, 1.73, 49],
     ["herb", 19, 4031.2, -164.1, 4.05, 49],
     ["herb", 20, 4069.7, -663.4, 3.31, 49],
@@ -45769,9 +46452,9 @@ var SPOTS = {
     ["idol", 1, 2990.9, -710.2, 0.5, 48],
     ["mired", 1, 3979, 857.4, 0, 48],
     ["mound", 2, 4238, -578.4, 0.43, 48],
-    ["notice", 2, 3553.8, -608.9, 3.14, 49],
+    ["notice", 2, 3553.8, -608.9, 3.14, 48],
     ["ore", 2, 4322.5, -16.5, 6, 49],
-    ["ore", 3, 3560.2, -879.5, 1.65, 48],
+    ["ore", 3, 3505.7, -1105, 5.35, 48],
     ["ore", 5, 4306.4, 424, 2.28, 49],
     ["ore", 8, 2772.6, -1683.1, 0.77, 48],
     ["ore", 12, 2896.7, -1356.6, 2.83, 48],
@@ -45791,16 +46474,16 @@ var SPOTS = {
     ["rope", 20, 3055.2, -1326, 4.19, 48, 19],
     ["rope", 27, 3444, -1208, 1.31, 48, 28],
     ["rope", 28, 3397.6, -1220.4, 4.45, 48, 27],
-    ["rope", 29, 3422, -248, 4.97, 48, 30],
-    ["rope", 30, 3468.4, -260.4, 1.83, 48, 29],
     ["rope", 31, 3912, -748, 0.79, 49, 32],
     ["rope", 32, 3878.1, -781.9, 3.93, 49, 31],
     ["rope", 33, 4008, -348, 0.52, 48, 34],
     ["rope", 34, 3996, -368.8, 3.66, 48, 33],
     ["rope", 35, 4612, -1010, 1.83, 48, 36],
     ["rope", 36, 4573.4, -999.6, 4.98, 48, 35],
+    ["rope", 37, 3464, -184, 5.24, 48, 38],
+    ["rope", 38, 3498.6, -204, 2.09, 48, 37],
     ["runaway", 1, 3642.4, -1151.6, 1, 48],
-    ["shrine", 2, 3569, 362.7, 2.77, 48],
+    ["shrine", 2, 3354.8, 5.9, 3.15, 48],
     ["shrine", 3, 4660.1, -116.7, 3.73, 49],
     ["snare", 2, 4287.8, -1069.7, 4.39, 48],
     ["spring", 1, 3757.5, 771.8, 2.66, 48],
@@ -45808,14 +46491,13 @@ var SPOTS = {
     ["stone", 2, 3945.7, -50.7, 5.03, 49],
     ["stone", 3, 3553.9, -120.5, 3.68, 48],
     ["stone", 4, 3049.8, -622.4, 0.02, 48],
-    ["stone", 5, 3729.9, -981.8, 3.72, 48],
+    ["stone", 5, 3674.4, -1048.2, 4.13, 48],
     ["view", 2, 4781.2, 513.7, 6.26, 50],
     ["view", 7, 2756.3, -1373.7, 1.17, 48],
     ["view", 10, 2854.6, -797.7, 3.29, 48],
     ["view", 11, 2913.3, -1149.5, 3.51, 48],
     ["view", 12, 2923.6, -303.9, 0.07, 48],
     ["wagon", 2, 3865.7, 839, 0.26, 48],
-    ["wagon", 3, 3637, -490.5, 0.79, 48],
     ["well", 1, 2977, -1389.1, 2.21, 48]
   ]
 };
@@ -45849,25 +46531,27 @@ var known = Object.fromEntries(FIND_REGIONS.map((r) => [r, all.filter((f) => f.r
 var findsOf = (region4) => known[region4] ?? [];
 var FIND_SETS = Object.fromEntries(FIND_REGIONS.flatMap((region4) => LORE[region4].sets.map((s) => [s.id, { ...s, region: region4, members: findsOf(region4).filter((f) => f.set?.id === s.id).sort((a, b2) => a.set.part - b2.set.part) }])));
 var luckOf = (f, salt = "") => mulberry32(hashString(`${f.id} ${salt}`));
-var CELL4 = 64;
+var CELL5 = 64;
 var keyOf3 = (cx, cz) => (cx + 4096) * 8192 + cz + 4096;
 var cells3 = /* @__PURE__ */ new Map();
 var none4 = [];
 for (const f of all) {
-  const k = keyOf3(Math.floor(f.x / CELL4), Math.floor(f.z / CELL4)), l = cells3.get(k);
+  const k = keyOf3(Math.floor(f.x / CELL5), Math.floor(f.z / CELL5)), l = cells3.get(k);
   if (l) l.push(f);
   else cells3.set(k, [f]);
 }
 var findsIn = (cx, cz) => cells3.get(keyOf3(cx, cz)) ?? none4;
 function findsNear(x, z, r) {
   const out3 = [];
-  for (let i = Math.floor((x - r) / CELL4); i <= Math.floor((x + r) / CELL4); i++) for (let k = Math.floor((z - r) / CELL4); k <= Math.floor((z + r) / CELL4); k++) for (const f of findsIn(i, k)) if ((f.x - x) ** 2 + (f.z - z) ** 2 <= r * r) out3.push(f);
+  for (let i = Math.floor((x - r) / CELL5); i <= Math.floor((x + r) / CELL5); i++) for (let k = Math.floor((z - r) / CELL5); k <= Math.floor((z + r) / CELL5); k++) for (const f of findsIn(i, k)) if ((f.x - x) ** 2 + (f.z - z) ** 2 <= r * r) out3.push(f);
   return out3;
 }
+var FIND_ROOM_M = 14;
+var besideFind = (x, z) => findsNear(x, z, FIND_ROOM_M * 1.5).some((f) => f.kind !== "heart" && Math.abs(f.x - x) < FIND_ROOM_M + 0.6 && Math.abs(f.z - z) < FIND_ROOM_M + 0.6);
 
 // packages/shared/src/war/defs.ts
-var hold2 = (region4, kind2, id, name, x, z, yaw, r, level2, from2, more = {}) => ({ id, region: region4, kind: kind2, name, x, z, yaw, r, level: level2, from: from2, ...more });
-var ROWS3 = [
+var hold2 = (region4, kind2, id, name, x, z, yaw, r, level2, from3, more = {}) => ({ id, region: region4, kind: kind2, name, x, z, yaw, r, level: level2, from: from3, ...more });
+var ROWS4 = [
   // hollowdown
   hold2("hollowdown", "camp", "sodden_row", "Sodden Row", -3630, 3e3, -0.18, 26, 10, "fort_ledger", { site: "hollowdown_founding" }),
   hold2("hollowdown", "camp", "rams_loss", "Ram's Loss", -2800, 2520, -1.2, 26, 10, "fort_ledger", { site: "hollowdown_founding_2" }),
@@ -45938,7 +46622,7 @@ var ROWS3 = [
   hold2("highmarch", "camp", "lower_picket", "Lower Picket", -150, 2100, -0.23, 26, 23, "fort_headcount", { site: "highmarch_founding_3" }),
   hold2("highmarch", "toll", "drovers_bar", "The Drovers' Bar", -425, 1666, 2.29, 20, 23, "fort_headcount"),
   hold2("highmarch", "stronghold", "iron_byre", "Iron Byre", -157, -786, 0.34, 76, 26, "kiln"),
-  hold2("highmarch", "fort", "fort_headcount", "Fort Headcount", -190, 670, -1.98, 40, 22, "iron_byre"),
+  hold2("highmarch", "fort", "fort_headcount", "Fort Headcount", -181, 673, -1.98, 40, 22, "iron_byre"),
   hold2("highmarch", "fort", "bogside_fort", "Bogside Fort", 30, 60, 2.86, 40, 23, "iron_byre"),
   hold2("highmarch", "watch", "marchgate_beacon", "Marchgate Beacon", -677, 770, 3.13, 16, 21, "fort_headcount"),
   hold2("highmarch", "watch", "cold_ear", "Cold Ear", -347, 1029, -0.78, 16, 21, "fort_headcount"),
@@ -46046,7 +46730,7 @@ var ROWS3 = [
   hold2("stormcrown", "camp", "tied_down", "Tied Down", 1360, -1960, 0.63, 26, 45, "rodhouse", { site: "stormcrown_founding_2" }),
   hold2("stormcrown", "stronghold", "rodhouse", "The Rodhouse", 1057, -188, -0.29, 50, 47, "kiln"),
   hold2("stormcrown", "watch", "cloud_foot_beacon", "Cloud Foot Beacon", 647, -2261, 1.83, 16, 44, "fort_mitten"),
-  hold2("stormcrown", "watch", "first_step_beacon", "First Step Beacon", 546, -35, -2.74, 16, 43, "rodhouse"),
+  hold2("stormcrown", "watch", "first_step_beacon", "First Step Beacon", 545, -32, -2.74, 16, 43, "rodhouse"),
   hold2("stormcrown", "works", "chisel_meadow", "Chisel Meadow", 1112, 466, -0.74, 34, 43, "waterhole_fort", { trade: "quarry" }),
   hold2("stormcrown", "works", "windfall_yard", "Windfall Yard", 1284, 594, 0.64, 34, 44, "waterhole_fort", { trade: "timber" }),
   // wyrmspine
@@ -46062,33 +46746,33 @@ var ROWS3 = [
   hold2("riven", "toll", "gap_gate", "The Gap Gate", 3354, 508, 0.44, 20, 49, "fort_plumbline"),
   hold2("riven", "stronghold", "splint", "The Splint", 2945, -1717, 0.74, 62, 50, "kiln"),
   hold2("riven", "fort", "fort_plumbline", "Fort Plumbline", 3732, 561, -1.13, 40, 50, "wheelwreck"),
-  hold2("riven", "watch", "tremor_beacon", "Tremor Beacon", 3581, -205, 1, 16, 50, "fort_plumbline"),
+  hold2("riven", "watch", "tremor_beacon", "Tremor Beacon", 3589, -189, 1, 16, 50, "fort_plumbline"),
   hold2("riven", "watch", "last_beacon", "Last Beacon", 4035, 756, -0.33, 16, 50, "fort_plumbline"),
   hold2("riven", "works", "seam_below", "The Seam Below", 3994, 433, 0.89, 34, 50, "fort_plumbline", { trade: "mine" }),
   hold2("riven", "camp", "shifting_tents", "Shifting Tents", 3505, -700, -2.22, 26, 50, "fort_plumbline")
 ];
-var HOLDS = ROWS3.map(({ from: _, ...h }) => ({ ...h, feeds: ROWS3.filter((r) => r.from === h.id).map((r) => r.id) }));
+var HOLDS = ROWS4.map(({ from: _, ...h }) => ({ ...h, feeds: ROWS4.filter((r) => r.from === h.id).map((r) => r.id) }));
 var byId = new Map(HOLDS.map((h) => [h.id, h]));
-var from = new Map(ROWS3.map((r) => [r.id, r.from]));
+var from = new Map(ROWS4.map((r) => [r.id, r.from]));
 var byRegion = /* @__PURE__ */ new Map();
 for (const h of HOLDS) {
   const l = byRegion.get(h.region);
   if (l) l.push(h);
   else byRegion.set(h.region, [h]);
 }
-var CELL5 = 64;
+var CELL6 = 64;
 var cells4 = /* @__PURE__ */ new Map();
-var NONE3 = [];
+var NONE4 = [];
 var key2 = (cx, cz) => cx * 4096 + cz;
-for (const h of HOLDS) for (let cx = Math.floor((h.x - h.r) / CELL5); cx <= Math.floor((h.x + h.r) / CELL5); cx++) for (let cz = Math.floor((h.z - h.r) / CELL5); cz <= Math.floor((h.z + h.r) / CELL5); cz++) {
+for (const h of HOLDS) for (let cx = Math.floor((h.x - h.r) / CELL6); cx <= Math.floor((h.x + h.r) / CELL6); cx++) for (let cz = Math.floor((h.z - h.r) / CELL6); cz <= Math.floor((h.z + h.r) / CELL6); cz++) {
   const k = key2(cx, cz), l = cells4.get(k);
   if (l) l.push(h);
   else cells4.set(k, [h]);
 }
-var holdsAt = (cx, cz) => cells4.get(key2(cx, cz)) ?? NONE3;
+var holdsAt = (cx, cz) => cells4.get(key2(cx, cz)) ?? NONE4;
 function holdOn(x, z, more = 0) {
   let best = null, d = Infinity;
-  for (let cx = Math.floor((x - more) / CELL5); cx <= Math.floor((x + more) / CELL5); cx++) for (let cz = Math.floor((z - more) / CELL5); cz <= Math.floor((z + more) / CELL5); cz++) for (const h of holdsAt(cx, cz)) {
+  for (let cx = Math.floor((x - more) / CELL6); cx <= Math.floor((x + more) / CELL6); cx++) for (let cz = Math.floor((z - more) / CELL6); cz <= Math.floor((z + more) / CELL6); cz++) for (const h of holdsAt(cx, cz)) {
     const e = Math.hypot(h.x - x, h.z - z) - h.r;
     if (e <= more && e < d) {
       d = e;
@@ -46105,8 +46789,8 @@ var sizeOf = (kind2, s = 1) => {
   return f.k === "circle" ? { hx: f.r * s, hz: f.r * s } : { hx: f.hx * s, hz: f.hz };
 };
 function touch(a, b2, gap) {
-  const dx = b2.x - a.x, dz = b2.z - a.z, far3 = Math.hypot(a.hx, a.hz) + Math.hypot(b2.hx, b2.hz) + gap;
-  if (dx * dx + dz * dz > far3 * far3) return false;
+  const dx = b2.x - a.x, dz = b2.z - a.z, far4 = Math.hypot(a.hx, a.hz) + Math.hypot(b2.hx, b2.hz) + gap;
+  if (dx * dx + dz * dz > far4 * far4) return false;
   for (const [p, q] of [[a, b2], [b2, a]]) {
     const c2 = Math.cos(p.yaw), s = Math.sin(p.yaw), t3 = q.yaw - p.yaw, ct = Math.abs(Math.cos(t3)), st = Math.abs(Math.sin(t3));
     if (Math.abs(dx * c2 - dz * s) > p.hx + q.hx * ct + q.hz * st + gap || Math.abs(dx * s + dz * c2) > p.hz + q.hx * st + q.hz * ct + gap) return false;
@@ -46152,6 +46836,8 @@ function outOf(list13, at4, r) {
 var WADE = 1.1;
 var depthAt = (x, z) => waterAt(x, z)?.depth ?? 0;
 var dry = (x, z) => depthAt(x, z) < 0.15;
+var inside = (x, z, edge = 60) => x > CONTINENT_BOUNDS.minX + edge && x < CONTINENT_BOUNDS.maxX - edge && z > CONTINENT_BOUNDS.minZ + edge && z < CONTINENT_BOUNDS.maxZ - edge;
+var walkable = (x, z) => inside(x, z, 4) && (contRoadDistance(x, z) < 0.5 || depthAt(x, z) < WADE && contSlope(x, z) < CONTINENT_CLIMB * 0.95);
 function unevenness(x, z, r) {
   let lo = contHeight(x, z), hi = lo;
   for (let i = 0; i < 8; i++) {
@@ -46198,8 +46884,8 @@ function fits2(want, x, z) {
         const a = i * Math.PI / 4;
         sum += contHeight(x + Math.sin(a) * 70, z + Math.cos(a) * 70);
       }
-      const over = contHeight(x, z) - sum / 8;
-      return Math.max(0, Math.min(1, (want === "high" ? over : -over) / 6));
+      const over2 = contHeight(x, z) - sum / 8;
+      return Math.max(0, Math.min(1, (want === "high" ? over2 : -over2) / 6));
     }
     default:
       return biomeAt(x, z) === want ? 1 : 0;
@@ -46207,11 +46893,11 @@ function fits2(want, x, z) {
 }
 var wants = (w) => w === void 0 ? [] : typeof w === "string" ? [w] : w;
 var GOLDEN = 2.399963;
-function seek(at4, within6, wish, ok, tries2 = 260) {
+function seek(at4, within7, wish, ok, tries2 = 260) {
   let best = null, score = -Infinity;
   for (let i = 0; i < tries2; i++) {
-    const d = within6 * Math.sqrt(i / tries2), a = i * GOLDEN, x = at4.x + Math.sin(a) * d, z = at4.z + Math.cos(a) * d;
-    const near4 = -0.35 * (d / Math.max(1, within6));
+    const d = within7 * Math.sqrt(i / tries2), a = i * GOLDEN, x = at4.x + Math.sin(a) * d, z = at4.z + Math.cos(a) * d;
+    const near4 = -0.35 * (d / Math.max(1, within7));
     if (near4 + wish.reduce((s2, _, k) => s2 + 1 / (k + 1), 0) <= score || !ok(x, z)) continue;
     const s = near4 + wish.reduce((sum, w, k) => sum + fits2(w, x, z) / (k + 1), 0);
     if (s > score) {
@@ -46256,11 +46942,11 @@ function sitesOf(region4) {
   let good3 = null;
   if (survey) for (const [kind2, n2, r] of PROMISED) for (let i = list13.filter((s) => sameKind(s, kind2)).length; i < n2; i++) {
     const wish = kind2 === "bridge" || kind2 === "harbour" ? ["shore"] : kind2 === "landmark" ? ["high"] : kind2 === "town" || kind2 === "village" ? ["road", "flat"] : ["flat"];
-    let best = null, far3 = -Infinity;
+    let best = null, far4 = -Infinity;
     for (const g2 of good3 ??= goodGround(region4, survey)) {
       const d = list13.length === 0 ? -Math.hypot(g2.x - survey.middle.x, g2.z - survey.middle.z) : Math.min(520, ...list13.map((s) => Math.hypot(s.x - g2.x, s.z - g2.z))) - Math.hypot(g2.x - survey.middle.x, g2.z - survey.middle.z) * 0.12 + (kind2 === "harbour" || kind2 === "bridge" ? 700 * fits2("shore", g2.x, g2.z) : 0);
-      if (d > far3) {
-        far3 = d;
+      if (d > far4) {
+        far4 = d;
         best = g2;
       }
     }
@@ -46311,14 +46997,14 @@ function reachIn(o, x, z) {
 }
 
 // packages/shared/src/realm/camps.ts
-var ring3 = (kind2, n2, d, from2 = 0) => Array.from({ length: n2 }, (_, i) => {
-  const a = from2 + i / n2 * Math.PI * 2;
+var ring3 = (kind2, n2, d, from3 = 0) => Array.from({ length: n2 }, (_, i) => {
+  const a = from3 + i / n2 * Math.PI * 2;
   return [kind2, Math.sin(a) * d, Math.cos(a) * d, a + Math.PI];
 });
 var round7 = (kind2, n2, d, r) => {
-  const from2 = r() * 6;
+  const from3 = r() * 6;
   return Array.from({ length: n2 }, (_, i) => {
-    const a = from2 + (i + (r() - 0.5) * 0.5) / n2 * Math.PI * 1.7, k = d * (0.88 + r() * 0.45);
+    const a = from3 + (i + (r() - 0.5) * 0.5) / n2 * Math.PI * 1.7, k = d * (0.88 + r() * 0.45);
     return [kind2, Math.sin(a) * k, Math.cos(a) * k, a + Math.PI + (r() - 0.5) * 0.7];
   });
 };
@@ -46354,90 +47040,39 @@ var CAMP_LOOKS = Object.keys(LOOKS);
 var piecesOf2 = (look, rng2) => look === void 0 ? [] : typeof look === "string" ? LOOKS[look](rng2) : look;
 var roomOf2 = (pieces) => Math.max(3, ...pieces.map(([, x, z]) => Math.hypot(x, z) + 2));
 
-// packages/shared/src/realm/city.ts
-var TAU3 = Math.PI * 2;
-var far = (a, b2) => Math.hypot(a.x - b2.x, a.z - b2.z);
-function crooked(a, b2, rng2) {
-  const l = far(a, b2), side = rng2() < 0.5 ? -1 : 1, k1 = l * (0.06 + rng2() * 0.13) * side, k2 = l * (rng2() - 0.5) * 0.16, ux = (b2.x - a.x) / l, uz = (b2.z - a.z) / l, n2 = Math.max(2, Math.round(l / 2)), out3 = [];
-  for (let i = 0; i <= n2; i++) {
-    const t3 = i / n2, off = k1 * Math.sin(t3 * Math.PI) + k2 * Math.sin(t3 * TAU3);
-    out3.push({ x: a.x + ux * l * t3 - uz * off, z: a.z + uz * l * t3 + ux * off });
-  }
-  return out3;
-}
-function cityStreets(site2, r, open3, roads, rng2) {
-  const streets = [], quarters = [], at4 = (a, d) => ({ x: site2.x + Math.sin(a) * d, z: site2.z + Math.cos(a) * d });
-  const lay2 = (points, half) => {
-    let run = [];
-    const flush = () => {
-      if (run.length > 5) streets.push({ points: run, half, own: true, inner: true });
-      run = [];
-    };
-    for (const p of points) if (dry(p.x, p.z)) run.push(p);
-    else flush();
-    flush();
-  };
-  const same = (a, b2) => Math.abs(Math.atan2(Math.sin(a - b2), Math.cos(a - b2)));
-  const ways = [];
-  for (const road2 of roads) for (const p of road2.points) if (Math.abs(far(p, site2) - r * 0.6) < 1.6) {
-    const a = Math.atan2(p.x - site2.x, p.z - site2.z);
-    if (!ways.some((w) => same(w.a, a) < 0.3)) ways.push({ a, road: road2 });
-  }
-  const taken2 = ways.length ? ways.map((w) => w.a) : [site2.yaw];
-  const wanted = ways.length > 3 ? 4 : 3;
-  for (let n2 = 0; n2 < 12 && quarters.length < wanted; n2++) {
-    const s = taken2.map((a2) => (a2 + TAU3 * 2) % TAU3).sort((a2, b2) => a2 - b2);
-    let from2 = 0, wide2 = 0;
-    s.forEach((a2, i) => {
-      const gap = (i + 1 < s.length ? s[i + 1] : s[0] + TAU3) - a2;
-      if (gap > wide2) {
-        wide2 = gap;
-        from2 = a2;
-      }
-    });
-    const a = from2 + wide2 * (wide2 > 3 ? 0.3 + rng2() * 0.12 : 0.42 + rng2() * 0.16);
-    taken2.push(a);
-    let best = null, worst = Infinity;
-    for (let i = 0; i < 9; i++) {
-      const q = at4(a + (rng2() - 0.5) * 0.24, r * (0.4 + rng2() * 0.32)), w = unevenness(q.x, q.z, 7);
-      if (dry(q.x, q.z) && w < 2.4 && w + rng2() * 0.8 < worst && !roads.some((o) => o.points.some((p) => far(p, q) < 17)) && !quarters.some((o) => far(o, q) < 34)) {
-        best = q;
-        worst = w;
-      }
-    }
-    if (best) quarters.push(best);
-  }
-  const angle = (p) => Math.atan2(p.x - site2.x, p.z - site2.z), stops = [...quarters.map((q) => ({ a: angle(q), q, road: null })), ...ways.map((w) => ({ a: w.a, q: null, road: w.road }))].sort((x, y) => x.a - y.a);
-  for (const q of quarters) {
-    const a = angle(q), start = at4(a, open3 * 0.85);
-    lay2(crooked(start, q, rng2), 2.1);
-  }
-  stops.forEach((s, i) => {
-    const t3 = stops[(i + 1) % stops.length];
-    if (s === t3 || !s.q && !t3.q) return;
-    const end = (x, other) => {
-      if (x.q) return x.q;
-      const d = Math.min(r * 0.72, Math.max(open3 + 12, far(other, site2) * (0.55 + rng2() * 0.75)));
-      return x.road.points.filter((p) => same(Math.atan2(p.x - site2.x, p.z - site2.z), x.a) < 0.8).reduce((m, p) => m && Math.abs(far(m, site2) - d) <= Math.abs(far(p, site2) - d) ? m : p, null);
-    };
-    const a = end(s, s.q ?? t3.q), b2 = end(t3, t3.q ?? s.q);
-    if (a && b2 && far(a, b2) > 12 && far(a, b2) < r * 1.5) lay2(crooked(a, b2, rng2), 1.8);
-  });
-  const near4 = (p, but) => [...roads, ...streets].reduce((m, s) => s === but ? m : s.points.reduce((n2, q) => Math.min(n2, far(p, q)), m), 99);
-  for (const s of [...roads, ...streets]) for (let i = 9 + Math.floor(rng2() * 5), side = rng2() < 0.5 ? -1 : 1; i < s.points.length - 6; i += 10 + Math.floor(rng2() * 8), side = -side) {
-    const p = s.points[i], q = s.points[i + 1], d = far(p, site2);
-    if (d < open3 + 8 || d > r * 0.86) continue;
-    const a = Math.atan2(q.x - p.x, q.z - p.z) + (Math.PI / 2 + (rng2() - 0.5) * 0.7) * side, len = 17 + rng2() * 15, e = { x: p.x + Math.sin(a) * len, z: p.z + Math.cos(a) * len }, half = { x: (p.x + e.x) / 2, z: (p.z + e.z) / 2 };
-    if (far(e, site2) > r * 0.92 || far(e, site2) < open3 + 10 || !dry(e.x, e.z) || unevenness(e.x, e.z, 4) > 2.4 || near4(e, s) < 13 || near4(half, s) < 11) continue;
-    lay2(crooked(p, e, rng2), 1.4);
-  }
-  return { streets, quarters };
-}
-var CITY_ROOFS = 92;
-var rowHouse = (rng2) => {
-  const d = rng2();
-  return d < 0.68 ? "townhouse" : d < 0.93 ? "cottage" : "longhouse";
+// packages/shared/src/settlements/cultures.ts
+var c = (id, fields, fence2, heads, tails) => ({ id, fields, fence: fence2, heads: heads.split(" "), tails: tails.split(" ").map((t3) => t3.replace("_", " ")) });
+var CULTURES = {
+  vale: c("vale", "crops", "hedge", "Millen Harrow Cobb Thistle Barley Oster Wick Fallow Tarn Linden Marl Hob Pell Sorrel Ashby Copper", "'s_Rest ford stead ham well bridge field ley 's_End cote combe 's_Acre"),
+  marsh: c("marsh", "paddocks", "fence", "Eel Reed Sallow Mire Peat Heron Gall Wade Sedge Lantern Mud Otter", "hythe stakes 's_Landing pool holm water 's_Dry fen 's_Plank"),
+  coast: c("coast", "paddocks", "low_wall", "Kell Gannet Wrack Salt Skerry Tern Anchor Bracken Gale Storm Widow Drift", "haven wick 's_Light ness hythe mouth 's_Rope bay cove"),
+  highland: c("highland", "paddocks", "low_wall", "Cairn Rowan Garr Bield Ram Heather Tor Bracken Hale Stane Corrie Ewe", "fell garth 's_Hold holt 's_Fold rigg stane shaw 's_Watch"),
+  steppe: c("steppe", "paddocks", "fence", "Tamar Orlok Saddle Amber Kesh Dun Marek Hazar Yarrow Ulan Temir Goldgrass", "'s_Tents 's_Well mark 's_Post kurgan 's_Halt run 's_Ring"),
+  jungle: c("jungle", "crops", "fence", "Jade Orchid Mako Teak Heron Vine Calla Oru Taro Parrot Tamarind Sunken", "'s_Steps pool 's_Landing rise 's_Shade court mouth 's_Rain"),
+  desert: c("desert", "none", "low_wall", "Asha Kasim Saffron Nadir Qadir Bitter Sahra Copper Vulture Zamir Salt Dry", "'s_Well 's_Shade gate 's_Rest mesa kasr 's_Cistern 's_Mercy"),
+  north: c("north", "paddocks", "fence", "Hrafn Frost Ulf Varg Elk Birk Sten Ember Skadi Iron Bear Aske", "heim gard 's_Hearth vik holt 's_Hall stead 's_Winter"),
+  gloom: c("gloom", "none", "low_wall", "Lantern Candle Vesper Nox Tallow Wane Shroud Last Ember Hollow Quill Moth", "'s_Light wick watch 's_Vigil close 's_Hope mourne 's_Wake"),
+  ash: c("ash", "none", "low_wall", "Cinder Slag Bell Soot Anvil Basalt Clinker Brand Scoria Kiln Char Smelt", "'s_Forge gate 's_Stand hold 's_Spite furnace 's_Luck wall")
 };
+var OF = {
+  hollowdown: "vale",
+  sallowfen: "marsh",
+  elderwood: "vale",
+  skerrow: "coast",
+  dawnreach: "vale",
+  highmarch: "highland",
+  amberveldt: "steppe",
+  jadewater: "jungle",
+  sunscar: "desert",
+  frostmere: "north",
+  gloamwood: "gloom",
+  palewaste: "north",
+  cinderlands: "ash",
+  stormcrown: "highland",
+  wyrmspine: "ash",
+  riven: "ash"
+};
+var cultureOf = (r) => CULTURES[OF[r]];
 
 // packages/shared/src/realm/walls.ts
 var YARD = 3.4;
@@ -46445,7 +47080,7 @@ var GAP = { palisade: 15, stone_wall: 20, fence: 13, hedge: 13 };
 var GATES3 = { palisade: "palisade_gate", stone_wall: "stone_gate", fence: null, hedge: null };
 var TOWERS = { palisade: { kind: "watchtower", apart: 30 }, stone_wall: { kind: "round_tower", apart: 24 }, fence: null, hedge: null };
 var cross = (a, b2, p) => (b2.x - a.x) * (p.z - a.z) - (b2.z - a.z) * (p.x - a.x);
-var far2 = (a, b2) => Math.hypot(a.x - b2.x, a.z - b2.z);
+var far = (a, b2) => Math.hypot(a.x - b2.x, a.z - b2.z);
 var mod = (i, n2) => (i % n2 + n2) % n2;
 function within5(line5, p) {
   let odd = false;
@@ -46476,7 +47111,7 @@ function enclose(kind2, middle, boxes, streets, open3, rng2) {
   for (const s of inner) for (let i = 0; i < s.points.length; i += 3) for (const d of [-1, 1]) points.push({ x: s.points[i].x + (s.half + 3) * d, z: s.points[i].z }, { x: s.points[i].x, z: s.points[i].z + (s.half + 3) * d });
   const trodden = outer.flatMap((s) => s.points);
   const clear2 = (a, b2, room3 = 1.7) => {
-    for (let i = 0, n3 = Math.ceil(far2(a, b2)); i <= n3; i++) {
+    for (let i = 0, n3 = Math.ceil(far(a, b2)); i <= n3; i++) {
       const x = a.x + (b2.x - a.x) * i / n3, z = a.z + (b2.z - a.z) * i / n3;
       if (Math.hypot(x - middle.x, z - middle.z) < open3 + 3 || boxes.some((o) => beyondBox(o, x, z) < room3)) return false;
     }
@@ -46484,7 +47119,7 @@ function enclose(kind2, middle, boxes, streets, open3, rng2) {
   };
   const line5 = hullOf(points);
   for (let i = 0, guard = 0; i < line5.length && guard < 400; guard++) {
-    const a = line5[i], b2 = line5[(i + 1) % line5.length], len = far2(a, b2);
+    const a = line5[i], b2 = line5[(i + 1) % line5.length], len = far(a, b2);
     let best = null, depth = Infinity;
     if (len > GAP[kind2]) for (const p2 of points) {
       const d = cross(a, b2, p2) / len, along2 = ((p2.x - a.x) * (b2.x - a.x) + (p2.z - a.z) * (b2.z - a.z)) / len;
@@ -46493,7 +47128,7 @@ function enclose(kind2, middle, boxes, streets, open3, rng2) {
         depth = d;
       }
     }
-    const p = best, fits3 = p && depth < len * 0.62 && far2(a, p) > 5 && far2(p, b2) > 5 && clear2(a, p) && clear2(p, b2) && !trodden.some((q) => cross(a, p, q) < 0 && cross(p, b2, q) < 0 && cross(a, b2, q) > 0);
+    const p = best, fits3 = p && depth < len * 0.62 && far(a, p) > 5 && far(p, b2) > 5 && clear2(a, p) && clear2(p, b2) && !trodden.some((q) => cross(a, p, q) < 0 && cross(p, b2, q) < 0 && cross(a, b2, q) > 0);
     if (fits3) line5.splice(i + 1, 0, { x: p.x, z: p.z });
     else i++;
   }
@@ -46505,21 +47140,21 @@ function enclose(kind2, middle, boxes, streets, open3, rng2) {
   };
   const bend = (i) => {
     const n3 = line5.length, a = line5[mod(i - 1, n3)], b2 = line5[(i + 1) % n3];
-    return Math.abs(cross(a, b2, line5[i])) / Math.max(0.1, far2(a, b2));
+    return Math.abs(cross(a, b2, line5[i])) / Math.max(0.1, far(a, b2));
   };
-  const tidy = () => {
+  const tidy3 = () => {
     for (let again = true; again; ) {
       again = false;
       for (let i = 0; i < line5.length && !again; i++) {
-        const n3 = line5.length, short2 = far2(line5[i], line5[(i + 1) % n3]) < 7;
+        const n3 = line5.length, short2 = far(line5[i], line5[(i + 1) % n3]) < 7;
         if (bend(i) < 1.6) again = drop2(i);
         else if (short2) again = bend(i) < bend((i + 1) % n3) ? drop2(i) || drop2((i + 1) % n3) : drop2((i + 1) % n3) || drop2(i);
       }
     }
   };
-  tidy();
+  tidy3();
   for (let i = 0; i < line5.length; i++) {
-    const n3 = line5.length, v = line5[i], a = line5[mod(i - 1, n3)], b2 = line5[(i + 1) % n3], la = far2(a, v), lb = far2(v, b2), ox = (v.x - a.x) / la - (b2.x - v.x) / lb, oz = (v.z - a.z) / la - (b2.z - v.z) / lb, l = Math.hypot(ox, oz);
+    const n3 = line5.length, v = line5[i], a = line5[mod(i - 1, n3)], b2 = line5[(i + 1) % n3], la = far(a, v), lb = far(v, b2), ox = (v.x - a.x) / la - (b2.x - v.x) / lb, oz = (v.z - a.z) / la - (b2.z - v.z) / lb, l = Math.hypot(ox, oz);
     if (l < 0.25 || cross(a, v, b2) <= 0) continue;
     let best = v, worst = Infinity;
     for (let k = 0; k <= 6; k += 1.5) {
@@ -46542,9 +47177,9 @@ function enclose(kind2, middle, boxes, streets, open3, rng2) {
     for (let i = 0; i < line5.length; i++) {
       const a = line5[i], b2 = line5[(i + 1) % line5.length], sp = cross(a, b2, p), sq = cross(a, b2, q);
       if (a.gate || sp * sq > 0 || sp === sq) continue;
-      const t3 = sp / (sp - sq), c2 = { x: p.x + (q.x - p.x) * t3, z: p.z + (q.z - p.z) * t3 }, len = far2(a, b2), ux = (b2.x - a.x) / len, uz = (b2.z - a.z) / len, at4 = (c2.x - a.x) * ux + (c2.z - a.z) * uz;
-      if (at4 < 0 || at4 > len || gates.some((o) => far2(o, c2) < 14)) continue;
-      const w = far2(p, q) || 1, turn2 = -(q.z - p.z) * ux + (q.x - p.x) * uz > 0 ? 1 : -1;
+      const t3 = sp / (sp - sq), c2 = { x: p.x + (q.x - p.x) * t3, z: p.z + (q.z - p.z) * t3 }, len = far(a, b2), ux = (b2.x - a.x) / len, uz = (b2.z - a.z) / len, at4 = (c2.x - a.x) * ux + (c2.z - a.z) * uz;
+      if (at4 < 0 || at4 > len || gates.some((o) => far(o, c2) < 14)) continue;
+      const w = far(p, q) || 1, turn2 = -(q.z - p.z) * ux + (q.x - p.x) * uz > 0 ? 1 : -1;
       let tx = -(q.z - p.z) / w * turn2, tz = (q.x - p.x) / w * turn2;
       if (tx * ux + tz * uz < 0.8) {
         tx += ux;
@@ -46553,15 +47188,15 @@ function enclose(kind2, middle, boxes, streets, open3, rng2) {
         tx /= m;
         tz /= m;
       }
-      const from2 = { x: c2.x - tx * half, z: c2.z - tz * half, gate: true }, to = { x: c2.x + tx * half, z: c2.z + tz * half };
-      line5.splice(i + 1, 0, from2, to);
+      const from3 = { x: c2.x - tx * half, z: c2.z - tz * half, gate: true }, to = { x: c2.x + tx * half, z: c2.z + tz * half };
+      line5.splice(i + 1, 0, from3, to);
       gates.push({ ...c2, yaw: Math.atan2(tz, -tx) });
       if (at4 < half + 5) drop2(line5.indexOf(a), at4 < half ? 0.4 : void 0);
       if (at4 > len - half - 5) drop2(line5.indexOf(b2), at4 > len - half ? 0.4 : void 0);
       break;
     }
   }
-  tidy();
+  tidy3();
   const pieces = [], add = (k, x, z, yaw, s = 1) => {
     pieces.push({ kind: k, x, z, yaw, s, seed: Math.floor(rng2() * 1e9) });
   }, { hx, hz } = sizeOf(kind2), n2 = line5.length;
@@ -46573,24 +47208,2493 @@ function enclose(kind2, middle, boxes, streets, open3, rng2) {
     for (const o of gates) if (dry(o.x, o.z)) add(gateKind, o.x, o.z, o.yaw);
   }
   for (let i = 0; i < n2; i++) {
-    const a = line5[i], b2 = line5[(i + 1) % n2], len = far2(a, b2), ux = (b2.x - a.x) / len, uz = (b2.z - a.z) / len, over = (t3) => Math.min(1, hz * Math.tan(Math.min(1.2, Math.abs(t3) / 2)));
+    const a = line5[i], b2 = line5[(i + 1) % n2], len = far(a, b2), ux = (b2.x - a.x) / len, uz = (b2.z - a.z) / len, over2 = (t3) => Math.min(1, hz * Math.tan(Math.min(1.2, Math.abs(t3) / 2)));
     if (a.gate || len < 0.5) continue;
-    const from2 = -over(turnAt(i)), run = len + over(turnAt(i + 1)) - from2, m = Math.max(1, Math.round(run / (hx * 2)));
+    const from3 = -over2(turnAt(i)), run = len + over2(turnAt(i + 1)) - from3, m = Math.max(1, Math.round(run / (hx * 2)));
     for (let k = 0; k < m; k++) {
-      const l = from2 + run * (k + 0.5) / m, x = a.x + ux * l, z = a.z + uz * l, yaw = Math.atan2(uz, -ux), s = run / m / (hx * 2);
+      const l = from3 + run * (k + 0.5) / m, x = a.x + ux * l, z = a.z + uz * l, yaw = Math.atan2(uz, -ux), s = run / m / (hx * 2);
       if (dry(x, z) && !trodden.some((p) => beyondBox({ x, z, hx: hx * s, hz, yaw }, p.x, p.z) < 0.5)) add(kind2, x, z, yaw, s);
     }
   }
-  const tower = TOWERS[kind2], stand = [];
+  const tower = TOWERS[kind2], stand2 = [];
   if (tower) for (const { i } of line5.map((_, i2) => ({ i: i2, t: turnAt(i2) })).filter(({ t: t3 }) => t3 > 0.45).sort((a, b2) => b2.t - a.t)) {
     const v = line5[i];
-    if (dry(v.x, v.z) && !stand.some((o) => far2(o, v) < tower.apart) && !gates.some((o) => far2(o, v) < 9)) {
-      stand.push(v);
+    if (dry(v.x, v.z) && !stand2.some((o) => far(o, v) < tower.apart) && !gates.some((o) => far(o, v) < 9)) {
+      stand2.push(v);
       add(tower.kind, v.x, v.z, Math.atan2(middle.x - v.x, middle.z - v.z));
     }
   }
-  return { pieces, gates, line: line5, r: Math.max(...line5.map((v) => far2(v, middle))) + 1 };
+  return { pieces, gates, line: line5, r: Math.max(...line5.map((v) => far(v, middle))) + 1 };
 }
+
+// packages/shared/src/town/shape.ts
+var far2 = (a, b2) => Math.hypot(a.x - b2.x, a.z - b2.z);
+var mix3 = (a, b2, t3) => ({ x: a.x + (b2.x - a.x) * t3, z: a.z + (b2.z - a.z) * t3 });
+var from2 = (o, right, out3) => {
+  const c2 = Math.cos(o.yaw), s = Math.sin(o.yaw);
+  return { x: o.x + c2 * right + s * out3, z: o.z - s * right + c2 * out3 };
+};
+var seenFrom = (o, p) => {
+  const c2 = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = p.x - o.x, dz = p.z - o.z;
+  return [dx * c2 - dz * s, dx * s + dz * c2];
+};
+var turnOf = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+var alongYaw = (a, b2) => Math.atan2(-(b2.z - a.z), b2.x - a.x);
+function toPiece(p, a, b2) {
+  const dx = b2.x - a.x, dz = b2.z - a.z, l = dx * dx + dz * dz, t3 = l > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l)) : 0;
+  return { d: Math.hypot(p.x - a.x - dx * t3, p.z - a.z - dz * t3), t: t3 };
+}
+function offPiece(x, z, a, b2) {
+  const dx = b2.x - a.x, dz = b2.z - a.z, l = dx * dx + dz * dz;
+  let t3 = l > 0 ? ((x - a.x) * dx + (z - a.z) * dz) / l : 0;
+  t3 = t3 < 0 ? 0 : t3 > 1 ? 1 : t3;
+  const ex = x - a.x - dx * t3, ez = z - a.z - dz * t3;
+  return Math.sqrt(ex * ex + ez * ez);
+}
+function within6(rim, x, z) {
+  let hit5 = false;
+  for (let i = 0, k = rim.length - 1; i < rim.length; k = i++) {
+    const a = rim[i], b2 = rim[k];
+    if (a.z > z !== b2.z > z && x < (b2.x - a.x) * (z - a.z) / (b2.z - a.z) + a.x) hit5 = !hit5;
+  }
+  return hit5;
+}
+function toRim(rim, p) {
+  let d = Infinity;
+  for (let i = 0, k = rim.length - 1; i < rim.length; k = i++) {
+    const e = offPiece(p.x, p.z, rim[k], rim[i]);
+    if (e < d) d = e;
+  }
+  return within6(rim, p.x, p.z) ? -d : d;
+}
+var areaOf = (rim) => {
+  let a = 0;
+  for (let i = 0, k = rim.length - 1; i < rim.length; k = i++) a += rim[k].x * rim[i].z - rim[i].x * rim[k].z;
+  return Math.abs(a) / 2;
+};
+function clash(a, b2, gap) {
+  for (let turn2 = 0; turn2 < 2; turn2++) {
+    const p = turn2 ? b2 : a, q = turn2 ? a : b2;
+    for (let i = 0; i < p.length; i++) {
+      const u = p[i], v = p[(i + 1) % p.length], ex = v.x - u.x, ez = v.z - u.z, l = Math.sqrt(ex * ex + ez * ez);
+      if (l < 0.01) continue;
+      const nx = ez / l, nz = -ex / l;
+      let lo = Infinity, hi = -Infinity, lo2 = Infinity, hi2 = -Infinity;
+      for (let k = 0; k < p.length; k++) {
+        const d = p[k].x * nx + p[k].z * nz;
+        if (d < lo) lo = d;
+        if (d > hi) hi = d;
+      }
+      for (let k = 0; k < q.length; k++) {
+        const d = q[k].x * nx + q[k].z * nz;
+        if (d < lo2) lo2 = d;
+        if (d > hi2) hi2 = d;
+      }
+      if (lo2 > hi + gap || lo > hi2 + gap) return false;
+    }
+  }
+  return true;
+}
+var cornersOf = (r, more = 0) => [from2(r, -r.hx - more, r.hz + more), from2(r, r.hx + more, r.hz + more), from2(r, r.hx + more, -r.hz - more), from2(r, -r.hx - more, -r.hz - more)];
+function beyond2(r, p) {
+  const [u, v] = seenFrom(r, p);
+  return Math.hypot(Math.max(0, Math.abs(u) - r.hx), Math.max(0, Math.abs(v) - r.hz));
+}
+var Line = class {
+  points;
+  at;
+  length;
+  constructor(points) {
+    const at4 = [0];
+    for (let i = 1; i < points.length; i++) at4.push(at4[i - 1] + far2(points[i - 1], points[i]));
+    this.points = points;
+    this.at = at4;
+    this.length = at4[at4.length - 1];
+  }
+  /** `ux, uz`: the way on. Before its beginning and after its end the line goes straight on. */
+  on(s) {
+    const { points, at: at4 } = this;
+    let lo = 0, hi = points.length - 1;
+    while (hi - lo > 1) {
+      const m = lo + hi >> 1;
+      if (at4[m] <= s) lo = m;
+      else hi = m;
+    }
+    const a = points[lo], b2 = points[hi], l = at4[hi] - at4[lo] || 1, k = s - at4[lo], ux = (b2.x - a.x) / l, uz = (b2.z - a.z) / l;
+    return { x: a.x + ux * k, z: a.z + uz * k, ux, uz };
+  }
+  /** Its direction over a couple of metres: no corner in it. */
+  dir(s, over2 = 3) {
+    const a = this.on(Math.max(0, s - over2)), b2 = this.on(Math.min(this.length, s + over2)), l = far2(a, b2) || 1;
+    return { ux: (b2.x - a.x) / l, uz: (b2.z - a.z) / l };
+  }
+  /** Is it nearer than so many metres? For whoever does not want to know where. */
+  closer(p, than) {
+    const { points: l } = this;
+    for (let i = 1; i < l.length; i++) {
+      const a = l[i - 1], b2 = l[i];
+      if ((a.x < b2.x ? a.x : b2.x) - than > p.x || (a.x > b2.x ? a.x : b2.x) + than < p.x || (a.z < b2.z ? a.z : b2.z) - than > p.z || (a.z > b2.z ? a.z : b2.z) + than < p.z) continue;
+      if (offPiece(p.x, p.z, a, b2) < than) return true;
+    }
+    return false;
+  }
+  /** Where on it somebody is who stands at p, and how far off. */
+  near(p) {
+    const { points, at: at4 } = this;
+    let d = Infinity, k = 1;
+    for (let i = 1; i < points.length; i++) {
+      const q = offPiece(p.x, p.z, points[i - 1], points[i]);
+      if (q < d) {
+        d = q;
+        k = i;
+      }
+    }
+    return points.length < 2 ? { s: 0, d: far2(p, points[0]) } : { s: at4[k - 1] + toPiece(p, points[k - 1], points[k]).t * (at4[k] - at4[k - 1]), d };
+  }
+};
+function evenly(points, step) {
+  const l = new Line(points), n2 = Math.max(1, Math.round(l.length / step));
+  return Array.from({ length: n2 + 1 }, (_, i) => {
+    const p = l.on(l.length * i / n2);
+    return { x: p.x, z: p.z };
+  });
+}
+function rounded(points, times = 2) {
+  let p = [...points];
+  for (let t3 = 0; t3 < times && p.length > 2; t3++) {
+    const next = [p[0]];
+    for (let i = 0; i < p.length - 1; i++) {
+      if (i > 0) next.push(mix3(p[i], p[i + 1], 0.25));
+      if (i < p.length - 2) next.push(mix3(p[i], p[i + 1], 0.75));
+    }
+    next.push(p[p.length - 1]);
+    p = next;
+  }
+  return p;
+}
+var Grid = class {
+  cells = /* @__PURE__ */ new Map();
+  size;
+  constructor(size) {
+    this.size = size;
+  }
+  add(o, x0, z0, x1, z1) {
+    const s = this.size;
+    for (let c2 = Math.floor(x0 / s); c2 <= Math.floor(x1 / s); c2++) for (let r = Math.floor(z0 / s); r <= Math.floor(z1 / s); r++) {
+      const k = (c2 + 32768) * 65536 + r + 32768, l = this.cells.get(k);
+      if (l) l.push(o);
+      else this.cells.set(k, [o]);
+    }
+  }
+  round(o, p, r) {
+    this.add(o, p.x - r, p.z - r, p.x + r, p.z + r);
+  }
+  at(x, z) {
+    return this.cells.get((Math.floor(x / this.size) + 32768) * 65536 + Math.floor(z / this.size) + 32768) ?? NONE5;
+  }
+};
+var NONE5 = [];
+
+// packages/shared/src/town/streets.ts
+var REACH4 = [0, 10, 18, 46, 78, 76, 110, 150];
+var WIDTH = (kind2, most3) => kind2 === "main" ? most3 >= 6 ? [2.05, 0.75] : most3 === 5 ? [2, 0.95] : [1.5, 0.9] : kind2 === "side" ? most3 >= 6 ? [1.4, 0.55] : [1.45, 0.7] : [1.15, 0.55];
+function halfAt(s, along2) {
+  const at4 = along2 + (s.skip ?? 0);
+  return s.half + s.more * (0.5 + 0.29 * Math.sin(at4 * 0.097 + s.id * 1.7) + 0.21 * Math.sin(at4 * 0.243 + s.id * 4.1));
+}
+var BEHIND = (most3) => most3 >= 6 ? 34 : 47;
+var LEAST = 24;
+var LEAST_CITY = 17;
+var MARKET = [[0, 0], [14, 12], [16, 13], [26, 15], [33, 19], [46, 17], [56, 23], [66, 29]];
+var STEP4 = 2;
+var FINE = 2.5;
+var Net = class {
+  streets = [];
+  grid = new Grid(10);
+  /** The land's own roads, a cart wide: mostly a street lies on them, and where none does nobody builds there either. */
+  roads = new Grid(10);
+  land;
+  most;
+  constructor(land2, most3, mid) {
+    this.land = land2;
+    this.most = most3;
+    for (const w of land2.roads) if (w.points.some((p) => far2(p, mid) < 260)) {
+      const l = rounded(w.points, 1);
+      for (let i = 1; i < l.length; i++) {
+        const a = l[i - 1], b2 = l[i];
+        if (far2(a, mid) < 260) this.roads.add([a, b2], Math.min(a.x, b2.x) - 9, Math.min(a.z, b2.z) - 9, Math.max(a.x, b2.x) + 9, Math.max(a.z, b2.z) + 9);
+      }
+    }
+  }
+  add(kind2, points, from3, out3 = [false, false]) {
+    const [half, more] = WIDTH(kind2, this.most), s = { id: this.streets.length, kind: kind2, line: new Line(points), half, more, from: from3, out: out3 };
+    this.streets.push(s);
+    this.close.clear();
+    const p = s.line.points, r = half + more + 9;
+    for (let i = 1; i < p.length; i++) {
+      const a = p[i - 1], b2 = p[i];
+      this.grid.add({ a, b: b2, street: s, half: halfAt(s, (s.line.at[i - 1] + s.line.at[i]) / 2) }, Math.min(a.x, b2.x) - r, Math.min(a.z, b2.z) - r, Math.max(a.x, b2.x) + r, Math.max(a.z, b2.z) + r);
+    }
+    return s;
+  }
+  /** Squares of two and a half metres, and in each only what can be the nearest somewhere in it: everything else has been compared once and for all. */
+  close = /* @__PURE__ */ new Map();
+  nearby(i, k) {
+    const x = (i + 0.5) * FINE, z = (k + 0.5) * FINE, R = FINE * 0.7072, all3 = [];
+    let least = 9;
+    for (const q of this.grid.at(x, z)) {
+      const e = offPiece(x, z, q.a, q.b) - q.half;
+      all3.push({ a: q.a, b: q.b, half: q.half, e });
+      if (e + R < least) least = e + R;
+    }
+    for (const [a, c2] of this.roads.at(x, z)) {
+      const e = offPiece(x, z, a, c2) - 1;
+      all3.push({ a, b: c2, half: 1, e });
+      if (e + R < least) least = e + R;
+    }
+    const keep = all3.filter((q) => q.e - R <= least + 1e-6), out3 = new Float64Array(keep.length * 6);
+    keep.forEach((q, n2) => {
+      const dx = q.b.x - q.a.x, dz = q.b.z - q.a.z;
+      out3.set([q.a.x, q.a.z, dx, dz, dx * dx + dz * dz, q.half], n2 * 6);
+    });
+    this.close.set((i + 32768) * 65536 + k + 32768, out3);
+    return out3;
+  }
+  /** Metres to where the nearest street ends: negative on it. More than nine is far enough. */
+  edge(p, but) {
+    const { x, z } = p;
+    let d = 9;
+    if (but) {
+      const l2 = this.grid.at(x, z);
+      for (let i2 = 0; i2 < l2.length; i2++) {
+        const q = l2[i2];
+        if (q.street === but) continue;
+        const e = offPiece(x, z, q.a, q.b) - q.half;
+        if (e < d) d = e;
+      }
+      return d;
+    }
+    const i = Math.floor(x / FINE), k = Math.floor(z / FINE), l = this.close.get((i + 32768) * 65536 + k + 32768) ?? this.nearby(i, k);
+    for (let n2 = 0; n2 < l.length; n2 += 6) {
+      const px = x - l[n2], pz = z - l[n2 + 1], dx = l[n2 + 2], dz = l[n2 + 3], ll = l[n2 + 4];
+      let t3 = ll > 0 ? (px * dx + pz * dz) / ll : 0;
+      t3 = t3 < 0 ? 0 : t3 > 1 ? 1 : t3;
+      const ex = px - dx * t3, ez = pz - dz * t3, e = Math.sqrt(ex * ex + ez * ez) - l[n2 + 5];
+      if (e < d) d = e;
+    }
+    return d;
+  }
+};
+var soaked = (land2, p, r) => land2.wet(p.x, p.z) || r > 0 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => land2.wet(p.x + Math.sin(i * 0.785) * r, p.z + Math.cos(i * 0.785) * r));
+function dryFoot(o, land2) {
+  let p = { x: o.x, z: o.z };
+  for (let k = 0; k < 10; k++) {
+    let dx = 0, dz = 0;
+    for (let i = 0; i < 16; i++) for (const r of [2, 5, 8, 11]) {
+      const a = i * 0.3927, x = Math.sin(a), z = Math.cos(a);
+      if (land2.wet(p.x + x * r, p.z + z * r)) {
+        dx -= x * (13 - r);
+        dz -= z * (13 - r);
+        break;
+      }
+    }
+    const l = Math.hypot(dx, dz);
+    if (l < 1) break;
+    p = { x: p.x + dx / l * 1.8, z: p.z + dz / l * 1.8 };
+  }
+  return p;
+}
+function rooted(o, land2) {
+  let best = null, d = 48;
+  for (const w of land2.roads) for (let i = 1; i < w.points.length; i++) {
+    const a = w.points[i - 1], b2 = w.points[i];
+    if (offPiece(o.x, o.z, a, b2) > d) continue;
+    if (offPiece(o.x, o.z, a, b2) < 16) return o;
+    for (let k = 0; k <= 4; k++) {
+      const p = mix3(a, b2, k / 4), l = far2(p, o);
+      if (l < d && !soaked(land2, p, 6) && !land2.taken?.(p.x, p.z)) {
+        d = l;
+        best = { x: p.x, z: p.z };
+      }
+    }
+  }
+  return { ...o, ...best ?? dryFoot(o, land2) };
+}
+function arms2(o, land2, reach, rng2) {
+  const mid = { x: o.x, z: o.z }, out3 = [];
+  let near4 = null;
+  for (const road2 of land2.roads) {
+    if (road2.points.length < 2 || !road2.points.some((p) => far2(p, mid) < reach + 80)) continue;
+    const line5 = new Line(evenly(rounded(road2.points, 1), 3)), at4 = line5.near(mid);
+    if (at4.d > 16) {
+      if (at4.d < reach + 60 && (!near4 || at4.d < near4.d)) near4 = { p: line5.on(at4.s), d: at4.d };
+      continue;
+    }
+    for (const way of [1, -1]) {
+      const pts = [];
+      for (let s = at4.s; s >= 0 && s <= line5.length && far2(line5.on(s), mid) < reach + 75; s += 3 * way) {
+        const p = line5.on(s);
+        pts.push({ x: p.x, z: p.z });
+      }
+      if (pts.length > 5) out3.push({ points: pts, road: true });
+    }
+  }
+  const angle = (a) => {
+    const p = a.points[Math.min(a.points.length - 1, 9)], q = a.points[0];
+    return Math.atan2(p.x - q.x, p.z - q.z);
+  };
+  const tread2 = (a, most3) => {
+    const pts = [mid];
+    let t3 = a, p = mid;
+    for (let i = 0; i < most3 / 4; i++) {
+      let best = t3, worst = Infinity;
+      for (const d of [0, 0.12, -0.12, 0.25, -0.25, 0.45, -0.45]) {
+        const x = p.x + Math.sin(t3 + d) * 9, z = p.z + Math.cos(t3 + d) * 9, n2 = { x: p.x + Math.sin(t3 + d) * 4.5, z: p.z + Math.cos(t3 + d) * 4.5 }, w = (soaked(land2, n2, 4) ? 9 : 0) + (soaked(land2, n2, 0) ? 30 : 0) + Math.abs(land2.height(x, z) - land2.height(p.x, p.z)) * 1.4 + Math.abs(turnOf(t3 + d - a)) * 1.1 + Math.abs(d) + (land2.wet(x, z) || land2.taken?.(x, z) ? 30 : 0);
+        if (w < worst) {
+          worst = w;
+          best = t3 + d;
+        }
+      }
+      if (worst > 25) break;
+      t3 = best;
+      p = { x: p.x + Math.sin(t3) * 4, z: p.z + Math.cos(t3) * 4 };
+      pts.push(p);
+    }
+    return pts;
+  };
+  for (let i = out3.length - 1; i > 0; i--) if (out3.slice(0, i).some((a) => Math.abs(turnOf(angle(a) - angle(out3[i]))) < 0.62)) out3.splice(i, 1);
+  if (out3.length === 0) {
+    const ways = Array.from({ length: 14 }, (_, i) => {
+      const t3 = o.yaw + i / 14 * Math.PI * 2, points = tread2(t3, reach + 60);
+      return { points, t: points.length > 4 ? angle({ points }) : t3, long: Math.min(points.length * 4, reach + 40), to: near4 ? Math.cos(t3 - Math.atan2(near4.p.x - mid.x, near4.p.z - mid.z)) * 14 : 0 };
+    }).filter((w) => w.points.length > 4);
+    let best = ways.slice(0, 1), most3 = -Infinity;
+    for (const v of ways) for (const w of ways) {
+      const apart = Math.abs(turnOf(v.t - w.t)), score = v.long + w.long + v.to - Math.max(0, 2.2 - apart) * 90;
+      if (score > most3 && apart > 1.4) {
+        most3 = score;
+        best = [v, w];
+      }
+    }
+    out3.push(...best.map((w) => ({ points: w.points })));
+  }
+  for (let want = (o.most >= 4 ? 3 : 2) - out3.length; want > 0; want--) {
+    const s = out3.map((a) => turnOf(angle(a))).sort((a, b2) => a - b2);
+    let at4 = o.yaw, wide2 = 0;
+    s.forEach((a, i) => {
+      const gap = (i + 1 < s.length ? s[i + 1] : s[0] + Math.PI * 2) - a;
+      if (gap > wide2) {
+        wide2 = gap;
+        at4 = a + gap / 2;
+      }
+    });
+    const p = tread2(at4, reach + 60);
+    if (p.length < 8) break;
+    out3.push({ points: p });
+  }
+  return out3;
+}
+function strayed(land2, points, by4, mid, reach, rng2) {
+  const line5 = new Line(evenly(points, STEP4)), a = rng2() * 6.28, b2 = rng2() * 6.28, ease2 = (v) => {
+    const t3 = Math.max(0, Math.min(1, v));
+    return t3 * t3 * (3 - 2 * t3);
+  };
+  const bent = line5.points.map((p, i) => {
+    const s = line5.at[i], d = line5.dir(s, 5), k = by4 * (Math.sin(s * 0.083 + a) * 0.66 + Math.sin(s * 0.19 + b2) * 0.34) * (mid ? ease2((reach + 6 - far2(p, mid)) / 22) : ease2(s / 12) * ease2((line5.length - s) / 12));
+    return { x: p.x + d.uz * k, z: p.z - d.ux * k };
+  });
+  return bent.map((p, i) => soaked(land2, p, 3) && !soaked(land2, line5.points[i], 0) ? line5.points[i] : p);
+}
+function leaving(points, m) {
+  if (!m) return points;
+  let last = -1;
+  points.forEach((p, i) => {
+    if (toRim(m.rim, p) < -3) last = i;
+  });
+  if (last < 0 || last > points.length - 6) return points;
+  const next = points[last + 1], from0 = m.sides.flat().reduce((a, b2) => far2(b2, next) < far2(a, next) ? b2 : a), start = mix3(from0, m, 2.6 / Math.max(3, far2(from0, m)));
+  return evenly([start, ...points.slice(last + 1).filter((p) => toRim(m.rim, p) > 1.5)], STEP4);
+}
+function passing(land2, net, reach, wall, mid, market) {
+  const found = [];
+  for (const road2 of land2.roads) {
+    if (road2.points.length < 2 || !road2.points.some((p) => far2(p, mid) < reach + 80)) continue;
+    const home = (p) => {
+      if (far2(p, mid) > reach) return null;
+      let d = 30, q = null;
+      for (const s of net.streets) {
+        const n2 = s.line.near(p);
+        if (n2.d < d) {
+          d = n2.d;
+          const c2 = s.line.on(n2.s);
+          q = { x: c2.x, z: c2.z, from: s.from };
+        }
+      }
+      return q;
+    };
+    const pts = evenly(rounded(road2.points, 1), 3);
+    let run = [], from3 = home(pts[0]);
+    const on = (p) => {
+      let d = 4.6, q = null;
+      for (const s of net.streets) {
+        const n2 = s.line.near(p);
+        if (n2.d < d) {
+          d = n2.d;
+          const c2 = s.line.on(n2.s);
+          q = { x: c2.x, z: c2.z, from: s.from };
+        }
+      }
+      return q ?? (market && toRim(market.rim, p) < 2 ? { ...p, from: 3 } : null);
+    };
+    const done = (to) => {
+      if (run.length > 2 && run.some((p) => far2(p, mid) < reach + (wall ? 40 : 15))) found.push({ points: [...from3 ? [from3] : [], ...run, ...to ? [to] : []], out: [!from3, !to], from: Math.max(3, from3?.from ?? 3, to?.from ?? 3) });
+      run = [];
+      from3 = null;
+    };
+    for (const p of pts) {
+      if (far2(p, mid) > reach + 75) {
+        done(null);
+        continue;
+      }
+      const q = on(p);
+      if (q) {
+        done(q);
+        from3 = q;
+      } else run.push(p);
+    }
+    done(home(pts.at(-1)));
+  }
+  return found;
+}
+function* layWays(o, land2, rng2) {
+  const reach = REACH4[o.most], net = new Net(land2, o.most, o), mid = { x: o.x, z: o.z }, all3 = arms2(o, land2, reach, rng2), [half, more] = WIDTH("main", o.most);
+  const strays = (...of) => Math.min(o.most >= 5 ? 2.3 : 2.9, of.some((a) => a.road) ? half + more * 0.2 - 0.3 : 9);
+  let pair2 = null, straight = -1;
+  const lead = (p) => {
+    const q = p[Math.min(p.length - 1, 7)];
+    return Math.atan2(q.x - p[0].x, q.z - p[0].z);
+  };
+  all3.forEach((a, i) => all3.forEach((b2, k) => {
+    if (k <= i) return;
+    const t3 = Math.abs(turnOf(lead(a.points) - lead(b2.points)));
+    if (t3 > straight) {
+      straight = t3;
+      pair2 = [i, k];
+    }
+  }));
+  const mains = [];
+  if (pair2) {
+    const [i, k] = pair2, a = all3[i], b2 = all3[k];
+    mains.push(net.add("main", strayed(land2, rounded([...[...a.points].reverse().filter((_, n2) => n2 % 3 === 0), ...b2.points.filter((_, n2) => n2 % 3 === 1)], 2), strays(a, b2), mid, reach, rng2), 3, [true, true]));
+  } else if (all3[0]) mains.push(net.add("main", strayed(land2, all3[0].points, strays(all3[0]), mid, reach, rng2), 3, [false, true]));
+  yield;
+  if (mains.length === 0) return { net, market: null, mains };
+  const high = mains[0], market = o.most >= 3 ? marketAt(o, land2, high, all3.filter((_, i) => !pair2?.includes(i)).map((a) => lead(a.points)), rng2) : null;
+  for (const [i, a] of all3.entries()) {
+    if (pair2?.includes(i) || !pair2 && i === 0) continue;
+    const t3 = lead(a.points), pts = a.points.filter((_, n2) => n2 % 3 === 0), wide2 = WIDTH("main", o.most)[0] + 1.5;
+    let start = high.line.on(high.line.near(mid).s), skip = 1;
+    if (market) {
+      const c2 = Math.cos(market.yaw + Math.PI), s = Math.sin(market.yaw + Math.PI);
+      if (Math.sin(t3) * s + Math.cos(t3) * c2 > 0.1) {
+        const q = market.corners.reduce((m, p) => Math.sin(t3) * (p.x - m.x) + Math.cos(t3) * (p.z - m.z) > 0 ? p : m), l = far2(q, market) || 1;
+        start = mix3(q, market, wide2 / l);
+        const away = { x: q.x + s * 11, z: q.z + c2 * 11 };
+        while (skip < pts.length && far2(pts[skip], mid) < Math.max(far2(away, mid) + 8, 20)) skip++;
+        mains.push(net.add("main", leaving(strayed(land2, rounded([start, { x: q.x + s, z: q.z + c2 }, away, ...pts.slice(skip)], 2), strays(a), mid, reach, rng2), market), 4, [false, true]));
+        continue;
+      }
+    }
+    if (market) {
+      const to = pts[Math.min(pts.length - 1, 5)], n2 = high.line.near(to);
+      if (Math.abs(n2.s - high.line.near(mid).s) < 45) start = high.line.on(n2.s);
+      while (skip < pts.length - 6 && (far2(pts[skip + 1], to) > far2(start, to) || toRim(market.rim, pts[skip + 1]) < 6)) skip++;
+    }
+    mains.push(net.add("main", leaving(strayed(land2, rounded([start, ...pts.slice(skip + 1)], 2), strays(a), mid, reach, rng2), market), 4, [false, true]));
+  }
+  for (const q of passing(land2, net, reach, o.wall !== null, mid, market)) net.add("main", strayed(land2, rounded(q.points.filter((_, i, l) => i % 3 === 0 || i === l.length - 1), 2), strays({ road: true }), null, 0, rng2), q.from, q.out);
+  const ways = [...net.streets];
+  const bad = (p) => land2.wet(p.x, p.z) || !!land2.taken?.(p.x, p.z), steep2 = (p, q) => Math.abs(land2.height(p.x, p.z) - land2.height(q.x, q.z)) / Math.max(0.5, far2(p, q)) > 0.42;
+  const sound = (l) => l.every((p, i) => !bad(p) && (i === 0 || !steep2(p, l[i - 1])));
+  if (o.most <= 4) {
+    let want = o.most === 4 ? 4 : 2;
+    let forded = false;
+    const tries2 = [];
+    for (const s of mains) for (const side of [1, -1]) for (let at4 = 6; at4 < s.line.length - 6; at4 += 5) {
+      const p = s.line.on(at4), l = far2(p, mid);
+      if (l > 13 && l < reach * 0.72) tries2.push({ a: rng2() + Math.abs(l - reach * 0.36) * 0.03, s, at: at4, side });
+    }
+    const river = Array.from({ length: 40 }, (_, i) => land2.wet(o.x + Math.sin(i * 0.785) * (6 + (i >> 3) * 8), o.z + Math.cos(i * 0.785) * (6 + (i >> 3) * 8))).some(Boolean);
+    tries2.sort((p, r) => p.a - r.a);
+    for (const [q, first] of [...river ? tries2.map((t3) => [t3, true]) : [], ...tries2.map((t3) => [t3, false])]) {
+      if (want === 0) break;
+      if (first && forded) continue;
+      const p = q.s.line.on(q.at), d = q.s.line.dir(q.at, 5), out3 = Math.atan2(p.x - mid.x, p.z - mid.z);
+      let t3 = Math.atan2(d.uz * q.side, -d.ux * q.side);
+      t3 += turnOf(out3 - t3) * 0.22;
+      const bow = (rng2() - 0.5) * 0.022, pts = [{ x: p.x, z: p.z }], long2 = (o.most === 4 ? 56 : 42) + rng2() * 18;
+      for (let l = 0, at4 = p; l < long2; l += STEP4) {
+        t3 += bow + Math.sin(l * 0.16 + q.at) * 0.03;
+        at4 = { x: at4.x + Math.sin(t3) * STEP4, z: at4.z + Math.cos(t3) * STEP4 };
+        pts.push(at4);
+      }
+      const wetAt = pts.flatMap((r, i) => land2.wet(r.x, r.z) ? [i] : []), ford = wetAt.length > 0 && !forded && wetAt.length <= 6 && wetAt.at(-1) - wetAt[0] < 6 && wetAt[0] > 0 && pts.length - wetAt.at(-1) > 9;
+      if (first && !ford) continue;
+      yield;
+      if (!(ford ? pts.every((r) => !land2.taken?.(r.x, r.z)) : sound(pts)) || pts.some((r, i) => market && toRim(market.rim, r) < 7 || i > 7 && net.edge(r) < 8.9 || i > 12 && net.streets.some((o2) => o2.line.near(r).d < LEAST))) continue;
+      if (ford) forded = true;
+      net.add("lane", pts, want >= 3 || o.most === 3 ? 3 : 4, [false, true]);
+      want--;
+    }
+    return { net, market, mains };
+  }
+  const rung = (start, stop, most3) => {
+    const l = far2(start, stop);
+    if (l > most3 || market && Array.from({ length: 9 }, (_, n2) => mix3(start, stop, n2 / 8)).some((p) => toRim(market.rim, p) < 11)) return null;
+    const bow = (rng2() < 0.5 ? 1 : -1) * (2 + rng2() * 4), nx = -(stop.z - start.z) / l, nz = (stop.x - start.x) / l, m = Math.ceil(l / STEP4), pts = Array.from({ length: m + 1 }, (_, n2) => {
+      const p = mix3(start, stop, n2 / m), w = Math.sin(n2 / m * Math.PI) * bow;
+      return { x: p.x + nx * w, z: p.z + nz * w };
+    });
+    return sound(pts) && !net.streets.some((q) => q.kind !== "main" && q.line.near(pts[m >> 1]).d < (o.most >= 6 ? LEAST_CITY : LEAST)) ? pts : null;
+  };
+  yield;
+  const rays = mains.flatMap((street, i) => {
+    const { line: line5 } = street, at4 = i === 0 ? line5.near(mid).s : 0, pts = line5.points, cut = line5.at.findIndex((l) => l > at4);
+    const outward = new Line([line5.on(at4), ...pts.slice(cut)]), inward = i === 0 && at4 > 20 ? new Line([line5.on(at4), ...pts.slice(0, cut).reverse()]) : null;
+    return [outward, ...inward ? [inward] : []].map((l) => {
+      const p = l.on(Math.min(l.length, 34));
+      return { line: l, street, a: Math.atan2(p.x - mid.x, p.z - mid.z) };
+    });
+  }).sort((a, b2) => a.a - b2.a);
+  const toMains = (p) => ways.reduce((d, m) => Math.min(d, m.line.near(p).d), Infinity);
+  for (const [i, a] of rays.entries()) {
+    yield;
+    const b2 = rays[(i + 1) % rays.length];
+    if (a === b2) continue;
+    const wide2 = i + 1 < rays.length ? b2.a - a.a : b2.a - a.a + Math.PI * 2, mine = market !== null && (() => {
+      const t3 = Math.atan2(market.x - mid.x, market.z - mid.z), k = turnOf(t3 - a.a);
+      return (k < 0 ? k + Math.PI * 2 : k) < wide2 && toRim(market.rim, mid) < 30;
+    })();
+    const stops = (shift) => (o.most >= 6 ? STOPS_CITY : STOPS).map((d, k) => d + shift + (rng2() - 0.5) * 4 + (k === 0 && mine ? 3 : 0)).filter((d, k) => (o.most >= 6 || o.most >= Math.max(4, k + 4)) && d < reach + 2);
+    const sides = [{ ray: a, turn: 1, stops: stops(0) }, { ray: b2, turn: -1, stops: stops(7) }], swing = rng2() * 6.28;
+    let before = [];
+    for (let row4 = 1; row4 <= (o.most >= 7 ? 4 : o.most >= 6 ? 3 : 1); row4++) {
+      const deep2 = BEHIND(o.most) * row4 + (mine ? 6 : 0);
+      const behind = (side, d) => {
+        const p = side.ray.line.on(d), { ux, uz } = side.ray.line.dir(d, 6), w = deep2 + 3.6 * Math.sin(d * 0.07 + swing + row4) + 1.6 * Math.sin(d * 0.17 + swing * 2), q = { x: p.x + uz * side.turn * w, z: p.z - ux * side.turn * w };
+        return toMains(q) > w - 3.5 ? q : null;
+      };
+      const legs = sides.map((side) => {
+        const last = Math.min(side.ray.line.length - 2, (side.stops.at(-1) ?? 0) + 11), pts = [];
+        for (let d = 0; d <= last; d += 4) {
+          const q = behind(side, d);
+          if (q) pts.push({ p: q, d });
+        }
+        return pts;
+      });
+      const [la, lb] = legs;
+      if (la.length + lb.length < 6) continue;
+      const inner = [];
+      if (la[0] && lb[0] && far2(la[0].p, lb[0].p) > 10) {
+        const t0 = Math.atan2(la[0].p.x - mid.x, la[0].p.z - mid.z), t1 = t0 + (turnOf(Math.atan2(lb[0].p.x - mid.x, lb[0].p.z - mid.z) - t0) + Math.PI * 2) % (Math.PI * 2), n2 = Math.ceil((t1 - t0) * deep2 / 6);
+        if (t1 - t0 < 4) for (let k = 1; k < n2; k++) {
+          const t3 = t0 + (t1 - t0) * k / n2;
+          inner.push({ x: mid.x + Math.sin(t3) * deep2, z: mid.z + Math.cos(t3) * deep2 });
+        }
+      }
+      const whole = new Line(evenly(rounded([...[...la].reverse().map((q) => q.p), ...inner, ...lb.map((q) => q.p)].filter((_, k, l) => k % 2 === 0 || k === l.length - 1), 2), STEP4));
+      const rungs = [];
+      for (const side of sides) for (const [k, d] of side.stops.entries()) {
+        const since = o.most >= 6 ? Math.max(row4 + 3, d < REACH4[5] - 26 ? 4 : d < REACH4[5] ? 5 : d < REACH4[6] - 4 ? 6 : 7) : Math.max(4, k + 4, row4 + 4 - (row4 === 1 && k === 0 ? 1 : 0));
+        if (since > o.most) continue;
+        for (const off of [0, 5, -5, 10, -9, 15, 20]) {
+          const back3 = behind(side, d + off);
+          if (!back3 || far2(back3, mid) > reach + 14 || whole.near(back3).d > 6) continue;
+          const end = whole.near(back3), stop = whole.on(end.s), start = row4 === 1 ? side.ray.line.on(d + off) : before.map((q) => {
+            const n2 = q.line.near({ x: back3.x + (rng2() - 0.5) * 18, z: back3.z + (rng2() - 0.5) * 18 });
+            return { ...q.line.on(n2.s), d: n2.d };
+          }).sort((p, q) => p.d - q.d)[0];
+          const pts = start && rung(start, stop, deep2 + 30);
+          if (!pts) continue;
+          rungs.push({ pts, at: end.s, from: since });
+          break;
+        }
+      }
+      yield;
+      if (rungs.length === 1) {
+        let best = null, least = deep2 + 34;
+        for (let t3 = 2; t3 < whole.length; t3 += 4) {
+          const stop = whole.on(t3);
+          if (Math.abs(t3 - rungs[0].at) < 28 || far2(stop, mid) > reach + 16) continue;
+          const start = (row4 === 1 ? mains.map((m) => m.line) : before.map((q) => q.line)).map((l) => {
+            const n2 = l.near(stop);
+            return { ...l.on(n2.s), d: n2.d };
+          }).sort((p, q) => p.d - q.d)[0];
+          if (start.d >= least || start.d < 14) continue;
+          const pts = rung(start, stop, least);
+          if (pts) {
+            best = { pts, at: t3, from: Math.max(rungs[0].from, far2(stop, mid) < REACH4[5] ? 5 : far2(stop, mid) < REACH4[6] ? 6 : 7) };
+            least = start.d;
+          }
+        }
+        if (best) rungs.push(best);
+      }
+      if (rungs.length < 2) break;
+      rungs.sort((p, q) => p.at - q.at);
+      const laid2 = [], links = rungs.slice(1).map((q, k) => {
+        const p = rungs[k], pts = [whole.on(p.at), ...whole.points.filter((_, n2) => whole.at[n2] > p.at + 1 && whole.at[n2] < q.at - 1), whole.on(q.at)].map(({ x, z }) => ({ x, z }));
+        return q.at - p.at >= 6 && sound(pts) ? { pts, from: Math.max(p.from, q.from), l: q.at - p.at } : null;
+      });
+      rungs.forEach((q, k) => {
+        if (links[k - 1] || links[k]) net.add("side", q.pts, q.from);
+      });
+      for (const q of links) if (q) {
+        const street = net.add(row4 === 2 && o.most >= 6 ? "side" : "lane", strayed(land2, q.pts, 1.2, null, 0, rng2), q.from);
+        laid2.push({ line: street.line, street });
+      }
+      if (laid2.length === 0) break;
+      before = laid2;
+    }
+  }
+  return { net, market, mains };
+}
+var STOPS = [31, 66, 101, 137];
+var STOPS_CITY = [27, 51, 75, 99, 123, 145];
+function marketAt(o, land2, high, others, rng2) {
+  const [w, d] = MARKET[o.most], { line: line5 } = high, mid = line5.near(o).s, green2 = o.most <= 4, n2 = 12, b1 = rng2() * 6.28, d0 = 2.2;
+  let best = null, worst = Infinity;
+  const across4 = land2.roads.flatMap((q) => q.points.some((p) => far2(p, o) < 90) ? evenly(q.points, 3).filter((p) => far2(p, o) < 90 && line5.near(p).d > 6) : []);
+  for (const side of [1, -1]) for (const open3 of green2 ? [1] : [1, -1]) for (let m = -w * 0.7; m <= w * 0.7; m += w / 9) {
+    const s0 = mid + m - w / 2;
+    if (s0 < 8 || s0 + w > line5.length - 8) continue;
+    const at4 = (t3, v) => {
+      const s = s0 + w * t3, p = line5.on(s), q = line5.dir(s, 7), off = halfAt(high, s) + v;
+      return { x: p.x + q.uz * side * off, z: p.z - q.ux * side * off };
+    };
+    const deep2 = (t3) => green2 ? d * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t3, 0.82))), 0.62) * (1 + 0.09 * Math.sin(t3 * 9 + b1)) : d0 + (d - d0) * Math.pow(open3 > 0 ? t3 : 1 - t3, 0.9) + 0.6 * Math.sin(t3 * 7 + b1) * Math.sin(Math.PI * t3);
+    let lo = Infinity, hi = -Infinity, wet2 = 0;
+    for (let i = 0; i <= 6; i++) for (const v of [0, 0.5, 1]) {
+      const p = at4(i / 6, deep2(i / 6) * v), h = land2.height(p.x, p.z);
+      lo = Math.min(lo, h);
+      hi = Math.max(hi, h);
+      if (land2.wet(p.x, p.z) || land2.taken?.(p.x, p.z)) wet2++;
+    }
+    const c2 = at4(0.5 + (green2 ? 0 : open3 * 0.17), d * 0.42), p0 = line5.on(line5.near(c2).s), facing3 = Math.atan2(c2.x - p0.x, c2.z - p0.z), score = (hi - lo) * 1.2 + Math.abs(m) * 0.12 + wet2 * 20 + (line5.near(c2).d < d * 0.3 || line5.near(at4(0.8, d * 0.6)).d < d * 0.3 || line5.near(at4(0.2, d * 0.6)).d < d * 0.3 ? 30 : 0) - others.reduce((q, t3) => q + Math.max(0, Math.cos(t3 - facing3)) * 4, 0) + rng2() * 0.4;
+    if (score >= worst) continue;
+    const front = Array.from({ length: n2 + 1 }, (_, i) => at4(i / n2, 0)), back3 = Array.from({ length: n2 + 1 }, (_, i) => at4(1 - i / n2, deep2(1 - i / n2))), rim = green2 ? [...front, ...back3.slice(1, -1)] : [...front, ...back3], crossed = across4.some((p) => far2(p, c2) < 60 && toRim(rim, p) < 1.5) ? 9 : 0;
+    if (score + crossed >= worst) continue;
+    worst = score + crossed;
+    const last = open3 > 0 ? back3[0] : back3[n2], wide2 = seenFrom({ ...c2, yaw: facing3 + Math.PI }, last)[0] > 0 ? 1 : -1, tip = open3 > 0 ? front[n2] : front[0];
+    best = { rim, sides: green2 ? [[front[n2], ...back3.slice(1, -1), front[0]]] : [back3, [tip, mix3(tip, last, 0.5), last]], corners: green2 ? back3.slice(2, -2) : [last, mix3(last, open3 > 0 ? back3[1] : back3[n2 - 1], 0.5)], x: c2.x, z: c2.z, yaw: facing3 + Math.PI, hx: w / 2, hz: d / 2, wide: wide2, wedge: !green2, green: o.stage <= 4 };
+  }
+  return worst > 40 ? null : best;
+}
+
+// packages/shared/src/town/plots.ts
+var TOWN2 = { front: { market: [4.95, 6.1], main: [4.95, 6.3], side: [5.2, 8.6], lane: [9.5, 15] }, deep: { market: 45, main: 45, side: 17, lane: 21 }, least: 9.6, narrow: 4.75 };
+var CITY = { front: { market: [4.9, 5.9], main: [4.9, 5.9], side: [4.9, 6.2], lane: [5, 7] }, deep: { market: 32, main: 30, side: 15, lane: 15 }, least: 9.6, narrow: 4.75 };
+var LAND = { front: { market: [12.5, 17], main: [12.5, 18.5], side: [13, 19], lane: [13, 20] }, deep: { market: 46, main: 46, side: 44, lane: 40 }, least: 15.5, narrow: 11.6 };
+var AIRY = { front: { market: [9.2, 12.5], main: [9.2, 13], side: [9.4, 13.5], lane: [10.5, 16] }, deep: { market: 27, main: 29, side: 17, lane: 22 }, least: 11, narrow: 8.6 };
+var CORNER = 17.5;
+var NEEDS = {
+  guildhall: { w: 12, d: 15, at: ["market", "main"], near: 0 },
+  inn: { land: [18.5, 22], w: 14, d: 17, at: ["market", "main"], near: 0 },
+  store: { land: [12, 16], w: 9, d: 14, at: ["market", "main"], near: 0 },
+  storehouse: { land: [11.5, 15], w: 7.6, d: 13, at: ["market", "main", "side"], near: 14 },
+  smithy: { land: [15.5, 18], w: 12.5, d: 15, at: ["main", "side", "lane"], near: 52 },
+  armory: { w: 10.5, d: 15, at: ["main", "side"], near: 44 },
+  chapel: { land: [20, 24], w: 19, d: 24, at: ["market", "side", "lane", "main"], near: 26, use: "yard" },
+  stables: { w: 21, d: 16, at: ["main", "side"], near: 0, gate: true },
+  mage_tower: { w: 11, d: 13, at: ["side", "lane", "main"], near: 55 },
+  watch_house: { w: 8.4, d: 9.5, at: ["main", "side"], near: 0, gate: true },
+  warehouse: { w: 12.5, d: 13, at: ["side", "main"], near: 48 },
+  harbour_house: { w: 12, d: 12, at: ["side", "main", "lane"], near: 60 },
+  longhouse: { w: 13.6, d: 15, at: ["side", "lane", "main"], near: 40, use: "house" },
+  lodge: { w: 11, d: 14, at: ["lane", "side", "main"], near: 60, use: "house" },
+  barn: { w: 14, d: 18, at: ["lane", "side", "main"], near: 75 },
+  keep: { w: 17, d: 20, at: ["side", "main"], near: 50 },
+  grand_spire: { w: 18, d: 20, at: ["side", "main"], near: 45 },
+  fine_house: { w: 6.2, d: 18, at: ["market", "main"], near: 16, use: "house" },
+  tree_ring: { w: 11.5, d: 10.5, at: ["side", "main", "lane"], near: 62, use: "yard" },
+  mead_hall: { land: [17, 25], w: 12, d: 22, at: ["market", "main"], near: 0 },
+  lava_forge: { land: [15.5, 18], w: 12.5, d: 15, at: ["main", "side", "lane"], near: 52 },
+  watchtower: { land: [8.6, 10], w: 6.4, d: 9.8, at: ["main", "side", "lane"], near: 0, gate: true },
+  round_tower: { land: [9.6, 11], w: 7.4, d: 10, at: ["main", "side", "lane"], near: 0, gate: true },
+  mine_entrance: { land: [13, 15], w: 11, d: 13, at: ["lane", "side", "main"], near: 70 },
+  tomb_gate: { land: [16, 14], w: 14, d: 12, at: ["market", "main", "side"], near: 20 },
+  tithe_barn: { land: [28, 30], w: 24, d: 26, at: ["lane", "main", "market"], near: 44, use: "yard" }
+};
+var LARGE = 1.45;
+var needOf = (k) => {
+  const own3 = NEEDS[k];
+  if (own3 || HOMES2.has(k) || ELSEWHERE.has(k) || APART.has(k)) return own3;
+  const { hx, hz } = boxOf(k);
+  return Math.max(hx, hz) >= LARGE && FOOTPRINTS[k].k !== "none" ? { w: Math.max(6.2, hx * 2 + 2.6), d: Math.max(9.8, hz * 2 + 5), at: ["side", "lane", "main", "market"], near: 34 } : void 0;
+};
+var isPlaced = (k) => needOf(k) !== void 0;
+var ELSEWHERE = /* @__PURE__ */ new Set(["root_house", "tree_house", "yurt", "rider_tent", "wagon_house", "stilt_house", "stilt_hut", "reed_hut", "mud_house", "hide_hut", "ruin_house", "tent"]);
+var APART = /* @__PURE__ */ new Set(["well", "statue", "fountain", "market", "waystone", "market_cross", "tolbooth", "windmill", "haystack", "scarecrow", "burrow_hut", "crypt", "field", "dock", "rowboat", "fish_rack", "campfire", "cart", "log_pile", "horse_line", "net_rack", "fence", "banner", "gibbet", "notice_board", "cistern", "altar_stone", "awning"]);
+var HOMES2 = /* @__PURE__ */ new Set(["cottage", "townhouse"]);
+var askedFor = (o) => o.wanted.flatMap((w) => {
+  const [what, at4 = "0"] = w.replace("?", "").split("@"), [kind2, n2 = "1"] = what.split("*");
+  return Array.from({ length: Number(n2) }, () => ({ kind: kind2, from: Number(at4), if: w.includes("?") }));
+});
+function undivided(plots) {
+  const out3 = [], left = plots.filter((p) => p.kind !== null || p.address === "lane" && p.w > 9.4 || p.w > 12), rest = plots.filter((p) => !left.includes(p));
+  out3.push(...left);
+  while (rest.length) {
+    const run = [rest.shift()];
+    let w = run[0].w;
+    for (let more = true; more && w < 12.4; ) {
+      more = false;
+      for (const [i, q] of rest.entries()) {
+        const a2 = run[0], b3 = run[run.length - 1], l = far2(q.quad[1], a2.quad[0]) < 1.2, r = far2(b3.quad[1], q.quad[0]) < 1.2;
+        if (!l && !r) continue;
+        if (l) run.unshift(q);
+        else run.push(q);
+        w += q.w;
+        rest.splice(i, 1);
+        more = true;
+        break;
+      }
+    }
+    const a = run[0], b2 = run[run.length - 1], quad = [a.quad[0], b2.quad[1], b2.quad[2], a.quad[3]], m = mix3(quad[0], quad[1], 0.5), wide2 = far2(quad[0], quad[1]);
+    out3.push(run.length === 1 ? a : { ...a, quad, x: m.x, z: m.z, yaw: Math.atan2(-(quad[1].z - quad[0].z), quad[1].x - quad[0].x), w: wide2, d: far2(m, mix3(quad[2], quad[3], 0.5)), address: "lane" });
+  }
+  return out3;
+}
+function* cutPlots(o, ways, rng2) {
+  const { net, market } = ways, { land: land2 } = net, cloth = o.most <= 4 ? LAND : o.homes?.length ? AIRY : o.most >= 6 ? CITY : TOWN2, { least: SHALLOW, narrow: NARROW } = cloth, lanes = net.streets.filter((q) => q.kind === "lane"), across4 = net.streets.filter((q) => q.kind === "side"), plots = [], missing = [], grid = new Grid(16), mid = market ?? o;
+  const sides = [];
+  if (market) for (const l of market.sides) sides.push({ line: new Line(evenly(l, 1)), turn: 1, address: "market", street: null, from: 3, free: [], ok: [], slab: [] });
+  for (const s of sides) {
+    const m = s.line.on(s.line.length / 2), q = { x: m.x + m.uz, z: m.z - m.ux };
+    if (market && toRim(market.rim, q) < 0) s.turn = -1;
+  }
+  for (const s of [...net.streets].sort((a, b2) => a.from - b2.from || rank2(a) - rank2(b2) || a.id - b2.id)) for (const turn2 of [1, -1]) sides.push({ line: s.line, turn: turn2, address: s.kind, street: s, from: s.from, free: [], ok: [], slab: [] });
+  const stands2 = /* @__PURE__ */ new Map();
+  const stand2 = (s, at4) => {
+    let m = stands2.get(s);
+    if (!m) stands2.set(s, m = /* @__PURE__ */ new Map());
+    let q = m.get(at4);
+    if (q) return q;
+    const p = s.line.on(at4), d = s.line.dir(at4, s.street ? cloth === LAND ? 11 : 5 : cloth === LAND ? 7 : 2.5);
+    m.set(at4, q = { x: p.x, z: p.z, nx: d.uz * s.turn, nz: d.ux * s.turn, w: s.street ? halfAt(s.street, at4) : 0 });
+    return q;
+  };
+  const spot2 = (s, at4, back3) => {
+    const q = stand2(s, at4), w = q.w + back3;
+    return { x: q.x + q.nx * w, z: q.z - q.nz * w };
+  };
+  const quadAt = (s, a, b2, deep2, set = 0) => {
+    const [l, r] = s.turn === 1 ? [a, b2] : [b2, a];
+    return [spot2(s, l, set), spot2(s, r, set), spot2(s, r, deep2), spot2(s, l, deep2)];
+  };
+  const reachM = market ? Math.max(...market.rim.map((c2) => far2(c2, market))) + 1 : 0, inMarket = (p) => market !== null && (p.x - market.x) ** 2 + (p.z - market.z) ** 2 < reachM * reachM && toRim(market.rim, p) < -0.12;
+  const clear2 = (s, q) => {
+    const n2 = Math.max(2, Math.ceil(far2(q[0], q[1]) / 3)), m = Math.max(2, Math.ceil(far2(q[1], q[2]) / 3)), [a, b2, c0, d] = q, p = { x: 0, z: 0 };
+    for (let k = m; k >= 0; k--) for (let i = 0; i <= n2; i++) {
+      const u = i / n2, v = k / m, w00 = (1 - u) * (1 - v), w10 = u * (1 - v), w11 = u * v, w01 = (1 - u) * v;
+      p.x = a.x * w00 + b2.x * w10 + c0.x * w11 + d.x * w01;
+      p.z = a.z * w00 + b2.z * w10 + c0.z * w11 + d.z * w01;
+      if (net.edge(p) < -0.12 || inMarket(p) || land2.wet(p.x, p.z) || land2.taken?.(p.x, p.z)) return false;
+    }
+    if (far2(q[3], q[2]) < far2(q[0], q[1]) * 0.42) return false;
+    const c2 = { x: (q[0].x + q[2].x) / 2, z: (q[0].z + q[2].z) / 2 };
+    for (const p2 of [...q, c2]) for (const t3 of grid.at(p2.x, p2.z)) if (clash(t3.quad, q, -0.14)) return false;
+    let lo = Infinity, hi = -Infinity;
+    for (const p2 of q) {
+      const h = land2.height(p2.x, p2.z);
+      lo = Math.min(lo, h);
+      hi = Math.max(hi, h);
+    }
+    return hi - lo < (o.most <= 4 ? 8 : 6.5);
+  };
+  const alone = (p, q) => {
+    for (let i = 0; i < 4; i++) for (const t3 of [0, 0.34, 0.67]) {
+      const o2 = mix3(q[i], q[(i + 1) % 4], t3);
+      if (net.edge(o2) < -0.12 || land2.wet(o2.x, o2.z) || land2.taken?.(o2.x, o2.z) || inMarket(o2)) return false;
+      for (const u of grid.at(o2.x, o2.z)) if (u !== p && clash(u.quad, q, -0.14)) return false;
+    }
+    let lo = Infinity, hi = -Infinity;
+    for (const c2 of q) {
+      const h = land2.height(c2.x, c2.z);
+      lo = Math.min(lo, h);
+      hi = Math.max(hi, h);
+    }
+    return hi - lo < 8;
+  };
+  const most3 = (s, a, b2) => {
+    let deep2 = cloth.deep[s.address];
+    for (const t3 of [0.12, 0.5, 0.88]) {
+      const at4 = a + (b2 - a) * t3;
+      if (o.most >= 5 && s.address !== "side" && across4.some((q) => q !== s.street && q.line.closer(spot2(s, at4, 9), CORNER + 2))) deep2 = Math.min(deep2, CORNER);
+      for (let k = 8; k < cloth.deep[s.address] * 2 + 4; k += 1.2) {
+        const p = spot2(s, at4, k);
+        if (net.edge(p) < 0) {
+          deep2 = Math.min(deep2, o.most >= 5 && lanes.some((q) => q.line.closer(p, 2.4)) ? k - 1.4 : k / 2);
+          break;
+        }
+      }
+    }
+    return deep2;
+  };
+  const bends = (s, a, b2) => {
+    const l = spot2(s, a, 0), r = spot2(s, b2, 0), w = far2(l, r) || 1;
+    let most4 = 0;
+    for (const t3 of [0.25, 0.5, 0.75]) {
+      const p = spot2(s, a + (b2 - a) * t3, 0), q = spot2(s, a + (b2 - a) * t3, 1), m = mix3(l, r, t3);
+      most4 = Math.max(most4, (p.x - m.x) * (q.x - p.x) + (p.z - m.z) * (q.z - p.z));
+    }
+    return w > 3 ? most4 : 0;
+  };
+  const fit = (s, a, b2, least, want = 99) => {
+    const set = bends(s, a, b2);
+    if (set > 4) return null;
+    const deepest = Math.min(want, Math.max(least, most3(s, a, b2)));
+    for (const more of [0.02, 0.5]) for (let d = deepest; d >= least - 0.01; d -= 2) {
+      const q = quadAt(s, a, b2, d + set, set + more);
+      if (clear2(s, q)) return q;
+    }
+    return null;
+  };
+  const take = (s, a, b2, q, use3, kind2) => {
+    const m = mix3(q[0], q[1], 0.5), w = far2(q[0], q[1]), back3 = mix3(q[3], q[2], 0.5), yaw = Math.atan2(-(q[1].z - q[0].z), q[1].x - q[0].x);
+    const p = { id: plots.length, quad: q, address: s.address, x: m.x, z: m.z, yaw, w, d: far2(m, back3), from: s.from, seed: Math.floor(rng2() * 1e9), use: use3, kind: kind2, street: s.street?.id ?? -1 };
+    plots.push(p);
+    const xs = q.map((c2) => c2.x), zs = q.map((c2) => c2.z);
+    grid.add(p, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+    for (let i = Math.max(0, Math.floor(a + 0.05)); i < Math.min(s.ok.length, Math.ceil(b2 - 0.05)); i++) s.ok[i] = false;
+    for (const t3 of sides) {
+      let less = t3 === s;
+      if (t3 !== s) {
+        for (let i = 0; i < t3.ok.length; i++) if (t3.ok[i]) {
+          const u = t3.slab[i];
+          if (Math.abs(u[0].x - m.x) < 48 && Math.abs(u[0].z - m.z) < 48 && far2(u[0], m) < 48 && clash(q, u, -0.14)) {
+            t3.ok[i] = false;
+            less = true;
+          }
+        }
+      }
+      if (less) stretches(t3);
+    }
+    return p;
+  };
+  const stretches = (s) => {
+    s.free = [];
+    let begin = -1;
+    for (let i = 0; i <= s.ok.length; i++) {
+      const ok = i < s.ok.length && s.ok[i];
+      if (ok && begin < 0) begin = i;
+      if (!ok && begin >= 0) {
+        if (i - begin > NARROW) s.free.push([begin, i]);
+        begin = -1;
+      }
+    }
+  };
+  const survey = (s) => {
+    s.slab = Array.from({ length: Math.floor(s.line.length) }, (_, i) => quadAt(s, i, i + 1, SHALLOW));
+    s.ok = s.slab.map((q) => clear2(s, q));
+    stretches(s);
+  };
+  for (const s of sides) {
+    survey(s);
+    yield;
+  }
+  for (const s of sides) if (s.street?.kind === "main") {
+    s.ok = s.ok.map((v, i) => v && far2(spot2(s, i + 0.5, 0), o) < REACH4[o.most] + 9);
+    stretches(s);
+  }
+  const counts = /* @__PURE__ */ new Map();
+  for (const { kind: kind2, from: since, if: spare } of askedFor(o)) {
+    if (spare && sides.reduce((n2, q) => n2 + q.free.reduce((m, [x, y]) => m + y - x, 0), 0) < cloth.front.main[1] * 7) continue;
+    const then = since || o.stage;
+    yield;
+    const plain = needOf(kind2);
+    if (!plain) continue;
+    const need = o.most <= 4 ? { ...plain, at: [.../* @__PURE__ */ new Set([...plain.at, "lane"])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
+    const nth = counts.get(kind2) ?? 0;
+    counts.set(kind2, nth + 1);
+    let best = null, worst = Infinity;
+    for (const s of sides) {
+      const rank3 = need.at.indexOf(s.address);
+      if (rank3 < 0 || s.from > then) continue;
+      for (const [x, y] of s.free) for (let a = x; a + need.w <= y + 0.01; a += Math.min(2.5, Math.max(0.5, y - x - need.w))) {
+        const m = spot2(s, a + need.w / 2, 0), d = far2(m, mid), end = need.gate ? REACH4[then] - 8 - d : 0;
+        const other = plots.reduce((n2, p) => p.kind === kind2 ? Math.min(n2, far2(p, m)) : n2, 80), corner2 = Math.min(a - x, y - a - need.w) < 0.6 ? 2 : 0, left = Math.min(a - x || 9, y - a - need.w || 9), waste = left < NARROW ? 4 : 0;
+        const score = rank3 * 14 + (need.gate ? Math.abs(end) * 0.8 : Math.abs(d - need.near) * 0.5) + (80 - other) * 0.4 - corner2 + waste + rng2() * 3;
+        if (score >= worst) continue;
+        const q = fit(s, a, a + need.w, need.d - (o.most <= 4 ? 5 : 2), need.d + 3);
+        if (!q) continue;
+        const house2 = boxOf(kind2), k = Math.min(1, (house2.hz * 2 + 1.4) / Math.max(1, far2(mix3(q[0], q[1], 0.5), mix3(q[2], q[3], 0.5))));
+        if (Math.min(far2(q[0], q[1]), far2(mix3(q[0], q[3], k), mix3(q[1], q[2], k))) < house2.hx * 2 - 0.3) continue;
+        best = { s, a, q };
+        worst = score;
+      }
+    }
+    if (best) {
+      const p = take(best.s, best.a, best.a + need.w, best.q, need.use ?? "trade", kind2);
+      p.from = Math.max(p.from, since);
+    } else if (then <= o.stage && !spare) missing.push(kind2);
+  }
+  const lot = (s, a, b2) => {
+    for (const [u, v] of [[0, 0], [1.5, 0], [0, 1.5], [3, 0], [0, 3]]) if (b2 - a - u - v >= NARROW - 0.2) {
+      const q = fit(s, a + u, b2 - v, SHALLOW);
+      if (q) return take(s, a + u, b2 - v, q, "house", null);
+    }
+    return null;
+  };
+  for (const s of sides) {
+    const [lo, hi] = cloth.front[s.address];
+    for (const [x, y] of [...s.free]) {
+      yield;
+      if (o.most <= 4) {
+        let left2 = 2 + Math.floor(rng2() * 3), at5 = x + rng2() * 3;
+        while (at5 < y - NARROW) {
+          let w = lo + rng2() * (hi - lo);
+          if (y - at5 - w < NARROW * 0.6) w = Math.min(y - at5, hi + 3);
+          if (at5 + w > y + 0.01) break;
+          lot(s, at5, at5 + w);
+          at5 += w + (rng2() < 0.4 ? rng2() * 1.4 : 0);
+          if (--left2 === 0) {
+            at5 += 5 + rng2() * 8;
+            left2 = 2 + Math.floor(rng2() * 3);
+          }
+        }
+        continue;
+      }
+      const loose = s.address === "lane" && cloth !== CITY, cuts = [];
+      let left = y - x, since = Math.floor(rng2() * 3);
+      while (left > 0) {
+        const pass = !loose && cloth !== CITY && ++since > 2 + cuts.length % 2, w = lo + rng2() * (hi - lo) + (pass ? 1.75 : 0);
+        if (pass) since = 0;
+        cuts.push(w);
+        left -= w;
+      }
+      const sum = cuts.reduce((a, b2) => a + b2, 0);
+      let k = (y - x) / sum;
+      if (k < 0.9 && cuts.length > 1) {
+        cuts.pop();
+        k = (y - x) / cuts.reduce((a, b2) => a + b2, 0);
+      }
+      let at4 = x;
+      for (const c2 of cuts) {
+        const w = c2 * k;
+        if (w >= NARROW - 0.2 && !(loose && rng2() < 0.3)) lot(s, at4, at4 + w);
+        at4 += w;
+      }
+    }
+  }
+  for (let round10 = 0; round10 < 14; round10++) for (const p of plots) {
+    if (p.id % 12 === 0) yield;
+    if (o.most <= 4 ? p.kind === null && round10 < 2 : true) for (const [i, k] of round10 % 2 ? [[2, 3]] : [[2, 3], [1, 0]]) {
+      const q = [...p.quad];
+      if (i === 2) {
+        const l = far2(q[0], q[3]), m2 = far2(q[1], q[2]);
+        if (p.d > (p.kind === "chapel" ? 26 : cloth.deep[p.address] - 1.4)) continue;
+        q[2] = mix3(q[1], q[2], (m2 + 1.4) / m2);
+        q[3] = mix3(q[0], q[3], (l + 1.4) / l);
+      } else {
+        const side = round10 % 4 === 0 ? 1 : -1, w = far2(q[0], q[1]), t3 = 1 + 0.8 / w;
+        if (p.w > (p.kind ? 20 : cloth.front[p.address][1] + (cloth === CITY ? 0 : 1))) continue;
+        if (side > 0) {
+          q[1] = mix3(q[0], q[1], t3);
+          q[2] = mix3(q[3], q[2], t3);
+        } else {
+          q[0] = mix3(q[1], q[0], t3);
+          q[3] = mix3(q[2], q[3], t3);
+        }
+      }
+      if (!alone(p, q)) continue;
+      p.quad = q;
+      const m = mix3(q[0], q[1], 0.5);
+      p.x = m.x;
+      p.z = m.z;
+      p.w = far2(q[0], q[1]);
+      p.d = far2(m, mix3(q[2], q[3], 0.5));
+      const xs = q.map((c2) => c2.x), zs = q.map((c2) => c2.z);
+      grid.add(p, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+      void k;
+    }
+  }
+  settle(plots, mid, cloth);
+  return { plots, missing };
+}
+var rank2 = (s) => s.kind === "main" ? 0 : s.kind === "side" ? 1 : 2;
+var HOUSES3 = [0, 0, 0, 6, 17, 96, 210, 480];
+function settle(plots, mid, cloth) {
+  const way = (p) => far2(p, mid) + { market: 0, main: 4, side: 12, lane: 16 }[p.address] + p.seed % 9;
+  let stage = 3, n2 = 0;
+  for (const p of plots.filter((q) => q.kind === null).sort((a, b2) => way(a) - way(b2))) {
+    while (stage < 7 && (n2 >= (cloth !== LAND && stage < 5 ? HOUSES3[stage] * 2.4 : HOUSES3[stage]) || way(p) > REACH4[stage] + 26)) stage++;
+    p.from = Math.max(p.from, stage);
+    n2++;
+  }
+}
+var widthAt = (p, back3) => {
+  const t3 = Math.min(1, back3 / p.d);
+  return far2(mix3(p.quad[0], p.quad[3], t3), mix3(p.quad[1], p.quad[2], t3));
+};
+var boxOf = (kind2, s = 1) => {
+  const f = FOOTPRINTS[kind2];
+  return f.k === "none" ? { hx: 1, hz: 1 } : f.k === "circle" ? { hx: f.r * s, hz: f.r * s } : { hx: f.hx * (f.k === "box" ? s : 1), hz: f.hz };
+};
+
+// packages/shared/src/town/furnish.ts
+var halvesOf = (kind2, s = 1) => {
+  const f = FOOTPRINTS[kind2], low = LOW[kind2];
+  if (low) return { hx: low[0] * s, hz: low[1] * s };
+  return f.k === "none" ? { hx: 0.8, hz: 0.8 } : f.k === "circle" ? { hx: f.r * s, hz: f.r * s } : { hx: f.k === "box" ? f.hx * s : f.hx, hz: f.hz };
+};
+var Ground = class {
+  structures = [];
+  small = [];
+  trees = [];
+  paths = [];
+  patches = [];
+  doors = /* @__PURE__ */ new Map();
+  boxes = new Grid(10);
+  kept = new Grid(10);
+  counts = /* @__PURE__ */ new Map();
+  land;
+  /** Metres to the edge of the nearest street. */
+  edge;
+  constructor(land2, edge = () => 9) {
+    this.land = land2;
+    this.edge = edge;
+  }
+  /** The same point, moved off the street if it is not so far from it. */
+  off(p, want) {
+    let { x, z } = p;
+    for (let i = 0; i < 3; i++) {
+      const e = this.edge({ x, z });
+      if (e >= want) break;
+      const gx = this.edge({ x: x + 0.3, z }) - this.edge({ x: x - 0.3, z }), gz = this.edge({ x, z: z + 0.3 }) - this.edge({ x, z: z - 0.3 }), l = Math.hypot(gx, gz);
+      if (l < 0.01) break;
+      x += gx / l * (want - e);
+      z += gz / l * (want - e);
+    }
+    return { x, z };
+  }
+  /** Nobody puts anything here: before a door, round a stone, where the dead wake up. */
+  keep(x, z, r) {
+    this.kept.round({ x, z, r }, { x, z }, r + 1);
+  }
+  free(r, gap = 0.12, flat = false) {
+    const q = cornersOf(r, gap);
+    for (const p of [r, ...q, from2(r, r.hx, 0), from2(r, -r.hx, 0), from2(r, 0, r.hz), from2(r, 0, -r.hz)]) for (const o of this.boxes.at(p.x, p.z)) if (!(flat && o.flat) && clash(q, o.q, 0)) return false;
+    return flat || !this.shut(r);
+  }
+  shut(r) {
+    for (const p of [r, ...cornersOf(r)]) for (const k of this.kept.at(p.x, p.z)) {
+      const [u, v] = seenFrom(r, k);
+      if (Math.hypot(Math.max(0, Math.abs(u) - r.hx), Math.max(0, Math.abs(v) - r.hz)) < k.r) return true;
+    }
+    return false;
+  }
+  /** So much room round a point? */
+  room(x, z, r) {
+    return this.free({ x, z, hx: r, hz: r, yaw: 0 }, 0);
+  }
+  block(r, flat = false) {
+    const q = cornersOf(r), xs = q.map((p) => p.x), zs = q.map((p) => p.z);
+    this.boxes.add({ q, flat }, Math.min(...xs) - 2.5, Math.min(...zs) - 2.5, Math.max(...xs) + 2.5, Math.max(...zs) + 2.5);
+  }
+  /** Puts it there, if there is room. `any`: whatever stands there. */
+  put(kind2, x, z, yaw, o = {}) {
+    const s = o.s ?? 1, box5 = { x, z, yaw, ...halvesOf(kind2, s) }, flat = FOOTPRINTS[kind2].k === "none" && kind2 !== "alley_arch";
+    if (o.sure && this.structures.some((h) => h.plot !== void 0 && far2(h, box5) < 24 && clash(cornersOf(box5), cornersOf({ x: h.x, z: h.z, yaw: h.yaw, ...halvesOf(h.kind, h.s) }), -0.3))) return null;
+    if (o.sure && cornersOf(box5).some((p) => this.edge(p) < -0.42)) return null;
+    if (!o.any && !o.sure && (!this.free(box5, o.gap ?? 0.12, flat) || !flat && cornersOf(box5).some((p) => this.edge(p) < (o.s === void 0 || o.gap === 0 ? -0.35 : -0.3)))) return null;
+    const t3 = { kind: kind2, x, z, yaw, s, seed: o.seed ?? 0, ...o.more };
+    (o.large ? this.structures : this.small).push(t3);
+    if (FOOTPRINTS[kind2].k !== "gate") this.block(box5, flat);
+    return t3;
+  }
+  tree(x, z, on, roll3, r = 0.7) {
+    if (!this.room(x, z, r)) return false;
+    this.trees.push({ x, z, on, roll: roll3 });
+    this.block({ x, z, hx: 0.45, hz: 0.45, yaw: 0 });
+    return true;
+  }
+  door(kind2, d) {
+    const n2 = (this.counts.get(kind2) ?? 0) + 1, name = n2 === 1 ? kind2 : `${kind2}#${n2}`;
+    this.counts.set(kind2, n2);
+    this.doors.set(name, d);
+    this.keep(d.x, d.z, 0.6);
+    return name;
+  }
+  /** Wall, hedge or hurdles from here to there, in pieces of about their usual length; `holes`: how much of it has fallen down. */
+  run(kind2, a0, b0, seed, gap = 0.02, holes = 0) {
+    const thick = halvesOf(kind2).hz + 0.06, a = this.off(a0, thick), b2 = this.off(b0, thick), l = far2(a, b2), f = FOOTPRINTS[kind2], long2 = f.k === "box" ? f.hx * 2 : 4, n2 = Math.max(1, Math.round(l / long2));
+    if (l < 0.7) return;
+    for (let i = 0; i < n2; i++) {
+      if (holes && (Math.imul(seed + i * 7919, 2654435761) >>> 0) % 100 / 100 < holes) continue;
+      const t3 = (i + 0.5) / n2, x = a.x + (b2.x - a.x) * t3, z = a.z + (b2.z - a.z) * t3;
+      if (this.edge({ x, z }) > -0.06 && this.free({ x, z, yaw: alongYaw(a, b2), hx: l / n2 / 2 - 0.12, hz: 0.12 }, gap)) this.put(kind2, x, z, alongYaw(a, b2), { s: l / n2 / long2, seed: seed + i * 7, any: true });
+    }
+  }
+};
+var DOOR = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], high_house: [-1.45, 1.45], longhouse: [0, 0], inn: [1.5], store: [2.5], armory: [1.1], watch_house: [1.1], lodge: [-0.9], stables: [-1.25], harbour_house: [-1.6], mage_tower: [-1.77] };
+var doorAt = (kind2, seed, s = 1) => {
+  const d = DOOR[kind2];
+  return d ? d[seed % d.length] * s : 0;
+};
+function stand(g2, p, kind2, u, v, turn2, o) {
+  const s = o.s ?? 1, { hx, hz } = halvesOf(kind2, s), c2 = { ...from2(p, u, -v), yaw: p.yaw + turn2 };
+  {
+    const q = cornersOf({ ...c2, hx, hz }), hs = q.map((k) => g2.land.height(k.x, k.z));
+    if (q.some((k) => g2.land.wet(k.x, k.z)) || Math.max(...hs) - Math.min(...hs) > 5.2) return null;
+  }
+  const t3 = g2.put(kind2, c2.x, c2.z, c2.yaw, { s, seed: o.seed, gap: o.gap ?? -0.12, large: true, sure: o.sure === true, more: { plot: p.id, ...o.more } });
+  if (!t3) return null;
+  const d = from2(c2, doorAt(kind2, o.seed, s), hz + 1.05), [du, out3] = seenFrom(p, d);
+  if (!o.mute) {
+    g2.door(o.name ?? kind2, { ...d, yaw: c2.yaw });
+    g2.keep(d.x, d.z, 1.05);
+  }
+  return { u, v, turn: turn2, hx, hz, door: d, du, dv: -out3 };
+}
+var house = (g2, p, kind2, u, back3, o) => stand(g2, p, kind2, u, back3 + halvesOf(kind2, o.s ?? 1).hz, 0, o);
+function furnish(g2, p, { input: o }) {
+  const r = mulberry32(p.seed);
+  if (p.kind) trade(g2, p, o, r);
+  else if (o.most >= 5 && !o.homes?.length && (p.address !== "lane" || p.w < 9.4)) burgage(g2, p, o, r);
+  else farmstead(g2, p, o, r);
+}
+function yardOf(g2, p, r) {
+  const at4 = (u, v) => from2(p, u, -v), seed = () => Math.floor(r() * 1e6), put3 = (k, u, v, turn2 = 0, s = 1, gap = 0.1) => {
+    const b2 = at4(u, v);
+    return g2.put(k, b2.x, b2.z, p.yaw + turn2, { s, seed: seed(), gap }) !== null;
+  };
+  return { at: at4, put: put3, seed, strew(k, [u0, u1, v0, v1], turn2, s = 1) {
+    for (let i = 0; i < 9; i++) if (put3(k, u0 + r() * (u1 - u0), v0 + r() * (v1 - v0), turn2 ?? r() * 6.28, s, 0.25)) return true;
+    return false;
+  } };
+}
+function farmstead(g2, p, o, r) {
+  const y = yardOf(g2, p, r), { at: at4 } = y, w = p.w, side = r() < 0.5 ? -1 : 1, large2 = w > 15.5 && r() < 0.42 && o.stage <= 4, own3 = o.homes?.length ? o.homes[(p.id * 5 + 1) % o.homes.length] : null, kind2 = own3 && Math.min(halvesOf(own3).hx, halvesOf(own3).hz) * 2 + 1.4 < w ? own3 : large2 && !own3 ? "longhouse" : "cottage", { hx, hz } = halvesOf(kind2), seed = y.seed(), way = p.id % 3, lean = (r() - 0.5) * 0.16;
+  let h = null, end = 0, entry = 0, byre = null;
+  if (way === 0) {
+    h = stand(g2, p, kind2, side * (w / 2 - hz - 0.5), hx + 0.5 + r() * 1.3, -side * Math.PI / 2 + lean, { seed });
+    end = hx * 2 + 4.6;
+    entry = -side * (hz + 0.2);
+    byre = [-side * (w / 2 - 3.5), end - 1.7, lean * 0.7];
+  } else if (way === 1) {
+    h = stand(g2, p, kind2, side * (w / 2 - hx - 0.7), hz + 0.25 + r() * 0.8, lean, { seed });
+    end = hz * 2 + 8.6;
+    entry = -side * (w / 2 - Math.max(1.6, (w - hx * 2 - 0.7) / 2));
+    byre = [-side * (w / 2 - 2.5), hz * 2 + 4.4, side * Math.PI / 2 - lean];
+  } else {
+    const v = Math.min(p.d - hz - 2, 7.6 + r() * 2.2 + hz);
+    h = stand(g2, p, kind2, side * Math.min(1.6, w / 2 - hx - 1.2), v, side * (0.16 + r() * 0.2), { seed });
+    end = v + hz + 1.6;
+    entry = side * (w / 2 - 3.2);
+    byre = [-side * (w / 2 - 2.4), 3.9, side * Math.PI / 2 + lean];
+  }
+  if (!h) h = stand(g2, p, "cottage", 0, 4 + r() * 2, lean, { seed });
+  if (!h) {
+    green(g2, p, o, r);
+    return;
+  }
+  yardRound(g2, p, o, r, y, h, Math.min(p.d - 1, Math.max(end, 9)), entry, byre, large2, own3 !== null);
+}
+function yardRound(g2, p, o, r, y, h, end, entry, byre, large2, foreign) {
+  const { at: at4 } = y, w = p.w, half = w / 2 - 0.2;
+  g2.patches.push({ ...at4(0, end / 2 - 0.2), yaw: p.yaw, hx: half, hz: end / 2 + 0.3, of: "mud" });
+  for (const t3 of [0, 0.25, 0.5, 0.75]) {
+    const c2 = at4(entry + (h.du - entry) * t3, h.dv * t3);
+    g2.keep(c2.x, c2.z, 0.75);
+  }
+  const stock = byre && (!large2 || r() < 0.4) && w > 12 ? stand(g2, p, foreign ? o.homes[(p.id * 3 + 2) % o.homes.length] : "byre", byre[0], byre[1], byre[2], { seed: y.seed(), gap: 0.25, mute: true }) : null, box5 = [-half + 1.4, half - 1.4, 1.6, end - 1.2], near4 = stock ? [Math.min(stock.du, stock.u) - 2, Math.max(stock.du, stock.u) + 2, Math.min(stock.dv, stock.v) - 2, stock.dv + 2.5] : box5;
+  {
+    const c2 = Math.cos(h.turn), q = Math.sin(h.turn), along2 = h.du < h.u + 0.01 ? 1 : -1;
+    for (const k of [2.3, -2.4, 3.2]) {
+      const u = h.du + c2 * k * along2 + q * -0.35, v = h.dv + q * k * along2 - c2 * -0.35;
+      if (y.put("herb_patch", u, v, h.turn, 1, 0.05)) break;
+    }
+  }
+  y.strew("dung_heap", near4, void 0, 0.85 + r() * 0.3);
+  y.strew("log_pile", box5, h.turn + Math.PI / 2);
+  if (r() < 0.62) y.strew(r() < 0.5 ? "cart" : "hand_cart", box5);
+  if (r() < 0.55) y.strew("haystack", box5, 0, 0.72 + r() * 0.2);
+  if (r() < 0.7) y.strew("hen_house", box5);
+  y.strew("chop_block", box5);
+  if (stock || r() < 0.4) y.strew("trough", near4);
+  if (r() < 0.5) y.strew("rain_barrel", box5);
+  if (r() < 0.35) y.strew("wash_line", box5);
+  if (r() < 0.3) y.strew("sack_heap", box5);
+  const kindOf2 = p.seed % 3 === 0 ? "low_wall" : "wattle";
+  g2.run(kindOf2, at4(-w / 2 + 0.2, 0.35), at4(entry - 1.5, 0.35), p.seed);
+  g2.run(kindOf2, at4(entry + 1.5, 0.35), at4(w / 2 - 0.2, 0.35), p.seed + 3);
+  const mu = (r() - 0.5) * w * 0.3;
+  if (p.d - end > 7) {
+    g2.run("wattle", at4(-w / 2 + 0.3, end), at4(mu - 0.8, end), p.seed + 5);
+    g2.run("wattle", at4(mu + 0.8, end), at4(widthAt(p, end) / 2 - 0.3, end), p.seed + 6);
+  }
+  croft(g2, p, end + 0.5, p.d - 0.6, mu, r, y, o.stage >= 5);
+}
+function croft(g2, p, since, end, way, r, y, town2) {
+  const l = end - since, { at: at4, put: put3, seed } = y;
+  if (l < 3) return;
+  const half = Math.min(widthAt(p, since), widthAt(p, end)) / 2 - 0.45;
+  if (half < 1.1) return;
+  g2.paths.push({ points: [at4(way, since - 0.8), at4(way * 0.7 + 0.3, since + l * 0.5), at4(way, end - 0.3)], half: 0.34, laid: false });
+  g2.block({ ...at4(way, (since + end) / 2), yaw: p.yaw, hx: 0.36, hz: l / 2 }, true);
+  const pool = town2 ? ["beds", "orchard", "beds", "beans", "beds", "pigs"] : ["beds", "orchard", "corn", "pigs", "beds", "beans", "orchard", "grass"];
+  let k = Math.floor(r() * pool.length);
+  for (const [a, b2] of [[-half, way - 0.5], [way + 0.5, half]]) {
+    if (b2 - a < 1.2) continue;
+    const n2 = Math.max(1, Math.round((b2 - a) / 3.1)), sw = (b2 - a) / n2;
+    for (let i = 0; i < n2; i++) {
+      const u = a + sw * (i + 0.5), use3 = pool[k++ % pool.length], soil = (from0, to) => {
+        const m = at4(u, (from0 + to) / 2);
+        g2.patches.push({ ...m, yaw: p.yaw, hx: sw / 2 - 0.12, hz: (to - from0) / 2, of: "soil" });
+      };
+      const stop = end - (r() < 0.45 ? r() * l * 0.3 : 0);
+      if (use3 === "beds" || use3 === "beans") {
+        soil(since, stop);
+        for (let v = since + 1.9; v < stop - 1.4; v += 3.85) put3(use3 === "beans" && r() < 0.8 ? "bean_row" : "veg_bed", u + (r() - 0.5) * 0.14, v, Math.PI / 2, Math.min(1.05, use3 === "beans" ? 1.05 : 0.94 + r() * 0.1), 0);
+      } else if (use3 === "corn") {
+        soil(since, stop);
+        for (let v = since + 2; v < stop - 1.6; v += 3.95) put3("corn", u, v, Math.PI / 2, 1, -0.2);
+      } else if (use3 === "orchard") {
+        for (let v = since + 2.2 + r(); v < stop - 1; v += 4.4 + r() * 1.6) {
+          const c2 = at4(u + (r() - 0.5) * 0.8, v);
+          g2.tree(c2.x, c2.z, r() < 0.8 ? "rows" : "about", r(), 0.55);
+        }
+        if (r() < 0.6) put3("skep", u, since + 1, Math.PI);
+        if (r() < 0.3) put3("apple_ladder", u + 0.6, since + 4.6, r() * 6);
+      } else if (use3 === "pigs") {
+        const v = since + 2;
+        if (sw > 2.6) put3("pig_sty", u, v, Math.PI);
+        else put3("hen_house", u, v, Math.PI);
+        g2.patches.push({ ...at4(u, since + 2.6), yaw: p.yaw, hx: sw / 2 - 0.1, hz: 2.6, of: "mud" });
+        for (let q = since + 8; q < stop - 1; q += 6 + r() * 3) {
+          const c2 = at4(u, q);
+          g2.tree(c2.x, c2.z, "rows", r(), 0.55);
+        }
+      } else for (let v = since + 3; v < stop - 1; v += 7 + r() * 5) put3("haystack", u, v, 0, 0.62 + r() * 0.2);
+      if (stop < end - 2.4) {
+        const c2 = at4(u, (stop + end) / 2 + 0.4);
+        if (r() < 0.6) g2.tree(c2.x, c2.z, "about", r(), 0.7);
+        else put3(r() < 0.5 ? "compost" : "garden_bush", u, end - 1);
+      }
+    }
+  }
+}
+function burgage(g2, p, o, r) {
+  const y = yardOf(g2, p, r), { at: at4, put: put3 } = y, w = p.w, tight = o.most >= 6, pass = w > (tight ? 6.95 : 6.55) ? Math.min(2.1, Math.max(1.45, w - 5.25)) : 0, side = r() < 0.5 ? -1 : 1, hw = w - pass - 0.05, back3 = 0.06 + r() * (tight ? 0.22 : p.address === "market" ? 0.35 : 0.7), eaves = !tight && p.address === "side" && hw > 5.7 && r() < 0.6, low = p.address === "side" && r() < 0.3;
+  const tall = o.stage >= 6 && mulberry32(p.seed + 77)() < { market: 0.92, main: 0.88, side: 0.66, lane: 0.4 }[p.address], kind2 = eaves ? "cottage" : hw > 5 && r() < (p.address === "market" ? 0.2 : 0.12) ? r() < 0.5 ? "fine_house" : "townhouse" : "gable_house", scale = (k) => Math.max(0.9, Math.min(1.16, hw / (halvesOf(k).hx * 2)));
+  let look = (p.id * 3 + p.seed % 2) % 8;
+  if (look === 5 && p.address !== "market") look = 6;
+  if (low && look % 3 === 1) look = 3;
+  const u = side * (pass / 2), seed = Math.floor(r() * 1e6) * 8 + look, h = (tall ? house(g2, p, "high_house", u, back3, { s: scale("high_house"), seed }) : null) ?? house(g2, p, kind2, u, back3, { s: scale(kind2), seed }) ?? house(g2, p, "gable_house", u, back3, { s: 0.9, seed: look });
+  if (!h) {
+    green(g2, p, o, r);
+    return;
+  }
+  const rear = back3 + h.hz * 2, end = p.d - 0.45;
+  if (pass) {
+    const mu = -side * (w / 2 - pass / 2), a = at4(mu, back3 + 0.6);
+    g2.put("alley_arch", a.x, a.z, p.yaw, { s: Math.max(0.74, pass / 2.4), seed: 3 * y.seed() + (r() < 0.5 ? 2 : 1), any: true });
+    g2.paths.push({ points: [at4(mu, -0.1), at4(mu, rear + 1.5)], half: Math.min(0.85, pass / 2 - 0.12), laid: true });
+    g2.block({ ...at4(mu, rear / 2), yaw: p.yaw, hx: pass / 2 - 0.2, hz: rear / 2 }, true);
+  }
+  if (r() < 0.4) put3(r() < 0.5 ? "rain_barrel" : "sack_heap", h.du > h.u ? h.u - 1.7 : h.u + 1.7, -0.28, 0, 0.8, 0);
+  rearYard(g2, p, r, y, rear, end);
+}
+function rearYard(g2, p, r, y, rear, end) {
+  const { at: at4, put: put3 } = y, w = p.w, half = w / 2 - 0.2;
+  if (end - rear < 2) return;
+  const yard3 = Math.min(end, rear + (end - rear > 16 ? 8.6 : end - rear > 9 ? 6.2 : end - rear)), wing = yard3 - rear > 5.8 && w > 4.9;
+  g2.patches.push({ ...at4(0, (rear + yard3) / 2), yaw: p.yaw, hx: half, hz: (yard3 - rear) / 2 + 0.1, of: r() < 0.6 ? "yard" : "mud" });
+  const ws = r() < 0.5 ? -1 : 1, box5 = [-half + 0.8, half - 0.8, rear + 0.9, yard3 - 0.7];
+  if (wing) {
+    if (w > 6 && r() < 0.6) stand(g2, p, "byre", ws * (half - 1.95), rear + 3.5, -ws * Math.PI / 2, { s: 0.92, seed: y.seed(), gap: -0.05, mute: true });
+    else put3("shed", ws * (half - 1.15), rear + 2 + r() * 2, -ws * Math.PI / 2);
+  }
+  const craft = ["sack_heap", "barrels", "anvil_block", "crates", "grind_stone", "tool_rack", "hand_cart"][p.seed % 7];
+  y.strew(craft, box5);
+  y.strew("log_pile", box5, r() < 0.5 ? 0 : Math.PI / 2);
+  y.strew("rain_barrel", box5);
+  if (r() < 0.5) y.strew("hen_house", box5);
+  if (r() < 0.45) y.strew("dung_heap", box5, 0, 0.62);
+  if (r() < 0.45) y.strew("chop_block", box5);
+  if (r() < 0.35) y.strew("wash_line", box5, 0);
+  if (end - yard3 < 3) return;
+  croft(g2, p, yard3 + 0.4, end, half > 2.2 ? (r() - 0.5) * 0.6 : ws * (half - 0.4), r, y, true);
+}
+function fence(g2, p, o, since, right) {
+  if (p.kind === "tithe_barn") return;
+  const q = p.quad, town2 = o.most >= 5 && p.address !== "lane", kinds = o.stage >= 6 && p.address === "main" ? ["low_wall"] : town2 ? ["low_wall", "wattle", "wattle"] : ["hedge", "wattle", "hedge", "low_wall"], kind2 = kinds[p.seed % kinds.length], cut = (a, b2, u, v) => [{ x: a.x + (b2.x - a.x) * u, z: a.z + (b2.z - a.z) * u }, { x: a.x + (b2.x - a.x) * v, z: a.z + (b2.z - a.z) * v }];
+  const side = (a, b2, seed) => {
+    const l = Math.min(1, since / p.d);
+    if (town2 && p.d > 24) {
+      const m = Math.min(1, l + 9 / p.d);
+      g2.run("low_wall", ...cut(a, b2, l, m), seed, -0.1);
+      g2.run("wattle", ...cut(a, b2, m, 1), seed + 1, -0.1, 0.34);
+    } else g2.run(kind2, ...cut(a, b2, l, 1), seed, -0.1, town2 ? 0.1 : 0.16);
+  };
+  side(q[0], q[3], p.seed + 11);
+  if (right) side(q[1], q[2], p.seed + 13);
+  g2.run(town2 ? "low_wall" : kind2, ...cut(q[3], q[2], 0, 0.36), p.seed + 17, -0.1);
+  g2.run(town2 ? "low_wall" : kind2, ...cut(q[3], q[2], p.w > 8 ? 0.52 : 0.64, 1), p.seed + 18, -0.1);
+}
+function green(g2, p, o, r = mulberry32(p.seed)) {
+  const y = yardOf(g2, p, r), { at: at4 } = y, front = o.stage >= 6 && p.address === "main" ? "low_wall" : p.seed % 2 ? "wattle" : "hedge";
+  g2.run(front, at4(-p.w / 2 + 0.2, 0.4), at4(-0.9, 0.4), p.seed);
+  g2.run(front, at4(0.9, 0.4), at4(p.w / 2 - 0.2, 0.4), p.seed + 1);
+  croft(g2, p, 1.4, p.d - 0.5, 0, r, y, o.most >= 5);
+}
+function trade(g2, p, o, r) {
+  if (p.kind === "tithe_barn") {
+    manor(g2, p, o, r);
+    return;
+  }
+  if (p.kind === "tree_ring") {
+    corner(g2, p, r);
+    return;
+  }
+  const kind2 = p.kind, { hx, hz } = halvesOf(kind2), at4 = (u, v) => from2(p, u, -v), yaw = p.yaw, seed = () => Math.floor(r() * 1e6), side = p.seed % 2 ? 1 : -1, spare = Math.max(0, p.w / 2 - hx - 0.25);
+  const land2 = o.most <= 4, home = p.use === "house", free = kind2 === "chapel" ? 0 : home || kind2 === "stables" || kind2 === "smithy" || kind2 === "inn" ? side * spare : 0, deep2 = kind2 === "chapel" ? 4.4 : land2 ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5, look = seed(), h = [0, 1.4, 2.8, -1, 4.2].reduce((got, back3) => got ?? house(g2, p, kind2, back3 < 0 ? 0 : free, deep2 + Math.max(0, back3), { seed: look, sure: true, more: home ? {} : { open: true } }), null);
+  if (!h) {
+    green(g2, p, o, r);
+    return;
+  }
+  if (kind2 === "inn") {
+    const b2 = at4(h.du + 1.7, land2 ? 0.7 : -0.25);
+    g2.put("ale_pole", b2.x, b2.z, p.yaw, { seed: 1, gap: 0 });
+  }
+  if (land2) for (let i = 0; i < 9; i++) {
+    const q = seenFrom(p, mix3(mix3(p.quad[0], p.quad[1], 0.06 + r() * 0.88), mix3(p.quad[3], p.quad[2], 0.06 + r() * 0.88), 0.55 + r() * 0.4)), b2 = at4(q[0], -q[1]);
+    if (r() < 0.45) g2.tree(b2.x, b2.z, "about", r(), 1);
+    else g2.put("garden_bush", b2.x, b2.z, r() * 6, { seed: seed(), gap: 0.2 });
+  }
+  const gate3 = seenFrom(p, h.door)[0], put3 = (k, u, v, turn2 = 0, s = 1) => {
+    const b2 = at4(u, v);
+    return g2.put(k, b2.x, b2.z, yaw + turn2, { s, seed: seed(), gap: 0.08 }) !== null;
+  };
+  g2.paths.push({ points: [at4(gate3, -0.2), at4(gate3, deep2)], half: kind2 === "guildhall" || kind2 === "chapel" ? 1.3 : 0.9, laid: true });
+  const gap = p.w / 2 - hx - 0.25 + spare, mu = free - side * (hx + gap / 2), b0 = deep2 + hz * 2;
+  const yard3 = (of = "yard") => {
+    if (gap < 2) return;
+    const m = at4(mu, p.d / 2);
+    g2.patches.push({ ...m, yaw, hx: gap / 2 - 0.1, hz: p.d / 2 - 0.3, of });
+    if (gap > 3.2) {
+      const q = at4(mu, 0.5);
+      if (!land2) g2.put("yard_gate", q.x, q.z, yaw, { any: true, seed: seed() });
+      for (const s of [-1, 1]) g2.run(land2 ? "wattle" : "low_wall", at4(mu + s * 1.45, 0.5), at4(mu + s * (gap / 2), 0.5), p.seed);
+      g2.keep(q.x, q.z, 0.9);
+      g2.paths.push({ points: [at4(mu, -0.1), at4(mu, 3)], half: 1.1, laid: true });
+    }
+  };
+  const last = () => {
+    const m = at4(0, (b0 + p.d) / 2);
+    if (p.d - b0 > 1) g2.patches.push({ ...m, yaw, hx: widthAt(p, b0) / 2 - 0.3, hz: (p.d - b0) / 2 - 0.2, of: land2 ? "mud" : "yard" });
+    if (p.d - b0 > 13) croft(g2, p, b0 + 8.5, p.d - 0.5, 0.2, r, yardOf(g2, p, r), !land2);
+  };
+  switch (kind2) {
+    case "smithy":
+      yard3("gravel");
+      last();
+      put3("anvil_block", mu, 2.6);
+      put3("grind_stone", mu + side * 0.6, 4.6, 0.5);
+      put3("rain_barrel", free - side * (hx + 0.5), 3.4);
+      put3("coal_sacks", mu, b0 + 1.3);
+      put3("cart", free, b0 + 2.4, 1.4);
+      put3("log_pile", -mu * 0.7, b0 + 1);
+      put3("tool_rack", free + side * 1.4, b0 + 0.45, Math.PI);
+      break;
+    case "stables": {
+      yard3("gravel");
+      const v1 = p.d - 0.6;
+      g2.patches.push({ ...at4(0, (b0 + v1) / 2), yaw, hx: p.w / 2 - 0.4, hz: (v1 - b0) / 2, of: "soil" });
+      g2.run("fence", at4(-p.w / 2 + 0.3, b0 + 0.6), at4(p.w / 2 - 0.3, b0 + 0.6), p.seed + 5);
+      put3("trough", mu, 3.2, Math.PI / 2);
+      put3("haystack", mu, 6.2, 0, 0.8);
+      put3("horse_line", 0, (b0 + v1) / 2 + 0.6);
+      put3("trough", -mu * 0.8, b0 + 2);
+      put3("cart", mu, 9.4, 0.2);
+      break;
+    }
+    case "inn": {
+      yard3();
+      last();
+      put3("barrels", free - side * (hx + 0.9), 2.4);
+      put3("cart", mu, b0 + 1.2, 0.3);
+      put3("barrels", free, b0 + 1);
+      put3("crates", free + side * 2.4, b0 + 1);
+      put3("log_pile", free - side * 2.6, b0 + 0.95);
+      put3("wash_line", 0, p.d - 1.5);
+      break;
+    }
+    case "chapel":
+      churchyard(g2, p, o, h, r);
+      return;
+    case "guildhall":
+      last();
+      for (const s of [-1, 1]) {
+        const b2 = at4(s * (hx + 0.7), b0 - 1);
+        g2.put("rain_barrel", b2.x, b2.z, yaw);
+      }
+      g2.tree(at4(0, p.d - 2).x, at4(0, p.d - 2).z, "about", r(), 0.9);
+      break;
+    case "store":
+    case "storehouse":
+    case "warehouse":
+    case "harbour_house":
+      last();
+      put3("crates", -hx + 0.7, b0 + 1.1);
+      put3("barrels", hx - 0.8, b0 + 1);
+      put3("hand_cart", 0, b0 + 1.4, 0.3);
+      put3("sack_heap", 1.6, b0 + 1.2);
+      put3("crates", hx - 1.4, p.d - 1.6);
+      break;
+    case "armory": {
+      last();
+      const v = p.d - 1.4;
+      put3("training_dummy", -1.8, v);
+      put3("training_dummy", 0, v + 0.2);
+      put3("archery_butt", 2.2, v);
+      put3("weapon_rack", -hx + 1.2, b0 + 0.6, Math.PI);
+      break;
+    }
+    case "mage_tower":
+      last();
+      put3("stone_bench", -2.6, 0.7);
+      g2.tree(at4(-p.w / 2 + 1.6, p.d - 1.8).x, at4(-p.w / 2 + 1.6, p.d - 1.8).z, "about", r(), 0.7);
+      break;
+    case "watch_house":
+      last();
+      put3("weapon_rack", 0, b0 + 0.7, Math.PI);
+      put3("barrels", hx - 0.8, b0 + 0.9);
+      break;
+    case "barn":
+      last();
+      put3("haystack", hx + 1.4, p.d * 0.5);
+      put3("hand_cart", -hx - 0.9, p.d * 0.5);
+      break;
+    default:
+      last();
+  }
+}
+function churchyard(g2, p, o, h, r) {
+  const at4 = (u, v) => from2(p, u, -v), yaw = p.yaw;
+  g2.patches.push({ ...at4(0, p.d / 2), yaw, hx: p.w / 2 - 0.3, hz: p.d / 2 - 0.3, of: "lawn" });
+  for (const v of [-0.4, 1.2, 2.4, 3.6]) g2.keep(at4(0, v).x, at4(0, v).z, 0.95);
+  void o;
+  for (const k of [-1, 1]) {
+    const b3 = at4(k * 1.35, 0.3);
+    g2.put("gate_post", b3.x, b3.z, yaw, { any: true, seed: p.seed });
+    g2.run("low_wall", at4(k * 1.7, 0.3), at4(k * (p.w / 2 - 0.1), 0.3), p.seed + k);
+  }
+  const q = p.quad;
+  g2.run("low_wall", q[0], q[3], p.seed + 21, -0.1);
+  g2.run("low_wall", q[1], q[2], p.seed + 22, -0.1);
+  g2.run("low_wall", q[3], q[2], p.seed + 23, -0.1);
+  for (const s of [-1, 1]) {
+    g2.paths.push({ points: [at4(0, 1.6), at4(s * (h.hx + 1), 2.2), at4(s * (h.hx + 1), p.d - 1.6)], half: 0.5, laid: false });
+    g2.block({ ...at4(s * (h.hx + 1), p.d / 2), yaw, hx: 0.45, hz: p.d / 2 - 2 }, true);
+    for (let v = 4.4; v < p.d - 1.4; v += 2.5) for (let u = h.hx + 2.4; u < p.w / 2 - 0.6; u += 1.7) {
+      const b3 = at4(s * u + (r() - 0.5) * 0.3, v + (r() - 0.5) * 0.3);
+      if (r() < 0.86) g2.put("gravestone", b3.x, b3.z, yaw + (r() - 0.5) * 0.24, { seed: Math.floor(r() * 1e6), gap: 0.05 });
+    }
+  }
+  for (const [u, v] of [[-p.w / 2 + 1.6, 1.8], [p.w / 2 - 1.6, 1.8], [-p.w / 2 + 1.7, p.d - 1.7]]) {
+    const b3 = at4(u, v);
+    g2.tree(b3.x, b3.z, "about", r(), 0.7);
+  }
+  const b2 = at4(h.hx + 1.2, p.d - 1.4), c2 = at4(-h.hx - 1, 3.6);
+  g2.put("stone_bench", b2.x, b2.z, yaw + Math.PI, { any: false });
+  g2.put("grave_light", c2.x, c2.z, yaw);
+}
+function corner(g2, p, r) {
+  const y = yardOf(g2, p, r), { at: at4, put: put3 } = y, c2 = at4(0, p.d * 0.56);
+  g2.patches.push({ ...at4(0, p.d / 2), yaw: p.yaw, hx: p.w / 2 - 0.15, hz: p.d / 2, of: "yard" });
+  g2.put("tree_ring", c2.x, c2.z, p.yaw, { any: true, seed: p.seed });
+  g2.trees.push({ ...c2, on: "square", roll: 0.5 });
+  const d = at4(0, 1.5);
+  g2.door("quarter", { ...d, yaw: p.yaw });
+  g2.keep(d.x, d.z, 1.5);
+  put3("pump", -p.w / 2 + 1.6, 2.4);
+  put3("stone_bench", p.w / 2 - 1.4, p.d * 0.55, -Math.PI / 2);
+  put3("stone_bench", 0, p.d - 0.8);
+  put3("barrels", -p.w / 2 + 1.4, p.d - 1.6);
+  const l = at4(p.w / 2 - 0.9, 0.8);
+  g2.put("lamp_post", l.x, l.z, p.yaw, { large: true, gap: 0.05 });
+}
+function manor(g2, p, o, r) {
+  const y = yardOf(g2, p, r), { at: at4, put: put3 } = y, w = p.w, side = r() < 0.5 ? -1 : 1, q = p.quad, b2 = stand(g2, p, "tithe_barn", side * (w / 2 - 5.2), Math.min(p.d - 8, 11), -side * Math.PI / 2, { seed: 1, gap: 0.1 }), h = stand(g2, p, "longhouse", -side * Math.max(0, w / 2 - 6.6), Math.min(p.d - 5, 15.5), side * 0.05, { seed: y.seed(), gap: 0.2 });
+  if (!b2 && !h) {
+    green(g2, p, o, r);
+    return;
+  }
+  g2.patches.push({ ...at4(0, 10), yaw: p.yaw, hx: w / 2 - 0.6, hz: 9.6, of: "mud" });
+  const e = -side * (w * 0.16);
+  g2.run("low_wall", at4(-w / 2 + 0.1, 0.4), at4(e - 1.7, 0.4), p.seed);
+  g2.run("low_wall", at4(e + 1.7, 0.4), at4(w / 2 - 0.1, 0.4), p.seed + 1);
+  for (const s of [-1, 1]) put3("gate_post", e + s * 1.75, 0.4, 0, 1, -0.2);
+  g2.run("low_wall", q[0], q[3], p.seed + 21, -0.1);
+  g2.run("low_wall", q[1], q[2], p.seed + 22, -0.1);
+  g2.run("low_wall", q[3], q[2], p.seed + 23, -0.1);
+  g2.keep(at4(e, 2).x, at4(e, 2).z, 1.6);
+  g2.keep(at4(e, 5.5).x, at4(e, 5.5).z, 1.4);
+  put3("dovecote", -side * (w / 2 - 3), 4.4, 0, 1.25);
+  const box5 = [-w / 2 + 2, w / 2 - 2, 3, 19];
+  y.strew("cart", box5);
+  y.strew("haystack", box5);
+  y.strew("haystack", box5, 0, 0.8);
+  y.strew("dung_heap", box5);
+  y.strew("trough", box5);
+  y.strew("log_pile", box5);
+  y.strew("sack_heap", box5);
+  y.strew("barrels", box5);
+  croft(g2, p, 21, p.d - 0.6, 0, r, y, false);
+}
+function overgrown(g2, p, r) {
+  const has = [...g2.structures, ...g2.small].filter((s) => far2(s, p) < 45 && within6(p.quad, s.x, s.z)).length + g2.trees.filter((t3) => within6(p.quad, t3.x, t3.z)).length;
+  let more = Math.ceil(areaOf(p.quad) / 60) - has;
+  for (let i = 0; i < 24 && more > 0; i++) {
+    const u = 0.08 + r() * 0.84, v = 0.12 + r() * 0.8, q = mix3(mix3(p.quad[0], p.quad[1], u), mix3(p.quad[3], p.quad[2], u), v);
+    if (r() < 0.35 ? g2.tree(q.x, q.z, "about", r(), 1) : g2.put("garden_bush", q.x, q.z, r() * 6, { seed: Math.floor(r() * 1e6), gap: 0.15 })) more--;
+  }
+  for (let i = 0; i < 40 && more > 0; i++) {
+    const q = mix3(mix3(p.quad[0], p.quad[1], 0.04 + r() * 0.92), mix3(p.quad[3], p.quad[2], 0.04 + r() * 0.92), i % 3 ? 0.84 + r() * 0.14 : r());
+    if (g2.put(i % 2 ? "rain_barrel" : "garden_bush", q.x, q.z, r() * 6, { s: i % 2 ? 1 : 0.6, seed: Math.floor(r() * 1e6), gap: 0.02 })) more--;
+  }
+}
+
+// packages/shared/src/town/market.ts
+var STALLS = [0, 0, 0, 0, 1, 5, 8, 11];
+var ON_MARKET = /* @__PURE__ */ new Set(["fountain", "well", "statue", "notice_board", "market", "campfire", "banner", "gibbet", "waystone", "market_cross", "tolbooth", "cistern", "altar_stone"]);
+function over(m) {
+  const n2 = (m.wedge ? m.rim.length - 2 : m.rim.length) / 2, front = m.rim.slice(0, n2 + 1), back3 = !m.wedge ? [front[0], ...m.rim.slice(n2 + 1).reverse(), front[n2]] : m.rim.slice(n2 + 1).reverse(), flip = far2(front[0], back3[0]) > far2(front[n2], back3[n2]);
+  const on = (l, t3) => {
+    const k = Math.max(0, Math.min(n2 - 1e-6, t3 * n2)), i = Math.floor(k);
+    return mix3(l[i], l[i + 1], k - i);
+  };
+  return (t3, f) => {
+    const u = flip ? 1 - t3 : t3;
+    return mix3(on(front, u), on(back3, u), f);
+  };
+}
+function setMarket(g2, m, o, wanted, r) {
+  const at4 = over(m), { yaw } = m, seed = () => Math.floor(r() * 1e8), has = (k) => wanted.includes(k);
+  const put3 = (k, t3, f, turn2 = 0, opt = {}) => {
+    const p = at4(t3, f);
+    return g2.put(k, p.x, p.z, yaw + turn2, { seed: seed(), ...opt }) ? p : null;
+  };
+  const first = (k, spots2, turn2 = 0, opt = {}) => {
+    for (const [t3, f] of spots2) {
+      const p = put3(k, t3, f, turn2, opt);
+      if (p) return p;
+    }
+    return null;
+  };
+  const door = (k, p, out3, turn2) => {
+    g2.door(k, { ...from2({ ...p, yaw: yaw + turn2 }, 0, out3), yaw: yaw + turn2 });
+  };
+  const anywhere = (k, spots2) => first(k, spots2, 0, { large: true, gap: 0.3 }) ?? first(k, Array.from({ length: 60 }, (_, i) => [0.1 + i % 12 * 0.073, 0.12 + Math.floor(i / 12) * 0.19]), 0, { large: true, gap: 0.08 });
+  const spot2 = (t3, f, turn2 = 0) => ({ ...at4(t3, f), yaw: yaw + turn2 });
+  const spots = m.green ? { stone: spot2(0.16, 0.3, 0.4), wake: spot2(0.24, 0.42), chest: spot2(0.5, 0.92, Math.PI) } : { stone: spot2(0.95, 0.24, -0.6), wake: spot2(0.88, 0.32), chest: spot2(0.97, 0.7, 1.2) };
+  g2.keep(spots.stone.x, spots.stone.z, 1.9);
+  g2.keep(spots.wake.x, spots.wake.z, 1.3);
+  for (const w of g2.land.roads) if (w.points.some((p) => far2(p, m) < 70)) {
+    for (const p of evenly(w.points, 2)) if (far2(p, m) < 45 && toRim(m.rim, p) < 1) g2.keep(p.x, p.z, 1.15);
+  }
+  const worn = (a, b2, half = 0.5) => {
+    const l = far2(a, b2);
+    if (l < 2) return;
+    const k = (r() - 0.5) * 0.3, c2 = mix3(a, b2, 0.5);
+    g2.paths.push({ points: [a, { x: c2.x + (b2.z - a.z) * k, z: c2.z - (b2.x - a.x) * k }, b2], half, laid: false });
+  };
+  if (m.green) {
+    const s = Math.min(1, m.hz / 9), level2 = (t3, f) => {
+      const c2 = at4(t3, f), hs = [0, 1, 2, 3, 4, 5].map((i) => g2.land.height(c2.x + Math.sin(i * 1.05) * 4.2 * s, c2.z + Math.cos(i * 1.05) * 3.6 * s));
+      return Math.max(...hs) - Math.min(...hs);
+    };
+    const [pt, pf] = (m.wedge ? [[0.8, 0.52], [0.76, 0.55], [0.84, 0.5]] : [[0.7, 0.56], [0.66, 0.5], [0.74, 0.5], [0.7, 0.44], [0.62, 0.6]]).reduce((a, b2) => level2(b2[0], b2[1]) < level2(a[0], a[1]) - 0.1 ? b2 : a), pond = level2(pt, pf) < 1.1 ? put3("pond", pt, pf, r() * 6, { s: 0.94 * s, any: true }) : null;
+    if (pond) g2.block({ ...pond, yaw, hx: 4.6 * s, hz: 3.6 * s });
+    const fire = has("campfire") ? first("campfire", [[0.36, 0.46], [0.42, 0.5], [0.3, 0.6], [0.52, 0.5]], 0, { large: true }) : null;
+    if (fire) {
+      door("campfire", fire, 1.8, 0);
+      g2.keep(fire.x, fire.z, 1.7);
+      g2.patches.push({ ...fire, yaw, hx: 2.3, hz: 2.2, of: "mud" });
+    }
+    const wet2 = has("cistern") ? "cistern" : "well", well = has("well") || has("cistern") || !fire ? anywhere(wet2, [[0.3, 0.5], [0.24, 0.55], [0.44, 0.4]]) : null;
+    if (well) {
+      door(wet2, well, 1.9, 0.5);
+      g2.patches.push({ ...well, yaw: yaw + 0.4, hx: 2.5, hz: 2.3, of: "yard" });
+      const c2 = from2({ ...well, yaw }, 2.5, -0.6);
+      g2.put("trough", c2.x, c2.z, yaw + 1.3, { seed: seed(), gap: 0.1 });
+    }
+    for (const [k, t3, f] of [["statue", 0.46, 0.4], ["altar_stone", 0.46, 0.4], ["fountain", 0.46, 0.4], ["market_cross", 0.47, 0.34]]) if (has(k)) {
+      const p = put3(k, t3, f, 0, { large: true, gap: 0.3 });
+      if (p) door(k, p, 2.4, 0);
+    }
+    {
+      const p = at4(0.46, 0.76);
+      if (g2.tree(p.x, p.z, "square", 0.97, 1.3)) for (const a of [0.2, 2.4, 4.4]) {
+        const b2 = from2({ ...p, yaw: yaw + a }, 0, 1.75);
+        g2.put("bench", b2.x, b2.z, yaw + a, { gap: 0 });
+      }
+    }
+    const oven = o.stage >= 3 ? first("bread_oven", [[0.16, 0.72], [0.22, 0.8], [0.86, 0.74]], Math.PI * 0.12, { gap: 0.4 }) : null;
+    if (oven) {
+      const c2 = from2({ ...oven, yaw }, 2.2, -0.4);
+      g2.put("log_pile", c2.x, c2.z, yaw + 1.4, { seed: seed(), gap: 0.05 });
+      g2.patches.push({ ...from2({ ...oven, yaw }, 0, 1.4), yaw, hx: 2, hz: 1.6, of: "mud" });
+    }
+    if (has("notice_board")) {
+      const p = anywhere("notice_board", [[0.52, 0.12], [0.42, 0.14], [0.6, 0.16]]);
+      if (p) door("notice_board", p, 1.6, 0);
+    }
+    if (o.stage >= 4) {
+      first("stocks", [[0.57, 0.24], [0.4, 0.2], [0.3, 0.2]], 0.3, { gap: 0.3 });
+      const c2 = { ...at4(0.9, 0.42), yaw: yaw + 0.25 }, q = 2.3;
+      if (g2.room(c2.x, c2.z, 2.4)) {
+        for (const [u, v, u1, v1] of [[-q, -q, q, -q], [q, -q, q, q], [-q, q, -q, -q], [q, q, 0.4, q]]) g2.run("wattle", from2(c2, u, v), from2(c2, u1, v1), seed() % 1e3);
+        g2.patches.push({ ...c2, hx: q, hz: q, of: "mud" });
+        const t3 = from2(c2, 1.1, -1.4);
+        g2.put("trough", t3.x, t3.z, c2.yaw, { s: 0.7, gap: 0 });
+      }
+    }
+    const n3 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
+    for (let i = 0; i < n3; i++) {
+      const p = anywhere("market", [[0.4 + i * 0.13, 0.16], [0.25 + i * 0.13, 0.2]]);
+      if (p) door("market", p, 2.2, 0);
+    }
+    const inn2 = at4(0.12, 0.05), mid = well ?? fire ?? at4(0.4, 0.5);
+    worn(at4(0.36, -0.1), mid);
+    if (oven) worn(mid, from2({ ...oven, yaw }, 0, 2));
+    worn(inn2, at4(0.52, 1.02), 0.42);
+    worn(at4(0.54, -0.05), mid, 0.36);
+    return spots;
+  }
+  const deep2 = (t3) => far2(at4(t3, 0), at4(t3, 1));
+  const hall2 = o.stage >= 5 ? first("tolbooth", [[0.8, 0.52], [0.76, 0.54], [0.84, 0.5], [0.72, 0.55], [0.86, 0.62], [0.8, 0.68], [0.7, 0.66], [0.86, 0.4], [0.78, 0.4]], 0, { gap: 0.4, large: true }) : null;
+  if (hall2) {
+    door("tolbooth", hall2, 4, 0);
+    g2.block({ ...hall2, yaw, hx: 4.2, hz: 2.8 });
+  }
+  const proud = has("statue") ? "statue" : has("altar_stone") ? "altar_stone" : has("fountain") ? "fountain" : "market_cross", cross2 = first(proud, [[0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 });
+  if (cross2) {
+    const wide2 = proud === "fountain" ? 3.3 : 2.7;
+    door(proud, cross2, wide2, 0);
+    g2.keep(cross2.x, cross2.z, wide2);
+  }
+  if (proud !== "market_cross") {
+    const c2 = first("market_cross", [[0.36, 0.46], [0.4, 0.45]], 0, { gap: 0.2 });
+    if (c2) g2.keep(c2.x, c2.z, 2.6);
+  }
+  const water2 = has("cistern") ? "cistern" : has("well") ? "well" : has("fountain") && proud !== "fountain" ? "fountain" : has("campfire") ? "campfire" : null;
+  if (water2) {
+    const p = anywhere(water2, [[0.67, 0.8], [0.7, 0.2], [0.94, 0.78], [0.66, 0.2]]);
+    if (p) {
+      door(water2, p, 2, 0);
+      const c2 = from2({ ...p, yaw }, -2.6, 0.2);
+      g2.put("trough", c2.x, c2.z, yaw + 1.5, { seed: seed(), gap: 0.1 });
+    }
+  }
+  const n2 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
+  let stood = 0;
+  const long2 = m.hx * 2;
+  for (const row4 of [0, 1, 2]) for (let t3 = 0.24; t3 < 0.98 && stood < n2; t3 += 4.7 / long2) {
+    const d = deep2(t3);
+    if (d < (row4 === 0 ? 6 : row4 === 1 ? 11 : 12)) continue;
+    const f = row4 === 0 ? 1 - 3.3 / d : row4 === 1 ? 1.4 / d : 0.5, turn2 = row4 === 1 ? Math.PI : 0, before = from2({ ...at4(t3, f), yaw: yaw + turn2 }, 0, 2.9);
+    if (!g2.room(before.x, before.z, 0.65)) continue;
+    const p = put3("market", t3, f, turn2 + (r() - 0.5) * 0.16, { large: true, gap: 0.35 });
+    if (!p) continue;
+    stood++;
+    door("market", p, 2.9, turn2);
+    const c2 = from2({ ...p, yaw: yaw + turn2 }, (r() < 0.5 ? 1 : -1) * 1.2, 1.75), e = from2({ ...p, yaw: yaw + turn2 }, 2.6, -0.5);
+    if (r() < 0.8) g2.put("produce", c2.x, c2.z, yaw + turn2, { seed: seed(), gap: 0 });
+    g2.put(["crates", "barrels", "sack_heap"][stood % 3], e.x, e.z, r() * 6, { seed: seed(), gap: 0.05 });
+  }
+  if (stood === 0 && has("market")) {
+    const p = anywhere("market", [[0.4, 0.5], [0.3, 0.5]]);
+    if (p) door("market", p, 2.2, 0);
+  }
+  if (has("notice_board")) {
+    const p = anywhere("notice_board", [[0.68, 0.16], [0.62, 0.14], [0.5, 0.14], [0.9, 0.12]]);
+    if (p) door("notice_board", p, 1.7, 0);
+  }
+  if (o.stage >= 5) first("stocks", [[0.69, 0.4], [0.7, 0.62], [0.5, 0.75]], 0.2, { gap: 0.3 });
+  if (has("banner")) for (const t3 of [0.71, 0.89]) put3("banner", t3, 0.2, 0, { large: true });
+  if (has("gibbet")) first("gibbet", [[0.3, 0.7], [0.92, 0.8]], 0, { large: true, gap: 0.5 });
+  {
+    const p = at4(0.955, 0.52);
+    g2.tree(p.x, p.z, "square", 0.6, 1);
+  }
+  first("cart", [[0.46, 0.7], [0.5, 0.25], [0.62, 0.3]], 1.1, { gap: 0.3 });
+  first("hand_cart", [[0.3, 0.3], [0.44, 0.3]], 2, { gap: 0.3 });
+  for (const [t3, f] of [[0.52, 0.86], [0.74, 0.88], [0.9, 0.84]]) put3(r() < 0.5 ? "barrels" : "crates", t3, f, r() * 6, { gap: 0.3 });
+  if (o.stage >= 5) {
+    put3("lamp_post", 0.71, 0.2, 0, { large: true, gap: 0.1 });
+    put3("lamp_post", 0.3, 0.18, 0, { large: true, gap: 0.1 });
+  }
+  return spots;
+}
+function setCamp(g2, o, r) {
+  const mid = { x: o.x, z: o.z, yaw: o.yaw }, at4 = (a, d) => ({ x: o.x + Math.sin(a) * d, z: o.z + Math.cos(a) * d }), seed = () => Math.floor(r() * 1e8), tents2 = o.stage === 1 ? 2 : 6, wind = r() * 6.28;
+  let from0 = mid;
+  for (let i = 0; i < 40; i++) {
+    const p = at4(i * 2.4, 3 + i * 0.35);
+    if (g2.edge(p) > 5.5) {
+      from0 = { ...p, yaw: o.yaw };
+      break;
+    }
+  }
+  const on = (a, d) => ({ x: from0.x + Math.sin(a) * d, z: from0.z + Math.cos(a) * d });
+  g2.put("campfire", from0.x, from0.z, 0, { large: true, any: true });
+  g2.door("campfire", { ...on(wind, 1.8), yaw: wind + Math.PI });
+  g2.keep(from0.x, from0.z, 1.6);
+  g2.patches.push({ x: from0.x, z: from0.z, yaw: wind, hx: o.stage === 1 ? 2.4 : 3.8, hz: o.stage === 1 ? 2.2 : 3.6, of: "yard" });
+  for (let i = 0, k = 0; k < tents2 && i < 30; i++) {
+    const a = wind + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (o.stage === 1 ? 0.8 : 0.62) + (r() - 0.5) * 0.2, p = on(a, (o.stage === 1 ? 4.6 : 6.4) + r() * 1.6);
+    if (g2.put("tent", p.x, p.z, a + Math.PI + (r() - 0.5) * 0.4, { large: true, seed: seed(), gap: 0.5 })) {
+      g2.door("tent", { ...on(a, 3.4), yaw: a + Math.PI });
+      k++;
+    }
+  }
+  const lay2 = (k, a, d, turn2 = 0) => {
+    const p = on(wind + a, d);
+    g2.put(k, p.x, p.z, wind + a + turn2, { seed: seed(), gap: 0.2 });
+  };
+  lay2("log_pile", 2.7, 3.2, 1.2);
+  lay2("bench", 0.5, 2.3, Math.PI);
+  lay2("bench", -0.7, 2.4, Math.PI);
+  lay2("chop_block", 2.2, 3.4);
+  if (o.stage > 1) {
+    lay2("cart", 3.1, 6.6, 0.5);
+    lay2("barrels", 2.4, 5.4);
+    lay2("crates", 2.1, 6.2);
+    lay2("wash_line", -2.5, 8.2, 0.3);
+    lay2("horse_line", 3.7, 9.2);
+    lay2("sack_heap", 2.7, 5);
+    const b2 = on(wind + 3.4, 4.6);
+    if (g2.put("notice_board", b2.x, b2.z, wind + 3.4 + Math.PI, { large: true, gap: 0.2 })) g2.door("notice_board", { ...on(wind + 3.4, 2.9), yaw: wind + 3.4 });
+  }
+  return { stone: { ...on(wind + 4.2, 5), yaw: wind + 4.2 + Math.PI }, wake: { ...on(wind + 1.2, 2.6), yaw: wind }, chest: { ...on(wind + 3, 4), yaw: wind } };
+}
+
+// packages/shared/src/town/trees.ts
+var PLANTED2 = {
+  vale: { square: ["chestnut", 0.55], rows: ["appletree", 0.85], about: [["fieldelm", 0.62], ["rowan", 0.95], ["appletree", 1]] },
+  marsh: { square: ["willow", 0.72], rows: ["appletree", 0.72], about: [["willow", 0.6], ["birch", 0.5]] },
+  coast: { square: ["seapine", 0.85], rows: ["hawthorn", 0.72], about: [["hawthorn", 0.95], ["rowan", 0.8]] },
+  highland: { square: ["rowan", 1.25], rows: ["appletree", 0.72], about: [["rowan", 0.95], ["birch", 0.5], ["stormpine", 0.5]] },
+  steppe: { square: ["poplar", 0.6], rows: ["appletree", 0.8], about: [["poplar", 0.5], ["drythorn", 1]] },
+  jungle: { square: ["shorepalm", 1], rows: ["treefern", 0.72], about: [["shorepalm", 0.85], ["treefern", 1]] },
+  desert: { square: ["datepalm", 0.8], rows: ["olive", 0.62], about: [["datepalm", 0.7], ["olive", 0.6]] },
+  north: { square: ["larch", 0.5], rows: ["tundrabirch", 1], about: [["tundrabirch", 1.2], ["spruce", 0.36]] },
+  gloom: { square: ["birch", 0.62], rows: ["appletree", 0.72], about: [["birch", 0.5], ["rowan", 0.85]] },
+  ash: { square: ["burnttree", 0.55], rows: ["burnttree", 0.4], about: [["burnttree", 0.45]] }
+};
+var OWN2 = { elderwood: { square: ["mossoak", 0.6], rows: ["appletree", 0.85], about: [["mossoak", 0.4], ["rowan", 1], ["birch", 0.55]] } };
+function plant2(culture, region4, { x, z, on, roll: roll3 }) {
+  const like = (region4 && OWN2[region4]) ?? PLANTED2[culture], [kind2, size] = on === "about" ? like.about[Math.floor(roll3 * like.about.length)] : like[on], s = size * (0.88 + roll3 * 7 % 1 * 0.24), { r, h } = growthDef(kind2);
+  return { kind: kind2, x, z, s, r: r * s, h: h * s, yaw: roll3 * 40, seed: Math.floor(roll3 * 1e9) };
+}
+
+// packages/shared/src/town/town.ts
+function buildTown(o, land2, look) {
+  for (const job = townSteps(o, land2, look); ; ) {
+    const q = job.next();
+    if (q.done) return q.value;
+  }
+}
+function* townSteps(asked2, given, look) {
+  const theirs = asked2.beside, land2 = theirs?.length ? { ...given, taken: (x, z) => theirs.some((s) => Math.hypot(s.x - x, s.z - z) < Math.hypot(asked2.x - x, asked2.z - z) * s.share) || !!given.taken?.(x, z) } : given;
+  const o = rooted(asked2, land2), luck3 = (what) => mulberry32(hashString(`${o.id}:${what}`)), ways = yield* layWays(o, land2, luck3("ways")), { net, market } = ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
+  yield;
+  const { plots: all3, missing } = yield* cutPlots(o, ways, luck3("plots")), g2 = new Ground(land2, (p) => net.edge(p)), here = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
+  for (const s of here) blockStreet(g2, s);
+  if (market) for (const s of here) for (const at4 of [0, s.line.length]) {
+    const p = s.line.on(at4);
+    if (toRim(market.rim, p) < 3) g2.keep(p.x, p.z, s.half + s.more + 0.4);
+  }
+  const now = o.stage < 3 ? [] : all3.filter((p) => p.from <= o.stage), lived = o.most >= 5 && o.stage <= 4 ? undivided(now) : now, close = (p) => lived.some((q) => far2(p, q) < 46), used = o.stage < 3 ? [] : all3.filter((p) => p.from > o.stage && net.streets[p.street] !== void 0 && net.streets[p.street].from <= o.stage && close(p)), plots = [...lived, ...used];
+  for (const p of lived) {
+    furnish(g2, p, { input: o, stage: o.stage });
+    yield;
+  }
+  for (const p of used) {
+    p.use = "orchard";
+    green(g2, p, o);
+  }
+  const spots = o.stage < 3 ? setCamp(g2, o, luck3("camp")) : market ? setMarket(g2, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck3("market")) : bare(o);
+  yield;
+  for (const p of plots) {
+    yield;
+    if (p.kind !== "chapel") fence(g2, p, o, o.most >= 5 && p.address !== "lane" ? back2(g2, p) : 0.5, !plots.some((q) => q !== p && p.street === q.street && far2(p.quad[1], q.quad[0]) < 0.6));
+  }
+  for (const p of plots) overgrown(g2, p, mulberry32(p.seed + 77));
+  yield;
+  if (o.stage >= 3) named2(g2, wanted, missing);
+  else missing.length = 0;
+  if (o.stage >= 6) arches(g2, here, o);
+  lamps(g2, o);
+  yield;
+  const mid = market ?? o, boxes = plots.map(boxOfPlot), open3 = market ? Math.hypot(market.hx, market.hz) : 8, gates = [];
+  let rim = null, r = plots.reduce((m, p) => Math.max(m, ...p.quad.map((q) => far2(q, o))), open3 + 4);
+  if (o.wall && plots.length > 0) {
+    const wall = enclose(o.wall, mid, boxes, here.map((s) => ({ points: s.line.points, half: s.half + s.more, inner: s.kind !== "main" })), open3, luck3("wall"));
+    yield;
+    for (const w of wall.pieces) {
+      g2.structures.push(w);
+      g2.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) });
+    }
+    gates.push(...wall.gates);
+    rim = wall.line;
+    r = Math.max(r, ...wall.line.map((p) => far2(p, o)));
+  } else for (const s of here.filter((q) => q.kind === "main")) for (const end of [0, 1]) if (s.out[end]) {
+    const at4 = lastHouse(plots, s, end, o), p = s.line.on(at4), d = s.line.dir(at4), k = end ? 1 : -1;
+    gates.push({ x: p.x, z: p.z, yaw: Math.atan2(d.ux * k, d.uz * k) });
+  }
+  for (const q of gates) {
+    g2.keep(q.x, q.z, 4.5);
+    const p = from2(q, 4.8, 4.4);
+    g2.put("signpost", p.x, p.z, q.yaw, { large: true, seed: hashString(o.id) % 97 });
+  }
+  yield;
+  outskirts(g2, o, wanted, rim ?? hullOf2(o, r), here, missing, luck3("fields"));
+  yield;
+  if (o.stage >= 3) about(g2, wanted, here, market, rim, o, missing, luck3("about"));
+  yield;
+  if (o.stage >= 3) landing(g2, wanted, here, market ?? o, missing, luck3("landing"));
+  const strips2 = yield* furlongs(g2, o, net, plots, rim, luck3("furlongs"));
+  for (const [i, k] of wanted.filter((q) => q === "field").entries()) {
+    const q = strips2[(i * 5 + 2) % Math.max(1, strips2.length)];
+    if (q) g2.door(k, { ...q.points[0], yaw: 0 });
+    else missing.push(k);
+  }
+  yield* fill(g2, o, net, plots, rim, market, luck3("green"));
+  yield;
+  tidy2(g2);
+  yield;
+  const shown = here.map((s) => trimmed(s, here, plots, rim, o));
+  return { input: asked2, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g2.structures, small: g2.small, trees: g2.trees.map((t3) => plant2(look.culture, look.region, t3)), paths: g2.paths, patches: g2.patches, strips: strips2, doors: g2.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g2, spots), r, out: Math.max(r, ...strips2.flatMap((q) => q.points.map((p) => far2(p, o)))), missing };
+}
+function tidy2(g2) {
+  const houses2 = g2.structures.filter((s) => s.plot !== void 0).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.1) })), solid = (s) => FOOTPRINTS[s.kind].k !== "none" && FOOTPRINTS[s.kind].k !== "gate";
+  const bad = (s) => solid(s) && ((g2.edge(s) < -0.26 || cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.05).some((p) => g2.edge(p) < -0.26)) && !STANDS_THERE.has(s.kind) || houses2.some((h) => h.s !== s && Math.abs(h.s.x - s.x) < 12 && Math.abs(h.s.z - s.z) < 12 && clash(cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }), h.q, 0) && !WALLS.has(s.kind)));
+  for (const l of [g2.small, g2.structures]) for (let i = l.length - 1; i >= 0; i--) if (l[i].plot === void 0 && bad(l[i])) l.splice(i, 1);
+}
+var STANDS_THERE = /* @__PURE__ */ new Set(["lamp_post", "signpost", "rain_barrel", "sack_heap", "ale_pole", "bollard", "lane_arch"]);
+var WALLS = /* @__PURE__ */ new Set(["low_wall", "wattle", "hedge", "fence", "palisade", "stone_wall", "ale_pole"]);
+function trimmed(s, here, plots, rim, o) {
+  if (s.kind !== "main") return s;
+  let lo = 0, hi = s.line.length;
+  const mid = s.line.near(o).s, met = here.filter((q) => q !== s).flatMap((q) => [0, q.line.length].map((at4) => s.line.near(q.line.on(at4))).filter((n2) => n2.d < 2.5).map((n2) => n2.s));
+  if (s.out[0]) {
+    if (rim) {
+      for (let d = mid; d >= 0; d -= 1) {
+        const p = s.line.on(d);
+        if (!within6(rim, p.x, p.z)) {
+          lo = Math.max(0, d - 0.4);
+          break;
+        }
+      }
+    } else lo = Math.min(lastHouse(plots, s, 0, o), ...met);
+  }
+  if (s.out[1]) {
+    if (rim) {
+      for (let d = mid; d <= hi; d += 1) {
+        const p = s.line.on(d);
+        if (!within6(rim, p.x, p.z)) {
+          hi = Math.min(hi, d + 0.4);
+          break;
+        }
+      }
+    } else hi = Math.max(lastHouse(plots, s, 1, o), ...met);
+  }
+  const a = s.line.on(lo), b2 = s.line.on(hi);
+  return { ...s, skip: lo, line: new Line([a, ...s.line.points.filter((_, i) => s.line.at[i] > lo + 0.5 && s.line.at[i] < hi - 0.5), b2].map(({ x, z }) => ({ x, z }))) };
+}
+var hullOf2 = (o, r) => Array.from({ length: 16 }, (_, i) => ({ x: o.x + Math.sin(i / 16 * 6.283) * (r + 3), z: o.z + Math.cos(i / 16 * 6.283) * (r + 3) }));
+function outskirts(g2, o, wanted, rim, here, missing, r) {
+  const afoot = (p) => {
+    const q = here.map((s) => {
+      const n3 = s.line.near(p);
+      return { ...s.line.on(n3.s), d: n3.d };
+    }).sort((a, b2) => a.d - b2.d)[0];
+    if (!q) return true;
+    const n2 = Math.max(2, Math.ceil(q.d / 2));
+    let h = land2.height(p.x, p.z);
+    for (let i = 1; i <= n2; i++) {
+      const c2 = mix3(p, q, i / n2), k = land2.height(c2.x, c2.z);
+      if (Math.abs(k - h) > q.d / n2 * 0.8 || land2.wet(c2.x, c2.z)) return false;
+      h = k;
+    }
+    return true;
+  };
+  const { land: land2 } = g2, onRoad = (p, room3) => land2.roads.some((q) => q.points.some((c2, i) => i > 0 && Math.abs(c2.x - p.x) < 60 && Math.abs(c2.z - p.z) < 60 && toPiece(p, q.points[i - 1], c2).d < q.half + room3)), placed2 = [];
+  const spots = [];
+  for (let i = 0; i < rim.length; i++) {
+    const a = rim[i], b2 = rim[(i + 1) % rim.length], l = far2(a, b2), n2 = Math.max(1, Math.floor(l / 4));
+    for (let k = 0; k < n2; k++) for (const out3 of [8.5, 13, 19, 25, 33]) {
+      const m = mix3(a, b2, (k + 0.5) / n2);
+      for (const s of [1, -1]) {
+        const p = { x: m.x + (b2.z - a.z) / l * out3 * s, z: m.z - (b2.x - a.x) / l * out3 * s };
+        if (!within6(rim, p.x, p.z)) spots.push({ p, yaw: Math.atan2((b2.z - a.z) / l * s, -(b2.x - a.x) / l * s), out: out3 });
+      }
+    }
+  }
+  for (const kind2 of wanted) {
+    if (!OUT10.has(kind2)) continue;
+    const s = kind2 === "field" ? 1.25 : 1, h = halvesOf(kind2, s);
+    let best = null, worst = Infinity;
+    for (const q of spots) {
+      const box5 = { ...q.p, yaw: q.yaw, hx: h.hx, hz: h.hz }, near4 = placed2.length ? Math.min(...placed2.map((c2) => far2(c2, q.p))) : 0, up = kind2 === "windmill" ? -(land2.height(q.p.x, q.p.z) - land2.height(o.x, o.z)) * 3 : 0, plain = q.out * 0.5 + (kind2 === "windmill" ? 0 : near4 * 0.8) + up + r() * 5;
+      if (plain >= worst || q.out < h.hz + 4) continue;
+      const score = plain + (afoot(q.p) ? 0 : 200);
+      if (score >= worst) continue;
+      const hs = cornersOf(box5).map((c2) => land2.wet(c2.x, c2.z) || land2.taken?.(c2.x, c2.z) || within6(rim, c2.x, c2.z) ? Infinity : land2.height(c2.x, c2.z)), roll3 = Math.max(...hs) - Math.min(...hs);
+      if (hs.includes(Infinity) || roll3 > (kind2 === "field" ? 3.2 : 2) || onRoad(q.p, Math.max(h.hx, h.hz) + 1.5) || !g2.free(box5, 0.5)) continue;
+      best = q;
+      worst = score;
+    }
+    if (!best) {
+      missing.push(kind2);
+      continue;
+    }
+    g2.put(kind2, best.p.x, best.p.z, best.yaw + (kind2 === "field" ? 0 : Math.PI), { s, seed: Math.floor(r() * 1e8), large: true, any: true });
+    placed2.push({ ...best.p, yaw: best.yaw, ...h });
+    g2.door(kind2, { ...from2({ ...best.p, yaw: best.yaw + Math.PI }, 0, h.hz + 1.3), yaw: best.yaw + Math.PI });
+  }
+}
+var OUT10 = /* @__PURE__ */ new Set(["windmill", "haystack", "scarecrow", "burrow_hut", "crypt"]);
+var bare = (o) => ({ wake: { x: o.x + 3, z: o.z, yaw: o.yaw }, stone: { x: o.x, z: o.z + 5, yaw: o.yaw }, chest: { x: o.x - 4, z: o.z, yaw: o.yaw } });
+var chestOf = (g2, s) => {
+  const d = g2.doors.get("storehouse");
+  return d ? { ...from2(d, 1.9, -0.2), yaw: d.yaw } : g2.doors.has("market") ? s.chest : null;
+};
+function boxOfPlot(p) {
+  const c2 = { x: (p.quad[0].x + p.quad[1].x + p.quad[2].x + p.quad[3].x) / 4, z: (p.quad[0].z + p.quad[1].z + p.quad[2].z + p.quad[3].z) / 4 };
+  return { ...c2, yaw: p.yaw, hx: Math.max(p.w, far2(p.quad[2], p.quad[3])) / 2, hz: p.d / 2 };
+}
+function back2(g2, p) {
+  const own3 = g2.structures.find((s) => s.plot === p.id);
+  if (!own3) return 0.6;
+  const h = halvesOf(own3.kind, own3.s), front = Math.abs((p.x - own3.x) * Math.sin(p.yaw) + (p.z - own3.z) * Math.cos(p.yaw)) - h.hz;
+  return front < 1.2 ? front + h.hz * 2 + 0.3 : 0.6;
+}
+function blockStreet(g2, s) {
+  for (let i = 1; i < s.line.points.length; i += 2) {
+    const a = s.line.points[i - 1], b2 = s.line.points[Math.min(i + 1, s.line.points.length - 1)], l = far2(a, b2);
+    if (l > 0.1) g2.block({ x: (a.x + b2.x) / 2, z: (a.z + b2.z) / 2, yaw: Math.atan2(b2.x - a.x, b2.z - a.z), hx: halfAt(s, s.line.at[i]) - 0.1, hz: l / 2 + 0.1 });
+  }
+}
+function lastHouse(plots, s, end, o) {
+  const mid = s.line.near(o).s, ats = plots.map((p) => s.line.near(p)).filter((n2) => n2.d < 9).map((n2) => n2.s);
+  return end ? Math.min(s.line.length - 1, Math.max(mid + 12, ...ats) + 9) : Math.max(1, Math.min(mid - 12, ...ats) - 9);
+}
+var HOUSE_DOOR = /* @__PURE__ */ new Set(["cottage", "townhouse", "fine_house", "longhouse", "gable_house", "high_house", ...ELSEWHERE]);
+function named2(g2, wanted, missing) {
+  for (const kind2 of [...HOMES2, ...ELSEWHERE]) {
+    const want = wanted.filter((k) => k === kind2).length;
+    for (let i = 0; i < want; i++) {
+      const name = i === 0 ? kind2 : `${kind2}#${i + 1}`;
+      if (g2.doors.has(name)) continue;
+      const other = [...g2.doors].filter(([n2]) => HOUSE_DOOR.has(n2.split("#")[0])), d = other[(i * 7 + 3) % Math.max(1, other.length)];
+      if (d) g2.doors.set(name, d[1]);
+      else missing.push(kind2);
+    }
+  }
+}
+function arches(g2, here, o) {
+  const r = mulberry32(hashString(`${o.id}:arches`)), steps3 = [...g2.doors.values()], houses2 = g2.structures.filter((s) => s.plot !== void 0).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }) }));
+  for (const s of here) if (s.kind !== "main") for (const end of [0, 1]) {
+    const roll3 = r();
+    if (s.out[end] || s.line.length < 14) continue;
+    const tip = s.line.on(end ? s.line.length : 0), met = here.find((q) => q !== s && q.line.near(tip).d < 0.6);
+    if (!met || roll3 > (met.kind === "main" ? 0.94 : 0.55)) continue;
+    for (let d = met.half + met.more + 1.9; d < Math.min(met.half + 17, s.line.length * 0.6); d += 0.8) {
+      const at4 = end ? s.line.length - d : d, c2 = s.line.on(at4), w = s.line.dir(at4, 3), half = Math.max(halfAt(s, at4 - 1.4), halfAt(s, at4 + 1.4)), yaw = Math.atan2(w.ux, w.uz), by4 = (k) => houses2.some((h) => [-0.9, 0.9].every((v) => within6(h.q, c2.x + w.uz * k * (half + 1.3) + w.ux * v, c2.z - w.ux * k * (half + 1.3) + w.uz * v)));
+      if (!by4(1) || !by4(-1) || steps3.some((q) => {
+        const [u, v] = seenFrom({ x: c2.x, z: c2.z, yaw }, q);
+        return Math.abs(v) < 2.1 && Math.abs(u) < half + 1;
+      })) continue;
+      if (g2.put("lane_arch", c2.x, c2.z, yaw, { s: (half + 0.08) / 1.9, seed: Math.floor(roll3 * 1e6), large: true, any: true })) break;
+    }
+  }
+}
+function lamps(g2, o) {
+  if (o.stage < 3) return;
+  for (const [name, d] of g2.doors) {
+    const k = name.split("#")[0], by4 = k === "inn" || k === "watch_house" || k === "guildhall" || k === "chapel" && o.stage >= 5;
+    if (by4) for (const u of [-1.9, 2.1, -2.6]) {
+      const p = from2(d, u, -0.35);
+      if (g2.edge(p) > -0.7 && g2.put("lamp_post", p.x, p.z, d.yaw, { large: true, gap: 0.05 })) break;
+    }
+  }
+}
+function about(g2, wanted, here, market, rim, o, missing, r) {
+  const rest = wanted.filter((k) => !isPlaced(k) && !HOMES2.has(k) && !ELSEWHERE.has(k) && !ON_MARKET.has(k) && !OUT10.has(k) && !AT_WATER.has(k) && k !== "field");
+  if (rest.length === 0) return;
+  const mid = market ?? o, spots = [], look = (p) => Math.atan2(mid.x - p.x, mid.z - p.z);
+  if (market) for (const side of market.sides) {
+    const l = new Line(side);
+    for (let at4 = 1.5; at4 < l.length - 1; at4 += 2.2) {
+      const q = l.on(at4), p = mix3(q, mid, 1.7 / Math.max(2, far2(q, mid)));
+      spots.push({ p, yaw: look(p), d: far2(p, mid) * 0.4 + r() * 6 });
+    }
+  }
+  for (const s of here) for (let at4 = 3; at4 < s.line.length - 2; at4 += 3.1) for (const side of [1, -1]) {
+    const a = s.line.on(at4), d = s.line.dir(at4, 4), out3 = halfAt(s, at4) + 1.5, p = { x: a.x + d.uz * side * out3, z: a.z - d.ux * side * out3 };
+    spots.push({ p, yaw: Math.atan2(-d.uz * side, d.ux * side), d: far2(p, mid) + r() * 14 });
+  }
+  spots.splice(0, spots.length, ...spots.filter((q) => far2(q.p, mid) < REACH4[o.stage] && (!rim || toRim(rim, q.p) < -2)));
+  if (market) {
+    const m = Math.ceil(market.hx / 2.4), n2 = Math.ceil(market.hz / 2.2);
+    for (let i = -m; i <= m; i++) for (let k = -n2; k <= n2; k++) {
+      const p = from2(market, i * 2.4, k * 2.2);
+      if (toRim(market.rim, p) < -1.8) spots.push({ p, yaw: look(p) + Math.PI, d: 26 + r() * 20 });
+    }
+  }
+  spots.sort((a, b2) => a.d - b2.d);
+  for (const k of rest) {
+    const h = halvesOf(k);
+    let i = -1;
+    const step = (q2) => from2({ ...q2.p, yaw: q2.yaw }, 0, h.hz + 1.1);
+    for (const [gap, before] of [[0.35, 0.5], [0.05, 0.5], [0.05, 0.25]]) if (i < 0) i = spots.findIndex((q2) => !g2.land.wet(q2.p.x, q2.p.z) && g2.room(step(q2).x, step(q2).z, before) && g2.put(k, q2.p.x, q2.p.z, q2.yaw, { large: true, seed: Math.floor(r() * 1e8), gap }) !== null);
+    if (i < 0) {
+      if (!g2.small.some((q2) => q2.kind === k)) missing.push(k);
+      continue;
+    }
+    const [q] = spots.splice(i, 1);
+    g2.door(k, { ...step(q), yaw: q.yaw });
+    g2.keep(step(q).x, step(q).z, 0.7);
+  }
+}
+function landing(g2, wanted, here, mid, missing, r) {
+  const want = wanted.filter((k) => AT_WATER.has(k));
+  if (want.length === 0) return;
+  const { land: land2 } = g2, banks = [];
+  for (const s of here) for (let at4 = 2; at4 < s.line.length; at4 += 2.5) for (const side of [1, -1]) {
+    const a = s.line.on(at4), d = s.line.dir(at4, 5), ux = d.uz * side, uz = -d.ux * side;
+    if (land2.wet(a.x, a.z)) continue;
+    for (let w = 3; w < 26; w += 1) {
+      const p = { x: a.x + ux * w, z: a.z + uz * w };
+      if (!land2.wet(p.x, p.z)) continue;
+      if (land2.wet(p.x + ux * 2, p.z + uz * 2)) banks.push({ p, from: from2({ ...a, yaw: Math.atan2(ux, uz) }, 0, halfAt(s, at4)), ux, uz, d: far2(p, mid) });
+      break;
+    }
+  }
+  banks.sort((a, b2) => a.d - b2.d);
+  const taken2 = [];
+  for (const kind2 of want) {
+    const q = banks.find((b2) => {
+      const room3 = kind2 === "dock" ? 5.4 : 2.6;
+      if (taken2.some((t3) => far2(t3.p, b2.p) < t3.r + room3)) return false;
+      const out3 = kind2 === "dock" ? 0.9 : kind2 === "rowboat" ? 2.4 : -2.6, turn2 = Math.atan2(b2.ux, b2.uz), c2 = { x: b2.p.x + b2.ux * out3, z: b2.p.z + b2.uz * out3, yaw: turn2 + Math.PI / 2 }, tips = [from2(c2, 0, room3 - 1.2), from2(c2, 0, 1.2 - room3)], wet2 = tips.filter((t3) => land2.wet(t3.x, t3.z)).length;
+      const step = { x: b2.p.x - b2.ux * 1.9, z: b2.p.z - b2.uz * 1.9 };
+      if (kind2 === "fish_rack" ? wet2 > 0 || land2.wet(c2.x, c2.z) || !g2.room(step.x, step.z, 0.55) : kind2 === "rowboat" ? wet2 < 2 || !land2.wet(c2.x, c2.z) : wet2 < 1) return false;
+      if (!g2.put(kind2, c2.x, c2.z, kind2 === "fish_rack" ? turn2 : c2.yaw + (kind2 === "rowboat" ? (r() - 0.5) * 0.24 : 0), { large: true, seed: Math.floor(r() * 1e6), gap: 0.1 })) return false;
+      taken2.push({ p: b2.p, r: room3 });
+      if (kind2 !== "rowboat" || g2.room(step.x, step.z, 0.5)) g2.door(kind2, { ...step, yaw: turn2 + Math.PI });
+      if (kind2 === "dock") {
+        g2.paths.push({ points: [b2.from, mix3(b2.from, step, 0.5), step], half: 0.8, laid: false });
+        g2.patches.push({ ...step, yaw: turn2, hx: 4.4, hz: 1.9, of: "mud" });
+        for (const [k, u, v] of [["crates", -3.2, -0.6], ["barrels", 3, -0.4], ["sack_heap", -1.7, -1.4]]) {
+          const t3 = from2({ ...step, yaw: turn2 }, u, v);
+          g2.put(k, t3.x, t3.z, r() * 6, { seed: Math.floor(r() * 1e6), gap: 0.1 });
+        }
+      }
+      return true;
+    });
+    if (!q) missing.push(kind2);
+  }
+}
+var AT_WATER = /* @__PURE__ */ new Set(["dock", "rowboat", "fish_rack"]);
+function* furlongs(g2, o, net, plots, rim, r) {
+  if (o.stage < 3 || plots.length === 0) return [];
+  const { land: land2 } = g2, like = o.fields ?? "crops", want = like === "none" ? 0 : Math.ceil([0, 0, 0, 3, 5, 4, 4, 5][o.stage] * (like === "paddocks" ? 0.5 : 1)), out3 = [], taken2 = [], quads = plots.map((p) => p.quad), roads = net.streets.filter((s) => s.kind === "main" || s.from <= o.stage), crops = like === "paddocks" ? ["hay", "green", "hay", "plough", "hay", "green"] : ["corn", "plough", "green", "corn", "stubble", "corn", "hay", "green"];
+  const passing2 = land2.roads.flatMap((w) => w.points.flatMap((b2, i) => i > 0 && Math.min(far2(b2, o), far2(w.points[i - 1], o)) < 260 ? [{ a: w.points[i - 1], b: b2, half: w.half }] : []));
+  const yards = quads.map((q) => {
+    const c2 = mix3(q[0], q[2], 0.5);
+    return { q, c: c2, r: Math.max(...q.map((k) => far2(k, c2))) };
+  }), ways = roads.map((s) => {
+    const c2 = s.line.on(s.line.length / 2);
+    return { s, c: c2, r: Math.max(...s.line.points.map((k) => far2(k, c2))) };
+  }), wide2 = rim ? { c: rim.reduce((a, b2) => ({ x: a.x + b2.x / rim.length, z: a.z + b2.z / rim.length }), { x: 0, z: 0 }), r: 0 } : null;
+  if (wide2 && rim) wide2.r = Math.max(...rim.map((k) => far2(k, wide2.c)));
+  const clear2 = (p, room3) => !land2.wet(p.x, p.z) && (!wide2 || far2(wide2.c, p) > wide2.r + 8 + room3 || toRim(rim, p) > 7 + room3) && g2.room(p.x, p.z, room3) && !taken2.some((q) => far2(q, p) < room3 + 4.6) && !ways.some((w) => far2(w.c, p) < w.r + w.s.half + w.s.more + room3 + 1.5 && w.s.line.near(p).d < w.s.half + w.s.more + room3 + 1.4) && !yards.some((w) => far2(w.c, p) < w.r + room3 + 1.7 && toRim(w.q, p) < room3 + 1.6) && !passing2.some((w) => offPiece(p.x, p.z, w.a, w.b) < w.half + room3 + 1) && !land2.taken?.(p.x, p.z) && !land2.kept?.(p.x, p.z) && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, k]) => land2.wet(p.x + i * (room3 + 1.5), p.z + k * (room3 + 1.5)));
+  const size = plots.reduce((m, p) => Math.max(m, ...p.quad.map((q) => far2(q, o))), 20);
+  let found = 0;
+  for (let i = 0; i < 90 && found < want; i++) {
+    yield;
+    const a = r() * 6.283, d = size * (0.55 + r() * 0.35) + i * 0.55, mid = { x: o.x + Math.sin(a) * d, z: o.z + Math.cos(a) * d }, turn2 = a + (r() < 0.5 ? 0 : Math.PI / 2) + (r() - 0.5) * 0.5, long2 = 40 + r() * 22, n2 = 5 + Math.floor(r() * 4), bend = (r() < 0.5 ? 1 : -1) * (2.5 + r() * 3), ux = Math.sin(turn2), uz = Math.cos(turn2), strips2 = [];
+    let v = 0, k = Math.floor(r() * 8);
+    for (let s = 0; s < n2; s++) {
+      const half = 1.9 + r() * 0.9, c2 = v + half, m = Math.ceil(long2 / 2.5), pts = Array.from({ length: m + 1 }, (_, j7) => {
+        const t3 = j7 / m - 0.5, q = c2 + bend * Math.sin(t3 * Math.PI) * Math.abs(Math.sin(t3 * Math.PI));
+        return { x: mid.x + ux * t3 * long2 + uz * q, z: mid.z + uz * t3 * long2 - ux * q };
+      });
+      let run = [], best = [];
+      for (let j7 = 0; j7 < pts.length; j7++) {
+        const p = pts[j7], ok = clear2(p, half) && (j7 === 0 || Math.abs(land2.height(p.x, p.z) - land2.height(pts[j7 - 1].x, pts[j7 - 1].z)) < 1.05);
+        if (ok) run.push(p);
+        if (!ok || j7 === pts.length - 1) {
+          if (run.length > best.length) best = run;
+          run = [];
+        }
+      }
+      v += half * 2 + 0.35;
+      if (best.length >= 8) strips2.push({ points: best, half, crop: crops[k++ % crops.length] });
+      else if (strips2.length) break;
+    }
+    if (strips2.length < 4) continue;
+    found++;
+    out3.push(...strips2);
+    for (const s of strips2) taken2.push(...s.points);
+  }
+  for (const s of out3) {
+    const l = new Line(s.points);
+    for (let at4 = 2.2; at4 < l.length - 1.8; at4 += s.crop === "hay" ? 9 : 3.9) {
+      const p = l.on(at4), d = l.dir(at4, 3), yaw = Math.atan2(d.uz, -d.ux) + Math.PI / 2;
+      if (s.crop === "corn" || s.crop === "green") for (const side of [-1, 1]) g2.put("corn", p.x + d.uz * side * s.half * 0.5, p.z - d.ux * side * s.half * 0.5, Math.atan2(-d.uz, d.ux), { s: 1, seed: s.crop === "green" ? 2 : side > 0 ? 0 : 1, any: true });
+      else if (s.crop === "hay" && r() < 0.8) g2.put("haystack", p.x, p.z, yaw, { s: 0.62 + r() * 0.24, seed: Math.floor(r() * 1e6) });
+    }
+  }
+  return out3;
+}
+function* fill(g2, o, net, plots, rim, market, r) {
+  if (o.stage < 3) return;
+  const boxes = rim ? [] : plots.map(boxOfPlot), inside3 = (p) => rim ? within6(rim, p.x, p.z) && toRim(rim, p) < -2 : boxes.some((q) => far2(q, p) < 16), size = plots.reduce((m, p) => Math.max(m, far2(p, o) + p.d), 20) + 8, step = 4.6;
+  for (let i = -Math.ceil(size / step); i <= size / step; i++) {
+    yield;
+    for (let k = -Math.ceil(size / step); k <= size / step; k++) {
+      const p = { x: o.x + (i + k % 2 * 0.5) * step + (r() - 0.5) * 1.8, z: o.z + k * step + (r() - 0.5) * 1.8 }, roll3 = r();
+      if (!inside3(p) || net.edge(p) < 0.9 || market && toRim(market.rim, p) < 1 || plots.some((q) => Math.abs(q.x - p.x) < 34 && Math.abs(q.z - p.z) < 34 && within6(q.quad, p.x, p.z)) || g2.land.wet(p.x, p.z)) continue;
+      if (roll3 < 0.62 && g2.room(p.x, p.z, 1.9)) {
+        if (!g2.tree(p.x, p.z, "about", roll3 / 0.62, 1.4)) continue;
+      } else if (g2.room(p.x, p.z, 0.8)) g2.put("garden_bush", p.x, p.z, roll3 * 40, { s: 0.8 + roll3 * 0.5, seed: Math.floor(roll3 * 1e6), gap: 0.05 });
+    }
+  }
+}
+
+// packages/shared/src/realm/sills.ts
+var OUT11 = [0.2, 0.7, 1.2, 0.6];
+function sillSpots(s, room3) {
+  const f = FOOTPRINTS[s.kind], hz = f.k === "box" ? f.hz : 3, c2 = Math.cos(s.yaw), n2 = Math.sin(s.yaw), u = room3.door[0] * s.s;
+  return OUT11.map((q) => {
+    const v = hz + q;
+    return { x: s.x + u * c2 + v * n2, z: s.z - u * n2 + v * c2 };
+  });
+}
+function onSteps(s, room3, x, z) {
+  const f = FOOTPRINTS[s.kind], hz = f.k === "box" ? f.hz : 3, k = f.k === "box" ? 1 : s.s, c2 = Math.cos(s.yaw), n2 = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z, u = (dx * c2 - dz * n2) / k / (f.k === "box" ? s.s : 1), v = (dx * n2 + dz * c2) / k;
+  return Math.abs(u - room3.door[0]) < 1.3 && v > -0.5 && v < hz + 4.2;
+}
+
+// packages/shared/src/town/surface.ts
+var madeOf = (kind2, stage) => stage >= 6 || stage === 5 && kind2 !== "lane" ? "stones" : "earth";
+var EAVES = 1.3;
+var BOW = 4.6;
+var PATH_UP = 0.05;
+var STONES_UP = 0.075;
+function widthAt2(s, at4, gated) {
+  const half = halfAt(s, at4);
+  if (!gated) return half;
+  const d = Math.min(s.out[0] ? at4 : 99, s.out[1] ? s.line.length - at4 : 99);
+  if (d > 11) return half;
+  const k = Math.max(0, Math.min(1, (d - 1.5) / 8)), q = k * k * (3 - 2 * k);
+  return Math.min(half, 2.2 + (half - 2.2) * q);
+}
+var endOf = (s, end) => {
+  const p = s.line.on(end ? s.line.length : 0), d = s.line.dir(end ? s.line.length : 0, 4), k = end ? 1 : -1;
+  return { x: p.x, z: p.z, ux: d.ux * k, uz: d.uz * k };
+};
+var smin = (a, b2) => {
+  const h = Math.max(BOW - Math.abs(a - b2), 0) / BOW;
+  return Math.min(a, b2) - h * h * BOW * 0.25;
+};
+function surfaceOf(t3) {
+  const { stage } = t3.input, plaza = stage >= 5 && t3.market && !t3.market.green ? t3.market : null, all3 = new Grid(8), strips2 = new Grid(12), paths = new Grid(8);
+  for (const s of t3.streets) for (let i = 1; i < s.line.points.length; i++) {
+    const a = s.line.points[i - 1], b2 = s.line.points[i], r = s.half + s.more + 5.5, half = widthAt2(s, (s.line.at[i - 1] + s.line.at[i]) / 2, t3.input.wall !== null), stop = s.out[0] && s.line.at[i] < 16 ? endOf(s, 0) : s.out[1] && s.line.length - s.line.at[i - 1] < 16 ? endOf(s, 1) : void 0;
+    all3.add({ a, b: b2, s, half, ...stop ? { stop } : {} }, Math.min(a.x, b2.x) - r, Math.min(a.z, b2.z) - r, Math.max(a.x, b2.x) + r, Math.max(a.z, b2.z) + r);
+  }
+  for (const s of t3.strips) for (let i = 1; i < s.points.length; i++) {
+    const a = s.points[i - 1], b2 = s.points[i], r = s.half + 2;
+    strips2.add({ a, b: b2, half: s.half }, Math.min(a.x, b2.x) - r, Math.min(a.z, b2.z) - r, Math.max(a.x, b2.x) + r, Math.max(a.z, b2.z) + r);
+  }
+  for (const p of t3.paths) if (p.laid) for (let i = 1; i < p.points.length; i++) {
+    const a = p.points[i - 1], b2 = p.points[i];
+    paths.add({ a, b: b2, p }, Math.min(a.x, b2.x) - 1, Math.min(a.z, b2.z) - 1, Math.max(a.x, b2.x) + 1, Math.max(a.z, b2.z) + 1);
+  }
+  const past = (q, x, z) => {
+    const o = q.stop;
+    return o !== void 0 && (x - o.x) * o.ux + (z - o.z) * o.uz > 0;
+  };
+  const joined = (x, z, only) => {
+    let e = 9, of = null, f = 9;
+    const l = all3.at(x, z);
+    for (let i = 0; i < l.length; i++) {
+      const q = l[i];
+      if (past(q, x, z) || only && madeOf(q.s.kind, stage) !== "stones") continue;
+      const d = offPiece(x, z, q.a, q.b) - q.half;
+      if (q.s === of) e = Math.min(e, d);
+      else if (d < e) {
+        if (of) f = Math.min(f, e);
+        e = d;
+        of = q.s;
+      } else f = Math.min(f, d);
+    }
+    return f < 9 ? smin(e, f) : e;
+  };
+  const place = (x, z, e) => plaza && Math.abs(x - plaza.x) < 60 && Math.abs(z - plaza.z) < 60 ? smin(e, Math.min(9, toRim(plaza.rim, { x, z }))) : e, over2 = stage >= 6 ? EAVES : 0;
+  const worn = (x, z) => place(x, z, joined(x, z, false)) - over2, stones = (x, z) => stage < 5 ? 9 : place(x, z, joined(x, z, true)) - over2, reach = t3.r + 12;
+  return {
+    worn,
+    stones,
+    reach,
+    middle(x, z) {
+      let d = 9;
+      const l = all3.at(x, z);
+      for (let i = 0; i < l.length; i++) {
+        const q = l[i];
+        if (!past(q, x, z)) d = Math.min(d, offPiece(x, z, q.a, q.b));
+      }
+      return d;
+    },
+    field(x, z) {
+      let d = 9;
+      const l = strips2.at(x, z);
+      for (let i = 0; i < l.length; i++) d = Math.min(d, offPiece(x, z, l[i].a, l[i].b) - l[i].half);
+      return d;
+    },
+    x: t3.x,
+    z: t3.z,
+    lift(x, z) {
+      if ((x - t3.x) ** 2 + (z - t3.z) ** 2 > reach * reach) return 0;
+      const c2 = stones(x, z);
+      if (c2 < 0) return STONES_UP * Math.min(1, -c2 / 0.5);
+      for (const q of paths.at(x, z)) if (offPiece(x, z, q.a, q.b) < q.p.half) return PATH_UP;
+      return 0;
+    }
+  };
+}
+
+// packages/shared/src/realm/builtTown.ts
+var STAGE = { camp: 2, village: 4, town: 5, city: 6 };
+var isBuilt = (h) => h.kind !== "camp";
+var USUAL = { camp: [], village: ["chapel", "smithy", "tithe_barn"], town: ["stables", "watch_house"], city: ["tree_ring*3", "stables", "watch_house", "warehouse", "fountain"] };
+var STANDS_FOR = { smithy: ["lava_forge"], chapel: ["mead_hall", "altar_stone", "temple_face", "spirit_poles", "tomb_gate"], tithe_barn: ["barn", "mead_hall"] };
+var SHEET = 1024;
+var OFF_SHEET = 700;
+function realmLand(self2, x0, z0) {
+  const near4 = (x, z) => Math.abs(x - x0) < OFF_SHEET && Math.abs(z - z0) < OFF_SHEET, others = contSites().filter((s) => s.id !== self2 && ["ruin", "dungeon", "landmark"].includes(s.kind)).map((s) => ({ x: s.x, z: s.z, rr: (Math.min(s.r, 30) + 5) ** 2 })), finds = SPOTS[regionIn(self2)] ?? [];
+  const hers = others.filter((s) => near4(s.x, s.z)), kept4 = finds.filter((f) => near4(f[2], f[3])), sheet = new Uint8Array(SHEET * SHEET), i0 = Math.round(x0) - SHEET / 2, k0 = Math.round(z0) - SHEET / 2, inside3 = (x, z) => Math.abs(x - x0) < SHEET / 2 && Math.abs(z - z0) < SHEET / 2;
+  return {
+    height: contHeight,
+    roads: contRoads(),
+    taken: (x, z) => {
+      for (const s of inside3(x, z) ? hers : others) {
+        const dx = s.x - x, dz = s.z - z;
+        if (dx * dx + dz * dz < s.rr) return true;
+      }
+      return false;
+    },
+    kept: (x, z) => (inside3(x, z) ? kept4 : finds).some((f) => (f[2] - x) ** 2 + (f[3] - z) ** 2 < 64),
+    wet(x, z) {
+      const i = Math.round(x), k = Math.round(z), u = i - i0, v = k - k0;
+      if (u < 0 || v < 0 || u >= SHEET || v >= SHEET) return depthAt(i, k) > 0.08;
+      const at4 = v * SHEET + u;
+      return (sheet[at4] ||= depthAt(i, k) > 0.08 ? 2 : 1) === 2;
+    }
+  };
+}
+var regionIn = (id) => id.split(":")[0];
+function styleOf(region4) {
+  const { fence: fence2 } = cultureOf(region4), side = fence2;
+  return { front: fence2 === "hedge" ? "low_wall" : fence2, side };
+}
+var made = /* @__PURE__ */ new Map();
+var madeFor2 = null;
+var keyOfTown = (o) => `${o.id} ${o.stage} ${o.most}`;
+var lookOf = (o) => {
+  const region4 = regionIn(o.id);
+  return { culture: cultureOf(region4).id, region: region4 };
+};
+function fresh() {
+  if (madeFor2 !== contRoads()) {
+    made.clear();
+    surfaces.clear();
+    madeFor2 = contRoads();
+  }
+}
+function townOf(hub) {
+  const { town: o } = hub;
+  if (!o) return null;
+  fresh();
+  const key5 = keyOfTown(o);
+  let t3 = made.get(key5);
+  if (!t3) made.set(key5, t3 = buildTown(o, realmLand(o.id, o.x, o.z), lookOf(o)));
+  return t3;
+}
+var solids = /* @__PURE__ */ new WeakMap();
+function roomOf3(t3, x, z) {
+  let g2 = solids.get(t3);
+  if (!g2) {
+    solids.set(t3, g2 = new Grid(6));
+    for (const s of t3.small) {
+      const f = FOOTPRINTS[s.kind];
+      if (f.k === "box" || f.k === "circle") {
+        const { hx, hz } = halvesOf(s.kind, s.s);
+        g2.round(s, s, Math.hypot(hx, hz) + 2);
+      }
+    }
+  }
+  for (const s of t3.structures) if (s.open && Math.abs(s.x - x) < 12 && Math.abs(s.z - z) < 12) {
+    const room3 = roomOf(s);
+    if (room3 && onFloor(s, room3, x, z, 0.45)) return 0;
+  }
+  let d = 9;
+  for (const s of g2.at(x, z)) d = Math.min(d, FOOTPRINTS[s.kind].k === "circle" ? Math.hypot(s.x - x, s.z - z) - halvesOf(s.kind, s.s).hx : beyond2({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, { x, z }));
+  return d;
+}
+var roomIn = (hub, x, z) => {
+  const t3 = townOf(hub);
+  return t3 ? roomOf3(t3, x, z) : 9;
+};
+var BESIDE = { right: 4.5, back: 0.5 };
+function firstMorning(t3, square) {
+  const { lift: lift2 } = surfaceOf(t3), { stone, input: { stage } } = t3;
+  let paved = 0;
+  const reach = (p, r) => {
+    paved = Math.max(paved, Math.hypot(p.x - square.x, p.z - square.z) + r);
+  };
+  for (const s of t3.streets) if (madeOf(s.kind, stage) === "stones") for (const p of s.line.points) reach(p, s.half + s.more);
+  for (const p of t3.paths) if (p.laid) for (const q of p.points) reach(q, p.half);
+  if (t3.market && !t3.market.green && stage >= 5) for (const q of t3.market.rim) reach(q, 0);
+  const sills = t3.structures.flatMap((s, i) => {
+    const room3 = s.open && Math.hypot(s.x - stone.x, s.z - stone.z) < 14 ? roomOf(s) : null;
+    if (!room3 || !onSteps(s, room3, stone.x, stone.z)) return [];
+    const [a, b2, c3, d] = sillSpots(s, room3).map((q) => lift2(q.x, q.z));
+    return [[i, [a, b2, c3, d]]];
+  });
+  const to = paved > 0 ? Math.ceil(paved) + 4 : 0, c2 = Math.cos(stone.yaw), n2 = Math.sin(stone.yaw), mm2 = (v) => Math.round(v * 1e3) / 1e3;
+  const spots = [stone, { x: stone.x - c2 * BESIDE.right - n2 * BESIDE.back, z: stone.z + n2 * BESIDE.right - c2 * BESIDE.back }, ...contSites().filter((s) => s.kind === "waystone" && Math.hypot(s.x - square.x, s.z - square.z) < to)];
+  return { ups: spots.map((p) => [mm2(p.x - stone.x), mm2(p.z - stone.z), lift2(p.x, p.z)]), paved: to, ...sills.length ? { sills } : {} };
+}
+function hubOfTown(id, h, site2, as = {}) {
+  const region4 = regionIn(id), wanted = [...h.build, ...USUAL[h.kind].filter((k) => !h.build.some((b2) => b2.split("*")[0] === k) && !(STANDS_FOR[k] ?? []).some((q) => h.build.some((b2) => b2.split("*")[0] === q))).map((k) => `${k}?`)], homes2 = h.build.flatMap((w) => {
+    const [k, n2 = "1"] = w.split("*");
+    return ELSEWHERE.has(k) ? Array.from({ length: Number(n2) }, () => k) : [];
+  }), { fields } = cultureOf(region4);
+  const mm2 = (v) => Math.round(v * 1e3) / 1e3, input = { id, x: mm2(site2.x), z: mm2(site2.z), yaw: mm2(site2.yaw), stage: STAGE[h.kind], most: STAGE[h.kind], style: styleOf(region4), wanted, wall: h.wall ?? null, ...homes2.length ? { homes: homes2 } : {}, ...fields === "crops" || h.build.some((b2) => b2.startsWith("field")) ? {} : { fields }, ...as }, town2 = townOf({ town: input });
+  const square = town2.market ? { x: town2.market.x, z: town2.market.z } : { x: site2.x, z: site2.z }, r = Math.max(14, ...town2.plots.flatMap((p) => p.quad.map((q) => Math.hypot(q.x - square.x, q.z - square.z))), ...town2.gates.map((g2) => Math.hypot(g2.x - square.x, g2.z - square.z)));
+  const guards = [], villagers = [], rng2 = mulberry32(hashString(`${id} people`));
+  for (const g2 of town2.gates) for (const side of [-1, 1]) if (guards.length < (h.guards ?? 0)) {
+    const spots = [4, 2.4, 5.6, 0.8, 7.4, 9.5].flatMap((back3) => [4.1, 3.3, 4.9, 2.6, 5.7].map((off) => ({ x: g2.x + Math.cos(g2.yaw) * off * side - Math.sin(g2.yaw) * back3, z: g2.z - Math.sin(g2.yaw) * off * side - Math.cos(g2.yaw) * back3, yaw: g2.yaw })));
+    guards.push(spots.find((q) => roomOf3(town2, q.x, q.z) > 0.55) ?? spots[0]);
+  }
+  for (let i = 0; i < 300 && town2.streets.length > 0 && villagers.length < (h.villagers ?? 0); i++) {
+    const s = town2.streets[Math.floor(rng2() * town2.streets.length)], at4 = rng2() * s.line.length, p = s.line.on(at4), d = s.line.dir(at4), side = rng2() < 0.5 ? 1 : -1, off = s.half - 0.7, v = { x: p.x + d.uz * off * side, z: p.z - d.ux * off * side };
+    if (dry(v.x, v.z) && Math.hypot(v.x - square.x, v.z - square.z) < r * 0.8 && villagers.every((o) => Math.hypot(o.x - v.x, o.z - v.z) > 6)) villagers.push(v);
+  }
+  const own3 = town2.streets.flatMap((s) => s.line.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: mm2(p.x), z: mm2(p.z), r: s.half + s.more * 0.5 })));
+  const more = firstMorning(town2, square);
+  return { structures: town2.structures.map(({ kind: kind2, x, z, yaw, s, seed }) => ({ kind: kind2, x, z, yaw, s, seed })), open: town2.structures.flatMap((s, i) => s.open ? [i] : []), town: input, doors: town2.doors, square, gates: town2.gates, guards, villagers, wake: town2.wake, stone: town2.stone, chest: town2.chest, lanes: own3, r, far: Math.ceil(Math.max(r, ...town2.strips.flatMap((q) => q.points.map((p) => Math.hypot(p.x - square.x, p.z - square.z))))), ...more };
+}
+var surfaces = /* @__PURE__ */ new Map();
+function tilledIn(hubs) {
+  const all3 = hubs.flatMap((h) => {
+    const t3 = townOf(h);
+    return t3 ? [{ t: t3, x: h.square.x, z: h.square.z, far: Math.max(h.far ?? 0, h.r) + 14 }] : [];
+  });
+  return (x, z, r) => all3.some(({ t: t3, x: tx, z: tz, far: far4 }) => Math.hypot(tx - x, tz - z) < far4 + r && (t3.plots.some((q) => Math.abs(q.x - x) < 60 && Math.abs(q.z - z) < 60 && toRim(q.quad, { x, z }) < r + 0.8) || t3.strips.some((q) => q.points.some((c2) => Math.hypot(c2.x - x, c2.z - z) < q.half + r + 0.8)) || t3.streets.some((q) => q.line.near({ x, z }).d < q.half + q.more + r + 0.6)));
+}
+
+// packages/shared/src/realm/city.ts
+var TAU3 = Math.PI * 2;
+var far3 = (a, b2) => Math.hypot(a.x - b2.x, a.z - b2.z);
+function crooked(a, b2, rng2) {
+  const l = far3(a, b2), side = rng2() < 0.5 ? -1 : 1, k1 = l * (0.06 + rng2() * 0.13) * side, k2 = l * (rng2() - 0.5) * 0.16, ux = (b2.x - a.x) / l, uz = (b2.z - a.z) / l, n2 = Math.max(2, Math.round(l / 2)), out3 = [];
+  for (let i = 0; i <= n2; i++) {
+    const t3 = i / n2, off = k1 * Math.sin(t3 * Math.PI) + k2 * Math.sin(t3 * TAU3);
+    out3.push({ x: a.x + ux * l * t3 - uz * off, z: a.z + uz * l * t3 + ux * off });
+  }
+  return out3;
+}
+function cityStreets(site2, r, open3, roads, rng2) {
+  const streets = [], quarters = [], at4 = (a, d) => ({ x: site2.x + Math.sin(a) * d, z: site2.z + Math.cos(a) * d });
+  const lay2 = (points, half) => {
+    let run = [];
+    const flush = () => {
+      if (run.length > 5) streets.push({ points: run, half, own: true, inner: true });
+      run = [];
+    };
+    for (const p of points) if (dry(p.x, p.z)) run.push(p);
+    else flush();
+    flush();
+  };
+  const same = (a, b2) => Math.abs(Math.atan2(Math.sin(a - b2), Math.cos(a - b2)));
+  const ways = [];
+  for (const road2 of roads) for (const p of road2.points) if (Math.abs(far3(p, site2) - r * 0.6) < 1.6) {
+    const a = Math.atan2(p.x - site2.x, p.z - site2.z);
+    if (!ways.some((w) => same(w.a, a) < 0.3)) ways.push({ a, road: road2 });
+  }
+  const taken2 = ways.length ? ways.map((w) => w.a) : [site2.yaw];
+  const wanted = ways.length > 3 ? 4 : 3;
+  for (let n2 = 0; n2 < 12 && quarters.length < wanted; n2++) {
+    const s = taken2.map((a2) => (a2 + TAU3 * 2) % TAU3).sort((a2, b2) => a2 - b2);
+    let from3 = 0, wide2 = 0;
+    s.forEach((a2, i) => {
+      const gap = (i + 1 < s.length ? s[i + 1] : s[0] + TAU3) - a2;
+      if (gap > wide2) {
+        wide2 = gap;
+        from3 = a2;
+      }
+    });
+    const a = from3 + wide2 * (wide2 > 3 ? 0.3 + rng2() * 0.12 : 0.42 + rng2() * 0.16);
+    taken2.push(a);
+    let best = null, worst = Infinity;
+    for (let i = 0; i < 9; i++) {
+      const q = at4(a + (rng2() - 0.5) * 0.24, r * (0.4 + rng2() * 0.32)), w = unevenness(q.x, q.z, 7);
+      if (dry(q.x, q.z) && w < 2.4 && w + rng2() * 0.8 < worst && !roads.some((o) => o.points.some((p) => far3(p, q) < 17)) && !quarters.some((o) => far3(o, q) < 34)) {
+        best = q;
+        worst = w;
+      }
+    }
+    if (best) quarters.push(best);
+  }
+  const angle = (p) => Math.atan2(p.x - site2.x, p.z - site2.z), stops = [...quarters.map((q) => ({ a: angle(q), q, road: null })), ...ways.map((w) => ({ a: w.a, q: null, road: w.road }))].sort((x, y) => x.a - y.a);
+  for (const q of quarters) {
+    const a = angle(q), start = at4(a, open3 * 0.85);
+    lay2(crooked(start, q, rng2), 2.1);
+  }
+  stops.forEach((s, i) => {
+    const t3 = stops[(i + 1) % stops.length];
+    if (s === t3 || !s.q && !t3.q) return;
+    const end = (x, other) => {
+      if (x.q) return x.q;
+      const d = Math.min(r * 0.72, Math.max(open3 + 12, far3(other, site2) * (0.55 + rng2() * 0.75)));
+      return x.road.points.filter((p) => same(Math.atan2(p.x - site2.x, p.z - site2.z), x.a) < 0.8).reduce((m, p) => m && Math.abs(far3(m, site2) - d) <= Math.abs(far3(p, site2) - d) ? m : p, null);
+    };
+    const a = end(s, s.q ?? t3.q), b2 = end(t3, t3.q ?? s.q);
+    if (a && b2 && far3(a, b2) > 12 && far3(a, b2) < r * 1.5) lay2(crooked(a, b2, rng2), 1.8);
+  });
+  const near4 = (p, but) => [...roads, ...streets].reduce((m, s) => s === but ? m : s.points.reduce((n2, q) => Math.min(n2, far3(p, q)), m), 99);
+  for (const s of [...roads, ...streets]) for (let i = 9 + Math.floor(rng2() * 5), side = rng2() < 0.5 ? -1 : 1; i < s.points.length - 6; i += 10 + Math.floor(rng2() * 8), side = -side) {
+    const p = s.points[i], q = s.points[i + 1], d = far3(p, site2);
+    if (d < open3 + 8 || d > r * 0.86) continue;
+    const a = Math.atan2(q.x - p.x, q.z - p.z) + (Math.PI / 2 + (rng2() - 0.5) * 0.7) * side, len = 17 + rng2() * 15, e = { x: p.x + Math.sin(a) * len, z: p.z + Math.cos(a) * len }, half = { x: (p.x + e.x) / 2, z: (p.z + e.z) / 2 };
+    if (far3(e, site2) > r * 0.92 || far3(e, site2) < open3 + 10 || !dry(e.x, e.z) || unevenness(e.x, e.z, 4) > 2.4 || near4(e, s) < 13 || near4(half, s) < 11) continue;
+    lay2(crooked(p, e, rng2), 1.4);
+  }
+  return { streets, quarters };
+}
+var CITY_ROOFS = 92;
+var rowHouse = (rng2) => {
+  const d = rng2();
+  return d < 0.68 ? "townhouse" : d < 0.93 ? "cottage" : "longhouse";
+};
 
 // packages/shared/src/realm/ways.ts
 var graph = null;
@@ -46628,10 +49732,10 @@ var nearest = (nodes2, p) => nodes2.reduce((b2, n2, i) => {
   return d < b2.d ? { i, d } : b2;
 }, { i: -1, d: Infinity });
 function wayBetween(a, b2) {
-  const nodes2 = roadGraph(), straight = Math.hypot(a.x - b2.x, a.z - b2.z), from2 = nearest(nodes2, a), to = nearest(nodes2, b2);
-  if (from2.i < 0 || to.i < 0 || from2.d + to.d > straight * 0.9) return [a, b2];
-  const cost2 = new Float64Array(nodes2.length).fill(Infinity), back2 = new Int32Array(nodes2.length).fill(-1), open3 = [from2.i];
-  cost2[from2.i] = 0;
+  const nodes2 = roadGraph(), straight = Math.hypot(a.x - b2.x, a.z - b2.z), from3 = nearest(nodes2, a), to = nearest(nodes2, b2);
+  if (from3.i < 0 || to.i < 0 || from3.d + to.d > straight * 0.9) return [a, b2];
+  const cost2 = new Float64Array(nodes2.length).fill(Infinity), back3 = new Int32Array(nodes2.length).fill(-1), open3 = [from3.i];
+  cost2[from3.i] = 0;
   while (open3.length > 0) {
     let k = 0;
     for (let i2 = 1; i2 < open3.length; i2++) if (cost2[open3[i2]] < cost2[open3[k]]) k = i2;
@@ -46641,15 +49745,15 @@ function wayBetween(a, b2) {
     for (const n2 of nodes2[i].next) if (cost2[i] + n2.d < cost2[n2.to]) {
       if (cost2[n2.to] === Infinity) open3.push(n2.to);
       cost2[n2.to] = cost2[i] + n2.d;
-      back2[n2.to] = i;
+      back3[n2.to] = i;
     }
   }
-  if (cost2[to.i] + (from2.d + to.d) * 1.3 > straight * 1.9 + 120) return [a, b2];
+  if (cost2[to.i] + (from3.d + to.d) * 1.3 > straight * 1.9 + 120) return [a, b2];
   const out3 = [];
-  for (let i = to.i; i >= 0; i = back2[i]) out3.push({ x: nodes2[i].x, z: nodes2[i].z });
+  for (let i = to.i; i >= 0; i = back3[i]) out3.push({ x: nodes2[i].x, z: nodes2[i].z });
   return [a, ...out3.reverse(), b2];
 }
-function evenly(way, step) {
+function evenly2(way, step) {
   const out3 = [way[0]];
   let left = step;
   for (let i = 1; i < way.length; i++) {
@@ -46672,8 +49776,8 @@ function evenly(way, step) {
 var ALLEY = 1.7;
 var ON_SQUARE = { fountain: 0, well: 4.5, campfire: 3, statue: 5.5, waystone: 7, notice_board: 6.5, market: 8.5, banner: 5, gibbet: 9 };
 var OUTSIDE = /* @__PURE__ */ new Set(["field", "barn", "windmill", "haystack", "scarecrow", "burrow_hut", "crypt", "gravestone", "angel_statue"]);
-var HOUSES3 = /* @__PURE__ */ new Set(["cottage", "townhouse", "longhouse", "lodge"]);
-var AT_WATER = /* @__PURE__ */ new Set(["dock", "rowboat", "fish_rack"]);
+var HOUSES4 = /* @__PURE__ */ new Set(["cottage", "townhouse", "longhouse", "lodge"]);
+var AT_WATER2 = /* @__PURE__ */ new Set(["dock", "rowboat", "fish_rack"]);
 var SETBACK = { inn: 2.4, store: 1.6, smithy: 2.2, armory: 1.8, market: 0.8, chapel: 3.4, guildhall: 3.2, townhouse: 1.2, mage_tower: 3 };
 function streetsAt(site2, r, rng2) {
   const out3 = [];
@@ -46684,7 +49788,7 @@ function streetsAt(site2, r, rng2) {
       if (run.length > 4) out3.push({ points: run, half: road2.half });
       run = [];
     };
-    for (const p of road2.points.length > 1 && road2.points.some((q) => Math.hypot(q.x - site2.x, q.z - site2.z) < r + 60) ? evenly(road2.points, 2) : []) {
+    for (const p of road2.points.length > 1 && road2.points.some((q) => Math.hypot(q.x - site2.x, q.z - site2.z) < r + 60) ? evenly2(road2.points, 2) : []) {
       const d = Math.hypot(p.x - site2.x, p.z - site2.z);
       if (!near4 || d < near4.d) near4 = { p, d };
       if (d < r + 14) run.push(p);
@@ -46703,9 +49807,14 @@ function streetsAt(site2, r, rng2) {
   return out3;
 }
 var HUB_R = { city: 95, town: 60, village: 40, camp: 18 };
-function layOutHub(id, h, site2) {
+var REACHES = { camp: 40, village: 95, town: 125, city: 150 };
+function layOutHub(id, h, site2, others = []) {
+  if (isBuilt(h)) {
+    const near4 = others.filter((o) => Math.hypot(o.x - site2.x, o.z - site2.z) < 260);
+    return hubOfTown(id, h, site2, near4.length ? { beside: near4.map((o) => ({ x: o.x, z: o.z, share: Math.round(REACHES[o.kind] / REACHES[h.kind] * 100) / 100 })) } : {});
+  }
   const rng2 = mulberry32(hashString(`hub ${id}`)), size = HUB_R[h.kind], r = Math.max(size, Math.min(site2.r, size * (h.kind === "city" ? 1.12 : 1.4))), open3 = { city: 15, town: 11, village: 8, camp: 5 }[h.kind], alley = h.kind === "city" ? 1.25 : ALLEY;
-  const middle = { x: site2.x, z: site2.z }, streets = streetsAt(site2, r, rng2), city = h.kind === "city" ? cityStreets(site2, r, open3, streets, rng2) : null, quarters = city?.quarters ?? [], boxes = [], kept3 = [], structures = [], doors3 = /* @__PURE__ */ new Map(), count = {};
+  const middle = { x: site2.x, z: site2.z }, streets = streetsAt(site2, r, rng2), city = h.kind === "city" ? cityStreets(site2, r, open3, streets, rng2) : null, quarters = city?.quarters ?? [], boxes = [], kept4 = [], structures = [], doors3 = /* @__PURE__ */ new Map(), count = {};
   if (city) streets.push(...city.streets);
   const alongStreets = streets.flatMap((s) => s.points.map((p, i) => {
     const q = s.points[Math.min(i + 1, s.points.length - 1)], o = s.points[Math.max(0, i - 1)], l = Math.hypot(q.x - o.x, q.z - o.z) || 1;
@@ -46723,7 +49832,7 @@ function layOutHub(id, h, site2) {
       return dry(p.x, p.z);
     }) && unevenness(b2.x, b2.z, e) < most3;
   };
-  const free = (b2, gap) => !boxes.some((o) => touch(o, b2, gap)) && !kept3.some((o) => touch(o, b2, gap + 0.6));
+  const free = (b2, gap) => !boxes.some((o) => touch(o, b2, gap)) && !kept4.some((o) => touch(o, b2, gap + 0.6));
   const name = (kind2) => {
     const n2 = count[kind2] = (count[kind2] ?? 0) + 1;
     return n2 === 1 ? kind2 : `${kind2}#${n2}`;
@@ -46734,11 +49843,11 @@ function layOutHub(id, h, site2) {
     return Array.from({ length: Number(n2) }, () => kind2);
   });
   for (const kind2 of wanted.filter((k) => ON_SQUARE[k] !== void 0)) {
-    const from2 = ON_SQUARE[kind2], { hx, hz } = sizeOf(kind2), already = count[kind2] ?? 0, most3 = kind2 === "market" ? 3 : 1;
+    const from3 = ON_SQUARE[kind2], { hx, hz } = sizeOf(kind2), already = count[kind2] ?? 0, most3 = kind2 === "market" ? 3 : 1;
     const middle2 = quarters.length > 0 && already >= most3 ? quarters[(already - most3) % quarters.length] : square, open4 = middle2 === square ? wide2 : 8;
     let done = false;
     for (let i = 0; i < 90 && !done; i++) {
-      const a = rng2() * Math.PI * 2, d = from2 === 0 && i === 0 ? 0 : from2 + i / 90 * open4, b2 = { x: middle2.x + Math.sin(a) * d, z: middle2.z + Math.cos(a) * d, hx, hz, yaw: a + Math.PI };
+      const a = rng2() * Math.PI * 2, d = from3 === 0 && i === 0 ? 0 : from3 + i / 90 * open4, b2 = { x: middle2.x + Math.sin(a) * d, z: middle2.z + Math.cos(a) * d, hx, hz, yaw: a + Math.PI };
       if (streetGap(b2) < 0.5 || !free(b2, 1.5) || !level2(b2, 1)) continue;
       put3(kind2, b2);
       doors3.set(name(kind2), { ...beside(b2, 0, hz + 1.3), yaw: b2.yaw });
@@ -46753,9 +49862,9 @@ function layOutHub(id, h, site2) {
       break;
     }
   }
-  kept3.push({ ...stone, hx: 1, hz: 1 });
+  kept4.push({ ...stone, hx: 1, hz: 1 });
   quarters.forEach((q, i) => {
-    kept3.push({ ...q, hx: 6, hz: 6, yaw: 0 });
+    kept4.push({ ...q, hx: 6, hz: 6, yaw: 0 });
     doors3.set(i ? `quarter#${i + 1}` : "quarter", { x: q.x + 4.5, z: q.z, yaw: -Math.PI / 2 });
   });
   const [lean, pull, side, waist] = [rng2() * Math.PI * 2, 0.12 + rng2() * 0.14, rng2() * Math.PI * 2, 0.08 + rng2() * 0.12];
@@ -46764,8 +49873,8 @@ function layOutHub(id, h, site2) {
     return Math.hypot(x - middle.x, z - middle.z) / (1 + pull * Math.sin(a + lean) + waist * Math.sin(2 * a + side));
   };
   const place = (kind2) => {
-    const more = count[kind2] ?? 0, own3 = quarters.length > 0 && more > 0 && !HOUSES3.has(kind2) ? quarters[(more - 1) % quarters.length] : null;
-    const s = kind2 === "field" ? 1.2 + rng2() * 0.3 : 0.96 + rng2() * 0.08, { hx, hz } = sizeOf(kind2, s), back2 = SETBACK[kind2] ?? 2.8, tries2 = [];
+    const more = count[kind2] ?? 0, own3 = quarters.length > 0 && more > 0 && !HOUSES4.has(kind2) ? quarters[(more - 1) % quarters.length] : null;
+    const s = kind2 === "field" ? 1.2 + rng2() * 0.3 : 0.96 + rng2() * 0.08, { hx, hz } = sizeOf(kind2, s), back3 = SETBACK[kind2] ?? 2.8, tries2 = [];
     if (OUTSIDE.has(kind2)) {
       for (let i = 0; i < 160; i++) {
         const a = rng2() * Math.PI * 2, d = r * (0.72 + rng2() * 0.75);
@@ -46777,7 +49886,7 @@ function layOutHub(id, h, site2) {
         tries2.push({ b: { x: middle.x + Math.sin(a) * d, z: middle.z + Math.cos(a) * d, hx, hz, yaw: a + Math.PI }, score: d + rng2() * 5 });
       }
       for (const p of alongStreets) for (const side2 of [-1, 1]) {
-        const off = (p.half + back2 + hz) * side2 + (rng2() - 0.5) * 1.2 * side2, x = p.x - p.uz * off, z = p.z + p.ux * off;
+        const off = (p.half + back3 + hz) * side2 + (rng2() - 0.5) * 1.2 * side2, x = p.x - p.uz * off, z = p.z + p.ux * off;
         tries2.push({ b: { x, z, hx, hz, yaw: Math.atan2(p.uz * side2, -p.ux * side2) + (rng2() - 0.5) * 0.16 }, score: (own3 ? Math.hypot(x - own3.x, z - own3.z) : out3(x, z)) + rng2() * 6 });
       }
       for (let i = 0; i < 120; i++) {
@@ -46796,12 +49905,12 @@ function layOutHub(id, h, site2) {
     return false;
   };
   let wall = null;
-  for (const kind2 of wanted) if (ON_SQUARE[kind2] === void 0 && !AT_WATER.has(kind2) && !OUTSIDE.has(kind2)) place(kind2);
+  for (const kind2 of wanted) if (ON_SQUARE[kind2] === void 0 && !AT_WATER2.has(kind2) && !OUTSIDE.has(kind2)) place(kind2);
   if (city) {
     for (let i = structures.length, miss = 0; i < CITY_ROOFS && miss < 6; i++) if (!place(rowHouse(rng2))) miss++;
   }
   const shores = [];
-  if (wanted.some((k) => AT_WATER.has(k))) for (let i = 0; i < 64; i++) {
+  if (wanted.some((k) => AT_WATER2.has(k))) for (let i = 0; i < 64; i++) {
     const a = i / 64 * Math.PI * 2;
     for (let d = open3; d < r * 1.9; d += 2) {
       const x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d;
@@ -46812,7 +49921,7 @@ function layOutHub(id, h, site2) {
     }
   }
   shores.sort((a, b2) => Math.hypot(a.x - middle.x, a.z - middle.z) - Math.hypot(b2.x - middle.x, b2.z - middle.z));
-  for (const kind2 of wanted.filter((k) => AT_WATER.has(k))) {
+  for (const kind2 of wanted.filter((k) => AT_WATER2.has(k))) {
     const at4 = { dock: [2.5], rowboat: [-1.5], fish_rack: [6, 9, 13] }[kind2].flatMap((inland) => shores.map((s) => ({ x: s.x - Math.sin(s.yaw) * inland, z: s.z - Math.cos(s.yaw) * inland, ...sizeOf(kind2), yaw: kind2 === "dock" ? s.yaw : s.yaw + 0.5 }))).find((b2) => free(b2, 1.2));
     if (at4) {
       put3(kind2, at4);
@@ -46820,7 +49929,7 @@ function layOutHub(id, h, site2) {
     }
   }
   const reach = boxes.reduce((m, b2, i) => OUTSIDE.has(structures[i].kind) ? m : Math.max(m, Math.hypot(b2.x - middle.x, b2.z - middle.z) + Math.max(b2.hx, b2.hz)), open3 + 4);
-  wall = h.wall ? enclose(h.wall, middle, boxes.filter((_, i) => !OUTSIDE.has(structures[i].kind) && !AT_WATER.has(structures[i].kind)), streets, open3, rng2) : null;
+  wall = h.wall ? enclose(h.wall, middle, boxes.filter((_, i) => !OUTSIDE.has(structures[i].kind) && !AT_WATER2.has(structures[i].kind)), streets, open3, rng2) : null;
   const gates = wall ? wall.gates : [];
   if (wall) for (const w of wall.pieces) {
     structures.push(w);
@@ -46852,23 +49961,26 @@ function layOutHub(id, h, site2) {
     const p = s.points[i], q = s.points[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, off = (s.half + 0.9) * (k % 2 ? 1 : -1), x = p.x - (q.z - p.z) / l * off, z = p.z + (q.x - p.x) / l * off;
     if (Math.hypot(x - middle.x, z - middle.z) < reach + 2) small2("lamp_post", x, z);
   }
-  for (const g2 of gates.slice(0, 3)) small2("signpost", g2.x + Math.cos(g2.yaw) * 4.6 + Math.sin(g2.yaw) * 4, g2.z - Math.sin(g2.yaw) * 4.6 + Math.cos(g2.yaw) * 4, g2.yaw);
-  const roomFor2 = (x, z, gap = 0.9) => dry(x, z) && !boxes.some((b2) => beyondBox(b2, x, z) < gap) && !kept3.some((b2) => beyondBox(b2, x, z) < gap + 0.8);
+  for (const g2 of gates.slice(0, 3)) {
+    const p = [4.6, 5.3, 6, 6.8, -4.6, -5.3, -6, -6.8].map((r2) => ({ x: g2.x + Math.cos(g2.yaw) * r2 + Math.sin(g2.yaw) * 4, z: g2.z - Math.sin(g2.yaw) * r2 + Math.cos(g2.yaw) * 4 })).find((q) => contRoadDistance(q.x, q.z) > 2.1);
+    if (p) small2("signpost", p.x, p.z, g2.yaw);
+  }
+  const roomFor3 = (x, z, gap = 0.9) => dry(x, z) && !boxes.some((b2) => beyondBox(b2, x, z) < gap) && !kept4.some((b2) => beyondBox(b2, x, z) < gap + 0.8);
   const guards = [];
   for (const g2 of gates) for (const side2 of [-1, 1]) {
     if (guards.length >= (h.guards ?? 0)) break;
     const x = g2.x + Math.cos(g2.yaw) * 4.4 * side2 - Math.sin(g2.yaw) * 5, z = g2.z - Math.sin(g2.yaw) * 4.4 * side2 - Math.cos(g2.yaw) * 5;
-    if (roomFor2(x, z, 0.6)) guards.push({ x, z, yaw: g2.yaw });
+    if (roomFor3(x, z, 0.6)) guards.push({ x, z, yaw: g2.yaw });
   }
   const villagers = [];
   for (let i = 0; i < 300 && villagers.length < (h.villagers ?? 0); i++) {
     const a = rng2() * Math.PI * 2, d = 4 + rng2() * reach * 0.8, x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d;
-    if (roomFor2(x, z) && villagers.every((v) => Math.hypot(v.x - x, v.z - z) > 5)) villagers.push({ x, z });
+    if (roomFor3(x, z) && villagers.every((v) => Math.hypot(v.x - x, v.z - z) > 5)) villagers.push({ x, z });
   }
   let wake = { ...middle, yaw: site2.yaw };
   for (let i = 0; i < 60; i++) {
     const a = i * 2.4, d = i * 0.2, x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d;
-    if (roomFor2(x, z, 1)) {
+    if (roomFor3(x, z, 1)) {
       wake = { x, z, yaw: a };
       break;
     }
@@ -46913,24 +50025,24 @@ function bridged(lane) {
 var r1 = (v, k = 10) => Math.round(v * k) / k;
 
 // packages/shared/src/realm/lanes.ts
-var STEP4 = 8;
+var STEP5 = 8;
 var ROUND2 = 300;
 var LANE_CLEAR_M = 12;
 var LANE_CALM_M = 24;
 var wet = (x, z) => Math.max(...[[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].map(([dx, dz]) => waterAt(x + dx, z + dz)?.depth ?? 0));
 var BOARDS = 16;
 function laneBetween(a, b2, free) {
-  const x0 = Math.min(a.x, b2.x) - ROUND2, z0 = Math.min(a.z, b2.z) - ROUND2, w = Math.ceil((Math.abs(a.x - b2.x) + 2 * ROUND2) / STEP4), h = Math.ceil((Math.abs(a.z - b2.z) + 2 * ROUND2) / STEP4), n2 = w * h;
-  const at4 = (i) => ({ x: x0 + i % w * STEP4, z: z0 + Math.floor(i / w) * STEP4 }), of = (p) => Math.round((p.z - z0) / STEP4) * w + Math.round((p.x - x0) / STEP4);
-  const cost2 = new Float64Array(n2).fill(Infinity), back2 = new Int32Array(n2).fill(-1), shut = new Int8Array(n2), dear = new Float32Array(n2), from2 = of(a), to = of(b2), open3 = /* @__PURE__ */ new Set([from2]);
+  const x0 = Math.min(a.x, b2.x) - ROUND2, z0 = Math.min(a.z, b2.z) - ROUND2, w = Math.ceil((Math.abs(a.x - b2.x) + 2 * ROUND2) / STEP5), h = Math.ceil((Math.abs(a.z - b2.z) + 2 * ROUND2) / STEP5), n2 = w * h;
+  const at4 = (i) => ({ x: x0 + i % w * STEP5, z: z0 + Math.floor(i / w) * STEP5 }), of = (p) => Math.round((p.z - z0) / STEP5) * w + Math.round((p.x - x0) / STEP5);
+  const cost2 = new Float64Array(n2).fill(Infinity), back3 = new Int32Array(n2).fill(-1), shut = new Int8Array(n2), dear = new Float32Array(n2), from3 = of(a), to = of(b2), open3 = /* @__PURE__ */ new Set([from3]);
   const price = (i) => {
     if (!dear[i]) {
-      const p = at4(i), ends = i === from2 || i === to || Math.hypot(p.x - a.x, p.z - a.z) < 14 || Math.hypot(p.x - b2.x, p.z - b2.z) < 14;
+      const p = at4(i), ends = i === from3 || i === to || Math.hypot(p.x - a.x, p.z - a.z) < 14 || Math.hypot(p.x - b2.x, p.z - b2.z) < 14;
       dear[i] = ends || free(p.x, p.z) && !holdOn(p.x, p.z, 26) && contSlope(p.x, p.z, 4) < 0.6 ? 1 + contSlope(p.x, p.z, 6) * 5 + (wet(p.x, p.z) > TOO_DEEP ? BOARDS : wet(p.x, p.z) * 25) - (contRoadDistance(p.x, p.z) < 5 ? 0.35 : 0) : 1e6;
     }
     return dear[i];
   };
-  cost2[from2] = 0;
+  cost2[from3] = 0;
   while (open3.size) {
     let i = -1, low = Infinity;
     const goal = at4(to);
@@ -46948,26 +50060,26 @@ function laneBetween(a, b2, free) {
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
       const nx = cx + dx, nz = cz + dz, k = nz * w + nx;
       if (dx === 0 && dz === 0 || nx < 0 || nz < 0 || nx >= w || nz >= h || shut[k]) continue;
-      const c2 = cost2[i] + Math.hypot(dx, dz) * STEP4 * price(k);
+      const c2 = cost2[i] + Math.hypot(dx, dz) * STEP5 * price(k);
       if (c2 < cost2[k] && c2 < 1e6) {
         cost2[k] = c2;
-        back2[k] = i;
+        back3[k] = i;
         open3.add(k);
       }
     }
   }
-  if (back2[to] === -1) return null;
+  if (back3[to] === -1) return null;
   let way = [];
-  for (let i = to; i !== -1; i = back2[i]) way.push(at4(i));
+  for (let i = to; i !== -1; i = back3[i]) way.push(at4(i));
   way = [a, ...way.reverse().slice(1, -1), b2];
   for (let r = 0; r < 3; r++) way = [way[0], ...way.slice(1).flatMap((q, i) => {
     const p = way[i];
     return [{ x: p.x * 0.75 + q.x * 0.25, z: p.z * 0.75 + q.z * 0.25 }, { x: p.x * 0.25 + q.x * 0.75, z: p.z * 0.25 + q.z * 0.75 }];
   }), way.at(-1)];
-  return evenly(way, 4).map((p) => ({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 }));
+  return evenly2(way, 4).map((p) => ({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 }));
 }
-function roadEnds(from2, most3) {
-  const all3 = contRoads().flatMap((r) => evenly(r.points, 20)).map((p) => ({ x: p.x, z: p.z, d: Math.hypot(p.x - from2.x, p.z - from2.z) })).filter((p) => p.d < most3).sort((a, b2) => a.d - b2.d), out3 = [];
+function roadEnds(from3, most3) {
+  const all3 = contRoads().flatMap((r) => evenly2(r.points, 20)).map((p) => ({ x: p.x, z: p.z, d: Math.hypot(p.x - from3.x, p.z - from3.z) })).filter((p) => p.d < most3).sort((a, b2) => a.d - b2.d), out3 = [];
   for (const p of all3) if (out3.length < 14 && !out3.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 90)) out3.push({ x: p.x, z: p.z });
   return out3;
 }
@@ -46985,13 +50097,13 @@ var NEAR_M = 120;
 var RING_M = 240;
 var OFF_ROAD_M = 24;
 function entryOf(book, square, complain) {
-  return (book.draft.entry ?? []).flatMap(({ from: from2, to }) => {
-    const b2 = square(to), a = square(from2) ?? (b2 && REGION_IDS.includes(from2) ? crossing(from2, book.id, b2) : void 0);
+  return (book.draft.entry ?? []).flatMap(({ from: from3, to }) => {
+    const b2 = square(to), a = square(from3) ?? (b2 && REGION_IDS.includes(from3) ? crossing(from3, book.id, b2) : void 0);
     if (!a || !b2) {
-      complain(`entry: no way in from "${from2}" to "${to}"`);
+      complain(`entry: no way in from "${from3}" to "${to}"`);
       return [];
     }
-    return evenly(wayBetween(a, b2), 10).map((p) => ({ x: Math.round(p.x), z: Math.round(p.z) }));
+    return evenly2(wayBetween(a, b2), 10).map((p) => ({ x: Math.round(p.x), z: Math.round(p.z) }));
   });
 }
 function crossing(other, mine, near4) {
@@ -46999,9 +50111,9 @@ function crossing(other, mine, near4) {
   for (const r of contRoads()) for (let i = 1; i < r.points.length; i++) {
     const a = r.points[i - 1], b2 = r.points[i], p = regionAt(a.x, a.z), q = regionAt(b2.x, b2.z);
     if (!(p === other && q === mine || p === mine && q === other)) continue;
-    const far3 = Math.hypot(b2.x - near4.x, b2.z - near4.z);
-    if (far3 < d) {
-      d = far3;
+    const far4 = Math.hypot(b2.x - near4.x, b2.z - near4.z);
+    if (far4 < d) {
+      d = far4;
       best = { x: b2.x, z: b2.z };
     }
   }
@@ -47025,7 +50137,7 @@ var WIDE_M = 8;
 var capAt = (book, d) => d < NEAR_M + WIDE_M ? lowestOf(book) : d < RING_M + WIDE_M ? lowestOf(book) + 1 : Infinity;
 var baseOf = (who) => Math.max(...who.map((id) => ENEMIES17[id]?.level ?? 0));
 var asked = /* @__PURE__ */ new WeakMap();
-function askedFor(book, area2, who) {
+function askedFor2(book, area2, who) {
   let l = asked.get(book);
   if (!l) asked.set(book, l = new Set(book.tales.flatMap((v) => v.goals.flatMap((g2) => (g2.t === "kill" || g2.t === "useOn" ? g2.enemies : g2.t === "collect" ? g2.from : []).map((id) => `${"area" in g2 ? g2.area : ""} ${id}`)))));
   return !!area2 && who.some((id) => l.has(`${area2} ${id}`));
@@ -47048,7 +50160,7 @@ function weakest(own3, all3, x, z) {
 
 // packages/shared/src/realm/grounds.ts
 var PLAIN2 = { home: ["cottage", "cottage", "cottage", "longhouse"], big: ["longhouse"], barn: ["barn"], shed: ["storehouse", "stables"], wall: "low_wall", hedge: "hedge", yard: ["garden", "haystack", "log_pile", "barrels", "garden", "cart"] };
-var HOMES2 = {
+var HOMES3 = {
   sallowfen: { home: ["stilt_hut", "stilt_house", "reed_hut", "cottage"], big: ["stilt_house"], barn: ["storehouse"], shed: ["reed_hut", "storehouse"], wall: "fence", hedge: "fence", yard: ["net_rack", "barrels", "crates", "log_pile", "net_rack"] },
   jadewater: { home: ["stilt_hut", "stilt_house", "reed_hut"], big: ["stilt_house", "longhouse"], barn: ["storehouse"], shed: ["reed_hut"], wall: "fence", hedge: "fence", yard: ["net_rack", "barrels", "crates", "garden"] },
   elderwood: { home: ["root_house", "tree_house", "cottage", "lodge"], big: ["lodge", "longhouse"], barn: ["storehouse"], shed: ["root_house", "storehouse"], wall: "fence", hedge: "hedge", yard: ["log_pile", "garden", "log_pile", "barrels", "pelt_rack"] },
@@ -47059,7 +50171,7 @@ var HOMES2 = {
   amberveldt: { home: ["yurt", "yurt", "rider_tent", "wagon_house"], big: ["yurt", "longhouse"], shed: ["rider_tent", "wagon_house"], wall: "fence", hedge: "fence", yard: ["horse_line", "crates", "haystack", "cart", "spirit_poles"] },
   sunscar: { home: ["mud_house", "mud_house", "awning"], big: ["mud_house"], barn: ["mud_house"], shed: ["awning", "mud_house"], wall: "low_wall", hedge: "low_wall", yard: ["crates", "barrels", "cistern", "cart"] }
 };
-var homesOf = (region4) => ({ ...PLAIN2, ...HOMES2[region4] });
+var homesOf = (region4) => ({ ...PLAIN2, ...HOMES3[region4] });
 var E3 = Math.PI / 2;
 var W2 = -Math.PI / 2;
 var N4 = Math.PI;
@@ -47075,7 +50187,11 @@ function line2(kind2, ax, az, bx, bz, r, lost2 = 0, size = 1) {
 var round8 = (kind2, corners, r, lost2 = 0, size = 1) => corners.slice(1).flatMap(([x, z], i) => line2(kind2, corners[i][0], corners[i][1], x, z, r, lost2, size));
 var some2 = (kind2, spots, r, size = 1, more = 0) => spots.map(([x, z, s]) => [kind2, x + j(r, 0.5), z + j(r, 0.5), any2(r), (s ?? 1) * size + r() * more]);
 var plot = (r, x, z, more = null) => [["field", x, z, j(r, 0.05), 1.35], ...more ? [[more, x + j(r, 4), z + j(r, 3), any2(r)]] : []];
-var graves2 = (r, x, z, cols2, rows4, dx = 2.3, dz = 3.4, lost2 = 0.14) => Array.from({ length: cols2 * rows4 }, (_, i) => ["gravestone", x + (i % cols2 - (cols2 - 1) / 2) * dx + j(r, 0.25), z + (Math.floor(i / cols2) - (rows4 - 1) / 2) * dz + j(r, 0.3), j(r, 0.22), 0.85 + r() * 0.45]).filter(() => r() >= lost2);
+var strips = (r, x, z, n2, rows5, more = []) => Array.from({ length: rows5 }, (_, k) => {
+  const slip = j(r, 3.4), tilt = j(r, 0.02);
+  return [...Array.from({ length: n2 }, (_2, i) => ["field", x + slip + (i - (n2 - 1) / 2) * 11, z + k * 9.7 + 4.5, tilt, 1]).filter(() => r() > 0.06), ...more[k] ? [[more[k], x + slip + j(r, n2 * 4), z + k * 9.7 + 4.5 + j(r, 2), any2(r)]] : []];
+}).flat();
+var graves2 = (r, x, z, cols2, rows5, dx = 2.3, dz = 3.4, lost2 = 0.14) => Array.from({ length: cols2 * rows5 }, (_, i) => ["gravestone", x + (i % cols2 - (cols2 - 1) / 2) * dx + j(r, 0.25), z + (Math.floor(i / cols2) - (rows5 - 1) / 2) * dz + j(r, 0.3), j(r, 0.22), 0.85 + r() * 0.45]).filter(() => r() >= lost2);
 var path = (half, r = 2.6) => Array.from({ length: Math.round(half / 2.4) + 1 }, (_, i) => [-half + i * half * 2 / Math.round(half / 2.4), 0, r]);
 var YARD2 = { worn: [[0, 0, 7.5], [-7, 4, 5], [8, -3, 5], [0, 9, 4.6], [0, 16, 3.4]], gates: [[0, 19]] };
 function yard2(r, h, burnt) {
@@ -47092,32 +50208,30 @@ function yard2(r, h, burnt) {
     [burnt ? "rubble" : "garden", 13.4, -14.4, 0.1],
     ...some2("haystack", burnt ? [[-15, 10.4]] : [[-15, 10.4], [-18.4, 12.6, 0.8], [-11.8, 12.8, 0.85]], r),
     ...round8(wall, [[-5, 16.5], [-23, 16.5], [-23, -20], [20.5, -20], [20.5, 16.5], [5, 16.5]], r, lost2, 1.5),
-    ...plot(r, -17, 25, burnt ? null : "haystack"),
-    ...plot(r, 1 + side, 26.5, "scarecrow"),
-    ...plot(r, 18.5, 25.4),
-    ...plot(r, -15.6, 39.4),
-    ...burnt ? [] : plot(r, 2, 41, "haystack"),
-    ...plot(r, 19, 39.6, burnt ? null : "scarecrow"),
-    ...round8(h.hedge, [[-27, 20], [-27, 47.5], [28.5, 48.5], [28.5, 20]], r, lost2 + 0.1, 1.5),
+    ...strips(r, 0, 20, 4, 3, burnt ? [null, "scarecrow"] : ["haystack", "scarecrow", "haystack"]),
+    ...line2(h.hedge, -25, 20.4, -25, 49, r, lost2 + 0.15, 1.5),
+    ...line2(h.hedge, -22, 50.6, 20, 51.4, r, lost2 + 0.25, 1.5),
     ...burnt ? some2("crow_tree", [[25, -24], [-29, 8]], r) : [["bench", 1.4, -9.6, S2], ["lamp_post", -4.4, 17.4]]
   ];
 }
-function houses(r, h, n2, gone2) {
-  const out3 = [], step = 13.5, from2 = -((n2 - 1) * step) / 2;
-  for (let i = 0; i < n2; i++) for (const side of [-1, 1]) {
-    if (r() < 0.14) continue;
-    const x = from2 + i * step + side * 2.6 + j(r, 1.6), z = side * (10.4 + r() * 2.6), turn2 = side > 0 ? N4 : S2, dead = r() < gone2, kind2 = dead ? one(r, ["burnt_house", "ruin_house", "burnt_house"]) : one(r, h.home);
-    out3.push([kind2, x, z, turn2 + j(r, 0.14)]);
-    out3.push(dead ? [one(r, ["rubble", "crow_tree", "rubble", "log_pile"]), x + j(r, 2.5), z + side * (6.4 + r()), any2(r)] : [one(r, h.yard), x + j(r, 1.6), z + side * (6.6 + r() * 1.4), turn2 + j(r, 0.2)]);
-    out3.push(...line2("fence", x + 6.4, z - side * 1.5, x + 6.4, z + side * 10, r, dead ? 0.5 : 0.15));
-    if (r() < 0.6) out3.push(...line2("fence", x - 6, z + side * 10.4, x + 6, z + side * 10.4, r, dead ? 0.55 : 0.2));
-    if (!dead && r() < 0.35) out3.push(...plot(r, x, z + side * 19));
+var ROUND_THE_GREEN = [[-31, 8.8, N4 + 0.24], [-20.4, 15.4, E3 + 0.18], [-11.6, 26.4, N4 - 0.16], [2.4, 24.6, N4 + 0.1, "barn"], [16.6, 16.6, W2 - 0.2], [26.4, 8.6, N4 - 0.18], [-25.6, -9.8, S2 + 0.16], [-12.4, -13.4, S2 - 0.3], [2.6, -9.2, S2 + 0.12], [14.4, -15.6, W2 + 0.3, "shed"], [27.4, -10.4, S2 - 0.14]];
+function houses(r, h, gone2) {
+  const out3 = [], flip = r() < 0.5 ? -1 : 1;
+  for (const [ax, az, at4, what] of ROUND_THE_GREEN) {
+    if (!what && r() < 0.12) continue;
+    const x = flip * ax + j(r, 1.2), z = az + j(r, 1), turn2 = flip * at4 + j(r, 0.12), dead = r() < gone2, kind2 = dead ? what === "barn" ? "burnt_barn" : one(r, ["burnt_house", "ruin_house", "burnt_house"]) : one(r, what === "barn" ? h.barn : what === "shed" ? h.shed : h.home), s = Math.sin(turn2), c2 = Math.cos(turn2), back3 = (u2, v) => [x + u2 * c2 - v * s, z - u2 * s - v * c2];
+    out3.push([kind2, x, z, turn2]);
+    const [bx, bz] = back3(j(r, 1.8), 6.8 + r() * 1.6);
+    out3.push(dead ? [one(r, ["rubble", "crow_tree", "rubble", "log_pile"]), bx, bz, any2(r)] : [one(r, h.yard), bx, bz, turn2 + j(r, 0.4)]);
+    const u = r() < 0.5 ? 6.2 : -6.2, [ex, ez] = back3(u, -1), [fx, fz] = back3(u + j(r, 1), 11), [gx, gz] = back3(-u * 0.6, 11.6);
+    out3.push(...line2("fence", ex, ez, fx, fz, r, dead ? 0.5 : 0.16));
+    if (r() < 0.55) out3.push(...line2("fence", fx, fz, gx, gz, r, dead ? 0.6 : 0.25));
   }
-  out3.push(["well", 2 + j(r, 2), 6.3, any2(r)], ["cart", from2 * 0.55, -6.2, 0.2 + j(r, 0.4)], ["lamp_post", from2 * 0.8, 5.4], ["lamp_post", -from2 * 0.6, -5.4], ["signpost", from2 - 9, 5.6, j(r, 0.3)], ["bench", -from2 * 0.3, 6, N4]);
-  if (gone2 > 0.3) out3.push(["barricade", -from2 + 8, 5.6, E3 + j(r, 0.3)], ["barricade", -from2 + 8.6, -5.8, E3 + j(r, 0.3)], ["gibbet", from2 - 6, -6.4, any2(r)]);
+  out3.push(["well", flip * -2 + j(r, 1.4), 11.4, any2(r)], ["bench", flip * 2.6, 9.4, N4 + j(r, 0.3)], ["cart", flip * -9, 6.4, any2(r)], ["log_pile", flip * 6.6, 13.6, any2(r)], ["lamp_post", flip * -14.6, 5.6], ["signpost", -40, 5.4, j(r, 0.3)], ...some2("haystack", [[flip * 11, 24.4], [flip * 13.4, 26.6, 0.8]], r), ...strips(r, flip * -2, 37, 4, 2, ["scarecrow", gone2 > 0.5 ? null : "haystack"]));
+  if (gone2 > 0.5) out3.push(["barricade", 39, 5.6, E3 + j(r, 0.3)], ["barricade", 39.6, -5.8, E3 + j(r, 0.3)], ["gibbet", -37, -6.4, any2(r)]);
   return out3;
 }
-var bivouac = (r, tent, fence, more) => [
+var bivouac = (r, tent, fence2, more) => [
   ...[-13, -4.5, 4.5, 13].flatMap((x, i) => [[tent, x + j(r, 0.8), -9 + j(r, 0.8), j(r, 0.3)], ...i % 3 ? [[tent, x + j(r, 1), -18 + j(r, 0.8), j(r, 0.4)]] : []]),
   ["campfire", -6, 0],
   ["campfire", 8, 1.5],
@@ -47126,9 +50240,9 @@ var bivouac = (r, tent, fence, more) => [
   ["barrels", 14, -3.2],
   ["log_pile", -1.6, 3.6, any2(r)],
   ["cart", 19, -13, any2(r)],
-  ...line2(fence, -24, 12, -6, 15, r, 0.12),
-  ...line2(fence, 3, 15, 22, 11.5, r, 0.12),
-  ...line2(fence, -24, 12, -26, -6, r, 0.3),
+  ...line2(fence2, -24, 12, -6, 15, r, 0.12),
+  ...line2(fence2, 3, 15, 22, 11.5, r, 0.12),
+  ...line2(fence2, -24, 12, -26, -6, r, 0.3),
   ...more
 ];
 var TOOLS = { E: E3, W: W2, N: N4, S: S2, j, any: any2, one, line: line2, round: round8, some: some2, graves: graves2, plot, path };
@@ -47136,15 +50250,17 @@ var GROUNDS = {
   // ── Where people live, or did ──
   farm: { ...YARD2, want: ["flat", "open"], crew: [[0, 5], [1, 33]], pieces: (r, h) => yard2(r, h, false) },
   burnt_farm: { ...YARD2, want: ["flat", "open"], crew: [[0, 5], [1, 33]], pieces: (r, h) => yard2(r, h, true) },
-  hamlet: { worn: path(38, 3.4), gates: [[-42, 0], [42, 0]], along: "road", crew: [[-9, 4.5], [22, -4.5]], pieces: (r, h) => houses(r, h, 5, 0.3) },
-  burnt_hamlet: { worn: path(38, 3.4), gates: [[-42, 0], [42, 0]], along: "road", crew: [[-9, 4.5], [22, -4.5]], pieces: (r, h) => houses(r, h, 5, 0.85) },
-  /** Three by two and a cart track between, hedged all round. */
-  fields: { worn: [[-28, 0, 2.6], [-22, 0, 2.6], [-16, 0, 2.4], [-9, 0, 2.2], [-2, 0, 2]], gates: [[-32, 0]], want: ["flat", "open"], crew: [[0, 0]], pieces: (r, h) => [
-    ...[-17, 0, 17].flatMap((x, i) => [...plot(r, x, -9.5, i === 1 ? "scarecrow" : i ? "haystack" : null), ...plot(r, x + j(r, 1), 9.5, i === 0 ? "haystack" : i === 2 ? "scarecrow" : null)]),
-    ...round8(h.hedge, [[-29, -3], [-28, -18.5], [28, -19], [29, 18.5], [-28, 19], [-29, 4]], r, 0.18, 1.5),
-    ["cart", -21, 0.4, E3 + j(r, 0.3)],
-    ...some2("haystack", [[30.5, -8], [33.4, -5, 0.8]], r),
-    ["signpost", -31.5, 5, E3]
+  hamlet: { worn: [...path(38, 3.4), [0, 10, 4.6], [-5, 13, 3.6], [5, 13, 3.4]], gates: [[-42, 0], [42, 0]], along: "road", crew: [[-6, 7.5], [22, -4.5]], pieces: (r, h) => houses(r, h, 0.22) },
+  burnt_hamlet: { worn: [...path(38, 3.4), [0, 10, 4.6], [-5, 13, 3.6], [5, 13, 3.4]], gates: [[-42, 0], [42, 0]], along: "road", crew: [[-6, 7.5], [22, -4.5]], pieces: (r, h) => houses(r, h, 0.85) },
+  /** The open field of a village: two furlongs of strips with the cart track between them, a hedge only against the wind. */
+  fields: { worn: [[-32, 0, 2.6], [-26, 0, 2.6], [-20, 0, 2.4], [-13, 0, 2.2], [-6, 0, 2], [1, 0, 2], [8, 0, 1.9]], gates: [[-36, 0]], want: ["flat", "open"], crew: [[0, 0]], pieces: (r, h) => [
+    ...strips(r, 0, 2.8, 5, 2, ["haystack", "scarecrow"]),
+    ...strips(r, 3, -22.4, 5, 2, ["scarecrow", null]),
+    ...line2(h.hedge, -28, -24.6, 31, -25.4, r, 0.2, 1.5),
+    ...line2(h.hedge, 32.6, -20, 32.4, 6, r, 0.35, 1.5),
+    ["cart", -23, 0.4, E3 + j(r, 0.3)],
+    ...some2("haystack", [[35, 10], [37.6, 12.6, 0.8]], r),
+    ["signpost", -34.5, 3.4, E3]
   ] },
   /** Deep lanes: one sees the sky, and whoever stands at the end. */
   hedge_lane: { worn: path(46), gates: [[-49, 0], [49, 0]], along: "line", off: 7, crew: [[0, 0], [34, 0]], pieces: (r, h) => [
@@ -47456,11 +50572,11 @@ var wished = (list13) => {
     const [name, count = "1"] = w.split("*");
     return { name, left: Number(count) };
   }), out3 = [];
-  for (let any6 = true; any6; ) {
-    any6 = false;
+  for (let any7 = true; any7; ) {
+    any7 = false;
     for (const w of n2) if (w.left > 0) {
       w.left--;
-      any6 = true;
+      any7 = true;
       out3.push(w.name);
     }
   }
@@ -47468,8 +50584,8 @@ var wished = (list13) => {
 };
 
 // packages/shared/src/realm/figures.ts
-var oval = (x, y, rx, ry, n2, from2 = 0, to = 1) => Array.from({ length: n2 + 1 }, (_, i) => {
-  const a = (from2 + (to - from2) * i / n2) * Math.PI * 2;
+var oval = (x, y, rx, ry, n2, from3 = 0, to = 1) => Array.from({ length: n2 + 1 }, (_, i) => {
+  const a = (from3 + (to - from3) * i / n2) * Math.PI * 2;
   return [x + Math.cos(a) * rx, y + Math.sin(a) * ry];
 });
 var EWE = {
@@ -47511,21 +50627,21 @@ function openGround(d, at4) {
   return out3;
 }
 var VIEW_M = 290;
-var beforeFigure = (d, at4, far3) => onLand({ ...d, size: 1, drawn: 1 }, at4)(0, -far3);
+var beforeFigure = (d, at4, far4) => onLand({ ...d, size: 1, drawn: 1 }, at4)(0, -far4);
 
 // packages/shared/src/realm/grow.ts
 var SECTORS = 24;
-var STEP5 = 0.06;
+var STEP6 = 0.06;
 var most2 = (r) => r < 90 ? 1.7 : r < 130 ? 1.62 : r < 170 ? 1.55 : 1.48;
 var ROAD = 1.3;
 var OFF_HUB = 26;
 var OFF_HOLD = 14;
 var spreads = (book) => Object.values(book.draft.areas).some((a) => a.grounds);
 function growPlaces(region4, hearts) {
-  const now = new Map(hearts.map((h) => [h.id, h.outline])), growing = hearts.filter((h) => !h.hub), f = new Map(growing.map((h) => [h.id, Array.from({ length: SECTORS }, () => 1)]));
+  const now = new Map(hearts.map((h) => [h.id, h.outline])), growing2 = hearts.filter((h) => !h.hub), f = new Map(growing2.map((h) => [h.id, Array.from({ length: SECTORS }, () => 1)]));
   const sites = contSites().filter((s) => s.kind === "founding" || s.kind === "dungeon");
   const angle = (i) => i / SECTORS * Math.PI * 2;
-  const cap = new Map(growing.map(({ id, outline: o }) => [id, Array.from({ length: SECTORS }, (_, i) => {
+  const cap = new Map(growing2.map(({ id, outline: o }) => [id, Array.from({ length: SECTORS }, (_, i) => {
     let road2 = false;
     for (let k = -2; k <= 2 && !road2; k++) for (const d of [1.05, 1.25, 1.5]) {
       const a = angle(i) + k / 5 * angle(1), e = edgeAt(o, a) * d;
@@ -47547,12 +50663,12 @@ function growPlaces(region4, hearts) {
     return true;
   };
   for (let round10 = 0; round10 < 40; round10++) {
-    let any6 = false;
-    for (const { id, outline: o } of growing) {
+    let any7 = false;
+    for (const { id, outline: o } of growing2) {
       const g2 = f.get(id), limit = cap.get(id), next = g2.map((v, i) => {
         const a = angle(i), e = edgeAt(o, a);
         for (let k = 1; k <= 3; k++) {
-          const w = v + STEP5 * k;
+          const w = v + STEP6 * k;
           if (w > limit[i]) return v;
           if (free(id, o.x + Math.sin(a) * e * w, o.z + Math.cos(a) * e * w)) return w;
         }
@@ -47563,12 +50679,12 @@ function growPlaces(region4, hearts) {
         if (next[i] > side) next[i] = g2[i];
       }
       if (next.some((v, i) => v !== g2[i])) {
-        any6 = true;
+        any7 = true;
         f.set(id, next);
         now.set(id, spread(o, next));
       }
     }
-    if (!any6) break;
+    if (!any7) break;
   }
   return now;
 }
@@ -47579,8 +50695,8 @@ function spread(o, g2) {
 
 // packages/shared/src/realm/hearts/tools.ts
 var { j: j2 } = TOOLS;
-var ringOf = (kind2, n2, d, s, from2 = 0, r, lost2 = 0) => Array.from({ length: n2 }, (_, i) => {
-  const a = from2 + i / n2 * Math.PI * 2;
+var ringOf = (kind2, n2, d, s, from3 = 0, r, lost2 = 0) => Array.from({ length: n2 }, (_, i) => {
+  const a = from3 + i / n2 * Math.PI * 2;
   return [kind2, Math.sin(a) * d, Math.cos(a) * d, a, s];
 }).filter(() => !r || r() >= lost2);
 var rows2 = (kind2, xs, zs, r, s = 1, lost2 = 0.1) => xs.flatMap((x) => zs.map((z) => [kind2, x + j2(r, 0.5), z + j2(r, 0.5), s * (0.88 + r() * 0.24)])).filter(() => r() >= lost2);
@@ -48281,19 +51397,19 @@ var roadLines = () => {
   if (roadsOf?.of !== of) roadsOf = { of, lines: of.map((r) => r.points) };
   return roadsOf.lines;
 };
-function toRoad(lanes, x, z, most3 = 60) {
+function toLines(lines, x, z, most3) {
+  const ix = indexOf(lines);
   let d = most3;
-  for (const ix of [indexOf(roadLines()), indexOf(lanes)]) {
-    if (ix.size === 0) continue;
-    for (let i = Math.floor((x - d) / G2); i <= Math.floor((x + d) / G2); i++) for (let k = Math.floor((z - d) / G2); k <= Math.floor((z + d) / G2); k++) for (const [ax, az, bx, bz] of ix.get(key4(i, k)) ?? []) {
-      const dx = bx - ax, dz = bz - az, t3 = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), e = Math.hypot(ax + dx * t3 - x, az + dz * t3 - z);
-      if (e < d) d = e;
-    }
+  if (ix.size > 0) for (let i = Math.floor((x - d) / G2); i <= Math.floor((x + d) / G2); i++) for (let k = Math.floor((z - d) / G2); k <= Math.floor((z + d) / G2); k++) for (const [ax, az, bx, bz] of ix.get(key4(i, k)) ?? []) {
+    const dx = bx - ax, dz = bz - az, t3 = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), e = Math.hypot(ax + dx * t3 - x, az + dz * t3 - z);
+    if (e < d) d = e;
   }
   return d;
 }
+var toRoad = (lanes, x, z, most3 = 60) => toLines(lanes, x, z, toLines(roadLines(), x, z, most3));
 var EDGE_M = 4;
-function standOff(who, level2, roam, wide2 = who.length === 1 ? 0 : 1.7 + who.length * 0.25) {
+var widthOf = (who) => who.length === 1 ? 0 : 1.7 + who.length * 0.25;
+function standOff(who, level2, roam, wide2 = widthOf(who)) {
   let sees2 = 0;
   for (const id of who) {
     const def = ENEMIES17[id];
@@ -48301,32 +51417,42 @@ function standOff(who, level2, roam, wide2 = who.length === 1 ? 0 : 1.7 + who.le
   }
   return Math.max(QUIET_M + wide2, sees2 + roam + wide2 + EDGE_M);
 }
-function furtherBack(from2, most3, good3) {
+function furtherBack(from3, most3, good3) {
   for (let r = 3; r <= most3; r += 3) {
     const n2 = Math.max(10, Math.round(r * 0.9));
     for (let i = 0; i < n2; i++) {
-      const a = i / n2 * Math.PI * 2 + r, x = from2.x + Math.sin(a) * r, z = from2.z + Math.cos(a) * r;
+      const a = i / n2 * Math.PI * 2 + r, x = from3.x + Math.sin(a) * r, z = from3.z + Math.cos(a) * r;
       if (good3(x, z)) return { x, z };
     }
   }
   return null;
 }
+var TOWN_QUIET_M = 40;
+function fromTowns(safe, x, z) {
+  let d = Infinity;
+  for (const s of safe) if (s.town) {
+    const e = Math.hypot(s.x - x, s.z - z);
+    d = Math.min(d, e - s.r + 7, e - (s.fields ?? 0) + TOWN_QUIET_M - 4);
+  }
+  return d;
+}
+var standOffTown = (who, level2, roam, wide2 = widthOf(who)) => Math.max(TOWN_QUIET_M + wide2, standOff(who, level2, roam, wide2));
 
 // packages/shared/src/realm/open.ts
 var OPEN_CAMPS = 12e8;
-var STEP6 = 38;
+var STEP7 = 38;
 var SHIFT2 = 5;
 var ASIDE = [0, 7, 7, 7, 12, 12, 12, 12, 16, 16, 16, 16];
-var APART = 19;
+var APART2 = 19;
 var CLEAR3 = 21;
 var VERGE2 = 6;
-var BESIDE = 27;
+var BESIDE2 = 27;
 var PEACE2 = 25;
 var STRAY = 230;
 var PEACEFUL = /* @__PURE__ */ new Set(["stag", "elder_stag", "ram", "boar", "frog_giant", "beetle", "moth_giant", "crab_giant", "boat_crab", "carrion_bird", "giant_ape", "treant", "mammoth", "stone_elemental"]);
 var grazes = (id) => PEACEFUL.has(bodyOf(id));
 var CLIMBS = /* @__PURE__ */ new Set(["ram", "stag", "elder_stag", "carrion_bird", "harpy", "roc", "moth_giant", "stone_elemental", "storm_elemental", "snow_wolf", "quillmane", "drake", "beetle", "sprite_swarm"]);
-var LEVEL3 = 0.62;
+var LEVEL4 = 0.62;
 var STEEP = 0.98;
 var AT_HOME2 = /* @__PURE__ */ new Set(["cutthroat", "poacher", "rusk", "skirmisher", "cultist", "brute", "champion", "cult_blade", "cult_thrall", "cult_voice", "clan_raider", "clan_seer", "pirate_cutlass", "pirate_gunner", "pirate_captain", "nomad_blade", "nomad_archer", "nomad_seer", "veldt_lancer", "veldt_archer", "veldt_singer", "rime_hunter", "rime_caller", "lizard_hunter", "lizard_shaman", "umbral_cultist", "fusetosser", "hedge_strawman", "hedge_slinger", "hedge_reeve", "embalmed", "embalmed_priest", "tomb_guardian", "bone_mage", "fen_hag", "hollow_choir"]);
 var bodyOf = (id) => ENEMIES17[id].body ?? id;
@@ -48347,7 +51473,7 @@ function calmMap() {
   };
   for (const b2 of BOOKS) {
     const plan = planOf(b2.id);
-    for (const s of plan.safe) put3({ x: s.x, z: s.z, r: s.r + (s.town ? PEACE2 - 7 : PEACE2 - 8) });
+    for (const s of plan.safe) put3({ x: s.x, z: s.z, r: s.town ? Math.max(s.r + TOWN_QUIET_M - 7, (s.fields ?? 0) + 4) : s.r + PEACE2 - 8 });
     for (const p of [...plan.people.values(), ...plan.wakes]) put3({ x: p.x, z: p.z, r: PEACE2 });
   }
   return calm;
@@ -48355,7 +51481,7 @@ function calmMap() {
 var peaceful2 = (x, z) => (calmMap().get(nodeKey(cellOf2(x), cellOf2(z))) ?? []).some((c2) => (c2.x - x) ** 2 + (c2.z - z) ** 2 < c2.r * c2.r);
 function stands(x, z, steep2) {
   const region4 = regionAt(x, z), plan = region4 && planOf(region4), road2 = Math.min(contRoadDistance(x, z), plan ? laneDistance(plan.lanes, x, z) - LANE_CLEAR_M + VERGE2 : Infinity);
-  if (!plan || road2 < VERGE2 || !dry(x, z) || contSlope(x, z, 3) > (steep2 ? STEEP : LEVEL3) || !steep2 && contSlope(x, z, 5) > 0.9 || peaceful2(x, z) || holdOn(x, z, PEACE2)) return null;
+  if (!plan || road2 < VERGE2 || !dry(x, z) || contSlope(x, z, 3) > (steep2 ? STEEP : LEVEL4) || !steep2 && contSlope(x, z, 5) > 0.9 || peaceful2(x, z) || holdOn(x, z, PEACE2)) return null;
   for (const f of findsNear(x, z, PEACE2)) {
     const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - x, f.z - z);
     if (d < (k.calm || k.guards || f.kind === "beast" ? PEACE2 : 9)) return null;
@@ -48365,7 +51491,7 @@ function stands(x, z, steep2) {
 function nodeAt(gx, gz) {
   const key5 = nodeKey(gx, gz), known3 = nodes.get(key5);
   if (known3 !== void 0) return known3;
-  const x = (gx + 0.5) * STEP6 + (luck2(gx, gz, 11) - 0.5) * 2 * SHIFT2, z = (gz + 0.5) * STEP6 + (luck2(gx, gz, 12) - 0.5) * 2 * SHIFT2, turn2 = luck2(gx, gz, 13) * Math.PI * 2;
+  const x = (gx + 0.5) * STEP7 + (luck2(gx, gz, 11) - 0.5) * 2 * SHIFT2, z = (gz + 0.5) * STEP7 + (luck2(gx, gz, 12) - 0.5) * 2 * SHIFT2, turn2 = luck2(gx, gz, 13) * Math.PI * 2;
   let node = null;
   for (const steep2 of [false, true]) for (let i = 0; i < ASIDE.length && !node; i++) {
     const a = turn2 + i * 2.399;
@@ -48402,8 +51528,8 @@ function openIn(cx, cz, land2) {
     calm = null;
     nodesFor = land2;
   }
-  const out3 = [], x0 = cx * CELL_M, z0 = cz * CELL_M, far3 = SHIFT2 + 16;
-  for (let gx = Math.floor((x0 - far3) / STEP6); gx <= Math.floor((x0 + CELL_M + far3) / STEP6); gx++) for (let gz = Math.floor((z0 - far3) / STEP6); gz <= Math.floor((z0 + CELL_M + far3) / STEP6); gz++) {
+  const out3 = [], x0 = cx * CELL_M, z0 = cz * CELL_M, far4 = SHIFT2 + 16;
+  for (let gx = Math.floor((x0 - far4) / STEP7); gx <= Math.floor((x0 + CELL_M + far4) / STEP7); gx++) for (let gz = Math.floor((z0 - far4) / STEP7); gz <= Math.floor((z0 + CELL_M + far4) / STEP7); gz++) {
     const n2 = nodeAt(gx, gz);
     if (!n2 || cellOf2(n2.x) !== cx || cellOf2(n2.z) !== cz || taken(n2)) continue;
     const mine = luck2(gx, gz, 14);
@@ -48411,41 +51537,41 @@ function openIn(cx, cz, land2) {
     for (let i = -2; i <= 2 && !crowded; i++) for (let k = -2; k <= 2 && !crowded; k++) {
       if (i === 0 && k === 0) continue;
       const o = nodeAt(gx + i, gz + k);
-      crowded = o !== null && Math.hypot(o.x - n2.x, o.z - n2.z) < APART && luck2(gx + i, gz + k, 14) > mine && !taken(o);
+      crowded = o !== null && Math.hypot(o.x - n2.x, o.z - n2.z) < APART2 && luck2(gx + i, gz + k, 14) > mine && !taken(o);
     }
     if (crowded) continue;
-    out3.push(...settle(n2, gx, gz));
+    out3.push(...settle2(n2, gx, gz));
   }
   return out3;
 }
-function settle(n2, gx, gz) {
-  const { cap, d: way, shut } = wayIn(n2.plan, n2.x, n2.z), at4 = Math.min(cap, levelAt(n2.plan, n2.area, n2.x, n2.z, luck2(gx, gz, 15))), beside2 = n2.road < BESIDE || way < OFF_ROAD_M || n2.area !== null && n2.area.row.packs.length === 0;
+function settle2(n2, gx, gz) {
+  const { cap, d: way, shut } = wayIn(n2.plan, n2.x, n2.z), at4 = Math.min(cap, levelAt(n2.plan, n2.area, n2.x, n2.z, luck2(gx, gz, 15))), beside2 = n2.road < BESIDE2 || way < OFF_ROAD_M || n2.area !== null && n2.area.row.packs.length === 0;
   if (shut) return [];
-  let from2 = whoFor(n2, at4);
+  let from3 = whoFor(n2, at4);
   if (cap < Infinity) {
-    const weak2 = from2.filter((p) => baseOf(p.who) <= cap);
-    from2 = weak2.length > 0 ? weak2 : n2.plan.book.wild.packs.filter((p) => ordinary(p) && baseOf(p.who) <= cap);
+    const weak2 = from3.filter((p) => baseOf(p.who) <= cap);
+    from3 = weak2.length > 0 ? weak2 : n2.plan.book.wild.packs.filter((p) => ordinary(p) && baseOf(p.who) <= cap);
   }
   if (n2.steep) {
-    const sure = [...from2, ...n2.plan.book.wild.packs.filter((p) => ordinary(p) && baseOf(p.who) <= cap)].filter((p) => CLIMBS.has(bodyOf(p.who[0])));
+    const sure = [...from3, ...n2.plan.book.wild.packs.filter((p) => ordinary(p) && baseOf(p.who) <= cap)].filter((p) => CLIMBS.has(bodyOf(p.who[0])));
     if (sure.length === 0) return [];
-    from2 = sure;
+    from3 = sure;
   }
-  const kind2 = from2.filter((p) => grazes(p.who[0]));
-  if (kind2.length > 0 && (beside2 || n2.area === null && luck2(gx, gz, 20) < 0.4)) from2 = kind2;
-  let roll3 = luck2(gx, gz, 16) * from2.reduce((s, p) => s + p.share, 0);
-  const pack = from2.find((p) => (roll3 -= p.share) <= 0) ?? from2[0];
+  const kind2 = from3.filter((p) => grazes(p.who[0]));
+  if (kind2.length > 0 && (beside2 || n2.area === null && luck2(gx, gz, 20) < 0.4)) from3 = kind2;
+  let roll3 = luck2(gx, gz, 16) * from3.reduce((s, p) => s + p.share, 0);
+  const pack = from3.find((p) => (roll3 -= p.share) <= 0) ?? from3[0];
   if (!pack) return [];
   const first = pack.who[0], calm2 = grazes(first), mild = beside2 || n2.steep || calm2 || luck2(gx, gz, 17) < 0.8 || fightNear(n2) || toRoad(n2.plan.lanes, n2.x, n2.z) < standOff(pack.who.slice(0, 3), at4, pack.roam ?? 5);
   const who = n2.steep ? [first] : mild ? Array.from({ length: 1 + Math.floor(luck2(gx, gz, 18) * (calm2 ? 2.7 : 1.6)) }, () => first) : pack.who.slice(0, 3);
   const level2 = Math.max(at4, ...who.map((id) => ENEMIES17[id].level)), turn2 = luck2(gx, gz, 19) * Math.PI * 2, wide2 = who.length === 1 ? 0 : mild ? 2.6 + who.length * 0.5 : 1.7 + who.length * 0.25;
-  const camp = OPEN_CAMPS + hashString(`open ${gx} ${gz}`) % 8e8;
+  const camp2 = OPEN_CAMPS + hashString(`open ${gx} ${gz}`) % 8e8;
   return who.map((enemy3, i) => {
     const a = turn2 + i / who.length * Math.PI * 2, firm = (r) => {
       const x = n2.x + Math.sin(a) * r, z = n2.z + Math.cos(a) * r;
       return dry(x, z) && contSlope(x, z, 3) <= 0.8;
     }, d = [wide2, wide2 * 0.6, wide2 * 0.35].find(firm) ?? Math.min(wide2, 0.5);
-    return { enemy: enemy3, x: n2.x + Math.sin(a) * d, z: n2.z + Math.cos(a) * d, level: level2, roam: pack.roam ?? (mild ? 6 : 5), camp, area: n2.area?.row.id ?? null, ...mild ? { mild: true } : {} };
+    return { enemy: enemy3, x: n2.x + Math.sin(a) * d, z: n2.z + Math.cos(a) * d, level: level2, roam: pack.roam ?? (mild ? 6 : 5), camp: camp2, area: n2.area?.row.id ?? null, ...mild ? { mild: true } : {} };
   });
 }
 
@@ -48466,9 +51592,27 @@ var WOODS2 = {
   // Beeches like the piers of a nave, which is where the monks had it from.
   "hollowdown:abbey_water": { keep: 0.85, kinds: [["beech", 7], ["oak", 1, 0.9]] },
   "hollowdown:home_farms": { keep: 0.45, kinds: [["appletree", 5, 1.1], ["chestnut", 2, 0.85], ["fieldelm", 2]] },
-  "hollowdown:prize_field": { keep: 0.5, kinds: [["chestnut", 5, 0.9], ["fieldelm", 2], ["appletree", 2]] }
+  "hollowdown:prize_field": { keep: 0.5, kinds: [["chestnut", 5, 0.9], ["fieldelm", 2], ["appletree", 2]] },
+  "sallowfen:drift": { keep: 0.5, kinds: [["snag", 3, 0.7], ["willow", 3, 0.8], ["log", 2]] },
+  // One can see over the reed only where somebody has cut the trees that stood in the way of it.
+  "sallowfen:longreed": { keep: 0.3, kinds: [["willow", 5, 0.75], ["snag", 1, 0.6]] },
+  "sallowfen:cuttings": { keep: 0.35, kinds: [["birch", 5, 0.7], ["stump", 2, 0.8], ["deadtree", 2, 1.2]] },
+  "sallowfen:folly": { keep: 0.35, kinds: [["hawthorn", 4], ["seapine", 3, 0.9]] },
+  "sallowfen:bellwater": { keep: 0.8, kinds: [["willow", 6, 1.05], ["snag", 1, 0.7]] },
+  "sallowfen:hurry_bend": { keep: 0.5, kinds: [["snag", 4, 0.8], ["deadtree", 2, 1.4], ["log", 1]] },
+  "sallowfen:give": { keep: 0.22, kinds: [["snag", 3, 0.6], ["log", 2]] },
+  "sallowfen:posts": { keep: 0.7, kinds: [["birch", 7, 0.95], ["beech", 1, 0.9]] },
+  "sallowfen:standing_wood": { keep: 0.9, kinds: [["snag", 5, 1.1], ["deadtree", 4, 1.9], ["saltpillar", 1, 0.8]] },
+  "sallowfen:oak": { keep: 0.75, kinds: [["oak", 3, 0.9], ["willow", 3], ["stump", 1]] },
+  "sallowfen:stringtown": { keep: 0.3, kinds: [["seapine", 4, 0.9], ["hawthorn", 1]] },
+  "sallowfen:old_reedwick": { keep: 0.6, kinds: [["willow", 4, 0.95], ["appletree", 2, 0.9], ["deadtree", 1, 1.4]] },
+  "sallowfen:keeping": { keep: 0.75, kinds: [["mossoak", 4, 0.65], ["willow", 2, 0.9]] },
+  "sallowfen:millpool": { keep: 0.5, kinds: [["poplar", 5, 0.95], ["willow", 2, 0.9]] },
+  "sallowfen:the_bar": { keep: 0.08, kinds: [["log", 1]] },
+  "sallowfen:hundred_mouths": { keep: 0.4, kinds: [["willow", 3, 0.7], ["snag", 2, 0.6]] },
+  "sallowfen:swallow": { keep: 0.7, kinds: [["snag", 5, 0.95], ["deadtree", 2, 1.5]] }
 };
-var OWN2 = 0.72;
+var OWN3 = 0.72;
 var EDGE2 = 1.12;
 var sums = /* @__PURE__ */ new Map();
 function treeOf(t3, id, outline) {
@@ -48477,7 +51621,8 @@ function treeOf(t3, id, outline) {
   const r = reachIn(outline, t3.x, t3.z);
   if (r >= EDGE2) return t3;
   const a = t3.seed * 7919 % 4093 / 4093, b2 = t3.seed * 104729 % 4091 / 4091, c2 = t3.seed * 1299709 % 4079 / 4079;
-  if (r > OWN2 && c2 > 1 - (r - OWN2) / (EDGE2 - OWN2)) return t3;
+  if (growthDef(t3.kind).wet && growthDef(t3.kind).wet[1] > 0.5) return a > Math.max(w.keep, 0.55) ? null : t3;
+  if (r > OWN3 && c2 > 1 - (r - OWN3) / (EDGE2 - OWN3)) return t3;
   if (a > w.keep) return null;
   let sum = sums.get(w);
   if (sum === void 0) sums.set(w, sum = w.kinds.reduce((n2, k) => n2 + k[1], 0));
@@ -48486,12 +51631,14 @@ function treeOf(t3, id, outline) {
   return { ...t3, kind: kind2, s, r: d.r * s, h: d.h * s };
 }
 
-// packages/shared/src/realm/wonders.ts
+// packages/shared/src/realm/wonders/kit.ts
 var E6 = Math.PI / 2;
 var W5 = -Math.PI / 2;
 var N7 = Math.PI;
 var both = (f) => [...f(-1), ...f(1)];
-var WONDERS = {
+
+// packages/shared/src/realm/wonders/downs.ts
+var DOWNS_WONDERS = {
   hedge_maze: { as: { hedge: ["high_hedge", 1, 36] }, pieces: () => [["hedge_arch", 0, 24.5], ["hedge_arch", 14, -24.5, N7], ...both((s) => [["topiary", s * 6.3, 32, s * -0.5, 1, s < 0 ? 0 : 2], ["topiary", s * 7.8, 37.4, s * 0.4, 1, 1], ["topiary", s * 8, 43, s * -0.3, 1, s < 0 ? 2 : 0], ["high_hedge", s * 30.6, 26.5, s * 0.5, 1, 2], ["high_hedge", s * 32.4, -20, E6, 1, 2]])] },
   star_fold: { floor: [[0, 0, 9, 0.14], [-3, 14, 4, 0.2], [27, 19, 5, 0.2]], pieces: () => [["horn_arch", -2.55, 11.2, -0.224], ["stone_shepherd", -5.6, -4.6, 0.5, 1.35, 1], ...[0.1, 1.25, 2.5, 3.77, 5.03].map((a, i) => ["straw_ewe", Math.sin(a) * 21, Math.cos(a) * 21, a + 0.4, 1.1, i]), ["hay_cover", 29, 21, 0.6, 1, 0], ["hung_flock", 7.4, 4.2, 0.9], ["hung_flock", -9.4, 20.4, 0.6], ["hung_flock", 4.4, 24.6, -0.4], ["hung_flock", -10.4, 27, 0.9], ["stone_shepherd", 3.6, 31, 0.4, 1.5, 0], ["harvest_wagon", 12, 29, 1.1]] },
   offerings: { floor: [[0, -4, 6, 0.72], [0, 6, 3.4, 0.6], [0, 14, 3.4, 0.3], [0, 21, 2.8, 0.3], [0, 28, 2.8, 0.3]], pieces: () => [["horn_arch", 0, 14.4], ...both((s) => [["grave_light", s * 3, 10.4, s * 0.3], ["grave_light", s * 3.4, 1, s * 0.3]]), ...both((s) => [19, 24.5, 30].map((z, i) => ["straw_ewe", s * (5.3 + i * 0.3), z, s * 0.25 + (s < 0 ? 0 : N7), 1.05, i + (s < 0 ? 1 : 0)])), ...both((s) => [["old_stone", s * 6.4, -9.4, 0.3 * s, 1.3, s + 1], ["old_stone", s * 9.6, -5.2, 0.8 * s, 1, s + 2]])] },
@@ -48508,11 +51655,67 @@ var WONDERS = {
   dry_quay: { floor: [...[-46, -36, -26, -16, -6, 4, 14, 24, 34, 44].map((x) => [x, -14, 6, 0.72]), ...[-40, -28, -16, -4, 8, 20, 32, 42].map((x) => [x, 0.4, 7.4, 0.02])], as: { rowboat: ["barge", 1, 60], crane: ["tread_crane", 1], stone_wall: ["quay_wall", 1, 60] }, pieces: () => [["tread_crane", -40, -13, 0.1], ["lake_gate", -53, -14, E6], ["drying_sail", 9, -16.6, 0.5], ["drying_sail", -22, -16, 1.2], ["chest_stack", 24, -17.4, 0.1]] },
   great_abbey: { floor: [...[23, 15, 7, -1, -9, -17].map((z) => [0, z, 5.8, 0.98]), [0, 33, 4.6, 0.72], [-22, 0, 7.4, 0.9], [13, 18, 5, 0.6]], pieces: () => [...both((s) => [["angel_statue", s * 5.4, 34, s * -0.5, 1.5, s + 1], ["grave_light", s * 3.6, 39.5, 0, 1]]), ["stone_sled", -20, 18.4, 0.8], ["scaffold", 10.8, -3, E6]] },
   great_farm: { floor: [[0, 2, 10, 0.36], [-14, 5, 8, 0.3], [14, 2, 8, 0.3], [0, 16, 5, 0.34], [0, 24, 4, 0.3], [-30, 9, 5, 0.2], [30, 3, 5, 0.2]], gone: [[-30, 10, 3, ["haystack"]], [30, 3, 3, ["haystack"]]], pieces: () => [["harvest_wagon", 5.6, 13.6, 0.35], ["hay_cover", 31.4, 3.6, 0.1, 1, 0], ["hay_cover", -29.4, -17, 0, 1, 1], ["hay_cover", -30.4, 9.4, 0.05, 1, 0], ["stone_shepherd", 0, 24.6, 0, 0.8, 2]] },
-  show_ring: { floor: [[0, 0, 11.4, 0.18], [0, -16, 7, 0.3], [0, 18, 5, 0.3], ...[25, 32, 39, 46].map((z) => [0, z, 5.4, 0.3]), [-18, 0, 5, 0.22], [18, 0, 5, 0.22]], gone: [[-17.6, 0, 9, ["bench"]], [17.6, 0, 9, ["bench"]]], pieces: () => [...both((s) => [-3.75, 3.75].map((z) => ["grand_stand", s * 18, z, s < 0 ? E6 : W5, 0.7])), ["rosette_post", 0, -21, 0, 1.5, 0], ["rosette_post", -6.4, -20.4, 0.2, 1.15, 1], ["rosette_post", 6.4, -20.4, -0.2, 1.15, 2], ...both((s) => [["rosette_post", s * 8.6, 50.4, 0, 1.1, s + 1], ["topiary", s * 6.8, 17.6, s * -0.6, 1, 0]]), ["harvest_wagon", -30, 4, 0.2]] }
+  show_ring: { floor: [[0, 0, 11.4, 0.18], [0, -16, 7, 0.3], [0, 18, 5, 0.3], ...[25, 32, 39, 46].map((z) => [0, z, 5.4, 0.3]), [-18, 0, 5, 0.22], [18, 0, 5, 0.22]], gone: [[-17.6, 0, 9, ["bench"]], [17.6, 0, 9, ["bench"]]], pieces: () => [...both((s) => [-3.95, 3.95].map((z) => ["grand_stand", s * 18, z, s < 0 ? E6 : W5, 0.7])), ["rosette_post", 0, -21, 0, 1.5, 0], ["rosette_post", -6.4, -20.4, 0.2, 1.15, 1], ["rosette_post", 6.4, -20.4, -0.2, 1.15, 2], ...both((s) => [["rosette_post", s * 8.6, 50.4, 0, 1.1, s + 1], ["topiary", s * 6.8, 17.6, s * -0.6, 1, 0]]), ["harvest_wagon", -30, 4, 0.2]] }
 };
+
+// packages/shared/src/realm/wonders/fens.ts
+var FENS_WONDERS = {
+  sorted_beach: { floor: [[0, 0, 8, 0.1], [0, 14, 5, 0.16], [0, 26, 5, 0.16], [-18, 0, 6, 0.1], [18, 0, 6, 0.1], [0, -18, 6, 0.2]], as: { crane: ["tread_crane"] }, pieces: () => [["wreck_prow", -11.6, 34, -0.35, 1, 0], ["wreck_prow", 17.4, 31.6, 0.4, 1, 1], ["wreck_prow", 2, -35, 0.25, 1, 0]] },
+  bull_ring: { floor: [[0, 0, 7, 0.16], [0, 26, 4, 0.2], [0, 32, 4, 0.2]], as: { haystack: ["reed_stand", 0.93, 21] }, pieces: () => [["reed_bittern", -2.8, -6, 0.2, 1.1], ...both((s) => [["reed_stand", s * 6.2, 27.4, s * 0.9, 1], ["reed_stand", s * 6.6, 34, s * 1.3, 1]])] },
+  congregation: { floor: [[0, -6, 7, 0.24], [0, 8, 4, 0.2], [0, 20, 4, 0.2], [0, 32, 4, 0.2]], pieces: () => [["lantern_tree", 0, -18.6, 0, 1.4], ...both((s) => [["lantern_tree", s * 19, -3, s, 0.62], ["lantern_tree", s * 7, 36, s * 2, 0.5]])] },
+  black_steps: { floor: [[0, -5, 9, 0], [0, 8, 6, 0], [0, 20, 5, 0], [-16, -6, 7, 0], [16, -6, 7, 0]], as: { cut_face: ["peat_bank"], crane: ["tread_crane"] }, pieces: () => [["peat_bank", -11.1, 26, 0.5], ["peat_bank", 11.4, 26.6, -0.5]] },
+  wrong_window: { floor: [[0, 0, 6, 0.3], [0, 10, 3, 0.3], [0, 18, 4, 0.3], [0, 27, 3.4, 0.3]], as: { round_tower: ["blind_light", 1, 16] }, pieces: () => [["wreck_prow", 24, 9, 1.1, 1, 1]] },
+  bell_pool: { floor: [[0, 9, 6, 0.12], [-13, 0, 5, 0.12], [13, 0, 5, 0.12], [0, -14, 5, 0.12], [0, 21, 4, 0.2]], pieces: () => [["great_bell", 0, 0, 0.35, 1.15], ...both((s) => [["face_post", s * 5.2, 29, s * -0.4, 1.1, s + 1]])] },
+  rope_yard: { floor: [[0, 0, 9, 0.08], [-14, -5, 6, 0.08], [14, -4, 6, 0.08], [0, 13, 5, 0.12], [0, 25, 4, 0.16]], as: { crane: ["shear_legs"] }, pieces: () => [["wreck_prow", -31, -22, 0.7, 1, 0], ["sunk_coach", -20.4, -15.6, 0.8], ["drowned_wheel", 3, -31, 0.15]] },
+  long_bet: { floor: [[0, 15, 7, 0.1], [0, 25, 5, 0.16], ...[-22, -10, 4, 18].map((x, i) => [x, -8 - i * 3, 9, 0])], pieces: () => [["sunk_coach", -9.4, -11.6, 0.7], ["sunk_coach", 16, -23, -1.1], ["wreck_prow", -20, -31, 0.5, 1, 1]] },
+  shell_of_faces: { floor: [[0, 0, 4, 0.2], [0, 9, 3, 0.2], [0, 17, 3, 0.2], [0, 26, 3, 0.2], [0, 34, 3.4, 0.2]], as: { carved_post: ["face_post"] }, pieces: () => [...both((s) => [["face_post", s * 4.6, 41, s * -0.3, 1.9, s < 0 ? 1 : 2]]), ["face_post", -7.4, 0.4, 1.4, 2.1, 0], ["face_post", 6.8, -4.2, -1.1, 2, 5]] },
+  salt_nave: { floor: [-24, -16, -8, 0, 8, 16, 24, 32].map((z) => [0, z, 3.6, 0.3]), as: { thorn_arch: ["salt_arch", 1, 40] }, pieces: () => [["salt_arch", 0, 20, 0, 1, 1], ["salt_arch", 0, 3, 0, 1, 2], ["salt_arch", 0, -14, 0, 1, 1], ["salt_arch", 0, -34, 0, 1, 2]] },
+  one_afternoon: { floor: [[0, 9, 7, 0.06], [0, 18, 4, 0.16], [0, 28, 4, 0.16]], pieces: () => [["root_plate", -26.4, 3.4, W5 + 0.75], ["drowned_wheel", 9, -21, 0.2], ["wreck_prow", -15, -23, 0.5, 1, 0]] },
+  string_town: { floor: [[0, 0, 7, 0.3], ...[-34, -26, -18, -10, 10, 18, 26, 34].map((x) => [x, 0, 3.2, 0.24]), ...[-28, -19, -10, 10, 19, 28].map((z) => [0, z, 3.2, 0.24])], gone: [[0, 0, 44, ["queue_rail"]]], pieces: () => [...[-25, -11, 11, 25].flatMap((x, i) => [["string_house", x, 11, N7, 1.35, i], ["string_house", x, -11.4, 0, 1.35, i + 1]])] },
+  upstairs: { floor: [[0, -4, 7, 0], [0, 10, 5, 0], [0, 22, 4, 0.1], [-14, 2, 6, 0], [14, 2, 6, 0]], as: { ruin_house: ["sunk_house", 1, 36], burnt_house: ["sunk_house", 1, 36] }, pieces: () => [["sunk_house", 24, 28, -0.6, 1, 0]] },
+  shelves: { floor: [...[-20, -12, -4, 4, 12, 20, 30].map((z) => [0, z, 3.4, 0.72]), ...[-16, 16].flatMap((x) => [-16, -8, 0, 8].map((z) => [x, z, 5.4, 0.2]))], as: { crates: ["open_shelf", 0.86, 30], cord_wood: ["open_shelf", 0.86, 30], barrels: ["open_shelf", 0.86, 30], chest_stack: ["open_shelf", 0.86, 30] }, pieces: () => [["great_bell", 27, 25, 0.5, 0.8]] },
+  above_the_wheel: { floor: [[0, 2, 8, 0.3], [-15, 4, 7, 0.1], [15, 4, 7, 0.1], [0, 15, 5, 0.2], [0, 27, 5, 0.2]], as: { crane: ["tread_crane"] }, pieces: () => [["sluice", -13, -22, 0.2], ["sluice", 13, -22.6, -0.2]] },
+  nineteen_hurdles: { floor: [[0, 24, 7, 0.1], ...[-24, -12, 0, 12, 24].flatMap((x) => [-7, 7].map((z) => [x, z, 4, 0]))], as: { door_wall: ["sluice"] }, pieces: () => [["sluice", -33, 1, E6], ["sluice", 33, 3, W5]] },
+  way_down: { floor: [[0, 0, 9, 0], [9, 0, 4, 0.06], [0, 20, 4, 0.1], [0, 32, 4, 0.1]], as: { carved_post: ["face_post"] }, pieces: () => [["stopped_whirl", 0, 0, 0.4, 1.12]] }
+  // The Bar has nothing: that is what it is known for.
+};
+
+// packages/shared/src/realm/wonders.ts
+var WONDERS = { ...DOWNS_WONDERS, ...FENS_WONDERS };
+var heartOf2 = (plan, h) => plan.book.draft.areas[h.area.slice(h.area.indexOf(":") + 1)]?.heart;
+function middleOf(h, name) {
+  const [r, b2] = HEARTS[name]?.spot ?? [0, 0], c2 = Math.cos(h.yaw), s = Math.sin(h.yaw), x = h.x - r * c2 - b2 * s, z = h.z + r * s - b2 * c2;
+  return { yaw: h.yaw, at: (right, before) => ({ x: x + right * c2 + before * s, z: z - right * s + before * c2 }) };
+}
+function wondersOf(plan) {
+  return plan.hearts.flatMap((h) => {
+    const name = heartOf2(plan, h), w = name && WONDERS[name];
+    if (!name || !w) return [];
+    const m = middleOf(h, name), rng2 = mulberry32(hashString(`${h.area} wonder`));
+    return [{ area: h.area, name, middle: m.at(0, 0), yaw: h.yaw, pieces: w.pieces(rng2).map(([kind2, right, before, turn2 = 0, s = 1, look], i) => ({ kind: kind2, ...m.at(right, before), yaw: h.yaw + turn2, s, seed: look === void 0 ? hashString(`${h.area} ${i}`) % 4096 : look + 60 })) }];
+  });
+}
+function dressed(list13, name, middle, yaw) {
+  const { as, gone: gone2 } = WONDERS[name], c2 = Math.cos(yaw), s = Math.sin(yaw), near4 = (o) => {
+    const x = o.x - middle.x, z = o.z - middle.z;
+    return { right: x * c2 - z * s, before: x * s + z * c2, d: Math.hypot(x, z) };
+  };
+  if (as) for (const o of list13) {
+    const to = as[o.kind];
+    if (to && near4(o).d < (to[2] ?? 60)) {
+      o.kind = to[0];
+      if (to[1] !== void 0) o.s = to[1];
+    }
+  }
+  return gone2 ? list13.filter((o) => {
+    const n2 = near4(o);
+    return !gone2.some(([x, z, r, kinds]) => kinds.includes(o.kind) && (n2.right - x) ** 2 + (n2.before - z) ** 2 < r * r);
+  }) : [...list13];
+}
+var asTheyWillStand = (plan) => wondersOf(plan).reduce((l, w) => dressed(l, w.name, w.middle, w.yaw), [...plan.structures]);
 var byCell = /* @__PURE__ */ new Map();
-var wonderPieces = (cx, cz) => byCell.get(cellKey(cx, cz)) ?? NONE4;
-var NONE4 = [];
+var wonderPieces = (cx, cz) => byCell.get(cellKey(cx, cz)) ?? NONE6;
+var NONE6 = [];
 var roomRound = (s) => {
   const f = sizeOf(s.kind, s.s);
   return Math.max(2.4, Math.hypot(f.hx, f.hz) + 0.8);
@@ -48676,8 +51879,8 @@ var areasOf = (p) => {
 function placeIn(plan, x, z) {
   let best = null, d = 1;
   for (const p of plan.places.values()) {
-    const far3 = farthest(p.outline);
-    if (Math.abs(x - p.outline.x) > far3 || Math.abs(z - p.outline.z) > far3) continue;
+    const far4 = farthest(p.outline);
+    if (Math.abs(x - p.outline.x) > far4 || Math.abs(z - p.outline.z) > far4) continue;
     const r = reachIn(p.outline, x, z);
     if (r < d) {
       d = r;
@@ -48719,21 +51922,28 @@ function kept(m, gx, gz, make2) {
   m.set(k, v);
   return v;
 }
+var townsFor = /* @__PURE__ */ new WeakMap();
+var towns = () => {
+  const key5 = landKey();
+  let all3 = townsFor.get(key5);
+  if (!all3) townsFor.set(key5, all3 = BOOKS.flatMap((b2) => planOf(b2.id)?.safe.filter((s) => s.town) ?? []));
+  return all3;
+};
 var BACK_M = 48;
 function whoAt(gx, gz) {
   return kept(moved, gx, gz, () => {
     const me = whoFell(gx, gz);
     if (!me || me.mild) return me;
-    const plan = planOf(me.region), need = standOff(me.who.who, me.level, me.roam);
-    if (toRoad(plan.lanes, me.x, me.z) >= need) return me;
+    const plan = planOf(me.region), need = standOff(me.who.who, me.level, me.roam), off = standOffTown(me.who.who, me.level, me.roam);
+    if (toRoad(plan.lanes, me.x, me.z) >= need && fromTowns(towns(), me.x, me.z) >= off) return me;
     const by4 = [];
     for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) if (i || k) {
       const o = whoFell(gx + i, gz + k);
       if (o) by4.push(o);
     }
     const q = furtherBack(me, BACK_M, (x, z) => {
-      if (toRoad(plan.lanes, x, z) < need || !dry(x, z) || contSlope(x, z, 3) > 0.6 || regionAt(x, z) !== me.region || placeIn(plan, x, z) !== me.area) return false;
-      if (by4.some((o) => Math.hypot(o.x - x, o.z - z) < (o.mild ? APART2 : ONE_FIGHT + 1.5)) || !roomFor(plan, x, z)) return false;
+      if (toRoad(plan.lanes, x, z) < need || fromTowns(towns(), x, z) < off || !dry(x, z) || contSlope(x, z, 3) > 0.6 || regionAt(x, z) !== me.region || placeIn(plan, x, z) !== me.area) return false;
+      if (by4.some((o) => Math.hypot(o.x - x, o.z - z) < (o.mild ? APART3 : ONE_FIGHT + 1.5)) || !roomFor(plan, x, z)) return false;
       const { cap, shut } = wayIn(plan, x, z);
       return !shut && me.level <= cap;
     });
@@ -48761,7 +51971,7 @@ function fell(gx, gz) {
   if (!roomFor(plan, p.x, p.z)) return null;
   const { cap, d: way, shut } = wayIn(plan, p.x, p.z);
   if (shut) return null;
-  const fit = packs.filter((k) => (!k.want || fits2(k.want, p.x, p.z) > 0.3) && (baseOf(k.who) <= cap || way >= NEAR_M + WIDE_M && askedFor(plan.book, area2?.row.id, k.who)));
+  const fit = packs.filter((k) => (!k.want || fits2(k.want, p.x, p.z) > 0.3) && (baseOf(k.who) <= cap || way >= NEAR_M + WIDE_M && askedFor2(plan.book, area2?.row.id, k.who)));
   let roll3 = luck2(gx, gz, 4) * fit.reduce((s, k) => s + k.share, 0);
   const who = fit.find((k) => (roll3 -= k.share) <= 0);
   if (!who) return null;
@@ -48769,7 +51979,7 @@ function fell(gx, gz) {
   const mild = way < OFF_ROAD_M || track < LANE_CALM_M || baseOf(who.who) > cap || luck2(gx, gz, 8) < (who.who.every(grazes) ? area2 ? 0.85 : 1 : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
   return { ...p, mild, who, level: Math.max(level2, ...who.who.map((e) => ENEMIES17[e]?.level ?? 0)), roam: who.roam ?? (area2 ? 4 : 7), area: area2, region: region4 };
 }
-var APART2 = 17;
+var APART3 = 17;
 var ONE_FIGHT = 24;
 function joins(me, plan, gx, gz) {
   if (me.mild) return false;
@@ -48794,13 +52004,13 @@ function wildIn(cx, cz) {
     for (let i = -4; i <= 4 && !crowded; i++) for (let k = -4; k <= 4 && !crowded; k++) {
       if (i === 0 && k === 0) continue;
       const o = whoAt(gx + i, gz + k);
-      crowded = o !== null && Math.hypot(o.x - me.x, o.z - me.z) < APART2 && luck2(gx + i, gz + k, 6) > mine;
+      crowded = o !== null && Math.hypot(o.x - me.x, o.z - me.z) < APART3 && luck2(gx + i, gz + k, 6) > mine;
     }
     if (crowded) continue;
-    const camp = 1e5 + hashString(`${gx} ${gz}`) % 1e9, turn2 = luck2(gx, gz, 7) * Math.PI * 2, plan = planOf(me.region), alone = joins(me, plan, gx, gz), who = alone ? [me.who.who[0]] : me.who.who, mild = me.mild || alone, n2 = who.length;
+    const camp2 = 1e5 + hashString(`${gx} ${gz}`) % 1e9, turn2 = luck2(gx, gz, 7) * Math.PI * 2, plan = planOf(me.region), alone = joins(me, plan, gx, gz), who = alone ? [me.who.who[0]] : me.who.who, mild = me.mild || alone, n2 = who.length;
     who.forEach((enemy3, i) => {
       const a = turn2 + i / n2 * Math.PI * 2, full = n2 === 1 ? 0 : 1.7 + n2 * 0.25, d = full > 0 && !dry(me.x + Math.sin(a) * full, me.z + Math.cos(a) * full) ? full * 0.35 : full;
-      out3.push({ enemy: enemy3, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null, ...mild ? { mild: true } : {} });
+      out3.push({ enemy: enemy3, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp: camp2, area: me.area?.row.id ?? null, ...mild ? { mild: true } : {} });
     });
   }
   return out3;
@@ -48901,7 +52111,7 @@ function remainsFor(rng2, biome2, road2) {
 
 // packages/shared/src/realm/filling.ts
 var SCENE_M2 = 85 * 85;
-var LEVEL4 = { house: 1.9, field: 1.7, scene: 2.6 };
+var LEVEL5 = { house: 1.9, field: 1.7, scene: 2.6 };
 var THIN = /* @__PURE__ */ new Set(["fence", "hedge", "low_wall", "iron_fence", "spike_wall", "thorn_wall", "barricade", "abbey_wall", "cliff", "rubble", "felled"]);
 var TRACK = 2.3;
 var j22 = (rng2) => (rng2() - 0.5) * 36;
@@ -48920,21 +52130,21 @@ function roomBook(first) {
   return { add, free: (x, z, r) => (boxes.get(key5(Math.floor(x / B), Math.floor(z / B))) ?? []).every((t3) => (t3.x - x) ** 2 + (t3.z - z) ** 2 > (t3.r + r) ** 2) };
 }
 var EDGE3 = { show_ring: "fence", hedge_maze: "hedge", star_fold: "wall", offerings: "wall", nine_stones: "wall", great_tor: "wall", three_mills: "hedge", great_gallows: "wall", potters_field: "wall", dry_quay: "wall", great_abbey: "wall", great_farm: "hedge", farm: "hedge", burnt_farm: "hedge", hedge_lane: "hedge", fields: "hedge", hamlet: "fence", mill: "wall", sheepfold: "wall", wall_run: "wall", tor: "wall", stone_row: "wall", burial: "wall", chapel_ruin: "wall", paupers: "wall", broch: "wall", cairns: "wall", beacon: "wall", clan_camp: "wall", diggings: "wall", grove: "hedge" };
-function fill(o) {
+function fill2(o) {
   const { region: region4, book, places, spawns: spawns2, steady, outOfTown } = o, homes2 = homesOf(region4);
   const grown2 = growPlaces(region4, [...places].map(([id, p]) => ({ id, outline: p.outline, hub: p.hub ? { r: p.hub.r } : null })));
   const room3 = roomBook([
     ...o.taken,
     // Finds were here first, those of the neighbours too, and so was everybody's round.
     ...FIND_LIST.filter((f) => f.kind !== "heart").map((f) => ({ x: f.x, z: f.z, r: 32 })),
-    ...spawns2.flatMap((s) => (s.route ? evenly(s.route, 3) : []).map((q) => ({ x: q.x, z: q.z, r: 1.8 })))
+    ...spawns2.flatMap((s) => (s.route ? evenly2(s.route, 3) : []).map((q) => ({ x: q.x, z: q.z, r: 1.8 })))
   ]);
   const groundOf2 = (l) => {
     let sum = 0;
     for (let i = 0; i < 48; i++) sum += edgeAt(l, i / 48 * Math.PI * 2) ** 2;
     return sum / 48 * Math.PI;
   };
-  const within6 = (l, rng2, deep2) => {
+  const within7 = (l, rng2, deep2) => {
     const a = rng2() * Math.PI * 2, d = Math.sqrt(rng2()) * deep2 * edgeAt(l, a);
     return { x: l.x + Math.sin(a) * d, z: l.z + Math.cos(a) * d };
   };
@@ -48942,7 +52152,7 @@ function fill(o) {
   const firm = (kind2, x, z, r) => {
     const thin = THIN.has(kind2);
     if (!steady(x, z) || contRoadDistance(x, z) < (thin ? 0.9 : Math.min(r, 3) * 0.7 + 0.9) || !room3.free(x, z, r * 0.8) || !outOfTown(x, z, 4 + r) || holdOn(x, z, 20)) return false;
-    return thin || r <= 2.6 || unevenness(x, z, r * 0.8) <= (kind2 === "field" ? LEVEL4.field : LEVEL4.house);
+    return thin || r <= 2.6 || unevenness(x, z, r * 0.8) <= (kind2 === "field" ? LEVEL5.field : LEVEL5.house);
   };
   const raise = (kind2, x, z, yaw, s, r, rng2) => {
     const thin = THIN.has(kind2), turn2 = Math.atan2(Math.sin(yaw), Math.cos(yaw));
@@ -48950,9 +52160,9 @@ function fill(o) {
     o.clearings.push({ x: cm(x), z: cm(z), r: r + 2 });
     room3.add({ x, z, r: thin ? 2 : r * 0.8 + 1.4 });
   };
-  const plant2 = (kind2, x, z, s, rng2, apart = 1.2) => {
+  const plant3 = (kind2, x, z, s, rng2, apart = 1.2) => {
     const r = growthDef(kind2).r * s;
-    if (bare.some((b2) => (b2.x - x) ** 2 + (b2.z - z) ** 2 < b2.r * b2.r)) return false;
+    if (bare2.some((b2) => (b2.x - x) ** 2 + (b2.z - z) ** 2 < b2.r * b2.r)) return false;
     if (!dry(x, z) || !steady(x, z) || contRoadDistance(x, z) < r + 1.6 || !room3.free(x, z, r + apart) || !outOfTown(x, z, 3) || holdOn(x, z, 16)) return false;
     o.planted.push({ kind: kind2, x: cm(x), z: cm(z), s: hundredth(s), seed: Math.floor(rng2() * 4096) });
     room3.add({ x, z, r: r + 0.6 });
@@ -48964,7 +52174,7 @@ function fill(o) {
   const roadsIn = (good3) => [...contRoads(), ...o.lanes.map((points2) => ({ points: points2 }))].flatMap((r) => {
     const runs = [];
     let run = [];
-    for (const q of evenly(r.points, 4)) {
+    for (const q of evenly2(r.points, 4)) {
       if (good3(q.x, q.z) && outOfTown(q.x, q.z, 10)) run.push({ x: q.x, z: q.z });
       else {
         if (run.length > 12) runs.push(run);
@@ -48974,16 +52184,16 @@ function fill(o) {
     if (run.length > 12) runs.push(run);
     return runs;
   });
-  const bare = [];
+  const { bare: bare2 } = o;
   for (const [name, a] of Object.entries(book.draft.areas)) {
     const at4 = a.figure && places.get(`${region4}:${name}`)?.outline;
     if (!at4) continue;
     for (const q of openGround(a.figure, at4)) {
       if (q.own) room3.add({ x: q.x, z: q.z, r: 12 });
-      bare.push(q);
+      bare2.push(q);
       o.clearings.push({ x: cm(q.x), z: cm(q.z), r: q.r });
     }
-    for (const s of strokesAt(a.figure, at4)) for (const q of evenly(s, 1.6)) o.worn.push({ x: cm(q.x), z: cm(q.z), r: 1.2 });
+    for (const s of strokesAt(a.figure, at4)) for (const q of evenly2(s, 1.6)) o.worn.push({ x: cm(q.x), z: cm(q.z), r: 1.2 });
   }
   const lay2 = (id, name, no, roads, others, somewhere, area2) => {
     const rng2 = mulberry32(hashString(`${id} ${name} ${no}`)), g2 = name in HEARTS ? HEARTS[name] : GROUNDS[name], pieces = g2.pieces(rng2, homes2), weight = pieces.map(([k, , , , s = 1]) => {
@@ -48995,10 +52205,10 @@ function fill(o) {
     for (let i = 0; i < 220 && score < 1.3; i++) {
       let at5, mid;
       if (onRoad) {
-        const run = roads[Math.floor(rng2() * roads.length)], from2 = Math.floor(rng2() * run.length), flip = rng2() < 0.5 ? 1 : -1;
-        mid = run[from2];
+        const run = roads[Math.floor(rng2() * roads.length)], from3 = Math.floor(rng2() * run.length), flip = rng2() < 0.5 ? 1 : -1;
+        mid = run[from3];
         at5 = (right, before) => {
-          const u = from2 + right * flip / 4, k = Math.max(0, Math.min(run.length - 2, Math.floor(u))), p = run[k], q = run[k + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, tx = (q.x - p.x) / l * flip, tz = (q.z - p.z) / l * flip, w = (u - k) * l * flip;
+          const u = from3 + right * flip / 4, k = Math.max(0, Math.min(run.length - 2, Math.floor(u))), p = run[k], q = run[k + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, tx = (q.x - p.x) / l * flip, tz = (q.z - p.z) / l * flip, w = (u - k) * l * flip;
           return { x: p.x + tx * w - tz * before, z: p.z + tz * w + tx * before, yaw: Math.atan2(-tz, tx) };
         };
       } else {
@@ -49042,13 +52252,14 @@ function fill(o) {
       room3.add({ x: p.x, z: p.z, r: 1.6 });
       o.clearings.push({ x: cm(p.x), z: cm(p.z), r: 3 });
     }
-    if (!onRoad) for (const [x, z, r] of g2.worn ?? []) {
+    for (const [x, z, r] of g2.worn ?? []) {
+      if (onRoad && Math.abs(z) < 5) continue;
       const p = at4(x, z);
       if (dry(p.x, p.z)) tread2(p.x, p.z, r);
     }
     for (const [kind2, x, z, s] of g2.trees?.(rng2) ?? []) {
       const p = at4(x, z);
-      plant2(kind2, p.x, p.z, s, rng2, 0.5);
+      plant3(kind2, p.x, p.z, s, rng2, 0.5);
     }
     const packs = area2 ? places.get(area2).row.packs : [], luck3 = packs.reduce((n2, k) => n2 + k.share, 0);
     for (const [right, before] of g2.crew ?? []) {
@@ -49071,6 +52282,7 @@ function fill(o) {
       });
       const bad = way.filter((q, i) => !dry(q.x, q.z) || holdOn(q.x, q.z, 12) !== null || !steady(q.x, q.z) || i > 5 && i < n2 - 5 && !room3.free(q.x, q.z, 0.5)).length;
       if (bad > n2 * 0.14) continue;
+      o.ways.push(way);
       for (const q of way) if (dry(q.x, q.z) && contRoadDistance(q.x, q.z) > 0.5) {
         tread2(q.x + (rng2() - 0.5) * 0.8, q.z + (rng2() - 0.5) * 0.8, TRACK + rng2() * 0.5);
         o.clearings.push({ x: cm(q.x), z: cm(q.z), r: TRACK + 0.8 });
@@ -49091,27 +52303,27 @@ function fill(o) {
       for (const q of way) room3.add({ ...q, r: TRACK + 0.3 });
       if (tree2) for (let k = 2; k < n2 - 1; k += 3) {
         const p = way[k], q = way[k + 1], m = Math.hypot(q.x - p.x, q.z - p.z) || 1, off = (k % 2 ? 1 : -1) * (TRACK + 3.4 + rng2());
-        plant2(tree2, p.x - (q.z - p.z) / m * off, p.z + (q.x - p.x) / m * off, 0.85 + rng2() * 0.35, rng2, 0.3);
+        plant3(tree2, p.x - (q.z - p.z) / m * off, p.z + (q.x - p.x) / m * off, 0.85 + rng2() * 0.35, rng2, 0.3);
       }
       return true;
     }
     return false;
   };
-  const join = (id, all3, roads, far3, tree2) => {
+  const join = (id, all3, roads, far4, tree2) => {
     const rng2 = mulberry32(hashString(`${id} tracks`)), way = roads.flat(), tried = /* @__PURE__ */ new Set();
     if (!way.length && all3.length && !all3.some((g2) => g2.done)) all3[0].done = true;
     for (let round10 = 0; round10 < all3.length * 3; round10++) {
       let best = null;
       for (const g3 of all3) if (!g3.done) for (const a2 of g3.gates) {
         const see4 = (b3, to, d = Math.hypot(b3.x - a2.x, b3.z - a2.z)) => {
-          if (d < (best?.d ?? far3) && !tried.has(`${a2.x} ${a2.z} ${b3.x} ${b3.z}`)) best = { g: g3, a: a2, b: b3, to, d };
+          if (d < (best?.d ?? far4) && !tried.has(`${a2.x} ${a2.z} ${b3.x} ${b3.z}`)) best = { g: g3, a: a2, b: b3, to, d };
         };
         for (const b3 of way) see4(b3, null);
         for (const to of all3) if (to.done && to !== g3) for (const b3 of to.gates) see4(b3, to);
       }
       if (!best) {
         const next = all3.find((g3) => !g3.done);
-        if (!next || far3 < 400) break;
+        if (!next || far4 < 400) break;
         next.done = true;
         continue;
       }
@@ -49123,20 +52335,20 @@ function fill(o) {
   };
   for (const [id, p] of places) {
     if (p.hub) continue;
-    const wide2 = grown2.get(id), inside2 = (x, z) => reachIn(wide2, x, z) < 1, roads = roadsIn(inside2), wishes = wished(book.draft.areas[id.slice(region4.length + 1)]?.grounds ?? []);
+    const wide2 = grown2.get(id), inside3 = (x, z) => reachIn(wide2, x, z) < 1, roads = roadsIn(inside3), wishes = wished(book.draft.areas[id.slice(region4.length + 1)]?.grounds ?? []);
     const laid2 = [], others = [], draft = book.draft.areas[id.slice(region4.length + 1)];
     if (draft?.heart) {
       const g2 = lay2(id, draft.heart, 0, roads, others, draft.figure ? (rng2) => {
         const b2 = beforeFigure(draft.figure, p.outline, 185 + rng2() * 40);
         return { x: b2.x + j22(rng2), z: b2.z + j22(rng2) };
-      } : (rng2) => within6(heartOf(wide2), rng2, 0.62), id);
+      } : (rng2) => within7(heartOf(wide2), rng2, 0.62), id);
       if (g2) {
         laid2.push(g2);
         others.push(g2);
       } else o.complain(`${id}: no room for its heart, ${draft.heart}`);
     }
     wishes.forEach((name, i) => {
-      const g2 = lay2(id, name, wishes.slice(0, i).filter((w) => w === name).length, roads, others, (rng2) => within6(wide2, rng2, 0.88), id);
+      const g2 = lay2(id, name, wishes.slice(0, i).filter((w) => w === name).length, roads, others, (rng2) => within7(wide2, rng2, 0.88), id);
       if (g2) {
         laid2.push(g2);
         others.push(g2);
@@ -49147,17 +52359,17 @@ function fill(o) {
     for (const [kind2, n2, want] of draft?.growth?.about ?? []) {
       const rng2 = mulberry32(hashString(`${id} trees ${kind2}`));
       for (let left = n2, tries2 = 0; left > 0 && tries2 < n2 * 6; tries2++) {
-        const at4 = within6(wide2, rng2, 0.94);
+        const at4 = within7(wide2, rng2, 0.94);
         if (want && fits2(want, at4.x, at4.z) < 0.35) continue;
         for (let k = 3 + Math.floor(rng2() * 4); k > 0 && left > 0; k--) {
           const a = rng2() * Math.PI * 2, d = Math.sqrt(rng2()) * 13;
-          if (plant2(kind2, at4.x + Math.sin(a) * d, at4.z + Math.cos(a) * d, 0.8 + rng2() * 0.45, rng2, 2)) left--;
+          if (plant3(kind2, at4.x + Math.sin(a) * d, at4.z + Math.cos(a) * d, 0.8 + rng2() * 0.45, rng2, 2)) left--;
         }
       }
     }
     const camps = book.camps.reduce((n2, c2) => n2 + (c2.area === id ? c2.n ?? 1 : 0), 0), more = Math.min(40, Math.round(groundOf2(wide2) / SCENE_M2)) - camps - laid2.length * 2;
     for (let i = 0; i < more; i++) {
-      const rng2 = mulberry32(hashString(`${id} scene ${i}`)), at4 = about(wide2, rng2, 12, rng2() < 0.45 ? [2.5, 11] : [6, Infinity], []) ?? about(wide2, rng2, 13, [6, Infinity], []);
+      const rng2 = mulberry32(hashString(`${id} scene ${i}`)), at4 = about2(wide2, rng2, 12, rng2() < 0.45 ? [2.5, 11] : [6, Infinity], []) ?? about2(wide2, rng2, 13, [6, Infinity], []);
       if (!at4) continue;
       const pieces = remainsFor(rng2, biomeAt(at4.x, at4.z), contRoadDistance(at4.x, at4.z) < 12).pieces(rng2), keep = Math.max(10, roomOf2(pieces));
       o.build(pieces, at4, rng2, keep);
@@ -49167,24 +52379,29 @@ function fill(o) {
   for (const [id, p] of places) {
     const { hub } = p, h = book.draft.hubs[id.slice(region4.length + 1)];
     if (!hub || !h || h.kind === "camp") continue;
-    const beds = homes2.yard.includes("garden"), wish = wished(h.kind === "village" ? ["ricks", ...beds ? ["allotments"] : [], "latecomers"] : ["pens*2", ...beds ? ["allotments*3"] : [], "carters*2", "ricks*2", "latecomers*3"]);
+    const t3 = townOf(hub), beds = !t3 && homes2.yard.includes("garden"), wish = wished(h.kind === "village" ? ["ricks", ...beds ? ["allotments"] : [], "latecomers"] : ["pens*2", ...beds ? ["allotments*3"] : [], "carters*2", "ricks*2", "latecomers*3"]);
     const own3 = roomBook([...hub.structures.map((s) => {
       const f = sizeOf(s.kind, s.s);
       return { x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 0.8 };
-    }), ...hub.gates.map((g2) => ({ x: g2.x, z: g2.z, r: 11 })), ...o.people.filter((q) => Math.hypot(q.x - hub.square.x, q.z - hub.square.z) < hub.r + 40).map((q) => ({ x: q.x, z: q.z, r: 3.5 })), { ...hub.wake, r: 5 }, { ...hub.stone, r: 5 }, ...o.taken.filter((t3) => t3.r < 24 && Math.hypot(t3.x - hub.square.x, t3.z - hub.square.z) < hub.r + 60)]);
+    }), ...hub.gates.map((g2) => ({ x: g2.x, z: g2.z, r: 11 })), ...o.people.filter((q) => Math.hypot(q.x - hub.square.x, q.z - hub.square.z) < hub.r + 40).map((q) => ({ x: q.x, z: q.z, r: 3.5 })), { ...hub.wake, r: 5 }, { ...hub.stone, r: 5 }, ...o.taken.filter((t4) => t4.r < 24 && Math.hypot(t4.x - hub.square.x, t4.z - hub.square.z) < hub.r + 60)]);
     const walls = hub.structures.filter((s) => /palisade|wall|fence|gate|tower/.test(s.kind)), wallAt = (a) => walls.reduce((m, s) => {
       const dx = s.x - hub.square.x, dz = s.z - hub.square.z, d = Math.atan2(dx, dz) - a;
       return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.3 ? Math.max(m, Math.hypot(dx, dz)) : m;
     }, hub.r * 0.55);
+    const neighbours = [...places.values()].flatMap((q) => {
+      const o2 = q.hub && townOf(q.hub);
+      return o2 && Math.hypot(o2.x - hub.square.x, o2.z - hub.square.z) < 420 ? [o2] : [];
+    });
+    const common = (x, z, r) => !t3 || neighbours.every((t4) => t4.plots.every((q) => toRim(q.quad, { x, z }) > r * 0.8 + 1.4) && t4.strips.every((q) => q.points.every((c2) => Math.hypot(c2.x - x, c2.z - z) > q.half + r * 0.8 + 1)) && t4.streets.every((q) => q.line.near({ x, z }).d > q.half + q.more + r * 0.8 + 0.8));
     wish.forEach((name, i) => {
       const no = wish.slice(0, i).filter((w) => w === name).length, rng2 = mulberry32(hashString(`${id} before the walls ${name} ${no}`)), pieces = GROUNDS[name].pieces(rng2, homes2);
-      for (let t3 = 0; t3 < 60; t3++) {
-        const a = rng2() * Math.PI * 2, w = wallAt(a), d = w + 9 + rng2() * Math.max(5, Math.min(18, hub.r + 6 - w)), x = hub.square.x + Math.sin(a) * d, z = hub.square.z + Math.cos(a) * d, yaw = a + (rng2() - 0.5) * 0.5, c2 = Math.cos(yaw), n2 = Math.sin(yaw);
+      for (let k = 0; k < (t3 ? 160 : 60); k++) {
+        const a = rng2() * Math.PI * 2, w = wallAt(a), d = w + 9 + rng2() * (t3 ? 34 : Math.max(5, Math.min(18, hub.r + 6 - w))), x = hub.square.x + Math.sin(a) * d, z = hub.square.z + Math.cos(a) * d, yaw = a + (rng2() - 0.5) * 0.5, c2 = Math.cos(yaw), n2 = Math.sin(yaw);
         const set = pieces.map(([kind2, dx, dz, turn2 = 0, s = 1]) => {
           const f = sizeOf(kind2, s);
           return { kind: kind2, x: x + dx * c2 + dz * n2, z: z - dx * n2 + dz * c2, yaw: yaw + turn2, s, r: Math.hypot(f.hx, f.hz) };
         });
-        if (!set.every((q) => steady(q.x, q.z) && contRoadDistance(q.x, q.z) > 1.8 && own3.free(q.x, q.z, q.r * 0.75) && !holdOn(q.x, q.z, 12)) || unevenness(x, z, 9) > 2.6) continue;
+        if (!set.every((q) => steady(q.x, q.z) && contRoadDistance(q.x, q.z) > 1.8 && own3.free(q.x, q.z, q.r * 0.75) && common(q.x, q.z, q.r) && !holdOn(q.x, q.z, 12)) || unevenness(x, z, 9) > 2.6) continue;
         for (const q of set) {
           raise(q.kind, q.x, q.z, q.yaw, q.s, q.r, rng2);
           own3.add({ x: q.x, z: q.z, r: q.r * 0.8 + 1.8 });
@@ -49194,10 +52411,10 @@ function fill(o) {
       }
     });
   }
-  const outside3 = (x, z, far3) => {
+  const outside3 = (x, z, far4) => {
     for (const [id, p] of places) {
       const l = grown2.get(id) ?? p.outline;
-      if (Math.hypot(l.x - x, l.z - z) < l.r * 2.2 && reachIn(l, x, z) < 1 + far3 / l.r) return false;
+      if (Math.hypot(l.x - x, l.z - z) < l.r * 2.2 && reachIn(l, x, z) < 1 + far4 / l.r) return false;
     }
     return true;
   };
@@ -49230,7 +52447,7 @@ function fill(o) {
     const roads = roadsIn((x, z) => regionAt(x, z) === region4 && outside3(x, z, 30)), way = roads.flat(), laid2 = [], others = [];
     const somewhere = (rng2) => {
       for (let i = 0; i < 40; i++) {
-        const from2 = rng2() < 0.68 && way.length ? way[Math.floor(rng2() * way.length)] : points[Math.floor(rng2() * points.length)], a = rng2() * Math.PI * 2, d = 30 + rng2() * 80, x = from2.x + Math.sin(a) * d, z = from2.z + Math.cos(a) * d;
+        const from3 = rng2() < 0.68 && way.length ? way[Math.floor(rng2() * way.length)] : points[Math.floor(rng2() * points.length)], a = rng2() * Math.PI * 2, d = 30 + rng2() * 80, x = from3.x + Math.sin(a) * d, z = from3.z + Math.cos(a) * d;
         if (outside3(x, z, 55)) return { x, z };
       }
       return { x: Infinity, z: Infinity };
@@ -49245,11 +52462,11 @@ function fill(o) {
     if (laid2.length < wild.length * 0.5) o.complain(`open country: room for ${laid2.length} of ${wild.length} grounds`);
     join(`${region4} wild`, laid2, roads, 190);
   }
-  function about(l, rng2, r, [near4, far3], wish) {
+  function about2(l, rng2, r, [near4, far4], wish) {
     let best = null, score = 0;
     for (let i = 0; i < 260; i++) {
-      const { x, z } = within6(l, rng2, 0.95), road2 = contRoadDistance(x, z);
-      if (road2 < near4 || road2 > far3 || !steady(x, z) || !room3.free(x, z, r) || !outOfTown(x, z, 5) || holdOn(x, z, 22) || unevenness(x, z, r * 0.8) > LEVEL4.scene) continue;
+      const { x, z } = within7(l, rng2, 0.95), road2 = contRoadDistance(x, z);
+      if (road2 < near4 || road2 > far4 || !steady(x, z) || !room3.free(x, z, r) || !outOfTown(x, z, 5) || holdOn(x, z, 22) || unevenness(x, z, r * 0.8) > LEVEL5.scene) continue;
       const s = wish.length === 0 ? 1 : wish.reduce((sum, w, k) => sum + fits2(w, x, z) / (k + 1), 0) + 0.01;
       if (s > score) {
         score = s;
@@ -49265,7 +52482,7 @@ function fill(o) {
     const id = `${region4}:${d.area}`, wide2 = grown2.get(id), heart = places.get(id);
     if (!wide2 || !heart || heart.hub) continue;
     for (let i = 0, more = Math.round(n2 * (groundOf2(wide2) / groundOf2(heart.outline) - 1) * 0.7); i < more; i++) {
-      const rng2 = mulberry32(hashString(`${t3.id} more ${i}`)), at4 = about(wide2, rng2, Math.max(3, (d.apart ?? 14) / 2), [wish.includes("road") ? 1 : 3, Infinity], wish);
+      const rng2 = mulberry32(hashString(`${t3.id} more ${i}`)), at4 = about2(wide2, rng2, Math.max(3, (d.apart ?? 14) / 2), [wish.includes("road") ? 1 : 3, Infinity], wish);
       if (at4) {
         o.put(t3.id, at4, rng2);
         room3.add({ ...at4, r: 2.4 });
@@ -49273,553 +52490,6 @@ function fill(o) {
     }
   }
   for (const [id, p] of places) if (!p.hub) places.set(id, { ...p, outline: grown2.get(id) });
-}
-
-// packages/shared/src/realm/plan.ts
-var plans = /* @__PURE__ */ new Map();
-var plannedFor = null;
-function planOf(region4) {
-  if (plannedFor !== landKey()) {
-    plans = /* @__PURE__ */ new Map();
-    plannedFor = landKey();
-  }
-  const known3 = plans.get(region4);
-  if (known3) return known3;
-  const book = bookOf(region4);
-  if (!book) return null;
-  const plan = broughtPlan(book) ?? freshPlan(book);
-  plans.set(region4, plan);
-  return plan;
-}
-var freshPlan = (book) => unpackPlan(JSON.parse(written(packPlan(settle2(book)))), book);
-var PEACE3 = 21;
-var LEVEL5 = 2.6;
-function createLocator(book, complain) {
-  const places = /* @__PURE__ */ new Map(), busy = /* @__PURE__ */ new Set(), { id, draft } = book;
-  const here = (x, z) => dry(x, z) && regionAt(x, z) === id && contSlope(x, z, 3) < 0.5;
-  const named2 = (name) => {
-    const known3 = places.get(name);
-    if (known3) return known3;
-    const own3 = draft.hubs[name]?.at ?? draft.areas[name]?.at, s = own3 ? void 0 : siteNamed(id, name);
-    if (s) return s;
-    if (busy.has(name)) {
-      const same = siteNamed(id, name);
-      if (same) return same;
-    }
-    if (!own3 || busy.has(name)) {
-      complain(own3 ? `"${name}" lies by itself: its place leads back to it` : `nobody knows a place called "${name}"`);
-      return surveyOf(id)?.middle ?? { x: 0, z: 0 };
-    }
-    busy.add(name);
-    const spot2 = find3(own3);
-    busy.delete(name);
-    places.set(name, spot2);
-    return spot2;
-  };
-  const find3 = (at4, ok = here, within6 = at4.within ?? 120) => {
-    const from2 = named2(at4.by);
-    let { x, z } = from2;
-    if (at4.dir) {
-      x += Math.sin(COMPASS[at4.dir]) * (at4.dist ?? 0);
-      z += Math.cos(COMPASS[at4.dir]) * (at4.dist ?? 0);
-    }
-    if (at4.toward) {
-      const to = named2(at4.toward), dx = to.x - from2.x, dz = to.z - from2.z, l = Math.hypot(dx, dz) || 1, k = at4.dist !== void 0 && at4.share === void 0 ? at4.dist / l : at4.share ?? 0.5, off = at4.aside ?? 0;
-      x += dx * k - dz / l * off;
-      z += dz * k + dx / l * off;
-    }
-    const wish = wants(at4.want), wet2 = wish.includes("shallows"), good3 = wet2 ? (px, pz) => regionAt(px, pz) === id && fits2("shallows", px, pz) > 0 : ok;
-    if (wish.length === 0 && good3(x, z)) return { x, z };
-    const spot2 = seek({ x, z }, Math.max(within6, wish.length ? 40 : 60), wish, good3) ?? seek({ x, z }, within6 + 260, wish, good3);
-    if (!spot2) complain(`no fit ground near "${at4.by}"${at4.dir ? ` (${at4.dist} m ${at4.dir})` : ""}${wish.length ? ` that is ${wish.join(" and ")}` : ""}`);
-    return spot2 ?? { x, z };
-  };
-  const itself = (name) => {
-    const at4 = draft.hubs[name]?.at;
-    return at4 !== void 0 && at4.by === name && !at4.dir && !at4.toward;
-  };
-  return { site: (name) => !itself(name) && (draft.hubs[name] || draft.areas[name]) ? void 0 : siteNamed(id, name), find: find3 };
-}
-function settle2(book) {
-  const { id: region4, draft } = book, complaints = [], complain = (t3) => {
-    complaints.push(t3);
-  }, find3 = createLocator(book, complain);
-  const structures = [], clearings = [], worn = [], planted3 = [], hearts = [], spawns2 = [], people = /* @__PURE__ */ new Map(), things = [], wakes = [], sites = [], stones = {}, safe = [], guards = [], villagers = [], chests = [];
-  const places = /* @__PURE__ */ new Map();
-  const taken2 = [];
-  const clear2 = (x, z, r, keep = r) => {
-    clearings.push({ x, z, r });
-    taken2.push({ x, z, r: keep });
-  };
-  const roomy = (x, z, r) => taken2.every((t3) => (t3.x - x) ** 2 + (t3.z - z) ** 2 > (t3.r + r) ** 2);
-  const place = (name) => places.get(name.includes(":") ? name : `${region4}:${name}`);
-  for (const [name, h] of Object.entries(draft.hubs)) {
-    const id = `${region4}:${name}`, spot2 = find3.find(h.at), site2 = find3.site(h.at.by), exact = site2 && Math.hypot(site2.x - spot2.x, site2.z - spot2.z) < 1 ? site2 : { id, kind: "camp", region: region4, ...spot2, yaw: hashString(id) % 628 / 100, r: HUB_R[h.kind] }, plan = layOutHub(id, h, exact);
-    places.set(id, { row: book.places[id], outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
-    structures.push(...plan.structures);
-    guards.push(...plan.guards);
-    villagers.push(...plan.villagers);
-    const milestone = exact.id === id ? sitesOf(region4).find((s) => s.kind === "waystone" && !stones[s.id] && Math.hypot(s.x - plan.square.x, s.z - plan.square.z) < 60) : void 0;
-    if (exact.id === id && !milestone) sites.push({ id, kind: h.kind === "camp" ? "camp" : "village", region: region4, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
-    stones[milestone?.id ?? exact.id] = plan.stone;
-    if (plan.chest) chests.push(plan.chest);
-    wakes.push(plan.wake);
-    safe.push({ ...plan.square, r: plan.r + 7, town: true });
-    clear2(plan.square.x, plan.square.z, h.kind === "town" || h.kind === "city" ? plan.r + 3 : 14, plan.r + 12);
-    for (const s of plan.structures) {
-      const f = sizeOf(s.kind, s.s);
-      clearings.push({ x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 2 });
-    }
-    if (plan.doors.size === 0) complain(`hub "${name}": nothing could be built there`);
-    for (const want of new Set(h.build)) {
-      const [kind2, n2 = "1"] = want.split("*"), have = plan.structures.filter((s) => s.kind === kind2).length;
-      if (have < Number(n2)) complain(`hub "${name}": room for ${have} of ${n2} ${kind2}`);
-    }
-  }
-  for (const [name, a] of Object.entries(draft.areas)) {
-    const id = `${region4}:${name}`;
-    places.set(id, { row: book.places[id], outline: outlineOf(id, find3.find(a.at), a.r, a), hub: null });
-  }
-  const entry = entryOf(book, (name) => places.get(`${region4}:${name}`)?.hub?.square, complain);
-  const spans = [], lanes = (draft.lanes ?? []).flatMap(({ from: from2, to }) => {
-    const out3 = (name, far3) => {
-      const h = places.get(`${region4}:${name}`)?.hub;
-      if (!h) return [];
-      const l = h.gates.map((g2) => ({ x: g2.x + Math.sin(g2.yaw) * 4, z: g2.z + Math.cos(g2.yaw) * 4 }));
-      if (l.length) return l;
-      const d = Math.hypot(far3.x - h.square.x, far3.z - h.square.z) || 1;
-      return [{ x: h.square.x + (far3.x - h.square.x) / d * h.r, z: h.square.z + (far3.z - h.square.z) / d * h.r }];
-    };
-    const a = places.get(`${region4}:${from2}`)?.hub?.square, ends = to === "road" && a ? roadEnds(a, 900) : [], b2 = ends[0] ?? places.get(`${region4}:${to}`)?.hub?.square, free = (x, z) => regionAt(x, z) === region4 && safe.every((s) => !s.town || Math.hypot(s.x - x, s.z - z) > s.r + 1);
-    const best = a && b2 ? out3(from2, b2).flatMap((p) => (ends.length ? ends : out3(to, a)).flatMap((q) => {
-      const l = laneBetween(p, q, free), w = l && bridged(l);
-      return w ? [w] : [];
-    })).sort((p, q) => p.lane.length + p.spans.length * 25 - q.lane.length - q.spans.length * 25)[0] : void 0;
-    if (!best) {
-      complain(`lanes: no way on foot from "${from2}" to "${to}"`);
-      return [];
-    }
-    spans.push(...best.spans);
-    for (const q of evenly(best.lane, 3)) {
-      worn.push({ x: q.x, z: q.z, r: 2.1 });
-      taken2.push({ x: q.x, z: q.z, r: 3 });
-      clearings.push({ x: q.x, z: q.z, r: 3 });
-    }
-    return [best.lane];
-  });
-  for (const o of sitesOf(region4)) {
-    const r = { founding: o.r + 6, waystone: 7, bridge: o.r + 4, dungeon: 14, gate: 12 }[o.kind];
-    if (r && roomy(o.x, o.z, 0)) taken2.push({ x: o.x, z: o.z, r });
-  }
-  const steady = (x, z) => dry(x, z) && regionAt(x, z) === region4 && contSlope(x, z, 3) < 0.55;
-  const outOfTown = (x, z, far3) => safe.every((s) => Math.hypot(s.x - x, s.z - z) > s.r + far3);
-  const somewhere = (area2, rng2, room3, o) => {
-    const { outline } = place(area2), wish = o.want ?? [], wet2 = wish.includes("shallows");
-    let best = null, score = 0;
-    for (let i = 0, most3 = wet2 ? 2400 : 420; i < most3; i++) {
-      const a = rng2() * Math.PI * 2, d = Math.sqrt(rng2()) * (o.deep ?? 0.92) * edgeAt(outline, a), x = outline.x + Math.sin(a) * d, z = outline.z + Math.cos(a) * d;
-      if (wet2 ? regionAt(x, z) !== region4 || fits2("shallows", x, z) === 0 : !steady(x, z)) continue;
-      if (contRoadDistance(x, z) < (o.road ?? 6) || !roomy(x, z, room3) || o.peace && !outOfTown(x, z, 14) || o.flat && unevenness(x, z, room3 * 0.8) > LEVEL5) continue;
-      const s = wish.length === 0 ? 1 : wish.reduce((sum, w, k) => sum + fits2(w, x, z) / (k + 1), 0) + 0.01;
-      if (s > score) {
-        score = s;
-        best = { x, z };
-      }
-      if (score >= 1 || i > 200 && best) break;
-    }
-    return best;
-  };
-  const build = (look, at4, rng2, keep = 0) => {
-    const yaw = rng2() * Math.PI * 2, pieces = piecesOf2(look, rng2), c2 = Math.cos(yaw), s = Math.sin(yaw);
-    for (const [kind2, dx, dz, turn2 = 0, size = 1] of pieces) {
-      const x = at4.x + dx * c2 + dz * s, z = at4.z - dx * s + dz * c2, f = sizeOf(kind2, size), r = Math.hypot(f.hx, f.hz);
-      if (!dry(x, z) || contRoadDistance(x, z) < r * 0.7) continue;
-      structures.push({ kind: kind2, x, z, yaw: yaw + turn2, s: size, seed: Math.floor(rng2() * 1e9) });
-      clearings.push({ x, z, r: r + 1.8 });
-    }
-    clear2(at4.x, at4.z, pieces.length ? Math.min(12, roomOf2(pieces)) : 3, Math.max(keep, roomOf2(pieces)));
-  };
-  const freeOfWalls = (x, z, r = 0.8) => {
-    for (const s of Object.values(stones)) if (Math.hypot(s.x - x, s.z - z) < 1.6 + r) return false;
-    for (const s of structures) {
-      if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue;
-      const f = sizeOf(s.kind, s.s);
-      if (Math.hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false;
-    }
-    return true;
-  };
-  const beside2 = (at4, rng2, from2, to, ok = steady) => {
-    for (let i = 0; i < 60; i++) {
-      const a = rng2() * Math.PI * 2, d = from2 + rng2() * (to - from2), x = at4.x + Math.sin(a) * d, z = at4.z + Math.cos(a) * d;
-      if (ok(x, z) && freeOfWalls(x, z)) return { x, z };
-    }
-    return at4;
-  };
-  const crowd = /* @__PURE__ */ new Map();
-  for (const [name, d] of Object.entries(draft.people)) {
-    const id = `${region4}:${name}`, rng2 = mulberry32(hashString(id)), home = places.get(`${region4}:${d.at}`);
-    if (!home) {
-      complain(`${name} lives in "${d.at}", which is nowhere`);
-      continue;
-    }
-    if (home.hub) {
-      const { hub } = home, key5 = `${d.at}/${d.by ?? "square"}`, n2 = crowd.get(key5) ?? 0;
-      crowd.set(key5, n2 + 1);
-      const door = d.by && d.by !== "square" && d.by !== "gate" ? hub.doors.get(d.by) : void 0;
-      if (d.by && d.by !== "square" && d.by !== "gate" && !door) complain(`${name} stands at "${d.by}" in ${d.at}, which was not built`);
-      const free = (x, z) => dry(x, z) && freeOfWalls(x, z, 0.35) && [...people.values()].every((p) => Math.hypot(p.x - x, p.z - z) > 3.6);
-      let at5 = null;
-      if (d.board && door) {
-        const near4 = structures.findIndex((s) => s.kind === "notice_board" && Math.hypot(s.x - door.x, s.z - door.z) < 4);
-        if (near4 >= 0) {
-          const [s] = structures.splice(near4, 1);
-          at5 = { x: s.x, z: s.z, yaw: s.yaw };
-        }
-      }
-      if (door && !at5) for (const off of [1.7, -1.7, 3.6, -3.6, 0, 5.2, -5.2]) {
-        for (const out3 of [0, 1.2, 2.4]) {
-          const x = door.x + Math.cos(door.yaw) * off + Math.sin(door.yaw) * out3, z = door.z - Math.sin(door.yaw) * off + Math.cos(door.yaw) * out3;
-          if (free(x, z)) {
-            at5 = { x, z, yaw: door.yaw + (rng2() - 0.5) * 0.5 };
-            break;
-          }
-        }
-        if (at5) break;
-      }
-      const gate3 = hub.gates[n2 % Math.max(1, hub.gates.length)], about = d.by === "gate" && gate3 ? { x: gate3.x - Math.sin(gate3.yaw) * 7, z: gate3.z - Math.cos(gate3.yaw) * 7 } : door ?? hub.square;
-      for (let i = 0; i < 90 && !at5; i++) {
-        const a = rng2() * Math.PI * 2, r = 3 + i * 0.12, x = about.x + Math.sin(a) * r, z = about.z + Math.cos(a) * r;
-        if (free(x, z)) at5 = { x, z, yaw: Math.atan2(hub.square.x - x, hub.square.z - z) };
-      }
-      people.set(id, at5 ?? { x: about.x, z: about.z, yaw: 0 });
-      continue;
-    }
-    const at4 = d.spot ? find3.find(d.spot, (x, z) => steady(x, z) && contRoadDistance(x, z) > 2.5 && roomy(x, z, 8)) : somewhere(d.at, rng2, 9, { road: 4, want: ["road"], flat: true }) ?? home.outline;
-    build(d.camp ?? "fire", at4, rng2);
-    const spot2 = beside2(at4, rng2, 1.6, 3.4);
-    people.set(id, { ...spot2, yaw: Math.atan2(at4.x - spot2.x, at4.z - spot2.z) + Math.PI + (rng2() - 0.5) });
-    if (!safe.some((s) => Math.hypot(s.x - at4.x, s.z - at4.z) < 30)) {
-      safe.push({ x: at4.x, z: at4.z, r: 9, town: false });
-      wakes.push({ ...beside2(at4, rng2, 3.5, 6), yaw: 0 });
-      taken2.push({ x: at4.x, z: at4.z, r: PEACE3 });
-    }
-  }
-  let camp = 1;
-  const stand = (who, at4, level2, area2, rng2, more = {}) => {
-    const turn2 = rng2() * Math.PI * 2;
-    who.forEach((enemy3, k) => {
-      const a = turn2 + k / who.length * Math.PI * 2, d = who.length === 1 ? 0 : 1.6 + who.length * 0.35;
-      spawns2.push({ enemy: enemy3, x: at4.x + Math.sin(a) * d, z: at4.z + Math.cos(a) * d, level: level2, roam: 2.5, camp, area: area2, ...more });
-    });
-  };
-  const levelIn = (area2, o, rng2) => {
-    const [lo, hi] = o ?? place(area2).row.levels ?? book.def.levels;
-    return lo + Math.floor(rng2() * (hi - lo + 1));
-  };
-  for (const n2 of book.named) {
-    const rng2 = mulberry32(hashString(`${region4} named ${n2.enemy}`)), spots = [];
-    for (let i = 0; i < (n2.places ?? 1); i++) {
-      const at5 = n2.at && i === 0 ? find3.find(n2.at, (x, z) => steady(x, z) && outOfTown(x, z, 16) && roomy(x, z, 8)) : somewhere(n2.area, rng2, 14, { deep: n2.places ? 0.9 : 0.5, peace: true, flat: true });
-      if (!at5) {
-        complain(`no room for ${n2.enemy} in ${n2.area}`);
-        continue;
-      }
-      build(n2.look ?? "bare", at5, rng2, 18);
-      spots.push(at5);
-    }
-    if (!spots[0]) continue;
-    const at4 = beside2(spots[0], rng2, 0, 4);
-    stand([n2.enemy], at4, n2.level, n2.area, rng2, { named: true, roam: 1.5, respawnMs: (n2.every ?? (n2.places ? 25 : 3)) * 6e4, ...spots.length > 1 ? { haunts: spots } : {} });
-    for (const g2 of n2.guards) stand([g2], beside2(at4, rng2, 3.5, 6), Math.max(n2.level - 1, 1), n2.area, rng2);
-    camp++;
-  }
-  const put3 = (id, at4, rng2) => {
-    things.push({ id, x: at4.x, z: at4.z, yaw: rng2() * Math.PI * 2 });
-    clear2(at4.x, at4.z, 1.6, 2.4);
-  };
-  book.camps.forEach((c2, k) => {
-    for (let i = 0; i < (c2.n ?? 1); i++) {
-      const rng2 = mulberry32(hashString(`${region4} camp ${k} ${c2.area} ${i}`)), room3 = Math.max(9, roomOf2(piecesOf2(c2.look, mulberry32(1)))), hostile = c2.who.length > 0, apart = (c2.apart ?? 34) - room3;
-      const at4 = c2.at && i === 0 ? find3.find(c2.at, (x, z) => steady(x, z) && roomy(x, z, room3 * 0.7) && (!hostile || outOfTown(x, z, 14))) : somewhere(c2.area, rng2, Math.max(room3, apart), { peace: hostile, flat: true, want: wants(c2.at?.want) }) ?? somewhere(c2.area, rng2, room3, { peace: hostile, want: wants(c2.at?.want) });
-      if (!at4) {
-        complain(`no room for camp ${i + 1} (${typeof c2.look === "string" ? c2.look : "own layout"}) in ${c2.area}`);
-        continue;
-      }
-      build(c2.look, at4, rng2, hostile ? Math.max(room3, 15) : room3);
-      if (hostile) {
-        stand(c2.who, beside2(at4, rng2, 1.5, 3.5), levelIn(c2.area, c2.levels, rng2), c2.area, rng2);
-        camp++;
-      }
-      for (const [t3, n2] of Object.entries(c2.things)) for (let j6 = 0; j6 < n2; j6++) put3(t3, beside2(at4, rng2, 2.5, room3, (x, z) => steady(x, z) && things.every((o) => Math.hypot(o.x - x, o.z - z) > 1.8)), rng2);
-    }
-  });
-  for (const t3 of Object.values(book.things)) for (let i = 0; i < (t3.draft.n ?? 0); i++) {
-    const rng2 = mulberry32(hashString(`${t3.id} ${i}`)), d = t3.draft, want = wants(d.want), gap = (d.apart ?? 14) / 2;
-    const at4 = d.at ? find3.find({ ...d.at, want: d.at.want ?? d.want }, (x, z) => steady(x, z) && things.every((o) => Math.hypot(o.x - x, o.z - z) > (d.apart ?? 6)) && freeOfWalls(x, z, 0.6), d.at.within ?? 40) : somewhere(d.area, rng2, gap, { road: want.includes("road") ? 1 : 3, want });
-    if (at4) put3(t3.id, at4, rng2);
-    else complain(`room for ${i} of ${d.n} "${t3.name}" in ${d.area}`);
-  }
-  for (const p of places.values()) {
-    if (p.hub || wakes.some((w) => Math.hypot(w.x - p.outline.x, w.z - p.outline.z) < p.outline.r + 170)) continue;
-    const rng2 = mulberry32(hashString(`${p.row.id} wake`)), far3 = (o) => Math.hypot(o.outline.x - p.outline.x, o.outline.z - p.outline.z), town2 = [...places.values()].filter((o) => o.hub).sort((a2, b2) => far3(a2) - far3(b2))[0];
-    const a = town2 ? Math.atan2(town2.outline.x - p.outline.x, town2.outline.z - p.outline.z) : 0, d = edgeAt(p.outline, a) * 1.02, at4 = seek({ x: p.outline.x + Math.sin(a) * d, z: p.outline.z + Math.cos(a) * d }, 60, ["road", "flat"], (x, z) => steady(x, z) && contRoadDistance(x, z) > 2 && roomy(x, z, 6));
-    if (!at4) continue;
-    structures.push({ kind: "waystone", x: at4.x, z: at4.z, yaw: a, s: 0.75, seed: hashString(p.row.id) });
-    clear2(at4.x, at4.z, 4, PEACE3 - 6);
-    wakes.push({ ...beside2(at4, rng2, 2, 3.5), yaw: a });
-    safe.push({ x: at4.x, z: at4.z, r: 8, town: false });
-  }
-  book.patrols.forEach((p, k) => {
-    const rng2 = mulberry32(hashString(`${region4} patrol ${k}`)), a = find3.find({ by: p.from }), b2 = find3.find({ by: p.to }), way = evenly(wayBetween(a, b2), 14).filter((q) => outOfTown(q.x, q.z, 12) && dry(q.x, q.z));
-    if (way.length < 3) {
-      complain(`patrol ${k + 1}: no way from ${p.from} to ${p.to} outside of towns`);
-      return;
-    }
-    stand(p.who, way[0], p.level, null, rng2, { route: way, roam: 0 });
-    camp++;
-  });
-  if (spreads(book)) fill({
-    region: region4,
-    book,
-    places,
-    taken: taken2,
-    structures,
-    clearings,
-    worn,
-    planted: planted3,
-    hearts,
-    lanes,
-    spawns: spawns2,
-    people: [...people.values()],
-    complain,
-    steady,
-    outOfTown,
-    freeOfWalls,
-    levelIn,
-    build,
-    put: (id, at4, rng2) => put3(id, at4, rng2),
-    stand: (who, at4, level2, area2, rng2, mild) => {
-      stand(who, at4, level2, area2, rng2, mild ? { mild: true } : {});
-      camp++;
-    }
-  });
-  if (lanes.length) spawns2.forEach((s, i) => {
-    if (!s.named && [s, ...s.route ?? []].some((q) => laneDistance(lanes, q.x, q.z) < LANE_CALM_M)) spawns2[i] = { ...s, mild: true };
-  });
-  if (entry.length) spawns2.forEach((s, i) => {
-    const d = Math.min(...[s, ...s.route ?? []].map((q) => toEntry(entry, q.x, q.z)));
-    if (d >= RING_M) return;
-    if (s.named) {
-      if (d < OFF_ROAD_M * 2) spawns2[i] = { ...s, mild: true };
-      return;
-    }
-    const cap = capAt(book, d);
-    if (d >= NEAR_M && baseOf([s.enemy]) > cap && askedFor(book, s.area, [s.enemy])) {
-      spawns2[i] = { ...s, level: baseOf([s.enemy]), mild: true };
-      return;
-    }
-    const own3 = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak2 = baseOf([s.enemy]) <= cap ? null : [...own3, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy3 = weak2 ?? s.enemy;
-    spawns2[i] = { ...s, enemy: enemy3, level: Math.max(baseOf([enemy3]), Math.min(s.level, cap)), ...d < OFF_ROAD_M ? { mild: true } : {} };
-  });
-  return { region: region4, book, places, structures, people, things, spawns: spawns2, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted: planted3, hearts, lanes, spans, entry, complaints };
-}
-var cellKey = (cx, cz) => (cx + 512) * 4096 + (cz + 512);
-var cellOf2 = (v) => Math.floor(v / CELL_M);
-
-// packages/shared/src/realm/back.ts
-var FAR_M = 66;
-var CAMPS_M = 17;
-var PEOPLE_M = 21;
-var FLAT2 = 0.6;
-function standBack(plan) {
-  const { lanes, region: region4 } = plan, groups = /* @__PURE__ */ new Map(), out3 = [...plan.spawns], index = new Map(out3.map((s, i) => [s, i]));
-  for (const s of plan.spawns) {
-    const l = groups.get(s.camp);
-    if (l) l.push(s);
-    else groups.set(s.camp, [s]);
-  }
-  const middle = (l) => ({ x: l.reduce((a, s) => a + s.x, 0) / l.length, z: l.reduce((a, s) => a + s.z, 0) / l.length }), at4 = new Map([...groups].map(([k, l]) => [k, middle(l)]));
-  const G3 = 32, walls = /* @__PURE__ */ new Map();
-  for (const s of plan.structures) {
-    const k = `${Math.floor(s.x / G3)},${Math.floor(s.z / G3)}`, l = walls.get(k);
-    if (l) l.push(s);
-    else walls.set(k, [s]);
-  }
-  const inWall = (x, z) => {
-    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const s of walls.get(`${Math.floor(x / G3) + i},${Math.floor(z / G3) + k}`) ?? []) if (Math.abs(s.x - x) < 20 && Math.abs(s.z - z) < 20 && beyondBox({ x: s.x, z: s.z, yaw: s.yaw, ...sizeOf(s.kind, s.s) }, x, z) < 0.7) return true;
-    return false;
-  };
-  const people = [...plan.people.values(), ...plan.wakes];
-  const quiet = (x, z) => !plan.safe.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + (s.town ? 16 : 13)) && !people.some((q) => Math.hypot(q.x - x, q.z - z) < PEOPLE_M) && !holdOn(x, z, 24);
-  for (const [camp, list13] of groups) {
-    const angry = list13.filter((s) => !s.mild);
-    if (angry.length === 0) continue;
-    const who = angry.map((s) => s.enemy), level2 = Math.max(...angry.map((s) => s.level));
-    if (list13[0].route) {
-      const route = aside(list13[0].route, standOff(who, level2, 0, 4), plan, quiet);
-      for (const s of list13) out3[index.get(s)] = route ? { ...s, route, x: route[0].x + (s.x - list13[0].x), z: route[0].z + (s.z - list13[0].z) } : { ...s, mild: true };
-      continue;
-    }
-    const c2 = at4.get(camp), wide2 = Math.max(...list13.map((s) => Math.hypot(s.x - c2.x, s.z - c2.z))), roam = Math.max(...angry.map((s) => s.roam)), home = toRoad(lanes, c2.x, c2.z);
-    let need = standOff(who, level2, roam, wide2);
-    if (home >= need) continue;
-    const area2 = list13[0].area ? plan.places.get(list13[0].area) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, c2.x, c2.z)) : 0;
-    const others = [...at4].filter(([k, o]) => k !== camp && Math.hypot(o.x - c2.x, o.z - c2.z) < FAR_M + CAMPS_M).map(([, o]) => ({ x: o.x, z: o.z, r: Math.min(CAMPS_M, Math.hypot(o.x - c2.x, o.z - c2.z) - 1) }));
-    const good3 = (x, z) => toRoad(lanes, x, z) >= need && dry(x, z) && regionAt(x, z) === region4 && contSlope(x, z, 3) <= FLAT2 && (!area2 || reachIn(area2.outline, x, z) <= deep2) && !others.some((o) => Math.hypot(o.x - x, o.z - z) < o.r) && quiet(x, z) && !inWall(x, z) && list13.every((s) => dry(x + s.x - c2.x, z + s.z - c2.z)) && findsNear(x, z, 26).every((f) => {
-      const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - x, f.z - z);
-      return d >= (k.calm || k.guards || f.kind === "beast" ? 25 : 9);
-    });
-    let to = furtherBack(c2, FAR_M, good3), still = false;
-    if (!to && roam > 1.5) {
-      need = standOff(who, level2, 1.5, wide2);
-      to = home >= need ? c2 : furtherBack(c2, FAR_M, good3);
-      still = true;
-    }
-    if (to) at4.set(camp, to);
-    for (const s of list13) out3[index.get(s)] = to ? { ...s, x: s.x + to.x - c2.x, z: s.z + to.z - c2.z, ...still ? { roam: Math.min(s.roam, 1.5) } : {} } : { ...s, mild: true };
-  }
-  return out3;
-}
-var LEAST_M = 90;
-var LEAP_M = 60;
-function aside(route, need, plan, quiet) {
-  const walk = (x, z) => dry(x, z) && contSlope(x, z, 3) <= 0.75 && quiet(x, z), free = (x, z) => toRoad(plan.lanes, x, z) >= need && walk(x, z);
-  let best = [], most3 = 0;
-  for (const side of [1, -1]) {
-    let run = [], len = 0;
-    const done = () => {
-      if (len > most3) {
-        most3 = len;
-        best = run;
-      }
-      run = [];
-      len = 0;
-    };
-    route.forEach((p, i) => {
-      const a = route[Math.max(0, i - 1)], b2 = route[Math.min(route.length - 1, i + 1)], l = Math.hypot(b2.x - a.x, b2.z - a.z) || 1, nx = (b2.z - a.z) / l * side, nz = -(b2.x - a.x) / l * side;
-      let q = null;
-      for (let d = 0; d <= FAR_M && !q; d += 3) if (free(p.x + nx * d, p.z + nz * d)) q = { x: p.x + nx * d, z: p.z + nz * d };
-      const was = run.at(-1);
-      if (!q) return;
-      if (was) {
-        const d = Math.hypot(q.x - was.x, q.z - was.z), n2 = Math.max(1, Math.ceil(d / 5));
-        let ok = d < LEAP_M;
-        for (let k = 1; k < n2 && ok; k++) {
-          const x = was.x + (q.x - was.x) * k / n2, z = was.z + (q.z - was.z) * k / n2;
-          ok = walk(x, z) && toRoad(plan.lanes, x, z) >= need - 5;
-        }
-        if (!ok) done();
-        else {
-          if (d < 5) return;
-          len += d;
-        }
-      }
-      run.push(q);
-    });
-    done();
-  }
-  return most3 >= LEAST_M ? best : null;
-}
-
-// packages/shared/src/realm/bake.ts
-var PLAN_VERSION = 17;
-var GROUNDS_VERSION = 19;
-var short = (_key, v) => typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1e3) / 1e3 : v;
-var written = (b2) => JSON.stringify(b2, short);
-var mm = (v) => Math.round(v * 1e3);
-var columns = (rows4, n2) => Array.from({ length: n2 }, (_, c2) => rows4.map((r, i) => c2 === 0 || c2 === 1 ? r[c2] - (rows4[i - 1]?.[c2] ?? 0) : r[c2]));
-var rows3 = (c2) => {
-  let x = 0, z = 0;
-  return (c2[0] ?? []).map((_, i) => c2.map((l, k) => k === 0 ? x += l[i] : k === 1 ? z += l[i] : l[i]));
-};
-var circle2 = (r) => ({ x: r[0] / 1e3, z: r[1] / 1e3, r: r[2] / 1e3 });
-var circled = (c2) => [mm(c2.x), mm(c2.z), mm(c2.r)];
-var roundIt = (s) => {
-  const f = sizeOf(s.kind, s.s);
-  return { x: s.x, z: s.z, r: mm(Math.hypot(f.hx, f.hz) + 2) / 1e3 };
-};
-function packPlan(p) {
-  const { region: region4, book: _book, places, people, structures, clearings, worn, planted: planted3, ...rest } = p, kinds = [...new Set(structures.map((s) => s.kind))], trees = [...new Set(planted3.map((t3) => t3.kind))];
-  const circles = /* @__PURE__ */ new Map(), left = new Set(clearings), bare = [], at4 = (o) => `${mm(o.x)} ${mm(o.z)}`;
-  for (const c2 of clearings) {
-    const l = circles.get(at4(c2));
-    if (l) l.push(c2);
-    else circles.set(at4(c2), [c2]);
-  }
-  structures.forEach((s, i) => {
-    const c2 = circles.get(at4(s))?.find((o) => left.has(o) && Math.abs(o.r - roundIt(s).r) < 0.25);
-    if (c2) left.delete(c2);
-    else bare.push(i);
-  });
-  return {
-    region: region4,
-    key: planKey(region4),
-    people: [...people],
-    kinds,
-    rest,
-    places: [...places].map(([id, { outline, hub }]) => {
-      if (!hub) return { id, outline, hub };
-      const { structures: own3, doors: doors3, ...more } = hub;
-      return { id, outline, hub: { ...more, doors: [...doors3], from: Math.max(0, structures.indexOf(own3[0])), n: own3.length } };
-    }),
-    built: columns(structures.map((s) => [mm(s.x), mm(s.z), kinds.indexOf(s.kind), mm(s.yaw), mm(s.s), s.seed]), 6),
-    clear: columns([...left].map(circled), 3),
-    worn: columns(worn.map(circled), 3),
-    trees,
-    planted: columns(planted3.map((t3) => [mm(t3.x), mm(t3.z), trees.indexOf(t3.kind), mm(t3.s), t3.seed]), 5),
-    bare
-  };
-}
-function unpackPlan(b2, book) {
-  const structures = [], clearings = [], bare = new Set(b2.bare);
-  for (const [x, z, kind2, yaw, s, seed] of rows3(b2.built)) structures.push({ kind: b2.kinds[kind2], x: x / 1e3, z: z / 1e3, yaw: yaw / 1e3, s: s / 1e3, seed });
-  structures.forEach((s, i) => {
-    if (!bare.has(i)) clearings.push(roundIt(s));
-  });
-  clearings.push(...rows3(b2.clear).map(circle2));
-  const places = new Map(b2.places.map(({ id, outline, hub }) => {
-    if (!hub) return [id, { row: book.places[id], outline, hub }];
-    const { from: from2, n: n2, doors: doors3, ...more } = hub;
-    return [id, { row: book.places[id], outline, hub: { ...more, doors: new Map(doors3), structures: structures.slice(from2, from2 + n2) } }];
-  }));
-  const plan = { region: b2.region, book, places, people: new Map(b2.people), structures, clearings, worn: rows3(b2.worn).map(circle2), planted: rows3(b2.planted).map(([x, z, k, s, seed]) => ({ x: x / 1e3, z: z / 1e3, kind: b2.trees[k], s: s / 1e3, seed })), ...b2.rest };
-  return plan.spawns.length ? { ...plan, spawns: standBack(plan) } : plan;
-}
-function digest(text2) {
-  let a = 2166136261, b2 = 461845907;
-  for (let i = 0; i < text2.length; i++) {
-    const c2 = text2.charCodeAt(i);
-    a = Math.imul(a ^ c2, 16777619);
-    b2 = Math.imul(b2 ^ c2, 1540483477);
-    b2 ^= b2 >>> 15;
-  }
-  return (a >>> 0).toString(36) + (b2 >>> 0).toString(36);
-}
-var WORDS = /* @__PURE__ */ new Set(["tales", "tasks", "vendors", "goods", "spoils", "abilities", "enemies", "title", "blurb", "lines", "after", "verb", "doing"]);
-var keys = /* @__PURE__ */ new Map();
-var keysFor = null;
-var laid = null;
-var findsKey = () => laid ??= digest(JSON.stringify(Object.values(SPOTS).map((l) => l.flatMap((r) => r[0] === "heart" ? [] : [r[2], r[3]]))));
-function planKey(region4) {
-  if (keysFor !== landKey()) {
-    keys.clear();
-    keysFor = landKey();
-  }
-  const known3 = keys.get(region4);
-  if (known3) return known3;
-  const book = bookOf(region4), land2 = theLand(), ground = land2.hash ?? land2.roads.map((r) => [r.points.length, r.points[0], r.points.at(-1)]);
-  const levels = book && Object.values(book.enemies).map((e) => [e.id, e.level]);
-  const key5 = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region4), ground, levels, book?.draft, ...book && spreads(book) ? [GROUNDS_VERSION] : []], (k, v) => WORDS.has(k) ? void 0 : v));
-  keys.set(region4, key5);
-  return key5;
-}
-var brought = /* @__PURE__ */ new Map();
-function bringPlans(list13) {
-  for (const b2 of list13) brought.set(b2.region, b2);
-}
-function broughtPlan(book) {
-  const b2 = brought.get(book.id);
-  return b2 && b2.key === planKey(book.id) ? unpackPlan(b2, book) : null;
 }
 
 // packages/shared/src/finds/pieces.ts
@@ -49899,7 +52569,7 @@ function outOf2(f, x, z) {
   return { x: f.x + x * c2 + z * s, z: f.z - x * s + z * c2 };
 }
 var LEVEL6 = /* @__PURE__ */ new Set(["stilt_hut", "root_house", "yurt", "hide_hut", "reed_hut", "ruin_house", "longhouse", "awning", "f_nest", "f_mound", "f_raft"]);
-var REACH4 = {
+var REACH5 = {
   f_spill: 0.9,
   f_cloak: 0.9,
   f_trapdoor: 0.8,
@@ -49914,7 +52584,7 @@ var REACH4 = {
   war_banner: 0.3
 };
 function spanOf(s) {
-  const r = REACH4[s.kind], b2 = r ? { hx: r * s.s, hz: r * s.s } : sizeOf(s.kind, s.s);
+  const r = REACH5[s.kind], b2 = r ? { hx: r * s.s, hz: r * s.s } : sizeOf(s.kind, s.s);
   return { hx: Math.max(0.3, b2.hx), hz: Math.max(0.3, b2.hz) };
 }
 function seatOf(s) {
@@ -49933,6 +52603,7 @@ function misfitOf(s) {
 }
 var LOOSE = 0.36;
 var known2 = /* @__PURE__ */ new WeakMap();
+var POLES = /* @__PURE__ */ new Set(["f_pennant", "war_banner"]);
 var DROP = 2.2;
 function piecesAt(f) {
   let list13 = known2.get(f);
@@ -49940,12 +52611,46 @@ function piecesAt(f) {
   const r = luckOf(f, "pieces"), h = contHeight(f.x, f.z), wet2 = f.kind === "raft" || f.kind === "fishing";
   list13 = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind2, x, z, yaw = 0, s = 1, look], i) => {
     const at4 = outOf2(f, x, z), seed = look ?? Math.floor(r() * 1e9);
-    if (i > 0 && !wet2 && (!dry(at4.x, at4.z) || Math.abs(contHeight(at4.x, at4.z) - h) > DROP)) return [];
+    if (kind2 === "f_raft" || kind2 === "rowboat") {
+      const b2 = afloat({ kind: kind2, x: at4.x, z: at4.z, yaw: f.yaw + yaw, s, seed }, i > 0 ? 14 : 4);
+      return b2 ? [b2] : i > 0 ? [] : [{ kind: kind2, x: at4.x, z: at4.z, yaw: f.yaw + yaw, s, seed }];
+    }
+    if (i > 0 && POLES.has(kind2)) {
+      const d = Math.hypot(x, z), a0 = Math.atan2(x, z);
+      for (const [t3, k] of [[0, 1], [0.7, 1], [-0.7, 1], [1.4, 1], [-1.4, 1], [2.2, 1], [-2.2, 1], [3.1, 1], [0.7, 1.6], [-0.7, 1.6], [2.2, 1.6], [-2.2, 1.6]]) {
+        const q = outOf2(f, Math.sin(a0 + t3) * d * k, Math.cos(a0 + t3) * d * k);
+        if (dry(q.x, q.z) && contRoadDistance(q.x, q.z) >= 0.8 && Math.abs(contHeight(q.x, q.z) - h) <= DROP) return [{ kind: kind2, x: q.x, z: q.z, yaw: f.yaw + yaw, s, seed }];
+      }
+    }
+    if (i > 0 && !wet2 && (!dry(at4.x, at4.z) || Math.abs(contHeight(at4.x, at4.z) - h) > DROP || contRoadDistance(at4.x, at4.z) < 1.4)) return [];
     const piece = { kind: kind2, x: at4.x, z: at4.z, yaw: f.yaw + yaw, s, seed };
-    return i > 0 && !wet2 && misfitOf(piece) > LOOSE ? [] : [piece];
+    return i > 0 && !wet2 && misfitOf(piece) > LOOSE ? [] : [kind2 === "f_bones" ? clearOfRoad(piece) : piece];
   });
   known2.set(f, list13);
   return list13;
+}
+function afloat(s, far4) {
+  const p = plateOf(s), hold3 = (x, z, yaw) => {
+    const c2 = Math.cos(yaw), n2 = Math.sin(yaw);
+    return [-1, 0, 1].every((u) => [-1, -0.5, 0, 0.5, 1].every((v) => {
+      const w = waterAt(x + u * p.hx * c2 + v * p.hz * n2, z - u * p.hx * n2 + v * p.hz * c2);
+      return w !== null && w.kind !== "lava" && w.depth > (u || v ? 0.05 : 0.2);
+    }));
+  };
+  for (let d = 0; d <= far4; d += 0.8) for (let k = 0; k < Math.max(1, d * 4); k++) {
+    const a = k / Math.max(1, d * 4) * Math.PI * 2, x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d;
+    for (const t3 of [0, 0.8, 1.6, 2.4]) if (hold3(x, z, s.yaw + t3)) return { ...s, x, z, yaw: s.yaw + t3 };
+  }
+  return null;
+}
+function clearOfRoad(s) {
+  if (contRoadDistance(s.x, s.z) > 6) return s;
+  const free = (t3) => {
+    const p = plateOf(t3);
+    return Math.min(...[-1, 0, 1].flatMap((u) => [-1, 0, 1].map((v) => contRoadDistance(p.cx + u * p.hx * p.c + v * p.hz * p.n, p.cz - u * p.hx * p.n + v * p.hz * p.c))));
+  };
+  const x = contRoadDistance(s.x + 0.4, s.z) - contRoadDistance(s.x - 0.4, s.z), z = contRoadDistance(s.x, s.z + 0.4) - contRoadDistance(s.x, s.z - 0.4), l = Math.hypot(x, z) || 1;
+  return [0, 0.7, 1.4, 2.1].flatMap((d) => Array.from({ length: 12 }, (_, i) => ({ ...s, x: s.x + x / l * d, z: s.z + z / l * d, yaw: s.yaw + i * 0.5236 }))).reduce((best, t3) => free(best) < 0.6 && free(t3) > free(best) ? t3 : best);
 }
 var clearingOf = (f) => Math.max(1.6, ...BUILD[f.kind](luckOf(f, "pieces"), DRESS[f.region], f).map(([kind2, x, z, , s = 1]) => {
   const b2 = sizeOf(kind2, s);
@@ -49968,6 +52673,1969 @@ function findCell(cx, cz) {
   return out3;
 }
 
+// packages/shared/src/war/layoutGround.ts
+var WOODED2 = /* @__PURE__ */ new Set(["broadleaf", "oldgrowth", "mangrove", "conifer", "taiga", "jungle", "gloam", "marsh", "blight", "ashland"]);
+var GOLDEN2 = 2.399963;
+function paper(at4, rng2) {
+  const c2 = Math.cos(at4.yaw), s = Math.sin(at4.yaw), out3 = [], boxes = [], lanes = [];
+  const spot2 = (right, ahead) => ({ x: at4.x + c2 * right + s * ahead, z: at4.z - s * right + c2 * ahead });
+  const seed = () => Math.floor(rng2() * 1e9);
+  const set = (kind2, x, z, yaw, k = 1, solid = true) => {
+    const p = { kind: kind2, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, yaw, s: k, seed: seed() };
+    out3.push(p);
+    if (solid) {
+      const f = sizeOf(kind2, k);
+      boxes.push({ x: p.x, z: p.z, yaw, ...f });
+    }
+    return p;
+  };
+  const self2 = {
+    yard: null,
+    at: at4,
+    rng: rng2,
+    out: out3,
+    boxes,
+    lanes,
+    spot: spot2,
+    set,
+    put(kind2, right, ahead, o = {}) {
+      const yaw = at4.yaw + (o.yaw ?? 0), k = o.s ?? 1, f = sizeOf(kind2, k), slack = (o.slack ?? 3.5) * (self2.yard && !o.out ? 2.6 : 1), big = Math.max(f.hx, f.hz), base12 = spot2(right, ahead), flat = FOOTPRINTS[kind2].k === "none";
+      for (let i = 0, n2 = self2.yard ? 80 : 34; i < n2; i++) {
+        const d = slack * Math.sqrt(i / n2), a = i * GOLDEN2, x = base12.x + Math.sin(a) * d, z = base12.z + Math.cos(a) * d, b2 = { x, z, yaw, ...f };
+        if (self2.yard && inside2(self2.yard, x, z) === (o.out ?? false)) continue;
+        if (depthAt(x, z) > 0.25 || big > 1.5 && (depthAt(x + big * 0.8, z) > 0.5 || depthAt(x - big * 0.8, z) > 0.5 || depthAt(x, z + big * 0.8) > 0.5 || depthAt(x, z - big * 0.8) > 0.5)) continue;
+        if (unevenness(x, z, Math.max(1.5, big)) > (o.steep ?? 1.1 + big * 0.42)) continue;
+        if (!o.road && contRoadDistance(x, z) < Math.min(f.hx, f.hz) + 1.2) continue;
+        if (!flat && (boxes.some((q) => touch(q, b2, o.gap ?? 1.35)) || !o.road && lanes.some((q) => touch(q, b2, 0.2)))) continue;
+        return set(kind2, x, z, yaw, k, !flat);
+      }
+      rng2();
+      return null;
+    },
+    lane(a, b2, half) {
+      const p = spot2(...a), q = spot2(...b2), dx = q.x - p.x, dz = q.z - p.z;
+      lanes.push({ x: (p.x + q.x) / 2, z: (p.z + q.z) / 2, yaw: Math.atan2(dx, dz), hx: half, hz: Math.hypot(dx, dz) / 2 });
+    },
+    free(x, z, slack) {
+      for (let i = 0; i < 26; i++) {
+        const d = slack * Math.sqrt(i / 26), a = i * GOLDEN2, X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d;
+        if (walkable(X, Z) && depthAt(X, Z) < 0.5 && !boxes.some((q) => beyondBox(q, X, Z) < 1.1)) return { x: X, z: Z };
+      }
+      return null;
+    },
+    stand(right, ahead, slack = 5, outside3 = false) {
+      const base12 = spot2(right, ahead), n2 = self2.yard && !outside3 ? 120 : 40, far4 = self2.yard && !outside3 ? slack * 3.2 : slack;
+      for (let i = 0; i < n2; i++) {
+        const d = far4 * Math.sqrt(i / n2), a = i * GOLDEN2, x = base12.x + Math.sin(a) * d, z = base12.z + Math.cos(a) * d;
+        if (self2.yard && inside2(self2.yard, x, z) === outside3) continue;
+        if (walkable(x, z) && depthAt(x, z) < 0.5 && !boxes.some((q) => beyondBox(q, x, z) < 1.3)) return { x, z };
+      }
+      return null;
+    }
+  };
+  return self2;
+}
+var TIMBER = { piece: "host_palisade", half: 3, corner: "host_post", gate: "host_gate", gateHalf: 4.6, tower: { kind: "host_tower", apart: 26, inside: 3.6 } };
+var BRICK = { piece: "host_wall", half: 3, corner: null, gate: "host_gatehouse", gateHalf: 6.6, tower: { kind: "host_bastion", apart: 15, inside: -0.4 } };
+var FORMS = [
+  [[0.62, 1], [0.72, -0.2], [0.6, -1.12], [-0.64, -1.14], [-0.7, 0.1], [-0.6, 1]],
+  [[1.12, 0.62], [1.2, -0.55], [0.3, -0.84], [-1.08, -0.64], [-1.18, 0.55]],
+  [[0.46, 1.02], [1, -0.5], [0.86, -0.96], [-0.88, -0.9], [-1.02, -0.36], [-0.46, 1]],
+  [[1.1, 0.74], [1.12, -0.12], [0.36, -0.18], [0.34, -1.14], [-0.9, -1.06], [-0.96, 0.74]],
+  [[0.9, 0.86], [1.06, 0.08], [0.56, -1.1], [-0.36, -1], [-1, -0.1], [-0.7, 0.92]]
+];
+function dryUpTo(from3, to) {
+  const d = Math.hypot(to.x - from3.x, to.z - from3.z);
+  for (let t3 = 4; t3 < d; t3 += 2) if (depthAt(from3.x + (to.x - from3.x) * t3 / d, from3.z + (to.z - from3.z) * t3 / d) > 0.5) return t3;
+  return Infinity;
+}
+function facing2(x, z, yaw, r) {
+  for (const turn2 of [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.5, -1.5, 2, -2, 2.6, -2.6, Math.PI]) {
+    const a = yaw + turn2;
+    let ok = true, h = contHeight(x, z);
+    for (let t3 = 6; t3 <= r + 18 && ok; t3 += 3) for (const side of [-3, 0, 3]) {
+      const X = x + Math.sin(a) * t3 + Math.cos(a) * side, Z = z + Math.cos(a) * t3 - Math.sin(a) * side;
+      if (depthAt(X, Z) > 0.6 || !walkable(X, Z)) ok = false;
+      if (side === 0) {
+        const n2 = contHeight(X, Z);
+        if (Math.abs(n2 - h) > 2.4) ok = false;
+        h = n2;
+      }
+    }
+    if (ok) return a;
+  }
+  return yaw;
+}
+function cornersOf2(p, r) {
+  const h0 = contHeight(p.at.x, p.at.z), form = FORMS[Math.floor(p.rng() * FORMS.length)], mirror = p.rng() < 0.5, list13 = mirror ? [...form].reverse().map(([a, b2]) => [-a, b2]) : form;
+  return list13.map(([u, v], i) => {
+    const end = i === 0 || i === list13.length - 1, R = (u + (p.rng() - 0.5) * (end ? 0.06 : 0.16)) * r, A = (v + (p.rng() - 0.5) * (end ? 0.05 : 0.16)) * r;
+    let best = p.spot(R, A), cost2 = Infinity;
+    for (const k of [1, 0.92, 1.08, 0.84, 1.15, 0.74]) {
+      const q = p.spot(R * k, A * k), h = contHeight(q.x, q.z), c2 = Math.abs(h - h0) * 0.11 + (h < h0 ? (h0 - h) * 0.05 : 0) + Math.abs(k - 1) * 1.6 + (depthAt(q.x, q.z) > 0.2 ? 4 : 0) + (contRoadDistance(q.x, q.z) < 4 ? 1.5 : 0);
+      if (c2 < cost2) {
+        cost2 = c2;
+        best = q;
+      }
+    }
+    const L = Math.hypot(best.x - p.at.x, best.z - p.at.z), wet2 = dryUpTo(p.at, best);
+    if (wet2 < L) {
+      const k = Math.max(0.5, (wet2 - 4) / L);
+      best = { x: p.at.x + (best.x - p.at.x) * k, z: p.at.z + (best.z - p.at.z) * k };
+    }
+    return best;
+  });
+}
+var inside2 = (line5, x, z) => {
+  let odd = false;
+  for (let i = 0, k = line5.length - 1; i < line5.length; k = i++) {
+    const a = line5[i], b2 = line5[k];
+    if (a.z > z !== b2.z > z && x < (b2.x - a.x) * (z - a.z) / (b2.z - a.z) + a.x) odd = !odd;
+  }
+  return odd;
+};
+function stretch(p, w, a, b2, within7) {
+  const L = Math.hypot(b2.x - a.x, b2.z - a.z);
+  if (L < 1.2) return;
+  const n2 = Math.max(1, Math.ceil(L / (w.half * 2 * 0.97))), step = L / n2, s = Math.max(0.6, Math.min(1, step * 1.04 / (w.half * 2))), dx = (b2.x - a.x) / L, dz = (b2.z - a.z) / L;
+  let nx = dz, nz = -dx;
+  if (nx * ((a.x + b2.x) / 2 - within7.x) + nz * ((a.z + b2.z) / 2 - within7.z) < 0) {
+    nx = -nx;
+    nz = -nz;
+  }
+  for (let i = 0; i < n2; i++) {
+    const x = a.x + dx * step * (i + 0.5), z = a.z + dz * step * (i + 0.5);
+    if (depthAt(x, z) > 1.1 || contRoadDistance(x, z) < 1.4) continue;
+    p.set(w.piece, x, z, Math.atan2(nx, nz), s);
+  }
+}
+function wallRound(p, w, line5, back3 = false) {
+  const n2 = line5.length, mid = { x: line5.reduce((s, q) => s + q.x, 0) / n2, z: line5.reduce((s, q) => s + q.z, 0) / n2 }, gates = [];
+  const doorIn = (a, b2, want) => {
+    const L = Math.hypot(b2.x - a.x, b2.z - a.z), dx = (b2.x - a.x) / L, dz = (b2.z - a.z) / L, t3 = Math.max(w.gateHalf + 0.6, Math.min(L - w.gateHalf - 0.6, (want.x - a.x) * dx + (want.z - a.z) * dz)), x = a.x + dx * t3, z = a.z + dz * t3;
+    let nx = dz, nz = -dx;
+    if (nx * (x - mid.x) + nz * (z - mid.z) < 0) {
+      nx = -nx;
+      nz = -nz;
+    }
+    const yaw = Math.atan2(nx, nz);
+    p.set(w.gate, x, z, yaw);
+    gates.push({ x, z, yaw, half: w.gateHalf });
+    stretch(p, w, a, { x: x - dx * (w.gateHalf - 0.2), z: z - dz * (w.gateHalf - 0.2) }, mid);
+    stretch(p, w, { x: x + dx * (w.gateHalf - 0.2), z: z + dz * (w.gateHalf - 0.2) }, b2, mid);
+  };
+  const rear = back3 ? Math.floor(n2 / 2) - 1 : -1;
+  for (let i = 0; i < n2; i++) {
+    const a = line5[i], b2 = line5[(i + 1) % n2], L = Math.hypot(b2.x - a.x, b2.z - a.z);
+    if (i === n2 - 1) doorIn(b2, a, p.spot(0, 60));
+    else if (i === rear && L > w.gateHalf * 2 + 3) doorIn(a, b2, { x: (a.x + b2.x) / 2, z: (a.z + b2.z) / 2 });
+    else stretch(p, w, a, b2, mid);
+  }
+  if (w.corner) for (const q of line5) p.set(w.corner, q.x, q.z, p.rng() * 6);
+  if (w.tower) {
+    const stood = [];
+    for (const q of line5) {
+      if (stood.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < w.tower.apart) || depthAt(q.x, q.z) > 0.8) continue;
+      const d = Math.hypot(mid.x - q.x, mid.z - q.z) || 1, k = w.tower.inside, x = q.x + (mid.x - q.x) / d * k, z = q.z + (mid.z - q.z) / d * k;
+      if (depthAt(x, z) > 0.8) continue;
+      stood.push(q);
+      p.set(w.tower.kind, x, z, Math.atan2(q.x - mid.x, q.z - mid.z));
+    }
+  }
+  return gates;
+}
+function fell2(p, from3, to, n2, clears) {
+  for (let i = 0; i < n2; i++) {
+    const a = p.rng() * Math.PI * 2, d = from3 + (to - from3) * p.rng(), q = p.spot(Math.sin(a) * d, Math.cos(a) * d);
+    if (!WOODED2.has(biomeAt(q.x, q.z)) || depthAt(q.x, q.z) > 0.2 || contRoadDistance(q.x, q.z) < 5) continue;
+    p.set("felled", q.x, q.z, p.rng() * 6, 0.9 + p.rng() * 0.3, false);
+    clears.push({ x: q.x, z: q.z, r: 7.5 });
+  }
+}
+
+// packages/shared/src/war/layoutParts.ts
+var near3 = (rng2, k) => (rng2() - 0.5) * 2 * k;
+function squad(s, key5, right, ahead, who, from3 = 0, o = {}) {
+  const mid = s.p.stand(right, ahead, 7, o.out);
+  if (!mid) return;
+  who.forEach((role, i) => {
+    const a = i / who.length * Math.PI * 2 + s.rng() * 1.2, d = who.length === 1 ? 0 : 1.5 + s.rng() * 0.7, { x, z } = s.p.free(mid.x + Math.sin(a) * d, mid.z + Math.cos(a) * d, 1.6) ?? mid;
+    s.spawns.push({ key: `${key5}.${i}`, enemy: hostFor(role, s.def.level, s.rng), x, z, level: s.def.level + (o.up ?? 0), roam: o.route ? 0 : o.roam ?? 2.2, from: from3, role: o.route ? "patrol" : "guard", ...o.route ? { route: o.route.map((q) => ({ x: q.x + Math.sin(a) * d, z: q.z + Math.cos(a) * d })) } : {} });
+  });
+}
+function captain(s, right, ahead, up = 1) {
+  const at4 = s.p.stand(right, ahead, 6) ?? s.p.spot(right, ahead), d = s.def, luck3 = hashString(`${d.id}:captain`) % 9973 / 9973;
+  s.spawns.push({ key: "captain", enemy: captainFor(d.id, d.kind, d.level, luck3), x: at4.x, z: at4.z, level: Math.min(50, d.level + up), roam: 1.2, from: 0, role: "captain" });
+}
+function hearth(s, right, ahead) {
+  const h = s.p.put("host_hearth", right, ahead, { slack: 6, steep: 3, gap: 1.6 }) ?? s.p.put("host_hearth", right, ahead, { slack: 13, steep: 4, gap: 0.8 }) ?? s.p.set("host_hearth", s.def.x, s.def.z, s.def.yaw);
+  s.things.push({ key: "fire", kind: "fire", x: h.x, z: h.z, yaw: h.yaw });
+}
+function cages(s, list13) {
+  list13.forEach(([r, a], i) => {
+    const c2 = s.p.put("host_cage", r, a, { yaw: near3(s.rng, 0.5), slack: 4 });
+    if (!c2) return;
+    s.things.push({ key: `cage.${i}`, kind: "cage", x: c2.x, z: c2.z, yaw: c2.yaw });
+    s.prisoners.push({ x: c2.x, z: c2.z });
+  });
+}
+var tents = (s, rows5, places, turn2) => {
+  for (const r of rows5) for (const a of places) s.p.put("host_tent", r + near3(s.rng, 0.35), a + near3(s.rng, 0.4), { yaw: turn2 + near3(s.rng, 0.07), slack: 2.4 });
+};
+var banners = (s, half, ahead) => {
+  for (const k of [-1, 1]) s.p.put("host_banner", half * k, ahead, { slack: 1.6, steep: 4, road: true, gap: 0.3 });
+};
+function tread(s, line5, r) {
+  const step = 9;
+  for (let x = -r * 1.3; x <= r * 1.3; x += step) for (let z = -r * 1.3; z <= r * 1.3; z += step) {
+    const X = s.def.x + x, Z = s.def.z + z;
+    if (line5 ? inside2(line5, X, Z) : Math.hypot(x, z) < r * 0.62) s.clears.push({ x: X, z: Z, r: 7 });
+  }
+  for (const b2 of s.p.boxes) s.clears.push({ x: b2.x, z: b2.z, r: Math.hypot(b2.hx, b2.hz) + 1.4 });
+}
+function clutter(s, kinds, n2, R, apart) {
+  for (let i = 0, put3 = 0; put3 < n2 && i < n2 * 7; i++) {
+    const r = near3(s.rng, R), a = near3(s.rng, R), q = s.p.spot(r, a), kind2 = kinds[Math.floor(s.rng() * kinds.length)], yaw = s.rng() * 6;
+    if (!s.p.yard || !inside2(s.p.yard, q.x, q.z) || s.p.boxes.some((b2) => Math.hypot(b2.x - q.x, b2.z - q.z) < apart)) continue;
+    if (s.p.put(kind2, r, a, { yaw, slack: 1, gap: 2.2, steep: 3 })) put3++;
+  }
+}
+function approach(s, right, ahead, length, half) {
+  for (let d = 4; d <= length; d += 9) for (const k of d > length * 0.6 ? [0] : [-1, 0, 1]) s.clears.push({ ...s.p.spot(right + k * half * 0.7, ahead + d), r: half * 0.62 });
+  for (let i = 0; i < 4; i++) {
+    const q = s.p.spot(right + (i % 2 ? 1 : -1) * (half * 0.6 + s.rng() * half * 0.3), ahead + 14 + i * (length - 18) / 4);
+    if (s.rng() < 0.8) s.p.set("felled", q.x, q.z, s.rng() * 6, 1, false);
+  }
+}
+var wayOf = (s, list13) => list13.map(([r, a]) => s.p.stand(r, a, 4)).filter((q) => q !== null);
+var level = (x, z, r) => [0, 1, 2, 3, 4, 5].every((i) => Math.abs(contHeight(x + Math.sin(i * 1.05) * r, z + Math.cos(i * 1.05) * r) - contHeight(x, z)) < r * 0.35) && depthAt(x, z) < 0.2 && contRoadDistance(x, z) > r * 0.5;
+var FARMED2 = /* @__PURE__ */ new Set(["meadow", "downs", "broadleaf", "oldgrowth", "heath", "marsh", "alpine", "conifer", "taiga", "steppe", "scrub", "savanna", "oasis", "jungle", "gloam", "blight"]);
+function burntFarm(s, from3, to) {
+  const { p, rng: rng2 } = s, start = rng2() * Math.PI * 2, side = rng2() < 0.5 ? -1 : 1;
+  for (let i = 0; i < 28; i++) {
+    const a = start + i * 2.399963, d = from3 + (to - from3) * (i * 7 % 28) / 28, right = Math.sin(a) * d, ahead = Math.cos(a) * d, q = p.spot(right, ahead);
+    if (ahead > 0 && Math.abs(right) < 15 || !FARMED2.has(biomeAt(q.x, q.z)) || !level(q.x, q.z, 8) || p.boxes.some((b2) => Math.hypot(b2.x - q.x, b2.z - q.z) < 11 + Math.max(b2.hx, b2.hz))) continue;
+    const turn2 = rng2() * 6.28, c2 = Math.cos(turn2), n2 = Math.sin(turn2), at4 = (r, f) => [right + c2 * r + n2 * f, ahead - n2 * r + c2 * f], o = (yaw, slack = 1.5) => ({ yaw: turn2 + yaw, slack, steep: 3, out: true });
+    if (!p.put("burnt_house", right, ahead, o(0))) continue;
+    p.put("burnt_barn", ...at4(11 * side, 4.5), o(-side * 1.35, 3));
+    p.put("well", ...at4(-4.6 * side, 5.8), o(0, 2));
+    for (const [r, f, y] of [[-8, 10.5, 0.04], [-3.8, 10.8, -0.05], [4.8, 10.9, 0.03], [-10.4, 8, Math.PI / 2], [-10.6, 3.6, Math.PI / 2 + 0.06]]) if (rng2() < 0.8) p.put("fence", ...at4(r * side, f), { ...o(y, 0.6), gap: 0.05 });
+    const graves4 = 1 + Math.floor(rng2() * 4);
+    for (let k = 0; k < graves4; k++) p.put("gravestone", ...at4((-3 + k * 1.5) * side, -7.4), { ...o(near3(rng2, 0.12), 0.6), gap: 0.3 });
+    p.put(rng2() < 0.5 ? "crow_tree" : "scarecrow", ...at4(7 * side, -6.5), o(0, 3));
+    s.clears.push({ ...q, r: 9 }, { ...p.spot(...at4(9 * side, 4)), r: 9 });
+    s.yards.push({ ...q, r: 6, grade: 0.34 });
+    return true;
+  }
+  return false;
+}
+
+// packages/shared/src/war/layoutBrick.ts
+var TRADES = {
+  timber: [["host_crane", 0, 0], ["log_pile", -5, 2.4, 0.2], ["log_pile", -5.2, -0.4, 0.1], ["log_pile", 5, 2, 1.4], ["log_pile", 5.4, -2.4, 1.5], ["scaffold", 0.4, -5.6], ["host_wagon", 7, 6, 0.4], ["host_stakes", -8.6, 4.6, 1.2]],
+  quarry: [["host_pit", 0, 0, 0, 1.2], ["host_crane", 5.4, 1.6, -0.8], ["cliff", -8, -6, 0.4, 0.8], ["scaffold", -4.6, -7, 0.4], ["ore_cart", 1.4, 6.6, 0.3], ["ore_cart", -5.6, 4.8, 1.4], ["rubble", 7.4, -4, 1], ["rubble", -8.4, 1, 2], ["host_wagon", 8.4, 7, 0.4]],
+  mine: [["mine_entrance", 0, -7.5], ["ore_cart", 1.6, -2, 0.1], ["ore_cart", 1.8, 2.4, 0.2], ["host_slag", -6.4, -4], ["scaffold", 6.4, -5, -0.5], ["host_forge", -7, 4.6, 1.5], ["rubble", 5, 2, 1], ["host_wagon", 7, 6, 0.4], ["host_crane", 5.6, -1.4, 0.4]],
+  tannery: [["host_pit", 0, 0, 0, 0.9], ["pelt_rack", -5.4, 2, 1.5], ["pelt_rack", -5.4, -1, 1.5], ["pelt_rack", -5.4, -4, 1.5], ["pelt_rack", 5.2, 3, -1.4], ["host_barracks", 0, -8.6, 0, 0.85], ["host_pots", 5, -1.6], ["host_pots", 5.6, -4.4], ["bone_pile", 3, 5.6], ["host_wagon", 8, 6, 0.3]],
+  salt: [["host_pit", -3, 0, 0.1, 0.9], ["host_pit", 5.4, -1, 0.1, 0.9], ["host_kiln", -0.6, -9, 0, 0.7], ["host_pots", 9, 4], ["host_dump", -8, 5, 1.5], ["host_rack", 3, 6], ["host_wagon", 9.4, 7, 0.4], ["log_pile", 5, -7, 0.3]],
+  peat: [["host_pit", 0, 0, 0, 1.2], ["haystack", -6, 3], ["haystack", -6.6, -0.6], ["haystack", -5.4, -4], ["host_wagon", 6.4, 3, 0.4], ["host_kiln", 5.6, -7.6, 0, 0.7], ["log_pile", 7, -1.6, 1.4]],
+  ash: [["host_kiln", -5.4, -5, 0.2, 0.9], ["host_kiln", 3.4, -6.6, -0.1], ["host_slag", 7.6, -1.4], ["host_slag", -7, 2.4], ["host_pots", 2.4, 1.6], ["host_dump", 6.4, 4.4, 0.2], ["host_wagon", -4, 6, 0.6], ["host_forge", -11, -1, 1.4]],
+  fishery: [["fish_rack", -5, 2, 0.1], ["fish_rack", -5, -1, 0.1], ["fish_rack", -5.2, -4, 0.1], ["fish_rack", 5, 3, 0.2], ["host_kiln", 5.2, -6, 0, 0.6], ["host_pots", 1, 3], ["host_dump", 8, 1, 1.5], ["rowboat", -9, 4, 0.8], ["host_wagon", 2, 7.4, 1.2]],
+  resin: [["host_kiln", 0, -6, 0, 0.8], ["host_pots", -4, 0], ["host_pots", -5.6, -2.6], ["host_pots", 3.6, -0.6], ["log_pile", 6.6, -3, 1.4], ["log_pile", 6.6, 0.4, 1.5], ["host_wagon", 6, 5, 0.4], ["host_dump", -7, 4, 0.3]],
+  bone: [["host_pit", 0, 0, 0, 1.1], ["bone_pile", -4.6, 3], ["bone_pile", 5, 2], ["bone_pile", -5.6, -2], ["host_kiln", 4.4, -7.4, 0, 0.85], ["host_crane", -5, -5.4, 0.5], ["host_wagon", 7, 5.6, 0.4], ["host_pots", 7.6, -2]]
+};
+function works(s) {
+  const { p, def, rng: rng2 } = s, R = Math.max(26, Math.min(36, def.r)), flip = rng2() < 0.5 ? -1 : 1;
+  let yard3 = null;
+  for (const [r, a] of [[R * 0.34 * flip, -R * 0.16], [R * 0.2 * flip, -R * 0.3], [-R * 0.3 * flip, -R * 0.2], [0, -R * 0.34], [R * 0.42 * flip, R * 0.1]]) {
+    const q = p.spot(r, a);
+    if (level(q.x, q.z, 9)) {
+      yard3 = { ...q, r, a };
+      break;
+    }
+  }
+  const y = yard3 ?? { ...p.spot(0, -R * 0.2), r: 0, a: -R * 0.2 }, side = y.r > 0.1 ? 1 : -1;
+  p.lane([-side * 3, R], [-side * 3, -R * 0.3], 2.4);
+  for (const [k, r, a, yaw = 0, z = 1] of TRADES[def.trade ?? "ash"] ?? TRADES.ash) p.put(k, y.r + r * side, y.a + a, { yaw: yaw * side, s: z, slack: 4.5, steep: k === "cliff" || k === "mine_entrance" ? 5 : 2.6 });
+  cages(s, [[-side * R * 0.42, -R * 0.5], [-side * R * 0.54, -R * 0.36], [-side * R * 0.36, -R * 0.66]]);
+  tents(s, [-side * R * 0.42], [R * 0.02, R * 0.24, R * 0.46], side * (Math.PI / 2));
+  hearth(s, -side * 3.6, -R * 0.46);
+  p.put("host_pavilion", -side * R * 0.12, -R * 0.78, { slack: 5, steep: 3.4 });
+  p.put("host_tower", side * R * 0.62, R * 0.5, { steep: 3.4, slack: 6 });
+  p.put("host_board", -side * 6, R * 0.86, { yaw: side * 0.3, steep: 3 });
+  p.put("host_rack", -side * 6.6, R * 0.62, { yaw: side * 1.4 });
+  banners(s, 4.6, R * 0.94);
+  for (const x of [-0.86, -0.5, 0.5, 0.86]) p.put("host_stakes", x * R, R * (1.04 - Math.abs(x) * 0.2), { yaw: x * 0.7, slack: 2.4, steep: 3, road: true });
+  for (const [i, x] of [-0.8, -0.5, -0.2, 0.1, 0.4, 0.7].entries()) {
+    const q = p.spot(x * R, -R * 1.04 + Math.abs(x) * R * 0.24);
+    if (i !== 3 && depthAt(q.x, q.z) < 0.6 && contRoadDistance(q.x, q.z) > 3) p.set("host_palisade", q.x, q.z, def.yaw + Math.PI - x * 0.5, 0.94);
+  }
+  captain(s, -side * 1.6, -R * 0.36, 0);
+  squad(s, "gate", -side * 3 + 2.8, R * 0.95, ["foot", "foot"], 0);
+  squad(s, "yard", y.r, y.a + 5, ["foot", "heavy"], 0, { roam: 3 });
+  squad(s, "tents", -side * R * 0.28, R * 0.28, ["shot", "foot"], 0);
+  squad(s, "edge", y.r + side * 8, y.a - 4, ["shot"], 1, { roam: 3 });
+  squad(s, "cages", -side * R * 0.34, -R * 0.5, ["foot", "hound"], 1);
+  squad(s, "round", 0, 0, ["foot", "hound"], 2, { route: wayOf(s, [[-side * 3, R * 0.7], [-side * 3, -R * 0.1], [y.r - side * 4, y.a + 3]]) });
+  squad(s, "late", side * R * 0.5, R * 0.36, ["fire", "foot"], 3);
+  s.yards.push({ x: y.x, z: y.z, r: 11, grade: 0.5 }, { ...p.spot(-side * 3, R * 0.4), r: R * 0.34, grade: 0.42 });
+  s.hands = [p.stand(y.r - 3, y.a + 3), p.stand(y.r + 3.4, y.a + 1.6), p.stand(y.r + 1, y.a - 3.4), p.stand(y.r - 4, y.a - 2.4)].filter((q) => q !== null);
+  tread(s, null, R * 1.2);
+  fell2(p, R * 0.95, R * (def.trade === "timber" ? 2.3 : 1.7), def.trade === "timber" ? 26 : 9, s.clears);
+  if (s.rng() < 0.4) burntFarm(s, R * 1.4, R * 2);
+}
+function across2(s, line5, ahead) {
+  const { at: at4 } = s.p, c2 = Math.cos(at4.yaw), n2 = Math.sin(at4.yaw), on = line5.map((q) => ({ r: (q.x - at4.x) * c2 - (q.z - at4.z) * n2, a: (q.x - at4.x) * n2 + (q.z - at4.z) * c2 })), hits = [];
+  on.forEach((a, i) => {
+    const b2 = on[(i + 1) % on.length];
+    if (a.a > ahead !== b2.a > ahead) hits.push(a.r + (ahead - a.a) / (b2.a - a.a) * (b2.r - a.r));
+  });
+  return hits.length === 2 ? [Math.min(...hits), Math.max(...hits)] : null;
+}
+function stronghold(s) {
+  const { p, def, rng: rng2 } = s, R = Math.max(46, Math.min(74, def.r * 0.94)), k = R / 70, flip = rng2() < 0.5 ? -1 : 1, line5 = cornersOf2(p, R), gates = wallRound(p, BRICK, line5);
+  s.gates.push(...gates);
+  p.yard = line5;
+  const g2 = gates[0], c2 = Math.cos(def.yaw), n2 = Math.sin(def.yaw), gx = (g2.x - def.x) * c2 - (g2.z - def.z) * n2, gz = (g2.x - def.x) * n2 + (g2.z - def.z) * c2;
+  const mid = -R * 0.16, cut = across2(s, line5, mid), ix = cut ? Math.max(cut[0] + 9, Math.min(cut[1] - 9, gx * 0.4 + near3(rng2, 5))) : 0;
+  if (cut) {
+    p.set("host_gatehouse", p.spot(ix, mid).x, p.spot(ix, mid).z, def.yaw);
+    s.gates.push({ ...p.spot(ix, mid), yaw: def.yaw, half: 6.6 });
+    for (const [a, b2] of [[cut[0], ix - 6.4], [ix + 6.4, cut[1]]]) {
+      const L = b2 - a, m = Math.max(1, Math.ceil(L / 5.8));
+      if (L > 1.5) for (let i = 0; i < m; i++) {
+        const q = p.spot(a + (i + 0.5) * L / m, mid);
+        if (depthAt(q.x, q.z) < 1.1) p.set("host_wall", q.x, q.z, def.yaw, Math.max(0.6, Math.min(1, L / m * 1.04 / 6)));
+      }
+    }
+  }
+  p.lane([gx, gz + 18], [ix, mid], 3.2);
+  p.lane([ix, mid], [0, -R * 0.62], 3.2);
+  p.lane([-R * 0.6, R * 0.3], [R * 0.6, R * 0.3], 2);
+  p.put("host_hall", 0, -R * 0.82, { slack: 6, steep: 6 });
+  hearth(s, 1, -R * 0.46);
+  p.put("host_kiln", 17 * flip * k + 3 * flip, -R * 0.62, { slack: 7, steep: 4 });
+  p.put("host_kiln", 25 * flip * k + 3 * flip, -R * 0.5, { slack: 7, steep: 4, s: 0.8 });
+  p.put("host_pavilion", -18 * flip * k, -R * 0.44, { yaw: flip * 1.2, slack: 6, steep: 4 });
+  p.put("host_barracks", -20 * flip * k, -R * 0.72, { yaw: flip * 1.4, slack: 7, steep: 4 });
+  cages(s, [[10 * flip, -R * 0.36], [14 * flip, -R * 0.34], [-9 * flip, -R * 0.3]]);
+  banners(s, 5, -R * 0.52);
+  banners(s, 6.6, -R * 0.36);
+  p.put("host_pots", 12 * flip * k, -R * 0.48);
+  p.put("host_beacon", -R * 0.4 * flip, -R * 0.9, { slack: 9, steep: 5 });
+  for (const a of [0.62, 0.42, 0.02]) p.put("host_barracks", -R * 0.42 * flip, R * a, { yaw: flip * (Math.PI / 2) + near3(rng2, 0.05), slack: 6, steep: 4 });
+  tents(s, [-10 * flip, -15.4 * flip], [R * 0.6, R * 0.48], flip * (Math.PI / 2));
+  tents(s, [-9.6 * flip], [R * 0.14, R * 0.02], flip * (Math.PI / 2));
+  p.put("host_forge", 16 * flip, R * 0.46, { yaw: -flip * 1.5, slack: 6, steep: 4 });
+  p.put("host_forge", 16 * flip, R * 0.1, { yaw: -flip * 1.5, slack: 6, steep: 4 });
+  p.put("host_kiln", 30 * flip * k, R * 0.36, { slack: 7, steep: 4 });
+  p.put("host_slag", 25 * flip * k, R * 0.56, { slack: 5 });
+  p.put("host_slag", 28 * flip * k, R * 0.08, { slack: 5 });
+  p.put("host_crane", 24 * flip * k, R * 0.22, { slack: 6, steep: 3 });
+  p.put("host_dump", 9.6 * flip, R * 0.62, { yaw: 0.2 });
+  p.put("host_dump", 13.6 * flip, R * 0.7, { yaw: -0.1 });
+  p.put("host_pots", 9.4 * flip, R * 0.36);
+  p.put("host_wagon", 8.4 * flip, R * 0.2, { yaw: 0.2 });
+  p.put("host_wagon", 8.8 * flip, R * 0, { yaw: 0.1 });
+  p.put("host_engine", 24 * flip * k, R * 0.72, { yaw: 0.2 * flip, slack: 6, steep: 3.4 });
+  p.put("host_engine", -26 * flip * k, R * 0.78, { yaw: -0.2 * flip, slack: 6, steep: 3.4 });
+  p.put("host_scaffold", -7.6 * flip, R * 0.32, { yaw: flip * 1.5 });
+  p.put("host_rack", -5.6 * flip, R * 0.5, { yaw: flip * 1.5 });
+  p.put("host_rack", -5.6 * flip, R * 0.08, { yaw: flip * 1.5 });
+  for (const q of [-1, 1]) {
+    p.put("host_banner", gx + q * 8.2, gz + 3.4, { slack: 2, steep: 5, road: true, out: true });
+    p.put("host_banner", gx + q * 5.6, gz + (q === flip ? 27 : 14), { slack: 2, steep: 5, road: true, out: true });
+    for (const [r, a, y] of [[11, 9, 0.25], [17, 6.5, 0.4], [23, 4, 0.5]]) p.put("host_stakes", gx + q * r, gz + a, { yaw: q * y, slack: 3, steep: 4, road: true, out: true });
+    p.put("crow_tree", gx + q * (13 + near3(rng2, 2)), gz + 18, { slack: 6, steep: 4, out: true });
+  }
+  p.put("host_board", gx + 4.8 * flip, gz + 11, { yaw: -0.4 * flip, steep: 4, out: true });
+  p.put("host_scaffold", gx - 10 * flip, gz + 16, { yaw: 0.3 * flip, slack: 5, steep: 3, out: true });
+  clutter(s, ["host_barracks", "host_tent", "host_tent", "host_pots", "host_pots", "host_dump", "host_slag", "log_pile", "host_wagon", "host_pit", "crates", "barrels", "host_rack"], 26, R, 11);
+  approach(s, gx, gz, 46, 17);
+  captain(s, 0.6, -R * 0.58, 0);
+  squad(s, "left", -4.4, -R * 0.5, ["heavy"], 0, { roam: 0.8 });
+  squad(s, "right", 5.4, -R * 0.52, ["heavy"], 0, { roam: 0.8 });
+  squad(s, "gate.a", gx + 4.4, gz + 7, ["foot", "foot"], 0, { roam: 1.4, out: true });
+  squad(s, "gate.b", gx - 5, gz + 11, ["foot", "shot"], 0, { roam: 1.6, out: true });
+  squad(s, "in.a", gx + 3.6, gz - 8, ["foot", "shot"], 0);
+  squad(s, "in.c", gx - 12, gz - 9, ["shot"], 0);
+  squad(s, "in.b", gx - 5.4, gz - 11, ["heavy"], 0);
+  squad(s, "beds.a", -13 * flip, R * 0.36, ["foot", "shot"], 0);
+  squad(s, "beds.b", -24 * flip * k, R * 0.24, ["foot", "fire"], 0);
+  squad(s, "forge.a", 10.4 * flip, R * 0.48, ["heavy", "foot"], 0);
+  squad(s, "forge.b", 20 * flip * k, R * 0.18, ["fire", "foot"], 0);
+  squad(s, "kiln", 24 * flip * k, R * 0.42, ["fire", "fire"], 0);
+  squad(s, "door", ix + 3.4, mid + 6.4, ["foot", "foot"], 0, { roam: 1.4 });
+  squad(s, "door.b", ix - 4, mid + 8, ["heavy"], 0);
+  squad(s, "upper.a", -12 * flip * k, -R * 0.34, ["foot", "shot"], 0);
+  squad(s, "upper.b", 13 * flip * k, -R * 0.4, ["fire", "foot"], 0);
+  squad(s, "street", 0, 0, ["foot", "hound"], 1, { route: wayOf(s, [[gx, gz - 9], [ix, mid + 9]]) });
+  squad(s, "cross", 0, 0, ["foot", "foot"], 1, { route: wayOf(s, [[-R * 0.36, R * 0.28], [R * 0.36, R * 0.28]]) });
+  squad(s, "corner", -28 * flip * k, R * 0.6, ["foot", "shot"], 1);
+  squad(s, "stores", 14 * flip, R * 0.64, ["foot", "hound"], 1);
+  squad(s, "cages", 11 * flip, -R * 0.3, ["foot", "hound"], 1);
+  squad(s, "engine", 22 * flip * k, R * 0.62, ["shot", "foot"], 2);
+  squad(s, "outside", gx + 18, gz + 15, ["foot", "hound"], 2, { roam: 5, out: true });
+  squad(s, "outside.b", gx - 20, gz + 13, ["foot", "foot"], 2, { roam: 5, out: true });
+  squad(s, "spare", -8 * flip, R * 0.12, ["heavy", "fire"], 3);
+  squad(s, "hall", -14 * flip * k, -R * 0.6, ["foot", "fire"], 3);
+  squad(s, "late", 8 * flip, -R * 0.62, ["heavy"], 3);
+  s.yards.push({ ...p.spot(0, R * 0.3), r: R * 0.44, grade: 0.5 }, { ...p.spot(0, -R * 0.46), r: R * 0.32, grade: 0.56 }, { ...p.spot(gx, gz + 8), r: 12, grade: 0.48 });
+  s.hands = wayOf(s, [[20 * flip * k, R * 0.52], [12 * flip, R * 0.24], [22 * flip * k, R * 0.3]]);
+  tread(s, line5, R);
+  fell2(p, R * 1.1, R * 1.75, 26, s.clears);
+  for (let i = 0; i < 3; i++) burntFarm(s, R * 1.3, R * 1.95);
+}
+
+// packages/shared/src/war/layoutKiln.ts
+var lava = (p, r, a) => {
+  const q = p.spot(r, a), w = waterAt(q.x, q.z);
+  return w !== null && w.kind === "lava" && w.depth > 0.15;
+};
+function across3(s, line5, door) {
+  const { p } = s;
+  let at4 = 0;
+  for (let i = 0; i + 1 < line5.length; i++) {
+    const [r0, a0] = line5[i], [r12, a1] = line5[i + 1], L = Math.hypot(r12 - r0, a1 - a0), yaw = p.at.yaw + Math.atan2(-(a1 - a0), r12 - r0), here = door >= at4 && door < at4 + L, d = door - at4, spans = here ? [[0, d - 16.6], [d + 16.6, L]] : [[0, L]];
+    if (here) {
+      const r = r0 + (r12 - r0) * d / L, a = a0 + (a1 - a0) * d / L, q = p.spot(r, a);
+      p.set("kiln_gate", q.x, q.z, yaw);
+      s.gates.push({ x: q.x, z: q.z, yaw, half: 17 });
+    }
+    for (const [from3, to] of spans) {
+      const l = to - from3;
+      if (l < 2) continue;
+      const n2 = Math.max(1, Math.ceil(l / 15.4));
+      for (let k = 0; k < n2; k++) {
+        const t3 = (from3 + (k + 0.5) * l / n2) / L, r = r0 + (r12 - r0) * t3, a = a0 + (a1 - a0) * t3;
+        if (lava(p, r, a) || lava(p, r - 4, a) || lava(p, r + 4, a)) continue;
+        const q = p.spot(r, a);
+        p.set("kiln_wall", q.x, q.z, yaw, Math.max(0.6, Math.min(1.05, l / n2 * 1.05 / 16)));
+      }
+    }
+    at4 += L;
+  }
+  for (const [r, a] of [line5[0], line5.at(-1)]) {
+    const q = p.spot(r, a);
+    p.set("kiln_tower", q.x, q.z, p.at.yaw);
+  }
+}
+var rows3 = (s, list13) => {
+  for (const [k, r, a, yaw = 0, z = 1] of list13) if (!lava(s.p, r, a)) s.p.put(k, r, a, { yaw, s: z, slack: 6, steep: k === "kiln_great" ? 9 : k === "kiln_stack" ? 7 : 4, gap: 1.6 });
+};
+function theKiln(s) {
+  const { p, def } = s, W6 = Math.PI / 2, lord2 = (id, r, a, level2, role) => {
+    const q = p.stand(r, a, 6) ?? p.spot(r, a);
+    s.spawns.push({ key: role === "captain" ? "captain" : id, enemy: `host:${id}`, x: q.x, z: q.z, level: level2, roam: 1, from: 0, role });
+  };
+  across3(s, [[-178, 214], [-92, 206], [104, 208], [134, 196]], 178);
+  across3(s, [[-140, 98], [-96, 92], [72, 90], [106, 82]], 164);
+  across3(s, [[-124, -8], [-70, -14], [66, -14], [96, -20]], 134);
+  p.lane([10, 330], [14, 208], 6);
+  p.lane([14, 208], [25, 90], 5);
+  p.lane([25, 90], [16, -14], 5);
+  p.lane([16, -14], [2, -62], 6);
+  p.lane([-90, 128], [78, 128], 3);
+  p.lane([-88, 38], [58, 38], 3);
+  {
+    const q = p.spot(0, -94);
+    p.set("kiln_seat", q.x, q.z, def.yaw);
+  }
+  rows3(s, [["kiln_great", -74, -66], ["kiln_great", 58, -78], ["kiln_stack", -96, -34], ["kiln_stack", -102, -86], ["kiln_stack", 84, -56], ["host_hall", -48, -36, 0.5], ["host_hall", 46, -36, -0.5], ["host_banner", -14, -30], ["host_banner", 30, -30], ["host_banner", -16, -56], ["host_banner", 20, -56], ["host_pots", -28, -54], ["host_pots", 34, -58], ["host_slag", -44, -74], ["host_slag", 32, -74]]);
+  const h = p.put("host_hearth", 2, -52, { slack: 5, steep: 5 }) ?? p.set("host_hearth", p.spot(2, -52).x, p.spot(2, -52).z, def.yaw);
+  s.things.push({ key: "fire", kind: "fire", x: h.x, z: h.z, yaw: h.yaw });
+  rows3(s, [["kiln_great", -82, 44], ["kiln_great", 58, 18], ["kiln_great", 66, 62, 0, 0.8], ["kiln_stack", -104, 12], ["kiln_stack", -112, 66], ["kiln_stack", 88, 40], ["host_forge", -8, 66, W6], ["host_forge", -8, 52, W6], ["host_forge", 38, 70, -W6], ["host_forge", 40, 4, -W6], ["host_forge", -6, 14, W6], ["host_kiln", -62, 74], ["host_kiln", -74, 78], ["host_kiln", -86, 74], ["host_kiln", -60, 14], ["host_kiln", -72, 8], ["host_slag", -58, 58], ["host_slag", -54, 30], ["host_slag", 34, 52], ["host_slag", 0, 34], ["host_crane", -64, 28], ["host_crane", 42, 34], ["host_crane", -2, 78], ["host_pit", -82, 18], ["host_pit", -70, 60], ["host_barracks", 36, 24, -W6], ["host_dump", 8, 44], ["host_dump", 6, 26], ["host_wagon", 12, 58, 0.1], ["host_wagon", 10, 70, 0.1], ["host_pots", 12, 8], ["host_pots", 30, 40], ["host_board", 20, 78, Math.PI], ["host_scaffold", 36, 82, -0.3], ["host_engine", -56, 44, 0.6]]);
+  cages(s, [[48, 78], [52, 82], [30, 84], [6, 84]]);
+  rows3(s, [["host_cage", -88, 32], ["host_cage", -92, 27], ["host_cage", -96, 32], ["host_cage", -92, 38], ["host_cage", -56, 66], ["host_cage", -52, 70]]);
+  rows3(s, [["kiln_stack", -140, 150], ["kiln_stack", 96, 150], ["kiln_great", 74, 118, 0, 0.72], ["kiln_great", -112, 128, 0, 0.72], ...[178, 164, 150].flatMap((a) => [["host_barracks", 44, a, -W6], ["host_barracks", -66, a, W6]]), ...[186, 172, 158, 144].flatMap((a) => [["host_tent", 28, a, -W6], ["host_tent", 34.5, a, -W6], ["host_tent", -84, a, W6], ["host_tent", -91, a, W6]]), ["host_engine", 56, 134, 0.4], ["host_engine", 48, 112, 0.2], ["host_engine", 38, 104, -0.1], ["host_engine", -72, 112, 0.3], ["host_engine", -62, 118, 0.2], ["host_engine", -84, 108, -0.2], ["host_wagon", 26, 118, 0.2], ["host_wagon", 32, 122, 0.4], ["host_dump", -14, 168], ["host_dump", -12, 152], ["host_dump", 0, 116], ["host_rack", 22, 178, -W6], ["host_rack", 22, 152, -W6], ["host_forge", -12, 104, W6], ["host_scaffold", 0, 186, W6], ["host_scaffold", -2, 142, W6], ["host_pavilion", -74, 134, 0.6], ["host_pavilion", 60, 150, -0.8], ["host_beacon", 78, 176], ["host_beacon", -130, 178]]);
+  rows3(s, [...[-1, 1].flatMap((k) => [["host_banner", 11 + k * 10, 252], ["host_banner", 10 + k * 10, 268], ["host_banner", 10 + k * 10, 286], ["crow_tree", 12 + k * 26, 238], ["crow_tree", 11 + k * 22, 262], ["host_stakes", 12 + k * 24, 226, k * 0.3], ["host_stakes", 12 + k * 31, 224, k * 0.2], ["host_scaffold", 12 + k * 17, 256, -k * 1.2], ["host_scaffold", 11 + k * 17, 276, -k * 1.2]]), ["host_tower", -8, 296, 0], ["host_tower", 28, 296, 0], ["host_board", 18, 258, 0.3]]);
+  clutter(s, ["host_pots", "host_slag", "log_pile", "crates", "barrels", "host_wagon", "host_rack"], 0, 10, 10);
+  lord2("potter", 2, -40, 50, "captain");
+  lord2("right_hand", 18, -2, 49, "guard");
+  lord2("left_hand", 25, 78, 48, "guard");
+  const at4 = (key5, r, a, who, from3 = 0, up = 0, roam = 2.2) => squad(s, key5, r + near3(s.rng, 1), a + near3(s.rng, 1), who, from3, { roam, up });
+  at4("seat.a", -22, -44, ["heavy"], 0, 0, 1);
+  at4("seat.b", 28, -46, ["heavy"], 0, 0, 1);
+  at4("seat.c", -14, -34, ["fire", "foot"]);
+  at4("seat.d", 44, -56, ["fire", "foot"]);
+  at4("seat.e", 40, -26, ["heavy"], 2);
+  at4("seat.f", 74, -44, ["heavy"], 2);
+  at4("door3.a", 30, 2, ["foot", "foot"]);
+  at4("door3.b", 4, 4, ["foot", "shot"]);
+  for (const [k, r, a, who, from3] of [["make.a", 2, 60, ["heavy"], 0], ["make.b", 30, 62, ["foot", "fire"], 0], ["make.c", 28, 14, ["foot", "shot"], 0], ["make.d", -6, 26, ["heavy"], 0], ["make.h", 46, 44, ["fire", "fire"], 0], ["make.j", 40, 82, ["heavy"], 1], ["make.k", 8, 34, ["foot", "hound"], 2], ["make.m", 12, 76, ["foot", "shot"], 0], ["make.n", 52, 52, ["heavy"], 2], ["make.o", 2, 48, ["fire", "foot"], 1], ["make.p", 34, 32, ["foot", "foot"], 1], ["make.q", 22, 44, ["heavy"], 3]]) at4(k, r, a, who, from3, -1);
+  for (const [k, r, a, who, from3] of [["camp.a", 18, 196, ["foot", "foot"], 0], ["camp.b", 4, 192, ["foot", "shot"], 0], ["camp.c", 24, 166, ["foot", "shot"], 0], ["camp.d", 36, 150, ["foot", "fire"], 0], ["camp.e", 4, 158, ["heavy"], 0], ["camp.f", 6, 134, ["foot", "foot"], 0], ["camp.g", 42, 126, ["heavy"], 0], ["camp.h", 24, 108, ["foot", "shot"], 0], ["camp.i", 58, 164, ["foot", "hound"], 1], ["camp.o", 10, 112, ["heavy"], 1], ["camp.p", 44, 186, ["foot", "shot"], 2]]) at4(k, r, a, who, from3, -2);
+  at4("out.a", 20, 224, ["foot", "foot"], 0, -3, 1.4);
+  at4("out.b", 27, 238, ["foot", "shot"], 0, -3, 1.4);
+  at4("out.c", 12, 252, ["heavy"], 0, -3);
+  at4("out.d", -4, 280, ["foot", "hound"], 1, -3, 4);
+  at4("out.e", 28, 278, ["foot", "shot"], 1, -3, 4);
+  squad(s, "road.a", 0, 0, ["foot", "foot"], 1, { up: -2, route: wayOf(s, [[13, 190], [22, 108]]) });
+  squad(s, "road.b", 0, 0, ["foot", "hound"], 1, { up: -1, route: wayOf(s, [[24, 70], [18, 10]]) });
+  squad(s, "road.c", 0, 0, ["foot", "shot"], 2, { up: -2, route: wayOf(s, [[4, 128], [58, 130]]) });
+  squad(s, "road.d", 0, 0, ["heavy"], 3, { up: -3, route: wayOf(s, [[12, 232], [10, 300]]) });
+  s.hands = wayOf(s, [[-86, 14], [-76, 22], [-66, 56], [-62, 32], [44, 30], [38, 38], [-80, 34], [-58, 40], [-90, 20], [-70, 14]]);
+  const heads = [];
+  for (let r = -100; r <= 70; r += 22) for (const a of [-50, 20, 60, 120, 160, 190]) heads.push(p.spot(r, a));
+  for (const q of heads) if (Math.abs(contHeight(q.x, q.z) - contHeight(def.x, def.z)) < 14) s.yards.push({ ...q, r: 14, grade: 0.55 });
+  for (const a of [220, 240, 260, 280, 300]) s.yards.push({ ...p.spot(11, a), r: 9, grade: 0.55 });
+  tread(s, null, 1);
+  for (let a = -56; a <= 214; a += 15) for (let r = -120; r <= 92; r += 15) {
+    const q = p.spot(r, a);
+    if (Math.abs(contHeight(q.x, q.z) - contHeight(def.x, def.z)) < 17) s.clears.push({ ...q, r: 12 });
+  }
+  for (let a = 222; a <= 312; a += 12) s.clears.push({ ...p.spot(11, a), r: 13 });
+}
+
+// packages/shared/src/war/layouts.ts
+function watch2(s) {
+  const { p, def } = s, R = Math.max(12, def.r);
+  let top = { x: def.x, z: def.z }, best = -Infinity;
+  for (let i = 0; i < 60; i++) {
+    const d = R * 0.55 * Math.sqrt(i / 60), a = i * 2.399963, x = def.x + Math.sin(a) * d, z = def.z + Math.cos(a) * d, h = contHeight(x, z) - d * 0.05;
+    if (h > best && depthAt(x, z) < 0.1 && contRoadDistance(x, z) > 5) {
+      best = h;
+      top = { x, z };
+    }
+  }
+  const b2 = p.set("host_beacon", top.x, top.z, def.yaw), rx = (b2.x - def.x) * Math.cos(def.yaw) - (b2.z - def.z) * Math.sin(def.yaw), rz = (b2.x - def.x) * Math.sin(def.yaw) + (b2.z - def.z) * Math.cos(def.yaw);
+  hearth(s, rx + 4.6, rz + 4.2);
+  p.put("host_tent", rx - 5.4, rz + 1.2, { yaw: 1.3, slack: 4 });
+  p.put("log_pile", rx + 0.4, rz - 4.6, { yaw: near3(s.rng, 0.3) });
+  p.put("host_rack", rx - 2.4, rz + 5.6, { yaw: 0.4 });
+  p.put("host_banner", rx + 1.8, rz + 7.6, { steep: 4 });
+  for (const [r, a, y] of [[-5, 9.4, -0.35], [0.4, 10.6, 0], [6, 9, 0.4]]) p.put("host_stakes", rx + r, rz + a, { yaw: y, slack: 2.5, steep: 3, road: true });
+  const c2 = Math.cos(def.yaw), z0 = Math.sin(def.yaw);
+  for (const [r, a, y] of [[-6.4, -6.6, Math.PI + 0.5], [-0.8, -8.2, Math.PI], [4.8, -7.4, Math.PI - 0.3]]) {
+    const x = b2.x + c2 * r + z0 * a, z = b2.z - z0 * r + c2 * a;
+    if (depthAt(x, z) < 0.5 && contRoadDistance(x, z) > 3) p.set("host_palisade", x, z, def.yaw + y, 0.96);
+  }
+  captain(s, rx + 2.4, rz + 2.6, 0);
+  squad(s, "fire", rx + 6.4, rz + 6.6, ["foot"], 0);
+  squad(s, "wood", rx - 5.4, rz - 3, ["shot"], 0);
+  squad(s, "path", rx - 4, rz + 12.5, ["foot", "hound"], 1, { roam: 4 });
+  squad(s, "back", rx + 6, rz - 4, ["shot"], 3);
+  s.yards.push({ x: b2.x, z: b2.z, r: 8, grade: 0.4 });
+  tread(s, null, 13);
+  fell2(p, 14, 34, 9, s.clears);
+  if (s.rng() < 0.3) burntFarm(s, 24, 37);
+}
+function camp(s) {
+  const { p, def, rng: rng2 } = s, R = Math.max(20, Math.min(34, def.r)), flip = rng2() < 0.5 ? -1 : 1;
+  p.lane([0, R], [0, -R * 0.42], 2.4);
+  p.lane([-R * 0.62 * flip, -R * 0.12], [R * 0.5 * flip, -R * 0.12], 1.5);
+  hearth(s, 0.6, -R * 0.5);
+  p.put("host_pavilion", 0, -R * 0.78, { slack: 4 });
+  cages(s, [[R * 0.44 * flip, -R * 0.52], [R * 0.6 * flip, -R * 0.4], ...rng2() < 0.6 ? [[R * 0.5 * flip, -R * 0.72]] : []]);
+  const plan = Math.floor(rng2() * 3);
+  if (plan === 0) {
+    tents(s, [-6.2 * flip, -11.6 * flip], [-R * 0.4, R * 0.1, R * 0.4], flip * (Math.PI / 2));
+    tents(s, [6.4 * flip], [R * 0.36], -flip * (Math.PI / 2));
+  } else if (plan === 1) {
+    tents(s, [-6.2 * flip], [-R * 0.5, -R * 0.24, R * 0.14, R * 0.42, R * 0.7], flip * (Math.PI / 2));
+    tents(s, [6.2 * flip], [R * 0.36, R * 0.92], -flip * (Math.PI / 2));
+  } else {
+    tents(s, [-R * 0.62 * flip], [-R * 0.3, R * 0.06, R * 0.38], flip * (Math.PI / 2));
+    for (const x of [-0.36, -0.12]) p.put("host_tent", x * R * flip, R * 0.72, { yaw: Math.PI + near3(rng2, 0.1), slack: 2.4 });
+  }
+  p.put("host_dump", 8.4 * flip, 0.4, { yaw: -flip * 0.2 });
+  p.put("host_wagon", 6.2 * flip, R * 0.62, { yaw: 0.5 * flip });
+  p.put("host_rack", -3.6 * flip, -R * 0.02, { yaw: flip * 1.5, slack: 2 });
+  p.put("host_board", 3.7 * flip, R * 0.8, { yaw: -0.3 * flip, steep: 3 });
+  banners(s, 3.5, R * 0.9);
+  if (rng2() < 0.55) p.put("host_scaffold", -7.4 * flip, R * 0.86, { yaw: 0.2 * flip });
+  for (const [i, x] of [-0.72, -0.44, -0.16, 0.12, 0.4, 0.68].entries()) {
+    const q = p.spot(x * R, -R * 1.02 + Math.abs(x) * R * 0.22), y = def.yaw + Math.PI + x * -0.5;
+    if (depthAt(q.x, q.z) < 0.6 && contRoadDistance(q.x, q.z) > 3 && (i < 4 || rng2() < 0.5)) p.set("host_palisade", q.x, q.z, y, 0.94);
+  }
+  for (const x of [-0.85, -0.52, 0.52, 0.85]) p.put("host_stakes", x * R, R * (1.02 - Math.abs(x) * 0.2), { yaw: x * 0.7, slack: 2.4, steep: 3, road: true });
+  captain(s, 1.6, -R * 0.6);
+  squad(s, "gate", 2.6, R * 0.92, ["foot", "foot"], 0);
+  squad(s, "rows", -4 * flip, R * 0.28, ["foot", "shot"], 0);
+  squad(s, "stores", 9.5 * flip, 4.5, ["shot"], 0, { roam: 3 });
+  squad(s, "cages", R * 0.5 * flip, -R * 0.3, ["foot", "hound"], 1);
+  squad(s, "fire", -4.6, -R * 0.42, ["foot", "fire"], 2);
+  squad(s, "late", -R * 0.62 * flip, -R * 0.2, ["heavy"], 3);
+  s.yards.push({ x: def.x, z: def.z, r: R * 0.5, grade: 0.42 }, { ...p.spot(0, R * 0.7), r: R * 0.3, grade: 0.4 });
+  tread(s, null, R * 1.25);
+  fell2(p, R * 0.95, R * 1.9, 10, s.clears);
+  if (rng2() < 0.75) burntFarm(s, R * 1.4, R * 1.95);
+}
+function roadAt(x, z) {
+  let on = { x, z }, d = contRoadDistance(x, z);
+  if (d > 40) return null;
+  for (let i = 0; i < 90 && d > 0.3; i++) {
+    const a = i * 2.4, k = Math.max(0.6, d * 0.6), X = on.x + Math.sin(a) * k, Z = on.z + Math.cos(a) * k, e = contRoadDistance(X, Z);
+    if (e < d) {
+      d = e;
+      on = { x: X, z: Z };
+    }
+  }
+  let yaw = 0, best = Infinity;
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * Math.PI, c2 = [6, 12].reduce((s, k) => s + contRoadDistance(on.x + Math.sin(a) * k, on.z + Math.cos(a) * k) + contRoadDistance(on.x - Math.sin(a) * k, on.z - Math.cos(a) * k), 0);
+    if (c2 < best) {
+      best = c2;
+      yaw = a;
+    }
+  }
+  return { yaw, on };
+}
+function toll(s) {
+  const { def, rng: rng2 } = s, road2 = roadAt(def.x, def.z), at4 = road2 ? { x: road2.on.x, z: road2.on.z, yaw: Math.cos(road2.yaw - def.yaw) >= 0 ? road2.yaw : road2.yaw + Math.PI } : def, p = s.p = paper(at4, rng2), side = rng2() < 0.5 ? -1 : 1;
+  p.lane([0, 24], [0, -24], 2.8);
+  p.set("host_gate", at4.x, at4.z, at4.yaw);
+  s.gates.push({ x: at4.x, z: at4.z, yaw: at4.yaw, half: 4.6 });
+  for (const k of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const q = p.spot(k * (7.2 + i * 5.6), -i * i * 0.5);
+    if (depthAt(q.x, q.z) > 1 || Math.abs(contHeight(q.x, q.z) - contHeight(at4.x, at4.z)) > 6 || contRoadDistance(q.x, q.z) < 2) break;
+    p.set("host_palisade", q.x, q.z, at4.yaw - k * i * 0.09, 0.96);
+  }
+  hearth(s, -6 * side, -6);
+  p.put("host_tollbar", 0, 8.5, { road: true, slack: 0.4, steep: 4 });
+  p.put("host_tower", 7.4 * side, -4.6, { steep: 3, slack: 3 });
+  p.put("host_tent", -12.4 * side, -6.4, { yaw: side * 1.5, gap: 2 });
+  p.put("host_tent", -8.6 * side, -14.6, { yaw: side * 1.45, gap: 2 });
+  p.put("host_dump", 8.6 * side, -11.5, { yaw: -side * 1.5 });
+  p.put("host_board", 4 * side, 5.4, { yaw: -side * 0.6, steep: 3, slack: 1.5, road: true });
+  p.put("host_wagon", 6 * side, 13.6, { yaw: 0.2 });
+  banners(s, 5.6, 2.4);
+  cages(s, [[10.6 * side, -5]]);
+  if (rng2() < 0.6) p.put("host_scaffold", -8 * side, 9, { yaw: 0.3 * side });
+  for (const k of [-1, 1]) p.put("host_stakes", k * 5.4, 11.4, { yaw: k * 0.5, slack: 2, steep: 3, road: true });
+  captain(s, -3.4 * side, -6, 0);
+  squad(s, "bar", 3.4, 6.2, ["foot", "foot"], 0);
+  squad(s, "back", 4 * side, -9.5, ["shot"], 0);
+  squad(s, "tents", -9 * side, -18.5, ["foot", "shot"], 1);
+  squad(s, "road", 0, 20, ["foot", "hound"], 2, { route: [p.spot(-1.6, 17), p.spot(-1.6, 34)] });
+  s.yards.push({ x: at4.x, z: at4.z, r: 9, grade: 0.45 });
+  for (const b2 of p.boxes) s.clears.push({ x: b2.x, z: b2.z, r: Math.hypot(b2.hx, b2.hz) + 2 });
+  s.clears.push({ ...p.spot(-7 * side, -8), r: 9 }, { ...p.spot(8 * side, -8), r: 9 });
+  fell2(p, 16, 34, 7, s.clears);
+  if (rng2() < 0.5) burntFarm(s, 27, 42);
+}
+function fort(s) {
+  const { p, def, rng: rng2 } = s, R = Math.max(27, Math.min(42, def.r)), flip = rng2() < 0.5 ? -1 : 1, line5 = cornersOf2(p, R), gates = wallRound(p, TIMBER, line5);
+  s.gates.push(...gates);
+  p.yard = line5;
+  const g2 = gates[0], gx = (g2.x - def.x) * Math.cos(def.yaw) - (g2.z - def.z) * Math.sin(def.yaw), gz = (g2.x - def.x) * Math.sin(def.yaw) + (g2.z - def.z) * Math.cos(def.yaw);
+  p.lane([gx, gz + 16], [0, -R * 0.3], 2.8);
+  p.lane([-R * 0.6, 0], [R * 0.6, 0], 1.7);
+  hearth(s, 0.4, -R * 0.34);
+  p.put("host_pavilion", 0, -R * 0.62, { slack: 5, steep: 3.4 });
+  tents(s, [-6.4 * flip, -12.4 * flip, -18 * flip], [R * 0.36, R * 0.16, -R * 0.2], flip * (Math.PI / 2));
+  tents(s, [6.6 * flip], [-R * 0.36], -flip * (Math.PI / 2));
+  p.put("host_forge", 10.6 * flip, R * 0.2, { yaw: -flip * (Math.PI / 2), slack: 5, steep: 2.8 });
+  p.put("host_slag", 16.4 * flip, R * 0.34, { slack: 4 });
+  p.put("host_dump", 8.6 * flip, -R * 0.12, { yaw: -flip * 1.5 });
+  p.put("host_dump", 14 * flip, -R * 0.2, { yaw: 0.2 });
+  p.put("host_engine", 14.6 * flip, -R * 0.42, { yaw: flip * 0.4, slack: 5, steep: 3 });
+  p.put("host_wagon", 6 * flip, R * 0.5, { yaw: 0.15 });
+  p.put("host_rack", -3.9 * flip, -R * 0.1, { yaw: flip * 1.5, slack: 2 });
+  p.put("host_rack", -3.9 * flip, R * 0.26, { yaw: flip * 1.5, slack: 2 });
+  p.put("host_beacon", -R * 0.42 * flip, -R * 0.56, { slack: 7, steep: 4 });
+  cages(s, [[9 * flip, -R * 0.62], [12.6 * flip, -R * 0.66], [-7 * flip, -R * 0.66]]);
+  clutter(s, ["host_tent", "host_pots", "log_pile", "crates", "barrels", "host_rack", "host_wagon"], 9, R, 7.5);
+  approach(s, gx, gz, 30, 12);
+  for (const k of [-1, 1]) {
+    p.put("host_banner", gx + k * 5.8, gz + 2.4, { slack: 1.5, steep: 4, road: true, out: true });
+    p.put("host_stakes", gx + k * 9, gz + 6.5, { yaw: k * 0.35, slack: 3, steep: 3, road: true, out: true });
+    p.put("host_stakes", gx + k * 15, gz + 3.5, { yaw: k * 0.55, slack: 3, steep: 3, road: true, out: true });
+  }
+  p.put("host_scaffold", gx - 8.6 * flip, gz + 12, { yaw: 0.25 * flip, slack: 4, out: true });
+  p.put("host_board", gx + 4.4 * flip, gz + 9.6, { yaw: -0.4 * flip, steep: 3, out: true });
+  captain(s, 2.2, -R * 0.46);
+  squad(s, "guard", -2.6, -R * 0.44, ["foot"], 0, { roam: 1 });
+  squad(s, "gate", gx + 3.6, gz + 5.6, ["foot", "foot"], 0, { roam: 1.4, out: true });
+  squad(s, "inside", gx - 3.4, gz - 6.5, ["foot", "shot"], 0);
+  squad(s, "rows", -9.4 * flip, R * 0.26, ["foot", "shot"], 0);
+  squad(s, "forge", 6.8 * flip, R * 0.24, ["heavy"], 0);
+  squad(s, "stores", 11 * flip, -R * 0.04, ["shot", "fire"], 0);
+  squad(s, "cages", 10.6 * flip, -R * 0.52, ["foot", "hound"], 1);
+  squad(s, "corner", -R * 0.46 * flip, -R * 0.34, ["fire", "foot"], 1);
+  squad(s, "round", 0, 0, ["foot", "hound"], 2, { route: [p.spot(gx, gz - 8), p.spot(0, -R * 0.1), p.spot(-R * 0.4 * flip, 0)] });
+  squad(s, "outside", gx + 12, gz + 13, ["foot", "shot"], 2, { roam: 5, out: true });
+  squad(s, "heavy", -4.6 * flip, -R * 0.2, ["heavy"], 3);
+  squad(s, "late", 17 * flip, 1, ["foot", "fire"], 3);
+  s.yards.push({ x: def.x, z: def.z, r: R * 0.72, grade: 0.46 }, { ...p.spot(gx, gz + 6), r: 8, grade: 0.44 });
+  tread(s, line5, R);
+  fell2(p, R * 1.1, R * 2.1, 16, s.clears);
+  burntFarm(s, R * 1.4, R * 2);
+  if (rng2() < 0.5) burntFarm(s, R * 1.45, R * 2.1);
+}
+var AFTER2 = {
+  host_palisade: ["host_palisade", 0.55, "host_palisade_burnt"],
+  host_gate: ["host_gate_burnt", 1, null],
+  host_tower: ["host_tower", 0.4, "host_tower_burnt"],
+  host_beacon: ["host_beacon_cold", 1, null],
+  host_tent: ["host_tent_burnt", 0.62, "free_shelter"],
+  host_pavilion: ["free_shelter", 1, null],
+  host_banner: ["free_banner", 0.75, null],
+  host_hearth: ["host_hearth_out", 1, null],
+  host_cage: ["host_cage_open", 1, null],
+  host_scaffold: [null, 1, null],
+  host_engine: ["host_engine_burnt", 1, null],
+  host_stakes: ["host_stakes", 0.45, null],
+  host_dump: ["host_dump", 0.4, "crates"],
+  host_board: ["host_board", 0.2, null],
+  host_rack: ["weapon_rack", 0.6, null],
+  host_tollbar: [null, 1, null],
+  host_wall: ["host_wall", 0.6, "host_wall_broken"],
+  host_gatehouse: ["host_gatehouse_free", 1, null],
+  host_bastion: ["host_bastion_cold", 1, null],
+  host_kiln: ["host_kiln_cold", 1, null],
+  host_hall: ["host_hall_burnt", 1, null],
+  host_barracks: ["host_barracks", 0.5, "ruin_house"]
+};
+var PATCHED = { host_palisade: ["host_palisade_burnt", 0.24], host_tower: ["host_tower_burnt", 0.35], host_tent: ["host_tent_burnt", 0.5], host_wall: ["host_wall_broken", 0.2], host_engine: ["host_engine_burnt", 0.7] };
+var FOLK = ["folk_farmer", "folk_miner", "folk_warden", "folk_trapper", "folk_huntress", "folk_farmwife", "folk_smith"];
+var PLANS = { watch: watch2, camp, toll, fort, works, stronghold, kiln: theKiln };
+var kept3 = /* @__PURE__ */ new Map();
+function holdLayout(place, owner, strength) {
+  const key5 = `${place.id}|${owner}|${strength}|${Math.round(place.x)}|${Math.round(place.z)}`, known3 = kept3.get(key5);
+  if (known3) return known3;
+  const def = place.kind === "toll" || place.kind === "kiln" ? place : { ...place, yaw: facing2(place.x, place.z, place.yaw, place.r) };
+  const rng2 = mulberry32(hashString(`hold:${def.id}`)), s = { p: paper(def, rng2), def, rng: rng2, clears: [], yards: [], spawns: [], things: [], gates: [], prisoners: [], hands: [] };
+  (PLANS[def.kind] ?? stronghold)(s);
+  const luck3 = mulberry32(hashString(`after:${def.id}`)), free = owner === "free", structures = [];
+  for (const q of orderly(s)) {
+    const l = luck3();
+    if (free) {
+      const a = AFTER2[q.kind];
+      const to = a ? l < a[1] ? a[0] : a[2] : q.kind;
+      if (to) structures.push(to === q.kind ? q.kind === "host_wall" && q.seed % 8 === 0 ? { ...q, seed: q.seed + 3 } : q : { ...q, kind: to, s: to === "host_gatehouse_free" || to === "host_bastion_cold" ? q.s : 1 });
+    } else {
+      const a = strength < 1 ? PATCHED[q.kind] : void 0;
+      structures.push(a && l < a[1] ? { ...q, kind: a[0], s: 1 } : q);
+    }
+  }
+  const people = [], look = () => FOLK[Math.floor(luck3() * FOLK.length)], fire = s.things.find((t3) => t3.kind === "fire") ?? { x: def.x, z: def.z, yaw: def.yaw };
+  if (free) {
+    const n2 = def.kind === "watch" ? 2 : def.kind === "fort" ? 5 : def.kind === "stronghold" ? 8 : 3;
+    const room3 = (t3) => {
+      const x = fire.x + Math.sin(t3) * 3, z = fire.z + Math.cos(t3) * 3;
+      let k = depthAt(x, z) > 0.3 ? 0 : Math.min(6, contRoadDistance(x, z) + 1.5);
+      for (const q of structures) {
+        const f = FOOTPRINTS[q.kind];
+        if (f.k === "none" || q.kind === "host_hearth_out") continue;
+        k = Math.min(k, Math.hypot(q.x - x, q.z - z) - (f.k === "circle" ? f.r : Math.max(f.hx, f.hz)));
+      }
+      return k;
+    };
+    const turn2 = [0.8, -0.8, 1.9, -1.9, 0, 2.7, -2.7, 3.14].map((t3) => def.yaw + t3).reduce((best, t3) => room3(t3) > room3(best) + 0.4 ? t3 : best), cx = fire.x + Math.sin(turn2) * 3, cz = fire.z + Math.cos(turn2) * 3;
+    structures.push({ kind: "campfire", x: cx, z: cz, yaw: 0, s: 1, seed: 7 });
+    for (let i = 0; i < n2; i++) {
+      const a = turn2 + (i - (n2 - 1) / 2) * 0.75, x = cx + Math.sin(a) * 2.7, z = cz + Math.cos(a) * 2.7;
+      if (depthAt(x, z) < 0.5) people.push({ key: `folk.${i}`, kind: i === 0 ? "local" : "armed", look: i === 0 ? "folk_corporal" : look(), x, z, yaw: a + Math.PI });
+    }
+    if ((def.kind === "fort" || def.kind === "camp" || def.kind === "stronghold") && luck3() < 0.6) people.push({ key: "peddler", kind: "merchant", look: "folk_peddler", x: fire.x - Math.sin(def.yaw) * 4, z: fire.z - Math.cos(def.yaw) * 4, yaw: def.yaw });
+  } else {
+    s.prisoners.forEach((q, i) => people.push({ key: `caged.${i}`, kind: "prisoner", look: look(), x: q.x, z: q.z, yaw: def.yaw + i }));
+    s.hands.forEach((q, i) => people.push({ key: `hand.${i}`, kind: "worker", look: look(), x: q.x, z: q.z, yaw: luck3() * 6 }));
+  }
+  const g2 = s.gates[0], out3 = {
+    structures,
+    scatterCleared: s.clears,
+    yards: s.yards,
+    gates: s.gates,
+    people,
+    things: free ? [] : s.things,
+    spawns: free ? [] : s.spawns.filter((q) => q.from <= strength).map(({ from: _, ...q }) => q),
+    door: g2 ? { x: g2.x + Math.sin(g2.yaw) * 6, z: g2.z + Math.cos(g2.yaw) * 6 } : s.p.stand(0, def.r * 0.9, 9) ?? { x: def.x, z: def.z }
+  };
+  if (kept3.size > 90) kept3.delete(kept3.keys().next().value);
+  kept3.set(key5, out3);
+  return out3;
+}
+var LOOSE2 = /^(felled|haystack|log_pile|crates|barrels|host_(pots|dump|wagon|rack|tent|stakes|pavilion|scaffold|slag|crane|cage|kiln|barracks|forge|pit)|bone_pile|gravestone|cart|rubble|ore_cart|pelt_rack|fish_rack|weapon_rack|barricade|scaffold|burnt_house)$/;
+function orderly(s) {
+  const feet = [...s.spawns, ...s.things, ...s.prisoners, ...s.hands];
+  return tidy(s.p.out, { others: [], road: contRoadDistance, stays: (q) => !LOOSE2.test(q.kind), room: (q) => depthAt(q.x, q.z) < 0.4 && !feet.some((f) => Math.abs(f.x - q.x) < 9 && Math.abs(f.z - q.z) < 9 && covers(q, f.x, f.z, 0.6)) && !s.p.lanes.some((l) => beyondBox(l, q.x, q.z) < 0.4) });
+}
+
+// packages/shared/src/realm/sense.ts
+var LANE_HALF_M = 2.1;
+var PATH_HALF_M = 1.5;
+var AROUND_M = 120;
+var LOOKS2 = 240;
+function sensible(o, ways) {
+  const { region: region4, places, lanes } = o, all3 = asTheyWillStand(o), ofTown = new Set([...places.values()].flatMap((p) => p.hub?.structures ?? [])), town2 = all3.filter((s) => ofTown.has(s)), own3 = all3.filter((s) => !ofTown.has(s));
+  const box5 = own3.reduce((b2, s) => ({ x0: Math.min(b2.x0, s.x), x1: Math.max(b2.x1, s.x), z0: Math.min(b2.z0, s.z), z1: Math.max(b2.z1, s.z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
+  const near4 = (p) => p.x > box5.x0 - AROUND_M && p.x < box5.x1 + AROUND_M && p.z > box5.z0 - AROUND_M && p.z < box5.z1 + AROUND_M;
+  const here = new Set([...places.values()].map((p) => p.hub)), over2 = o.towns.filter((h) => !here.has(h)), tilled = tilledIn(o.towns), theirs = tilledIn(over2);
+  const others = [...town2, ...over2.flatMap((h) => h.structures), ...o.towns.flatMap((h) => townOf(h)?.small ?? []), ...HOLDS.filter(near4).flatMap((h) => holdLayout(h, "host", 3).structures), ...FIND_LIST.filter((f) => f.kind !== "heart" && near4(f)).flatMap((f) => piecesAt(f)), ...wondersOf(o).flatMap((w) => w.pieces)];
+  const feet = /* @__PURE__ */ new Map(), G3 = 16;
+  for (const p of [...o.people.values(), ...o.things, ...o.wakes, ...o.guards, ...o.chests, ...o.hearts, ...Object.values(o.stones)]) {
+    const k = `${Math.floor(p.x / G3)},${Math.floor(p.z / G3)}`, l = feet.get(k);
+    if (l) l.push(p);
+    else feet.set(k, [p]);
+  }
+  const onFeet = (s) => {
+    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const p of feet.get(`${Math.floor(s.x / G3) + i},${Math.floor(s.z / G3) + k}`) ?? []) if (covers(s, p.x, p.z, 0.7)) return true;
+    return false;
+  };
+  const boats = [];
+  const numbered = own3.map((s, i) => ({ ...s, no: i })), laid2 = tidy(numbered.filter((s) => s.kind === "waystone" || !theirs(s.x, s.z, 0.6)).flatMap((s) => afloat2(asMeant(s), o, boats, others)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region4 && !besideFind(x, z))), {
+    others,
+    road: (x, z) => Math.min(contRoadDistance(x, z), lanes.length ? toLines(lanes, x, z, 14) - LANE_HALF_M : Infinity, ways.length ? toLines(ways, x, z, 12) - PATH_HALF_M : Infinity),
+    stays: (s) => s.kind === "waystone" || s.kind === "spring_head" || BOATS.has(s.kind) && !dry(s.x, s.z),
+    room: (s) => (BOATS.has(s.kind) || dry(s.x, s.z)) && regionAt(s.x, s.z) === region4 && contSlope(s.x, s.z, 3) < 0.7 && bears(s) && !onFeet(s) && !besideFind(s.x, s.z) && !tilled(s.x, s.z, 0.6)
+  });
+  const left = new Set(laid2.map((s) => s.no)), exact = (v) => Math.round(v * 20) / 20, went = [];
+  own3.forEach((from3, i) => {
+    if (!left.has(i)) went.push({ from: from3, to: null });
+  });
+  return { town: town2, others, went, own: laid2.map((q) => {
+    const { no, seed, ...o2 } = q, s = { ...o2, seed: seed % LOOKS2 }, from3 = own3[no];
+    if (s.x === from3.x && s.z === from3.z) return s;
+    const to = { ...s, x: exact(s.x), z: exact(s.z), yaw: Math.round(s.yaw * 100) / 100 };
+    went.push({ from: from3, to });
+    return to;
+  }) };
+}
+var ROWS5 = /wall|fence|hedge|stakes|barricade|_rail|palisade/;
+var CLOTH = /tent|market|awning|yurt|hut|pavilion/;
+var FRAME = /rack|frame|scaffold/;
+var LIES = /cliff|rubble|bone|felled|fallen|field|web|cocoon|thorn/;
+function steepUnder(s) {
+  const p = plateOf(s), least = ROWS5.test(s.kind) ? 0 : FRAME.test(s.kind) ? 1.6 : 0.9, hx = Math.max(p.hx, least), hz = Math.max(p.hz, least);
+  let lo = Infinity, hi = -Infinity;
+  for (const u of [-0.85, 0, 0.85]) for (const v of [-0.85, 0, 0.85]) {
+    const h = contHeight(p.cx + u * hx * p.c + v * hz * p.n, p.cz - u * hx * p.n + v * hz * p.c);
+    lo = Math.min(lo, h);
+    hi = Math.max(hi, h);
+  }
+  return hi - lo;
+}
+function bumpUnder(s) {
+  if (!ROWS5.test(s.kind)) return 0;
+  const p = plateOf(s), at4 = (t3) => contHeight(p.cx + t3 * p.hx * p.c, p.cz - t3 * p.hx * p.n), a = at4(-0.9), b2 = at4(0.9);
+  return Math.max(...[-0.45, 0, 0.45].map((t3) => Math.abs(at4(t3) - (a + (b2 - a) * (t3 + 0.9) / 1.8))));
+}
+var BUMP_M = 0.22;
+function mostUnder(s) {
+  if (LIES.test(s.kind)) return Infinity;
+  const p = plateOf(s), long2 = Math.max(p.hx, p.hz) * 1.7;
+  if (ROWS5.test(s.kind)) return 0.2 + long2 * 0.45;
+  if (isHouse(s.kind)) return 2.6;
+  if (CLOTH.test(s.kind)) return 0.3 + long2 * 0.2;
+  if (FRAME.test(s.kind)) return 0.12 + long2 * 0.08;
+  return isLevel(s.kind) ? 0.55 : 0.12 + long2 * 0.36;
+}
+var bears = (s) => steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M;
+function flatter(s, ok) {
+  if (s.kind === "waystone" || s.kind === "spring_head" || BOATS.has(s.kind) || bears(s)) return [s];
+  if (!ROWS5.test(s.kind)) for (let r = 1; r <= 5; r += 1) for (let k = 0; k < 10; k++) {
+    const a = k / 10 * Math.PI * 2 + r, t3 = { ...s, x: s.x + Math.sin(a) * r, z: s.z + Math.cos(a) * r };
+    if (ok(t3.x, t3.z) && steepUnder(t3) <= mostUnder(t3)) return [t3];
+  }
+  return isHouse(s.kind) ? [s] : [];
+}
+function headsOf(region4, taken2) {
+  const springs = [], stones = [], rivers = theLand().rivers.filter((r) => r.kind === "river" && r.points.length > 3);
+  for (const r of rivers) {
+    const a = r.points[0], b2 = r.points[3], l = Math.hypot(b2.x - a.x, b2.z - a.z) || 1, ux = (b2.x - a.x) / l, uz = (b2.z - a.z) / l;
+    if (regionAt(a.x, a.z) === region4 && ![3, 6, 10, 16].some((d) => waterAt(a.x - ux * d, a.z - uz * d)) && !taken2.some((w) => Math.hypot(w.x - a.x, w.z - a.z) < 8)) springs.push({ kind: "spring_head", x: a.x - ux * 0.6, z: a.z - uz * 0.6, yaw: Math.atan2(ux, uz), s: Math.max(0.85, Math.min(1.3, a.half / 1.7)), seed: 1 });
+    const e = r.points.at(-1), f = r.points.at(-4), k = Math.hypot(e.x - f.x, e.z - f.z) || 1, vx = (e.x - f.x) / k, vz = (e.z - f.z) / k;
+    if (regionAt(e.x, e.z) !== region4) continue;
+    if (rivers.some((o) => o !== r && o.points.some((p) => Math.hypot(p.x - e.x, p.z - e.z) < p.half + e.half + 3)) || [6, 12, 20, 30, 40].some((d) => Array.from({ length: 12 }, (_, i) => waterAt(e.x + Math.sin(i * 0.524) * d, e.z + Math.cos(i * 0.524) * d)).some((w) => w && w.kind !== "river"))) continue;
+    for (const [u, v, s] of [[0, 1.6, 1.3], [-1.3, 0.7, 1], [1.25, 0.9, 0.9], [-0.6, 3, 0.75], [1.1, 2.6, 1.05]]) stones.push({ x: e.x + (vx * v - vz * u) * e.half * 0.9, z: e.z + (vz * v + vx * u) * e.half * 0.9, s: s * Math.max(0.6, e.half / 3) });
+  }
+  return { springs, stones };
+}
+var BOATS = /* @__PURE__ */ new Set(["rowboat", "boat"]);
+var HAUL_M = 18;
+var SHORE_M = 60;
+var STRANDED = /* @__PURE__ */ new Set(["barge_yard", "dry_quay"]);
+var DAMP_M = 40;
+var DRY_LAND = { stilt_hut: "reed_hut", stilt_house: "cottage" };
+function damp(x, z) {
+  const b2 = biomeAt(x, z);
+  if (b2 === "marsh" || b2 === "mangrove") return true;
+  for (let i = 0; i < 24; i++) {
+    const a = i * 0.2618, d = DAMP_M * (i % 4 + 1) / 4;
+    if (waterAt(x + Math.sin(a) * d, z + Math.cos(a) * d)) return true;
+  }
+  return false;
+}
+var TALL_STONE = 1.9;
+function asMeant(s) {
+  if (s.kind === "gravestone" && s.s >= TALL_STONE) return { ...s, kind: "old_stone", s: Math.round(Math.min(1.3, 0.36 * s.s) * 100) / 100 };
+  const as = DRY_LAND[s.kind];
+  return as && !damp(s.x, s.z) ? { ...s, kind: as } : s;
+}
+function afloat2(s, o, boats, others) {
+  if (!BOATS.has(s.kind)) return [s];
+  const p = plateOf(s), by4 = others.filter((b2) => Math.abs(b2.x - s.x) < HAUL_M + 16 && Math.abs(b2.z - s.z) < HAUL_M + 16 && !/dock|jetty|pier|boardwalk|quay/.test(b2.kind)), hold3 = (x, z, yaw) => {
+    const c2 = Math.cos(yaw), n2 = Math.sin(yaw);
+    for (const u of [-1, 0, 1]) for (const v of [-1, -0.5, 0, 0.5, 1]) {
+      const w = waterAt(x + u * p.hx * c2 + v * p.hz * n2, z - u * p.hx * n2 + v * p.hz * c2);
+      if (!w || w.kind === "lava" || w.depth < (u || v ? 0.12 : 0.3)) return false;
+    }
+    return regionAt(x, z) === o.region && !boats.some((b2) => Math.hypot(b2.x - x, b2.z - z) < 4.2 * Math.max(1, s.s)) && !by4.some((b2) => covers(b2, x, z, 2.1 * s.s));
+  };
+  for (let r = 0; r <= HAUL_M; r += 1.5) for (let k = 0; k < Math.max(1, r * 2); k++) {
+    const a = k / Math.max(1, r * 2) * Math.PI * 2 + s.seed, x = s.x + Math.sin(a) * r, z = s.z + Math.cos(a) * r;
+    if (!waterAt(x, z)) continue;
+    for (const t3 of [0, 0.8, 1.6, 2.4]) if (hold3(x, z, s.yaw + t3)) {
+      const b2 = { ...s, x, z, yaw: s.yaw + t3 };
+      boats.push(b2);
+      return [b2];
+    }
+  }
+  if (stranded(o, s.x, s.z)) return [s];
+  for (let k = 0; k < 24; k++) {
+    const a = k * 0.2618, d = 12 + k % 4 * (SHORE_M / 4);
+    if (waterAt(s.x + Math.sin(a) * d, s.z + Math.cos(a) * d)) return [{ ...s, kind: "f_ribs", s: Math.min(1.1, 0.75 * s.s) }];
+  }
+  return s.seed % 3 ? [{ ...s, kind: "cart", s: 1 }] : [];
+}
+var stranded = ({ region: region4, book, places }, x, z) => Object.entries(book.draft.areas).some(([id, a]) => {
+  const l = a.heart && STRANDED.has(a.heart) ? places.get(`${region4}:${id}`)?.outline : void 0;
+  return l !== void 0 && Math.hypot(l.x - x, l.z - z) < l.r * 1.5;
+});
+
+// packages/shared/src/realm/homestead.ts
+var FRUIT = { hollowdown: ["appletree", "appletree", "rowan"], sallowfen: ["willow", "appletree"], elderwood: ["appletree", "rowan"], skerrow: ["rowan", "hawthorn"], dawnreach: ["appletree", "chestnut"], highmarch: ["rowan"], amberveldt: ["fieldelm"], jadewater: ["datepalm", "treefern"], sunscar: ["olive", "datepalm"], frostmere: ["rowan", "tundrabirch"], stormcrown: ["rowan"], gloamwood: ["glowcap"] };
+var WILDLING = { hollowdown: ["birch", "hawthorn"], sallowfen: ["willow", "birch"], elderwood: ["birch", "beech"], skerrow: ["hawthorn", "rowan"], dawnreach: ["birch", "hawthorn"], highmarch: ["rowan", "larch"], amberveldt: ["drythorn"], jadewater: ["treefern", "bamboo"], sunscar: ["drythorn", "juniper"], frostmere: ["tundrabirch", "spruce"], stormcrown: ["rowan", "stormpine"], gloamwood: ["glowcap", "gloamtree"], palewaste: ["snag"], cinderlands: ["burnttree"], wyrmspine: ["burnttree"], riven: ["deadtree"] };
+var GREEN4 = /* @__PURE__ */ new Set(["garden", "flower_bed", "hedge", "lavender"]);
+var RUIN = /^(ruin_house|burnt_house|burnt_barn|chapel_ruin|broken_tower)$/;
+var BARN = /^(barn|stables)$/;
+var DWELLING = /^(cottage|longhouse|lodge|townhouse|fine_house|inn|harbour_house|stilt_house|stilt_hut|reed_hut|hide_hut|mud_house|root_house|mead_hall|yurt|smithy|watch_house)$/;
+var ROW5 = /^(hedge|fence|low_wall|wind_hurdle)$/;
+var PATH_M = 26;
+function between5(o) {
+  const { region: region4 } = o, out3 = [], homes2 = homesOf(region4), fruit = FRUIT[region4], wild = WILDLING[region4] ?? [], book = roomFor2(o), cm = (v) => Math.round(v * 20) / 20, turn2 = (v) => Math.round(Math.atan2(Math.sin(v), Math.cos(v)) * 100) / 100;
+  const put3 = (kind2, x, z, yaw, rng2, s = 1, gap = 0.25, over2) => {
+    const t3 = { kind: kind2, x: cm(x), z: cm(z), yaw: turn2(yaw), s, seed: Math.floor(rng2() * 256) };
+    if (!book.free(t3, gap, over2)) return false;
+    out3.push(t3);
+    book.add(t3);
+    const f = sizeOf(kind2, s);
+    o.clearings.push({ x: t3.x, z: t3.z, r: Math.hypot(f.hx, f.hz) + 2 });
+    return true;
+  };
+  const plant3 = (kinds, x, z, s, rng2, apart = 2.2) => {
+    const kind2 = kinds[Math.floor(rng2() * kinds.length)], r = growthDef(kind2).r * s;
+    if (!book.open(x, z, r + apart, r + 1.5) || contSlope(x, z, 3) > growthDef(kind2).slope) return false;
+    o.planted.push({ kind: kind2, x: cm(x), z: cm(z), s: Math.round(s * 100) / 100, seed: Math.floor(rng2() * 4096) });
+    book.tree(x, z, r);
+    return true;
+  };
+  for (const h of o.own) {
+    const ruin = RUIN.test(h.kind);
+    if (!ruin && !BARN.test(h.kind) && !DWELLING.test(h.kind)) continue;
+    const rng2 = mulberry32(hashString(`${h.kind} ${Math.round(h.x)} ${Math.round(h.z)} homestead`)), c2 = Math.cos(h.yaw), n2 = Math.sin(h.yaw), p = plateOf(h), at4 = (u, v) => ({ x: p.cx + u * c2 + v * n2, z: p.cz - u * n2 + v * c2 }), side = rng2() < 0.5 ? 1 : -1, { hx, hz } = p;
+    const lay2 = (kind2, u, v, t3 = 0, s = 1, gap = 0.25, over2) => {
+      if (GREEN4.has(kind2) && !grows2(h.x, h.z)) return false;
+      const q = at4(u, v);
+      return put3(kind2, q.x, q.z, h.yaw + t3, rng2, s, gap, over2);
+    };
+    if (ruin) {
+      if (grows2(h.x, h.z)) {
+        lay2("bramble", side * (hx + 1.2), -hz * 0.4, rng2() * 6, 0.8, 0.1, h);
+        if (rng2() < 0.6) lay2("bramble", -side * hx * 0.5, hz + 1.6, rng2() * 6, 0.62, 0.1, h);
+      }
+      if (wild.length) {
+        for (const [u, v, s] of [[-side * (hx + 1.8), -hz * 0.7, 0.5], [side * (hx + 3.6), hz + 1.4, 0.4], [-side * hx * 0.5, -(hz + 2.4), 0.62]]) if (rng2() < 0.75) {
+          const q = at4(u + (rng2() - 0.5), v + (rng2() - 0.5));
+          plant3(wild, q.x, q.z, s * (0.85 + rng2() * 0.35), rng2, 0.6);
+        }
+      }
+      continue;
+    }
+    pathFrom(o, book, at4(0, hz + 0.5), at4(0, hz + 2.6));
+    if (BARN.test(h.kind)) {
+      if (fruit && grows2(h.x, h.z)) orchard(o, book, h, homes2, fruit, rng2, put3, plant3);
+      lay2("log_pile", side * (hx + 1.2), -hz * 0.3, Math.PI / 2);
+      continue;
+    }
+    lay2(rng2() < 0.5 ? "cord_wood" : "log_pile", -side * (hx + 0.85), -hz * 0.2, Math.PI / 2, rng2() < 0.5 ? 0.9 : 1);
+    if (rng2() < 0.55) lay2("barrels", side * (hx + 0.2), hz + 1.05, rng2() * 6, 0.85);
+    if (rng2() < 0.16) lay2("flower_bed", -side * hx * 0.6, hz + 0.95, 0, 0.72, 0.02);
+    const crooked2 = (rng2() - 0.5) * 0.24;
+    if (homes2.yard.includes("garden") && lay2("garden", side * (hx + 2.7), -0.8 + rng2(), Math.PI / 2 + crooked2)) {
+      const e = homes2.hedge === "hedge" && rng2() < 0.4 ? "hedge" : "wind_hurdle", k = e === "hedge" ? 0.62 : 0.72, far4 = side * (hx + 5.2);
+      for (const [u, v, t3] of [[far4, -2.2, Math.PI / 2], [far4 + side * 0.2, 1.3, Math.PI / 2], [side * (hx + 3.9), -4.1, 0], [side * (hx + 1.5), -4, 0], [side * (hx + 3.8), 3.3, 0]]) if (rng2() < 0.78) lay2(e, u, v, t3 + crooked2 + (rng2() - 0.5) * 0.16, k);
+      if (rng2() < 0.3) for (const v of [-1.2, 0.2, 1.7]) lay2("skep", far4 + side * 1.1, v + rng2() * 0.4, rng2() * 6);
+    } else lay2(homes2.yard[Math.floor(rng2() * homes2.yard.length)], side * (hx + 2.6), -hz * 0.3 + rng2(), rng2() * 6);
+    if (fruit) {
+      for (const u of [-0.75, 0.75]) if (rng2() < 0.62) {
+        const q = at4(u * hx + (rng2() - 0.5) * 3, -(hz + 3.4 + rng2() * 3.4));
+        plant3(fruit, q.x, q.z, 0.72 + rng2() * 0.42, rng2, 1.8);
+      }
+    }
+    if (rng2() < 0.6) {
+      const lean = (rng2() - 0.5) * 0.5, off = 6.6 + rng2() * 2.6;
+      for (let i = -1; i <= 2; i++) if (rng2() < 0.8) lay2(homes2.hedge, (i - 0.5) * 3.7, -(hz + off) + (i - 0.5) * 3.7 * lean, -lean + (rng2() - 0.5) * 0.2, homes2.hedge === "hedge" ? 1.1 : 0.9);
+    }
+  }
+  return out3;
+}
+var DEAD2 = /* @__PURE__ */ new Set(["ashland", "lavafield", "saltflat", "glacier", "snowpeak", "scree", "stormrock", "rift", "dunes", "blight", "badlands"]);
+var grows2 = (x, z) => !DEAD2.has(biomeAt(x, z));
+function orchard(o, book, barn2, homes2, fruit, rng2, put3, plant3) {
+  const W6 = 11, L = 14;
+  for (let i = 0; i < 40; i++) {
+    const a = rng2() * Math.PI * 2, d = 24 + rng2() * 26, x = barn2.x + Math.sin(a) * d, z = barn2.z + Math.cos(a) * d, yaw = barn2.yaw + (rng2() < 0.5 ? 0 : Math.PI / 2), c2 = Math.cos(yaw), n2 = Math.sin(yaw), at4 = (u, v) => ({ x: x + u * c2 + v * n2, z: z - u * n2 + v * c2 });
+    if (unevenness(x, z, 12) > 3.6) continue;
+    let ok = true;
+    for (let u = -W6; u <= W6 && ok; u += 5.5) for (let v = -L; v <= L && ok; v += 5.6) {
+      const q = at4(u, v);
+      ok = book.open(q.x, q.z, 1.6, 2.4);
+    }
+    if (!ok) continue;
+    const kind2 = [fruit[0]];
+    for (const u of [-7.5, -2.5, 2.5, 7.5]) for (const v of [-11, -5.5, 0, 5.5, 11]) if (rng2() < 0.92) {
+      const q = at4(u + (rng2() - 0.5) * 0.7, v + (rng2() - 0.5) * 0.7);
+      plant3(kind2, q.x, q.z, 0.8 + rng2() * 0.3, rng2, 1.2);
+    }
+    const hedge = homes2.hedge, s = hedge === "hedge" ? 1.2 : 1, step = (hedge === "hedge" ? 3.4 : 4) * s;
+    for (const [u0, v0, u1, v1, t3] of [[-W6, -L, W6, -L, 0], [W6, -L, W6, L, Math.PI / 2], [-W6, L, W6, L, 0], [-W6, -L, -W6, L, Math.PI / 2]]) {
+      const len = Math.hypot(u1 - u0, v1 - v0), k = Math.floor(len / step), gate3 = Math.floor(rng2() * k);
+      for (let j7 = 0; j7 < k; j7++) {
+        if (j7 === gate3 || rng2() < 0.12) continue;
+        const q = at4(u0 + (u1 - u0) * (j7 + 0.5) / k, v0 + (v1 - v0) * (j7 + 0.5) / k);
+        put3(hedge, q.x, q.z, yaw + t3, rng2, s);
+      }
+    }
+    if (rng2() < 0.6) {
+      const q = at4(-4.9, 2.7);
+      put3("apple_ladder", q.x, q.z, rng2() * 6, rng2);
+    }
+    const b2 = at4(0.2, -8.2);
+    put3("haystack", b2.x, b2.z, rng2() * 6, rng2, 0.9);
+    return;
+  }
+}
+function pathFrom(o, book, door, step) {
+  const lines = [...o.ways, ...o.lanes];
+  if (toLines(lines, door.x, door.z, PATH_M) >= PATH_M && contRoadDistance(door.x, door.z) > PATH_M) return;
+  let to = null, best = PATH_M;
+  for (let i = 0; i < 32; i++) {
+    const a = i / 32 * Math.PI * 2, s = Math.sin(a), c2 = Math.cos(a);
+    for (let d = 1.5; d < best; d += 1) {
+      const x = step.x + s * d, z = step.z + c2 * d;
+      if (book.inside(x, z, 0.5)) break;
+      if (contRoadDistance(x, z) < 0.3 || toLines(lines, x, z, 3) < 1.4) {
+        best = d;
+        to = { x, z };
+        break;
+      }
+    }
+  }
+  if (!to) return;
+  const l = Math.hypot(to.x - step.x, to.z - step.z), n2 = Math.max(1, Math.round(l / 1.7));
+  o.worn.push({ ...door, r: 1.2 });
+  for (let i = 0; i <= n2; i++) {
+    const t3 = i / n2, bend = Math.sin(t3 * Math.PI) * Math.min(1.2, l * 0.06), x = step.x + (to.x - step.x) * t3 + (to.z - step.z) / (l || 1) * bend, z = step.z + (to.z - step.z) * t3 - (to.x - step.x) / (l || 1) * bend;
+    o.worn.push({ x: Math.round(x * 20) / 20, z: Math.round(z * 20) / 20, r: 1.15 });
+    o.clearings.push({ x: Math.round(x * 20) / 20, z: Math.round(z * 20) / 20, r: 1.4 });
+    book.path(x, z);
+  }
+}
+function roomFor2(o) {
+  const G3 = 14, key5 = (i, k) => (i + 2048) * 8192 + k + 2048, plates = /* @__PURE__ */ new Map(), discs = /* @__PURE__ */ new Map();
+  const into = (m, x, z, r, v) => {
+    for (let i = Math.floor((x - r) / G3); i <= Math.floor((x + r) / G3); i++) for (let k = Math.floor((z - r) / G3); k <= Math.floor((z + r) / G3); k++) {
+      const l = m.get(key5(i, k));
+      if (l) l.push(v);
+      else m.set(key5(i, k), [v]);
+    }
+  };
+  const add = (s) => {
+    const p = plateOf(s);
+    into(plates, p.cx, p.cz, p.r + 5, p);
+  }, disc = (x, z, r) => {
+    into(discs, x, z, r + 6, { x, z, r });
+  };
+  o.standing.forEach(add);
+  for (const t3 of o.planted) disc(t3.x, t3.z, growthDef(t3.kind).r * t3.s + 0.3);
+  for (const f of o.feet) disc(f.x, f.z, 1.3);
+  for (const h of o.hearts) disc(h.x, h.z, 7);
+  for (const s of o.spawns) for (const q of s.route ?? [s]) disc(q.x, q.z, 1.6);
+  const hubs = [...o.places.values()].flatMap((p) => p.hub ? [{ ...p.hub.square, r: p.hub.r + 9 }] : []);
+  const tilled = tilledIn(o.towns);
+  let row4 = null;
+  const inside3 = (x, z, spare, over2) => (plates.get(key5(Math.floor(x / G3), Math.floor(z / G3))) ?? []).some((p) => {
+    if (p.s === over2 || p.s.kind === row4) return false;
+    const dx = x - p.cx, dz = z - p.cz;
+    return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare;
+  });
+  const open3 = (x, z, r, road2, over2) => !inside3(x, z, r, over2) && !(discs.get(key5(Math.floor(x / G3), Math.floor(z / G3))) ?? []).some((d) => (d.x - x) ** 2 + (d.z - z) ** 2 < (d.r + r) ** 2) && contRoadDistance(x, z) >= road2 && toLines(o.ways, x, z, 8) >= r * 0.5 + 1.7 && toLines(o.lanes, x, z, 8) >= r * 0.5 + 2.6 && dry(x, z) && regionAt(x, z) === o.region && !holdOn(x, z, 14) && !hubs.some((h) => Math.hypot(h.x - x, h.z - z) < h.r) && !tilled(x, z, r) && !o.bare.some((b2) => (b2.x - x) ** 2 + (b2.z - z) ** 2 < b2.r * b2.r) && findsNear(x, z, 9 + r).every((f) => f.kind === "heart");
+  return {
+    inside: inside3,
+    open: open3,
+    add,
+    tree: (x, z, r) => disc(x, z, r + 0.3),
+    path: (x, z) => disc(x, z, 0.9),
+    free(s, gap, over2) {
+      const p = plateOf(s);
+      if (contSlope(s.x, s.z, 3) > 0.55 || !bears(s) || besideFind(s.x, s.z)) return false;
+      const nx = Math.max(1, Math.ceil(p.hx)), nz = Math.max(1, Math.ceil(p.hz));
+      row4 = ROW5.test(s.kind) ? s.kind : null;
+      let ok = true;
+      for (let i = -nx; i <= nx && ok; i++) for (let k = -nz; k <= nz && ok; k++) {
+        const u = i / nx * p.hx, v = k / nz * p.hz;
+        ok = open3(p.cx + u * p.c + v * p.n, p.cz - u * p.n + v * p.c, gap, 0.9, over2);
+      }
+      row4 = null;
+      return ok;
+    }
+  };
+}
+
+// packages/shared/src/realm/arrivals.ts
+var ARRIVE_M = 200;
+var STEP_M = 4;
+var POINTS = ARRIVE_M / STEP_M;
+var told = /* @__PURE__ */ new WeakMap();
+function whose(r) {
+  let t3 = told.get(r);
+  if (t3) return t3;
+  const pts = evenly2(r.points, STEP_M), of = pts.map((q) => regionAt(q.x, q.z));
+  for (let i = 1; i < of.length; i++) of[i] ??= of[i - 1];
+  for (let i = 1; i < of.length; ) {
+    let j7 = i;
+    while (j7 < of.length && of[j7] === of[i]) j7++;
+    if (of[i] !== of[i - 1] && j7 < of.length && of[j7] === of[i - 1] && j7 - i < 30) of.fill(of[i - 1], i, j7);
+    i = j7;
+  }
+  told.set(r, t3 = { pts, of });
+  return t3;
+}
+function arrivalsIn(region4, towns2) {
+  const out3 = [];
+  for (const r of contRoads()) {
+    const { pts, of } = whose(r), run = (i, d) => {
+      const l = [];
+      for (let k = i; k >= 0 && k < pts.length && l.length < POINTS && of[k] === region4; k += d) l.push(pts[k]);
+      return l;
+    };
+    for (let i = 1; i < pts.length; i++) {
+      if (of[i] !== of[i - 1]) {
+        const into = of[i] === region4 ? 1 : of[i - 1] === region4 ? -1 : 0, from3 = into > 0 ? of[i - 1] : of[i];
+        if (into && from3) out3.push({ into: region4, from: from3, half: r.half, pts: into > 0 ? run(i, 1) : run(i - 1, -1) });
+      }
+      if (of[i] !== region4 || of[i - 1] !== region4) continue;
+      for (const t3 of towns2) {
+        const a = Math.hypot(pts[i - 1].x - t3.x, pts[i - 1].z - t3.z) < t3.r, b2 = Math.hypot(pts[i].x - t3.x, pts[i].z - t3.z) < t3.r;
+        if (a !== b2) out3.push({ into: region4, from: null, half: r.half, pts: a ? run(i, 1) : run(i - 1, -1) });
+      }
+    }
+  }
+  return out3.filter((a) => a.pts.length > 4);
+}
+var j6 = (r, k) => (r() - 0.5) * 2 * k;
+var any6 = (r) => r() * Math.PI * 2;
+var Q2 = Math.PI / 2;
+var WAYSIDES = {
+  // What grows and lies there by itself.
+  tree: { wide: 4, deep: 6, trees: (r) => [[j6(r, 1), 4.2, 1.15 + r() * 0.3]], pieces: (r) => r() < 0.4 ? [["bench", 0.4, 1.1, j6(r, 0.1)]] : [] },
+  grove: { wide: 7, deep: 8, trees: (r) => [[-4 + j6(r, 1), 3.6, 0.9 + r() * 0.3], [0.6 + j6(r, 1), 6.4, 1.1], [4.6 + j6(r, 1), 3.8 + r(), 0.7 + r() * 0.3]] },
+  fallen: { wide: 8, deep: 8, pieces: (r) => [["fallen_oak", 0, 5.8, j6(r, 0.3), 0.8]] },
+  // What people keep there.
+  cross: { wide: 4, deep: 4, pieces: (r) => [["abbey_saint", 0, 1.5], ["bench", 2.7, 1.1, -0.15], ["candle_cluster", -1.4, 1, any6(r), 0.7]] },
+  well: { wide: 4, deep: 4, pieces: (r) => [["well", 0, 2.2, j6(r, 0.4)], ["bench", 3, 1.2, -0.2], ["barrels", -2.5, 1.7, any6(r), 0.85]] },
+  graves: { wide: 4, deep: 4, pieces: (r) => [["gravestone", -1.9, 1.7, j6(r, 0.2)], ["gravestone", 0, 2, j6(r, 0.2), 1.12], ["gravestone", 1.9, 1.6, j6(r, 0.3), 0.85], ["iron_fence", 0, 3.5]] },
+  cairn: { wide: 3, deep: 4, pieces: (r) => [["f_cairn", 0, 1.6, any6(r)], ["f_cairn", 2.4, 2.8, any6(r), 0.6]] },
+  // Where they work.
+  fold: { wide: 8, deep: 9, pieces: (r) => [["fold_wall", -4.1, 1.8, j6(r, 0.06)], ["wind_hurdle", 0.4, 2.3, 0.7], ["fold_wall", 4.4, 1.7, j6(r, 0.06)], ["fold_wall", -6.4, 4.3, Q2 + j6(r, 0.08)], ["fold_wall", 6.7, 4.2, Q2 + j6(r, 0.08)], ["fold_wall", -4, 6.9, j6(r, 0.08)], ["fold_wall", 0.3, 7.2, j6(r, 0.08)], ["fold_wall", 4.5, 6.8, j6(r, 0.08)], ["haystack", 3.4, 4.5, any6(r), 0.72]] },
+  wood: { wide: 5, deep: 5, pieces: (r) => [["cord_wood", -2.5, 1.3, j6(r, 0.1)], ["cord_wood", 2.4, 1.6, j6(r, 0.16)], ["log_pile", 0.4, 3.9, 0.2 + j6(r, 0.3)]] },
+  stones: { wide: 5, deep: 4, pieces: (r) => [["cut_stones", -0.6, 2, any6(r)], ["rubble", 2.7, 1.7, any6(r), 0.8], ["stone_sled", -5.4, 2.8, j6(r, 0.3), 0.8]] },
+  hay: { wide: 5, deep: 5, pieces: (r) => [["cart", -0.4, 2.1, Q2 + j6(r, 0.2)], ["haystack", 3.7, 3, any6(r)], ["haystack", -4, 3.6, any6(r), 0.8]] },
+  charcoal: { wide: 7, deep: 9, pieces: (r) => [["drawn_clamp", 0.6, 5, any6(r)], ["cord_wood", -5, 1.7, 0.12], ["log_pile", 5.2, 2, j6(r, 0.4)]] },
+  bees: { wide: 4, deep: 4, pieces: (r) => [["bee_bole", 0, 2.6], ["lavender", -0.4, 0.4 + r() * 0.2, j6(r, 0.1), 0.6]] },
+  nets: { wide: 6, deep: 4, pieces: (r) => [["net_rack", -3.6, 1.9, 0.3], ["net_rack", 0.5, 2.5, -0.12], ["basket_heap", 4, 2, any6(r), 0.8], ["barrels", -0.2, 0.9, any6(r), 0.8]] },
+  osier: { wide: 5, deep: 4, pieces: (r) => [["osier_rack", -2.2, 1.9, j6(r, 0.15)], ["osier_rack", 2.3, 2.3, j6(r, 0.2)], ["basket_heap", 0, 4.2, any6(r), 0.8]] },
+  fish: { wide: 6, deep: 4, pieces: (r) => [["fish_rack", -3.3, 1.8, 0.2], ["fish_rack", 0.4, 2.3, -0.1], ["barrels", 3.4, 1.6, any6(r)], ["campfire", 3.6, 4, any6(r)]] },
+  pelts: { wide: 5, deep: 4, pieces: (r) => [["pelt_rack", -2.8, 1.8, 0.2], ["pelt_rack", 0.4, 2.2, -0.15], ["campfire", 2.9, 2.7, any6(r)], ["log_pile", 0, 4.4, j6(r, 0.3)]] },
+  horses: { wide: 5, deep: 5, pieces: (r) => [["horse_line", 0, 1.7, j6(r, 0.06)], ["haystack", -4.4, 3, any6(r), 0.8], ["barrels", 4, 1.8, any6(r)]] },
+  shade: { wide: 4, deep: 4, pieces: (r) => [["awning", 0, 2.5], ["bench", 0, 2.8], ["cistern", 4.6, 2.9, any6(r), 0.8]] },
+  // What they have lost.
+  cart: { wide: 4, deep: 4, pieces: (r) => [["cart", 0, 2.2, 0.8 + j6(r, 0.6)], ["crates", 2.6, 1.5, any6(r)], ["barrels", -2.7, 2.6, any6(r)]] },
+  corner: { wide: 5, deep: 6, pieces: (r) => [["ruin_wall", -2.6, 2.2, j6(r, 0.1)], ["ruin_wall", 1.7, 4.4, Q2 + j6(r, 0.1)], ["rubble", -0.4, 4.4, any6(r)], ["rubble", 3.6, 1.7, any6(r), 0.7]] },
+  bones: { wide: 4, deep: 4, pieces: (r) => [["bone_totem", 0, 1.6], ["bone_pile", 2.8, 2.6, any6(r), 0.8]] },
+  ribs: { wide: 5, deep: 5, pieces: (r) => [["f_ribs", 0, 2.6, Q2 + j6(r, 0.3), 0.9], ["barrels", 4.2, 1.4, any6(r)]] },
+  burnt: { wide: 5, deep: 8, pieces: (r) => [["burnt_frame", 0, 5, j6(r, 0.2)], ["rubble", 4.8, 1.8, any6(r), 0.8]] },
+  thorns: { wide: 5, deep: 5, pieces: (r) => [["thorn_wall", -2.4, 2.8, 0.3], ["thorn_wall", 2.4, 3.4, j6(r, 0.4), 0.85]] },
+  lights: { wide: 3, deep: 3, pieces: (r) => [["grave_light", -1.2, 1.3], ["gravestone", 0.3, 2.1, j6(r, 0.2)], ["candle_cluster", 1.6, 1.4, any6(r), 0.8]] },
+  braziers: { wide: 3, deep: 3, pieces: (r) => [["ember_brazier", -1, 1.5], ["rubble", 1.8, 1.9, any6(r), 0.7]] },
+  // What runs along beside it.
+  wall: { wide: 14, deep: 3, row: { of: "wall", n: 7, off: 1.1 }, trees: (r) => [[-6 + j6(r, 2), 5, 0.8 + r() * 0.3], [7 + j6(r, 2), 5.4, 0.9]] },
+  hedge: { wide: 14, deep: 3, row: { of: "hedge", n: 7, off: 1.4 }, trees: (r) => [[j6(r, 5), 5, 0.9 + r() * 0.3]] },
+  strip: { wide: 12, deep: 13, row: { of: "wind_hurdle", n: 6, off: 1.1 }, pieces: (r) => [["field", -6.4, 8.2, j6(r, 0.05)], ["field", 6.3, 8, j6(r, 0.05)], ["scarecrow", 0.2, 6, j6(r, 0.5)]] },
+  posts: { wide: 14, deep: 2, row: { of: "marsh_lantern", n: 3, off: 0.9, every: 3 } },
+  poles: { wide: 14, deep: 2, row: { of: "spirit_poles", n: 3, off: 1.6, every: 3 } },
+  glows: { wide: 14, deep: 2, row: { of: "glow_post", n: 3, off: 1.1, every: 3 } }
+};
+var SMALL = { wide: 1.4, deep: 2.2, pieces: (r) => [["f_cairn", 0, 1.4, any6(r), 0.9]] };
+var LONE = { wide: 2, deep: 4, trees: (r) => [[0, 3, 0.8 + r() * 0.4]], pieces: (r) => [["f_cairn", 1.6, 1.4, any6(r), 0.5]] };
+var HERE = ["signpost", 3.4, 1.3, 0.3];
+var HEAP = ["f_cairn", -3.2, 1.6, 1];
+var MANNERS = {
+  hollowdown: { mark: "old_stone", s: 0.8, with: [HERE, HEAP], tree: ["oak", "fieldelm", "appletree"], road: ["wall", "tree", "fold", "cross", "hedge", "hay", "wall", "strip", "grove", "wood", "stones"] },
+  sallowfen: { mark: "marsh_lantern", with: [HERE], tree: ["willow", "willow", "birch"], road: ["posts", "osier", "tree", "nets", "posts", "grove", "cart", "wood"] },
+  elderwood: { mark: "carved_post", s: 1.2, with: [HERE, HEAP], tree: ["oak", "beech"], road: ["wood", "tree", "fallen", "charcoal", "grove", "cross", "bees", "graves"] },
+  skerrow: { mark: "rune_stone", with: [HERE], tree: ["hawthorn", "rowan"], road: ["fish", "wall", "cairn", "ribs", "tree", "nets", "wall", "fold"] },
+  dawnreach: { mark: "statue", s: 0.9, with: [HERE], tree: ["chestnut", "oak", "beech"], road: ["hedge", "tree", "strip", "well", "hay", "cross", "grove", "wall", "bees", "stones"] },
+  highmarch: { mark: "rune_stone", s: 1.1, with: [HERE, HEAP], tree: ["rowan", "larch"], road: ["wall", "cairn", "fold", "pelts", "tree", "wood", "stones", "graves"] },
+  amberveldt: { mark: "spirit_poles", s: 1.1, with: [HEAP], tree: ["fieldelm", "drythorn"], road: ["poles", "horses", "tree", "cairn", "hay", "cart", "grove", "pelts"] },
+  jadewater: { mark: "serpent_pillar", s: 0.8, with: [HERE], tree: ["treefern", "datepalm"], road: ["grove", "nets", "tree", "corner", "posts", "fallen", "osier"] },
+  sunscar: { mark: "obelisk", s: 0.7, with: [HERE], tree: ["olive", "datepalm"], road: ["shade", "wall", "tree", "corner", "cairn", "cart", "grove"] },
+  frostmere: { mark: "rune_stone", s: 1.1, with: [HERE, HEAP], tree: ["tundrabirch", "spruce"], road: ["cairn", "wood", "grove", "pelts", "fish", "wall", "tree", "graves"] },
+  gloamwood: { mark: "glow_post", s: 1.3, with: [HERE], tree: ["gloamtree", "glowcap"], road: ["glows", "grove", "graves", "tree", "lights", "wall", "thorns", "corner"] },
+  palewaste: { mark: "bone_totem", s: 1.2, with: [HEAP], tree: ["snag"], road: ["bones", "graves", "corner", "tree", "cairn", "cart", "lights"] },
+  cinderlands: { mark: "ember_brazier", s: 1.4, with: [HEAP], tree: ["burnttree"], road: ["burnt", "cairn", "grove", "braziers", "corner", "cart", "bones"] },
+  stormcrown: { mark: "rune_stone", s: 1.2, with: [HEAP], tree: ["stormpine", "rowan"], road: ["cairn", "wall", "grove", "pelts", "corner", "stones", "tree"] },
+  wyrmspine: { mark: "bone_totem", s: 1.3, with: [HEAP], tree: ["burnttree"], road: ["bones", "cairn", "burnt", "corner", "braziers", "grove", "cart"] },
+  riven: { mark: "grave_light", s: 1.2, with: [HEAP], tree: ["deadtree"], road: ["lights", "corner", "thorns", "grove", "graves", "cart", "burnt"] }
+};
+var BARE_M = 40;
+var BESIDE_M = 20;
+var BEFORE_TOWN_M = 46;
+function arrive(o) {
+  const { region: region4 } = o, m = MANNERS[region4], homes2 = homesOf(region4), G3 = 24, cells5 = /* @__PURE__ */ new Map(), cm = (v) => Math.round(v * 20) / 20;
+  const book = (x, z, r) => {
+    const k = `${Math.floor(x / G3)},${Math.floor(z / G3)}`, l = cells5.get(k);
+    if (l) l.push({ x, z, r });
+    else cells5.set(k, [{ x, z, r }]);
+  };
+  const near4 = (x, z, far4) => {
+    for (let i = Math.floor((x - far4 - 12) / G3); i <= Math.floor((x + far4 + 12) / G3); i++) for (let k = Math.floor((z - far4 - 12) / G3); k <= Math.floor((z + far4 + 12) / G3); k++) for (const q of cells5.get(`${i},${k}`) ?? []) if (Math.hypot(q.x - x, q.z - z) < far4 + q.r) return true;
+    return false;
+  };
+  for (const s of o.structures) {
+    const p = plateOf(s);
+    book(p.cx, p.cz, p.r * 0.85);
+  }
+  const feet = o.feet.filter((f) => contRoadDistance(f.x, f.z) > -0.6);
+  const room3 = (x, z, r) => dry(x, z) && regionAt(x, z) === region4 && contSlope(x, z, 3) < 0.45 && !o.tilled(x, z, r * 0.8) && (r < 2 || unevenness(x, z, r * 0.7) < 0.8 + r * 0.16) && !near4(x, z, r) && !holdOn(x, z, 20 + r) && !besideFind(x, z) && findsNear(x, z, 12 + r).length === 0 && o.towns.every((t3) => Math.hypot(t3.x - x, t3.z - z) > t3.r + BEFORE_TOWN_M - 10) && !feet.some((f) => Math.abs(f.x - x) < r + 2 && Math.abs(f.z - z) < r + 2) && !o.bare.some((b2) => Math.hypot(b2.x - x, b2.z - z) < b2.r + r) && (o.lanes.length === 0 || toLines(o.lanes, x, z, r + 6) > r + 2.4) && (o.ways.length === 0 || toLines(o.ways, x, z, r + 6) > r + 1.2);
+  const put3 = (kind2, x, z, yaw, s, rng2, like) => {
+    const t3 = { kind: kind2, x: cm(x), z: cm(z), yaw: Math.round(Math.atan2(Math.sin(yaw), Math.cos(yaw)) * 100) / 100, s: Math.round(s * 100) / 100, seed: like ?? Math.floor(rng2() * 256) }, p = plateOf(t3);
+    o.structures.push(t3);
+    book(p.cx, p.cz, p.r * 0.85);
+  };
+  const plant3 = (x, z, s, rng2) => {
+    const kind2 = m.tree[Math.floor(rng2() * m.tree.length)], d = growthDef(kind2), r = d.r * s;
+    if (!dry(x, z) || contSlope(x, z, 3) > d.slope || contRoadDistance(x, z) < r + 1.8 || near4(x, z, r + 1) || o.tilled(x, z, r)) return;
+    o.planted.push({ kind: kind2, x: cm(x), z: cm(z), s: Math.round(s * 100) / 100, seed: Math.floor(rng2() * 4096) });
+    book(x, z, r + 0.5);
+  };
+  const lay2 = (a, i, side, w, rng2, seen = false) => {
+    const at4 = (k, v) => {
+      const q = a.pts[k];
+      if (!q) return null;
+      const p = a.pts[Math.max(0, k - 1)], n3 = a.pts[Math.min(a.pts.length - 1, k + 1)], l = Math.hypot(n3.x - p.x, n3.z - p.z) || 1;
+      const nx = (n3.z - p.z) / l * side, nz = -(n3.x - p.x) / l * side;
+      return { x: q.x + nx * (a.half + v), z: q.z + nz * (a.half + v), yaw: Math.atan2(-nx, -nz) };
+    };
+    const o0 = at4(i, 0);
+    if (!o0) return false;
+    const c2 = Math.cos(o0.yaw), n2 = Math.sin(o0.yaw), spot2 = (u, v) => ({ x: o0.x + u * c2 - v * n2, z: o0.z - u * n2 - v * c2 }), row4 = w.row;
+    if (row4) {
+      const step = row4.every ?? 1, k0 = Math.max(0, Math.min(a.pts.length - 1 - (row4.n - 1) * step, i - Math.floor((row4.n - 1) * step / 2))), l = Array.from({ length: row4.n }, (_, k) => at4(k0 + k * step, row4.off));
+      if (l.some((q) => !q || !room3(q.x, q.z, 1.2) || contRoadDistance(q.x, q.z) < 0.7)) return false;
+    }
+    if (w.pieces || !row4) {
+      const deep2 = w.deep / 2, mid = spot2(0, deep2 + 0.6);
+      if (!seen && !room3(mid.x, mid.z, Math.max(deep2, Math.min(w.wide, 6)) * 0.9)) return false;
+      if (contRoadDistance(mid.x, mid.z) < deep2 * 0.7) return false;
+    }
+    if (row4) {
+      const step = row4.every ?? 1, k0 = Math.max(0, Math.min(a.pts.length - 1 - (row4.n - 1) * step, i - Math.floor((row4.n - 1) * step / 2))), kind2 = row4.of === "wall" ? homes2.wall : row4.of === "hedge" ? homes2.hedge : row4.of, gap = 1 + Math.floor(rng2() * (row4.n - 2));
+      for (let k = 0; k < row4.n; k++) {
+        if (step === 1 && k === gap && rng2() < 0.6) continue;
+        const q = at4(k0 + k * step, row4.off);
+        put3(kind2, q.x, q.z, q.yaw + (step === 1 ? (rng2() - 0.5) * 0.08 : 0), kind2 === "hedge" ? 0.94 : 1, rng2);
+      }
+    }
+    for (const [kind2, u, v, yaw = 0, s = 1] of w.pieces?.(rng2, homes2) ?? []) {
+      const q = spot2(u, v);
+      if (dry(q.x, q.z) && regionAt(q.x, q.z) === region4 && !besideFind(q.x, q.z) && !o.tilled(q.x, q.z, 1)) put3(kind2, q.x, q.z, o0.yaw + yaw, s, rng2, kind2 === m.mark ? Math.abs(Math.round(a.pts[0].x)) % 256 : void 0);
+    }
+    for (const [u, v, s] of w.trees?.(rng2) ?? []) {
+      const q = spot2(u, v);
+      plant3(q.x, q.z, s, rng2);
+    }
+    if (w.pieces) {
+      const m0 = spot2(0, w.deep / 2 + 0.4);
+      o.clearings.push({ x: cm(m0.x), z: cm(m0.z), r: cm(Math.hypot(w.wide, w.deep / 2) * (w.wide > 9 ? 0.8 : 1) + 1) });
+    }
+    if (row4 && (row4.every ?? 1) === 1) for (let k = 1; k < row4.n; k += 2) {
+      const q = at4(Math.min(a.pts.length - 1, i - Math.floor(row4.n / 2) + k), row4.off);
+      if (q) o.clearings.push({ x: cm(q.x), z: cm(q.z), r: 4.4 });
+    }
+    return true;
+  };
+  const marked = [];
+  for (const a of arrivalsIn(region4, o.towns)) {
+    const b2 = a.pts[0], rng2 = mulberry32(hashString(`${region4} arrives ${Math.round(b2.x)} ${Math.round(b2.z)}`));
+    let from3 = 0;
+    if (a.from) {
+      if (!marked.some((q) => Math.hypot(q.x - b2.x, q.z - b2.z) < 45)) for (const side2 of [1, -1]) for (const i of [2, 3, 1, 4, 5, 7, 9]) {
+        const pieces = [[m.mark, 0, 1.6, 0, m.s ?? 1], ...side2 > 0 ? m.with : []];
+        if (!lay2(a, i, side2, { wide: 2, deep: 2.4, pieces: () => pieces }, rng2)) continue;
+        marked.push(b2);
+        break;
+      }
+      from3 = 6;
+    } else from3 = Math.ceil(BEFORE_TOWN_M / STEP_M);
+    const bag = [...m.road];
+    let side = rng2() < 0.5 ? 1 : -1;
+    for (let i = from3, bare2 = 0; i < a.pts.length; i++) {
+      const q = a.pts[i];
+      bare2 = near4(q.x, q.z, BESIDE_M - 6) ? 0 : bare2 + STEP_M;
+      if (bare2 < BARE_M / 2) continue;
+      let ok = false;
+      for (let t3 = 0; t3 < 7 && !ok; t3++) {
+        if (!bag.length) bag.push(...m.road);
+        const k = Math.floor(rng2() * bag.length), w = WAYSIDES[bag[k]];
+        ok = lay2(a, i, side, w, rng2) || lay2(a, i, -side, w, rng2);
+        if (ok) bag.splice(k, 1);
+      }
+      if (!ok && bare2 >= BARE_M) for (const t3 of [side, -side]) {
+        ok = lay2(a, i, t3, rng2() < 0.5 ? SMALL : LONE, rng2) || lay2(a, i, t3, SMALL, rng2);
+        if (ok) break;
+      }
+      if (ok) {
+        bare2 = 0;
+        side = -side;
+      }
+    }
+  }
+}
+
+// packages/shared/src/realm/plan.ts
+var plans = /* @__PURE__ */ new Map();
+var plannedFor = null;
+function planOf(region4) {
+  if (plannedFor !== landKey()) {
+    plans = /* @__PURE__ */ new Map();
+    plannedFor = landKey();
+  }
+  const known3 = plans.get(region4);
+  if (known3) return known3;
+  const book = bookOf(region4);
+  if (!book) return null;
+  const plan = broughtPlan(book) ?? freshPlan(book);
+  plans.set(region4, plan);
+  return plan;
+}
+var freshPlan = (book) => unpackPlan(JSON.parse(written(packPlan(settle3(book)))), book);
+var PEACE3 = 21;
+var LEVEL7 = 2.6;
+function createLocator(book, complain) {
+  const places = /* @__PURE__ */ new Map(), busy = /* @__PURE__ */ new Set(), { id, draft } = book;
+  const here = (x, z) => dry(x, z) && regionAt(x, z) === id && contSlope(x, z, 3) < 0.5;
+  const named3 = (name) => {
+    const known3 = places.get(name);
+    if (known3) return known3;
+    const own3 = draft.hubs[name]?.at ?? draft.areas[name]?.at, s = own3 ? void 0 : siteNamed(id, name);
+    if (s) return s;
+    if (busy.has(name)) {
+      const same = siteNamed(id, name);
+      if (same) return same;
+    }
+    if (!own3 || busy.has(name)) {
+      complain(own3 ? `"${name}" lies by itself: its place leads back to it` : `nobody knows a place called "${name}"`);
+      return surveyOf(id)?.middle ?? { x: 0, z: 0 };
+    }
+    busy.add(name);
+    const spot2 = find3(own3);
+    busy.delete(name);
+    places.set(name, spot2);
+    return spot2;
+  };
+  const find3 = (at4, ok = here, within7 = at4.within ?? 120) => {
+    const from3 = named3(at4.by);
+    let { x, z } = from3;
+    if (at4.dir) {
+      x += Math.sin(COMPASS[at4.dir]) * (at4.dist ?? 0);
+      z += Math.cos(COMPASS[at4.dir]) * (at4.dist ?? 0);
+    }
+    if (at4.toward) {
+      const to = named3(at4.toward), dx = to.x - from3.x, dz = to.z - from3.z, l = Math.hypot(dx, dz) || 1, k = at4.dist !== void 0 && at4.share === void 0 ? at4.dist / l : at4.share ?? 0.5, off = at4.aside ?? 0;
+      x += dx * k - dz / l * off;
+      z += dz * k + dx / l * off;
+    }
+    const wish = wants(at4.want), wet2 = wish.includes("shallows"), good3 = wet2 ? (px, pz) => regionAt(px, pz) === id && fits2("shallows", px, pz) > 0 : ok;
+    if (wish.length === 0 && good3(x, z)) return { x, z };
+    const spot2 = seek({ x, z }, Math.max(within7, wish.length ? 40 : 60), wish, good3) ?? seek({ x, z }, within7 + 260, wish, good3);
+    if (!spot2) complain(`no fit ground near "${at4.by}"${at4.dir ? ` (${at4.dist} m ${at4.dir})` : ""}${wish.length ? ` that is ${wish.join(" and ")}` : ""}`);
+    return spot2 ?? { x, z };
+  };
+  const itself = (name) => {
+    const at4 = draft.hubs[name]?.at;
+    return at4 !== void 0 && at4.by === name && !at4.dir && !at4.toward;
+  };
+  return { site: (name) => !itself(name) && (draft.hubs[name] || draft.areas[name]) ? void 0 : siteNamed(id, name), find: find3 };
+}
+function goes(hub, s) {
+  const at4 = hub.structures.indexOf(s);
+  if (at4 < 0) return;
+  const moved2 = (i) => i > at4 ? i - 1 : i;
+  hub.structures.splice(at4, 1);
+  if (hub.open) hub.open = hub.open.filter((i) => i !== at4).map(moved2);
+  if (hub.sills) hub.sills = hub.sills.map(([i, up]) => [moved2(i), up]);
+}
+function throughOf(hub) {
+  const t3 = townOf(hub);
+  return (x, z) => !t3.plots.some((p) => toRim(p.quad, { x, z }) < 2.5) && !t3.strips.some((q) => q.points.some((p) => Math.hypot(p.x - x, p.z - z) < q.half + 2)) && (!t3.input.wall || t3.gates.some((g2) => {
+    const [u, v] = seenFrom(g2, { x, z });
+    return v > 2.5 && v < 60 && Math.abs(u) < v * 1.2 + 3;
+  }));
+}
+var hubsIn = ({ draft }, find3) => Object.entries(draft.hubs).map(([name, h]) => ({ name, h, spot: find3.find(h.at) }));
+function hubAt({ id: region4 }, find3, { name, h, spot: spot2 }, hubs) {
+  const id = `${region4}:${name}`, site2 = find3.site(h.at.by), exact = site2 && Math.hypot(site2.x - spot2.x, site2.z - spot2.z) < 1 ? site2 : { id, kind: "camp", region: region4, ...spot2, yaw: hashString(id) % 628 / 100, r: HUB_R[h.kind] };
+  return { id, site: site2, exact, plan: layOutHub(id, h, exact, hubs.filter((o) => o.name !== name).map((o) => ({ ...o.spot, kind: o.h.kind }))) };
+}
+var TOWN_REACH_M = 230;
+function townsOver(region4) {
+  return BOOKS.flatMap((book) => {
+    if (book.id === region4) return [];
+    const find3 = createLocator(book, () => {
+    }), hubs = hubsIn(book, find3);
+    return hubs.filter(({ h, spot: spot2 }) => h.kind !== "camp" && Array.from({ length: 32 }, (_, i) => {
+      const d = i % 2 ? TOWN_REACH_M : TOWN_REACH_M / 2;
+      return regionAt(spot2.x + Math.sin(i * 0.196) * d, spot2.z + Math.cos(i * 0.196) * d);
+    }).includes(region4)).map((o) => hubAt(book, find3, o, hubs).plan);
+  });
+}
+function settle3(book) {
+  const { id: region4, draft } = book, complaints = [], complain = (t3) => {
+    complaints.push(t3);
+  }, find3 = createLocator(book, complain);
+  const structures = [], clearings = [], worn = [], planted3 = [], hearts = [], spawns2 = [], people = /* @__PURE__ */ new Map(), things = [], wakes = [], sites = [], stones = {}, safe = [], guards = [], villagers = [], chests = [];
+  const places = /* @__PURE__ */ new Map();
+  const taken2 = [];
+  const clear2 = (x, z, r, keep = r) => {
+    clearings.push({ x, z, r });
+    taken2.push({ x, z, r: keep });
+  };
+  const roomy = (x, z, r) => taken2.every((t3) => (t3.x - x) ** 2 + (t3.z - z) ** 2 > (t3.r + r) ** 2);
+  const place = (name) => places.get(name.includes(":") ? name : `${region4}:${name}`);
+  const hubs = hubsIn(book, find3);
+  for (const o of hubs) {
+    const { name, h } = o, { id, site: site2, exact, plan } = hubAt(book, find3, o, hubs);
+    places.set(id, { row: book.places[id], outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
+    structures.push(...plan.structures);
+    guards.push(...plan.guards);
+    villagers.push(...plan.villagers);
+    const milestone = exact.id === id ? sitesOf(region4).find((s) => s.kind === "waystone" && !stones[s.id] && Math.hypot(s.x - plan.square.x, s.z - plan.square.z) < 60) : void 0;
+    if (exact.id === id && !milestone) sites.push({ id, kind: h.kind === "camp" ? "camp" : "village", region: region4, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
+    stones[milestone?.id ?? exact.id] = plan.stone;
+    if (plan.chest) chests.push(plan.chest);
+    wakes.push(plan.wake);
+    safe.push({ ...plan.square, r: plan.r + 7, town: true, ...plan.town ? { through: throughOf(plan), fields: plan.far ?? 0 } : {} });
+    if (plan.town) {
+      taken2.push({ ...plan.square, r: plan.r + 12 });
+      for (const p of townOf(plan).plots) clearings.push({ x: (p.quad[0].x + p.quad[2].x) / 2, z: (p.quad[0].z + p.quad[2].z) / 2, r: Math.hypot(p.w, p.d) / 2 + 1 });
+      for (const l of plan.lanes) clearings.push({ x: l.x, z: l.z, r: l.r + 2 });
+      clearings.push({ ...plan.square, r: 20 });
+      for (const q of townOf(plan).strips) for (const [i, p] of q.points.entries()) if (i % 2 === 0) {
+        clearings.push({ x: p.x, z: p.z, r: q.half + 2.4 });
+        taken2.push({ x: p.x, z: p.z, r: q.half + 1 });
+      }
+    } else clear2(plan.square.x, plan.square.z, h.kind === "town" || h.kind === "city" ? plan.r + 3 : 14, plan.r + 12);
+    for (const s of plan.structures) {
+      const f = sizeOf(s.kind, s.s);
+      clearings.push({ x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 2 });
+    }
+    if (plan.doors.size === 0) complain(`hub "${name}": nothing could be built there`);
+    if (plan.town) for (const k of townOf(plan).missing) if (h.build.some((b2) => b2.split("*")[0] === k)) complain(`hub "${name}": no room for ${k}`);
+    else for (const want of new Set(h.build)) {
+      const [kind2, n2 = "1"] = want.split("*"), have = plan.structures.filter((s) => s.kind === kind2).length;
+      if (have < Number(n2)) complain(`hub "${name}": room for ${have} of ${n2} ${kind2}`);
+    }
+  }
+  for (const [name, a] of Object.entries(draft.areas)) {
+    const id = `${region4}:${name}`;
+    places.set(id, { row: book.places[id], outline: outlineOf(id, find3.find(a.at), a.r, a), hub: null });
+  }
+  const entry = entryOf(book, (name) => places.get(`${region4}:${name}`)?.hub?.square, complain);
+  const spans = [], lanes = (draft.lanes ?? []).flatMap(({ from: from3, to }) => {
+    const out3 = (name, far4) => {
+      const h = places.get(`${region4}:${name}`)?.hub;
+      if (!h) return [];
+      const l = h.gates.map((g2) => ({ x: g2.x + Math.sin(g2.yaw) * 4, z: g2.z + Math.cos(g2.yaw) * 4 }));
+      if (l.length) return l;
+      const d = Math.hypot(far4.x - h.square.x, far4.z - h.square.z) || 1;
+      return [{ x: h.square.x + (far4.x - h.square.x) / d * h.r, z: h.square.z + (far4.z - h.square.z) / d * h.r }];
+    };
+    const a = places.get(`${region4}:${from3}`)?.hub?.square, ends = to === "road" && a ? roadEnds(a, 900) : [], b2 = ends[0] ?? places.get(`${region4}:${to}`)?.hub?.square, free = (x, z) => regionAt(x, z) === region4 && safe.every((s) => !s.town || Math.hypot(s.x - x, s.z - z) > s.r + 1 || s.through?.(x, z));
+    const best = a && b2 ? out3(from3, b2).flatMap((p) => (ends.length ? ends : out3(to, a)).flatMap((q) => {
+      const l = laneBetween(p, q, free), w = l && bridged(l);
+      return w ? [w] : [];
+    })).sort((p, q) => p.lane.length + p.spans.length * 25 - q.lane.length - q.spans.length * 25)[0] : void 0;
+    if (!best) {
+      complain(`lanes: no way on foot from "${from3}" to "${to}"`);
+      return [];
+    }
+    spans.push(...best.spans);
+    for (const q of evenly2(best.lane, 3)) {
+      worn.push({ x: q.x, z: q.z, r: 2.1 });
+      taken2.push({ x: q.x, z: q.z, r: 3 });
+      clearings.push({ x: q.x, z: q.z, r: 3 });
+    }
+    return [best.lane];
+  });
+  for (const o of sitesOf(region4)) {
+    const r = { founding: o.r + 6, waystone: 7, bridge: o.r + 4, dungeon: 14, gate: 12 }[o.kind];
+    if (r && roomy(o.x, o.z, 0)) taken2.push({ x: o.x, z: o.z, r });
+  }
+  const steady = (x, z) => dry(x, z) && regionAt(x, z) === region4 && contSlope(x, z, 3) < 0.55;
+  const outOfTown = (x, z, far4) => safe.every((s) => Math.hypot(s.x - x, s.z - z) > s.r + far4);
+  const somewhere = (area2, rng2, room3, o) => {
+    const { outline } = place(area2), wish = o.want ?? [], wet2 = wish.includes("shallows");
+    let best = null, score = 0;
+    for (let i = 0, most3 = wet2 ? 2400 : 420; i < most3; i++) {
+      const a = rng2() * Math.PI * 2, d = Math.sqrt(rng2()) * (o.deep ?? 0.92) * edgeAt(outline, a), x = outline.x + Math.sin(a) * d, z = outline.z + Math.cos(a) * d;
+      if (wet2 ? regionAt(x, z) !== region4 || fits2("shallows", x, z) === 0 : !steady(x, z)) continue;
+      if (contRoadDistance(x, z) < (o.road ?? 6) || !roomy(x, z, room3) || o.peace && !outOfTown(x, z, 14) || o.flat && unevenness(x, z, room3 * 0.8) > LEVEL7) continue;
+      const s = wish.length === 0 ? 1 : wish.reduce((sum, w, k) => sum + fits2(w, x, z) / (k + 1), 0) + 0.01;
+      if (s > score) {
+        score = s;
+        best = { x, z };
+      }
+      if (score >= 1 || i > 200 && best) break;
+    }
+    return best;
+  };
+  const build = (look, at4, rng2, keep = 0) => {
+    const yaw = rng2() * Math.PI * 2, pieces = piecesOf2(look, rng2), c2 = Math.cos(yaw), s = Math.sin(yaw);
+    for (const [kind2, dx, dz, turn2 = 0, size = 1] of pieces) {
+      const x = at4.x + dx * c2 + dz * s, z = at4.z - dx * s + dz * c2, f = sizeOf(kind2, size), r = Math.hypot(f.hx, f.hz);
+      if (!dry(x, z) || contRoadDistance(x, z) < r * 0.7) continue;
+      structures.push({ kind: kind2, x, z, yaw: yaw + turn2, s: size, seed: Math.floor(rng2() * 1e9) });
+      clearings.push({ x, z, r: r + 1.8 });
+    }
+    clear2(at4.x, at4.z, pieces.length ? Math.min(12, roomOf2(pieces)) : 3, Math.max(keep, roomOf2(pieces)));
+  };
+  const freeOfWalls = (x, z, r = 0.8) => {
+    for (const s of Object.values(stones)) if (Math.hypot(s.x - x, s.z - z) < 1.6 + r) return false;
+    for (const s of structures) {
+      if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue;
+      const f = sizeOf(s.kind, s.s);
+      if (Math.hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false;
+      const room3 = roomOf(s);
+      if (room3 && onFloor(s, room3, x, z, 0.45)) return false;
+    }
+    for (const p of places.values()) if (p.hub?.town && Math.hypot(p.hub.square.x - x, p.hub.square.z - z) < p.hub.r + 20 && roomIn(p.hub, x, z) < (r < 0.5 ? 0.68 : 0.98)) return false;
+    return true;
+  };
+  const beside2 = (at4, rng2, from3, to, ok = steady) => {
+    for (let i = 0; i < 60; i++) {
+      const a = rng2() * Math.PI * 2, d = from3 + rng2() * (to - from3), x = at4.x + Math.sin(a) * d, z = at4.z + Math.cos(a) * d;
+      if (ok(x, z) && freeOfWalls(x, z)) return { x, z };
+    }
+    return at4;
+  };
+  const crowd = /* @__PURE__ */ new Map();
+  for (const [name, d] of Object.entries(draft.people)) {
+    const id = `${region4}:${name}`, rng2 = mulberry32(hashString(id)), home = places.get(`${region4}:${d.at}`);
+    if (!home) {
+      complain(`${name} lives in "${d.at}", which is nowhere`);
+      continue;
+    }
+    if (home.hub) {
+      const { hub } = home, key5 = `${d.at}/${d.by ?? "square"}`, n2 = crowd.get(key5) ?? 0;
+      crowd.set(key5, n2 + 1);
+      const door = d.by && d.by !== "square" && d.by !== "gate" ? hub.doors.get(d.by) : void 0;
+      if (d.by && d.by !== "square" && d.by !== "gate" && !door) complain(`${name} stands at "${d.by}" in ${d.at}, which was not built`);
+      const free = (x, z) => dry(x, z) && freeOfWalls(x, z, 0.35) && [...people.values()].every((p) => Math.hypot(p.x - x, p.z - z) > 3.6);
+      let at5 = null;
+      if (d.board && door) {
+        const near4 = structures.findIndex((s) => s.kind === "notice_board" && Math.hypot(s.x - door.x, s.z - door.z) < 4);
+        if (near4 >= 0) {
+          const [s] = structures.splice(near4, 1);
+          at5 = { x: s.x, z: s.z, yaw: s.yaw };
+          goes(hub, s);
+        }
+      }
+      if (door && !at5) for (const off of [1.7, -1.7, 3.6, -3.6, 0, 5.2, -5.2]) {
+        for (const out3 of [0, 1.2, 2.4]) {
+          const x = door.x + Math.cos(door.yaw) * off + Math.sin(door.yaw) * out3, z = door.z - Math.sin(door.yaw) * off + Math.cos(door.yaw) * out3;
+          if (free(x, z)) {
+            at5 = { x, z, yaw: door.yaw + (rng2() - 0.5) * 0.5 };
+            break;
+          }
+        }
+        if (at5) break;
+      }
+      const gate3 = hub.gates[n2 % Math.max(1, hub.gates.length)], about2 = d.by === "gate" && gate3 ? { x: gate3.x - Math.sin(gate3.yaw) * 7, z: gate3.z - Math.cos(gate3.yaw) * 7 } : door ?? hub.square;
+      for (let i = 0; i < 90 && !at5; i++) {
+        const a = rng2() * Math.PI * 2, r = 3 + i * 0.12, x = about2.x + Math.sin(a) * r, z = about2.z + Math.cos(a) * r;
+        if (free(x, z)) at5 = { x, z, yaw: Math.atan2(hub.square.x - x, hub.square.z - z) };
+      }
+      people.set(id, at5 ?? { x: about2.x, z: about2.z, yaw: 0 });
+      continue;
+    }
+    const at4 = d.spot ? find3.find(d.spot, (x, z) => steady(x, z) && contRoadDistance(x, z) > 2.5 && roomy(x, z, 8)) : somewhere(d.at, rng2, 9, { road: 4, want: ["road"], flat: true }) ?? home.outline;
+    build(d.camp ?? "fire", at4, rng2);
+    const spot2 = beside2(at4, rng2, 1.6, 3.4);
+    people.set(id, { ...spot2, yaw: Math.atan2(at4.x - spot2.x, at4.z - spot2.z) + Math.PI + (rng2() - 0.5) });
+    if (!safe.some((s) => Math.hypot(s.x - at4.x, s.z - at4.z) < 30)) {
+      safe.push({ x: at4.x, z: at4.z, r: 9, town: false });
+      wakes.push({ ...beside2(at4, rng2, 3.5, 6), yaw: 0 });
+      taken2.push({ x: at4.x, z: at4.z, r: PEACE3 });
+    }
+  }
+  let camp2 = 1;
+  const stand2 = (who, at4, level2, area2, rng2, more = {}) => {
+    const turn2 = rng2() * Math.PI * 2;
+    who.forEach((enemy3, k) => {
+      const a = turn2 + k / who.length * Math.PI * 2, d = who.length === 1 ? 0 : 1.6 + who.length * 0.35;
+      spawns2.push({ enemy: enemy3, x: at4.x + Math.sin(a) * d, z: at4.z + Math.cos(a) * d, level: level2, roam: 2.5, camp: camp2, area: area2, ...more });
+    });
+  };
+  const levelIn = (area2, o, rng2) => {
+    const [lo, hi] = o ?? place(area2).row.levels ?? book.def.levels;
+    return lo + Math.floor(rng2() * (hi - lo + 1));
+  };
+  for (const n2 of book.named) {
+    const rng2 = mulberry32(hashString(`${region4} named ${n2.enemy}`)), spots = [];
+    for (let i = 0; i < (n2.places ?? 1); i++) {
+      const at5 = n2.at && i === 0 ? find3.find(n2.at, (x, z) => steady(x, z) && outOfTown(x, z, 16) && roomy(x, z, 8)) : somewhere(n2.area, rng2, 14, { deep: n2.places ? 0.9 : 0.5, peace: true, flat: true });
+      if (!at5) {
+        complain(`no room for ${n2.enemy} in ${n2.area}`);
+        continue;
+      }
+      build(n2.look ?? "bare", at5, rng2, 18);
+      spots.push(at5);
+    }
+    if (!spots[0]) continue;
+    const at4 = beside2(spots[0], rng2, 0, 4);
+    stand2([n2.enemy], at4, n2.level, n2.area, rng2, { named: true, roam: 1.5, respawnMs: (n2.every ?? (n2.places ? 25 : 3)) * 6e4, ...spots.length > 1 ? { haunts: spots } : {} });
+    for (const g2 of n2.guards) stand2([g2], beside2(at4, rng2, 3.5, 6), Math.max(n2.level - 1, 1), n2.area, rng2);
+    camp2++;
+  }
+  const put3 = (id, at4, rng2) => {
+    things.push({ id, x: at4.x, z: at4.z, yaw: rng2() * Math.PI * 2 });
+    clear2(at4.x, at4.z, 1.6, 2.4);
+  };
+  book.camps.forEach((c2, k) => {
+    for (let i = 0; i < (c2.n ?? 1); i++) {
+      const rng2 = mulberry32(hashString(`${region4} camp ${k} ${c2.area} ${i}`)), room3 = Math.max(9, roomOf2(piecesOf2(c2.look, mulberry32(1)))), hostile = c2.who.length > 0, apart = (c2.apart ?? 34) - room3;
+      const at4 = c2.at && i === 0 ? find3.find(c2.at, (x, z) => steady(x, z) && roomy(x, z, room3 * 0.7) && (!hostile || outOfTown(x, z, 14))) : somewhere(c2.area, rng2, Math.max(room3, apart), { peace: hostile, flat: true, want: wants(c2.at?.want) }) ?? somewhere(c2.area, rng2, room3, { peace: hostile, want: wants(c2.at?.want) });
+      if (!at4) {
+        complain(`no room for camp ${i + 1} (${typeof c2.look === "string" ? c2.look : "own layout"}) in ${c2.area}`);
+        continue;
+      }
+      build(c2.look, at4, rng2, hostile ? Math.max(room3, 15) : room3);
+      if (hostile) {
+        stand2(c2.who, beside2(at4, rng2, 1.5, 3.5), Math.max(levelIn(c2.area, c2.levels, rng2), ...c2.who.map((w) => ENEMIES17[w]?.level ?? 1)), c2.area, rng2);
+        camp2++;
+      }
+      for (const [t3, n2] of Object.entries(c2.things)) for (let j7 = 0; j7 < n2; j7++) put3(t3, beside2(at4, rng2, 2.5, room3, (x, z) => steady(x, z) && things.every((o) => Math.hypot(o.x - x, o.z - z) > 1.8)), rng2);
+    }
+  });
+  for (const t3 of Object.values(book.things)) for (let i = 0; i < (t3.draft.n ?? 0); i++) {
+    const rng2 = mulberry32(hashString(`${t3.id} ${i}`)), d = t3.draft, want = wants(d.want), gap = (d.apart ?? 14) / 2;
+    const at4 = d.at ? find3.find({ ...d.at, want: d.at.want ?? d.want }, (x, z) => steady(x, z) && things.every((o) => Math.hypot(o.x - x, o.z - z) > (d.apart ?? 6)) && freeOfWalls(x, z, 0.6), d.at.within ?? 40) : somewhere(d.area, rng2, gap, { road: want.includes("road") ? 1 : 3, want });
+    if (at4) put3(t3.id, at4, rng2);
+    else complain(`room for ${i} of ${d.n} "${t3.name}" in ${d.area}`);
+  }
+  for (const p of places.values()) {
+    if (p.hub || wakes.some((w) => Math.hypot(w.x - p.outline.x, w.z - p.outline.z) < p.outline.r + 170)) continue;
+    const rng2 = mulberry32(hashString(`${p.row.id} wake`)), far4 = (o) => Math.hypot(o.outline.x - p.outline.x, o.outline.z - p.outline.z), town2 = [...places.values()].filter((o) => o.hub).sort((a2, b2) => far4(a2) - far4(b2))[0];
+    const a = town2 ? Math.atan2(town2.outline.x - p.outline.x, town2.outline.z - p.outline.z) : 0, d = edgeAt(p.outline, a) * 1.02, at4 = seek({ x: p.outline.x + Math.sin(a) * d, z: p.outline.z + Math.cos(a) * d }, 60, ["road", "flat"], (x, z) => steady(x, z) && contRoadDistance(x, z) > 2 && roomy(x, z, 6));
+    if (!at4) continue;
+    structures.push({ kind: "waystone", x: at4.x, z: at4.z, yaw: a, s: 0.75, seed: hashString(p.row.id) });
+    clear2(at4.x, at4.z, 4, PEACE3 - 6);
+    wakes.push({ ...beside2(at4, rng2, 2, 3.5), yaw: a });
+    safe.push({ x: at4.x, z: at4.z, r: 8, town: false });
+  }
+  book.patrols.forEach((p, k) => {
+    const rng2 = mulberry32(hashString(`${region4} patrol ${k}`)), a = find3.find({ by: p.from }), b2 = find3.find({ by: p.to }), way = evenly2(wayBetween(a, b2), 14).filter((q) => outOfTown(q.x, q.z, 12) && dry(q.x, q.z));
+    if (way.length < 3) {
+      complain(`patrol ${k + 1}: no way from ${p.from} to ${p.to} outside of towns`);
+      return;
+    }
+    stand2(p.who, way[0], p.level, null, rng2, { route: way, roam: 0 });
+    camp2++;
+  });
+  const ways = [], bare2 = [];
+  if (spreads(book)) fill2({
+    region: region4,
+    book,
+    places,
+    taken: taken2,
+    structures,
+    clearings,
+    worn,
+    planted: planted3,
+    hearts,
+    lanes,
+    ways,
+    bare: bare2,
+    spawns: spawns2,
+    people: [...people.values()],
+    complain,
+    steady,
+    outOfTown,
+    freeOfWalls,
+    levelIn,
+    build,
+    put: (id, at4, rng2) => put3(id, at4, rng2),
+    stand: (who, at4, level2, area2, rng2, mild) => {
+      stand2(who, at4, level2, area2, rng2, mild ? { mild: true } : {});
+      camp2++;
+    }
+  });
+  if (lanes.length) spawns2.forEach((s, i) => {
+    if (!s.named && [s, ...s.route ?? []].some((q) => laneDistance(lanes, q.x, q.z) < LANE_CALM_M)) spawns2[i] = { ...s, mild: true };
+  });
+  if (entry.length) spawns2.forEach((s, i) => {
+    const d = Math.min(...[s, ...s.route ?? []].map((q) => toEntry(entry, q.x, q.z)));
+    if (d >= RING_M) return;
+    if (s.named) {
+      if (d < OFF_ROAD_M * 2) spawns2[i] = { ...s, mild: true };
+      return;
+    }
+    const cap = capAt(book, d);
+    if (d >= NEAR_M && baseOf([s.enemy]) > cap && askedFor2(book, s.area, [s.enemy])) {
+      spawns2[i] = { ...s, level: baseOf([s.enemy]), mild: true };
+      return;
+    }
+    const own3 = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak2 = baseOf([s.enemy]) <= cap ? null : [...own3, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy3 = weak2 ?? s.enemy;
+    spawns2[i] = { ...s, enemy: enemy3, level: Math.max(baseOf([enemy3]), Math.min(s.level, cap)), ...d < OFF_ROAD_M ? { mild: true } : {} };
+  });
+  const towns2 = [...[...places.values()].flatMap((p) => p.hub ? [p.hub] : []), ...townsOver(region4)];
+  if (spreads(book)) arrive({
+    region: region4,
+    tilled: tilledIn(towns2),
+    towns: towns2.map((t3) => ({ x: t3.square.x, z: t3.square.z, r: t3.r })),
+    structures,
+    planted: planted3,
+    clearings,
+    lanes,
+    ways,
+    bare: bare2,
+    feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests, ...hearts, ...Object.values(stones), ...sitesOf(region4), ...spawns2, ...spawns2.flatMap((s) => s.route ? evenly2(s.route, 3) : [])]
+  });
+  const heads = headsOf(region4, [...people.values(), ...wakes, ...things, ...structures.filter((q) => q.kind === "waystone"), ...sitesOf(region4).filter((q) => q.kind === "waystone" || q.kind === "bridge")]);
+  structures.push(...heads.springs);
+  for (const s of heads.springs) clearings.push({ x: s.x, z: s.z, r: 6 * s.s });
+  for (const s of heads.stones) {
+    planted3.push({ kind: "boulder", x: s.x, z: s.z, s: Math.round(s.s * 100) / 100, seed: Math.abs(Math.round(s.x * 7 + s.z)) % 4096 });
+    clearings.push({ x: s.x, z: s.z, r: 2.5 });
+  }
+  const laid2 = sensible({ region: region4, book, places, structures, people, things, wakes, guards, chests, hearts, lanes, stones, towns: towns2 }, ways);
+  const all3 = [...laid2.town, ...laid2.own];
+  const went = new Map(laid2.went.map((w) => [`${Math.round(w.from.x * 1e3)} ${Math.round(w.from.z * 1e3)}`, w]));
+  for (let i = clearings.length - 1; i >= 0; i--) {
+    const c2 = clearings[i], w = went.get(`${Math.round(c2.x * 1e3)} ${Math.round(c2.z * 1e3)}`);
+    if (!w) continue;
+    const f = sizeOf(w.from.kind, w.from.s);
+    if (Math.abs(c2.r - Math.hypot(f.hx, f.hz) - 2) > 0.25) continue;
+    if (w.to) clearings[i] = { x: w.to.x, z: w.to.z, r: c2.r };
+    else clearings.splice(i, 1);
+  }
+  if (spreads(book)) all3.push(...between5({ region: region4, places, towns: towns2, standing: [...all3, ...laid2.others], own: laid2.own, planted: planted3, clearings, worn, lanes, ways, bare: bare2, spawns: spawns2, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
+  return { region: region4, book, places, structures: all3, people, things, spawns: spawns2, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted: planted3, hearts, lanes, spans, entry, complaints };
+}
+var cellKey = (cx, cz) => (cx + 512) * 4096 + (cz + 512);
+var cellOf2 = (v) => Math.floor(v / CELL_M);
+
+// packages/shared/src/realm/back.ts
+var FAR_M2 = 66;
+var CAMPS_M = 17;
+var PEOPLE_M = 21;
+var FLAT2 = 0.6;
+function standBack(plan) {
+  const { lanes, region: region4 } = plan, groups = /* @__PURE__ */ new Map(), out3 = [...plan.spawns], index = new Map(out3.map((s, i) => [s, i]));
+  for (const s of plan.spawns) {
+    const l = groups.get(s.camp);
+    if (l) l.push(s);
+    else groups.set(s.camp, [s]);
+  }
+  const middle = (l) => ({ x: l.reduce((a, s) => a + s.x, 0) / l.length, z: l.reduce((a, s) => a + s.z, 0) / l.length }), at4 = new Map([...groups].map(([k, l]) => [k, middle(l)]));
+  const G3 = 32, walls = /* @__PURE__ */ new Map();
+  for (const s of plan.structures) {
+    const k = `${Math.floor(s.x / G3)},${Math.floor(s.z / G3)}`, l = walls.get(k);
+    if (l) l.push(s);
+    else walls.set(k, [s]);
+  }
+  const inWall = (x, z) => {
+    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const s of walls.get(`${Math.floor(x / G3) + i},${Math.floor(z / G3) + k}`) ?? []) if (Math.abs(s.x - x) < 20 && Math.abs(s.z - z) < 20 && beyondBox({ x: s.x, z: s.z, yaw: s.yaw, ...sizeOf(s.kind, s.s) }, x, z) < 0.7) return true;
+    return false;
+  };
+  const people = [...plan.people.values(), ...plan.wakes];
+  const quiet = (x, z) => !plan.safe.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + (s.town ? 16 : 13)) && fromTowns(plan.safe, x, z) >= TOWN_QUIET_M && !people.some((q) => Math.hypot(q.x - x, q.z - z) < PEOPLE_M) && !holdOn(x, z, 24);
+  for (const [camp2, list13] of groups) {
+    const angry = list13.filter((s) => !s.mild);
+    if (angry.length === 0) continue;
+    const who = angry.map((s) => s.enemy), level2 = Math.max(...angry.map((s) => s.level));
+    if (list13[0].route) {
+      const route = aside(list13[0].route, standOff(who, level2, 0, 4), plan, quiet);
+      for (const s of list13) out3[index.get(s)] = route ? { ...s, route, x: route[0].x + (s.x - list13[0].x), z: route[0].z + (s.z - list13[0].z) } : { ...s, mild: true };
+      continue;
+    }
+    const c2 = at4.get(camp2), wide2 = Math.max(...list13.map((s) => Math.hypot(s.x - c2.x, s.z - c2.z))), roam = Math.max(...angry.map((s) => s.roam)), home = toRoad(lanes, c2.x, c2.z);
+    let need = standOff(who, level2, roam, wide2), off = standOffTown(who, level2, roam, wide2);
+    const gone2 = fromTowns(plan.safe, c2.x, c2.z);
+    if (home >= need && gone2 >= off) continue;
+    const area2 = list13[0].area ? plan.places.get(list13[0].area) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, c2.x, c2.z)) : 0;
+    const others = [...at4].filter(([k, o]) => k !== camp2 && Math.hypot(o.x - c2.x, o.z - c2.z) < FAR_M2 + CAMPS_M).map(([, o]) => ({ x: o.x, z: o.z, r: Math.min(CAMPS_M, Math.hypot(o.x - c2.x, o.z - c2.z) - 1) }));
+    const good3 = (x, z) => toRoad(lanes, x, z) >= need && fromTowns(plan.safe, x, z) >= off && dry(x, z) && regionAt(x, z) === region4 && contSlope(x, z, 3) <= FLAT2 && (!area2 || reachIn(area2.outline, x, z) <= deep2) && !others.some((o) => Math.hypot(o.x - x, o.z - z) < o.r) && quiet(x, z) && !inWall(x, z) && list13.every((s) => dry(x + s.x - c2.x, z + s.z - c2.z)) && findsNear(x, z, 26).every((f) => {
+      const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - x, f.z - z);
+      return d >= (k.calm || k.guards || f.kind === "beast" ? 25 : 9);
+    });
+    let to = furtherBack(c2, FAR_M2, good3), still = false;
+    if (!to && roam > 1.5) {
+      need = standOff(who, level2, 1.5, wide2);
+      off = standOffTown(who, level2, 1.5, wide2);
+      to = home >= need && gone2 >= off ? c2 : furtherBack(c2, FAR_M2, good3);
+      still = true;
+    }
+    if (to) at4.set(camp2, to);
+    for (const s of list13) out3[index.get(s)] = to ? { ...s, x: s.x + to.x - c2.x, z: s.z + to.z - c2.z, ...still ? { roam: Math.min(s.roam, 1.5) } : {} } : { ...s, mild: true };
+  }
+  return out3;
+}
+var LEAST_M = 90;
+var LEAP_M = 60;
+function aside(route, need, plan, quiet) {
+  const walk = (x, z) => dry(x, z) && contSlope(x, z, 3) <= 0.75 && quiet(x, z), free = (x, z) => toRoad(plan.lanes, x, z) >= need && walk(x, z);
+  let best = [], most3 = 0;
+  for (const side of [1, -1]) {
+    let run = [], len = 0;
+    const done = () => {
+      if (len > most3) {
+        most3 = len;
+        best = run;
+      }
+      run = [];
+      len = 0;
+    };
+    route.forEach((p, i) => {
+      const a = route[Math.max(0, i - 1)], b2 = route[Math.min(route.length - 1, i + 1)], l = Math.hypot(b2.x - a.x, b2.z - a.z) || 1, nx = (b2.z - a.z) / l * side, nz = -(b2.x - a.x) / l * side;
+      let q = null;
+      for (let d = 0; d <= FAR_M2 && !q; d += 3) if (free(p.x + nx * d, p.z + nz * d)) q = { x: p.x + nx * d, z: p.z + nz * d };
+      const was = run.at(-1);
+      if (!q) return;
+      if (was) {
+        const d = Math.hypot(q.x - was.x, q.z - was.z), n2 = Math.max(1, Math.ceil(d / 5));
+        let ok = d < LEAP_M;
+        for (let k = 1; k < n2 && ok; k++) {
+          const x = was.x + (q.x - was.x) * k / n2, z = was.z + (q.z - was.z) * k / n2;
+          ok = walk(x, z) && toRoad(plan.lanes, x, z) >= need - 5;
+        }
+        if (!ok) done();
+        else {
+          if (d < 5) return;
+          len += d;
+        }
+      }
+      run.push(q);
+    });
+    done();
+  }
+  return most3 >= LEAST_M ? best : null;
+}
+
+// packages/shared/src/realm/bake.ts
+var PLAN_VERSION = 33;
+var GROUNDS_VERSION = 23;
+var TOWN_VERSION = 11;
+var short = (_key, v) => typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1e3) / 1e3 : v;
+var written = (b2) => JSON.stringify(b2, short);
+var mm = (v) => Math.round(v * 1e3);
+var columns = (rows5, n2) => Array.from({ length: n2 }, (_, c2) => rows5.map((r, i) => c2 === 0 || c2 === 1 ? r[c2] - (rows5[i - 1]?.[c2] ?? 0) : r[c2]));
+var rows4 = (c2) => {
+  let x = 0, z = 0;
+  return (c2[0] ?? []).map((_, i) => c2.map((l, k) => k === 0 ? x += l[i] : k === 1 ? z += l[i] : l[i]));
+};
+var circle2 = (r) => ({ x: r[0] / 1e3, z: r[1] / 1e3, r: r[2] / 1e3 });
+var circled = (c2) => [mm(c2.x), mm(c2.z), mm(c2.r)];
+var roundIt = (s) => {
+  const f = sizeOf(s.kind, s.s);
+  return { x: s.x, z: s.z, r: mm(Math.hypot(f.hx, f.hz) + 2) / 1e3 };
+};
+function packPlan(p) {
+  const { region: region4, book: _book, places, people, structures, clearings, worn, planted: planted3, ...rest } = p, kinds = [...new Set(structures.map((s) => s.kind))], trees = [...new Set(planted3.map((t3) => t3.kind))];
+  const circles = /* @__PURE__ */ new Map(), left = new Set(clearings), bare2 = [], at4 = (o) => `${mm(o.x)} ${mm(o.z)}`;
+  for (const c2 of clearings) {
+    const l = circles.get(at4(c2));
+    if (l) l.push(c2);
+    else circles.set(at4(c2), [c2]);
+  }
+  structures.forEach((s, i) => {
+    const c2 = circles.get(at4(s))?.find((o) => left.has(o) && Math.abs(o.r - roundIt(s).r) < 0.25);
+    if (c2) left.delete(c2);
+    else bare2.push(i);
+  });
+  return {
+    region: region4,
+    key: planKey(region4),
+    people: [...people],
+    kinds,
+    rest,
+    places: [...places].map(([id, { outline, hub }]) => {
+      if (!hub) return { id, outline, hub };
+      const { structures: own3, doors: doors3, ...more } = hub;
+      return { id, outline, hub: { ...more, doors: [...doors3], from: Math.max(0, structures.indexOf(own3[0])), n: own3.length } };
+    }),
+    built: columns(structures.map((s) => [mm(s.x), mm(s.z), kinds.indexOf(s.kind), mm(s.yaw), mm(s.s), s.seed]), 6),
+    clear: columns([...left].map(circled), 3),
+    worn: columns(worn.map(circled), 3),
+    trees,
+    planted: columns(planted3.map((t3) => [mm(t3.x), mm(t3.z), trees.indexOf(t3.kind), mm(t3.s), t3.seed]), 5),
+    bare: bare2
+  };
+}
+function unpackPlan(b2, book) {
+  const structures = [], clearings = [], bare2 = new Set(b2.bare);
+  for (const [x, z, kind2, yaw, s, seed] of rows4(b2.built)) structures.push({ kind: b2.kinds[kind2], x: x / 1e3, z: z / 1e3, yaw: yaw / 1e3, s: s / 1e3, seed });
+  structures.forEach((s, i) => {
+    if (!bare2.has(i)) clearings.push(roundIt(s));
+  });
+  clearings.push(...rows4(b2.clear).map(circle2));
+  const places = new Map(b2.places.map(({ id, outline, hub }) => {
+    if (!hub) return [id, { row: book.places[id], outline, hub }];
+    const { from: from3, n: n2, doors: doors3, ...more } = hub;
+    return [id, { row: book.places[id], outline, hub: { ...more, doors: new Map(doors3), structures: structures.slice(from3, from3 + n2) } }];
+  }));
+  const plan = { region: b2.region, book, places, people: new Map(b2.people), structures, clearings, worn: rows4(b2.worn).map(circle2), planted: rows4(b2.planted).map(([x, z, k, s, seed]) => ({ x: x / 1e3, z: z / 1e3, kind: b2.trees[k], s: s / 1e3, seed })), ...b2.rest };
+  return plan.spawns.length ? { ...plan, spawns: standBack(plan) } : plan;
+}
+function digest(text2) {
+  let a = 2166136261, b2 = 461845907;
+  for (let i = 0; i < text2.length; i++) {
+    const c2 = text2.charCodeAt(i);
+    a = Math.imul(a ^ c2, 16777619);
+    b2 = Math.imul(b2 ^ c2, 1540483477);
+    b2 ^= b2 >>> 15;
+  }
+  return (a >>> 0).toString(36) + (b2 >>> 0).toString(36);
+}
+var WORDS = /* @__PURE__ */ new Set(["tales", "tasks", "vendors", "goods", "spoils", "abilities", "enemies", "title", "blurb", "lines", "after", "verb", "doing"]);
+var keys = /* @__PURE__ */ new Map();
+var keysFor = null;
+var laid = null;
+var findsKey = () => laid ??= digest(JSON.stringify(Object.values(SPOTS).map((l) => l.flatMap((r) => r[0] === "heart" ? [] : [r[2], r[3]]))));
+function planKey(region4) {
+  if (keysFor !== landKey()) {
+    keys.clear();
+    keysFor = landKey();
+  }
+  const known3 = keys.get(region4);
+  if (known3) return known3;
+  const book = bookOf(region4), land2 = theLand(), ground = land2.hash ?? land2.roads.map((r) => [r.points.length, r.points[0], r.points.at(-1)]);
+  const levels = book && Object.values(book.enemies).map((e) => [e.id, e.level]);
+  const key5 = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region4), ground, levels, book?.draft, ...book && spreads(book) ? [GROUNDS_VERSION] : [], ...book && Object.values(book.draft.hubs).some(isBuilt) ? [TOWN_VERSION] : []], (k, v) => WORDS.has(k) ? void 0 : typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v));
+  keys.set(region4, key5);
+  return key5;
+}
+var brought = /* @__PURE__ */ new Map();
+function bringPlans(list13) {
+  for (const b2 of list13) brought.set(b2.region, b2);
+}
+function broughtPlan(book) {
+  const b2 = brought.get(book.id);
+  return b2 && b2.key === planKey(book.id) ? unpackPlan(b2, book) : null;
+}
+
 // packages/shared/src/realm/homes.ts
 var FALL = 0.19 / 0.3;
 var homes = /* @__PURE__ */ new WeakMap();
@@ -49978,45 +54646,11 @@ function solidOf2(list13) {
   return [...structureColliders(list13.filter((s) => !homes.has(s))), ...open3.flatMap((s) => roomColliders(s, homes.get(s).room))];
 }
 
-// packages/shared/src/settlements/cultures.ts
-var c = (id, fields, fence, heads, tails) => ({ id, fields, fence, heads: heads.split(" "), tails: tails.split(" ").map((t3) => t3.replace("_", " ")) });
-var CULTURES = {
-  vale: c("vale", "crops", "hedge", "Millen Harrow Cobb Thistle Barley Oster Wick Fallow Tarn Linden Marl Hob Pell Sorrel Ashby Copper", "'s_Rest ford stead ham well bridge field ley 's_End cote combe 's_Acre"),
-  marsh: c("marsh", "paddocks", "fence", "Eel Reed Sallow Mire Peat Heron Gall Wade Sedge Lantern Mud Otter", "hythe stakes 's_Landing pool holm water 's_Dry fen 's_Plank"),
-  coast: c("coast", "paddocks", "low_wall", "Kell Gannet Wrack Salt Skerry Tern Anchor Bracken Gale Storm Widow Drift", "haven wick 's_Light ness hythe mouth 's_Rope bay cove"),
-  highland: c("highland", "paddocks", "low_wall", "Cairn Rowan Garr Bield Ram Heather Tor Bracken Hale Stane Corrie Ewe", "fell garth 's_Hold holt 's_Fold rigg stane shaw 's_Watch"),
-  steppe: c("steppe", "paddocks", "fence", "Tamar Orlok Saddle Amber Kesh Dun Marek Hazar Yarrow Ulan Temir Goldgrass", "'s_Tents 's_Well mark 's_Post kurgan 's_Halt run 's_Ring"),
-  jungle: c("jungle", "crops", "fence", "Jade Orchid Mako Teak Heron Vine Calla Oru Taro Parrot Tamarind Sunken", "'s_Steps pool 's_Landing rise 's_Shade court mouth 's_Rain"),
-  desert: c("desert", "none", "low_wall", "Asha Kasim Saffron Nadir Qadir Bitter Sahra Copper Vulture Zamir Salt Dry", "'s_Well 's_Shade gate 's_Rest mesa kasr 's_Cistern 's_Mercy"),
-  north: c("north", "paddocks", "fence", "Hrafn Frost Ulf Varg Elk Birk Sten Ember Skadi Iron Bear Aske", "heim gard 's_Hearth vik holt 's_Hall stead 's_Winter"),
-  gloom: c("gloom", "none", "low_wall", "Lantern Candle Vesper Nox Tallow Wane Shroud Last Ember Hollow Quill Moth", "'s_Light wick watch 's_Vigil close 's_Hope mourne 's_Wake"),
-  ash: c("ash", "none", "low_wall", "Cinder Slag Bell Soot Anvil Basalt Clinker Brand Scoria Kiln Char Smelt", "'s_Forge gate 's_Stand hold 's_Spite furnace 's_Luck wall")
-};
-var OF = {
-  hollowdown: "vale",
-  sallowfen: "marsh",
-  elderwood: "vale",
-  skerrow: "coast",
-  dawnreach: "vale",
-  highmarch: "highland",
-  amberveldt: "steppe",
-  jadewater: "jungle",
-  sunscar: "desert",
-  frostmere: "north",
-  gloamwood: "gloom",
-  palewaste: "north",
-  cinderlands: "ash",
-  stormcrown: "highland",
-  wyrmspine: "ash",
-  riven: "ash"
-};
-var cultureOf = (r) => CULTURES[OF[r]];
-
 // packages/shared/src/realm/townscape.ts
 var NOTHING3 = { structures: [], trees: [] };
 var FRONTS = /* @__PURE__ */ new Set(["cottage", "longhouse", "lodge", "inn", "townhouse", "fine_house", "smithy", "store", "armory", "guildhall", "storehouse", "warehouse", "stables", "watch_house", "harbour_house", "chapel", "mead_hall"]);
 var TALL = /* @__PURE__ */ new Set(["inn", "townhouse", "fine_house", "store", "guildhall", "warehouse", "watch_house", "chapel"]);
-var WALLS = /* @__PURE__ */ new Set(["palisade", "palisade_gate", "stone_wall", "stone_gate", "round_tower", "watchtower", "fence", "hedge"]);
+var WALLS2 = /* @__PURE__ */ new Set(["palisade", "palisade_gate", "stone_wall", "stone_gate", "round_tower", "watchtower", "fence", "hedge"]);
 var MIDDLES = ["fountain", "statue", "well", "campfire"];
 var E7 = Math.PI / 2;
 var row3 = (k, x, z, n2, turn2 = 0) => {
@@ -50074,22 +54708,28 @@ var WANTED = {
   wyrmspine: ["bones", "fire", "hides", "carts", "drill", "bones", "timber", "wood", "tree", "hides", "bones", "wood"],
   riven: ["ruin", "beds", "carts", "ruin", "fire", "garden", "ore", "shade", "ruin", "wood", "tree"]
 };
-var USUAL = ["beds", "orchard", "garden", "shade", "carts", "garden", "tree", "wood", "garden", "tree", "shade", "tree"];
-var made = /* @__PURE__ */ new WeakMap();
+var USUAL2 = ["beds", "orchard", "garden", "shade", "carts", "garden", "tree", "wood", "garden", "tree", "shade", "tree"];
+var made2 = /* @__PURE__ */ new WeakMap();
 function townscapeOf(plan, id, { hub }) {
   if (!hub) return NOTHING3;
-  const known3 = made.get(hub);
+  const known3 = made2.get(hub);
   if (known3) return known3;
+  const town2 = townOf(hub);
+  if (town2) {
+    const t4 = { structures: town2.small, trees: town2.trees };
+    made2.set(hub, t4);
+    return t4;
+  }
   const kind2 = bookOf(plan.region)?.draft.hubs[id.slice(plan.region.length + 1)]?.kind;
   const t3 = kind2 && kind2 !== "camp" ? lay(plan, id, hub, kind2 === "village") : NOTHING3;
-  made.set(hub, t3);
+  made2.set(hub, t3);
   return t3;
 }
 function lay(plan, id, hub, small2) {
   const rng2 = mulberry32(hashString(`${id} townscape`)), { square } = hub, culture = cultureOf(plan.region), out3 = [], spots = [];
-  const around2 = /* @__PURE__ */ new Map(), key5 = (i, k) => (i + 4096) * 8192 + k + 4096, REACH5 = 6.2;
+  const around2 = /* @__PURE__ */ new Map(), key5 = (i, k) => (i + 4096) * 8192 + k + 4096, REACH6 = 6.2;
   const sort = (what, o, r) => {
-    const q = r + REACH5;
+    const q = r + REACH6;
     for (let i = Math.floor((o.x - q) / 8); i <= Math.floor((o.x + q) / 8); i++) for (let k = Math.floor((o.z - q) / 8); k <= Math.floor((o.z + q) / 8); k++) {
       const a = key5(i, k);
       let l = around2.get(a);
@@ -50144,30 +54784,30 @@ function lay(plan, id, hub, small2) {
     block(t3);
   };
   const fits3 = (k, x, z, yaw, gap) => {
-    const f = sizeOf(k), b2 = { x, z, yaw, hx: f.hx, hz: f.hz }, far3 = Math.hypot(f.hx, f.hz) + gap;
+    const f = sizeOf(k), b2 = { x, z, yaw, hx: f.hx, hz: f.hz }, far4 = Math.hypot(f.hx, f.hz) + gap;
     const l = around2.get(key5(Math.floor(x / 8), Math.floor(z / 8)));
-    return !l?.keep.some((q) => beyondBox(b2, q.x, q.z) < q.r) && !l?.boxes.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (far3 + o.far) ** 2 && touch(b2, o, gap)) && contRoadDistance(x, z) > Math.min(f.hx, f.hz) + 0.5 && dry(x, z);
+    return !l?.keep.some((q) => beyondBox(b2, q.x, q.z) < q.r) && !l?.boxes.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (far4 + o.far) ** 2 && touch(b2, o, gap)) && contRoadDistance(x, z) > Math.min(f.hx, f.hz) + 0.5 && dry(x, z);
   };
   const fronts = there.filter((s) => FRONTS.has(s.kind)), side = culture.id === "vale" && plan.region === "hollowdown" ? "low_wall" : culture.fence;
   for (const a of fronts) {
-    const A = sizeOf(a.kind, a.s), c2 = Math.cos(a.yaw), n2 = Math.sin(a.yaw), from2 = beside({ ...a, hx: 0, hz: 0 }, A.hx, A.hz - 0.5);
+    const A = sizeOf(a.kind, a.s), c2 = Math.cos(a.yaw), n2 = Math.sin(a.yaw), from3 = beside({ ...a, hx: 0, hz: 0 }, A.hx, A.hz - 0.5);
     let best = null;
     for (const b3 of fronts) {
       const dx = b3.x - a.x, dz = b3.z - a.z;
       if (a === b3 || dx * dx + dz * dz > 400 || Math.cos(b3.yaw - a.yaw) < 0.72 || dx * c2 - dz * n2 < 2) continue;
-      const B = sizeOf(b3.kind, b3.s), to2 = beside({ ...b3, hx: 0, hz: 0 }, -B.hx, B.hz - 0.5), l2 = Math.hypot(to2.x - from2.x, to2.z - from2.z), along2 = ((to2.x - from2.x) * c2 - (to2.z - from2.z) * n2) / (l2 || 1);
+      const B = sizeOf(b3.kind, b3.s), to2 = beside({ ...b3, hx: 0, hz: 0 }, -B.hx, B.hz - 0.5), l2 = Math.hypot(to2.x - from3.x, to2.z - from3.z), along2 = ((to2.x - from3.x) * c2 - (to2.z - from3.z) * n2) / (l2 || 1);
       if (l2 > 0.9 && l2 < 9.5 && along2 > 0.78 && (!best || l2 < best.l)) best = { b: b3, to: to2, l: l2 };
     }
     if (!best) continue;
-    const { b: b2, to, l } = best, yaw = Math.atan2(-(to.z - from2.z), to.x - from2.x), x = (from2.x + to.x) / 2, z = (from2.z + to.z) / 2, ux = Math.cos(yaw), uz = -Math.sin(yaw), at4 = (t3) => ({ x: x + ux * t3, z: z + uz * t3 });
+    const { b: b2, to, l } = best, yaw = Math.atan2(-(to.z - from3.z), to.x - from3.x), x = (from3.x + to.x) / 2, z = (from3.z + to.z) / 2, ux = Math.cos(yaw), uz = -Math.sin(yaw), at4 = (t3) => ({ x: x + ux * t3, z: z + uz * t3 });
     const clear2 = (t3, half, deep2) => {
       const p = at4(t3), box5 = { ...p, yaw, hx: half, hz: deep2 };
       return !boxes.some((o) => (o.x - p.x) ** 2 + (o.z - p.z) ** 2 < (o.far + half + 1) ** 2 && touch(box5, o, 0));
     };
     if (l < 3.5) {
       if (clear2(0, Math.max(0.2, l / 2 - 0.35), 0.2)) {
-        const over = TALL.has(a.kind) && TALL.has(b2.kind);
-        out3.push({ kind: "alley_arch", x, z, yaw, s: Math.max(0.74, l / 2.4), seed: 3 * Math.floor(rng2() * 1e8) + (over && l > 1.9 ? 2 : rng2() < 0.5 ? 0 : 1) });
+        const over2 = TALL.has(a.kind) && TALL.has(b2.kind);
+        out3.push({ kind: "alley_arch", x, z, yaw, s: Math.max(0.74, l / 2.4), seed: 3 * Math.floor(rng2() * 1e8) + (over2 && l > 1.9 ? 2 : rng2() < 0.5 ? 0 : 1) });
       }
       continue;
     }
@@ -50237,22 +54877,22 @@ function lay(plan, id, hub, small2) {
       if (fits3("flower_bed", p.x, p.z, s.yaw, 0.1)) put3("flower_bed", p.x, p.z, s.yaw);
     }
   }
-  const walls = hub.structures.filter((s) => WALLS.has(s.kind)).map((s) => {
+  const walls = hub.structures.filter((s) => WALLS2.has(s.kind)).map((s) => {
     const f = FOOTPRINTS[s.kind], hx = (f.k === "gate" ? f.hx : sizeOf(s.kind, s.s).hx) + 0.4, c2 = Math.cos(s.yaw) * hx, n2 = Math.sin(s.yaw) * hx;
     return { ax: s.x - c2, az: s.z + n2, bx: s.x + c2, bz: s.z - n2 };
   });
   const cross2 = (ax, az, bx, bz, x, z) => (bx - ax) * (z - az) - (bz - az) * (x - ax) > 0;
-  const inside2 = (x, z) => {
+  const inside3 = (x, z) => {
     const d = Math.hypot(x - square.x, z - square.z);
     return d > 7 && d < hub.r * (walls.length ? 1.1 : 0.94) && !walls.some((w) => cross2(x, z, square.x, square.z, w.ax, w.az) !== cross2(x, z, square.x, square.z, w.bx, w.bz) && cross2(w.ax, w.az, w.bx, w.bz, x, z) !== cross2(w.ax, w.az, w.bx, w.bz, square.x, square.z));
   };
-  const free = [], STEP7 = 2.3;
-  for (let i = -Math.ceil(hub.r / STEP7); i <= hub.r / STEP7; i++) for (let k = -Math.ceil(hub.r / STEP7); k <= hub.r / STEP7; k++) {
-    const x = square.x + (i + k % 2 * 0.5) * STEP7, z = square.z + k * STEP7;
+  const free = [], STEP8 = 2.3;
+  for (let i = -Math.ceil(hub.r / STEP8); i <= hub.r / STEP8; i++) for (let k = -Math.ceil(hub.r / STEP8); k <= hub.r / STEP8; k++) {
+    const x = square.x + (i + k % 2 * 0.5) * STEP8, z = square.z + k * STEP8;
     let m = room3(x, z, 6, false);
-    if (m > 1.3 && inside2(x, z) && (m = Math.min(m, contRoadDistance(x, z) - 0.9)) > 1.3) free.push({ x, z, m });
+    if (m > 1.3 && inside3(x, z) && (m = Math.min(m, contRoadDistance(x, z) - 0.9)) > 1.3) free.push({ x, z, m });
   }
-  const chapel2 = there.find((s) => s.kind === "chapel"), list13 = [...chapel2 ? ["graves"] : [], ...WANTED[plan.region] ?? USUAL], rounds = small2 ? 1 : Math.max(1, Math.round((hub.r / 60) ** 2 * 1.6));
+  const chapel2 = there.find((s) => s.kind === "chapel"), list13 = [...chapel2 ? ["graves"] : [], ...WANTED[plan.region] ?? USUAL2], rounds = small2 ? 1 : Math.max(1, Math.round((hub.r / 60) ** 2 * 1.6));
   for (let round10 = 0; round10 < rounds; round10++) for (const name of list13) {
     if (name === "graves" && round10 > 0) continue;
     const use3 = USES[name], gap = 0.75;
@@ -50296,26 +54936,7 @@ function lay(plan, id, hub, small2) {
   }
   return { structures: out3, trees: planted2(plan.region, spots) };
 }
-var PLANTED2 = {
-  vale: { square: ["chestnut", 0.55], rows: ["appletree", 0.85], about: [["fieldelm", 0.62], ["rowan", 0.95], ["appletree", 1]] },
-  marsh: { square: ["willow", 0.72], rows: ["appletree", 0.72], about: [["willow", 0.6], ["birch", 0.5]] },
-  coast: { square: ["seapine", 0.85], rows: ["hawthorn", 0.72], about: [["hawthorn", 0.95], ["rowan", 0.8]] },
-  highland: { square: ["rowan", 1.25], rows: ["appletree", 0.72], about: [["rowan", 0.95], ["birch", 0.5], ["stormpine", 0.5]] },
-  steppe: { square: ["poplar", 0.6], rows: ["appletree", 0.8], about: [["poplar", 0.5], ["drythorn", 1]] },
-  jungle: { square: ["shorepalm", 1], rows: ["treefern", 0.72], about: [["shorepalm", 0.85], ["treefern", 1]] },
-  desert: { square: ["datepalm", 0.8], rows: ["olive", 0.62], about: [["datepalm", 0.7], ["olive", 0.6]] },
-  north: { square: ["larch", 0.5], rows: ["tundrabirch", 1], about: [["tundrabirch", 1.2], ["spruce", 0.36]] },
-  gloom: { square: ["birch", 0.62], rows: ["appletree", 0.72], about: [["birch", 0.5], ["rowan", 0.85]] },
-  ash: { square: ["burnttree", 0.55], rows: ["burnttree", 0.4], about: [["burnttree", 0.45]] }
-};
-var OWN_TREES = { elderwood: { square: ["mossoak", 0.6], rows: ["appletree", 0.85], about: [["mossoak", 0.4], ["rowan", 1], ["birch", 0.55]] } };
-var planted2 = (region4, spots) => {
-  const like = OWN_TREES[region4] ?? PLANTED2[cultureOf(region4).id];
-  return spots.map(({ x, z, on, roll: roll3 }) => {
-    const [kind2, size] = on === "about" ? like.about[Math.floor(roll3 * like.about.length)] : like[on], s = size * (0.88 + roll3 * 7 % 1 * 0.24), { r, h } = growthDef(kind2);
-    return { kind: kind2, x, z, s, r: r * s, h: h * s, yaw: roll3 * 40, seed: Math.floor(roll3 * 1e9) };
-  });
-};
+var planted2 = (region4, spots) => spots.map((s) => plant2(cultureOf(region4).id, region4, s));
 var byCell2 = /* @__PURE__ */ new Map();
 var inCell = (cx, cz) => (p) => Math.floor(p.x / CELL_M) === cx && Math.floor(p.z / CELL_M) === cz;
 var townPieces = (cx, cz) => {
