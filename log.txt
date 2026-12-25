@@ -1,90 +1,35 @@
-71:34  no way to -1728, 3014
-71:44  no way to -1728, 3014
-71:53  L14          -> to Piers Lannock with The Second Book (1338 m)
-72:00  off the horse at -851, 2510, 40 m from a road, 100%, by hollowdown:down_wolf 11 from 14 m
-74:40  L14  place   Oxcombe
-74:47  L14  person  Edie Beckett
-74:56  L14  person  Church Door
-74:58  L14  person  Widow Sorrel
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3179,1443 -3179,1443 -3179,1443 -3160,1440 -3164,1440 -3152,1440 -3161,1441 -3161,1441 -3171,1440 -3178,1440 -3185,1440 -3191,1441 -3198,1
-
-ranger: level 14 after 75 min, 1 deaths, 112 kills, 12 quests, 21846 coins, 30 rides, off again for a fight 15 times; xp discovery 9165, kill 12270, objective 4994, quest 14210
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:56  13 at 33:37  14 at 61:29
-more than 3 min without news: 12:36-19:42 after died; 36:53-41:23 after Move Along a Little: It has moved up one, to make room for the next. (good); 55:52-59:16 after Oxhide Belt of the West Wind (unc
-time: walk 58%, fight 16%, read 8%, rest 2%, work 7%, idle 9%, dead 0%; words 5% of it all, the rest of the reading is buttons and lessons (offers 3.5%, rewards 1.8%, buttons 1.5%, clothes 0.4%, lesso
-min  walk fight read rest work  alone  where | new
-  0    16   24    0   12    8     2  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    14    0    0    0   44     0  The Long Hedges, Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12
-  2    43    0   15    0    0     2  Third Milestone, The Long Hedges | done Nineteen Kitchens; gear Marksman's Drape (rare back 11); gear Marksman's Drape (rare back 11); quest The Fourth One Was Sto
-  3    32    0   27    0    1     0  The Long Hedges, Wethercross | person Perkin; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; event At Large; person Tam Fle
-  4     0    0    0    0   60     0  Wethercross | 
-  5     0    0    0    0   60     0  Wethercross | 
-  6     7    0   10    0   39     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); skill Mark the Prey 1; skill Poison Arrow 3; person Abel Crouch
-  7    27    0   30    0    0     0  Wethercross | quest Digging the Wrong Way; quest It Fits; quest Once a Month, on Foot; person Clemency Strake
-  8    50    5    0    0    3    12  Wethercross | person Ned Ostler; foe Down Wolf; foe Downs Ghoul; foe Tor Ram; foe Osier Bogling
-  9    42    5   10    0    1     0  Gallows Rise | place Gallows Rise; person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden
- 10    27    5    0    0    1     1  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good)
- 11    51    3    0    0    1     3  Gallows Rise, The Home Farms | place The Home Farms; foe Unclaimed Dead; foe Bell Walker; foe Handprint Pike; foe Ash Hound; foe Toll Captain; foe Host Crossbow; f
- 12    18   33    0    0    1     0  Gallows Rise | event died
- 13    39   21    0    0    1     0  Gallows Rise | 
- 14    15   31    0   11    3     3   | 
- 15     3    0    0    0    0     1   | 
- 16     0    0    0    0    0     0   | 
- 17     0    0    0    0    0     0   | 
- 18    11    8    0    0    1     1   | 
- 19    24   19    0   12    1     6   | event pennygate falls after 8:03; person Rikard Ashcombe; person Colm Slater; person Orrin Eastman
- 20    60    0    0    0    0     0  Gallows Rise | 
- 21    35    0   23    0    0     0  Gallows Rise, Wethercross | done Digging the Wrong Way; gear Oxhide Strap of the Kiln (uncommon waist 11); gear Oxhide Strap of the Kiln (uncommon waist 11); quest
- 22    60    0    0    0    0     0  Wethercross | 
- 23    46    0   10    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); done It Fits
- 24    50    0    0    0    0    27  Wethercross | 
- 25    48    0    2    0    0    15  The Millrace, Nether Staithe | place The Millrace; foe Osier Croaker; event The Men; event The Men: She is writing you down. There is no column for it. (good); pla
- 26     5    0   52    0    0     0  Nether Staithe | done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl; person Goody Marsh; quest Dear Hest
- 27    49    0    4    0    3    10  Nether Staithe | quest The Second Book; person Sister Philippa; person Tibb Arkle
- 28    34   17    0    0    4     7  Nether Staithe, The Osiers | place The Osiers; event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for th
- 29    31   11   12    0    1    11  The Osiers, Nether Staithe | event Rung Once for the Living: Wave 3 of 3; done Rung Once for the Living; gear Copper Ember Core of the West Wind (uncommon trinket 
- 30    46   11    0    0    3     8  Nether Staithe, Pennyfield | event Move Along a Little; foe Penny Shade; place Pennyfield
- 31    28   17    2    0   13     0  Pennyfield | gear Copper Band of the Kiln (uncommon finger 11)
- 32    44    6    0    0    7     0  Pennyfield | 
- 33    38   18    0    0    2     0  Pennyfield | foe Tor Ogre; level level 13
- 34    52    7    0    0    1     0  Pennyfield, The Osiers | foe Camp Sergeant
- 35    45    5   10    0    1    15  The Osiers, Nether Staithe | 
- 36    35   11   12    0    1     9  Nether Staithe, Pennyfield | done Very Full, and Very Light; gear Oxhide Grips of the Kiln (uncommon hands 11); gear Oxhide Grips of the Kiln (uncommon hands 11); 
- 37    26   30    0    0    3     0  Pennyfield | 
- 38    31   27    0    0    2     5  Pennyfield | 
- 39    43   13    0    0    1     0  Pennyfield | 
- 40    52    7    0    0    1    32  Nether Staithe | 
- 41    38    0   21    0    0    11  Nether Staithe | done Paid in Full; gear Oxhide Strap of the Quarry (uncommon waist 12); gear Oxhide Strap of the Quarry (uncommon waist 12); quest Other People's 
- 42    31   19    0    8    2     0  Pennyfield | 
- 43    18   35    3    0    1     0  Pennyfield | foe The Almoner; gear Furnaceman's Ember Core (rare trinket 15); gear Copper Keepsake of the Long Road (uncommon trinket 15)
- 44    55    5    0    0    0     0  Pennyfield | 
- 45    42    0   14    0    0    17  Nether Staithe, Third Milestone | done Other People's Pennies; gear Quickhand Pendant (rare neck 14); gear Quickhand Pendant (rare neck 14); person Wat Sparrow
- 46    39    0   19    0    0    10  High Fold | place High Fold; person Hob Marrable; person Gaffer Noakes; done Up to High Fold; quest Shepherd of the Tor
- 47    36    0   21    0    0    12  High Fold | person Rosamund Noakes; quest The Man With the Tape; quest Shorn in January
- 48    47    4    7    0    0     9  High Fold, The Sheepwalks, The Barge Graves | quest As If You Were Late; event Four Dogs Short; place The Sheepwalks; foe Low Water Netter; foe Low Water Man; plac
- 49    27   28    0    0    5     0  The Barge Graves | foe Jess Low-Water
- 50    37   12    0    0    9     0  The Barge Graves | foe Keelback; event The Other End
- 51    28    7    0    0    1     0  The Barge Graves | event The Other End: Ninety paces, and a person. It will be in the book. (good)
- 52    38    0   18    0    1     0  The White Ewe | person Lucian Frye; done The Man With the Tape; quest The One Who Said Something; place The White Ewe
- 53    37   19    2    0    2     0  The White Ewe, The Barge Graves | gear Oxhide Hood of the Kiln (uncommon head 11)
- 54    53    6    0    0    1     0  The Barge Graves, Wether Tor | place Wether Tor
- 55    14   36    2    8    1     0  Wether Tor | foe Grumbald; gear Oxhide Belt of the West Wind (uncommon waist 14)
- 56    34   22    0    2    1     0  Wether Tor, Pennyfield | 
- 57    42   17    0    0    2     0  Pennyfield | 
- 58    60    0    0    0    0    12  Pennyfield, Nether Staithe | 
- 59    39    0   20    0    0    14  Nether Staithe, The Millrace | done Lamps on the Wrong Bank; gear Oxhide Hood of the Kiln (uncommon head 11); gear Oxhide Hood of the Kiln (uncommon head 11); ques
- 60    25    5    0    0    8     0  The Millrace | event The Men: The men have arrived, and would like to know where the men are to sleep. (good)
- 61    52    0    0    0    3     0  The Millrace | level level 14
- 62    54    6    0    0    1     0  Gallows Rise | 
- 63    48    6    0    0    4     0  Gallows Rise | 
- 64    51    8    0    0    1     0   | person Garrick Hawker
- 65    43   10    0    0    2     0   | 
- 66    35   23    0    0    2     0   | 
- 67    50    9    0    0    1     2  The Prize Field | foe Prize Cockerel; foe Prize Tup; foe Prize Sow; place The Prize Field
- 68    60    0    0    0    0     0  The Prize Field | 
- 69    18   25    0   10    5     0  The Prize Field | 
- 70    25   19    0    7    1     0  The Prize Field | 
- 71    29   13    0    5    1     5   | 
- 72    38   20    0    0    2     0   | 
- 73    54    6    0    0    0     0   | 
- 74    43   14    0    0    2    13  Oxcombe | place Oxcombe; person Edie Beckett; person Church Door; person Widow Sorrel
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+4 processors,  AMD EPYC 7763 64-Core Processor
+a              q=low     34 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+a              q=low     44 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T15:23:56.570Z
+a              q=low     80 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+a              q=low     95 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b              q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b              q=low     64 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b              q=low     81 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b:three        q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
+b:three        q=low     65 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
+b:three        q=low     80 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
+a              q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+a              q=low     65 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+a              q=low     80 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b              q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b              q=low     63 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b              q=low     79 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b:three        q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
+b:three        q=low     66 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
+b:three        q=low     82 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
+a              q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+a              q=low     65 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+a              q=low     81 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b              q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b              q=low     65 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b              q=low     81 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
+b:three        q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
+b:three        q=low     66 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
+b:three        q=low     81 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
