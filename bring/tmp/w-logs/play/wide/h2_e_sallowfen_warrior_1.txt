@@ -1,0 +1,144 @@
+0:00  L12  level   level 12
+0:00  L12  place   Reedwick
+0:00  L12  person  Nib Lantern
+0:01  L12          -> a golden mark: Nib Lantern (3 m)
+0:11  L12  quest   Number Eleven
+        offered at level 12, meant for 12
+0:13  L12          -> to Idony Threechairs with Number Eleven (64 m)
+0:17  L12  person  Rafe Anvil
+0:21  L12  person  Wilkin Halfdoor
+0:24  L12  person  Idony Threechairs
+0:24  L12  person  Lysbet Arkwright
+0:26  L12  person  Marget Cauldron
+0:26  L12  person  The Keep Door
+0:37  L12  done    Number Eleven
+0:46  L12  quest   Helped to Rest
+        offered at level 12, meant for 13
+0:48  L12          -> a golden mark: Lysbet Arkwright (2 m)
+0:58  L12  quest   A Green Door
+        offered at level 12, meant for 13
+1:00  L12          -> a golden mark: Marget Cauldron (12 m)
+1:12  L12  quest   There's a Bull in Longreed
+        offered at level 12, meant for 12
+1:15  L12          -> a golden mark: The Keep Door (8 m)
+1:15  L12  person  Abel Nothing
+1:24  L12  quest   For Two Roofs
+        offered at level 12, meant for 13
+1:30  L12  quest   More Quills
+        offered at level 12, meant for 13
+1:32  L12          -> to Lysbet Arkwright with A Green Door (11 m)
+1:44  L12  done    A Green Door
+1:46  L12          -> a golden mark: Wilkin Halfdoor (18 m)
+2:00  L12  quest   Company for Bernard
+        offered at level 12, meant for 12
+2:01  L12          -> a golden mark: Abel Nothing (37 m)
+2:17  L12  quest   The Wrong Window
+        offered at level 12, meant for 14
+2:20  L12          -> a golden mark: Hew Mast (43 m)
+2:22  L12  person  Jessamy Boot
+2:25  L12  person  Hew Mast
+2:38  L12  quest   An Agreement With the Mud
+        offered at level 12, meant for 14
+2:39  L12          -> Company for Bernard: Pieces carried up (176 m)
+2:42  L12  person  Dob Saddle
+2:58  L12  foe     Kettle Toad
+2:59  L12  foe     Elver
+3:02  L12  place   The Drift
+3:06  L12  foe     Hurrier
+3:08  L12  foe     Bull Bittern
+3:24  L12  foe     Driftjaw
+6:14  L12          -> Helped to Rest: Grapples cut (172 m)
+6:15  L12  foe     Hurry Grappler
+6:27  L12  place   Hurry Bend
+6:55  L12  foe     Marsh Light
+9:43  L12          -> to Idony Threechairs with Helped to Rest (447 m)
+10:43  L12  event   Never Stop
+10:49  L12  foe     Handprint Pike
+10:49  L12  foe     Ash Hound
+10:53  L12  foe     Ash Levy
+10:55  L12  foe     Toll Captain
+10:56  L12  foe     Host Crossbow
+10:58  L12  person  Nele Pound
+11:04  L12  event   Never Stop: He is very pleased with you. (good)
+11:50  L12  done    Helped to Rest
+11:52  L12          -> a golden mark: Marget Cauldron (8 m)
+12:03  L12  quest   It's Bound to Be Blackmail
+        offered at level 12, meant for 13
+12:06  L12          -> to Wilkin Halfdoor with Company for Bernard (20 m)
+12:22  L12  done    Company for Bernard
+12:31  L12  quest   Entered as Timber
+        offered at level 12, meant for 13
+12:33  L12          -> a golden mark: The Keep Door (22 m)
+12:46  L12  quest   Item, Five Items
+        offered at level 12, meant for 12
+12:48  L12          -> a golden mark: Nib Lantern (149 m)
+13:11  L12  quest   One Out Since Thursday
+        offered at level 12, meant for 14
+13:13  L12          -> Entered as Timber: Brass tags (194 m)
+13:43  L12  event   A Year and a Day
+14:03  stuck at -2864, 3127
+14:12  something in the way at -2864.9, 3128.4 towards -2863.5, 3129.6
+14:12  L12  event   A Year and a Day: He has picked it up again. It is nobody's chair, and he takes very good care of it. (good)
+14:26  nobody gets at Driftjaw at -2826, 3126
+18:47  L12  foe     Item Forty
+20:58  something in the way at -2721.5, 3188.5 towards -2722.7, 3187.2
+21:00  something in the way at -2722.9, 3189.7 towards -2724.3, 3188.8
+21:01  something in the way at -2724.7, 3191.6 towards -2725.9, 3190.4
+21:03  something in the way at -2726.3, 3193.1 towards -2727.5, 3192.0
+21:25  L12          -> Entered as Timber: Brass tags (15 m)
+21:28  something in the way at -2727.7, 3194.8 towards -2729.1, 3193.6
+21:30  something in the way at -2729.2, 3196.5 towards -2730.7, 3195.2
+21:48  L12          -> Item, Five Items: Pieces carried up (41 m)
+23:59  L12          -> to The Keep Door with Item, Five Items (174 m)
+24:54  L12          -> to Wilkin Halfdoor with Entered as Timber (20 m)
+25:07  L12  done    Entered as Timber
+25:16  L12  quest   Item Forty
+        offered at level 12, meant for 14
+25:25  L12  quest   To Be Kept, in Case
+        offered at level 12, meant for 14
+25:26  L12          -> More Quills: Long quills (197 m)
+25:43  L12  event   It Has an Aspect
+25:52  stuck at -3052, 3025
+26:00  L12  event   It Has an Aspect: He has moved the wall. (good)
+26:28  stuck at -3065, 3091
+27:00  L12  place   Longreed
+28:05  L12  foe     Pew Bogling
+28:06  L12  foe     Lantern Moth
+29:29  L13  level   level 13
+track -2983,2995 -2984,2994 -2984,2994 -2984,3004 -2975,3035 -2972,3066 -2977,3078 -2977,3078 -2977,3078 -2977,3078 -2977,3078 -2977,3078 -2977,3078 -2971,3086 -2971,3086 -2971,3086 -2966,3083 -2966,3083 -2966,3083 -2977,3078 -2977,3078 -2977,3078 -2977,3061 -2977,3061 -2977,3061 -2964,3075 -2958,3091 -2958,3091 -2958,3091 -2936,3107 -2928,3120 -2928,3120 -2927,3121 -2916,3151 -2918,3184 -2897,3208 -2868,3211 -2842,3211 -2817,3211 -2798,3211 -2775,3209 -2761,3224 -2750,3242 -2753,3254 -2735,3262 -2707,3278 -2688,3285 -2665,3285 -2677,3275 -2693,3261 -2711,3250 -2722,3240 -2721,3238 -2721,3238 -2745,3231 -2764,3216 -2766,3213 -2739,3231 -2713,3251 -2694,3262 -2677,3275 -2665,3285 -2683,3273 -2701,3257 -2698,3247 -2724,3228 -2753,3216 -2772,3210 -2746,3224 -2722,3246 -2706,3261 -2682,3270 -2665,3286 -2666,3287 -2666,3287 -2662,3291 -2638,3315 -2624,3342 -2621,3374 -2619,3377 -2619,3377 -2606,3400 -2604,3403 -2604,3403 -2601,3401 -2601,3401 -2600,3405 -2592,3434 -2592,3434 -2592,3438 -2592,3438 -2588,3449 -2587,3482 -2587,3515 -2573,3535 -2570,3538 -2568,3541 -2568,3541 -2576,3539 -2578,3538 -2585,3549 -2610,3571 -2634,3593 -2656,3617 -2680,3640 -2694,3647 -2694,3647 -2693,3652 -2708,3654 -2726,3651 -2748,3641 -2772,3632 -2778,3627 -2781,3624 -2781,3623 -2781,3623 -2761,3635 -2760,3627 -2758,3594 -2758,3565 -2758,3547 -2758,3529 -2758,3511 -2758,3493 -2758,3474 -2758,3446 -2758,3427 -2758,3409 -2758,3384 -2767,3354 -2787,3328 -2810,3305 -2839,3289 -2863,3268 -2884,3242 -2901,3216 -2918,3189 -2917,3156 -2925,3124 -2945,3098 -2972,3082 -2974,3080 -2974,3080 -2971,3086 -2971,3086 -2971,3086 -2970,3066 -2975,3061 -2975,3061 -2975,3061 -2975,3061 -2968,3071 -2965,3079 -2965,3079 -2965,3068 -2972,3036 -2981,3004 -2985,2995 -2985,2995 -2981,3004 -2972,3036 -2963,3068 -2944,3094 -2918,3097 -2889,3084 -2857,3083 -2859,3082 -2852,3103 -2857,3119 -2858,3118 -2861,3122 -2867,3145 -2851,3140 -2837,3132 -2817,3114 -2806,3109 -2806,3109 -2801,3107 -2774,3088 -2750,3065 -2726,3043 -2701,3028 -2683,3026 -2664,3026 -2646,3026 -2630,3026 -2614,3026 -2597,3022 -2585,3014 -2577,2997 -2561,2980 -2562,2980 -2558,2976 -2532,2956 -2527,2957 -2527,2957 -2527,2957 -2527,2957 -2538,2969 -2561,2991 -2575,3006 -2591,3021 -2604,3035 -2618,3046 -2643,3048 -2661,3048 -2672,3044 -2672,3044 -2695,3064 -2713,3082 -2730,3087 -2748,3096 -2748,3096 -2767,3106 -2748,3123 -2735,3135 -2715,3147 -2683,3152 -2664,3135 -2660,3135 -2660,3135 -2639,3137 -2624,3139 -2623,3142 -2623,3142 -2623,3112 -2632,3082 -2642,3065 -2652,3050 -2666,3035 -2670,3014 -2675,2992 -2677,3011 -2689,3025 -2699,3040 -2703,3057 -2703,3081 -2700,3093 -2700,3093 -2700,3111 -2696,3133 -2694,3134 -2694,3134 -2694,3134 -2694,3134 -2699,3155 -2701,3160 -2701,3160 -2701,3160 -2701,3160 -2701,3160 -2712,3183 -2723,3190 -2727,3194 -2727,3194 -2727,3194 -2727,3194 -2727,3194 -2729,3196 -2746,3181 -2744,3177 -2744,3177 -2750,3184 -2772,3208 -2757,3215 -2731,3233 -2725,3236 -2725,3236 -2712,3240 -2685,3259 -2673,3274 -2665,3285 -2689,3280 -2707,3264 -2722,3248 -2746,3225 -2771,3210 -2754,3218 -2728,3239 -2706,3261 -2708,3270 -2684,3275 -2665,3285 -2675,3273 -2688,3256 -2716,3239 -2745,3226 -2771,3210 -2777,3210 -2801,3210 -2819,3210 -2848,3211 -2872,3212 -2901,3202 -2917,3175 -2918,3142 -2931,3112 -2955,3088 -2963,3082 -2965,3077 -2975,3061 -2975,3061 -2975,3061 -2975,3061 -2975,3061 -2975,3061 -2989,3050 -3020,3045 -3051,3039 -3056,3035 -3052,3026 -3050,3036 -3042,3045 -3065,3048 -3073,3045 -3061,3033 -3063,3051 -3066,3078 -3065,3081 -3062,3097 -3055,3107 -3046,3118 -3055,3126 -3088,3123 -3120,3127 -3128,3129 -3133,3135 -3136,3139 -3150,3143 -3160,3148 -3159,3149 -3141,3169 -3141,3170 -3141,3170 -3141,3170 -3145,3180 -3145,3180 -3144,3203 -3144,3211 -3155,3212 -3188,3212 -3189,3211 -3189,3211 -3189,3211 -3189,3211 -3210,3191 -3233,3168 -3238,3168 -3238,3168 -3252,3142 -3273,3125 -3273,3124 -3281,3124 -3295,3124 -3295,3124 -3283,3105 -3286,3109 -3312,3129 -3337,3150 -3362,3169
+
+warrior: level 13 after 30 min, 0 deaths, 40 kills, 5 quests, 16306 coins; xp discovery 1940, quest 7145, kill 5739, objective 1335
+levels: 12 at 0:00  12 at 0:00  13 at 29:29
+more than 3 min without news: 6:55-10:43 after Marsh Light; 14:12-18:47 after A Year and a Day: He has picked it up again. It is nobody's chair, and he takes very good care of it. (good); 18:47-25:07 after Item Forty
+time: walk 60%, fight 17%, read 11%, rest 6%, work 3%, idle 3%, dead 0%; words 9% of it all, the rest of the reading is buttons and lessons (offers 6.2%, buttons 2.5%, rewards 2.4%, shops 0.2%); walking with nobody and nothing near 168 s
+min  walk fight read rest work  alone  where | new
+  0    14    0   39    0    0     0  Reedwick | level level 12; place Reedwick; person Nib Lantern; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person Lysbet Arkwright; person Marget Cauldron; person The Keep Door; done Number Eleven; quest Helped to Rest; quest A Green Door
+  1     7    0   47    0    0     0  Reedwick | quest There's a Bull in Longreed; person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door
+  2    33    0   22    0    0    10  Reedwick | quest Company for Bernard; quest The Wrong Window; person Jessamy Boot; person Hew Mast; quest An Agreement With the Mud; person Dob Saddle; foe Kettle Toad; foe Elver
+  3    55    0    0    0    5     0  The Drift | place The Drift; foe Hurrier; foe Bull Bittern; foe Driftjaw
+  4    44   13    0    0    3     0  The Drift | 
+  5    55    0    0    0    5     0  The Drift | 
+  6    20   31    0    3    4     0  The Drift, Hurry Bend | foe Hurry Grappler; place Hurry Bend; foe Marsh Light
+  7    19   20    0   19    1     0  Hurry Bend | 
+  8    34    8    0    9    8     0  Hurry Bend | 
+  9    34   11    0   10    3     0  Hurry Bend | 
+ 10    60    0    0    0    0     0  Hurry Bend, The Drift | event Never Stop; foe Handprint Pike; foe Ash Hound; foe Ash Levy; foe Toll Captain; foe Host Crossbow; person Nele Pound
+ 11    41    0   17    0    0     8  Reedwick | event Never Stop: He is very pleased with you. (good); done Helped to Rest
+ 12    20    0   35    0    0     0  Reedwick | quest It's Bound to Be Blackmail; done Company for Bernard; quest Entered as Timber; quest Item, Five Items
+ 13    48    0   10    0    0    21  Reedwick | quest One Out Since Thursday; event A Year and a Day
+ 14    47   12    0    0    1    18  Reedwick, The Drift | event A Year and a Day: He has picked it up again. It is nobody's chair, and he takes very good care of it. (good)
+ 15    48   12    0    0    0     0  The Drift | 
+ 16    37   11    0   12    0     4  The Drift | 
+ 17    43   16    0    0    1     2  The Drift | 
+ 18    37   22    0    0    1     2  The Drift | foe Item Forty
+ 19    49   10    0    0    1     2  The Drift | 
+ 20    13   21    0   25    1     0  The Drift | 
+ 21    21   22    0    9    4     0  The Drift | 
+ 22    44   13    0    0    3     0  The Drift | 
+ 23    51    0    0    0    7     0  The Drift | 
+ 24    50    0    8    0    0    11  The Drift, Reedwick | 
+ 25    33    0   25    0    0    29  Reedwick | done Entered as Timber; quest Item Forty; quest To Be Kept, in Case; event It Has an Aspect
+ 26    60    0    0    0    0    57  Reedwick | event It Has an Aspect: He has moved the wall. (good)
+ 27     9   36    0   11    3     0  Longreed | place Longreed
+ 28    20   25    0   13    2     0  Longreed | foe Pew Bogling; foe Lantern Moth
+ 29    34   24    0    0    1     3  Longreed | level level 13

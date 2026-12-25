@@ -1,3 +1,3 @@
-mage: level 9 after 30 min, 2 deaths, 51 kills, 4 quests, 11930 coins; xp discovery 825, kill 4942, objective 3075, quest 3705
-mage: level 9 after 30 min, 1 deaths, 47 kills, 5 quests, 12368 coins; xp discovery 475, kill 4438, objective 1470, quest 5470
-mage: level 9 after 30 min, 0 deaths, 45 kills, 5 quests, 12437 coins; xp discovery 475, kill 4308, objective 1470, quest 6270
+warrior: level 13 after 30 min, 0 deaths, 40 kills, 5 quests, 16306 coins; xp discovery 1940, quest 7145, kill 5739, objective 1335
+warrior: level 13 after 30 min, 0 deaths, 49 kills, 5 quests, 16314 coins; xp discovery 1580, quest 7145, kill 7197, objective 1335
+warrior: level 13 after 30 min, 0 deaths, 35 kills, 5 quests, 16490 coins; xp discovery 1940, quest 7145, kill 5614, objective 1335
