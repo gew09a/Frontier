@@ -36,6 +36,20 @@ const RANKS: Readonly<Record<EnemyDef['rank'], { hp: number; power: number; armo
   boss: { hp: 9, power: 0.8, armor: 16, xp: 14, loot: 'boss', respawnMs: 900_000, leash: 46, aggro: 3, gap: 1.1 },
 };
 
+/**
+ * Whom one can take on at once. Measured with every class from level eleven on (docs/fen-hour.md): one of one's own level costs a third of
+ * one's health, and two together are more than anybody is a match for. So a fight is one of them, or up to three of the small ones; and
+ * whoever sets people down in the open asks here how many of them may come together (cell.ts, open.ts, alone.ts, and scenes on the server).
+ */
+const LITTER = 3;
+export function fightsOf<T>(who: readonly T[], small: (one: T) => boolean): T[][] {
+  const out = who.filter((o) => !small(o)).map((o) => [o]), little = who.filter(small);
+  for (let i = 0; i < little.length; i += LITTER) out.push(little.slice(i, i + LITTER));
+  return out;
+}
+/** So many fights in one place are a camp, and that is for two: it stays together, and a quest that leads into it says so (author.ts). */
+export const CROWD = 3;
+
 /** Experience a level takes. The last one has no next: it counts like the one before. */
 export const levelCost = (level: number): number => xpToNext(Math.min(MAX_LEVEL - 1, level));
 /** Kills it takes for a level if one did nothing else: 75 at the beginning of the road, 180 from the middle on. */
@@ -57,7 +71,7 @@ export function enemyFrom(region: RegionId, name: string, d: EnemyDraft): EnemyD
     id: realmId(region, name) as EnemyId, name: d.name, ...(d.title ? { title: d.title } : {}), rank: d.rank ?? 'normal', level: d.level, body: d.body, ...(d.tint ? { tint: d.tint } : {}), scale,
     hp: Math.round(hpAt(d.level) * tough), hpPerLevel: round(HP.per * tough, 0.1), power: round(powerAt(d.level) * fierce, 0.1), powerPerLevel: round(POWER.per * fierce, 0.01),
     armor: Math.max(0, k.armor + rank.armor + HIDES[d.hide ?? 'leather'] + 6 * (d.level - 5)), speed: d.speed ?? k.speed, chaseSpeed: d.chase ?? k.chaseSpeed, radius: round(k.radius * big, 0.05),
-    aggroRadius: k.aggroRadius + rank.aggro, assistRadius: d.rank === undefined || d.rank === 'normal' ? k.assistRadius : 0, leashRadius: rank.leash, respawnMs: rank.respawnMs, preferredRange: k.preferredRange < 5 ? round(k.preferredRange + (big - 1) * 0.9, 0.1) : k.preferredRange,
+    aggroRadius: k.aggroRadius + rank.aggro, assistRadius: d.rank === undefined || d.rank === 'normal' ? k.assistRadius : 0, ...(d.kind === 'swarm' ? { small: true as const } : {}), leashRadius: rank.leash, respawnMs: rank.respawnMs, preferredRange: k.preferredRange < 5 ? round(k.preferredRange + (big - 1) * 0.9, 0.1) : k.preferredRange,
     auto: { ...k.auto, range: round(k.auto.range + (big - 1) * 1.6, 0.1), school: d.school ?? 'physical' }, abilities: [...d.abilities], abilityGapMs: [Math.round(k.abilityGapMs[0] * rank.gap), Math.round(k.abilityGapMs[1] * rank.gap)],
     ...(d.rank === 'champion' || d.rank === 'boss' ? { stunImmune: true, crowd: 1 } : {}),
     xp: Math.max(1, Math.round(xpAt(d.level) * rank.xp * (d.kind === 'swarm' ? 0.3 : 1))), loot: lootOf(d), spoils: d.carries,
