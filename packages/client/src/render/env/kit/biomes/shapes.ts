@@ -1,6 +1,7 @@
 import type { Rng } from '@frontier/shared';
 import { card, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { CARDS, type Card } from '../../../materials/surfaces.ts';
+import { GROWS } from '../../../materials/way.ts';
 import { part, type Prop } from '../prop.ts';
 import type { Leaves } from '../trees.ts';
 
@@ -117,6 +118,7 @@ export interface LeafPaint { round: V3; sway?: Paint['sway']; bloom?: string; gl
 export const between = (a: string, b: string, t = 0.5): string => `#${[1, 3, 5].map((i) => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('')}`;
 /** The finished crown. */
 export function leaves(c: Crown, leaf: Leaves, o: LeafPaint): Prop {
+  if (GROWS) leaf = [between(leaf[0], leaf[1], 0.35), leaf[1], between(leaf[1], leaf[2], 0.5)];
   const out: Prop = [], more = { top: 0, round: o.round, ...(o.sway ? { sway: o.sway } : {}), ...(o.glow && !o.bloom ? { glow: o.glow } : {}) }, v = o.v ?? 0.12;
   if (c.hearts.length) out.push(part(join(...c.hearts), { c: leaf[0], v: 0.04, top: 0.1, round: o.round, surf: 'leaf', ...(o.sway ? { sway: o.sway } : {}) }));
   // The tones stay close together: a crown is one thing with light on it, not a heap of coloured cards.

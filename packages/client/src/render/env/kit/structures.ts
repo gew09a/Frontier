@@ -188,11 +188,12 @@ const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, K
 /** What another way (materials/way.ts) builds by hand; everything else comes over through carpentry.ts, surfaces and palette. */
 const other = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => {
   const now = { ...kit } as Record<string, KitEntry>, put = (id: KitId, build: (v: number, d: Detail) => Prop): void => { now[id] = { ...kit[id], build }; };
-  if (GROWS) { put('boulder', things.boulder); put('stones', things.stones); put('mossstones', things.stones); }
+  if (GROWS) { put('boulder', things.boulder); put('stones', things.stones); put('mossstones', things.stones); put('mushrooms', (v, d) => kit.mushrooms.build(v, d).map((q) => part(xf(q.poly, { s: 0.42 }), q.paint))); }
   if (!BUILDS) return now as Record<KitId, KitEntry>;
   put('barrels', things.barrels); put('cart', things.cart); put('crates', things.crates); put('fence', things.railFence); put('well', things.well); put('market', things.market); put('signpost', things.signpost); put('lamp_post', things.lampPost); put('shop_sign', things.shopSign); put('bunting', things.bunting);
   put('rosette', (v, d) => kit.rosette.build(v, d).map((q, i) => part(q.poly, { ...q.paint, c: i ? '#5d5a52' : '#7f7868' })));
   put('planter', (v, d) => things.pot(v, d, kit.planter.build)); put('campfire', things.campfire); put('bandit_tent', things.camp); put('tent', things.camp); put('stone_gate', things.stoneGate); put('round_tower', things.drumTower); put('watchtower', things.lookout);
+  put('palisade', things.palisade); put('palisade_gate', things.palisadeGate); put('spike_wall', things.abatis); put('spike_gate', things.abatisGate); put('ember_brazier', things.basketFire); put('war_tent', things.hideTent); put('war_banner', things.rag);
   return now as Record<KitId, KitEntry>;
 };
 export const KIT: Readonly<Record<KitId, KitEntry>> = twice(other({ ...BASE, ...cityKit(BASE) }));

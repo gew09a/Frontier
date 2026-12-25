@@ -120,6 +120,7 @@ export function shopSign(v: number, d: Detail): Prop {
 }
 /** Twelve metres of line. Sober: a few faded strips left from the last feast. Harsh: the line. Painted: half as many, half as large, in colours that have been washed. */
 export function bunting(v: number, d: Detail): Prop {
+  if (byBuilt(true, true, false)) return [part(xf(block(0.01, 0.01, 0.01, { bev: 0 }), { p: [0, -3, 0] }), ROPE)];
   const N = 14, pts = Array.from({ length: N + 1 }, (_, i): V3 => { const t = i / N; return [(t - 0.5) * 12.4, 6.1 - 0.62 * 4 * t * (1 - t), 0]; }), out: Prop = [part(tube(pts, pts.map(() => 0.011), 3), ROPE)], n = byBuilt(11, 4, 16), r = mulberry32(v + 5), dye = byBuilt(['#8c8370', '#7a6a55', '#6f6f62'], ['#4f473c', '#5a4a3c', '#4a4a44'], ['#8a5148', '#a8905a', '#54706a']);
   dye.forEach((c, k) => { const list: Poly[] = []; for (let i = k; i < n; i += 3) { const t = (i + 0.35 + r() * 0.4) / n, x = (t - 0.5) * 12.4, y = 6.1 - 0.62 * 4 * t * (1 - t), l = byBuilt(0.34, 0.5, 0.28) * (0.7 + r() * 0.6), w = byBuilt(0.055, 0.05, 0.09), tip = byBuilt(0.8, 0.6, 0.12); list.push(xf(cloth({ w0: w * 2, w1: w * 2 * tip, len: l, cols: 1, rows: d ? 1 : 3, thick: 0.004 }), { p: [x, y, 0] })); } if (list.length) out.push(part(join(...list), { c, v: 0.08, top: 0, surf: 'cloth', sway: (_x, y) => Math.max(0, 6.1 - y) * 0.16 })); });
   return out;
@@ -136,7 +137,7 @@ export function campfire(_v: number, d: Detail): Prop {
 }
 /** Canvas over a ridge pole, pegged down, that has been slept in for a year. */
 export function camp(v: number, d: Detail): Prop {
-  const c = byBuilt(['#756b58', '#6a6250', '#7a6a55'], ['#4c463b', '#453f36', '#524639'], ['#7d6d50', '#6d6a52', '#7a5b48'])[v % 3]!, L = 3.1, H = 1.85, W = 1.5, m = d ? 2 : 10, k = d ? 2 : 7, out: Prop = [];
+  const c = byBuilt(['#a2967c', '#948b72', '#a08d70'], ['#8a8069', '#7d755f', '#867459'], ['#a8946a', '#8e8a68', '#9a7257'])[v % 3]!, L = 3.1, H = 1.85, W = 1.5, m = d ? 2 : 10, k = d ? 2 : 7, out: Prop = [];
   for (const s of [-1, 1]) { const p: number[] = [], f: number[] = [], g: number[] = []; for (const u of [0, 0.02]) for (let i = 0; i <= m; i++) for (let j = 0; j <= k; j++) { const a = i / m, t = j / k, z = (a - 0.5) * L, sag = 0.1 * Math.sin(a * Math.PI) * (1 - t), drape = 0.06 * Math.sin(a * 13 + s) * t * t; p.push(s * (W * t ** 0.93 - u * 0.7 - 0.12 * Math.sin(t * Math.PI) + drape), H * (1 - t) - sag - u + 0.02, z * (1 + 0.05 * t)); } const w = k + 1, off = w * (m + 1); for (let i = 0; i < m; i++) for (let j = 0; j < k; j++) { const a = i * w + j, b = a + w, q = s > 0 ? [a, b, b + 1, a, b + 1, a + 1] : [a, b + 1, b, a, a + 1, b + 1]; f.push(q[0]!, q[2]!, q[1]!, q[3]!, q[5]!, q[4]!, ...q.map((x) => x + off)); g.push(0, 0, 1, 1); } out.push(part({ p, f, g, crease: 60 }, { c: (q) => (q.g ? '#26211c' : c), v: 0.05, top: 0.05, fade: [0, 0.8, 0.6], surf: 'cloth' })); }
   out.push(part(join(tube([[0, H + 0.02, -L / 2 - 0.12], [0, H - 0.03, 0], [0, H + 0.02, L / 2 + 0.22]], [0.035, 0.035, 0.03], 5), ...[-1, 1].flatMap((e) => [-1, 1].map((s) => tube([[s * 0.62, -0.1, (e * L) / 2], [-s * 0.08, H + 0.16, (e * L) / 2]], [0.032, 0.026], 5)))), { ...GREY, surf: 'bark' }), part({ p: [-W * 0.92, 0, -L / 2 + 0.1, W * 0.92, 0, -L / 2 + 0.1, 0, H - 0.05, -L / 2 + 0.1], f: [0, 1, 2, 0, 2, 1], g: [0, 0] }, { c, v: 0, surf: 'cloth' }));
   if (d) return out;
@@ -177,13 +178,16 @@ export function stoneGate(_v: number, d: Detail): Prop {
     out.push(part(join(...[1.56, -1.56].flatMap((z) => [2.6, 6.1].map((y) => xf(block(0.13, 0.95, 0.03), { p: [x, y, z] })))), BLACK));
     if (!d && byBuilt(true, false, true)) out.push(part(xf(cloth({ w0: 0.62, w1: 0.6, len: 2.3, cols: 3, rows: 6, thick: 0.02, hem: (u) => 0.12 * Math.sin(u * 5) }), { p: [x, 5.75, 1.62] }), { c: byBuilt('#5d3a36', '#4a3432', '#6e3532'), v: 0.06, sway: (_x, y) => (5.75 - y) * 0.02, surf: 'cloth' }));
   }
-  // The arch: two arcs that meet in a point, each stone cut to its place, and the wall over it.
-  const N = 7, foot = 3.3, top = 5.1, at = (t: number, k: number): [number, number] => [3.0 * Math.cos((t * Math.PI) / 2.35) ** 0.9 + k * Math.cos(t * 1.25), foot + (top - foot) * Math.sin(t * 1.35) / Math.sin(1.35) + k * Math.sin(t * 1.35)], ring: Poly[] = [], fill: Poly[] = [];
-  for (const s of [-1, 1]) for (let i = 0; i < N; i++) { const [x0, y0] = at(i / N, 0), [x1, y1] = at((i + 1) / N, 0), a = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0); ring.push(xf(block(l * 0.97, 0.34, 2.24, { bev: 0.015 }), { p: [(s * (x0 + x1)) / 2 + s * 0.12 * Math.sin(a) * -1, (y0 + y1) / 2 + 0.12, 0], r: [0, 0, s * a] })); fill.push(xf(block(Math.abs(x1 - x0) + 0.02, 7.0 - Math.min(y0, y1), 2.05, { y0: 0, bev: 0 }), { p: [(s * (x0 + x1)) / 2, Math.min(y0, y1) + 0.12, 0] })); }
+  // The arch: two arcs that meet in a point, each stone cut to its place, and the wall over it. It rises from half a man's height, so that nobody rides into it.
+  const N = 9, R = 4.0, foot = 1.5, end = Math.acos(1 / R), at = (t: number, k: number): [number, number] => [-1 + (R + k) * Math.cos(end * t), foot + (R + k) * Math.sin(end * t)], ring: Poly[] = [], fill: Poly[] = [];
+  for (const s of [-1, 1]) {
+    ring.push(...[0.25, 0.75, 1.22].map((y) => xf(block(0.34, 0.46, 2.24, { bev: 0.015 }), { p: [s * 3.12, y, 0] })));
+    for (let i = 0; i < N; i++) { const [mx, my] = at((i + 0.5) / N, 0.17), [x0, y0] = at(i / N, 0.1), [x1, y1] = at((i + 1) / N, 0.1), low = Math.min(y0, y1); ring.push(xf(block(0.34, ((R * end) / N) * 0.98, 2.24, { bev: 0.015 }), { p: [s * mx, my, 0], r: [0, 0, s * end * ((i + 0.5) / N)] })); fill.push(xf(block(Math.abs(x0 - x1) + 0.02, 7.02 - low, 2.06, { y0: 0, bev: 0 }), { p: [(s * (x0 + x1)) / 2, low, 0] })); }
+  }
   out.push(part(join(...ring), { c: '#77705f', v: 0.09, surf: 'stone' }), part(join(...fill), bare), part(xf(block(6.0, 0.18, 2.3, { y0: 7.0, bev: 0.02 }), {}), { c: '#6a6458', v: 0.05, surf: 'stone' }), part(join(merlons(5.9, 7.18, 0.98, d, 0.62), merlons(5.9, 7.18, -0.98, d, 0.62)), bare));
   if (d) return out;
-  out.push(part(join(...Array.from({ length: 9 }, (_, i) => { const x = -2.4 + i * 0.6; return xf(block(0.05, 1.5, 0.05, { y0: 0 }), { p: [x, 4.62 - 0.1 * x * x * 0.5, 0.62] }); }), ...[4.9, 5.4].map((y) => xf(block(4.6, 0.05, 0.05), { p: [0, y, 0.62] }))), iron));
-  for (const s of [-1, 1]) { const r = mulberry32(5 + s); out.push(part(xf(boards(r, 9, 2.6, 4.3, 0.06), { r: [Math.PI / 2, 0, Math.PI / 2], p: [s * 2.98, 2.2, -2.05] }), { ...OLD, c: byBuilt('#5a4e40', '#3a322a', '#57442f') }), part(join(...[0.7, 2.2, 3.7].map((y) => xf(block(0.035, 0.09, 2.5), { p: [s * 2.93, y, -2.05] }))), iron)); }
+  out.push(part(join(...Array.from({ length: 9 }, (_, i) => { const x = -2.4 + i * 0.6; return xf(block(0.05, 0.9, 0.05, { y0: 0 }), { p: [x, 4.75 - 0.32 * x * x * 0.36, 0.62] }); })), iron));
+  for (const s of [-1, 1]) { const r = mulberry32(5 + s); out.push(part(xf(boards(r, 9, 2.6, 4.3, 0.06), { r: [Math.PI / 2, Math.PI / 2, 0], p: [s * 2.86, 2.2, -2.45] }), { ...OLD, c: byBuilt('#5a4e40', '#3a322a', '#57442f') }), part(join(...[0.7, 2.2, 3.7].map((y) => xf(block(0.035, 0.09, 2.5), { p: [s * 2.81, y, -2.45] }))), iron)); }
   return out;
 }
 /** A drum tower with a head for four men, under a low roof of shingles; or without it. */
@@ -200,4 +204,56 @@ export function lookout(_v: number, d: Detail): Prop {
   out.push(...gableRoof({ len: 2.9, span: 2.6, eave: 8.0, rise: 0.95, kind: 'shingle', color: '#54493d', over: 0.35, ends: 0.2 }, d));
   if (!d) out.push(part(join(...[-0.22, 0.22].map((x) => tube([[x, 0, 1.72], [x, 6.6, 1.3]], [0.035, 0.032], 5)), ...Array.from({ length: 18 }, (_, i) => tube([[-0.24, 0.3 + i * 0.34, 1.7 - i * 0.0218], [0.24, 0.3 + i * 0.34, 1.7 - i * 0.0218]], [0.018, 0.018], 4))), GREY));
   return out;
+}
+
+// ── What the enemy puts up ──────────────────────────────────────────────────────
+/** Trunks as one man can carry them, sharpened with four strokes of an axe, rammed in side by side, and a rail lashed behind. */
+export function palisade(v: number, d: Detail): Prop {
+  const r = mulberry32(v + 60), W = 5, n = d ? 9 : 23, out: Poly[] = []; for (let i = 0; i < n; i++) { const w = W / n, H = 2.95 + (r() - 0.5) * 0.7, k = (w / 2) * (0.96 + r() * 0.16); out.push(xf(loft([{ y: -0.4, r: k * 1.06 }, { y: H - 0.34 - r() * 0.12, r: k * 0.95, x: (r() - 0.5) * 0.03 }, { y: H, r: 0.012 }], { n: d ? 4 : 7, capBot: false, straight: true }), { p: [-W / 2 + (i + 0.5) * w, 0, (r() - 0.5) * 0.07], r: [(r() - 0.5) * 0.045, r() * 3, (r() - 0.5) * 0.04] })); }
+  const prop: Prop = [part(join(...out), { ...GREY, c: (f) => (f.y > 2.72 ? byBuilt('#8d8069', '#6d6250', '#8a7350') : f.g % 5 ? byBuilt('#6a5e4e', '#4c4338', '#63503a') : byBuilt('#5b5144', '#40382f', '#54432f')), v: 0.14, fade: [0, 1.2, 0.6], surf: 'bark' })];
+  if (!d) prop.push(part(join(...[0.95, 2.1].map((y) => tube([[-W / 2, y, -0.17], [0, y + 0.03, -0.2], [W / 2, y, -0.17]], [0.06, 0.066, 0.058], 6)), ...[-1.7, 1.5].map((x) => tube([[x, 2.0, -0.2], [x + 0.1, -0.1, -1.25]], [0.06, 0.066], 6))), { ...GREY, surf: 'bark' }), part(join(...[-2.0, -0.7, 0.6, 1.9].flatMap((x) => [0.95, 2.1].map((y) => xf(loft([{ y: -0.05, r: 0.085 }, { y: 0.05, r: 0.085 }], { n: 7, capTop: false, capBot: false }), { r: [0, 0, Math.PI / 2], p: [x, y, -0.19] })))), ROPE));
+  return prop;
+}
+/** Two pairs of posts, a beam, a walk with a breastwork; the leaves are hurdles of split logs. The way through is as wide as before. */
+export function palisadeGate(_v: number, d: Detail): Prop {
+  const r = mulberry32(8), out: Prop = [], posts: Poly[] = [];
+  for (const s of [-1, 1]) for (const z of [-0.55, 0.55]) posts.push(xf(loft([{ y: -0.5, r: 0.17 }, { y: 5.0, r: 0.145 }, { y: 5.15, r: 0.1 }], { n: d ? 5 : 9, straight: true }), { p: [s * 2.9, 0, z] }), ...(d ? [] : [tube([[s * 2.9, 2.6, z], [s * 2.1, 3.72, z]], [0.075, 0.07], 6)]));
+  for (const z of [-0.55, 0.55]) posts.push(tube([[-3.35, 3.82, z], [3.35, 3.86, z]], [0.135, 0.125], d ? 5 : 8));
+  out.push(part(join(...posts), { ...GREY, surf: 'bark' }), part(xf(boards(r, d ? 1 : 28, 6.4, 1.35, 0.05), { p: [0, 4.0, 0] }), OLD), part(join(...Array.from({ length: d ? 5 : 26 }, (_, i, q = d ? 5 : 26) => xf(loft([{ y: 0, r: 2.9 / q }, { y: 0.95 + r() * 0.2, r: 2.7 / q }, { y: 1.25 + r() * 0.15, r: 0.01 }], { n: 5, straight: true }), { p: [-2.95 + ((i + 0.5) * 5.9) / q, 4.0, 0.6] }))), { ...GREY, surf: 'bark' }));
+  if (d) return out;
+  for (const s of [-1, 1]) out.push(part(xf(boards(r, 9, 2.3, 3.3, 0.07), { r: [Math.PI / 2, Math.PI / 2, 0], p: [s * 2.72, 1.75, -1.75] }), OLD), part(join(...[0.7, 1.75, 2.8].map((y) => xf(block(0.05, 0.13, 2.25), { p: [s * 2.66, y, -1.75] })), xf(tube([[0, 0.7, -0.9], [0, 2.75, 0.9]], [0.05, 0.05], 5), { p: [s * 2.63, 0, -1.75] })), GREY));
+  return out;
+}
+/** Sharpened trunks raked outward over a bank of earth, crossed where one can still climb, with what was found on those who tried. */
+export function abatis(v: number, d: Detail): Prop {
+  const r = mulberry32(v + 210), n = d ? 6 : 15, up: Poly[] = [], out: Poly[] = [];
+  for (let i = 0; i < n; i++) { const x = -2.5 + ((i + 0.5) * 5) / n, H = 2.5 + r() * 0.9, k = 0.1 + r() * 0.035, stake = (h: number): Poly => loft([{ y: -0.5, r: k * 1.1 }, { y: h - 0.42, r: k }, { y: h, r: 0.01 }], { n: d ? 4 : 7, straight: true }); up.push(xf(stake(H), { p: [x, 0, -0.16 + (r() - 0.5) * 0.16], r: [(r() - 0.5) * 0.12, r() * 3, (r() - 0.5) * 0.2] })); if (i % 2 === 0) out.push(xf(stake(2.0 + r() * 0.5), { p: [x + 0.1, 0.05, 0.02], r: [0.72 + r() * 0.24, 0, (r() - 0.5) * 0.4] })); }
+  const wood: Paint = { ...GREY, c: (f) => (f.g % 4 ? byBuilt('#5e5345', '#463d34', '#5b4936') : byBuilt('#51473b', '#3b332b', '#4c3c2c')), v: 0.14, surf: 'bark' }, prop: Prop = [part(join(...up), { ...wood, fade: [0, 1.1, 0.6] }), part(join(...out), wood), part(tube([[-2.6, 1.25, 0.03], [0, 1.31, 0.05], [2.6, 1.22, 0.03]], [0.085, 0.09, 0.08], d ? 4 : 7), wood)];
+  if (d) return prop;
+  prop.push(part(warp(loft([{ y: -0.2, rx: 2.62, rz: 0.75 }, { y: 0.18, rx: 2.55, rz: 0.5 }, { y: 0.36, rx: 2.4, rz: 0.16 }], { n: 18 }), (x, y, z) => [x, y * (1 + 0.3 * Math.sin(x * 3 + v)), z * (1 + 0.14 * Math.sin(x * 5))]), { c: '#4c4236', v: 0.08, surf: 'earth' }), part(join(...[-1.9, -0.5, 0.9, 2.1].map((x) => xf(loft([{ y: -0.05, r: 0.125 }, { y: 0.05, r: 0.125 }], { n: 7, capTop: false, capBot: false }), { r: [0, 0, Math.PI / 2], p: [x, 1.27, 0.03] }))), ROPE));
+  if (v === 1) prop.push(part(xf(cloth({ w0: 0.62, w1: 0.4, len: 1.25, cols: 3, rows: 5, thick: 0.015, hem: (u) => 0.22 * Math.sin(u * 9) }), { p: [0.5, 1.9, 0.16], r: [0.1, 0.1, 0.12] }), { c: byBuilt('#5a3a34', '#4b332f', '#6b3530'), v: 0.08, sway: (_x, y) => Math.max(0, 1.9 - y) * 0.08, surf: 'cloth' }));
+  if (v === 2) prop.push(part(xf(rock(r, 0.115, { detail: 2, cuts: 2, rough: 0.05, squash: [0.8, 1, 1.05] }), { p: [-0.8, 2.78, -0.1], r: [0.2, 0.3, 0] }), { c: PAL.boneShade, v: 0.06, surf: 'bone' }));
+  return prop;
+}
+/** Two whole trunks a side, leaning in, a third laid over them, the hides of the last who asked to be let in. Clear width six metres. */
+export function abatisGate(_v: number, d: Detail): Prop {
+  const r = mulberry32(31), n = d ? 5 : 9, logs: Poly[] = [], out: Prop = [];
+  for (const s of [-1, 1]) logs.push(tube([[s * 3.75, -0.5, 0.35], [s * 3.5, 2.6, 0.3], [s * 3.05, 5.7, 0.1]], [0.24, 0.21, 0.13], n), tube([[s * 3.75, -0.5, -0.4], [s * 3.62, 2.6, -0.34], [s * 3.4, 5.3, -0.14]], [0.23, 0.2, 0.13], n), tube([[s * 4.7, -0.4, 0], [s * 3.42, 3.7, 0]], [0.13, 0.1], d ? 4 : 7));
+  logs.push(tube([[-4.3, 4.72, 0.02], [0, 4.86, 0.04], [4.25, 4.68, 0.02]], [0.17, 0.18, 0.15], n));
+  out.push(part(join(...logs), { ...GREY, c: byBuilt('#5e5345', '#463d34', '#5b4936'), v: 0.12, surf: 'bark' })); if (d) return out;
+  out.push(part(join(...[-3.3, 3.3].map((x) => xf(loft([{ y: -0.2, r: 0.27 }, { y: 0.2, r: 0.27 }], { n: 9, capTop: false, capBot: false }), { r: [0, 0, Math.PI / 2 + 0.03], p: [x, 4.74, 0.03] }))), ROPE));
+  for (const [x, w, l] of [[-2.1, 0.8, 1.35], [0.2, 0.5, 0.95], [1.9, 0.9, 1.2]] as const) out.push(part(xf(cloth({ w0: w, w1: w * 0.6, len: l, cols: 4, rows: 6, thick: 0.02, hem: (u) => 0.26 * Math.cos(u * 7 + x) }), { p: [x, 4.72, 0.24], r: [0, (r() - 0.5) * 0.2, 0] }), { c: x > 1 ? byBuilt('#5a3a34', '#4b332f', '#6b3530') : '#4d4337', v: 0.07, sway: (_x, y) => Math.max(0, 4.7 - y) * 0.04, surf: 'cloth' }));
+  return out;
+}
+/** An iron basket on three legs, and a fire that is mostly smoke and coals. */
+export function basketFire(_v: number, d: Detail): Prop {
+  const n = d ? 5 : 9, h = 1.0, cage: Poly[] = [...[0, 1, 2].map((i) => { const a = i * 2.094; return tube([[Math.sin(a) * 0.42, -0.1, Math.cos(a) * 0.42], [Math.sin(a) * 0.17, h, Math.cos(a) * 0.17]], [0.024, 0.02], 5); }), ...Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU; return tube([[0, h - 0.04, 0], [Math.sin(a) * 0.2, h + 0.04, Math.cos(a) * 0.2], [Math.sin(a) * 0.3, h + 0.46, Math.cos(a) * 0.3]], [0.016, 0.016, 0.012], 4); }), ...[0.12, 0.42].map((y) => loft([{ y: h + y, r: 0.22 + y * 0.18 }, { y: h + y + 0.03, r: 0.225 + y * 0.18 }], { n: 12, capTop: false, capBot: false }))];
+  return [part(join(...cage), iron), part(xf(rock(mulberry32(3), 0.23, { detail: 1, cuts: 3, squash: [1, 0.7, 1] }), { p: [0, h + 0.2, 0] }), { c: (f) => (f.g % 3 ? '#c8481a' : '#2a1d18'), glow: (f) => (f.g % 3 ? 0.9 : 0) }), ...flames(d ? 3 : 9, 0.16, h + 0.26, 0.95)];
+}
+const flames = (n: number, wide: number, y: number, k0: number): Prop => { const r = mulberry32(12); return [part(join(...Array.from({ length: n }, (_, i) => { const a = i * 2.4, q = wide * Math.sqrt((i + 0.3) / n), k = k0 * (0.75 + r() * 0.5) - q; return xf(loft([{ y: 0, rx: 0.045, rz: 0.03 }, { y: 0.14 * k, rx: 0.055, rz: 0.035, x: 0.01 }, { y: 0.34 * k, rx: 0.03, rz: 0.02, x: 0.035 }, { y: 0.62 * k, r: 0.003, x: 0.01 }], { n: 6 }), { p: [Math.sin(a) * q, y, Math.cos(a) * q], r: [0, a, 0] }); })), { c: (f) => (f.y > y + 0.3 ? '#e0661e' : '#ffb04a'), glow: 1, sway: (_x, yy) => 10 + Math.max(0, yy - y) * 0.1 })]; };
+/** The same canvas, larger and of hides, for whoever gives the orders. */
+export const hideTent = (v: number, d: Detail): Prop => camp(v, d).map((q) => part(xf(q.poly, { s: [1.3, 1.36, 1.28] }), q.paint.surf === 'cloth' && typeof q.paint.c === 'function' ? { ...q.paint, c: (f) => (f.g ? '#221d19' : byBuilt('#74624c', '#5f5142', '#74573d')) } : q.paint));
+/** A pole one man can carry, and a rag on it that used to have a sign. */
+export function rag(_v: number, d: Detail): Prop {
+  return [part(join(tube([[0, -0.4, 0], [0.03, 2, 0], [-0.02, 4.4, 0]], [0.05, 0.045, 0.03], d ? 4 : 7), tube([[-0.5, 4.02, 0.05], [0.5, 4.06, 0.05]], [0.022, 0.02], 5)), { ...GREY, surf: 'bark' }), part(xf(cloth({ w0: 0.86, w1: 0.7, len: 1.75, cols: 4, rows: 7, thick: 0.015, hem: (u) => 0.3 * Math.abs(Math.sin(u * 4.4 + 1)) }), { p: [0, 4.02, 0.08] }), { c: byBuilt('#5a2f2b', '#472a28', '#6d2c2a'), v: 0.07, sway: (_x, y) => Math.max(0, 4 - y) * 0.05, surf: 'cloth' })];
 }
