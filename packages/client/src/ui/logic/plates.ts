@@ -10,12 +10,16 @@ export interface PlateBox {
   w: number; h: number; foot: number;
   /** Never displaced: my target. Everything else gets out of its way. */
   pinned: boolean;
+  /** Shown even where there is no room for it: my party, whoever is after me, somebody with something to ask. */
+  kept: boolean;
   /** Result: how far up it had to move (>= 0). */
   lift: number;
+  /** Result: it would have to sit on top of others, so it had better not be there. */
+  crammed: boolean;
 }
 
 const GAP = 3;
-/** Beyond this a plate no longer reads as belonging to its owner; overlapping is the lesser evil. */
+/** Beyond this a plate no longer reads as belonging to its owner. */
 export const MAX_LIFT = 210;
 /** Two plates must differ by this much in height before they trade places, or they would flicker. */
 const SWAP_PX = 9;
@@ -34,18 +38,18 @@ export function sortPlates<T extends PlateBox>(order: T[]): void {
 }
 const before = (a: PlateBox, b: PlateBox): boolean => (a.pinned !== b.pinned ? a.pinned : a.y > b.y + SWAP_PX);
 
-/** `order` must be sorted by sortPlates. Fills in `lift`. */
+/** `order` must be sorted by sortPlates. Fills in `lift` and `crammed`. */
 export function stackPlates(order: readonly PlateBox[]): void {
   for (let i = 0; i < order.length; i++) {
     const p = order[i]!;
-    p.lift = 0;
+    p.lift = 0; p.crammed = false;
     if (p.pinned) continue;
     // Each pass can only push up, and every push clears at least one placed plate.
     for (let guard = 0; guard <= i; guard++) {
       const hit = blocker(order, i, p);
       if (!hit) break;
       p.lift = p.y - p.foot - (topOf(hit) - GAP);
-      if (p.lift > MAX_LIFT) { p.lift = MAX_LIFT; break; }
+      if (p.lift > MAX_LIFT) { p.lift = MAX_LIFT; p.crammed = !p.kept; break; }
     }
   }
 }
@@ -56,6 +60,7 @@ function blocker(order: readonly PlateBox[], count: number, p: PlateBox): PlateB
   const bottom = p.y - p.lift - p.foot, top = bottom - p.h;
   for (let k = 0; k < count; k++) {
     const q = order[k]!;
+    if (q.crammed) continue;
     if (Math.abs(q.x - p.x) >= (q.w + p.w) / 2) continue;
     if (top < q.y - q.lift - q.foot && bottom > topOf(q)) return q;
   }

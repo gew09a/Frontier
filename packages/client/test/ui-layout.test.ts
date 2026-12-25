@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FCT_LIFE, fctPose, LANE_PX, LaneBook, type FctPose } from '../src/ui/logic/fct.ts';
 import { MAX_LIFT, plateFade, sortPlates, stackPlates, type PlateBox } from '../src/ui/logic/plates.ts';
 
-const plate = (x: number, y: number, o: Partial<PlateBox> = {}): PlateBox => ({ x, y, w: 140, h: 31, foot: 20, pinned: false, lift: 0, ...o });
+const plate = (x: number, y: number, o: Partial<PlateBox> = {}): PlateBox => ({ x, y, w: 140, h: 31, foot: 20, pinned: false, kept: false, lift: 0, crammed: false, ...o });
 const span = (p: PlateBox) => { const b = p.y - p.lift - p.foot; return [b - p.h, b] as const; };
 const overlap = (a: PlateBox, b: PlateBox) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && span(a)[0] < span(b)[1] && span(a)[1] > span(b)[0];
 const solve = (list: PlateBox[]) => { const order = [...list]; sortPlates(order); stackPlates(order); return order; };
@@ -20,6 +20,12 @@ describe('nameplate stacking', () => {
   it('gives up on separation rather than sending a plate across the screen', () => {
     const out = solve(Array.from({ length: 14 }, () => plate(500, 400)));
     expect(Math.max(...out.map((p) => p.lift))).toBe(MAX_LIFT);
+  });
+  it('leaves out names there is no room for, but never the ones that count', () => {
+    const party = Array.from({ length: 3 }, (_, i) => plate(500, 300 - i * 12, { kept: true })), out = solve([...Array.from({ length: 20 }, (_, i) => plate(500 + (i % 3) * 8, 400 - i)), ...party]);
+    const shown = out.filter((p) => !p.crammed && !p.kept);
+    expect(shown.length).toBeGreaterThan(4); expect(out.some((p) => p.crammed)).toBe(true); expect(party.some((p) => p.crammed)).toBe(false);
+    for (const [i, p] of shown.entries()) for (const q of shown.slice(0, i)) expect(overlap(p, q)).toBe(false);
   });
   it('keeps the stacking order while two enemies jostle', () => {
     const a = plate(500, 300), b = plate(500, 290);

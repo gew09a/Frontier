@@ -23,6 +23,8 @@ const STILL_NEAR_M = 13, STILL_FAR_M = 17;
 const SPEECH_MS = 4200;
 /** So many names of people, and of enemies nobody is fighting, can be told apart on a screen: with more of them only the nearest have one. */
 const MOST_FRIENDS = 14, MOST_FOES = 18;
+/** How fast a name goes for which there is no room, and comes back. */
+const ROOM_PER_S = 4;
 const FRIEND_NEAR_M = 22, FRIEND_FAR_M = 42;
 /** Effects worth a mark over the head: they change what the enemy can do, or are mine to refresh. */
 const MARKS = 3;
@@ -34,6 +36,8 @@ interface Plate extends PlateBox {
   debt: number;
   speaking: boolean;
   seen: number;
+  /** 1 as long as there is room for it, sinking to 0 where there is none; and how much of it the distance leaves. */
+  room: number; fade: number;
   /** Displacement actually drawn; eases toward `lift` so stacks slide instead of snapping. */
   drawn: number;
   isSmall: boolean;
@@ -120,7 +124,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     let traded = '';
     const cast = createEnemyCast(el, 'ec--plate');
     const p: Plate = {
-      el, owner: -1, seen: 0, debt: 0, speaking: false, drawn: 0, said: '', sells: '', isSmall: false, x: 0, y: 0, w: 0, h: 0, foot: 0, pinned: false, lift: 0,
+      el, owner: -1, seen: 0, debt: 0, speaking: false, drawn: 0, said: '', sells: '', isSmall: false, room: 1, fade: 1, x: 0, y: 0, w: 0, h: 0, foot: 0, pinned: false, kept: false, lift: 0, crammed: false,
       place: placeOf(el), alpha: styleOf(el, 'opacity'),
       name: textOf(name), level: numberOf(level, String), hpText: numberOf(hpText, amount), gauge, cast,
       kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
@@ -140,7 +144,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
   const take = (e: ClientEntity): Plate => {
     const p = free.pop() ?? make();
     p.owner = e.id;
-    p.drawn = p.debt = 0;
+    p.drawn = p.debt = 0; p.room = 1;
     p.said = p.sells = '';
     p.speech.until = 0; p.speech.shown(false);
     p.gauge.snap(e.maxHp > 0 ? e.hp / e.maxHp : 0);
@@ -293,7 +297,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           const x = at.x / ui.scale, y = at.y / ui.scale;
           if (x < -90 || x > ui.w + 90 || y < -20 || y > ui.h + 60) continue;
           const known = live.get(e.id), p = known ?? take(e);
-          p.seen = frame;
+          p.seen = frame; p.kept = kept || sign !== '';
           // Where a plate is changes in every picture, what is on it hardly ever: whoever is not in the middle of something is looked at in every fourth.
           p.debt += dt;
           if (!known || isTarget || state.hoverId === e.id || e.state === 'combat' || e.cast || p.speech.until > now || p.speaking || (frame + e.id) % 4 === 0) {
@@ -303,7 +307,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           p.x = x;
           // A target whose head is above the screen edge keeps its plate in view.
           p.y = Math.max(y, isTarget ? 74 : 40);
-          p.alpha((Math.round(fade * 20) / 20).toString());
+          p.fade = fade;
         }
       }
       friends.end(dt); foes.end(dt);
@@ -315,6 +319,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
         const p = order[i]!;
         p.drawn += (p.lift - p.drawn) * k;
         if (Math.abs(p.lift - p.drawn) < 0.4) p.drawn = p.lift;
+        p.room = p.crammed ? Math.max(0, p.room - dt * ROOM_PER_S) : Math.min(1, p.room + dt * ROOM_PER_S);
+        p.alpha((Math.round(p.fade * p.room * 20) / 20).toString());
         p.place(p.x, p.y - p.drawn);
       }
     },
