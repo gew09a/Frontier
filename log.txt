@@ -1,49 +1,128 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/openAlone.test.ts (19 tests | 1 failed) 11924ms
-   ❯ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 870ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 561ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 643ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 465ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 807ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 730ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 805ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 698ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 655ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 574ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 513ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 518ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 801ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 552ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 370ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 438ms
-     ✓ a quest that leads only into such a camp says that one had better bring somebody 2ms
-     ✓ nobody calls for help against somebody alone 0ms
-     × and whoever has woken several at a find has them one at a time, the others stand there and watch 672ms
+ ❯ packages/server/test/open.test.ts (52 tests | 2 failed) 40293ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1971ms
+     ✓ is the same tomorrow 61ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 548ms
+     ✓ is the same tomorrow 60ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 341ms
+     ✓ is the same tomorrow 39ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 545ms
+     ✓ is the same tomorrow 55ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 557ms
+     ✓ is the same tomorrow 44ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 429ms
+     ✓ is the same tomorrow 44ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 467ms
+     ✓ is the same tomorrow 37ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 457ms
+     ✓ is the same tomorrow 39ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 468ms
+     ✓ is the same tomorrow 33ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 488ms
+     ✓ is the same tomorrow 60ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 450ms
+     ✓ is the same tomorrow 43ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 500ms
+     ✓ is the same tomorrow 50ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 543ms
+     ✓ is the same tomorrow 34ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 554ms
+     ✓ is the same tomorrow 40ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 376ms
+     ✓ is the same tomorrow 31ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 509ms
+     ✓ is the same tomorrow 42ms
+   ❯ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1332ms
+     ✓ put nobody into a wall, a rock or a house 2975ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2732ms
+     ✓ leave the places of a much weaker neighbour in peace 18846ms
+     ✓ let newcomers into hollowdown: nobody strong and nobody in wait along the way in 273ms
+     ✓ let newcomers into sallowfen: nobody strong and nobody in wait along the way in 191ms
+     ✓ let newcomers into elderwood: nobody strong and nobody in wait along the way in 147ms
+     × let newcomers into skerrow: nobody strong and nobody in wait along the way in 358ms
+     ✓ let newcomers into dawnreach: nobody strong and nobody in wait along the way in 194ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 316ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 391ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 410ms
+     ✓ let newcomers into sunscar: nobody strong and nobody in wait along the way in 249ms
+     ✓ let newcomers into frostmere: nobody strong and nobody in wait along the way in 258ms
+     × let newcomers into gloamwood: nobody strong and nobody in wait along the way in 243ms
+     ✓ let newcomers into palewaste: nobody strong and nobody in wait along the way in 170ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 377ms
+     ✓ let newcomers into stormcrown: nobody strong and nobody in wait along the way in 220ms
+     ✓ let newcomers into wyrmspine: nobody strong and nobody in wait along the way in 255ms
+     ✓ let newcomers into riven: nobody strong and nobody in wait along the way in 238ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/openAlone.test.ts > in the open > and whoever has woken several at a find has them one at a time, the others stand there and watch
-AssertionError: expected 3 to be 1 // Object.is equality
+ FAIL  packages/server/test/open.test.ts > those who start nothing > let newcomers into skerrow: nobody strong and nobody in wait along the way in
+AssertionError: expected [ Array(1) ] to deeply equal []
 
 - Expected
 + Received
 
-- 1
-+ 3
+- []
++ [
++   "skerrow:dim_shade is level 20, 118 m from the road at -3316/-2401, 16 at most",
++ ]
 
- ❯ packages/server/test/openAlone.test.ts:46:98
+ ❯ packages/server/test/open.test.ts:111:19
+    109|     // Not empty either.
+    110|     expect(n).toBeGreaterThan(15);
+    111|     expect(wrong).toEqual([]);
+       |                   ^
+    112|   }, 60_000);
+    113| });
 
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ FAIL  packages/server/test/open.test.ts > those who start nothing > let newcomers into gloamwood: nobody strong and nobody in wait along the way in
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "gloamwood:thin_traveller is level 37, 239 m from the road at -2289/-2281, 36 at most",
++ ]
+
+ ❯ packages/server/test/open.test.ts:111:19
+    109|     // Not empty either.
+    110|     expect(n).toBeGreaterThan(15);
+    111|     expect(wrong).toEqual([]);
+       |                   ^
+    112|   }, 60_000);
+    113| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 
  Test Files  1 failed (1)
-      Tests  1 failed | 18 passed (19)
-   Start at  16:56:55
-   Duration  15.81s (tests 76%, transform 20%, import 4%)
+      Tests  2 failed | 50 passed (52)
+   Start at  16:56:50
+   Duration  44.88s (tests 90%, transform 8%, import 2%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/openAlone.test.ts,title=packages/server/test/openAlone.test.ts > in the open > and whoever has woken several at a find has them one at a time%2C the others stand there and watch,line=46,column=98::AssertionError: expected 3 to be 1 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 1%0A+ 3%0A%0A ❯ packages/server/test/openAlone.test.ts:46:98%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/open.test.ts,title=packages/server/test/open.test.ts > those who start nothing > let newcomers into skerrow%3A nobody strong and nobody in wait along the way in,line=111,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "skerrow:dim_shade is level 20, 118 m from the road at -3316/-2401, 16 at most",%0A+ ]%0A%0A ❯ packages/server/test/open.test.ts:111:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/open.test.ts,title=packages/server/test/open.test.ts > those who start nothing > let newcomers into gloamwood%3A nobody strong and nobody in wait along the way in,line=111,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "gloamwood:thin_traveller is level 37, 239 m from the road at -2289/-2281, 36 at most",%0A+ ]%0A%0A ❯ packages/server/test/open.test.ts:111:19%0A%0A
