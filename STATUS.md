@@ -136,6 +136,15 @@ Checked on GitHub's machines, on the state itself (12843f1f): all 2,803 tests gr
 
 Checked on GitHub's machines, on the state itself (39c9ef18): all 2,821 tests green, in the browser the first milestone, accounts, Briarvale, commands and the journey 39 of 39. Known: the login's scene still costs a third more than the old one where there is no graphics card.
 
+**Towns that would not be built, and what the newcomer still stumbled over (M12, round six, tenth part), 2026-12-25, noon.**
+- **Repaired: towns of the continent that never got ready.** Since the tracks to every place (delivered 10:05) the spots of trodden ground were handed over as single arguments, more than a hundred thousand of them, and a browser bears about that many: Dawnreach's town broke at once, others after the first or second one visited in the same page. They are collected one by one now; a test with 400,000.
+- **Horses:** the card of level 10 names the price, Alda sends one to Hettie ("Four More Legs"), a note at the stable says what they are, and whoever has bought one reads which key gets him on. The level is one number (`RIDE.level`).
+- **Second Shift**, a named one of level 8, no longer waits at the beehives and inside the farm of level 1. Whoever is walked home waits for a word, and the line says so.
+- The scene behind the login works out no night sky any more.
+- **Ordered by the owner today** and in work: diving, caves with a camera of their own, an underwater country, other peoples (`docs/DEPTHS.md`), and making things (`docs/CRAFTS.md`).
+
+Checked on GitHub's machines, on the state itself (ba01184b): all 2825 tests green, in the browser Briarvale and the commands 7 of 7, and Dawnreach's town with the others of its round built one after the other in one page.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).

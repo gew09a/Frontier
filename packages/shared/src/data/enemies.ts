@@ -30,6 +30,8 @@ export interface EnemyDef {
   aggroRadius: number;
   /** Nearby friends that join when this one is pulled. */
   assistRadius: number;
+  /** One of many, a third of anybody else: up to three of them are one fight. */
+  small?: true;
   leashRadius: number;
   respawnMs: number;
   /** Preferred fighting distance; ranged enemies back up to keep it. */

@@ -56,7 +56,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
 /** For help, and only when there is more than one against them: one comes here at eleven, mostly alone, and with a second one beside her not a mage and hardly a ranger got the better of any of them. */
 const call = (name: string, enemy: string, count: number, belowHp = 0.55): AbilityDraft => ({
   name, school: 'physical', target: 'none', area: { k: 'single' }, range: 30, castMs: 1300, cooldownMs: 60_000, gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false,
-  effects: [{ t: 'summon', enemy: `hollowdown:${enemy}`, count }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true, minFoes: 2 },
+  effects: [{ t: 'summon', enemy: `hollowdown:${enemy}`, count }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true },
 });
 export const ABILITIES: Readonly<Record<string, AbilityDraft>> = {
   call_daughters: call('Four Daughters', 'down_wolf', 2), call_collectors: call('Collect!', 'tollman', 1), call_nieces: call('Company', 'harpy', 2), call_bellwether: call('Here, Girl', 'tor_ram', 1),
