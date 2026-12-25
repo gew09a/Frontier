@@ -1,72 +1,112 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (26 tests) 3576ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 455ms
-   ✓ who and what is where (11)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 2025ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 582ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 308ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 13 begun, 5 caught, 8 got away
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 18111ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 7451ms
-     ✓ wolves hunt, and now and then they really catch something 1104ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 629ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2892ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 555ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 936ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 2193ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 115ms
- ✓ packages/server/test/casting.test.ts (20 tests) 141ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3874ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 924ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 371ms
-   ✓ safe ground (3)
-     ✓ no enemy ever stands in a town, and players inside are never noticed 309ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2198ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1851ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1507ms
- ✓ packages/client/test/camera.test.ts (15 tests) 2456ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2293ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 5061ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1368ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 5388ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2192ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1990ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 644ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 462ms
- ✓ packages/client/test/showers.test.ts (8 tests) 29ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 3635ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1248ms
-     ✓ keeps its distance across the borders of cells 2138ms
- ✓ packages/server/test/login.test.ts (6 tests) 15ms
- ✓ packages/client/test/actors.test.ts (2 tests) 19ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 10773ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1360ms
-     ✓ keep out of towns and off waystones, and out of deep water 8607ms
- ✓ packages/client/test/turns.test.ts (2 tests) 48ms
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
 
- Test Files  17 passed (17)
-      Tests  504 passed (504)
-   Start at  18:08:02
-   Duration  81.43s (tests 70%, import 20%, transform 10%)
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 3856ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1049ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 1459ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 638ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 149ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 7ms
+ ✓ packages/server/test/land.test.ts (12 tests) 6228ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 779ms
+     ✓ is the same land every time 318ms
+     ✓ holds its water: no lake or river stands above the land beside it 685ms
+     ✓ has roads one can walk from end to end 478ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 1749ms
+     ✓ has no pit one falls into and never leaves 1762ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 28ms
+ ✓ packages/client/test/director.test.ts (13 tests) 6ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 20935ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 6662ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5642ms
+     ✓ a rush at the target lands where the server says (0 ms) 3716ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3283ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4221ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4938ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 6919ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5641ms
+     ✓ a rush at the target lands where the server says (140 ms) 3564ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3027ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4033ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5661ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 40272ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 8551ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 535ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1117ms
+     ✓ is complete, reachable, readable and fair 1193ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 396ms
+     ✓ is complete, reachable, readable and fair 962ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 883ms
+     ✓ is complete, reachable, readable and fair 908ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 527ms
+     ✓ is complete, reachable, readable and fair 775ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1475ms
+     ✓ is complete, reachable, readable and fair 1280ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1362ms
+     ✓ is complete, reachable, readable and fair 1015ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1614ms
+     ✓ is complete, reachable, readable and fair 1220ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1314ms
+     ✓ is complete, reachable, readable and fair 1119ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 871ms
+     ✓ is complete, reachable, readable and fair 861ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1274ms
+     ✓ is complete, reachable, readable and fair 1062ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 524ms
+     ✓ is complete, reachable, readable and fair 782ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 599ms
+     ✓ is complete, reachable, readable and fair 725ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1083ms
+     ✓ is complete, reachable, readable and fair 1015ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 964ms
+     ✓ is complete, reachable, readable and fair 804ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 515ms
+     ✓ is complete, reachable, readable and fair 708ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 843ms
+     ✓ is complete, reachable, readable and fair 888ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 40ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2099ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2049ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 244ms
+ ✓ packages/client/test/ways.test.ts (2 tests) 19ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 659ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 656ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 15ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 32ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 30ms
+
+ Test Files  16 passed (16)
+      Tests  313 passed (313)
+   Start at  18:07:57
+   Duration  83.93s (tests 90%, import 6%, transform 4%)
 
