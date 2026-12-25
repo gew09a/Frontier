@@ -300,6 +300,18 @@ describe('a conversation', () => {
     clock += 60_000; state.tales = log([lake, bowls], before); heard['local:tales']!(); expect(t.followed?.id).toBe('tale:lake');
     now.mockRestore();
   });
+  it('does not send one home over the hill while there is work next door, and home at once when home is near', () => {
+    let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {}, hobb = PEOPLE.hobb;
+    const before = ['welcome', 'lesson', 'farm', 'boars', 'seed', 'bees', 'windfalls', 'trapper', 'snares', 'lake'], smoke = { ...wire('signal', 'active'), goals: [{ x: 186, z: -80, r: 6 }] };
+    const sashes = (status: 'active' | 'ready') => ({ ...wire('sashes', status), goals: status === 'ready' ? [{ x: hobb.x, z: hobb.z, r: 4 }] : [{ x: 184, z: -149, r: 6 }] });
+    const after = (x: number, z: number): string | undefined => {
+      const state = { quests: { log: [] }, tales: log([smoke, sashes('active')], before), zone: 'briarvale', me: { name: 'Una', level: 8, x, z }, entities: new Map() } as Record<string, unknown>;
+      const t = createTracking({ g: { state }, on: (e: string, f: () => void) => { heard[e] = f; } } as unknown as Parameters<typeof createTracking>[0]);
+      clock += 60_000; t.follow('tale:sashes'); state.tales = log([smoke, sashes('ready')], before); heard['local:tales']!(); return t.followed?.id;
+    };
+    expect(after(184, -149)).toBe('tale:signal'); expect(after(hobb.x, hobb.z - 90)).toBe('tale:sashes');
+    now.mockRestore();
+  });
   it('puts a better thing on when it is handed over, says so, and leaves the plain way beside it', () => {
     expect(handInWords(false, true)).toEqual({ main: 'Hand it in and put it on', wears: true, plain: 'Hand it in' });
     expect(handInWords(false, false)).toEqual({ main: 'Hand it in', wears: false, plain: null }); expect(handInWords(true, false).main).toBe('I came as asked');

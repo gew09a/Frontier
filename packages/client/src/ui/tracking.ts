@@ -50,6 +50,8 @@ export interface Tracking {
 }
 
 const NONE: ReadonlySet<string> = new Set();
+/** Further than this is not home but a journey. */
+const HOME_M = 150;
 /** In the middle of a sentence: "In Hollowdown". */
 export const countryOfTask = (t: Task): string => (t.kind === 'quest' ? 'the frontier' : countryOf(t.d.region).replace(/^The /, 'the '));
 const questTask = (q: WireQuest): Task => ({ kind: 'quest', q, id: q.def.id, name: q.def.name, ready: q.status === 'ready', foes: NONE, things: NONE });
@@ -84,6 +86,9 @@ export function createTracking(ui: Ui): Tracking {
     return nextOffer(tales, level, c, vale ? null : regionAt(me.x, me.z), me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);
   };
 
+  const goalsOf = (x: Task): readonly Goal[] => (x.kind === 'tale' ? x.t.goals : [goalOf(x.q)]);
+  const farTo = (x: Task): number => { const me = state.me, g = me ? nearestGoal(goalsOf(x), me.x, me.z) : null; return me && g ? Math.max(0, Math.hypot(g.x - me.x, g.z - me.z) - g.r) : Infinity; };
+
   const settle = () => {
     quests = state.quests; tales = state.tales; zone = state.zone; level = state.me?.level ?? 1;
     const q = quests.log.map(questTask), t = tales.log.flatMap(taleTask), all = [...q, ...t], here = (x: Task): boolean => (x.kind === 'quest' ? 'frontier' : zoneOfTale(x.d)) === zone || (x.kind === 'tale' && (zone === 'continent' || zone === 'briarvale') && leavesHome(x.d, x.ready, state.classId ?? 'warrior'));
@@ -91,14 +96,17 @@ export function createTracking(ui: Ui): Tracking {
     tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.
-    const who = state.me?.name ?? '', can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, goals: x.kind === 'tale' ? x.t.goals : [goalOf(x.q)] })), state.me?.x ?? 0, state.me?.z ?? 0)?.id ?? null;
+    const who = state.me?.name ?? '', can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, goals: goalsOf(x) })), state.me?.x ?? 0, state.me?.z ?? 0)?.id ?? null;
     // The next page can wait until what there is to do here has been done.
     const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1), joined = who === pinsOf && performance.now() - since >= BASELINE_MS;
     // What comes in while one is still joining was in the log before: nobody has just been given it.
     // An errand is carried along until one passes there: it does not turn the arrow round in the middle of the way.
     if (fresh && begun) id = !joined || (fresh.kind === 'tale' && (fresh.d.page || isErrand(fresh.d))) ? near() : fresh.id;
     for (const x of tasks) if (!known.has(x.id)) gaveUp.delete(x.id);
-    if (!tasks.some((x) => x.id === id)) id = near();
+    // Just done, and whoever waits for it is a long way off: first what there is to do here, or one runs home and comes straight back up.
+    const mine = tasks.find((x) => x.id === id);
+    if (mine?.ready && followed?.id === mine.id && !followed.ready && farTo(mine) > HOME_M) { const other = tasks.find((x) => x.id === near()); if (other && farTo(other) < farTo(mine) / 2) id = other.id; }
+    if (!mine) id = near();
     followed = tasks.find((x) => x.id === id) ?? null;
     const ids = [...all.map((x) => x.id), ...tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)];
     if (who !== pinsOf) { pinsOf = who; saved = loadPins(store, who); pinned = []; known = new Set(); since = performance.now(); }
