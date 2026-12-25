@@ -1,60 +1,60 @@
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-27:26  L35          -> a golden mark: Corrie Latimer (39 m)
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-29:33  L35          -> a golden mark: Corrie Latimer (39 m)
-        offered at level 35, meant for 35
-track -1967,-2056 -1968,-2058 -1966,-2055 -1964,-2052 -1963,-2049 -1961,-2047 -1960,-2046 -1960,-2044 -1959,-2043 -1958,-2041 -1957,-2040 -1957,-2039 -1956,-2038 -1956,-2038 -1955,-2037 -1955,-2036 -1
+   24:10 100% life 0% to spend, at -1456,-4035: nobody
+   24:12 100% life 0% to spend, at -1469,-4035: nobody
+   24:14 100% life 0% to spend, at -1483,-4035: nobody
+   24:16 100% life 0% to spend, at -1496,-4035: nobody
+   24:18 100% life 0% to spend, at -1509,-4035: nobody
+   24:20 100% life 0% to spend, at -1522,-4035: nobody
+   24:22 100% life 0% to spend, at -1535,-4035: nobody
+   24:24 100% life 0% to spend, at -1549,-4035: nobody
+   24:26 100% life 0% to spend, at -1562,-4034: palewaste:table_wolf36 8 m 100% hidden at -1570.0,-4033.4, palewaste:table_wolf36 10 m 100%, palewaste:table_wolf36 14 m 100% hidden at -1575.4,-4030.4
+   24:28 73% life 52% to spend, at -1564,-4033: palewaste:table_wolf36 1 m 84%, palewaste:table_wolf36 1 m 100%, palewaste:table_wolf36 1 m 100%
+   24:30 48% life 37% to spend, at -1564,-4033: palewaste:table_wolf36 2 m 61%, palewaste:table_wolf36 2 m 100%, palewaste:table_wolf36 2 m 100%
+   24:32 38% life 56% to spend, at -1564,-4033: palewaste:table_wolf36 2 m 31%, palewaste:table_wolf36 2 m 100%, palewaste:table_wolf36 2 m 100%
+   24:34 21% life 43% to spend, at -1564,-4033: palewaste:table_wolf36 2 m 7%, palewaste:table_wolf36 2 m 100%, palewaste:table_wolf36 2 m 100%
+   24:36 12% life 51% to spend, at -1564,-4033: palewaste:table_wolf36 2 m 94%, palewaste:table_wolf36 2 m 100%
+   24:38 6% life 50% to spend, at -1564,-4033: palewaste:table_wolf36 2 m 79%, palewaste:table_wolf36 2 m 100%
+        began at 100%, 13 s, most at once 3, potions 0: Table Wolf 36 after 0 s dead, Table Wolf 36 after 0 s 68%, Table Wolf 36 after 0 s 100%
+24:38  fell at -1564, -4033, beside palewaste:table_wolf 36, palewaste:table_wolf 36
+24:38  L36  event   died
+24:48  L36          -> something to drink from Mabyn Parsley (20 m)
+24:57  L36          -> to Linnet Shawl with Have You Got Your Ticket? (26 m)
+25:14  L36  done    Have You Got Your Ticket?
+25:17  L36          -> Eleven Buckles: Something flat to wrap them in (363 m)
+26:36  L36          -> Sow in March: Labels read (388 m)
+track -1272,-3801 -1272,-3801 -1272,-3801 -1272,-3801 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1283,-3781 -1305,-3756 -1334,-3741 -1363,-3753 -1392,-3769 -1416,-3791 -1443,-3811 -1
 
-mage: level 35 after 30 min, 0 deaths, 0 kills, 0 quests, 37000 coins; xp discovery 1080
-levels: 35 at 0:00  35 at 0:00
-more than 3 min without news: 0:13-30:00 after Signed For
-time: walk 6%, fight 0%, read 92%, rest 0%, work 0%, idle 2%, dead 0%; words 80% of it all, the rest of the reading is buttons and lessons (offers 79.8%, buttons 12.3%); walking with nobody and nothin
+warrior: level 36 after 30 min, 3 deaths, 53 kills, 3 quests, 56835 coins; xp discovery 5960, kill 25630, quest 24485
+levels: 36 at 0:00  36 at 0:00
+more than 3 min without news: 6:52-14:20 after Orrin Airing; 19:45-24:38 after Bone Buyer's Boy; 25:14-30:00 after Have You Got Your Ticket?
+time: walk 47%, fight 30%, read 11%, rest 5%, work 3%, idle 3%, dead 1%; words 8% of it all, the rest of the reading is buttons and lessons (offers 5.8%, buttons 2.3%, rewards 2.0%, shops 0.4%, clothe
 min  walk fight read rest work  alone  where | new
-  0     1    0   57    0    0     0  Lastlight | level level 35; place Lastlight; place Candlecross; person Corrie Latimer; quest Signed For
-  1     0    0   60    0    0     0  Lastlight | 
-  2     8    0   50    0    0     4  Lastlight | 
-  3     0    0   60    0    0     0  Lastlight | 
-  4     8    0   50    0    0     4  Lastlight | 
-  5     0    0   60    0    0     0  Lastlight | 
-  6     8    0   50    0    0     4  Lastlight | 
-  7     0    0   60    0    0     0  Lastlight | 
-  8     8    0   50    0    0     4  Lastlight | 
-  9     0    0   60    0    0     0  Lastlight | 
- 10     8    0   50    0    0     4  Lastlight | 
- 11     0    0   60    0    0     0  Lastlight | 
- 12     8    0   50    0    0     4  Lastlight | 
- 13     0    0   60    0    0     0  Lastlight | 
- 14     8    0   50    0    0     4  Lastlight | 
- 15     0    0   60    0    0     0  Lastlight | 
- 16     8    0   50    0    0     4  Lastlight | 
- 17     0    0   60    0    0     0  Lastlight | 
- 18     2    0   56    0    0     2  Lastlight | 
- 19     6    0   54    0    0     2  Lastlight | 
- 20     0    0   60    0    0     0  Lastlight | 
- 21     8    0   50    0    0     4  Lastlight | 
- 22     0    0   60    0    0     0  Lastlight | 
- 23     8    0   50    0    0     4  Lastlight | 
- 24     0    0   60    0    0     0  Lastlight | 
- 25     8    0   50    0    0     4  Lastlight | 
- 26     0    0   60    0    0     0  Lastlight | 
- 27     8    0   50    0    0     4  Lastlight | 
- 28     0    0   60    0    0     0  Lastlight | 
- 29     8    0   50    0    0     4  Lastlight | 
+  0    19    0   36    0    0     1  Rimewatch | level level 36; place Rimewatch; person Crispin Tray; person Wick; person The Order of the Day; person Mabyn Parsley; quest Are You Expected?; person T
+  1    49   11    0    0    0     0  The Kitchen Garden | foe Rime Hog; foe Shore Wolf; foe Gut Crow; foe Rag Elk; foe Table Wolf; place The Kitchen Garden; foe Shawl Ram
+  2     8   39    0   11    2     0  The Kitchen Garden | foe Chandelier Moth
+  3     9   40    0    0    2     0  The Kitchen Garden, Outside the Walls | event died; place Outside the Walls; foe Frozen Footman; foe Bald Skua
+  4    13   44    1    0    1     2  Outside the Walls | gear Galerider Signet (rare finger 37); foe Court Archer; foe Twice-Fired; foe Host Crossbow
+  5     6   41    0    0    1     0  Outside the Walls | event died; foe Hush
+  6    38    3    3   13    1    19  Outside the Walls, Rimewatch | person Orrin Airing
+  7    51    0    6    0    0     2  Rimewatch | 
+  8    44   10    0    0    5     0  The Kitchen Garden | 
+  9    43    9    0    0    6     0  The Kitchen Garden | 
+ 10    54    0    4    0    0     6  Rimewatch | 
+ 11    58    2    0    0    0    19  Rimewatch, Outside the Walls | 
+ 12    35   18    0    0    5     0  Outside the Walls | 
+ 13    41   19    0    0    1    16  Outside the Walls, Rimewatch | 
+ 14    12    0   44    0    0     1  Rimewatch | done Are You Expected?; quest It Has Five Legs; done It Has Five Legs; quest There Was a Big One Before Me
+ 15    18    0   37    0    0     0  Rimewatch | quest Sow in March; quest Have You Got Your Ticket?; quest Eleven Buckles; person Barnabas Grace
+ 16    13    0   42    0    0     0  Rimewatch | person Averil Latch; quest The Other Way About; quest Due at Eight; quest Nine Tenths of It; person Osmund Thaw; quest It Ought to Melt
+ 17    38   20    0    0    1     6  Rimewatch | person Jory Sleighbell
+ 18    11   22    0   14   11     0   | 
+ 19    34   25    0    0    1     0  The King's Road | foe Bone Buyer; place The King's Road; foe Bone Buyer's Boy
+ 20    21   35    0    0    2     0  Outside the Walls | 
+ 21     6   41    0   10    2     0  Outside the Walls | 
+ 22    12   34    0   12    2     0  Outside the Walls | 
+ 23    32   25    0    0    2     0  Outside the Walls | 
+ 24    33   13    3    0    0     0  Rimewatch | event died
+ 25    45    0   14    0    0    19  Rimewatch | done Have You Got Your Ticket?
+ 26    19   37    0    0    2     0  Outside the Walls | 
+ 27    37    7    0   15    1     0  Outside the Walls | 
+ 28    20   22    0   15    3     0  The Kitchen Garden | 
+ 29    23   26    0    0   11     0  The Kitchen Garden | 
