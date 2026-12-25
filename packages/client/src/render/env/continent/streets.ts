@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { BOOKS, REGION_IDS, contHeight, layTown, planOf, surfaceIn, townOf, type HubPlan, type RegionId } from '@frontier/shared';
 import { cultureOf, type CultureId } from '@frontier/shared/settlements';
-import { PATH_UP, STONES_UP, fromSpot, halfAt, madeOf, surfaceOf, type Surface, type Town } from '@frontier/shared/town';
+import { PATH_UP, STONES_UP, fromSpot, halfAt, madeOf, surfaceOf, toRim, widthAt, type Surface, type Town } from '@frontier/shared/town';
 import type { Steps } from '../../../steps.ts';
 import { createPavingMaterial } from './paving.ts';
+import { climbsOf, onClimb, treadsOf } from './stairs.ts';
 
 /**
  * What people walk on where they live, as something one can stumble over: earth with ruts, cobbles that get fewer towards the
@@ -16,7 +17,7 @@ const NEAR_M = 330, GONE_M = 560, AHEAD_M = 2300, /** From so far one sees that 
 /** Side of the squares the paving is cut into, and of the pieces it is drawn in. */
 const G = 0.85, PIECE = 48;
 
-interface P { x: number; z: number; e: number; o: number }
+interface P { x: number; z: number; e: number; o: number; /** So far inside of stairs or of a cliff. */ v: number }
 type Tone = readonly [r: number, g: number, b: number];
 /** Streets are laid with what lies about in a country: sandstone in the desert, slag where the earth burns. */
 const TONES: Partial<Record<CultureId, Tone>> = { desert: [1.3, 1.06, 0.76], ash: [0.8, 0.74, 0.72], north: [0.98, 1.03, 1.1], jungle: [0.92, 1, 0.84], gloom: [0.9, 0.9, 0.98] };
@@ -39,7 +40,7 @@ const UP = [0, 1, 0] as const;
 /** What is left of an outline where `f` is not above zero. */
 function cut(poly: readonly P[], f: (p: P) => number): P[] {
   const out: P[] = [];
-  for (let i = 0; i < poly.length; i++) { const a = poly[i]!, b = poly[(i + 1) % poly.length]!, fa = f(a), fb = f(b); if (fa <= 0) out.push(a); if ((fa <= 0) !== (fb <= 0)) { const t = fa / (fa - fb); out.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, e: a.e + (b.e - a.e) * t, o: a.o + (b.o - a.o) * t }); } }
+  for (let i = 0; i < poly.length; i++) { const a = poly[i]!, b = poly[(i + 1) % poly.length]!, fa = f(a), fb = f(b); if (fa <= 0) out.push(a); if ((fa <= 0) !== (fb <= 0)) { const t = fa / (fa - fb); out.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, e: a.e + (b.e - a.e) * t, o: a.o + (b.o - a.o) * t, v: a.v + (b.v - a.v) * t }); } }
   return out;
 }
 
@@ -67,15 +68,35 @@ function* build(t: Town, s: Surface, high: (x: number, z: number) => number = co
     for (let i = 0; i < pts.length; i++) { if (i) len += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z); const now = row(i); if (i) for (let k = 0; k + 1 < cross.length; k++) { g.face(last[k]!, now[k + 1]!, last[k + 1]!); g.face(last[k]!, now[k]!, now[k + 1]!); } last = now; if (i && i % 10 === 0) { g = sheet(pts[i]!.x, pts[i]!.z); last = row(i); } }
   };
   const step = (pts: readonly { x: number; z: number }[], d: number): { x: number; z: number }[] => { const out = [pts[0]!]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1]!, b = pts[i]!, m = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / d)); for (let k = 1; k <= m; k++) out.push({ x: a.x + ((b.x - a.x) * k) / m, z: a.z + ((b.z - a.z) * k) / m }); } return out; };
+  // ── Where the hill is too steep for a cart ──
+  const gated = t.input.wall !== null, climbs = climbsOf(t, high), steps = climbs.map((c) => onClimb(c, gated)), within = (x: number, z: number): number => { let v = -9; for (const c of steps) if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) v = Math.max(v, c.in(x, z)); return v; };
+  yield 0.86;
+  for (const c of climbs) {
+    if (c.sheer) continue; const l = c.street.line, treads = treadsOf(c, high, gated), cross = [-1, -0.5, 0, 0.5, 1], row = (s: number, half: number): { x: number; z: number }[] => { const p = l.on(s), { ux, uz } = l.dir(s, 1); return cross.map((k) => ({ x: p.x + uz * k * half, z: p.z - ux * k * half })); };
+    let was: { at: { x: number; z: number }[]; y: number[] } | null = null; const riser = (at: readonly { x: number; z: number }[], y0: readonly number[], y1: readonly number[], ux: number, uz: number, s: number): void => { const g = sheet(at[2]!.x, at[2]!.z), down = y0[2]! > y1[2]! ? 1 : -1, co = 0.5 + dice(s, 3) * 0.08, n = [ux * down, 0.15, uz * down] as const; const top = at.map((p, i) => g.v(p.x, Math.max(y0[i]!, y1[i]!), p.z, n, 1, 0, 0, 0, 0, tone[0] * 0.2 * co * 1.7, tone[1] * 0.186 * co * 1.7, tone[2] * 0.158 * co * 1.7)), low = at.map((p, i) => g.v(p.x, Math.min(y0[i]!, y1[i]!) - 0.02, p.z, n, 1, 0, 0, 0, 0, tone[0] * 0.09, tone[1] * 0.082, tone[2] * 0.07)); for (let i = 0; i < 4; i++) { g.face(low[i]!, top[i]!, top[i + 1]!); g.face(low[i]!, top[i + 1]!, low[i + 1]!); } };
+    treads.forEach((q, i) => {
+      // A finger's breadth off the straight, each of them, and none quite like the last.
+      const a = row(q.a + (i ? (dice(q.a, 7) - 0.5) * 0.04 : 0), q.half + 0.06), b = row(q.b, q.half + 0.06), m = row((q.a + q.b) / 2, q.half + 0.06), y = m.map((p) => high(p.x, p.z) + STONES_UP + 0.02), g = sheet(m[2]!.x, m[2]!.z), pale = 0.74 + dice(q.a, 5) * 0.16, { ux, uz } = l.dir((q.a + q.b) / 2, 1);
+      const va = a.map((p, k) => g.v(p.x, y[k]!, p.z, UP, 8, 0.21 + i * 0.42, cross[k]! * q.half + i * 0.23, 0, 0, tone[0] * pale, tone[1] * pale, tone[2] * pale)), vb = b.map((p, k) => g.v(p.x, y[k]!, p.z, UP, 8, 0.21 + i * 0.42, cross[k]! * q.half + i * 0.23, 0, 0, tone[0] * pale, tone[1] * pale, tone[2] * pale)); for (let k = 0; k < 4; k++) { g.face(va[k]!, va[k + 1]!, vb[k + 1]!); g.face(va[k]!, vb[k + 1]!, vb[k]!); }
+      riser(a, was ? was.y : a.map((p) => high(p.x, p.z) - 0.05), y, ux, uz, q.a); if (i === treads.length - 1) riser(b, y, b.map((p) => high(p.x, p.z) - 0.05), ux, uz, q.b); was = { at: b, y };
+    });
+    // Kerbstones on both sides, except where somebody comes in from the side.
+    for (const side of [-1, 1]) for (let s = c.from; s < c.to - 0.3; s += 0.82) {
+      const e = Math.min(c.to, s + 0.82), half = widthAt(c.street, (s + e) / 2, gated), at = (d: number, w: number): { x: number; z: number } => { const p = l.on(d), { ux, uz } = l.dir(d, 1); return { x: p.x + uz * side * w, z: p.z - ux * side * w }; }, mid = at((s + e) / 2, half + 0.3); if (t.streets.some((o) => o !== c.street && o.line.near(mid).d < halfAt(o, 0) + 0.5) || (t.market && toRim(t.market.rim, mid) < 0.6)) continue;
+      const r = dice(s, side + 2), up = 0.2 + r * 0.05, gap = 0.02, quad = [at(s + gap, half - 0.02), at(e - gap, half - 0.02), at(e - gap, half + 0.42), at(s + gap, half + 0.42)], y = quad.map((p) => high(p.x, p.z) + STONES_UP + up), g = sheet(mid.x, mid.z), co = [0.2 + r * 0.05, 0.184 + r * 0.045, 0.152 + r * 0.035].map((v, i) => v * tone[i]!) as [number, number, number], cx = (quad[0]!.x + quad[2]!.x) / 2, cz = (quad[0]!.z + quad[2]!.z) / 2;
+      const top = quad.map((p, i) => g.v(cx + (p.x - cx) * 0.94, y[i]!, cz + (p.z - cz) * 0.94, UP, 1, 0, 0, 0, 0, ...co)), low = quad.map((p, i) => g.v(p.x, y[i]! - 0.42, p.z, [p.x - cx, 0.3, p.z - cz], 1, 0, 0, 0, 0, co[0] * 0.55, co[1] * 0.52, co[2] * 0.48)); g.face(top[0]!, top[1]!, top[2]!); g.face(top[0]!, top[2]!, top[3]!); for (let i = 0; i < 4; i++) { const f = (i + 1) % 4; g.face(low[i]!, top[i]!, low[f]!); g.face(low[f]!, top[i]!, top[f]!); }
+    }
+    yield 0.87;
+  }
   // ── Earth worn in by everybody, and on it, in a town, the stones ──
   {
-    const A = new Float32Array(W * W), C = new Float32Array(W * W), D = new Float32Array(W * W), town = stage >= 5;
-    for (let k = 0; k <= n; k++) { for (let i = 0; i <= n; i++) { const x = x0 + i * G, z = z0 + k * G, at = k * W + i; A[at] = s.worn(x, z); C[at] = town && A[at]! < 6 ? s.stones(x, z) : 9; D[at] = A[at]! < 2 ? s.middle(x, z) : 9; } if (k % 12 === 11) yield 0.88; }
+    const A = new Float32Array(W * W), C = new Float32Array(W * W), D = new Float32Array(W * W), V = new Float32Array(W * W).fill(-9), town = stage >= 5;
+    for (let k = 0; k <= n; k++) { for (let i = 0; i <= n; i++) { const x = x0 + i * G, z = z0 + k * G, at = k * W + i; A[at] = s.worn(x, z); C[at] = town && A[at]! < 6 ? s.stones(x, z) : 9; D[at] = A[at]! < 2 ? s.middle(x, z) : 9; if (steps.length) V[at] = within(x, z); } if (k % 12 === 11) yield 0.88; }
     /** How far the earth goes beyond the edge: under the eaves in a town, and where nobody builds as far as people step aside. */
     const over = town ? 0.95 : 0.7;
-    const sheetOf = (sq: readonly P[], limit: number, sort: number, up: (e: number) => number): void => { const poly = cut(sq, (p) => p.e - limit); if (poly.length < 3) return; const g = sheet(poly[0]!.x, poly[0]!.z), vs = poly.map((p) => g.v(p.x, high(p.x, p.z) + up(p.e), p.z, tilt(p.x, p.z), sort, p.e - (sort === 9 ? over : 0), p.o, 0, 0)); for (let i = 1; i + 1 < vs.length; i++) g.tri(vs[0]!, vs[i + 1]!, vs[i]!); };
+    const sheetOf = (sq: readonly P[], limit: number, sort: number, up: (e: number) => number): void => { let poly = cut(sq, (p) => p.e - limit); if (poly.length > 2 && poly.some((p) => p.v > 0)) poly = cut(poly, (p) => p.v); if (poly.length < 3) return; const g = sheet(poly[0]!.x, poly[0]!.z), vs = poly.map((p) => g.v(p.x, high(p.x, p.z) + up(p.e), p.z, tilt(p.x, p.z), sort, p.e - (sort === 9 ? over : 0), p.o, 0, 0)); for (let i = 1; i + 1 < vs.length; i++) g.tri(vs[0]!, vs[i + 1]!, vs[i]!); };
     for (let k = 0; k < n; k++) { for (let i = 0; i < n; i++) {
-      const a = k * W + i, sq = (F: Float32Array): P[] => { const x = x0 + i * G, z = z0 + k * G; return [{ x, z, e: F[a]!, o: D[a]! }, { x: x + G, z, e: F[a + 1]!, o: D[a + 1]! }, { x: x + G, z: z + G, e: F[a + W + 1]!, o: D[a + W + 1]! }, { x, z: z + G, e: F[a + W]!, o: D[a + W]! }]; }, low = (F: Float32Array): number => Math.min(F[a]!, F[a + 1]!, F[a + W]!, F[a + W + 1]!), high_ = (F: Float32Array): number => Math.max(F[a]!, F[a + 1]!, F[a + W]!, F[a + W + 1]!);
+      const a = k * W + i, sq = (F: Float32Array): P[] => { const x = x0 + i * G, z = z0 + k * G; return [{ x, z, e: F[a]!, o: D[a]!, v: V[a]! }, { x: x + G, z, e: F[a + 1]!, o: D[a + 1]!, v: V[a + 1]! }, { x: x + G, z: z + G, e: F[a + W + 1]!, o: D[a + W + 1]!, v: V[a + W + 1]! }, { x, z: z + G, e: F[a + W]!, o: D[a + W]!, v: V[a + W]! }]; }, low = (F: Float32Array): number => Math.min(F[a]!, F[a + 1]!, F[a + W]!, F[a + W + 1]!), high_ = (F: Float32Array): number => Math.max(F[a]!, F[a + 1]!, F[a + W]!, F[a + W + 1]!);
       // Where stones lie close together nobody sees the earth.
       if (low(A) < over && !(town && high_(C) < -1.1)) sheetOf(sq(A), over, 9, () => 0.03);
       if (low(C) < 0.3) sheetOf(sq(C), 0.3, 10, (e) => 0.034 + (STONES_UP - 0.034) * Math.min(1, Math.max(0, -e / 0.5)));
@@ -83,7 +104,7 @@ function* build(t: Town, s: Surface, high: (x: number, z: number) => number = co
     // One gutter, in the middle, where everything runs together; it ends where it meets an older one.
     if (town) for (const q of t.streets) if (madeOf(q.kind, stage) === 'stones') {
       let run: { x: number; z: number }[] = []; const flush = (): void => { if (run.length > 3) strip(run, 0.3, 11, STONES_UP + 0.012, [-1.25, 0, 1.25]); run = []; };
-      for (let at = 0.8; at < q.line.length - 0.8; at += 1.2) { const p = q.line.on(at), { ux, uz } = q.line.dir(at, 5), off = 0.16 * Math.sin(at * 0.21 + q.id), c = { x: p.x + uz * off, z: p.z - ux * off }; if (t.streets.some((o) => o.id < q.id && o.line.near(c).d < halfAt(o, 0) * 0.9)) flush(); else run.push(c); } flush();
+      for (let at = 0.8; at < q.line.length - 0.8; at += 1.2) { const p = q.line.on(at), { ux, uz } = q.line.dir(at, 5), off = 0.16 * Math.sin(at * 0.21 + q.id), c = { x: p.x + uz * off, z: p.z - ux * off }; if (within(c.x, c.z) > 0 || t.streets.some((o) => o.id < q.id && o.line.near(c).d < halfAt(o, 0) * 0.9)) flush(); else run.push(c); } flush();
     }
   }
   // ── The open field ──
