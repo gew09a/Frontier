@@ -68,7 +68,7 @@ const reading = () => page.evaluate(() => {
   return { win: of('.win')[0]?.slice(0, 1200), quests: of('.quest'), hint: of('.guide__card')[0], prompt: of('.prompt')[0], news: of('.toast, .sign, .voice, .feat, .moment, .zone, .err'), clash, cut, who: p && `L${p.level} ${Math.round((100 * p.hp) / p.maxHp)}% at ${p.x.toFixed(0)},${p.y.toFixed(1)},${p.z.toFixed(0)} ${d.vale.area ?? ''}`, near: d?.entities?.filter((e) => e.distance < 40).length, note: n?.note, task: n?.task, played: n?.played ?? 0 };
 });
 const clock = (ms) => `${String(Math.floor(ms / 60000)).padStart(2, '0')}.${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
-let nr = old?.nr ?? 0;
+let nr = old?.nr ?? 0; const fewer = !!opt.steps;
 const base = old?.played ?? 0;
 async function shot(name) {
   const r = await reading(), file = `${String(++nr).padStart(3, '0')}-${clock(base + r.played)}-${name.replace(/[^\w-]+/g, '_').slice(0, 40)}.jpg`;
@@ -86,18 +86,18 @@ await page.goto(`http://127.0.0.1:${CP}/?q=${opt.q ?? 'low'}`);
 await page.getByLabel('Username').waitFor();
 const me = old ?? { user: `new.${randomUUID().slice(0, 8)}`, word: randomUUID(), name: opt.name ?? (cls === 'mage' ? 'Isolde' : 'Osric'), cls };
 if (!old) {
-  await wait(3500); await shot('login');
-  await page.getByRole('button', { name: 'Create an account' }).click(); await wait(500); await shot('account');
+  await wait(3500); if (!fewer) await shot('login');
+  await page.getByRole('button', { name: 'Create an account' }).click(); await wait(500); if (!fewer) await shot('account');
   await page.getByLabel('Username').fill(me.user); await page.getByLabel('Password', { exact: true }).fill(me.word); await page.keyboard.press('Enter');
-  await heading('New character').waitFor(); await wait(900); await shot('new-character');
-  await page.locator('.class-card', { hasText: new RegExp(cls, 'i') }).click(); await page.getByLabel('Name').fill(me.name); await wait(900); await shot('class-and-name');
-  await page.keyboard.press('Enter'); await page.locator('.pick', { hasText: me.name }).waitFor(); await wait(700); await shot('my-characters');
+  await heading('New character').waitFor(); await wait(900); if (!fewer) await shot('new-character');
+  await page.locator('.class-card', { hasText: new RegExp(cls, 'i') }).click(); await page.getByLabel('Name').fill(me.name); await wait(900); if (!fewer) await shot('class-and-name');
+  await page.keyboard.press('Enter'); await page.locator('.pick', { hasText: me.name }).waitFor(); await wait(700); if (!fewer) await shot('my-characters');
 } else { await page.getByLabel('Username').fill(me.user); await page.getByLabel('Password', { exact: true }).fill(me.word); await page.keyboard.press('Enter'); await page.locator('.pick', { hasText: me.name }).waitFor(); }
-await page.keyboard.press('Enter'); await wait(500); if (!old) await shot('on-the-way-in');
+await page.keyboard.press('Enter'); await wait(500); if (!old && !fewer) await shot('on-the-way-in');
 const inside = () => page.waitForFunction(() => { const d = window.__GAME_DEBUG__; return d?.ready && d.player && d.entities.length > 1 && !document.querySelector('.cover:not([hidden])'); }, null, { timeout: 200_000 });
 await inside(); say('in the world'); await wait(1200);
 await page.evaluate(async ([at, every]) => { const m = await import(/* @vite-ignore */ at); const n = m.play(every); n.held = true; }, [`/@fs${new URL('./newcomer.ts', import.meta.url).pathname}`, Number(opt.every ?? 20) * 1000]);
-if (!old) await shot('first-sight');
+if (!old && !fewer) await shot('first-sight');
 
 // ── Playing ──
 const shown = new Set();
@@ -122,8 +122,9 @@ async function answer() {
 async function playFor(seconds) {
   const from = await page.evaluate(() => { window.__NEW__.held = false; return window.__NEW__.played; }); let task = '';
   for (;;) {
-    const n = await page.evaluate(() => { const n = window.__NEW__; return { ask: n.ask, played: n.played, task: n.task.split(' | ')[0], note: n.note, wish: n.wish, win: !!document.querySelector('.win:not([hidden])'), stuck: n.stuck.splice(0) }; });
+    const n = await page.evaluate(() => { const n = window.__NEW__; return { ask: n.ask, played: n.played, task: n.task.split(' | ')[0], note: n.note, wish: n.wish, win: !!document.querySelector('.win:not([hidden])'), stuck: n.stuck.splice(0), helped: n.helped.splice(0) }; });
     for (const s of n.stuck) say('     in the way:', s);
+    for (const s of n.helped) say('     HELPED:', s);
     if (n.note.startsWith('BROKE')) { say(n.note); await page.evaluate(() => { window.__NEW__.note = ''; }); }
     if (n.win) await answer();
     if (n.ask) { await shot(n.ask); await page.evaluate(() => { window.__NEW__.ask = null; }); }
