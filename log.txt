@@ -1,85 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (51 tests) 169713ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 6128ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2113ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2001ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12466ms
-     ✓ has something for the other two classes as well 1216ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8152ms
-     ✓ has something for the other two classes as well 1302ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7577ms
-     ✓ has something for the other two classes as well 1038ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8309ms
-     ✓ has something for the other two classes as well 1106ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9106ms
-     ✓ has something for the other two classes as well 1964ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7564ms
-     ✓ has something for the other two classes as well 1583ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9495ms
-     ✓ has something for the other two classes as well 1960ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13893ms
-     ✓ has something for the other two classes as well 1281ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6387ms
-     ✓ has something for the other two classes as well 1167ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7994ms
-     ✓ has something for the other two classes as well 1046ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6230ms
-     ✓ has something for the other two classes as well 1077ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5122ms
-     ✓ has something for the other two classes as well 1231ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7767ms
-     ✓ has something for the other two classes as well 982ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5833ms
-     ✓ has something for the other two classes as well 1032ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4601ms
-     ✓ has something for the other two classes as well 856ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6771ms
-     ✓ has something for the other two classes as well 1160ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2481ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 603ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 537ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 545ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 872ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1509ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 687ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 862ms
-     ✓ a wave has somebody for each of those who are there 591ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 710ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 549ms
-     ✓ gives nobody the quest of another class 522ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 473ms
-     ✓ a stable takes one to every stone one has touched, its own included 581ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 509ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 57338ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 50067ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 7240ms
 
  Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  19:56:56
-   Duration  174.47s (tests 97%, transform 2%)
+      Tests  7 passed (7)
+   Start at  19:59:06
+   Duration  60.99s (tests 94%, transform 3%, import 2%)
 
