@@ -1,29 +1,32 @@
-40.5,115.5,2.64 | 148,232
-10.7 buttons 
-19.3 in {"x":0,"y":8,"z":131,"level":1,"hp":142,"combat":false,"mount":null,"coins":0,"fps":2}
-20.4 goods {"horse_brown":1}
-46.2 net {"connected":true,"ping":31.699999999989814,"jitter":110.93333333333268,"tick":997,"tickRate":20,"reconError":{"last":0.0000010702514652294326,"avg":1.284301758275319e-7,"max":0.0000010702514652294326},"corrections":0,"correctionsPerSec":0,"commands":395,"pendingCommands":0,"interpDelay":361.5470539
-46.2 on foot, fps 2
-52.2 on foot 4.24 m/s 14 frames [6,-95.79,7.39,99.76,0]
-54.9 up true
-70.1 rode 6.30 m/s 32 frames [14.78,-146.67,13.53,70.88,0] still up true
-70.2 net {"connected":true,"ping":785.6999999999971,"jitter":382.91500000000525,"tick":1476,"tickRate":20,"reconError":{"last":0,"avg":0.0000019864463417971135,"max":0.000009813365878984652},"corrections":0,"correctionsPerSec":0,"commands":1162,"pendingCommands":15,"interpDelay":450,"bufferDepth":8,"bytesIn"
-93.0 up true
-98.3 fence: jumped true as high as 1.77 ends at [4.93,-197.08,5,166.99,0] pace 1.09 still up true
-100.7 up true
-105.8 without a jump he stands before it at [5.01,-187.63,5,168.04,0] still up true
-106.0 off by the same key true
-111.8 off by raising a hand false
-117.1 walked off while climbing, so on foot: true
-121.3 foe {"x":232.819,"z":-202.85,"n":"Barrow Skeleton","m":false,"d":25.96687045063382}
-123.8 up true {"x":234.1,"y":37,"z":-176.9,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","goods":{"horse_brown":1},"coins":13000,"fps":3}
-129.1 thrown true from 376 to 331 []
-129.9 picture thrown {"x":232.8,"y":37,"z":-201.8,"level":10,"hp":276,"combat":true,"mount":null,"coins":13030,"fps":4}
-130.6 in a fight nobody gets on: true []
-134.7 indoors nobody gets on: true []
-134.7 done
-  ############################################################
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-[server] listening on http://127.0.0.1:8943 (ws at /ws), dev commands on, saving nothing
-[server] Una joined as warrior
-[server] Una left
+Running 8 tests using 1 worker
+
+(node:3224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (54.4s)
+  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (21.6s)
+  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (2.6s)
+  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (42.8s)
+  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (24.8s)
+  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (38.2s)
+  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (4.9s)
+  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (27.3s)
+
+  8 passed (4.3m)
