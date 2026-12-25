@@ -1,15 +1,28 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/aldermark.test.ts (12 tests) 40696ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 34822ms
-     ✓ remembers who was killed, also while nobody is there 498ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4546ms
-
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  15:06:51
-   Duration  45.11s (tests 90%, transform 8%, import 2%)
-
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+4 processors,  AMD EPYC 7763 64-Core Processor
+a              q=auto    37 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T14:53:49.807Z
+a              q=auto    75 s  first: painter 10997 ms of processor per picture, 3002 ms between two (6); 704x396: 83 calls 507k
+a              q=auto    91 s  second: painter 11736 ms of processor per picture, 3173 ms between two (5); 704x396: 95 calls 548k
+b              q=auto    60 s  first: painter 9258 ms of processor per picture, 2673 ms between two (6); 704x396: 78 calls 492k
+b              q=auto    76 s  second: painter 12026 ms of processor per picture, 3249 ms between two (5); 704x396: 84 calls 514k
+a              q=auto    57 s  first: painter 10976 ms of processor per picture, 3127 ms between two (5); 704x396: 79 calls 495k
+a              q=auto    72 s  second: painter 11568 ms of processor per picture, 3132 ms between two (5); 704x396: 83 calls 509k
+b              q=auto    60 s  first: painter 9240 ms of processor per picture, 2635 ms between two (6); 704x396: 78 calls 491k
+b              q=auto    76 s  second: painter 12106 ms of processor per picture, 3313 ms between two (5); 704x396: 84 calls 511k
+b:all          q=auto    61 s  first: painter 9310 ms of processor per picture, 2607 ms between two (7); 704x396: 78 calls 493k; 38 places changed
+b:all          q=auto    77 s  second: painter 11572 ms of processor per picture, 3112 ms between two (5); 704x396: 86 calls 516k; 38 places changed
+b:film         q=auto    60 s  first: painter 9133 ms of processor per picture, 2688 ms between two (6); 704x396: 78 calls 492k; 35 places changed
+b:film         q=auto    76 s  second: painter 11474 ms of processor per picture, 3173 ms between two (5); 704x396: 85 calls 518k; 35 places changed
+b:puddles      q=auto    59 s  first: painter 9463 ms of processor per picture, 2635 ms between two (6); 704x396: 78 calls 491k; 1 places changed
+b:puddles      q=auto    76 s  second: painter 12084 ms of processor per picture, 3276 ms between two (5); 704x396: 84 calls 511k; 1 places changed
+b:roof         q=auto    60 s  first: painter 9458 ms of processor per picture, 2672 ms between two (6); 704x396: 78 calls 491k; 2 places changed
+b:roof         q=auto    77 s  second: painter 11986 ms of processor per picture, 3345 ms between two (5); 704x396: 85 calls 516k; 2 places changed
+a              q=auto    58 s  first: painter 10884 ms of processor per picture, 3181 ms between two (5); 704x396: 79 calls 495k
+a              q=auto    73 s  second: painter 11530 ms of processor per picture, 3108 ms between two (5); 704x396: 84 calls 513k
+b              q=auto    60 s  first: painter 11284 ms of processor per picture, 3167 ms between two (5); 704x396: 79 calls 492k
+b              q=auto    76 s  second: painter 12034 ms of processor per picture, 3222 ms between two (5); 704x396: 84 calls 510k
