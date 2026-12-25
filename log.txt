@@ -1,5 +1,7 @@
-to do 0
-elderwoodT     1.44 1.46 1.45 1.51 plants 339 
-gloamwoodT     1.65 1.64 1.62 1.67 plants 366 OVER
-dawnreach1     1.34 1.47 1.50 1.44 plants 398 OVER
-riven1         1.28 1.14 1.14 1.22 plants 324 
+camp-p {"calls":170,"triangles":3255138,"programs":46,"geometries":70,"createMs":5918,"updateMs":0.275}
+outwork-p {"calls":61,"triangles":1341075,"createMs":5918,"updateMs":0.162}
+frost-p {"calls":84,"triangles":1595852,"createMs":5918,"updateMs":0.287}
+elder-p {"calls":25,"triangles":702691,"createMs":5918,"updateMs":0.163}
+down-p {"calls":25,"triangles":694639,"createMs":5918,"updateMs":0.127}
+nave-p {"calls":82,"triangles":1632908,"createMs":5918,"updateMs":0.255}
+crossing-p {"calls":82,"triangles":1633086,"createMs":5918,"updateMs":0.267}
