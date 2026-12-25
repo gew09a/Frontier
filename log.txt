@@ -1,2 +1,2 @@
-steppe    1 players: tick 1.99 ms (p95 3.08, p99 3.42, most 3.72), 17.58 kB/s each (most 17.58), 83.93 known (most 85)
-steppe   25 players: tick 4.56 ms (p95 5.94, p99 6.45, most 6.9), 20.13 kB/s each (most 20.29), 105.7 known (most 111)
+steppe    1 players: tick 1.72 ms (p95 2.69, p99 2.93, most 3.31), 17.49 kB/s each (most 17.49), 169.2 known (most 170)
+steppe   25 players: tick 3.68 ms (p95 4.89, p99 5.35, most 5.51), 22.73 kB/s each (most 23.31), 190.66 known (most 199)
