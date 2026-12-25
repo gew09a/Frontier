@@ -1,12 +1,19 @@
-d            q=auto    10.7 s  the form is there
-d            q=auto    17.1 s  login: 183 ms between two pictures (35: 149 231 152 48 13 12 203 13); processor per picture: painter 322, game 223; 30k triangles, 1 calls; new: 6 programs, 97.2 MB
-d            q=auto    24.8 s  login, later: 3775 ms between two pictures (2: 3515 4034); processor per picture: painter 7630, game 4680; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
-d            q=auto    44.8 s  login, much later: 2053 ms between two pictures (6: 1 10 2782 2616 2347 4564); processor per picture: painter 7183, game 87; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
-d            q=auto    47.1 s  a class chosen
-d            q=auto    47.2 s  typed
-d            q=auto    56.0 s  in the world
-d            q=auto    65.3 s  world, at once: 4601 ms between two pictures (2: 96 9107); processor per picture: painter 9150, game 4825; 458k triangles, 67 calls; new: 0 programs, 0.6 MB
-d            q=auto    83.8 s  world, 15 s later: 2644 ms between two pictures (4: 810 3227 3236 3304); processor per picture: painter 9738, game 205; 489k triangles, 77 calls; new: 0 programs, 0.4 MB
-d            q=auto   107.0 s  world, 35 s later: 2637 ms between two pictures (5: 76 3279 3216 3328 3285); processor per picture: painter 9816, game 152; 516k triangles, 84 calls; new: 0 programs, 0.8 MB
-[server] Wilmot joined as mage
-[server] Wilmot left
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3716 m up, 1528 m swum, worst correction 0.684 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 37472ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 33515ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 3936ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  14:35:12
+   Duration  40.58s (tests 93%, transform 5%, import 3%)
+
