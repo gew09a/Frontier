@@ -1,24 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 5 begun, 4 caught, 1 got away
-
- ✓ packages/server/test/pastimes.test.ts (14 tests) 12599ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 5968ms
-     ✓ wolves hunt, and now and then they really catch something 487ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 524ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2194ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 365ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 789ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 19561ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 15126ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 4315ms
 
  Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  03:57:38
-   Duration  20.21s (tests 63%, transform 19%, import 18%)
+      Tests  15 passed (15)
+   Start at  03:57:45
+   Duration  23.07s (tests 85%, transform 12%, import 3%)
 
