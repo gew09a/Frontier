@@ -1,90 +1,68 @@
-   70:40 33% life 71% to spend, at -1818,2526: hollowdown:bell_walker13 2 m 78%
-   70:42 22% life 11% to spend, at -1818,2526: hollowdown:bell_walker13 2 m 35%
-   70:44 10% life 65% to spend, at -1817,2529: hollowdown:bell_walker13 2 m 18%
-        began at 100%, 17 s, most at once 2, potions 17: Bell Walker 13 after 0 s dead, Bell Walker 13 after 0 s dead
-70:45  fell at -1817, 2528, beside 
-70:45  L14  event   died
-73:17  L14          -> If You Don't Mean It: The Widow's Candle put out (182 m)
-73:58  L14  foe     Beacon Keeper
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3179,1443 -3179,1443 -3171,1442 -3161,1440 -3152,1440 -3161,1441 -3161,1441 -3168,1440 -3173,1440 -3181,1440 -3188,1441 -3195,1441 -3201,1
 
-ranger: level 14 after 75 min, 6 deaths, 116 kills, 13 quests, 21819 coins, 24 rides, off again for a fight 16 times; xp discovery 4715, kill 15080, objective 3700, quest 16930
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:54  13 at 28:08  14 at 65:47
-more than 3 min without news: 20:51-25:07 after Ash Hound; 29:04-37:18 after The Last Column; 58:48-63:34 after Pennyfield; 66:22-70:45 after Further Than the Ferry; 70:45-73:58 after died
-time: walk 44%, fight 18%, read 9%, rest 4%, work 7%, idle 16%, dead 1%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.2%, rewards 2.3%, buttons 1.7%, clothes 0.4%, less
-min  walk fight read rest work  alone  where | new
-  0    17   23    0   11    9     2  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    13    0    2    0   43     1  The Long Hedges, Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12
-  2    45    0   13    0    0     0  Third Milestone, The Long Hedges | done Nineteen Kitchens; gear Marksman's Drape (rare back 11); gear Marksman's Drape (rare back 11); quest The Fourth One Was Sto
-  3    30    0   27    0    3     0  The Long Hedges, Wethercross | person Perkin; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; event At 
-  4     0    0    0    0   60     0  Wethercross | 
-  5     0    0    0    0   60     0  Wethercross | 
-  6     3    0   17    0   37     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); skill Mark the Prey 1; skill Poison Arrow 3
-  7    21    0   34    0    0     0  Wethercross | quest Four Dozen Candles; quest It Fits; quest Once a Month, on Foot; person Abel Crouch; quest Digging the Wrong Way
-  8    55    0    0    0    2    31  Wethercross | foe Down Wolf; foe Tor Ram; foe Downs Ghoul
-  9    38    9   10    0    1     0  Gallows Rise | foe Osier Bogling; place Gallows Rise; person Josse Tully
- 10    31    0    0    0    0     0  Gallows Rise | foe Gorged Ghoul; event Twenty; foe Mother Midden; event Twenty: By the books of the Host you have served for one day, with distinction. (good)
- 11     8   24   22    0    4     0  Gallows Rise | done Digging the Wrong Way; gear Oxhide Strap of the Kiln (uncommon waist 11); gear Oxhide Strap of the Kiln (uncommon waist 11); quest The Same Sal
- 12    18    8   20    0    3     3  Gallows Rise | event died; done The Same Salt; gear Oxhide Hood of Hail (uncommon head 11); gear Oxhide Hood of Hail (uncommon head 11)
- 13    19   34    4    1    1     3  Gallows Rise | quest Who Wastes Nothing; gear Courier's Bracers (rare wrists 14)
- 14    35    0   12   10    0     3  Gallows Rise | done Who Wastes Nothing; gear Redhanded Leggings (rare legs 13); gear Redhanded Leggings (rare legs 13)
- 15    60    0    0    0    0     0  Gallows Rise | foe Letter Crow; foe Meadow Toad; foe Hop Boar; foe Provost's Man
- 16    54    0    0    0    1     5  Long Quern | place Long Quern; foe Handprint Pike; foe Host Crossbow
- 17    29   16    0   13    1     0   | foe Bell Walker; foe Unclaimed Dead
- 18    60    0    0    0    0     0   | foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain
- 19    11   45    2    0    2     0   | gear Redhanded Cloak (rare back 14); person Sander Quill
- 20    11   26    2   19    3     1   | gear Oxhide Grips of the Whetstone (uncommon hands 13); foe Ash Hound
- 21    11   30    0   17    2     3   | 
- 22     9    2    0   12    1     6   | 
- 23     0    0    0    0    0     0   | 
- 24    16   23    0   11    2     3   | 
- 25    51    5    0    0    1     2  Gallows Rise | event pennygate falls after 8:09; person Rikard Ashcombe; person Orrin Eastman; person Colm Slater
- 26    60    0    0    0    0     0  Gallows Rise | 
- 27    59    0    1    0    0     5  Gallows Rise, Wethercross | person Ned Ostler; person Clemency Strake
- 28    12    0   42    0    0     0  Wethercross | level level 13; done It Fits; skill Volley 3; quest She Counts People Now; quest Six Foot Four, Timid
- 29     4    0    4    0    0     0  Wethercross | quest The Last Column
- 30     0    0    0    0    0     0  Wethercross | 
- 31     0    0    0    0    0     0  Wethercross | 
- 32     0    0    0    0    0     0  Wethercross | 
- 33     0    0    0    0    0     0  Wethercross | 
- 34     0    0    0    0    0     0  Wethercross | 
- 35     0    0    0    0    0     0  Wethercross | 
- 36     0    0    0    0    0     0  Wethercross | 
- 37    30    0   11    0    0    22  Wethercross | quest Very Full, and Very Light; person Old Fitch; person Bess Cutler
- 38    50    0    0    0    0    19  Wethercross, The Millrace | place The Millrace
- 39    55    4    1    0    1    23  The Millrace, Nether Staithe | foe Osier Croaker; event The Men; event The Men: She is writing you down. There is no column for it. (good); place Nether Staithe; p
- 40     4    0   54    0    0     0  Nether Staithe | done Write Down What Floats; quest The Ones I Don't Catch; person Sister Philippa; done Four Dozen Candles; quest Paid in Full; quest Where the Ri
- 41    52    7    0    0    0     4  Nether Staithe, The Abbey Water | person Tibb Arkle; foe Drowned Lay Brother; place The Abbey Water
- 42    26   30    0    0    2     0  The Abbey Water | foe Sister of the Hook; event died
- 43    28   20    0    0    1     0  The Abbey Water, The Old Bed | person Martin Slype; place The Old Bed; foe Drowned Pilgrim
- 44    39    9    0    0   11     0  The Old Bed | foe Wet Walter
- 45    18   24    2    9    6     0  The Old Bed | gear Copper Brazier Stone of the Whetstone (uncommon trinket 13)
- 46    30    6   22    0    0     0  The Old Bed | person Nan Withy; done Where the River Was; quest If You Don't Mean It
- 47    19   24    3    0    1     0  The Abbey Water | event died
- 48    22   24   10    0    2     0  The Abbey Water | quest The Third Step; event The Third Step: Stay with Martin Slype; event The Third Step: They have found Martin Slype
- 49    16   30   10    0    1     0  The Abbey Water | foe The Old Ferryman
- 50     8   18    0   32    2     0  The Abbey Water | 
- 51    32    0   20    0    6     0  The Abbey Water | done The Third Step; gear Oxhide Cap of the Whetstone (uncommon head 13); gear Oxhide Cap of the Whetstone (uncommon head 13); quest A Light on t
- 52    25   19    7    0    7     0  The Abbey Water | 
- 53    34   18    5    0    1     0  The Abbey Water | done A Light on the Way Down; gear Oxhide Grips of the Whetstone (uncommon hands 13); gear Oxhide Grips of the Whetstone (uncommon hands 13)
- 54    17   33    0    0    1     0  The Abbey Water | event died
- 55    22   24    0    0    2     0  The Abbey Water | event died
- 56    32   17    2    7    1     0  The Abbey Water | gear Oxhide Strap of the Whetstone (uncommon waist 14)
- 57    50    7    0    0    1     0  The Abbey Water, The Osiers | place The Osiers
- 58    49   10    0    0    1     0  The Osiers, Pennyfield | foe Penny Shade; place Pennyfield
- 59    31   26    0    0    2     0  Pennyfield | 
- 60    29   28    0    0    2     2  Pennyfield | 
- 61    35   13    0    0   10     1  Pennyfield | 
- 62    27   17    0    0   14     0  Pennyfield | 
- 63    39   14    0    0    4     2  Pennyfield, The Sheepwalks | place The Sheepwalks
- 64    49   10    0    0    1    24  Nether Staithe | 
- 65    30    0   29    0    0    17  Nether Staithe | person Anstey Marl; done Very Full, and Very Light; level level 14; done Paid in Full; quest Other People's Pennies
- 66    38    0   20    0    0     5  Nether Staithe | quest Still on His Round; quest Further Than the Ferry
- 67    41   17    0    0    1     0  The Abbey Water | 
- 68    10   33    0   14    2     0  The Abbey Water | 
- 69    34    9    0   16    1     4  The Abbey Water | 
- 70    22   29    0    0    2     0  The Abbey Water | event died
- 71    50    7    0    0    1     0  The Abbey Water | 
- 72    51    6    0    0    2     0  The Abbey Water | 
- 73    31   21    0    0    7     3   | foe Beacon Keeper
- 74    11   33    0   13    3     0   | 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlements.test.ts (21 tests) 11501ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1962ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 2534ms
+   ✓ running it (6)
+     ✓ lets somebody run one place only 576ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 403ms
+     ✓ sends coaches between places that have stables 623ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 541ms
+     ✓ leave something to mend when nobody holds them 385ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 494ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 10239ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 7022ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 419ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1775ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2175ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1010ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 498ms
+   ✓ says the same to a server and to a browser that has every number off the wire 403ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 122ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 48ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 2819ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2804ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 31ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 12141ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 7177ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4051ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1148ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1111ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 45 ns, height 97 ns, water 212 ns, one movement step 5.0 us, planting a cell 1.5 ms (worst 184.7), wild cell 0.23 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 9265ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1297ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6943ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 9979ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9291ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/client/test/crests.test.ts (1 test) 498ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 496ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5209ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 987ms
+
+ Test Files  16 passed (16)
+      Tests  158 passed (158)
+   Start at  15:10:03
+   Duration  77.92s (tests 86%, import 8%, transform 6%)
+
