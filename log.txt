@@ -18,8 +18,8 @@
 
 Running 1 test using 1 worker
 
-(node:3010) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3335) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (28.2s)
+  ✓  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (48.3s)
 
-  1 passed (57.9s)
+  1 passed (1.5m)
