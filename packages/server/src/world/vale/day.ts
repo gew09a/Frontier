@@ -1,5 +1,5 @@
 import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, INN_TALK, NOTICED, SMALL_TALK, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, housefolk, indoors, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
-import { steerToward } from '../../sim/ai/steering.ts';
+import { isClear, steerToward } from '../../sim/ai/steering.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, type Zone } from '../../sim/zone.ts';
 import { newVoices, speak, type Lines, type Voices } from '../day/voices.ts';
@@ -49,7 +49,7 @@ export function settleDay(zone: Zone): ValeDay {
   const from = (x: number) => VALE_ROADS.find((r) => Math.hypot(r.points[0]!.x - TOWN.x - x, r.points[0]!.z - TOWN.z) < 3)?.points ?? [];
   const road = from(-12).slice(0, 26).reverse().concat(from(12).slice(0, 26)).filter((_, i) => i % 3 === 0).map((p) => [p.x, p.z] as const);
   walker('folk_carter', 'villager', road[0]![0], road[0]![1], { kind: 'round', pace: 1.9, round: road, i: 1 });
-  for (const { body, places } of housefolk()) { const [at] = places as [Errand]; walker(body, 'villager', at.x, at.z, { kind: 'home', own: places, at, door: at, until: rng() * 9000 }); walkers.at(-1)!.e.doing = at.doing; }
+  for (const { body, places } of housefolk()) { const [at] = places as [Errand]; walker(body, 'villager', at.x, at.z, { kind: 'home', own: places, at, door: places.find((q) => q.doing === 'seated') ?? at, until: rng() * 9000 }); walkers.at(-1)!.e.doing = at.doing; }
   for (const e of zone.npcs.values()) if (e.role === 'person' && e.person && TRADES[e.person.id as ValePersonId]) { e.doing = TRADES[e.person.id as ValePersonId]!; posts.push({ e, yaw: e.move.yaw }); }
   return { errands, walkers, posts, rng, ...newVoices() };
 }
@@ -81,8 +81,8 @@ function seat(zone: Zone, w: Walker): void {
   const d = w.door!; w.e.move.x = d.x; w.e.move.z = d.z; w.e.move.y = zone.collision.height(d.x, d.z); w.e.move.yaw = d.yaw; zone.grid.update(w.e);
   w.to = null; w.via = []; w.at = d; w.inside = true; settled(w, true);
 }
-/** At home in the evening one sits; at the inn one talks. */
-function settled(w: Walker, night: boolean): void { w.e.spd = 0; w.e.doing = night && w.at?.home ? 'sit' : w.at?.doing ?? null; }
+/** At home in the evening one sits, on a chair if there is one. Whoever sits stays seated for company. */
+function settled(w: Walker, night: boolean): void { w.e.spd = 0; w.e.doing = night && w.at?.home && w.at.doing !== 'seated' ? 'sit' : w.at?.doing ?? null; }
 
 function walk(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
   const { e } = w;
@@ -90,7 +90,7 @@ function walk(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
   if (talking(w, zone.now)) { w.bestAt = zone.now; return; }
   if (!w.to) {
     e.spd = 0;
-    const p = w.kind === 'child' || w.kind === 'dog' ? null : whoIsBy(zone, e, 2.6);
+    const p = w.kind === 'child' || w.kind === 'dog' || w.at?.doing === 'seated' ? null : whoIsBy(zone, e, 2.6);
     if (p) { turnTo(e, Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z), 0.12); e.doing = null; w.until = Math.max(w.until, zone.now + 1200); } else if (w.at && zone.now >= w.met) { turnTo(e, w.at.yaw, 0.12); settled(w, w.inside); }
     if (zone.now < w.until || w.inside) return;
     // Before choosing: the dog may choose to lie down right here.
@@ -117,6 +117,11 @@ function hero(zone: Zone, w: Walker, m: number): PlayerEntity | null {
   w.after = p.id; w.tired = zone.now + FOLLOWS_MS;
   return p;
 }
+/** At somebody's heel, on the side one comes from, or as near to that side as there is room: with the fountain in between that place was in the water, and the dog went round and round it. */
+function heel(zone: Zone, by: { x: number; z: number }, from: number): { x: number; z: number } {
+  for (const off of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI]) { const x = by.x + Math.sin(from + off) * 1.7, z = by.z + Math.cos(from + off) * 1.7; if (isClear(zone.collision, x, z, BODY_R)) return { x, z }; }
+  return { x: by.x, z: by.z };
+}
 function choose(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
   if (w.round) { w.at = null; const [x, z] = w.round[w.i]!; w.to = { x: x + (w.e.id % 2) * 0.9, z }; return; }
   if (w.kind === 'home') { const all = w.own.filter((q) => q !== w.at), q = all[Math.floor(day.rng() * all.length)]; if (q) setOut(w, zone.now, q); else w.until = zone.now + 20_000; return; }
@@ -126,7 +131,7 @@ function choose(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
     if (!lead) { w.at = null; if (inn && Math.hypot(inn.x - w.e.move.x, inn.z - w.e.move.z) > 2.5) w.to = { x: inn.x + 1.4, z: inn.z + 0.6 }; else { w.e.doing = 'sleep'; w.until = zone.now + 20_000; } return; }
     const d = Math.hypot(lead.move.x - w.e.move.x, lead.move.z - w.e.move.z);
     if (d < 2.4) { w.e.doing = lead.spd > 0.3 ? null : day.rng() < 0.4 ? 'watch' : 'sleep'; w.until = zone.now + 700; turnTo(w.e, Math.atan2(lead.move.x - w.e.move.x, lead.move.z - w.e.move.z), 0.5); return; }
-    w.pace = d > 6 ? 5.2 : 3.4; w.to = { x: lead.move.x - ((lead.move.x - w.e.move.x) / d) * 1.7, z: lead.move.z - ((lead.move.z - w.e.move.z) / d) * 1.7 };
+    w.pace = d > 6 ? 5.2 : 3.4; w.to = heel(zone, lead.move, Math.atan2(w.e.move.x - lead.move.x, w.e.move.z - lead.move.z));
     return;
   }
   if (w.kind === 'child') {
