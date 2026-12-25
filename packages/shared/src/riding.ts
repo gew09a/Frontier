@@ -18,6 +18,8 @@ export const STEEDS: readonly Steed[] = [
   { good: 'horse_grey', body: 'mount_horse_grey', name: 'Lady Agatha, a Dapple Grey', desc: 'She has been in two processions, and would like you to know. Carries you 60% faster than you run.', price: 6000 },
   { good: 'horse_black', body: 'mount_horse_black', name: 'Gerald, a Black Horse', desc: 'He was sold to us as Midnight. He does not come to it. Carries you 60% faster than you run.', price: 12000 },
 ];
+/** Besides Hettie Strang in Larkwell. Named here and not in the region's book, whose plan has nothing to do with it. */
+export const HORSE_DEALERS: ReadonlySet<string> = new Set(HORSES ? ['hollowdown:ned'] : []);
 const BODIES: ReadonlySet<string> = new Set(STEEDS.map((s) => s.body));
 /** On four legs, and not on wings. */
 export const isSteed = (mount: string | null | undefined): boolean => typeof mount === 'string' && BODIES.has(mount);
