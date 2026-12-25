@@ -1,15 +1,91 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/aldermark.test.ts (12 tests) 59164ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 54089ms
-     ✓ remembers who was killed, also while nobody is there 447ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3901ms
-
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  18:40:23
-   Duration  62.97s (tests 94%, transform 5%, import 1%)
-
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 32:35  19 at 61:07  20 at 95:25
+ 60    30   14    2   12    1     0  The Silk Water, The Moth Lofts | 
+ 61    38    0   20    0    0     0  The Moth Lofts, The Silk Water | level level 19; done Three Scars; gear Quickhand Handwraps (rare hands 19); gear Quickhand Handwraps (rare hands 19); quest A Man 
+ 62    13    0   44    0    0     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
+ 63    29    8   21    0    1     1  The Last Sill, The Silk Water | quest Where the Light Stops; quest In Time With Me
+ 64    42   14    0    0    4     0  The Silk Water, The Moth Lofts | foe Hollow-Tree Bats
+ 65    31   11    0   11    6     0  The Moth Lofts | 
+ 66    14   27    0   12    3     1  The Moth Lofts | 
+ 67    36    9    0   11    3     3  The Moth Lofts, The Dim Edge | foe Thin Shade; place The Dim Edge; foe Dusk Stalker
+ 68     9   26    0   24    1     0  The Dim Edge | 
+ 69    41    5    0    0   11     3  The Dim Edge | 
+ 70    30   20    0    9    1     0  The Dim Edge, The Silk Water | 
+ 71    19    0   38    0    0     2  The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; gear Bronze Band of the West Wind (uncommon finger 19); gear Bronze Band of the West Wind (uncommo
+ 72    20   19   15    0    2     0  The Silk Water, The Last Sill, The Dim Edge | done Where the Light Stops; quest Big Cats, No Faces
+ 73    39   11    0    8    2     7  The Dim Edge | 
+ 74     8   25    0   23    2     0  The Dim Edge | 
+ 75    16   21    0   22    1    11  The Dim Edge | 
+ 76    23   18    0   18    1     4  The Dim Edge | 
+ 77    28    9    0   20    1     3  The Dim Edge, The Silk Water | 
+ 78    15    3   36    0    0     0  The Silk Water, The Last Sill, The Dim Edge | done Up Late for the Fireworks; quest More at the Window; quest Does Anybody Want Anything
+ 79    22   19    0   16    2     2  The Dim Edge | 
+ 80    34   21    0    0    3     4  The Dim Edge | 
+ 81    46    8    4    0    0     8  The Dim Edge, The Silk Water, The Last Sill | foe Edric
+ 82     7   43    0    0    0     1  The Dim Edge, The Last Sill, The Silk Water | event died
+ 83    30   30    0    0    0     3  The Dim Edge | 
+ 84    33   11    2   11    1     0  The Dim Edge | gear Bronze Brazier Stone of Hail (uncommon trinket 22)
+ 85    39    6   13    0    1     3  The Dim Edge, The Silk Water, The Last Sill | done Does Anybody Want Anything; gear Knifegrinder's Shawl (rare shoulders 21); gear Knifegrinder's Shawl (rare shoul
+ 86    37   16    0    2    4     0  The Silk Water, The Moth Lofts | 
+ 87    31    8    0   10    8     0  The Moth Lofts | 
+ 88    52    8    0    0    1     0  The Moth Lofts, The Silk Water | 
+ 89    33   18    7    0    1     0  The Silk Water, The Last Sill | 
+ 90    24   19    0   13    4     0  The Silk Water | 
+ 91    36   24    0    0    1     1  The Silk Water | foe Letter Crow
+ 92    41   16    2    0    1     0  Ivy Court | foe Hop Boar; place Ivy Court; foe Let-Go Hound; person Matthias Serle
+ 93    21   15   18    0    3     0  Ivy Court | done One of Everything; quest The Respondent Grew Over It; foe The Bailiff
+ 94    44    0    0    0   13     0  Ivy Court | 
+ 95    23   13   20    0    1     0  Ivy Court | level level 20; done The Respondent Grew Over It; quest Stones Are Admissible
+ 96    39   17    0    0    2     0  Ivy Court | 
+ 97    35   22    0    0    1     1  Ivy Court, The Listening Stones | place The Listening Stones
+ 98    37   21    0    0    2     0  The Listening Stones, The Leaffall | event Very Dull; event Very Dull: He has pulled his hat down over his own. (good); foe Camp Sergeant; foe Stoker; person Oswin
+ 99     6   38    0   13    3     0  The Leaffall | 
+100    15   33    0    9    3     1  The Leaffall | 
+101    18   31    0    8    2     9  The Leaffall | 
+102    17   20    0   10    1     5  The Leaffall | 
+103     0    0    0    0    0     0  The Leaffall | 
+104    15   23    0    0    1     8  The Leaffall | 
+105    39    0   12    0    0     5  The Leaffall | event rootpit falls after 8:02; foe Spoons; done I Saw Ground
+106    51    9    0    0    1    14  The Leaffall, Rootholm, The Heart's Ground | event About a Beech: He has crossed out the beech. (good)
+107    41   18    0    0    1     0  The Heart's Ground, The Weeping Rows | 
+108    25   10   20    0    3     0  The Weeping Rows, The Rent Table | person Wenna of the Bent Thorn; done Behind the Spiders; quest A Minute and a Bit of Clay
+109    22   23    0    9    6     1  The Weeping Rows | 
+110    33   15    0    0   10     0  The Weeping Rows | 
+111    36   10   10    0    1     0  The Weeping Rows, The Rent Table | 
+112    27    0   31    0    0     0  The Rent Table | done A Minute and a Bit of Clay; quest You Only Get the One; quest The Right Side of the Bed; quest The First Tap
+113    26   33    0    0    1     0  The Rent Table, The Stumps | 
+114    31   25    0    2    2     0  The Stumps | 
+115    42   17    0    0    1     1  The Stumps | 
+116    34   25    0    0    2     0  The Stumps | 
+117    39   19    0    0    2     3  The Stumps | 
+118    44   15    0    0    1     3  The Stumps | 
+119    37   20    0    0    1     1  The Stumps | 
+120    44   15    0    0    1     2  The Stumps, The Heart's Ground, The Rent Table | 
+121    34   12   12    0    1     0  The Rent Table | done The Right Side of the Bed
+122    48   11    0    0    1     0  The Rent Table, The Named Wood | 
+123    14   21    0   20    3     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3
+124    24   16    0    0    2     0  The Named Wood | event You Only Get the One: It has gone quiet. Sit down for a moment; event You Only Get the One: Wave 2 of 3; event You Only Get the One: Wave 3 
+125    48   11    0    0    1     1  The Named Wood, The Rent Table | 
+126    38    8   11    0    1     2  The Rent Table, The Weeping Rows | done You Only Get the One
+127    38   16    2    0    1     4  The Weeping Rows, Mossmouth, The Last Sill | 
+128    19   26    0   12    2     0  The Silk Water | foe Drafted Ogre; foe Overseer
+129     4   42    0   12    2     0   | 
+130     7   26    0   25    2     0   | 
+131    18   16    0   14    1     7   | person Fenn Hedges; person Dunstan Pike; person Kester Fuller; person Tilda Lock
+132     0    0    0    0    0     0   | 
+133     0    0    0    0    0     0   | 
+134    35    3    8    0    0     1  The Silk Water, The Last Sill | event barkstrip falls after 8:06
+135    45    0    9    0    0     1  The Last Sill, Rootholm | done Quiet on the Wrong Side
+136    60    0    0    0    0     7  Thornglade | person Clemence Ashcombe; event Mind the Step; place Thornglade; person Bettany of the Bent Thorn; person Hedge Gate Board; person Dunstan of the Wet 
+137    35    0   22    0    0     8  Thornglade | person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest Say Good Evening; quest We Have Kept Your Tree
+138    42    0   15    0    1     0   | 
+139    38    0   19    0    1     0  Rootholm | 
+140    37    0   20    0    1     6  Rootholm | 
+141    31    0   25    0    0     9  Rootholm | done We Have Kept Your Tree; quest Paid in Teeth
+142    28    6   21    0    0     0  Rootholm | skill Ember Brand 3; skill Meteor 4; skill Hoarfrost 1; skill Firebolt 5
+143    45    0   11    0    2     0  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
+144    38    9    0    0   10     0  The Deep Fern | 
+145    40   18    0    0    2     1  The Deep Fern | 
+146    34   23    0    0    2     0  The Deep Fern | 
+147    45    0   12    0    0     0  The Deep Fern | foe The Gardener; done A Very Large Hare
+148    42   13    2    0    1     4  Rootholm, The Heart's Ground | foe Ganger
+149     2   40    0   16    3     0   | 
