@@ -355,7 +355,8 @@ vec3 underWater( vec3 c, vec3 p, float facing ) {
   vec2 q = p.xz + p.y * 0.35;
   float net = 1.0 - 3.4 * abs( sunkNoise( q * 0.85 + vec2( uSunk.z * 0.30, uSunk.z * 0.07 ) ) - sunkNoise( q * 0.85 + vec2( 4.0 - uSunk.z * 0.11, 9.0 + uSunk.z * 0.26 ) ) );
   net = smoothstep( 0.45, 0.95, net ) * uSunk.x * exp( - d * 0.13 ) * smoothstep( 0.05, 0.6, d ) * facing;
-  return c * exp( - d * uSunk.w * vec3( 1.0, 0.34, 0.26 ) ) * ( 1.0 + 0.95 * net ) + vec3( 0.020, 0.032, 0.026 ) * net;
+  // Deeper than that nothing gets any redder or darker: one still has to see what one is doing.
+  return c * exp( - min( d, 13.0 ) * uSunk.w * vec3( 1.0, 0.34, 0.26 ) ) * ( 1.0 + 0.95 * net ) + vec3( 0.020, 0.032, 0.026 ) * net;
 }
 `;
 /** Soft patches some hundred metres across. Only the light of the sun is kept off, never that of the sky. */

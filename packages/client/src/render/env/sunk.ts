@@ -12,10 +12,10 @@ import { createSunkLife } from './sunkLife.ts';
 interface Waters { /** Just below the surface, and far down. */ high: THREE.Color; low: THREE.Color; /** How much of what is there the water takes per metre, above and below. */ thick: number; murk: number }
 const water = (high: string, low: string, thick: number, murk: number): Waters => ({ high: new THREE.Color(high), low: new THREE.Color(low), thick, murk });
 const KINDS: Readonly<Record<WaterAt['kind'], Waters>> = {
-  lake: water('#4b8a84', '#14363f', 0.036, 0.062), river: water('#5b8b74', '#1d4040', 0.05, 0.075), sea: water('#3f8f9c', '#0d2f40', 0.026, 0.05), swamp: water('#56602f', '#1c2414', 0.12, 0.17), lava: water('#a8300a', '#5a1204', 0.4, 0.4),
+  lake: water('#4b8a84', '#1d4a54', 0.036, 0.056), river: water('#5b8b74', '#1d4040', 0.05, 0.075), sea: water('#3f8f9c', '#164459', 0.026, 0.045), swamp: water('#56602f', '#1c2414', 0.12, 0.17), lava: water('#a8300a', '#5a1204', 0.4, 0.4),
 };
 /** So many metres down it is as dark as it gets. */
-const DARK_M = 16;
+const DARK_M = 24;
 /** How far the surface is drawn round the lens: beyond, the water has swallowed it. */
 const REACH = 95;
 
@@ -78,7 +78,7 @@ export function createSunk(): Sunk {
       object.visible = sunkNow.on = on; sunkNow.depth = on && w ? w.level - eye.y : 0;
       if (!on || !w) { if (hid) { hid = false; for (const o of over) o.visible = true; worldUniforms.uHaze.value.x = 0; worldUniforms.uSunk.value.set(0, 0, 0, 0); } depth = 0; return; }
       depth = w.level - eye.y;
-      const k = KINDS[w.kind], down = Math.min(1, depth / DARK_M), light = (0.1 + 0.9 * day) * (1 - 0.45 * down);
+      const k = KINDS[w.kind], down = Math.min(1, depth / DARK_M), light = (0.17 + 0.83 * day) * (1 - 0.3 * down);
       colour.copy(k.high).lerp(k.low, Math.sqrt(down)).multiplyScalar(light);
       uniforms.uSky.value.copy(mood.fog).lerp(mood.sky, 0.4).multiplyScalar(0.95); uniforms.uWater.value.copy(colour); uniforms.uDay.value = day; uniforms.uSunDir.value.copy(sun.position).sub(sun.target.position).normalize();
       const thick = k.thick + (k.murk - k.thick) * down; uniforms.uThick.value = thick;
@@ -88,7 +88,7 @@ export function createSunk(): Sunk {
       worldUniforms.uSunk.value.set(day * (w.kind === 'swamp' ? 0.25 : 1), w.level, worldUniforms.uTime.value, k.thick * 1.7);
       life.update(dt, worldUniforms.uTime.value, eye, w.level, w.kind, day, uniforms.uSunDir.value, colour, ground, who);
       // What comes down here is green, soft, and less with every metre.
-      sun.intensity *= 1 - 0.62 * down; sun.color.lerp(k.high, 0.35 + 0.3 * down); hemi.intensity *= 1 - 0.3 * down; hemi.color.lerp(k.high, 0.5);
+      sun.intensity *= 1 - 0.5 * down; sun.color.lerp(k.high, 0.35 + 0.3 * down); hemi.intensity *= 1 - 0.12 * down; hemi.color.lerp(k.high, 0.5);
       for (const o of over) o.visible = false;
       hid = true;
     },
