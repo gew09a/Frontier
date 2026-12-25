@@ -1,30 +1,21 @@
-  seed 1 at 6.7 min, after 96 s, began 100% hp 100% res at 1,32: drowned_cantor12[aisle_west] at 0s dead, bell_thrall12[aisle_west] at 0s dead, drowned_brother12[aisle_east] at 3s dead, drowned_novice12[aisle_east] at 3s dead, drowned_novice12[aisle_east] at 3s dead, precentor12[precentor] at 17s 26% | h_procession 50, e_sour_note 40, e_low_chant 35, blow 30, e_open_throat 12, e_cold_hands 11
-  seed 1 at 10.0 min, after 28 s, began 100% hp 100% res at -37,-4: bell_thrall12[rest_walk] at 0s 15%, bell_thrall12[rest_walk] at 0s dead, crypt_warden13[rest_guard] at 0s 86%, vigil_flame13[rest_west] at 0s 18%, drowned_brother13[rest_west] at 0s 35% | blow 76, e_wick_spit 29, e_warden_slam 17, e_sodden_swing 11, e_cold_hands 7
-  seed 2 at 8.6 min, after 31 s, began 100% hp 100% res at -36,3: vigil_flame13[rest_west] at 0s 38%, drowned_brother13[rest_west] at 0s dead, bell_thrall12[rest_walk] at 0s dead, bell_thrall12[rest_walk] at 0s dead, crypt_warden13[rest_guard] at 0s 64% | blow 63, e_wick_spit 35, e_warden_slam 34, e_cold_hands 7
-  seed 3 no fall
-  seed 4 at 3.8 min, after 59 s, began 97% hp 100% res at 33,-1: scrivener12[scrivener] at 0s 6%, blotted_copy11[add] at 37s dead, blotted_copy11[add] at 37s dead | h_pages 55, e_read_name 54, e_margin_note 23, e_quill_cut 8
-  seed 5 at 8.6 min, after 27 s, began 100% hp 100% res at -35,3: vigil_flame13[rest_west] at 0s 39%, drowned_brother13[rest_west] at 0s dead, bell_thrall12[rest_walk] at 0s dead, bell_thrall12[rest_walk] at 0s dead, crypt_warden13[rest_guard] at 0s 86% | blow 75, e_wick_spit 26, e_warden_slam 19, e_sodden_swing 11, e_cold_hands 8
-  seed 6 at 4.1 min, after 62 s, began 97% hp 100% res at 32,-1: scrivener12[scrivener] at 0s 9%, blotted_copy11[add] at 36s dead, blotted_copy11[add] at 36s dead | h_pages 87, e_margin_note 26, e_read_name 17, e_quill_cut 8
-  seed 7 no fall
-  seed 8 no fall
-  seed 9 at 8.7 min, after 37 s, began 100% hp 100% res at -35,-8: vigil_flame13[rest_west] at 0s 39%, drowned_brother13[rest_west] at 0s dead, bell_thrall12[rest_walk] at 0s dead, bell_thrall12[rest_walk] at 0s dead, crypt_warden13[rest_guard] at 0s 53% | blow 82, e_wick_spit 49, e_cold_hands 8
-  seed 10 at 6.1 min, after 91 s, began 100% hp 97% res at -3,52: drowned_cantor12[aisle_west] at 0s dead, bell_thrall12[aisle_west] at 0s dead, precentor12[precentor] at 6s 13%, drowned_novice12[aisle_east] at 12s dead, drowned_novice12[aisle_east] at 12s dead, drowned_brother12[aisle_east] at 12s dead | e_sour_note 54, h_procession 34, e_low_chant 30, e_open_throat 25, blow 15, e_drag_under 10, e_cold_hands 9
-  seed 11 at 5.6 min, after 47 s, began 100% hp 100% res at 7,33: drowned_cantor12[aisle_west] at 0s dead, bell_thrall12[aisle_west] at 0s dead, drowned_novice12[aisle_east] at 3s dead, drowned_novice12[aisle_east] at 3s dead, drowned_brother12[aisle_east] at 3s dead, precentor12[precentor] at 18s 68% | e_open_throat 38, e_low_chant 30, blow 24, e_sour_note 18, h_procession 17, e_cold_hands 12, e_drag_under 11
-  seed 12 at 8.6 min, after 29 s, began 100% hp 100% res at -37,-1: vigil_flame13[rest_west] at 0s 38%, drowned_brother13[rest_west] at 0s 29%, bell_thrall12[rest_walk] at 0s 5%, bell_thrall12[rest_walk] at 0s dead, crypt_warden13[rest_guard] at 0s 96% | blow 73, e_wick_spit 29, e_warden_ring 16, e_warden_slam 15, e_cold_hands 10
-mage L14 ordinary, falls in 12 runs by who was there: rest_guard+rest_walk+rest_west 5, aisle_east+aisle_west+precentor 3, add+scrivener 2
-  seed 1 at 4.3 min, after 60 s, began 86% hp 47% res at 33,-1: scrivener12[scrivener] at 0s 22%, blotted_copy11[add] at 37s dead, blotted_copy11[add] at 37s dead | h_pages 102, e_margin_note 27
-  seed 1 at 11.2 min, after 43 s, began 100% hp 100% res at -28,-25: bell_thrall12[rest_walk] at 0s dead, bell_thrall12[rest_walk] at 0s dead, vigil_flame13[rest_west] at 3s 100%, drowned_brother13[rest_west] at 3s dead, drowned_novice13[rest_guard] at 6s dead, crypt_warden13[rest_guard] at 6s 40% | blow 99, e_wick_spit 25, e_cold_hands 16
-  seed 2 at 1.9 min, after 49 s, began 71% hp 59% res at 39,32: gudgeon11[gudgeon] at 0s 19%, gudgeon_fry10[add] at 10s dead, gudgeon_fry10[add] at 10s dead, gudgeon_fry10[add] at 32s dead, gudgeon_fry10[add] at 32s dead, gudgeon_fry10[add] at 32s dead | blow 34, e_belly_flop 22, e_tail_sweep 20, e_undertow 18, e_silt_spit 16
-  seed 2 at 12.9 min, after 53 s, began 100% hp 100% res at 1,-1: abbot13[abbot] at 0s 29%, bell_thrall12[add] at 18s dead, drowned_novice10[add] at 43s dead, drowned_novice10[add] at 43s dead | h_toll 45, blow 38, e_absolution 36, e_crozier 21, e_cold_hands 4
-  seed 3 no fall
-  seed 4 no fall
-  seed 5 at 9.9 min, after 24 s, began 100% hp 100% res at -35,-6: bell_thrall12[rest_walk] at 0s dead, bell_thrall12[rest_walk] at 0s dead, crypt_warden13[rest_guard] at 0s 90%, vigil_flame13[rest_west] at 0s 26%, drowned_brother13[rest_west] at 0s 21% | blow 72, e_wick_spit 39, e_warden_slam 20, e_cold_hands 8
-  seed 6 no fall
-  seed 7 at 4.0 min, after 62 s, began 83% hp 47% res at 33,-1: scrivener12[scrivener] at 0s 16%, blotted_copy11[add] at 40s dead, blotted_copy11[add] at 40s dead | h_pages 59, e_ink_rain 37, e_margin_note 30, e_read_name 22, e_quill_cut 10, inked 9
-  seed 8 no fall
-  seed 9 no fall
-  seed 10 no fall
-  seed 11 no fall
-  seed 12 at 1.8 min, after 47 s, began 93% hp 51% res at 38,50: gudgeon11[gudgeon] at 0s 31%, gudgeon_fry10[add] at 16s dead, gudgeon_fry10[add] at 16s dead, gudgeon_fry10[add] at 41s dead, gudgeon_fry10[add] at 41s dead, gudgeon_fry10[add] at 41s dead | e_tail_sweep 40, e_undertow 36, blow 33, e_silt_spit 21
-  seed 12 at 7.0 min, after 31 s, began 100% hp 100% res at 11,11: drowned_cantor12[aisle_west] at 0s 58%, bell_thrall12[aisle_west] at 0s dead, drowned_brother12[aisle_east] at 3s 14%, drowned_novice12[aisle_east] at 3s dead, drowned_novice12[aisle_east] at 3s dead | blow 60, e_low_chant 48, e_cold_hands 26, e_sodden_swing 10
-mage L13 ordinary, falls in 12 runs by who was there: add+scrivener 2, rest_guard+rest_walk+rest_west 2, add+gudgeon 2, abbot+add 1, aisle_east+aisle_west 1
+gudgeon    ranger L13 ordinary: won 24 of 24, 53 s, low 47 %, potions 0.5 | hurt by, % of all health: blow:gudgeon 21, e_silt_spit 10, e_tail_sweep 8, e_belly_flop 7, e_undertow 5, blow:gudgeon_fry 3, blow:gone 1
+scrivener  ranger L13 ordinary: won 18 of 24, 61 s, low 42 %, potions 0.7 | hurt by, % of all health: h_pages 45, e_margin_note 20, e_ink_rain 8, e_read_name 7, e_quill_cut 5, inked 2, blow:scrivener 1
+   seed 4: boss at 8 %, last: 33.8 e_margin_note 3, 38.2 e_margin_note 6, 43.3 h_pages 12, 44.1 h_pages 12, 45.0 h_pages 11, 48.6 h_pages 11, 49.5 h_pages 12, 50.5 h_pages 11, 51.4 h_pages 11
+   seed 10: boss at 9 %, last: 39.4 e_margin_note 4, 48.0 h_pages 11, 51.8 h_pages 12, 52.7 h_pages 12, 53.6 h_pages 12, 54.5 h_pages 11, 55.4 h_pages 12, 56.3 h_pages 12, 57.2 h_pages 11
+   seed 12: boss at 12 %, last: 52.9 inked 1, 54.4 inked 1, 61.5 h_pages 12, 62.4 h_pages 12, 63.3 h_pages 11, 64.2 h_pages 12, 65.0 h_pages 12, 66.0 h_pages 11, 66.8 h_pages 11
+   seed 16: boss at 7 %, last: 41.4 e_margin_note 4, 41.5 e_margin_note 4, 46.4 h_pages 12, 53.5 h_pages 12, 54.4 h_pages 11, 55.3 h_pages 12, 56.2 h_pages 11, 57.1 h_pages 11, 58.0 h_pages 11
+precentor  ranger L13 ordinary: won 24 of 24, 63 s, low 48 %, potions 0.5 | hurt by, % of all health: e_sour_note 36, h_procession 17, e_open_throat 4, blow:precentor 0
+cellarer   ranger L13 ordinary: won 21 of 24, 66 s, low 47 %, potions 0.9 | hurt by, % of all health: e_stave_in 44, blow:cellarer 32, h_keg 6, e_last_orders 3
+   seed 5: boss at 19 %, last: 70.3 blow:cellarer 2, 72.8 blow:cellarer 2, 75.3 blow:cellarer 2, 77.8 blow:cellarer 3, 81.3 e_stave_in 12, 93.0 e_stave_in 15, 104.8 e_stave_in 12, 116.5 e_stave_in 11, 128.2 e_stave_in 15
+   seed 13: boss at 30 %, last: 147.5 e_stave_in 10, 159.2 e_stave_in 14, 170.9 e_stave_in 11, 182.6 e_stave_in 11, 194.3 e_stave_in 15, 199.7 blow:cellarer 2, 202.2 blow:cellarer 2, 204.7 blow:cellarer 2, 206.0 e_stave_in 19
+   seed 16: boss at 19 %, last: 176.7 e_stave_in 11, 188.4 e_stave_in 15, 200.1 e_stave_in 12, 211.8 e_stave_in 11, 223.5 e_stave_in 15, 235.2 e_stave_in 11, 246.9 e_stave_in 12, 258.6 e_stave_in 15, 270.3 e_stave_in 12
+abbot      ranger L13 ordinary: won 23 of 24, 69 s, low 38 %, potions 0.9 | hurt by, % of all health: blow:abbot 22, e_absolution 15, e_crozier 13, h_toll 10, e_last_rites 6, e_high_water 6, blow:gone 5, e_cold_hands 4, blow:drowned_novice 2
+   seed 20: boss at 27 %, last: 35.9 blow:abbot 1, 38.5 e_absolution 9, 41.2 e_crozier 10, 51.6 e_high_water 19, 56.2 e_crozier 9, 60.0 h_toll 15, 60.1 e_absolution 9, 60.5 e_absolution 9, 66.7 e_crozier 9
+gudgeon    ranger L14 ordinary: won 24 of 24, 51 s, low 49 %, potions 0.4 | hurt by, % of all health: blow:gudgeon 18, e_silt_spit 11, e_undertow 9, e_tail_sweep 8, e_belly_flop 5, blow:gudgeon_fry 3, blow:gone 1
+scrivener  ranger L14 ordinary: won 24 of 24, 59 s, low 46 %, potions 0.5 | hurt by, % of all health: h_pages 31, e_margin_note 15, e_quill_cut 6, e_ink_rain 5, e_read_name 4, inked 2, blow:scrivener 0
+precentor  ranger L14 ordinary: won 24 of 24, 57 s, low 54 %, potions 0.2 | hurt by, % of all health: e_sour_note 29, h_procession 15, e_open_throat 4, blow:precentor 0
+cellarer   ranger L14 ordinary: won 24 of 24, 76 s, low 47 %, potions 0.7 | hurt by, % of all health: e_stave_in 35, blow:cellarer 27, h_keg 5, e_last_orders 3
+abbot      ranger L14 ordinary: won 21 of 24, 64 s, low 43 %, potions 0.7 | hurt by, % of all health: blow:abbot 18, e_absolution 18, e_crozier 11, h_toll 7, e_last_rites 7, e_high_water 5, blow:gone 4, e_cold_hands 3, blow:drowned_novice 2
+   seed 9: boss at 3 %, last: 43.0 blow:abbot 1, 45.5 blow:abbot 1, 51.2 e_high_water 16, 51.6 blow:abbot 2, 55.8 blow:abbot 1, 58.2 blow:abbot 1, 59.0 h_toll 14, 60.6 blow:abbot 1, 60.9 h_toll 16
+   seed 16: boss at 18 %, last: 37.5 blow:drowned_novice 1, 37.6 blow:drowned_novice 1, 37.9 blow:abbot 1, 39.4 blow:drowned_novice 1, 41.6 h_toll 15, 42.3 e_last_rites 14, 42.6 blow:abbot 1, 45.0 blow:abbot 1, 46.3 e_crozier 8
+   seed 21: boss at 20 %, last: 52.3 blow:abbot 1, 54.7 blow:abbot 1, 56.2 e_absolution 7, 56.8 e_absolution 7, 57.1 blow:abbot 1, 59.5 blow:abbot 1, 60.7 e_crozier 8, 61.9 blow:abbot 1, 64.3 blow:abbot 1
