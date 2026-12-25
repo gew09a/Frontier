@@ -102,6 +102,7 @@ function slopeAt(world: CollisionWorld, x: number, z: number): { x: number; z: n
 let footing = 0, onWater = false;
 /** Would going there mean walking up a cliff? In the air one may pass over whatever is lower than one's feet. If not, that is the new footing. */
 function tooSteep(s: MoveState, world: CollisionWorld, climb: number, ledge: number, x: number, z: number): boolean {
+  if (world.rock !== undefined && world.rock(x, z)) return true;
   const to = carry(world, x, z);
   if (to - footing > climb * Math.hypot(x - s.x, z - s.z) + 1e-4 && (s.grounded || to > s.y) && to > ledge) return true;
   footing = to; onWater = afloat;
@@ -215,6 +216,8 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   s.on = on && s.grounded;
   if (s.on && !top!.firm && ground - land > STEP_UP && s.dashT <= 0) slip(s, top!);
   s.mode = afloat && s.y <= land ? SWIMMING : ON_FOOT;
+  // Over the line in the mouth of a cave: the ground is the same on both sides of it, and so is everything about him but x.
+  if (world.seam !== undefined) s.x += world.seam(wasX, wasZ, s.x, s.z);
 }
 
 /** So far behind an edge one looks whether there was firm ground: at the edge itself it is steep by nature. */
