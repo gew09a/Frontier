@@ -1,90 +1,28 @@
-69:39  L16  person  Dunstan Wainwright
-69:39  L16  person  Liss Mercer
-69:43  L16  person  Orrin Grist
-69:43  L16  person  Bertha Tuck
-70:02  L16  gear    Worsted Gloves of the Quarry (uncommon hands 17)
-71:54  something in the way at -3040.5, 4183.6 towards -3042.7, 4182.9
-71:57  something in the way at -3039.3, 4180.3 towards -3041.1, 4179.7
-73:07  L16  gear    Oilskin Cape of the Whetstone (uncommon back 16)
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3166,1441 -3162,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3162,1440 -3172,1440 -3179,1440 -3185,1440 -3192,1441 -3199,1441 -3205,1442 -3211,1
-
-mage: level 16 after 75 min, 7 deaths, 137 kills, 11 quests, 31512 coins; xp discovery 7730, kill 22335, objective 4375, quest 22410
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 25:22  16 at 51:17
-more than 3 min without news: 11:13-16:04 after Elver; 28:34-32:01 after Hurry Grappler; 61:34-68:26 after Walking Root; 70:02-73:07 after Worsted Gloves of the Quarry (uncommon hands 17)
-time: walk 56%, fight 22%, read 7%, rest 5%, work 4%, idle 5%, dead 1%; words 5% of it all, the rest of the reading is buttons and lessons (offers 2.8%, rewards 2.1%, buttons 1.4%, lessons 0.5%, cloth
-min  walk fight read rest work  alone  where | new
-  0    20   13    0   11   16     1  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; 
-  1    21    0    0    0   37     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
-  2    60    0    0    0    0    18  High Fold | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd
-  3    60    0    0    0    0     5  High Fold, The Sheepwalks | place The Sheepwalks; foe Grey Nan
-  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Low Water Man; foe Low Water Netter; foe Penny Shade; place Pennyfield; foe Unclaimed Dead; foe Downs Ghoul; foe Tor O
-  5    60    0    0    0    0     5  Wether Tor, Reedwick | place Reedwick; person Nib Lantern
-  6    16    0   41    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
-  7     7    0   45    0    0     0  Reedwick | quest A Green Door; person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door
-  8    32    0   25    0    0     0  Reedwick | quest Entered as Timber; quest The Wrong Window; person Olwen Inkhorn
-  9    39    1   18    0    0    33  Reedwick | quest A Little Lower; skill Hush 3; skill Ember Brand 2; skill Meteor 3; foe Bull Bittern
- 10    19   37    0    0    3     5  Reedwick, Longreed | place Longreed
- 11    23   15    0   21    1     1  Longreed | foe Kettle Toad; foe Elver
- 12    12   23    0   18    4     0  Longreed | 
- 13    34   14    0    0   11     0  Longreed | 
- 14    40   13    0    0    4     0  Longreed | 
- 15    47    0   11    0    0    14  Longreed, Reedwick | 
- 16    59    0    0    0    0    47  Reedwick | person Jessamy Boot; foe Driftjaw
- 17    42   16    0    0    1     5  Reedwick, The Drift | place The Drift; foe Hurrier
- 18    36   23    0    0    1     5  The Drift | foe Item Forty
- 19    50    8    0    0    2     2  The Drift | 
- 20    38   19    0    0    1     2  The Drift | 
- 21    42    0   18    0    0     4  The Drift, Reedwick | person Dob Saddle; person Hew Mast; done Entered as Timber
- 22    29    0   28    0    0    14  Reedwick | quest Item Forty; quest To Be Kept, in Case; quest One to Ten; quest One Out Since Thursday
- 23    60    0    0    0    0    60  Reedwick | 
- 24    48   11    0    0    1     5  Reedwick, The Drift | 
- 25    33   23    2    0    1     0  The Drift | level level 15; gear Worldscorch Leggings (epic legs 16)
- 26    56    0    4    0    0    29  Reedwick | 
- 27    40    0   17    0    0    19  Reedwick | done Item Forty; gear Quickhand Ember Core (rare trinket 15); gear Quickhand Ember Core (rare trinket 15); skill Clear Mind 1; skill Firebolt 4; person 
- 28    60    0    0    0    0     0  The Drift, Hurry Bend | foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Ash Levy; person Nele Pound; foe Ash Hound; place Hurry Bend; foe Hurry Grappl
- 29    42   16    0    0    1     0  Hurry Bend | 
- 30    25   19    0   13    2     0  Hurry Bend | 
- 31    37   11    0    0   10     0  Hurry Bend | 
- 32    56    3    0    0    1     0  Hurry Bend, Lantern Island, The Reeve's Folly | foe Bogling Deacon; foe Pew Bogling; foe Lantern Moth; place Lantern Island; place The Reeve's Folly; foe Marsh Lig
- 33    15   30    0   12    2     0  The Reeve's Folly | 
- 34    20   25    0   12    1     1  The Reeve's Folly | 
- 35    26   19    0    0   12     0  The Reeve's Folly, The Keeping | foe Hurdle Man; foe Fen Hag; foe Settled Dead; place The Keeping
- 36    39   18    0    0    2     0  The Keeping, The Reeve's Folly, The Bellwater | place The Bellwater; foe Long Eel; foe Stoker; foe Fire-Pot Boy; foe Ganger
- 37     9   34    0   11    3     0   | event died
- 38    49    8    0    0    1     7  The Reeve's Folly | person Dribble
- 39     5   33    0   11    1     0  The Reeve's Folly | foe Captain Tarn; event died; event fort_leech falls after 4:12
- 40    48   12    0    0    1     0  The Reeve's Folly | 
- 41    55    0    5    0    0    18  Lantern Island, Reedwick | 
- 42    13    0   41    0    0     0  Reedwick | done A Little Lower; done Helped to Rest; quest It's Bound to Be Blackmail; done The Wrong Window; gear Fustian Hood of the Quarry (uncommon head 14); g
- 43    43    0   14    0    0     0  Reedwick | done One to Ten; gear Furnaceman's Gown (rare chest 16); gear Furnaceman's Gown (rare chest 16)
- 44    60    0    0    0    0     7  Reedwick, The Drift, Hurry Bend | 
- 45    18   22    0   17    3     0  Hurry Bend | 
- 46    24   23    0    0    3     0  Hurry Bend | event died; event died
- 47    32   17    0    0    1     2  Hurry Bend | foe Pike Hurry; event died
- 48    41    6    0    0    1     1  Hurry Bend | 
- 49    55    4    0    0    1     0  Hurry Bend | foe Peat Man
- 50    31   22    0    0    3     0   | 
- 51    52    8    0    0    1     1  The Posts | level level 16; place The Posts; person Ansel Oar
- 52    52    0    5    0    0     0  The Posts | 
- 53     8   19   25    6    1     0  The Posts | quest Three Cuts and a Turn; quest Eleven Posts; quest One Afternoon; foe Staked Man
- 54    11   28    0   19    1     2  The Posts | 
- 55    18   27    0   14    1     0  The Posts | 
- 56     5   41    2   11    1     0  The Posts | gear Cutpurse's Crook (rare twohand 16); foe The First Nay
- 57    30    2   14   11    1     0  The Posts | gear Cutpurse's Choker (rare neck 16); done Three Cuts and a Turn
- 58    30   17    7    3    1     1  The Posts | quest Any Against
- 59     7   29   13    0    0     0  The Posts | event died; done Any Against; gear Cutpurse's Hood (rare head 16); gear Cutpurse's Hood (rare head 16)
- 60    30   28    0    0    2     2  The Posts | 
- 61    44   11    0    0    1     3  The Posts, The Drowned Oak | place The Drowned Oak; foe Walking Root
- 62    53    4    0    0    1     0  The Drowned Oak | 
- 63    29   19    0    0    5     0  The Posts | 
- 64    21   36    0    0    2     2  The Posts | 
- 65    23   26    0    9    2     3  The Posts | 
- 66    28   22    0    8    2     0  The Posts | 
- 67    54    6    0    0    0     0  Hurry Bend | 
- 68    33   17    0    0    1     0  Hurry Bend | event died
- 69    41   19    0    0    1     0   | foe Overseer; foe Sapper; foe Drafted Ogre; person Dunstan Wainwright; person Liss Mercer; person Orrin Grist; person Bertha Tuck
- 70    12   40    2    4    3     0   | gear Worsted Gloves of the Quarry (uncommon hands 17)
- 71    16   28    0   13    4     0   | 
- 72     8   31    0   19    2     2   | 
- 73    10    5    2    0    1     8   | gear Oilskin Cape of the Whetstone (uncommon back 16)
- 74     0    0    0    0    0     0   | 
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+4 processors,  AMD EPYC 9V74 80-Core Processor
+a              q=auto    30 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T14:56:57.666Z
+a              q=auto    65 s  first: painter 7937 ms of processor per picture, 2169 ms between two (7); 704x396: 84 calls 512k
+a              q=auto    80 s  second: painter 9320 ms of processor per picture, 2522 ms between two (6); 704x396: 101 calls 565k
+b              q=auto    54 s  first: painter 7274 ms of processor per picture, 2013 ms between two (8); 704x396: 80 calls 498k
+b              q=auto    70 s  second: painter 9678 ms of processor per picture, 2600 ms between two (6); 704x396: 98 calls 559k
+a              q=auto    52 s  first: painter 9090 ms of processor per picture, 2518 ms between two (6); 704x396: 81 calls 502k
+a              q=auto    70 s  second: painter 9300 ms of processor per picture, 2507 ms between two (7); 704x396: 95 calls 547k
+b              q=auto    54 s  first: painter 8226 ms of processor per picture, 2275 ms between two (7); 704x396: 81 calls 501k
+b              q=auto    70 s  second: painter 9690 ms of processor per picture, 2610 ms between two (6); 704x396: 98 calls 558k
+b:all          q=auto    53 s  first: painter 8036 ms of processor per picture, 2223 ms between two (7); 704x396: 81 calls 503k; 38 places changed
+b:all          q=auto    69 s  second: painter 9342 ms of processor per picture, 2523 ms between two (6); 704x396: 97 calls 555k; 38 places changed
+b:film         q=auto    54 s  first: painter 9170 ms of processor per picture, 2540 ms between two (6); 704x396: 81 calls 502k; 35 places changed
+b:film         q=auto    69 s  second: painter 9313 ms of processor per picture, 2518 ms between two (6); 704x396: 96 calls 551k; 35 places changed
+b:puddles      q=auto    55 s  first: painter 8416 ms of processor per picture, 2303 ms between two (7); 704x396: 81 calls 500k; 1 places changed
+b:puddles      q=auto    71 s  second: painter 9712 ms of processor per picture, 2632 ms between two (6); 704x396: 96 calls 552k; 1 places changed
+b:roof         q=auto    55 s  first: painter 8511 ms of processor per picture, 2356 ms between two (7); 704x396: 81 calls 498k; 2 places changed
+b:roof         q=auto    71 s  second: painter 9703 ms of processor per picture, 2618 ms between two (6); 704x396: 96 calls 549k; 2 places changed
+a              q=auto    57 s  first: painter 7144 ms of processor per picture, 1978 ms between two (8); 704x396: 80 calls 499k
+a              q=auto    72 s  second: painter 9335 ms of processor per picture, 2529 ms between two (6); 704x396: 93 calls 543k
+b              q=auto    54 s  first: painter 9638 ms of processor per picture, 2675 ms between two (6); 704x396: 81 calls 499k
+b              q=auto    70 s  second: painter 9632 ms of processor per picture, 2598 ms between two (6); 704x396: 95 calls 545k
