@@ -55,6 +55,8 @@ export interface ContinentEnvironment extends EnvironmentView {
 }
 /** What one frame may spend on new land, ms. */
 const SLICE_MS = 1.8;
+/** Where a picture takes long anyway, a twentieth of it: with two milliseconds out of a hundred one would walk into a town that is not there yet. Milliseconds per second of the last picture. */
+const SLICE_SHARE = 50, SLICE_MOST = 16;
 /** The eye may move this far before trees choose anew between model and card. */
 const STIR_M = 5;
 /** But not more often than this, seconds: on a griffon it would be every other picture. */
@@ -141,7 +143,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       if (PAINTED) feelGround(focus.x, focus.z, dt);
       if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
       stood.copy(focus);
-      if (!coming) work(performance.now() + SLICE_MS, false);
+      if (!coming) work(performance.now() + Math.max(SLICE_MS, Math.min(SLICE_MOST, dt * SLICE_SHARE)), false);
       else for (const stop = performance.now() + Math.min(HASTE_MOST, Math.max(HASTE_MS, dt * 500)); performance.now() < stop;) {
         const s = coming.next();
         if (s.done) { coming = null; arrived = 1; break; }
