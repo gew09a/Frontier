@@ -1,9 +1,111 @@
-  35.2 in
-  58.5 picture n1-road 20,38.2,-190 people 0 foes 8
-  86.2 picture n2-gold 151,1.9,57 people 6 foes 5
- 109.6 picture n3-lark 0,6.9,20 people 1 foes 4
- 190.0 picture n5-farms -1849,27.8,1561 people 0 foes 19
- 218.1 picture n6-town -2200,21.5,1395 people 0 foes 3
- 249.7 picture n7-frost -1074,63.3,1588 people 3 foes 20
- 249.8 | [server] Una left
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 10167ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 9919ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 24ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2206ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1008ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 844ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 710ms
+ ✓ packages/client/test/route.test.ts (11 tests) 8086ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2394ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 1028ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3549ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 734ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1775ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1459ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46257ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 544ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9593ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 907ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 77ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 16993ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1614ms
+     ✓ out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s 416ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 401ms
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 9270ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 465ms
+     ✓ a level 1 ranger who kites a brute perfectly still bleeds for it 318ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 579ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 641ms
+     ✓ Morghul beats most who come alone, whatever they play 1512ms
+ ✓ packages/client/test/adaptive.test.ts (16 tests) 50ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 2240ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2206ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 6033ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 5945ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 14933ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1105ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 773ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 853ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 615ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1047ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 963ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1048ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 914ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 871ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 731ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 654ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 683ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1058ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 699ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 474ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 564ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1011ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 13084ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 6756ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1583ms
+     ✓ one gets through on the road 3335ms
+     ✓ a browser, which knows less, lays out the same 558ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 3010ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 636ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 615ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 458ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1252ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 357ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 8ms
+
+ Test Files  18 passed (18)
+      Tests  256 passed (256)
+   Start at  20:14:18
+   Duration  145.10s (tests 88%, import 7%, transform 4%)
 
