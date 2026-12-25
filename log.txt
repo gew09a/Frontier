@@ -1,90 +1,116 @@
-   73:54 47% life 58% to spend, at -2922,-666: elderwood:bobbin18 2 m 100%, elderwood:bobbin18 2 m 100%, elderwood:swaddler18 15 m 17%
-   73:56 37% life 30% to spend, at -2922,-666: elderwood:bobbin18 2 m 88%, elderwood:bobbin18 2 m 83%
-   73:58 18% life 37% to spend, at -2922,-666: elderwood:bobbin18 2 m 88%, elderwood:bobbin18 2 m 83%
-   74:00 8% life 27% to spend, at -2922,-666: elderwood:bobbin18 2 m 88%, elderwood:bobbin18 2 m 29%
-        began at 100%, 15 s, most at once 3, potions 0: Swaddler 18 after 0 s dead, Bobbin 18 after 0 s 29%, Bobbin 18 after 0 s 88%
-74:00  fell at -2922, -666, beside elderwood:bobbin 18, elderwood:bobbin 18
-74:00  L16  event   died
-74:17  off the horse at -3118, -571, 40 m from a road, 100%, by elderwood:moss_bear 17 from 12 m
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3167,1441 -3162,1440 -3151,1440 -3151,1440 -3163,1440 -3172,1440 -3179,1440 -3185,1440 -3192,1441 -3199,1441 -3206,1442 -3212,1442 -3218,1443 -3225,1444 -3232,1446 -3239,1447 -3240,1447 -3190,1437 -3137,1437 -3114,1396 -3109,1343 -3098,1292 -3083,12
 
-mage: level 16 after 75 min, 12 deaths, 122 kills, 15 quests, 27824 coins, 60 rides, off again for a fight 25 times; xp discovery 6050, kill 22338, objective 5303, quest 32475
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 27:27  16 at 50:28
-more than 3 min without news: 9:21-12:30 after died; 14:40-19:56 after Bronze Band (common finger 16); 24:14-27:27 after died; 59:01-64:32 after For My Lamps; 65:52-69:15 after Stitcher
-time: walk 41%, fight 24%, read 13%, rest 11%, work 5%, idle 5%, dead 2%; words 9% of it all, the rest of the reading is buttons and lessons (offers 5.2%, rewards 3.3%, buttons 2.6%, lessons 0.7%, scenes 0.4%, clothes 0.4%, shops 0.4%); walking with nobody and nothing near 216 s
-min  walk fight read rest work  alone  where | new
-  0    22   14    0    0   24     2  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; foe Tollman; foe Toll Archer; place The Long Hedges; foe Down Wolf
-  1    30    0    0    0   29     0  Third Milestone, The Long Hedges, The Nine Aunts | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); place The Nine Aunts
-  2    60    0    0    0    0     0  The Nine Aunts, The Windfalls, Thornglade | foe Harpy Scold; foe Tor Ram; foe Stone Harpy; place The Windfalls; foe Mast Boar; foe Fern Wolf; foe Walking Windfall; foe Old Stagger; place Thornglade
-  3    42    0   11    0    4    27  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
-  4    16    0   41    0    0    11  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In; person Hedge Gate Board; quest Pigs at the Roots
-  5    28    0   24    0    3     5  Thornglade, The Windfalls | person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke; event Kindly Tick One; event Kindly Tick One: He has ticked it for you. (good)
-  6    30   16    0    4    9     0  The Windfalls | 
-  7     4   28    0   23    3     0  The Windfalls | 
-  8    11   29    0    0    1     0  The Windfalls | event died; event died
-  9     9   26    0   14    1     0  The Windfalls | event died
- 10    41    6    0    0    9     1  The Windfalls | 
- 11    33   19    0    0    6     0  The Windfalls | 
- 12    24    0   30    0    0     6  The Windfalls, Thornglade | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide
- 13    36    8    0   16    1     7  Thornglade, The Ringed Acre | event Much Better, Thank You; foe Bark Stripper; foe Ringer; place The Ringed Acre; foe Deathwatch Beetle; event Much Better, Thank You: He is holding his thumb up to the light. (good)
- 14    22   20    2   15    1     0  The Ringed Acre | gear Bronze Band (common finger 16)
- 15    23   19    0   17    1     0  The Ringed Acre | 
- 16    29   19    0   11    1     0  The Ringed Acre | 
- 17    31    7    0    9   12     0  The Ringed Acre | 
- 18    34    9    0    9    6     0  The Ringed Acre | 
- 19    19    9   15   17    1    13  The Ringed Acre, Thornglade | done One Hand Wide; gear Fustian Wraps of the Bell Rope (uncommon wrists 15); gear Fustian Wraps of the Bell Rope (uncommon wrists 15)
- 20    26    0   30    0    0    11  Thornglade | quest But You'd Have More Bark; done The One With the Nail In; gear Fustian Trousers of the West Wind (uncommon legs 14); gear Fustian Trousers of the West Wind (uncommon legs 14); quest Like a Man Going to Bed
- 21    35    0   14    0    8     6  Thornglade, The Windfalls | quest Road, Clearing Of; quest Rings
- 22     6   48    0    0    3     0  The Windfalls | 
- 23    11   39    0    0    0     0  The Windfalls | event died
- 24    20   17    9    0    0     7  The Windfalls, Thornglade, The Ringed Acre | event died
- 25    21   15    0   16    7     0  The Ringed Acre | 
- 26    24    9    0   15    9     0  The Ringed Acre | 
- 27    42    0   15    0    0    14  The Ringed Acre, Thornglade | level level 15; quest Which Side Is In; event In Arrears
- 28    38    5   16    0    1     0  Five Nights | event In Arrears: It has written that down. (good); foe Moss Bear; foe Small Change; person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight; done Look at the Smoke
- 29    11    6   37    0    1     0  Five Nights, The Burning Ground | quest The Stool With One Leg; quest Not Ours, the Ones Moving; quest Eighty to the Minute; quest It Screams; place The Burning Ground
- 30    19   21    0   20    1     0  The Burning Ground | 
- 31    13   20    0   24    2     0  The Burning Ground | 
- 32     5   24    0   28    1     0  The Burning Ground | foe Handprint Pike; foe Ash Levy
- 33    11   19    0   10    3     0  The Burning Ground | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: It has gone quiet. Sit down for a moment; event The Stool With One Leg: Wave 2 of 3
- 34    10   10   20    2    0     0  The Burning Ground, Five Nights | event The Stool With One Leg: Wave 3 of 3; event died; done Eighty to the Minute
- 35    13   18    0   25    2     0  The Burning Ground | 
- 36     7   24    0    2    1     0  The Burning Ground, Five Nights | event died
- 37    33   22    0    0    2     0  The Burning Ground | event Not at Home; event Not at Home: He is writing "moved" on it. (good); foe Ash Hound; foe Fire-Pot Boy; foe Host Crossbow; foe Stoker; foe Camp Sergeant; foe Sapper; person Garrick Osier; event died
- 38    37   19    0    0    0     0  Five Nights, The Burning Ground | person Wendel Eastman
- 39    12   19   15    0    0     0  Five Nights, The Windfalls | event died; event stump_camp falls after 2:16; done It Screams
- 40    14   26    4   11    1     4  The Windfalls, Thornglade | gear Matins Mantle (rare shoulders 17)
- 41    45    0   13    0    0    23  Thornglade, The Ringed Acre | done Like a Man Going to Bed; gear Coalwalker's Drape (rare back 16); gear Coalwalker's Drape (rare back 16); event Much Better, Thank You: He is holding his thumb up to the light. (good)
- 42     9   37    3    8    1     0  The Ringed Acre | foe Rafe Coyle; gear Weatherbeaten Cowl (rare head 18); gear Worsted Wraps of the West Wind (uncommon wrists 18)
- 43    41    0   15    0    0     6  The Ringed Acre, Thornglade, Five Nights | done But You'd Have More Bark; gear Cutpurse's Athame (rare mainhand 17); gear Cutpurse's Athame (rare mainhand 17)
- 44    19   18    0   15    3     0  Five Nights, The Burning Ground | 
- 45     9   21    0    0    1     1  The Burning Ground, Five Nights | event died
- 46    49   10    0    0    1     0   | foe Crowned Stag; event Mind the Step; foe Lamp Moth; event Mind the Step: She has leant it against a tree. It is not one that she knows. (good)
- 47    60    0    0    0    0     0   | foe Twice-Fired; foe Toll Captain; foe Rain Toad
- 48    38    0   20    0    0     3  Rootholm | person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; 
- 49    12    0   44    0    0     0  Rootholm | person Quennel Ashby-Low; quest The Second Candle; skill Hush 3; skill Ember Brand 2; skill Meteor 3; skill Clear Mind 1; skill Firebolt 4
- 50    21    0   34    0    0     0  Rootholm | level level 16; done A Twig, Bent Double; gear Copper Pendant of the Whetstone (uncommon neck 15); gear Copper Pendant of the Whetstone (uncommon neck 15); person Garn of the Hollow Beech; person Tansy of the Split Ash; quest Somebody Drinks the Lamps;
- 51     5    0   49    0    0     0  Rootholm | skill Arcane Blast 4; quest Within Talking Distance; quest One of Everything; quest Till Your Eyes Water; quest Eleven Stools
- 52    36    8   12    0    0     9  Rootholm, The Leaffall | quest Being From Away; place The Leaffall; event About a Beech
- 53     8   35    2   15    1     0  The Leaffall | gear Smoky Orb (common offhand 16); event About a Beech: He has crossed out the beech. (good)
- 54     8   31    0   18    2     0  The Leaffall | 
- 55    31    0   22    0    3     3  The Leaffall | person Ines of the Wet Alder; quest Brown; quest I Saw Ground
- 56    37    8    0    0   15     0  The Leaffall | event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
- 57    34    7   12    0    3     0  The Leaffall | foe Spoons; done Brown; gear Bronze Ember Core of the Whetstone (uncommon trinket 17); gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
- 58    37    0   22    0    0    21  Rootholm | done Somebody Drinks the Lamps
- 59    30   26    1    0    1     8  Rootholm, The Leaffall | quest For My Lamps
- 60    10   38    0   12    1     0  The Leaffall | 
- 61     6   35    0   16    2     0  The Leaffall | 
- 62    12   20    0   25    1     8  The Leaffall | 
- 63    53    0    6    0    0    20  The Leaffall, Rootholm | 
- 64    46    0   14    0    0     0   | person Garrick Lock; person Cade of the Hollow Beech; done Eleven Stools
- 65    18   13    9   17    2     0  The Silk Water | quest Nobody Signs Them Out; foe Swaddler; foe Bobbin; place The Silk Water; foe Stitcher
- 66    22   31    0    0    7     0  The Silk Water | 
- 67    14   28    0    9    8     0  The Silk Water | 
- 68    11   13    0   25    9     0  The Silk Water | 
- 69    30    7   20    0    1     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out; quest Lift a Corner
- 70    29   24    0    3    4     0  The Silk Water | 
- 71    23   13    0   14   10     0  The Silk Water | 
- 72    19   19    0   12    1     0  The Silk Water | event died
- 73    35   14    0    0    8     0  The Silk Water | 
- 74    26   13    0   13    1     0  The Silk Water | event died
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 5126ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1348ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 1991ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 822ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 196ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 15468ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 11710ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 3647ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 9ms
+ ✓ packages/server/test/land.test.ts (12 tests) 8589ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1049ms
+     ✓ is the same land every time 423ms
+     ✓ holds its water: no lake or river stands above the land beside it 961ms
+     ✓ has roads one can walk from end to end 666ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2427ms
+     ✓ has no pit one falls into and never leaves 2474ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 22726ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7153ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5989ms
+     ✓ a rush at the target lands where the server says (0 ms) 3941ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3305ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4610ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5012ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7012ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5810ms
+     ✓ a rush at the target lands where the server says (140 ms) 3569ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3061ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4008ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5662ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 17ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 53532ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 10461ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 737ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1792ms
+     ✓ is complete, reachable, readable and fair 1572ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 557ms
+     ✓ is complete, reachable, readable and fair 1284ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1266ms
+     ✓ is complete, reachable, readable and fair 1115ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 712ms
+     ✓ is complete, reachable, readable and fair 1012ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2021ms
+     ✓ is complete, reachable, readable and fair 1697ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1871ms
+     ✓ is complete, reachable, readable and fair 1320ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2236ms
+     ✓ is complete, reachable, readable and fair 1574ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1840ms
+     ✓ is complete, reachable, readable and fair 1507ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1184ms
+     ✓ is complete, reachable, readable and fair 1149ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1784ms
+     ✓ is complete, reachable, readable and fair 1404ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 728ms
+     ✓ is complete, reachable, readable and fair 1030ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 811ms
+     ✓ is complete, reachable, readable and fair 954ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1500ms
+     ✓ is complete, reachable, readable and fair 1301ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1349ms
+     ✓ is complete, reachable, readable and fair 1021ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 734ms
+     ✓ is complete, reachable, readable and fair 916ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1190ms
+     ✓ is complete, reachable, readable and fair 1238ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 51ms
+ ✓ packages/client/test/crop.test.ts (3 tests) 629ms
+   ✓ what is planted round the player (3)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 619ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2129ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2065ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 318ms
+ ✓ packages/client/test/ways.test.ts (2 tests) 23ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 10ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 15ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 38ms
+
+ Test Files  16 passed (16)
+      Tests  315 passed (315)
+   Start at  14:15:34
+   Duration  118.58s (tests 93%, import 4%, transform 3%)
+
