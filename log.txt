@@ -1,14 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 14944ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 11106ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 3747ms
+ ✓ packages/server/test/settlementLayouts.test.ts (5 tests) 53979ms
+   ✓ settlements on the real land (5)
+     ✓ there are some forty places the land suggests, and every one has room for a town 8183ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 39088ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 4060ms
+     ✓ is worked out in pieces that no tick feels 958ms
+     ✓ is the same every time, on both sides 1072ms
 
  Test Files  1 passed (1)
-      Tests  15 passed (15)
-   Start at  19:26:56
-   Duration  17.77s (tests 84%, transform 13%, import 3%)
+      Tests  5 passed (5)
+   Start at  19:26:20
+   Duration  57.09s (tests 95%, transform 4%, import 1%)
 
