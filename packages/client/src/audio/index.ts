@@ -1,5 +1,6 @@
 import type { CreateModule, GameModule } from '../contracts.ts';
 import { useDirector } from '../render/vfx/director.ts';
+import { sunkNow } from '../render/env/sunk.ts';
 import { createCombatAudio } from './combat.ts';
 import { createDoingSounds } from './doings.ts';
 import { createGraph, type Graph } from './graph.ts';
@@ -43,6 +44,8 @@ export const createAudio: CreateModule = (ctx) => {
       const { settings, state } = ctx, me = state.me;
       graph.setLevels(settings.master, settings.sfx);
       if (me) mix.listen(me.x, me.y + 1, me.z, ctx.camera);
+      // The ears are where the lens is.
+      graph.muffle(sunkNow.on ? 1 : 0);
       director.update(nowMs);
       combat.update();
       world.update(dt);

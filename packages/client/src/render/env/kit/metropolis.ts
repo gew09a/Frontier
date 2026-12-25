@@ -116,6 +116,8 @@ export function metroHouse(v: number, d: Detail): Prop {
 const GILD: Readonly<Record<string, string>> = {
   '#877e6d': WHITE, '#655e51': WHITE_SHADE, '#80786a': WHITE, '#615a4e': WHITE_SHADE, '#857c6b': WHITE, '#645c50': WHITE_SHADE, [PLASTER]: '#c4bb9f', '#33474b': ROOF, '#533235': '#5a3236',
   [PAL.stone]: WHITE, [PAL.stoneShade]: WHITE_SHADE, [PAL.brassDark]: GOLD, [PAL.brass]: GOLD, [PAL.teal]: ROOF,
+  // The great landmarks (town/landmarks.ts): their walls white, their crenellations gold.
+  '#8a8272': WHITE, '#6c6558': WHITE_SHADE, '#8b8475': GOLD, '#776f61': '#8f7030', '#3e4146': ROOF, '#3c4a48': ROOF, '#978c74': '#c4bb9f', '#8d826b': '#bdb497', '#4c443d': ROOF,
 };
 export const gild = (prop: Prop): Prop => prop.map(({ poly, paint }) => {
   const { c } = paint;

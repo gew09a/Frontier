@@ -17,6 +17,7 @@ import { NEAR_M, OFF_ROAD_M, WIDE_M, askedFor, baseOf, weakest } from './entry.t
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import { fromTowns, furtherBack, standOff, standOffTown, toRoad } from './quiet.ts';
 import type { Door } from './hubs.ts';
+import { oneOf } from './alone.ts';
 import { grazes, openIn } from './open.ts';
 import { farthest, reachIn } from './outline.ts';
 import { WOODS, treeOf } from './woods.ts';
@@ -239,9 +240,11 @@ function fell(gx: number, gz: number): Standing | null {
   if (!who) return null;
   const level = Math.min(cap, levelAt(plan, area, p.x, p.z, luck(gx, gz, 5), who.levels));
   // Nobody is met before their time: a kind that begins at level nine is never eight.
-  // Whoever only wants to pass is chased by those who live off others, and by packs of them: hardly by a ram, and by every second loner.
-  const mild = way < OFF_ROAD_M || track < LANE_CALM_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
-  return { ...p, mild, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
+  // Whoever only wants to pass is chased by those who live off others: hardly by a ram, and by every second of the rest.
+  const mild = way < OFF_ROAD_M || track < LANE_CALM_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, 0.55));
+  // Those who let people pass stand there as their author wrote them, and none of them minds what happens to a neighbour. Whoever attacks stands alone.
+  const here = mild ? who : { ...who, who: oneOf(who.who, luck(gx, gz, 9)) };
+  return { ...p, mild, who: here, level: Math.max(level, ...here.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 const NAMED_ROOM = 32;
 /** Two groups closer than this would become one fight. */

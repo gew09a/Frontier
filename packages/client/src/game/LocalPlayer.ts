@@ -1,4 +1,4 @@
-import { FLYING, INPUT_DT, type MoveMode } from '@frontier/shared';
+import { DIVING, FLYING, GO_UNDER, INPUT_DT, type MoveMode } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
 import type { Input } from '../input/Input.ts';
 import { climbAngle, createCourse, desiredFacing, moveDirection, turnToward, type FacingInput, type Vec2 } from '../input/steering.ts';
@@ -27,7 +27,7 @@ export interface LocalPlayer {
   /** Heading that is drawn; chases `facing`. */
   readonly visualYaw: number;
   readonly pose: PredictedPose;
-  /** On foot, swimming or flying. */
+  /** On foot, swimming, diving or flying. */
   readonly mode: MoveMode;
   jump(): void;
   /** Turn to a target because we are attacking it. `holdMs` 0 = until release(). */
@@ -74,7 +74,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     current: 0, cameraYaw: 0, mouselook: false, moveX: 0, moveZ: 0, targetYaw: null, engaged: false, inCombat: false, dashing: false,
   };
   let override: (Vec2 & { up: number; fast: boolean }) | null = null;
-  /** In the air: how much of the wish goes up, and whether to hurry. */
+  /** In the air and under water: how much of the wish goes up. In the air: whether to hurry. */
   let up = 0, fast = false;
   let acc = 0;
   let facing = 0;
@@ -100,12 +100,14 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     up = 0; fast = false;
     if (!alive) { dir.x = dir.z = 0; return; }
     if (override) { dir.x = override.x; dir.z = override.z; up = override.up; fast = override.fast; return; }
-    if (!prediction.flying) { moveDirection(input.forward, input.right, course.yaw, dir); return; }
-    // Forward is where the camera looks, up and down included.
+    const { flying, diving, swimming } = prediction;
+    if (!flying && !diving && !swimming) { moveDirection(input.forward, input.right, course.yaw, dir); return; }
+    // Forward is where the camera looks, up and down included. On the surface only a look well down counts, or the key for it: a glance at the water drowns nobody.
     const climb = climbAngle(camera.pitch ?? 0), level = input.forward * Math.cos(climb);
+    if (swimming && input.forward * Math.sin(climb) + (input.rise ?? 0) > -GO_UNDER) { moveDirection(input.forward, input.right, course.yaw, dir); return; }
     moveDirection(level, input.right, course.yaw, dir);
     up = Math.max(-1, Math.min(1, input.forward * Math.sin(climb) + (input.rise ?? 0)));
-    fast = input.fast ?? false;
+    fast = flying && (input.fast ?? false);
     const m = Math.hypot(dir.x, up, dir.z);
     if (m > 1) { dir.x /= m; dir.z /= m; up /= m; }
   };
@@ -129,7 +131,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
   const step = () => {
     const s = prediction.state;
     const grounded = s.grounded, fall = s.vy, flying = s.mode === FLYING;
-    const jump = pressed && !flying;
+    const jump = pressed && !flying && s.mode !== DIVING;
     pressed = false;
     prediction.step(dir.x, dir.z, facing, jump, up, fast);
     const moves = dir.x !== 0 || dir.z !== 0 || up !== 0 || !s.grounded || prediction.dashing;
@@ -139,7 +141,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
   };
 
   return {
-    get moving() { return dir.x !== 0 || dir.z !== 0 || !prediction.state.grounded || prediction.dashing; },
+    get moving() { return dir.x !== 0 || dir.z !== 0 || (up !== 0 && prediction.diving) || !prediction.state.grounded || prediction.dashing; },
     get movingFor() { return movingSeq < 0 ? 0 : (prediction.seq - movingSeq + 1) * INPUT_DT * 1000; },
     get facing() { return facing; },
     get visualYaw() { return visualYaw; },

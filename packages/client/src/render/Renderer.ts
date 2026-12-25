@@ -3,6 +3,7 @@ import type { ClientSettings, EnvironmentView } from '../contracts.ts';
 import { createAdaptive } from './adaptive.ts';
 import { setBlades } from './env/blades.ts';
 import { createFinish, type Finish } from './finish.ts';
+import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms } from './materials/index.ts';
 
 const MAX_DPR = 2;
@@ -33,6 +34,10 @@ export interface GraphicsBackend {
   readonly stats: RenderStats;
   /** No graphics card: a program paints the picture on the processor. */
   readonly software: boolean;
+  /** What it calls itself. */
+  readonly card: string;
+  /** Null where the browser does not say how long the card takes. */
+  readonly clock: GpuClock | null;
   dispose(): void;
 }
 
@@ -49,14 +54,18 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
   let finish: Finish | null | undefined, finished = false;
   const px = new THREE.Vector2();
   gl.info.autoReset = false;
+  const context = gl.getContext() as WebGL2RenderingContext, about = context.getExtension('WEBGL_debug_renderer_info');
+  const card = String(context.getParameter(about ? about.UNMASKED_RENDERER_WEBGL : context.RENDERER)), clock = createGpuClock(context);
   return {
-    canvas,
+    canvas, card, clock,
     render(scene, camera) {
       gl.info.reset();
       if (finished && finish === undefined) {
         try { finish = createFinish(gl); gl.getDrawingBufferSize(px); finish.setSize(px.x, px.y); } catch (err) { finish = null; console.warn('drawing without the finish', err); }
       }
+      clock?.begin();
       if (finished && finish) finish.render(scene, camera); else gl.render(scene, camera);
+      clock?.end();
       stats.drawCalls = gl.info.render.calls;
       stats.triangles = gl.info.render.triangles;
     },
@@ -71,7 +80,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       gl.getDrawingBufferSize(px);
       finish?.setSize(px.x, px.y);
     },
-    get software() { const c = gl.getContext(), info = c.getExtension('WEBGL_debug_renderer_info'); return info !== null && PAINTERS.test(String(c.getParameter(info.UNMASKED_RENDERER_WEBGL))); },
+    software: about !== null && PAINTERS.test(card),
     setShadows(on) { gl.shadowMap.enabled = on; },
     setExposure(v) { gl.toneMappingExposure = v; },
     setFinish(on) { finished = on; },
@@ -118,6 +127,11 @@ export interface Renderer {
   onLost: ((lost: boolean) => void) | null;
   /** No graphics card: a program paints the picture on the processor, a few pictures a second at best. */
   readonly software: boolean;
+  readonly card: string;
+  /** What the machine has been found to bear, and what was asked for. */
+  readonly bears: { quality: RenderQuality; blades: number; shadows: boolean; finish: boolean; detail: 0 | 1 | 2 | 3; wantsShadows: boolean };
+  /** Hear how long the graphics card takes for a picture now and then. */
+  onGpuTime(fn: ((ms: number) => void) | null): void;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
   render(frameMs: number): void;
   dispose(): void;
@@ -139,7 +153,15 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   let env: EnvironmentView | null = null;
   let width = 1, height = 1;
   let ratio = 1;
-  const fit = createAdaptive(backend.software);
+  // What this card bore the last time it begins with this time: nobody wants to see the woods grow denser every evening.
+  const memory = `frontier.fit:${backend.card}`, recall = (): { rich?: boolean } => { try { return JSON.parse(localStorage.getItem(memory) ?? '{}') as { rich?: boolean }; } catch { return {}; } };
+  const fit = createAdaptive(backend.software, recall());
+  let remembered = recall().rich === true;
+  const remember = (): void => { if (fit.rich === remembered) return; remembered = fit.rich; try { localStorage.setItem(memory, JSON.stringify({ rich: remembered })); } catch { /* then not */ } };
+  /** A country that has just been entered loads for so long, and what is built anew is built for so long. */
+  const ARRIVING_MS = 14_000, BUILDING_MS = 4000;
+  let told: ((ms: number) => void) | null = null;
+  if (backend.clock) backend.clock.onTime = (ms) => { fit.gpu(ms); told?.(ms); };
 
   const applySize = () => {
     width = Math.max(1, window.innerWidth);
@@ -164,6 +186,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   const shadowed = (): boolean => opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
   /** What the shaders on the card were built for, and whether new ones are being built. */
   let builtFor: boolean | null = null, building = false;
+  const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' || !fit.shadows ? 0 : quality === 'high' || fit.rich ? 3 : fit.finish ? 2 : 1);
   const mood = (e: EnvironmentView) => {
     const shadows = shadowed();
     backend.setShadows(shadows);
@@ -171,11 +194,13 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     backend.setFinish(opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'));
     // Asked for by name it is all there; found out by itself, as much as the machine bears, and never more than two thirds without the finish.
     setBlades(quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1);
-    e.setDetail?.(quality === 'low' || !fit.shadows ? 0 : quality === 'high' ? 3 : fit.finish ? 2 : 1);
+    e.setDetail?.(detail());
   };
 
   const self: Renderer = {
-    scene, camera, onLost: null, software: backend.software,
+    scene, camera, onLost: null, software: backend.software, card: backend.card,
+    get bears() { return { quality, blades: quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1, shadows: shadowed(), finish: opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'), detail: detail(), wantsShadows: opts.settings.shadows }; },
+    onGpuTime(fn) { told = fn; },
     get lost() { return lost; },
     stats: backend.stats,
     get width() { return width; },
@@ -189,7 +214,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     setEnvironment(next) {
       if (env === next) return;
       if (env) scene.remove(env.object);
-      env = next;
+      env = next; fit.excuse(ARRIVING_MS);
       if (next) scene.add(next.object);
     },
     async prepare(next, extras) {
@@ -217,12 +242,12 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
       if (lost) return;
       // The last picture stays up meanwhile, and the game goes on behind it.
       if (building) return;
-      if (quality === 'auto' && fit.frame(frameMs)) applySize();
+      if (quality === 'auto' && fit.frame(frameMs)) { applySize(); remember(); }
       if (env) {
         if (builtFor !== null && builtFor !== shadowed()) {
           // With or without shadows is another shader for everything there is: all of them at once, and not one by one in the middle of drawing.
           mood(env); builtFor = shadowed(); building = true;
-          const done = (): void => { building = false; };
+          const done = (): void => { building = false; fit.excuse(BUILDING_MS); };
           // A card that lost its memory never says that it is ready.
           window.setTimeout(done, PATIENCE_MS); backend.compile(scene, camera).then(done, done);
           return;

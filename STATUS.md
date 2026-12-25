@@ -145,6 +145,13 @@ Checked on GitHub's machines, on the state itself (39c9ef18): all 2,821 tests gr
 
 Checked on GitHub's machines, on the state itself (ba01184b): all 2825 tests green, in the browser Briarvale and the commands 7 of 7, and Dawnreach's town with the others of its round built one after the other in one page.
 
+**In the open whoever attacks stands alone, in every country; a log of real frame times (M12, round six, eleventh part), 2026-12-25, early afternoon.**
+- **One rule for all sixteen countries** (`docs/alone.md`): in the open whoever attacks stands alone, camps of two come apart (19 m and more), three and more stay together only where nobody is sent alone, and a quest that leads there says "Better with a friend". Scenes send somebody alone one of every wave. No fight number touched. Half an hour at the level at which one comes to a country: the scripted mage dies 1.7 times an hour (10.0 before), the warrior 0.7 (3.8), 8.4 quests an hour instead of 7.5. The Kiln, the holds of the Host and the Abbey are as they were.
+- **Briarvale, last round of the newcomer:** 8 of 10 for the first five minutes, 7.5 after that (5 to 7 this morning). Agnes leaves the board when nobody wants anything from her, the card names what the arrow goes to.
+- **`perf.log`**, only in the development version: once a minute the client tells its own server how smoothly it ran, which graphics card drew, and where. It stays on the computer it was written on.
+
+Checked on GitHub's machines: all 2856 tests green (274eb50a and ad5a6873; one of them, the pace at 120 ms, is red about one time in seven by 4 cm too much and is being looked at), in the browser the first milestone, accounts, the journey, Briarvale and the commands.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).

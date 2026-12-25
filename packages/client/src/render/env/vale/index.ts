@@ -22,6 +22,7 @@ import { createValeFoliage } from './foliage.ts';
 import { DIM, LAMPLIGHT, landSteps, SHARE, SHARES } from './land.ts';
 import { lifeSteps } from './life.ts';
 import { createValeMood, hours } from './mood.ts';
+import { createSunk } from '../sunk.ts';
 import { hillSteps } from './skyline.ts';
 import { bushes } from './undergrowth.ts';
 import { createWater } from './water.ts';
@@ -120,7 +121,8 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   // Leaves are thin: under the trees it is dim, not dark.
   lights.sun.shadow.intensity = 0.7;
   sky.scale.setScalar(3.5);
-  object.add(terrain.object, ways.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, rain.mesh, sky, lights.group);
+  const sunk = createSunk(), over = [sky, air.object, puffs.mesh];
+  object.add(terrain.object, ways.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, rain.mesh, sky, lights.group, sunk.object);
 
   const eye = new THREE.Vector3(), mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
   const weather = createValeMood(sky, lights, mood, water.sky);
@@ -183,12 +185,14 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       weather.update(dt, x, z, w);
       worldUniforms.uWind.value.z *= 1 + 0.5 * w.fall;
       // Down in the mine nothing falls but dust.
-      eye.copy(camera ? camera.position : focus); rain.set(eye, 0.8 + 0.5 * w.fall, below ? 0 : 0.9 * w.fall, 0, 0, 0, hours.night);
+      eye.copy(camera ? camera.position : focus);
+      sunk.update(dt, { eye, water: zone.under?.water(eye.x, eye.z) ?? null, day: 1 - hours.night, mood, sun: lights.sun, hemi: lights.hemi, over, ground: zone.under!, who: focus });
+      rain.set(eye, 0.8 + 0.5 * w.fall, below || sunk.on ? 0 : 0.9 * w.fall, 0, 0, 0, hours.night);
       LAMPLIGHT.value = 0.45 + 0.8 * hours.gold + 4.2 * hours.night;
       air.update(x, z, weather.lamps, mood.fog, hours.night); probe.after?.('light');
     },
     dispose() {
-      viewFocus.on = false; DIM.value = 0; noSoil(); noWeather(); rain.dispose(); fader.done();
+      sunk.dispose(); viewFocus.on = false; DIM.value = 0; noSoil(); noWeather(); rain.dispose(); fader.done();
       worldUniforms.uFogLift.value = 0;
       object.removeFromParent();
       terrain.dispose(); ways.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();

@@ -1,4 +1,4 @@
-import { CLASSES, INTERP_DELAY_MS, RANGE_TOLERANCE, WEAK_BELOW, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
+import { CLASSES, DIVING, INTERP_DELAY_MS, RANGE_TOLERANCE, SWIM_DEPTH, WEAK_BELOW, apart, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import type { Zone } from '../zone.ts';
 import { PLAIN_ATTACKER, type Attacker } from './model.ts';
@@ -22,9 +22,10 @@ export const livingEnemy = (zone: Zone, id: number | null): EnemyEntity | null =
   return e && e.state !== 'dead' ? e : null;
 };
 
-export function distance(a: Entity, b: Entity): number {
-  return Math.hypot(a.move.x - b.move.x, a.move.z - b.move.z);
-}
+/** Over the ground, or straight through the water (shared diving.ts). */
+export const distance = (a: Entity, b: Entity): number => apart(a.move, b.move);
+/** How high the middle of a circle lies that comes from this one or lands on it: only whoever is under water has a height of his own. */
+export const heightOf = (e: Entity): number | undefined => (e.move.mode === DIVING ? e.move.y : undefined);
 /** Range is measured to the target's edge, so big enemies are not harder to reach. */
 export const edgeDistance = (from: Entity, to: Entity): number => distance(from, to) - to.radius;
 
@@ -37,7 +38,8 @@ export function inPlayerRange(p: PlayerEntity, target: Entity, range: number): b
 }
 
 export function canSee(zone: Zone, a: Entity, b: Entity): boolean {
-  return a === b || !lineOfSightBlocked(zone.collision, a.move.x, a.move.z, b.move.x, b.move.z);
+  const deep = a.move.mode === DIVING || b.move.mode === DIVING;
+  return a === b || !lineOfSightBlocked(zone.collision, a.move.x, a.move.z, b.move.x, b.move.z, deep ? a.move.y : undefined, deep ? b.move.y : undefined);
 }
 
 /** Trips longer than this are not made up for, so a terrible (or faked) ping buys no shots around corners. */
@@ -49,7 +51,7 @@ const MAX_TRIP_MS = 300;
  */
 export function hadInSight(zone: Zone, p: PlayerEntity, target: Entity): boolean {
   if (canSee(zone, p, target)) return true;
-  if (target.spd <= 0) return false;
+  if (target.spd <= 0 || p.move.mode === DIVING || target.move.mode === DIVING) return false;
   const { x, z, yaw } = target.move, ran = (target.spd * (Math.min(MAX_TRIP_MS, p.oneWayMs * 2) + INTERP_DELAY_MS)) / 1000;
   return [1, 0.5].some((k) => !lineOfSightBlocked(zone.collision, p.move.x, p.move.z, x - Math.sin(yaw) * ran * k, z - Math.cos(yaw) * ran * k));
 }
@@ -87,10 +89,18 @@ export function against(e: Entity, vs: Readonly<Partial<Record<TargetState, numb
 
 const found: Entity[] = [];
 
-/** Living members of `side` whose body touches the circle, nearest first, at most `max`. */
-export function inCircle(zone: Zone, side: Entity['kind'], x: number, z: number, r: number, max: number): Entity[] {
+/** Under water a circle is a ball, and a body is this tall above and below its middle. */
+const TALL = 0.9;
+/** How far somebody is above or below the middle of a circle. `y`: that of a circle under water; without it, it lies on the ground, or on the water over whoever is down there. */
+export function offLevel(zone: Zone, e: Entity, y: number | undefined): number {
+  if (y === undefined && e.move.mode !== DIVING) return 0;
+  const { collision: c } = zone, at = y ?? ((c.under ?? c).water?.(e.move.x, e.move.z)?.level ?? e.move.y + SWIM_DEPTH) - SWIM_DEPTH;
+  return Math.max(0, Math.abs(e.move.y - at) - TALL);
+}
+/** Living members of `side` whose body touches the circle, nearest first, at most `max`. `y`: how high it lies, under water (`heightOf`). */
+export function inCircle(zone: Zone, side: Entity['kind'], x: number, z: number, r: number, max: number, y?: number): Entity[] {
   // 2 m covers the biggest body radius, which the grid (centres only) does not know about.
-  const hits = zone.grid.query(x, z, r + 2, found).filter((e) => e.kind === side && e.state !== 'dead' && !isAloft(e) && Math.hypot(e.move.x - x, e.move.z - z) <= r + e.radius);
+  const hits = zone.grid.query(x, z, r + 2, found).filter((e) => e.kind === side && e.state !== 'dead' && !isAloft(e) && Math.hypot(e.move.x - x, e.move.z - z, offLevel(zone, e, y)) <= r + e.radius);
   if (hits.length > 1) hits.sort((a, b) => Math.hypot(a.move.x - x, a.move.z - z) - Math.hypot(b.move.x - x, b.move.z - z));
   if (hits.length > max) hits.length = max;
   return hits;

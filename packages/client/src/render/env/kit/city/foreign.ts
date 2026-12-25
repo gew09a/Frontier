@@ -81,11 +81,30 @@ export const mudNarrow = (v: number, d: Detail): Prop => {
 export const mudByre = (v: number, d: Detail): Prop => mudHouse({ tone: (v % 3) as 0, boxes: [{ z: -1, w: 6.2, d: 2, h: 2.5 }], doorX: v % 2 ? 1.6 : -1.6, doorW: 1.4, holes: [], porch: { w: 6.1, d: 1.8, h: 2.15 } }, d);
 /** Corn keeps in the cool, under three domes with a hole in each. 14 by 7.4. */
 export const mudBarn = (_v: number, d: Detail): Prop => mudHouse({ tone: 1, boxes: [{ w: 13.8, d: 7.2, h: 4.7 }], doorW: 2.9, holes: [[-5.4, 3.5], [-3.2, 3.5], [3.2, 3.5], [5.4, 3.5]], domes: [[-4.5, 0, 4.9, 2.15], [0, 0, 4.9, 2.4], [4.5, 0, 4.9, 2.15]] }, d);
+/** What it stands on, and in their shade the scales. */
+const mudPiers = (d: Detail): Prop => [
+  part(join(...[-3.85, -1.3, 1.3, 3.85].flatMap((x) => [-1, 1].map((s) => xf(loft([{ y: -0.4, r: 0.42 }, { y: 0.2, r: 0.36 }, { y: 2.2, r: 0.31 }, { y: 2.75, r: 0.46 }, { y: 3.05, r: 0.72 }], { n: d ? 6 : 12 }), { p: [x, 0, s * 2.35] }))), ...[-1, 1].map((s) => xf(block(0.5, 0.75, 4.6, { y0: 0 }), { p: [s * 3.85, 0, 0] }))), mud(MUD[2], 3)), ...(d ? [] : scales()),
+];
 /** The hall on the market: a cool room over an arcade, and in its shade whoever has something to weigh. 8.4 by 5.6. */
 export const mudTolbooth = (_v: number, d: Detail): Prop => [
   ...mudHouse({ tone: 2, aloft: true, boxes: [{ w: 8.6, d: 5.8, h: 6.2, y: 3 }], holes: [[-3.1, 4.7], [-1.1, 4.7], [1.1, 4.7], [3.1, 4.7]], domes: [[0, 0, 6.5, 2.2]], sails: [[2.2, 3.1, 2.9, 3.4, 1.7, SAIL[0]!]] }, d),
-  part(join(...[-3.85, -1.3, 1.3, 3.85].flatMap((x) => [-1, 1].map((s) => xf(loft([{ y: -0.4, r: 0.42 }, { y: 0.2, r: 0.36 }, { y: 2.2, r: 0.31 }, { y: 2.75, r: 0.46 }, { y: 3.05, r: 0.72 }], { n: d ? 6 : 12 }), { p: [x, 0, s * 2.35] }))), ...[-1, 1].map((s) => xf(block(0.5, 0.75, 4.6, { y0: 0 }), { p: [s * 3.85, 0, 0] }))), mud(MUD[2], 3)), ...(d ? [] : scales()),
+  ...mudPiers(d),
 ];
+/** The same with a tower on its roof, from which somebody calls the hours: it is the first thing one sees of the place. */
+export const mudTownHall = (_v: number, d: Detail): Prop => [
+  ...mudHouse({ tone: 2, aloft: true, boxes: [{ w: 8.6, d: 5.8, h: 6.2, y: 3 }, { w: 3.4, d: 3.4, h: 15.4, y: 6 }, { w: 2.5, d: 2.5, h: 19.2, y: 15.2 }], holes: [[-3.1, 4.7], [-1.1, 4.7], [1.1, 4.7], [3.1, 4.7], [0, 9], [0, 13], [0, 17.3]], domes: [[0, 0, 19.6, 1.4], [-3.4, -1.9, 6.4, 0.8], [3.4, -1.9, 6.4, 0.8]], sails: [[2.2, 3.1, 2.9, 3.4, 1.7, SAIL[0]!]] }, d),
+  ...mudPiers(d),
+];
+/** Where everybody goes in the evening when it cools: one great dome and two towers, and between them the door. 10.8 by 19.4. */
+export const mudMinster = (_v: number, d: Detail): Prop => [
+  ...mudHouse({ tone: 2, boxes: [{ z: -2.3, w: 10.4, d: 14.6, h: 6.8 }, { z: -2.6, w: 8.6, d: 9.4, h: 9.6, y: 6.5 }, { x: -3.75, z: 7.4, w: 3, d: 3, h: 22.6 }, { x: 3.75, z: 7.4, w: 3, d: 3, h: 22.6 }], doorW: 2.4, holes: [[-3.75, 9], [-3.75, 15], [3.75, 9], [3.75, 15], [-3.75, 20], [3.75, 20], [-1.6, 8.4], [1.6, 8.4]], domes: [[0, -2.6, 10, 4.2], [-3.75, 7.4, 23, 1.5], [3.75, 7.4, 23, 1.5]] }, d),
+  part(join(xf(block(4.7, 2.2, 2.4, { y0: 5 }), { p: [0, 0, 7.2] }), ...[-1, 1].flatMap((s) => [xf(block(0.9, 1.1, 2.4, { y0: 4 }), { p: [s * 1.85, 0, 7.2] })])), mud(MUD[2], 0.1)),
+];
+/** Five storeys, each a step back from the one below, and on every step somebody's garden. 4.8 by 8.6. */
+export const mudMerchant = (v: number, d: Detail): Prop => {
+  const right = v % 2 ? 1 : -1, up = v % 4 === 0 || v % 4 === 3 ? 1 : 0;
+  return mudHouse({ tone: (v % 3) as 0, boxes: [{ w: 4.8, d: 8.6, h: 3.6 }, { z: -0.35, w: 4.6, d: 7.7, h: 7, y: 3.4 }, { z: -0.8, w: 4.3, d: 6.6, h: 10.2, y: 6.8 }, { x: right * 0.1, z: -1.4, w: 3.9, d: 5.2, h: 13.2, y: 10 }, ...(up ? [{ x: right * 0.3, z: -2, w: 3, d: 3.6, h: 16, y: 13 }] : [])], doorX: right * 1.45, doorW: 1.1, holes: [[-right * 0.9, 1.9], [-1.3, 5.5], [0, 5.5], [1.3, 5.5], [-1.1, 8.8], [1.1, 8.8], [0, 11.9]], domes: up ? [[right * 0.3, -2, 16.4, 1.1]] : [[right * 0.1, -1.4, 13.6, 1.6]], sails: [[-right * 0.75, 2.9, 4.35, 2.3, 1.5, SAIL[v % 3]!], [0, 5.3, 3.4, 3.8, 1.3, SAIL[(v + 1) % 3]!]] }, d);
+};
 export const mudInn = (_v: number, d: Detail): Prop => mudHouse({ tone: 0, boxes: [{ z: -0.7, w: 12.4, d: 7.2, h: 3.7 }, { x: -2.8, z: -1.2, w: 6.4, d: 5.6, h: 6.9, y: 3.5 }], doorW: 1.8, holes: [[-4.6, 1.9], [-2.6, 1.9], [2.6, 1.9], [4.6, 1.9], [-4.8, 5.4], [-2.8, 5.4], [-0.9, 5.4]], porch: { w: 11.6, d: 1.4, h: 3.0 }, sails: [[3.4, 5.2, -2.6, 4.8, 3.4, SAIL[1]!]] }, d);
 export const mudStore = (_v: number, d: Detail): Prop => mudHouse({ tone: 1, boxes: [{ w: 6.8, d: 5.6, h: 4.4 }], doorW: 2.2, holes: [[-2.4, 3.3], [2.4, 3.3]], domes: [[-1.7, -0.3, 4.6, 1.4], [1.7, -0.3, 4.6, 1.4]] }, d);
 export const mudSmithy = (_v: number, d: Detail): Prop => [...mudHouse({ tone: 1, boxes: [{ z: -1.2, w: 6.8, d: 3, h: 3.6 }, { x: 2.2, z: -1.4, w: 1.5, d: 1.5, h: 6.8, y: 3.4, bare: true }], holes: [[-2.2, 2.0]], doorX: -0.6, porch: { w: 6.6, d: 2.3, h: 2.8 } }, d), part(xf(block(1.5, 1.0, 1.1, { y0: 0, bev: 0.06 }), { p: [1.9, 0, 1.2] }), mud(MUD_DARK, 1)), part(xf(block(1.1, 0.28, 0.7), { p: [1.9, 1.1, 1.2] }), { c: PAL.ember, glow: 1, v: 0.1 })];

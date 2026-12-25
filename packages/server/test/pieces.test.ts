@@ -140,6 +140,14 @@ describe('the stampede at Goldmeadow', () => {
     a.run(150_000);
     expect(scenes(s).at(-1)?.end ?? null).not.toBe('good');
   });
+
+  it('lets Agnes go home when nobody wants anything from her, and is off the board then', () => {
+    const { a, s } = yard(20, -20); setTale(s.p, 'tale:boars', 'done'); a.run(3000);
+    const run = runningPieces(a.zone)[0]!, sow = () => castOf(a.zone, run).find((e) => run.part.get(e.id) === 'agnes');
+    a.run(60_000, () => !!sow() && !sow()!.march); const from = { ...sow()!.move }, stood = a.now; let gone = 0;
+    a.run(60_000, () => { const e = sow(); if (e) gone = Math.hypot(e.move.x - from.x, e.move.z - from.z); return runningPieces(a.zone).length === 0; });
+    expect(a.now - stood).toBeLessThan(34_000); expect(gone, 'nobody vanishes before one\'s eyes').toBeGreaterThan(35);
+  });
 });
 
 /** Whoever would like to see one, now. */

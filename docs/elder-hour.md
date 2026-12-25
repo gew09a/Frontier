@@ -109,4 +109,4 @@ They stand where the scripted player really passed. The postman stood at the mil
 - **The camps of the Host.** Of the 38 deaths of these eighteen runs 19 happened on the way to Stump Camp or in it. It is a place for two or three, and says so.
 - **It goes fast:** a level takes 20 to 28 minutes. That is meant to stay.
 - He reads 12 to 14 % of the time, a little more than wanted, because he gets twice as many quests done.
-- The straight line from the Ringed Acre to Rootholm goes through the Listening Stones and past Rootpit, where everything is 17. The road goes round by Five Nights; the arrow does not know that.
+- ~~The straight line from the Ringed Acre to Rootholm goes through the Listening Stones and past Rootpit, where everything is 17.~~ The arrow goes round them now, as it goes round everything that is two levels above somebody (docs/content.md, "What the player sees of it").

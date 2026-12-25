@@ -23,7 +23,7 @@ export interface ClientEntity {
   /** Rendered horizontal speed (m/s) and velocity direction, for locomotion. */
   speed: number; vx: number; vz: number;
   grounded: boolean;
-  /** On foot, swimming or flying. Left out: on foot. */
+  /** On foot, swimming, diving or flying. Left out: on foot. */
   readonly mode?: MoveMode;
   /** Body of what it rides, or null. */
   readonly mount?: string | null;
@@ -223,6 +223,10 @@ export type ClientEvent =
   | { e: 'local:work'; id: number }
   /** A wing has come down once. `def` names the flyer, mount or not; `size` is its height in metres. */
   | { e: 'local:wingbeat'; id: number; def: string; size: number; x: number; y: number; z: number }
+  /** Somebody has made a stroke, on the water or below it. */
+  | { e: 'local:stroke'; id: number; x: number; y: number; z: number; under: boolean }
+  /** Into deep water with a splash, under, up again, or a breath let go down there. */
+  | { e: 'local:water'; id: number; what: 'plunge' | 'stroke' | 'under' | 'up' | 'breath'; x: number; y: number; z: number }
   | { e: 'local:jump' }
   | { e: 'local:land'; speed: number }
   | { e: 'local:zone'; zone: ZoneId }
@@ -323,7 +327,7 @@ export interface CharacterView {
   /** Players: change clothes. What is worn stays on until the new things are ready. `now`: no waiting. */
   setGear?(gear: Readonly<Partial<Record<string, string>>> | null, now?: boolean): void;
   /** Called every frame by the renderer. speed m/s; moveAngle = movement direction relative to facing (radians). */
-  update(dt: number, motion: { speed: number; moveAngle: number; grounded: boolean; vy: number; /** On its wings, for bodies that have some: beats, banks and glides by itself. */ flying?: boolean }): void;
+  update(dt: number, motion: { speed: number; moveAngle: number; grounded: boolean; vy: number; /** On its wings, for bodies that have some: beats, banks and glides by itself. */ flying?: boolean; /** 1 on the surface of deep water, 2 below it. */ swim?: number }): void;
   getAnchor(name: AnchorName, out: THREE.Vector3): THREE.Vector3;
   dispose(): void;
 }

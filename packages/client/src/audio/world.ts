@@ -54,6 +54,15 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       const own = ev.id === state.me?.id, size = Math.min(3, Math.max(0.6, ev.size / 2));
       mix.play(name, { at: own ? null : spot, gain: own ? 0.55 : Math.min(1.5, 0.6 + 0.4 * size), rate: size ** -0.35 });
     }),
+    bus.on('local:stroke', (ev) => {
+      const own = ev.id === state.me?.id; spot.x = ev.x; spot.y = ev.y + 1; spot.z = ev.z;
+      mix.play(ev.under ? 'stroke_under' : 'stroke_top', { at: own ? null : spot, gain: own ? 0.8 : 0.6 });
+    }),
+    bus.on('local:water', (ev) => {
+      const own = ev.id === state.me?.id; spot.x = ev.x; spot.y = ev.y; spot.z = ev.z;
+      const name: SoundName = ev.what === 'plunge' ? 'plunge' : ev.what === 'under' ? 'splash_leap' : ev.what === 'up' ? 'surfacing' : ev.what === 'breath' ? 'exhale' : 'stroke_top';
+      mix.play(name, { at: own ? null : spot, gain: (own ? 1 : 0.75) * (ev.what === 'under' ? 0.7 : 1) });
+    }),
     bus.on('local:jump', () => { mix.play('jump'); }),
     bus.on('local:land', (ev) => { mix.play('land', { gain: Math.min(1.2, 0.35 + ev.speed / 12) }); }),
     bus.on('respawn', (ev) => { if (ev.id === state.me?.id) mix.play('respawn'); }),
