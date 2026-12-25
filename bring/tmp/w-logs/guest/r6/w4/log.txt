@@ -1,0 +1,295 @@
+   7 the server is up
+  31 in the world
+  53 # 001-00.00-level-6.jpg L6 100% at 0,8.1,131 larkwell near 54 | 
+  53      quests: A Man With a Table See Sergeant Hobb 25 m
+  53      news: Larkwell Safe ground A walled town holding out. Trainers, merchants, an inn, and fresh graves by the gate.
+  61 # 002-00.00-area-larkwell.jpg L6 100% at 0,8.1,131 larkwell near 52 | 
+  61      quests: A Man With a Table See Sergeant Hobb 25 m
+  61      news: Larkwell Safe ground
+  70 # 003-00.00-new-work.jpg L6 100% at 0,8.1,131 larkwell near 51 | to Sergeant Hobb
+  70      quests: A Man With a Table See Sergeant Hobb 25 m
+  70      prompt: F Pat Turnip
+  70      news: Larkwell Safe ground
+  85 # 004-00.03-talk.jpg L6 100% at 3,8.1,111 larkwell near 56 | to Sergeant Hobb
+  85      quests: A Man With a Table See Sergeant Hobb You are here
+  85      news: Larkwell Safe ground
+  85      window: Sergeant Hobb Town Watch The board behind me fills up faster than I can find people to send. 1 A Man With a Table 2 Carts Stop Here
+  92 # 005-00.03-talk.jpg L6 100% at 3,8.1,111 larkwell near 57 | to Sergeant Hobb
+  92      quests: A Man With a Table See Sergeant Hobb You are here
+  92      news: Larkwell Safe ground
+  92      window: Sergeant Hobb Town Watch A Man With a Table There's a man by the north road with a table. It's got a cloth on it. Be civil. Ask the man at the table what Larkwell owes The Old North Road, level 6 Tell Hobb what he said Larkwell, safe ground Reward +560 experience 1 33 One of these, when it is done AcceptEnter BackEsc
+  99 # 006-00.03-talk.jpg L6 100% at 3,8.1,111 larkwell near 56 | to Sergeant Hobb
+  99      quests: A Man With a Table See Sergeant Hobb You are here
+  99      news: Larkwell Safe ground
+  99      window: Sergeant Hobb Town Watch Carts Stop Here There's one wagon on the north road the wolves won't go near, and nor will my lads. Go and have a look. Road Wolves slain The Old North Road, level 6 4 What comes after that, one will see then. Reward +670 experience 1 59 One of these, when it is done AcceptEnter BackEsc
+ 107 # 007-00.03-new-work.jpg L6 100% at 3,8.1,111 larkwell near 57 | to Carts Stop Here
+ 107      quests: A Man With a Table 160 m || Carts Stop Here Road Wolves slain 0/4 110 m
+ 107      prompt: F Talk to Sergeant Hobb
+ 107      news: Larkwell Safe ground
+ 124 # 008-00.10-area-crossways.jpg L6 100% at -2,7.6,67 crossways near 12 | to Carts Stop Here
+ 124      quests: A Man With a Table 120 m || Carts Stop Here Road Wolves slain 0/4 60 m
+ 150 # 009-00.27-fight-road_wolf.jpg L6 88% at 9,7.8,12 crossways near 7 | fighting Road Wolf 111/272, my life 88%
+ 150      quests: A Man With a Table 65 m || Carts Stop Here Road Wolves slain 0/4 Right here
+ 150      news: The Old North Road Level 6
+ 183 # 010-00.50-fight-road_wolf.jpg L6 71% at 60,22.4,-19 crossways near 10 | fighting Road Wolf 151/272, my life 75%
+ 183      quests: A Man With a Table 80 m || Carts Stop Here Road Wolves slain 3/4 Right here
+ 183      news: The Old North Road Level 6
+ 202 # 011-01.00-talk.jpg L6 77% at 9,9.3,-9 crossways near 6 | to Somebody's Dog
+ 202      quests: A Man With a Table 50 m || Carts Stop Here See what is at the wagon Right here
+ 202      prompt: F Talk to Somebody's Dog
+ 202      news: The Old North Road Level 6
+ 202      window: Somebody's Dog On Duty There's a carter in the coat. Nine days, by the look of him. She looks at you, and at the stones by the road.
+ 232 # 012-01.20-on-the-way.jpg L6 90% at -3,9.8,-10 crossways near 10 | fighting Road Wolf 272/272, my life 90%
+ 232      quests: A Man With a Table 40 m || Carts Stop Here Lay stones over the carter. Wave 2 of 2 You are here
+ 232      news: The Old North Road Level 6
+ 250 # 013-01.28-fight-road_wolf.jpg L6 48% at -3,9.8,-10 crossways near 8 | fighting Road Wolf 112/272, my life 48%
+ 250      quests: A Man With a Table 40 m || Carts Stop Here Lay stones over the carter. Wave 2 of 2 You are here
+ 250      prompt: F Loot Road Wolf
+ 250      news: The Old North Road Level 6
+ 270 # 014-01.38-talk.jpg L6 93% at 5,9.0,-9 crossways near 6 | to Somebody's Dog
+ 270      quests: A Man With a Table 45 m || Carts Stop Here Take her home to Larkwell, or leave her on her road Right here
+ 270      news: The Count A drum on the western road
+ 270      window: Somebody's Dog On Duty She looks up the road, and then down the road. All in order. 1 Come on, then. There's a sergeant who could do with you. 2 Leave her your supper. It's her road.
+ 277 # 015-01.39-talk.jpg L6 100% at 5,9.0,-9 crossways near 6 | to Somebody's Dog
+ 277      quests: A Man With a Table 45 m || Carts Stop Here Take her home to Larkwell, or leave her on her road Right here
+ 277      news: The Count A drum on the western road
+ 277      window: Somebody's Dog On Duty She goes round the stones once. Then she looks at you, as if you'd been keeping everybody waiting. 1 I am ready. Lead on Stay close. They stop when you fall behind
+ 308 # 016-01.58-on-the-way.jpg L6 78% at 7,7.8,41 crossways near 7 | fighting Road Wolf 28/272, my life 82%
+ 308      quests: A Man With a Table 95 m || Carts Stop Here Walk her to Larkwell. They have found Somebody's Dog 16 m
+ 308      news: The Old North Road Level 6
+ 341 # 017-02.21-talk.jpg L6 100% at 2,8.1,109 larkwell near 57 | to Sergeant Hobb
+ 341      quests: A Man With a Table 160 m || Carts Stop Here Return to Sergeant Hobb You are here
+ 341      news: Larkwell Safe ground || Carts Stop Here Done. Return to Sergeant Hobb
+ 341      window: Sergeant Hobb Town Watch Carts Stop Here Sit. She's sat. That's better than I get from the lads. Reward +670 experience 1 59 Choose one 1 2 3 On you Crude Maul of the West Wind +1 Power, +6 Health, −3 Critical Hand it in and put it onEnter Hand it in BackEsc
+ 349 # 018-02.21-loot.jpg L6 98% at 2,8.1,109 larkwell near 57 | to Sergeant Hobb
+ 349      quests: A Man With a Table 160 m || Carts Stop Here Return to Sergeant Hobb You are here
+ 349      news: Larkwell Safe ground || Carts Stop Here Done. Return to Sergeant Hobb
+ 349      window: Reward Crude Maul of the West Wind You are wearing this Worn
+ 349      ON TOP OF EACH OTHER: toast.is-gold "Carts Stop Here Done. Retu" x win.win--loot "Reward Crude Maul of the W"
+ 357 # 019-02.21-settings.jpg L6 100% at 2,8.1,109 larkwell near 57 | to Under-Assessor Pym
+ 357      quests: A Man With a Table Ask the man at the table what Larkwell owes 160 m
+ 357      prompt: F Talk to Sergeant Hobb
+ 357      news: Larkwell Safe ground
+ 357      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
+ 357      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "Larkwell Safe ground" x win.win--settings "Settings Sound Volume 80% "; chat "Everything learned up to r" x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Osric 352 352 0 Rage 6" x win.win--settings "Settings Sound Volume 80% "; hb "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9" x win.win--settings "Settings Sound Volume 80% "; xp "+670 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Sergeant Hobb" x win.win--settings "Settings Sound Volume 80% "
+ 366 # 020-02.21-new-work.jpg L6 100% at 1,8.1,109 larkwell near 57 | to Under-Assessor Pym
+ 366      quests: A Man With a Table Ask the man at the table what Larkwell owes 160 m
+ 366      prompt: F Talk to Sergeant Hobb
+ 366      news: Larkwell Safe ground
+ 384 # 021-02.28-on-the-way.jpg L6 100% at -2,7.3,61 crossways near 5 | to Under-Assessor Pym
+ 384      quests: A Man With a Table Ask the man at the table what Larkwell owes 110 m
+ 384      news: The Old North Road Level 6 There was a village here until the spring. Burnt houses on both sides, and wolves that have learned to wait.
+ 410 # 022-02.45-talk.jpg L6 100% at -15,16.2,-47 crossways near 4 | to Under-Assessor Pym
+ 410      quests: A Man With a Table Tell Hobb what he said Right here
+ 410      news: The Count A drum on the western road
+ 410      window: Under-Assessor Pym Accounts, Western Edge Larkwell. One tenth of grain, rendered. One tenth of hands, deferred until spring. Do tell your sergeant. He is one of the hands.
+ 433 # 023-02.58-on-the-way.jpg L6 100% at -2,6.7,32 crossways near 4 | to Sergeant Hobb
+ 433      quests: A Man With a Table Tell Hobb what he said 80 m
+ 455 # 024-03.10-talk.jpg L6 100% at 3,8.1,107 larkwell near 57 | to Sergeant Hobb
+ 455      quests: A Man With a Table Tell Hobb what he said You are here
+ 455      news: Larkwell Safe ground
+ 455      window: Sergeant Hobb Town Watch A Man With a Table Deferred. He said "deferred". Reward +560 experience 1 33 Choose one 1 2 3 On you Scrap Armguards of the Whetstone +1 Power, −5 Health, +1 Critical Hand it in and put it onEnter Hand it in
+ 462 # 025-03.11-talk.jpg L6 101% at 3,8.1,107 larkwell near 56 | to Sergeant Hobb
+ 462      quests: A Man With a Table Tell Hobb what he said You are here
+ 462      news: Larkwell Safe ground
+ 462      window: Sergeant Hobb Town Watch One Short They count themselves every evening, up at the Tithe Post, and nobody eats until it comes out right. Make it come out wrong. Gone missing from the count The Tithe Post, levels 6 to 7 5 Reward +560 experience 1 33 3 AcceptEnter
+ 469 # 026-03.11-new-work.jpg L6 100% at 3,8.1,107 larkwell near 55 | to Borin Ashhand
+ 469      quests: One Short Gone missing from the count 0/5 190 m || Once Round: The Candlepit 11 m
+ 469      prompt: F Talk to Sergeant Hobb
+ 469      news: Larkwell Safe ground
+ 469      CUT OFF: quest__name: Once Round: The Candlepit
+ 476 # 027-03.11-new-work.jpg L6 100% at 3,8.1,107 larkwell near 55 | to One Short
+ 476      quests: One Short Gone missing from the count 0/5 190 m || Once Round: The Candlepit 11 m
+ 476      prompt: F Talk to Sergeant Hobb
+ 476      news: Larkwell Safe ground || One Short Gone missing from the count
+ 476      CUT OFF: quest__name: Once Round: The Candlepit
+ 504 # 028-03.28-on-the-way.jpg L6 100% at -3,9.7,-10 crossways near 5 | to One Short
+ 504      quests: One Short Gone missing from the count 0/5 100 m || Once Round: The Candlepit 120 m
+ 504      news: The Old North Road Level 6
+ 504      CUT OFF: quest__name: Once Round: The Candlepit
+ 524 # 029-03.39-area-tithepost.jpg L6 100% at -42,19.8,-54 tithepost near 14 | to One Short
+ 524      quests: One Short Gone missing from the count 0/5 35 m || Once Round: The Candlepit 170 m
+ 524      news: The Count A drum on the western road
+ 524      CUT OFF: quest__name: Once Round: The Candlepit
+ 541 # 030-03.47-fight-levy_bow.jpg L6 100% at -53,26.7,-85 tithepost near 11 | fighting Host Bowman 127/346, my life 100%
+ 541      quests: One Short Gone missing from the count 0/5 Right here || Once Round: The Candlepit 200 m
+ 541      news: The Count A drum on the western road
+ 541      CUT OFF: quest__name: Once Round: The Candlepit
+ 571 # 031-04.08-fight-road_wolf.jpg L6 50% at -66,29.8,-101 tithepost near 14 | fighting Road Wolf 156/272, my life 50%
+ 571      quests: One Short Gone missing from the count 3/5 30 m || Once Round: The Candlepit 220 m
+ 571      prompt: F Loot Host Levyman
+ 571      news: The Tithe Post Levels 6 to 7 || One Short Gone missing from the count 3/5
+ 571      CUT OFF: quest__name: Once Round: The Candlepit
+ 612 # 032-04.38-on-the-way.jpg L6 30% at -100,23.4,-78 tithepost near 15 | resting
+ 612      quests: One Short Return to Sergeant Hobb 210 m || Once Round: The Candlepit 220 m
+ 612      news: The Tithe Post Levels 6 to 7 || One Short Done. Return to Sergeant Hobb || 11
+ 612      CUT OFF: quest__name: Once Round: The Candlepit
+ 652 # 033-05.08-on-the-way.jpg L6 100% at -2,6.3,49 crossways near 5 | to Sergeant Hobb
+ 652      quests: One Short Return to Sergeant Hobb 60 m || Once Round: The Candlepit 60 m
+ 652      news: The Old North Road Level 6
+ 652      CUT OFF: quest__name: Once Round: The Candlepit
+ 671 # 034-05.17-talk.jpg L6 100% at 3,8.1,107 larkwell near 57 | to Sergeant Hobb
+ 671      quests: One Short Return to Sergeant Hobb You are here || Once Round: The Candlepit 11 m
+ 671      news: Larkwell Safe ground A walled town holding out. Trainers, merchants, an inn, and fresh graves by the gate.
+ 671      window: Sergeant Hobb Town Watch One Short We could hear them from the wall. Till four in the morning. Reward +560 experience 1 33 3 Hand it inEnter
+ 671      CUT OFF: quest__name: Once Round: The Candlepit
+ 680 # 035-05.17-new-work.jpg L6 100% at 3,8.1,107 larkwell near 57 | to Borin Ashhand
+ 680      quests: Once Round: The Candlepit See Borin Ashhand 11 m
+ 680      prompt: F Talk to Sergeant Hobb
+ 680      news: Larkwell Safe ground
+ 693 # 036-05.19-talk.jpg L6 100% at 12,8.1,107 larkwell near 58 | to Borin Ashhand
+ 693      quests: Once Round: The Candlepit See Borin Ashhand You are here
+ 693      news: Larkwell Safe ground || Sergeant Hobb The lads brought chairs.
+ 693      window: Borin Ashhand Weaponsmith Greta says I shout. It's so I can't hear the gate. 1 Once Round: The Candlepit 2 Show me your wares Your odds and ends are worth coin here
+ 701 # 037-05.19-talk.jpg L6 100% at 12,8.1,107 larkwell near 57 | to Borin Ashhand
+ 701      quests: Once Round: The Candlepit See Borin Ashhand You are here
+ 701      news: Larkwell Safe ground
+ 701      window: Borin Ashhand Weaponsmith The book of the bounds, page 6 of 11 Once Round: The Candlepit NO COPPER. NO TIN. When I'm out of door hinges we'll be throwing the doors. Forty men went down the Candlepit for me. Find Foreman Dunn at the Candlepit Candlepit Quarry, levels 6 to 7 Reward +510 experience 1 32 AcceptEnter BackEsc
+ 730 # 038-05.38-on-the-way.jpg L6 100% at -103,8.2,93  near 13 | to Foreman Dunn
+ 730      quests: Once Round: The Candlepit Find Foreman Dunn at the Candlepit 80 m
+ 730      news: Toll Stand still, or walk on
+ 745 # 039-05.44-area-candlepit.jpg L6 100% at -135,12.3,73 candlepit near 13 | to Foreman Dunn
+ 745      quests: Once Round: The Candlepit Find Foreman Dunn at the Candlepit 45 m
+ 745      news: Toll He has let you through. Out of sheer surprise he has paid you.
+ 761 # 040-05.50-talk.jpg L6 100% at -174,16.8,58 candlepit near 6 | to Foreman Dunn
+ 761      quests: Once Round: The Candlepit Find Foreman Dunn at the Candlepit You are here
+ 761      news: Candlepit Quarry Levels 6 to 7
+ 761      window: Foreman Dunn Candlepit Quarry The book of the bounds, page 6 of 11 Once Round: The Candlepit He'll have to shout louder. There's eleven of us. That's stone dust. It won't blot. Reward +510 experience 1 32 I came as askedEnter
+ 767 # 041-05.51-talk.jpg L6 100% at -174,16.8,58 candlepit near 6 | to Foreman Dunn
+ 767      quests: Once Round: The Candlepit Find Foreman Dunn at the Candlepit You are here
+ 767      news: Candlepit Quarry Levels 6 to 7
+ 767      window: Foreman Dunn Candlepit Quarry Good stone down there. Good men in it. 1 Candles in the Dark 2 A Short Fuse
+ 774 # 042-05.51-talk.jpg L6 100% at -174,16.8,58 candlepit near 6 | to Foreman Dunn
+ 774      quests: Candles in the Dark See Foreman Dunn You are here
+ 774      news: Candlepit Quarry Levels 6 to 7 || Once Round: The Candlepit Complete. +510 experience, 1s 32c
+ 774      window: Foreman Dunn Candlepit Quarry Candles in the Dark Burrowkin. Up to your knee, and always one more than you counted. Their candles are tallow. I didn't ask what kind. Burrowkin slain Candlepit Quarry, levels 6 to 7 8 Reward +640 experience 1 64 One of these, when it is done AcceptEnter BackEsc
+ 780 # 043-05.51-talk.jpg L6 100% at -174,16.8,58 candlepit near 6 | to Foreman Dunn
+ 780      quests: Candles in the Dark See Foreman Dunn You are here
+ 780      news: Candlepit Quarry Levels 6 to 7
+ 780      window: Foreman Dunn Candlepit Quarry A Short Fuse They've got our powder. Six kegs, and a hundred candles burning round them. Take my flask and soak the lot. Kegs soaked Candlepit Quarry, levels 6 to 7 6 Reward +640 experience 1 64 One of these, when it is done 3 AcceptEnter BackEsc
+ 786 # 044-05.51-new-work.jpg L6 100% at -174,16.8,58 candlepit near 7 | to Candles in the Dark
+ 786      quests: Candles in the Dark 0/8 40 m || A Short Fuse Kegs soaked 0/6 35 m
+ 786      prompt: F Talk to Foreman Dunn
+ 786      news: Candlepit Quarry Levels 6 to 7 || Candles in the Dark Burrowkin slain
+ 792 # 045-05.51-new-work.jpg L6 100% at -174,16.8,58 candlepit near 7 | at work on Powder Keg
+ 792      quests: Candles in the Dark 0/8 40 m || A Short Fuse Kegs soaked 0/6 35 m
+ 792      prompt: F Talk to Foreman Dunn
+ 792      news: Candlepit Quarry Levels 6 to 7 || A Short Fuse Kegs soaked
+ 814 # 046-06.00-fight-burrowkin.jpg L6 83% at -212,7.6,42 candlepit near 15 | fighting Burrowkin Digger 204/391, my life 83%
+ 814      quests: Candles in the Dark 0/8 Right here || A Short Fuse Kegs soaked 0/6 14 m
+ 814      news: Candlepit Quarry Levels 6 to 7
+ 854 # 047-06.30-on-the-way.jpg L6 86% at -205,7.0,20 candlepit near 7 | at work on Powder Keg
+ 854      quests: Candles in the Dark 2/8 40 m || A Short Fuse Kegs soaked 0/6 15 m
+ 854      news: Candlepit Quarry Levels 6 to 7
+ 890 # 048-06.56-fight-fusetosser.jpg L6 59% at -242,8.7,65 candlepit near 11 | fighting Burrowkin Fusetosser 219/384, my life 59%
+ 890      quests: Candles in the Dark 3/8 Right here || A Short Fuse Kegs soaked 2/6 16 m
+ 890      news: Candlepit Quarry Levels 6 to 7 || Candles in the Dark Burrowkin slain 3/8
+ 931 # 049-07.26-on-the-way.jpg L6 91% at -251,7.0,44 candlepit near 9 | at work on Powder Keg
+ 931      quests: Candles in the Dark 5/8 35 m || A Short Fuse Kegs soaked 2/6 12 m
+ 931      news: Candlepit Quarry Levels 6 to 7
+ 972 # 050-07.56-on-the-way.jpg L6 53% at -240,7.0,15 candlepit near 8 | fighting Tallowick 1031/1724, my life 53%
+ 972      quests: Candles in the Dark 5/8 45 m || A Short Fuse Kegs soaked 4/6 10 m
+ 972      news: Candlepit Quarry Levels 6 to 7 || Not enough Rage
+ 972      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Not enough Rage"
+ 981      HELPED: nearly dead, healed: Tallowick 7
+1001 # 051-08.14-level-7.jpg L7 100% at -239,7.0,14 candlepit near 8 | fighting Tallowick 27/1724, my life 26%
+1001      quests: Candles in the Dark 5/8 45 m || A Short Fuse Kegs soaked 4/6 11 m
+1001      prompt: F Loot Tallowick
+1007 # 052-08.14-loot.jpg L7 100% at -239,7.0,14 candlepit near 8 | looting
+1007      quests: Candles in the Dark 5/8 45 m || A Short Fuse Kegs soaked 4/6 11 m
+1007      prompt: F Loot Tallowick
+1007      news: Candlepit Quarry Levels 6 to 7
+1007      window: Loot 3 30 Stolen Brooch Kettle, Slightly Exploded +4 Armor, +7 Health, −1 Critical Wear Iron Cudgel of the Cairn −1 Power, +3 Health, −5 Haste Wear
+1007      ON TOP OF EACH OTHER: quest "Candles in the Dark 5/8 45" x win.win--loot "Loot 3 30 Stolen Brooch Ke"
+1037 # 053-08.35-fight-burrowkin.jpg L7 80% at -215,7.2,42 candlepit near 9 | fighting Burrowkin Digger 224/391, my life 80%
+1037      quests: Candles in the Dark 5/8 Right here || A Short Fuse Return to Foreman Dunn 40 m
+1037      news: Candlepit Quarry Levels 6 to 7
+1063 # 054-08.50-talk.jpg L7 86% at -178,16.6,57 candlepit near 8 | to Foreman Dunn
+1063      quests: Candles in the Dark 6/8 45 m || A Short Fuse Return to Foreman Dunn You are here
+1063      news: Candlepit Quarry Levels 6 to 7
+1063      window: Foreman Dunn Candlepit Quarry A Short Fuse And you're still the right number of pieces. Reward +640 experience 1 64 Choose one 1 2 3 3 On you Scrap Vambraces of the Anvil +1 Armor, −1 Critical, +1 Guard Hand it inEnter BackEsc
+1070 # 055-08.50-loot.jpg L7 100% at -178,16.6,57 candlepit near 8 | to Foreman Dunn
+1070      quests: Candles in the Dark 6/8 45 m || A Short Fuse Return to Foreman Dunn You are here
+1070      news: Candlepit Quarry Levels 6 to 7
+1070      window: Reward Scrap Vambraces of the Anvil +1 Armor, −1 Critical, +1 Guard Wear
+1078 # 056-08.50-new-work.jpg L7 100% at -178,16.6,57 candlepit near 7 | to Candles in the Dark
+1078      quests: Candles in the Dark Burrowkin slain 6/8 45 m
+1078      prompt: F Talk to Foreman Dunn
+1078      news: Candlepit Quarry Levels 6 to 7
+1105 # 057-09.06-on-the-way.jpg L7 69% at -211,7.0,35 candlepit near 8 | to Candles in the Dark
+1105      quests: Candles in the Dark Burrowkin slain 7/8 45 m
+1105      news: Candlepit Quarry Levels 6 to 7 || Candles in the Dark Burrowkin slain 7/8 || 20 || You cannot use that on this target
+1105      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "You cannot use that on thi"; toast.toast--spoils "20" x err "You cannot use that on thi"
+1136 # 058-09.26-fight-burrowkin.jpg L7 79% at -217,8.6,62 candlepit near 8 | fighting Burrowkin Digger 203/391, my life 79%
+1136      quests: Candles in the Dark Return to Foreman Dunn 40 m
+1136      news: Candlepit Quarry Levels 6 to 7
+1163 # 059-09.42-talk.jpg L7 89% at -178,16.6,57 candlepit near 6 | to Foreman Dunn
+1163      quests: Candles in the Dark Return to Foreman Dunn You are here
+1163      news: Candlepit Quarry Levels 6 to 7
+1163      window: Foreman Dunn Candlepit Quarry Candles in the Dark Ten fewer lights. I count them every night, one for each of mine. Reward +640 experience 1 64 Choose one 1 2 3 On you Scrap Warboots of the Quarry +1 Power, +1 Armor, −3 Health Hand it in and put it onEnter Hand it in
+1170 # 060-09.43-talk.jpg L7 101% at -178,16.6,57 candlepit near 6 | to Foreman Dunn
+1170      quests: Candles in the Dark Return to Foreman Dunn You are here
+1170      news: Candlepit Quarry Levels 6 to 7
+1170      window: Foreman Dunn Candlepit Quarry Good stone down there. Good men in it. 1 What They Burn 2 Lord of Candles 3 Once Round: The Webwood
+1177 # 061-09.43-talk.jpg L7 100% at -178,16.6,57 candlepit near 6 | to Foreman Dunn
+1177      quests: Once Round: The Webwood See Foreman Dunn You are here
+1177      news: Candlepit Quarry Levels 6 to 7
+1177      window: Foreman Dunn Candlepit Quarry What They Burn The wicks are spider silk, and the Webwood's a long way on short legs. Ask Elsbeth. Has it been cut, or given? Hanks of silk The Webwood, levels 7 to 8 5 Reward +640 experience 1 64 One of these, when it is done AcceptEnter BackEsc
+1184 # 062-09.43-talk.jpg L7 100% at -178,16.6,57 candlepit near 6 | to Foreman Dunn
+1184      quests: Once Round: The Webwood See Foreman Dunn You are here
+1184      news: Candlepit Quarry Levels 6 to 7
+1184      window: Foreman Dunn Candlepit Quarry Good stone down there. Good men in it. 1 Lord of Candles 2 Once Round: The Webwood 3 What They Burn 0/5
+1191 # 063-09.43-talk.jpg L7 100% at -178,16.6,57 candlepit near 7 | to Foreman Dunn
+1191      quests: What They Burn Hanks of silk 0/5 180 m || Once Round: The Webwood You are here
+1191      news: Candlepit Quarry Levels 6 to 7 || What They Burn Hanks of silk
+1191      window: Foreman Dunn Candlepit Quarry Lord of Candles They've crowned one. Tallowick. Candles on his head, lit, and the wax down over his eyes. He's stopped needing them. Tallowick slain Candlepit Quarry, levels 6 to 7 Better with a friend Reward +1025 experience 2 63 One of these, when it is done AcceptEnter BackEsc
+1191      CUT OFF: quest__name: Once Round: The Webwood
+1197 # 064-09.43-talk.jpg L7 100% at -178,16.6,57 candlepit near 7 | to Foreman Dunn
+1197      quests: What They Burn Hanks of silk 0/5 180 m || Once Round: The Webwood You are here
+1197      news: Candlepit Quarry Levels 6 to 7
+1197      window: Foreman Dunn Candlepit Quarry Good stone down there. Good men in it. 1 Lord of Candles Done 2 Once Round: The Webwood 3 What They Burn 0/5
+1197      CUT OFF: quest__name: Once Round: The Webwood
+1205 # 065-09.43-talk.jpg L7 100% at -178,16.6,57 candlepit near 7 | to Foreman Dunn
+1205      quests: What They Burn 0/5 180 m || Lord of Candles Return to Foreman Dunn You are here || Once Round: The Webwood You are here
+1205      news: Candlepit Quarry Levels 6 to 7 || Lord of Candles Return to Foreman Dunn
+1205      window: Foreman Dunn Candlepit Quarry Lord of Candles I saw the light go out. That's eleven names for Borin. Reward +1025 experience 2 63 Choose one 1 2 3 On you Oxblood Claymore +2 Power, +22 Health, −5 Haste Hand it in and put it onEnter Hand it in BackEsc
+1205      CUT OFF: quest__name: Once Round: The Webwood
+1213 # 066-09.43-talk.jpg L7 95% at -178,16.6,57 candlepit near 6 | to Foreman Dunn
+1213      quests: What They Burn 0/5 180 m || Lord of Candles Return to Foreman Dunn You are here || Once Round: The Webwood You are here
+1213      news: Candlepit Quarry Levels 6 to 7
+1213      window: Foreman Dunn Candlepit Quarry The book of the bounds, page 7 of 11 Once Round: The Webwood Elsbeth's next, up at the wood. Her last bird had a thread round its foot. I broke my pliers on it. Find Warden Elsbeth at the Webwood The Webwood, levels 7 to 8 Reward +510 experience 1 32 AcceptEnter BackEsc
+1213      CUT OFF: quest__name: Once Round: The Webwood
+1220 # 067-09.43-new-work.jpg L7 100% at -178,16.6,57 candlepit near 6 | to Warden Elsbeth
+1220      quests: What They Burn 0/5 180 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood 110 m
+1220      prompt: F Talk to Foreman Dunn
+1220      news: Candlepit Quarry Levels 6 to 7
+1243 # 068-09.56-on-the-way.jpg L7 100% at -189,20.7,-24 candlepit near 5 | to Warden Elsbeth
+1243      quests: What They Burn 0/5 50 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood 35 m
+1243      news: Candlepit Quarry Levels 6 to 7
+1253 # 069-09.58-area-webwood.jpg L7 100% at -188,20.0,-36 webwood near 6 | to Warden Elsbeth
+1253      quests: What They Burn 0/5 45 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood 20 m
+1265 # 070-10.01-talk.jpg L7 100% at -179,17.8,-53 webwood near 7 | to Warden Elsbeth
+1265      quests: What They Burn 0/5 45 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood You are here
+1265      news: The Webwood Levels 7 to 8
+1265      window: Warden Elsbeth Keeper of the Wood The book of the bounds, page 7 of 11 Once Round: The Webwood There, signed. I wrote six times. That's how many birds I had. Reward +510 experience 1 32 I came as askedEnter BackEsc
+1271 # 071-10.01-talk.jpg L7 100% at -179,17.8,-53 webwood near 7 | to Warden Elsbeth
+1271      quests: What They Burn 0/5 45 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood You are here
+1271      news: The Webwood Levels 7 to 8
+1271      window: Warden Elsbeth Keeper of the Wood I knew every tree in there. Something's hung things on them. 1 Moonpetal 2 Eight Legs Too Many 3 What They Burn 0/5
+1277 # 072-10.01-talk.jpg L7 100% at -179,17.8,-53 webwood near 8 | to Warden Elsbeth
+1277      quests: What They Burn Hanks of silk 0/5 45 m
+1277      news: The Webwood Levels 7 to 8 || Once Round: The Webwood Complete. +510 experience, 1s 32c
+1277      window: Warden Elsbeth Keeper of the Wood Moonpetal Sister Wren's got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight. Moonpetals gathered The Webwood, levels 7 to 8 8 Reward +825 experience 1 99 4 AcceptEnter BackEsc
+1283 # 073-10.02-talk.jpg L7 100% at -179,17.8,-53 webwood near 8 | to Warden Elsbeth
+1283      quests: What They Burn Hanks of silk 0/5 40 m
+1283      news: The Webwood Levels 7 to 8
+1283      window: Warden Elsbeth Keeper of the Wood Eight Legs Too Many I know every spider in this wood. I don't know these. They hung my forester up alive. Webwood Spinners slain The Webwood, levels 7 to 8 10 Reward +825 experience 1 99 One of these, when it is done AcceptEnter BackEsc
+1289 # 074-10.02-new-work.jpg L7 100% at -179,17.8,-53 webwood near 8 | at work on Moonpetal
+1289      quests: What They Burn 0/5 45 m || Moonpetal 0/8 40 m || Eight Legs Too Many Webwood Spinners slain 0/10 45 m
+1289      prompt: F Talk to Warden Elsbeth
+1289      news: The Webwood Levels 7 to 8 || Moonpetal Moonpetals gathered
+1296 # 075-10.02-new-work.jpg L7 100% at -179,17.8,-53 webwood near 8 | to Eight Legs Too Many
+1296      quests: What They Burn 0/5 45 m || Moonpetal 0/8 40 m || Eight Legs Too Many Webwood Spinners slain 0/10 45 m
+1296      prompt: F Talk to Warden Elsbeth
+1296      news: The Webwood Levels 7 to 8 || Eight Legs Too Many Webwood Spinners slain
+1296 the end {"played":602133.3333333302,"deaths":0,"level":7,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:hens","tale:sacks","tale:wax","tale:greymaw","tale:pelts","tale:well","tale:mudwallow","tale:boglings","tale:wolves","tale:wolves#home","tale:assessor","tale:short","tale:quarry","tale:powder","tale:burrowkin","tale:tallowick","tale:warden"],"log":["tale:wicks active 0","tale:moonpetal active 0","tale:spinners active 0"]}
