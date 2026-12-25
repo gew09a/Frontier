@@ -127,6 +127,15 @@ Checked on GitHub's machines, on the state itself (55d93270): all 2,793 tests gr
 
 Checked on GitHub's machines, on the state itself (12843f1f): all 2,803 tests green, in the browser Briarvale, commands, the journey and the siege 22 of 22; accounts and world on the state before (b5511099) 16 of 16. Known: a city and a metropolis look alike from the market; 25 to 40 % more triangles than before in the middle of a founded town (0.9 to 1.45 million).
 
+**A world one can play alone, no jerk after a hitch, a fifth less work without a graphics card (M12, round six, ninth part), 2026-12-25, noon.**
+- **After a hitch of a third of a second nothing pulls one back any more.** One run in seven it did, by 11 to 22 cm: a browser that stood still sends what it owes in one piece, twenty steps and more, and the server kept time for eighteen. It keeps 430 ms now (`MAX_BANKED_COMMANDS`); time that has really passed, so nobody is faster for it.
+- **Hollowdown's pace:** level 12 takes 21 to 22 minutes (28 to 30 before), level 13 28 to 29; somebody new, Enoch Trow, sits at the Barge Graves with three pieces of work in one place. Quests one has outgrown take no room in the log. Somebody who is walked home is no longer set upon among houses.
+- **The Sallowfen's first hour and the Elderwood from 17 to 19** (`docs/fen-hour.md`, `docs/elder-hour.md`): everybody stands alone in the open, twelve new people on the ways. Deaths in 75 scripted minutes, Elderwood 17 to 19: mage 26, 14, 43 before, 5, 3, 11 now; ranger 11, 35, 17, now 1, 2, 3; warrior 7, 13, 9, now 7, 3, 1.
+- **Briarvale, third round of the newcomer:** the far shore had killed each of his characters (three who throw stood together, and one stood on top of the cliff where nobody could get at him); an event one lets pass does not come back after every breath. His grades: minutes 0 to 15 are 7 of 10 (5 this morning), the lake 6, quarry and Webwood 7.5, Northwatch and the barrows 7, Hollowdown's first eleven minutes 6. The goal is 8.
+- **Machines without a graphics card** draw the world a fifth faster than yesterday (own, thriftier shaders). No weather for whoever is new; carts, racks and beams before the camera go down as houses do; no ring on the ground when one finds a place; at most five columns of the Host's smoke on the horizon.
+
+Checked on GitHub's machines, on the state itself (39c9ef18): all 2,821 tests green, in the browser the first milestone, accounts, Briarvale, commands and the journey 39 of 39. Known: the login's scene still costs a third more than the old one where there is no graphics card.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).
