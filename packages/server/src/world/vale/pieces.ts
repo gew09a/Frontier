@@ -8,6 +8,7 @@ import { teleportPlayer } from '../../sim/teleport.ts';
 import { changePurse } from '../purse.ts';
 import { COUNT } from './pieces/count.ts';
 import { LANTERNS } from './pieces/lanterns.ts';
+import { KETTLE } from './pieces/kettle.ts';
 import { MEETINGS } from './pieces/meetings.ts';
 import { SERVICE } from './pieces/service.ts';
 import { STACK_FIRE } from './pieces/stack.ts';
@@ -65,7 +66,7 @@ export interface Run {
 
 /** Pieces go on with every so many ticks. */
 const PIECE_TICKS = 2;
-const PIECES: readonly Piece[] = [STAMPEDE, COUNT, STACK_FIRE, LANTERNS, SERVICE, SUPPER, CLIMB, OFF_DUTY, ...MEETINGS];
+const PIECES: readonly Piece[] = [STAMPEDE, KETTLE, COUNT, STACK_FIRE, LANTERNS, SERVICE, SUPPER, CLIMB, OFF_DUTY, ...MEETINGS];
 /** The vale has its own, and so has the big land (realm/pieces). */
 const piecesOf = (zone: Zone): readonly Piece[] => (zone.vale ? PIECES : zone.realm ? REALM_PIECES : []);
 /** For whoever wants to see one now: `/event stampede`. */

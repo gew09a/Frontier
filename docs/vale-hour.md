@@ -41,7 +41,7 @@ Asked for by the owner on 24 December: levels go up quickly, most quests are for
 |---|---|---|---|---|
 | | Larkwell | 1 | A New Name in the Ledger, Ask Somebody Who Knows, one's own straw man, What the Fox Left | straw |
 | 1 | Alda to **Odo**, Goldmeadow and Sowhollow | 1 to 3 | Rooting Out Trouble, Next Year's Bread, Sixteen Sacks, They Have Been at the Wax (Ambrose Fell) | boars 1 to 3, diggers 3 |
-| 2 | Odo, by Ambrose's hives, to **Dilys**, the orchard | 3 | Windfalls | boars 3 |
+| 2 | Odo, by Ambrose's hives, to **Dilys**, the orchard | 3 | Windfalls | boars and goats 3 |
 | 3 | Dilys to **Jory**, the Southwood | 4 to 5 | What the Snares Caught, Measured Twice, The One That Taught Them | wolves 4, Greymaw 5 |
 | 4 | Jory, by Bet's fire in the Smoulder, to **Hesk**, Stillmere | 4 to 6 | Three Bowls, Cut Loose, It Washed Up, What the Lake Dragged In, For the Boats, Lake in the Well, Drinker of the Lake | boglings 5, Mudwallow 6 |
 | 5 | Hesk home to **Alda**, half way | 5 to 7 | Carts Stop Here, A Man With a Table, One Short, A Line in Their Book, Long Short Short Long | road wolves 6, levymen 6 |
@@ -75,6 +75,7 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 | `climb` | the road up to Thornkeep | when one sets out for the Hollow King | Hal and Long Meg get up | walk up with two of the watch, who shoot better than they talk | experience, coin, potions, and company as far as the gate |
 | `offduty` | the castle hall | after the king | his men ask who has the watch | stand before the chair and tell them they are off duty | the most experience of all, coin, stew, and an ending |
 | `stack`: It Is Breathing | the charcoal stacks on the heath | for whoever has or has done "Three Bowls" | the stack glows, Bet shouts | one blow puts a small fire out; one that is left alone catches | experience, coin, potions, stew |
+| `kettle`: Like a Kettle | half way from the hives to the orchard | with Ambrose's basket in both hands | the basket begins to hum | stand still, and something nice gets said three times; whoever walks on is stung in the ear | experience |
 | `supper`: Supper | the pot on the Barrowfield | never by itself: when somebody has told the cook to call them in, and bangs on the pot | he calls the dead by name | they come in and sit down; keep the captains off them | experience, stew |
 
 **Those who come up and speak** (`pieces/meetings.ts`, half a minute each). Between one piece of work and the next somebody walks up. Nobody clicks anything: one stands still or walks on, and it comes out differently. They wait while one is fighting, and are not there for whoever has other things to do.
