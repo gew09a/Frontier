@@ -27,97 +27,97 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   windfalls: {
     name: 'The Windfalls', blurb: 'One storm did this, in one night. Some of them have got up since.', levels: [14, 15], at: by('waystone#4', 'nw', 90), r: 195, every: 38,
     packs: [{ who: ['fern_wolf', 'fern_wolf'], share: 3 }, { who: ['mast_boar'], share: 3, levels: [14, 14] }, { who: ['windfall'], share: 3 }],
-    grounds: ['windfall*5', 'wood_yard*2', 'den', 'burnt_hamlet', 'charcoal'],
+    grounds: ['windfall*4', 'giants_bole', 'saw_pit', 'den', 'burnt_hamlet', 'timber_haul'],
   },
   moss_gate: {
     name: 'Moss Gate', blurb: 'A gate with no wall to it. Nobody can tell you which side is in.', levels: [16, 17], at: by('ruin#3'), r: 165, every: 40,
     packs: [{ who: ['bark_stripper'], share: 2 }, { who: ['fern_wolf', 'fern_wolf'], share: 2 }, { who: ['windfall'], share: 2 }, { who: ['moss_bear'], share: 2 }],
-    grounds: ['grove*2', 'chapel_ruin', 'robbers', 'windfall*2', 'wood_yard'],
+    grounds: ['ivy_hall*2', 'grove', 'robbers', 'giants_bole', 'mushroom_logs'],
   },
   burning_ground: {
     name: 'The Burning Ground', blurb: 'Black circles, one beside the other, back to the time of somebody\'s grandfather. All cold but two.', levels: [14, 15], at: by('five_nights', 'sw', 300, { want: 'flat', within: 60 }), r: 185, every: 38,
     packs: [{ who: ['deathwatch', 'deathwatch'], share: 3 }, { who: ['deathwatch'], share: 2 }, { who: ['mast_boar'], share: 2 }, { who: ['bark_stripper'], share: 1, levels: [15, 15] }],
-    grounds: ['charcoal*6', 'wood_yard*2', 'hamlet', 'windfall'],
+    grounds: ['charcoal*5', 'coppice*2', 'root_cellars', 'timber_haul'],
   },
   ringed_acre: {
     name: 'The Ringed Acre', blurb: 'Every trunk has a pale belt, all the way round. They are still green at the top. They do not know yet.', levels: [15, 16], at: by('landmark#4'), r: 190, every: 38,
     packs: [{ who: ['bark_stripper', 'bark_stripper'], share: 3 }, { who: ['bark_stripper', 'ringer'], share: 3 }, { who: ['deathwatch', 'deathwatch'], share: 2, levels: [15, 15] }, { who: ['windfall'], share: 1 }],
-    grounds: ['wood_yard*3', 'robbers*2', 'windfall*2', 'charcoal', 'burnt_farm'],
+    grounds: ['wood_yard*2', 'saw_pit*2', 'timber_haul', 'robbers', 'tan_yard', 'coppice'],
   },
   deep_fern: {
     name: 'The Deep Fern', blurb: 'Over a tall man\'s head, and dripping. Things pass by one at arm\'s length and are polite about it.', levels: [15, 16], at: by('camp#2'), r: 200, every: 39,
     packs: [{ who: ['rain_toad'], share: 3 }, { who: ['moss_bear'], share: 3 }, { who: ['crowned_stag'], share: 2, levels: [16, 16] }, { who: ['fern_wolf', 'fern_wolf', 'fern_wolf'], share: 1 }],
-    grounds: ['den*3', 'windfall*2', 'grove*2', 'stone_row', 'cairns'],
+    grounds: ['den*3', 'mushroom_logs*2', 'giants_bole', 'pannage', 'cairns'],
   },
   greenfall: {
     name: 'The Leaffall', blurb: 'The leaves come down all year here, like water off a roof. Nobody has found the tree.', levels: [16, 17], at: by('founding#3', 'w', 190, { want: 'flat', within: 60 }), r: 185, every: 39,
     packs: [{ who: ['lamp_moth'], share: 4 }, { who: ['lamp_moth', 'lamp_moth'], share: 2 }, { who: ['crowned_stag'], share: 2 }, { who: ['small_change', 'small_change', 'small_change'], share: 1 }],
-    grounds: ['grove*4', 'windfall*2', 'chapel_ruin', 'hamlet'],
+    grounds: ['grove*3', 'moot_ring', 'honey_trees', 'root_cellars', 'chapel_ruin'],
   },
   spill: {
     name: 'The Spill', blurb: 'The river\'s last bend before the sea, and a great many barrels for such a small beach.', levels: [16, 17], at: by('harbour#1', 'ne', 90, { want: 'flat', within: 60 }), r: 170, every: 37,
     packs: [{ who: ['tapper'], share: 3 }, { who: ['tapper', 'company_shot'], share: 3 }, { who: ['cooper'], share: 2, levels: [17, 17] }, { who: ['rain_toad'], share: 1 }],
-    grounds: ['boats*2', 'wreck_line', 'robbers', 'wood_yard*2', 'burnt_hamlet'],
+    grounds: ['boats*2', 'wreck_line', 'robbers', 'tan_yard', 'tapped_rows', 'burnt_hamlet'],
   },
   named_wood: {
     name: 'The Named Wood', blurb: 'One tree for each of them, with a disc of tin and a name. The oldest names have been swallowed by the bark.', levels: [16, 17], at: by('landmark#1', { want: 'flat', within: 60 }), r: 200, every: 40,
     packs: [{ who: ['tapper', 'tapper'], share: 3 }, { who: ['small_change', 'small_change', 'small_change', 'small_change'], share: 2 }, { who: ['crowned_stag'], share: 2 }, { who: ['rain_toad'], share: 1 }],
-    grounds: ['posts*3', 'grove*2', 'burial', 'windfall*2', 'hamlet'],
+    grounds: ['posts*3', 'moot_ring', 'honey_trees', 'burial', 'windfall', 'hamlet'],
   },
   rent_table: {
     name: 'The Rent Table', blurb: 'A flat stone, swept every morning. Three hundred spoons, in order of size.', levels: [16, 17], at: by('gate#1'), r: 150, every: 37,
     packs: [{ who: ['landlord'], share: 3 }, { who: ['landlord', 'small_change', 'small_change'], share: 3 }, { who: ['distrainer'], share: 2, levels: [17, 17] }],
-    grounds: ['grove', 'stone_row', 'den', 'hamlet', 'windfall'],
+    grounds: ['small_court*2', 'stone_row', 'den', 'mushroom_logs'],
   },
   ivy_court: {
     name: 'Ivy Court', blurb: 'A lord once took the forest to law here, for trespass. The forest came to the hearing.', levels: [17, 18], at: by('ruin#1'), r: 155, every: 38,
     packs: [{ who: ['distrainer'], share: 3 }, { who: ['landlord', 'distrainer'], share: 3 }, { who: ['small_change', 'small_change', 'small_change', 'small_change'], share: 1 }],
-    grounds: ['chapel_ruin', 'broch', 'grove*2', 'wall_run', 'burial'],
+    grounds: ['ivy_hall*2', 'broch', 'grove', 'small_court', 'burial'],
   },
   weeping_rows: {
     name: 'The Weeping Rows', blurb: 'Forty trees by forty, a tap in each. Somebody has drawn the lines with a string.', levels: [17, 18], at: by('camp#1'), r: 195, every: 37,
     packs: [{ who: ['tapper', 'company_shot'], share: 3 }, { who: ['tapper', 'lampman'], share: 3 }, { who: ['cooper'], share: 2 }, { who: ['quick_resin'], share: 3 }],
-    grounds: ['wood_yard*4', 'hamlet', 'windfall', 'charcoal', 'robbers', 'hedge_lane'],
+    grounds: ['tapped_rows*4', 'wood_yard', 'root_cellars', 'timber_haul', 'robbers'],
   },
   speaking_stones: {
     name: 'The Listening Stones', blurb: 'Lay your ear to one and it is the sea. Lay your ear to the next, and it is somebody listening.', levels: [17, 18], at: by('ivy_court', 's', 410, { want: 'flat', within: 70 }), r: 165, every: 42,
     packs: [{ who: ['crowned_stag', 'crowned_stag'], share: 2 }, { who: ['landlord', 'landlord'], share: 2 }, { who: ['hollow_bats'], share: 2, levels: [18, 18] }, { who: ['moss_bear'], share: 2 }],
-    grounds: ['stone_row*3', 'cairns', 'grove', 'windfall'],
+    grounds: ['stone_row*3', 'moot_ring', 'cairns', 'small_court'],
   },
   silk_water: {
     name: 'The Silk Water', blurb: 'White along the whole shore, and folded at the corners.', levels: [17, 18], at: by('silkfall'), r: 190, every: 37,
     packs: [{ who: ['swaddler', 'bobbin', 'bobbin'], share: 3 }, { who: ['stitcher'], share: 3 }, { who: ['bobbin', 'bobbin', 'bobbin', 'bobbin'], share: 2 }, { who: ['stitcher', 'swaddler'], share: 2, levels: [18, 18] }],
-    grounds: ['boats', 'dead_wood*3', 'den*2', 'burnt_hamlet', 'withies'],
+    grounds: ['silk_sheets*3', 'boats', 'dead_wood*2', 'burnt_hamlet', 'withies'],
   },
   moth_lofts: {
     name: 'The Moth Lofts', blurb: 'Seven storeys of branches. On the upper ones the moths hang folded, like washing.', levels: [18, 19], at: by('silkfall', 'w', 430, { want: 'high', within: 90 }), r: 205, every: 42,
     packs: [{ who: ['hollow_bats'], share: 3 }, { who: ['lamp_moth', 'lamp_moth'], share: 3 }, { who: ['moss_bear'], share: 1 }, { who: ['crowned_stag', 'crowned_stag'], share: 2 }],
-    grounds: ['grove*3', 'hamlet*2', 'windfall*2', 'dead_wood', 'wood_yard'],
+    grounds: ['silk_sheets', 'grove*2', 'honey_trees', 'hamlet', 'giants_bole', 'mushroom_logs'],
   },
   stumps: {
     name: 'The Stumps', blurb: 'There is a great deal of sky here. Nobody from Rootholm will walk under it.', levels: [18, 19], at: by('ruin#4', { want: 'flat', within: 60 }), r: 200, every: 38,
     packs: [{ who: ['stump_light'], share: 3 }, { who: ['stump_light', 'stump_light'], share: 1 }, { who: ['emptied'], share: 2 }, { who: ['lampman', 'tapper'], share: 2 }],
-    grounds: ['wood_yard*4', 'windfall*3', 'charcoal*2', 'burnt_hamlet'],
+    grounds: ['wood_yard*3', 'windfall*2', 'charcoal*2', 'saw_pit', 'burnt_hamlet'],
   },
   sea_stones: {
     name: 'The Speaking Stones', blurb: 'Lay your ear to one and it is the sea. It is the sea, though. It is just over there.', levels: [18, 19], at: by('landmark#2', { want: 'flat', within: 60 }), r: 175, every: 42,
     packs: [{ who: ['hollow_bats'], share: 3 }, { who: ['crowned_stag', 'crowned_stag'], share: 3 }, { who: ['stump_light'], share: 2 }, { who: ['landlord', 'landlord', 'distrainer'], share: 1 }],
-    grounds: ['stone_row*3', 'cairns*2', 'grove', 'wreck_line'],
+    grounds: ['stone_row*3', 'cairns*2', 'wreck_line', 'pannage'],
   },
   swallowed_tower: {
     name: 'The Swallowed Tower', blurb: 'An oak has it to the third floor. One window is still lit, and it is up inside the oak.', levels: [18, 19], at: by('ruin#2'), r: 185, every: 40,
     packs: [{ who: ['hollow_bats'], share: 3 }, { who: ['emptied'], share: 2 }, { who: ['stump_light'], share: 2 }, { who: ['deathwatch', 'deathwatch', 'deathwatch'], share: 2 }],
-    grounds: ['broch', 'grove*2', 'burnt_hamlet', 'windfall*2', 'chapel_ruin'],
+    grounds: ['broch', 'ivy_hall*2', 'giants_bole', 'burnt_hamlet', 'windfall'],
   },
   heart_ground: {
     name: 'The Heart\'s Ground', blurb: 'The oldest tree there is. A road goes in at the root of it, with ruts.', levels: [19, 20], at: by('hollow_heart'), r: 195, every: 38,
     packs: [{ who: ['company_shot', 'lampman'], share: 3 }, { who: ['cooper', 'tapper'], share: 3 }, { who: ['quick_resin'], share: 2 }, { who: ['emptied'], share: 1 }],
-    grounds: ['grove*4', 'stone_row', 'den*2', 'windfall', 'burial'],
+    grounds: ['grove*3', 'moot_ring', 'giants_bole', 'small_court', 'stone_row', 'den'],
   },
   dim_edge: {
     name: 'The Dim Edge', blurb: 'The trees go on. The daylight has stopped about here, as if somebody had called it back.', levels: [19, 20], at: by('last_sill', 'nw', 270, { want: 'flat', within: 80 }), r: 210, every: 40,
     packs: [{ who: ['thin_shade'], share: 4 }, { who: ['dusk_stalker'], share: 3 }, { who: ['thin_shade', 'dusk_stalker'], share: 2 }, { who: ['emptied'], share: 1 }],
-    grounds: ['dead_wood*3', 'grove', 'burnt_hamlet*2', 'windfall*2', 'battle', 'wood_yard'],
+    grounds: ['dead_wood*3', 'silk_sheets', 'burnt_hamlet*2', 'windfall', 'battle'],
   },
 };
 
@@ -131,7 +131,7 @@ export const WILD: RegionDraft['wild'] = {
   ],
   every: 58,
   landmarks: ['broch', 'beacon', 'chapel_ruin', 'broch', 'beacon', 'broch', 'chapel_ruin', 'beacon', 'broch', 'beacon'],
-  grounds: ['wood_yard*5', 'windfall*6', 'hamlet*2', 'burnt_hamlet*3', 'charcoal*3', 'grove*4', 'den*3', 'robbers*2', 'battle*2', 'burnt_farm*2', 'chapel_ruin', 'toll*2'],
+  grounds: ['wood_yard*2', 'saw_pit*2', 'coppice*3', 'timber_haul*3', 'windfall*4', 'giants_bole*2', 'mushroom_logs*2', 'pannage*2', 'honey_trees', 'root_cellars*2', 'hamlet*2', 'burnt_hamlet*3', 'charcoal*3', 'grove*2', 'den*3', 'robbers*2', 'battle*2', 'burnt_farm*2', 'ivy_hall', 'toll*2'],
 };
 
 export const CAMPS: readonly CampDraft[] = [
