@@ -1,0 +1,567 @@
+0:00  L16  level   level 16
+0:00  L16  place   Rootholm
+0:00  L16  level   level 2
+0:00  L16  place   Gannet Haven
+0:00  L16  person  Idony Pask
+0:00  L16  person  Linnet of the Quiet Holly
+0:00  L16  person  Thursday
+0:00  L16  person  Mab of the Long Lime
+0:00  L16  person  Knocking Post
+0:01  L16          -> For My Lamps: Twists of moth dust (239 m)
+0:04  L16  person  Marl of the Twice-Struck
+0:05  L16  person  Yarrow of the Three Sisters
+0:06  L16  person  Tove of the Twice-Struck
+0:08  L16  person  Perrin of the Long Lime
+0:15  L16  foe     Rain Toad
+0:23  L16  foe     Moss Bear
+0:28  L16  foe     Crowned Stag
+0:29  L16  foe     Mast Boar
+0:29  L16  event   About a Beech
+0:34  L16  foe     Fern Wolf
+0:38  L16  place   The Leaffall
+0:39  L16  foe     Small Change
+0:41  L16  foe     Lamp Moth
+1:19  L16  event   About a Beech: Somewhere in the Named Wood there is a small tree with your name on it. (good)
+1:21  L16          -> to Knocking Post with For My Lamps (151 m)
+1:55  L16  person  Ysmay of the Quiet Holly
+2:03  L17  level   level 17
+2:06  L17          -> a lesson (27 m)
+2:12  L17  person  Quennel Ashby-Low
+2:15  L17  skill   Rime Lance 3
+2:20  L17  skill   Frost Nova 4
+2:25  L17          -> a golden mark: Maris of the Leaner (124 m)
+2:37  L17  person  Maris of the Leaner
+2:50  L17  quest   Leaning on the House
+        offered at level 17, meant for 18
+2:52  L17          -> a golden mark: Tansy of the Split Ash (125 m)
+2:58  L17  person  Oda of the Split Ash
+3:01  L17  person  Garn of the Hollow Beech
+3:01  L17  person  Tansy of the Split Ash
+3:14  L17  quest   You've Missed One
+        offered at level 17, meant for 18
+3:15  L17          -> to Cade of the Hollow Beech with Eleven Stools (413 m)
+4:12  L17  foe     Deathwatch Beetle
+4:27  L17  foe     Host Crossbow
+4:27  L17  foe     Ash Levy
+4:28  L17  foe     Fire-Pot Boy
+4:29  L17  foe     Toll Captain
+4:31  L17  foe     Twice-Fired
+4:32  L17  person  Garrick Lock
+4:33  L17  foe     Handprint Pike
+4:33  L17  foe     Ash Hound
+4:52  L17  person  Cade of the Hollow Beech
+5:07  L17  done    Eleven Stools
+5:16  L17  quest   Nobody Signs Them Out
+        offered at level 17, meant for 17
+5:18  L17          -> Nobody Signs Them Out: Bundles cut down (184 m)
+5:25  L17  foe     Swaddler
+5:27  L17  foe     Stitcher
+5:29  L17  place   The Silk Water
+5:36  L17  foe     Bobbin
+        began at 100%, 14 s, most at once 3, potions 7: Fire-Pot Boy 18 after 0 s dead, Ash Levy 18 after 0 s dead, Stitcher 18 after 2 s 95%
+6:25  fell at -3012, -786, beside elderwood:stitcher 18
+6:25  L17  event   died
+6:34  L17          -> Nobody Signs Them Out: Bundles cut down (179 m)
+8:40  L17          -> to Cade of the Hollow Beech with Nobody Signs Them Out (187 m)
+9:09  L17  place   The Moth Lofts
+9:34  L17  done    Nobody Signs Them Out
+9:42  L17  quest   Lift a Corner
+        offered at level 17, meant for 17
+9:44  L17          -> Lift a Corner: Dressings looked under (154 m)
+12:34  L17          -> I Saw Ground: The digging at Rootpit stopped (762 m)
+15:12  L17  foe     Camp Sergeant
+15:13  L17  foe     Stoker
+        began at 100%, 20 s, most at once 3, potions 6: Stoker 17 after 0 s 36%, Handprint Pike 17 after 0 s 83%, Camp Sergeant 18 after 0 s 28%
+15:41  fell at -2977, 18, beside host:camp_sergeant 18, host:pike 17, host:stoker 17!
+15:41  L17  event   died
+15:47  L17  place   The Listening Stones
+15:47  L17  foe     Landlord
+15:53  L17  foe     Hollow-Tree Bats
+16:22  L17  foe     Sapper
+        began at 72%, 23 s, most at once 3, potions 5: Camp Sergeant 18 after 0 s dead, Ash Levy 17 after 17 s 100%, Ash Hound 17 after 17 s 100%
+18:04  fell at -2975, 53, beside host:levy 17, host:hound 17
+18:04  L17  event   died
+18:11  rootpit taken with friends
+18:12  L17  event   rootpit falls after 5:37
+18:14  L17          -> to Ines of the Wet Alder with I Saw Ground (434 m)
+20:01  L17  person  Ines of the Wet Alder
+20:14  L17  done    I Saw Ground
+20:14  L17  gear    Worsted Trousers of the Quarry (uncommon legs 17)
+20:16  L17  gear    Worsted Trousers of the Quarry (uncommon legs 17)
+20:18  L17          -> to Wenna of the Bent Thorn with Lift a Corner (614 m)
+20:41  L17  event   About a Beech: He has crossed out the beech. (good)
+21:13  L17  foe     Fairlight Tapper
+21:14  L17  foe     Quick Resin
+21:15  L17  place   The Heart's Ground
+21:17  L17  foe     Fairlight Cooper
+21:19  L17  foe     Fairlight Lampman
+21:35  L17  gear    Worsted Cuffs of the Long Road (uncommon wrists 19)
+21:51  L17  foe     Fairlight Marksman
+22:20  L17  place   The Weeping Rows
+23:00  L17  gear    Worsted Handwraps of the West Wind (uncommon hands 17)
+23:04  L17  foe     Distrainer
+23:21  L17  place   The Rent Table
+23:24  L17  person  Wenna of the Bent Thorn
+23:38  L17  done    Lift a Corner
+23:47  L17  quest   A Minute and a Bit of Clay
+        offered at level 17, meant for 17
+23:49  L17          -> The Second Candle: Sparks that came by themselves (0 m)
+24:48  L17  gear    Worsted Leggings of the Whetstone (uncommon legs 17)
+25:10  L17  event   Third From the End
+25:25  L17  event   Third From the End: She is going home on one shoe. (good)
+27:56  L17          -> One of Everything: Lots read (17 m)
+29:00  L17          -> A Minute and a Bit of Clay: Holes packed with clay (175 m)
+        began at 79%, 18 s, most at once 2, potions 4: Fairlight Lampman 18 after 0 s 35%, Fairlight Lampman 18 after 3 s 100%
+31:28  fell at -4041, -19, beside elderwood:lampman 18, elderwood:lampman 18
+31:28  L17  event   died
+31:38  L17          -> A Minute and a Bit of Clay: Holes packed with clay (14 m)
+33:00  L17          -> A Minute and a Bit of Clay: Company men done after (0 m)
+33:44  L17          -> to Wenna of the Bent Thorn with A Minute and a Bit of Clay (42 m)
+34:06  L17          -> to Wenna of the Bent Thorn with A Minute and a Bit of Clay (2 m)
+34:17  L17  done    A Minute and a Bit of Clay
+34:27  L17  quest   The Right Side of the Bed
+        offered at level 17, meant for 18
+34:29  L17          -> Which Side Is In: Moss Gate, from both sides (134 m)
+34:55  L17  foe     Ringer
+34:58  L17          -> Which Side Is In: Moss Gate, from both sides (146 m)
+35:00  L17          -> Within Talking Distance: Corm planted by his mother (173 m)
+35:01  L17  place   Moss Gate
+35:09  L17  foe     Walking Windfall
+35:11  L17  foe     Bark Stripper
+35:13  L17  event   Four Names and a Nail Over
+35:24  L17  event   Four Names and a Nail Over: It is on upside down. (good)
+35:31  L17  place   The Named Wood
+35:42  L17          -> The Right Side of the Bed: Emptied oaks settled (326 m)
+36:41  L17  foe     Stump Light
+36:42  L17  place   The Stumps
+        began at 64%, 26 s, most at once 1, potions 2: Stump Light 19 after 0 s 34%
+38:10  fell at -4165, -581, beside 
+38:10  L17  event   died
+38:19  L17          -> The Right Side of the Bed: Emptied oaks settled (15 m)
+38:59  L17  foe     Emptied Oak
+39:02  something in the way at -4006.5, -642.1 towards -4006.4, -643.4
+39:04  something in the way at -4003.3, -641.9 towards -4003.2, -643.4
+39:27  L18  level   level 18
+        began at 91%, 37 s, most at once 1, potions 1: Stump Light 19 after 0 s dead
+40:09  fell at -4059, -621, beside elderwood:tapper 18, elderwood:emptied 19
+40:09  L18  event   died
+40:18  L18          -> Leaning on the House: The beam given back (128 m)
+41:13  L18  event   Leaning on the House: They are coming
+41:14  L18  event   Leaning on the House: Wave 1 of 3
+41:25  L18  event   Leaning on the House: It has gone quiet. Sit down for a moment
+41:33  L18  event   Leaning on the House: Wave 2 of 3
+41:46  L18  event   Leaning on the House: Wave 3 of 3
+        began at 90%, 21 s, most at once 2, potions 0: Fairlight Tapper 18 after 1 s dead, Stump Light 18 after 1 s dead
+42:07  fell at -4074, -596, beside elderwood:stump_light 19
+42:07  L18  event   died
+42:16  L18          -> to Maris of the Leaner with Leaning on the House (362 m)
+46:01  L18  done    Leaning on the House
+46:03  L18          -> to Quennel Ashby-Low with The Second Candle (49 m)
+46:33  L18  done    The Second Candle
+46:33  L18  gear    Smoky Orb of the Kiln (uncommon offhand 18)
+46:35  L18  gear    Smoky Orb of the Kiln (uncommon offhand 18)
+46:35  L18  skill   Hush 4
+46:41  L18          -> to Yarrow of the Three Sisters with Within Talking Distance (17 m)
+46:55  L18  done    Within Talking Distance
+47:04  L18  quest   Eye Level
+        offered at level 18, meant for 16
+47:06  L18          -> a golden mark: Knocking Post (41 m)
+47:23  L18  quest   Ready to Go Home
+        offered at level 18, meant for 18
+47:30  L18  quest   Clay
+        offered at level 18, meant for 18
+47:32  L18          -> Clay: Holes packed with clay (416 m)
+52:28  L18          -> to Petra Vell with Till Your Eyes Water (316 m)
+54:02  L18  place   Mossmouth
+54:16  L18  person  Coll Tarrant
+54:16  L18  person  Tide Board
+54:17  L18  person  Wilmot Dace
+54:18  L18  person  Odger Tull
+54:23  L18  person  Petra Vell
+54:36  L18  done    Till Your Eyes Water
+54:38  L18          -> something to drink from Odger Tull (25 m)
+54:54  L18  quest   Oil From No Fish
+        offered at level 18, meant for 16
+54:58  L18          -> a golden mark: Tide Board (15 m)
+55:10  L18  quest   Washing in the Pits
+        offered at level 18, meant for 17
+55:12  L18          -> Washing in the Pits: Company men seen off (94 m)
+55:26  stuck at -4289, 278
+55:48  L18  place   The Spill
+56:31  L18  event   Paid by the Barrel
+57:26  L18  gear    Worsted Hood of Hail (uncommon head 17)
+57:42  L18  event   Paid by the Barrel: It has rolled back by itself. He has written it down. (good)
+57:54  L18          -> Oil From No Fish: Barrels looked into (77 m)
+58:15  L18  person  Ambrose Finch
+59:22  L18          -> You've Missed One: Oil for the sixty-fifth (175 m)
+59:57  L18          -> You've Missed One: Oil for the sixty-fifth (150 m)
+59:59  L18          -> to Odger Tull with Oil From No Fish (191 m)
+61:13  L18  done    Oil From No Fish
+61:16  L18          -> to Tide Board with Washing in the Pits (11 m)
+61:26  L18          -> a golden mark: Tide Board (2 m)
+61:37  L18  quest   Bungs
+        offered at level 18, meant for 17
+61:38  L18          -> Bungs: Bungs knocked out (143 m)
+63:27  L18          -> a golden mark: Ambrose Finch (196 m)
+64:15  L18  quest   Lost in Transit
+        offered at level 18, meant for 17
+64:17  L18          -> Lost in Transit: Ambrose Finch stolen (0 m)
+64:18  L18  event   Lost in Transit: Stay with Ambrose Finch
+64:29  L18  event   Lost in Transit: They have found Ambrose Finch
+66:00  L18          -> to Tide Board with Bungs (4 m)
+66:08  L18          -> to Petra Vell with Lost in Transit (34 m)
+66:26  L18  done    Lost in Transit
+66:37  L18  quest   Somebody Said Yes
+        offered at level 18, meant for 17
+66:38  L18          -> Somebody Said Yes: Copies of the contract (72 m)
+67:28  L18          -> Somebody Said Yes: Company men ducked (0 m)
+69:57  L18          -> to Petra Vell with Somebody Said Yes (205 m)
+71:10  L18  done    Somebody Said Yes
+71:10  L18  gear    Worsted Hood of the West Wind (uncommon head 17)
+71:11  L18  gear    Worsted Hood of the West Wind (uncommon head 17)
+71:20  L18  quest   An O That Doesn't Close
+        offered at level 18, meant for 18
+71:22  L18          -> a golden mark: Sculley Dace (122 m)
+71:43  L18  person  Sculley Dace
+71:56  L18  quest   The Company Regrets
+        offered at level 18, meant for 18
+71:58  L18          -> The Company Regrets: Factor Prewett slain (168 m)
+72:24  L18  foe     Factor Prewett
+73:03  L18  gear    Skysplit Sash (epic waist 20)
+73:13  L18          -> to Sculley Dace with The Company Regrets (149 m)
+74:06  L18  event   Paid by the Barrel: It has rolled back by itself. He has written it down. (good)
+74:21  L19  level   level 19
+74:22  L19  done    The Company Regrets
+74:22  L19  gear    Marksman's Dagger (rare mainhand 19)
+74:23  L19  gear    Marksman's Dagger (rare mainhand 19)
+74:25  L19          -> a golden mark: Odger Tull (46 m)
+74:45  L19  quest   That's Full
+        offered at level 19, meant for 18
+74:49  L19          -> a golden mark: Petra Vell (33 m)
+75:06  L19  quest   It Smells Lovely
+        offered at level 19, meant for 18
+75:08  L19          -> That's Full: Fort Splinter taken (221 m)
+75:28  L19  place   The Swallowed Tower
+76:28  L19  foe     Fired Man
+76:43  L19  foe     Drafted Ogre
+        began at 100%, 24 s, most at once 5, potions 5: Fired Man 18 after 0 s dead, Ash Hound 18 after 11 s 89%, Handprint Pike 18 after 11 s 84%, Host Crossbow 18 after 17 s 5%, Ash Levy 18 after 17 s 91%
+77:16  fell at -4108, 476, beside host:levy 18, host:crossbow 18!, host:pike 18!, host:hound 18
+77:16  L19  event   died
+78:11  L19  foe     Sour Mag
+        began at 100%, 10 s, most at once 7, potions 4: Fire-Pot Boy 18 after 0 s dead, Handprint Pike 18 after 0 s 100%, Stoker 18 after 0 s 25%, Ash Levy 18 after 1 s 100%, Host Crossbow 18 after 2 s 100%, Ash Hound 18 after 2 s 100%, Handprint Pike 18 after 2 s 100%
+78:20  fell at -4115, 490, beside host:levy 18, host:crossbow 18, host:stoker 18, host:pike 18, host:hound 18, host:pike 18
+78:20  L19  event   died
+78:27  fort_splinter taken with friends
+78:29  L19  event   fort_splinter falls after 3:20
+78:30  L19          -> to Odger Tull with That's Full (63 m)
+78:55  L19  done    That's Full
+78:55  L19  gear    Charburner's Athame (rare mainhand 19)
+78:57  L19  gear    Charburner's Athame (rare mainhand 19)
+79:01  L19          -> It Smells Lovely: Sawpit Fort taken (406 m)
+80:18  L19  person  Sander Farrow
+80:19  L19  foe     Ganger
+        began at 100%, 38 s, most at once 4, potions 5: Twice-Fired 18 after 0 s dead, Stoker 18 after 0 s dead, Twice-Fired 18 after 5 s dead, Sour Mag 19 after 5 s 47%, Ash Hound 17 after 37 s 100%, Ash Hound 17 after 37 s 100%, Ash Hound 17 after 37 s 100%
+80:52  fell at -3877, 145, beside host:mag_sour 19
+80:52  L19  event   died
+80:58  L19  person  Hollis of the Long Lime
+80:58  L19  place   The Deep Fern
+82:11  stuck at -3853, 153
+82:21  something in the way at -3841.5, 151.9 towards -3841.6, 150.2
+82:23  something in the way at -3838.3, 151.7 towards -3838.4, 150.2
+82:25  something in the way at -3835.1, 151.4 towards -3835.2, 150.2
+82:28  something in the way at -3830.3, 151.1 towards -3830.4, 150.2
+82:30  something in the way at -3827.5, 149.2 towards -3828.8, 148.6
+82:32  something in the way at -3826.3, 146.8 towards -3828.8, 145.4
+82:32  nobody gets at Twice-Fired at -3845, 145
+82:37  something in the way at -3821.7, 137.1 towards -3824.0, 135.8
+82:39  something in the way at -3822.2, 138.3 towards -3824.0, 137.4
+82:41  something in the way at -3823.2, 140.3 towards -3825.6, 139.0
+82:43  something in the way at -3823.8, 141.5 towards -3825.6, 140.6
+83:52  long fight with Fire-Pot Boy: combat, 100% left, 2.2 m, targets me, at -3824,138, me -3823,139, 2 on me, hp 34%
+84:12  long fight with Fire-Pot Boy: combat, 100% left, 3.5 m, targets me, at -3825,139, me -3824,142, 2 on me, hp 54%
+84:32  long fight with Fire-Pot Boy: combat, 100% left, 2.3 m, targets me, at -3828,145, me -3826,145, 2 on me, hp 36%
+84:57  something in the way at -3819.3, 133.3 towards -3820.8, 132.6
+85:43  L19  gear    Bronze Signet of the Whetstone (uncommon finger 19)
+85:55  something in the way at -3843.0, 137.5 towards -3843.2, 139.0
+86:58  L19  person  Ivo Rush
+86:58  L19  person  Maud Quill
+87:00  something in the way at -3867.6, 114.6 towards -3868.8, 115.0
+87:13  sawpit_fort taken with friends
+87:13  L19  person  Jorun Vickers
+87:13  L19  person  Ysa Hawker
+87:13  L19  person  Oswin Grist
+87:13  L19  person  Colm Slater
+87:13  L19  person  Ivo Inkpen
+87:13  L19  person  Jorun Grist
+87:15  L19  event   sawpit_fort falls after 8:14
+87:17  L19          -> something to drink from Oswin Grist (10 m)
+87:23  L19          -> to Petra Vell with It Smells Lovely (347 m)
+88:51  L19  done    It Smells Lovely
+88:51  L19  gear    Ditchfighter's Vestment (rare chest 19)
+88:52  L19  gear    Ditchfighter's Vestment (rare chest 19)
+88:54  L19          -> Eye Level: Taps pulled (537 m)
+90:30  stuck at -4288, 52
+94:03  L19          -> Being From Away: The loudest of the stones (285 m)
+95:22  L19          -> Being From Away: The loudest of the stones (151 m)
+95:24  L19          -> The Right Side of the Bed: Emptied oaks settled (240 m)
+97:24  L19  foe     The Mother of the Rows
+103:24  L19          -> to Wenna of the Bent Thorn with The Right Side of the Bed (383 m)
+104:42  L19  event   Third From the End: She is going home on one shoe. (good)
+105:14  L19  done    The Right Side of the Bed
+105:24  L19  quest   The First Tap
+        offered at level 19, meant for 19
+105:26  L19          -> to Yarrow of the Three Sisters with Eye Level (426 m)
+        began at 100%, 23 s, most at once 2, potions 2: Fairlight Cooper 19 after 0 s dead, Fairlight Lampman 19 after 2 s 4%
+107:36  fell at -3682, -173, beside elderwood:lampman 19
+107:36  L19  event   died
+108:03  L19  done    Eye Level
+108:12  L19  quest   You Only Get the One
+        offered at level 19, meant for 17
+108:14  L19          -> a lesson (14 m)
+108:19  L19  skill   Ember Brand 3
+108:23  L19  skill   Meteor 4
+108:29  L19          -> to Knocking Post with Clay (34 m)
+108:43  L19          -> a golden mark: Linnet of the Quiet Holly (16 m)
+108:56  L19  quest   Paid in Teeth
+        offered at level 19, meant for 19
+108:58  L19          -> to Oda of the Split Ash with An O That Doesn't Close (40 m)
+109:19  L19  done    An O That Doesn't Close
+109:20  L19          -> a golden mark: Maris of the Leaner (45 m)
+109:39  L19  quest   Through the House
+        offered at level 19, meant for 18
+109:41  L19          -> Paid in Teeth: Rent collected at Long Saw Yard (276 m)
+        began at 100%, 25 s, most at once 3, potions 3: Host Crossbow 19 after 0 s dead, Handprint Pike 19 after 0 s dead, Ash Levy 19 after 5 s 32%, Handprint Pike 19 after 6 s dead
+110:56  fell at -3582, -517, beside host:levy 19
+110:56  L19  event   died
+111:58  L19  foe     Overseer
+112:00  L19  person  Garrick Osier
+        began at 78%, 30 s, most at once 2, potions 2: Ash Levy 19 after 0 s dead, Ganger 19 after 0 s 13%
+112:29  fell at -3584, -536, beside host:ganger 19
+112:29  L19  event   died
+112:36  long_saw_yard taken with friends
+112:38  L19  event   long_saw_yard falls after 2:57
+112:40  L19          -> to Linnet of the Quiet Holly with Paid in Teeth (24 m)
+112:55  L20  level   level 20
+112:56  L20  done    Paid in Teeth
+112:58  L20          -> a lesson (23 m)
+113:06  L20  skill   Hoarfrost 1
+113:10  L20  skill   Firebolt 5
+113:16  L20          -> Through the House: The Split Trunk opened (353 m)
+114:18  L20  person  Clemence Ashcombe
+121:16  split_trunk taken with friends
+121:16  L20  person  Ysa Rush
+121:16  L20  person  Lambert Quill
+121:16  L20  person  Tilda Lock
+121:18  L20  event   split_trunk falls after 8:01
+121:20  L20          -> to Maris of the Leaner with Through the House (331 m)
+122:47  L20  done    Through the House
+122:49  L20          -> The First Tap: The Mother of the Rows felled (671 m)
+123:36  L20  gear    Midwife's Talisman (rare trinket 20)
+126:45  L20          -> to Wenna of the Bent Thorn with The First Tap (360 m)
+128:33  stuck at -4103, -235
+128:36  L20  event   Third From the End: She is going home on one shoe. (good)
+129:10  L20  done    The First Tap
+129:10  L20  gear    Brandished Dagger (rare mainhand 20)
+129:11  L20  gear    Brandished Dagger (rare mainhand 20)
+129:13  L20          -> You Only Get the One: Stood there till he answered (411 m)
+130:41  L20  event   You Only Get the One: They are coming
+130:43  L20  event   You Only Get the One: Wave 1 of 3
+130:49  L20  event   You Only Get the One: It has gone quiet. Sit down for a moment
+130:55  L20  event   You Only Get the One: Wave 2 of 3
+131:23  L20  event   You Only Get the One: Wave 3 of 3
+131:32  L20          -> to Yarrow of the Three Sisters with You Only Get the One (718 m)
+134:11  L20          by waystone from Stone east of Mossmouth to Rootholm
+134:36  L20  done    You Only Get the One
+134:38  L20          -> to Matthias Serle with One of Everything (770 m)
+134:47  L20          by waystone from Rootholm to Stone northeast of Rootholm
+136:11  L20  place   Ivy Court
+137:03  L20  person  Matthias Serle
+137:16  L20  done    One of Everything
+137:25  L20  quest   The Respondent Grew Over It
+        offered at level 20, meant for 17
+137:35  L20  quest   The Trees Against the Host
+        offered at level 20, meant for 20
+137:37  L20          -> The Respondent Grew Over It: Clauses copied (74 m)
+137:43  L20  foe     The Bailiff
+139:10  L20          -> to Matthias Serle with The Respondent Grew Over It (100 m)
+139:59  L20  done    The Respondent Grew Over It
+140:08  L20  quest   Stones Are Admissible
+        offered at level 20, meant for 17
+140:10  L20          -> Stones Are Admissible: The tall stone heard (367 m)
+141:06  L20  gear    Worsted Wraps of the Whetstone (uncommon wrists 17)
+141:37  L20          -> Stones Are Admissible: The tall stone heard (247 m)
+141:39  L20          -> Ready to Go Home: Bundles cut down (583 m)
+144:26  L20          -> to Knocking Post with Ready to Go Home (603 m)
+145:44  L20          by waystone from Stone northeast of Rootholm to Rootholm
+145:59  L20          -> The Trees Against the Host: Hewn Hall cleared (1075 m)
+147:02  L20  person  Liss Nettle
+147:02  L20  person  Colm Farrow
+147:02  L20  person  Colm Sallow
+147:02  L20  person  Ysa Sallow
+147:22  L20  event   Mind the Step
+147:36  L20  event   Mind the Step: She has leant it against a tree. It is not one that she knows. (good)
+148:14  L20  place   Thornglade
+148:18  L20  person  Bettany of the Bent Thorn
+        began at 42%, 6 s, most at once 4, potions 2: Ash Levy 20 after 0 s dead, Ash Levy 20 after 0 s 91%, Handprint Pike 20 after 0 s 87%, Handprint Pike 20 after 0 s 92%
+149:37  fell at -2952, 720, beside host:levy 20, host:pike 20, host:pike 20
+149:37  L20  event   died
+149:43  L20  person  Hedge Gate Board
+149:45  L20  person  Dunstan of the Wet Alder
+149:51  L20  person  Iven of the Nettle Oak
+149:52  L20  person  Hew of the Nettle Oak
+
+mage: level 20 after 150 min, 14 deaths, 259 kills, 24 quests, 58263 coins; xp discovery 9160, kill 46942, objective 15652, quest 64950
+levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 2:03  18 at 39:27  19 at 74:21  20 at 112:55
+more than 3 min without news: 9:42-15:12 after Lift a Corner; 25:25-31:28 after Third From the End: She is going home on one shoe. (good); 42:07-46:01 after died; 47:30-54:02 after Clay; 66:37-71:10 after Somebody Said Yes; 80:58-85:43 after The Deep Fern; 88:52-97:24 after Ditchfighter's Vestment (rare chest 19); 97:24-104:42 after The Mother of the Rows; 114:18-121:16 after Clemence Ashcombe; 123:36-128:36 after Midwife's Talisman (rare trinket 20); 131:23-134:36 after You Only Get the One: Wave 3 of 3; 141:06-147:02 after Worsted Wraps of the Whetstone (uncommon wrists 17)
+time: walk 53%, fight 23%, read 7%, rest 6%, work 3%, idle 6%, dead 1%; words 5% of it all, the rest of the reading is buttons and lessons (rewards 2.7%, offers 2.3%, buttons 1.4%, lessons 0.3%, clothes 0.3%, shops 0.1%); walking with nobody and nothing near 398 s
+min  walk fight read rest work  alone  where | new
+  0    48    9    0    0    1     5  Rootholm, The Leaffall | level level 16; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Marl of the Twice-Struck; person Yarrow of the Three Sisters; person Tove of the Twice-Struck; person Perrin of the Long Lime; foe Rain Toad; foe Moss Bear; foe Crowned Stag; foe Mast Boar; event About a Beech; foe Fern Wolf; place The Leaffall; foe Small Change; foe Lamp Moth
+  1    37    0    1    0    0    12  Rootholm | event About a Beech: Somewhere in the Named Wood there is a small tree with your name on it. (good); person Ysmay of the Quiet Holly
+  2    29    0   26    0    0     3  Rootholm | level level 17; person Quennel Ashby-Low; skill Rime Lance 3; skill Frost Nova 4; person Maris of the Leaner; quest Leaning on the House; person Oda of the Split Ash
+  3    48    0   10    0    0    15  Rootholm | person Garn of the Hollow Beech; person Tansy of the Split Ash; quest You've Missed One
+  4    54    0    6    0    0     0   | foe Deathwatch Beetle; foe Host Crossbow; foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain; foe Twice-Fired; person Garrick Lock; foe Handprint Pike; foe Ash Hound; person Cade of the Hollow Beech
+  5    30    8   17    0    3     0  The Silk Water | done Eleven Stools; quest Nobody Signs Them Out; foe Swaddler; foe Stitcher; place The Silk Water; foe Bobbin
+  6    36   14    0    0    0     0  The Silk Water | event died
+  7    36   17    0    0    7     0  The Silk Water | 
+  8    26   10    0   11   11     0  The Silk Water | 
+  9    38    0   20    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out; quest Lift a Corner
+ 10    24   25    0    7    5     0  The Silk Water | 
+ 11    37    7    0    5   10     0  The Silk Water | 
+ 12    41    9    0    0    8     0  The Silk Water | 
+ 13    49   11    0    0    1     0  The Silk Water | 
+ 14    38   11    0   10    1     0  The Leaffall | 
+ 15    34   19    0    0    0     0  The Leaffall, The Listening Stones | foe Camp Sergeant; foe Stoker; event died; place The Listening Stones; foe Landlord; foe Hollow-Tree Bats
+ 16    26   25    0    9    0     0  The Listening Stones, The Leaffall | foe Sapper
+ 17     9   40    0    7    4     0  The Leaffall | 
+ 18    36   13    0    0    1     0  The Leaffall, The Listening Stones | event died; event rootpit falls after 5:37
+ 19    54    6    0    0    0     0  The Leaffall | 
+ 20    45    0   14    0    0    10  The Leaffall, Rootholm | person Ines of the Wet Alder; done I Saw Ground; gear Worsted Trousers of the Quarry (uncommon legs 17); gear Worsted Trousers of the Quarry (uncommon legs 17); event About a Beech: He has crossed out the beech. (good)
+ 21    30   19    2   10    1     8  Rootholm, The Heart's Ground | foe Fairlight Tapper; foe Quick Resin; place The Heart's Ground; foe Fairlight Cooper; foe Fairlight Lampman; gear Worsted Cuffs of the Long Road (uncommon wrists 19); foe Fairlight Marksman
+ 22    38   13    1    7    1     3  The Heart's Ground, The Weeping Rows | place The Weeping Rows
+ 23    25   12   21    0    1     0  The Weeping Rows, The Rent Table | gear Worsted Handwraps of the West Wind (uncommon hands 17); foe Distrainer; place The Rent Table; person Wenna of the Bent Thorn; done Lift a Corner; quest A Minute and a Bit of Clay
+ 24    19   25    2   13    2     1  The Rent Table | gear Worsted Leggings of the Whetstone (uncommon legs 17)
+ 25    54    3    0    0    2     1  The Rent Table | event Third From the End; event Third From the End: She is going home on one shoe. (good)
+ 26    53    5    0    0    2     0  The Rent Table | 
+ 27    32   23    0    0    3     1  The Rent Table | 
+ 28    26   16    0    0   15     1  The Rent Table | 
+ 29    21   25    0   13    2     0  The Rent Table | 
+ 30    31   25    0    0    4     1  The Rent Table, The Weeping Rows | 
+ 31    25   19    0    0    5     3  The Weeping Rows, The Rent Table | event died
+ 32    30   17    0    0   11     2  The Weeping Rows | 
+ 33    14   20    7   16    1     0  The Weeping Rows, The Rent Table | 
+ 34    19    8   26    0    1     0  The Rent Table | done A Minute and a Bit of Clay; quest The Right Side of the Bed; foe Ringer
+ 35    39   13    0    0    5     0  Moss Gate, The Named Wood | place Moss Gate; foe Walking Windfall; foe Bark Stripper; event Four Names and a Nail Over; event Four Names and a Nail Over: It is on upside down. (good); place The Named Wood
+ 36    49   11    0    0    0     0  The Named Wood, The Stumps | foe Stump Light; place The Stumps
+ 37    13   36    0   12    0     2  The Stumps | 
+ 38    23   20    0    7    1     0  The Stumps | event died; foe Emptied Oak
+ 39    19   39    0    0    2     0  The Stumps | level level 18
+ 40    15   29    0    7    1     0  The Stumps | event died
+ 41    11   29    0    5    3     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a moment; event Leaning on the House: Wave 2 of 3; event Leaning on the House: Wave 3 of 3
+ 42    12   26    0   13    1     0  The Stumps, The Heart's Ground | event died
+ 43    16   22    0   20    1     0  The Heart's Ground | 
+ 44    25   18    0   16    1     0  The Heart's Ground | 
+ 45    36    1   11   13    1     5  The Heart's Ground, Rootholm | 
+ 46    21    0   35    0    0     3  Rootholm | done Leaning on the House; done The Second Candle; gear Smoky Orb of the Kiln (uncommon offhand 18); gear Smoky Orb of the Kiln (uncommon offhand 18); skill Hush 4; done Within Talking Distance
+ 47    32    2   23    0    0     6  Rootholm, The Heart's Ground | quest Eye Level; quest Ready to Go Home; quest Clay
+ 48    26   22    0   11    1     0  The Heart's Ground, The Weeping Rows | 
+ 49    36   20    0    0    4     0  The Weeping Rows | 
+ 50    46    8    0    0    5     0  The Weeping Rows | 
+ 51    23   32    0    0    5     1  The Weeping Rows | 
+ 52    37    4    0   12    5     0  The Weeping Rows | 
+ 53    22   25    0   12    1     0  The Weeping Rows | 
+ 54    32    0   24    0    0    12  The Weeping Rows, Mossmouth | place Mossmouth; person Coll Tarrant; person Tide Board; person Wilmot Dace; person Odger Tull; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish
+ 55    43    6   10    0    0    16  Mossmouth, The Spill | quest Washing in the Pits; place The Spill
+ 56    12   37    0    8    2     0  The Spill | event Paid by the Barrel
+ 57    17   25    2   12    2     0  The Spill | gear Worsted Hood of Hail (uncommon head 17); event Paid by the Barrel: It has rolled back by itself. He has written it down. (good)
+ 58    35   17    0    0    7     3  The Spill | person Ambrose Finch
+ 59    32   17    0    0    5     0  The Spill | 
+ 60    49   10    0    0    1    19  The Spill, Mossmouth | 
+ 61    25    0   30    0    0    11  Mossmouth, The Spill | done Oil From No Fish; quest Bungs
+ 62    30   25    0    0    5     1  The Spill | 
+ 63    44    8    0    0    6     0  The Spill | 
+ 64    19   16   13   10    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
+ 65    38    8    0   12    1     0  The Spill, Mossmouth | 
+ 66    29    0   27    0    0     6  Mossmouth, The Spill | done Lost in Transit; quest Somebody Said Yes
+ 67    18   23    0    9    7     0  The Spill | 
+ 68    15   22    0   20    2     3  The Spill | 
+ 69    14   25    0   17    2     2  The Spill | 
+ 70    48    9    2    0    1    20  The Spill, Mossmouth | 
+ 71    25    0   32    0    0     3  Mossmouth | done Somebody Said Yes; gear Worsted Hood of the West Wind (uncommon head 17); gear Worsted Hood of the West Wind (uncommon head 17); quest An O That Doesn't Close; person Sculley Dace; quest The Company Regrets
+ 72    31   29    0    0    0     9  Mossmouth, The Spill | foe Factor Prewett
+ 73    37   10    2    8    1    12  The Spill, Mossmouth | gear Skysplit Sash (epic waist 20)
+ 74    26    0   31    0    0     7  Mossmouth | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good); level level 19; done The Company Regrets; gear Marksman's Dagger (rare mainhand 19); gear Marksman's Dagger (rare mainhand 19); quest That's Full
+ 75    33   18    7    0    1    14  Mossmouth, The Swallowed Tower | quest It Smells Lovely; place The Swallowed Tower
+ 76    12   32    0   14    3     0  The Swallowed Tower | foe Fired Man; foe Drafted Ogre
+ 77    37   16    0    0    0    24  Mossmouth, The Swallowed Tower | event died
+ 78    24   10   16    0    0    11  The Swallowed Tower, Mossmouth | foe Sour Mag; event died; event fort_splinter falls after 3:20; done That's Full; gear Charburner's Athame (rare mainhand 19); gear Charburner's Athame (rare mainhand 19)
+ 79    59    0    0    0    0    11  Mossmouth, The Weeping Rows | 
+ 80    15   38    0    0    0     0  The Weeping Rows, The Deep Fern | person Sander Farrow; foe Ganger; event died; person Hollis of the Long Lime; place The Deep Fern
+ 81    52    7    0    0    1     0  The Deep Fern | 
+ 82    50   10    0    0    0     0   | 
+ 83    60    0    0    0    0     0   | 
+ 84    39   13    0    6    2     0   | 
+ 85     6   30    2   20    2     0   | gear Bronze Signet of the Whetstone (uncommon finger 19)
+ 86    13   26    0   18    4     0   | person Ivo Rush; person Maud Quill
+ 87    42    9    3    0    1     0  The Weeping Rows | person Jorun Vickers; person Ysa Hawker; person Oswin Grist; person Colm Slater; person Ivo Inkpen; person Jorun Grist; event sawpit_fort falls after 8:14
+ 88    45    0   13    0    0    12  The Weeping Rows, Mossmouth | done It Smells Lovely; gear Ditchfighter's Vestment (rare chest 19); gear Ditchfighter's Vestment (rare chest 19)
+ 89    32   16    0   11    1    18  Mossmouth, Moss Gate | 
+ 90    41   17    0    0    1     0  Moss Gate | 
+ 91    40   12    0    0    7     0  Moss Gate, The Named Wood | 
+ 92    17   20    0   16    6     0  The Named Wood | 
+ 93    24   17    0    0   17     0  The Named Wood | 
+ 94    25   25    0    4    3     0  The Named Wood | 
+ 95    43    6    0    6    1     0  The Named Wood | 
+ 96    37   18    0    4    1     1  The Stumps | 
+ 97    30   25    0    4    1     2  The Stumps | foe The Mother of the Rows
+ 98    41   19    0    0    1     2  The Stumps | 
+ 99    39   19    0    0    1     0  The Stumps | 
+100    26   25    0    8    1     0  The Stumps | 
+101    23   23    0   12    1     0  The Stumps | 
+102    33   13    0   14    1     0  The Stumps | 
+103    34   23    0    0    1     1  The Stumps | 
+104    53    7    0    0    1     0  The Stumps, The Heart's Ground, The Rent Table | event Third From the End: She is going home on one shoe. (good)
+105    19   18   21    0    1     0  The Rent Table, The Weeping Rows | done The Right Side of the Bed; quest The First Tap
+106    38   10    0   11    1     0  The Weeping Rows, The Heart's Ground | 
+107    23   22    8    0    0     0  The Heart's Ground, Rootholm | event died
+108    15    0   38    0    0     0  Rootholm | done Eye Level; quest You Only Get the One; skill Ember Brand 3; skill Meteor 4; quest Paid in Teeth
+109    34    0   23    0    0    14  Rootholm | done An O That Doesn't Close; quest Through the House
+110    31   25    0    0    0     0  The Heart's Ground | event died
+111    50    7    0    0    1     6  Rootholm, The Heart's Ground | foe Overseer
+112     7   30   11    0    0     0  Rootholm | person Garrick Osier; event died; event long_saw_yard falls after 2:57; level level 20; done Paid in Teeth
+113    48    0   10    0    0     1  Rootholm | skill Hoarfrost 1; skill Firebolt 5
+114    20   29    0    9    2     0   | person Clemence Ashcombe
+115    13   33    0   12    3     1   | 
+116    13    5    0   10    1     9   | 
+117     0    0    0    0    0     0   | 
+118     0    0    0    0    0     0   | 
+119     0    0    0    0    0     0   | 
+120     0    0    0    0    0     0   | 
+121    40    0    0    0    0     1   | person Ysa Rush; person Lambert Quill; person Tilda Lock; event split_trunk falls after 8:01
+122    48    0   11    0    0     8  Rootholm, The Heart's Ground | done Through the House
+123    37    9    2   11    1     0  The Heart's Ground | gear Midwife's Talisman (rare trinket 20)
+124    41   18    0    0    1     0  The Heart's Ground, The Stumps | 
+125    23   20    0   15    1     0  The Stumps | 
+126    15   31    0   11    1     0  The Stumps | 
+127    35   24    0    0    1     0  The Stumps, The Rent Table | 
+128    51    7    2    0    1     0  The Rent Table | event Third From the End: She is going home on one shoe. (good)
+129    41    5   12    0    1     0  The Rent Table, The Named Wood | done The First Tap; gear Brandished Dagger (rare mainhand 20); gear Brandished Dagger (rare mainhand 20)
+130    29   21    0    0    3     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3; event You Only Get the One: It has gone quiet. Sit down for a moment; event You Only Get the One: Wave 2 of 3
+131    23   25    0    7    2     0  The Named Wood | event You Only Get the One: Wave 3 of 3
+132    38   11    0   10    0     0  The Named Wood, Moss Gate | 
+133    37   12    0    9    1     7  Moss Gate, Mossmouth | 
+134    37    0   16    0    0    11  Mossmouth, Rootholm | done You Only Get the One
+135    41   18    0    0    1     0   | 
+136    49   10    0    0    1     0  Ivy Court | place Ivy Court
+137    21    3   30    0    3     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It; quest The Trees Against the Host; foe The Bailiff
+138    42    7    0    0   10     0  Ivy Court | 
+139    43    0   11    0    3     0  Ivy Court | done The Respondent Grew Over It
+140    21   27    9    0    2     0  Ivy Court | quest Stones Are Admissible
+141    45    9    2    0    1     0  Ivy Court | gear Worsted Wraps of the Whetstone (uncommon wrists 17)
+142    51    8    0    0    1     0  Ivy Court, The Silk Water | 
+143    46    6    0    0    7     0  The Silk Water | 
+144    44    7    0    0    7     0  The Silk Water, The Moth Lofts | 
+145    48    0    8    0    0     0  The Moth Lofts, Rootholm | 
+146    60    0    0    0    0     3  Rootholm | 
+147    60    0    0    0    0     0   | person Liss Nettle; person Colm Farrow; person Colm Sallow; person Ysa Sallow; event Mind the Step; event Mind the Step: She has leant it against a tree. It is not one that she knows. (good)
+148    60    0    0    0    0    30  Thornglade | place Thornglade; person Bettany of the Bent Thorn
+149    32   20    0    0    1     6  Thornglade | event died; person Hedge Gate Board; person Dunstan of the Wet Alder; person Iven of the Nettle Oak; person Hew of the Nettle Oak
