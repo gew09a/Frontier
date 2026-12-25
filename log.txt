@@ -1,10 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/camera.test.ts (12 tests) 98ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 17372ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 10083ms
+     ✓ whoever has to appear where a house stands appears in the street before it 5848ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 501ms
 
  Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  03:12:39
-   Duration  3.69s (transform 79%, import 18%, tests 3%)
+      Tests  6 passed (6)
+   Start at  03:12:36
+   Duration  22.20s (tests 79%, transform 18%, import 3%)
 
