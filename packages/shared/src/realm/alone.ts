@@ -18,8 +18,8 @@ import type { RealmSpawn, RegionPlan } from './plan.ts';
 const small = (id: EnemyId): boolean => ENEMIES[id]?.small === true;
 /** The same people, as so many fights. */
 export const oneByOne = (who: readonly EnemyId[]): EnemyId[][] => fightsOf(who, small);
-/** One of the fights in this pack, by a throw of the dice between 0 and 1. */
-export function oneOf(who: readonly EnemyId[], luck: number): readonly EnemyId[] { const all = oneByOne(who); return all.length < 2 ? who : all[Math.min(all.length - 1, Math.floor(luck * all.length))]!; }
+/** One of the fights in this pack, by a throw of the dice between 0 and 1; only of those who may stand here, if any may. */
+export function oneOf(who: readonly EnemyId[], luck: number, may: (one: readonly EnemyId[]) => boolean = () => true): readonly EnemyId[] { const each = oneByOne(who), here = each.filter(may), all = here.length ? here : each; return each.length < 2 ? who : all[Math.min(all.length - 1, Math.floor(luck * all.length))]!; }
 
 /** Metres from the fire to whoever keeps watch, and from somebody with a name to their guard: a call for help or a spell that goes round does not carry so far. */
 const WATCH = [19, 21, 23, 26, 29, 33], GUARD = [28, 31, 34, 38, 42];
