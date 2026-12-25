@@ -1,90 +1,90 @@
-71:09  L18  place   The Silk Water
-71:10  L18  foe     Swaddler
-73:31  L18          -> to Cade of the Hollow Beech with Nobody Signs Them Out (247 m)
-74:23  L18  person  Cade of the Hollow Beech
-74:36  L18  done    Nobody Signs Them Out
-74:45  L18  quest   Lift a Corner
-        offered at level 18, meant for 17
-74:47  L18          -> Lift a Corner: Dressings looked under (154 m)
-track -3519,-202 -3531,-185 -3539,-179 -3539,-179 -3546,-185 -3562,-214 -3581,-229 -3581,-229 -3581,-229 -3574,-239 -3543,-247 -3527,-263 -3527,-263 -3527,-263 -3544,-272 -3577,-277 -3609,-281 -3642,-282 -3652,-271 -3657,-268 -3658,-267 -3668,-266 -3668,-266 -3671,-265 -3522,-225 -3529,-241 -3561,-2
+        offered at level 18, meant for 15
+60:24  L18          -> A Very Large Hare: Prints followed (0 m)
+63:29  L18  foe     The Gardener
+65:52  L18          -> A Very Large Hare: Prints followed (0 m)
+73:18  L18          -> A Very Large Hare: Prints followed (70 m)
+73:34  L18          -> to Hollis of the Long Lime with A Very Large Hare (142 m)
+74:16  L18  done    A Very Large Hare
+74:18  L18          -> to Yarrow of the Three Sisters with Within Talking Distance (495 m)
+track -3519,-202 -3535,-205 -3555,-211 -3576,-227 -3591,-235 -3616,-256 -3641,-267 -3642,-273 -3648,-271 -3648,-271 -3648,-271 -3522,-225 -3540,-245 -3571,-252 -3587,-248 -3615,-265 -3642,-283 -3666,-305 -3679,-304 -3679,-304 -3679,-303 -3679,-303 -3680,-292 -3682,-287 -3682,-287 -3682,-287 -3695,-2
 
-warrior: level 18 after 75 min, 13 deaths, 129 kills, 6 quests, 45184 coins; xp discovery 8120, kill 22824, objective 3825, quest 15325
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 46:45
-more than 3 min without news: 7:09-11:03 after Oswin Pound; 21:23-24:41 after A Very Large Hare; 24:41-37:38 after The Gardener; 47:10-52:05 after Bungs; 71:10-74:23 after Swaddler
-time: walk 54%, fight 26%, read 4%, rest 6%, work 3%, idle 5%, dead 2%; words 3% of it all, the rest of the reading is buttons and lessons (offers 1.5%, rewards 1.4%, buttons 0.9%, lessons 0.2%, clothes 0.1%, shops 0.1%); walking with nobody and nothing near 206 s
+ranger: level 18 after 75 min, 11 deaths, 111 kills, 4 quests, 45786 coins; xp discovery 6140, kill 18850, objective 1860, quest 10140
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 37:38
+more than 3 min without news: 7:51-11:06 after Elspet Yarrow; 40:16-58:50 after Lost in Transit: They have found Ambrose Finch; 60:22-63:29 after A Very Large Hare; 63:29-74:16 after The Gardener
+time: walk 45%, fight 38%, read 3%, rest 5%, work 2%, idle 6%, dead 2%; words 2% of it all, the rest of the reading is buttons and lessons (rewards 1.0%, offers 0.9%, buttons 0.7%, shops 0.1%, clothes 0.1%); walking with nobody and nothing near 158 s
 min  walk fight read rest work  alone  where | new
-  0    27    0   27    0    0     2  Rootholm | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; person Marl of the Twice-Struck
-  1    22   25    4    0    0     9  Rootholm, The Heart's Ground | quest You've Missed One; foe Fairlight Cooper; place The Heart's Ground; foe Fairlight Lampman; foe Fairlight Marksman; foe Fairlight Tapper; event died
-  2    33   17    0    0    0     9  Rootholm, The Heart's Ground | foe Quick Resin; event died
-  3    51    7    0    0    0    15  Rootholm, The Leaffall | foe Small Change; foe Fern Wolf; foe Moss Bear; foe Crowned Stag; foe Lamp Moth; event About a Beech; place The Leaffall; event About a Beech: He has crossed out the beech. (good)
-  4    45   15    0    0    0     0  The Leaffall | foe Stoker; foe Handprint Pike; foe Camp Sergeant; foe Fire-Pot Boy; foe Ash Hound; foe Host Crossbow; foe Ash Levy
-  5    19   34    0    0    0     0  The Leaffall, The Listening Stones | person Elspet Yarrow; event died; place The Listening Stones; foe Landlord; foe Hollow-Tree Bats
-  6    25   34    0    0    2     1  The Leaffall | foe Sapper
-  7    13   34    0   10    2     0  The Leaffall | person Oswin Pound
-  8    12   37    0   11    1     1  The Leaffall | 
-  9    20   17    0   14    0    11  The Leaffall | 
- 10     0    0    0    0    0     0  The Leaffall | 
- 11    34   10    0   11    0     4  The Leaffall | event rootpit falls after 8:01; foe Spoons
- 12    19   25    0   16    1     0  The Leaffall | 
- 13    29   14   14    0    1     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Riveted Chausses of the Whetstone (uncommon legs 17); gear Riveted Chausses of the Whetstone (uncommon legs 17)
- 14    53    7    0    0    0     0  The Leaffall, The Ringed Acre | foe Ringer; place The Ringed Acre; foe Walking Windfall; foe Bark Stripper
- 15    27   32    0    0    1     0  The Ringed Acre | foe Rafe Coyle
- 16    48    9    0    0    1    10  The Ringed Acre, Thornglade | foe Deathwatch Beetle; event Much Better, Thank You; event Much Better, Thank You: He is holding his thumb up to the light. (good); place Thornglade
- 17    33    0   24    0    0    11  Thornglade | person Hew of the Nettle Oak; person Iven of the Nettle Oak; done But You'd Have More Bark; gear Courier's Brazier Stone (rare trinket 17); gear Courier's Brazier Stone (rare trinket 17); quest We Have Kept Your Tree; person Dunstan of the Wet Alder;
- 18    54    0    0    0    1     3  Thornglade | foe Mast Boar; event In Arrears; event In Arrears: It has written that down. (good); foe Rain Toad
- 19    41   18    0    0    1     0  The Deep Fern | place The Deep Fern
- 20    12   30    0   14    2     1  The Deep Fern | 
- 21    47    0   11    0    0     1  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
- 22    60    0    0    0    0     0  The Deep Fern | 
- 23    47   12    0    0    1    12  The Deep Fern | 
- 24    49   11    0    0    1     0  The Deep Fern | foe The Gardener
- 25    54    4    0    0    0     0  The Deep Fern | 
- 26    32   27    0    0    1     3  The Deep Fern | 
- 27    55    4    0    0    2     0  The Deep Fern | 
- 28    60    0    0    0    0     0  The Deep Fern | 
- 29    60    0    0    0    0     0  The Deep Fern | 
- 30    47   11    0    0    1     0  The Deep Fern | 
- 31    48   11    0    0    1     0  The Deep Fern | 
- 32    49   11    0    0    1     5  The Deep Fern | 
- 33    60    0    0    0    0     0  The Deep Fern | 
- 34    60    0    0    0    0     0  The Deep Fern | 
- 35    41   11    0    0    7     0  The Deep Fern | 
- 36    51    0    0    0    8     0  The Deep Fern | 
- 37    42    0   14    0    1     0  The Deep Fern | done A Very Large Hare; gear Ringed Girdle of the Whetstone (uncommon waist 15); gear Ringed Girdle of the Whetstone (uncommon waist 15)
- 38    60    0    0    0    0     0  The Deep Fern, The Weeping Rows, Mossmouth | place The Weeping Rows; place Mossmouth
- 39    30    0   26    0    0    12  Mossmouth | person Coll Tarrant; person Tide Board; person Wilmot Dace; person Odger Tull; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish
- 40    44    8    7    0    0    16  Mossmouth, The Spill | quest Washing in the Pits; place The Spill
- 41    21   35    0    1    2     0  The Spill | 
- 42     9   36    0   12    2     0  The Spill | foe Factor Prewett
- 43    14   26    0   13    3     0  The Spill | event died
- 44    30   18    0    0    4     2  The Spill | person Ambrose Finch
- 45    31   10    0   12    5     0  The Spill | foe Emptied Oak; foe Stump Light
- 46    33    0   20    0    0     6  The Spill, Mossmouth | level level 18; done Oil From No Fish
- 47    28   19   10    0    1    12  Mossmouth, The Spill | quest Bungs
- 48    20   16    0   19    5     0  The Spill | 
- 49    17   24    0    9    8     0  The Spill | 
- 50    31   28    0    0    1     0  The Spill | 
- 51    47    5    6    0    1    34  The Spill, Mossmouth | 
- 52    46   11    0    0    0     3  Mossmouth, Moss Gate | place Moss Gate
- 53    23   32    0    0    4     0  Moss Gate, The Rent Table | foe Distrainer; place The Rent Table
- 54    22   28    0    0    9     0  The Rent Table | 
- 55    18   30    0    3    6     0  The Rent Table | 
- 56    29   19    0    4    6     0  The Rent Table, The Named Wood | place The Named Wood
- 57    39   15    0    6    0     0  The Named Wood | 
- 58    40   16    0    0    1     0  The Named Wood, The Speaking Stones, The Stumps | place The Speaking Stones; place The Stumps
- 59    13   36    0   10    1     2  The Stumps | 
- 60    11   28    0   18    2     1  The Stumps | 
- 61    18   19    0    6    2     1  The Stumps, The Heart's Ground | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event died
- 62    15   27    0    0    0     0  The Heart's Ground, The Stumps | event died; event died
- 63     4   20    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
- 64     3   26    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
- 65    12   23    0    0    0     0  The Stumps, The Heart's Ground | event died
- 66    11   33    0    5    1     0  The Heart's Ground, The Stumps | event died
- 67    24   21    0   13    1     0  The Heart's Ground | 
- 68    27   15    0   18    1     0  The Heart's Ground | foe Overseer
- 69    53    7    0    0    0    20  The Moth Lofts | place The Moth Lofts
- 70    46   14    0    0    1     0  The Moth Lofts | 
- 71    17   18    0   21    4     0  The Moth Lofts, The Silk Water | foe Stitcher; foe Bobbin; place The Silk Water; foe Swaddler
- 72    11   20    0   19   10     0  The Silk Water | 
- 73    38   13    0    0    7     0  The Silk Water | 
- 74    36    2   20    0    0     0  The Silk Water, The Moth Lofts | person Cade of the Hollow Beech; done Nobody Signs Them Out; quest Lift a Corner
+  0    33   16    0    0    0     7  Rootholm, The Heart's Ground | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; person Mari
+  1    29   22    0    8    1     8  Rootholm, The Heart's Ground | foe Quick Resin
+  2    17   25    0    8    1     0  The Heart's Ground, Rootholm | event died
+  3    52    8    0    0    0    15  Rootholm, The Leaffall | foe Small Change; foe Fern Wolf; foe Moss Bear; foe Crowned Stag; foe Lamp Moth; place The Leaffall; event About a Beech; foe Spoons
+  4    36   11    0   12    0     0  The Leaffall | 
+  5    10   39    3    5    3     0  The Leaffall | foe Stoker; foe Handprint Pike; foe Camp Sergeant; foe Fire-Pot Boy; foe Ash Hound; foe Host Crossbow; foe Ash Levy; foe Sapper; gear Boiled Cap (common head 17); gear Boiled Hood of Hail (uncommon head 19)
+  6     8   35    0   14    3     0  The Leaffall | 
+  7    21   32    0    0    2     5  The Leaffall | person Oswin Pound; person Elspet Yarrow
+  8     0    0    0    0    0     0  The Leaffall | 
+  9     0    0    0    0    0     0  The Leaffall | 
+ 10     6   10    0    0    1     1  The Leaffall | 
+ 11    35   20    0    0    1     0  The Leaffall | event rootpit falls after 8:09; event While I Blink
+ 12    45    0   14    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Boiled Leggings of the West Wind (uncommon legs 17); gear Boiled Leggings of the West Wind (uncommon legs 17)
+ 13    53    7    0    0    0     0  The Leaffall | foe Mast Boar; foe Deathwatch Beetle; foe Toll Captain; foe Twice-Fired; person Garrick Lock
+ 14    16   31    0    2    2     0   | event died
+ 15    43   10    0    6    1     0  The Silk Water | foe Stitcher; foe Bobbin; place The Silk Water; foe Swaddler
+ 16    18   34    0    3    5     0  The Silk Water | 
+ 17    27   23    0    0    9     0  The Silk Water | 
+ 18    37   13    0    0    0     0  The Silk Water | event died; person Cade of the Hollow Beech
+ 19    60    0    0    0    0    17   | 
+ 20    38   13    0    0    0     0  The Heart's Ground, The Stumps | foe Emptied Oak; foe Stump Light; event died; place The Stumps
+ 21    11   30    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
+ 22    20   22    0    8    1     0  The Stumps | event died
+ 23    50    9    0    0    1     0  The Stumps | 
+ 24    25   20    0   11    1     0  The Stumps, The Speaking Stones | place The Speaking Stones; foe Landlord; foe Distrainer; foe Hollow-Tree Bats
+ 25    35   25    0    0    1     0  The Named Wood | place The Named Wood; foe Rain Toad
+ 26    18   17    0   13    1     0  The Named Wood, Moss Gate | event died; foe Bark Stripper; place Moss Gate; foe Ringer
+ 27    34   17    0    0    5     1  The Named Wood, Moss Gate | foe Walking Windfall
+ 28    31   11    0   17    1     0  Moss Gate | 
+ 29    52    6    2    0    0    16  Moss Gate, Mossmouth | place Mossmouth; person Sculley Dace; person Odger Tull; person Tide Board; person Coll Tarrant; person Wilmot Dace; person Petra Vell
+ 30    22    0   32    0    0     0  Mossmouth | done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
+ 31    27   19    0   10    1     8  Mossmouth, The Spill | place The Spill
+ 32     9   37    0   12    2     0  The Spill | 
+ 33    13   24    0   17    4     2  The Spill | foe Factor Prewett
+ 34    20   30    0    0    0     2  The Spill | person Ambrose Finch; event died
+ 35    21   20    0   14    5     1  The Spill | 
+ 36    32   17    0    3    5     1  The Spill, The Swallowed Tower | place The Swallowed Tower
+ 37    30    0   26    0    0     7  The Swallowed Tower, The Spill, Mossmouth | level level 18; done Oil From No Fish
+ 38    32   18    5    0    3     7  Mossmouth, The Spill | quest Bungs
+ 39    11   29   11    0    0     0  The Spill | event died
+ 40    30   26    2    0    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
+ 41     1   59    0    0    0     0  The Spill | 
+ 42     0   60    0    0    0     0  The Spill | 
+ 43     0   60    0    0    0     0  The Spill | 
+ 44     0   60    0    0    0     0  The Spill | 
+ 45     0   60    0    0    0     0  The Spill | 
+ 46     0   60    0    0    0     0  The Spill | 
+ 47    25   27    0    0    5     0  The Spill | 
+ 48     5   39    0   13    4     0  The Spill | 
+ 49    39   11    1    0    6     3  The Spill | 
+ 50     7   53    0    0    0     0  The Spill | 
+ 51     1   59    0    0    0     0  The Spill | 
+ 52     0   60    0    0    0     0  The Spill | 
+ 53     0   60    0    0    0     0  The Spill | 
+ 54     0   60    0    0    0     0  The Spill | 
+ 55     0   60    0    0    0     0  The Spill | 
+ 56    16   43    0    0    0     4  The Spill, Mossmouth | 
+ 57    40    6    9    0    0    18  Mossmouth, The Swallowed Tower | 
+ 58    38   20    0    0    2     0  The Swallowed Tower, The Deep Fern | place The Deep Fern
+ 59    46    8    0    0    1     1  The Deep Fern | 
+ 60    42    4   11    0    1     5  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
+ 61    51    8    0    0    1     8  The Deep Fern | 
+ 62    51    9    0    0    0     1  The Deep Fern | 
+ 63    43   17    0    0    1     1  The Deep Fern | foe The Gardener
+ 64    51    6    0    0    2     0  The Deep Fern | 
+ 65    58    0    0    0    0     0  The Deep Fern | 
+ 66    51    8    0    0    1     0  The Deep Fern | 
+ 67    57    3    0    0    0     0  The Deep Fern | 
+ 68    36   12    0   10    2     0  The Deep Fern | 
+ 69    33   15    0   11    1     2  The Deep Fern | 
+ 70    56    4    0    0    0     3  The Deep Fern | 
+ 71    55    5    0    0    1    11  The Deep Fern | 
+ 72    31   15    0    9    5     0  The Deep Fern | 
+ 73    51    0    0    0    5     0  The Deep Fern | 
+ 74    37    8   12    0    1     0  The Deep Fern | done A Very Large Hare
