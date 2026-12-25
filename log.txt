@@ -1,25 +1,79 @@
-  .. farm low 21 m, 384 s
-  time is up after 28 of 109 m
 
-farm (28 m), low: 590k triangles, 48 calls at its end; 506 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  grass                5487               64             111     11 m       0.19 %                   6 %
-  things               1963               14              45     12 m       0.10 %                   4 %
-  light                1646                4              46     28 m       0.06 %                   7 %
-  land                   24                0               7     14 m       0.01 %                   5 %
-  animals                17                0               5     20 m       0.01 %                   4 %
-  time is up after 15 of 109 m
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-farm (15 m), auto: 1381k triangles, 61 calls at its end; 511 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  grass               12977              100             218      8 m       0.34 %                   6 %   too much
-  light                4359               53             121     13 m       0.21 %                   6 %
-  things               1153                0              35      8 m       0.09 %                   4 %
-  animals                31                0               5     14 m       0.01 %                   4 %
-  time is up after 13 of 109 m
+ ✓ packages/server/test/finds.test.ts (93 tests) 108601ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 440ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1401ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1018ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 314ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 447ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 685ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 759ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 547ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 394ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1473ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 925ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1392ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1016ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1603ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 569ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1304ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 2712ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 958ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 509ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1307ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 481ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 550ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 401ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 392ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1025ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 424ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 995ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 387ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 811ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 340ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 677ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2466ms
+     ✓ finds and settles everything there is in hollowdown 7640ms
+     ✓ finds and settles everything there is in sallowfen 3021ms
+     ✓ finds and settles everything there is in elderwood 4538ms
+     ✓ finds and settles everything there is in skerrow 3471ms
+     ✓ finds and settles everything there is in dawnreach 6736ms
+     ✓ finds and settles everything there is in highmarch 5690ms
+     ✓ finds and settles everything there is in amberveldt 6435ms
+     ✓ finds and settles everything there is in jadewater 9166ms
+     ✓ finds and settles everything there is in sunscar 4688ms
+     ✓ finds and settles everything there is in frostmere 4843ms
+     ✓ finds and settles everything there is in gloamwood 4027ms
+     ✓ finds and settles everything there is in palewaste 3057ms
+     ✓ finds and settles everything there is in cinderlands 4826ms
+     ✓ finds and settles everything there is in stormcrown 2986ms
+     ✓ finds and settles everything there is in wyrmspine 1909ms
+     ✓ finds and settles everything there is in riven 3050ms
+     ✓ is told by whoever knew the name on a stone, once 688ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 929ms
 
-farm (13 m), high: 1613k triangles, 61 calls at its end; 500 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  grass               16398              100             256      8 m       0.37 %                   7 %   too much
-  light                4035               54             111     13 m       0.19 %                   6 %
-  things                457                0              15      6 m       0.04 %                   4 %
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  20:07:23
+   Duration  111.88s (tests 97%, transform 2%)
+
