@@ -1,28 +1,31 @@
   seed 1 no fall
-  seed 2 no fall
+  seed 2 at 11.0 min, after 48 s, began 100% hp 100% res at -6,-17: abbot13[abbot] at 0s 20%, bell_thrall12[add] at 9s dead, drowned_novice10[add] at 37s dead, drowned_novice10[add] at 37s dead | e_absolution 51, blow 31, e_high_water 18, h_toll 14, e_last_rites 14, e_crozier 10, e_cold_hands 4
   seed 3 no fall
-  seed 4 no fall
+  seed 4 at 10.4 min, after 39 s, began 100% hp 100% res at -3,-10: abbot13[abbot] at 0s 20%, bell_thrall12[add] at 10s dead, drowned_novice10[add] at 29s dead, drowned_novice10[add] at 29s dead | e_absolution 42, h_toll 30, blow 26, e_high_water 18, e_last_rites 16, e_crozier 10, e_cold_hands 4
   seed 5 no fall
-  seed 6 no fall
-  seed 7 no fall
+  seed 6 at 11.0 min, after 45 s, began 100% hp 100% res at 4,-8: abbot13[abbot] at 0s 29%, bell_thrall12[add] at 14s dead, drowned_novice10[add] at 35s dead, drowned_novice10[add] at 35s dead | h_toll 43, blow 31, e_absolution 24, e_high_water 17, e_last_rites 15, e_crozier 10, e_cold_hands 4
+  seed 7 at 3.6 min, after 55 s, began 86% hp 60% res at 33,-1: scrivener12[scrivener] at 0s 10%, blotted_copy11[add] at 28s dead, blotted_copy11[add] at 28s dead | h_pages 65, e_ink_rain 32, e_margin_note 16, e_quill_cut 9, inked 4, blow 1
   seed 8 no fall
   seed 9 no fall
   seed 10 no fall
   seed 11 no fall
   seed 12 no fall
-warrior L14 ordinary, falls in 12 runs by who was there: none
-  won, but against two groups at once: never
+mage L14 ordinary, falls in 12 runs by who was there: abbot+add 3, add+scrivener 1
+  won, but against two groups at once: rubricators+scrivener 1, rest_walk+rest_west 1
   seed 1 no fall
-  seed 2 no fall
-  seed 3 no fall
-  seed 4 no fall
-  seed 5 no fall
+  seed 2 at 12.1 min, after 71 s, began 100% hp 100% res at -7,-4: abbot13[abbot] at 0s 2%, bell_thrall12[add] at 13s dead, drowned_novice10[add] at 47s dead, drowned_novice10[add] at 47s dead | blow 58, e_high_water 38, h_toll 15, e_answer_bell 10, e_crozier 10, e_absolution 9, e_cold_hands 4
+  seed 3 at 11.2 min, after 57 s, began 100% hp 100% res at 0,-13: abbot13[abbot] at 0s 28%, bell_thrall12[add] at 14s dead, drowned_novice10[add] at 47s dead, drowned_novice10[add] at 47s dead | e_absolution 60, blow 43, e_crozier 33, e_cold_hands 2
+  seed 4 at 4.2 min, after 82 s, began 100% hp 100% res at 32,2: ink_scribe11[rubricators] at 0s dead, ink_scribe11[rubricators] at 0s dead, scrivener12[scrivener] at 3s 10%, blotted_copy11[add] at 53s dead, blotted_copy11[add] at 53s dead | e_margin_note 54, h_pages 35, e_read_name 20, e_ink_rain 17, e_quill_cut 9, inked 4
+  seed 4 at 5.4 min, after 59 s, began 100% hp 100% res at 33,-1: scrivener12[scrivener] at 0s 14%, blotted_copy11[add] at 33s dead, blotted_copy11[add] at 33s dead | h_pages 69, e_margin_note 29, e_read_name 20, e_quill_cut 9, e_ink_rain 8, inked 3
+  seed 5 at 4.1 min, after 58 s, began 76% hp 70% res at 32,-1: scrivener12[scrivener] at 0s 25%, blotted_copy11[add] at 35s dead, blotted_copy11[add] at 35s dead | h_pages 91, e_margin_note 26
   seed 6 no fall
   seed 7 no fall
-  seed 8 no fall
+  seed 8 at 12.1 min, after 59 s, began 100% hp 100% res at 11,-15: abbot13[abbot] at 0s 18%, bell_thrall12[add] at 13s dead, drowned_novice10[add] at 42s dead, drowned_novice10[add] at 42s dead | e_absolution 54, blow 45, e_crozier 21, h_toll 16, e_cold_hands 5
+  seed 8 at 13.3 min, after 58 s, began 100% hp 100% res at 11,-7: abbot13[abbot] at 0s 17%, bell_thrall12[add] at 14s dead, drowned_novice10[add] at 39s dead, drowned_novice10[add] at 39s dead | blow 46, e_crozier 42, e_absolution 34, h_toll 15, e_cold_hands 5
   seed 9 no fall
-  seed 10 no fall
-  seed 11 no fall
+  seed 10 at 1.9 min, after 54 s, began 79% hp 59% res at 38,36: gudgeon11[gudgeon] at 0s 16%, gudgeon_fry10[add] at 10s dead, gudgeon_fry10[add] at 10s dead, gudgeon_fry10[add] at 37s dead, gudgeon_fry10[add] at 37s dead, gudgeon_fry10[add] at 37s dead | blow 44, e_silt_spit 25, e_tail_sweep 20, e_undertow 20, e_belly_flop 13
+  seed 10 at 12.2 min, after 51 s, began 100% hp 100% res at 8,-15: abbot13[abbot] at 0s 23%, bell_thrall12[add] at 15s dead, drowned_novice10[add] at 39s dead, drowned_novice10[add] at 39s dead | e_absolution 40, blow 36, h_toll 31, e_last_rites 17, e_crozier 11, e_cold_hands 5
+  seed 11 at 4.0 min, after 66 s, began 100% hp 100% res at 33,-1: ink_scribe11[rubricators] at 0s dead, ink_scribe11[rubricators] at 0s dead, scrivener12[scrivener] at 2s 22%, blotted_copy11[add] at 47s dead, blotted_copy11[add] at 47s dead | h_pages 68, e_margin_note 47, e_read_name 19, e_ink_rain 9, inked 3
   seed 12 no fall
-warrior L13 ordinary, falls in 12 runs by who was there: none
-  won, but against two groups at once: copyists+rubricators 2, ossuary_2+wheel_guard 1
+mage L13 ordinary, falls in 12 runs by who was there: abbot+add 5, add+rubricators+scrivener 2, add+scrivener 2, add+gudgeon 1
+  won, but against two groups at once: rubricators+scrivener 3, rest_walk+rest_west 1
