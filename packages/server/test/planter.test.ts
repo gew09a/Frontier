@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CELL_M, cellGround, cellIsKnown, forgetCells, orderCell, siteById } from '@frontier/shared';
+import { CONTINENT, layTownsAt, planOf, CELL_M, cellGround, cellIsKnown, forgetCells, orderCell, siteById } from '@frontier/shared';
 import { startPlanter } from '../src/world/aldermark/planter.ts';
+import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
+import { setOut } from '../src/sim/zone.ts';
 import { installRealLand } from '../src/world/land.ts';
 
 /**
@@ -25,4 +27,17 @@ describe('the planter', () => {
     expect(said).toEqual([]);
     expect(cells.map(([cx, cz]) => cellGround(cx, cz))).toEqual(own);
   }, 40_000);
+});
+
+describe('a town nobody has been to since the server started', () => {
+  it('is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody\'s feet', () => {
+    installRealLand();
+    const w = createWorld([CONTINENT], 5, 0, { start: 'continent' }), zone = w.zones.get('continent')!, p = spawnPlayer(zone, 'Una', 'warrior'), at = { ...[...planOf('jadewater')!.places.values()].find((q) => (q.hub?.r ?? 0) > 80)!.hub!.square, yaw: 0 }, ready = (): boolean => layTownsAt(at.x, at.z, 60, () => true);
+    expect(ready()).toBe(false);
+    setOut(zone, { player: p, to: 'continent', at });
+    let n = 0; const there = (): boolean => Math.hypot(p.move.x - at.x, p.move.z - at.z) < 20;
+    while (!there() && n < 400) { tickWorld(w, w.now + 50); n++; }
+    // Not in the very first one, and never for longer than anybody would believe in.
+    expect(n).toBeGreaterThan(2); expect(n).toBeLessThan(165); expect(ready()).toBe(true);
+  }, 60_000);
 });
