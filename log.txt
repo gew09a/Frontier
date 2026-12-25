@@ -1,74 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ✓ packages/client/test/edges.test.ts (6 tests) 40122ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 18052ms
+     ✓ ranger at 0 ms round trip 14502ms
+     ✓ mage at 120 ms round trip 19768ms
+     ✓ ranger at 120 ms round trip 15348ms
+     ✓ mage at 200 ms round trip 20752ms
+     ✓ ranger at 200 ms round trip 15472ms
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 463ms
- ✓ packages/server/test/party.test.ts (17 tests) 1265ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 641ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 186ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 2059ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1535ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 479ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1294ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1107ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 35ms
- ✓ packages/server/test/control.test.ts (10 tests) 12ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 7ms
- ✓ packages/client/test/steering.test.ts (15 tests) 8ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 1549ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 795ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 622ms
- ✓ packages/server/test/login.test.ts (6 tests) 10ms
- ✓ packages/client/test/climb.test.ts (18 tests) 44ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 820ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 416ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 11ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 311ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 237ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 826ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 822ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 729ms
-
- Test Files  18 passed (18)
-      Tests  287 passed (287)
-   Start at  23:42:49
-   Duration  27.00s (tests 39%, import 35%, transform 26%)
-
-     Import  1180 modules were evaluated 2621 times · 8.90s total, 35% of tracked time
-             ~4.89s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  23:42:38
+   Duration  44.50s (tests 90%, transform 8%, import 2%)
 
