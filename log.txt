@@ -1,15 +1,15 @@
-40.5,115.5,2.64 | 148,232
-1.1 buttons 
-16.9 in {"x":0,"y":8.08,"z":131,"level":1,"hp":142,"combat":false,"mount":null,"coins":0,"fps":1}
-17.9 goods {"horse_brown":1}
-56.0 up true
-68.3 picture side {"x":-76,"y":6.76,"z":111,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":0}
-79.7 picture front {"x":-76,"y":6.76,"z":111,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":0}
-92.0 picture back {"x":-76,"y":6.76,"z":111,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":0}
-113.2 picture stables {"x":37.5,"y":8.01,"z":119.5,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":0}
-113.2 done
-  ############################################################
 
-[server] listening on http://127.0.0.1:8943 (ws at /ws), dev commands on, saving nothing
-[server] Una joined as warrior
-[server] Una left
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 26485ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25914ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25998ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26274ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26482ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  03:24:28
+   Duration  30.00s (tests 89%, transform 9%, import 2%)
+
