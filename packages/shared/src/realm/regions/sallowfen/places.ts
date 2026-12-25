@@ -19,6 +19,11 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
   waiting: { name: 'The Waiting', blurb: 'Tents, forty or so. Each has a chair outside it, and the chairs all face the river.', kind: 'camp', at: by('sallowfen_ruin_4'), build: ['campfire', 'notice_board', 'lodge', 'tent*5', 'crates', 'barrels', 'cart', 'signpost'], guards: 2, villagers: 3 },
 };
 
+/**
+ * In the first half, up to the Posts and Stringtown, whoever is about is about alone, in the open and in the camps: one comes here at
+ * twelve to fourteen, and two of one's own level at once are more than anybody can do. A long eel costs a mage half her life even
+ * alone, a staked man or a root two thirds: so there are few of those. The small ones come in threes.
+ */
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   drift: {
     name: 'The Drift', blurb: 'The bend where it all comes ashore. By noon there is nothing left but the footprints.', levels: [12, 13], at: by('reedwick', 'e', 310, { want: ['shore', 'low'], within: 60 }), r: 140,
@@ -29,21 +34,21 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   longreed: {
     name: 'Longreed', blurb: 'Reed over your head as far as the sea. If you hear a bull in there, it is a bird.', levels: [12, 14], at: by('reedwick', 'w', 380), r: 185,
-    packs: [{ who: ['bittern'], share: 3 }, { who: ['bittern', 'bittern'], share: 2 }, { who: ['elver', 'elver', 'elver', 'elver'], share: 2 }, { who: ['kettle_toad'], share: 2, levels: [13, 14] }], every: 42,
+    packs: [{ who: ['bittern'], share: 5 }, { who: ['elver', 'elver', 'elver'], share: 2 }, { who: ['kettle_toad'], share: 2, levels: [13, 14] }], every: 38,
     heart: 'bull_ring',
     growth: { about: [['willow', 34, 'low'], ['bogcypress', 8, 'low']] },
     grounds: ['withies*3', 'hurdles*2', 'stilts', 'dead_wood', 'boats'],
   },
   lantern_island: {
     name: 'Lantern Island', blurb: 'Moths by the thousand, and under them, in rows, the congregation.', levels: [12, 13], at: by('sallowfen_ruin_2'), r: 160,
-    packs: [{ who: ['pew_bogling', 'pew_bogling'], share: 3 }, { who: ['pew_bogling', 'bogling_deacon'], share: 3 }, { who: ['lantern_moth'], share: 2 }], every: 38,
+    packs: [{ who: ['pew_bogling'], share: 4 }, { who: ['bogling_deacon'], share: 3 }, { who: ['lantern_moth'], share: 2 }], every: 34,
     heart: 'congregation',
     growth: { along: 'bogcypress', about: [['bogcypress', 26], ['willow', 10]] },
     grounds: ['posts*2', 'chapel_ruin', 'burial', 'stilts', 'withies'],
   },
   cuttings: {
     name: 'The Cuttings', blurb: 'Black steps going down. The deeper they cut, the better the faces have kept.', levels: [13, 14], at: by('peat_landing', 'e', 200), r: 160,
-    packs: [{ who: ['peat_man'], share: 4 }, { who: ['peat_man', 'marsh_light'], share: 2, levels: [14, 14] }, { who: ['bittern'], share: 1 }], every: 38,
+    packs: [{ who: ['peat_man'], share: 4 }, { who: ['marsh_light'], share: 2, levels: [14, 14] }, { who: ['bittern'], share: 1 }], every: 36,
     heart: 'black_steps',
     growth: { about: [['stump', 26], ['deadtree', 14]] },
     grounds: ['peat_cut*5', 'stilts', 'hurdles', 'dead_wood'],
@@ -57,14 +62,14 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   bellwater: {
     name: 'The Bellwater', blurb: 'Good eels, bad eels, and at dusk a sound that ought to be in a church.', levels: [13, 14], at: by('sallowfen_camp_1', 'n', 140), r: 155,
-    packs: [{ who: ['long_eel'], share: 3 }, { who: ['pew_bogling', 'bogling_deacon'], share: 3 }, { who: ['elver', 'elver', 'elver'], share: 1 }, { who: ['kettle_toad'], share: 2 }], every: 39,
+    packs: [{ who: ['long_eel'], share: 2 }, { who: ['pew_bogling'], share: 2 }, { who: ['bogling_deacon'], share: 2 }, { who: ['elver', 'elver', 'elver'], share: 1 }, { who: ['kettle_toad'], share: 2 }], every: 36,
     heart: 'bell_pool',
     growth: { about: [['willow', 30, 'shore'], ['bogcypress', 14, 'low']] },
     grounds: ['boats*2', 'burnt_hamlet', 'hurdles*2', 'withies', 'chapel_ruin'],
   },
   hurry_bend: {
     name: 'Hurry Bend', blurb: 'What comes to rest belongs to whoever finds it. Nobody ever said you had to wait.', levels: [13, 14], at: by('waystone_59', 'w', 170, { want: ['shore', 'flat'] }), r: 165,
-    packs: [{ who: ['hurrier'], share: 3 }, { who: ['hurrier', 'grappler'], share: 3 }, { who: ['grappler'], share: 1 }, { who: ['driftjaw'], share: 1 }], every: 38,
+    packs: [{ who: ['hurrier'], share: 5 }, { who: ['grappler'], share: 3 }, { who: ['driftjaw'], share: 1 }], every: 36,
     heart: 'rope_yard',
     growth: { about: [['willow', 22, 'shore'], ['deadtree', 12]] },
     grounds: ['toll', 'robbers*2', 'wreck_line*2', 'boats', 'burnt_hamlet', 'withies'],
@@ -78,14 +83,14 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   posts: {
     name: 'The Posts', blurb: 'One for each who is laid to keep, with their face on it. They look well. They look very like.', levels: [14, 15], at: by('sallowfen_ruin_1', 'sw', 230), r: 190,
-    packs: [{ who: ['peat_man'], share: 3 }, { who: ['marsh_light'], share: 2 }, { who: ['marsh_light', 'peat_man'], share: 2 }, { who: ['staked_man'], share: 2, levels: [15, 15] }], every: 42,
+    packs: [{ who: ['peat_man'], share: 4 }, { who: ['marsh_light'], share: 4 }, { who: ['staked_man'], share: 1, levels: [15, 15] }], every: 38,
     heart: 'shell_of_faces',
     growth: { about: [['willow', 12], ['birch', 24]] },
     grounds: ['posts*4', 'burial', 'paupers*2', 'peat_cut', 'dead_wood', 'hurdles'],
   },
   standing_wood: {
     name: 'The Standing Wood', blurb: 'It died upright, in salt, and it has not been told. The roots go for walks.', levels: [14, 16], at: by('stilts', 'e', 290, { want: ['shore', 'low'] }), r: 175,
-    packs: [{ who: ['driftjaw'], share: 3 }, { who: ['driftjaw', 'driftjaw'], share: 1 }, { who: ['oak_root'], share: 3, levels: [15, 16] }, { who: ['lantern_moth'], share: 2 }], every: 43,
+    packs: [{ who: ['driftjaw'], share: 4 }, { who: ['oak_root'], share: 2, levels: [15, 16] }, { who: ['lantern_moth'], share: 3 }], every: 41,
     heart: 'salt_nave',
     growth: { along: 'snag', about: [['snag', 60], ['saltpillar', 16]] },
     grounds: ['dead_wood*5', 'den*2', 'stilts', 'wreck_line'],
@@ -93,14 +98,14 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   // Up where the river comes in. No tale leads there; one goes because it is on the map.
   oak: {
     name: 'The Drowned Oak', blurb: 'It came down whole, roots and all, stood up in the river, and stopped it for an afternoon.', levels: [14, 16], at: by('sallowfen_landmark_3'), r: 170,
-    packs: [{ who: ['driftjaw'], share: 3 }, { who: ['lantern_moth', 'lantern_moth'], share: 2 }, { who: ['bittern'], share: 2 }, { who: ['oak_root'], share: 3, levels: [15, 16] }], every: 43,
+    packs: [{ who: ['driftjaw'], share: 3 }, { who: ['lantern_moth'], share: 2 }, { who: ['bittern'], share: 2 }, { who: ['oak_root'], share: 2, levels: [15, 16] }], every: 41,
     heart: 'one_afternoon',
     growth: { about: [['oak', 16], ['snag', 22, 'low'], ['log', 14, 'shore']] },
     grounds: ['dead_wood*2', 'wreck_line*2', 'stilts', 'hurdles*2', 'den'],
   },
   stringtown: {
     name: 'Stringtown', blurb: 'Two streets, a square and a fountain, all of it in string. It is a beach.', levels: [14, 16], at: by('mudhaven_harbour', 'n', 200, { want: ['flat', 'open'], within: 90 }), r: 160,
-    packs: [{ who: ['leveller'], share: 3, levels: [15, 16] }, { who: ['leveller', 'sapper'], share: 3, levels: [15, 16] }, { who: ['cockle_crab'], share: 2, want: 'shore' }], every: 39,
+    packs: [{ who: ['leveller'], share: 5, levels: [15, 16] }, { who: ['sapper'], share: 2, levels: [15, 16] }, { who: ['cockle_crab'], share: 2, want: 'shore' }], every: 37,
     heart: 'string_town',
     growth: { about: [['willow', 8]] },
     grounds: ['stilts*2', 'boats*2', 'hurdles*2', 'withies'],
@@ -164,31 +169,31 @@ const chairs = (n: number, d: number): Piece[] => Array.from({ length: n }, (_, 
 const doors: readonly Piece[] = Array.from({ length: 6 }, (_, i): Piece => ['ruin_wall', -10 + i * 4, i % 2, 0.05 * i, 0.5]);
 export const CAMPS: readonly CampDraft[] = [
   { area: 'drift', look: 'wreck', n: 4, things: { driftwood: 2 }, at: by('drift', { want: 'shore' }) },
-  { area: 'drift', look: 'jetty', n: 2, who: ['hurrier', 'hurrier'], levels: [13, 13] },
+  { area: 'drift', look: 'jetty', n: 2, who: ['hurrier'], levels: [13, 13] },
   // Somebody has set out what came down in a ring, and sat in it. Nobody tells.
   { area: 'drift', look: [...chairs(9, 5), ['campfire', 0, 0]] },
   { area: 'longreed', look: [['log_pile', 0, 0], ['log_pile', 2.8, 0.6, 0.3], ['haystack', -3, -1], ['haystack', -1, -3.4]], n: 4, things: { reed_bundle: 2 } },
   { area: 'longreed', look: 'shrine' },
-  { area: 'lantern_island', look: [['lamp_post', 0, -5], ['log_pile', -3, 0], ['log_pile', 0, 0], ['log_pile', 3, 0], ['log_pile', -3, 2.6], ['log_pile', 0, 2.6], ['log_pile', 3, 2.6]], n: 5, who: ['pew_bogling', 'pew_bogling', 'bogling_deacon'], things: { empty_place: 1 } },
-  { area: 'lantern_island', look: [['lamp_post', 0, 0], ['lamp_post', 4, 1], ['lamp_post', -3, 3], ['ember_brazier', 0, 3]], n: 2, who: ['lantern_moth', 'lantern_moth'] },
+  { area: 'lantern_island', look: [['lamp_post', 0, -5], ['log_pile', -3, 0], ['log_pile', 0, 0], ['log_pile', 3, 0], ['log_pile', -3, 2.6], ['log_pile', 0, 2.6], ['log_pile', 3, 2.6]], n: 5, who: ['bogling_deacon'], things: { empty_place: 1 } },
+  { area: 'lantern_island', look: [['lamp_post', 0, 0], ['lamp_post', 4, 1], ['lamp_post', -3, 3], ['ember_brazier', 0, 3]], n: 2, who: ['lantern_moth'] },
   { area: 'cuttings', look: [['log_pile', -5, -4, 0.4], ['log_pile', 5, -4, 0.2], ['ore_cart', 3, 1, 0.6], ['scaffold', -4, 2, 0.9], ['cart', 6, 3, 1.2]], n: 5, who: ['peat_man'], things: { peat_face: 2 } },
-  { area: 'folly', look: [['broken_tower', 0, -5], ['rubble', 5, -1], ['rubble', -5, 1], ['ruin_wall', 6, 4, 0.8]], who: ['marsh_light', 'marsh_light'], levels: [14, 14], at: by('sallowfen_ruin_3') },
+  { area: 'folly', look: [['broken_tower', 0, -5], ['rubble', 5, -1], ['rubble', -5, 1], ['ruin_wall', 6, 4, 0.8]], who: ['marsh_light'], levels: [14, 14], at: by('sallowfen_ruin_3') },
   { area: 'folly', look: 'ruin', n: 3, things: { folly_page: 2 } },
-  { area: 'bellwater', look: 'jetty', n: 3, who: ['long_eel', 'long_eel'], at: by('bellwater', { want: 'shore' }) },
-  { area: 'bellwater', look: [['log_pile', -3, 0], ['log_pile', 0, 0], ['log_pile', 3, 0], ['barrels', 0, -3.4]], n: 3, who: ['pew_bogling', 'bogling_beadle'], levels: [14, 14] },
-  { area: 'hurry_bend', look: 'bandits', n: 4, who: ['hurrier', 'hurrier', 'grappler'], things: { hurry_chest: 1 } },
+  { area: 'bellwater', look: 'jetty', n: 3, who: ['long_eel'], at: by('bellwater', { want: 'shore' }) },
+  { area: 'bellwater', look: [['log_pile', -3, 0], ['log_pile', 0, 0], ['log_pile', 3, 0], ['barrels', 0, -3.4]], n: 3, who: ['bogling_beadle'], levels: [14, 14] },
+  { area: 'hurry_bend', look: 'bandits', n: 4, who: ['hurrier'], things: { hurry_chest: 1 } },
   { area: 'hurry_bend', look: [['scaffold', 0, 0], ['barrels', 2.4, 1], ['rowboat', -3, 1.6, 0.8]], n: 4, who: ['grappler'], things: { grapple: 2 }, at: by('hurry_bend', { want: 'shore' }) },
-  { area: 'give', look: 'wreck', n: 4, who: ['cockle_crab', 'cockle_crab'] },
+  { area: 'give', look: 'wreck', n: 4, who: ['cockle_crab'] },
   { area: 'give', look: [['signpost', 0, 0, 0.3], ['barrels', 1.6, 0.6]], n: 3 },
-  { area: 'posts', look: 'graves', n: 5, who: ['peat_man', 'marsh_light'], things: { face_post: 2 } },
+  { area: 'posts', look: 'graves', n: 5, who: ['peat_man'], things: { face_post: 2 } },
   { area: 'posts', look: [['barricade', -2, 0, 0.1], ['barricade', 2, 0, -0.1], ['barricade', 0, 2.4, 0.1], ['bone_pile', 0, 1]], n: 4, who: ['staked_man'], levels: [15, 15] },
-  { area: 'standing_wood', look: 'nest', n: 4, who: ['driftjaw', 'driftjaw'], apart: 60 },
+  { area: 'standing_wood', look: 'nest', n: 4, who: ['driftjaw'], apart: 60 },
   { area: 'standing_wood', look: [['log_pile', 0, 0, 0.3], ['log_pile', 3, 1, 1.2], ['bone_pile', -2, 2]], n: 3, who: ['oak_root'], levels: [15, 16], apart: 70 },
   { area: 'oak', look: 'gallows' },
-  { area: 'oak', look: 'nest', n: 3, who: ['driftjaw', 'driftjaw'] },
+  { area: 'oak', look: 'nest', n: 3, who: ['driftjaw'] },
   { area: 'posts', look: [['chapel', 0, -7, 0.1], ['angel_statue', -6, 1], ['gravestone', 5, 2, 0.3], ['gravestone', 6.6, 4, -0.3], ['scaffold', 5, -5, 1.4]], at: by('sallowfen_ruin_1') },
-  { area: 'stringtown', look: [['fountain', 0, 0], ['signpost', 4, 4], ['signpost', -4, 4], ['signpost', 4, -4], ['signpost', -4, -4], ['scaffold', 7, 0, 1.4], ['log_pile', -7, 1, 0.2]], who: ['leveller', 'leveller', 'sapper'], levels: [16, 16], at: by('stringtown', { want: 'flat' }) },
-  { area: 'stringtown', look: 'watch', n: 3, who: ['leveller', 'leveller', 'sapper'], levels: [15, 16], things: { line_stake: 2 } },
+  { area: 'stringtown', look: [['fountain', 0, 0], ['signpost', 4, 4], ['signpost', -4, 4], ['signpost', 4, -4], ['signpost', -4, -4], ['scaffold', 7, 0, 1.4], ['log_pile', -7, 1, 0.2]], who: ['leveller'], levels: [16, 16], at: by('stringtown', { want: 'flat' }) },
+  { area: 'stringtown', look: 'watch', n: 3, who: ['sapper'], levels: [15, 16], things: { line_stake: 2 } },
   { area: 'old_reedwick', look: 'ruin', n: 6, who: ['settled', 'settled'], things: { sunk_shelf: 1 } },
   { area: 'old_reedwick', look: [['ruin_house', -5, 0, 0.3], ['ruin_house', 5, -1, -0.3], ['well', 0, 3], ['ruin_wall', 0, -6]], n: 2, who: ['late_passenger', 'settled'], things: { sunk_shelf: 1 } },
   { area: 'keeping', look: [['barrels', -4, 0], ['barrels', -2, 0], ['crates', 0, 0], ['crates', 2, 0], ['cart', 5, 0, 1.5], ['lamp_post', 0, -3]], n: 5, who: ['fen_hag', 'hurdle_man'], things: { wicker_coop: 1 } },
@@ -203,12 +208,12 @@ export const CAMPS: readonly CampDraft[] = [
 ];
 
 export const NAMED: readonly NamedDraft[] = [
-  { enemy: 'pike_hurry', level: 14, area: 'hurry_bend', look: 'watch', guards: ['hurrier'], at: by('hurry_bend') },
+  { enemy: 'pike_hurry', level: 14, area: 'hurry_bend', look: 'watch', at: by('hurry_bend') },
   { enemy: 'item_forty', level: 14, area: 'drift', look: [['log_pile', -3, 0], ['log_pile', -3, 2.4], ['log_pile', 2, -3, 0.4]], at: by('drift', { want: 'shore', within: 150 }) },
   { enemy: 'old_compline', level: 14, area: 'bellwater', look: [['log_pile', -5, 4], ['log_pile', 0, 5.4], ['log_pile', 5, 4], ['crates', 3, -3], ['barrels', -3, -3]], at: by('bellwater', { want: 'low' }) },
   { enemy: 'first_nay', level: 15, area: 'posts', look: 'stones', at: by('posts') },
   { enemy: 'goody_lack', level: 16, area: 'keeping', look: [['cage', -4, -2], ['cage', 4, -2], ['cage', 0, -5], ['campfire', 0, 1], ['burrow_hut', -6, 3, 0.8]], guards: ['hurdle_man'] },
-  { enemy: 'captain_flatt', level: 16, area: 'stringtown', look: 'tents', guards: ['sapper'] },
+  { enemy: 'captain_flatt', level: 16, area: 'stringtown', look: 'tents' },
   { enemy: 'reeve_tobias', level: 17, area: 'old_reedwick', look: [['ruin_house', -5, -4, 0.5], ['guildhall', 7, -7, -0.6], ['lamp_post', 0, 3]], at: by('old_reedwick') },
   { enemy: 'nineteenth_hurdle', level: 17, area: 'hundred_mouths', look: [['barricade', -5, 0, 0.1, 1.4], ['barricade', 5, 0, -0.1, 1.4], ['log_pile', 0, -4]], at: by('hundred_mouths') },
   { enemy: 'undertow', level: 18, area: 'swallow', at: by('swallow', { want: 'low' }) },
@@ -218,9 +223,9 @@ export const NAMED: readonly NamedDraft[] = [
 ];
 
 export const PATROLS: readonly PatrolDraft[] = [
-  { who: ['hurrier', 'grappler'], level: 13, from: 'hurry_bend', to: 'folly' },
-  { who: ['pew_bogling', 'pew_bogling', 'bogling_deacon'], level: 13, from: 'lantern_island', to: 'bellwater' },
-  { who: ['leveller', 'leveller'], level: 15, from: 'stringtown', to: 'give' },
-  { who: ['settled', 'settled', 'late_passenger'], level: 16, from: 'old_reedwick', to: 'folly' },
+  { who: ['hurrier'], level: 13, from: 'hurry_bend', to: 'folly' },
+  { who: ['bogling_deacon'], level: 13, from: 'lantern_island', to: 'bellwater' },
+  { who: ['leveller'], level: 15, from: 'stringtown', to: 'give' },
+  { who: ['settled'], level: 16, from: 'old_reedwick', to: 'folly' },
   { who: ['fen_hag', 'hurdle_man'], level: 17, from: 'keeping', to: 'the_bar' },
 ];
