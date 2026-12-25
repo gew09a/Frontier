@@ -1,14 +1,32 @@
-[26s] ready
-(4096, 512, 4)
-C_warrior triangles 66101 corners 51403 pieces 88 11.7s
-[91s] baked
-C_game {"calls":78,"triangles":1852807,"programs":37,"geometries":63,"createMs":4857,"updateMs":0.217}
-C_poses {"calls":48,"triangles":66101,"programs":9,"geometries":3}
-C_warrior {"calls":48,"triangles":66101,"programs":9,"geometries":3}
-[125s] pictures
-total 296
-drwxr-xr-x 2 runner runner   4096 Dec 25 22:49 .
-drwxr-xr-x 4 runner runner   4096 Dec 25 22:47 ..
--rw-r--r-- 1 runner runner 156431 Dec 25 22:49 C_game.jpg
--rw-r--r-- 1 runner runner  51127 Dec 25 22:49 C_poses.jpg
--rw-r--r-- 1 runner runner  79964 Dec 25 22:49 C_warrior.jpg
+[error] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Material Name: toon-batch
+Material Type: MeshToonMaterial
+
+Program Info Log: Fragment shader is not compiled.
+
+FRAGMENT
+
+ERROR: 0:1296: 'near__' : identifiers containing two consecutive underscores (__) are reserved as possible future keywords
+ERROR: 0:1300: 'near__' : undeclared identifier
+ERROR: 0:1301: 'near__' : undeclared identifier
+
+  1291: 
+  1292: 
+  1293: #if defined( SETTLES ) && defined( SURFACED ) && ! defined( THRIFTY )
+  1294: if ( uRich.w > 0.0 && glowing < 0.3 && vTexN.w > 0.5 && vTexN.w < 23.5 && vViewPosition.z < 150.0 ) {
+  1295:   vec3 lookN = normalize( ( vec4( vNormal, 0.0 ) * viewMatrix ).xyz ), at_ = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
+> 1296:   float near__ = 1.0 - smoothstep( 80.0, 150.0, vViewPosition.z ), small_ = texture( uSurfTint, vec3( at_.xz / 1.9 + at_.y * 0.23, float( SURF_EARTH ) ) ).a, broad = texture( uSurfTint, vec3( at_.zx / 8.3 + at_.y * 0.07 + 0.4, float( SURF_STONE ) ) ).a;
+  1297:   vec3 around_ = uAround.w > 0.0 ? uAround.rgb : vec3( 0.10, 0.09, 0.06 ); float white = smoothstep( 0.30, 0.45, min( around_.r, min( around_.g, around_.b ) ) );
+  1298:   float top = smoothstep( 0.30, 0.80, lookN.y + ( small_ - 0.5 ) * 0.8 ) * mix( smoothstep( 0.44, 0.62, broad * 0.55 + small_ * 0.45 ), 1.0, white ) * uRich.w;
+  1299:   vec3 lies = mix( mix( around_ * 0.75, vec3( 0.080, 0.092, 0.034 ), 0.6 ), around_ * 1.05, white );
+  1300:   diffuseColor.rgb = mix(
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+streetC-p {"calls":192,"triangles":4223432,"programs":47,"geometries":88,"createMs":4821,"updateMs":0.227}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+lakeB-p {"calls":78,"triangles":1491050,"createMs":4821,"updateMs":0.122}
+elderA-p {"calls":25,"triangles":708836,"createMs":4821,"updateMs":0.118}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+nave-p {"calls":82,"triangles":1599251,"createMs":4821,"updateMs":0.217}
