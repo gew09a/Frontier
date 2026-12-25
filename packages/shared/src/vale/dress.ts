@@ -50,7 +50,7 @@ const LOOSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['barrels', 'cr
 /** Nobody has less room than before: whoever stands somewhere, goes on an errand, wakes up or searches there. */
 export const keptSpots = (): readonly (Pt & { r: number })[] => [
   ...Object.values(VALE_PEOPLE).map((p) => ({ x: p.x, z: p.z, r: 1.7 })), ...VALE_KEEPERS.map((p) => ({ x: p.x, z: p.z, r: 1.7 })), ...[...VALE_GUARDS, ...VALE_VILLAGERS, ...ERRANDS].map((p) => ({ x: p.x, z: p.z, r: 1.3 })), ...VALE_RESPAWNS.map((p) => ({ x: p.x, z: p.z, r: 2.4 })), ...VALE_STRAW.map((p) => ({ x: p.x, z: p.z, r: 4 })),
-  ...WATCH_ROUNDS.flatMap((l) => l.flatMap(([x, z], i) => { const n = l[(i + 1) % l.length]!; return evenly([{ x, z }, { x: n[0], z: n[1] }], 1.5).map((p) => ({ ...p, r: 1.1 })); })), ...nookSpots().map((n) => ({ x: n.x, z: n.z, r: n.r + 0.6 })),
+  ...WATCH_ROUNDS.flatMap((l) => l.flatMap(([x, z], i) => { const n = l[(i + 1) % l.length]!; return evenly([{ x, z }, { x: n[0], z: n[1] }], 1.5).map((p) => ({ ...p, r: 1.1 })); })), /* what one finds by going into a house lies inside it */ ...nookSpots().filter((n) => n.r < 10).map((n) => ({ x: n.x, z: n.z, r: n.r + 0.6 })),
 ];
 
 const wet = (x: number, z: number): boolean => lakeAt(x, z) < 1.05 || brookAt(x, z).d < 4.2;
@@ -125,6 +125,15 @@ function dress(p: Place): Village {
     const strew = (kinds: readonly StructureKind[], n: number): void => { for (let i = 0; i < 26 && n > 0; i++) { const b = from(plot, (q() - 0.5) * (plot.w - 1.6), -(0.9 + q() * (plot.d - 1.8))); if (g.put(kinds[Math.floor(q() * kinds.length)]!, b.x, b.z, plot.yaw + (q() < 0.6 ? 0 : q() * 6.28), { seed: Math.floor(q() * 1e6), gap: 0.2 })) n--; } };
     strew(({ barn: ['haystack', 'cart', 'sack_heap', 'dung_heap', 'trough'], stables: ['dung_heap', 'trough', 'haystack', 'horse_line'], windmill: ['sack_heap', 'hand_cart', 'sack_heap'], harbour_house: ['net_rack', 'barrels', 'crates', 'rain_barrel'], warehouse: ['crates', 'barrels', 'sack_heap', 'hand_cart'] } as Partial<Record<StructureKind, readonly StructureKind[]>>)[c.s.kind] ?? ['sack_heap', 'barrels', 'rain_barrel', 'hand_cart'], 3);
   }
+  // ── Nobody shows a lane a bare wall ──
+  // Wood under the eaves, a barrel at the corner, what the shop has no room for: whatever people lean against the back of a house where others go by.
+  for (const { c, plot } of stood) {
+    const q = mulberry32(plot.seed + 31), things: readonly StructureKind[] = c.home ? ['log_pile', 'rain_barrel', 'garden_bush', 'planter_box', 'bench'] : ['crates', 'log_pile', 'barrels', 'rain_barrel', 'garden_bush', 'sack_heap'];
+    for (const [w, d, half, turn] of [[0, -c.hz, c.hx, Math.PI], [c.hx, 0, c.hz, Math.PI / 2], [-c.hx, 0, c.hz, -Math.PI / 2]] as const) {
+      if (edge(from(c.s, w, d)) > 6.2) continue; const wall = { ...from(c.s, w, d), yaw: c.yaw + turn };
+      for (let u = -half + 0.7 + q() * 0.5, i = Math.floor(q() * 9); u < half - 0.5; i++) { const kind = things[i % things.length]!, h = halvesOf(kind, 1), at = from(wall, u + h.hx, h.hz + 0.07); u += h.hx * 2 + (g.put(kind, at.x, at.z, wall.yaw, { seed: Math.floor(q() * 1e6), gap: 0.01 }) ? 0.35 + q() * 1.9 : 0.4); }
+    }
+  }
   for (const { c, plot } of stood) if (c.home) { fence(g, plot, input, TOWNLY.has(c.s.kind) ? c.front + c.hz : Math.min(plot.d * 0.5, c.front * 0.6), !plots.some((o) => o !== plot && far(o.quad[0], plot.quad[1]) < 1.2)); overgrown(g, plot, mulberry32(plot.seed + 77)); }
   // ── What nobody has asked for ──
   // Bushes in the corners between two gardens, and inside a wall a tree wherever one has been let stand.
@@ -172,13 +181,13 @@ export function stonesUp(x: number, z: number): number {
   return (stones ??= surfaceOf(valeVillages()[PLACES.findIndex((p) => p.stage >= 5)]!.town)).lift(x, z);
 }
 
-/** How much the ground is trodden here, 0 to 1: yards, dug beds and paths. Nothing grows there by itself. */
 /** From the middle of a place to the end of its last field, at the most. */
 const REACH_M = 160;
 let worn: Grid<{ patch: Patch } | { path: { readonly points: readonly Pt[]; readonly half: number } }> | null = null;
+/** How much the ground is trodden here, 0 to 1: yards, dug beds, lanes and paths. Nothing grows there by itself. */
 export function troddenAt(x: number, z: number): number {
   if (!PLACES.some((p) => sq(p.x - x) + sq(p.z - z) < sq(REACH_M))) return 0;
-  if (!worn) { worn = new Grid(8); for (const v of valeVillages()) { for (const patch of v.town.patches) worn.round({ patch }, patch, hypot(patch.hx, patch.hz) + 1); for (const path of [...v.town.paths, ...v.town.strips.filter((f) => f.crop !== 'hay')]) for (const q of path.points) worn.round({ path }, q, 9); } }
+  if (!worn) { worn = new Grid(8); for (const v of valeVillages()) { for (const patch of v.town.patches) worn.round({ patch }, patch, hypot(patch.hx, patch.hz) + 1); for (const path of [...v.town.paths, /* the lanes behind the houses, which the land's own roads know nothing of */ ...v.town.streets.filter((w) => w.kind === 'lane').map((w) => ({ points: w.line.points, half: w.half + w.more * 0.5 })), ...v.town.strips.filter((f) => f.crop !== 'hay')]) for (const q of path.points) worn.round({ path }, q, 9); } }
   let d = 9;
   for (const o of worn.at(x, z)) { if ('patch' in o) { const [u, w] = seenFrom(o.patch, { x, z }); d = Math.min(d, Math.max(Math.abs(u) - o.patch.hx, Math.abs(w) - o.patch.hz)); } else d = Math.min(d, new Line(o.path.points).near({ x, z }).d - o.path.half); }
   return d > 0.5 ? 0 : d < -0.4 ? 1 : (0.5 - d) / 0.9;
