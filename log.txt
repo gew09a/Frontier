@@ -1,16 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 5699ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 738ms
-     ✓ mage against one of its own level: wins, and notices 373ms
-     ✓ ranger against one of its own level: wins, and notices 352ms
-     ✓ the first enemy forgives everything, an elite does not 1347ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 301ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  23:07:07
-   Duration  10.61s (tests 54%, transform 38%, import 7%)
-
+{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":12.228000000000002,"low":0.69
+{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":16.426,"low":0.906005048699
+{"kind":"pack","name":"rest_walk","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":18.886,"low":0.31124852550812
+{"kind":"pack","name":"rest_west","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.116000000000001,"low":0.80
+{"kind":"pack","name":"rest_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":23.055999999999997,"low":0.7
