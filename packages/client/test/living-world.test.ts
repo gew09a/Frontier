@@ -49,6 +49,13 @@ describe('the map on the client', () => {
     expect(s.world!.nodes.size).toBe(9);
   });
 
+  it('leaves behind what was going on in the last zone, and keeps it for whoever is only set down elsewhere in the same one', () => {
+    const s = newState(), going = new Map([['piece:toll', { text: 'Stand still, or walk on', at: null, event: { title: 'Toll', done: 0, of: 0 } }]]);
+    s.setZone('briarvale'); s.scenes = going;
+    s.setZone('briarvale'); expect(s.scenes.size).toBe(1);
+    s.setZone('continent'); expect(s.scenes.size).toBe(0);
+  });
+
   it('does not flicker between nodes for someone pacing along a border', () => {
     const s = newState();
     const { x, z, influence } = NODES.dawnhold;

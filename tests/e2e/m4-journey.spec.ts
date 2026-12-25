@@ -127,6 +127,8 @@ test.describe.serial('M4 a new player in the living world', () => {
     await dev(page, { k: 'level', level: 5 });
     await travel(page, nodePoints('dawnhold').respawn.x, nodePoints('dawnhold').respawn.z);
     await approach(page, 'elder');
+    // Whoever is after me closes every conversation, and the cultists at the gate notice more than they used to.
+    await expect.poll(() => read(page, (d) => d.player!.combat), { timeout: 30_000 }).toBe(false);
     await expect(page.locator('.prompt')).toContainText('Elder Maren');
     await page.keyboard.press('KeyF');
     await expect(page.locator('.offers__name')).toBeVisible();
