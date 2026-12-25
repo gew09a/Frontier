@@ -1,10 +1,102 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 270ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  03:44:04
-   Duration  6.28s (transform 49%, import 47%, tests 4%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 276 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 8000ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2300ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2751ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1465ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 28ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 74ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 182ms
+ ✓ packages/server/test/land.test.ts (12 tests) 12137ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1441ms
+     ✓ is the same land every time 574ms
+     ✓ holds its water: no lake or river stands above the land beside it 1322ms
+     ✓ has roads one can walk from end to end 933ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3466ms
+     ✓ has no pit one falls into and never leaves 3555ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 77601ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 14733ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 915ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2623ms
+     ✓ is complete, reachable, readable and fair 2315ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 818ms
+     ✓ is complete, reachable, readable and fair 1972ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1840ms
+     ✓ is complete, reachable, readable and fair 1777ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 999ms
+     ✓ is complete, reachable, readable and fair 1539ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2824ms
+     ✓ is complete, reachable, readable and fair 2582ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2614ms
+     ✓ is complete, reachable, readable and fair 1990ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3110ms
+     ✓ is complete, reachable, readable and fair 2413ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2568ms
+     ✓ is complete, reachable, readable and fair 2197ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1674ms
+     ✓ is complete, reachable, readable and fair 1759ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2470ms
+     ✓ is complete, reachable, readable and fair 2114ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1029ms
+     ✓ is complete, reachable, readable and fair 1580ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1127ms
+     ✓ is complete, reachable, readable and fair 1485ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2081ms
+     ✓ is complete, reachable, readable and fair 2050ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1947ms
+     ✓ is complete, reachable, readable and fair 1582ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1024ms
+     ✓ is complete, reachable, readable and fair 1428ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1713ms
+     ✓ is complete, reachable, readable and fair 1772ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 64ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 326ms
+ ✓ packages/client/test/stones.test.ts (4 tests) 943ms
+ ✓ packages/client/test/hall-env.test.ts (3 tests) 2378ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 599ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1703ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 89ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2169ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2088ms
+ ✓ packages/client/test/ways.test.ts (2 tests) 33ms
+ ✓ packages/client/test/party.test.ts (4 tests) 22ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1195ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1192ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 23ms
+
+ Test Files  16 passed (16)
+      Tests  224 passed (224)
+   Start at  03:42:08
+   Duration  124.25s (tests 86%, import 10%, transform 4%)
 
