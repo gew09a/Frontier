@@ -1,14 +1,118 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 3455ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 737ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 553ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 818ms
+ ✓ packages/server/test/pieces.test.ts (43 tests) 38871ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 8656ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 418ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 437ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 424ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1513ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5786ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 1959ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 363ms
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  19:17:44
-   Duration  6.81s (tests 51%, transform 40%, import 8%)
+ ✓ packages/server/test/dm.test.ts (24 tests) 1460ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 596ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 32357ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 664ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 349ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 873ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 962ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2768ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 365ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1007ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 694ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 873ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 460ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 929ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 925ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 857ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 908ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 346ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 898ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 802ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1711ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3229ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2298ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 337ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 350ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 398ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 444ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 482ms
+     ✓ stay away by themselves where nobody has watched them yet 801ms
+     ✓ leave somebody alone who stands about 553ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 12ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 22ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 801ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 30416ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2042ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 341ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 420ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 529ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 27083ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 4525ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3780ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 409ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 6921ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 6900ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1880ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1859ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 494ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 369ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 14ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 12ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
+
+ Test Files  17 passed (17)
+      Tests  316 passed (316)
+   Start at  19:15:43
+   Duration  136.13s (tests 88%, import 9%, transform 3%)
 
