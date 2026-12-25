@@ -1,15 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/dungeon.test.ts (13 tests) 3036ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 459ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 851ms
-     ✓ abbot kills whoever just stands there 367ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1596ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1081ms
 
  Test Files  1 passed (1)
-      Tests  13 passed (13)
-   Start at  13:58:09
-   Duration  7.79s (transform 51%, tests 40%, import 10%)
+      Tests  12 passed (12)
+   Start at  13:58:14
+   Duration  4.15s (transform 50%, tests 39%, import 11%)
 
