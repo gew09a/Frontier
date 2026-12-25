@@ -1,0 +1,266 @@
+0:00  L36  level   level 36
+0:00  L36  place   Rimewatch
+0:00  L36  person  Crispin Tray
+0:00  L36  person  Wick
+0:00  L36  person  The Order of the Day
+0:00  L36  person  Mabyn Parsley
+0:01  L36          -> a golden mark: Crispin Tray (2 m)
+0:13  L36  quest   Are You Expected?
+        offered at level 36, meant for 36
+0:15  L36          -> a golden mark: The Order of the Day (8 m)
+0:15  L36  person  Tansy Backsoon
+0:24  L36  quest   Before Seven
+        offered at level 36, meant for 36
+0:33  L36  quest   Air the Frames
+        offered at level 36, meant for 36
+0:40  L36  quest   Not at the Front Door
+        offered at level 36, meant for 37
+0:42  L36          -> Before Seven: Table wolves turned away (213 m)
+0:45  L36  person  Linnet Shawl
+0:46  L36  person  Rufus Boots
+0:53  L36  person  Fenn Muffle
+1:00  L36  foe     Rime Hog
+1:05  L36  foe     Shore Wolf
+1:13  L36  foe     Gut Crow
+1:21  L36  foe     Rag Elk
+1:44  L36  foe     Table Wolf
+1:47  L36  place   The Kitchen Garden
+1:48  L36  foe     Bald Skua
+1:51  L36  foe     Shawl Ram
+1:57  L36  foe     Twice-Fired
+1:58  L36  foe     Host Crossbow
+2:20  L36  foe     Chandelier Moth
+   2:00 100% life 100% to spend, at -1600,-4002: nobody
+   2:02 100% life 86% to spend, at -1599,-4008: host:veteran38 17 m 100%, host:veteran38 17 m 100%, host:crossbow38 19 m 100%
+   2:04 100% life 94% to spend, at -1599,-4008: host:veteran38 8 m 100%, host:veteran38 8 m 54%, host:crossbow38 19 m 100%
+   2:06 67% life 58% to spend, at -1599,-4008: host:veteran38 3 m 72%, host:crossbow38 19 m 100%
+   2:08 51% life 67% to spend, at -1597,-4006: host:veteran38 3 m 66%, host:crossbow38 19 m 100%
+   2:10 53% life 58% to spend, at -1597,-4006: host:veteran38 3 m 34%, host:crossbow38 19 m 100%
+   2:12 53% life 40% to spend, at -1595,-4008: host:crossbow38 17 m 100%
+   2:14 43% life 39% to spend, at -1595,-4008: host:crossbow38 17 m 83%
+   2:16 69% life 39% to spend, at -1595,-4008: host:crossbow38 17 m 51%
+   2:18 58% life 14% to spend, at -1596,-4008: nobody
+   2:20 58% life 22% to spend, at -1594,-4013: nobody
+   2:22 58% life 29% to spend, at -1589,-4021: nobody
+   2:24 65% life 46% to spend, at -1580,-4030: nobody
+   2:26 77% life 69% to spend, at -1571,-4040: nobody
+   2:28 89% life 92% to spend, at -1562,-4050: nobody
+   2:30 100% life 100% to spend, at -1553,-4059: nobody
+   2:32 100% life 100% to spend, at -1543,-4068: nobody
+   2:34 100% life 100% to spend, at -1533,-4075: nobody
+   2:36 100% life 100% to spend, at -1520,-4077: nobody
+   2:38 100% life 94% to spend, at -1517,-4077: palewaste:table_wolf36 13 m 61%, palewaste:table_wolf36 16 m 100%, palewaste:table_wolf36 18 m 100%
+   2:40 49% life 68% to spend, at -1517,-4077: palewaste:table_wolf36 2 m 15%, palewaste:table_wolf36 2 m 63%, palewaste:table_wolf36 2 m 57%
+   2:42 19% life 67% to spend, at -1517,-4077: palewaste:table_wolf36 2 m 62%, palewaste:table_wolf36 2 m 55%
+        began at 100%, 9 s, most at once 3, potions 9: Table Wolf 36 after 3 s dead, Table Wolf 36 after 3 s 39%, Table Wolf 36 after 3 s 60%
+2:42  fell at -1517, -4077, beside palewaste:table_wolf 36, palewaste:table_wolf 36
+2:42  L36  event   died
+2:48  L36  person  The Host
+2:48  L36  foe     House Singer
+2:48  L36  place   Upstairs
+2:51  L36          -> Not at the Front Door: Footmen stood down (843 m)
+2:54  L36  foe     Trace Wolf
+2:58  L36  place   The Moot Stone
+3:18  L36  foe     House Porter
+3:30  L36  foe     Lake Bear
+3:55  L36  foe     Bone Buyer
+3:55  L36  foe     Bone Buyer's Boy
+3:58  L36  place   The King's Road
+4:01  L36  foe     Frozen Footman
+5:23  L36  foe     Ash Hound
+   5:24 87% life 70% to spend, at -901,-3895: nobody
+   5:26 90% life 81% to spend, at -911,-3905: nobody
+   5:28 100% life 100% to spend, at -920,-3914: nobody
+   5:30 100% life 100% to spend, at -929,-3924: nobody
+   5:32 100% life 100% to spend, at -938,-3934: nobody
+   5:34 100% life 100% to spend, at -947,-3943: nobody
+   5:36 100% life 100% to spend, at -957,-3952: nobody
+   5:38 100% life 100% to spend, at -966,-3962: nobody
+   5:40 100% life 100% to spend, at -972,-3973: nobody
+   5:42 100% life 100% to spend, at -973,-3986: nobody
+   5:44 100% life 100% to spend, at -974,-3990: nobody
+   5:46 100% life 100% to spend, at -980,-3999: nobody
+   5:48 100% life 100% to spend, at -989,-4008: nobody
+   5:50 100% life 100% to spend, at -998,-4018: nobody
+   5:52 100% life 85% to spend, at -1007,-4027: palewaste:bone_buyer37 16 m 100%, palewaste:bone_slinger37 18 m 100%
+   5:54 100% life 93% to spend, at -1007,-4027: palewaste:bone_buyer37 10 m 82%, palewaste:bone_slinger37 16 m 100%
+   5:56 91% life 57% to spend, at -1007,-4025: palewaste:bone_buyer37 5 m 28%, palewaste:bone_buyer38 6 m 96%, palewaste:bone_slinger37 16 m 100%
+   5:58 72% life 58% to spend, at -1007,-4025: palewaste:bone_buyer37 2 m 12%, palewaste:bone_buyer38 4 m 96%, palewaste:bone_slinger37 16 m 100%
+   6:00 37% life 57% to spend, at -1005,-4026: palewaste:bone_buyer38 2 m 96%, palewaste:bone_slinger37 15 m 100%
+   6:02 65% life 40% to spend, at -1005,-4026: palewaste:bone_buyer38 2 m 96%, palewaste:bone_slinger37 15 m 70%
+   6:04 40% life 24% to spend, at -1005,-4026: palewaste:bone_buyer38 2 m 96%, palewaste:bone_slinger37 15 m 70%
+   6:06 8% life 15% to spend, at -1005,-4026: palewaste:bone_buyer38 2 m 96%, palewaste:bone_slinger37 16 m 39%
+        began at 100%, 15 s, most at once 3, potions 9: Bone Buyer 37 after 0 s dead, Bone Buyer's Boy 37 after 0 s 26%, Bone Buyer 38 after 4 s 96%
+6:06  fell at -1005, -4026, beside palewaste:bone_buyer 38
+6:06  L36  event   died
+6:12  L36  foe     Toll Captain
+6:14  L36          -> Not at the Front Door: Footmen stood down (230 m)
+   6:14 100% life 31% to spend, at -1043,-3922: nobody
+   6:16 100% life 43% to spend, at -1049,-3928: host:crossbow39 4 m 93%, host:veteran39 8 m 94%, host:crossbow39 19 m 100%
+   6:18 100% life 36% to spend, at -1054,-3931: host:veteran39 7 m 94%, host:crossbow39 9 m 65%, host:crossbow39 24 m 100%
+   6:20 77% life 35% to spend, at -1054,-3931: host:veteran39 2 m 94%, host:crossbow39 9 m 36%, host:crossbow39 22 m 100%
+   6:22 49% life 26% to spend, at -1054,-3928: host:veteran39 3 m 94%, host:crossbow39 10 m 6%, host:crossbow39 18 m 100% hidden at -1036.2,-3923.6
+   6:24 68% life 10% to spend, at -1054,-3928: host:veteran39 3 m 94%, host:crossbow39 10 m 6%, host:crossbow39 17 m 100% hidden at -1036.9,-3924.5
+   6:26 56% life 9% to spend, at -1054,-3928: host:veteran39 2 m 80%, host:crossbow39 17 m 100% hidden at -1036.8,-3924.5
+   6:28 50% life 10% to spend, at -1054,-3928: host:veteran39 2 m 63%, host:crossbow39 17 m 100% hidden at -1036.9,-3924.5
+   6:30 44% life 9% to spend, at -1054,-3928: host:veteran39 2 m 40%
+   6:32 44% life 5% to spend, at -1050,-3922: host:veteran39 7 m 34%, host:crossbow39 17 m 100% hidden at -1034.7,-3914.9
+   6:34 38% life 6% to spend, at -1049,-3919: host:veteran39 3 m 32%, host:crossbow39 16 m 100%
+   6:36 16% life 13% to spend, at -1044,-3915: host:veteran39 8 m 17%, host:crossbow39 12 m 100%
+   6:38 5% life 6% to spend, at -1044,-3915: host:crossbow39 16 m 100%
+   6:52 100% life 49% to spend, at -1053,-3936: palewaste:footman37 7 m 76%
+   6:54 100% life 50% to spend, at -1052,-3937: palewaste:footman37 6 m 54%
+   6:56 92% life 40% to spend, at -1052,-3937: palewaste:footman37 2 m 43%
+   6:58 83% life 40% to spend, at -1052,-3937: palewaste:footman37 2 m 3%
+   7:00 83% life 39% to spend, at -1055,-3941: nobody
+   7:02 83% life 46% to spend, at -1062,-3952: nobody
+   7:04 86% life 58% to spend, at -1070,-3962: nobody
+   7:06 98% life 81% to spend, at -1079,-3971: nobody
+   7:08 100% life 84% to spend, at -1086,-3978: palewaste:bone_buyer37 11 m 68%
+   7:10 100% life 57% to spend, at -1086,-3978: palewaste:bone_buyer37 4 m 63%
+   7:12 100% life 66% to spend, at -1082,-3978: palewaste:bone_buyer37 5 m 46%
+   7:14 83% life 57% to spend, at -1082,-3978: palewaste:bone_buyer37 2 m 12%
+   7:16 72% life 56% to spend, at -1083,-3979: nobody
+   7:18 70% life 63% to spend, at -1093,-3988: nobody
+   7:20 66% life 71% to spend, at -1102,-3997: palewaste:bone_buyer37 17 m 100%, palewaste:bone_slinger37 18 m 100%
+   7:22 66% life 63% to spend, at -1102,-3997: palewaste:bone_buyer37 9 m 100%, palewaste:bone_slinger37 16 m 64%
+   7:24 56% life 48% to spend, at -1102,-3996: palewaste:bone_buyer37 5 m 100%, palewaste:bone_slinger37 17 m 47%
+   7:26 64% life 47% to spend, at -1102,-3996: palewaste:bone_buyer37 2 m 100%, palewaste:bone_slinger37 15 m 34%
+   7:28 44% life 26% to spend, at -1102,-3996: palewaste:bone_buyer37 2 m 95%
+   7:30 25% life 10% to spend, at -1102,-3996: palewaste:bone_buyer37 2 m 94%
+   7:32 12% life 18% to spend, at -1102,-3996: palewaste:bone_buyer37 2 m 66%
+   7:34 4% life 10% to spend, at -1100,-3997: palewaste:bone_buyer37 3 m 45%
+        began at 66%, 15 s, most at once 2, potions 7: Bone Buyer's Boy 37 after 0 s dead, Bone Buyer 37 after 0 s 43%
+7:34  fell at -1100, -3997, beside palewaste:bone_buyer 37
+7:34  L36  event   died
+7:45  L36          -> Before Seven: Table wolves turned away (378 m)
+8:11  nobody gets at Toll Captain at -1030, -3928
+8:13  L36  person  Rikard Weir
+   7:50 78% life 24% to spend, at -1043,-3922: host:toller39 15 m 100%, host:crossbow39 17 m 34%
+   7:52 58% life 15% to spend, at -1043,-3922: host:toller39 7 m 100% hidden at -1037.0,-3924.7, host:crossbow39 17 m 17%
+   7:54 58% life 14% to spend, at -1043,-3922: host:toller39 7 m 95%
+   7:56 58% life 5% to spend, at -1043,-3922: host:toller39 7 m 86%
+   7:58 58% life 6% to spend, at -1043,-3922: host:toller39 7 m 80%
+   8:00 58% life 14% to spend, at -1042,-3922: host:toller39 14 m 100%
+   8:02 40% life 1% to spend, at -1040,-3921: host:toller39 4 m 91%
+   8:04 40% life 10% to spend, at -1043,-3918: host:toller39 9 m 91%
+   8:06 40% life 11% to spend, at -1043,-3918: host:toller39 9 m 81%
+   8:08 40% life 10% to spend, at -1043,-3918: host:toller39 8 m 72%
+   8:10 40% life 9% to spend, at -1043,-3918: nobody
+   8:12 40% life 9% to spend, at -1038,-3916: nobody
+   8:14 56% life 18% to spend, at -1032,-3913: host:toller39 2 m 94%
+   8:16 73% life 17% to spend, at -1032,-3913: host:toller39 2 m 89%
+   8:18 65% life 8% to spend, at -1030,-3915: host:toller39 2 m 84%
+   8:20 55% life 9% to spend, at -1030,-3915: host:toller39 2 m 73%
+   8:22 46% life 8% to spend, at -1030,-3915: host:toller39 2 m 68%
+   8:24 37% life 9% to spend, at -1030,-3915: host:toller39 2 m 62%
+   8:26 29% life 8% to spend, at -1031,-3916: host:toller39 2 m 57%
+   8:28 20% life 9% to spend, at -1033,-3917: host:toller39 3 m 53%
+   8:30 11% life 8% to spend, at -1033,-3917: host:toller39 2 m 47%
+   8:32 3% life 7% to spend, at -1033,-3917: host:toller39 2 m 42%
+        began at 40%, 18 s, most at once 1, potions 6: Toll Captain 39 after 0 s 42%
+8:32  fell at -1033, -3917, beside host:toller 39
+8:32  L36  event   died
+8:42  L36          -> Are You Expected?: The basket let down, and up (383 m)
+9:09  L36  place   Outside the Walls
+9:18  L36  foe     Court Archer
+9:48  L36          -> to Crispin Tray with Are You Expected? (320 m)
+10:31  L36  foe     Hush
+11:09  L36  person  Orrin Airing
+11:25  L36  done    Are You Expected?
+11:35  L36  quest   It Has Five Legs
+        offered at level 36, meant for 36
+11:36  L36          -> to The Order of the Day with Not at the Front Door (7 m)
+11:45  L36          -> to Wick with It Has Five Legs (7 m)
+11:58  L36  done    It Has Five Legs
+12:08  L36  quest   There Was a Big One Before Me
+        offered at level 36, meant for 38
+12:10  L36          -> a golden mark: Mabyn Parsley (15 m)
+12:23  L36  quest   Sow in March
+        offered at level 36, meant for 36
+12:26  L36          -> a golden mark: Linnet Shawl (34 m)
+12:42  L36  quest   Have You Got Your Ticket?
+        offered at level 36, meant for 37
+12:45  L36          -> a golden mark: Rufus Boots (12 m)
+12:58  L36  quest   Eleven Buckles
+        offered at level 36, meant for 37
+13:01  L36          -> a golden mark: Barnabas Grace (134 m)
+13:11  L36  person  Barnabas Grace
+13:14  L36  person  Averil Latch
+13:28  L36  quest   The Other Way About
+        offered at level 36, meant for 38
+13:29  L36          -> a golden mark: Averil Latch (8 m)
+13:45  L36  quest   Due at Eight
+        offered at level 36, meant for 37
+13:47  L36          -> a golden mark: Osmund Thaw (24 m)
+13:48  L36  person  Osmund Thaw
+14:00  L36  quest   It Ought to Melt
+        offered at level 36, meant for 38
+14:10  L36  quest   Out of Politeness
+        offered at level 36, meant for 37
+14:12  L36          -> Eleven Buckles: Silver, for a buckle (177 m)
+14:21  L36  person  Jory Sleighbell
+15:29  L36          -> Eleven Buckles: Something flat to wrap them in (324 m)
+17:47  L36          -> Have You Got Your Ticket?: Cloakroom tickets (90 m)
+19:11  L36          -> Out of Politeness: Chimneys listened at (129 m)
+21:59  L36          -> to The Order of the Day with Before Seven (324 m)
+23:54  L36          -> something to drink from Mabyn Parsley (7 m)
+24:00  L36          -> to Linnet Shawl with Have You Got Your Ticket? (25 m)
+24:17  L36  done    Have You Got Your Ticket?
+24:20  L36          -> to Rufus Boots with Eleven Buckles (9 m)
+24:34  L36  done    Eleven Buckles
+24:37  L36          -> to Osmund Thaw with Out of Politeness (60 m)
+25:12  L36  done    Out of Politeness
+25:14  L36          -> Sow in March: Labels read (438 m)
+27:38  L36          -> Air the Frames: Frames aired (4 m)
+28:09  L36          -> to Blue Lantern with Due at Eight (340 m)
+28:39  L36  place   The Cold Stairs
+28:54  L36  place   Whitefall
+29:11  L36  person  Old Thursday
+29:12  L36  person  The Watch Bill
+29:14  L36  person  Turnip
+29:18  L36  person  Blue Lantern
+29:31  L36  done    Due at Eight
+29:41  L36  quest   Who Goes There
+        offered at level 36, meant for 37
+29:43  L36          -> a golden mark: Turnip (25 m)
+29:48  L36  person  Half Past Two
+29:58  L36  quest   They Leave the Shovels at the Door
+        offered at level 36, meant for 37
+track -1272,-3801 -1272,-3801 -1272,-3801 -1272,-3801 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1283,-3781 -1305,-3756 -1334,-3741 -1363,-3753 -1392,-3769 -1416,-3791 -1443,-3811 -1467,-3833 -1490,-3856 -1513,-3880 -1541,-3897 -1573,-3902 -1600,-3920 -1613,-3950 -1615,-3981 -1600,-4002 -1599,-4008 -1597,-4006 -1595,-4008 -1594,-4013 -1576,-4035 -1553,-4059 -1526,-4076 -1517,-4077 -1517,-4077 -469,-3640 -487,-3654 -510,-3677 -541,-3686 -569,-3702 -601,-3709 -634,-3709 -667,-3709 -698,-3715 -721,-3738 -745,-3761 -768,-3785 -791,-3808 -815,-3831 -838,-3855 -849,-3876 -849,-3874 -852,-3879 -852,-3880 -852,-3878 -852,-3878 -852,-3878 -868,-3886 -867,-3884 -877,-3885 -893,-3888 -892,-3888 -892,-3888 -892,-3888 -895,-3881 -894,-3882 -906,-3900 -929,-3924 -952,-3948 -972,-3973 -976,-3994 -998,-4018 -1007,-4027 -1005,-4026 -1005,-4026 -1005,-4026 -1044,-3923 -1054,-3931 -1054,-3928 -1054,-3928 -1044,-3915 -1044,-3915 -1044,-3915 -1055,-3935 -1052,-3937 -1055,-3941 -1075,-3966 -1086,-3978 -1082,-3978 -1102,-3997 -1102,-3996 -1102,-3996 -1100,-3997 -1100,-3997 -1043,-3922 -1043,-3922 -1043,-3922 -1042,-3922 -1043,-3918 -1043,-3918 -1032,-3913 -1030,-3915 -1030,-3915 -1033,-3917 -1033,-3917 -1043,-3922 -1057,-3926 -1076,-3953 -1086,-3983 -1089,-4015 -1111,-4039 -1134,-4063 -1157,-4086 -1179,-4111 -1201,-4135 -1222,-4160 -1243,-4186 -1262,-4213 -1274,-4228 -1274,-4217 -1280,-4189 -1275,-4191 -1275,-4185 -1286,-4155 -1299,-4125 -1300,-4092 -1301,-4059 -1302,-4026 -1304,-3993 -1305,-3960 -1305,-3927 -1305,-3894 -1306,-3861 -1298,-3831 -1280,-3816 -1265,-3814 -1272,-3802 -1272,-3802 -1272,-3802 -1272,-3802 -1272,-3802 -1273,-3795 -1273,-3795 -1266,-3793 -1266,-3793 -1266,-3793 -1266,-3793 -1266,-3793 -1278,-3796 -1278,-3796 -1278,-3796 -1285,-3775 -1290,-3766 -1290,-3766 -1290,-3766 -1299,-3761 -1299,-3761 -1299,-3761 -1280,-3778 -1252,-3794 -1231,-3799 -1229,-3792 -1229,-3792 -1229,-3792 -1223,-3790 -1223,-3790 -1223,-3790 -1219,-3772 -1218,-3768 -1218,-3768 -1218,-3768 -1218,-3768 -1212,-3782 -1202,-3802 -1179,-3820 -1151,-3804 -1128,-3781 -1113,-3766 -1115,-3765 -1115,-3765 -1115,-3765 -1115,-3765 -1115,-3765 -1115,-3765 -1095,-3745 -1070,-3722 -1053,-3706 -1054,-3710 -1070,-3738 -1085,-3765 -1097,-3795 -1106,-3826 -1110,-3858 -1111,-3891 -1111,-3898 -1111,-3898 -1111,-3898 -1111,-3898 -1111,-3898 -1111,-3898 -1116,-3902 -1141,-3924 -1164,-3947 -1172,-3942 -1172,-3942 -1172,-3942 -1172,-3942 -1173,-3945 -1188,-3974 -1202,-3990 -1201,-3985 -1198,-3985 -1198,-3985 -1197,-3987 -1205,-3994 -1219,-4003 -1226,-4006 -1226,-4006 -1237,-4023 -1236,-4039 -1236,-4037 -1241,-4053 -1241,-4054 -1243,-4056 -1242,-4054 -1242,-4054 -1242,-4054 -1242,-4054 -1242,-4054 -1268,-4062 -1263,-4064 -1263,-4064 -1260,-4084 -1260,-4117 -1258,-4135 -1263,-4132 -1263,-4132 -1263,-4132 -1263,-4132 -1263,-4145 -1260,-4177 -1270,-4180 -1273,-4181 -1272,-4180 -1272,-4180 -1271,-4182 -1272,-4181 -1272,-4181 -1272,-4181 -1286,-4183 -1281,-4183 -1261,-4181 -1257,-4188 -1257,-4188 -1257,-4188 -1258,-4184 -1269,-4183 -1290,-4184 -1274,-4201 -1254,-4221 -1257,-4217 -1257,-4217 -1257,-4217 -1257,-4217 -1250,-4224 -1250,-4222 -1250,-4189 -1261,-4160 -1264,-4128 -1269,-4096 -1270,-4063 -1270,-4030 -1269,-4031 -1272,-4026 -1276,-4016 -1275,-4026 -1275,-4023 -1275,-4023 -1275,-4023 -1280,-4013 -1291,-3983 -1305,-3955 -1305,-3922 -1305,-3889 -1292,-3864 -1278,-3837 -1264,-3809 -1271,-3794 -1276,-3796 -1278,-3796 -1288,-3770 -1290,-3766 -1290,-3766 -1290,-3766 -1299,-3761 -1299,-3761 -1299,-3761 -1280,-3758 -1283,-3772 -1259,-3792 -1241,-3797 -1220,-3782 -1218,-3768 -1218,-3768 -1219,-3770 -1232,-3800 -1262,-3793 -1288,-3773 -1313,-3752 -1342,-3742 -1371,-3758 -1399,-3775 -1425,-3795 -1450,-3816 -1474,-3839 -1496,-3863 -1521,-3884 -1553,-3891 -1586,-3897 -1618,-3899 -1639,-3896 -1639,-3924 -1639,-3957 -1643,-3969 -1676,-3969 -1670,-3969 -1670,-3969 -1682,-3977 -1689,-3986 -1705,-3958 -1694,-3952 -1661,-3952 -1638,-3966 -1638,-3962 -1659,-3961 -1686,-3973 -1688,-3990 -1698,-4002 -1718,-4026 -1720,-4030 -1742,-4053 -1771,-4068 -1799,-4083 -1831,-4090 -1861,-4102 -1891,-4116 -1921,-4130 -1951,-4143 -1983,-4153 -2013,-4166 -2044,-4178 -2075,-4188 -2106,-4200 -2136,-4197 -2139,-4194 -2139,-4194 -2139,-4194 -2139,-4194 -2132,-4201 -2113,-4198 -2113,-4198
+
+mage: level 36 after 30 min, 4 deaths, 40 kills, 6 quests, 62425 coins; xp discovery 11670, kill 18815, quest 34700
+levels: 36 at 0:00  36 at 0:00
+more than 3 min without news: 14:21-24:17 after Jory Sleighbell; 25:12-28:39 after Out of Politeness
+time: walk 48%, fight 21%, read 13%, rest 8%, work 4%, idle 3%, dead 2%; words 10% of it all, the rest of the reading is buttons and lessons (offers 6.7%, rewards 3.4%, buttons 2.7%, shops 0.5%); walking with nobody and nothing near 72 s
+min  walk fight read rest work  alone  where | new
+  0    19    0   36    0    0     1  Rimewatch | level level 36; place Rimewatch; person Crispin Tray; person Wick; person The Order of the Day; person Mabyn Parsley; quest Are You Expected?; person Tansy Backsoon; quest Before Seven; quest Air the Frames; quest Not at the Front Door; person Linnet Shawl; person Rufus Boots; person Fenn Muffle
+  1    60    0    0    0    0     0  The Kitchen Garden | foe Rime Hog; foe Shore Wolf; foe Gut Crow; foe Rag Elk; foe Table Wolf; place The Kitchen Garden; foe Bald Skua; foe Shawl Ram; foe Twice-Fired; foe Host Crossbow
+  2    27   22    0    0    2     0  The Kitchen Garden, Upstairs, The Moot Stone | foe Chandelier Moth; event died; person The Host; foe House Singer; place Upstairs; foe Trace Wolf; place The Moot Stone
+  3    60    0    0    0    0     0  The Moot Stone, The King's Road | foe House Porter; foe Lake Bear; foe Bone Buyer; foe Bone Buyer's Boy; place The King's Road
+  4    12   35    0   11    2     0  The King's Road | foe Frozen Footman
+  5    32   16    0   11    1     0  The King's Road | foe Ash Hound
+  6     5   39    0    0    1     0  The King's Road | event died; foe Toll Captain
+  7    12   37    0    0    1     0  The King's Road | event died
+  8    20   29    0    0    1     0  The King's Road | person Rikard Weir; event died
+  9    49    6    0    0    3     0  The King's Road, Outside the Walls | place Outside the Walls; foe Court Archer
+ 10    56    4    0    0    1    14  Outside the Walls, Rimewatch | foe Hush
+ 11    15    0   41    0    0     5  Rimewatch | person Orrin Airing; done Are You Expected?; quest It Has Five Legs; done It Has Five Legs
+ 12     9    0   45    0    0     0  Rimewatch | quest There Was a Big One Before Me; quest Sow in March; quest Have You Got Your Ticket?; quest Eleven Buckles
+ 13    24    0   31    0    0     0  Rimewatch | person Barnabas Grace; person Averil Latch; quest The Other Way About; quest Due at Eight; person Osmund Thaw
+ 14    26   14   11    6    1     7  Rimewatch | quest It Ought to Melt; quest Out of Politeness; person Jory Sleighbell
+ 15    44    0    0   10    3     0   | 
+ 16    13   27    0   18    2     0  The King's Road | 
+ 17    17   30    0   10    2     3  Outside the Walls | 
+ 18    14   32    0   12    2     0  Outside the Walls | 
+ 19    20   22    0   12    5     0  Outside the Walls | 
+ 20     8   28    0   19    5     0  Outside the Walls | 
+ 21    15   13    0   19   10     0  Outside the Walls | 
+ 22    33   17    0    8    1     0  Outside the Walls | 
+ 23    42    0    7    8    0    18  Outside the Walls, Rimewatch | 
+ 24    29    0   27    0    0     0  Rimewatch | done Have You Got Your Ticket?; done Eleven Buckles
+ 25    47    0   11    0    0     2  Rimewatch | done Out of Politeness
+ 26    50    5    0    0    5     0  The Kitchen Garden | 
+ 27    35    4    0    0   18     0  The Kitchen Garden | 
+ 28    55    0    0    0    3    12  The Kitchen Garden, The Cold Stairs, Whitefall | place The Cold Stairs; place Whitefall
+ 29    26    0   32    0    0    11  Whitefall | person Old Thursday; person The Watch Bill; person Turnip; person Blue Lantern; done Due at Eight; quest Who Goes There; person Half Past Two; quest They Leave the Shovels at the Door
