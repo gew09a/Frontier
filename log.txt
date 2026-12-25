@@ -1,11 +1,11 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/realm.test.ts (0 test)
+ ❯ packages/server/test/aldermark.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/realm.test.ts [ packages/server/test/realm.test.ts ]
+ FAIL  packages/server/test/aldermark.test.ts [ packages/server/test/aldermark.test.ts ]
 Error: Transform failed with 1 error:
 
 [PARSE_ERROR] Encountered diff marker
@@ -43,6 +43,6 @@ Error: Transform failed with 1 error:
 
  Test Files  1 failed (1)
       Tests  no tests
-   Start at  03:34:20
-   Duration  343ms (worker 96%, environment 4%)
+   Start at  03:34:21
+   Duration  376ms (worker 96%, environment 4%)
 
