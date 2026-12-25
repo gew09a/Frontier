@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ARRIVAL_PROTECTION_MS, CONTINENT, FRONTIER, HOLDS, HOLD_RULES, KILN, askedAt, emptyGear, holdBuilt, holdDef, holdLayout, gripOn, holdsOf, type HoldId, type ServerMsg } from '@frontier/shared';
+import { ARRIVAL_PROTECTION_MS, CONTINENT, FRONTIER, HOLDS, HOLD_RULES, KILN, askedAt, emptyGear, holdBuilt, holdDef, holdLayout, gripOn, holdsOf, levelsNear, regionAt, type HoldId, type ServerMsg } from '@frontier/shared';
 import type { LoadedCharacter } from '../src/db/state.ts';
 import { die } from '../src/sim/combat/death.ts';
 import { enqueueCommands } from '../src/sim/control.ts';
@@ -15,6 +15,7 @@ import { arrivedLongAgo, sendParty } from '../src/world/war/columns.ts';
 import { holdSpawn } from '../src/world/war/life.ts';
 import { EMPTY_QUESTS } from '../src/world/types.ts';
 import { NO_TALES } from '../src/world/vale/tales.ts';
+import { pointAt } from '../src/world/war/ways.ts';
 import { marchNow, runWar } from '../src/world/war/run.ts';
 import type { MarchRecord, War, WarChange } from '../src/world/war/types.ts';
 import { clockOf, freeHold, loseHold, ownerIn, rateAt, saveWar } from '../src/world/war/war.ts';
@@ -156,6 +157,21 @@ describe('the Host', () => {
     for (const id of [...wagon.real!.ids]) slay(g, p, g.zone.enemies.get(id)!);
     g.step(25); teleportPlayer(g.zone, p, cart.move.x + 2, cart.move.z); g.step(2);
     const coins = p.inv.coins; interact(g.zone, p, cart.id, g.zone.now); g.step(80); expect(p.inv.coins).toBeGreaterThan(coins);
+  }, 120_000);
+
+  it('a patrol is at most one level above the place it walks past, whoever has sent it', () => {
+    const g = game(); let seen = 0;
+    for (const c of g.w.columns.filter((q) => q.kind === 'patrol' && !q.party && holdDef(q.to)!.kind === 'stronghold' && holdDef(q.to)!.level < 24)) {
+      const way = holdDef(c.to)!; let at: { x: number; z: number; i: number } | null = null, s = 0;
+      for (; s < c.way.length && !at; s += 12) { const q = { ...pointAt(c.way, s) }; if (regionAt(q.x, q.z) === way.region && (levelsNear(q.x, q.z)?.[1] ?? 99) + 1 < way.level - 2) at = q; }
+      if (!at || seen > 2) continue;
+      Object.assign(c, { s, x: at.x, z: at.z, i: at.i, restUntil: 0 });
+      const p = g.join(`Fay${seen}`, { x: at.x + 40, z: at.z }); settled(p);
+      if (!until(g, () => c.real !== null, 400)) continue;
+      const men = [...c.real!.ids].map((id) => g.zone.enemies.get(id)!), most = Math.max(...[0, 1].map((k) => levelsNear(men[k % men.length]!.move.x, men[k % men.length]!.move.z)?.[1] ?? 0));
+      expect(Math.max(...men.map((e) => e.level)), c.id).toBeLessThanOrEqual(most + 1); expect(men[0]!.level, c.id).toBeLessThan(way.level - 2); seen++;
+    }
+    expect(seen).toBeGreaterThan(0);
   }, 120_000);
 
   it('starves where its supply is cut, and recovers where it is not', () => {

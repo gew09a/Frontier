@@ -28,7 +28,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [use('pauper_grave', 6, 'Graves opened', 'pennyfield')], pay: { gear: ['shoulders', 'hands'] },
   },
   paid_in_full: {
-    level: 12, name: 'Paid in Full', giver: 'philippa', after: ['pennyfield'],
+    level: 12, name: 'Paid in Full', giver: 'philippa', after: ['pennies'], minLevel: 11,
     text: 'There are lights in Pennyfield. It\'s what is left of them, looking for two pennies. Each had a slip from our Almoner, "paid in full".\n\nGet me six. And tell them it\'s been noticed.',
     calls: 'They\'ll have it in the hand! They never let go of a receipt, poor people!',
     wait: 'They\'ll have it in the hand. They never let go of a receipt, poor people.',
@@ -36,7 +36,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('penny_shade', 6, 'Slips, paid in full', 'pennyfield', 0.55)], pay: { gear: ['back', 'waist'] },
   },
   almoner: {
-    level: 13, name: 'Other People\'s Pennies', giver: 'philippa', after: ['paid_in_full'], hard: true, weight: 1.7,
+    level: 13, name: 'Other People\'s Pennies', giver: 'philippa', after: ['paid_in_full', 'pennyfield'], hard: true, weight: 1.7,
     text: 'He taught me to write. He was kind to anybody who was in front of him. The dead aren\'t in front of you for long.\n\nHe\'s in Pennyfield, sitting on the one real grave there is. Lay him down.',
     calls: 'He\'ll want to explain himself! Don\'t let him finish, he\'s very good at it!',
     wait: 'He was the Almoner. He gave it away with one hand. We all watched the one hand.',

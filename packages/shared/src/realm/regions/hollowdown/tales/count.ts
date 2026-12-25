@@ -9,7 +9,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const COUNT: Readonly<Record<string, TaleDraft>> = {
   // ── Nineteen ──
   singing: {
-    level: 9, name: 'Two Wagons, Nailed', giver: 'garrod', ender: 'clemency', after: ['arrivals'], minLevel: 8, weight: 0.6,
+    level: 9, name: 'Two Wagons, Nailed', giver: 'garrod', ender: 'clemency', minLevel: 9, weight: 0.6,
     text: '"Two wagons, at night. Nailed. Singing." And under it, in my own hand, "Drink?" Nobody nails up a drunk.\n\nClemency Strake signs for them, in Wethercross. Go and sit down next to her.',
     calls: 'There\'ll be a space round her!',
     wait: 'She\'ll be by the storehouse, with a ledger. There\'ll be a space round her.',
