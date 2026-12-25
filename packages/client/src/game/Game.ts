@@ -17,6 +17,7 @@ import { createActors } from './Actors.ts';
 import { createCombatActions } from './combat/CombatActions.ts';
 import { createDeathFlow } from './combat/deathFlow.ts';
 import { createCore } from './core.ts';
+import { createLarder } from './larder.ts';
 import type { LaunchParams } from './params.ts';
 import { createModuleHost } from './moduleHost.ts';
 import { createPicker } from './Picker.ts';
@@ -33,7 +34,7 @@ const FAIR_UNTIL_LEVEL = 5;
  * Behind the cover: so many pictures at least, the last one of them quick; ms a frame for sending what the card has not got yet; and
  * however slow a machine is, after so long it may look.
  */
-const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000, COVER_MOST_PICTURES = 14;
+const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000, KINDS_MS = 40, KINDS_MOST_MS = 2500, COVER_MOST_PICTURES = 14;
 /** What is seen of a town from where one is set down, and how long the picture may stand still for laying it out. */
 const ARRIVAL_M = 160, LAY_MS = 40;
 /** A picture of the scene behind a form that takes longer than this is followed by a rest of so many times its length. */
@@ -209,8 +210,9 @@ export function createGame(o: GameOptions) {
   /** Pictures left to draw before the loading screen may go; since when it is there, and how many have been drawn behind it. */
   let arriving = 0, coveredAt = 0, covered = 0;
   const cover = (on: boolean): void => { if (on && arriving === 0) { coveredAt = performance.now(); covered = 0; } arriving = on ? COVERED_PICTURES : 0; };
+  const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind) => createCharacter({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1 }).dispose());
   /** Not worth a picture yet: people are being dressed, or the card has not got everything. */
-  const unready = (): boolean => performance.now() - coveredAt < COVER_MOST_MS && renderer.ahead && (renderer.building || !actors.complete || !renderer.prime(PRIME_MS));
+  const unready = (): boolean => performance.now() - coveredAt < COVER_MOST_MS && renderer.ahead && (renderer.building || (!larder.work(KINDS_MS) && performance.now() - coveredAt < KINDS_MOST_MS) || !actors.complete || !renderer.prime(PRIME_MS));
   /** The last picture was drawn behind the cover, so its length is nobody's business. */
   let hidden = true;
   /** Counts requests to enter, so that one given up while loading does not go through later. */
@@ -302,6 +304,7 @@ export function createGame(o: GameOptions) {
       combat.update(state.serverNow());
       deathFlow.update(now);
       actors.update(dt, arriving > 0);
+      if (arriving === 0) larder.idle();
       spent('actors');
       focus.set(me.x, me.y, me.z);
       orbit.setGiant(giantNear(me));
