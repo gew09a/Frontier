@@ -52,6 +52,19 @@ describe('LocalPlayer', () => {
     expect(prediction.seq).toBe(seq + 2);
   });
 
+  it('steps to where the hands are needed, stands still, and only then begins', () => {
+    let begun = 0; me.engage(2, now, 1100); me.stepTo(1.2, 12.1, now, () => { begun++; expect(me.moving).toBe(false); expect(me.movingFor).toBe(0); });
+    for (let i = 0; i < 60; i++) frame(17);
+    expect(begun).toBe(1); expect(Math.hypot(me.pose.x - 1.2, me.pose.z - 12.1)).toBeLessThan(0.2);
+    // Facing what he came for, not the way he went.
+    expect(me.facing).toBeCloseTo(Math.atan2(8 - me.pose.x, 13 - me.pose.z), 1);
+  });
+  it('forgets about the work when a key is pressed on the way, and begins where it is when something holds it up', () => {
+    let begun = 0; me.stepTo(0, 10.4, now, () => { begun++; }); frame(17); keys.right = 1; frame(17); keys.right = 0; for (let i = 0; i < 80; i++) frame(17);
+    expect(begun).toBe(0); expect(me.pose.z).toBeGreaterThan(12);
+    me.stepTo(0, -400, now, () => { begun++; }); for (let i = 0; i < 60; i++) frame(17); expect(begun).toBe(1);
+  });
+
   it('runs on straight while the left button looks around, and the camera comes back behind', () => {
     keys.forward = 1;
     frame(17);

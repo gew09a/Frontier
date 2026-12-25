@@ -76,8 +76,15 @@ describe('at a vein', () => {
   it('is not taken from across the road, nor through the palisade it grows along', () => {
     const { a, s } = setup(), n = nodeOf(a, 'bloom'); calm(a);
     put(a, s, n.move.x + 4.3, n.move.z); s.do({ t: 'interact', id: n.id }); a.run(GATHER_MS + 200); expect(s.p.inv.goods).toEqual({}); expect(notices(s).at(-1)).toMatch(/Too far/);
-    const wall = [...a.zone.npcs.values()].find((e) => e.craft?.node?.id === 'briarvale:nettle_2')!; let hid = 0;
-    for (let i = 0; i < 24; i++) { const x = wall.move.x + Math.sin(i * 0.262) * 2.4, z = wall.move.z + Math.cos(i * 0.262) * 2.4; if (!lineOfSightBlocked(a.zone.collision, x, z, wall.move.x, wall.move.z)) continue; hid++; put(a, s, x, z); if (!lineOfSightBlocked(a.zone.collision, s.p.move.x, s.p.move.z, wall.move.x, wall.move.z)) continue; s.do({ t: 'interact', id: wall.id }); a.run(GATHER_MS + 200); expect(s.p.inv.goods).toEqual({}); }
+    // Wherever a wall stands within reach of one: from the other side of it there is nothing to be had.
+    const walled = (x: number, z: number, e: NpcEntity): boolean => lineOfSightBlocked(a.zone.collision, x, z, e.move.x, e.move.z); let hid = 0;
+    for (const e of a.zone.npcs.values()) for (let i = 0; e.craft?.node && hid < 6 && i < 12; i++) {
+      const x = e.move.x + Math.sin(i * 0.524) * 2.4, z = e.move.z + Math.cos(i * 0.524) * 2.4;
+      if (!walled(x, z, e)) continue;
+      put(a, s, x, z); if (!walled(s.p.move.x, s.p.move.z, e) || Math.hypot(s.p.move.x - e.move.x, s.p.move.z - e.move.z) > 3.5) continue;
+      s.p.inv = { ...s.p.inv, goods: {} }; s.do({ t: 'interact', id: e.id }); a.run(GATHER_MS + 200); hid++;
+      expect(s.p.inv.goods).toEqual({}); expect(notices(s).at(-1)).toMatch(/something in the way/); break;
+    }
     expect(hid).toBeGreaterThan(0);
   });
   it('a blow in between, and the work is for nothing', () => {
