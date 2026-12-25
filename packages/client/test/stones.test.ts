@@ -33,11 +33,19 @@ describe('the way by stone', () => {
   it('is where the arrow goes, with the name of the other end', () => {
     const joan = person('joan'), noakes = person('noakes'), tale = TALES['tale:hollowdown:downriver']!;
     const state = { quests: { log: [] }, tales: { log: [{ id: tale.id, status: 'ready', parts: [0], goals: [{ x: joan.x, z: joan.z, r: 3 }] }], done: new Set() }, zone: 'continent', classId: 'warrior', me: { name: 'Una', level: 11, x: noakes.x, z: noakes.z }, entities: new Map(), ways: new Set(HUBS) } as Record<string, unknown>;
-    const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]), f = t.followed!, by = (): Site | null => t.by(f), aim = (): { x: number; z: number } => { const g = t.aim(f); return { x: g.x, z: g.z }; };
+    const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]), f = t.tasks.find((x) => x.id === tale.id)!, by = (): Site | null => t.by(f), aim = (): { x: number; z: number } => { const g = t.aim(f); return { x: g.x, z: g.z }; };
     const stone = at('netherby_down');
     expect(by()?.id).toBe('hollowdown:staithe'); expect(aim()).toEqual({ x: stone.x, z: stone.z });
     const there = at('hollowdown:staithe'); state.me = { name: 'Una', level: 11, x: there.x, z: there.z }; expect(by()).toBeNull(); expect(aim()).toEqual({ x: joan.x, z: joan.z });
     // Whoever has never been there walks.
     state.me = { name: 'Una', level: 11, x: noakes.x, z: noakes.z }; state.ways = new Set(['netherby_down']); expect(by()).toBeNull(); expect(aim()).toEqual({ x: joan.x, z: joan.z });
+  });
+  it('shows whoever is only sent on what there is to do in the town he stands in, and then sends him on', () => {
+    const maud = person('maud'), joan = person('joan'), noakes = person('noakes'), send = (id: string, to: { x: number; z: number }) => ({ id: `tale:hollowdown:${id}`, status: 'ready', parts: [0], goals: [{ x: to.x, z: to.z, r: 3 }] }), before = ['tale:hollowdown:arrivals', 'tale:hollowdown:headcount'];
+    const state = { quests: { log: [] }, tales: { log: [send('downriver', joan), send('to_the_fold', noakes)], done: new Set(before) }, zone: 'continent', classId: 'warrior', me: { name: 'Una', level: 9, x: maud.x + 2, z: maud.z }, entities: new Map(), ways: new Set() } as Record<string, unknown>;
+    const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]), f = t.followed!;
+    expect(f).toMatchObject({ kind: 'tale', asks: true }); const giver = PEOPLE[(f as { d: { giver: PersonId } }).d.giver]; expect(Math.hypot(giver.x - maud.x, giver.z - maud.z)).toBeLessThan(135);
+    // In the fields between the towns there is nobody, and the way goes on.
+    state.me = { name: 'Una', level: 9, x: maud.x, z: maud.z + 300 }; state.tales = { ...(state.tales as object) }; expect(t.followed).toMatchObject({ id: 'tale:hollowdown:downriver' });
   });
 });

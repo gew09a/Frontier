@@ -168,7 +168,7 @@ Two abilities for ordinary ones, three or four for champions. Every ability asks
 | shrug it off, but notice | `e_lunge e_hamstring e_boar_charge e_bog_leap e_leap_at e_candle_flick e_venom_bite e_dirty_cut e_rend e_loose e_rock_toss e_hook` |
 | hurry up | `e_rally` (below half health), and calling for friends |
 
-Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning). They get effects and sounds by their school and tier; one made out of a shared ability (`{ ...REALM_ABILITIES.e_rend, name: '...' }`) looks and sounds like that one.
+Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning; with `minFoes: 2` somebody calls for help only when there is more than one against him). They get effects and sounds by their school and tier; one made out of a shared ability (`{ ...REALM_ABILITIES.e_rend, name: '...' }`) looks and sounds like that one.
 
 ### What they carry
 
@@ -203,7 +203,7 @@ Merchants: `vendors: { arms: { title: 'Cutler and Daughter', goods: ['potion'], 
       pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
     }
 
-`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is two below `level` unless you say otherwise. `hard`: better not alone. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
+`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is two below `level` unless you say otherwise. `hard`: better not alone. A quest with a hold of the Host in it is always `hard`, and nobody is offered it below its level. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
 
 ### Goals
 
@@ -283,6 +283,8 @@ export const SKERROW = region({
 - **The map** (M) draws an area with the outline its rules use once somebody has been there, and lights it up while a quest is about it.
 - **The log** (L) has every quest by country, with your text, and room for five at the edge of the screen. Later stages stay hidden until their turn.
 - **Escort and defend** say how they stand in the tracker. A `useOn` tool is offered on F when an enemy is ready for it.
+
+**The arrow leads along the ways.** The arrow of the task list, the mark on the compass and the one at the rim of the small map point at the next bend of the road or track, not at the place itself, and the metres are those of the way; the next stretch of it is dotted on the small map. It goes by whatever is trodden (roads, `lanes`, the tracks between your grounds, the streets and gates of a town, baskets on a line), across a meadow where that is shorter by far, round what is steep, deep or walled, past the holds of the Host, and round every place whose `levels` begin two or more above the player's. So a place that nobody should go through on his way to another needs a track on one side of it, and `levels` that say what it is. Client `ui/logic/route/`: `grounds.ts` writes the country onto a sheet of squares (8 m; Briarvale 4 m), `search.ts` finds the way (3 ms for most, in slices), `guide.ts` says which way to point; `client/test/route.test.ts` walks behind it.
 
 ## How it works, for whoever extends it
 

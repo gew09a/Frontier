@@ -1,5 +1,5 @@
 import {
-  AREAS, BOOKS, CONTINENT_BOUNDS, CONTINENT_CLIMB, DEEP, FOOTPRINTS, SPOTS, VALE_BOUNDS, VALE_CLIMB, VALE_ROADS, WATER_KINDS, areaAt, brookAt, contRoads, edgeAt, holdOn, lakeAt, planOf, theLand, troddenOf, valeHeight, valeLanes, valeStanding,
+  AREAS, BOOKS, CONTINENT_BOUNDS, CONTINENT_CLIMB, DEEP, FOOTPRINTS, SPOTS, VALE_BOUNDS, VALE_CLIMB, VALE_ROADS, WATER_KINDS, areaAt, brookAt, contRoads, edgeAt, holdOn, lakeAt, planOf, theLand, troddenOf, valeHeight, valeLanes, valeStanding, wondersOf,
   type Bounds, type GroundSamples, type RegionPlan, type RoadLine, type Structure,
 } from '@frontier/shared';
 import { PRICE, ROAD, SHUT, TRACK, WILD, WORST, type Ground, type Point } from './search.ts';
@@ -81,6 +81,7 @@ export function aldermarkGround(): Ground {
   function* country(p: RegionPlan): Generator<void> {
     for (const l of p.lanes) s.line(l, ROAD); yield; for (const q of troddenOf(p)) s.tread(q.x, q.z, TRACK); yield;
     for (let i = 0; i < p.structures.length; i++) { s.put(p.structures[i]!); if (i % 400 === 399) yield; }
+    for (const w of wondersOf(p)) for (const q of w.pieces) s.put(q); yield;
     for (const { hub, outline: o, row } of p.places.values()) {
       // The streets as the plan has them: the town itself is worked out when somebody comes near, and that takes a quarter of a second.
       if (hub) { for (const q of hub.lanes) s.tread(q.x, q.z, ROAD); for (const g of hub.gates) { const u = Math.sin(g.yaw) * 7, v = Math.cos(g.yaw) * 7; s.line([{ x: g.x - u, z: g.z - v }, { x: g.x + u, z: g.z + v }], ROAD); } }
