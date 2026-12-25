@@ -1,3 +1,0 @@
-warrior: level 28 after 30 min, 0 deaths, 33 kills, 5 quests, 41166 coins; xp discovery 3950, kill 11759, quest 21100
-warrior: level 28 after 30 min, 1 deaths, 27 kills, 5 quests, 41370 coins; xp discovery 3950, kill 10474, quest 21100
-warrior: level 28 after 30 min, 1 deaths, 29 kills, 5 quests, 41681 coins; xp discovery 3950, kill 11101, quest 21100
