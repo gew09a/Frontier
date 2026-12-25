@@ -1,114 +1,37 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 9 tests using 1 worker
 
- ✓ packages/client/test/outfits.test.ts (201 tests) 7027ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1082ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 521ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 645ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 363ms
- ✓ packages/server/test/quests.test.ts (8 tests) 850ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 712ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 25948ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 19324ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 6472ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+(node:3317) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m6-dm.spec.ts:71:3 › M6 the human gate › opens for the right token only, and forgets it in the address bar (4.8s)
+  ✓  2 tests/e2e/m6-dm.spec.ts:84:3 › M6 the human gate › asked for a proposal, the DM makes one, and the world stays as it is (3.4s)
+  ✓  3 tests/e2e/m6-dm.spec.ts:97:3 › M6 the human gate › is edited with help: errors point at their line, the preview follows, and markup stays text (5.6s)
+  ✓  4 tests/e2e/m6-dm.spec.ts:136:3 › M6 the human gate › approved, it happens in the running game, and only then (21.6s)
+  ✓  5 tests/e2e/m6-dm.spec.ts:171:3 › M6 the human gate › rejected, it leaves the world alone and is remembered with its reason (2.9s)
+    after 7 days: ashen_ford level 1, growth 27.1, pressure 0; broken_spire level 1, growth 27.1, pressure 0; grimwatch level 0, growth 0, pressure 48.3; cinder_throne level 3, growth 0, pressure 0
+    after 14 days: ashen_ford level 1, growth 54.2, pressure 0; broken_spire level 1, growth 54.2, pressure 0; grimwatch level 0, growth 0, pressure 96.4; cinder_throne level 3, growth 0, pressure 0
+    after 21 days: ashen_ford level 1, growth 81.3, pressure 0; broken_spire level 1, growth 81.3, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
+    after 28 days: ashen_ford level 1, growth 100, pressure 0; broken_spire level 1, growth 100, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
+  ✓  6 tests/e2e/m6-dm.spec.ts:195:3 › M6 the human gate › seven days after a rejection there is no new stronghold anywhere, nor when the enemy is ready for one (155ms)
+  ✓  7 tests/e2e/m6-dm.spec.ts:215:3 › M6 the human gate › two game masters cannot overrule each other by accident (2.9s)
+  ✓  8 tests/e2e/m6-dm.spec.ts:234:3 › M6 the human gate › when the world moves on, the guardrails stand in the way (7.3s)
+  ✓  9 tests/e2e/m6-dm.spec.ts:255:3 › M6 the human gate › works on a phone, and the direct controls keep their distance (2.7s)
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 18134ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1588ms
-     ✓ out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s 354ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 392ms
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 10343ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 467ms
-     ✓ a level 1 ranger who kites a brute perfectly still bleeds for it 321ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 602ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 669ms
-     ✓ Morghul beats most who come alone, whatever they play 1560ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 2321ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2287ms
- ✓ packages/server/test/saving.test.ts (8 tests) 6048ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 5955ms
- ✓ packages/client/test/sense.test.ts (9 tests) 20024ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 20004ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2282ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 921ms
-     ✓ draws the whole of it as one well-formed picture 1332ms
- ✓ packages/server/test/homes.test.ts (6 tests) 17350ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 10135ms
-     ✓ whoever has to appear where a house stands appears in the street before it 5752ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 499ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 15472ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1088ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 763ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 847ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 611ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1055ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 980ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1078ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 923ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 882ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 754ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 671ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 701ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1067ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 706ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 479ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 571ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1402ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 6761ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 3744ms
-     ✓ wear the colours of their country, walls and roof 2331ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 685ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 13271ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 6875ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1571ms
-     ✓ one gets through on the road 3371ms
-     ✓ a browser, which knows less, lays out the same 566ms
- ✓ packages/client/test/host.test.ts (4 tests) 897ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 863ms
- ✓ packages/client/test/crop.test.ts (3 tests) 964ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 949ms
- ✓ packages/server/test/door.test.ts (2 tests) 2169ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2087ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 352ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 8ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 7ms
-
- Test Files  18 passed (18)
-      Tests  341 passed (341)
-   Start at  20:20:50
-   Duration  160.65s (tests 88%, import 6%, transform 5%)
-
+  9 passed (1.8m)
