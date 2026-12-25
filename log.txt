@@ -4,12 +4,12 @@
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-4 processors,  Intel(R) Xeon(R) 6973P-C
-a              q=auto    35 s  login: painter 2242 ms of processor per picture, 805 ms between two (19); 704x396: 10 calls 137k
-b              q=auto    26 s  login: painter 2175 ms of processor per picture, 849 ms between two (18); 704x396: 15 calls 139k
-b:-continent-sky q=auto    26 s  login: painter 1934 ms of processor per picture, 757 ms between two (20); 704x396: 14 calls 138k; 28 draws left out
-b:-toon-lookout q=auto    26 s  login: painter 1572 ms of processor per picture, 609 ms between two (25); 704x396: 14 calls 121k; 34 draws left out
-b:-toon-lookout-leaves q=auto    25 s  login: painter 1785 ms of processor per picture, 685 ms between two (22); 704x396: 6 calls 94k; 261 draws left out
-b:-toon-structure q=auto    25 s  login: painter 1171 ms of processor per picture, 540 ms between two (28); 704x396: 13 calls 75k; 76 draws left out
-a              q=auto    26 s  login: painter 2255 ms of processor per picture, 689 ms between two (22); 704x396: 10 calls 137k
-b              q=auto    26 s  login: painter 1953 ms of processor per picture, 752 ms between two (20); 704x396: 15 calls 139k
+4 processors,  AMD EPYC 9V74 80-Core Processor
+a              q=low     32 s  login: painter 1671 ms of processor per picture, 704 ms between two (22); 640x360: 10 calls 137k
+b              q=low     26 s  login: painter 2116 ms of processor per picture, 938 ms between two (16); 640x360: 15 calls 139k
+b:-continent-sky q=low     26 s  login: painter 2009 ms of processor per picture, 809 ms between two (19); 640x360: 14 calls 138k; 24 draws left out
+b:-toon-lookout q=low     26 s  login: painter 1657 ms of processor per picture, 790 ms between two (19); 640x360: 14 calls 121k; 25 draws left out
+b:-toon-lookout-leaves q=low     26 s  login: painter 1941 ms of processor per picture, 755 ms between two (20); 640x360: 6 calls 94k; 225 draws left out
+b:-toon-structure q=low     26 s  login: painter 1250 ms of processor per picture, 577 ms between two (26); 640x360: 13 calls 75k; 64 draws left out
+a              q=low     26 s  login: painter 1824 ms of processor per picture, 633 ms between two (24); 640x360: 10 calls 137k
+b              q=low     26 s  login: painter 2058 ms of processor per picture, 837 ms between two (18); 640x360: 15 calls 139k
