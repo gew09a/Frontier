@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { AREAS, BROOK, brookAt, FOOTPRINTS, LAKE, TOWN, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
+import { AREAS, BROOK, areaAt, brookAt, FOOTPRINTS, LAKE, TOWN, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeGround, valeHeight, valeRoadDistance, type AreaId } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
+import { hours } from './mood.ts';
 import { bird, butterfly, cat, cow, deer, dog, duck, fish, frog, goose, hen, rabbit, ripple, squirrel } from '../kit/vale/beasts.ts';
 import { propGeometry, type Prop } from '../kit/prop.ts';
 import { dist } from '../noise.ts';
@@ -110,7 +111,7 @@ export function* lifeSteps(): Steps<Life> {
   for (const [k, g] of geos) { ids[k] = mesh.addGeometry(g); g.dispose(); }
   for (const b of beasts) { b.id = mesh.addInstance(ids[b.still]); mesh.setVisibleAt(b.id, false); b.y = valeHeight(b.x, b.z); }
 
-  const company = createCompany(mesh, ids, { height: valeHeight, who: whoLives, clear: (x, z, r) => clear(x, z, r) && valeRoadDistance(x, z) > 2.5 }), leaps = createLeaps(mesh, ids.fish, ids.ripple), trout = createTrout(mesh, ids.fish);
+  const company = createCompany(mesh, ids, { height: valeHeight, who: (x, z) => whoLives(x, z, hours.night), clear: (x, z, r) => clear(x, z, r) && valeRoadDistance(x, z) > 2.5 }), leaps = createLeaps(mesh, ids.fish, ids.ripple), trout = createTrout(mesh, ids.fish);
 
   // Decoration may roll its own dice: nobody else ever sees these animals.
   const dice = mulberry32(77), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -190,19 +191,31 @@ export function* lifeSteps(): Steps<Life> {
   };
 }
 
-/** Who might be met on this ground, the likeliest first. Not where it is burnt, nor right among the graves' mourners. */
-export function whoLives(x: number, z: number): readonly Species[] {
-  const g = valeGround(x, z), l = lakeAt(x, z);
+/** Who might be met on this ground, the likeliest first. Not where it is burnt, nor right among the graves' mourners. After dark whatever has feathers sits in a tree with its head under them. */
+export function whoLives(x: number, z: number, night = 0): readonly Species[] { const all = byDay(x, z); return night > 0.6 ? AWAKE.get(all) ?? NOBODY : all; }
+function byDay(x: number, z: number): readonly Species[] {
+  const g = valeGround(x, z), l = lakeAt(x, z), area = areaAt(x, z);
   if (l < 1.0) return NOBODY;
   if (l < 1.3) return SHORE;
   if (g.town > 0.4) return STREET;
   if (g.web > 0.5 || g.blight > 0.5 || g.grave > 0.4) return GRIM;
   if (g.stone > 0.5) return ROCK;
+  const own = area && OWN[area]; if (own) return own;
   if (g.farm > 0.35) return FIELD;
   return g.forest > 0.4 ? WOOD : MEADOW;
 }
 const NOBODY: readonly Species[] = [], SHORE: readonly Species[] = ['frog', 'gull', 'sparrow'], STREET: readonly Species[] = ['pigeon', 'sparrow'], GRIM: readonly Species[] = ['crow'], ROCK: readonly Species[] = ['crow', 'rabbit'];
 const FIELD: readonly Species[] = ['sparrow', 'crow', 'rabbit', 'hen'], WOOD: readonly Species[] = ['deer', 'jay', 'squirrel', 'rabbit', 'sparrow'], MEADOW: readonly Species[] = ['rabbit', 'sparrow', 'deer', 'jay'];
+
+/** Whoever belongs to a place, and not only to the ground it stands on. */
+const OWN: Readonly<Partial<Record<AreaId, readonly Species[]>>> = {
+  goldmeadow: ['sparrow', 'hen', 'goose', 'crow'], orchard: ['sparrow', 'jay', 'hen', 'squirrel'], hives: ['sparrow', 'rabbit'], dawnroad: ['sparrow', 'goose', 'rabbit'],
+  // Old oaks and no birdsong.
+  southwood: ['deer', 'squirrel', 'rabbit'], sowhollow: ['crow', 'rabbit', 'sparrow'], smoulder: ['squirrel', 'crow', 'rabbit'], farshore: ['gull', 'frog'],
+  tithepost: ['crow', 'rabbit'], northwatch: ['crow', 'rabbit'], lookout: ['crow', 'rabbit'], highfold: ['crow', 'rabbit'], wagonroad: ['crow'],
+};
+const FEATHERS: ReadonlySet<Species> = new Set(['sparrow', 'jay', 'crow', 'pigeon', 'gull', 'hen', 'goose'] as const);
+const AWAKE = new Map([SHORE, STREET, GRIM, ROCK, FIELD, WOOD, MEADOW, ...Object.values(OWN)].map((l) => [l, l.filter((s) => !FEATHERS.has(s))] as const));
 
 /** Fish that jump, each with a ring where it left the water and one where it comes back. */
 const FISH = 3, LEAP_S = 0.75, RING_S = 2.6;

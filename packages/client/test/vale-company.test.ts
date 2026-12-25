@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { BRIDGES, BROOK, VALE_ROADS, brookAt, valeHeight, valeRoadDistance } from '@frontier/shared';
+import { AREAS, BRIDGES, BROOK, VALE_ROADS, brookAt, valeHeight, valeRoadDistance } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { SPECIES, createCompany } from '../src/render/env/vale/company.ts';
 import { MODELS, clear, whoLives } from '../src/render/env/vale/life.ts';
@@ -12,7 +12,7 @@ function stage() {
     addInstance: (g: number) => all.push({ on: true, model: g, x: 0, y: 0, z: 0 }) - 1, setVisibleAt: (i: number, v: boolean) => { all[i]!.on = v; }, setGeometryIdAt: (i: number, g: number) => { all[i]!.model = g; },
     setMatrixAt: (i: number, m: THREE.Matrix4) => { all[i]!.x = m.elements[12]!; all[i]!.y = m.elements[13]!; all[i]!.z = m.elements[14]!; },
   };
-  const company = createCompany(mesh as unknown as THREE.BatchedMesh, ids, { height: valeHeight, who: whoLives, clear: (x, z, r) => clear(x, z, r) && valeRoadDistance(x, z) > 2.5 });
+  const company = createCompany(mesh as unknown as THREE.BatchedMesh, ids, { height: valeHeight, who: (x, z) => whoLives(x, z), clear: (x, z, r) => clear(x, z, r) && valeRoadDistance(x, z) > 2.5 });
   return { company, near: (x: number, z: number, m: number) => all.filter((b) => b.on && Math.hypot(b.x - x, b.z - z) < m).map((b) => ({ ...b, name: names[b.model]! })) };
 }
 
@@ -29,6 +29,12 @@ describe('small animals keep one company', () => {
     }
     console.log(`company: somebody within 45 m at ${((with_ / all) * 100).toFixed(0)} % of ${all} places, at most ${most}, ${[...kinds].join(' ')}`);
     expect(with_ / all).toBeGreaterThan(0.8); expect(kinds.size).toBeGreaterThan(5); expect(most).toBeLessThan(43);
+  });
+
+  it('knows which animals belong to which place, and that birds sleep at night', () => {
+    const met = (id: keyof typeof AREAS, night: number): Set<string> => { const { x, z, r } = AREAS[id], out = new Set<string>(); for (let i = 0; i < 90; i++) { const a = i * 2.4, d = r * Math.sqrt((i + 0.5) / 90); for (const s of whoLives(x + Math.sin(a) * d, z + Math.cos(a) * d, night)) out.add(s); } return out; };
+    for (const id of Object.keys(AREAS) as (keyof typeof AREAS)[]) { expect(met(id, 0).size, id).toBeGreaterThan(0); for (const s of met(id, 1)) expect(['deer', 'rabbit', 'squirrel', 'frog'], `${id} by night`).toContain(s); }
+    expect(met('goldmeadow', 0)).toContain('goose'); expect(met('farshore', 0)).toContain('gull'); expect(met('southwood', 0)).not.toContain('sparrow'); expect(met('stillmere', 1)).toContain('frog');
   });
 
   it('runs from one\'s feet', () => {
