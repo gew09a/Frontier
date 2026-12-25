@@ -1,22 +1,22 @@
 to do 16
-ready 23362
+ready 23290
 node:internal/modules/run_main:123
     triggerUncaughtException(
     ^
 
 page.evaluate: RangeError: Maximum call stack size exceeded
-    at Object.yards [as onYards] (http://127.0.0.1:5481/src/render/env/continent/index.ts:106:57)
-    at Object.work (http://127.0.0.1:5481/src/render/env/continent/built.ts:428:19)
-    at work (http://127.0.0.1:5481/src/render/env/continent/index.ts:142:126)
-    at Object.settle (http://127.0.0.1:5481/src/render/env/continent/index.ts:237:17)
+    at Object.yards [as onYards] (http://127.0.0.1:5485/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5485/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5485/src/render/env/continent/index.ts:142:126)
+    at Object.settle (http://127.0.0.1:5485/src/render/env/continent/index.ts:237:17)
     at next (<anonymous>)
-    at runSteps (http://127.0.0.1:5481/src/steps.ts:44:20)
-    at async look (http://127.0.0.1:5481/src/preview/continent-mode.ts:108:3)
-    at async again (http://127.0.0.1:5481/src/preview/continent-mode.ts:158:17)
+    at runSteps (http://127.0.0.1:5485/src/steps.ts:44:20)
+    at async look (http://127.0.0.1:5485/src/preview/continent-mode.ts:108:3)
+    at async again (http://127.0.0.1:5485/src/preview/continent-mode.ts:158:17)
     at async <anonymous>:388:23
     at /tmp/w-logs/look/count.mjs:10:106 {
   log: []
 }
 
 Node.js v22.23.5
-sallowfenT     1.27 1.41 1.30 1.29 plants 294 
+highmarchT     1.34 1.31 1.33 1.30 plants 298 
