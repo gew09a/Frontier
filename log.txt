@@ -1,25 +1,7 @@
-  14.6 in
-  44.7 picture night-on 0,8.1,92 people 42 foes 1
-  62.0 picture night-off 0,8.1,92 people 42 foes 1
-  62.0 | [server] Una left
-
-  62.0 | 11:47:22 PM [vite] ws proxy error:
-Error: write EPIPE
-    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
-    at writeGeneric (node:internal/stream_base_commons:150:3)
-    at Socket._writeGeneric (node:net:967:11)
-    at Socket._write (node:net:979:8)
-    at writeOrBuffer (node:internal/streams/writable:572:12)
-    at _write (node:internal/streams/writable:501:10)
-    at Writable.write (node:internal/streams/writable:510:10)
-    at Socket.ondata (node:internal/streams/readable
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=88)
-               ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=88)
-               ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
+to do 16
+ready 33537
+done 202857
+dawnreachT     1.73 1.89 1.82 2.04 plants 347 OVER
+cinderlandsT   1.68 1.55 1.53 2.14 plants 134 OVER
+frostmere1     1.74 1.82 2.02 1.94 plants 385 OVER
+skerrow1       1.55 2.22 2.06 1.74 plants 387 OVER
