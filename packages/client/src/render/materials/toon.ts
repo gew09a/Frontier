@@ -452,10 +452,10 @@ const SHINE = /* glsl */`
 ${PAINTED ? `// Rain: whatever looks up gets darker and takes a little of the sky, and in the puddles there is all of it, with rings where drops fall.
 if ( uRained.x > 0.01 ) {
   vec3 toEye = normalize( vViewPosition ), upwards = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz; float looksUp = max( dot( normal, upwards ), 0.0 ), graze = pow( 1.0 - max( dot( normal, toEye ), 0.0 ), 3.0 ), flat_ = 1.0 - max( dot( upwards, toEye ), 0.0 );
-  vec3 overhead = hemisphereLights[ 0 ].skyColor * 0.30;
+  vec3 overhead = hemisphereLights[ 0 ].skyColor * 0.30; overhead = mix( vec3( dot( overhead, vec3( 0.30, 0.56, 0.14 ) ) ), overhead, 0.42 );
   outgoingLight *= 1.0 - uRained.x * ( 0.08 + 0.15 * looksUp );
   outgoingLight += uRained.x * overhead * graze * ( 0.10 + 0.34 * looksUp ) * ( 0.35 + 0.65 * min( sGloss * 1.6, 1.0 ) );
-  outgoingLight = mix( outgoingLight * ( 1.0 - 0.52 * sPuddle ), overhead * vec3( 0.74, 0.82, 0.90 ), sPuddle * ( 0.05 + 0.74 * flat_ * flat_ * flat_ * flat_ ) );
+  outgoingLight = mix( outgoingLight * ( 1.0 - 0.52 * sPuddle ), overhead * vec3( 0.80, 0.84, 0.88 ), sPuddle * ( 0.05 + 0.74 * flat_ * flat_ * flat_ * flat_ ) );
   outgoingLight += overhead * sSplash * 0.42;
 }
 ` : ''}if ( sGloss * uWet > 0.01 ) {

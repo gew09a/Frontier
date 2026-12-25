@@ -42,7 +42,7 @@ void main() {
   on *= 1.0 - step( 0.01, uRoof.z ) * step( abs( in_.x ), uRoof.z ) * step( abs( in_.y ), uRoof.w ) * step( uRoofAt.z, p.y ) * step( p.y, uRoofAt.w );
   vec4 mv = viewMatrix * vec4( p, 1.0 );
   vec3 along = normalize( ( viewMatrix * vec4( v, 0.0 ) ).xyz );
-  float streak = rain * ${PAINTED ? '0.85' : '0.55'} + sand * 0.9, wide = rain * ${PAINTED ? '0.011' : '0.006'} + snow * ( 0.022 + 0.022 * r ) + ash * ( 0.020 + 0.03 * r ) + sand * 0.012, near = -mv.z;
+  float streak = rain * ${PAINTED ? '0.85' : '0.55'} + sand * 0.9, wide = rain * ${PAINTED ? '0.011' : '0.006'} + snow * ( ${PAINTED ? '0.030 + 0.030' : '0.022 + 0.022'} * r ) + ash * ( 0.020 + 0.03 * r ) + sand * 0.012, near = -mv.z;
   // To the right of where it falls: to the left, a streak would turn its back to the eye and never be drawn.
   vec2 dir = normalize( along.xy + 1e-4 ), side = vec2( dir.y, - dir.x );
   // Never thinner than a pixel, or it would flicker instead of falling.

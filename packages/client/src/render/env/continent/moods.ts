@@ -150,7 +150,7 @@ export function clouded(m: MoodNow, kind: WeatherKind, sky: number, fall: number
   m.haze.lerp(h.haze, k); m.mid.lerp(h.mid, k); m.high.lerp(h.high, k); m.cloud.lerp(h.cloud, k * 0.8); m.under.lerp(h.under, k); m.sun.lerp(h.sun, k * 0.8);
   m.sunI *= 1 - (1 - h.sunI) * sky * (1 - grim); m.hemiI *= 1 - (1 - h.hemiI) * sky; m.cover = Math.max(m.cover, m.cover + (h.cover - m.cover) * sky); m.sight += h.sight * fall;
   const open = 1 - sky; m.beams *= open; m.heat *= open; m.gold *= 1 - 0.7 * sky; m.motes *= 1 - 0.9 * sky; m.aurora *= open; m.wind += 0.55 * fall;
-  if (kind === 'dust') m.sand = Math.max(m.sand, m.sand + (1 - m.sand) * fall); else if (kind === 'snowfall') m.snow = Math.max(m.snow, m.snow + (1 - m.snow) * fall); else m.rain = Math.max(m.rain, (kind === 'drizzle' ? 0.4 : 0.9) * fall);
+  if (kind === 'dust') m.sand = Math.max(m.sand, m.sand + (1 - m.sand) * fall); else if (kind === 'snowfall') m.snow = Math.max(m.snow, m.snow + (1 - m.snow) * fall); else m.rain = Math.max(m.rain, (kind === 'drizzle' ? 0.22 : 0.9) * fall);
 }
 
 /** Points of a small star around the player at which the country is asked. */
