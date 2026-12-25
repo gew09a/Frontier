@@ -1,12 +1,15 @@
-b            q=low      9.2 s  the form is there
-b            q=low     17.3 s  login: 896 ms between two pictures (7: 45 62 473 2265 127 1012 2290); processor per picture: painter 2287, game 789; 137k triangles, 10 calls; new: 0 programs, 72.0 MB
-b            q=low     23.2 s  login, later: 953 ms between two pictures (6: 952 820 1239 1028 827 852); processor per picture: painter 1742, game 1093; 137k triangles, 10 calls; new: 0 programs, 0.0 MB
-b            q=low     38.7 s  login, much later: 467 ms between two pictures (18: 1 8 747 470 479 530 1189 26); processor per picture: painter 1861, game 13; 137k triangles, 10 calls; new: 0 programs, 0.0 MB
-b            q=low     39.8 s  a class chosen
-b            q=low     39.9 s  typed
-b            q=low     42.1 s  in the world
-b            q=low     50.2 s  world, at once: 4037 ms between two pictures (2: 100 7974); processor per picture: painter 6380, game 4530; 483k triangles, 66 calls; new: 0 programs, 0.6 MB
-b            q=low     67.3 s  world, 15 s later: 1821 ms between two pictures (5: 1212 2082 2107 2036 1669); processor per picture: painter 5356, game 1446; 529k triangles, 80 calls; new: 0 programs, 0.2 MB
-b            q=low     90.4 s  world, 35 s later: 1624 ms between two pictures (8: 1240 1786 1577 1681 1642 1670 1675 1718); processor per picture: painter 5890, game 165; 610k triangles, 106 calls; new: 0 programs, 1.1 MB
-[server] Wilmot joined as mage
-[server] Wilmot left
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 43823ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 37501ms
+     ✓ remembers who was killed, also while nobody is there 543ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4891ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  14:36:00
+   Duration  48.90s (tests 90%, transform 8%, import 2%)
+
