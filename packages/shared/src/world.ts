@@ -155,22 +155,28 @@ const TOES = 0.15;
 const under = { y: -Infinity, /** Both feet on it. If not, this is the way off: over the nearest edge. */ firm: true, /** A rail: either side will do. */ thin: false, offX: 0, offZ: 0 };
 export type Under = Readonly<typeof under>;
 
+/**
+ * Touching is not standing on it. Whoever has been pushed out of a thing is exactly as far from it as he is wide, and whoever
+ * has gone up the side of a rock as far as he gets is exactly as high as his step: there a hair decides, and a position loses more
+ * than that on its way over the wire. Server and browser would go apart by a metre. One millimetre, and both say the same.
+ */
+const TOUCH = 1e-3;
 /** The highest top, up to `hold`, that a circle rests on here. */
 export function standOn(world: CollisionWorld, x: number, z: number, r: number, hold: number): Under {
   under.y = -Infinity; under.firm = true;
   for (const c of world.query(x, z, r)) {
-    const dx = x - c.x, dz = z - c.z, reach = r + (c.k === 'circle' ? c.r : Math.hypot(c.hx, c.hz));
+    const dx = x - c.x, dz = z - c.z, reach = r - TOUCH + (c.k === 'circle' ? c.r : Math.hypot(c.hx, c.hz));
     if (dx * dx + dz * dz >= reach * reach) continue;
     const top = topOf(c);
     if (top === Infinity) continue;
     if (c.k === 'circle') {
       const d = Math.sqrt(dx * dx + dz * dz), y = world.height(c.x, c.z) + (isRound(c.tag) ? top * roundness(d / c.r) : top);
-      if (y > hold || y <= under.y) continue;
+      if (y > hold + TOUCH || y <= under.y) continue;
       under.y = y; under.firm = d < c.r + TOES && c.r >= THIN; under.thin = false; under.offX = d > 1e-6 ? dx / d : 1; under.offZ = d > 1e-6 ? dz / d : 0;
       continue;
     }
     const s = Math.sin(c.yaw), co = Math.cos(c.yaw), lx = dx * co - dz * s, lz = dx * s + dz * co, ox = Math.abs(lx) - c.hx, oz = Math.abs(lz) - c.hz;
-    if (Math.max(0, ox) ** 2 + Math.max(0, oz) ** 2 >= r * r) continue;
+    if (Math.max(0, ox) ** 2 + Math.max(0, oz) ** 2 >= (r - TOUCH) ** 2) continue;
     const y = world.height(c.x, c.z) + top;
     if (y > hold || y <= under.y) continue;
     // Off a rail one falls to the side of it, never along it.
