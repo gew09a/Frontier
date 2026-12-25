@@ -1,5 +1,5 @@
 import {
-  DIVING, FLYING, INPUT_DT, ON_FOOT, PLAYER_RADIUS, SWIMMING, STEP_UP, copyMoveState, createMoveState, createPace, endFlight, headingOf, paceAt, resolveCollisions, startDash, startFlight, stepMovement, unpackFeet,
+  DIVING, FLYING, INPUT_DT, ON_FOOT, PLAYER_RADIUS, SWIMMING, STEP_UP, copyMoveState, createMoveState, createPace, endFlight, headingOf, paceAt, resolveCollisions, sheetOf, startDash, startFlight, stepMovement, trueDx, trueX, unpackFeet,
   type CollisionWorld, type MoveCommand, type MoveState, type Pace, type SelfMove, type WireCommand,
 } from '@frontier/shared';
 
@@ -28,7 +28,7 @@ interface PendingRide { seq: number; on: boolean }
 export interface ReconcileStats { last: number; avg: number; max: number }
 
 /** Where the character is drawn this frame. */
-export interface PredictedPose { x: number; y: number; z: number; vx: number; vy: number; vz: number; speed: number; grounded: boolean }
+export interface PredictedPose { x: number; y: number; z: number; vx: number; vy: number; vz: number; speed: number; grounded: boolean; /** On the land, or in a cave below it. */ sheet: number }
 
 /**
  * Client-side prediction for the local character: run the server's own movement step the moment
@@ -209,7 +209,7 @@ export class Prediction {
     }
     s.yaw = this.before.yaw;
 
-    const err = Math.hypot(s.x - this.before.x, s.y - this.before.y, s.z - this.before.z);
+    const err = Math.hypot(trueDx(this.before.x, s.x), s.y - this.before.y, s.z - this.before.z);
     if (err > Math.max(HARD_SNAP_M, HARD_SNAP_S * Math.hypot(s.vx, s.vy, s.vz)) && m.ack > this.shoveUntil) {
       this.offX = this.offY = this.offZ = 0;
     } else if (err > 0) {
@@ -239,8 +239,8 @@ export class Prediction {
     out.z = this.renderZ() + this.offZ;
     out.vx = s.vx; out.vy = s.vy; out.vz = s.vz;
     // Real displacement, not intent: running into a wall must not look like running.
-    out.speed = Math.min(Math.hypot(s.vx, s.vz), Math.hypot(s.x - this.prevX, s.z - this.prevZ) / INPUT_DT);
-    out.grounded = s.grounded;
+    out.speed = Math.min(Math.hypot(s.vx, s.vz), Math.hypot(trueDx(this.prevX, s.x), s.z - this.prevZ) / INPUT_DT);
+    out.grounded = s.grounded; out.sheet = sheetOf(s.x);
     return out;
   }
 
@@ -259,7 +259,8 @@ export class Prediction {
   }
 
   private markPrev(): void { this.prevX = this.state.x; this.prevY = this.state.y; this.prevZ = this.state.z; }
-  private renderX(): number { return this.prevX + (this.state.x - this.prevX) * this.lastAlpha; }
+  /** Where it truly is, whichever sheet of the map one is on: in the picture nobody moves twelve kilometres (shared/caves/under.ts). */
+  private renderX(): number { return trueX(this.prevX) + trueDx(this.prevX, this.state.x) * this.lastAlpha; }
   private renderY(): number { return this.prevY + (this.state.y - this.prevY) * this.lastAlpha; }
   private renderZ(): number { return this.prevZ + (this.state.z - this.prevZ) * this.lastAlpha; }
 }
