@@ -1,27 +1,29 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3222) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-crowd: 25 players, 31 enemies, 42 fighting, 307 hits in 8 s; js 3.9 ms (sim 0.8, actors 1.2, env 0.2, ui+fx 1.7), render 2.5 ms, 121 draws, 572k tris, 24 kB/s
-crowd: 1.1 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
-  ✓  1 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (1.3m)
+ ❯ packages/client/test/wall-clock.test.ts (1 test | 1 failed) 8385ms
+   ❯ a player whose own clock is wrong (1)
+     × sees the hour and the weather the server goes by 1007ms
 
-  1 passed (1.7m)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/client/test/wall-clock.test.ts > a player whose own clock is wrong > sees the hour and the weather the server goes by
+AssertionError: expected 720000 to be less than 1000
+ ❯ packages/client/test/wall-clock.test.ts:23:59
+     21|     try {
+     22|       const between = Math.abs(dayClock.now() - dayShare(onServer.now(…
+     23|       expect(Math.min(between, 1 - between) * SKY_DAY_MS).toBeLessThan…
+       |                                                           ^
+     24|       expect(Math.abs(wallNow() - onServer.now())).toBeLessThan(1000);
+     25|     } finally { p.close(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  04:43:13
+   Duration  12.61s (tests 67%, transform 27%, import 6%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/wall-clock.test.ts,title=packages/client/test/wall-clock.test.ts > a player whose own clock is wrong > sees the hour and the weather the server goes by,line=23,column=59::AssertionError: expected 720000 to be less than 1000%0A ❯ packages/client/test/wall-clock.test.ts:23:59%0A%0A
