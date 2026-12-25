@@ -242,8 +242,9 @@ function fell(gx: number, gz: number): Standing | null {
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   // Whoever only wants to pass is chased by those who live off others: hardly by a ram, and by every second of the rest.
   const mild = way < OFF_ROAD_M || track < LANE_CALM_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, 0.55));
-  // Those who let people pass stand there as their author wrote them, and none of them minds what happens to a neighbour. Whoever attacks stands alone.
-  const here = mild ? who : { ...who, who: oneOf(who.who, luck(gx, gz, 9)) };
+  // A herd stands there as its author wrote it, and none of it minds what happens to a neighbour. Everybody else stands alone, those who let
+  // people pass as well: a spell that goes round hits both of a pair, and then there are two who mind.
+  const here = mild && who.who.every(grazes) ? who : { ...who, who: oneOf(who.who, luck(gx, gz, 9)) };
   return { ...p, mild, who: here, level: Math.max(level, ...here.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 const NAMED_ROOM = 32;
