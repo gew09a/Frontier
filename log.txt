@@ -1,107 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/vale.test.ts (26 tests) 7274ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 6683ms
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+(node:2945) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (20.4s)
 
- ✓ packages/server/test/dm.test.ts (24 tests) 1272ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 504ms
- ✓ packages/server/test/server.test.ts (15 tests) 44767ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4264ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4307ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3315ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 19307ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4679ms
-     ✓ shows other players running, jumping and stopping 1246ms
-     ✓ bounds a client that sends commands 10x too fast 4325ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 494ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 550ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 395ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 452ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 396ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 18ms
- ✓ packages/server/test/quests.test.ts (8 tests) 539ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 442ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 197ms
- ✓ packages/server/test/open.test.ts (52 tests) 25733ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 837ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 351ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 366ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 377ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 302ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 310ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 310ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 302ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 329ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 300ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 339ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 356ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 368ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 352ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 872ms
-     ✓ put nobody into a wall, a rock or a house 2134ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 676ms
-     ✓ leave the places of a much weaker neighbour in peace 12817ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 307ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 10ms
- ✓ packages/client/test/steering.test.ts (15 tests) 7ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 3837ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3250ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 342ms
- ✓ packages/client/test/climb.test.ts (18 tests) 50ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 10ms
- ✓ packages/client/test/hall-env.test.ts (3 tests) 1783ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 462ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1278ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 322ms
- ✓ packages/client/test/party.test.ts (4 tests) 16ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 40ms
-
- Test Files  16 passed (16)
-      Tests  335 passed (335)
-   Start at  05:37:08
-   Duration  98.36s (tests 88%, import 8%, transform 4%)
-
+  1 passed (44.7s)
