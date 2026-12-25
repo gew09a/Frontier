@@ -1,40 +1,12 @@
-  seed 1 no fall
-  seed 2 no fall
-  seed 3 no fall
-  seed 4 no fall
-  seed 5 no fall
-  seed 6 no fall
-  seed 7 no fall
-  seed 8 no fall
-  seed 9 no fall
-  seed 10 no fall
-  seed 11 no fall
-  seed 12 no fall
-  seed 13 no fall
-  seed 14 no fall
-  seed 15 no fall
-  seed 16 no fall
-  seed 17 no fall
-  seed 18 no fall
-  seed 19 no fall
-  seed 20 at 3.0 min, after 55 s, began 73% hp 35% res at 33,-1: scrivener12[scrivener] at 0s 12%, blotted_copy11[add] at 32s dead, blotted_copy11[add] at 32s dead | h_pages 77, e_read_name 21, e_margin_note 10, blow 7
-  seed 21 no fall
-  seed 22 no fall
-  seed 23 no fall
-  seed 24 no fall
-warrior L14 ordinary, falls in 24 runs by who was there: add+scrivener 1
-  won, but against two groups at once: copyists+rubricators 2
-  seed 1 no fall
-  seed 2 no fall
-  seed 3 no fall
-  seed 4 no fall
-  seed 5 no fall
-  seed 6 no fall
-  seed 7 no fall
-  seed 8 no fall
-  seed 9 no fall
-  seed 10 no fall
-  seed 11 no fall
-  seed 12 no fall
-warrior L13 ordinary, falls in 12 runs by who was there: none
-  won, but against two groups at once: copyists+rubricators 2
+gudgeon    warrior L13 ordinary: won 32 of 32, 49 s, low 70 %, potions 0.0 | hurt by, % of all health: blow:gudgeon 14, e_silt_spit 5, e_undertow 4, e_tail_sweep 4, blow:gudgeon_fry 2, blow:gone 1
+scrivener  warrior L13 ordinary: won 32 of 32, 67 s, low 31 %, potions 1.0 | hurt by, % of all health: h_pages 55, e_margin_note 15, blow:scrivener 9, e_ink_rain 4, e_read_name 4, e_quill_cut 3, blow:blotted_copy 1, inked 1, blow:gone 0
+precentor  warrior L13 ordinary: won 32 of 32, 80 s, low 37 %, potions 0.9 | hurt by, % of all health: e_sour_note 26, h_procession 25, blow:precentor 17, e_open_throat 9
+cellarer   warrior L13 ordinary: won 32 of 32, 49 s, low 69 %, potions 0.0 | hurt by, % of all health: blow:cellarer 19, e_stave_in 9, h_keg 3, e_last_orders 0
+abbot      warrior L13 ordinary: won 32 of 32, 67 s, low 43 %, potions 0.6 | hurt by, % of all health: h_toll 18, blow:abbot 17, e_absolution 7, e_crozier 6, e_last_rites 5, e_high_water 4, blow:gone 3, e_cold_hands 1, blow:drowned_novice 1
+gudgeon    warrior L14 ordinary: won 32 of 32, 46 s, low 75 %, potions 0.0 | hurt by, % of all health: blow:gudgeon 11, e_undertow 4, e_silt_spit 4, e_tail_sweep 3, blow:gudgeon_fry 2, blow:gone 1
+scrivener  warrior L14 ordinary: won 30 of 32, 63 s, low 37 %, potions 0.8 | hurt by, % of all health: h_pages 58, e_margin_note 11, blow:scrivener 7, e_read_name 3, e_quill_cut 2, e_ink_rain 2, blow:blotted_copy 1, inked 1, blow:gone 0
+   seed 2: boss at 15 %, last: 42.8 blow:scrivener 1, 47.8 h_pages 12, 48.7 h_pages 11, 49.9 h_pages 10, 52.5 h_pages 11, 53.5 h_pages 11, 56.4 h_pages 11, 57.3 h_pages 11, 57.8 h_pages 11
+   seed 29: boss at 16 %, last: 41.8 blow:scrivener 1, 46.5 h_pages 11, 47.5 h_pages 11, 48.4 h_pages 11, 51.3 h_pages 11, 52.1 h_pages 11, 55.3 h_pages 11, 56.2 h_pages 11, 56.8 h_pages 11
+precentor  warrior L14 ordinary: won 32 of 32, 73 s, low 40 %, potions 0.8 | hurt by, % of all health: h_procession 28, e_sour_note 21, blow:precentor 14, e_open_throat 8
+cellarer   warrior L14 ordinary: won 32 of 32, 44 s, low 75 %, potions 0.0 | hurt by, % of all health: blow:cellarer 15, e_stave_in 8, h_keg 2
+abbot      warrior L14 ordinary: won 32 of 32, 62 s, low 47 %, potions 0.4 | hurt by, % of all health: h_toll 17, blow:abbot 13, e_absolution 7, e_high_water 6, e_crozier 5, e_last_rites 3, blow:gone 2, blow:bell_thrall 1, e_cold_hands 1
