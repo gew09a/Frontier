@@ -1,11 +1,78 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/aldermark.test.ts (0 test)
+ ❯ packages/server/test/settlements.test.ts (0 test)
+ ❯ packages/client/test/castpredictor.test.ts (0 test)
+ ❯ packages/server/test/valeChoices.test.ts (0 test)
+ ❯ packages/client/test/outfits.test.ts (0 test)
+ ❯ packages/server/test/dmMock.test.ts (0 test)
+ ❯ packages/server/test/frontierWire.test.ts (0 test)
+ ❯ packages/shared/test/movement.test.ts (0 test)
+ ❯ packages/client/test/vfx-flight.test.ts (0 test)
+ ❯ packages/shared/test/dungeons.test.ts (0 test)
+ ✓ packages/client/test/steering.test.ts (15 tests) 10ms
+ ❯ packages/client/test/frontier-live.test.ts (0 test)
+ ✓ packages/client/test/adaptive.test.ts (12 tests) 30ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 15145ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1155ms
+     ✓ holds its rules whatever the land is like (stage 4) 2174ms
+     ✓ holds its rules whatever the land is like (stage 5) 4487ms
+     ✓ holds its rules whatever the land is like (stage 6) 5625ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1522ms
+ ❯ packages/server/test/openRoads.test.ts (0 test)
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 11ms
+ ❯ packages/server/test/ready.test.ts (0 test)
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Suites 12 ⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/aldermark.test.ts [ packages/server/test/aldermark.test.ts ]
+ FAIL  packages/client/test/castpredictor.test.ts [ packages/client/test/castpredictor.test.ts ]
+ FAIL  packages/client/test/frontier-live.test.ts [ packages/client/test/frontier-live.test.ts ]
+ FAIL  packages/client/test/outfits.test.ts [ packages/client/test/outfits.test.ts ]
+ FAIL  packages/client/test/vfx-flight.test.ts [ packages/client/test/vfx-flight.test.ts ]
+ FAIL  packages/server/test/dmMock.test.ts [ packages/server/test/dmMock.test.ts ]
+ FAIL  packages/server/test/frontierWire.test.ts [ packages/server/test/frontierWire.test.ts ]
+ FAIL  packages/server/test/openRoads.test.ts [ packages/server/test/openRoads.test.ts ]
+ FAIL  packages/server/test/ready.test.ts [ packages/server/test/ready.test.ts ]
+ FAIL  packages/server/test/valeChoices.test.ts [ packages/server/test/valeChoices.test.ts ]
+ FAIL  packages/shared/test/dungeons.test.ts [ packages/shared/test/dungeons.test.ts ]
+ FAIL  packages/shared/test/movement.test.ts [ packages/shared/test/movement.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ packages/shared/src/vale/layout.ts:76:1 ]
+    │
+ 76 │ <<<<<<< HEAD
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 79 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 81 │ >>>>>>> big
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: /home/runner/work/Frontier/Frontier/packages/shared/src/vale/layout.ts
+ ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
+ ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
+ ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:37626:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/settlements.test.ts [ packages/server/test/settlements.test.ts ]
 Error: Transform failed with 1 error:
 
 [PARSE_ERROR] Encountered diff marker
@@ -38,11 +105,14 @@ Error: Transform failed with 1 error:
  ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
  ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 
- Test Files  1 failed (1)
-      Tests  no tests
-   Start at  03:34:21
-   Duration  376ms (worker 96%, environment 4%)
+ Test Files  12 failed | 4 passed (16)
+      Tests  43 passed (43)
+   Start at  03:34:12
+   Duration  17.67s (tests 97%, transform 2%, import 1%)
+
+    Isolate  16 workers spawned · ~77ms startup each (spawn + environment, per file)
+             at least ~1.16s faster with isolate: false — reuses workers across files instead of one per file
 
