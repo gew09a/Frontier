@@ -1,32 +1,90 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+68:24  L18  event   died
+69:41  L18  gear    Tooled Quiver of the Whetstone (uncommon offhand 18)
+73:07  something in the way at -2848.6, -388.0 towards -2848.0, -389.0
+73:09  something in the way at -2848.2, -391.7 towards -2846.4, -390.6
+74:27  L18  foe     Stitcher
+74:37  high_stand taken with friends
+74:39  L18  event   high_stand falls after 8:04
+74:40  L18          -> to Matthias Serle with Served by Hand (187 m)
+track -3519,-202 -3535,-205 -3555,-211 -3576,-227 -3591,-235 -3616,-256 -3640,-267 -3640,-269 -3640,-269 -3657,-268 -3657,-268 -3673,-274 -3677,-277 -3681,-281 -3706,-291 -3730,-303 -3730,-296 -3730,-296 -3730,-296 -3762,-300 -3791,-313 -3791,-318 -3791,-310 -3791,-310 -3791,-310 -3524,-227 -3546,-2
 
-Running 7 tests using 1 worker
-
-(node:3474) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (45.4s)
-gate run: slowest half seconds 6.3, 6.2, 6.2, 6.4, 6.6, 6.2 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (30.0s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (50.3s)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (26.7s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (9.8s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (21.3s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (14.3s)
-
-  7 passed (3.8m)
+ranger: level 18 after 75 min, 3 deaths, 133 kills, 8 quests, 47234 coins; xp discovery 5140, kill 21900, quest 18250, objective 4520
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 50:11
+more than 3 min without news: 18:48-21:49 after Bungs; 22:05-31:06 after Lost in Transit: They have found Ambrose Finch; 33:29-40:08 after A Very Large Hare; 40:09-47:55 after Handprint Pike; 53:13-56:50 after Sapper; 69:41-74:27 after Tooled Quiver of the Whetstone (uncommon offhand 18)
+time: walk 51%, fight 31%, read 5%, rest 6%, work 3%, idle 4%, dead 0%; words 3% of it all, the rest of the reading is buttons and lessons (rewards 1.8%, offers 1.6%, buttons 1.0%, clothes 0.2%, lessons 0.1%, shops 0.1%); walking with nobody and nothing near 184 s
+min  walk fight read rest work  alone  where | new
+  0    33   16    0    8    1     7  Rootholm, The Heart's Ground | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; person Mari
+  1    21   33    0    0    1     0  The Heart's Ground | foe Fairlight Tapper; event died
+  2    44   12    0    0    0     9  The Heart's Ground, Rootholm | person Oda of the Split Ash
+  3    15   28    0   16    1     0  The Heart's Ground | 
+  4    23   21    0   14    1     1  The Heart's Ground | foe Landlord
+  5    22   27    0    3    7     0  The Heart's Ground, The Rent Table | place The Rent Table
+  6    26   17    0    4   11     0  The Rent Table | foe Distrainer; foe Small Change
+  7    40    8    0    0    5     0  The Rent Table, Moss Gate, The Named Wood | foe Fern Wolf; place Moss Gate; foe Moss Bear; foe Walking Windfall; foe Crowned Stag; place The Named Wood
+  8    19   21    2   17    2     1  Moss Gate | gear Bronze Pendant of Hail (uncommon neck 17)
+  9    51    8    0    0    1    15  Moss Gate, Mossmouth | place Mossmouth; person Sculley Dace
+ 10    30    0   26    0    0     0  Mossmouth | person Odger Tull; person Tide Board; person Wilmot Dace; person Coll Tarrant; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish
+ 11    44    7    7    0    1    16  Mossmouth, The Spill | quest Washing in the Pits; place The Spill
+ 12    10   37    0   11    2     0  The Spill | 
+ 13     4   24    0   30    2     1  The Spill | 
+ 14    34   22    0    0    3     2  The Spill | person Ambrose Finch; foe Rain Toad
+ 15    21   28    0    0    2     2  The Spill | event died
+ 16    27   24    0    0    7     0  The Spill | 
+ 17    44   11    0    0    1     2  The Spill, The Swallowed Tower, Mossmouth | foe Stump Light; place The Swallowed Tower; foe Emptied Oak; foe Deathwatch Beetle
+ 18    25    0   30    0    0     6  Mossmouth | done Oil From No Fish; quest Bungs
+ 19    36   21    0    0    3    10  Mossmouth, The Spill | 
+ 20    38   10    0    1    8     0  The Spill | 
+ 21    35    0   13   10    0     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch
+ 22    24   36    0    0    1     0  The Spill | event Lost in Transit: They have found Ambrose Finch
+ 23     0   60    0    0    0     0  The Spill | 
+ 24     0   60    0    0    0     0  The Spill | 
+ 25     0   60    0    0    0     0  The Spill | 
+ 26     0   60    0    0    0     0  The Spill | 
+ 27     0   60    0    0    0     0  The Spill | 
+ 28     0   60    0    0    0     0  The Spill | 
+ 29    42    9    6    0    0    22  The Spill, Mossmouth | 
+ 30    47    9    1    0    1    14  The Spill, Mossmouth | 
+ 31    41   17    0    0    1     6  Mossmouth, The Swallowed Tower, The Deep Fern | foe Hollow-Tree Bats; place The Deep Fern
+ 32    46    8    0    0    0     0  The Deep Fern | 
+ 33    40    6   11    0    1     0  The Deep Fern | foe The Gardener; person Hollis of the Long Lime; quest A Very Large Hare
+ 34    60    0    0    0    0     0  The Deep Fern | 
+ 35    60    0    0    0    0     0  The Deep Fern | 
+ 36    51    8    0    0    1     2  The Deep Fern | 
+ 37    50   10    0    0    1     0  The Deep Fern | 
+ 38    51    8    0    0    1     0  The Deep Fern | 
+ 39    58    0    0    0    0     2  The Deep Fern | 
+ 40    60    0    0    0    0     0  The Deep Fern | foe Ash Levy; foe Fire-Pot Boy; foe Handprint Pike
+ 41    27   23    0    8    2     4  The Deep Fern | 
+ 42    51    8    0    0    1     0  The Deep Fern | 
+ 43    60    0    0    0    0     0  The Deep Fern | 
+ 44    52    8    0    0    0     0  The Deep Fern | 
+ 45    19   23    0   14    4     0  The Deep Fern | 
+ 46    45    8    0    0    5     0  The Deep Fern | 
+ 47    33    5   12    0    5     0  The Deep Fern | done A Very Large Hare
+ 48    51    8    0    0    1     1  The Deep Fern | foe Mast Boar
+ 49    60    0    0    0    0     1  Rootholm | foe Lamp Moth; person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters
+ 50    18    0   38    0    0     0  Rootholm | level level 18; done Within Talking Distance; quest Eye Level; person Marl of the Twice-Struck; done What No Sounds Like; gear Tooled Arrowcase of the Whetstone (uncommon offhand 18); gear Tooled Arrowcase of the Whetstone (uncommon offhand 18); skill 
+ 51    60    0    0    0    0    12  Rootholm, The Leaffall | event About a Beech; place The Leaffall; event About a Beech: He has crossed out the beech. (good); foe Ash Hound
+ 52    31   27    0    0    1     0  The Leaffall | foe Spoons; foe Stoker; foe Camp Sergeant; foe Host Crossbow
+ 53     9   38    0   11    2     0  The Leaffall | foe Sapper
+ 54     6   38    0   12    4     0  The Leaffall | 
+ 55     8   29    0   22    1     4  The Leaffall | 
+ 56    28   24    0    0    2    12  The Leaffall | person Oswin Pound; person Elspet Yarrow
+ 57     0    0    0    0    0     0  The Leaffall | 
+ 58    13    7    0    0    0     5  The Leaffall | event rootpit falls after 8:01
+ 59    45    8    7    0    0     0  The Leaffall | person Ines of the Wet Alder
+ 60    52    0    6    0    0     0  The Leaffall | done I Saw Ground; gear Boiled Leggings of the West Wind (uncommon legs 17); gear Boiled Leggings of the West Wind (uncommon legs 17); event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
+ 61    42   17    0    0    1     0  Ivy Court | place Ivy Court
+ 62    24   33    0    0    3     0  Ivy Court | 
+ 63    17   25    0   18    0     0  Ivy Court | foe The Bailiff
+ 64    23    0   30    0    5     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It; quest Served by Hand
+ 65    36   11    0    0   11     0  Ivy Court | 
+ 66    36    0   22    0    0     0  Ivy Court | done The Respondent Grew Over It; gear Boiled Coat of Hail (uncommon chest 17); gear Boiled Coat of Hail (uncommon chest 17); quest Stones Are Admissible
+ 67    27   31    0    0    2     0  Ivy Court | foe Beacon Keeper
+ 68    14   39    0    0    0     0  Ivy Court | event died
+ 69    19   22    2   17    1     0  Ivy Court | gear Tooled Quiver of the Whetstone (uncommon offhand 18)
+ 70    31   20    0    7    2     4  Ivy Court | 
+ 71     7   36    0   16    1     1   | 
+ 72    16   25    0   16    4     9   | 
+ 73    23   34    0    1    2    12  Ivy Court | 
+ 74    26   17    0   12    1     1  Ivy Court | foe Stitcher; event high_stand falls after 8:04
