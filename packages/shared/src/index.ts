@@ -3,6 +3,7 @@ export * from './rng.ts';
 export * from './world.ts';
 export * from './movement.ts';
 export * from './flight.ts';
+export * from './diving.ts';
 export * from './pace.ts';
 export * from './zones.ts';
 export * from './combat.ts';

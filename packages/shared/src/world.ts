@@ -22,7 +22,11 @@ export interface CollisionWorld {
   readonly storey?: number;
   /** Rivers, lakes, the sea, lava. Left out: a world without any. */
   water?(x: number, z: number): WaterAt | null;
+  /** The bed and the water as if nobody had laid boards over them: whoever dives swims on under a jetty or a bridge. Left out: there are none. */
+  readonly under?: Beneath;
 }
+/** See CollisionWorld.under. */
+export interface Beneath { height(x: number, z: number): number; water(x: number, z: number): WaterAt | null }
 
 /** A collision world whose geometry can change while it is in use. */
 export interface MutableCollisionWorld extends CollisionWorld {
@@ -37,7 +41,7 @@ export interface MutableCollisionWorld extends CollisionWorld {
 const CELL = 8;
 
 /** Uniform-grid collider index. */
-export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number, storey?: number): MutableCollisionWorld {
+export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number, storey?: number, wet: Pick<CollisionWorld, 'water' | 'under'> = {}): MutableCollisionWorld {
   const cells = new Map<number, Collider[]>();
   const key = (cx: number, cz: number) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c: Collider, visit: (k: number) => void) => {
@@ -57,7 +61,7 @@ export function createCollisionWorld(bounds: Bounds, colliders: readonly Collide
     bounds,
     height,
     ...(climb === undefined ? {} : { climb }),
-    ...(storey === undefined ? {} : { storey }),
+    ...(storey === undefined ? {} : { storey }), ...wet,
     query: (x, z) => cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none,
     swap(remove, fresh) {
       const gone = new Set(remove);
