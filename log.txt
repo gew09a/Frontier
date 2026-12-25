@@ -16,15 +16,17 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+Running 8 tests using 1 worker
 
-(node:3443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3489) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-warrior.spec.ts:17:3 › M2 warrior › Savage Strike: answers inside the key event, then hurts, bleeds and builds rage @smoke (2.2s)
-  ✓  2 tests/e2e/m2-warrior.spec.ts:37:3 › M2 warrior › Cleave hits everything in front @smoke (3.5s)
-  ✓  3 tests/e2e/m2-warrior.spec.ts:58:3 › M2 warrior › Shield Bash interrupts the Cultist and stuns it (2.5s)
-  ✓  4 tests/e2e/m2-warrior.spec.ts:84:3 › M2 warrior › Taunt pulls an enemy off a friend (5.3s)
-  ✓  5 tests/e2e/m2-warrior.spec.ts:112:3 › M2 warrior › Defensive Stance switches on and off (2.2s)
-  ✓  6 tests/e2e/m2-warrior.spec.ts:121:3 › M2 warrior › picture: the blow, the number and the flash share one frame (5.8s)
+  ✓  1 tests/e2e/m2-mage.spec.ts:15:3 › M2 mage › Firebolt: cast bar with the key press, damage at the end, mana spent (2.6s)
+  ✓  2 tests/e2e/m2-mage.spec.ts:36:3 › M2 mage › stepping cancels the cast and nothing flies (2.6s)
+  ✓  3 tests/e2e/m2-mage.spec.ts:54:3 › M2 mage › Arcane Blast and Frost Nova: instant damage, and a slow that shows (4.9s)
+  ✓  4 tests/e2e/m2-mage.spec.ts:70:3 › M2 mage › a Hearthkeeper's Arcane Mend heals me even with an enemy selected, and with Alt too (5.9s)
+  ✓  5 tests/e2e/m2-mage.spec.ts:94:3 › M2 mage › Blink is somewhere else within two frames, and the server agrees (1.4s)
+  ✓  6 tests/e2e/m2-mage.spec.ts:106:3 › M2 mage › Meteor comes down on the target and sets it on fire (4.6s)
+  ✓  7 tests/e2e/m2-mage.spec.ts:118:3 › M2 mage › picture: Meteor landing (10.8s)
+  ✓  8 tests/e2e/m2-mage.spec.ts:124:3 › M2 mage › picture: Firebolt landing (7.5s)
 
-  6 passed (52.0s)
+  8 passed (1.2m)
