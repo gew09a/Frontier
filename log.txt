@@ -1,114 +1,109 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realmPieces.test.ts (29 tests) 103625ms
-   ✓ the fourth milestone (3)
-     ✓ is stopped, pushed to Ilse, defended once more, and pays 2341ms
-     ✓ waits until whoever has just got off the coach can see, and has given Ilse the list 442ms
-     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 756ms
-   ✓ four dogs short (2)
-     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 897ms
-     ✓ graze where they are when nobody drives them 560ms
-   ✓ the prisoner of Wethercross (2)
-     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 995ms
-     ✓ is let go when nobody runs 1192ms
-   ✓ the man with one boot (2)
-     ✓ gets to Wethercross when somebody gets between them and him 770ms
-     ✓ is taken back when nobody does, and nobody is hit for standing aside 860ms
-   ✓ since tuesday (3)
-     ✓ is over when he has run into the post often enough, past somebody who steps aside 441ms
-     ✓ can be won from wherever he starts: he goes round a hurdle he has run into 343ms
-     ✓ does not get better for standing still, and nobody is hurt by it 655ms
-   ✓ those one meets on the ways of Hollowdown (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 4485ms
-     ✓ get to one wherever on the road one is 5531ms
-     ✓ leave alone whoever is not meant 3437ms
-   ✓ those one meets on the ways of the Elderwood (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 11267ms
-     ✓ get to one wherever on the road one is 13810ms
-     ✓ leave alone whoever is not meant 7994ms
-   ✓ those one meets on the ways of the Sallowfen (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 8872ms
-     ✓ get to one wherever on the road one is 8873ms
-     ✓ leave alone whoever is not meant 6621ms
-   ✓ over a real connection (5)
-     ✓ fourth is seen by whoever is there, and throws nobody out 10850ms
-     ✓ goose is seen by whoever is there, and throws nobody out 473ms
-     ✓ hue is seen by whoever is there, and throws nobody out 8344ms
-     ✓ drove is seen by whoever is there, and throws nobody out 2353ms
-     ✓ post is seen by whoever is there, and throws nobody out 448ms
-stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
-war: 0.0047 ms a tick, 168 columns
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2203ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1007ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
+ ❯ packages/client/test/quick-batch.test.ts (8 tests | 1 failed) 261ms
+   ❯ a batch that knows where its things are (8)
+     ✓ leaves the textures of a material in their slots when its list changes between two batches 15ms
+     ✓ draws what three.js would draw, in the same order, whatever happens to the things 152ms
+     ✓ grows without losing anybody 6ms
+     ✓ is not drawn at all when nothing of it is seen, neither in the picture nor in the shadow, and comes back when it is 7ms
+     ✓ knows where it lies itself 26ms
+     × sends nothing to the card while nothing moves, and is a good deal quicker when it does 49ms
+     ✓ throws the shadow of what stands further off with the plainer model, and draws the picture as before 2ms
+     ✓ does not take a very broad thing for a near one 1ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 850ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 708ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 14ms
+ ✓ packages/client/test/camera.test.ts (15 tests) 2460ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2289ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46259ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 546ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9593ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 908ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 26664ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7280ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6119ms
+     ✓ a rush at the target lands where the server says (0 ms) 3897ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3677ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4610ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5554ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7703ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6443ms
+     ✓ a rush at the target lands where the server says (140 ms) 4112ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3361ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3945ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5680ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 6014ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 5914ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 14838ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1092ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 757ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 851ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 593ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1029ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 949ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1063ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 902ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 882ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 734ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 655ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 684ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1029ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 687ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 464ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 555ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1033ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 703ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 502ms
+ ✓ packages/client/test/actors.test.ts (2 tests) 16ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 13202ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 6881ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1555ms
+     ✓ one gets through on the road 3322ms
+     ✓ a browser, which knows less, lays out the same 560ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 2366ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 2364ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 3033ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 656ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 608ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 479ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1240ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 66ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 12ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 5ms
 
- ✓ packages/server/test/war.test.ts (12 tests) 9384ms
-   ✓ a hold (2)
-     ✓ stands there with soldiers in it, and falls when its captain and its fire do 1485ms
-   ✓ the Host (5)
-     ✓ comes back, and nobody has to be there for it 939ms
-     ✓ is seen marching, storms the place, and loses if somebody stands in the way 782ms
-     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1148ms
-     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 700ms
-   ✓ what comes of it (5)
-     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1428ms
-     ✓ does not kill whoever comes back into the middle of it before they can see anything 452ms
-     ✓ is the same world after a restart, down to who is on the road 528ms
-     ✓ costs next to nothing with nobody near 429ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 255ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 25ms
- ✓ packages/server/test/living.test.ts (13 tests) 1113ms
-   ✓ spawns follow the node (2)
-     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 353ms
- ✓ packages/server/test/casting.test.ts (20 tests) 116ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 141ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4890ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1458ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 2133ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1422ms
- ✓ packages/server/test/siegeWire.test.ts (2 tests) 3357ms
-   ✓ a siege, played (1)
-     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3057ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 68836ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 7395ms
-     ✓ never disagrees with the server about a town that grows around a running player 21383ms
-     ✓ slides out from under a house that goes up right where I stand 6463ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2160ms
-     ✓ never disagrees with the server about a town that grows around a running player 23293ms
-     ✓ slides out from under a house that goes up right where I stand 8139ms
- ✓ packages/client/test/showers.test.ts (8 tests) 23ms
- ✓ packages/shared/test/town.test.ts (6 tests) 21013ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1392ms
-     ✓ holds its rules whatever the land is like (stage 4) 2786ms
-     ✓ holds its rules whatever the land is like (stage 5) 5450ms
-     ✓ holds its rules whatever the land is like (stage 6) 8622ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2557ms
- ✓ packages/server/test/pace.test.ts (9 tests) 22027ms
-   ✓ a change of speed at 0 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2765ms
-     ✓ is not felt when it is taken back before it was due 1552ms
-   ✓ a change of speed at 120 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3135ms
-     ✓ is not felt when it is taken back before it was due 2536ms
-   ✓ a change of speed at 200 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3356ms
-     ✓ is not felt when it is taken back before it was due 3202ms
-   ✓ a leap (1)
-     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2528ms
-   ✓ what cannot wait (2)
-     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1086ms
-     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1866ms
- ✓ packages/client/test/climb.test.ts (18 tests) 64ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 655ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 612ms
- ✓ packages/client/test/turns.test.ts (2 tests) 44ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- Test Files  17 passed (17)
-      Tests  431 passed (431)
-   Start at  19:03:40
-   Duration  258.74s (tests 93%, import 5%, transform 3%)
+ FAIL  packages/client/test/quick-batch.test.ts > a batch that knows where its things are > sends nothing to the card while nothing moves, and is a good deal quicker when it does
+AssertionError: 0.23891600000001745 against 0.4026609999999664 ms: expected 0.23891600000001745 to be less than 0.2013304999999832
+ ❯ packages/client/test/quick-batch.test.ts:108:117
 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 148 passed (149)
+   Start at  19:05:40
+   Duration  139.68s (tests 86%, import 9%, transform 5%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/quick-batch.test.ts,title=packages/client/test/quick-batch.test.ts > a batch that knows where its things are > sends nothing to the card while nothing moves%2C and is a good deal quicker when it does,line=108,column=117::AssertionError: 0.23891600000001745 against 0.4026609999999664 ms: expected 0.23891600000001745 to be less than 0.2013304999999832%0A ❯ packages/client/test/quick-batch.test.ts:108:117%0A%0A
