@@ -1,15 +1,124 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 75838ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 69142ms
-     ✓ remembers who was killed, also while nobody is there 702ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4921ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 1901ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 595ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 352ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  23:28:13
-   Duration  80.69s (tests 94%, transform 5%, import 1%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 5629ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1326ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2538ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 817ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 189ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 121ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11771ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 4958ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1336ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 375ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4861ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 72ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 124ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 2888ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2873ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 44ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 84ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 265ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 54606ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 11484ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 789ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1522ms
+     ✓ is complete, reachable, readable and fair 1665ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 559ms
+     ✓ is complete, reachable, readable and fair 1304ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1234ms
+     ✓ is complete, reachable, readable and fair 1204ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 719ms
+     ✓ is complete, reachable, readable and fair 1067ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2021ms
+     ✓ is complete, reachable, readable and fair 1692ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1895ms
+     ✓ is complete, reachable, readable and fair 1353ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2209ms
+     ✓ is complete, reachable, readable and fair 1582ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1856ms
+     ✓ is complete, reachable, readable and fair 1508ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1187ms
+     ✓ is complete, reachable, readable and fair 1159ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1739ms
+     ✓ is complete, reachable, readable and fair 1420ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 714ms
+     ✓ is complete, reachable, readable and fair 1028ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 805ms
+     ✓ is complete, reachable, readable and fair 998ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1491ms
+     ✓ is complete, reachable, readable and fair 1277ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1344ms
+     ✓ is complete, reachable, readable and fair 1049ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 717ms
+     ✓ is complete, reachable, readable and fair 971ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1187ms
+     ✓ is complete, reachable, readable and fair 1186ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 27656ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 1867ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 339ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 448ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 24724ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1029ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 989ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 54ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 40ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 16ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 33ms
+
+ Test Files  18 passed (18)
+      Tests  291 passed (291)
+   Start at  23:27:32
+   Duration  122.22s (tests 88%, import 8%, transform 4%)
 
