@@ -1,12 +1,2 @@
-  20.1 in
-  81.5 picture b1-river -2199,6.3,2442 people 0 foes 5
-  96.9 picture b2-river-under -2199,6.3,2442 people 0 foes 6
- 111.1 picture b3-frostmere -240,112.8,-2680 people 0 foes 0
- 122.7 picture b4-frostmere-under -240,107.7,-2680 people 0 foes 0
- 134.7 b5-frostmere-deep [-240,84.37388156756404,-2680]
- 142.8 picture b5-frostmere-deep -240,84.4,-2680 people 0 foes 0
- 159.2 picture b6-sea -4760,-1.3,-1280 people 0 foes 0
- 176.8 picture b7-sea-under -4760,-16.2,-1280 people 0 foes 0
- 184.3 picture b8-sea-up -4760,-16.2,-1280 people 0 foes 0
- 184.5 | [server] Una left
-
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 29:36  19 at 73:17  20 at 111:46  21 at 149:52
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 27:48  19 at 69:03  20 at 93:54  21 at 140:56
