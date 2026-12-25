@@ -1,75 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 354ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 10 begun, 6 caught, 4 got away
+ ✓ packages/client/test/feel.test.ts (4 tests) 23255ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 22592ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 22805ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 23032ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 23253ms
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 16878ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 6727ms
-     ✓ wolves hunt, and now and then they really catch something 879ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 624ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2481ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 505ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 1052ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1945ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 114ms
- ✓ packages/server/test/casting.test.ts (20 tests) 136ms
- ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 6213ms
-   ✓ the bestiary (97)
-     ✓ mount_wyvern: a parent before every child, weights that add up, and a skin that is closed over its bones 343ms
-     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 402ms
- ✓ packages/client/test/vale-bodies.test.ts (230 tests) 5711ms
-   ✓ everybody in Briarvale has a body of their own (225)
-     ✓ stays inside the triangle budget 1621ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 2558ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2521ms
- ✓ packages/client/test/account.test.ts (15 tests) 37ms
- ✓ packages/client/test/sense.test.ts (9 tests) 23234ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 23210ms
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
-Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
-
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
-Bulwark lasts +37%
-
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
-a healer mends 18% of a warrior a second at 5, 36% at 50
-
-stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
-4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
-
- ✓ packages/server/test/talentPower.test.ts (5 tests) 3938ms
-   ✓ the power of a finished tree (4)
-     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 1553ms
-     ✓ grows with the points: little at 10, a good part at 30, never backwards 1326ms
-     ✓ makes a guard last a third to a half longer, and hit no softer 455ms
-   ✓ enemies answer above level 10 (1)
-     ✓ an everyday fight takes about five seconds at 8 and six from the teens on, at every level 447ms
- ✓ packages/server/test/login.test.ts (6 tests) 17ms
-stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
-way round: 1.22 ms at worst
-
- ✓ packages/server/test/wayRound.test.ts (5 tests) 6807ms
-   ✓ getting round what stands in the way (5)
-     ✓ the wolves Greymaw calls come round his log 6300ms
-     ✓ nobody in the Barrowfield is a prisoner in his own crypt 449ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 410ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 8ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 8ms
- ✓ packages/client/test/turns.test.ts (2 tests) 51ms
- ✓ packages/client/test/flash.test.ts (4 tests) 6ms
-
- Test Files  17 passed (17)
-      Tests  479 passed (479)
-   Start at  13:47:40
-   Duration  95.28s (tests 71%, import 19%, transform 10%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  13:49:03
+   Duration  25.79s (tests 90%, transform 8%, import 2%)
 
