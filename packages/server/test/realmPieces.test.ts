@@ -48,6 +48,15 @@ describe('the fourth milestone', () => {
     expect(s.p.inv.coins).toBeGreaterThan(coins);
     expect(runningPieces(a.zone)).toHaveLength(0);
   }, 240_000);
+  it('waits until whoever has just got off the coach can see, and has given Ilse the list', () => {
+    const a = createArena(CONTINENT, 7, { start: 'continent' }), s = a.join('warrior'), { x, z } = planOf('hollowdown')!.places.get('hollowdown:milestone')!.hub!.square;
+    s.p.god = true; s.p.level = 10; teleportPlayer(a.zone, s.p, x, z + 4);
+    a.run(9000); expect(runningPieces(a.zone)).toEqual([]);
+    s.p.tales = { ...s.p.tales, active: [{ id: 'tale:nineteen' as TaleId, parts: [0] }] };
+    a.run(20_000); expect(runningPieces(a.zone)).toEqual([]);
+    s.p.tales = { ...s.p.tales, active: [] };
+    a.run(3000); expect(runningPieces(a.zone).map((r) => r.piece.id)).toEqual(['piece:fourth']);
+  }, 240_000);
   it('ends badly when nobody lifts a hand, and leaves nothing behind', () => {
     const { a, s } = called('fourth');
     a.run(285_000);
