@@ -18,6 +18,8 @@
 
 Running 1 test using 1 worker
 
-  -  1 tests/e2e/frames.spec.ts:22:1 › frames per second, scene by scene
+(node:3007) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (21.4s)
 
-  1 skipped
+  1 passed (52.9s)
