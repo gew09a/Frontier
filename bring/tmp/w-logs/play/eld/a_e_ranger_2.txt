@@ -1,0 +1,249 @@
+0:00  L14  event   The Fourth One
+0:00  L14  level   level 14
+0:00  L14  place   Rootholm
+0:00  L14  level   level 2
+0:00  L14  place   Third Milestone
+0:00  L14  person  Ilse Garrod
+0:05  L14  foe     Hedge Boar
+0:09  L14  foe     Toll Archer
+0:09  L14  foe     Tollman
+0:22  L14  place   The Long Hedges
+1:39  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+1:41  L14          -> a golden mark: Ilse Garrod (13 m)
+1:52  L14  quest   Two Wagons, Nailed
+        offered at level 14, meant for 9
+1:54  L14          -> Shorn in January: Cold Shears taken (318 m)
+2:04  L14  foe     Down Wolf
+3:00  L14  foe     Handprint Pike
+3:00  L14  foe     Ash Hound
+3:02  L14  foe     Ash Levy
+3:02  L14  foe     Host Crossbow
+3:17  L14  foe     Fire-Pot Boy
+3:17  L14  foe     Ganger
+   2:46 82% life 73% to spend, at -3452,1310: hollowdown:down_wolf10 2 m 100%, hollowdown:down_wolf10 2 m 9%
+   2:48 68% life 72% to spend, at -3452,1310: hollowdown:down_wolf10 2 m 67%
+   2:50 65% life 71% to spend, at -3452,1310: hollowdown:down_wolf10 2 m 46%
+   2:52 61% life 46% to spend, at -3452,1310: nobody
+   2:54 61% life 56% to spend, at -3464,1308: nobody
+   2:56 62% life 67% to spend, at -3477,1304: nobody
+   2:58 74% life 91% to spend, at -3488,1296: nobody
+   3:00 86% life 100% to spend, at -3499,1289: nobody
+   3:02 98% life 100% to spend, at -3511,1286: nobody
+   3:04 100% life 94% to spend, at -3518,1284: host:pike14 9 m 100%, host:hound14 12 m 84%
+   3:06 92% life 69% to spend, at -3517,1285: host:hound14 2 m 37%, host:pike14 7 m 100%
+   3:08 84% life 48% to spend, at -3517,1285: host:pike14 2 m 95%
+   3:10 80% life 67% to spend, at -3517,1285: host:pike14 2 m 79%
+   3:12 68% life 42% to spend, at -3517,1285: host:pike14 2 m 34%
+   3:14 64% life 76% to spend, at -3517,1285: host:pike14 2 m 8%
+   3:16 64% life 51% to spend, at -3521,1285: nobody
+   3:18 64% life 50% to spend, at -3531,1284: host:levy14 12 m 90%, host:pike14 15 m 100%, host:levy14 18 m 100%, host:crossbow14 18 m 100%
+   3:20 56% life 80% to spend, at -3531,1284: host:levy14 2 m 79%, host:pike14 7 m 100%, host:levy14 8 m 100%, host:crossbow14 20 m 100%
+   3:22 66% life 100% to spend, at -3530,1285: host:pike14 2 m 100%, host:levy14 2 m 100%, host:levy14 2 m 64%, host:crossbow14 19 m 100%
+   3:24 46% life 61% to spend, at -3530,1285: host:pike14 2 m 100%, host:levy14 2 m 5%, host:levy14 2 m 100%, host:crossbow14 19 m 100%
+   3:26 22% life 36% to spend, at -3530,1285: host:pike14 2 m 100%, host:levy14 2 m 100%, host:crossbow14 19 m 100%
+   3:28 6% life 70% to spend, at -3530,1285: host:pike14 2 m 100%, host:levy14 2 m 100%, host:crossbow14 19 m 82%
+        began at 64%, 11 s, most at once 4, potions 23: Ash Levy 14 after 0 s dead, Handprint Pike 14 after 0 s 100%, Host Crossbow 14 after 0 s 82%, Ash Levy 14 after 0 s 100%
+3:28  fell at -3530, 1285, beside host:levy 14, host:pike 14
+3:28  L14  event   died
+3:31  L14  foe     Drafted Ogre
+   4:34 69% life 50% to spend, at -3530,1289: host:levy14 2 m 100%
+   4:36 65% life 69% to spend, at -3530,1289: host:levy14 2 m 84%
+   4:38 57% life 44% to spend, at -3530,1289: host:levy14 2 m 45%
+   4:40 53% life 78% to spend, at -3530,1289: host:levy14 2 m 24%
+   4:42 53% life 53% to spend, at -3540,1289: host:pike14 9 m 100%
+   4:44 53% life 63% to spend, at -3542,1290: host:pike14 6 m 100%
+   4:46 48% life 62% to spend, at -3534,1289: host:pike14 2 m 90%
+   4:48 44% life 17% to spend, at -3534,1289: host:pike14 2 m 85%
+   4:50 40% life 71% to spend, at -3534,1289: host:pike14 2 m 25%
+   4:52 73% life 46% to spend, at -3535,1289: nobody
+   4:54 73% life 45% to spend, at -3543,1285: host:potter_boy14 17 m 89%, host:ogre14 20 m 100% hidden at -3562.4,1281.1
+   4:56 73% life 95% to spend, at -3545,1289: host:ogre14 15 m 100%, host:potter_boy14 16 m 77%
+   4:58 73% life 100% to spend, at -3545,1292: host:ogre14 8 m 96%, host:potter_boy14 16 m 71%
+   5:00 66% life 75% to spend, at -3545,1292: host:ogre14 2 m 83%, host:potter_boy14 16 m 61%
+   5:02 66% life 39% to spend, at -3543,1296: host:ogre14 5 m 61%, host:potter_boy14 16 m 56%
+   5:04 60% life 73% to spend, at -3543,1296: host:ogre14 2 m 55%, host:potter_boy14 16 m 51%
+   5:06 53% life 68% to spend, at -3543,1299: host:ogre14 3 m 41%, host:levy14 7 m 100%, host:potter_boy14 17 m 51%
+   5:08 38% life 67% to spend, at -3543,1299: host:levy14 2 m 100%, host:ogre14 3 m 34%, host:potter_boy14 16 m 51%
+   5:10 23% life 66% to spend, at -3543,1299: host:levy14 2 m 100%, host:ogre14 2 m 17%, host:potter_boy14 16 m 51%
+   5:12 19% life 96% to spend, at -3543,1304: host:levy14 2 m 100%, host:ogre14 6 m 13%, host:potter_boy14 16 m 51%
+   5:14 8% life 59% to spend, at -3543,1304: host:levy14 2 m 100%, host:potter_boy14 16 m 46%
+   5:16 0% life 93% to spend, at -3543,1307: host:levy14 2 m 100%, host:potter_boy14 19 m 32%
+        began at 73%, 23 s, most at once 3, potions 21: Fire-Pot Boy 14 after 0 s 27%, Drafted Ogre 14 after 0 s dead, Ash Levy 14 after 12 s 100%
+5:16  fell at -3543, 1307, beside hollowdown:down_wolf 10, host:levy 14
+5:16  L14  event   died
+5:23  cold_shears taken with friends
+5:25  L14  event   cold_shears falls after 3:30
+5:27  L14          -> to Clemency Strake with Two Wagons, Nailed (565 m)
+6:18  L14  event   She Followed Him Home
+6:32  L14  event   She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
+6:49  L14  person  Perkin
+7:09  L14  place   Wethercross
+7:11  L14  person  Osric Penn
+7:17  L14  person  Imogen Vetch
+7:19  L14  person  Brandt Holloway
+7:21  L14  person  Perpetua Gaunt
+7:22  L14  person  Tam Fletcher
+7:24  L14  person  Dorrie Whitlock
+7:24  L14  person  Market Board
+7:25  L14  person  Lettie Tansley
+7:25  L14  person  Maud Tansley
+7:27  L14  person  Clemency Strake
+7:39  L14  done    Two Wagons, Nailed
+7:48  L14  quest   Six Foot Four, Timid
+        offered at level 14, meant for 11
+7:58  L14  quest   The Assessor of the Downs
+        offered at level 14, meant for 14
+8:00  L14          -> a lesson (17 m)
+8:02  L14  event   At Large
+8:06  L14  skill   Volley 3
+8:10  L14  skill   Jaw Trap 1
+8:14  L14  skill   Rattling Shot 2
+11:13  L14  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+11:14  L14          -> a golden mark: Maud Tansley (8 m)
+11:27  L14  quest   She Counts People Now
+        offered at level 14, meant for 12
+11:29  L14          -> a golden mark: Perpetua Gaunt (27 m)
+11:43  L14  quest   Four Dozen Candles
+        offered at level 14, meant for 9
+11:46  L14          -> She Counts People Now: Laid down in Pennyfield (59 m)
+11:56  L14  person  Abel Crouch
+19:49  L14          -> She Counts People Now: Laid down in Pennyfield (120 m)
+26:24  L14  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+27:51  L14          nothing to do, looking for a fight
+27:52  L14          nothing to do, looking for a fight
+27:54  L14          nothing to do, looking for a fight
+27:56  L14          nothing to do, looking for a fight
+27:58  L14          nothing to do, looking for a fight
+28:00  L14          nothing to do, looking for a fight
+28:02  L14          nothing to do, looking for a fight
+28:03  L14          nothing to do, looking for a fight
+28:05  L14          nothing to do, looking for a fight
+28:07  L14          nothing to do, looking for a fight
+28:09  L14          nothing to do, looking for a fight
+28:11  L14          nothing to do, looking for a fight
+28:12  L14          nothing to do, looking for a fight
+28:20  L14          by waystone from Wethercross to Third Milestone
+30:03  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+30:05  L14          -> She Counts People Now: Laid down in Pennyfield (758 m)
+30:07  L14          by waystone from Third Milestone to Wethercross
+38:08  L14          -> She Counts People Now: Laid down in Pennyfield (120 m)
+41:35  L14  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+46:10  L14          nothing to do, looking for a fight
+46:12  L14          nothing to do, looking for a fight
+46:14  L14          nothing to do, looking for a fight
+46:15  L14          nothing to do, looking for a fight
+46:17  L14          nothing to do, looking for a fight
+46:19  L14          nothing to do, looking for a fight
+46:21  L14          nothing to do, looking for a fight
+46:23  L14          nothing to do, looking for a fight
+46:25  L14          nothing to do, looking for a fight
+46:26  L14          nothing to do, looking for a fight
+46:28  L14          nothing to do, looking for a fight
+46:30  L14          nothing to do, looking for a fight
+46:32  L14          nothing to do, looking for a fight
+46:40  L14          by waystone from Wethercross to Third Milestone
+48:24  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+48:26  L14          -> She Counts People Now: Laid down in Pennyfield (758 m)
+48:27  L14          by waystone from Third Milestone to Wethercross
+56:46  L14  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+56:47  L14          -> She Counts People Now: Laid down in Pennyfield (120 m)
+64:51  L14          nothing to do, looking for a fight
+64:52  L14          nothing to do, looking for a fight
+64:54  L14          nothing to do, looking for a fight
+64:56  L14          nothing to do, looking for a fight
+64:58  L14          nothing to do, looking for a fight
+65:00  L14          nothing to do, looking for a fight
+65:02  L14          nothing to do, looking for a fight
+65:03  L14          nothing to do, looking for a fight
+65:05  L14          nothing to do, looking for a fight
+65:07  L14          nothing to do, looking for a fight
+65:09  L14          nothing to do, looking for a fight
+65:11  L14          nothing to do, looking for a fight
+65:13  L14          nothing to do, looking for a fight
+65:21  L14          by waystone from Wethercross to Third Milestone
+67:03  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+67:05  L14          -> She Counts People Now: Laid down in Pennyfield (758 m)
+67:07  L14          by waystone from Third Milestone to Wethercross
+71:57  L14  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3160,1440 -3164,1440 -3152,1440 -3153,1437 -3168,1440 -3174,1440 -3181,1440 -3188,1440 -3195,1441 -3201,1441 -3208,1442 -3214,1443 -3221,1444 -3228,1445 -3234,1446 -3240,1447 -3250,1451 -3250,1451 -3253,1449 -3278,1428 -3301,1404 -3320,1386 -3319,1392 -3331,1383 -3356,1361 -3382,1342 -3406,1319 -3437,1310 -3452,1310 -3452,1310 -3471,1306 -3499,1289 -3518,1284 -3517,1285 -3517,1285 -3531,1284 -3530,1285 -3530,1285 -3252,1448 -3273,1429 -3296,1406 -3320,1384 -3345,1362 -3376,1354 -3409,1352 -3442,1350 -3473,1342 -3490,1329 -3513,1306 -3530,1289 -3530,1289 -3530,1289 -3535,1289 -3534,1289 -3544,1288 -3545,1292 -3543,1298 -3543,1299 -3543,1304 -3543,1307 -3252,1448 -3233,1448 -3200,1446 -3167,1445 -3134,1445 -3101,1445 -3074,1462 -3048,1482 -3018,1496 -2987,1507 -2958,1496 -2936,1485 -2910,1491 -2883,1510 -2851,1513 -2820,1502 -2789,1491 -2756,1489 -2723,1488 -2691,1484 -2658,1479 -2625,1475 -2593,1472 -2560,1473 -2527,1477 -2501,1469 -2501,1469 -2501,1469 -2501,1469 -2501,1469 -2501,1469 -2501,1469 -2526,1477 -2526,1477 -2526,1477 -2519,1479 -2511,1481 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1481 -2514,1485 -2514,1485 -2519,1484 -2539,1484 -2539,1484 -2539,1484 -2515,1475 -2490,1490 -2483,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1508 -2481,1508 -2491,1500 -2500,1471 -3253,1449 -3224,1447 -3191,1443 -3179,1442 -3179,1442 -3161,1440 -3164,1440 -3152,1440 -3162,1440 -3168,1440 -3175,1440 -3182,1440 -3189,1441 -3195,1441 -3202,1441 -3209,1442 -3215,1443 -3222,1444 -3228,1445 -3235,1446 -3240,1447 -2503,1465 -2494,1481 -2490,1503 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1508 -2481,1508 -2490,1497 -2502,1469 -3253,1449 -3221,1446 -3188,1443 -3180,1442 -3180,1442 -3161,1440 -3164,1440 -3153,1440 -3162,1440 -3168,1440 -3175,1440 -3181,1440 -3188,1441 -3195,1441 -3202,1441 -3207,1442 -3214,1443 -3221,1444 -3228,1445 -3234,1446 -3240,1447 -3250,1449 -2495,1478 -2490,1501 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2483,1506 -2483,1506 -2483,1506 -2483,1506 -2483,1506 -2483,1506 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1507 -2481,1508 -2481,1508 -2491,1502 -2499,1472 -3253,1449 -3226,1447 -3193,1444 -3180,1442 -3180,1442 -3161,1440 -3164,1440 -3153,1440 -3162,1440 -3169,1440 -3175,1440 -3182,1440 -3189,1441 -3196,1441 -3202,1441 -3209,1442 -3216,1443 -3223,1444 -3229,1445 -3235,1446 -3240,1447 -2503,1465 -2493,1482 -2489,1504 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507 -2482,1507
+
+ranger: level 14 after 75 min, 2 deaths, 27 kills, 1 quests, 24969 coins; xp discovery 680, kill 1489, objective 3539, quest 685
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00
+more than 3 min without news: 11:56-26:24 after Abel Crouch; 26:24-30:03 after At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); 30:03-41:35 after The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); 41:35-48:24 after At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); 48:24-56:46 after The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); 56:46-67:03 after At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); 67:03-71:57 after The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); 71:57-75:00 after At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+time: walk 10%, fight 3%, read 2%, rest 0%, work 9%, idle 76%, dead 0%; words 1% of it all, the rest of the reading is buttons and lessons (offers 0.9%, buttons 0.6%, lessons 0.3%, rewards 0.2%, shops 0.0%); walking with nobody and nothing near 14 s
+min  walk fight read rest work  alone  where | new
+  0    23   16    0    0   21     1  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    15    0   10    0   31     1  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest Two Wagons, Nailed
+  2    43   14    0    0    2     0   | foe Down Wolf
+  3    29   23    0    0    1     0  Third Milestone | foe Handprint Pike; foe Ash Hound; foe Ash Levy; foe Host Crossbow; foe Fire-Pot Boy; foe Ganger; event died; foe Drafted Ogre
+  4    34   24    0    0    2     7   | 
+  5    33   17    0    0    0     1  Third Milestone, The Long Hedges | event died; event cold_shears falls after 3:30
+  6    60    0    0    0    0     0  The Long Hedges | event She Followed Him Home; event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good); person Perkin
+  7    29    0   30    0    0     0  The Long Hedges, Wethercross | place Wethercross; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; person Dorrie Whitlock; person Market Board; person Lettie Tansley; person Maud Tansley; person Clemency Strake; done Two Wagons, Nailed; quest Six Foot Four, Timid; quest The Assessor of the Downs
+  8     7    0   14    0   38     0  Wethercross | event At Large; skill Volley 3; skill Jaw Trap 1; skill Rattling Shot 2
+  9     0    0    0    0   60     0  Wethercross | 
+ 10     0    0    0    0   60     0  Wethercross | 
+ 11    19    0   23    0   13     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); quest She Counts People Now; quest Four Dozen Candles; person Abel Crouch
+ 12     0    0    0    0    0     0  Wethercross | 
+ 13     0    0    0    0    0     0  Wethercross | 
+ 14     0    0    0    0    0     0  Wethercross | 
+ 15     0    0    0    0    0     0  Wethercross | 
+ 16     0    0    0    0    0     0  Wethercross | 
+ 17     0    0    0    0    0     0  Wethercross | 
+ 18     0    0    0    0    0     0  Wethercross | 
+ 19     0    0    0    0    0     0  Wethercross | 
+ 20     0    0    0    0    0     0  Wethercross | 
+ 21     0    0    0    0    0     0  Wethercross | 
+ 22     0    0    0    0    0     0  Wethercross | 
+ 23     0    0    0    0    0     0  Wethercross | 
+ 24     0    0    0    0    0     0  Wethercross | 
+ 25     0    0    0    0    0     0  Wethercross | 
+ 26     0    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+ 27     0    0    0    0    0     0  Wethercross | 
+ 28    24   11    2    0    7     0  Wethercross, Third Milestone, The Long Hedges | 
+ 29    12    6    0    0   42     0  The Long Hedges, Third Milestone | 
+ 30    12    0    2    0    3     0  Third Milestone, Wethercross | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+ 31     0    0    0    0    0     0  Wethercross | 
+ 32     0    0    0    0    0     0  Wethercross | 
+ 33     0    0    0    0    0     0  Wethercross | 
+ 34     0    0    0    0    0     0  Wethercross | 
+ 35     0    0    0    0    0     0  Wethercross | 
+ 36     0    0    0    0    0     0  Wethercross | 
+ 37     0    0    0    0    0     0  Wethercross | 
+ 38     0    0    0    0    0     0  Wethercross | 
+ 39     0    0    0    0    0     0  Wethercross | 
+ 40     0    0    0    0    0     0  Wethercross | 
+ 41     0    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+ 42     0    0    0    0    0     0  Wethercross | 
+ 43     0    0    0    0    0     0  Wethercross | 
+ 44     0    0    0    0    0     0  Wethercross | 
+ 45     0    0    0    0    0     0  Wethercross | 
+ 46    19    4    2    0    0     1  Wethercross, Third Milestone | 
+ 47    13   15    0    0   32     0  The Long Hedges | 
+ 48    16    0    2    0   19     0  Third Milestone, Wethercross | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+ 49     0    0    0    0    0     0  Wethercross | 
+ 50     0    0    0    0    0     0  Wethercross | 
+ 51     0    0    0    0    0     0  Wethercross | 
+ 52     0    0    0    0    0     0  Wethercross | 
+ 53     0    0    0    0    0     0  Wethercross | 
+ 54     0    0    0    0    0     0  Wethercross | 
+ 55     0    0    0    0    0     0  Wethercross | 
+ 56    20    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+ 57     0    0    0    0    0     0  Wethercross | 
+ 58     0    0    0    0    0     0  Wethercross | 
+ 59     0    0    0    0    0     0  Wethercross | 
+ 60     0    0    0    0    0     0  Wethercross | 
+ 61     0    0    0    0    0     0  Wethercross | 
+ 62     0    0    0    0    0     0  Wethercross | 
+ 63     0    0    0    0    0     0  Wethercross | 
+ 64     0    0    0    0    0     0  Wethercross | 
+ 65    25   11    2    0    7     2  Wethercross, Third Milestone, The Long Hedges | 
+ 66    11    7    0    0   42     0  The Long Hedges, Third Milestone | 
+ 67    12    0    2    0    3     0  Third Milestone, Wethercross | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+ 68     0    0    0    0    0     0  Wethercross | 
+ 69     0    0    0    0    0     0  Wethercross | 
+ 70     0    0    0    0    0     0  Wethercross | 
+ 71     0    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+ 72     0    0    0    0    0     0  Wethercross | 
+ 73     0    0    0    0    0     0  Wethercross | 
+ 74     0    0    0    0    0     0  Wethercross | 
