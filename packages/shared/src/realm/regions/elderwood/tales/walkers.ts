@@ -28,7 +28,7 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Handful of Home Soil', 'Putting it to its roots', 'weak', 'emptied', 4, 'Emptied oaks settled', 'stumps')], pay: { gear: ['legs', 'offhand'] },
   },
   mother_of_rows: {
-    level: 19, name: 'The First Tap', giver: 'wenna', after: ['home_soil'], hard: true, group: 2, weight: 1.8,
+    level: 19, name: 'The First Tap', giver: 'wenna', after: ['clay'], minLevel: 18, hard: true, group: 2, weight: 1.8,
     text: 'There\'s no dirt for her. Every tree in the Rows was seeded off her. They put the first tap in her.\n\nShe\'s got as far as the Stumps. I\'ve sat here all night trying to think of something else.',
     calls: 'Mind her feet! I\'ll say thank you now, I\'ll not be nice about it after!',
     wait: 'She used to have an owl. If you see an owl, tell it.',
