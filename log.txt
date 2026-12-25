@@ -1,102 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (42 tests) 45020ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 11206ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 625ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 302ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 622ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 608ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1858ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 7287ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2550ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
- ✓ packages/server/test/talents.test.ts (116 tests) 511ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 44479ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 787ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 494ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1274ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 1190ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3550ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 520ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1558ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1202ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1331ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 671ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1328ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1242ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1205ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1327ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 446ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1147ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1095ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2247ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4009ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3417ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 357ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 408ms
-     ✓ leave the road to whoever travels, and him alone: taken_along 372ms
-     ✓ leave the road to whoever travels, and him alone: carried_home 443ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 1135ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 458ms
-     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 408ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 368ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 338ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 327ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 394ms
-     ✓ stay away by themselves where nobody has watched them yet 1301ms
-     ✓ leave somebody alone who stands about 795ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 28ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 7061ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1059ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 575ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 614ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 382ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 15242ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 6305ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1711ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 589ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 6278ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8997ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5072ms
-     ✓ predicts Disengage to the centimetre 1865ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 142ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 2377ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2339ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 2481ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 593ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1818ms
- ✓ packages/client/test/climb.test.ts (18 tests) 81ms
- ✓ packages/server/test/roads.test.ts (3 tests) 9452ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 9413ms
- ✓ packages/server/test/names.test.ts (4 tests) 181ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 368ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 58ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 1289ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 24256ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 23685ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 23836ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 24008ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24253ms
 
- Test Files  17 passed (17)
-      Tests  527 passed (527)
-   Start at  18:03:23
-   Duration  169.80s (tests 82%, import 13%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  18:06:26
+   Duration  27.15s (tests 90%, transform 8%, import 2%)
 
