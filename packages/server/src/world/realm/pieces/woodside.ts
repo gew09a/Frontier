@@ -39,7 +39,7 @@ const LETTER: Piece = meeting({
 
 /** Silkfall, long before one is sent there: somebody they have let go. */
 const LINEN: Piece = meeting({
-  id: 'linen', title: 'Much Better, Thank You', body: 'folk_monk', name: 'A Man in Clean Linen', comes: 'Somebody is walking towards you, very upright, all in white',
+  id: 'linen', title: 'Much Better, Thank You', body: 'folk_smith', name: 'A Man With a Clean Thumb', comes: 'Somebody is walking towards you, very upright. One of his thumbs is wrapped up in white',
   meant: (p) => here(p) && did(p, 'bridge_graft', 'eleven_short', 'to_rootholm'),
   tick(m) {
     const { zone, run, e, p, age } = m;

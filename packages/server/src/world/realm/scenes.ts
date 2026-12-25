@@ -50,7 +50,7 @@ const THINK_MS = 8, SWIM_M = 1.15;
  * After the last one of a wave has fallen; longer when all who are there are hurt, so that one can sit down and eat something;
  * and however it goes, the next one does not wait longer than this.
  */
-const SECOND_MS = 9000, BREATH_MS = 4000, REST_MS = 18_000, HURT = 0.75, WAVE_MS = 40_000;
+const SECOND_MS = 12_000, BREATH_MS = 4000, REST_MS = 18_000, HURT = 0.75, WAVE_MS = 40_000;
 
 const near = (zone: Zone, s: Scene, r: number): PlayerEntity[] => [...s.crew].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p && p.state !== 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < r);
 const same = (p: PlayerEntity, s: Pick<Scene, 'tale' | 'i'>): boolean => openGoals(p, TALES[s.tale.id]!.goals[s.i]!.t).some((o) => o.tale.id === s.tale.id && o.i === s.i);
