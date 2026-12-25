@@ -168,7 +168,7 @@ Two abilities for ordinary ones, three or four for champions. Every ability asks
 | shrug it off, but notice | `e_lunge e_hamstring e_boar_charge e_bog_leap e_leap_at e_candle_flick e_venom_bite e_dirty_cut e_rend e_loose e_rock_toss e_hook` |
 | hurry up | `e_rally` (below half health), and calling for friends |
 
-Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning). They get effects and sounds by their school and tier; one made out of a shared ability (`{ ...REALM_ABILITIES.e_rend, name: '...' }`) looks and sounds like that one.
+Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning; with `minFoes: 2` somebody calls for help only when there is more than one against him). They get effects and sounds by their school and tier; one made out of a shared ability (`{ ...REALM_ABILITIES.e_rend, name: '...' }`) looks and sounds like that one.
 
 ### What they carry
 
@@ -203,7 +203,7 @@ Merchants: `vendors: { arms: { title: 'Cutler and Daughter', goods: ['potion'], 
       pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
     }
 
-`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is two below `level` unless you say otherwise. `hard`: better not alone. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
+`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is two below `level` unless you say otherwise. `hard`: better not alone. A quest with a hold of the Host in it is always `hard`, and nobody is offered it below its level. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
 
 ### Goals
 

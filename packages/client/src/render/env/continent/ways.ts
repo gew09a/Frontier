@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { thrift } from '../../materials/index.ts';
 import type { RoadLine } from '@frontier/shared';
 import { noise2, smoothstep } from '../noise.ts';
 import type { Steps } from '../../../steps.ts';
@@ -76,7 +77,7 @@ export function createWays(roads: readonly RoadLine[]): Ways {
   const far = new Uint8Array(FAR_N * FAR_N);
   for (const r of roads) for (let i = 0; i + 1 < r.points.length; i++) stamp(far, FAR_N, FAR_CELL, -5120, -5120, 1, r.points[i]!, r.points[i + 1]!, Math.max(3.4, r.half), false);
   const farT = new THREE.DataTexture(far, FAR_N, FAR_N, THREE.RedFormat, THREE.UnsignedByteType);
-  farT.minFilter = THREE.LinearMipmapLinearFilter; farT.magFilter = THREE.LinearFilter; farT.generateMipmaps = true; farT.anisotropy = 4; farT.needsUpdate = true;
+  farT.minFilter = THREE.LinearMipmapLinearFilter; farT.magFilter = THREE.LinearFilter; farT.generateMipmaps = true; farT.anisotropy = thrift.on ? 1 : 4; farT.needsUpdate = true;
   const near = new Uint8Array(NEAR_N * NEAR_N * 4), back = new Uint8Array(near.length), nearT = new THREE.DataTexture(near, NEAR_N, NEAR_N, THREE.RGBAFormat, THREE.UnsignedByteType);
   nearT.minFilter = nearT.magFilter = THREE.LinearFilter; nearT.needsUpdate = true;
   landUniforms.uFar.value = farT; landUniforms.uNear.value = nearT;

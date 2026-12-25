@@ -20,6 +20,7 @@ import { HEARTS, type HeartName } from './hearts.ts';
 import { calmer } from './cell.ts';
 import { grazes } from './open.ts';
 import { lookouts, sees, tallIn } from './landmarks.ts';
+import { wouldBeDry } from './wonders.ts';
 import { edgeAt, heartOf, reachIn, type Outline } from './outline.ts';
 import type { Clearing, Heart, Place, Planted, RealmSpawn } from './plan.ts';
 import { remainsFor } from './remains.ts';
@@ -145,7 +146,7 @@ export function fill(o: Site): void {
       const wish = g.want?.length ? g.want.reduce((n, w, k) => n + fits(w, mid.x, mid.z) / (k + 1), 0) / g.want.reduce((n, _, k) => n + 1 / (k + 1), 0) : 1;
       // The emptiest part of the place first.
       const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, hypot(q.x - mid.x, q.z - mid.z)), 200) / 125), extra = wish * 0.16 + lonely * 0.3, most = whole * Math.min(best || i < 140 ? 0.36 : 0.52, 1 - score + extra);
-      if (most <= 0) continue;
+      if (most <= 0 || (area && name in HEARTS && !wouldBeDry(name, area, at))) continue;
       let bad = 0; const set: Standing = [];
       for (let k = 0; k < pieces.length && bad <= most; k++) { const [kind, dx, dz, turn = 0, s = 1] = pieces[k]!, p = at(dx, dz), f = sizeOf(kind, s), r = hypot(f.hx, f.hz); if (firm(kind, p.x, p.z, r)) set.push({ kind, x: p.x, z: p.z, yaw: p.yaw + turn, s, r }); else bad += weight[k]!; }
       const v = 1 - bad / whole + extra;

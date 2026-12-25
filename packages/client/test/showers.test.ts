@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { afterEach, describe, expect, it } from 'vitest';
-import { REGION_IDS, WEATHERS, type Structure, type WeatherKind } from '@frontier/shared';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { REGION_IDS, WEATHERS, weatherAt, type Structure, type WeatherKind } from '@frontier/shared';
 import { readSlash } from '../src/game/slash.ts';
 import { surfaceUniforms } from '../src/render/materials/index.ts';
 import { clouded, createMoodMix } from '../src/render/env/continent/moods.ts';
-import { allowWeather, noWeather, over, roofUniforms, underGate, weatherOver, wishWeather } from '../src/render/env/showers.ts';
+import { allowWeather, noWeather, over, roofUniforms, spareWeather, underGate, weatherOver, wishWeather } from '../src/render/env/showers.ts';
 
-afterEach(() => { wishWeather('auto'); allowWeather(() => true); noWeather(); });
+afterEach(() => { wishWeather('auto'); allowWeather(() => true); spareWeather(() => false); noWeather(); vi.useRealTimers(); });
 
 describe('weather over the player', () => {
   it('never hides an enemy at 35 m: in the heaviest of it the air takes a tenth more at most, and three fifths of the light stay', () => {
@@ -30,6 +30,12 @@ describe('weather over the player', () => {
     allowWeather(() => false); for (let t = 0; t < 60; t += 0.1) weatherOver(0.1, 'sunscar', false); expect(over.sky + over.fall).toBe(0);
   });
   it('stays outside when one goes in', () => { noWeather(); wishWeather('rain'); weatherOver(0.1, 'briarvale', false); for (let t = 0; t < 40; t += 0.1) weatherOver(0.1, 'briarvale', false); const out = surfaceUniforms.uRained.value.x; for (let t = 0; t < 2; t += 0.1) weatherOver(0.1, 'briarvale', true); expect(out).toBe(1); expect(surfaceUniforms.uRained.value.x).toBeLessThan(0.2); });
+  it('leaves whoever is new to Briarvale in good light, there and by itself only', () => {
+    let at = 0; while (weatherAt('briarvale', at).fall < 0.9 || weatherAt('jadewater', at).kind !== 'shower') at += 20_000; vi.useFakeTimers({ now: at, toFake: ['Date'] });
+    const see = (place: 'briarvale' | 'jadewater'): number => { noWeather(); weatherOver(0.1, place, false); return over.fall; }, there = weatherAt('jadewater', at).fall;
+    expect(see('briarvale')).toBeGreaterThan(0.8); spareWeather(() => true); expect(see('briarvale') + over.sky + over.wet).toBe(0); expect(see('jadewater')).toBeCloseTo(there > 0 && over.sky < 0.45 ? 0 : there, 1);
+    wishWeather('rain'); expect(see('briarvale')).toBe(1);
+  });
   it('can be called for in the chat', () => { expect(readSlash('/weather rain')).toEqual({ t: 'weather', to: 'rain' }); expect(readSlash('/weather clear')).toEqual({ t: 'weather', to: 'clear' }); expect(readSlash('/weather')).toEqual({ t: 'weather', to: 'auto' }); expect(readSlash('/weather frogs')).toMatchObject({ t: 'say', error: true }); });
 });
 

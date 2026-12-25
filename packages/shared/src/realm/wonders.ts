@@ -3,7 +3,7 @@ import { CELL_M } from '../continent/api.ts';
 import type { Structure } from '../frontier/layout.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { sizeOf } from './boxes.ts';
-import type { Spot } from './ground.ts';
+import { dry, type Spot } from './ground.ts';
 import { HEARTS } from './hearts.ts';
 import { cellKey, type Heart, type RegionPlan } from './plan.ts';
 import { DOWNS_WONDERS } from './wonders/downs.ts';
@@ -24,6 +24,8 @@ function middleOf(h: Heart, name: string): { at(right: number, before: number): 
   const [r, b] = (HEARTS as Record<string, { spot?: readonly [number, number] }>)[name]?.spot ?? [0, 0], c = cos(h.yaw), s = sin(h.yaw), x = h.x - r * c - b * s, z = h.z + r * s - b * c;
   return { yaw: h.yaw, at: (right, before) => ({ x: x + right * c + before * s, z: z - right * s + before * c }) };
 }
+/** Whether all of it would stand on dry ground, with its middle there. For whoever looks for the site. */
+export const wouldBeDry = (name: string, area: string, at: (right: number, before: number) => Spot): boolean => (WONDERS[name]?.pieces(mulberry32(hashString(`${area} wonder`))) ?? []).every(([, right, before]) => { const p = at(right, before); return dry(p.x, p.z); });
 /** Every one of them with its pieces as they stand on the land, for tests and for tools. */
 export function wondersOf(plan: Pick<RegionPlan, 'book' | 'hearts'>): { area: string; name: string; middle: Spot; yaw: number; pieces: Structure[] }[] {
   return plan.hearts.flatMap((h) => {

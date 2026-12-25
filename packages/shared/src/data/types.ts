@@ -110,7 +110,7 @@ export interface EnemyAbilityDef extends AbilityDef {
     staggerMs?: number;
   };
   /** AI usage: minimum/maximum distance to the target and relative weight. */
-  ai: { minRange: number; maxRange: number; weight: number; /** Only below this HP fraction. */ belowHp?: number; oncePerFight?: boolean };
+  ai: { minRange: number; maxRange: number; weight: number; /** Only below this HP fraction. */ belowHp?: number; oncePerFight?: boolean; /** Only when at least so many are fighting them. */ minFoes?: number };
 }
 
 export interface AuraDef {
