@@ -109,6 +109,8 @@ export async function popsScene({ q, scene, camera, renderer }: EnvModeContext):
         return { layer: w.layer, at: w.at, share: w.share, much: w.much, url: c.toDataURL('image/jpeg', 0.86) };
       });
     },
+    /** So many metres are behind us. */
+    done: () => k * step,
     cost: () => { draw(now); return { triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }; },
   } });
 }
