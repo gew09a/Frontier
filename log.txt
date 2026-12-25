@@ -1,4 +1,59 @@
-frost-p {"calls":617,"triangles":2960357,"programs":32,"geometries":483,"x":-550,"y":74,"z":-2360,"fetchMs":401,"createMs":10921,"helped":true,"settleMs":1386,"built":0,"updateMs":0.24,"slots":125,"kinds":336,"items":25999,"vertices":3214836,"near":44,"far":38,"cards":41641,"portraits":68,"home":"frostmere"}
-frostwood-p {"calls":530,"triangles":2065677,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":254,"things":342,"woods":79,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":5},"x":145,"y":153,"z":-2233,"fetchMs":401,"createMs":10921,"helped":true,"settleMs":1783,"built":36,"updateMs":0.178,"slots":161,"kinds":357,"items":23744,"vertices":3449290,"near":46,"far":40,"cards":39412,"portraits":93,"home":"frostmere"}
-elder-p {"calls":588,"triangles":2149684,"spent":{"land":1360,"rivers":100,"bridges":5,"foliage":256,"things":512,"woods":97,"air":1,"cloudsea":31,"smalls":2},"x":-3157,"y":57,"z":-690,"fetchMs":401,"createMs":10921,"helped":true,"settleMs":5104,"built":104,"updateMs":0.167,"slots":176,"kinds":485,"items":26207,"vertices":4901843,"near":43,"far":37,"cards":48685,"portraits":113,"home":"elderwood"}
-down-p {"calls":595,"triangles":2057914,"spent":{"land":1352,"rivers":100,"bridges":30,"foliage":255,"things":654,"woods":110,"air":1,"cloudsea":31,"streets":50,"smalls":5},"x":-1219,"y":51,"z":1927,"fetchMs":401,"createMs":10921,"helped":true,"settleMs":5221,"built":96,"updateMs":0.217,"slots":176,"kinds":593,"items":29777,"vertices":6163564,"near":44,"far":42,"cards":55090,"portraits":131,"home":"hollowdown"}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/client/test/edges.test.ts (6 tests | 1 failed) 32820ms
+   ❯ edges (6)
+     ✓ mage at 0 ms round trip 17877ms
+     ✓ ranger at 0 ms round trip 14320ms
+     × mage at 120 ms round trip 8404ms
+     ✓ ranger at 120 ms round trip 15241ms
+     ✓ mage at 200 ms round trip 20729ms
+     ✓ ranger at 200 ms round trip 15488ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/client/test/edges.test.ts > edges > mage at 120 ms round trip
+Error: "lets a spell finish when the step comes in its last moments": expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]
+16039 -> {"t":"cast","req":1,"abil":"firebolt","target":1019,"seq":139}
+16039    {"e":"local:cast","abil":"firebolt","target":1019,"instant":false}
+16219 <- result 1 ok
+17545    {"e":"local:castEnd","abil":"firebolt","completed":true}
+19321 -> {"t":"cast","req":2,"abil":"firebolt","target":1026,"seq":332}
+19321    {"e":"local:cast","abil":"firebolt","target":1026,"instant":false}
+19519 <- result 2 ok
+20727    {"e":"local:castEnd","abil":"firebolt","completed":false}
+ ❯ packages/client/test/edges.test.ts:175:57
+    173|     try {
+    174|       for (const [name, play] of scenarios) {
+    175|         try { await play(p, rtt); } catch (err) { throw new Error(`"${…
+       |                                                         ^
+    176|       }
+    177|     } finally { p.close(); }
+
+Caused by: AssertionError: expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "abil": "firebolt",
+-     "completed": true,
++     "completed": false,
+      "e": "local:castEnd",
+    },
+  ]
+
+ ❯ packages/client/test/edges.test.ts:45:35
+ ❯ packages/client/test/edges.test.ts:175:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  23:39:39
+   Duration  37.18s (tests 89%, transform 9%, import 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/edges.test.ts,title=packages/client/test/edges.test.ts > edges > mage at 120 ms round trip,line=175,column=57::Error: "lets a spell finish when the step comes in its last moments": expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]%0A16039 -> {"t":"cast","req":1,"abil":"firebolt","target":1019,"seq":139}%0A16039    {"e":"local:cast","abil":"firebolt","target":1019,"instant":false}%0A16219 <- result 1 ok%0A17545    {"e":"local:castEnd","abil":"firebolt","completed":true}%0A19321 -> {"t":"cast","req":2,"abil":"firebolt","target":1026,"seq":332}%0A19321    {"e":"local:cast","abil":"firebolt","target":1026,"instant":false}%0A19519 <- result 2 ok%0A20727    {"e":"local:castEnd","abil":"firebolt","completed":false}%0A ❯ packages/client/test/edges.test.ts:175:57%0A%0ACaused by: Caused by: AssertionError: expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A    {%0A      "abil": "firebolt",%0A-     "completed": true,%0A+     "completed": false,%0A      "e": "local:castEnd",%0A    },%0A  ]%0A%0A ❯ packages/client/test/edges.test.ts:45:35%0A ❯ packages/client/test/edges.test.ts:175:15%0A%0A
