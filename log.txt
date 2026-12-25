@@ -1,19 +1,83 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+ ✓ packages/server/test/sieges.test.ts (14 tests) 444ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1133ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 637ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 171ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10245ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 4288ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1111ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 347ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4286ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 15975ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 11270ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 4606ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8988ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5064ms
+     ✓ predicts Disengage to the centimetre 1868ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1465ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 992ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 77ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
- ✓ packages/client/test/aldermark.test.ts (7 tests) 57338ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 50067ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 7240ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  19:59:06
-   Duration  60.99s (tests 94%, transform 3%, import 2%)
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1558ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 791ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 638ms
+ ✓ packages/server/test/login.test.ts (6 tests) 10ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 795ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 444ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 10ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 58ms
+ ✓ packages/client/test/crop.test.ts (3 tests) 596ms
+   ✓ what is planted round the player (3)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 587ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 36ms
+ ✓ packages/server/test/env.test.ts (3 tests) 7ms
+ ✓ packages/shared/test/lists.test.ts (8 tests) 29ms
+
+ Test Files  17 passed (17)
+      Tests  173 passed (173)
+   Start at  19:59:31
+   Duration  57.58s (tests 74%, import 16%, transform 10%)
 
