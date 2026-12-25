@@ -1,85 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/talents.test.ts (116 tests) 269ms
- ✓ packages/server/test/pieces.test.ts (36 tests) 29685ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ leaves somebody alone who has done nothing about the boars yet 2616ms
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 388ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 3270ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 303ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 929ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 3631ms
-   ✓ over a real connection (14)
-     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 15ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 21451ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 472ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 566ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 587ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 1995ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 618ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 508ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 544ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 304ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 580ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 599ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 524ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 491ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 593ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 577ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1159ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 2221ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 1672ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 325ms
-     ✓ stay away by themselves where nobody has watched them yet 478ms
-     ✓ leave somebody alone who stands about 339ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 8739ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 3747ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 942ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 344ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 3501ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8987ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5065ms
-     ✓ predicts Disengage to the centimetre 1866ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 70ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1303ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1283ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 66055ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 5064ms
-     ✓ never disagrees with the server about a town that grows around a running player 21315ms
-     ✓ slides out from under a house that goes up right where I stand 6333ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2036ms
-     ✓ never disagrees with the server about a town that grows around a running player 23287ms
-     ✓ slides out from under a house that goes up right where I stand 8018ms
- ✓ packages/client/test/adaptive.test.ts (13 tests) 26ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 402ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 375ms
- ✓ packages/server/test/roads.test.ts (3 tests) 4225ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 4199ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
- ✓ packages/server/test/names.test.ts (4 tests) 87ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 214ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 655ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 3907ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 875ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 625ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1030ms
 
- Test Files  17 passed (17)
-      Tests  334 passed (334)
-   Start at  15:04:07
-   Duration  158.33s (tests 90%, import 6%, transform 3%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  15:06:38
+   Duration  7.21s (tests 55%, transform 37%, import 8%)
 
