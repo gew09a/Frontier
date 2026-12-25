@@ -1,54 +1,18 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 2238ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 702ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 342ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 401ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 290ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11804ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4939ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1262ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 484ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4830ms
- ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 4306ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 75ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 3987ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1701ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1437ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 91ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4946ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4874ms
- ✓ packages/client/test/account.test.ts (15 tests) 27ms
- ✓ packages/server/test/control.test.ts (9 tests) 16ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 9976ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 5249ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1110ms
-     ✓ one gets through on the road 2570ms
-     ✓ a browser, which knows less, lays out the same 420ms
- ✓ packages/client/test/showers.test.ts (5 tests) 13ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1827ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1797ms
- ✓ packages/server/test/planter.test.ts (2 tests) 3197ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 1571ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1465ms
- ✓ packages/client/test/flash.test.ts (4 tests) 4ms
- ✓ packages/server/test/filenames.test.ts (1 test) 8ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 6446ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 783ms
+     ✓ mage against one of its own level: wins, and notices 412ms
+     ✓ ranger against one of its own level: wins, and notices 386ms
+     ✓ the first enemy forgives everything, an elite does not 1523ms
+     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 316ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 335ms
+     ✓ the Hollow King falls to two who know what they are doing 304ms
 
- Test Files  16 passed (16)
-      Tests  359 passed (359)
-   Start at  03:48:26
-   Duration  63.12s (tests 69%, import 20%, transform 11%)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  03:49:18
+   Duration  11.02s (tests 59%, transform 34%, import 7%)
 
