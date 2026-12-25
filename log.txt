@@ -1,14 +1,4 @@
-[pack] Downloading Node and PostgreSQL for linux, only this once...
-
-added 2 packages in 4s
-[pack] Building the client...
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[pack] Putting the server into one file...
-[pack] Packing...
-[pack] Done: /home/runner/work/Frontier/Frontier/.pack/Frontier-Linux.zip (122 MB, version 3e7c12e, 2026-12-24 23:43)
-first answer 1111 ms
-237 cells in towns, 22864 things, 0 differ
+ 142.5 wethercross {"metres":293,"corrections":0,"worst":"0.00","jerks":0}
+ 254.3 saltgate {"metres":46,"corrections":0,"worst":"0.00","jerks":0}
+ 365.9 dawnhold {"metres":320,"corrections":0,"worst":"0.00","jerks":0}
+ 365.9 errors 0
