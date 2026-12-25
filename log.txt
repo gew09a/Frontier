@@ -18,10 +18,43 @@
 
 Running 1 test using 1 worker
 
-(node:2974) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-crowd: 25 players, 31 enemies, 41 fighting, 346 hits in 8 s; js 4.3 ms (sim 0.6, actors 1.4, env 0.2, ui+fx 2.1), render 2.1 ms, 127 draws, 590k tris, 25 kB/s
-crowd: 1.0 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
-  ✓  1 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (58.7s)
+  ✘  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (1.0m)
 
-  1 passed (1.5m)
+
+  1) tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('.win--bank')
+    Expected: hidden
+    Received: visible
+    Timeout:  30000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('.win--bank') with timeout 30000ms
+      - waiting for locator('.win--bank')
+        63 × locator resolved to <section class="win win--bank" aria-label="Storehouse">…</section>
+           - unexpected value "visible"
+
+
+      51 |   // Closed by hand it stays closed, and F opens it again.
+      52 |   await page.keyboard.press('Escape');
+    > 53 |   await expect(bank).toBeHidden();
+         |                      ^
+      54 |   await expect(bag).toBeHidden();
+      55 |   await page.waitForTimeout(400);
+      56 |   await expect(bank).toBeHidden();
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-bank.spec.ts:53:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/error-context.md
+
+    Error Context: test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/error-context.md
+
+  1 failed
+    tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave 
