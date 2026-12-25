@@ -1,0 +1,279 @@
+0:00  L20  level   level 20
+0:00  L20  place   Stanmoor
+0:00  L20  person  Morrit Varrick
+0:00  L20  person  Hedda Brask
+0:00  L20  person  Stig Half-Ear
+0:00  L20  person  Perrock
+0:00  L20  person  The Boasting Post
+0:01  L20          -> a golden mark: Morrit Varrick (1 m)
+0:12  L20  quest   Sit! Are You Sitting?
+        offered at level 20, meant for 20
+0:14  L20          -> Sit! Are You Sitting?: Ask Stig how it ended (1 m)
+0:25  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (3 m)
+0:25  no way to -402, 604
+0:35  L20          -> a golden mark: The Boasting Post (11 m)
+0:35  no way to -406, 594
+0:37  L20  person  Jutta Pell-Mell
+0:39  L20          -> a golden mark: The Boasting Post (93 m)
+0:51  L20  quest   Said: "I Could Take Eight"
+        offered at level 20, meant for 20
+0:59  L20  quest   Said: "What Wolves?"
+        offered at level 20, meant for 21
+1:01  L20          -> Sit! Are You Sitting?: Ask Perrock how it ended (120 m)
+1:08  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (129 m)
+1:08  no way to -402, 604
+1:23  L20          -> Said: "I Could Take Eight": Rams argued with (212 m)
+1:55  L20  foe     Scree Wolf
+1:55  L20  foe     Tolm Raider
+1:59  L20  place   The Home Grass
+2:14  L20  foe     March Ram
+2:18  L20  foe     Tolm Slinger
+2:31  something in the way at -248.5, 846.5 towards -250.0, 847.8
+2:33  something in the way at -247.0, 848.2 towards -248.4, 849.4
+2:52  something in the way at -259.7, 873.7 towards -261.2, 875.0
+3:16  L20  foe     Old Argument
+   5:12 62% life 96% to spend, at -217,982: nobody
+   5:14 74% life 100% to spend, at -217,982: nobody
+   5:16 86% life 100% to spend, at -217,982: nobody
+   5:18 98% life 100% to spend, at -204,983: nobody
+   5:20 100% life 91% to spend, at -200,983: highmarch:tolm_slinger20 16 m 74%
+   5:22 90% life 75% to spend, at -200,983: highmarch:tolm_slinger20 15 m 52%
+   5:24 81% life 66% to spend, at -200,983: highmarch:tolm_slinger20 15 m 35%
+   5:26 72% life 65% to spend, at -200,983: highmarch:tolm_slinger20 15 m 1%
+   5:28 72% life 64% to spend, at -199,995: nobody
+   5:30 72% life 71% to spend, at -193,996: nobody
+   5:32 77% life 86% to spend, at -179,997: nobody
+   5:34 89% life 100% to spend, at -166,997: nobody
+   5:36 100% life 100% to spend, at -154,1000: nobody
+   5:38 100% life 100% to spend, at -141,1001: nobody
+   5:40 100% life 92% to spend, at -135,1000: highmarch:hill_ram21 16 m 82%
+   5:42 100% life 76% to spend, at -136,999: highmarch:hill_ram21 5 m 82%
+   5:44 88% life 65% to spend, at -136,999: highmarch:scree_wolf21 1 m 94%, highmarch:hill_ram21 3 m 65%
+   5:46 61% life 65% to spend, at -135,1002: highmarch:scree_wolf21 3 m 94%, highmarch:hill_ram21 3 m 54%
+   5:48 63% life 64% to spend, at -135,1002: highmarch:scree_wolf21 2 m 94%, highmarch:hill_ram21 3 m 44%
+   5:50 33% life 46% to spend, at -135,1002: highmarch:scree_wolf21 2 m 94%, highmarch:hill_ram21 3 m 16%
+   5:52 13% life 37% to spend, at -135,1002: highmarch:scree_wolf21 2 m 94%
+   5:54 6% life 36% to spend, at -135,1002: highmarch:scree_wolf21 2 m 80%
+        began at 100%, 17 s, most at once 2, potions 10: March Ram 21 after 3 s dead, Scree Wolf 21 after 6 s 65%
+5:54  fell at -135, 1002, beside highmarch:scree_wolf 21
+5:54  L20  event   died
+6:03  L20          -> Said: "I Could Take Eight": Rams argued with (0 m)
+6:29  L20          -> to The Boasting Post with Said: "I Could Take Eight" (231 m)
+7:25  L20          -> Said: "What Wolves?": Scree wolves slain (364 m)
+7:30  L20  person  Ketta Brask
+7:30  L20  person  Ottild Crane-Foot
+8:03  stuck at -476, 646
+9:05  L20  foe     Roof Crow
+9:19  L20  place   The Broken Broch
+13:38  L20          -> to The Boasting Post with Said: "What Wolves?" (511 m)
+15:16  L20  foe     Shaggy Bull
+16:11  L20          the arrow: Barto Ledder (1218 m) has Two Sixty-Fours
+16:37  L20  foe     Ash Levy
+16:37  L20  foe     Fire-Pot Boy
+16:50  L20  foe     Old Draught
+   16:20 100% life 100% to spend, at -385,643: nobody
+   16:22 100% life 100% to spend, at -382,656: nobody
+   16:24 100% life 100% to spend, at -382,669: nobody
+   16:26 100% life 100% to spend, at -380,681: nobody
+   16:28 100% life 100% to spend, at -385,692: nobody
+   16:30 100% life 100% to spend, at -394,702: nobody
+   16:32 100% life 100% to spend, at -399,713: nobody
+   16:34 100% life 100% to spend, at -402,726: nobody
+   16:36 100% life 100% to spend, at -402,739: nobody
+   16:38 100% life 100% to spend, at -402,753: nobody
+   16:40 100% life 100% to spend, at -403,766: nobody
+   16:42 100% life 86% to spend, at -406,776: host:levy21 17 m 100%, host:potter_boy21 17 m 100%
+   16:44 100% life 93% to spend, at -406,779: host:levy21 6 m 100%, host:potter_boy21 17 m 66%
+   16:46 88% life 78% to spend, at -406,779: host:levy21 2 m 100%, host:potter_boy21 16 m 35%
+   16:48 77% life 68% to spend, at -406,779: host:levy21 2 m 100%, host:potter_boy21 16 m 12%
+   16:50 71% life 66% to spend, at -406,779: host:levy21 2 m 88%, highmarch:hill_ram21 7 m 95% hidden at -399.1,779.8
+   16:52 54% life 58% to spend, at -406,782: host:levy21 2 m 58%, highmarch:hill_ram21 3 m 95%, host:levy21 10 m 100%
+   16:54 73% life 58% to spend, at -406,785: host:levy21 3 m 100%, host:levy21 3 m 40%, highmarch:hill_ram21 6 m 95%
+   16:56 50% life 57% to spend, at -406,785: host:levy21 2 m 22%, host:levy21 2 m 100%, highmarch:hill_ram21 3 m 95%
+   16:58 27% life 48% to spend, at -406,785: host:levy21 2 m 100%, highmarch:hill_ram21 3 m 95%
+   17:00 3% life 47% to spend, at -406,785: host:levy21 2 m 66%, highmarch:hill_ram21 3 m 95%
+   17:02 3% life 31% to spend, at -406,785: highmarch:hill_ram21 3 m 92%
+        began at 100%, 21 s, most at once 3, potions 5: Fire-Pot Boy 21 after 0 s dead, Ash Levy 21 after 0 s dead, March Ram 21 after 7 s 92%, Ash Levy 21 after 9 s dead
+17:02  fell at -406, 785, beside highmarch:hill_ram 21
+17:02  L20  event   died
+17:19  L20          the arrow: Lisbet Ledder (1057 m) has Omitted, No Funds
+19:19  L20  foe     Sung Dead
+19:20  L20  foe     Sung Archer
+19:24  L20  place   The Seven Cairns
+19:34  L20  foe     Sung Hero
+   19:00 89% life 91% to spend, at -234,1189: highmarch:scree_wolf21 3 m 76%
+   19:02 73% life 63% to spend, at -232,1188: highmarch:scree_wolf21 3 m 48%
+   19:04 56% life 63% to spend, at -232,1188: highmarch:scree_wolf21 2 m 32%
+   19:06 42% life 53% to spend, at -232,1188: highmarch:scree_wolf21 2 m 1%
+   19:08 42% life 61% to spend, at -232,1188: nobody
+   19:10 42% life 68% to spend, at -232,1188: nobody
+   19:12 48% life 84% to spend, at -232,1188: nobody
+   19:14 60% life 100% to spend, at -232,1188: nobody
+   19:16 72% life 100% to spend, at -232,1188: nobody
+   19:18 84% life 100% to spend, at -232,1188: nobody
+   19:20 96% life 100% to spend, at -234,1198: nobody
+   19:22 100% life 100% to spend, at -234,1212: nobody
+   19:24 100% life 100% to spend, at -234,1225: nobody
+   19:26 100% life 100% to spend, at -236,1238: nobody
+   19:28 100% life 100% to spend, at -242,1249: nobody
+   19:30 100% life 100% to spend, at -245,1262: nobody
+   19:32 100% life 100% to spend, at -245,1275: nobody
+   19:34 100% life 100% to spend, at -245,1288: nobody
+   19:36 100% life 87% to spend, at -248,1296: highmarch:sung_dead23 15 m 100%, highmarch:sung_archer23 18 m 82%, highmarch:sung_dead23 20 m 100% hidden at -263.7,1308.7
+   19:38 88% life 96% to spend, at -245,1301: highmarch:sung_dead23 2 m 100%, highmarch:sung_dead23 12 m 100%, highmarch:sung_archer23 16 m 77%
+   19:40 64% life 80% to spend, at -245,1301: highmarch:sung_dead23 2 m 100%, highmarch:sung_dead23 2 m 100%, highmarch:sung_archer23 16 m 48%
+   19:42 27% life 68% to spend, at -243,1298: highmarch:sung_dead22 1 m 95%, highmarch:sung_dead23 4 m 96%, highmarch:sung_dead23 5 m 96%, highmarch:sung_archer23 20 m 35%
+        began at 100%, 9 s, most at once 4, potions 4: Sung Archer 23 after 0 s 34%, Sung Dead 23 after 1 s 86%, Sung Dead 23 after 1 s 96%, Sung Dead 22 after 6 s 95%
+19:43  fell at -243, 1298, beside highmarch:sung_dead 22, highmarch:sung_dead 22, highmarch:sung_dead 23, highmarch:sung_dead 23
+19:43  L20  event   died
+19:49  L20  person  Tobber
+20:00  L20          nothing to do, looking for a fight
+20:12  L20          nothing to do, looking for a fight
+20:25  L20          nothing to do, looking for a fight
+20:27  something in the way at -448.3, 1205.0 towards -446.8, 1206.2
+20:30  something in the way at -449.7, 1206.5 towards -448.4, 1207.8
+20:32  something in the way at -451.3, 1208.2 towards -450.0, 1209.4
+20:34  something in the way at -452.8, 1209.9 towards -451.6, 1211.0
+20:38  something in the way at -443.4, 1198.7 towards -442.0, 1199.8
+20:40  something in the way at -442.1, 1196.9 towards -440.4, 1198.2
+20:40  nobody gets at Roof Crow at -432, 1204
+20:42  L20          nothing to do, looking for a fight
+20:53  L20          nothing to do, looking for a fight
+20:55  something in the way at -435.4, 1188.9 towards -434.0, 1190.2
+20:58  something in the way at -424.3, 1177.4 towards -422.8, 1179.0
+21:01  something in the way at -422.6, 1175.8 towards -421.2, 1177.4
+21:03  something in the way at -421.0, 1174.3 towards -419.6, 1175.8
+21:05  something in the way at -419.3, 1172.8 towards -418.0, 1174.2
+21:32  L20          nothing to do, looking for a fight
+21:45  L20          nothing to do, looking for a fight
+22:18  L20          nothing to do, looking for a fight
+22:29  L20          nothing to do, looking for a fight
+22:56  L20          nothing to do, looking for a fight
+23:06  L20          nothing to do, looking for a fight
+23:18  L20          nothing to do, looking for a fight
+23:48  L20          nothing to do, looking for a fight
+24:06  L20  foe     Ash Hound
+24:06  L20  foe     Handprint Pike
+   24:16 100% life 100% to spend, at -378,1001: nobody
+   24:18 100% life 100% to spend, at -378,988: nobody
+   24:20 100% life 100% to spend, at -378,975: nobody
+   24:22 100% life 100% to spend, at -378,961: nobody
+   24:24 100% life 100% to spend, at -378,948: nobody
+   24:26 100% life 100% to spend, at -378,935: nobody
+   24:28 100% life 100% to spend, at -378,922: nobody
+   24:30 100% life 100% to spend, at -378,909: nobody
+   24:32 100% life 100% to spend, at -379,895: nobody
+   24:34 100% life 100% to spend, at -380,882: nobody
+   24:36 100% life 100% to spend, at -380,869: nobody
+   24:38 100% life 100% to spend, at -380,856: nobody
+   24:40 100% life 100% to spend, at -379,843: nobody
+   24:42 100% life 100% to spend, at -379,830: nobody
+   24:44 100% life 89% to spend, at -381,824: highmarch:f_old_draught25 17 m 93%
+   24:46 100% life 66% to spend, at -381,824: highmarch:f_old_draught25 17 m 92%
+   24:48 100% life 65% to spend, at -381,824: highmarch:f_old_draught25 17 m 82%
+   24:50 100% life 56% to spend, at -381,824: highmarch:f_old_draught25 17 m 76%
+   24:52 79% life 55% to spend, at -381,824: highmarch:f_old_draught25 17 m 67%
+   24:54 57% life 39% to spend, at -381,824: highmarch:f_old_draught25 17 m 54%
+   24:56 35% life 30% to spend, at -381,824: highmarch:f_old_draught25 17 m 49%
+   24:58 13% life 21% to spend, at -381,824: highmarch:f_old_draught25 17 m 41%
+        began at 100%, 18 s, most at once 1, potions 0: Old Draught 25 after 0 s 32%
+25:00  fell at -381, 824, beside 
+25:00  L20  event   died
+25:08  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (215 m)
+25:42  no way to -402, 604
+25:53  L20          -> something to drink from Jutta Pell-Mell (33 m)
+26:07  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (140 m)
+26:07  no way to -402, 604
+26:22  L20          nothing to do, looking for a fight
+26:25  L20  foe     Let-Go Hound
+26:27  something in the way at -371.0, 566.1 towards -370.0, 564.6
+26:36  something in the way at -346.1, 546.0 towards -344.4, 545.4
+26:39  something in the way at -343.2, 554.1 towards -341.2, 553.4
+26:42  something in the way at -339.8, 563.5 towards -338.0, 561.4
+26:44  something in the way at -340.2, 562.2 towards -338.0, 561.4
+26:52  L20          nothing to do, looking for a fight
+26:59  something in the way at -350.7, 528.7 towards -352.4, 529.4
+27:02  something in the way at -350.7, 514.6 towards -352.4, 513.4
+27:06  something in the way at -357.0, 511.1 towards -358.8, 511.8
+27:09  something in the way at -360.5, 502.5 towards -362.0, 503.8
+27:12  something in the way at -366.9, 494.6 towards -368.4, 495.8
+27:15  something in the way at -373.4, 486.6 towards -374.8, 487.8
+27:15  nobody gets at Let-Go Hound at -348, 547
+27:17  L20          nothing to do, looking for a fight
+27:19  L20  foe     Hop Boar
+27:34  L20  foe     Twice-Fired
+27:34  L20          nothing to do, looking for a fight
+27:35  L20  foe     Chase Stag
+   27:16 100% life 100% to spend, at -373,487: nobody
+   27:18 100% life 100% to spend, at -370,484: nobody
+   27:20 100% life 100% to spend, at -359,476: nobody
+   27:22 100% life 86% to spend, at -349,469: nobody
+   27:24 100% life 96% to spend, at -349,469: dawnreach:hop_boar20 12 m 79%
+   27:26 78% life 60% to spend, at -349,469: dawnreach:hop_boar20 3 m 62%
+   27:28 67% life 61% to spend, at -349,469: dawnreach:hop_boar20 3 m 48%
+   27:30 67% life 60% to spend, at -349,469: dawnreach:hop_boar20 3 m 36%
+   27:32 56% life 34% to spend, at -349,469: nobody
+   27:34 56% life 42% to spend, at -349,469: nobody
+   27:36 56% life 49% to spend, at -342,459: nobody
+   27:38 56% life 50% to spend, at -341,462: host:levy22 14 m 100% hidden at -342.3,448.0, host:veteran22 14 m 97%, host:potter_boy22 22 m 100%
+   27:40 68% life 49% to spend, at -341,462: host:veteran22 2 m 51%, host:levy22 2 m 100%, host:potter_boy22 16 m 100%
+   27:42 56% life 22% to spend, at -341,462: host:levy22 2 m 93%, host:potter_boy22 16 m 100%
+   27:44 50% life 21% to spend, at -341,462: host:levy22 2 m 93%, host:potter_boy22 16 m 81%
+   27:46 44% life 12% to spend, at -341,462: host:levy22 2 m 93%, host:potter_boy22 16 m 61%
+   27:48 38% life 11% to spend, at -341,465: host:levy22 4 m 93%, host:potter_boy22 19 m 24%
+   27:50 32% life 12% to spend, at -341,465: host:levy22 2 m 73%, host:potter_boy22 16 m 24%
+   27:52 20% life 11% to spend, at -341,465: host:levy22 2 m 56%, host:potter_boy22 16 m 24%
+   27:54 14% life 10% to spend, at -341,465: host:levy22 2 m 39%, host:potter_boy22 16 m 24%
+   27:56 7% life 11% to spend, at -341,465: host:levy22 2 m 17%, host:potter_boy22 16 m 24%
+   27:58 1% life 10% to spend, at -341,466: host:levy22 3 m 0%, host:potter_boy22 17 m 24%
+        began at 56%, 24 s, most at once 3, potions 5: Twice-Fired 22 after 2 s dead, Ash Levy 22 after 2 s 0%, Fire-Pot Boy 22 after 2 s 24%
+27:58  fell at -341, 469, beside host:levy 22
+27:58  L20  event   died
+28:07  L20          nothing to do, looking for a fight
+28:32  nobody gets at Let-Go Hound at -309, 513
+28:34  L20          nothing to do, looking for a fight
+28:54  L20  foe     Letter Crow
+29:00  nobody gets at Let-Go Hound at -313, 510
+29:02  L20          nothing to do, looking for a fight
+29:17  nobody gets at Let-Go Hound at -314, 508
+29:18  L20          nothing to do, looking for a fight
+29:34  nobody gets at Let-Go Hound at -309, 514
+29:35  L20          nothing to do, looking for a fight
+29:59  nobody gets at Let-Go Hound at -309, 514
+track -395,594 -395,594 -395,594 -397,598 -401,597 -401,597 -399,603 -399,603 -395,592 -407,591 -407,591 -407,591 -407,591 -407,591 -408,598 -419,624 -419,624 -409,627 -381,638 -358,660 -347,667 -366,678 -369,686 -343,705 -319,728 -295,750 -271,773 -249,797 -237,826 -237,832 -247,845 -248,853 -268,855 -263,856 -260,866 -260,886 -259,886 -258,887 -239,888 -207,881 -176,875 -148,861 -148,866 -149,868 -163,876 -189,897 -216,916 -232,936 -231,936 -233,944 -239,955 -237,955 -239,954 -244,961 -240,961 -240,961 -240,961 -240,961 -240,961 -228,970 -215,980 -217,982 -217,982 -217,982 -200,983 -200,983 -193,996 -160,998 -135,1000 -136,999 -135,1002 -135,1002 -135,1002 -256,783 -234,807 -212,832 -214,832 -214,835 -216,834 -239,811 -263,787 -285,764 -308,740 -332,716 -355,693 -374,671 -379,640 -399,614 -407,596 -407,596 -413,625 -423,656 -427,687 -442,693 -455,677 -463,667 -472,648 -468,650 -466,650 -487,638 -493,617 -487,614 -460,630 -432,646 -423,673 -395,684 -385,693 -406,719 -416,749 -422,781 -428,813 -429,846 -432,879 -432,912 -432,945 -451,971 -474,995 -491,991 -493,987 -493,985 -494,986 -514,1006 -537,1029 -560,1053 -584,1075 -616,1078 -632,1069 -628,1072 -629,1066 -629,1066 -629,1066 -629,1066 -629,1066 -612,1082 -599,1101 -599,1099 -597,1102 -597,1102 -597,1102 -597,1102 -597,1092 -600,1059 -593,1065 -593,1065 -593,1038 -599,1006 -602,987 -613,1016 -629,1044 -630,1077 -636,1109 -636,1142 -636,1156 -636,1165 -630,1184 -630,1179 -636,1191 -651,1190 -661,1185 -661,1212 -665,1224 -665,1224 -665,1224 -665,1224 -666,1215 -664,1185 -652,1163 -629,1139 -628,1106 -617,1077 -616,1044 -615,1011 -612,978 -603,947 -584,926 -584,932 -584,932 -584,932 -584,932 -584,932 -584,932 -565,910 -542,886 -523,860 -500,835 -478,811 -455,787 -442,759 -420,735 -399,709 -380,683 -381,651 -393,621 -407,596 -407,596 -399,615 -385,643 -380,675 -394,702 -402,733 -403,766 -406,779 -406,779 -406,785 -406,785 -406,785 -264,774 -264,774 -264,780 -266,813 -266,836 -266,836 -256,837 -237,859 -232,891 -232,924 -233,957 -234,990 -234,1023 -238,1025 -239,1022 -239,1022 -239,1022 -239,1035 -238,1068 -234,1101 -234,1134 -234,1167 -234,1189 -232,1188 -232,1188 -232,1188 -234,1198 -234,1231 -245,1262 -246,1294 -245,1301 -243,1298 -475,1179 -475,1179 -475,1179 -477,1198 -478,1195 -464,1195 -459,1199 -456,1207 -450,1207 -450,1206 -442,1197 -438,1191 -438,1189 -435,1189 -423,1176 -419,1173 -414,1186 -416,1189 -416,1189 -416,1189 -416,1189 -404,1176 -401,1179 -401,1179 -388,1168 -387,1174 -387,1174 -387,1174 -387,1174 -387,1174 -383,1171 -383,1176 -384,1175 -406,1157 -405,1158 -405,1158 -405,1158 -405,1158 -406,1157 -412,1156 -400,1140 -397,1138 -391,1134 -377,1126 -376,1129 -376,1128 -376,1128 -376,1128 -376,1117 -375,1084 -376,1067 -376,1073 -376,1040 -378,1008 -378,975 -378,942 -378,909 -380,876 -379,843 -381,824 -381,824 -381,824 -381,824 -381,824 -269,768 -292,745 -316,722 -341,700 -369,684 -377,654 -389,625 -386,620 -386,620 -393,619 -407,594 -397,581 -386,588 -381,588 -381,588 -374,573 -366,557 -346,546 -343,559 -340,565 -333,559 -338,543 -351,527 -357,511 -363,498 -373,487 -359,476 -349,469 -349,469 -346,464 -341,462 -341,462 -341,465 -341,465 -341,469 -401,577 -400,561 -373,554 -352,564 -331,573 -313,546 -314,529 -314,527 -317,518 -317,518 -319,513 -319,513 -319,513 -319,513 -306,526 -306,526 -306,526 -314,518 -314,518 -314,518 -305,527 -305,527 -312,516
+
+mage: level 20 after 30 min, 5 deaths, 44 kills, 0 quests, 24842 coins; xp discovery 3230, kill 12582, quest 4125
+levels: 20 at 0:00  20 at 0:00
+more than 3 min without news: 9:19-15:16 after The Broken Broch; 19:49-24:06 after Tobber
+time: walk 52%, fight 26%, read 5%, rest 9%, work 1%, idle 5%, dead 2%; words 4% of it all, the rest of the reading is buttons and lessons (scenes 2.2%, offers 1.2%, buttons 0.8%, rewards 0.3%, shops 0.1%); walking with nobody and nothing near 197 s
+min  walk fight read rest work  alone  where | new
+  0     8    0   42    0    0     0  Stanmoor | level level 20; place Stanmoor; person Morrit Varrick; person Hedda Brask; person Stig Half-Ear; person Perrock; person The Boasting Post; quest Sit! Are You Sitting?; person Jutta Pell-Mell; quest Said: "I Could Take Eight"; quest Said: "What Wolves?"
+  1    42    0   13    0    0    28  Stanmoor, The Home Grass | foe Scree Wolf; foe Tolm Raider; place The Home Grass
+  2    38   21    0    0    1     0  The Home Grass | foe March Ram; foe Tolm Slinger
+  3    35   24    0    0    1     0  The Home Grass | foe Old Argument
+  4     9   32    0   17    1     1  The Home Grass | 
+  5    15   28    0   10    1     0  The Home Grass | event died
+  6    44   10    0    0    1     3  The Home Grass, Stanmoor | 
+  7    53    0    5    0    0    37  Stanmoor | person Ketta Brask; person Ottild Crane-Foot
+  8    60    0    0    0    0    49  Stanmoor | 
+  9    47   12    0    0    1     0  The Broken Broch | foe Roof Crow; place The Broken Broch
+ 10    29   14    0   15    1     0  The Broken Broch | 
+ 11    19   24    0   14    2     1  The Broken Broch | 
+ 12    44   16    0    0    1     2  The Broken Broch | 
+ 13    40    7    0   11    1     0  The Broken Broch | 
+ 14    29   16    0   13    1     0  The Broken Broch | 
+ 15    59    0    0    1    0    17  The Broken Broch, Stanmoor | foe Shaggy Bull
+ 16    35   18    5    0    0    15  Stanmoor | foe Ash Levy; foe Fire-Pot Boy; foe Old Draught
+ 17    33   10    0    0    1     0  The Home Grass | event died
+ 18    36   12    0   12    0     0  The Home Grass | 
+ 19    17   14    0   12    1     0  The Seven Cairns, The Broken Broch | foe Sung Dead; foe Sung Archer; place The Seven Cairns; foe Sung Hero; event died; person Tobber
+ 20    28   25    0    0    1     0  The Broken Broch | 
+ 21    12   29    0   14    2     0  The Broken Broch | 
+ 22     5   19    0   29    1     0  The Broken Broch | 
+ 23    18   22    0   14    1     3  The Broken Broch | 
+ 24    38   21    0    0    1     1  The Broken Broch, The Home Grass | foe Ash Hound; foe Handprint Pike
+ 25    42    0    7    0    0    16  The Home Grass, Stanmoor | event died
+ 26    43    1   10    0    0     0  Stanmoor | foe Let-Go Hound
+ 27    22   32    0    0    1    10   | foe Hop Boar; foe Twice-Fired; foe Chase Stag; event died
+ 28    27   24    0    0    0    13  Stanmoor | foe Letter Crow
+ 29     9   45    0    0    0     0   | 
