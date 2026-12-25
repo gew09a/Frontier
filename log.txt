@@ -1,90 +1,81 @@
-   73:54 86% life 72% to spend, at -2952,-702: elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%
-   73:56 80% life 54% to spend, at -2941,-698: elderwood:bobbin17 7 m 34%, elderwood:bobbin17 10 m 86%, elderwood:bobbin17 14 m 100%, elderwood:bobbin17 17 m 100%, elderwood:bobbin17 17 m 100%, elderwood:bobbin17 18 m 100%
-   73:58 39% life 56% to spend, at -2940,-698: elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 5 m 86%
-   74:00 14% life 57% to spend, at -2940,-698: elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 55%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%
-        began at 86%, 7 s, most at once 6, potions 0: Bobbin 17 after 0 s dead, Bobbin 17 after 0 s 25%, Bobbin 17 after 1 s 100%, Bobbin 17 after 1 s 100%, Bobbin 17 after 1 s 100%, Bobbin 17 after 1 s 100%
-74:00  fell at -2940, -698, beside elderwood:bobbin 17, elderwood:bobbin 17, elderwood:bobbin 17, elderwood:bobbin 17, elderwood:bobbin 17
-74:00  L16  event   died
-74:10  L16          -> Lift a Corner: Dressings looked under (165 m)
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3176,1442 -3161,1441 -3157,1440 -3151,1440 -3155,1440 -3170,1440 -3176,1440 -3184,1440 -3190,1441 -3197,1441 -3204,1441 -3210,1442 -3217,1443 -3223,1444 -3230,1445 -3237,1447 -3237,1446 -3206,1437 -3173,1437 -3140,1437 -3118,1417 -3113,1385 -3110,13
 
-mage: level 16 after 75 min, 10 deaths, 110 kills, 15 quests, 27364 coins; xp discovery 6050, kill 20475, objective 4843, quest 32475
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 28:00  16 at 51:22
-more than 3 min without news: 17:40-22:27 after Copper Band (common finger 15); 68:21-72:09 after Stitcher
-time: walk 49%, fight 20%, read 13%, rest 7%, work 5%, idle 4%, dead 2%; words 9% of it all, the rest of the reading is buttons and lessons (offers 5.2%, rewards 3.3%, buttons 2.4%, lessons 0.7%, scenes 0.4%, clothes 0.4%, shops 0.3%); walking with nobody and nothing near 249 s
-min  walk fight read rest work  alone  where | new
-  0    22   15    0    0   23     2  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; foe Tollman; foe Toll Archer; place The Long Hedges
-  1    28    0    0    0   30     0  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
-  2    60    0    0    0    0     0  The Long Hedges, The Nine Aunts, The Windfalls | place The Nine Aunts; foe Harpy Scold; foe Tor Ram; foe Stone Harpy; foe Mast Boar; place The Windfalls; foe Fern Wolf; foe Walking Windfall
-  3    60    0    0    0    0     5  The Windfalls, Thornglade | foe Old Stagger; place Thornglade
-  4    42    0   11    0    4    30  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
-  5    28    0   30    0    0    21  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In
-  6    20    0   35    0    0     8  Thornglade | person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke
-  7    51    0    0    0    8     4  Thornglade, The Windfalls | event Kindly Tick One; event Kindly Tick One: He has ticked it for you. (good)
-  8    20   26    0    5    7     0  The Windfalls | 
-  9     2   24    0   32    1     0  The Windfalls | 
- 10    11   26    0   11    1     0  The Windfalls | event died
- 11    23   18    0   14    3     0  The Windfalls | 
- 12    37   10    2    0   10     0  The Windfalls | gear Fustian Shawl (common shoulders 14)
- 13    46    9    0    0    3     6  The Windfalls, Thornglade | 
- 14    24    0   30    0    0     4  Thornglade | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide
- 15    48    9    0    0    4     8  Thornglade, The Ringed Acre | event Much Better, Thank You; foe Bark Stripper; place The Ringed Acre; foe Ringer; foe Deathwatch Beetle; event Much Better, Thank You: He is holding his thumb up to the light. (good)
- 16    27   16    0   12    4     0  The Ringed Acre | 
- 17    49    9    2    0    1     0  The Ringed Acre | gear Copper Band (common finger 15)
- 18    17   17    0   25    1     0  The Ringed Acre | 
- 19    50   10    0    0    0     0  The Ringed Acre | 
- 20    31    9    0   10    9     0  The Ringed Acre | 
- 21    42    9    0    0    6     4  The Ringed Acre | 
- 22    35    0   23    0    0    20  The Ringed Acre, Thornglade | done One Hand Wide; gear Fustian Wraps of the Bell Rope (uncommon wrists 15); gear Fustian Wraps of the Bell Rope (uncommon wrists 15); quest But You'd Have More Bark
- 23    21    0   36    0    0    11  Thornglade | done The One With the Nail In; gear Fustian Trousers of the West Wind (uncommon legs 14); gear Fustian Trousers of the West Wind (uncommon legs 14); quest Like a Man Going to Bed; quest Road, Clearing Of; quest Rings
- 24    51    0    0    0    8     9  Thornglade, The Windfalls | event Kindly Tick One: He has ticked it for you. (good)
- 25    10   35    0    0    3     0  The Windfalls | event died
- 26     6   48    2    4    1     0  The Windfalls | gear Quietvoiced Staff (rare twohand 17)
- 27    26    0   18   10    0     9  The Windfalls, Thornglade | 
- 28    42    0   13    0    3    21  Thornglade, The Ringed Acre | level level 15; done Like a Man Going to Bed; gear Coalwalker's Drape (rare back 16); gear Coalwalker's Drape (rare back 16); quest Which Side Is In
- 29    28    9    0   14    8     0  The Ringed Acre | 
- 30    24   28    0    0    5     0  The Ringed Acre | foe Rafe Coyle
- 31    21   25    2   10    1     0  The Ringed Acre | gear Furnaceman's Cloak (rare back 18)
- 32    41    0   16    0    0    10  The Ringed Acre, Thornglade | event Much Better, Thank You: He is holding his thumb up to the light. (good); done But You'd Have More Bark; gear Marksman's Handwraps (rare hands 17); gear Marksman's Handwraps (rare hands 17)
- 33    51    7    0    0    1    13  Thornglade | foe Moss Bear
- 34    24    0   33    0    0     1  Five Nights | foe Small Change; person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight; done Look at the Smoke; quest The Stool With One Leg; quest Not Ours, the Ones Moving
- 35    19   18   20    0    1     0  Five Nights, The Burning Ground | quest Eighty to the Minute; quest It Screams; place The Burning Ground
- 36    17   23    0   17    2     0  The Burning Ground | event died
- 37    29   22    0    0    1     1  The Burning Ground, Five Nights | 
- 38    40    1    6    2    0     2  The Burning Ground, Five Nights | event died
- 39    16   21    0   14    3     0  The Burning Ground | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: It has gone quiet. Sit down for a moment
- 40     3   20    2    0    0     0  The Burning Ground, Five Nights | event The Stool With One Leg: Wave 2 of 3; event The Stool With One Leg: Wave 3 of 3; event died
- 41    24   10   12   12    1     0  Five Nights, The Burning Ground | done Eighty to the Minute; foe Rain Toad
- 42     4   23    0   16    2     0  The Burning Ground | 
- 43    39    7    0    0    0     0  The Burning Ground, Five Nights | event died; event Not at Home; event Not at Home: He is writing "moved" on it. (good)
- 44    27   24    0    0    2     0  The Burning Ground, Five Nights | foe Ash Hound; foe Fire-Pot Boy; foe Ash Levy; foe Host Crossbow; foe Stoker; foe Sapper; foe Camp Sergeant; person Garrick Osier; event died
- 45    47   13    0    0    0     0  The Burning Ground | person Wendel Eastman
- 46    15   20   13    0    0     1  Five Nights | event died; event stump_camp falls after 2:55; done It Screams
- 47    59    0    0    0    1     0   | foe Crowned Stag; event Mind the Step; foe Lamp Moth; event Mind the Step: She has leant it against a tree. It is not one that she knows. (good); foe Twice-Fired; foe Toll Captain; foe Handprint Pike
- 48    60    0    0    0    0     2  Rootholm | person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters
- 49    30    0   29    0    0     0  Rootholm | person Marl of the Twice-Struck; person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; person Thursday; person Idony Pask; person Oda of the Split Ash; done If the Road's In; quest A Twig,
- 50    10    0   45    0    0     0  Rootholm | quest The Second Candle; skill Hush 3; skill Ember Brand 2; skill Meteor 3; skill Clear Mind 1; skill Firebolt 4
- 51    32    0   24    0    0     0  Rootholm | level level 16; done A Twig, Bent Double; gear Copper Pendant of the Whetstone (uncommon neck 15); gear Copper Pendant of the Whetstone (uncommon neck 15); person Garn of the Hollow Beech; person Tansy of the Split Ash; quest Somebody Drinks the Lamps
- 52     9    0   46    0    0     0  Rootholm | skill Glass Ward 2; skill Arcane Blast 4; quest Within Talking Distance; quest One of Everything; quest Till Your Eyes Water
- 53    36    5   15    0    0    15  Rootholm | quest Eleven Stools; quest Being From Away
- 54    24   35    0    0    1     0  The Leaffall | event About a Beech; place The Leaffall; person Ines of the Wet Alder; event About a Beech: He has crossed out the beech. (good)
- 55     9   38    0   12    1     0  The Leaffall | 
- 56    10   34    2   11    2     0  The Leaffall | gear Worsted Mantle of the Quarry (uncommon shoulders 17)
- 57    28   16    0   13    1     1  The Leaffall | 
- 58    47    0   12    0    0     2  Rootholm | done Somebody Drinks the Lamps
- 59    47    0   11    0    0    11  Rootholm, The Leaffall | quest For My Lamps
- 60     7   39    0   13    1     0  The Leaffall | 
- 61    11   34    0   11    2     0  The Leaffall | 
- 62    30    0   22    0    6     0  The Leaffall | quest Brown; quest I Saw Ground; event While I Blink
- 63    36    9    0    0   14     0  The Leaffall | event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
- 64    43    0   12    0    1     0  The Leaffall | foe Spoons; done Brown; gear Bronze Ember Core of the Whetstone (uncommon trinket 17); gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
- 65    53    0    6    0    0    28  Rootholm | 
- 66    60    0    0    0    0     0   | person Garrick Lock
- 67    16   13   22    0    0     0   | event died; person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out; foe Swaddler; foe Bobbin
- 68    12   34    0   11    4     0  The Silk Water | place The Silk Water; foe Stitcher
- 69    16   26    0   14    4     0  The Silk Water | 
- 70    26   25    0    0    9     0  The Silk Water | 
- 71    24   12    0   15    7     0  The Silk Water | 
- 72    33    5   20    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out; quest Lift a Corner
- 73    25   18    0   12    5     0  The Silk Water | 
- 74    34   10    0    2    5     0  The Silk Water | event died
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realm.test.ts (47 tests) 142671ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5060ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1550ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1417ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10874ms
+     ✓ has something for the other two classes as well 1008ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6890ms
+     ✓ has something for the other two classes as well 1140ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6920ms
+     ✓ has something for the other two classes as well 838ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6049ms
+     ✓ has something for the other two classes as well 913ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8106ms
+     ✓ has something for the other two classes as well 1685ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6546ms
+     ✓ has something for the other two classes as well 1333ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7824ms
+     ✓ has something for the other two classes as well 1698ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11273ms
+     ✓ has something for the other two classes as well 959ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4904ms
+     ✓ has something for the other two classes as well 943ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7431ms
+     ✓ has something for the other two classes as well 939ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5504ms
+     ✓ has something for the other two classes as well 1027ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4646ms
+     ✓ has something for the other two classes as well 976ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6938ms
+     ✓ has something for the other two classes as well 818ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5449ms
+     ✓ has something for the other two classes as well 1028ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4274ms
+     ✓ has something for the other two classes as well 732ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6269ms
+     ✓ has something for the other two classes as well 1027ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2186ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 542ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 488ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 471ms
+   ✓ a place to hold and somebody to walk with (2)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 731ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 643ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 484ms
+     ✓ gives nobody the quest of another class 468ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 436ms
+     ✓ a stable takes one to every stone one has touched, its own included 588ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 468ms
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  14:18:49
+   Duration  146.11s (tests 98%, transform 2%)
+
