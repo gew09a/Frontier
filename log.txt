@@ -1,76 +1,85 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 9832ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 9084ms
- ✓ packages/shared/test/items.test.ts (36 tests) 2271ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 711ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 394ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 392ms
- ✓ packages/server/test/server.test.ts (15 tests) 47085ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4921ms
-     ✓ serves static files without ever leaving the folder 333ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4380ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3393ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20377ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4738ms
-     ✓ shows other players running, jumping and stopping 1296ms
-     ✓ bounds a client that sends commands 10x too fast 4324ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 556ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 602ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 446ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 509ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 455ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2184ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1007ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1057ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 295ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 19094ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 13985ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 4996ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 75ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 53ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 19ms
- ✓ packages/server/test/homes.test.ts (6 tests) 14332ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 8413ms
-     ✓ whoever has to appear where a house stands appears in the street before it 4735ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 405ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 49854ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5676ms
-     ✓ see garrisons only where a hold stands on them 928ms
-     ✓ are crossed by the Host, and not used by it 495ms
-     ✓ are walked from end to end, and nobody goes for the traveller 24853ms
-     ✓ are ridden as well, and nobody goes for the rider 17199ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 6ms
- ✓ packages/client/test/crop.test.ts (3 tests) 781ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 770ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5261ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4488ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 12ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 5941ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 987ms
+ ✓ packages/server/test/realm.test.ts (51 tests) 193608ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 7218ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2550ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2095ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13983ms
+     ✓ has something for the other two classes as well 1292ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8791ms
+     ✓ has something for the other two classes as well 1467ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8354ms
+     ✓ has something for the other two classes as well 1052ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9282ms
+     ✓ has something for the other two classes as well 1155ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10228ms
+     ✓ has something for the other two classes as well 2149ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8722ms
+     ✓ has something for the other two classes as well 1713ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10336ms
+     ✓ has something for the other two classes as well 2052ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15049ms
+     ✓ has something for the other two classes as well 1314ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6792ms
+     ✓ has something for the other two classes as well 1164ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9711ms
+     ✓ has something for the other two classes as well 1175ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7560ms
+     ✓ has something for the other two classes as well 1126ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6296ms
+     ✓ has something for the other two classes as well 1190ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9506ms
+     ✓ has something for the other two classes as well 1050ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7001ms
+     ✓ has something for the other two classes as well 1144ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6327ms
+     ✓ has something for the other two classes as well 939ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8285ms
+     ✓ has something for the other two classes as well 1240ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2787ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 701ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 612ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 842ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 922ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1904ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 825ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1072ms
+     ✓ a wave has somebody for each of those who are there 682ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 796ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 605ms
+     ✓ gives nobody the quest of another class 570ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 509ms
+     ✓ a stable takes one to every stone one has touched, its own included 646ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 551ms
 
- Test Files  16 passed (16)
-      Tests  215 passed (215)
-   Start at  18:10:55
-   Duration  169.84s (tests 93%, import 4%, transform 3%)
+ Test Files  1 passed (1)
+      Tests  51 passed (51)
+   Start at  18:10:56
+   Duration  198.43s (tests 98%, transform 2%)
 
