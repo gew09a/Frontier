@@ -1,5 +1,9 @@
 import * as THREE from 'three';
+<<<<<<< HEAD
 import { brookAt, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, reachOf, roomOf, townDistance, valeGround, valeHeight, valeRoadDistance, scatterSteps, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
+=======
+import { brookAt, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, reachOf, roomOf, townDistance, valeGround, valeHeight, valeLanes, valeRoadDistance, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
+>>>>>>> big
 import { tone as hex } from '../../materials/index.ts';
 import { PAINTED } from '../../materials/look.ts';
 import type { Steps } from '../../../steps.ts';
@@ -220,6 +224,9 @@ const HOMES: ReadonlySet<StructureKind> = new Set(['cottage', 'longhouse', 'stor
 /** Roads, yards and blight for the ground shader: red road, green settled, blue rot, alpha how finished the surface is. */
 function* maskSteps(): Steps<{ data: Uint8Array; w: number; h: number }> {
   const w = Math.round((B.maxX - B.minX) / MASK_CELL), h = Math.round((B.maxZ - B.minZ) / MASK_CELL), m = new Uint8Array(w * h * 4);
+  const lanes = valeLanes(), near = lanes.map((l) => ({ ...l, x: l.points.reduce((a, p) => a + p.x / l.points.length, 0), z: l.points.reduce((a, p) => a + p.z / l.points.length, 0), long: l.points.length * 0.8 + 6 }));
+  /** Metres to the edge of the nearest way people walk on, be it a road of the land or a lane behind the houses. */
+  const wayTo = (x: number, z: number): number => { let d = valeRoadDistance(x, z); for (const l of near) if (Math.abs(x - l.x) < l.long && Math.abs(z - l.z) < l.long) for (const p of l.points) d = Math.min(d, Math.hypot(p.x - x, p.z - z) - l.half); return d; };
   stampRoads(m, w, h, B, VALE_ROADS);
   yield 0.86;
   const each = (cx: number, cz: number, reach: number, write: (x: number, z: number, d: number, i: number) => void): void => {
@@ -231,14 +238,14 @@ function* maskSteps(): Steps<{ data: Uint8Array; w: number; h: number }> {
     each(y.x, y.z, y.r * 1.3 + 14, (x, z, _d, i) => {
       const out = yardDistance(y, x, z); if (lakeAt(x, z) < 0.94) return;
       // Nobody walks everywhere. Grass comes back where the ways do not go, and here and there somebody once laid stones.
-      const way = valeRoadDistance(x, z), green = y.r < 8 ? 0 : smoothstep(0.50, 0.62, noise2(x * 0.17 + 11, z * 0.17 + 5) * 0.75 + noise2(x * 0.5, z * 0.5) * 0.25) * smoothstep(1.2, 3.6, way), laid = y.r < 8 ? 0 : smoothstep(0.55, 0.64, noise2(x * 0.13 - 23, z * 0.13 + 31) * 0.8 + noise2(x * 0.6, z * 0.6) * 0.2);
+      const way = wayTo(x, z), green = y.r < 8 ? 0 : smoothstep(0.50, 0.62, noise2(x * 0.17 + 11, z * 0.17 + 5) * 0.75 + noise2(x * 0.5, z * 0.5) * 0.25) * smoothstep(1.2, 3.6, way), laid = y.r < 8 ? 0 : smoothstep(0.55, 0.64, noise2(x * 0.13 - 23, z * 0.13 + 31) * 0.8 + noise2(x * 0.6, z * 0.6) * 0.2);
       m[i + 1] = Math.max(m[i + 1]!, 255 * smoothstep(3, -2.5, out + ragged(x, z) * Math.min(1, y.r / 11)) * (1 - 0.92 * green));
       if (out < 4) m[i + 3] = Math.max(m[i + 3]!, 255 * (y.grade + (0.72 - y.grade) * laid * (y.grade < 0.72 && y.grade > 0.05 ? 1 : 0)));
     });
     yield 0.88;
   }
   each(TOWN.x, TOWN.z, TOWN.wall + 44, (x, z, _d, i) => {
-    const street = valeRoadDistance(x, z), wild = ragged(x, z), out = townDistance(x, z);
+    const street = wayTo(x, z), wild = ragged(x, z), out = townDistance(x, z);
     // Gardens and verges behind the houses, never on a street or the square.
     const square = squareDistance(x, z), garden = smoothstep(0.5, 0.62, noise2(x * 0.11 + 40, z * 0.11 - 7)) * smoothstep(23, 30, square) * smoothstep(1.5, 4, street);
     m[i + 1] = 255 * smoothstep(-1, -7, out + wild * 0.8) * (1 - garden);
