@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { PLAYER_SPEED } from '@frontier/shared';
 import type { GameDebug } from '../../packages/client/src/debug/types.ts';
 
-export interface JoinOptions { name?: string; classId?: 'warrior' | 'mage' | 'ranger'; /** Default low. */ quality?: 'low' | 'high'; lag?: boolean; scene?: string }
+export interface JoinOptions { name?: string; classId?: 'warrior' | 'mage' | 'ranger'; /** Default low. */ quality?: 'low' | 'high'; lag?: boolean; scene?: string; /** Everything is sent to the card behind the cover, as with a real one. */ prime?: boolean }
 
 /** Collects everything the page complains about; assert it is empty at the end of a test. */
 export function watchErrors(page: Page): string[] {
@@ -18,6 +18,7 @@ let joins = 0;
 export async function join(page: Page, o: JoinOptions = {}): Promise<void> {
   const q = new URLSearchParams({ autojoin: '1', name: o.name ?? `Tester ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[joins++ % 26]}`, class: o.classId ?? 'ranger', q: o.quality ?? 'low' });
   if (o.lag) q.set('lag', '1');
+  if (o.prime) q.set('prime', '1');
   if (o.scene) q.set('scene', o.scene);
   await page.goto(`/?${q}`);
   await page.waitForFunction(() => window.__GAME_DEBUG__?.ready && window.__GAME_DEBUG__.entities.length > 1, null, { timeout: 90_000 });

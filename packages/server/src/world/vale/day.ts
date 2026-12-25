@@ -1,4 +1,4 @@
-import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, INN_TALK, LAMPLIGHTER, LAMPLIGHTERS, NOTICED, SMALL_TALK, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, housefolk, indoors, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
+import { AFAR_M, CHILDREN, ERRANDS, GOSSIP, GREETINGS, INN_TALK, LAMPLIGHTER, LAMPLIGHTERS, NOTICED, SMALL_TALK, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, housefolk, indoors, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
 import { isClear, steerToward } from '../../sim/ai/steering.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, type Zone } from '../../sim/zone.ts';
@@ -73,7 +73,7 @@ export function runDay(zone: Zone, day: ValeDay, wallMs: number): void {
   // One way a tick, in the first seconds: after that everybody knows the town.
   if (zone.now < 60_000) for (const q of day.errands) if (learnWay((q.via?.[0] ?? q).x, (q.via?.[0] ?? q).z)) break;
   for (const w of day.walkers) {
-    const watched = whoIsBy(zone, w.e, 95) !== null;
+    const watched = whoIsBy(zone, w.e, AFAR_M) !== null;
     // Nobody sees him come or go: he is there when one looks again.
     if (w.owl) { if (w.door && night === w.inside && !watched) { if (night) { const [x, z] = w.round![0]!; w.inside = false; w.at = w.to = null; w.i = 1; w.until = 0; w.e.doing = null; w.e.move.x = x; w.e.move.z = z; w.e.move.y = zone.collision.height(x, z); zone.grid.update(w.e); } else seat(zone, w); } } else if (w.door && night !== w.inside && (zone.tick + w.e.id) % 40 === 0) {
       if (!night) { w.inside = false; w.until = zone.now + day.rng() * 25_000; } else if (!watched) seat(zone, w); else if (w.to === null && w.at !== w.door && day.rng() < 0.3) { w.until = 0; setOut(w, zone.now, w.door); }

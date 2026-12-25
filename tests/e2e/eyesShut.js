@@ -12,13 +12,15 @@
  */
 (() => {
   let open = false;
+  /** Not even the shadows: for measuring what our own code needs, on a machine whose processor also paints. */
+  let blind = false;
   let texture = null, width = 0;
   /** The picture and what is made of it: as wide as the canvas, or that halved a few times. */
   const picture = (g) => { for (let i = 0; i < 7; i++) if (width === g.canvas.width >> i) return true; return false; };
   const gl = WebGL2RenderingContext.prototype;
   const wrap = (on, name) => {
     const real = on[name];
-    if (typeof real === 'function') Object.defineProperty(on, name, { configurable: true, writable: true, value(...a) { if (open || (texture && !picture(this.canvas ? this : game))) real.apply(this, a); } });
+    if (typeof real === 'function') Object.defineProperty(on, name, { configurable: true, writable: true, value(...a) { if (open || (!blind && texture && !picture(this.canvas ? this : game))) real.apply(this, a); } });
   };
   const viewport = gl.viewport;
   gl.viewport = function (x, y, w, h) { width = w; viewport.call(this, x, y, w, h); };
@@ -39,4 +41,5 @@
     return e;
   };
   window.__eyes = (on) => { open = on; };
+  window.__blind = (on) => { blind = on; };
 })();
