@@ -24,6 +24,21 @@ function yard(dx = 3, dz = 6): { a: Arena; s: SimPlayer } {
   return { a, s };
 }
 
+describe('the basket on the way to the orchard', () => {
+  const way = (moves: boolean): { a: Arena; s: SimPlayer; last: () => Scene | undefined } => {
+    const { a, s } = yard(); setTale(s.p, 'tale:bees', 'active', [1, 0]); teleportPlayer(a.zone, s.p, -90, 184);
+    let n = 0; a.run(40_000, () => { if (moves && ++n % 20 === 0) s.walkTo(-84 + (n % 40 ? 8 : -8), 186); return scenes(s).some((m) => m.end !== undefined); });
+    return { a, s, last: () => scenes(s).findLast((m) => m.end !== undefined) };
+  };
+  it('hums, and calms down when one stands still and says something nice', () => {
+    const { a, s, last } = way(false), said = scenes(s).map((m) => m.text);
+    expect(said).toContain('It sounds like a kettle. Stand still'); expect(said).toContain('"You\'ll like Harold. He\'s quiet."');
+    expect(last()).toMatchObject({ title: 'Like a Kettle', end: 'good' }); expect(runningPieces(a.zone)).toHaveLength(0);
+  });
+  it('and says what it thinks to somebody who walks on', () => { expect(way(true).last()).toMatchObject({ title: 'Like a Kettle', end: 'bad' }); });
+  it('is only for whoever has it in his hands', () => { const { a, s } = yard(); setTale(s.p, 'tale:bees', 'active', [0, 0]); teleportPlayer(a.zone, s.p, -90, 184); a.run(5000); expect(runningPieces(a.zone)).toHaveLength(0); });
+});
+
 describe('the moment an event begins', () => {
   it('waits until whoever is holding out against three waves has his hands free', () => {
     const { a, s } = yard(), { zone } = a, coat = [...zone.npcs.values()].find((e) => e.thing?.id === 'carters_coat')!;
