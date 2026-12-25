@@ -1,183 +1,81 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 28 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3073) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   1 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   2 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.5s)
-(node:3394) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   3 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.9s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   4 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.1s)
-(node:3699) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 11.00 cm, corrections 1
-  ✘   5 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.4s)
-(node:3917) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   6 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (8.3s)
-(node:4139) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   7 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.4s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   8 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.8s)
-(node:4423) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 11.00 cm, corrections 1
-  ✘   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.5s)
-(node:4644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (8.4s)
-(node:4865) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.4s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  12 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
-(node:5167) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  13 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.6s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  14 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.8s)
-(node:5478) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  15 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.4s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  16 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.8s)
-(node:5779) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  17 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.4s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  18 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
-(node:6081) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  19 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  20 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
-(node:6382) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  21 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.5s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  22 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.7s)
-(node:6685) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 11.00 cm, corrections 1
-  ✘  23 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.3s)
-(node:6886) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  24 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (8.2s)
-(node:7106) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  25 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  26 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.8s)
-(node:7402) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  27 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  28 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.8s)
+ ✓ packages/server/test/finds.test.ts (93 tests) 129873ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 581ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2013ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1629ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 451ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 712ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 975ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1076ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 728ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 582ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2016ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1396ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1901ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1493ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2168ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 897ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1696ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4000ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1283ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 778ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1775ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 681ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 778ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 600ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 521ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 401ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1376ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 656ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1408ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 406ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 535ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1173ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 518ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 1104ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2882ms
+     ✓ finds and settles everything there is in hollowdown 8317ms
+     ✓ finds and settles everything there is in sallowfen 3587ms
+     ✓ finds and settles everything there is in elderwood 5230ms
+     ✓ finds and settles everything there is in skerrow 3712ms
+     ✓ finds and settles everything there is in dawnreach 6696ms
+     ✓ finds and settles everything there is in highmarch 6072ms
+     ✓ finds and settles everything there is in amberveldt 7142ms
+     ✓ finds and settles everything there is in jadewater 11079ms
+     ✓ finds and settles everything there is in sunscar 5263ms
+     ✓ finds and settles everything there is in frostmere 4811ms
+     ✓ finds and settles everything there is in gloamwood 4109ms
+     ✓ finds and settles everything there is in palewaste 3551ms
+     ✓ finds and settles everything there is in cinderlands 5055ms
+     ✓ finds and settles everything there is in stormcrown 3502ms
+     ✓ finds and settles everything there is in wyrmspine 2487ms
+     ✓ finds and settles everything there is in riven 3584ms
+     ✓ is told by whoever knew the name on a stone, once 843ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1143ms
 
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  16:16:25
+   Duration  134.58s (tests 97%, transform 3%, import 1%)
 
-  1) tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
-
-    Error: expect(received).toBeLessThan(expected)
-
-    Expected: < 0.05
-    Received:   0.11002646100149178
-
-      160 |       const net = await read(page, (d) => d.net);
-      161 |       console.log(`    freeze ${ms} ms: recon max ${(net.reconError.max * 100).toFixed(2)} cm, corrections ${net.corrections}`);
-    > 162 |       expect(net.reconError.max).toBeLessThan(0.05);
-          |                                  ^
-      163 |     });
-      164 |   }
-      165 |
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:162:34
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat2/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat2/error-context.md
-
-  2) tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
-
-    Error: expect(received).toBeLessThan(expected)
-
-    Expected: < 0.05
-    Received:   0.1100303940097887
-
-      160 |       const net = await read(page, (d) => d.net);
-      161 |       console.log(`    freeze ${ms} ms: recon max ${(net.reconError.max * 100).toFixed(2)} cm, corrections ${net.corrections}`);
-    > 162 |       expect(net.reconError.max).toBeLessThan(0.05);
-          |                                  ^
-      163 |     });
-      164 |   }
-      165 |
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:162:34
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat4/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat4/error-context.md
-
-  3) tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
-
-    Error: expect(received).toBeLessThan(expected)
-
-    Expected: < 0.05
-    Received:   0.11000512948610758
-
-      160 |       const net = await read(page, (d) => d.net);
-      161 |       console.log(`    freeze ${ms} ms: recon max ${(net.reconError.max * 100).toFixed(2)} cm, corrections ${net.corrections}`);
-    > 162 |       expect(net.reconError.max).toBeLessThan(0.05);
-          |                                  ^
-      163 |     });
-      164 |   }
-      165 |
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:162:34
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat11/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat11/error-context.md
-
-  3 failed
-    tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
-    tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
-    tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
-  25 passed (4.0m)
