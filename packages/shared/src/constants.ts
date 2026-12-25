@@ -54,3 +54,14 @@ export const MAX_LEVEL = 50;
 /** Interest radius: entities beyond this are not sent. Leave > enter so edges do not flicker. */
 export const AOI_ENTER = 62;
 export const AOI_LEAVE = 70;
+/**
+ * Beyond that one is still told where somebody is and what he looks like, now and then, and nothing one could act on: so that
+ * nobody appears in the middle of a meadow. A person of this distance is ten pixels high. Things that lie about are seen less far, whoever is as big as a house further.
+ */
+export const AFAR_M = 150, AFAR_SMALL_M = 105, AFAR_BIG_M = 230;
+/** This much further out they are let go of again. */
+export const AFAR_SLACK_M = 10;
+/** Whoever has to come from somewhere, or to go, without anybody seeing it, does it further off than this from everybody. */
+export const OUT_OF_SIGHT_M = AFAR_M + AFAR_SLACK_M + 2;
+/** Ticks between two words about somebody that far away; from `AFAR_RARE_M` on it is every second one of those. */
+export const AFAR_EVERY_TICKS = 4, AFAR_RARE_M = 105;

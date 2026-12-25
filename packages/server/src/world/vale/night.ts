@@ -1,4 +1,4 @@
-import { VALE_HAS_NIGHT, dayShare, nightAt } from '@frontier/shared';
+import { OUT_OF_SIGHT_M, VALE_HAS_NIGHT, dayShare, nightAt } from '@frontier/shared';
 import { removeEntity, type Zone } from '../../sim/zone.ts';
 
 /** The hour in Briarvale, off the clock on the wall like everybody's sky (shared/day.ts). `now` can be replaced: tests have no time to wait for the evening. */
@@ -6,7 +6,7 @@ export const wallClock = { now: (): number => Date.now(), hasNight: VALE_HAS_NIG
 export const isDark = (): boolean => wallClock.hasNight && nightAt(dayShare(wallClock.now())) > 0.5;
 
 /** Far enough off that nobody sees them go. Whoever stands closer sees them sink into the ground first. */
-const UNSEEN_M = 60, SINKS_MS = 1600;
+const UNSEEN_M = OUT_OF_SIGHT_M, SINKS_MS = 1600;
 const going = new WeakMap<object, number>();
 
 /**

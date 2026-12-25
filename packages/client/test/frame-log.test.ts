@@ -14,7 +14,7 @@ describe('what is remembered of a minute of pictures', () => {
     const r = m.take()!;
     expect(r.frames).toBe(401); expect(r.median).toBe(16); expect(r.worst).toBe(60); expect(r.longest).toBe(120);
     expect(r.hitchIn).toBe('env'); expect(r.hitchPart).toBe(90);
-    expect(r.own.sim).toBeCloseTo(1, 1); expect(r.own.actors).toBe(0); expect(r.gpu).toBeNull();
+    expect(r.own.sim).toBeCloseTo(1, 1); expect(r.own.actors).toBe(0); expect(r.peak).toEqual({ sim: 1, actors: 0, env: 90, modules: 0, render: 2 }); expect(r.gpu).toBeNull();
     // Everything is said once.
     expect(m.take()).toBeNull();
   });

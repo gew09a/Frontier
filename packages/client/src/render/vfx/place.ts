@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AnchorName, ClientEntity, GameContext } from '../../contracts.ts';
 import type { PlayAt, Stage } from './core/stage.ts';
+import type { Matter } from './matter.ts';
 
 /** Fallback anchor heights as a share of body height, for entities whose model is not built yet. */
 const HEIGHTS: Readonly<Record<AnchorName, number>> = { head: 0.92, chest: 0.64, handR: 0.55, handL: 0.55, muzzle: 0.7, feet: 0 };
@@ -24,7 +25,7 @@ export interface Place {
   radius(e: ClientEntity): number;
 }
 
-export function createPlace(ctx: GameContext, stage: () => Stage): Place {
+export function createPlace(ctx: GameContext, stage: () => Stage, matter: Pick<Matter, 'of' | 'between'> | null = null): Place {
   const a = new THREE.Vector3(), b = new THREE.Vector3();
   const entity = (id: number | null): ClientEntity | null => (id === null ? null : ctx.state.entities.get(id) ?? null);
   const height = (e: ClientEntity): number => e.view?.height ?? 1.8;
@@ -55,6 +56,7 @@ export function createPlace(ctx: GameContext, stage: () => Stage): Place {
       const e = entity(id);
       if (!e || !anchor(id, name, a)) return null;
       const p = fill(e, stage().aim(a.x, a.y, a.z));
+      if (matter) p.matter = matter.of(id);
       if (toward !== null && toward !== id && anchor(toward, 'chest', b)) point(p, a.x, a.y, a.z, b.x, b.y, b.z, e.yaw);
       else { p.dx = Math.sin(e.yaw); p.dz = Math.cos(e.yaw); p.yaw = e.yaw; }
       return p;
@@ -63,6 +65,7 @@ export function createPlace(ctx: GameContext, stage: () => Stage): Place {
       const e = entity(dst);
       if (!e || !anchor(dst, 'chest', b)) return null;
       const p = fill(e, stage().aim(b.x, b.y, b.z));
+      if (matter) p.matter = matter.between(src, dst);
       if (src !== dst && anchor(src, 'chest', a)) point(p, a.x, a.y, a.z, b.x, b.y, b.z, e.yaw + Math.PI);
       // On the surface that faces the blow, not in the middle of the body.
       const out = p.radius * 0.95 + 0.08;
@@ -74,6 +77,7 @@ export function createPlace(ctx: GameContext, stage: () => Stage): Place {
       const e = entity(id);
       if (!e) return null;
       const p = fill(e, stage().aim(e.x, ctx.groundHeight(e.x, e.z), e.z));
+      if (matter) p.matter = matter.of(id);
       p.dx = Math.sin(e.yaw); p.dz = Math.cos(e.yaw); p.yaw = e.yaw;
       return p;
     },

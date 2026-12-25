@@ -45,7 +45,7 @@ describe('life on the continent', () => {
     const p = guest(zone);
     teleportPlayer(zone, p, WILD.x, WILD.z); step(60);
     const there = near(zone, WILD.x, WILD.z, 90).map((e) => `${e.def.id} ${e.level} ${e.home.x.toFixed(2)} ${e.home.z.toFixed(2)}`).sort(), cells = zone.life!.cells.size;
-    expect(there.length).toBeGreaterThan(5); expect(cells).toBeGreaterThan(8); expect(cells).toBeLessThan(26);
+    expect(there.length).toBeGreaterThan(5); expect(cells).toBeGreaterThan(8); expect(cells).toBeLessThan(50);
     // Within sight nothing is missing that the land has to offer.
     const cx = Math.floor(WILD.x / CELL_M), cz = Math.floor(WILD.z / CELL_M);
     for (const s of wildSpawns(cx, cz)) expect(near(zone, s.x, s.z, 12).length, `${s.enemy} at ${s.x}, ${s.z}`).toBeGreaterThan(0);

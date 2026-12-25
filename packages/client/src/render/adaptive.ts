@@ -15,6 +15,8 @@ export interface Adaptive {
   readonly shadows: boolean;
   /** Gathered shade, bleeding light and grading (finish.ts). The first thing to go when a smaller picture alone is not enough. */
   readonly finish: boolean;
+  /** The card itself has proved too slow, or there is none: only then the land is drawn in its shortest ranges. Shadows given up for the processor's sake are no reason for that. */
+  readonly slow: boolean;
   /** The card is far from its limit: everything at the greatest detail, and as far as one can see. */
   readonly rich: boolean;
   /** One frame of `ms`. Returns true when anything has changed. */
@@ -57,7 +59,7 @@ export function createAdaptive(hopeless = false, known: { rich?: boolean } = {})
   /** Something is given up: if it had just been given back, the next try waits longer. */
   const lose = (): void => { if (regained) { regain = Math.min(regain * 4, 1200); regained = false; } };
   const card = (): number => (answers.length < GPU_ANSWERS ? Infinity : [...answers].sort((a, b) => a - b)[answers.length >> 1]!);
-  let scale = hopeless ? MIN_SCALE : 1, shadows = !hopeless, finish = !hopeless;
+  let scale = hopeless ? MIN_SCALE : 1, shadows = !hopeless, finish = !hopeless, slow = hopeless;
   let thin = hopeless ? BLADES.length - 1 : 0, sum = 0, frames = 0, skip = 0, hitches = 0, fast = 0;
   /** Frame time with all of the grass, while it is being thinned; whether that was any use; and how long a machine has to be fast before it gets some back: longer each time it could not keep it up. */
   let lush = 0, mows = true, wait = FAST_WINDOWS, regrown = false;
@@ -73,7 +75,8 @@ export function createAdaptive(hopeless = false, known: { rich?: boolean } = {})
     get scale() { return scale; },
     get shadows() { return shadows; },
     get finish() { return finish; },
-    get rich() { return rich && shadows && finish && scale === 1; },
+    get slow() { return slow; },
+    get rich() { return rich && !slow && finish && scale === 1; },
     gpu(ms) { if (!(ms > 0) || ms > 1000) return; answers.push(ms); if (answers.length > 15) answers.shift(); },
     excuse(ms) { excused = Math.max(excused, ms); sum = 0; frames = 0; },
     frame(ms) {
@@ -97,7 +100,7 @@ export function createAdaptive(hopeless = false, known: { rich?: boolean } = {})
       stuck = 0;
       idle = load < RICH_MS && fps > FAST_FPS ? idle + 1 : 0; busy = load !== Infinity && load > POOR_MS ? busy + 1 : 0;
       if (rich && busy >= 2) { rich = false; return changed(); }
-      if (!rich && !hopeless && idle >= RICH_WINDOWS && scale === 1 && thin === 0 && finish && shadows) { rich = true; return changed(); }
+      if (!rich && !hopeless && idle >= RICH_WINDOWS && scale === 1 && thin === 0 && finish && !slow) { rich = true; return changed(); }
       if (fps < SLOW_FPS && mows && thin < BLADES.length - 1) {
         if (regrown) { wait = Math.min(wait * 3, 200); regrown = false; }
         if (thin === 0 || lush === 0) lush = mean;
@@ -120,7 +123,7 @@ export function createAdaptive(hopeless = false, known: { rich?: boolean } = {})
         return changed();
       }
       if (fps < HOPELESS_FPS && shadows) {
-        shadows = false; lose();
+        shadows = false; slow = true; lose();
         // A new balance between processor and card: a smaller picture may be worth another try.
         helps = true; before = 0;
         return changed();
@@ -130,9 +133,9 @@ export function createAdaptive(hopeless = false, known: { rich?: boolean } = {})
       // The picture is whole again and there is still room: the grass comes back, one step at a time.
       if (fast >= wait && scale === 1 && thin > 0) { thin--; lush = 0; regrown = true; return changed(); }
       // And so does what was given up while something else held the machine up. First the finish, which costs no new shaders.
-      if (!hopeless && fast >= regain && scale === 1 && thin === 0 && !(finish && shadows)) { regained = true; if (!finish) finish = true; else shadows = true; return changed(); }
+      if (!hopeless && fast >= regain && scale === 1 && thin === 0 && !(finish && shadows)) { regained = true; if (!finish) finish = true; else { shadows = true; slow = false; } return changed(); }
       return false;
     },
-    reset() { thin = hopeless ? BLADES.length - 1 : 0; lush = 0; mows = true; wait = FAST_WINDOWS; regrown = false; scale = hopeless ? MIN_SCALE : 1; before = 0; helps = true; finish = !hopeless; shadows = !hopeless; regain = REGAIN_WINDOWS; stuck = 0; changed(); },
+    reset() { thin = hopeless ? BLADES.length - 1 : 0; lush = 0; mows = true; wait = FAST_WINDOWS; regrown = false; scale = hopeless ? MIN_SCALE : 1; before = 0; helps = true; finish = !hopeless; shadows = !hopeless; slow = hopeless; regain = REGAIN_WINDOWS; stuck = 0; changed(); },
   };
 }

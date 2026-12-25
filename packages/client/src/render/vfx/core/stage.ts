@@ -91,8 +91,12 @@ export interface StageDeps {
 }
 
 interface Track { layer: Layer | null; age: number; at: PlayAt; slot: number; seed: number; rot: number }
-const newAt = (): PlayAt => ({ bloom: 1, x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 1, yaw: 0, flip: 1, reach: 1, scale: 1, amount: 1, height: 1.8, radius: 0.5, frame: 0, dust: RAMP_ID.haze });
+const newAt = (): PlayAt => ({ bloom: 1, matter: 1, x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 1, yaw: 0, flip: 1, reach: 1, scale: 1, amount: 1, height: 1.8, radius: 0.5, frame: 0, dust: RAMP_ID.haze });
 const TRACKS = 150, WAITING = 110;
+/** Of every pool this much is for strangers; the rest waits for what is mine. */
+const THEIRS = 0.65;
+/** What is left out first of an effect that matters this little: marks on the ground, a shaking camera, everything that comes after the first moment. */
+const DECAL_FROM = 0.3, SHAKE_FROM = 0.5, AFTER_FROM = 0.22, BURST_FROM = 0.1;
 
 export function createStage(d: StageDeps): Stage {
   const object = new THREE.Group();
@@ -106,21 +110,23 @@ export function createStage(d: StageDeps): Stage {
   const at = newAt();
   const stats = { drawCalls: 0, triangles: 0, particles: 0 };
 
-  const slotIn = (list: Track[]): Track | null => { for (const t of list) if (!t.layer) return t; return null; };
+  const slotIn = (list: Track[], matter: number): Track | null => { const n = matter < 1 ? list.length * THEIRS : list.length; for (let i = 0; i < n; i++) if (!list[i]!.layer) return list[i]!; return null; };
+  const leftOut = (l: Layer, m: number): boolean => m < (l.k === 'decal' ? DECAL_FROM : l.k === 'shake' ? SHAKE_FROM : l.at ? AFTER_FROM : l.k === 'burst' ? BURST_FROM : 0);
 
   const start = (layer: Layer, a: PlayAt): void => {
     if (layer.k === 'shake') { d.shake(layer.amount * a.scale, a.x, a.z); return; }
     if (layer.k === 'burst') {
-      const frame = a.frame;
+      const { frame, amount } = a;
+      a.amount *= 0.3 + 0.7 * a.matter;
       if (!layer.follow && frame > 0) {
         // Left behind in the world: take the frame's position now.
         a.x = frames.data[frame * 3]!; a.y = frames.data[frame * 3 + 1]!; a.z = frames.data[frame * 3 + 2]!; a.frame = 0;
       }
       particles.burst(layer, a, d.rng);
-      a.frame = frame;
+      a.frame = frame; a.amount = amount;
       return;
     }
-    const t = slotIn(live);
+    const t = slotIn(live, a.matter);
     if (!t) return;
     if (layer.k === 'decal') {
       t.slot = decals.claim();
@@ -168,36 +174,37 @@ export function createStage(d: StageDeps): Stage {
       return;
     }
     if (l.k !== 'glyph' && l.k !== 'line') return;
-    const m = ease(l.ease, p), hold = l.hold ?? 0.35, erode = clamp01((p - hold) / (1 - hold));
+    const m = ease(l.ease, p), hold = l.hold ?? 0.35, erode = clamp01((p - hold) / (1 - hold)), quiet = 0.55 + 0.45 * a.matter;
     let x = a.x, y = a.y, z = a.z;
     if (l.follow && a.frame > 0) { x = frames.data[a.frame * 3]!; y = frames.data[a.frame * 3 + 1]!; z = frames.data[a.frame * 3 + 2]!; }
     y += (l.y ?? 0) * k;
     if (l.k === 'line') {
       const len = lerp(l.len[0], l.len[1], m) * (l.toTarget ? a.reach : k), w = lerp(l.width[0], l.width[1], m) * k;
-      if (l.axis === 'up') glyphs.line(Glyph[l.glyph], x, y, z, 0, len, 0, w, RAMP_ID[l.ramp], shade(l, p), erode, l.alpha ?? 1, l.add ?? 0.4, t.seed);
-      else if (l.axis === 'to') glyphs.line(Glyph[l.glyph], x, y, z, a.dx * len, a.dy * len, a.dz * len, w, RAMP_ID[l.ramp], shade(l, p), erode, l.alpha ?? 1, l.add ?? 0.3, t.seed);
+      if (l.axis === 'up') glyphs.line(Glyph[l.glyph], x, y, z, 0, len, 0, w, RAMP_ID[l.ramp], shade(l, p), erode, (l.alpha ?? 1) * quiet, l.add ?? 0.4, t.seed);
+      else if (l.axis === 'to') glyphs.line(Glyph[l.glyph], x, y, z, a.dx * len, a.dy * len, a.dz * len, w, RAMP_ID[l.ramp], shade(l, p), erode, (l.alpha ?? 1) * quiet, l.add ?? 0.3, t.seed);
       else {
         // Other streaks end at the origin (the head), so they point at what they did.
         const s = l.axis === 'along' ? 1 : -1;
-        glyphs.line(Glyph[l.glyph], x - a.dx * len * s, y - a.dy * len * s, z - a.dz * len * s, a.dx * len * s, a.dy * len * s, a.dz * len * s, w, RAMP_ID[l.ramp], shade(l, p), erode, l.alpha ?? 1, l.add ?? 0.3, t.seed);
+        glyphs.line(Glyph[l.glyph], x - a.dx * len * s, y - a.dy * len * s, z - a.dz * len * s, a.dx * len * s, a.dy * len * s, a.dz * len * s, w, RAMP_ID[l.ramp], shade(l, p), erode, (l.alpha ?? 1) * quiet, l.add ?? 0.3, t.seed);
       }
       return;
     }
     const calm = l.flash && d.calm() ? 0.6 : 1;
     const s = lerp(l.size[0], l.size[1], m) * k * calm * a.bloom;
-    glyphs.put(Glyph[l.glyph], x, y, z, s, s * (l.aspect ?? 1), (l.rot ?? (l.glyph === 'glint' ? 0 : t.rot)) + (l.spin ?? 0) * t.age, RAMP_ID[l.ramp], shade(l, p), erode, (l.alpha ?? 1) * calm * calm, l.add ?? 0.25, t.seed);
+    glyphs.put(Glyph[l.glyph], x, y, z, s, s * (l.aspect ?? 1), (l.rot ?? (l.glyph === 'glint' ? 0 : t.rot)) + (l.spin ?? 0) * t.age, RAMP_ID[l.ramp], shade(l, p), erode, (l.alpha ?? 1) * calm * calm * quiet, l.add ?? 0.25, t.seed);
   };
 
   return {
     object, solids, arcs, glyphs, decals, particles, frames, at, stats,
     aim(x, y, z) {
-      at.x = x; at.y = y; at.z = z; at.dx = 0; at.dy = 0; at.dz = 1; at.yaw = 0; at.flip = 1; at.reach = 1; at.scale = 1; at.bloom = 1; at.amount = 1; at.height = 1.8; at.radius = 0.5; at.frame = 0; at.dust = RAMP_ID[d.dust(x, z)];
+      at.x = x; at.y = y; at.z = z; at.dx = 0; at.dy = 0; at.dz = 1; at.yaw = 0; at.flip = 1; at.reach = 1; at.scale = 1; at.bloom = 1; at.matter = 1; at.amount = 1; at.height = 1.8; at.radius = 0.5; at.frame = 0; at.dust = RAMP_ID[d.dust(x, z)];
       return at;
     },
     play(seq, a) {
       for (const l of seq) {
+        if (a.matter < 1 && leftOut(l, a.matter)) continue;
         if (!l.at) { start(l, a); continue; }
-        const t = slotIn(waiting);
+        const t = slotIn(waiting, a.matter);
         if (!t) continue;
         t.layer = l; t.age = -l.at / 1000;
         Object.assign(t.at, a);

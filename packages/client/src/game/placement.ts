@@ -1,7 +1,7 @@
 import { DIVING, FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING, SWIM_DEPTH, isSteed, type ZoneDef } from '@frontier/shared';
 import type { InterpolatedPose } from '../net/Interpolation.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
-import type { GameEntity, GameState } from './State.ts';
+import { lagOf, type GameEntity, type GameState } from './State.ts';
 
 const SPEED_SMOOTH_S = 0.045;
 const pose: InterpolatedPose = { x: 0, z: 0, h: 0, alt: NaN, yaw: 0, vx: 0, vz: 0, vh: 0 };
@@ -18,13 +18,24 @@ function placeSelf(e: GameEntity, local: LocalPlayer): void {
   const { mount } = e.meta; e.mount = e.mode === FLYING ? (typeof mount === 'string' && !isSteed(mount) ? mount : FLYING_MOUNT) : typeof mount === 'string' && isSteed(mount) ? mount : null;
 }
 
+/** Somebody who comes nearer is caught up with, and somebody who goes further away falls behind, at a pace nobody sees: he walks a seventh faster or slower for a second. */
+const LAG_RATE = 0.15;
+function settleLag(e: GameEntity, dt: number): void {
+  const want = e.isAfar ? lagOf(e.beat) : 0;
+  if (e.lag !== want) e.lag += Math.max(-dt * 1000 * LAG_RATE, Math.min(dt * 1000 * LAG_RATE, want - e.lag));
+}
+
 /** So far below where a swimmer floats somebody has gone under. */
 const UNDER_M = 0.12;
 function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: number, zone: ZoneDef): void {
-  e.track.sample(renderTime, latestSnap, pose);
+  settleLag(e, dt);
+  e.track.sample(renderTime - e.lag, latestSnap, pose);
+  const free = pose.alt === pose.alt, water = free && zone.under ? zone.under.water(pose.x, pose.z) : null, down = water !== null && pose.alt < water.level - SWIM_DEPTH - UNDER_M;
+  // Most of those far away stand still, and the ground under them is where it was.
+  const below = e.isAfar && !free && pose.h === 0 && e.grounded && e.placed && pose.x === e.x && pose.z === e.z ? e.y : (down ? zone.under! : zone).height(pose.x, pose.z);
+  e.placed = true;
   e.x = pose.x; e.z = pose.z; e.yaw = pose.yaw;
   // What flies or swims is not carried by the ground, and must not be drawn bobbing over every hollow in it.
-  const free = pose.alt === pose.alt, water = free && zone.under ? zone.under.water(pose.x, pose.z) : null, down = water !== null && pose.alt < water.level - SWIM_DEPTH - UNDER_M, below = (down ? zone.under! : zone).height(pose.x, pose.z);
   e.y = free ? Math.max(pose.alt, below) : below + pose.h;
   e.mount = typeof e.meta.mount === 'string' ? e.meta.mount : null;
   e.mode = !free ? ON_FOOT : e.mount && !isSteed(e.mount) ? FLYING : down ? DIVING : SWIMMING;
@@ -34,6 +45,7 @@ function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: 
   e.vx += (pose.vx - e.vx) * k;
   e.vz += (pose.vz - e.vz) * k;
   e.speed = Math.hypot(e.vx, e.vz);
+  if (e.speed < 0.01) e.speed = e.vx = e.vz = 0;
 }
 
 /** Put every entity where the player should see it this frame: me predicted, the others interpolated. */
@@ -43,4 +55,5 @@ export function placeEntities(state: GameState, local: LocalPlayer, dt: number, 
   for (const e of state.entities.values()) {
     if (e.isSelf) placeSelf(e, local); else placeRemote(e, dt, renderTime, latestSnap, zone);
   }
+  for (const e of state.afar.values()) placeRemote(e, dt, renderTime, state.afarAt, zone);
 }

@@ -21,6 +21,8 @@ export interface FrameReport {
   hitchIn: FramePart | 'outside'; hitchPart: number;
   /** Mean milliseconds of our own work in a picture, part by part. */
   own: Record<FramePart, number>;
+  /** The longest each of them took in any one picture. */
+  peak: Record<FramePart, number>;
   /** What the graphics card needed for a picture: the middle and the slowest one measured. Null where the browser does not say. */
   gpu: { median: number; longest: number } | null;
   triangles: number; calls: number;

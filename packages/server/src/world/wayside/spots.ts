@@ -1,4 +1,4 @@
-import { AOI_ENTER, AREAS, ENEMIES, VALE_ROADS, contRoads, lakeAt, regionAt, regionOf, PLACES, placeAt, planOf, valeRoadDistance, valeSlope, contSlope, type WaysideDef, type WaysideLand } from '@frontier/shared';
+import { AOI_ENTER, AREAS, ENEMIES, OUT_OF_SIGHT_M, VALE_ROADS, contRoads, lakeAt, regionAt, regionOf, PLACES, placeAt, planOf, lineOfSightBlocked, valeRoadDistance, valeSlope, contSlope, type WaysideDef, type WaysideLand } from '@frontier/shared';
 import { isClear } from '../../sim/ai/steering.ts';
 import { isAloft, type Entity, type PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
@@ -9,8 +9,8 @@ import { MEETINGS } from '../vale/pieces/meetings.ts';
 export interface Way { points: readonly { x: number; z: number }[]; /** Where on it. */ i: number; /** Which way they go. */ dir: 1 | -1; /** Half as wide as the road is. */ half: number; /** So many metres beside the middle of it, to the left of whoever goes the way the points do; the road itself is for travellers. */ aside: number; /** Can one stand there? */ open(x: number, z: number): boolean }
 export interface Spot extends Way { x: number; z: number; yaw: number; land: WaysideLand; level: number }
 
-/** Further than anybody is shown (AOI_ENTER), so that nobody comes out of thin air: they are there when he gets there. */
-const NEAR_M = AOI_ENTER + 4, FAR_M = 104, /** Between any two of them. */ APART_M = 150, /** From gates and safe ground. */ GATE_M = 26, /** From anybody one talks to. */ PERSON_M = 34, /** From whoever lives there anyway. */ CAMP_M = 17;
+/** Further off than one has to do with anybody, and best where nobody can see them come out of thin air: they are there when he gets there. */
+const NEAR_M = AOI_ENTER + 4, FAR_M = OUT_OF_SIGHT_M + 24, /** If it cannot be helped, from here on: a speck that was not there before. */ SPECK_M = 105, /** Between any two of them. */ APART_M = 150, /** From gates and safe ground. */ GATE_M = 26, /** From anybody one talks to. */ PERSON_M = 34, /** From whoever lives there anyway. */ CAMP_M = 17;
 const CELL = 64, key = (x: number, z: number): number => (Math.floor(x / CELL) + 4096) * 8192 + Math.floor(z / CELL) + 4096;
 type Road = readonly { x: number; z: number }[];
 /** So far from the edge of a road things happen, the first of these where there is room; and those who walk along it. A hedge or a ditch beside it, and it is the other side, or behind the hedge. */
@@ -86,6 +86,8 @@ export function openWay(zone: Zone, ax: number, az: number, bx: number, bz: numb
   return true;
 }
 
+/** Behind a house, a hill, or the edge of sight. */
+const unseen = (zone: Zone, x: number, z: number): boolean => [...zone.players.values()].every((p) => Math.hypot(p.move.x - x, p.move.z - z) > OUT_OF_SIGHT_M || lineOfSightBlocked(zone.collision, p.move.x, p.move.z, x, z));
 /** Ahead of him on a road, where he will come by and has not looked yet; null: not now. */
 export function spotFor(zone: Zone, p: PlayerEntity, others: readonly { x: number; z: number }[]): Spot | null {
   const roads = roadsOf(zone), near: (Step & { d: number })[] = [], { x: px, z: pz } = p.move, l = Math.hypot(p.move.vx, p.move.vz) || 1, vx = p.move.vx / l, vz = p.move.vz / l;
@@ -93,9 +95,9 @@ export function spotFor(zone: Zone, p: PlayerEntity, others: readonly { x: numbe
     const o = q.road[q.i]!, dx = o.x - px, dz = o.z - pz, d = Math.hypot(dx, dz);
     if (d > NEAR_M && d < FAR_M && (dx * vx + dz * vz) / d > 0.35) near.push({ ...q, d });
   }
-  for (let n = 0; n < 6 && near.length > 0; n++) {
+  for (let n = 0; n < 8 && near.length > 0; n++) {
     const q = near[Math.floor(zone.rng() * near.length)]!, s = spotOn(zone, q.road, q.i, zone.rng() < 0.5 ? 1 : -1, q.half, zone.rng() < 0.5 ? 1 : -1);
-    if (s && fits(zone, s.x, s.z, others)) return s;
+    if (s && fits(zone, s.x, s.z, others) && (unseen(zone, s.x, s.z) || (n > 4 && nearest(zone, s.x, s.z) > SPECK_M))) return s;
   }
   return null;
 }

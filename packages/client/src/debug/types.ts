@@ -1,4 +1,4 @@
-import type { CivicAct, DevCommand, WireDungeon, EntityKind, EntityState, InventoryState, NodeId, SceneId, WireCast, WireModifier, WireNode, Known, WireQuest, WireTale, WireSiege, ZoneId } from '@frontier/shared';
+import type { CivicAct, DevCommand, FrameReport, WireDungeon, EntityKind, EntityState, InventoryState, NodeId, SceneId, WireCast, WireModifier, WireNode, Known, WireQuest, WireTale, WireSiege, ZoneId } from '@frontier/shared';
 import type { ClientEvent, PredictedCast, TownsView, WarView } from '../contracts.ts';
 
 // Types only, so the end-to-end tests can use them without pulling in the client.
@@ -28,6 +28,9 @@ export interface DebugNet {
 
 /** Milliseconds of main-thread work per frame, smoothed. `render` includes waiting for a software GPU. */
 export interface DebugCpu { sim: number; actors: number; env: number; modules: number; render: number }
+
+/** Somebody's body in the picture: how far off, how much of it has been woven in, and how many pixels of the window it is high. */
+export interface DebugBody { id: number; kind: EntityKind; def: string; distance: number; afar: boolean; there: number; pixels: number; onScreen: boolean; dead: boolean }
 
 /** What `window.__GAME_DEBUG__` offers. Reads are live getters; actions go through the normal intents. */
 export interface GameDebug {
@@ -74,9 +77,15 @@ export interface GameDebug {
   /** Where on screen the top of an entity's head is, also beyond the edges (0..1 is inside); null behind the camera. */
   headOnScreen(id: number): { x: number; y: number } | null;
   readonly camera: { yaw: number; pitch: number; distance: number; blocked: number };
+  /** Everybody the client knows of, also those too far away to be among `entities`. `there` is 0 as long as nothing is drawn of them. */
+  readonly bodies: DebugBody[];
+  /** How the pictures went since this was last asked (or since the last report, see debug/frameLog.ts). */
+  frames(): Pick<FrameReport, 'seconds' | 'frames' | 'median' | 'worst' | 'longest' | 'hitchIn' | 'hitchPart' | 'own' | 'peak' | 'gpu'> | null;
   readonly fps: number;
   readonly frameMs: number;
   readonly cpu: DebugCpu;
+  /** How many built things stand within r metres of the player and are drawn. Only in the big land; elsewhere 0. */
+  stands(r: number): number;
   readonly drawCalls: number;
   readonly triangles: number;
   readonly pixelRatio: number;

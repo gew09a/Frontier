@@ -142,7 +142,9 @@ export function createLookout(): EnvironmentView & { readonly height: H } {
   const owned: { dispose(): void }[] = [], own = <T extends { dispose(): void }>(o: T): T => { owned.push(o); return o; }, still = (o: THREE.Object3D): void => { o.matrixAutoUpdate = false; o.updateMatrix(); object.add(o); };
   const earth = own(groundMaterial()), ground = (cell: number, grow: number, maxCell: number): THREE.Mesh => { const m = new THREE.Mesh(own(buildTerrain({ bounds: { minX: -16, maxX: 16, minZ: -20, maxZ: 12 }, height: lookoutHeight, tone, bare: () => 0, cell, grow, extent: 900, maxCell })), earth); m.receiveShadow = true; still(m); return m; };
   const land = ground(0.9, 1.09, 17), a = createMeshBuilder(false), b = createMeshBuilder(false); near(a); valley(b, false);
-  const knoll = new THREE.Mesh(own(a.build(false)), toonStructureMaterial()), below = new THREE.Mesh(own(b.build(false)), toonStructureMaterial()); knoll.castShadow = knoll.receiveShadow = true; still(knoll); still(below);
+  /** Nobody ever stands behind what lies down there: it need not open up for him, and that is asked at every corner and pixel. */
+  const distant = own(createWorldMaterial({ key: 'valley', grounded: true, fogBase: 0.3 }));
+  const knoll = new THREE.Mesh(own(a.build(false)), toonStructureMaterial()), below = new THREE.Mesh(own(b.build(false)), distant); knoll.castShadow = knoll.receiveShadow = true; still(knoll); still(below);
   const grown: [THREE.InstancedMesh, number][] = [], leaves = own(leafMaterial()), patches = (x: number, z: number, m: number, from: number): number => smoothstep(from, from + 0.12, noise2(x * m + 31, z * m - 12));
   for (const mesh of [
     sown(sward(3, 7, 0.32, 0.015, 0.25, 0.5, 3), leaves, 10500, 19, [0.75, 1.4], 1, '#527332', '#a3ad54', 1.3), sown(sward(11, 7, 0.41, 0.026, 0.38, 0.55, 5), leaves, 6500, 70, [0.95, 1.9], 2, '#4a682e', '#94a24c', 1.3, (_x, _z, r) => smoothstep(9, 17, r)),
@@ -173,7 +175,7 @@ export function createLookout(): EnvironmentView & { readonly height: H } {
     },
     // The tufts stand in no order, so fewer of them are thinner everywhere.
     setDetail(level) {
-      if (level === 0 && !plain) { const m = createMeshBuilder(false); valley(m, true); const far = new THREE.Mesh(own(m.build(false)), toonStructureMaterial()); still(far); plain = [ground(2, 1.2, 30), far]; }
+      if (level === 0 && !plain) { const m = createMeshBuilder(false); valley(m, true); const far = new THREE.Mesh(own(m.build(false)), distant); still(far); plain = [ground(2, 1.2, 30), far]; }
       for (const m of [land, below]) m.visible = level > 0; for (const m of plain ?? []) m.visible = level === 0;
       for (const [i, [mesh, all]] of grown.entries()) mesh.count = Math.round(all * (level === 0 ? (i === 1 ? 0.08 : 0.15) : [0, 0.6, 1, 1][level]!));
     },
