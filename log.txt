@@ -18,8 +18,10 @@
 
 Running 1 test using 1 worker
 
-(node:3335) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (48.3s)
+crowd: 25 players, 31 enemies, 40 fighting, 362 hits in 8 s; js 6.5 ms (sim 1.6, actors 2.0, env 0.5, ui+fx 2.3), render 2.9 ms, 142 draws, 662k tris, 25 kB/s
+crowd: 0.9 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+  ✓  1 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (1.2m)
 
-  1 passed (1.5m)
+  1 passed (1.8m)
