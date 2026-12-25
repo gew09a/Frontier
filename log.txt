@@ -1,16 +1,24 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 12368ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5097ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1428ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 490ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 5079ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 5 begun, 4 caught, 1 got away
+
+ ✓ packages/server/test/pastimes.test.ts (14 tests) 12599ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 5968ms
+     ✓ wolves hunt, and now and then they really catch something 487ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 524ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2194ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 365ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 789ms
 
  Test Files  1 passed (1)
-      Tests  11 passed (11)
+      Tests  14 passed (14)
    Start at  03:57:38
-   Duration  20.11s (tests 62%, import 20%, transform 18%)
+   Duration  20.21s (tests 63%, transform 19%, import 18%)
 
