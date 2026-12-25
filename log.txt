@@ -1,90 +1,30 @@
-71:08  something in the way at -1901.8, 2107.7 towards -1901.6, 2106.2
-71:35  L14          -> to Nan Withy with Read Them Their Names (187 m)
-72:23  L14  done    Read Them Their Names
-72:25  L14          -> Ask the Corn Lady: Cure-all, from the south (136 m)
-72:53  L14  foe     Bull Bittern
-73:04  L14  place   The Drowned Oak
-74:20  L14          -> Other People's Pennies: The Almoner laid down (483 m)
-74:46  L14  place   The Osiers
-track -3248,1452 -3216,1449 -3183,1444 -3167,1440 -3167,1440 -3161,1440 -3159,1440 -3139,1440 -3139,1440 -3147,1440 -3169,1440 -3176,1440 -3183,1440 -3190,1441 -3196,1441 -3203,1441 -3209,1442 -3216,1
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-warrior: level 14 after 75 min, 1 deaths, 134 kills, 14 quests, 21395 coins, 26 rides, off again for a fight 14 times; xp discovery 8010, kill 13843, objective 5682, quest 16560
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:43  13 at 28:12  14 at 59:30
-more than 3 min without news: 19:58-25:05 after Galerider Lodestone (rare trinket 13); 33:38-38:46 after Pennyfield; 59:30-63:16 after level 14
-time: walk 57%, fight 17%, read 10%, rest 2%, work 8%, idle 6%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.7%, rewards 2.3%, buttons 1.8%, clothes 0.3%, less
-min  walk fight read rest work  alone  where | new
-  0    24   18    0    0   18     2  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    11    0   13    0   34     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12; done Nineteen Kitchens; gear Redhand
-  2    56    0    2    0    0     1  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen; person Perkin
-  3    19    0   27    0   14     0  The Long Hedges, Wethercross | person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; event At Large; person Tam Fletcher; person D
-  4     0    0    0    0   60     0  Wethercross | 
-  5     0    0    0    0   60     0  Wethercross | 
-  6     8    0   21    0   25     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); skill Split Plate 1; skill Shield Bash 3; quest Four Dozen Candles
-  7    27    0   29    0    0     6  Wethercross | quest It Fits; quest Once a Month, on Foot; person Abel Crouch; quest Digging the Wrong Way
-  8    50    4    0    0    3    24  Wethercross | foe Down Wolf; foe Tor Ram; foe Downs Ghoul
-  9    42    0   10    0    0     0  Gallows Rise | foe Osier Bogling; place Gallows Rise; person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden
- 10    19    0   17    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good); done Digging the Wrong Way; gear Ringed Warbelt of the
- 11    13   21    5   16    4     0  Gallows Rise | quest The Same Salt
- 12    23   10   21    0    3     2  Gallows Rise | done The Same Salt; quest Who Wastes Nothing
- 13    18   39    3    0    1     0  Gallows Rise | gear Coalwalker's Girdle (rare waist 14)
- 14    37    0   12    7    0     0  Gallows Rise | gear Brandished Greataxe (rare twohand 14); done Who Wastes Nothing; gear Duelist's Legguards (rare legs 13); gear Duelist's Legguards (rare legs 13
- 15    60    0    0    0    0     0  Gallows Rise | foe Meadow Toad; foe Letter Crow; foe Hop Boar; foe Let-Go Hound; foe Provost's Man
- 16    54    0    0    0    1     4  Long Quern | place Long Quern; foe Twice-Fired; foe Host Crossbow
- 17    46   12    0    0    1     0   | foe Bell Walker; foe Unclaimed Dead
- 18    39   21    0    0    0     0   | foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain; foe Handprint Pike; person Sander Quill
- 19    22   32    2    0    5     0   | foe Ash Hound; gear Galerider Lodestone (rare trinket 13)
- 20    16   25    0   17    2     0   | 
- 21     7   33    0   17    3     0   | 
- 22    15   28    0   15    2     0   | 
- 23     8    0    0    0    0     8   | 
- 24    17   14    0    0    1     1   | 
- 25    52    4    0    0    1     4  Gallows Rise | event pennygate falls after 8:09; person Colm Slater; person Orrin Eastman; person Rikard Ashcombe
- 26    60    0    0    0    0     0  Gallows Rise | event Twenty: He is putting a hat on a bush. (good)
- 27    60    0    0    0    0     6  Gallows Rise, Wethercross | person Ned Ostler; person Clemency Strake
- 28    16    0   39    0    0     0  Wethercross | level level 13; done It Fits; gear Ringed Shoulderplates of Hail (uncommon shoulders 13); gear Ringed Shoulderplates of Hail (uncommon shoulders 13);
- 29    22    0   33    0    0     4  Wethercross | quest Six Foot Four, Timid; quest The Last Column; quest Very Full, and Very Light; quest The Horse Came Back
- 30    50    0    0    0    0    39  Wethercross | 
- 31    56    4    0    0    1    22  The Millrace, Nether Staithe | place The Millrace; foe Osier Croaker; event The Men; place Nether Staithe
- 32    12    0   46    0    0     8  Nether Staithe | person Joan Keel; person Ferry Post; done Write Down What Floats; quest The Ones I Don't Catch; person Sister Philippa; done Four Dozen Candles; q
- 33    42    7    9    0    1     9  Nether Staithe, Pennyfield | quest Where the River Was; quest Ask the Corn Lady; person Piers Lannock; person Goody Marsh; event Move Along a Little; foe Penny Sha
- 34    40   17    0    0    2     0  Pennyfield | 
- 35    30   25    0    0    2     0  Pennyfield | 
- 36    43   16    0    0    1     9  Pennyfield | 
- 37    21   37    0    0    2     0  Pennyfield | 
- 38    49    2    0    0    0     0  Pennyfield | event died
- 39    20   26    2    0    3     1  Pennyfield | gear Ringed Armguards of the West Wind (uncommon wrists 11)
- 40    30   10    0    0    4     0  Pennyfield, The Sheepwalks | event Move Along a Little: There is a wet penny in your hand. You seem to have been in church. (good); place The Sheepwalks
- 41    40   13    0    0    7     0  Pennyfield | 
- 42    26   17    0    0   15     0  Pennyfield | 
- 43    35   13    2   10    1     0  Pennyfield, Wether Tor | place Wether Tor; foe Tor Ogre; gear Copper Band of the Quarry (uncommon finger 12)
- 44    45   15    0    1    0     0  Wether Tor | 
- 45    18   28   11    0    2     0  Wether Tor | person Little Arthur; done Six Foot Four, Timid; foe Overseer; foe Ganger; person Kester Eastman; person Dorrit Ashcombe; person Wim Bell; person Bert
- 46    36   11    0   11    2     0   | 
- 47    19   13   10    0   15     5   | person Lucian Frye; quest The One Who Said Something
- 48    51    0    0    0    4     5   | 
- 49    54    6    0    0    1     0  The Barge Graves, The Sheepwalks | foe Low Water Man; place The Barge Graves; foe Low Water Netter
- 50    47   12    0    0    2     0  The Sheepwalks | foe Grey Nan
- 51    60    0    0    0    0    17  The Sheepwalks, High Fold | event Four Dogs Short; place High Fold; event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find t
- 52    20    0   38    0    0    13  High Fold | done Up to High Fold; quest Shepherd of the Tor; person Rosamund Noakes; quest The Man With the Tape; quest Shorn in January
- 53    14    0   40    0    0     6  High Fold, Nether Staithe | quest As If You Were Late; done Very Full, and Very Light; done Paid in Full; quest Other People's Pennies
- 54    43    7    0    0    8    10  Nether Staithe, The Millrace | 
- 55    19   14    0    0    1     0  The Millrace | event The Men: The men have arrived, and would like to know where the men are to sleep. (good)
- 56    48    7    0    0    2     0  The Millrace | 
- 57    50   10    0    0    1     0  The Abbey Water | foe Sister of the Hook; foe Drowned Lay Brother; place The Abbey Water
- 58    24   33    2    0    2     0  The Abbey Water | gear Ringed Handguards of the Anvil (uncommon hands 14); foe The Old Ferryman
- 59    38   19    0    0    1     0  The Abbey Water | level level 14
- 60    36   12    0   11    1     3  The Abbey Water | 
- 61    23   21    0    0   10     0   | 
- 62    34   19    0    0    2     0   | 
- 63    52    7    0    0    1     0   | person Fenn Vickers
- 64    45    9    0    0    1     0   | foe Prize Cockerel
- 65    60    0    0    0    0     0   | foe Prize Tup; foe Prize Sow
- 66    35   21    0    0    4    10  Oxcombe | place Oxcombe; person Edie Beckett
- 67    54    0    0    0    6    18  Oxcombe, The Old Bed | person Church Door; person Widow Sorrel; place The Old Bed
- 68    31   19    0    0    8     0  The Old Bed | foe Drowned Pilgrim
- 69    24    6   29    0    1     2  The Old Bed | person Nan Withy; done Where the River Was; quest Read Them Their Names
- 70    35   17    2    0    4     3  The Old Bed | quest If You Don't Mean It
- 71    43   12    0    0    3     5  The Old Bed | 
- 72    48    0   10    0    0     4  The Old Bed, The Abbey Water | done Read Them Their Names; foe Bull Bittern
- 73    60    0    0    0    0     0  The Drowned Oak | place The Drowned Oak
- 74    44   10    0    0    3     0  The Osiers | place The Osiers
+Running 6 tests using 1 worker
+
+(node:3000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.0m)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (28.9s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (29.1s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (50.2s)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.1s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.1m)
+
+  6 passed (4.7m)
