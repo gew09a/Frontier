@@ -1,0 +1,189 @@
+0:00  L28  level   level 28
+0:00  L28  place   Saltgate
+0:00  L28  place   Last Shade
+0:00  L28  person  Orru Nine-Fathom
+0:00  L28  person  The Well Rope
+0:00  L28  person  Teo Two-Fathom
+0:01  L28          -> a golden mark: The Well Rope (0 m)
+0:11  L28  quest   It's Sweating
+        offered at level 28, meant for 28
+0:20  L28  quest   They Dig
+        offered at level 28, meant for 29
+0:22  L28          -> a golden mark: Orru Nine-Fathom (3 m)
+0:48  L28  quest   The First One's on the Law
+        offered at level 28, meant for 28
+0:49  L28          -> It's Sweating: Jars pitched (139 m)
+0:57  L28  person  Bessa Eight-Fathom
+0:58  L28  person  Dova Five-Fathom
+1:09  L28  place   The Dry Side
+1:10  L28  foe     Bailiff Bird
+1:10  L28  foe     Salt Dog
+1:33  L28  foe     Sand Scorpion
+1:51  L28          -> The First One's on the Law: Jars pitched (70 m)
+3:11  L28          -> to Orru Nine-Fathom with The First One's on the Law (119 m)
+3:50  L28  done    The First One's on the Law
+3:52  L28          -> to The Well Rope with It's Sweating (1 m)
+3:59  L28          -> a golden mark: Teo Two-Fathom (10 m)
+4:27  L28  quest   Next Case
+        offered at level 28, meant for 30
+4:30  L28          -> a golden mark: Rufa Six-Fathom (21 m)
+4:32  L28  person  Rufa Six-Fathom
+5:00  L28  quest   It Rattles
+        offered at level 28, meant for 29
+5:03  L28          -> a golden mark: Bessa Eight-Fathom (113 m)
+5:03  no way to 2160, 3728
+5:08  L28          -> a golden mark: Bessa Eight-Fathom (202 m)
+5:08  no way to 2160, 3728
+5:16  L28          -> It Rattles: False cups tipped out (196 m)
+5:40  L28  foe     Night Scorpion
+5:44  L28  foe     Well-Rope Snake
+5:50  L28  foe     Pebble Slinger
+5:53  L28  place   Colossus Feet
+6:07  L28  foe     Pebble Man
+   5:52 100% life 0% to spend, at 2325,3856: nobody
+   5:54 100% life 0% to spend, at 2319,3867: sunscar:slinger29 8 m 100%
+   5:56 98% life 37% to spend, at 2315,3874: sunscar:slinger29 3 m 83%
+   5:58 95% life 15% to spend, at 2314,3875: sunscar:slinger29 3 m 65%
+   6:00 93% life 41% to spend, at 2314,3875: sunscar:slinger29 3 m 47%
+   6:02 91% life 19% to spend, at 2314,3875: sunscar:slinger29 3 m 31%
+   6:04 88% life 19% to spend, at 2312,3878: sunscar:slinger29 3 m 16%
+   6:06 88% life 32% to spend, at 2312,3878: nobody
+   6:08 88% life 32% to spend, at 2309,3891: sunscar:slinger31 20 m 100%
+   6:10 88% life 32% to spend, at 2309,3905: sunscar:slinger31 9 m 100%
+   6:12 73% life 77% to spend, at 2309,3913: sunscar:short_seller31 1 m 100%, sunscar:slinger31 3 m 92%
+   6:14 60% life 61% to spend, at 2310,3919: sunscar:short_seller31 3 m 100%, sunscar:slinger31 3 m 69%
+   6:16 52% life 42% to spend, at 2311,3926: sunscar:short_seller31 2 m 100%, sunscar:slinger31 3 m 55%
+   6:18 44% life 72% to spend, at 2312,3928: sunscar:short_seller31 2 m 100%, sunscar:slinger31 3 m 41%
+   6:20 67% life 78% to spend, at 2312,3928: sunscar:short_seller31 2 m 100%, sunscar:slinger31 3 m 26%
+   6:22 60% life 78% to spend, at 2312,3928: sunscar:short_seller31 2 m 100%, sunscar:slinger31 3 m 8%
+   6:24 43% life 64% to spend, at 2313,3929: sunscar:short_seller31 2 m 94%
+   6:26 36% life 44% to spend, at 2313,3929: sunscar:short_seller31 2 m 78%
+   6:28 31% life 83% to spend, at 2313,3929: sunscar:short_seller31 2 m 65%
+   6:30 25% life 63% to spend, at 2313,3929: sunscar:short_seller31 2 m 47%
+   6:32 15% life 57% to spend, at 2313,3929: sunscar:short_seller31 2 m 30%
+   6:34 9% life 78% to spend, at 2313,3929: sunscar:short_seller31 2 m 12%
+        began at 88%, 28 s, most at once 2, potions 9: Pebble Slinger 31 after 0 s dead, Pebble Man 31 after 3 s dead
+6:35  fell at 2313, 3929, beside 
+6:35  L28  event   died
+6:45  L28          -> It Rattles: False cups tipped out (15 m)
+8:31  L28          -> to Rufa Six-Fathom with It Rattles (210 m)
+9:53  L28  done    It Rattles
+9:56  L28          -> a golden mark: The Well Rope (16 m)
+10:08  L28  quest   Feast of Pebbles
+        offered at level 28, meant for 30
+10:10  L28          -> They Dig: Salt dogs slain (233 m)
+10:32  L28  place   The Thorn Flats
+10:37  L28  foe     Thirst Beetle
+13:07  L28          -> to The Well Rope with They Dig (284 m)
+14:15  L28          -> a golden mark: Bessa Eight-Fathom (282 m)
+14:15  no way to 2160, 3728
+14:22  L28          -> a golden mark: Bessa Eight-Fathom (378 m)
+14:22  no way to 2160, 3728
+14:29  L28          the arrow: Bessa Eight-Fathom (89 m) has Eight, and Three More
+14:29  no way to 2160, 3728
+14:37  L28          the arrow: Orru Nine-Fathom (56 m) has Somebody Who Isn't From Here
+14:49  L28          the arrow: Bessa Eight-Fathom (61 m) has Oil
+14:49  no way to 2160, 3728
+14:56  L28          the arrow: Isko One-Fathom (1081 m) has A Hand Lower
+16:44  L28  place   The Red Bowl
+16:45  L28  foe     Host Crossbow
+16:45  L28  foe     Handprint Pike
+16:47  L28  foe     Toll Captain
+16:48  L28  foe     Pay-Chest Scorpion
+16:49  L28  foe     Twice-Fired
+16:52  L28  foe     Ash Hound
+16:54  L28  person  Edda Bell
+17:20  L28  foe     Dust Devil
+17:46  L28  person  Isko One-Fathom
+18:14  L28  quest   A Hand Lower
+        offered at level 28, meant for 30
+18:15  L28          -> a golden mark: Juna Thirty-Fathom (16 m)
+18:16  L28  person  Juna Thirty-Fathom
+18:41  L28  quest   The Spilled Cup
+        offered at level 28, meant for 30
+18:43  L28          the arrow: Juna Thirty-Fathom (2 m) has Who Would Buy It?
+18:46  L28          the arrow: Otta Eleven-Fathom (160 m) has Not a Drop
+18:50  L28  person  Ume Nine-Fathom
+18:52  L28  person  Sela Seven-Fathom
+18:58  L28  person  Osmer Ten-Fathom
+18:58  L28  person  The Slate
+18:58  L28  person  Lio Fathomless
+18:59  L28  person  Corro Six-Fathom
+18:59  L28  person  Bo Fathomless
+19:06  L28  person  Pavo Four-Fathom
+19:07  L28  person  Senna Three-Fathom
+19:10  L28  person  Otta Eleven-Fathom
+19:30  L28  quest   Not a Drop
+        offered at level 28, meant for 30
+19:32  L28          nothing to do, looking for a fight
+19:57  L28          nothing to do, looking for a fight
+20:22  L28          nothing to do, looking for a fight
+20:35  L28          nothing to do, looking for a fight
+20:52  L28          nothing to do, looking for a fight
+21:21  L28          nothing to do, looking for a fight
+21:38  L28          nothing to do, looking for a fight
+21:53  L28          nothing to do, looking for a fight
+22:19  L28          nothing to do, looking for a fight
+22:32  L28          nothing to do, looking for a fight
+23:10  L28          nothing to do, looking for a fight
+23:24  L28          nothing to do, looking for a fight
+23:50  L28          nothing to do, looking for a fight
+24:20  L28          by waystone from Stone northeast of Saltgate to Last Shade
+24:28  L28          -> a golden mark: Bessa Eight-Fathom (115 m)
+24:28  no way to 2160, 3728
+24:35  L28          -> a golden mark: Bessa Eight-Fathom (212 m)
+24:35  no way to 2160, 3728
+24:42  L28          -> a golden mark: Bessa Eight-Fathom (290 m)
+24:42  no way to 2160, 3728
+24:50  L28          -> a golden mark: Bessa Eight-Fathom (397 m)
+24:50  no way to 2160, 3728
+24:57  L28          nothing to do, looking for a fight
+25:19  L28          nothing to do, looking for a fight
+25:36  L28          nothing to do, looking for a fight
+25:57  L28          nothing to do, looking for a fight
+26:24  L28          nothing to do, looking for a fight
+26:43  L28          nothing to do, looking for a fight
+26:59  L28          nothing to do, looking for a fight
+27:29  L28          nothing to do, looking for a fight
+27:46  L28          nothing to do, looking for a fight
+28:02  L28          nothing to do, looking for a fight
+28:34  L28          nothing to do, looking for a fight
+28:53  L28          nothing to do, looking for a fight
+29:28  L28          nothing to do, looking for a fight
+track 2215,3703 2215,3703 2215,3703 2215,3703 2215,3703 2214,3702 2214,3702 2214,3702 2214,3702 2214,3702 2214,3703 2189,3724 2158,3734 2127,3747 2112,3775 2105,3789 2106,3784 2088,3756 2071,3729 2056,3729 2056,3730 2056,3730 2056,3730 2067,3748 2088,3773 2098,3788 2090,3794 2090,3794 2090,3794 2090,3794 2090,3794 2090,3794 2090,3794 2090,3794 2097,3790 2097,3772 2079,3745 2070,3727 2056,3729 2075,3744 2108,3744 2140,3738 2171,3727 2200,3712 2213,3703 2213,3703 2213,3703 2213,3703 2212,3707 2211,3711 2211,3711 2211,3711 2211,3711 2211,3711 2211,3711 2200,3694 2200,3694 2200,3694 2200,3694 2200,3694 2200,3694 2202,3687 2216,3693 2242,3695 2267,3699 2300,3700 2325,3711 2325,3744 2325,3777 2325,3810 2325,3843 2316,3872 2314,3875 2312,3878 2309,3905 2310,3923 2312,3928 2313,3929 2313,3929 2313,3929 2313,3929 2275,3928 2290,3952 2290,3954 2290,3954 2295,3965 2297,3967 2293,3961 2295,3962 2295,3962 2295,3961 2314,3964 2320,3967 2320,3967 2320,3967 2333,3949 2333,3949 2331,3952 2330,3953 2332,3962 2329,3966 2301,3962 2294,3956 2282,3940 2259,3917 2241,3898 2243,3900 2243,3900 2234,3889 2212,3865 2193,3838 2172,3814 2162,3783 2154,3752 2164,3731 2193,3715 2200,3694 2200,3694 2200,3694 2200,3694 2213,3701 2213,3701 2213,3701 2227,3677 2229,3644 2229,3611 2229,3578 2228,3545 2214,3529 2214,3529 2211,3529 2211,3529 2227,3511 2229,3478 2206,3462 2206,3462 2206,3462 2210,3458 2226,3433 2227,3400 2248,3380 2248,3380 2248,3380 2248,3380 2248,3380 2248,3380 2253,3371 2267,3342 2268,3340 2268,3340 2268,3340 2268,3340 2289,3332 2289,3332 2289,3332 2289,3332 2289,3332 2289,3332 2276,3344 2252,3366 2235,3394 2234,3427 2234,3460 2234,3493 2234,3526 2234,3559 2234,3592 2231,3624 2231,3657 2225,3690 2216,3701 2216,3701 2239,3702 2227,3688 2232,3677 2229,3649 2228,3666 2221,3698 2218,3697 2232,3690 2232,3667 2231,3634 2231,3601 2234,3568 2234,3535 2234,3502 2234,3469 2234,3436 2234,3403 2234,3370 2239,3337 2246,3305 2256,3274 2271,3245 2286,3215 2301,3186 2316,3156 2330,3127 2344,3097 2357,3067 2371,3037 2386,3007 2400,2977 2407,2958 2423,2930 2439,2901 2452,2871 2468,2842 2489,2816 2513,2793 2539,2774 2567,2756 2588,2731 2602,2701 2612,2680 2612,2680 2612,2680 2612,2680 2612,2680 2612,2680 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2641,2658 2672,2645 2690,2637 2720,2623 2748,2606 2762,2596 2762,2596 2762,2596 2762,2596 2778,2586 2809,2578 2842,2578 2851,2578 2851,2578 2867,2580 2871,2580 2871,2580 2871,2580 2871,2580 2867,2577 2867,2577 2867,2577 2866,2601 2866,2601 2866,2601 2868,2615 2870,2633 2870,2633 2870,2633 2870,2633 2870,2633 2891,2637 2891,2637 2891,2637 2895,2629 2904,2612 2904,2612 2910,2605 2910,2605 2910,2605 2910,2605 2910,2605 2909,2603 2904,2600 2904,2600 2907,2584 2908,2572 2908,2572 2908,2572 2908,2572 2908,2572 2908,2572 2908,2572 2927,2564 2927,2564 2931,2563 2941,2561 2941,2561 2941,2561 2941,2561 2941,2561 2909,2562 2876,2562 2843,2562 2810,2562 2784,2580 2757,2600 2205,3710 2221,3703 2228,3703 2215,3683 2232,3694 2252,3699 2228,3688 2241,3696 2273,3700 2306,3700 2326,3717 2327,3738 2339,3761 2339,3761 2339,3761 2335,3784 2334,3799 2334,3799 2335,3801 2323,3809 2308,3825 2308,3825 2308,3825 2308,3825 2308,3825 2328,3852 2334,3857 2334,3857 2325,3866 2313,3881 2311,3878 2309,3877 2294,3877 2289,3868 2287,3866 2287,3866 2287,3866 2282,3868 2270,3877 2263,3869 2262,3869 2270,3893 2270,3893 2270,3893 2255,3894 2241,3896 2241,3896 2241,3896 2241,3896 2241,3896 2238,3902 2223,3930 2223,3930 2223,3930 2225,3939 2232,3953 2232,3953 2232,3953 2232,3953 2232,3953 2232,3953 2229,3943 2209,3917 2197,3900 2197,3900 2185,3889 2182,3888
+
+warrior: level 28 after 30 min, 1 deaths, 46 kills, 2 quests, 37202 coins; xp discovery 3950, kill 17178, quest 12290
+levels: 28 at 0:00  28 at 0:00
+more than 3 min without news: 6:35-9:53 after died; 10:37-16:44 after Thirst Beetle; 19:30-30:00 after Not a Drop
+time: walk 42%, fight 27%, read 12%, rest 10%, work 3%, idle 6%, dead 0%; words 10% of it all, the rest of the reading is buttons and lessons (offers 8.6%, buttons 1.9%, rewards 1.7%, shops 0.2%); walking with nobody and nothing near 182 s
+min  walk fight read rest work  alone  where | new
+  0    10    0   44    0    0     2  Last Shade | level level 28; place Saltgate; place Last Shade; person Orru Nine-Fathom; person The Well Rope; person Teo Two-Fathom; quest It's Sweating; quest They Dig; quest The First One's on the Law; person Bessa Eight-Fathom; person Dova Five-Fathom
+  1    36   12    0    0    9     6  Last Shade, The Dry Side | place The Dry Side; foe Bailiff Bird; foe Salt Dog; foe Sand Scorpion
+  2    15   20    0   18    7     0  The Dry Side | 
+  3    32    0   18    0    4    10  The Dry Side, Last Shade | done The First One's on the Law
+  4     4    0   54    0    0     0  Last Shade | quest Next Case; person Rufa Six-Fathom
+  5    47    6    2    0    0    17  Last Shade, Colossus Feet | quest It Rattles; foe Night Scorpion; foe Well-Rope Snake; foe Pebble Slinger; place Colossus Feet
+  6     8   41    0    0    1     0  Colossus Feet | foe Pebble Man; event died
+  7    13   35    0    7    5     0  Colossus Feet | 
+  8    30   18    0    0   10     0  Colossus Feet | 
+  9    42    0   17    0    0    14  Colossus Feet, Last Shade | done It Rattles
+ 10    32   17    9    0    1    19  Last Shade, The Thorn Flats | quest Feast of Pebbles; place The Thorn Flats; foe Thirst Beetle
+ 11    23   29    0    5    2     0  The Thorn Flats | 
+ 12     9   31    0   18    2     1  The Thorn Flats | 
+ 13    53    0    0    5    0    19  The Thorn Flats, Last Shade | 
+ 14    42    0    7    0    0    25  Last Shade | 
+ 15    60    0    0    0    0    17  Last Shade, The Thorn Flats | 
+ 16    60    0    0    0    0     0  The Thorn Flats, The Red Bowl | place The Red Bowl; foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Pay-Chest Scorpion; foe Twice-Fired; foe Ash Hound; person Edda Bell
+ 17    48    0   12    0    0     4  The Red Bowl, Saltgate | foe Dust Devil; person Isko One-Fathom
+ 18    16    0   39    0    0     0  Saltgate | quest A Hand Lower; person Juna Thirty-Fathom; quest The Spilled Cup; person Ume Nine-Fathom; person Sela Seven-Fathom; person Osmer Ten-Fathom; person The Slate; person Lio Fathomless; person Corro Six-Fathom; person Bo Fathomless
+ 19    28   10   18    0    1     6  Saltgate | person Pavo Four-Fathom; person Senna Three-Fathom; person Otta Eleven-Fathom; quest Not a Drop
+ 20     7   35    0   11    2     0   | 
+ 21     6   35    0   12    1     0   | 
+ 22     4   26    0   25    1     0   | 
+ 23    13   21    0   19    1     1   | 
+ 24    46    0    2    0    0    13  Saltgate, Last Shade | 
+ 25    29   25    0    0    1    18  Last Shade | 
+ 26    11   30    0   12    2     2  Colossus Feet | 
+ 27     7   36    0   12    1     0  Colossus Feet | 
+ 28    13   29    0   11    2     2  Colossus Feet | 
+ 29    11   31    0   17    0     6  Colossus Feet | 
