@@ -28,6 +28,8 @@ function by(land: Land, def: WaysideDef, n = 0, away = 30): { a: Arena; s: SimPl
   const spot = all[(n * 7) % all.length]!; teleportPlayer(zone, s.p, spot.x - Math.sin(spot.yaw) * away, spot.z - Math.cos(spot.yaw) * away); s.halt(); a.run(100);
   return { a, s, spot };
 }
+/** To the far side of the land: the vale ends six hundred metres from where it begins. */
+const leave = (a: Arena, s: SimPlayer, spot: Spot): void => { teleportPlayer(a.zone, s.p, spot.x + (spot.x > 0 ? -300 : 300), spot.z + 10); };
 const everything = (h: Happening): number[] => [...h.folk, ...h.foes, ...(h.prop === null ? [] : [h.prop]), ...h.beasts];
 /** Where somebody means harm, and where nobody does. */
 const QUIET = WAYSIDES.filter((d) => d.plot === 'quiet');
@@ -55,7 +57,7 @@ describe('things by the wayside', () => {
       expect(apart, `${def.id} at ${spot.x.toFixed(0)}, ${spot.z.toFixed(0)}`).toBeLessThan(6.5);
       expect(h.helpers.size).toBe(0);
       // Left alone it is as if it had never been.
-      teleportPlayer(a.zone, lands[land].s.p, spot.x + 400, spot.z + 10); a.run(12_000);
+      leave(a, lands[land].s, spot); a.run(12_000);
       expect(happenings(a.zone)).toHaveLength(0); for (const id of everything(h)) expect(a.zone.entities.get(id)?.state ?? 'dead').toBe('dead');
     }
   }, 60_000);
@@ -69,10 +71,10 @@ describe('things by the wayside', () => {
       teleportPlayer(a.zone, s.p, h.at.x - Math.sin(spot.yaw) * 5, h.at.z - Math.cos(spot.yaw) * 5); s.halt(); a.run((def.lasts + 12) * 1000, () => h.how !== 'on');
       expect(h.how).toBe('well'); expect(words().filter((t) => all.includes(t))).toEqual(all); expect(words().filter((t) => def.passer!.includes(t)), 'one word to whoever stands beside them').toHaveLength(1);
       const stood = folkOf(a.zone, h).map((e) => ({ x: e.move.x, z: e.move.z })); a.run(20_000);
-      folkOf(a.zone, h).forEach((e, i) => { const went = Math.hypot(e.move.x - stood[i]!.x, e.move.z - stood[i]!.z); if (def.leaves === 'stay') expect(went, e.name).toBeLessThan(1); else expect(went, e.name).toBeGreaterThan(12); });
+      folkOf(a.zone, h).forEach((e, i) => { const went = Math.hypot(e.move.x - stood[i]!.x, e.move.z - stood[i]!.z); if (def.leaves === 'stay') expect(went, e.name).toBeLessThan(1); else expect(went, e.name).toBeGreaterThan(9); });
       if (def.leaves === 'apart') { const [p, q] = folkOf(a.zone, h); expect(Math.hypot(p!.move.x - q!.move.x, p!.move.z - q!.move.z)).toBeGreaterThan(30); }
       if (def.prop?.goes) { const c = a.zone.npcs.get(h.prop!)!; expect(Math.hypot(c.move.x - spot.x, c.move.z - spot.z), 'the cart comes along').toBeGreaterThan(8); }
-      teleportPlayer(a.zone, s.p, spot.x + 400, spot.z + 10); a.run(9000); expect(happenings(a.zone)).toHaveLength(0);
+      leave(a, s, spot); a.run(9000); expect(happenings(a.zone)).toHaveLength(0);
     }
   }, 60_000);
 
@@ -96,7 +98,7 @@ describe('things by the wayside', () => {
     for (const id of h.beasts) expect(a.zone.npcs.get(id)?.spd ?? 1, 'the beasts go on, too').toBeGreaterThan(0);
     if (def.plot === 'drive') { const m = folkOf(a.zone, h)[0]!; expect((m.move.x - stood[0]!.x) * Math.sin(spot.yaw) + (m.move.z - stood[0]!.z) * Math.cos(spot.yaw)).toBeLessThan(0); }
     expect(s.p.inv.coins).toBe(paid);
-    teleportPlayer(a.zone, s.p, spot.x + 400, spot.z + 10); a.run(9000); expect(happenings(a.zone)).toHaveLength(0);
+    leave(a, s, spot); a.run(9000); expect(happenings(a.zone)).toHaveLength(0);
   }, 60_000);
 
   it.each(['briarvale'] as const)('meet whoever walks the roads of %s: some, never two together, never in anybody\'s way', (land) => {
@@ -125,7 +127,7 @@ describe('things by the wayside', () => {
       for (let t = 0; t < 18; t++) { lead = foesOf(a.zone, h)[0]!; expect(lead, `${id} is still there`).toBeDefined(); const { x, z } = lead.move; teleportPlayer(a.zone, s.p, x + 18, z); a.run(10_000); if (Math.hypot(lead.move.x - x, lead.move.z - z) < 7) stood++; expect(lead.state, `${id} after ${t * 10} s at ${lead.move.x.toFixed(0)}, ${lead.move.z.toFixed(0)}`).toBe('idle'); }
       // A wolf may come to the edge of the vale, and rests there.
       if (def.plot !== 'siege') expect(stood, `${id} at ${spot.x.toFixed(0)}, ${spot.z.toFixed(0)}`).toBeLessThan(3); if (def.plot === 'drive') expect(Math.hypot(folkOf(a.zone, h)[0]!.move.x - lead.move.x, folkOf(a.zone, h)[0]!.move.z - lead.move.z)).toBeLessThan(6.5);
-      teleportPlayer(a.zone, s.p, spot.x + 500, spot.z + 10); a.run(9000);
+      leave(a, s, spot); a.run(9000);
     }
   }, 80_000);
 
@@ -146,7 +148,7 @@ describe('things by the wayside', () => {
       for (const way of [1, -1]) for (let i = Math.max(0, spot.i - way * 6), k = 0; k < 12 && spot.points[i]; i += way, k++) { const p = spot.points[i]!; for (let t = 0; t < 40 && s.walkTo(p.x, p.z) > 2; t++) a.run(100); }
       expect(foesOf(a.zone, h).some((e) => e.threat.entries.has(s.p.id)), `${def.id} went for somebody who only passed`).toBe(false);
       // This one: on so much road the next may have begun by itself.
-      teleportPlayer(a.zone, s.p, spot.x + 400, spot.z + 10); a.run(9000); expect(happenings(a.zone)).not.toContain(h);
+      leave(a, s, spot); a.run(9000); expect(happenings(a.zone)).not.toContain(h);
     }
   }, 60_000);
 

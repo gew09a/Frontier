@@ -67,7 +67,8 @@ export function fits(zone: Zone, x: number, z: number, others: readonly { x: num
   for (const p of zone.players.values()) if ((p.move.x - x) ** 2 + (p.move.z - z) ** 2 < AOI_ENTER ** 2) return false;
   for (const o of zone.grid.query(x, z, PERSON_M, about)) {
     const d = Math.hypot(o.move.x - x, o.move.z - z);
-    if (o.kind === 'npc' ? o.person !== null || d < (o.thing ? THING_M : 14) : o.kind === 'enemy' && o.state !== 'dead' && d < CAMP_M) return false;
+    if (o.kind === 'object' && 'thing' in o && o.thing !== null && d < THING_M) return false;
+    if (o.kind === 'npc' ? o.person !== null || d < 14 : o.kind === 'enemy' && o.state !== 'dead' && d < CAMP_M) return false;
   }
   return true;
 }
