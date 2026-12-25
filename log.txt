@@ -1,17 +1,2 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 88813ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 10201ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 50634ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5863ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 18580ms
-     ✓ is worked out in pieces that no tick feels 1346ms
-     ✓ is the same every time, on both sides 1369ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  19:51:43
-   Duration  93.00s (tests 96%, transform 4%, import 1%)
-
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 25:30  19 at 66:36  20 at 97:05  21 at 137:05
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 26:03  19 at 61:46  20 at 90:38  21 at 127:28
