@@ -1,0 +1,45 @@
+  32.2 in
+  47.7 taken_along 0 Farmer idle v1.5
+  47.7        Host Levyman: Keep walking. The ledger closes at dusk.
+  56.8 taken_along 1 Farmer idle v1.7
+  56.8        Farmer: Who'll feed the hens? Has anybody thought of the hens?
+  65.7 taken_along 2 Farmer idle v1.4
+  65.7        Farmer: It was eleven sacks. I said eleven sacks.
+  74.2 taken_along 3 Farmer idle v1.6
+  74.2        Farmer: Who'll feed the hens? Has anybody thought of the hens?
+  82.8 taken_along 4 Farmer idle v1.5
+  82.8        Farmer: It was eleven sacks. I said eleven sacks.
+  91.3 taken_along 5 Farmer idle v1.6
+ 100.1 taken_along 6 Farmer idle v1.1
+ 100.1        Farmer: I can walk by myself. I've been doing it for years.
+ 108.9 taken_along 7 Farmer idle v1.6
+ 108.9        Farmer: Who'll feed the hens? Has anybody thought of the hens?
+ 117.4 taken_along 8 Farmer idle v1.6
+ 117.5        Host Levyman: Eleven sacks, was it? We found the twelfth.
+ 117.5        Farmer: It isn't the walking. It's not being told how far.
+ 125.8 taken_along 9 Farmer idle v1.7
+ 134.3 taken_along 10 Farmer idle v1.5
+ 142.8 taken_along 11 Farmer idle v1.6
+ 151.2 taken_along 12 Farmer idle v1.1
+ 159.4 taken_along 13 Farmer idle v1.4
+ 171.4 the_ram_will_not 0 Ram watch v0.0, Carter talk v0.0, Cart idle v0.0
+ 171.4        Carter: Go on. Go ON. What do you mean, no?
+ 181.4 the_ram_will_not 1 Ram watch v0.0, Carter talk v0.0, Cart idle v0.0
+ 181.4        Carter: There's something in the grass. He knows. That's why he stands here.
+ 190.8 the_ram_will_not 2 Ram watch v0.0, Carter talk v0.0, Cart idle v0.0
+ 190.8        Carter: Go on. Go ON. What do you mean, no?
+ 200.3 the_ram_will_not 3 Ram watch v0.0, Carter talk v0.0, Cart idle v0.0
+ 200.3        Carter: I had an ox once. An ox goes.
+ 209.7 the_ram_will_not 4 Ram watch v0.0, Carter talk v0.0, Cart idle v0.0
+ 209.7        Carter: There's something in the grass. He knows. That's why he stands here.
+ 219.1 the_ram_will_not 5 Ram watch v0.0, Carter talk v0.0, Cart idle v0.0
+ 219.1        Carter: Nice wolves. He's all gristle, you know.
+ 228.6 the_ram_will_not 6 Ram watch v0.0, Carter talk v0.0, Cart idle v0.0
+ 228.6        Carter: He goes! Nobody say anything. Nobody breathe.
+ 238.5 the_ram_will_not 7 Ram idle v1.6, Carter idle v1.6, Cart idle v1.6
+ 248.4 the_ram_will_not 8 Cart idle v2.0, Ram idle v2.0, Carter idle v2.1
+ 258.0 the_ram_will_not 9 Cart idle v2.0, Ram idle v2.0, Carter idle v2.1
+ 267.7 the_ram_will_not 10 Cart idle v2.1, Ram idle v2.1, Carter idle v2.2
+ 277.3 the_ram_will_not 11 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 287.1 the_ram_will_not 12 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 296.0 the_ram_will_not 13 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
