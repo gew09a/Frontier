@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../exact.ts';
 import type { BiomeId, Site } from './api.ts';
 import { patches, roll } from './growthCell.ts';
 
@@ -25,7 +26,7 @@ export function createFields(sites: readonly Site[]): FieldAt {
   sites.forEach((q, n) => {
     const reach = REACH[q.kind];
     if (!reach) return;
-    const far = reach * 1.55, f: Farm = { x: q.x, z: q.z, r: q.r, reach, s: Math.sin(q.yaw), c: Math.cos(q.yaw), n: n + 1 };
+    const far = reach * 1.55, f: Farm = { x: q.x, z: q.z, r: q.r, reach, s: sin(q.yaw), c: cos(q.yaw), n: n + 1 };
     for (let j = Math.floor((q.z - far) / TILE); j <= Math.floor((q.z + far) / TILE); j++) for (let i = Math.floor((q.x - far) / TILE); i <= Math.floor((q.x + far) / TILE); i++) { const l = near.get(key(i, j)); if (l) l.push(f); else near.set(key(i, j), [f]); }
   });
   return (x, z) => {
@@ -35,8 +36,8 @@ export function createFields(sites: readonly Site[]): FieldAt {
     for (const f of list) {
       const dx = x - f.x, dz = z - f.z, a = dx * f.c - dz * f.s, b = dx * f.s + dz * f.c;
       // Further along the road than away from it, and never round.
-      const k = Math.hypot(a / 0.82, b / 1.22) / f.reach;
-      if (k < d * 1.25 && Math.hypot(dx, dz) > f.r * (0.92 + 0.7 * patches(x, z, 46, 32)) + 5 && k < d) { d = k; best = f; u = a; v = b; }
+      const k = hypot(a / 0.82, b / 1.22) / f.reach;
+      if (k < d * 1.25 && hypot(dx, dz) > f.r * (0.92 + 0.7 * patches(x, z, 46, 32)) + 5 && k < d) { d = k; best = f; u = a; v = b; }
     }
     if (!best || d > 0.62 + 0.5 * patches(x, z, 130, 31)) return null;
     // The rows bend with the land, as if somebody had walked behind a horse.

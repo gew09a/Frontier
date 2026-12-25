@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import { HOLDS, holdsOf } from './defs.ts';
 import type { HoldDef, HoldId, HoldKind, HoldOwner, HoldStrength } from './types.ts';
@@ -77,7 +78,7 @@ export const askedAt = (price: number, rate = 1): number => (rate === 1 ? price 
 const EYES_M = 170;
 export function charterByHold(x: number, z: number, owner: OwnerOf): string | null {
   for (const h of HOLDS) {
-    const d = Math.hypot(h.x - x, h.z - z) - h.r;
+    const d = hypot(h.x - x, h.z - z) - h.r;
     if (d < EYES_M && owner(h.id) === 'host') return `Not under the eyes of ${h.name}. They would tax the tents before they stand.`;
     if (d < 12) return `This is ${h.name}. Whoever holds it has use for every plank of it.`;
   }

@@ -1,11 +1,13 @@
-import { CONTINENT, SANDBOX, planOf, resolveCollisions, type ServerMsg } from '@frontier/shared';
+import { CONTINENT, SANDBOX, contRoadDistance, planOf, resolveCollisions, type ServerMsg } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../../../tests/bots/client.ts';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { die } from '../src/sim/combat/death.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
-import { castOf, extrasOf, runningPieces, tryPiece, type Run } from '../src/world/vale/pieces.ts';
+import { castOf, extrasOf, runningPieces, startPiece, tryPiece, type Run } from '../src/world/vale/pieces.ts';
 import { installRealLand } from '../src/world/land.ts';
+import { REALM_PIECES } from '../src/world/realm/pieces/index.ts';
+import { ROADSIDE } from '../src/world/realm/pieces/roadside.ts';
 import { postAt, ramOf } from '../src/world/realm/pieces/tuesday.ts';
 import { bootServer } from './helpers.ts';
 
@@ -176,6 +178,38 @@ describe('since tuesday', () => {
   }, 240_000);
 });
 
+describe('those one meets on the road', () => {
+  function out(id: string, level = 11): { a: Arena; s: SimPlayer; at: { x: number; z: number }; said: () => string[]; end: () => Scene | undefined; run: () => Run | undefined } {
+    const piece = ROADSIDE.find((m) => m.id === id)!, a = createArena(CONTINENT, 5, { start: 'continent' }), s = a.join('warrior'), lines: string[] = [];
+    s.p.god = true; s.p.level = level; teleportPlayer(a.zone, s.p, piece.at.x, piece.at.z);
+    return { a, s, at: piece.at, run: () => runningPieces(a.zone).find((r) => r.piece.id === id), end: () => s.messages.filter((m): m is Scene => m.t === 'scene' && m.tale === id && !!m.end).at(-1), said: () => { for (const e of a.log) if (e.e === 'say' && !lines.includes(e.text)) lines.push(e.text); return lines; } };
+  }
+  const LAST: Record<string, readonly [stays: string, goes: string]> = {
+    'piece:ewe': ['Now I\'m going to run. Don\'t let on.', 'It\'s all right! She doesn\'t like him either!'], 'piece:tape': ['I\'ll have it back now. I said I\'d stand there.', 'No, no! It\'s only that my nose itches!'],
+    'piece:men': ['They gave me this, for whoever\'s in charge. I should think that\'s you.', 'I\'ll put that the road was busy!'], 'piece:pew': ['HMMMMMMM.', 'Hm!'], 'piece:twenty': ['There\'s a day\'s pay in it. We\'re robbers, not cheats.', 'Nineteen and a BUSH, then!'],
+  };
+  it('are on the way from one place to the next, each on its own, and none of them in a town', () => {
+    const hubs = [...planOf('hollowdown')!.places.values()].flatMap((p) => (p.hub ? [p.hub.square] : []));
+    expect(ROADSIDE.map((m) => m.id).sort()).toEqual(Object.keys(LAST).sort());
+    for (const m of ROADSIDE) { if (m.id === 'piece:ewe') expect(contRoadDistance(m.at.x, m.at.z), m.id).toBeLessThan(6); if (m.id === 'piece:men') expect(Math.min(...planOf('hollowdown')!.lanes.flat().map((q) => Math.hypot(q.x - m.at.x, q.z - m.at.z))), 'on the cart track').toBeLessThan(5); for (const h of hubs) expect(Math.hypot(h.x - m.at.x, h.z - m.at.z), m.id).toBeGreaterThan(m.r * 1.5); for (const o of REALM_PIECES) if (o !== m) expect(Math.hypot(o.at.x - m.at.x, o.at.z - m.at.z), `${m.id} and ${o.id}`).toBeGreaterThan(m.r + o.r); }
+  });
+  it('come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind', () => {
+    for (const [id, [stays, goes]] of Object.entries(LAST)) for (const walks of [false, true]) {
+      const o = out(id), coins = o.s.p.inv.coins, cast = new Set<number>(); let n = 0;
+      o.a.run(100_000, () => { o.said(); const r = o.run(); for (const c of r?.cast ?? []) cast.add(c); const e = r && extrasOf(o.a.zone, r)[0]; if (walks && r?.step === 2 && e && Math.hypot(e.move.x - o.s.p.move.x, e.move.z - o.s.p.move.z) < 5) teleportPlayer(o.a.zone, o.s.p, o.at.x + (++n % 2 ? 15 : 0), o.at.z); return o.end() !== undefined; });
+      expect(o.end(), id).toMatchObject({ end: 'good' }); expect(o.said(), id).toContain(walks ? goes : stays); expect(o.said(), id).not.toContain(walks ? stays : goes);
+      expect(o.s.p.inv.coins, id).toBeGreaterThan(coins); o.a.run(3000); expect(o.run(), id).toBeUndefined(); expect(cast.size, id).toBeGreaterThan(0); expect([...cast].filter((c) => o.a.zone.npcs.has(c)), id).toEqual([]);
+    }
+  }, 240_000);
+  it('get to one wherever on the road one is', () => {
+    for (const m of ROADSIDE) { const o = out(m.id, 5); let late = 0;
+      for (let k = 0; k < 8; k++) { const a = k * 2.4, r = (k / 8) * m.r * 0.6, p = resolveCollisions(o.a.zone.collision, m.at.x + Math.sin(a) * r, m.at.z + Math.cos(a) * r, 0.5); teleportPlayer(o.a.zone, o.s.p, p.x, p.z); o.a.run(200); const run = startPiece(o.a.zone, m); for (let i = 0; i < 80 && run.step === 0; i++) o.a.run(200); /* Out there something may be at one's throat: then he waits. */ if (run.step !== 1 && run.step !== 2 && !o.s.p.self.combat) late++; o.a.run(160_000, () => run.step < 0); }
+      expect(late, `${m.id}: did not get there`).toBeLessThanOrEqual(1);
+    }
+  }, 240_000);
+  it('leave alone whoever is not meant', () => { for (const l of [5, 24]) for (const m of ROADSIDE) { const o = out(m.id, l); o.a.run(3000); expect(o.run(), `${m.id} at ${l}`).toBeUndefined(); } }, 60_000);
+});
+
 describe('over a real connection', () => {
   // The simulation alone does not show it: what comes along has to be told to somebody, too.
   it.each([['fourth', 'stone_cart', 1], ['goose', 'goose', 1], ['hue', 'folk_miner', 1], ['drove', 'sheep', 6], ['post', 'ram', 1]] as const)('%s is seen by whoever is there, and throws nobody out', async (name, body, n) => {
@@ -184,11 +218,13 @@ describe('over a real connection', () => {
       const b = await createBot({ url: s.url, joinTimeoutMs: 60_000 }), before = new Set(b.entities.keys());
       b.send({ t: 'dev', cmd: { k: 'god', on: true } });
       b.send({ t: 'dev', cmd: { k: 'event', name } });
-      await b.waitFor(`somebody of the ${name}`, () => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length >= n, 40_000);
+      // The cart is half a minute away from the milestone: a few steps towards it.
+      const { at } = REALM_PIECES.find((q) => q.id === `piece:${name}`)!; if (name === 'fourth') b.send({ t: 'dev', cmd: { k: 'teleport', x: at.x, z: at.z } });
+      await b.waitFor(`somebody of the ${name}`, () => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length >= n, 90_000);
       // What one is told is what one sees: a man up a post is up a post, not in it.
       if (name === 'post') { const man = [...b.entities.values()].find((e) => e.n === 'A Man Up a Post'); expect(man?.h).toBeGreaterThan(1.5); }
       expect(b.closed).toBeNull();
       await b.close();
     } finally { await s.close(); }
-  }, 120_000);
+  }, 200_000);
 });

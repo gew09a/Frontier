@@ -1,3 +1,4 @@
+import { sq } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { COMMON } from './lore/common.ts';
@@ -44,7 +45,7 @@ export const findsIn = (cx: number, cz: number): readonly FindDef[] => cells.get
 /** All within so many metres. */
 export function findsNear(x: number, z: number, r: number): FindDef[] {
   const out: FindDef[] = [];
-  for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let k = Math.floor((z - r) / CELL); k <= Math.floor((z + r) / CELL); k++) for (const f of findsIn(i, k)) if ((f.x - x) ** 2 + (f.z - z) ** 2 <= r * r) out.push(f);
+  for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let k = Math.floor((z - r) / CELL); k <= Math.floor((z + r) / CELL); k++) for (const f of findsIn(i, k)) if (sq(f.x - x) + sq(f.z - z) <= r * r) out.push(f);
   return out;
 }
 /** Every find has the ground round it to itself, fourteen metres each way: whoever sees something lying there shall not take it for part of somebody's farm. */

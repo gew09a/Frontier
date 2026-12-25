@@ -1,3 +1,4 @@
+import { asin, atan2, cos, hypot, sin, sq } from '../exact.ts';
 import type { SignOf } from '../sense/doors.ts';
 import { NODES, NODE_IDS, type NodeId, type NodeState, type NodeStates } from '../data/nodes.ts';
 import { hashString, mulberry32 } from '../rng.ts';
@@ -115,12 +116,12 @@ export const roadExits: Readonly<Record<NodeId, number[]>> = Object.fromEntries(
   const n = NODES[id];
   return [id, ROADS.filter((r) => r.a === id || r.b === id).map((r) => {
     const pts = r.a === id ? r.points : [...r.points].reverse();
-    const p = pts.find((q) => Math.hypot(q.x - n.x, q.z - n.z) > n.radius * 0.7) ?? pts[1]!;
-    return Math.atan2(p.x - n.x, p.z - n.z);
+    const p = pts.find((q) => hypot(q.x - n.x, q.z - n.z) > n.radius * 0.7) ?? pts[1]!;
+    return atan2(p.x - n.x, p.z - n.z);
   })];
 })) as Record<NodeId, number[]>;
 
-const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const wrap = (a: number) => atan2(sin(a), cos(a));
 
 /** Direction of the storehouse: the middle of the widest gap between roads, so carts never block a gate. */
 const storeAngle: Readonly<Record<NodeId, number>> = Object.fromEntries(NODE_IDS.map((id) => {
@@ -148,19 +149,19 @@ class Builder {
   }
   polar(kind: StructureKind, a: number, d: number, yaw?: number, s = 1): void {
     // Default: front (+z local) faces the node centre.
-    this.at(kind, Math.sin(a) * d, Math.cos(a) * d, yaw ?? a + Math.PI, s);
+    this.at(kind, sin(a) * d, cos(a) * d, yaw ?? a + Math.PI, s);
   }
   private clearOfRoad(a: number, d: number, halfWidth: number): boolean {
     // True distance from the road's centre line, not arc length: the two differ a lot for wide buildings close in.
-    return this.exits.every((e) => { const w = Math.abs(wrap(a - e)); return (w < Math.PI / 2 ? Math.sin(w) : 1) * d > halfWidth + 2.6; });
+    return this.exits.every((e) => { const w = Math.abs(wrap(a - e)); return (w < Math.PI / 2 ? sin(w) : 1) * d > halfWidth + 2.6; });
   }
   private clearOfOthers(a: number, d: number, r: number): boolean {
-    const x = this.n.x + Math.sin(a) * d, z = this.n.z + Math.cos(a) * d;
-    for (const p of this.keepFree) if (Math.hypot(p.x - x, p.z - z) < r + 1.8) return false;
+    const x = this.n.x + sin(a) * d, z = this.n.z + cos(a) * d;
+    for (const p of this.keepFree) if (hypot(p.x - x, p.z - z) < r + 1.8) return false;
     return this.out.every((o) => {
       const f = FOOTPRINTS[o.kind];
-      const or = (f.k === 'circle' ? f.r : f.k === 'none' ? 2 : Math.hypot(f.hx, f.hz) * 0.88) * o.s;
-      return Math.hypot(o.x - x, o.z - z) > or + r + 0.9;
+      const or = (f.k === 'circle' ? f.r : f.k === 'none' ? 2 : hypot(f.hx, f.hz) * 0.88) * o.s;
+      return hypot(o.x - x, o.z - z) > or + r + 0.9;
     });
   }
   /** Place `count` of a kind on rings between d0 and d1, off the roads and off each other. */
@@ -169,7 +170,7 @@ class Builder {
       // Move on to the next kind when one keeps failing, or a big hall with no room would block every house after it.
       const kind = kinds[(placed + Math.floor(i / 40)) % kinds.length]!;
       const f = FOOTPRINTS[kind];
-      const r = f.k === 'circle' ? f.r : f.k === 'none' ? 3 : Math.hypot(f.hx, f.hz) * 0.88;
+      const r = f.k === 'circle' ? f.r : f.k === 'none' ? 3 : hypot(f.hx, f.hz) * 0.88;
       const a = this.rng() * Math.PI * 2, d = d0 + this.rng() * (d1 - d0);
       if (!this.clearOfRoad(a, d, r) || !this.clearOfOthers(a, d, r)) continue;
       this.polar(kind, a, d, faceIn ? a + Math.PI + (this.rng() - 0.5) * 0.5 : this.rng() * Math.PI * 2, 0.94 + this.rng() * 0.12);
@@ -183,7 +184,7 @@ class Builder {
   landmark(kind: StructureKind, d0: number, d1: number, inside: number): void {
     const f = FOOTPRINTS[kind];
     if (f.k !== 'circle' && f.k !== 'box') throw new Error(`bad landmark ${kind}`);
-    const size = f.k === 'circle' ? f.r : Math.hypot(f.hx, f.hz) * 0.88;
+    const size = f.k === 'circle' ? f.r : hypot(f.hx, f.hz) * 0.88;
     let best = null as { a: number; d: number; s: number; score: number } | null;
     for (const s of f.k === 'circle' ? [1, 0.88, 0.76, 0.66] : [1]) {
       const r = size * s;
@@ -191,7 +192,7 @@ class Builder {
         if (d + r > inside) continue;
         for (let i = 0; i < 72; i++) {
           const a = (i / 72) * Math.PI * 2;
-          const road = Math.min(...this.exits.map((e) => { const w = Math.abs(wrap(a - e)); return (w < Math.PI / 2 ? Math.sin(w) : 1) * d - r; }));
+          const road = Math.min(...this.exits.map((e) => { const w = Math.abs(wrap(a - e)); return (w < Math.PI / 2 ? sin(w) : 1) * d - r; }));
           // Cheap test first: most candidates are already worse than the best one.
           if ((!best || road > best.score) && this.clearOfOthers(a, d, r)) best = { a, d, s, score: road };
         }
@@ -204,7 +205,7 @@ class Builder {
   ring(wall: StructureKind, gate: StructureKind, radius: number, tower: StructureKind | null, towers: number): void {
     const g = FOOTPRINTS[gate], w = FOOTPRINTS[wall];
     if (g.k !== 'gate' || w.k !== 'box') throw new Error(`bad ring ${wall}/${gate}`);
-    const gateHalf = Math.asin(Math.min(1, g.hx / radius));
+    const gateHalf = asin(Math.min(1, g.hx / radius));
     for (const e of this.exits) this.polar(gate, e, radius, e);
     const sorted = [...this.exits].map(wrap).sort((a, b) => a - b);
     sorted.forEach((e, i) => {
@@ -312,7 +313,7 @@ export function nodePoints(id: NodeId): { giver: { x: number; z: number; yaw: nu
   const n = NODES[id];
   const a = storeAngle[id];
   // The chest stands in front of the storehouse door; the elder beside the waystone, facing the respawn spot.
-  return { giver: { x: n.x + 3.4, z: n.z - 2.6, yaw: Math.PI * 0.8 }, storehouse: { x: n.x + Math.sin(a) * 8.3, z: n.z + Math.cos(a) * 8.3 }, respawn: { x: n.x, z: n.z + 4.5 } };
+  return { giver: { x: n.x + 3.4, z: n.z - 2.6, yaw: Math.PI * 0.8 }, storehouse: { x: n.x + sin(a) * 8.3, z: n.z + cos(a) * 8.3 }, respawn: { x: n.x, z: n.z + 4.5 } };
 }
 
 export function structureColliders(list: readonly Structure[]): Collider[] {
@@ -324,7 +325,7 @@ export function structureColliders(list: readonly Structure[]): Collider[] {
     if (f.k === 'box') { out.push({ k: 'box', x: o.x, z: o.z, hx: f.hx * o.s, hz: f.hz, yaw: o.yaw, h: f.h, tag: o.kind }); continue; }
     // A gate is two posts either side of an opening.
     const half = (f.hx - f.open) / 2, mid = f.open + half;
-    for (const side of [-1, 1]) out.push({ k: 'box', x: o.x + Math.cos(o.yaw) * mid * side, z: o.z - Math.sin(o.yaw) * mid * side, hx: half, hz: f.hz, yaw: o.yaw, h: f.h, tag: o.kind });
+    for (const side of [-1, 1]) out.push({ k: 'box', x: o.x + cos(o.yaw) * mid * side, z: o.z - sin(o.yaw) * mid * side, hx: half, hz: f.hz, yaw: o.yaw, h: f.h, tag: o.kind });
   }
   return out;
 }
@@ -348,11 +349,11 @@ export function worldScatter(): readonly ScatterProp[] {
   for (let i = 0; i < 9000 && out.length < 720; i++) {
     const x = b.minX + 4 + rng() * (b.maxX - b.minX - 8), z = b.minZ + 4 + rng() * (b.maxZ - b.minZ - 8);
     if (roadDistance(x, z) < 5.5) continue;
-    if (NODE_IDS.some((id) => Math.hypot(NODES[id].x - x, NODES[id].z - z) < NODES[id].radius + 7)) continue;
+    if (NODE_IDS.some((id) => hypot(NODES[id].x - x, NODES[id].z - z) < NODES[id].radius + 7)) continue;
     // Clumps: woods and rock fields with open ground between, not even noise.
-    const wood = Math.sin(x * 0.052 + 2) + Math.cos(z * 0.047 - 1) + Math.sin((x + z) * 0.031);
+    const wood = sin(x * 0.052 + 2) + cos(z * 0.047 - 1) + sin((x + z) * 0.031);
     if (rng() > 0.25 + wood * 0.35) continue;
-    if (out.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < 12)) continue;
+    if (out.some((o) => sq(o.x - x) + sq(o.z - z) < 12)) continue;
     const ash = ashAt(x, z), roll = rng();
     const kind: HomeScatterKind = ash > 0.6 ? (roll < 0.5 ? 'deadtree' : roll < 0.8 ? 'obsidian' : 'boulder') : ash > 0.25 ? (roll < 0.45 ? 'pine' : roll < 0.75 ? 'deadtree' : 'boulder') : roll < 0.5 ? 'tree' : roll < 0.82 ? 'pine' : 'boulder';
     const s = 0.8 + rng() * 0.6;
