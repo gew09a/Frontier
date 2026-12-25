@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FOOTPRINTS, INPUT_DT, JUMP_EARLY, JUMP_LATE, PLAYER_RADIUS, PLAYER_SPEED, STEP_UP, createCollisionWorld, createMoveState, lineOfSightBlocked, packFeet, startDash, stepMovement, structureColliders, unpackFeet,
+  FOOTPRINTS, INPUT_DT, JUMP_EARLY, JUMP_LATE, PLAYER_RADIUS, PLAYER_SPEED, STEP_UP, createCollisionWorld, createMoveState, lineOfSightBlocked, mulberry32, packFeet, startDash, stepMovement, structureColliders, unpackFeet,
   type Collider, type CollisionWorld, type MoveState, type StructureKind,
 } from '../src/index.ts';
 
@@ -153,6 +153,32 @@ describe('what one stands on', () => {
     expect(lineOfSightBlocked(w, 0, 0, 0, 6)).toBe(false);
     expect(lineOfSightBlocked(w, 0, -6, 0, 0.2)).toBe(false);
   });
+});
+
+it('says the same to a server and to a browser that has every number off the wire', () => {
+  // Whoever stands against a hedge and jumps comes down along it: caught on its edge or not must not hang on the sixth decimal.
+  const wire = (v: number): number => Math.round(v * 1e5) / 1e5, LAG = 9, apart: string[] = [];
+  const things: [string, Collider[]][] = [...(['crates', 'hedge', 'low_wall', 'fence', 'barrels', 'log_pile'] as const).map((k): [string, Collider[]] => [k, one(k)]), ['boulder', [rock('boulder', 1.2, 2.2)]], ['haystack', [rock('haystack', 1, 1.1)]]];
+  for (const [name, list] of things) {
+    const w = flat(...list), dice = mulberry32(7);
+    for (let n = 0; n < 60; n++) {
+      const there = createMoveState((dice() - 0.5) * 6, (dice() - 0.5) * 6, 0, w), here = { ...there }, was: MoveState[] = [], asked: Parameters<typeof stepMovement>[1][] = [];
+      let way = 0, still = false;
+      for (let i = 0; i < 480; i++) {
+        if (i % 12 === 0 && dice() < 0.3) { way = Math.atan2(-there.x, -there.z) + (dice() - 0.5) * 2; still = dice() < 0.2; }
+        const c = { seq: i, mx: still ? 0 : Math.sin(way), mz: still ? 0 : Math.cos(way), yaw: 0, jump: i % 12 === 0 && dice() < 0.4 };
+        stepMovement(there, c, PLAYER_SPEED, w); stepMovement(here, c, PLAYER_SPEED, w); was.push({ ...there }); asked.push(c);
+        if (i % 3 !== 0 || i < LAG) continue;
+        const { x, y, z } = here;
+        Object.assign(here, was[i - LAG]);
+        for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz'] as const) here[k] = wire(here[k]);
+        for (const again of asked.slice(i - LAG + 1)) stepMovement(here, again, PLAYER_SPEED, w);
+        const off = Math.hypot(here.x - x, here.y - y, here.z - z);
+        if (off > 0.02) apart.push(`${name} ${(off * 100).toFixed(0)} cm`);
+      }
+    }
+  }
+  expect(apart).toEqual([]);
 });
 
 it('fits what the feet are up to into one number', () => {

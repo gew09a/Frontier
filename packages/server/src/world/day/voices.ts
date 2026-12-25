@@ -7,6 +7,7 @@ import { isDark } from '../vale/night.ts';
 export interface Lines {
   greetings: readonly string[]; /** The first half says it, somebody else answers. */ talk: readonly (readonly [string, string])[]; noticed: Readonly<Record<Notice, readonly string[]>>;
   /** What is told of somebody who has done this; `$` is the name. The latest counts. */ gossip: readonly (readonly [tale: string, line: string])[];
+  /** Whoever greets people in words of his own, by the name over his head. */ own?: Readonly<Record<string, readonly string[]>>;
 }
 interface Mind { at: number; tale: string | null; greeted: Map<number, number>; noticed: number }
 export interface Voices { talkAt: number; told: WeakMap<PlayerEntity, Mind>; answer: { e: NpcEntity; text: string; at: number } | null }
@@ -16,8 +17,8 @@ const GREETS_M = 4.8, GREETS_AGAIN_MS = 150_000, SOMEBODY_SPEAKS_MS = 9000, HEAR
 const near: Entity[] = [];
 const far = (a: Entity, b: Entity): number => Math.hypot(a.move.x - b.move.x, a.move.z - b.move.z);
 const say = (zone: Zone, e: NpcEntity, text: string): void => emitAt(zone, { e: 'say', id: e.id, text, aside: true }, e.move.x, e.move.z);
-/** Children and dogs have better things to do. */
-const speaks = (o: Entity): o is NpcEntity => o.kind === 'npc' && (o.role === 'villager' || o.role === 'guard') && o.wire.d !== 'folk_child' && o.wire.d !== 'hound';
+/** Children and dogs have better things to do, and so has a guard who is fighting for his life by the road (world/wayside). */
+const speaks = (o: Entity): o is NpcEntity => o.kind === 'npc' && o.nextSwingAt !== Infinity && (o.role === 'villager' || o.role === 'guard') && o.wire.d !== 'folk_child' && o.wire.d !== 'hound';
 
 /** `players`: whoever may be spoken to here. `talkOf`: what these two talk about, if not about the usual. */
 export function speak(zone: Zone, v: Voices, lines: Lines, dice: () => number, players: Iterable<PlayerEntity>, talkOf: (e: NpcEntity) => Lines['talk'] = () => lines.talk): void {
@@ -32,9 +33,10 @@ export function speak(zone: Zone, v: Voices, lines: Lines, dice: () => number, p
     if (!first) continue;
     let deed: string | null = null, line = ''; for (const [tale, text] of lines.gossip) if ((p.tales.done as readonly string[]).includes(tale)) { deed = tale; line = text; }
     const seen = zone.now > mind.noticed && far(first, p) < LOOKS_M ? notice(p) : null;
+    const own = lines.own?.[first.name];
     if (deed && deed !== mind.tale && by.length > 1) { mind.tale = deed; say(zone, first, line.replace('$', p.name)); }
-    else if (seen) { mind.noticed = zone.now + GREETS_AGAIN_MS; say(zone, first, one(lines.noticed[seen])); }
-    else if (far(first, p) < GREETS_M && zone.now > (mind.greeted.get(first.id) ?? 0)) { mind.greeted.set(first.id, zone.now + GREETS_AGAIN_MS); say(zone, first, one(lines.greetings)); }
+    else if (seen && !own) { mind.noticed = zone.now + GREETS_AGAIN_MS; say(zone, first, one(lines.noticed[seen])); }
+    else if (far(first, p) < GREETS_M && zone.now > (mind.greeted.get(first.id) ?? 0)) { mind.greeted.set(first.id, zone.now + GREETS_AGAIN_MS); say(zone, first, one(own ?? lines.greetings)); }
     else {
       const two = by.find((a) => by.some((b) => b !== a && far(a, b) < 5)), other = two && by.find((b) => b !== two && far(two, b) < 5);
       if (!two || !other || dice() < 0.5) continue;

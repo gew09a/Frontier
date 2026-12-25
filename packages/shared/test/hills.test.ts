@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createHeightfield } from '../src/heightfield.ts';
 import {
   AREAS, AREA_IDS, BRIARVALE, PLAYER_SPEED, QUARRY, TOWN, VALE_CLIMB, areaAt, areaEdge, areaReach, beyond, collisionForZone, createCollisionWorld, createMoveState, lineOfSightBlocked, mulberry32, quarryDistance, startDash, stepMovement, townDistance, valeHeight, valeRoadDistance,
   valeRoadLevel, VALE_ROADS, type CollisionWorld, type MoveCommand, type MoveState,
@@ -82,5 +83,20 @@ describe('outlines', () => {
       expect(Math.abs(valeHeight(p.x, p.z) - p.y), `${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).toBeLessThan(2.6); // At the gates of thorns the yard is levelled a little above the road.
     }
     expect(VALE_CLIMB).toBeGreaterThan(0.8);
+  });
+});
+
+describe('ground that is baked bit by bit', () => {
+  const field = () => { let asked = 0; const f = createHeightfield({ minX: -40, maxX: 40, minZ: -60, maxZ: 60 }, 2.5, (x, z) => { asked++; return x * 0.3 + (z % 7) * 0.2; }); return { f, asked: () => asked }; };
+  it('is the same as baked at once, and nobody has to wait for all of it', () => {
+    const one = field(), two = field(), job = two.f.bake(); let slices = 0, most = 0, was = 0;
+    for (; !job.next().done; slices++) { most = Math.max(most, two.asked() - was); was = two.asked(); }
+    expect(slices).toBeGreaterThan(4); expect(most).toBeLessThan(two.asked() / 4);
+    expect(two.f.grid()).toEqual(one.f.grid()); expect(two.asked()).toBe(one.asked());
+  });
+  it('is whole for whoever asks for a height in the middle of it', () => {
+    const one = field(), two = field(), job = two.f.bake(); job.next();
+    expect(two.f.height(31, 57)).toBe(one.f.height(31, 57)); expect(two.asked()).toBe(one.asked());
+    expect(job.next().done).toBe(true); expect(two.asked()).toBe(one.asked());
   });
 });

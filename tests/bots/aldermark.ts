@@ -1,9 +1,10 @@
 import { spawn } from 'node:child_process';
 import { cpus, loadavg } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { CONTINENT, FLYING, SWIMMING, collisionForZone, contSlope, installLand, mulberry32, regionAt, waterAt, type LandCollision, type ZoneDef } from '@frontier/shared';
+import { CONTINENT, FLYING, HOLDS, SWIMMING, collisionForZone, contSlope, dungeonDoors, holdBuilt, holdLayout, holdOfSite, mulberry32, regionAt, settleRealm, startOf, waterAt, type LandCollision, type ZoneDef } from '@frontier/shared';
+import { foundingSites, layoutWithin, townBuilt } from '@frontier/shared/settlements';
 import type { LandVitals } from './aldermarkServer.ts';
-import { readLand } from '../../packages/server/src/world/land.ts';
+import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { createBot, type Bot } from './client.ts';
 
 /**
@@ -16,7 +17,8 @@ const arg = (name: string, or: number): number => Number(process.argv.find((a) =
 const BOTS = arg('bots', 100), MINUTES = arg('minutes', 10), LATENCY = arg('latency', 200), FLY = arg('fly', 0.15), TOGETHER = process.argv.includes('--together');
 const LIMIT_M = 0.05, sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); }), rng = mulberry32(77);
 
-installLand(readLand());
+// The land as a browser has it (client net/land.ts): with the towns, their gardens and whatever else people have put on it.
+installRealLand(); settleRealm();
 /** This process freezes too, on a busy machine, and then sends nothing: not the server's doing (see load.ts). */
 const stall = { seen: performance.now(), until: 0, n: 0 };
 setInterval(() => { const now = performance.now(); if (now - stall.seen > 260) { stall.until = now + 3000; stall.n++; } stall.seen = now; }, 10).unref();
@@ -29,6 +31,10 @@ const ask = (): Promise<LandVitals> => new Promise((r) => { answer = r; child.se
 
 /** Everybody here walks round the same trees; working them out once is enough. */
 const shared = collisionForZone(CONTINENT) as LandCollision, zoneDef: ZoneDef = { ...CONTINENT, makeCollision: () => shared } as ZoneDef;
+// What people and the Host have built is told to a browser, which then puts it up by the same rules (client game/holdGround.ts, townGround.ts). Whoever leaves that out walks through walls.
+for (const d of dungeonDoors()) shared.put(d.key, d.built);
+for (const h of HOLDS) shared.put(`hold:${h.id}`, holdBuilt(holdLayout(h, 'host', startOf(h))));
+for (const s of foundingSites()) if (!holdOfSite(s.id)) { const l = layoutWithin({ id: s.id, origin: 'site', x: s.x, z: s.z, yaw: s.yaw, region: s.region, stage: 0, built: [], works: [] }, () => true); if (l?.structures.length) shared.put(`town:${s.id}`, townBuilt(l)); }
 const began = performance.now(), sinceStart = (): string => `${((performance.now() - began) / 1000).toFixed(0)} s`;
 const spots: { x: number; z: number }[] = [];
 while (spots.length < BOTS) {
@@ -37,7 +43,8 @@ while (spots.length < BOTS) {
 }
 
 // Planted before anybody joins: a process that is busy gardening answers nobody.
-for (const s of spots) while (shared.warm(s.x, s.z, 20, 4) > 0);
+// That goes for the place where all of them arrive as well: there is a town beside it, which is worked out when somebody first looks at it.
+for (const s of [...spots, CONTINENT.spawn]) while (shared.warm(s.x, s.z, s === CONTINENT.spawn ? 90 : 20, 4) > 0);
 console.log(`${sinceStart()}: ground ready`);
 
 interface Walker { bot: Bot; flies: boolean; a: number; left: number; metres: number; swum: number; flown: number; lastX: number; lastZ: number; best: number; checked: number }
@@ -56,7 +63,7 @@ console.log(`${sinceStart()}: everybody is there`);
 await sleep(4000);
 for (const w of walkers) { w.bot.resetStats(); if (w.flies) w.bot.fly(true); }
 const bad: string[] = [];
-for (const [i, w] of walkers.entries()) w.bot.onCorrection = (m, what) => { if (!frozen()) bad.push(`${i} ${w.flies ? 'flying' : 'walking'} ${(m * 100).toFixed(1)} cm: ${what}`); };
+for (const [i, w] of walkers.entries()) w.bot.onCorrection = (m, what) => { if (!frozen()) bad.push(`${i} ${w.flies ? 'flying' : 'walking'} at ${w.bot.predicted?.x.toFixed(0)}, ${w.bot.predicted?.z.toFixed(0)} ${(m * 100).toFixed(1)} cm: ${what}`); };
 await ask();
 console.log(`${BOTS} people on ${TOGETHER ? 'one hill' : '10 km by 10 km'}, ${walkers.filter((w) => w.flies).length} of them flying, 0 to ${LATENCY} ms, ${MINUTES} min`);
 

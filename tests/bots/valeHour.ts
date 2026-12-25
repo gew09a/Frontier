@@ -272,7 +272,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   }
   /** By the stones he has touched, where the arrow would send him by them: to the stone, F, and Enter. */
   function* ride(to: Spot): Step {
-    const w = zone.realm ? byStone(p.move, to, (id) => p.ways.includes(id)) : null; if (!w) return;
+    const w = !zone.vale ? byStone(p.move, to, (id) => p.ways.includes(id)) : null; if (!w) return;
     const at = beforeStone(w.from), on = beforeStone(w.to), fell = out.deaths;
     yield* go(at, 2.5, 'walk'); if (out.deaths > fell || dist(p.move, at) > 4 || p.self.combat) return;
     log(`${clock(now())}  L${p.level}          by waystone from ${siteName(w.from)} to ${siteName(w.to)}`);

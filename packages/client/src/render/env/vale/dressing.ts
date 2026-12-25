@@ -1,3 +1,4 @@
+import type { Steps } from '../../../steps.ts';
 import { besideSmall, inToft, BRIDGES, BROOK, brookAt, clearOf, GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, roundOf, SPREAD, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
 import { signOf } from '../kit/signs.ts';
 import type { KitId } from '../kit/structures.ts';
@@ -83,11 +84,11 @@ function drift(x: number, z: number): [number, number] {
   const a = Math.floor((x + 8 * Math.sin(z * 0.11 + 1) + 4 * Math.sin(z * 0.31)) / 23), b = Math.floor((z + 8 * Math.sin(x * 0.09 - 2) + 4 * Math.sin(x * 0.27)) / 23), h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453, k = Math.sin(a * 269.5 + b * 183.3) * 24634.6345;
   return [h - Math.floor(h), k - Math.floor(k)];
 }
-export function litter(cover: ValeCover): Dressing[] {
+export function* litter(cover: ValeCover): Steps<Dressing[]> {
   const r = mulberry32(60607), out: Dressing[] = [], share = new Float32Array(SHARES), taken = new Set<number>(), key = (x: number, z: number): number => Math.floor((x - B.minX) / 4) * 1000 + Math.floor((z - B.minZ) / 4);
   for (const t of valeScatter()) taken.add(key(t.x, t.z));
   const solid = VALE_STRUCTURES.map((s) => ({ x: s.x, z: s.z, r: roundOf(s) + 0.8 }));
-  for (let z = B.minZ + 6; z < B.maxZ - 6; z += PACE) for (let x0 = B.minX + 6; x0 < B.maxX - 6; x0 += PACE) {
+  for (let z = B.minZ + 6; z < B.maxZ - 6; z += PACE) { yield (z - B.minZ) / (B.maxZ - B.minZ); for (let x0 = B.minX + 6; x0 < B.maxX - 6; x0 += PACE) {
     const x = x0 + (r() - 0.5) * PACE * 0.9, zz = z + (r() - 0.5) * PACE * 0.9, roll = r(), size = r(), yaw = r() * 6.283, own = drift(x, zz), lone = r(), skip = lone + 0.34 * (own[1] - 0.5); let pick = r();
     // Not one of everything everywhere: here the ferns have it, there a field of stones, there nothing at all for twenty paces.
     if (pick > 0.22) pick = own[0]; else pick /= 0.22;
@@ -96,20 +97,20 @@ export function litter(cover: ValeCover): Dressing[] {
     const land = (['web', 'blight', 'grave', 'stone', 'shore', 'forest', 'pine', 'heath'] as const).reduce<keyof typeof HEAPS>((a, k) => (g(k) > (a === 'meadow' ? 0.34 : g(a as 'web')) ? k : a), 'meadow'), heap = HEAPS[land];
     let kind = heap[0]![0]; for (const [k, odds] of heap) { if (pick < odds) { kind = k; break; } pick -= odds; }
     const wide = (SPREAD[kind] ?? 0.8) * (0.75 + size * 0.7); if (clearOf(kind, 0.75 + size * 0.7, valeRoadDistance(x, zz)) && !solid.some((s) => Math.hypot(s.x - x, s.z - zz) < s.r - 0.8 + wide * 0.9)) out.push({ kind, x, z: zz, yaw, s: 0.75 + size * 0.7, look: Math.floor(roll * 97) });
-  }
+  } }
   return out;
 }
 /** What stands on a field that is not wheat: sheaves where it has been cut, and rows of whatever goes into a stew where it has been dug. */
-export function crops(cover: ValeCover): Dressing[] {
+export function* crops(cover: ValeCover): Steps<Dressing[]> {
   const out: Dressing[] = [], share = new Float32Array(SHARES), T = 0.35, c = Math.cos(T), n = Math.sin(T), solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: (f.k === 'circle' ? f.r : f.k === 'none' ? (s.kind === 'field' ? 7 : 2) : Math.hypot(f.hx, f.hz)) * s.s + 1.6 }; });
   const free = (x: number, z: number): boolean => { cover.shares(x, z, share); return share[SHARE.farm]! > 0.55 && valeRoadDistance(x, z) > 2.2 && valeSlope(x, z) < 0.5 && !solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.z - z) < s.r); };
-  for (let v = -60; v < 260; v += 1.9) for (let u = -420; u < 60; u += 4.1) {
+  for (let v = -60; v < 260; v += 1.9) { yield (v + 60) / 320; for (let u = -420; u < 60; u += 4.1) {
     const x = u * c + v * n, z = v * c - u * n, p = plotAt(x, z); if (Math.abs(x + 152) > 128 || Math.abs(z - 186) > 128 || p.edge < 2.2 || p.id < RIPE) continue;
     const row = Math.round((v + 60) / 1.9), i = Math.round((u + 420) / 4.1), dug = p.id >= STUBBLE;
     if (!dug && (row % 3 || (i + row) % 2)) continue;
     if (!free(x, z)) continue;
     out.push(dug ? { kind: 'crop_row', x, z, yaw: T, s: 1, look: Math.floor(p.id * 971) % 3 } : { kind: 'stook', x: x + Math.sin(i * 7 + row) * 0.5, z: z + Math.cos(i * 5 + row) * 0.5, yaw: i + row, s: 0.95 + ((i * 7 + row) % 4) * 0.07, look: i + row });
-  }
+  } }
   return out;
 }
 export const LITTER_KINDS: readonly KitId[] = [...new Set<KitId>(['stook', 'crop_row', ...Object.values(HEAPS).flatMap((h) => h.map(([k]) => k))])];

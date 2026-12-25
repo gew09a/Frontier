@@ -40,6 +40,19 @@ export const insects = (t: Track): void => {
   t.noise({ dur: d, f: 4200, q: 1.2, amp: 0.05 });
 };
 
+/** A hive: many small wings that never quite agree on a note, a deep one under them, and now and then somebody who goes past one's ear. */
+export const bees = (t: Track): void => {
+  const d = 10;
+  for (let i = 0; i < 9; i++) {
+    // Whole cycles of everything, or the seam would be heard.
+    const f = 168 + 11 * i + 9 * t.rng(), slow = 1 + (i % 4), from = t.rng() * TAU, a = 0.22 - 0.012 * i;
+    t.tone({ dur: d, shape: 3, f: (x) => f * (1 + 0.012 * Math.sin((x / d) * TAU * (3 + i) + from)), amp: (x) => a * (0.72 + 0.28 * Math.sin((x / d) * TAU * slow + from)) });
+  }
+  t.noise({ dur: d, f: 420, q: 1.4, amp: (x) => 0.1 + 0.03 * Math.sin((x / d) * TAU * 2) });
+  for (const [at, up] of [[1.4, 1], [4.9, 1.12], [7.3, 0.92]] as const) t.tone({ at, dur: 1.5, shape: 3, f: glide(262 * up, 214 * up, 1.2), amp: (x) => 0.42 * bell(1.5, 0.45, 1.6)(x) });
+  t.filter('lp', 2100);
+};
+
 /** Four or five notes, no two birds alike. */
 export const songbird = (t: Track): void => {
   const base = t.vary(2500, 0.18), n = 4 + Math.floor(t.rng() * 2);

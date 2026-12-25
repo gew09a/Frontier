@@ -33,9 +33,12 @@ export function feelGround(x: number, z: number, dt: number): void {
 }
 export function noSoil(): void { aroundUniforms.uAround.value.w = 0; soilUniforms.uSoil.value.z = 0; soilUniforms.uSoilH.value = soilUniforms.uSoilC.value = null; }
 
+/** The room the player is in (env/showers.ts): no rain falls there, and no grass climbs up the legs of its tables. */
+export const roofUniforms = { /** Middle, half width and half depth; nothing: no roof. */ uRoof: { value: new THREE.Vector4() }, /** Cosine and sine of its turn; between which heights it is dry. */ uRoofAt: { value: new THREE.Vector4(1, 0, 0, 0) } };
+
 const VERT_PARS = /* glsl */`
 uniform highp sampler2D uSoilH;
-uniform vec4 uSoilAt, uSoil;
+uniform vec4 uSoilAt, uSoil, uRoof, uRoofAt;
 varying vec4 vSoil; // x, z; metres above the ground; how much of an upright face it is
 float soilY( vec2 p ) {
   // The ground's own triangles, or a wall would start a hand's breadth beside it.
@@ -56,7 +59,8 @@ if ( uSoil.z > 0.0 && gl_Position.w < 70.0 ) {
     at = instanceMatrix * at;
   #endif
   at = modelMatrix * at;
-  vec2 q = ( at.xz - uSoilAt.xy ) * uSoilAt.zw;
+  vec2 q = ( at.xz - uSoilAt.xy ) * uSoilAt.zw, in_ = at.xz - uRoof.xy; in_ = vec2( in_.x * uRoofAt.x - in_.y * uRoofAt.y, in_.x * uRoofAt.y + in_.y * uRoofAt.x );
+  if ( uRoof.z > 0.0 && abs( in_.x ) < uRoof.z - 0.25 && abs( in_.y ) < uRoof.w - 0.25 && at.y > uRoofAt.z && at.y < uRoofAt.w ) q.x = -1.0;
   if ( min( q.x, q.y ) > 0.0 && max( q.x, q.y ) < 1.0 ) vSoil = vec4( at.xz, at.y - soilY( at.xz ), 1.0 - abs( dot( normalize( transformedNormal ), ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ) );
 }
 `;
@@ -79,7 +83,7 @@ if ( uSoil.z > 0.0 && vSoil.z < 1.1 && glowing < 0.3 ) {
 /** For materials of things that stand on the ground. After the surface has been laid on, before the pall. */
 export function patchContact(s: THREE.WebGLProgramParametersWithUniforms): void {
   if (!PAINTED) return;
-  Object.assign(s.uniforms, soilUniforms);
+  Object.assign(s.uniforms, soilUniforms, roofUniforms);
   s.vertexShader = s.vertexShader.replace('void main() {', `${VERT_PARS}\nvoid main() {`).replace('#include <fog_vertex>', `#include <fog_vertex>\n${VERT}`);
   s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\nvoid main() {`).replace('// CONTACT', FRAG);
 }
