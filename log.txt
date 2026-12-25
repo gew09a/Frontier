@@ -1,90 +1,83 @@
-70:35  L19          -> Stones Are Admissible: The tall stone heard (365 m)
-72:13  L19  place   The Listening Stones
-72:31  L19          -> Stones Are Admissible: The leaning stone heard (95 m)
-73:01  L19          -> Stones Are Admissible: The stone lying down heard (126 m)
-73:28  L19          -> He May Stand: The first acre, again (180 m)
-74:02  L19  place   The Ringed Acre
-74:10  L19          -> He May Stand: The first acre, again (120 m)
-74:13  L19          -> to Matthias Serle with Stones Are Admissible (513 m)
-track -3519,-202 -3528,-207 -3528,-207 -3528,-207 -3528,-192 -3529,-160 -3511,-134 -3479,-133 -3447,-130 -3414,-128 -3381,-127 -3348,-124 -3321,-114 -3321,-110 -3312,-112 -3312,-109 -3312,-105 -3310,-105 -3310,-105 -3310,-105 -3295,-124 -3286,-117 -3283,-130 -3272,-131 -3272,-128 -3270,-128 -3261,-1
 
-ranger: level 19 after 75 min, 1 deaths, 149 kills, 13 quests, 53837 coins; xp discovery 7395, kill 25968, objective 6574, quest 32085
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 26:39  19 at 60:25
-more than 3 min without news: 0:57-4:14 after Lamp Moth; 21:12-24:40 after Bungs; 26:50-31:09 after Somebody Said Yes; 36:58-40:30 after A Very Large Hare; 61:46-66:52 after Beacon Keeper
-time: walk 49%, fight 26%, read 7%, rest 7%, work 3%, idle 7%, dead 0%; words 5% of it all, the rest of the reading is buttons and lessons (rewards 2.9%, offers 2.6%, buttons 1.4%, clothes 0.2%, lessons 0.1%, shops 0.1%); walking with nobody and nothing near 275 s
-min  walk fight read rest work  alone  where | new
-  0    45    0   11    0    0     5  Rootholm, The Leaffall | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; quest For My Lamp
-  1     7   39    0   12    1     0  The Leaffall | 
-  2     4   34    0   20    2     0  The Leaffall | 
-  3    15   22    0   19    2     7  The Leaffall | 
-  4    53    0    6    0    0    10  The Leaffall, Rootholm | event About a Beech: He has crossed out the beech. (good)
-  5    35   20    0    4    1     7  Rootholm, The Heart's Ground | person Maris of the Leaner; place The Heart's Ground; foe Fairlight Marksman; foe Fairlight Cooper; foe Quick Resin; foe Fairlight Lampman; foe Fairlight Tapper
-  6    17   28    0    5    1     0  The Heart's Ground, Rootholm | event died; person Oda of the Split Ash
-  7    45   14    0    0    1    10  Rootholm, The Heart's Ground | foe Twice-Fired
-  8    19   22    0   18    1     0  The Heart's Ground | 
-  9    43   11    0    0    6     2  The Heart's Ground, The Rent Table | foe Landlord; place The Rent Table; event Third From the End; event Third From the End: She is going home on one shoe. (good); foe Distrainer
- 10    26   20    0    0   11     2  The Rent Table, Moss Gate | foe Bark Stripper; place Moss Gate
- 11    50    0    0    0    5     0  Moss Gate, The Named Wood | foe Walking Windfall; place The Named Wood; event Four Names and a Nail Over; event Four Names and a Nail Over: It is on upside down. (good)
- 12    60    0    0    0    0    17  Moss Gate, Mossmouth | place Mossmouth; person Sculley Dace; person Odger Tull
- 13    22    0   33    0    0     0  Mossmouth | person Wilmot Dace; person Coll Tarrant; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; person Tide Board; quest Washing in the Pits
- 14    39   20    0    0    1    16  Mossmouth, The Spill | place The Spill
- 15    12   35    0   11    2     0  The Spill | event Paid by the Barrel
- 16    22   22    0   11    2     0  The Spill | foe Factor Prewett; person Ambrose Finch
- 17    25   10    2    0    4     3  The Spill | event Paid by the Barrel: The Fairlight Company has paid you for half of an empty barrel. (good); gear Boiled Hood (common head 17)
- 18    21   29    0    0    8     0  The Spill | 
- 19    26   19    0   11    1     1  The Spill, The Swallowed Tower | foe Stump Light; place The Swallowed Tower
- 20    39    0   19    0    0     6  The Swallowed Tower, The Spill, Mossmouth | foe Emptied Oak; foe Deathwatch Beetle; done Oil From No Fish
- 21    33   10   11    0    3    12  Mossmouth, The Spill | quest Bungs
- 22    17   34    0    8    1     1  The Spill | 
- 23    19   29    0    4    7     0  The Spill | 
- 24    35    6   13    0    3     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
- 25    27   18    0   13    2     0  The Spill, Mossmouth | 
- 26    28    0   27    0    0     4  Mossmouth | level level 18; done Lost in Transit; quest Somebody Said Yes
- 27    32   19    0    0    7     2  Mossmouth, The Spill | 
- 28    14   31    0   12    2     3  The Spill | 
- 29    30   19    0    8    1     0  The Spill | 
- 30    57    0    2    0    0    24  The Spill, Mossmouth | 
- 31    38    0   20    0    0     7  Mossmouth | done Somebody Said Yes; gear Boiled Leggings of the West Wind (uncommon legs 17); gear Boiled Leggings of the West Wind (uncommon legs 17); quest An O That Doesn't Close
- 32    31   16   11    0    1     9  Mossmouth, The Spill | quest The Company Regrets
- 33    39   19    0    0    1    14  The Spill, Mossmouth | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good)
- 34    44    0   14    0    0    29  Mossmouth, The Weeping Rows | done The Company Regrets; gear Weathervane Recurve (rare mainhand 19); gear Weathervane Recurve (rare mainhand 19); place The Weeping Rows
- 35    58    0    0    0    0     0  The Weeping Rows, The Deep Fern | place The Deep Fern
- 36    37    7   11    0    1     4  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
- 37    39   10    0    0    9     0  The Deep Fern | 
- 38    29   24    0    0    5     4  The Deep Fern | 
- 39    28   20    0    9    2     1  The Deep Fern | 
- 40    45    0   12    0    0     0  The Deep Fern | done A Very Large Hare
- 41    53    6    0    0    1     0   | 
- 42    40    0   20    0    0     1  Rootholm | done Within Talking Distance
- 43    24    0   30    0    0     1  Rootholm | quest Eye Level; done What No Sounds Like; gear Tooled Arrowcase of the Whetstone (uncommon offhand 18); gear Tooled Arrowcase of the Whetstone (uncommon offhand 18); skill Volley 4; done An O That Doesn't Close
- 44    52    8    0    0    0    16  Rootholm, The Leaffall | foe Spoons
- 45    37   12    0   12    0     0  The Leaffall | foe Stoker; foe Handprint Pike; foe Camp Sergeant; foe Fire-Pot Boy
- 46    11   45    0    0    4     0  The Leaffall | foe Ash Hound; foe Ash Levy; foe Host Crossbow; foe Sapper
- 47     5   28    0   24    3     0  The Leaffall | 
- 48    14   33    0   12    1     4  The Leaffall | 
- 49     5    0    0    0    0     0  The Leaffall | person Oswin Pound; person Elspet Yarrow
- 50     0    0    0    0    0     0  The Leaffall | 
- 51     7    0    0    0    0     3  The Leaffall | event rootpit falls after 8:01
- 52    32   18    0    9    1     0  The Leaffall | 
- 53    42    0   14    3    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Oilskin Drape of the West Wind (uncommon back 17); gear Oilskin Drape of the West Wind (uncommon back 17); event While I Blink
- 54    52    8    0    0    0     0  The Leaffall | event While I Blink: He is looking at all of them, one after the other, very quickly. (good); foe Hollow-Tree Bats
- 55    28   31    0    0    1     0  Ivy Court | place Ivy Court
- 56    34   25    0    0    1     0  Ivy Court | foe The Bailiff
- 57     8   16   23   12    1     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It
- 58    35    7    6    0    9     0  Ivy Court | quest Served by Hand
- 59    38   10    2    0    7     0  Ivy Court | gear Brandished Ember Core (rare trinket 18)
- 60    32    4   22    0    0     0  Ivy Court | level level 19; done The Respondent Grew Over It; gear Boiled Coat of Hail (uncommon chest 17); gear Boiled Coat of Hail (uncommon chest 17); quest Stones Are Admissible
- 61    38   21    0    0    2     0  Ivy Court | foe Beacon Keeper
- 62     6   53    0    0    1     0   | 
- 63     8   31    0   18    3     0   | 
- 64    11   33    0   14    2     1   | 
- 65    31   17    0   12    1    23  Ivy Court | 
- 66    13   33    0   12    2     3  Ivy Court | foe Stitcher
- 67    11   17    0   30    2     6  Ivy Court | 
- 68    33   22    0    0    1    13  Ivy Court | person Ysa Marsh; person Clemence Pound; event high_stand falls after 8:05
- 69    35   18    0    7    1     3  Ivy Court | 
- 70    15   15   23    4    1     0  Ivy Court | done Served by Hand; quest He May Stand
- 71    34   25    0    0    2     0  Ivy Court | 
- 72    46   12    0    0    0     0  Ivy Court, The Listening Stones | place The Listening Stones
- 73    51    5    0    0    1     0  The Listening Stones | 
- 74    37   17    0    0    1     0  The Listening Stones, The Ringed Acre | place The Ringed Acre
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realm.test.ts (49 tests) 210887ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 8095ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3099ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2822ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15118ms
+     ✓ has something for the other two classes as well 1426ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10248ms
+     ✓ has something for the other two classes as well 1494ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9443ms
+     ✓ has something for the other two classes as well 1247ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8893ms
+     ✓ has something for the other two classes as well 1255ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11526ms
+     ✓ has something for the other two classes as well 2438ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9903ms
+     ✓ has something for the other two classes as well 1840ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11219ms
+     ✓ has something for the other two classes as well 2393ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16560ms
+     ✓ has something for the other two classes as well 1406ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7563ms
+     ✓ has something for the other two classes as well 1327ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10958ms
+     ✓ has something for the other two classes as well 1317ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8068ms
+     ✓ has something for the other two classes as well 1239ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7087ms
+     ✓ has something for the other two classes as well 1373ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10094ms
+     ✓ has something for the other two classes as well 1187ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8366ms
+     ✓ has something for the other two classes as well 1236ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6416ms
+     ✓ has something for the other two classes as well 1024ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9046ms
+     ✓ has something for the other two classes as well 1441ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3186ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 794ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 716ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 749ms
+   ✓ a place to hold and somebody to walk with (4)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1093ms
+     ✓ to somebody alone they come one after the other, and nobody new comes while he is hurt 902ms
+     ✓ a wave has somebody for each of those who are there 755ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 929ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 664ms
+     ✓ gives nobody the quest of another class 641ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 611ms
+     ✓ a stable takes one to every stone one has touched, its own included 806ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 675ms
+
+ Test Files  1 passed (1)
+      Tests  49 passed (49)
+   Start at  15:51:51
+   Duration  215.60s (tests 98%, transform 2%)
+
