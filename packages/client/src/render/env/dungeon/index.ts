@@ -3,7 +3,6 @@ import { DUNGEONS, groundOf, isDungeon, type DungeonDef, type DungeonId, type Wi
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { surfaceUniforms, viewFocus, worldUniforms } from '../../materials/index.ts';
-import { closedHall } from '../closed.ts';
 import { createLightRig } from '../lights.ts';
 import { createSky } from '../sky.ts';
 import { createAir } from './air.ts';
@@ -13,11 +12,12 @@ import { lampsOf, lightSteps } from './light.ts';
 import { createLiveLamps } from './live.ts';
 import { shellMaterial } from './material.ts';
 import { createLitMesh } from './mesh.ts';
-import { drawRoof, roofOver, roofsOf } from './roofs.ts';
+import { drawRoof, roofsOf } from './roofs.ts';
+import { hallRoom } from './room.ts';
 import { sightSteps } from './sight.ts';
 import { styleOf } from './styles.ts';
 import { thingSteps } from './things.ts';
-import { bandsOf, raiseWalls } from './walls.ts';
+import { raiseWalls } from './walls.ts';
 import { createHallWater } from './water.ts';
 
 /** One room's stonework: what one walks on stays, the rest can make way for the camera. */
@@ -69,7 +69,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   below.position.y = -34; rock.add(below);
   object.add(rock, things.mesh, gates.object, water.object, air.object, sky, rig.group, live.object);
 
-  const inside = closedHall(g.inside, (x, z) => roofOver(roofs, x, z)?.height(x, z) ?? g.roomAt(x, z)?.top ?? 30, bandsOf(def, id, roofs));
+  const inside = hallRoom(def, id, roofs);
   const first = styleOf(def.rooms[0]!.style), mood: EnvironmentView['mood'] = { sky: new THREE.Color(first.haze), fog: new THREE.Color(first.haze), fogNear: first.near, fogFar: first.far, exposure: 1 };
   const all: ReadonlySet<string> = new Set(def.rooms.map((r) => r.id)), haze = new THREE.Color(), eye = new THREE.Vector3(), bell = def.bosses.find((b) => b.last);
   let room = def.rooms[0]!.id, seen = all, lastX = Infinity, lastZ = Infinity, begun = false, state: WireDungeon | null = null, clock: () => number = () => 0, hasEye = false;
@@ -84,6 +84,8 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   return {
     object, mood, sun: rig.sun,
     closed: () => inside,
+    // Rooms no ray reaches from here are not drawn, and neither is whoever is in one: a wall may be thin, but nobody shines through it.
+    sees(x, z) { const r = g.roomAt(x, z); return r === null || seen.has(r.id); },
     setDungeon(next, now) {
       // On coming in everything already is as it is; later one watches it change.
       gates.set(next ? next.open : def.gates.filter((d) => d.open).map((d) => d.id), !state || !next);

@@ -150,7 +150,7 @@ export function createGame(o: GameOptions) {
     onZoom: (steps) => { if (state.connected) orbit.zoom(steps); },
   });
 
-  const actors = createActors({ scene, camera, state, bus, createCharacter, isHeld: (id) => director.isHeld(id) });
+  const actors = createActors({ scene, camera, state, bus, createCharacter, isHeld: (id) => director.isHeld(id), sees: (x, z) => env?.sees?.(x, z) ?? true });
   const combat = createCombatActions({ state, bus, clock: impacts, settings, hitStop: (ids, ms) => actors.hitStop(ids, ms) });
   const deathFlow = createDeathFlow({ state, bus, intents, camera: orbit });
   const ring = createTargetRing(groundHeight);

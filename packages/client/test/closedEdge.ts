@@ -5,6 +5,7 @@ import { createDungeonCollision } from '../src/game/party/dungeonCollision.ts';
 import { createOrbitCamera } from '../src/render/camera.ts';
 import { SOLID_INSIDE, touches } from '../src/render/closed.ts';
 import { createDungeon } from '../src/render/env/dungeon/index.ts';
+import { roofsOf } from '../src/render/env/dungeon/roofs.ts';
 import { SETTINGS, type Space } from './closedWalk.ts';
 
 /**
@@ -17,12 +18,16 @@ export interface Drawn {
   hit(x: number, y: number, z: number, dx: number, dy: number, dz: number, near: number, far: number): 0 | 1 | -1;
   readonly at: number; readonly name: string; readonly triangles: number;
 }
-export function drawn(meshes: readonly THREE.Mesh[]): Drawn {
+export function drawn(meshes: readonly THREE.Mesh[], /** Leave out this triangle? */ skip: (name: string, corners: readonly number[]) => boolean = () => false): Drawn {
   const p: number[] = [], names: string[] = [], of: number[] = [], v = new THREE.Vector3();
   for (const m of meshes) {
     m.updateMatrixWorld(true);
     const at = m.geometry.getAttribute('position'), ix = m.geometry.index!, name = names.push(m.name || 'gate') - 1;
-    for (let i = 0; i < ix.count; i++) { v.fromBufferAttribute(at as THREE.BufferAttribute, ix.getX(i)).applyMatrix4(m.matrixWorld); p.push(v.x, v.y, v.z); if (i % 3 === 0) of.push(name); }
+    for (let i = 0; i < ix.count; i += 3) {
+      const c: number[] = [];
+      for (let k = 0; k < 3; k++) { v.fromBufferAttribute(at as THREE.BufferAttribute, ix.getX(i + k)).applyMatrix4(m.matrixWorld); c.push(v.x, v.y, v.z); }
+      if (!skip(m.name, c)) { p.push(...c); of.push(name); }
+    }
   }
   const T = new Float64Array(p), n = T.length / 9, CELL = 1;
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -69,8 +74,10 @@ export function hallOf(id: DungeonId, open: boolean): Hall {
   walls.apply(wire); env.setDungeon!(wire, () => 0);
   const list: THREE.Mesh[] = [];
   env.object.traverse((o) => { if (o instanceof THREE.Mesh && !(o instanceof THREE.BatchedMesh) && /^(floor|walls|roof):/.test(o.name)) list.push(o); });
-  const middle = def.checkpoints[0]!;
-  return { id, world: walls.world, closed: () => env.closed!(middle.x, middle.z), stone: drawn(list) };
+  const middle = def.checkpoints[0]!, timber = roofsOf(def).filter((r) => r.kind === 'gable' || r.kind === 'flat');
+  // Beams hang free in the room, and the lens may be on either side of one. Of a timbered roof only its boards count.
+  const beam = (name: string, c: readonly number[]): boolean => { const roof = timber.filter((r) => name === `roof:${r.room.id}`); return roof.length > 0 && ![0, 3, 6].every((i) => c[i + 1]! >= roof[0]!.room.top - 0.01 && roof.some((r) => Math.abs(c[i + 1]! - r.height(c[i]!, c[i + 2]!)) < 0.03)); };
+  return { id, world: walls.world, closed: () => env.closed!(middle.x, middle.z), stone: drawn(list, beam) };
 }
 /** Everywhere along the walls where somebody can stand: the place, and the way out of the wall. */
 export function alongWalls(h: Hall, step: number): { x: number; z: number; out: number }[] {
