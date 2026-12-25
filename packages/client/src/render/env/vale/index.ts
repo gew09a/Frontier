@@ -26,6 +26,7 @@ import { hillSteps } from './skyline.ts';
 import { bushes } from './undergrowth.ts';
 import { createWater } from './water.ts';
 import { probe } from '../probe.ts';
+import { lookFrom } from '../sight.ts';
 import { villageSteps } from '../continent/streets.ts';
 import { spanOf } from '@frontier/shared/town';
 
@@ -137,6 +138,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     ceiling: (x, z) => (home === null ? (below ? (galleryDistance(x, z) < -0.2 ? below + 4.5 : -Infinity) : Infinity) : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
     update(dt, timeSec, focus, camera) {
       const { x, z } = focus;
+      lookFrom(camera?.position ?? focus, dt); probe.after?.('things');
       // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
       if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { fader.back(home.shell); home = null; noRoof(); }
       below = galleryDistance(x, z) < -0.8 && x < -260 ? valeHeight(x, z) : 0;
@@ -158,7 +160,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       if (dist(x - lastX, z - lastZ) > REFRESH_M) {
         lastX = x; lastZ = z;
-        batch.refresh(x, z); probe.after?.('things');
+        batch.refresh(); probe.after?.('things');
         terrain.refresh(x, z); probe.after?.('land');
         foliage.survey(x, z); probe.after?.('grass');
         puffs.assign(batch.items, x, z); probe.after?.('smoke');

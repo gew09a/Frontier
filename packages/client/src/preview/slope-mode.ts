@@ -39,7 +39,7 @@ export function slopeScene(q: URLSearchParams, renderer: THREE.WebGLRenderer): v
       const x = size * 1.95, z = size * 0.9 - j * hx * 2, yaw = Math.PI / 2, lie = rules?.lieOfRow(height, x, z, yaw, hx), a = height(x, z - hx), b = height(x, z + hx);
       batch.add('fence', j % KIT.fence.variants, x, lie ? lie.y - 0.03 : Math.min(height(x, z), Math.min(a, b) + 0.2 * Math.abs(a - b)), z, yaw, 1, 1, 1, 400, 900, lie);
     }
-    batch.refresh(0, 0); scene.add(floor, batch.mesh, rig.group); rig.follow(new THREE.Vector3(0, 0, 0));
+    batch.refresh(); scene.add(floor, batch.mesh, rig.group); rig.follow(new THREE.Vector3(0, 0, 0));
     eyes.forEach((eye, r) => {
       const [from, to] = eye === 'side' ? [[size * 4.6, 1.8 + height(size * 4.6, size * 0.4), size * 1.2], [0, 1.4, 0]] : eye === 'foot' ? [[size * 0.35, height(0, size * 1.25) + 1.3, size * 1.25], [0, 0.6, 0]] : [[0, height(0, size * 4.4) + 1.7, size * 4.4], [0, 1.6, 0]];
       camera.position.set(from![0]!, from![1]!, from![2]!); camera.lookAt(to![0]!, to![1]!, to![2]!); camera.updateMatrixWorld();

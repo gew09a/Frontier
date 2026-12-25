@@ -37,6 +37,7 @@ import { createSkyline } from './war/skyline.ts';
 import { createSmalls } from './smalls.ts';
 import { createStreets } from './streets.ts';
 import { probe } from '../probe.ts';
+import { lookFrom } from '../sight.ts';
 import { createWays } from './ways.ts';
 import { createWeather } from './weather.ts';
 import { createWoods, woodUniforms, type Woods } from './woods.ts';
@@ -58,7 +59,9 @@ export interface ContinentEnvironment extends EnvironmentView {
 const SLICE_MS = 1.8;
 /** Where a picture takes long anyway, a twentieth of it: with two milliseconds out of a hundred one would walk into a town that is not there yet. Milliseconds per second of the last picture. */
 const SLICE_SHARE = 50, SLICE_MOST = 16;
-/** The eye may move this far before trees choose anew between model and card. */
+/** So many seconds it takes from one step of detail to another. */
+const GLIDE_S = 3;
+/** The eye may move this far before one looks what has to be fetched and what can go. */
 const STIR_M = 5;
 /** But not more often than this, seconds: on a griffon it would be every other picture. */
 const STIR_S = 0.14;
@@ -77,7 +80,14 @@ const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => 
 
 export function* continentSteps(zone: ZoneDef, source: ContinentSource = installed()): Steps<ContinentEnvironment> {
   const object = new THREE.Group(), { land } = source, last = new THREE.Vector3(1e9, 0, 0);
-  let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2;
+  /** What holds now; where it comes from and goes to. The renderer changes its mind in the middle of a ride, and then nothing may jump. */
+  let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2, was: Finesse = fine, way = 1;
+  const finely = (dt: number): void => {
+    if (way >= 1) return;
+    way = Math.min(1, way + dt / GLIDE_S); const to = FINESSE[level]!, on = (a: number, b: number): number => a + (b - a) * way;
+    fine = way === 1 ? to : { reach: on(was.reach, to.reach), cover: on(was.cover, to.cover), dress: to.dress, green: on(was.green, to.green), near: to.near, cards: on(was.cards, to.cards), groves: on(was.groves, to.groves), things: [on(was.things[0], to.things[0]), on(was.things[1], to.things[1])] };
+    landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); models.finesse(...fine.things);
+  };
   object.name = `env:${zone.id}`;
   paintSoil(PAINTED);
   const high = (x: number, z: number): number => heightFor(land, x, z);
@@ -107,7 +117,9 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
 
   const eye = new THREE.Vector3(), stood = new THREE.Vector3();
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
-  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); streets?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye); probe.after?.('cards'); models.refresh(eye); signs.look(eye); probe.after?.('things'); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
+  /** Models and cards go by the same eye, in every picture: a tree is the one in so far as it is not the other. */
+  const from = (dt: number): void => { lookFrom(eye, dt); woodUniforms.uWoodEye.value.copy(eye); };
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); streets?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
@@ -124,14 +136,16 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     standsWithin(x, z, r) { let n = 0; for (const t of models.items) if (t.made && t.mesh !== null && Math.hypot(t.x - x, t.z - z) < r) n++; return n; },
     setDetail(l) {
       if (l === level) return;
-      level = l; fine = FINESSE[l]!;
-      landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); models.finesse(...fine.things);
+      level = l; was = fine; way = 0;
+      // Nobody has seen anything yet, or a cover hides it.
+      if (last.x === 1e9 || coming) finely(GLIDE_S);
       last.set(1e9, 0, 0);
     },
     update(dt, timeSec, focus, camera) {
       worldUniforms.uTime.value = timeSec;
       viewFocus.on = true; viewFocus.x = focus.x; viewFocus.z = focus.z;
       if (camera) eye.copy(camera.position); else eye.set(focus.x, focus.y + 3, focus.z);
+      finely(dt); from(dt); probe.after?.('things');
       terrain.look(eye); ways.update(focus.x, focus.z); probe.after?.('land');
       rested += dt;
       if ((rested > STIR_S && eye.distanceToSquared(last) > STIR_M * STIR_M) || smoke !== built.version) { rested = 0; choose(); } else signs.look(eye);
@@ -170,7 +184,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       probe.after?.('light');
     },
     *settle(focus, at, round = Infinity) {
-      eye.copy(at); stood.copy(focus);
+      eye.copy(at); stood.copy(focus); from(0); models.hush(true);
       ways.update(focus.x, focus.z); terrain.look(eye); choose();
       if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z);
       let near = false;
@@ -180,7 +194,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
         if (!more && !near) { near = true; patch.stale(); feet?.stale(); if (at.y - land.height(at.x, at.z) < 48) { patch.update(at.x, at.z); feet?.update(at.x, at.z); } } else if (!more) break;
         yield Math.min(0.99, terrain.ready);
       }
-      models.refresh(eye);
+      models.refresh(); models.hush(false);
       cover.ripen();
     },
     dispose() {
@@ -188,7 +202,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uShade.value.x = 0; worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66);
       object.removeFromParent();
       if (!source.labour) labour.dispose();
-      coming = null; self.setDetail!(2);
+      coming = null; self.setDetail!(2); finely(GLIDE_S);
       dropRealm?.(); dropFinds?.(); smalls.dispose(); signs.dispose(); speck.dispose(); cover.dispose(); patch.dispose(); feet?.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); skyline.dispose(); rivers.dispose(); bridges.dispose(); homes.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
