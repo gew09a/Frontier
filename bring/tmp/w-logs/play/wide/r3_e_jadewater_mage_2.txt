@@ -1,0 +1,115 @@
+0:00  L26  level   level 26
+0:00  L26  place   Low Palms
+0:00  L26  place   Verdance
+0:00  L26  person  Marjory off the Lark
+0:00  L26  person  The Keel
+0:00  L26  person  Zilla off the Goodwife
+0:01  L26          -> a golden mark: Marjory off the Lark (3 m)
+0:20  L26  quest   Off What?
+        offered at level 26, meant for 26
+0:22  L26          -> Off What?: Have your notch cut (77 m)
+0:32  L26  person  Benno off the Patience
+0:45  L26          -> a golden mark: Ignace Poll (191 m)
+0:53  L26  foe     Barking Frog
+0:54  L26  place   The Knuckles
+1:03  L26  person  Ignace Poll
+1:28  L26  quest   Only Tidying Up
+        offered at level 26, meant for 28
+1:30  L26          -> Off What?: Crab claws (437 m)
+2:31  stuck at -656, 4079
+2:49  L26  place   The Drowned Gardens
+2:52  L26  foe     Plank Spider
+2:52  L26  foe     Mirejaw
+3:08  L26  foe     Root Leech
+3:10  L26  foe     Blood Midges
+3:11  L26  place   The Stilt Roots
+3:28  L26  foe     Stilt Crab
+4:22  L26  foe     Tide Salvor
+6:35  L26          -> to Marjory off the Lark with Off What? (261 m)
+7:26  stuck at -702, 4069
+7:35  L26  person  Wim off the Second Lark
+7:40  L26  person  Mr. Averill
+7:47  L26  person  Kesh Eight-Fathom
+8:05  L26  done    Off What?
+8:28  L26  quest   Imported Goods
+        offered at level 26, meant for 27
+8:30  L26          -> a golden mark: The Keel (5 m)
+8:38  L26  quest   Next One's Supper
+        offered at level 26, meant for 27
+8:40  L26          -> a golden mark: Kesh Eight-Fathom (15 m)
+9:07  L26  quest   A Fair Price for Rain
+        offered at level 26, meant for 27
+9:10  L26          -> a golden mark: Zilla off the Goodwife (25 m)
+9:39  L26  quest   Fish on the Step
+        offered at level 26, meant for 28
+9:42  L26          -> a golden mark: Benno off the Patience (131 m)
+10:17  L26  quest   That's How You Know It's Working
+        offered at level 26, meant for 27
+10:42  L26  quest   What's Behind You, Benno?
+        offered at level 26, meant for 28
+10:44  L26          -> That's How You Know It's Working: The beacon kept burning (180 m)
+11:24  L26  event   That's How You Know It's Working: They are coming
+11:26  L26  event   That's How You Know It's Working: Wave 1 of 3
+11:37  L26  event   That's How You Know It's Working: It has gone quiet. Sit down for a moment
+11:46  L26  event   That's How You Know It's Working: Wave 2 of 3
+11:46  L26  foe     Tide Gunner
+12:03  L26  event   That's How You Know It's Working: Wave 3 of 3
+12:16  L26          -> to Benno off the Patience with That's How You Know It's Working (119 m)
+12:48  stuck at -728, 3903
+13:19  L26  done    That's How You Know It's Working
+13:21  L26          -> Imported Goods: Bales above the tide (300 m)
+14:03  L26  foe     Peg Second-Hand
+14:05  L26  place   The Punctual Shore
+18:13  L26          -> to Marjory off the Lark with Imported Goods (269 m)
+19:43  L26  done    Imported Goods
+20:03  L26  quest   Twice Sold
+        offered at level 26, meant for 28
+20:05  L26          -> a golden mark: The Keel (9 m)
+20:16  L26  quest   Finest Overseas
+        offered at level 26, meant for 27
+20:18  L26          -> a golden mark: Benno off the Patience (144 m)
+20:53  L26  quest   Nine Years Late
+        offered at level 26, meant for 28
+20:55  L26          -> Next One's Supper: Crab claws (330 m)
+25:39  L26          -> A Fair Price for Rain: Jars stopped with wax (38 m)
+25:52  L26  foe     The Leech Wife
+26:57  L26          -> to Kesh Eight-Fathom with A Fair Price for Rain (343 m)
+29:49  L26  done    A Fair Price for Rain
+29:52  L26          -> to The Keel with Next One's Supper (10 m)
+track -686,3973 -686,3972 -686,3972 -686,3972 -686,3972 -674,3962 -660,3932 -647,3903 -647,3903 -647,3903 -638,3876 -623,3846 -606,3818 -600,3786 -599,3783 -599,3783 -599,3783 -599,3783 -599,3783 -600,3810 -614,3840 -630,3869 -642,3899 -658,3928 -669,3959 -661,3987 -648,4017 -645,4037 -644,4060 -646,4074 -654,4077 -667,4062 -662,4081 -672,4082 -651,4107 -631,4132 -609,4157 -593,4184 -589,4216 -579,4246 -582,4243 -575,4262 -566,4293 -564,4295 -563,4292 -563,4292 -563,4292 -543,4293 -543,4293 -550,4293 -574,4315 -599,4332 -619,4346 -637,4356 -635,4357 -635,4357 -635,4357 -635,4357 -629,4362 -612,4388 -610,4398 -611,4390 -611,4390 -611,4390 -606,4394 -609,4392 -608,4392 -608,4392 -600,4405 -597,4411 -596,4408 -615,4384 -632,4355 -640,4339 -640,4333 -641,4311 -641,4313 -641,4315 -641,4315 -641,4315 -648,4286 -664,4257 -671,4225 -674,4193 -674,4160 -676,4127 -679,4094 -683,4077 -691,4074 -699,4070 -702,4089 -708,4070 -703,4039 -693,4008 -687,3975 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -686,3976 -686,3976 -697,3982 -697,3982 -697,3982 -697,3982 -697,3982 -697,3982 -681,3964 -682,3963 -682,3963 -682,3963 -682,3963 -682,3963 -670,3952 -656,3922 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -649,3900 -676,3882 -691,3876 -695,3884 -699,3893 -728,3878 -754,3859 -786,3853 -801,3842 -801,3846 -799,3849 -799,3849 -799,3849 -801,3855 -803,3855 -808,3856 -808,3856 -807,3855 -800,3859 -779,3864 -755,3886 -723,3890 -702,3893 -715,3897 -723,3900 -725,3896 -704,3874 -674,3877 -647,3896 -646,3900 -646,3900 -646,3900 -662,3880 -686,3857 -709,3833 -733,3811 -759,3791 -775,3763 -795,3738 -819,3715 -844,3693 -867,3670 -864,3662 -864,3662 -858,3658 -858,3658 -861,3660 -860,3655 -860,3655 -860,3655 -881,3657 -896,3658 -926,3672 -956,3679 -951,3684 -952,3684 -985,3690 -996,3690 -991,3691 -991,3691 -991,3691 -998,3690 -1004,3688 -1004,3688 -1001,3689 -992,3700 -997,3695 -997,3695 -997,3695 -1008,3689 -1014,3697 -1014,3707 -1011,3717 -1013,3726 -1009,3736 -1008,3739 -1008,3739 -1008,3739 -1015,3743 -1004,3753 -1001,3755 -1003,3752 -989,3765 -981,3767 -976,3773 -978,3771 -972,3776 -972,3776 -972,3776 -983,3767 -974,3774 -962,3778 -946,3785 -936,3786 -946,3788 -940,3793 -913,3812 -889,3834 -864,3857 -840,3879 -816,3901 -791,3922 -766,3944 -736,3957 -704,3963 -687,3968 -687,3968 -687,3968 -687,3968 -687,3968 -687,3968 -687,3968 -687,3968 -686,3976 -686,3976 -677,3967 -663,3937 -650,3907 -648,3903 -648,3903 -648,3903 -648,3903 -648,3903 -660,3932 -671,3963 -658,3991 -646,4020 -639,4037 -633,4049 -634,4077 -642,4109 -642,4142 -645,4174 -646,4178 -645,4175 -645,4175 -640,4182 -643,4180 -643,4180 -643,4180 -643,4180 -643,4184 -626,4211 -608,4239 -588,4261 -588,4261 -575,4286 -563,4299 -564,4299 -563,4295 -563,4295 -558,4294 -545,4295 -546,4292 -546,4292 -546,4292 -566,4308 -591,4330 -603,4329 -628,4351 -640,4356 -636,4356 -636,4356 -636,4356 -636,4356 -616,4376 -610,4401 -611,4395 -611,4395 -611,4395 -610,4395 -601,4398 -604,4397 -604,4397 -604,4397 -598,4408 -598,4406 -598,4405 -598,4405 -597,4410 -597,4429 -605,4445 -620,4452 -593,4469 -566,4485 -553,4482 -553,4449 -558,4417 -565,4394 -565,4393 -565,4393 -565,4393 -561,4393 -582,4413 -597,4429 -602,4412 -611,4381 -613,4348 -615,4329 -616,4335 -616,4333 -617,4300 -617,4287 -618,4282 -618,4282 -618,4282 -618,4282 -621,4267 -620,4270 -623,4239 -630,4207 -632,4205 -632,4205 -632,4205 -632,4205 -632,4205 -642,4182 -660,4156 -663,4124 -673,4101 -678,4087 -672,4082 -703,4071 -706,4043 -694,4012 -692,3991 -697,3985 -697,3985 -697,3985 -697,3985 -687,3979
+
+mage: level 26 after 30 min, 0 deaths, 48 kills, 4 quests, 36687 coins; xp discovery 3630, kill 12926, quest 13725
+levels: 26 at 0:00  26 at 0:00
+more than 3 min without news: 4:22-7:35 after Tide Salvor; 14:05-19:43 after The Punctual Shore; 20:53-25:52 after Nine Years Late; 25:52-29:49 after The Leech Wife
+time: walk 45%, fight 19%, read 17%, rest 14%, work 3%, idle 3%, dead 0%; words 15% of it all, the rest of the reading is buttons and lessons (offers 11.2%, rewards 3.2%, buttons 1.9%, scenes 0.4%, shops 0.2%); walking with nobody and nothing near 207 s
+min  walk fight read rest work  alone  where | new
+  0    27    0   28    0    0     8  Low Palms, The Knuckles | level level 26; place Low Palms; place Verdance; person Marjory off the Lark; person The Keel; person Zilla off the Goodwife; quest Off What?; person Benno off the Patience; foe Barking Frog; place The Knuckles
+  1    35    0   24    0    0     8  The Knuckles, Low Palms | person Ignace Poll; quest Only Tidying Up
+  2    60    0    0    0    0    38  Low Palms, The Drowned Gardens | place The Drowned Gardens; foe Plank Spider; foe Mirejaw
+  3    27   22    0   11    1     0  The Drowned Gardens, The Stilt Roots | foe Root Leech; foe Blood Midges; place The Stilt Roots; foe Stilt Crab
+  4    27   22    0   10    1     1  The Stilt Roots | foe Tide Salvor
+  5    14   25    0   19    2     0  The Stilt Roots | 
+  6    33   16    0    9    1     0  The Stilt Roots, The Drowned Gardens | 
+  7    50    0   10    0    0    13  The Drowned Gardens, Low Palms | person Wim off the Second Lark; person Mr. Averill; person Kesh Eight-Fathom
+  8     2    0   54    0    0     0  Low Palms | done Off What?; quest Imported Goods; quest Next One's Supper
+  9    15    0   41    0    0     4  Low Palms | quest A Fair Price for Rain; quest Fish on the Step
+ 10    16    0   42    0    0    12  Low Palms | quest That's How You Know It's Working; quest What's Behind You, Benno?
+ 11    26   17    0    0    3    14  Low Palms | event That's How You Know It's Working: They are coming; event That's How You Know It's Working: Wave 1 of 3; event That's How You Know It's Working: It has gone quiet. Sit down for a moment; event That's How You Know It's Working: Wave 2 of 3; foe Tide Gunner
+ 12    44   10    0    0    1    37  Low Palms | event That's How You Know It's Working: Wave 3 of 3
+ 13    45    0   14    0    0    10  Low Palms | done That's How You Know It's Working
+ 14    20   17    0   19    4     0  The Punctual Shore | foe Peg Second-Hand; place The Punctual Shore
+ 15    18   29    0   11    1     0  The Punctual Shore | 
+ 16     9   31    0   12    7     0  The Punctual Shore | 
+ 17    12   25    0   16    7     0  The Punctual Shore | 
+ 18    39    9    0    7    3     0  The Punctual Shore | 
+ 19    28    0   32    0    0    17  Low Palms | done Imported Goods
+ 20    19    0   36    0    0     6  Low Palms | quest Twice Sold; quest Finest Overseas; quest Nine Years Late
+ 21    46    8    0    6    1    27  Low Palms, The Drowned Gardens, The Stilt Roots | 
+ 22    24   15    0   21    0     0  The Stilt Roots | 
+ 23    22   16    0   21    1     2  The Stilt Roots | 
+ 24    12   25    0   23    0     0  The Stilt Roots | 
+ 25    16   15    0   19    7     0  The Stilt Roots | foe The Leech Wife
+ 26    32   10    0    9    6     0  The Stilt Roots | 
+ 27    23   20    0   16    1     0  The Stilt Roots | 
+ 28    30   11    0   19    0     0  The Stilt Roots, The Drowned Gardens | 
+ 29    33    0   25    0    0     9  Low Palms | done A Fair Price for Rain
