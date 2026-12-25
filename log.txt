@@ -1,85 +1,60 @@
+   22:08 55% life 96% to spend, at 3355,-2359: cinderlands:barefoot41 2 m 77%, cinderlands:bowl_bearer41 9 m 100%
+   22:10 50% life 56% to spend, at 3355,-2359: cinderlands:barefoot41 2 m 63%, cinderlands:bowl_bearer41 9 m 100%
+   22:12 35% life 79% to spend, at 3355,-2359: cinderlands:barefoot41 2 m 42%, cinderlands:bowl_bearer41 9 m 100%
+   22:14 24% life 84% to spend, at 3355,-2359: cinderlands:barefoot41 2 m 31%, cinderlands:bowl_bearer41 9 m 100%
+   22:16 6% life 100% to spend, at 3355,-2359: cinderlands:barefoot41 2 m 18%, cinderlands:bowl_bearer41 9 m 100%
+        began at 55%, 16 s, most at once 2, potions 3: Barefoot 41 after 4 s 8%, Bowl-Bearer 41 after 4 s 100%
+22:17  fell at 3355, -2359, beside cinderlands:bowl_bearer 41, cinderlands:barefoot 41
+22:17  L40  event   died
+22:26  L40          -> A Little House for Her: Good beetle shells (444 m)
+23:34  L40  foe     Ash Hound
+23:34  L40  foe     Twice-Fired
+23:39  L40  foe     Toll Captain
+23:41  L40  foe     Host Crossbow
+23:43  L40  person  Tilda Hedges
+23:49  L40  place   The Long Acres
+24:00  something in the way at 2829.8, -2558.9 towards 2831.9, -2557.6
+24:24  L40  foe     Cinderwick
+24:32  L40          -> Nothing, to the Nearest Finger: Depth sticks read (17 m)
+25:52  L40          -> Bread of the Eleventh Year: Sheaves of black rye (43 m)
+28:12  L40          -> Good Iron, Badly Thrown Away: Lumps of old iron (164 m)
+28:41  L40  place   The Clinker Heaps
+28:53  L40  foe     Casting
+29:35  something in the way at 2625.6, -2254.4 towards 2625.5, -2252.0
+track 4090,-2545 4089,-2546 4089,-2546 4089,-2546 4089,-2546 4089,-2546 4091,-2554 4091,-2554 4091,-2554 4075,-2567 4044,-2577 4011,-2579 3979,-2585 3946,-2587 3914,-2594 3882,-2602 3850,-2598 3817,-2
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/realm.test.ts (51 tests) 170752ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 6080ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2312ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2037ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11897ms
-     ✓ has something for the other two classes as well 1154ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7878ms
-     ✓ has something for the other two classes as well 1222ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7216ms
-     ✓ has something for the other two classes as well 988ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7066ms
-     ✓ has something for the other two classes as well 1031ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9243ms
-     ✓ has something for the other two classes as well 1923ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7765ms
-     ✓ has something for the other two classes as well 1485ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9607ms
-     ✓ has something for the other two classes as well 1816ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13845ms
-     ✓ has something for the other two classes as well 1161ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6169ms
-     ✓ has something for the other two classes as well 1077ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8500ms
-     ✓ has something for the other two classes as well 1075ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6624ms
-     ✓ has something for the other two classes as well 1016ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5842ms
-     ✓ has something for the other two classes as well 1096ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8300ms
-     ✓ has something for the other two classes as well 1007ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6437ms
-     ✓ has something for the other two classes as well 1014ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5290ms
-     ✓ has something for the other two classes as well 865ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7569ms
-     ✓ has something for the other two classes as well 1183ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2464ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 621ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 559ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 564ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 847ms
-     ✓ to somebody alone they come one after the other, and nobody new comes while he is hurt 728ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 737ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 938ms
-     ✓ a wave has somebody for each of those who are there 812ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 764ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 573ms
-     ✓ gives nobody the quest of another class 516ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 478ms
-     ✓ a stable takes one to every stone one has touched, its own included 662ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 529ms
-
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  16:32:11
-   Duration  174.44s (tests 98%, transform 2%)
-
+warrior: level 40 after 30 min, 5 deaths, 64 kills, 3 quests, 53323 coins; xp discovery 7850, kill 26975, quest 12900
+levels: 40 at 0:00  40 at 0:00
+more than 3 min without news: 9:51-16:32 after Soot Ram; 24:24-28:41 after Cinderwick
+time: walk 40%, fight 32%, read 17%, rest 2%, work 4%, idle 3%, dead 2%; words 15% of it all, the rest of the reading is buttons and lessons (offers 12.4%, rewards 2.4%, buttons 1.7%, shops 0.3%, clot
+min  walk fight read rest work  alone  where | new
+  0    20    0   35    0    0    13  Ember Quay | level level 40; place Slagholm; place Ember Quay; person Sabra Quayle; person The Harbour Door; quest Nobody Goes Without a Trunk; person Pol Harker; 
+  1    40   20    0    0    0     5  The Tents of the Leaving | place The Tents of the Leaving; foe Slagjack; foe Ash Kite; foe Slagjack Slinger
+  2    18   28    0   12    2     0  The Tents of the Leaving | foe Furrow Worm; foe Cinder Hound
+  3    31    0   21    0    0     6  The Waiting Ground, Cinderwell | foe Clinker Beetle; event died; person Sanna; foe Bowl-Bearer; foe Barefoot; place The Waiting Ground; place Cinderwell; person Ha
+  4    14    0   44    0    0     0  Cinderwell | person The Depth Post; person Corm Addle; person Midge; person Tamar Threefall; done Where Is the Smoke; quest Nothing, to the Nearest Finger; person 
+  5    13    0   44    0    0     1  Cinderwell | quest A Little House for Her; person Ox; person Ruta Ambry; quest The Strongest in the World
+  6    25    0   33    0    0     4  Cinderwell | person Ragna Spurr; quest Good Iron, Badly Thrown Away
+  7    19    0   38    0    0    11  Cinderwell | quest What Is in the Bowl; quest Bread of the Eleventh Year
+  8    27   32    0    0    1     8  Cinderwell, The Waiting Ground, The Pumice Fields | place The Pumice Fields
+  9    12   38    0    0    1     0  The Pumice Fields | event died; foe Soot Ram
+ 10     4   24    0   29    3     0  The Pumice Fields | 
+ 11    32   23    0    0    5     0  The Pumice Fields | 
+ 12    16   38    0    0    6     0  The Pumice Fields | 
+ 13    39   16    0    0    3     0  The Pumice Fields | 
+ 14    16   36    0    0    8     0  The Pumice Fields, The Waiting Ground | 
+ 15    14   39    0    0    4     0  The Waiting Ground, The Pumice Fields | 
+ 16    29   22    0    0    2     0  The Waiting Ground, The Pumice Fields | event died
+ 17    43    0   15    0    0     6  The Waiting Ground, Cinderwell | done What Is in the Bowl
+ 18    14    0   44    0    0     1  Cinderwell | done The Strongest in the World; quest Is That Strong?
+ 19    26    4   28    0    0    15  Cinderwell, The Waiting Ground | quest Whose Shoes
+ 20     5   42    2    0    2     0  The Waiting Ground | gear Gilded Pendant of the Kiln (uncommon neck 41); event died
+ 21    13   45    0    0    2     0  The Waiting Ground | 
+ 22    38   12    0    0    1     7  The Waiting Ground, Cinderwell | event died
+ 23    51    8    0    0    1     4  Cinderwell, The Long Acres | foe Ash Hound; foe Twice-Fired; foe Toll Captain; foe Host Crossbow; person Tilda Hedges; place The Long Acres
+ 24    27   22    0    0    8     0  The Long Acres | foe Cinderwick
+ 25    20   27    0    0   10     0  The Long Acres | 
+ 26    21   30    0    0    7     0  The Long Acres | 
+ 27    33   20    0    0    6     0  The Long Acres | 
+ 28    31   23    0    0    4     0  The Long Acres, The Clinker Heaps | place The Clinker Heaps; foe Casting
+ 29    30   27    0    0    2     0  The Clinker Heaps | 
