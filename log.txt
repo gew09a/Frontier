@@ -1,17 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/edges.test.ts (6 tests) 40122ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 18052ms
-     ✓ ranger at 0 ms round trip 14502ms
-     ✓ mage at 120 ms round trip 19768ms
-     ✓ ranger at 120 ms round trip 15348ms
-     ✓ mage at 200 ms round trip 20752ms
-     ✓ ranger at 200 ms round trip 15472ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  23:42:38
-   Duration  44.50s (tests 90%, transform 8%, import 2%)
-
+{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":20.35
+{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":21.
+{"kind":"pack","name":"rest_walk","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":22.45
+{"kind":"pack","name":"rest_west","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":22.05
+{"kind":"pack","name":"rest_guard","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":28.9
