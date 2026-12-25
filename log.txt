@@ -1,91 +1,72 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 27:47  19 at 67:49  20 at 102:35
- 60    40    6    7    0    4     0  The Spill | 
- 61    18   26    5    7    2     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
- 62    37    0    9   10    0     0  The Spill, Mossmouth | 
- 63    34    6   17    0    1     6  Mossmouth, The Spill | done Lost in Transit; quest Somebody Said Yes
- 64     7   33    0   10    7     0  The Spill | 
- 65    23   25    0   10    2     7  The Spill | 
- 66    47   10    0    0    1    15  The Spill | 
- 67    39    0   21    0    0    24  The Spill, Mossmouth | level level 19; done Somebody Said Yes; quest An O That Doesn't Close
- 68    35    0   21    0    0     2  Mossmouth | quest It Smells Lovely; quest That's Full
- 69    41    6   11    0    0    14  Mossmouth, The Spill | person Sculley Dace; quest The Company Regrets
- 70    12   33    2   12    1     0  The Spill | gear Bronze Choker of the Kiln (uncommon neck 20)
- 71    44    0   14    0    0    23  The Spill, Mossmouth | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good); done The Company Regrets; gear Weathervane Recurve (
- 72    37   23    0    0    1    18  Mossmouth, The Swallowed Tower | foe Fired Man
- 73    24   24    0    9    2     0  The Swallowed Tower | foe Drafted Ogre
- 74    35   17    0    0    1    24  Mossmouth | foe Sour Mag; event died
- 75    19   40    0    0    1     0  The Swallowed Tower | 
- 76    26    7   15    0    0    16  Mossmouth | event died; event fort_splinter falls after 4:28; done That's Full; gear Brandished Warbow (rare mainhand 19); gear Brandished Warbow (rare mainhand 19
- 77    58    0    0    0    0    11  Mossmouth, The Swallowed Tower, The Deep Fern | place The Deep Fern
- 78    47    8    0    0    1     4  The Deep Fern | person Hollis of the Long Lime
- 79    30    9   11    0    8     0  The Deep Fern | quest A Very Large Hare
- 80    36   16    0    0    5     0  The Deep Fern | 
- 81    36   21    0    0    2     3  The Deep Fern | 
- 82    48   10    0    0    1     0  The Deep Fern | 
- 83    46    0   12    0    0     0  The Deep Fern | done A Very Large Hare
- 84    35   25    0    0    0     0   | foe Ganger
- 85    51    0    0    0    2     0  The Deep Fern | event died
- 86    27   21    0   10    2     1   | 
- 87    14   34    0    9    2     1   | 
- 88    11   37    0    9    3     0   | 
- 89    27   22    0    0    1     0  The Deep Fern | event died; event sawpit_fort falls after 6:08
- 90    60    0    0    0    0     0  The Deep Fern, The Weeping Rows, Mossmouth | 
- 91    40    0   16    0    0    14  Mossmouth, Rootholm | done It Smells Lovely; gear Gallowglass Shoulders (rare shoulders 19); gear Gallowglass Shoulders (rare shoulders 19); person Maris of the Le
- 92    15    0   43    0    0     2  Rootholm | done Leaning on the House; quest Through the House; done What No Sounds Like; skill Volley 4; skill Jaw Trap 2; skill Rattling Shot 3
- 93     8    0   46    0    0     0  Rootholm | quest Ready to Go Home; quest Clay; quest Paid in Teeth; done Within Talking Distance
- 94    38    0   18    0    0     8  Rootholm, The Heart's Ground | quest Eye Level; person Oda of the Split Ash; done An O That Doesn't Close
- 95    22   30    0    7    1     0  The Heart's Ground | foe Overseer
- 96     3   36    0   19    2     0   | person Garrick Osier
- 97     6   41    0    9    4     0   | person Ysa Sallow; person Quent Joiner; person Oswin Pike
- 98    16   22    0   22    1     0   | person Garrick Thorne; person Tilda Dray; person Rikard Inkpen
- 99     8   41    0    9    2     0   | 
-100    14   13    0   25    1     4   | 
-101     0    0    0    0    0     0   | 
-102    21    0    0    0    0     8   | level level 20; person Garrick Grist; person Imke Joiner; person Liss Slater; event long_saw_yard falls after 8:02
-103    40    0   17    0    0     6  The Heart's Ground, Rootholm | person Tansy of the Split Ash; person Garn of the Hollow Beech; done Paid in Teeth; skill Quick Shot 5
-104    60    0    0    0    0     1  Rootholm | 
-105    18   34    0    0    1     2  The Leaffall | person Clemence Ashcombe; event died
-106    39   21    0    0    1     0   | 
-107    16   30    2    9    3     1   | gear Oilskin Drape of the West Wind (uncommon back 16)
-108    10    8    0    0    1     7   | 
-109     0    0    0    0    0     0   | 
-110     0    0    0    0    0     0   | 
-111     0    0    0    0    0     0   | person Ysa Rush; person Lambert Quill; person Tilda Lock
-112    58    0    0    0    0     3  Rootholm | event split_trunk falls after 8:02
-113    40    6   12    0    0     7  Rootholm, The Heart's Ground | done Through the House; gear Bronze Ring of the Whetstone (uncommon finger 18); gear Bronze Ring of the Whetstone (uncommon finger 1
-114    27   24    0    7    2     3  The Heart's Ground, The Weeping Rows | 
-115    37   16    0    0    6     0  The Weeping Rows | 
-116    23   33    0    0    4     0  The Weeping Rows | 
-117    27   18    0    0    5     1  The Weeping Rows, The Rent Table | event died
-118    35   20    0    0    4     0  The Weeping Rows, Moss Gate | foe Ringer
-119    44    8    0    0    7     0  Moss Gate, The Named Wood | event Four Names and a Nail Over: It is on upside down. (good)
-120    17   27    0   11    5     0  The Named Wood | 
-121    21   11    0   14   12     0  The Named Wood | 
-122    43   16    0    0    1     0  The Named Wood | 
-123    36   24    0    0    1     0  The Named Wood, The Stumps | 
-124    28   21    2    7    1     0  The Stumps | gear Redhanded Breeches (rare legs 21)
-125    28   30    0    0    2     0  The Stumps, The Rent Table | event Third From the End
-126    40    5   13    0    0     0  The Rent Table | event Third From the End: She is going home on one shoe. (good); done The First Tap; gear Brandished Tunic (rare chest 20); gear Brandished Tunic 
-127    47   12    0    0    1     0  The Rent Table, The Weeping Rows, The Heart's Ground | 
-128    40    6   13    0    1    14  The Heart's Ground, Rootholm | done Eye Level
-129    34    6   14    0    0     0  Rootholm | quest You Only Get the One
-130    46   12    0    0    1     0  Ivy Court | place Ivy Court
-131    31   17    0   11    1     0  Ivy Court | 
-132    20    5   30    0    3     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It; quest The Trees Against the Host; foe The Bailiff
-133    39   12    0    0    9     0  Ivy Court | 
-134    49    0    5    0    4     0  Ivy Court | 
-135    19   22   16    0    2     0  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
-136    44   15    0    0    1     0  Ivy Court, The Listening Stones | 
-137    44   13    0    0    0     0  The Listening Stones | 
-138    58    0    0    0    0     0  The Listening Stones, Ivy Court | 
-139    25   32    3    0    1     0  Ivy Court | gear Giantfeller's Cape (epic back 20); gear Tooled Quiver of the Kiln (uncommon offhand 20)
-140    33   12   12    0    1     0  Ivy Court | done Stones Are Admissible; foe Hop Boar; foe Let-Go Hound
-141    43   13    0    0    5     0  Ivy Court, The Silk Water | foe Letter Crow
-142    43    9    0    0    8     0  The Silk Water | 
-143    28   12   12    0    5     0  The Silk Water, The Last Sill | person Osk Threadgold; quest In Time With Me; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Windo
-144    60    0    0    0    0     1  The Last Sill, The Silk Water, The Dim Edge | place The Dim Edge; foe Thin Shade; foe Dusk Stalker
-145    29   30    0    0    1     0  The Dim Edge | person Tilda Osier
-146    17   31    0   10    3     0  The Dim Edge | person Wim Cutler
-147     3   47    0    9    1     0  The Dim Edge | person Lambert Sallow
-148    10   26    0   22    2     0  The Dim Edge | 
-149    27   27    0    6    1     5  The Dim Edge | 
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/shared/test/vale.test.ts (26 tests) 3556ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 448ms
+   ✓ who and what is where (11)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1992ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 591ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 310ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 13 begun, 5 caught, 8 got away
+
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 17989ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 7248ms
+     ✓ wolves hunt, and now and then they really catch something 1136ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 627ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2944ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 534ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 948ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 2192ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 120ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 136ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 3878ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 919ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 385ms
+   ✓ safe ground (3)
+     ✓ no enemy ever stands in a town, and players inside are never noticed 336ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 2165ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1783ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1506ms
+ ✓ packages/client/test/camera.test.ts (15 tests) 2485ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2321ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 5009ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1349ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 5301ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 2136ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1982ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 636ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 458ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 29ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3597ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1251ms
+     ✓ keeps its distance across the borders of cells 2089ms
+ ✓ packages/server/test/login.test.ts (6 tests) 15ms
+ ✓ packages/client/test/actors.test.ts (2 tests) 15ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 10630ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1305ms
+     ✓ keep out of towns and off waystones, and out of deep water 8534ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 54ms
+
+ Test Files  17 passed (17)
+      Tests  504 passed (504)
+   Start at  18:04:45
+   Duration  80.75s (tests 70%, import 20%, transform 10%)
+
