@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin } from '../exact.ts';
 import { FOOTPRINTS, type ScatterKind, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { BRIDGES } from './brook.ts';
@@ -11,7 +12,7 @@ import { VALE_KEEPERS } from './people.ts';
  * Fronts are +z at yaw 0: a building with yaw `facing(...)` looks at that point. Nothing in here may ask how high the
  * land is: the land asks this file where it has to be level (relief.ts).
  */
-export const facing = (x: number, z: number, atX: number, atZ: number): number => Math.atan2(atX - x, atZ - z);
+export const facing = (x: number, z: number, atX: number, atZ: number): number => atan2(atX - x, atZ - z);
 
 const list: Structure[] = [];
 let rng = mulberry32(hashString('briarvale'));
@@ -21,7 +22,7 @@ const put = (kind: StructureKind, x: number, z: number, yaw = 0, s = 1): void =>
 /** A gate or a bridge stands squarely across the road that goes through it, with the middle of its opening over the middle of the road. */
 function squarely(kind: StructureKind, x: number, z: number, yaw: number): [number, number, number] {
   const line = FOOTPRINTS[kind].k === 'gate' ? valeRoadLine(x, z, 2.6) : null; if (!line) return [x, z, yaw];
-  const turn = Math.atan2(Math.sin(line.yaw - yaw), Math.cos(line.yaw - yaw)); return [line.x, line.z, Math.abs(turn) < Math.PI / 2 ? yaw + turn : yaw + turn - Math.sign(turn) * Math.PI];
+  const turn = atan2(sin(line.yaw - yaw), cos(line.yaw - yaw)); return [line.x, line.z, Math.abs(turn) < Math.PI / 2 ? yaw + turn : yaw + turn - Math.sign(turn) * Math.PI];
 }
 /** Where something was taken away: its throw of the dice is made all the same, or everything after it would change its looks. */
 const gone = (n = 1): void => { for (let i = 0; i < n; i++) rng(); };
@@ -34,20 +35,20 @@ type Spots = readonly (readonly [x: number, z: number, yaw?: number, s?: number]
 const some = (kind: StructureKind, spots: Spots, ox = 0, oz = 0): void => { for (const [x, z, yaw, s] of spots) put(kind, ox + x, oz + z, yaw ?? rng() * 6, s ?? 1); };
 /** Pieces end to end from a to b. `leave` drops some of them: what is left of a fence. */
 function row(kind: StructureKind, ax: number, az: number, bx: number, bz: number, leave: readonly number[] = []): void {
-  const f = FOOTPRINTS[kind], len = Math.hypot(bx - ax, bz - az);
+  const f = FOOTPRINTS[kind], len = hypot(bx - ax, bz - az);
   if (f.k !== 'box') throw new Error(`${kind} does not come in rows`);
-  const n = Math.max(1, Math.round(len / (f.hx * 2))), yaw = Math.atan2(-(bz - az), bx - ax);
+  const n = Math.max(1, Math.round(len / (f.hx * 2))), yaw = atan2(-(bz - az), bx - ax);
   for (let i = 0; i < n; i++) if (!leave.includes(i)) put(kind, ax + ((bx - ax) * (i + 0.5)) / n, az + ((bz - az) * (i + 0.5)) / n, yaw, len / n / (f.hx * 2));
 }
 /** Steps up a slope from point to point, one every so many metres, square to the way. `gone`: where the hill has taken some. */
 function steps(kind: StructureKind, way: Outline, every: number, gone: (i: number) => boolean = () => false): void {
-  let left = 0, n = 0; for (let i = 0; i + 1 < way.length; i++) { const [ax, az] = way[i]!, [bx, bz] = way[i + 1]!, len = Math.hypot(bx - ax, bz - az); for (; left < len; left += every) { if (!gone(n++)) put(kind, ax + ((bx - ax) * left) / len, az + ((bz - az) * left) / len, Math.atan2(bx - ax, bz - az)); } left -= len; }
+  let left = 0, n = 0; for (let i = 0; i + 1 < way.length; i++) { const [ax, az] = way[i]!, [bx, bz] = way[i + 1]!, len = hypot(bx - ax, bz - az); for (; left < len; left += every) { if (!gone(n++)) put(kind, ax + ((bx - ax) * left) / len, az + ((bz - az) * left) / len, atan2(bx - ax, bz - az)); } left -= len; }
 }
 /** The same round several corners. `gaps`: pieces that are missing, counted from the first corner on. */
 function along(kind: StructureKind, corners: Outline, gaps: readonly number[] = [], ox = 0, oz = 0): void {
   const f = FOOTPRINTS[kind], half = f.k === 'box' ? f.hx : 1; let k = 0;
   for (let i = 0; i + 1 < corners.length; i++) {
-    const [ax, az] = corners[i]!, [bx, bz] = corners[i + 1]!, len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / (half * 2))), yaw = Math.atan2(-(bz - az), bx - ax);
+    const [ax, az] = corners[i]!, [bx, bz] = corners[i + 1]!, len = hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / (half * 2))), yaw = atan2(-(bz - az), bx - ax);
     for (let j = 0; j < n; j++) if (!gaps.includes(k++)) put(kind, ox + ax + ((bx - ax) * (j + 0.5)) / n, oz + az + ((bz - az) * (j + 0.5)) / n, yaw, len / n / (half * 2));
   }
 }
@@ -61,14 +62,14 @@ function enclosure(cx: number, cz: number, outline: Outline, wall: StructureKind
   gates = gates.map(([dx, dz, yaw]) => { const [x, z, a] = squarely(gate, cx + dx, cz + dz, yaw); return [x - cx, z - cz, a] as const; });
   for (const [dx, dz, yaw] of gates) put(gate, cx + dx, cz + dz, yaw);
   outline.forEach(([ax, az], side) => {
-    const [bx, bz] = outline[(side + 1) % outline.length]!, len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, gone = fallen.filter((f) => f[0] === side).map((f) => f[1]);
+    const [bx, bz] = outline[(side + 1) % outline.length]!, len = hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, gone = fallen.filter((f) => f[0] === side).map((f) => f[1]);
     const through = gates.find(([dx, dz]) => Math.abs((dx - ax) * uz - (dz - az) * ux) < 1.2 && (dx - ax) * ux + (dz - az) * uz > 0 && (dx - ax) * ux + (dz - az) * uz < len);
     const run = (from: number, to: number) => { if (to - from > 0.8) row(wall, cx + ax + ux * from, cz + az + uz * from, cx + ax + ux * to, cz + az + uz * to, gone); };
     if (!through) { run(0, len); return; }
     const mid = (through[0] - ax) * ux + (through[1] - az) * uz;
     run(0, mid - g.hx); run(mid + g.hx, len);
   });
-  for (const c of corners) { const [dx, dz] = outline[c]!, k = 1 - inset / Math.hypot(dx, dz); put(tower, cx + dx * k, cz + dz * k, Math.atan2(-dx, -dz)); }
+  for (const c of corners) { const [dx, dz] = outline[c]!, k = 1 - inset / hypot(dx, dz); put(tower, cx + dx * k, cz + dz * k, atan2(-dx, -dz)); }
 }
 /** Trees somebody planted, or that everybody knows: they stand where they stand, before the wind has its turn. */
 export interface Planted { kind: ScatterKind; x: number; z: number; s: number }
@@ -256,7 +257,7 @@ dice(714);
   const CLAMPS = [[-4.4, -15.6, 0, 1.1], [13.4, -12.2, 1, 1.12], [27, -3.4, 0, 1.2], [22.6, -21, 2, 1], [4.4, -30, 0, 1.15], [-18.6, -26.4, 2, 0.95], [36, 14.6, 1, 0.95], [-36, -16.6, 0, 1]] as const;
   for (const [x, z, v, s] of CLAMPS) put1('clamp', v, X + x, Z + z, facing(x, z, 0, 0), s);
   // Screens of hazel on the side the wind is on. It comes from the west, and up here it comes often.
-  const screen = (x: number, z: number, turn: number, n: number): void => { for (let i = 0; i < n; i++) { const a = turn + (i - (n - 1) / 2) * 0.56; c('wind_hurdle', x + Math.sin(a) * 5.7, z + Math.cos(a) * 5.7, a); } };
+  const screen = (x: number, z: number, turn: number, n: number): void => { for (let i = 0; i < n; i++) { const a = turn + (i - (n - 1) / 2) * 0.56; c('wind_hurdle', x + sin(a) * 5.7, z + cos(a) * 5.7, a); } };
   screen(-4.4, -15.6, -1.9, 3); screen(27, -3.4, -2.3, 2); screen(4.4, -30, -1.5, 3); screen(36, 14.6, -1.2, 2);
   c('drawn_clamp', 9.6, 5.4, 1.1, 1.1); c('coal_sacks', 14.6, 7.6, 0.4); c('coal_sacks', 14.2, 2.4, 2.1); c('coal_sacks', 25.2, 12.8, 0.2); c('coal_sacks', 15.6, 14.8, 1.4); c('cart', 5.6, 11.4, 1.9); c('coal_sacks', 2.6, 10.6, 0.3);
   // The burners' side: two huts of sods, a proper roof for the coldest month, and a fire with three bowls beside it.
@@ -365,26 +366,26 @@ dice(1039);
   // The edge is what quarrymen leave: two steps of cut rock all round, and gaps only where the ramp and the galleries go through.
   const doors = [11, 4, 13].map((side) => { const [ax, az] = floor[side]!, [bx, bz] = floor[(side + 1) % floor.length]!; return [cx + (ax + bx) / 2, cz + (az + bz) / 2] as const; });
   floor.forEach(([ax, az], side) => {
-    const [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len, out = quarryDistance(cx + (ax + bx) / 2 + nx, cz + (az + bz) / 2 + nz) > 0 ? 1 : -1;
+    const [bx, bz] = floor[(side + 1) % floor.length]!, len = hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len, out = quarryDistance(cx + (ax + bx) / 2 + nx, cz + (az + bz) / 2 + nz) > 0 ? 1 : -1;
     for (const [step, off, room] of [[0, 1.9, 0], [1, 3.7, 1.4]] as const) for (let k = 0, n = Math.max(1, Math.round((len + room) / (step ? 5.4 : 7.2))); k < n; k++) {
       const t = (k + 0.5) / n, x = cx + ax + (bx - ax) * t + nx * off * out, z = cz + az + (bz - az) * t + nz * off * out;
-      if (onRamp(x, z) > 0.02 || galleryDistance(x, z) < 5.2 || (step === 0 && doors.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < 6.4))) continue;
-      put1('cut_face', (side + k + step) % 3, x, z, Math.atan2(-nx * out, -nz * out), step ? Math.max(0.68, (len / n / 7.2) * 1.08) : Math.max(0.8, len / n / 7.2));
+      if (onRamp(x, z) > 0.02 || galleryDistance(x, z) < 5.2 || (step === 0 && doors.some(([mx, mz]) => hypot(x - mx, z - mz) < 6.4))) continue;
+      put1('cut_face', (side + k + step) % 3, x, z, atan2(-nx * out, -nz * out), step ? Math.max(0.68, (len / n / 7.2) * 1.08) : Math.max(0.8, len / n / 7.2));
     }
   });
   // And one across every corner, or somebody who comes down from above would sit there between two steps for good.
   floor.forEach(([ax, az], i) => {
-    const [px, pz] = floor[(i + floor.length - 1) % floor.length]!, [nx, nz] = floor[(i + 1) % floor.length]!, a = Math.hypot(ax - px, az - pz), b = Math.hypot(ax - nx, az - nz), bx = (ax - px) / a + (ax - nx) / b, bz = (az - pz) / a + (az - nz) / b, l = Math.hypot(bx, bz) || 1;
+    const [px, pz] = floor[(i + floor.length - 1) % floor.length]!, [nx, nz] = floor[(i + 1) % floor.length]!, a = hypot(ax - px, az - pz), b = hypot(ax - nx, az - nz), bx = (ax - px) / a + (ax - nx) / b, bz = (az - pz) / a + (az - nz) / b, l = hypot(bx, bz) || 1;
     if (quarryDistance(cx + ax + bx / l, cz + az + bz / l) <= 0) return;
-    for (const [off, s] of [[2.5, 0.6], [4.5, 0.9]] as const) { const x = cx + ax + (bx / l) * off, z = cz + az + (bz / l) * off; if (onRamp(x, z) < 0.02 && galleryDistance(x, z) > 5.2 && !doors.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < 5)) put1('cut_face', i % 3, x, z, Math.atan2(-bx, -bz), s); }
+    for (const [off, s] of [[2.5, 0.6], [4.5, 0.9]] as const) { const x = cx + ax + (bx / l) * off, z = cz + az + (bz / l) * off; if (onRamp(x, z) < 0.02 && galleryDistance(x, z) > 5.2 && !doors.some(([mx, mz]) => hypot(x - mx, z - mz) < 5)) put1('cut_face', i % 3, x, z, atan2(-bx, -bz), s); }
   });
   put1('cut_face', 1, -199.0, 39.0, -EAST - 0.2, 0.72);
   // The ramp was cut too: rock on both hands at the bottom, and further up, where the ground is only ground, logs that hold it back.
-  const { mouth: [rx, rz], up: [ux, uz] } = QUARRY, ramp = (kind: StructureKind, along: number, side: number, off: number, s = 1): void => put(kind, cx + rx + ux * along + uz * side * off, cz + rz + uz * along - ux * side * off, Math.atan2(-uz * side, ux * side), s);
+  const { mouth: [rx, rz], up: [ux, uz] } = QUARRY, ramp = (kind: StructureKind, along: number, side: number, off: number, s = 1): void => put(kind, cx + rx + ux * along + uz * side * off, cz + rz + uz * along - ux * side * off, atan2(-uz * side, ux * side), s);
   for (const side of [-1, 1]) { for (const a of [-7.6, -0.6]) ramp('cut_face', a, side, 5.8, 0.98); for (const a of [5.2, 9.4, 13.6]) ramp('crib_wall', a, side, 5.4); }
-  put('pit_gate', cx + rx + ux * 20.4, cz + rz + uz * 20.4, Math.atan2(ux, uz), 1.34); gone(); q('stone_sled', 12, 8, 0.4); q('stone_sled', -13, -18.4, 2);
+  put('pit_gate', cx + rx + ux * 20.4, cz + rz + uz * 20.4, atan2(ux, uz), 1.34); gone(); q('stone_sled', 12, 8, 0.4); q('stone_sled', -13, -18.4, 2);
   // Tunnels, each in the middle of a side of the pit, looking across it.
-  const tunnel = (side: number) => { const [ax, az] = floor[side]!, [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2, sx = -(bz - az) / len, sz = (bx - ax) / len, k = quarryDistance(cx + mx + sx, cz + mz + sz) < 0 ? 1 : -1; q('mine_entrance', mx + sx * k * 1.6, mz + sz * k * 1.6, Math.atan2(sx * k, sz * k)); };
+  const tunnel = (side: number) => { const [ax, az] = floor[side]!, [bx, bz] = floor[(side + 1) % floor.length]!, len = hypot(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2, sx = -(bz - az) / len, sz = (bx - ax) / len, k = quarryDistance(cx + mx + sx, cz + mz + sz) < 0 ? 1 : -1; q('mine_entrance', mx + sx * k * 1.6, mz + sz * k * 1.6, atan2(sx * k, sz * k)); };
   tunnel(11); tunnel(4); tunnel(13);
   for (const [x, z, y] of [[-6, -20, 0.3], [14, -14, 1.2], [-18, 12, 2.2], [-19, -39, 0.9], [9, 40, 2.6]] as const) q('scaffold', x, z, y);
   for (const [x, z, y] of [[-3, -8, 0.4], [9, 9, 1.8], [-14, -12, 2.5], [-19, 1, 0.1], [-6, -33, 1.1], [-1, 33, 0.7]] as const) q('ore_cart', x, z, y);
@@ -481,7 +482,7 @@ dice(1409);
   const w = at(-186, -126);
   // The Warden's thread goes along the path from his post into the wood, waist-high, from post to post. It stops where he stopped.
   const cord: Outline = [[-6.4, 60], [-4.6, 51], [-1.2, 43.6], [-2.6, 34], [-5.2, 23.4], [-9.4, 13.4], [-14.6, 4.4]];
-  for (let i = 0, left = 0; i + 1 < cord.length; i++) { const [ax, az] = cord[i]!, [bx, bz] = cord[i + 1]!, n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 6.4)); for (let k = 0; k < n; k++, left++) put1('red_thread', left % 3 === 1 ? 1 : 0, -186 + ax + ((bx - ax) * (k + 0.5)) / n, -126 + az + ((bz - az) * (k + 0.5)) / n, Math.atan2(-(bz - az), bx - ax), Math.hypot(bx - ax, bz - az) / n / 6.4); }
+  for (let i = 0, left = 0; i + 1 < cord.length; i++) { const [ax, az] = cord[i]!, [bx, bz] = cord[i + 1]!, n = Math.max(1, Math.round(hypot(bx - ax, bz - az) / 6.4)); for (let k = 0; k < n; k++, left++) put1('red_thread', left % 3 === 1 ? 1 : 0, -186 + ax + ((bx - ax) * (k + 0.5)) / n, -126 + az + ((bz - az) * (k + 0.5)) / n, atan2(-(bz - az), bx - ax), hypot(bx - ax, bz - az) / n / 6.4); }
   // Two doors, both of silk, and both open. Nobody who lives here needs a door.
   w('web_gate', -0.6, 28.4, 0.2); w('web_gate', -16.8, -8, 0.53, 1.2);
   for (const [x, z, y, s] of [[-16, 27, 0.45, 1], [14.4, 24.4, -0.35, 1.05], [11.6, 5, -0.9, 1], [-28, 4.6, 0.95, 1.15], [-1.4, -19, -0.35, 1.2], [-41, -8, 0.6, 1.1], [27, -14, 1.9, 1]] as const) w('web_veil', x, z, y, s);
@@ -490,7 +491,7 @@ dice(1409);
   for (const [v, x, z, y] of [[1, -13.2, 1.2, 2.2], [0, 5.4, 19.6, 0.6], [2, -21, 13.6, 1.9], [1, 4.2, 9.4, -0.8], [2, 9, -7.4, 0.4], [0, -29.6, -15.4, 2.6], [1, -30.8, -30, 0.3], [1, -25.4, -33.2, -0.6]] as const) put1('silk_shroud', v, -186 + x, -126 + z, y);
   for (const [x, z] of [[-16, 22], [12, 14], [23, -10], [-31, 9], [-11, -22], [36, 25], [-44, -31], [-33, -45], [-20, -40], [5, -42], [51, 13], [40, -30], [-60, 6], [16, 38]] as const) w('cocoon', x, z, rng() * 6);
   // The Silkmother's hollow, closed off by rock but for one side.
-  for (const [dx, dz, s] of [[-21.5, 13.5, 1.05], [-27, 6.5, 1.2], [-25, -1.5, 1.1], [-21, -9, 1.2], [-23.5, -17, 1.05], [-16, -22.5, 1.2], [-7, -20.5, 1.1], [0.5, -23.5, 1.2], [8, -18.5, 1.05], [16.5, -14, 1.15], [19.5, -6, 1.1]] as const) w('cliff', -36 + dx, -42 + dz, Math.atan2(dx, dz), s);
+  for (const [dx, dz, s] of [[-21.5, 13.5, 1.05], [-27, 6.5, 1.2], [-25, -1.5, 1.1], [-21, -9, 1.2], [-23.5, -17, 1.05], [-16, -22.5, 1.2], [-7, -20.5, 1.1], [0.5, -23.5, 1.2], [8, -18.5, 1.05], [16.5, -14, 1.15], [19.5, -6, 1.1]] as const) w('cliff', -36 + dx, -42 + dz, atan2(dx, dz), s);
   w('bone_pile', -34, -44); w('bone_pile', -42, -36);
   // Four houses and a chapel, where the wood was cleared once. It has been taken back, politely, from the roofs down.
   put('ruin_house', -152, -106, 0.9, 1.15); put('ruin_house', -138, -118, 2.1, 1.1); put('ruin_house', -156, -128, -0.4, 1.2); put('abbey_front', -140, -136, 0.6); put('well', -147, -117); put('ruin_house', -132, -102, -1.6); put('cart', -158, -114, 1.2); put('web_wall', -147, -110, 0.8); put('web_wall', -146, -130, 2.2); put('web_wall', -134, -127, 1.3); some('cocoon', [[-151, -121], [-143, -107], [-129, -109], [-151, -137]]); along('low_wall', [[-164, -104], [-160, -96], [-146, -94]], [2]);
@@ -508,14 +509,14 @@ dice(1504);
   const b = at(98, -172);
   // A stockade on the two sides one can come from. Behind them they have the rock, and the drop.
   b('spike_gate', 1, 26.5, 0.05); along('spike_wall', [[5.2, 26.3], [13, 25], [31, 14], [34, 2]], [3, 4, 7], 98, -172); along('spike_wall', [[-3.2, 26.8], [-10, 27], [-31, 19], [-40, 2], [-39, -10]], [4, 8, 9], 98, -172); b('watchtower', 29, 11, -2.4); b('watchtower', -28.6, 16.6, 2.3);
-  for (const [x, z, s] of [[-36, -24, 1.1], [-30, -32, 1.25], [-22.6, -38, 1.1], [-14, -41, 1.2], [22, -41, 1.15], [29, -37, 1.25], [30, -28, 0.95]] as const) b('cliff', x, z, Math.atan2(x, z), s);
+  for (const [x, z, s] of [[-36, -24, 1.1], [-30, -32, 1.25], [-22.6, -38, 1.1], [-14, -41, 1.2], [22, -41, 1.15], [29, -37, 1.25], [30, -28, 0.95]] as const) b('cliff', x, z, atan2(x, z), s);
   b('broken_tower', 8, -22, 0.6, 1.4);
   // The old walls, as far as they still go.
   along('castle_wall', [[-6, -32], [-10, -20], [-6, -12]], [2], 98, -172); along('castle_wall', [[20, -30], [23, -18]], [1], 98, -172); b('rubble', 1, -31); b('rubble', 17, -14, 1, 1.2); 
   // Straight ahead of whoever comes in at the gate: the mast. To the left of it their hall, walls of other people's doors, a roof of other people's carpets.
-  b('sash_mast', 0.4, 5.6, 0.3); b('carpet_roof', -27.4, -10, 1.05); for (const [u, w, y] of [[-2.2, -3.2, 0], [2.2, -3.2, 0], [-4.5, -1.1, EAST], [4.5, -1.1, -EAST]] as const) { const c = Math.cos(1.05), n = Math.sin(1.05); b('door_wall', -27.4 + u * c + w * n, -10 - u * n + w * c, 1.05 + y, u > 4 || u < -4 ? 1 : 1.08); }
+  b('sash_mast', 0.4, 5.6, 0.3); b('carpet_roof', -27.4, -10, 1.05); for (const [u, w, y] of [[-2.2, -3.2, 0], [2.2, -3.2, 0], [-4.5, -1.1, EAST], [4.5, -1.1, -EAST]] as const) { const c = cos(1.05), n = sin(1.05); b('door_wall', -27.4 + u * c + w * n, -10 - u * n + w * c, 1.05 + y, u > 4 || u < -4 ? 1 : 1.08); }
   b('long_table', -26.2, -9.4, 1.05, 0.9); b('loot_pile', -29, -10.9, 1); b('door_wall', 12, 19.6, -0.35); b('door_wall', -14.6, 20.4, 0.4); b('wind_hurdle', 26, 13.4, -1.8);
-  const camp = (x: number, z: number, n: number, turn: number, r = 6.8) => { b('campfire', x, z); for (let i = 0; i < n; i++) { const a = turn + (i / (n + 1)) * Math.PI * 2; b('bandit_tent', x + Math.sin(a) * r, z + Math.cos(a) * (r + 0.8), a + Math.PI); } };
+  const camp = (x: number, z: number, n: number, turn: number, r = 6.8) => { b('campfire', x, z); for (let i = 0; i < n; i++) { const a = turn + (i / (n + 1)) * Math.PI * 2; b('bandit_tent', x + sin(a) * r, z + cos(a) * (r + 0.8), a + Math.PI); } };
   camp(-15, 8, 3, 2.9); camp(18, 8, 3, 4.6); camp(-16, -25, 2, 3.4, 5.4); camp(21, -9, 1, 1.5, 6);
   for (const [x, z, y] of [[-6.6, 31, 0.2], [7.6, 31.6, -0.3], [-4, -8, 0.7], [15, -4, -0.8]] as const) b('barricade', x, z, y);
   for (const [x, z] of [[2, -13.5], [15.5, -27], [-24.6, 11.8], [27, 5]] as const) b('loot_pile', x, z, rng() * 6);
@@ -529,7 +530,7 @@ dice(1504);
 dice(1577);
 {
   const g = at(228, -176);
-  for (const b of BARROWS) put('crypt', b.x + Math.sin(b.turn) * (b.long - 2), b.z + Math.cos(b.turn) * (b.long - 2), b.turn);
+  for (const b of BARROWS) put('crypt', b.x + sin(b.turn) * (b.long - 2), b.z + cos(b.turn) * (b.long - 2), b.turn);
   // In through the arch, between the stones, to the Mourner. She is ten metres tall, and nobody has ever claimed to have made her.
   put('abbey_arch', 207, -168.6, facing(207, -168.6, 190, -160), 1.15); put('angel_statue', 234, -180, facing(234, -180, 200, -166), 3.3);
   for (let i = 0; i < 3; i++) for (const k of [-1, 1]) put('rune_stone', 213.6 + i * 6.2 - k * 1.9, -171.6 - i * 2.6 + k * 4.4, 0.3 * k + i, 0.8 + 0.1 * ((i + k + 3) % 3));
@@ -538,8 +539,8 @@ dice(1577);
   for (const [i, [x, z]] of ([[152.4, -144.2], [158.4, -133.6], [160.6, -148.8], [167.4, -138.8], [177.8, -155.6], [187.4, -144.4], [188.4, -160.4], [193, -166.6]] as const).entries()) put1('old_stone', (i * 3 + 1) % 4, x, z, i * 1.3, 0.9 + (i % 3) * 0.12);
   some('grave_light', [[164.4, -149.4, 0.6], [174.6, -143.2, 2.4], [185.4, -153.4, 2.6], [203.4, -160.4, 2.4], [221.6, -166.4, 2.2], [214.6, -181.4, 0.4], [238, -160, 1.2], [250.6, -176, 2.8]]); some('gravestone', [[163, -154, 0.6], [166.4, -156.6, 0.5], [173, -159.4, 0.7], [160, -127.6, 2.2], [156, -130, 2.4]]);
   // Rows of graves, older and more broken the further north.
-  for (let r = 0; r < 7; r++) for (let c = 0; c < 9; c++) { const x = -26 + c * 5.2 + (rng() - 0.5) * 1.5, z = 27 - r * 6.4 + (rng() - 0.5) * 1.3; if (rng() < 0.24 || Math.hypot(x - 6, z + 4) < 7.4 || Math.hypot(x + 21, z - 7.4) < 7 || (x < 4 && Math.abs(z - 4 + (x + 21) * 0.42) < 4)) continue; g('gravestone', x, z, (rng() - 0.5) * 0.5, 0.9 + rng() * 0.3); }
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const x = 36 + c * 4.6 + (rng() - 0.5) * 1.6, z = -2 - r * 5.8 + c * 1.2 + (rng() - 0.5) * 1.4; if (rng() < 0.3 || Math.hypot(x - 46.5, z + 5.2) < 4.6) continue; g('gravestone', x, z, 0.3 + (rng() - 0.5) * 0.5, 0.85 + rng() * 0.3); }
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 9; c++) { const x = -26 + c * 5.2 + (rng() - 0.5) * 1.5, z = 27 - r * 6.4 + (rng() - 0.5) * 1.3; if (rng() < 0.24 || hypot(x - 6, z + 4) < 7.4 || hypot(x + 21, z - 7.4) < 7 || (x < 4 && Math.abs(z - 4 + (x + 21) * 0.42) < 4)) continue; g('gravestone', x, z, (rng() - 0.5) * 0.5, 0.9 + rng() * 0.3); }
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const x = 36 + c * 4.6 + (rng() - 0.5) * 1.6, z = -2 - r * 5.8 + c * 1.2 + (rng() - 0.5) * 1.4; if (rng() < 0.3 || hypot(x - 46.5, z + 5.2) < 4.6) continue; g('gravestone', x, z, 0.3 + (rng() - 0.5) * 0.5, 0.85 + rng() * 0.3); }
   row('iron_fence', 196, -138, 226, -136, [3]); row('iron_fence', 234, -136, 262, -132, [2, 5]); along('iron_fence', [[199, -178], [190, -186], [188, -204]], [2, 5]); along('iron_fence', [[270, -134], [284, -142]], [1]);
   g('angel_statue', -8.5, 32, 0); g('angel_statue', 9, 33, 0.2); g('angel_statue', 22, -13, -0.8); g('angel_statue', 46, 14, -1.2, 1.2); g('ruin_house', -33, -14, 0.6, 1.2); g('ruin_wall', -24.5, -33, 0.3); g('rubble', -31, -31);
   // The mortuary chapel: three walls and a saint.
@@ -632,14 +633,20 @@ put('spring_head', -48.4, 16.4, 0.98); steps('log_step', [[-126.4, 161.4], [-122
 
 
 /**
+ * Larkwell has grown since: narrow houses wall to wall where there was a gap beside the guildhall, on the Close. Their doors are shut, nobody is
+ * looked for there. Written last, so that everything older keeps the look it had.
+ */
+list.push({ kind: 'gable_house', x: TOWN.x + 11.2, z: TOWN.z + 28.4, yaw: 0.02, s: 1, seed: 6 }, { kind: 'gable_house', x: TOWN.x + 16.1, z: TOWN.z + 28.3, yaw: -0.01, s: 1, seed: 3 });
+
+/**
  * Two of a kind side by side should not have the same look. Everything here was given its dice one by one; now each looks round, and turns
  * a little further until it is unlike its neighbours. Houses stay as they are: people know their doors. So does whatever got its look by hand.
  */
 const SET: ReadonlySet<StructureKind> = new Set(['cottage', 'townhouse', 'barn', 'chapel', 'longhouse', 'lodge', 'inn', 'tent', 'crypt', 'gravestone', 'palisade', 'castle_wall', 'spike_wall', 'host_palisade', 'fold_wall', 'fence', 'low_wall', 'red_thread', 'cut_face']);
 list.forEach((s, i) => {
   if (SET.has(s.kind) || s.seed < 12) return;
-  const near = list.filter((o, k) => k < i && o.kind === s.kind && Math.hypot(o.x - s.x, o.z - s.z) < 16); if (!near.length) return;
-  let best = 0, least = Infinity; for (let turn = 0; turn < 12; turn++) { let same = 0; for (const o of near) { const k = 1 / (1 + Math.hypot(o.x - s.x, o.z - s.z)); for (const looks of [2, 3, 4]) if (o.seed % looks === (s.seed + turn) % looks) same += k; } if (same < least - 1e-9) { least = same; best = turn; } }
+  const near = list.filter((o, k) => k < i && o.kind === s.kind && hypot(o.x - s.x, o.z - s.z) < 16); if (!near.length) return;
+  let best = 0, least = Infinity; for (let turn = 0; turn < 12; turn++) { let same = 0; for (const o of near) { const k = 1 / (1 + hypot(o.x - s.x, o.z - s.z)); for (const looks of [2, 3, 4]) if (o.seed % looks === (s.seed + turn) % looks) same += k; } if (same < least - 1e-9) { least = same; best = turn; } }
   list[i] = { ...s, seed: s.seed + best };
 });
 

@@ -1,3 +1,4 @@
+import { cos, hypot, sin, sq } from '../exact.ts';
 import { GROWTH } from '../continent/growth.ts';
 import { FOOTPRINTS, structureColliders, type HomeScatterKind, type ScatterKind, type ScatterProp, type Structure } from '../frontier/layout.ts';
 import { mulberry32 } from '../rng.ts';
@@ -6,6 +7,7 @@ import { VALE_OPEN, VALE_PLANTED, VALE_STRUCTURES } from './built.ts';
 import { valeGround, type ValeGround } from './ground.ts';
 import { valeLand, valeSlope } from './relief.ts';
 import { valeDecks } from './decks.ts';
+import { hasYielded, inToft, valeSmall, valeVillages } from './dress.ts';
 import { clearOf, lonePieces, reachOf } from '../sense/clear.ts';
 import { roomColliders, roomOf } from './rooms.ts';
 import { CROWN, openViews } from './views.ts';
@@ -54,7 +56,7 @@ function countryAt(g: ValeGround, lake: number): keyof typeof MIXES {
 /** Round these nothing large grows up to the wall: light has to fall in at a window. */
 const HOMELY: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'storehouse', 'barn', 'windmill', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'chapel', 'stilt_house', 'garden', 'burnt_house', 'burnt_barn', 'host_tent', 'host_pavilion', 'host_hall', 'host_beacon', 'host_tower', 'worksite', 'crane', 'broken_tower', 'round_tower', 'watchtower']);
 /** 0 in a thicket, 1 in a hall: every sixty paces the wood opens, and closes again. Nothing in a wood is evenly spread but a plantation. */
-const hallAt = (x: number, z: number): number => { const a = Math.sin(x * 0.052 + 1.9 * Math.sin(z * 0.031 + 0.4)) * Math.cos(z * 0.049 - 1.6 * Math.sin(x * 0.027 - 1.1)), b = Math.sin(x * 0.021 - z * 0.017 + 2.6); const v = Math.max(0, Math.min(1, (a * 0.72 + b * 0.42 + 0.12) / 0.62)); return v * v * (3 - 2 * v); };
+const hallAt = (x: number, z: number): number => { const a = sin(x * 0.052 + 1.9 * sin(z * 0.031 + 0.4)) * cos(z * 0.049 - 1.6 * sin(x * 0.027 - 1.1)), b = sin(x * 0.021 - z * 0.017 + 2.6); const v = Math.max(0, Math.min(1, (a * 0.72 + b * 0.42 + 0.12) / 0.62)); return v * v * (3 - 2 * v); };
 let scattered: ScatterProp[] | null = null;
 /** Trees at most. */
 const MOST = 3400;
@@ -63,10 +65,10 @@ export function valeScatter(): readonly ScatterProp[] {
   const r = mulberry32(77031), out: ScatterProp[] = [], b = VALE_BOUNDS, CELL = 7;
   const near = new Map<number, ScatterProp[]>(), key = (x: number, z: number) => Math.floor((x + 400) / CELL) * 1000 + Math.floor((z + 400) / CELL);
   // Old trees keep their distance from each other; young ones stand wherever two bodies still pass between.
-  const crowded = (x: number, z: number, young: boolean, wide: number) => { for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) if (near.get(key(x + i * CELL, z + k * CELL))?.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (young || YOUNG.has(o.kind) ? 4.5 : wide) ** 2)) return true; return false; };
+  const crowded = (x: number, z: number, young: boolean, wide: number) => { for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) if (near.get(key(x + i * CELL, z + k * CELL))?.some((o) => sq(o.x - x) + sq(o.z - z) < sq(young || YOUNG.has(o.kind) ? 4.5 : wide))) return true; return false; };
   // What somebody planted stood there before the wind had its turn: Dilys Cobb's rows, and the Old Oak, which planted itself.
   for (const [i, p] of VALE_PLANTED.entries()) { const base = girth(p.kind); out.push({ kind: p.kind, x: p.x, z: p.z, r: base.r * p.s, h: base.h * p.s, s: p.s, yaw: i * 1.3, seed: 7000 + i }); }
-  const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind], q = reachOf(s.kind); return { x: s.x, z: s.z, r: Math.max(((q[1] - q[0]) * 0.45), (q[3] - q[2]) * 0.45, f.k === 'circle' ? f.r : f.k === 'none' ? (s.kind === 'field' ? 5.5 : s.kind === 'dock' ? 5 : 2) : Math.hypot(f.hx, f.hz)) * s.s + (HOMELY.has(s.kind) ? 3.6 : 0) }; });
+  const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind], q = reachOf(s.kind); return { x: s.x, z: s.z, r: Math.max(((q[1] - q[0]) * 0.45), (q[3] - q[2]) * 0.45, f.k === 'circle' ? f.r : f.k === 'none' ? (s.kind === 'field' ? 5.5 : s.kind === 'dock' ? 5 : 2) : hypot(f.hx, f.hz)) * s.s + (HOMELY.has(s.kind) ? 3.6 : 0) }; });
   for (let i = 0; i < 90_000 && out.length < MOST; i++) {
     // Every throw takes the same number of dice, whether something grows there or not: who moves a house changes what grows round it and nothing else.
     const x = b.minX + 3 + r() * (b.maxX - b.minX - 6), z = b.minZ + 3 + r() * (b.maxZ - b.minZ - 6), roll = r(), size = r(), yaw = r() * Math.PI * 2, seed = Math.floor(r() * 1e9);
@@ -75,7 +77,7 @@ export function valeScatter(): readonly ScatterProp[] {
     if (way < 2.4 || lake < 1.04 || brookAt(x, z).d < 4.6 || quarryDistance(x, z) < QUARRY.rim + 4 || galleryDistance(x, z) < 5 || keepDistance(x, z) < 2 || townDistance(x, z) < 6) continue;
     const g = valeGround(x, z);
     // Woods stand dense, the moor and the meadows in clumps, fields and graves almost bare. A road through a wood keeps a verge.
-    const clump = 0.5 + 0.5 * Math.sin(x * 0.047 + 2.2) * Math.cos(z * 0.043 - 0.7), hall = hallAt(x, z);
+    const clump = 0.5 + 0.5 * sin(x * 0.047 + 2.2) * cos(z * 0.043 - 0.7), hall = hallAt(x, z);
     const density = Math.max(0.12 + 0.2 * clump * clump, g.forest, g.pine * 0.95, g.web * 0.92, g.heath * (0.16 + 0.3 * clump * clump)) * (1 - 0.8 * g.farm) * (1 - 0.72 * g.grave) * (1 - 0.6 * g.blight) * (1 - 0.7 * g.stone) * (0.12 + 0.88 * Math.min(1, Math.max(0, way - 3) / 9)) * (1 - 0.88 * hall);
     if (roll > density) continue;
     const mix = MIXES[countryAt(g, lake)];
@@ -88,7 +90,7 @@ export function valeScatter(): readonly ScatterProp[] {
     if (z < -284 && Math.abs(x + 36) < 78 && !LOW.has(kind) && kind !== 'snag' && kind !== 'deadtree') continue;
     // Nor does anything whose branches begin at a rider's height hang over a road: the lens would sit in it.
     if (way < 6.5 && HANGING.has(kind)) continue;
-    if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || VALE_OPEN.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
+    if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || inToft(x, z) || VALE_OPEN.some((c) => hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => hypot(s.x - x, s.z - z) < s.r + girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
     const s = kind === 'tor' || kind === 'log' || kind === 'stump' ? 0.55 + size * 0.4 : YOUNG.has(kind) ? 0.8 + size * 0.5 : 0.92 + size * 0.36, base = girth(kind);
     const p: ScatterProp = { kind, x, z, r: base.r * s, h: base.h * s, s, yaw, seed };
     if (!clearOf(kind, s, way)) continue;
@@ -97,7 +99,8 @@ export function valeScatter(): readonly ScatterProp[] {
   }
   // Whose crown would grow through a roof or a tower does not stand there.
   const high = VALE_STRUCTURES.flatMap((s) => { const f = FOOTPRINTS[s.kind], q = reachOf(s.kind); return (f.k === 'none' ? 0 : f.h * (f.k === 'circle' ? s.s : 1)) < 4 || /cliff|cut_face|(?<!castle_|stone_)wall|fence/.test(s.kind) ? [] : [{ x: s.x, z: s.z, r: Math.min(q[1] - q[0], q[3] - q[2]) * 0.5 * s.s + 1.8 }]; });
-  return scattered = openViews(out.filter((p, i) => i < VALE_PLANTED.length || !high.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + (CROWN[p.kind]?.[0] ?? 0) * p.h * 1.35)), VALE_PLANTED.length);
+  // Fruit trees in the crofts have been planted by somebody, wherever the wind had its turn.
+  return scattered = [...openViews(out.filter((p, i) => i < VALE_PLANTED.length || !high.some((s) => hypot(s.x - p.x, s.z - p.z) < s.r + (CROWN[p.kind]?.[0] ?? 0) * p.h * 1.35)), VALE_PLANTED.length), ...valeVillages().flatMap((v) => v.town.trees)];
 }
 
 /**
@@ -109,7 +112,7 @@ function deepWater(): Collider[] {
   const sink = (x: number, z: number, sizes: readonly number[], room: number): void => {
     // A circle stays inside the deep part when its whole rim does.
     for (const r of sizes) {
-      if (r + 0.3 > room || ![0, 1, 2, 3, 4, 5, 6, 7].every((k) => lakeAt(x + Math.sin(k * 0.785) * r, z + Math.cos(k * 0.785) * r) < DEEP)) continue;
+      if (r + 0.3 > room || ![0, 1, 2, 3, 4, 5, 6, 7].every((k) => lakeAt(x + sin(k * 0.785) * r, z + cos(k * 0.785) * r) < DEEP)) continue;
       out.push({ k: 'circle', x, z, r, h: 0.2, tag: 'deepwater' });
       return;
     }
@@ -122,15 +125,16 @@ function deepWater(): Collider[] {
 }
 
 let standing: Structure[] | null = null;
-/** Everything that was laid out, less the pieces of walls and fences that would have to climb a bank, because nobody builds them there; and less whatever is left of a row when it is a single piece, which fences nothing. */
+/** Everything that was laid out and whatever has grown round the houses since (dress.ts), less the pieces of walls and fences that would have to climb a bank, because nobody builds them there; and less whatever is left of a row when it is a single piece, which fences nothing. */
 export const valeStanding = (): readonly Structure[] => {
   if (standing) return standing;
   const list = VALE_STRUCTURES.filter((s) => {
+    if (hasYielded(s)) return false;
     const f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !/wall|fence|hedge/.test(s.kind) || s.kind === 'castle_wall') return true;
-    const hx = f.hx * s.s, dx = Math.cos(s.yaw) * hx, dz = Math.sin(s.yaw) * hx;
+    const hx = f.hx * s.s, dx = cos(s.yaw) * hx, dz = sin(s.yaw) * hx;
     return Math.abs(valeLand(s.x + dx, s.z - dz) - valeLand(s.x - dx, s.z + dz)) < hx * 0.96;
   }), alone = new Set(lonePieces(list));
-  return standing = list.filter((s) => !alone.has(s));
+  return standing = [...list.filter((s) => !alone.has(s)), ...valeSmall()];
 };
 
 let colliders: Collider[] | null = null;
