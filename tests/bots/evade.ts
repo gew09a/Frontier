@@ -1,4 +1,4 @@
-import { hazardPose, hazardTouches, inConvex, type DungeonDef, type DungeonGround, type HazardDef, type HazardPath, type HazardPose } from '../../packages/shared/src/index.ts';
+import { hazardPose, hazardTouches, inConvex, insideShape, trapPhase, type DungeonDef, type DungeonGround, type HazardDef, type HazardPath, type HazardPose, type TrapDef } from '../../packages/shared/src/index.ts';
 
 /**
  * Staying out of what moves through a dungeon and of water that strikes. Used by the bots in the
@@ -13,6 +13,11 @@ export interface Perils {
   hazards: readonly (HazardPath & { id: number; def: HazardDef })[];
   /** Only while somebody fights where the water is. */
   floods: readonly Flood[];
+  /** What goes off by the clock, and how long that clock has been running. */
+  traps?: readonly TrapDef[];
+  since?: number;
+  /** Where one is walking, as a direction. */
+  heading?: { x: number; z: number };
   reactionMs: number;
   /** Did this one get past them? The same answer every time for the same danger. */
   slips(what: string): boolean;
@@ -45,6 +50,15 @@ export function escape(v: Perils, x: number, z: number, grounded: boolean): Esca
       seen ??= { x: px, z: pz };
     }
     if (seen) { out.to = seen; return out; }
+  }
+  // A jet of water across the way: nobody stands in its way, and nobody walks into it.
+  for (const t of v.traps ?? []) {
+    if (Math.abs(x - t.x) > 9 || Math.abs(z - t.z) > 9) continue;
+    const soon = [0, 300, 600].some((ms) => { const q = trapPhase(t, (v.since ?? 0) + ms); return q.on || q.warn; });
+    if (!soon) continue;
+    const inIt = (px: number, pz: number): boolean => insideShape(t.shape, t.x, t.z, t.yaw, px, pz, 0.7);
+    if (inIt(x, z)) { for (let d = 0.5; d < 5; d += 0.5) for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d; if (!inIt(px, pz) && walks(v, x, z, px, pz) && !v.traps!.some((o) => o !== t && insideShape(o.shape, o.x, o.z, o.yaw, px, pz, 0.4))) { out.to = { x: px, z: pz }; return out; } } }
+    else if (inIt(x + (v.heading?.x ?? 0) * 1.1, z + (v.heading?.z ?? 0) * 1.1)) { out.to = { x, z }; return out; }
   }
   // What moves: jump, or be somewhere else.
   const mine = v.hazards.filter((h) => now > h.start - 1400 && now < h.end && !v.slips(`haz${h.id}`));

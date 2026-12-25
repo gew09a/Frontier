@@ -1,4 +1,5 @@
-import { ABILITIES, insideShape, resolveAbility, type Ability, type GameEvent } from '@frontier/shared';
+import { ABILITIES, PLAYER_RADIUS, insideShape, resolveAbility, type Ability, type GameEvent } from '@frontier/shared';
+import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import type { Arena, SimPlayer } from './arena.ts';
 
@@ -22,22 +23,31 @@ function dangers(a: Arena, skill: Skill): Tele[] {
 }
 const threatens = (t: Tele, x: number, z: number): boolean => insideShape(t.shape, t.x, t.z, t.yaw, x, z, MARGIN);
 
+/** Nothing in the way there, and no wall behind which one would be safe if one could get there. */
+function free(a: Arena, x: number, z: number, tx: number, tz: number): boolean {
+  const n = Math.max(1, Math.ceil(Math.hypot(tx - x, tz - z) / 0.5));
+  for (let i = 1; i <= n; i++) if (!isClear(a.zone.collision, x + ((tx - x) * i) / n, z + ((tz - z) * i) / n, PLAYER_RADIUS)) return false;
+  return true;
+}
+
 /** Walk to the nearest safe spot. Returns true while busy surviving. */
 export function dodge(a: Arena, s: SimPlayer, skill: Skill): boolean {
   if (!skill.dodge) return false;
   const active = dangers(a, skill);
   const { x, z } = s.p.move;
   if (!active.some((t) => threatens(t, x, z))) return false;
+  let other: { x: number; z: number } | null = null;
   for (let d = 0.6; d < 12; d += 0.6) {
     for (let i = 0; i < 16; i++) {
       const angle = (i / 16) * Math.PI * 2;
       const tx = x + Math.sin(angle) * d, tz = z + Math.cos(angle) * d;
       if (active.some((t) => threatens(t, tx, tz))) continue;
-      s.walkTo(tx, tz);
-      return true;
+      if (free(a, x, z, tx, tz)) { s.walkTo(tx, tz); return true; }
+      other ??= { x: tx, z: tz };
     }
   }
-  return false;
+  if (other) s.walkTo(other.x, other.z);
+  return other !== null;
 }
 
 /** An ability as this player has it, or null while they do not. */
