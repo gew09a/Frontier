@@ -1,12 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/realm.test.ts (11 tests) 784ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 728ms
+ ✓ packages/client/test/stones.test.ts (4 tests) 986ms
 
  Test Files  1 passed (1)
-      Tests  11 passed (11)
-   Start at  14:03:11
-   Duration  4.99s (transform 69%, tests 16%, import 15%)
+      Tests  4 passed (4)
+   Start at  14:03:15
+   Duration  4.63s (transform 64%, tests 22%, import 14%)
 
