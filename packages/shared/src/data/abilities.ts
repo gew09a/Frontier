@@ -1,3 +1,6 @@
+import { GATHER, GATHER_MS } from '../crafts/nodes.ts';
+import { TRADES } from '../crafts/trades.ts';
+import type { Family, TradeId } from '../crafts/types.ts';
 import { FIND_KINDS, FIND_KIND_IDS } from '../finds/kinds.ts';
 import type { FindKindId } from '../finds/types.ts';
 import { THINGS } from '../realm/things.ts';
@@ -37,8 +40,10 @@ const work = (id: string, name: string, castMs: number): AbilityDef => ({
 const THING_WORK = Object.fromEntries(Object.values(THINGS).map((t) => [`use_${t.id}`, work(`use_${t.id}`, t.doing, t.ms)])) as Record<`use_${ThingId}`, AbilityDef>;
 /** The same for finds, by their kind (finds/kinds.ts). */
 const FIND_WORK = Object.fromEntries(FIND_KIND_IDS.map((k) => [`use_find_${k}`, work(`use_find_${k}`, FIND_KINDS[k].doing, FIND_KINDS[k].ms)])) as Record<`use_find_${FindKindId}`, AbilityDef>;
-export const WORLD_ABILITIES: Readonly<Record<'mount_up' | 'use_crate' | 'use_engine' | 'use_fixture' | 'use_host_fire' | 'use_host_wagon' | `use_find_${FindKindId}` | `use_${ThingId}`, AbilityDef>> = {
-  ...THING_WORK,
+/** Taking materials, by family, and working at a station, by trade (crafts/). */
+const CRAFT_WORK = Object.fromEntries([...Object.entries(GATHER).map(([f, g]) => work(`use_gather_${f}`, g.doing, GATHER_MS)), ...Object.values(TRADES).map((t) => work(`use_craft_${t.id}`, t.doing, t.ms))].map((a) => [a.id, a])) as Record<`use_gather_${Family}` | `use_craft_${TradeId}`, AbilityDef>;
+export const WORLD_ABILITIES: Readonly<Record<`use_gather_${Family}` | `use_craft_${TradeId}` | 'mount_up' | 'use_crate' | 'use_engine' | 'use_fixture' | 'use_host_fire' | 'use_host_wagon' | `use_find_${FindKindId}` | `use_${ThingId}`, AbilityDef>> = {
+  ...THING_WORK, ...CRAFT_WORK,
   mount_up: work('mount_up', 'Getting on', RIDE.climbMs),
   /** In the holds of the Host (server/src/world/war/hands.ts). A blow in between, and it burns on. */
   use_host_fire: work('use_host_fire', 'Putting out the fire', 5000), use_host_wagon: work('use_host_wagon', 'Going through the wagon', 2600), ...FIND_WORK,

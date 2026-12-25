@@ -9,6 +9,7 @@
     "./dm": "./src/dm.ts",
     "./admin": "./src/admin.ts",
     "./settlements": "./src/settlements/index.ts",
+    "./crafts": "./src/crafts/index.ts",
     "./town": "./src/town/index.ts"
   },
   "scripts": { "typecheck": "tsc -p tsconfig.json" },
