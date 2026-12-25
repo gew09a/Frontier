@@ -1,11 +1,1 @@
-dungeons 139816 walks of 15 s: 35 corrections above 5 cm, worst 157 cm mode 0 g false on false: 12 | mode 0 g true on false: 23
-   drowned_abbey 35.5810, 15.6500 y -12.00000/-12.00000 -> -11.82472/-12.00000, moved 0.0000/0.0000 vy 0.000 g true->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
-   drowned_abbey 35.5810, 15.6500 y -11.82472/-12.00000 -> -11.65750/-12.00000, moved 0.0000/0.0000 vy 10.517 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
-   drowned_abbey 35.5810, 15.6500 y -11.65750/-12.00000 -> -11.49833/-12.00000, moved 0.0000/0.0000 vy 10.033 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
-   drowned_abbey 35.5810, 15.6500 y -12.00000/-12.00000 -> -11.82472/-12.00000, moved 0.0000/0.0000 vy 0.000 g true->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
-   drowned_abbey 35.5810, 15.6500 y -11.82472/-12.00000 -> -11.65750/-12.00000, moved 0.0000/0.0000 vy 10.517 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
-   drowned_abbey 35.5810, 15.6500 y -11.65750/-12.00000 -> -11.49833/-12.00000, moved 0.0000/0.0000 vy 10.033 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
-   drowned_abbey 35.5810, 15.6500 y -11.49833/-12.00000 -> -11.34722/-12.00000, moved 0.0000/0.0000 vy 9.550 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
-   drowned_abbey 35.5810, 15.6500 y -11.34722/-12.00000 -> -11.20417/-12.00000, moved 0.0000/0.0000 vy 9.067 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
-   drowned_abbey 35.5810, 15.6500 y -11.20417/-12.00000 -> -11.06917/-12.00000, moved 0.0000/0.0000 vy 8.583 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
-   drowned_abbey 35.5810, 15.6500 y -12.00000/-12.00000 -> -11.82472/-12.00000, moved 0.0000/0.0000 vy 0.000 g true->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
+continent /home/claude/frontier 61104 walks of 10 s: 36 corrections above 5 cm, worst 223 cm | low_wall 7, hedge 6, boulder 6, stump 5, barricade 4, snowrock 2, rubble 2, gravestone 2, fence 2
