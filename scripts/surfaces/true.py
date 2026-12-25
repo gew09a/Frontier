@@ -157,19 +157,26 @@ def clumps(r, n, rad, squash=0.86):
     return out
 
 
-def spread(count, leaves, size, wide, rad, tuft, holes=0.12):
+def boughs(sprays, leaves, size, wide, reach=0.40, long=0.115, thick=0.050, gap=0.112):
+    """A bough with its leaves in separate sprays and air between them. The air has to be wide enough to be there from thirty metres as
+    well, and the outline must be nobody's circle, or a crown of such cards is a heap of plates."""
     def draw(r, line, blade):
-        spots = sorted(clumps(r, count, rad), key=lambda p: -p[1])
-        for x, y in spots[::3]: line([(0.5, 0.93), (0.5 + (x - 0.5) * 0.5, 0.62), (x, y)], 0.0045, 0.24)
+        root, spots = (0.5, 0.94), []
+        for _ in range(4000):
+            if len(spots) >= sprays: break
+            a = r.uniform(0, 2 * np.pi); rim = reach * (0.80 + 0.24 * np.sin(a * 3 + 0.7) + 0.16 * np.sin(a * 5 + 2.1)); d = rim * np.sqrt(r.uniform(0.0, 1.0)); x, y = 0.5 + np.cos(a) * d, 0.49 + np.sin(a) * d * 0.94
+            if all(np.hypot(x - u, (y - v) * 1.35) > gap for u, v in spots): spots.append((x, y))
+        spots.sort(key=lambda q: q[1] + abs(q[0] - 0.5) * 0.4)
         for x, y in spots:
-            if r.random() < holes: continue
-            # A tuft is dark below and light above, and it has no edge: towards its rim the leaves stand further and further apart.
-            for _ in range(leaves):
-                dx, dy = r.normal() * tuft * 0.62, r.normal() * tuft * 0.40; lx, ly = x + dx, y + dy; up = np.clip(0.5 - dy / (tuft * 1.5), 0, 1)
-                if np.hypot(lx - 0.5, ly - 0.5) > 0.47: continue
-                blade(lx, ly, r.uniform(0, 2 * np.pi), size * r.uniform(0.65, 1.25), wide * r.uniform(0.8, 1.2), np.clip(0.20 + 0.44 * up + 0.18 * r.random() + 0.10 * (0.5 - y), 0.08, 1), False)
-        for _ in range(count * 5):
-            a, d = r.uniform(0, 2 * np.pi), rad * np.sqrt(r.uniform(0.35, 1.25)); blade(0.5 + np.cos(a) * d, 0.5 + np.sin(a) * d * 0.88, r.uniform(0, 2 * np.pi), size, wide, r.uniform(0.3, 0.7), False)
+            hub = (0.5 + (x - 0.5) * 0.42 + r.normal() * 0.02, 0.5 + (y - 0.5) * 0.35 + 0.17); line([root, (0.5 + (hub[0] - 0.5) * 0.30, 0.80)], 0.0050, 0.16); line([(0.5 + (hub[0] - 0.5) * 0.30, 0.80), hub, (x, y + 0.012)], 0.0030, 0.18)
+        for x, y in spots:
+            # Outwards from the bough and a little down at its end; light from above on its back, dark underneath.
+            a = np.arctan2(y - 0.70, x - 0.5) + r.normal() * 0.35; ax, ay = np.cos(a), np.sin(a); L, T, k = long * r.uniform(0.75, 1.3), thick * r.uniform(0.8, 1.3), r.uniform(-0.07, 0.07); n = int(leaves * r.uniform(0.75, 1.2)); made = []
+            for _ in range(n):
+                u = np.clip(r.normal() * 0.46, -1.15, 1.15); w = np.clip(r.normal() * 0.50, -1.3, 1.3) * (1 - 0.45 * min(1, abs(u)))
+                lx, ly = x + ax * u * L - ay * w * T, y + ay * u * L * 0.8 + abs(ax) * w * T + 0.030 * u * u; up = np.clip(0.52 - 0.52 * (ly - y) / (T * 1.05), 0, 1); made.append((ly, lx, up))
+            for ly, lx, up in sorted(made, key=lambda q: -q[0]):
+                if np.hypot(lx - 0.5, ly - 0.5) < 0.475: blade(lx, ly, a + r.normal() * 0.95, size * r.uniform(0.7, 1.25), wide * r.uniform(0.8, 1.2), np.clip(0.07 + 0.66 * up ** 1.15 + k + 0.13 * r.normal(), 0.03, 1), False)
     return draw
 
 
@@ -201,15 +208,15 @@ def twigs_(r, line, blade):
 
 def blossom_(r, line, blade):
     # Mostly twig and small green leaf, and flowers no larger than a thumbnail on it.
-    spread(44, 26, 0.026, 0.0085, 0.38, 0.050, 0.2)(r, line, blade)
+    boughs(15, 64, 0.028, 0.0088)(r, line, blade)
     for x, y in clumps(r, 330, 0.39):
         x, y = x + r.normal() * 0.01, y + r.normal() * 0.01
         for k in range(5): blade(x, y, k * 1.257 + r.random(), 0.0105, 0.0052, r.uniform(0.86, 1.0), False)
 
 
 # Which of the cards are drawn anew. The numbers are those of CARDS in surfaces.ts.
-CARDS = {'broadleaf': spread(84, 40, 0.027, 0.0088, 0.38, 0.060, 0.05), 'conifer': needles_, 'twigs': twigs_, 'tussock': tussock_, 'canopy': spread(120, 42, 0.0185, 0.0062, 0.39, 0.052, 0.10)}
-WILD = {'blossom': blossom_, 'bough': spread(74, 40, 0.024, 0.0078, 0.37, 0.056, 0.12), 'needles': needles_}
+CARDS = {'broadleaf': boughs(26, 84, 0.030, 0.0100, 0.42, 0.112, 0.050, 0.092), 'conifer': needles_, 'twigs': twigs_, 'tussock': tussock_, 'canopy': boughs(44, 78, 0.021, 0.0072, 0.43, 0.084, 0.040, 0.070)}
+WILD = {'blossom': blossom_, 'bough': boughs(28, 88, 0.027, 0.0090, 0.43, 0.108, 0.047, 0.088), 'needles': needles_}
 WILD_ORDER = ['palm', 'umbrella', 'thorn', 'snowfir', 'blossom', 'frond', 'bamboo', 'hanging', 'kelp', 'fan', 'plume', 'wildflower', 'bigleaf', 'heather', 'bells', 'spire', 'clover', 'litter', 'bough', 'berries', 'needles']
 
 

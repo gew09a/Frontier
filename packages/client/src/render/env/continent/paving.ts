@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BUILDS, createWorldMaterial } from '../../materials/index.ts';
+import { BUILT, OTHER } from '../../materials/way.ts';
 import { landUniforms } from './ground.ts';
 import { lightUniforms } from './light.ts';
 
@@ -14,7 +15,7 @@ import { lightUniforms } from './light.ts';
  * The colour of a corner is what the stones of the country make of all that.
  */
 /** Metres from stone to stone: in a street, in a yard, the loose ones in earth. And how deep the joints are. */
-const [SETT, YARD, LOOSE, JOINT] = BUILDS ? ['0.135', '0.21', '0.17', '0.42'] : ['0.265', '0.42', '0.36', '0.62'];
+const [SETT, YARD, LOOSE, JOINT] = BUILT === 'paint' ? ['0.215', '0.30', '0.24', '0.46'] : BUILDS ? ['0.15', '0.21', '0.17', '0.42'] : ['0.265', '0.42', '0.36', '0.62'];
 const VERT = /* glsl */`
 attribute vec4 aWay;
 attribute float aSort;
@@ -53,15 +54,18 @@ vec3 face( Stone s, vec3 c, float w, float fine, float vary ) {
   float in_ = smoothstep( w * 0.4, w * 2.1, s.d ), edge = 1.0 - smoothstep( w, w * 5.0, s.d );
   pTilt = vec3( s.to.x, 0.0, s.to.y ) * edge * 0.55 * fine;
   c *= 1.0 + ( s.id - 0.5 ) * vary * ( 0.35 + 0.65 * fine );
-  c = mix( c, c * vec3( 1.05, 1.0, 0.92 ), step( 0.72, s.id ) * 0.7 );
-  return c * mix( 0.93, mix( ${JOINT}, 1.0, in_ ), fine );
+  ${BUILT === 'paint' ? `// Painted: one stone warm, the next one cool, the crown of each a little lighter, and the shade between them brown and not black.
+  float hue = fract( s.id * 7.31 ); c *= mix( vec3( 1.10, 1.0, 0.84 ), vec3( 0.92, 0.99, 1.13 ), smoothstep( 0.25, 0.85, hue ) );
+  c *= mix( 1.0, 0.90 + 0.20 * smoothstep( w * 1.5, w * 7.0, s.d ), fine );
+  return mix( c * 0.93, mix( c * vec3( 0.52, 0.44, 0.38 ), c, in_ ), fine );` : `c = mix( c, c * vec3( 1.05, 1.0, 0.92 ), step( 0.72, s.id ) * 0.7 );
+  return c * mix( 0.93, mix( ${JOINT}, 1.0, in_ ), fine );`}
 }
 `;
 const FRAG = /* glsl */`
 #include <color_fragment>
 {
   vec2 wp = vGround.xz; float dist = vViewPosition.z, near_ = 1.0 - smoothstep( 26.0, 95.0, dist ), fine = 1.0 - smoothstep( 9.0, 42.0, dist );
-  float n = pNoise( wp * 0.33 ), m = pNoise( wp * 1.7 + 4.0 ), wide = pNoise( wp * 0.071 + 9.0 ), sort = floor( vSort + 0.5 ), rag = pNoise( wp * 2.6 ) * 0.62 + pNoise( wp * 7.0 ) * 0.38;${BUILDS ? ' rag = rag * 0.55 + pNoise( wp * 19.0 ) * 0.25 + pHash( floor( wp * 46.0 ) ) * 0.20;' : ''}
+  float n = pNoise( wp * 0.33 ), m = pNoise( wp * 1.7 + 4.0 ), wide = pNoise( wp * 0.071 + 9.0 ), sort = floor( vSort + 0.5 ), rag = pNoise( wp * 2.6 ) * 0.62 + pNoise( wp * 7.0 ) * 0.38;${BUILDS ? ' rag = rag * 0.62 + mix( 0.19, pNoise( wp * 15.0 ) * 0.24 + pNoise( wp * 31.0 ) * 0.14, fine );' : ''}
   vec3 c = vec3( 0.2 ); float gloss = 0.35;
   if ( sort < 1.5 ) { c = vColor.rgb * ( 0.94 + 0.12 * m ); gloss = 0.4;
   } else if ( sort > 11.5 ) {
@@ -81,7 +85,7 @@ const FRAG = /* glsl */`
     // Cobbles from wall to wall. Towards the houses there are fewer of them, and the last ones lie by themselves in the earth.
     Stone s = cobble( wp + 0.07 * vec2( n, m ), ${SETT} );
     float inn = - vWay.x + ( rag - 0.5 ) * 0.7; if ( s.id > smoothstep( -0.28, 0.62, inn ) + 0.02 ) discard;
-    c = face( s, mix( vec3( 0.168, 0.150, 0.124 ), vec3( 0.224, 0.203, 0.170 ), 0.6 * n + 0.4 * wide ), ${BUILDS ? '0.009' : '0.015'}, fine, ${BUILDS ? '0.62' : '0.32'} );
+    c = face( s, mix( vec3( 0.168, 0.150, 0.124 ), vec3( 0.224, 0.203, 0.170 ), 0.6 * n + 0.4 * wide ), ${BUILDS ? '0.009' : '0.015'}, fine, ${BUILT === 'paint' ? '0.40' : BUILDS ? '0.62' : '0.32'} );
     float track = 1.0 - smoothstep( 0.2, 0.6, abs( vWay.y - 0.95 - 0.35 * ( n - 0.5 ) ) ), dirt = smoothstep( 0.46, 0.84, m * 0.55 + wide * 0.6 ) * ( 1.0 - track * 0.7 );
     // Polished where everybody goes; elsewhere earth, straw and moss fill the joints, and here and there a stone has been missing for years.
     c = mix( c, c * 1.12 + 0.006, track * 0.6 ); c = mix( c, vec3( 0.142, 0.112, 0.077 ), dirt * 0.55 ); if ( s.id < 0.035 ) { c = vec3( 0.128, 0.100, 0.070 ); pTilt = vec3( 0.0 ); }
@@ -110,7 +114,7 @@ const FRAG = /* glsl */`
   if ( sort > 1.5 ) c *= vColor.rgb;
   c *= vec3( 1.13, 1.09, 1.03 ) * ( 0.90 + 0.20 * wide );
   // What lamps and fires throw on it, as on the ground beside it (ground.ts).
-  vec2 q = ( wp - uNearAt.xy ) * uNearAt.w; if ( max( abs( q.x - 0.5 ), abs( q.y - 0.5 ) ) < 0.49 ) { float a = texture2D( uNear, q ).a; c += ( c + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * a * a * ( 0.7 + 3.4 * uNight ); }
+  vec2 q = ( wp - uNearAt.xy ) * uNearAt.w; if ( max( abs( q.x - 0.5 ), abs( q.y - 0.5 ) ) < 0.49 ) { float a = texture2D( uNear, q ).a; c += ( c + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * a * a * ( ${OTHER ? '0.04 + 4.06' : '0.7 + 3.4'} * uNight ); }
   diffuseColor.rgb = c;
   sPos = vGround; sSlope = pTilt * near_; sGloss = gloss * 0.7;
 }

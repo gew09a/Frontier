@@ -26,16 +26,23 @@ const between = (a: string, b: string): string => `#${[1, 3, 5].map((i) => Math.
 
 interface Clump { at: V3; r: number; flat: number }
 
+/** What one sees of leaves behind leaves. */
+const deep = (c: string): string => `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.66).toString(16).padStart(2, '0')).join('')}`;
+/** The masses of a crown stand apart from each other. */
+const LOBED = GROWS && byGrown(false, false, true);
 /** Leaves of one clump: many small sprays at every angle, darker underneath, over a heart that only stops the sky from showing through. */
 function leafage(r: Rng, c: Clump, middle: V3, leaf: Leaves, d: Detail, sway: Paint['sway'], thin = 1, old = false): Prop {
-  if (GROWS) { leaf = [between(leaf[0], leaf[1]), leaf[1], between(leaf[1], leaf[2])]; thin *= byGrown(1, 0.62, 1.05); }
+  // Painted: every mass of leaves has its own light on top and its own dark underneath. Otherwise a crown is one thing, and quiet.
+  if (GROWS) { if (LOBED) middle = [middle[0] * 0.45 + c.at[0] * 0.55, middle[1] * 0.45 + (c.at[1] - c.r * 0.5) * 0.55, middle[2] * 0.45 + c.at[2] * 0.55]; leaf = LOBED ? [leaf[0], leaf[1], between(leaf[1], leaf[2])] : [between(leaf[0], leaf[1]), leaf[1], between(leaf[1], leaf[2])]; thin *= byGrown(1, 0.62, 1.05); }
   const size = c.r * (d ? 1.05 : 0.8) * (old ? 1.16 : 1), n = Math.max(4, Math.round((d ? 13 : 27) * thin)), ry = c.r * c.flat, kind = old ? 'canopy' : thin < 0.6 ? 'twigs' : 'broadleaf', out: Prop = [], tones: Poly[] = [0, 1, 2].map(() => ({ p: [], f: [], g: [], uv: [], crease: 0 }));
-  if (thin > 0.85 && !d) out.push(part(xf(rock(r, c.r * 0.5, { detail: 0, cuts: 0, rough: 0.14, squash: [1, c.flat, 1] }), { p: c.at }), { c: leaf[1], v: 0.02, top: 0.08, sway, round: middle, surf: 'leaf' }));
+  // The dark inside: dense sprays of its own colour gone dark, never a body with an outline.
+  if (GROWS && !d) { const dim: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }; for (let i = 0; i < 3; i++) { const a = i * 1.05 + r(), w = c.r * 1.25; card('canopy', [c.at[0], c.at[1] - w * c.flat * 0.5, c.at[2]], [(r() - 0.5) * 0.7, 1, (r() - 0.5) * 0.7], [Math.sin(a), 0, Math.cos(a)], w, w * c.flat, dim); } out.push(part(dim, { c: deep(leaf[0]), v: 0.05, top: 0, sway, round: middle })); }
+  else if (thin > 0.85 && !d) out.push(part(xf(rock(r, c.r * 0.5, { detail: 0, cuts: 0, rough: 0.14, squash: [1, c.flat, 1] }), { p: c.at }), { c: leaf[1], v: 0.02, top: 0.08, sway, round: middle, surf: 'leaf' }));
   const turn = r() * TAU;
   for (let i = 0; i < n; i++) {
     const y = 1 - (1.8 * (i + 0.5)) / n, q = Math.sqrt(Math.max(0, 1 - y * y)), a = turn + i * 2.39996 + r() * 0.7, k = 0.5 + r() * 0.42, X = Math.sin(a) * q, Z = Math.cos(a) * q, s = size * (0.7 + r() * 0.6);
     // Tilted every way, so that none of them ever faces the eye as one flat leaf.
-    const up: V3 = [X + (r() - 0.5) * 1.5, y * 0.7 + (r() - 0.35) * 1.1, Z + (r() - 0.5) * 1.5], face: V3 = [r() - 0.5, (r() - 0.5) * 1.2, r() - 0.5], light = y + (r() - 0.5) * 0.8;
+    const up: V3 = [X + (r() - 0.5) * 1.5, y * 0.7 + (r() - 0.35) * 1.1, Z + (r() - 0.5) * 1.5], face: V3 = [r() - 0.5, (r() - 0.5) * 1.2, r() - 0.5], light = y + (r() - 0.5) * (LOBED ? 0.35 : 0.8);
     card(kind, [c.at[0] + X * c.r * k, c.at[1] + y * ry * k - s * 0.18, c.at[2] + Z * c.r * k], up, face, s, s, tones[light > 0.35 ? 2 : light > -0.45 ? 1 : 0]);
   }
   tones.forEach((t, i) => { if (t.f.length) out.push(part(t, { c: i === 0 ? leaf[1] : leaf[i as 1]!, v: GROWS ? 0.07 : i === 0 ? 0.08 : 0.2, top: 0, sway, round: middle })); });
@@ -53,6 +60,8 @@ function footed(path: readonly V3[], rad: readonly number[], trunk: number, feet
   return skin(n, line.length - 1, (i, j) => {
     const a = ((i % n) / n) * TAU, c = line[j]!, y = Math.max(0, c[1]) / trunk, foot = Math.exp(-y / 1.1);
     let k = 1 + 0.035 * Math.sin(a * 2 + y * 0.5) + 0.03 * Math.sin(a * 3 - y * 0.35);
+    // Grown, not turned: it swells where a limb once was, and one side is flatter than the other.
+    if (GROWS) k += (0.055 * Math.sin(a * 2 + y * 1.35 + 1.1) + 0.045 * Math.sin(a * 3 - y * 0.9) + 0.03 * Math.sin(a * 5 + y * 2.3)) * Math.min(1, 0.35 + y * 0.2);
     for (const [at] of feet) { const o = Math.abs(((a - at + Math.PI * 7) % TAU) - Math.PI); k += foot * (0.42 * Math.exp(-((o / 0.3) ** 2)) - 0.07); }
     return [c[0] + Math.sin(a) * thick[j]! * k, c[1], c[2] + Math.cos(a) * thick[j]! * k];
   }, 75);

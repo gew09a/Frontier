@@ -227,7 +227,7 @@ vec3 cardAt( vec3 uvc ) {
   vec2 t = texture( uCards, uvc ).rg, size = fwidth( uvc.xy ) * 512.0;
   float blurred = clamp( log2( max( max( size.x, size.y ), 1.0 ) ) / 5.0, 0.0, 1.0 );
   // The last one: how much of this is petal, snow or cap.
-  return vec3( ${PAINTED ? '0.62 + 0.76' : '0.45 + 1.1'} * t.r, t.g - mix( 0.5, 0.26, blurred ), smoothstep( mix( 0.70, 0.50, blurred ), mix( 0.80, 0.72, blurred ), t.r ) );
+  return vec3( ${GROWS ? '0.45 + 1.15' : PAINTED ? '0.62 + 0.76' : '0.45 + 1.1'} * t.r, t.g - mix( 0.5, ${GROWS ? '0.36' : '0.26'}, blurred ), smoothstep( mix( 0.70, 0.50, blurred ), mix( 0.80, 0.72, blurred ), t.r ) );
 }
 
 /** Seen from straight above, for ground: p is world xz in metres, k scales the picture (2 = twice as big). */

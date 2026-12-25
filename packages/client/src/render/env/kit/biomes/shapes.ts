@@ -1,7 +1,7 @@
 import type { Rng } from '@frontier/shared';
 import { card, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { CARDS, type Card } from '../../../materials/surfaces.ts';
-import { GROWS } from '../../../materials/way.ts';
+import { byGrown, GROWS } from '../../../materials/way.ts';
 import { part, type Prop } from '../prop.ts';
 import type { Leaves } from '../trees.ts';
 
@@ -100,6 +100,8 @@ export interface Puff {
   /** This share of the sprays is of another card, and wears the bloom colour. */
   bloom?: readonly [Card, number];
 }
+/** Painted: the masses of a crown stand apart, each with its light on top. */
+const LOBED = GROWS && byGrown(false, false, true);
 /** One clump of leaves round `at`, `rad` its half sizes. */
 export function puff(c: Crown, r: Rng, at: V3, rad: V3, o: Puff): void {
   const from = o.from ?? -0.8, to = o.to ?? 1, turn = r() * TAU, lay = o.lay ?? 'any', deep = o.deep ?? 0.45;
@@ -107,7 +109,7 @@ export function puff(c: Crown, r: Rng, at: V3, rad: V3, o: Puff): void {
   if (o.heart) for (let i = 0; i < (o.few ? 1 : 3); i++) { const a = i * 1.05 + r(), w = (rad[0] + rad[2]) * 1.5 * o.heart, h = rad[1] * 3 * o.heart; card('canopy', [at[0], at[1] - h * 0.5, at[2]], [(r() - 0.5) * 0.7, 1, (r() - 0.5) * 0.7], [Math.sin(a), 0, Math.cos(a)], w, h, c.dark); }
   for (let i = 0; i < o.n; i++) {
     const y = mix(to, from, (i + 0.5) / o.n), q = Math.sqrt(Math.max(0, 1 - y * y)), a = turn + i * 2.39996 + r() * 0.7, k = deep + r() * (0.96 - deep), X = Math.sin(a) * q, Z = Math.cos(a) * q, s = o.size * (0.72 + r() * 0.56);
-    const p: V3 = [at[0] + X * rad[0] * k, at[1] + y * rad[1] * k, at[2] + Z * rad[2] * k], light = y + (r() - 0.5) * 0.8, wears = o.bloom !== undefined && r() < o.bloom[1], kind = wears ? o.bloom![0] : o.card, into = wears ? c.bloom : light > 0.35 ? c.light : light > -0.4 ? c.mid : c.dark;
+    const p: V3 = [at[0] + X * rad[0] * k, at[1] + y * rad[1] * k, at[2] + Z * rad[2] * k], light = y + (r() - 0.5) * (LOBED ? 0.35 : 0.8), wears = o.bloom !== undefined && r() < o.bloom[1], kind = wears ? o.bloom![0] : o.card, into = wears ? c.bloom : light > 0.35 ? c.light : light > -0.4 ? c.mid : c.dark;
     if (lay === 'flat') { const b = a + (r() - 0.5); card(kind, [p[0] - Math.sin(b) * s * 0.5, p[1], p[2] - Math.cos(b) * s * 0.5], [Math.sin(b), (r() - 0.5) * 0.3, Math.cos(b)], [(r() - 0.5) * 0.3, 1, (r() - 0.5) * 0.3], s, s, into); } else if (lay === 'hang') card(kind, p, [(r() - 0.5) * 0.25, -1, (r() - 0.5) * 0.25], [Math.cos(a), 0, -Math.sin(a)], s * 0.7, s, into);
     else if (lay === 'up') card(kind, [p[0], p[1] - s * 0.4, p[2]], [X * 0.5 + (r() - 0.5) * 0.4, 1, Z * 0.5 + (r() - 0.5) * 0.4], [Math.cos(a) + (r() - 0.5), 0, -Math.sin(a) + (r() - 0.5)], s, s, into);
     else card(kind, [p[0], p[1] - s * 0.18, p[2]], [X + (r() - 0.5) * 1.5, y * 0.7 + (r() - 0.35) * 1.1, Z + (r() - 0.5) * 1.5], [r() - 0.5, (r() - 0.5) * 1.2, r() - 0.5], s, s, into);
@@ -118,7 +120,7 @@ export interface LeafPaint { round: V3; sway?: Paint['sway']; bloom?: string; gl
 export const between = (a: string, b: string, t = 0.5): string => `#${[1, 3, 5].map((i) => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('')}`;
 /** The finished crown. */
 export function leaves(c: Crown, leaf: Leaves, o: LeafPaint): Prop {
-  if (GROWS) leaf = [between(leaf[0], leaf[1], 0.35), leaf[1], between(leaf[1], leaf[2], 0.5)];
+  if (GROWS) leaf = LOBED ? [between(leaf[0], leaf[1], 0.12), leaf[1], between(leaf[1], leaf[2], 0.8)] : [between(leaf[0], leaf[1], 0.35), leaf[1], between(leaf[1], leaf[2], 0.5)];
   const out: Prop = [], more = { top: 0, round: o.round, ...(o.sway ? { sway: o.sway } : {}), ...(o.glow && !o.bloom ? { glow: o.glow } : {}) }, v = o.v ?? 0.12;
   if (c.hearts.length) out.push(part(join(...c.hearts), { c: leaf[0], v: 0.04, top: 0.1, round: o.round, surf: 'leaf', ...(o.sway ? { sway: o.sway } : {}) }));
   // The tones stay close together: a crown is one thing with light on it, not a heap of coloured cards.

@@ -52,7 +52,7 @@ void main() {
   }
   float s = max( dot( d, uSun ), 0.0 ), shine = ( 1.0 - uGloom * 0.8 ) * ( 1.0 - 0.72 * uNight );
   col += vec3( 1.0, 0.92, 0.78 ) * ( pow( s, 5.0 ) * 0.10 + pow( s, 40.0 ) * 0.22 ) * shine;
-  col = mix( col, mix( mix( vec3( 1.0, 0.96, 0.88 ), vec3( 0.9, 0.38, 0.2 ), uGloom ), vec3( 0.86, 0.92, 1.0 ), uNight ), smoothstep( 0.9982, 0.9988, s ) * ( 1.0 - uCover ) );
+  col = mix( col, mix( mix( vec3( 1.0, 0.96, 0.88 ), vec3( 0.9, 0.38, 0.2 ), uGloom ), vec3( 0.86, 0.92, 1.0 )${OTHER ? ' * ( 0.70 + 0.36 * n2( d.xy * 70.0 + d.z * 40.0 ) )' : ''}, uNight ), smoothstep( ${OTHER ? '0.99945, 0.99962' : '0.9982, 0.9988'}, s ) * ( 1.0 - uCover ) );
 
 ${OTHER ? CLOUDS : ''}
   // Clouds lie on a plane overhead: big slow folds, and darker shreds that hurry by underneath.
