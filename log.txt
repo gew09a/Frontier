@@ -1,83 +1,30 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 6 tests using 1 worker
 
- ✓ packages/server/test/realm.test.ts (49 tests) 127885ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 4446ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1411ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1396ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9285ms
-     ✓ has something for the other two classes as well 923ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6118ms
-     ✓ has something for the other two classes as well 960ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5909ms
-     ✓ has something for the other two classes as well 733ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6399ms
-     ✓ has something for the other two classes as well 831ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6760ms
-     ✓ has something for the other two classes as well 1474ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5552ms
-     ✓ has something for the other two classes as well 1162ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6769ms
-     ✓ has something for the other two classes as well 1463ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10063ms
-     ✓ has something for the other two classes as well 901ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4271ms
-     ✓ has something for the other two classes as well 841ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6415ms
-     ✓ has something for the other two classes as well 811ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5130ms
-     ✓ has something for the other two classes as well 848ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4002ms
-     ✓ has something for the other two classes as well 820ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6012ms
-     ✓ has something for the other two classes as well 817ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4850ms
-     ✓ has something for the other two classes as well 774ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 3814ms
-     ✓ has something for the other two classes as well 712ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5611ms
-     ✓ has something for the other two classes as well 947ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2075ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 540ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 474ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 485ms
-   ✓ a place to hold and somebody to walk with (4)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 658ms
-     ✓ to somebody alone they come one after the other, and nobody new comes while he is hurt 609ms
-     ✓ a wave has somebody for each of those who are there 529ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 646ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 647ms
-     ✓ gives nobody the quest of another class 443ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 407ms
-     ✓ a stable takes one to every stone one has touched, its own included 566ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 431ms
+(node:3268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.3m)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (32.6s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (39.4s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (1.0m)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (4.8s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.3m)
 
- Test Files  1 passed (1)
-      Tests  49 passed (49)
-   Start at  15:02:24
-   Duration  131.27s (tests 97%, transform 2%)
-
+  6 passed (5.9m)
