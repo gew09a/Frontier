@@ -1,68 +1,57 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 8815ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1304ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 813ms
-   ✓ running it (6)
-     ✓ lets somebody run one place only 554ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 397ms
-     ✓ sends coaches between places that have stables 583ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 509ms
-     ✓ leave something to mend when nobody holds them 326ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 480ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 10130ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 7139ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 380ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1771ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2181ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1006ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1057ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 464ms
-   ✓ says the same to a server and to a browser that has every number off the wire 379ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 93ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 45ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 2592ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2578ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 23ms
- ✓ packages/server/test/homes.test.ts (6 tests) 10749ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 6201ms
-     ✓ whoever has to appear where a house stands appears in the street before it 3682ms
- ✓ packages/client/test/places.test.ts (5 tests) 934ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 898ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 4ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 40 ns, height 96 ns, water 180 ns, one movement step 5.3 us, planting a cell 1.3 ms (worst 170.4), wild cell 0.19 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 8603ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1212ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6469ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 9091ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 8452ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/client/test/crests.test.ts (1 test) 440ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 438ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 4634ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 972ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 24ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 6642ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 1052ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 477ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 618ms
+     ✓ is shared by everybody who looks the same, and thrown away in the end 316ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 47ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 26976ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 7778ms
+     ✓ one address cannot take all places, nor sit on many without joining 11645ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1193ms
+     ✓ so is an enemy, and another one takes its place 1104ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5254ms
+ ✓ packages/server/test/control.test.ts (9 tests) 18ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 2356ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 608ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1683ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 576ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 416ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 62ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1725ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1722ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3384ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 1087ms
+     ✓ come out the same when they are worked out a second time 940ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 604ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 6ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 7658ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 5181ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1718ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 2082ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 2041ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 5ms
+ ✓ packages/client/test/stall.test.ts (1 test) 406ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 8ms
 
  Test Files  16 passed (16)
-      Tests  158 passed (158)
-   Start at  15:24:59
-   Duration  70.99s (tests 85%, import 9%, transform 7%)
+      Tests  298 passed (298)
+   Start at  15:25:01
+   Duration  74.40s (tests 71%, import 19%, transform 10%)
 
