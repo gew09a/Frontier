@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import { biomeAt, contHeight, contRoadDistance, contRoads, regionAt } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
@@ -58,7 +59,7 @@ function roomBook(first: readonly Clearing[]): { add(c: Clearing): void; free(x:
   const B = 32, MOST = 24, boxes = new Map<number, Clearing[]>(), key = (i: number, k: number): number => (i + 2048) * 8192 + k + 2048;
   const add = (c: Clearing): void => { const q = c.r + MOST; for (let i = Math.floor((c.x - q) / B); i <= Math.floor((c.x + q) / B); i++) for (let k = Math.floor((c.z - q) / B); k <= Math.floor((c.z + q) / B); k++) { const l = boxes.get(key(i, k)); if (l) l.push(c); else boxes.set(key(i, k), [c]); } };
   first.forEach(add);
-  return { add, free: (x, z, r) => (boxes.get(key(Math.floor(x / B), Math.floor(z / B))) ?? []).every((t) => (t.x - x) ** 2 + (t.z - z) ** 2 > (t.r + r) ** 2) };
+  return { add, free: (x, z, r) => (boxes.get(key(Math.floor(x / B), Math.floor(z / B))) ?? []).every((t) => sq(t.x - x) + sq(t.z - z) > sq(t.r + r)) };
 }
 
 /** Between two tracks in this kind of place there stood once … */
@@ -70,8 +71,8 @@ export function fill(o: Site): void {
   const room = roomBook([...o.taken,
     // Finds were here first, those of the neighbours too, and so was everybody's round.
     ...FIND_LIST.filter((f) => f.kind !== 'heart').map((f) => ({ x: f.x, z: f.z, r: 32 })), ...spawns.flatMap((s) => (s.route ? evenly(s.route, 3) : []).map((q) => ({ x: q.x, z: q.z, r: 1.8 })))]);
-  const groundOf = (l: Outline): number => { let sum = 0; for (let i = 0; i < 48; i++) sum += edgeAt(l, (i / 48) * Math.PI * 2) ** 2; return (sum / 48) * Math.PI; };
-  const within = (l: Outline, rng: Rng, deep: number): Spot => { const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * deep * edgeAt(l, a); return { x: l.x + Math.sin(a) * d, z: l.z + Math.cos(a) * d }; };
+  const groundOf = (l: Outline): number => { let sum = 0; for (let i = 0; i < 48; i++) sum += sq(edgeAt(l, (i / 48) * Math.PI * 2)); return (sum / 48) * Math.PI; };
+  const within = (l: Outline, rng: Rng, deep: number): Spot => { const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * deep * edgeAt(l, a); return { x: l.x + sin(a) * d, z: l.z + cos(a) * d }; };
   const cm = (v: number): number => Math.round(v * 20) / 20, hundredth = (v: number): number => Math.round(v * 100) / 100;
 
   const firm = (kind: StructureKind, x: number, z: number, r: number): boolean => {
@@ -81,7 +82,7 @@ export function fill(o: Site): void {
   };
   /** Puts one up for good. Half a decimetre and half a degree are exact enough, and shorter to write down. */
   const raise = (kind: StructureKind, x: number, z: number, yaw: number, s: number, r: number, rng: Rng): void => {
-    const thin = THIN.has(kind), turn = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    const thin = THIN.has(kind), turn = atan2(sin(yaw), cos(yaw));
     o.structures.push({ kind, x: cm(x), z: cm(z), yaw: hundredth(turn), s: hundredth(s), seed: Math.floor(rng() * 256) });
     o.clearings.push({ x: cm(x), z: cm(z), r: r + 2 });
     room.add({ x, z, r: thin ? 2 : r * 0.8 + 1.4 });
@@ -89,7 +90,7 @@ export function fill(o: Site): void {
   /** Puts a tree into the ground if there is room for its trunk and nobody would run into it. */
   const plant = (kind: ScatterKind, x: number, z: number, s: number, rng: Rng, apart = 1.2): boolean => {
     const r = growthDef(kind).r * s;
-    if (bare.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < b.r * b.r)) return false;
+    if (bare.some((b) => sq(b.x - x) + sq(b.z - z) < b.r * b.r)) return false;
     if (!dry(x, z) || !steady(x, z) || contRoadDistance(x, z) < r + 1.6 || !room.free(x, z, r + apart) || !outOfTown(x, z, 3) || holdOn(x, z, 16)) return false;
     o.planted.push({ kind, x: cm(x), z: cm(z), s: hundredth(s), seed: Math.floor(rng() * 4096) }); room.add({ x, z, r: r + 0.6 });
     return true;
@@ -116,7 +117,7 @@ export function fill(o: Site): void {
 
   /** A ground stands where the most of it can: what cannot stand there is left out. With more than a third left out it is hardly a ground, but better than nothing on a steep slope. */
   const lay = (id: string, name: GroundName | HeartName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng) => Spot, area: string | null): Laid | null => {
-    const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = name in HEARTS ? HEARTS[name as HeartName] : GROUNDS[name as GroundName], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(Math.hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
+    const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = name in HEARTS ? HEARTS[name as HeartName] : GROUNDS[name as GroundName], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
     const onRoad = g.along === 'road' && roads.length > 0;
     let best: Standing | null = null, frame: Frame | null = null, middle: Spot = { x: 0, z: 0 }, score = 0;
     for (let i = 0; i < 220 && score < 1.3; i++) {
@@ -126,27 +127,27 @@ export function fill(o: Site): void {
         mid = run[from]!;
         at = (right, before) => {
           // Metres along the road, whichever way it bends, and beyond its end straight on.
-          const u = from + (right * flip) / 4, k = Math.max(0, Math.min(run.length - 2, Math.floor(u))), p = run[k]!, q = run[k + 1]!, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, tx = ((q.x - p.x) / l) * flip, tz = ((q.z - p.z) / l) * flip, w = (u - k) * l * flip;
-          return { x: p.x + tx * w - tz * before, z: p.z + tz * w + tx * before, yaw: Math.atan2(-tz, tx) };
+          const u = from + (right * flip) / 4, k = Math.max(0, Math.min(run.length - 2, Math.floor(u))), p = run[k]!, q = run[k + 1]!, l = hypot(q.x - p.x, q.z - p.z) || 1, tx = ((q.x - p.x) / l) * flip, tz = ((q.z - p.z) / l) * flip, w = (u - k) * l * flip;
+          return { x: p.x + tx * w - tz * before, z: p.z + tz * w + tx * before, yaw: atan2(-tz, tx) };
         };
       } else {
         const yaw = rng() * Math.PI * 2, bend = g.along ? (rng() - 0.5) * 0.014 || 0.001 : 0;
         mid = somewhere(rng);
         const { x: mx, z: mz } = mid;
         at = (right, before) => {
-          if (!bend) return { x: mx + right * Math.cos(yaw) + before * Math.sin(yaw), z: mz - right * Math.sin(yaw) + before * Math.cos(yaw), yaw };
+          if (!bend) return { x: mx + right * cos(yaw) + before * sin(yaw), z: mz - right * sin(yaw) + before * cos(yaw), yaw };
           // On an arc: the track turns by `bend` with every metre.
-          const t = yaw + right * bend, ax = (Math.sin(t) - Math.sin(yaw)) / bend, az = (Math.cos(t) - Math.cos(yaw)) / bend;
-          return { x: mx + ax + before * Math.sin(t), z: mz + az + before * Math.cos(t), yaw: t };
+          const t = yaw + right * bend, ax = (sin(t) - sin(yaw)) / bend, az = (cos(t) - cos(yaw)) / bend;
+          return { x: mx + ax + before * sin(t), z: mz + az + before * cos(t), yaw: t };
         };
         if (!steady(mid.x, mid.z) || contRoadDistance(mid.x, mid.z) < (g.off ?? 0)) continue;
       }
       const wish = g.want?.length ? g.want.reduce((n, w, k) => n + fits(w, mid.x, mid.z) / (k + 1), 0) / g.want.reduce((n, _, k) => n + 1 / (k + 1), 0) : 1;
       // The emptiest part of the place first.
-      const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, Math.hypot(q.x - mid.x, q.z - mid.z)), 200) / 125), extra = wish * 0.16 + lonely * 0.3, most = whole * Math.min(best || i < 140 ? 0.36 : 0.52, 1 - score + extra);
+      const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, hypot(q.x - mid.x, q.z - mid.z)), 200) / 125), extra = wish * 0.16 + lonely * 0.3, most = whole * Math.min(best || i < 140 ? 0.36 : 0.52, 1 - score + extra);
       if (most <= 0) continue;
       let bad = 0; const set: Standing = [];
-      for (let k = 0; k < pieces.length && bad <= most; k++) { const [kind, dx, dz, turn = 0, s = 1] = pieces[k]!, p = at(dx, dz), f = sizeOf(kind, s), r = Math.hypot(f.hx, f.hz); if (firm(kind, p.x, p.z, r)) set.push({ kind, x: p.x, z: p.z, yaw: p.yaw + turn, s, r }); else bad += weight[k]!; }
+      for (let k = 0; k < pieces.length && bad <= most; k++) { const [kind, dx, dz, turn = 0, s = 1] = pieces[k]!, p = at(dx, dz), f = sizeOf(kind, s), r = hypot(f.hx, f.hz); if (firm(kind, p.x, p.z, r)) set.push({ kind, x: p.x, z: p.z, yaw: p.yaw + turn, s, r }); else bad += weight[k]!; }
       const v = 1 - bad / whole + extra;
       if (bad <= most && v > score) { score = v; best = set; frame = at; middle = mid; }
     }
@@ -162,7 +163,7 @@ export function fill(o: Site): void {
     const packs = area ? places.get(area)!.row.packs : [], luck = packs.reduce((n, k) => n + k.share, 0);
     for (const [right, before] of g.crew ?? []) {
       const p = at(right, before);
-      if (!luck || rng() < 0.2 || !steady(p.x, p.z) || laneDistance(o.lanes, p.x, p.z) < LANE_CLEAR_M || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).some((f) => f.kind !== 'heart') || spawns.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 26 ** 2) || o.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 28)) continue;
+      if (!luck || rng() < 0.2 || !steady(p.x, p.z) || laneDistance(o.lanes, p.x, p.z) < LANE_CLEAR_M || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).some((f) => f.kind !== 'heart') || spawns.some((s) => sq(s.x - p.x) + sq(s.z - p.z) < sq(26)) || o.people.some((q) => hypot(q.x - p.x, q.z - p.z) < 28)) continue;
       let roll = rng() * luck; const pack = packs.find((k) => (roll -= k.share) <= 0) ?? packs[0]!;
       const who = pack.who.slice(0, 3);
       o.stand(who, p, Math.max(o.levelIn(area!, pack.levels, rng), ...who.map((e) => ENEMIES[e]?.level ?? 0)), area as PlaceId, rng, rng() < (who.every(grazes) ? 0.85 : calmer(book, who.length === 1 ? 0.5 : 0.25)));
@@ -173,9 +174,9 @@ export function fill(o: Site): void {
 
   /** A track from a to b, not quite straight, and beside it what has not been burnt. False if there is no way. */
   const track = (a: Spot, b: Spot, edge: StructureKind, rng: Rng, tree?: ScatterKind): boolean => {
-    const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.round(l / 5)), first = (rng() < 0.5 ? 1 : -1) * (0.05 + rng() * 0.09);
+    const l = hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.round(l / 5)), first = (rng() < 0.5 ? 1 : -1) * (0.05 + rng() * 0.09);
     for (const sag of [first, -first, first * 2.6, -first * 2.6]) {
-      const way = Array.from({ length: n + 1 }, (_, i): Spot => { const t = i / n, out = Math.sin(t * Math.PI) * sag * l + Math.sin(t * Math.PI * 3) * l * 0.018; return { x: a.x + (b.x - a.x) * t - ((b.z - a.z) / l) * out, z: a.z + (b.z - a.z) * t + ((b.x - a.x) / l) * out }; });
+      const way = Array.from({ length: n + 1 }, (_, i): Spot => { const t = i / n, out = sin(t * Math.PI) * sag * l + sin(t * Math.PI * 3) * l * 0.018; return { x: a.x + (b.x - a.x) * t - ((b.z - a.z) / l) * out, z: a.z + (b.z - a.z) * t + ((b.x - a.x) / l) * out }; });
       const bad = way.filter((q, i) => !dry(q.x, q.z) || holdOn(q.x, q.z, 12) !== null || !steady(q.x, q.z) || (i > 5 && i < n - 5 && !room.free(q.x, q.z, 0.5))).length;
       if (bad > n * 0.14) continue;
       o.ways.push(way);
@@ -187,13 +188,13 @@ export function fill(o: Site): void {
         for (let d = 7; d < l - 7; d += step) {
           if (left-- <= 0) { up = rng() < (side > 0 ? 0.62 : 0.3); left = 2 + Math.floor(rng() * 5); }
           if (!up) continue;
-          const k = Math.min(n - 1, Math.floor((d / l) * n)), p = way[k]!, q = way[k + 1]!, m = Math.hypot(q.x - p.x, q.z - p.z) || 1, tx = (q.x - p.x) / m, tz = (q.z - p.z) / m, w = ((d / l) * n - k) * m, off = side * (TRACK + 1.7), x = p.x + tx * w - tz * off, z = p.z + tz * w + tx * off, r = hx * long;
-          if (firm(edge, x, z, r)) raise(edge, x, z, Math.atan2(-tz, tx) + (rng() - 0.5) * 0.07, long, r, rng);
+          const k = Math.min(n - 1, Math.floor((d / l) * n)), p = way[k]!, q = way[k + 1]!, m = hypot(q.x - p.x, q.z - p.z) || 1, tx = (q.x - p.x) / m, tz = (q.z - p.z) / m, w = ((d / l) * n - k) * m, off = side * (TRACK + 1.7), x = p.x + tx * w - tz * off, z = p.z + tz * w + tx * off, r = hx * long;
+          if (firm(edge, x, z, r)) raise(edge, x, z, atan2(-tz, tx) + (rng() - 0.5) * 0.07, long, r, rng);
         }
       }
       for (const q of way) room.add({ ...q, r: TRACK + 0.3 });
       // A tree every fifteen paces, now on the one side and now on the other.
-      if (tree) for (let k = 2; k < n - 1; k += 3) { const p = way[k]!, q = way[k + 1]!, m = Math.hypot(q.x - p.x, q.z - p.z) || 1, off = (k % 2 ? 1 : -1) * (TRACK + 3.4 + rng()); plant(tree, p.x - ((q.z - p.z) / m) * off, p.z + ((q.x - p.x) / m) * off, 0.85 + rng() * 0.35, rng, 0.3); }
+      if (tree) for (let k = 2; k < n - 1; k += 3) { const p = way[k]!, q = way[k + 1]!, m = hypot(q.x - p.x, q.z - p.z) || 1, off = (k % 2 ? 1 : -1) * (TRACK + 3.4 + rng()); plant(tree, p.x - ((q.z - p.z) / m) * off, p.z + ((q.x - p.x) / m) * off, 0.85 + rng() * 0.35, rng, 0.3); }
       return true;
     }
     return false;
@@ -205,7 +206,7 @@ export function fill(o: Site): void {
     for (let round = 0; round < all.length * 3; round++) {
       let best: { g: Laid; a: Spot; b: Spot; to: Laid | null; d: number } | null = null;
       for (const g of all) if (!g.done) for (const a of g.gates) {
-        const see = (b: Spot, to: Laid | null, d = Math.hypot(b.x - a.x, b.z - a.z)): void => { if (d < (best?.d ?? far) && !tried.has(`${a.x} ${a.z} ${b.x} ${b.z}`)) best = { g, a, b, to, d }; };
+        const see = (b: Spot, to: Laid | null, d = hypot(b.x - a.x, b.z - a.z)): void => { if (d < (best?.d ?? far) && !tried.has(`${a.x} ${a.z} ${b.x} ${b.z}`)) best = { g, a, b, to, d }; };
         for (const b of way) see(b, null);
         for (const to of all) if (to.done && to !== g) for (const b of to.gates) see(b, to);
       }
@@ -232,7 +233,7 @@ export function fill(o: Site): void {
       for (let left = n, tries = 0; left > 0 && tries < n * 6; tries++) {
         const at = within(wide, rng, 0.94);
         if (want && fits(want, at.x, at.z) < 0.35) continue;
-        for (let k = 3 + Math.floor(rng() * 4); k > 0 && left > 0; k--) { const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * 13; if (plant(kind, at.x + Math.sin(a) * d, at.z + Math.cos(a) * d, 0.8 + rng() * 0.45, rng, 2)) left--; }
+        for (let k = 3 + Math.floor(rng() * 4); k > 0 && left > 0; k--) { const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * 13; if (plant(kind, at.x + sin(a) * d, at.z + cos(a) * d, 0.8 + rng() * 0.45, rng, 2)) left--; }
       }
     }
     // What stands about between them, each by itself.
@@ -252,17 +253,17 @@ export function fill(o: Site): void {
     if (!hub || !h || h.kind === 'camp') continue;
     // The ring round a town belongs to the town: here one only has to keep out of the way of what is there.
     const t = townOf(hub), beds = !t && homes.yard.includes('garden'), wish = wished((h.kind === 'village' ? ['ricks', ...(beds ? ['allotments'] as const : []), 'latecomers'] : ['pens*2', ...(beds ? ['allotments*3'] as const : []), 'carters*2', 'ricks*2', 'latecomers*3']) as readonly GroundWish[]);
-    const own = roomBook([...hub.structures.map((s) => { const f = sizeOf(s.kind, s.s); return { x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 0.8 }; }), ...hub.gates.map((g) => ({ x: g.x, z: g.z, r: 11 })), ...o.people.filter((q) => Math.hypot(q.x - hub.square.x, q.z - hub.square.z) < hub.r + 40).map((q) => ({ x: q.x, z: q.z, r: 3.5 })), { ...hub.wake, r: 5 }, { ...hub.stone, r: 5 }, ...o.taken.filter((t) => t.r < 24 && Math.hypot(t.x - hub.square.x, t.z - hub.square.z) < hub.r + 60)]);
-    const walls = hub.structures.filter((s) => /palisade|wall|fence|gate|tower/.test(s.kind)), wallAt = (a: number): number => walls.reduce((m, s) => { const dx = s.x - hub.square.x, dz = s.z - hub.square.z, d = Math.atan2(dx, dz) - a; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.3 ? Math.max(m, Math.hypot(dx, dz)) : m; }, hub.r * 0.55);
-    const neighbours = [...places.values()].flatMap((q) => { const o = q.hub && townOf(q.hub); return o && Math.hypot(o.x - hub.square.x, o.z - hub.square.z) < 420 ? [o] : []; });
+    const own = roomBook([...hub.structures.map((s) => { const f = sizeOf(s.kind, s.s); return { x: s.x, z: s.z, r: hypot(f.hx, f.hz) + 0.8 }; }), ...hub.gates.map((g) => ({ x: g.x, z: g.z, r: 11 })), ...o.people.filter((q) => hypot(q.x - hub.square.x, q.z - hub.square.z) < hub.r + 40).map((q) => ({ x: q.x, z: q.z, r: 3.5 })), { ...hub.wake, r: 5 }, { ...hub.stone, r: 5 }, ...o.taken.filter((t) => t.r < 24 && hypot(t.x - hub.square.x, t.z - hub.square.z) < hub.r + 60)]);
+    const walls = hub.structures.filter((s) => /palisade|wall|fence|gate|tower/.test(s.kind)), wallAt = (a: number): number => walls.reduce((m, s) => { const dx = s.x - hub.square.x, dz = s.z - hub.square.z, d = atan2(dx, dz) - a; return Math.abs(atan2(sin(d), cos(d))) < 0.3 ? Math.max(m, hypot(dx, dz)) : m; }, hub.r * 0.55);
+    const neighbours = [...places.values()].flatMap((q) => { const o = q.hub && townOf(q.hub); return o && hypot(o.x - hub.square.x, o.z - hub.square.z) < 420 ? [o] : []; });
     /** Not in somebody's cabbages, not in the corn and not on the way there. */
-    const common = (x: number, z: number, r: number): boolean => !t || neighbours.every((t) => t.plots.every((q) => toRim(q.quad, { x, z }) > r * 0.8 + 1.4) && t.strips.every((q) => q.points.every((c) => Math.hypot(c.x - x, c.z - z) > q.half + r * 0.8 + 1)) && t.streets.every((q) => q.line.near({ x, z }).d > q.half + q.more + r * 0.8 + 0.8));
+    const common = (x: number, z: number, r: number): boolean => !t || neighbours.every((t) => t.plots.every((q) => toRim(q.quad, { x, z }) > r * 0.8 + 1.4) && t.strips.every((q) => q.points.every((c) => hypot(c.x - x, c.z - z) > q.half + r * 0.8 + 1)) && t.streets.every((q) => q.line.near({ x, z }).d > q.half + q.more + r * 0.8 + 0.8));
     wish.forEach((name, i) => {
       const no = wish.slice(0, i).filter((w) => w === name).length, rng = mulberry32(hashString(`${id} before the walls ${name} ${no}`)), pieces = GROUNDS[name].pieces(rng, homes);
       for (let k = 0; k < (t ? 160 : 60); k++) {
-        const a = rng() * Math.PI * 2, w = wallAt(a), d = w + 9 + rng() * (t ? 34 : Math.max(5, Math.min(18, hub.r + 6 - w))), x = hub.square.x + Math.sin(a) * d, z = hub.square.z + Math.cos(a) * d, yaw = a + (rng() - 0.5) * 0.5, c = Math.cos(yaw), n = Math.sin(yaw);
+        const a = rng() * Math.PI * 2, w = wallAt(a), d = w + 9 + rng() * (t ? 34 : Math.max(5, Math.min(18, hub.r + 6 - w))), x = hub.square.x + sin(a) * d, z = hub.square.z + cos(a) * d, yaw = a + (rng() - 0.5) * 0.5, c = cos(yaw), n = sin(yaw);
         // All of it or nothing: half a sheep pen before a town looks like a mistake.
-        const set = pieces.map(([kind, dx, dz, turn = 0, s = 1]) => { const f = sizeOf(kind, s); return { kind, x: x + dx * c + dz * n, z: z - dx * n + dz * c, yaw: yaw + turn, s, r: Math.hypot(f.hx, f.hz) }; });
+        const set = pieces.map(([kind, dx, dz, turn = 0, s = 1]) => { const f = sizeOf(kind, s); return { kind, x: x + dx * c + dz * n, z: z - dx * n + dz * c, yaw: yaw + turn, s, r: hypot(f.hx, f.hz) }; });
         if (!set.every((q) => steady(q.x, q.z) && contRoadDistance(q.x, q.z) > 1.8 && own.free(q.x, q.z, q.r * 0.75) && common(q.x, q.z, q.r) && !holdOn(q.x, q.z, 12)) || unevenness(x, z, 9) > 2.6) continue;
         for (const q of set) { raise(q.kind, q.x, q.z, q.yaw, q.s, q.r, rng); own.add({ x: q.x, z: q.z, r: q.r * 0.8 + 1.8 }); }
         tread(x, z, 3.4);
@@ -272,7 +273,7 @@ export function fill(o: Site): void {
   }
 
   // ── The country between them ──
-  const outside = (x: number, z: number, far: number): boolean => { for (const [id, p] of places) { const l = grown.get(id) ?? p.outline; if (Math.hypot(l.x - x, l.z - z) < l.r * 2.2 && reachIn(l, x, z) < 1 + far / l.r) return false; } return true; };
+  const outside = (x: number, z: number, far: number): boolean => { for (const [id, p] of places) { const l = grown.get(id) ?? p.outline; if (hypot(l.x - x, l.z - z) < l.r * 2.2 && reachIn(l, x, z) < 1 + far / l.r) return false; } return true; };
   // First what one steers by: where most of the road that sees nothing yet would see it.
   const marks = wished(book.draft.wild.landmarks ?? []);
   if (marks.length) {
@@ -282,10 +283,10 @@ export function fill(o: Site): void {
       if (blind.length < 2) return;
       const no = marks.slice(0, i).filter((w) => w === name).length, dice = mulberry32(hashString(`${region} mark ${name} ${no}`)), h = 15, tried: { x: number; z: number; n: number }[] = [];
       for (let k = 0; k < 170; k++) {
-        const b = blind[Math.floor(dice() * blind.length)]!, a = dice() * Math.PI * 2, d = 45 + dice() * 190, x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d;
+        const b = blind[Math.floor(dice() * blind.length)]!, a = dice() * Math.PI * 2, d = 45 + dice() * 190, x = b.x + sin(a) * d, z = b.z + cos(a) * d;
         if (!steady(x, z) || !outOfTown(x, z, 40) || holdOn(x, z, 50) || !room.free(x, z, 14) || unevenness(x, z, 12) > 5) continue;
         const t = { x, z, top: contHeight(x, z) + h, h, kind: name };
-        tried.push({ x, z, n: blind.filter((s) => Math.hypot(s.x - x, s.z - z) < 300 && sees(s.x, s.z, t)).length });
+        tried.push({ x, z, n: blind.filter((s) => hypot(s.x - x, s.z - z) < 300 && sees(s.x, s.z, t)).length });
       }
       tried.sort((a, b) => b.n - a.n);
       const best = tried.slice(0, 5).filter((t) => t.n > 0 && t.n >= tried[0]!.n * 0.6);
@@ -301,7 +302,7 @@ export function fill(o: Site): void {
     const somewhere = (rng: Rng): Spot => {
       for (let i = 0; i < 40; i++) {
         // Most of it is seen from a road. The rest is for those who leave it.
-        const from = rng() < 0.68 && way.length ? way[Math.floor(rng() * way.length)]! : points[Math.floor(rng() * points.length)]!, a = rng() * Math.PI * 2, d = 30 + rng() * 80, x = from.x + Math.sin(a) * d, z = from.z + Math.cos(a) * d;
+        const from = rng() < 0.68 && way.length ? way[Math.floor(rng() * way.length)]! : points[Math.floor(rng() * points.length)]!, a = rng() * Math.PI * 2, d = 30 + rng() * 80, x = from.x + sin(a) * d, z = from.z + cos(a) * d;
         if (outside(x, z, 55)) return { x, z };
       }
       return { x: Infinity, z: Infinity };

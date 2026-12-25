@@ -11,7 +11,7 @@ import { placeIn } from './cell.ts';
 import { regionOf } from './ids.ts';
 import { reachIn } from './outline.ts';
 import { planOf, type Place } from './plan.ts';
-import { isPast, type PlaceId, type TaleDef } from './tale.ts';
+import { isOutgrown, type PlaceId, type TaleDef } from './tale.ts';
 
 /** Briarvale and all regions in one book each: who there is, what they tell, and what the places are called. */
 
@@ -41,10 +41,31 @@ export function closedDungeon(t: Pick<TaleDef, 'goals'>): string | null {
   for (const g of t.goals) if ('inside' in g && g.inside && !Object.hasOwn(ZONES, g.inside)) return g.inside;
   return null;
 }
+type Is = (id: string) => boolean;
+/**
+ * Briarvale moves on quickly (asked for by the owner on 2026-12-24: "I was level 4 and still getting quests to kill lvl1
+ * creatures"). What is meant for somebody two levels below is still there for whoever asks; nobody calls it after him.
+ * On the continent likewise: whoever comes out of Briarvale at ten is not sent back to eight. Two things never grow old
+ * there: an errand, which costs nobody a blow and shows the way, and the rest of a story he is in the middle of.
+ * `has`: done, or under way.
+ */
+export const isPast = (t: TaleDef, level: number, has: Is): boolean => t.page === undefined && isOutgrown(t, level) && (t.region === null || !isWord(t) && !isBegun(t, has));
+/** It goes on, near or far, from something he has taken a hand in. Having carried a word there is not that, nor is work that is posted again and again. */
+const isBegun = (t: TaleDef, has: Is): boolean => t.repeat === undefined && before(t).some((a) => !isWord(a) && has(a.id));
+const isWord = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'talk');
 /** What comes before it is behind him. The bounds go on also for whoever has outgrown the work of a place, and nobody who has is sent back for a page. */
-export const isNext = (t: TaleDef, done: (id: string) => boolean, level: number): boolean => t.after.every((a) => done(a) || (t.page !== undefined ? isGone(TALES[a]!, done, level) : TALES[a]!.page !== undefined && isPast({ region: t.region, level: TALES[a]!.level }, level)));
+export const isNext = (t: TaleDef, done: Is, level: number, has: Is = done): boolean => t.after.every((a) => done(a) || fallsAway(TALES[a]!, t, done, level, has));
+/** What has to come before it, and need not any more. */
+const fallsAway = (a: TaleDef, t: TaleDef, done: Is, level: number, has: Is): boolean =>
+  // Out in the world every tale can be told by itself: whoever is past the first half is told the second. Not somebody who is past both, nor while he is still at the first, nor when nobody can have been there yet.
+  (t.region !== null ? !has(a.id) && isPast(a, level, has) && !isPast(t, level, has) && !isUntold(a) : t.page !== undefined ? isGone(a, done, level) : a.page !== undefined && isOutgrown(a, level));
+/** It leads into a dungeon nobody can walk into yet, or comes after something that does. */
+const isUntold = (t: TaleDef): boolean => closedDungeon(t) !== null || before(t).some((a) => closedDungeon(a) !== null);
+/** The whole story up to there, back to where it begins. */
+const before = (t: TaleDef): readonly TaleDef[] => { let l = stories.get(t.id); if (!l) stories.set(t.id, l = [...new Set(t.after.flatMap((a) => [TALES[a]!, ...before(TALES[a]!)]))]); return l; };
+const stories = new Map<string, readonly TaleDef[]>();
 /** Nobody will be sent to do this any more: he has outgrown it, or some other work that has to come before it. A page is always still to be had. */
-const isGone = (t: TaleDef, done: (id: string) => boolean, level: number): boolean => isPast({ region: t.region, level: t.level }, level) || (t.page === undefined && t.after.some((a) => !done(a) && TALES[a]!.page === undefined && isGone(TALES[a]!, done, level)));
+const isGone = (t: TaleDef, done: Is, level: number): boolean => isOutgrown(t, level) || (t.page === undefined && t.after.some((a) => !done(a) && TALES[a]!.page === undefined && isGone(TALES[a]!, done, level)));
 /** The pages of the book, in order. */
 const pages = all.filter((t) => t.page !== undefined);
 /** A page somebody has left out on his way, and has outgrown since: it leads back to where he has no business any more. `has`: done, or under way. */

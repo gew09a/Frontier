@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../exact.ts';
 /**
  * Common sense, as rules a machine can check: nothing stands in a road, boats are on water, no two things are inside each
  * other, a sign means a shop. The rules look at what is DRAWN, triangle by triangle, not at what one bumps into, because
@@ -22,7 +23,7 @@ const world = new WeakMap<Drawn, Float32Array>();
 /** Its triangles where they are in the world, nine numbers each. */
 export function trianglesOf(d: Drawn): Float32Array {
   let out = world.get(d); if (out) return out;
-  const { p, f } = d.model, c = Math.cos(d.yaw), s = Math.sin(d.yaw); out = new Float32Array(f.length * 3);
+  const { p, f } = d.model, c = cos(d.yaw), s = sin(d.yaw); out = new Float32Array(f.length * 3);
   for (let i = 0; i < f.length; i++) { const k = f[i]! * 3, x = p[k]! * d.sx, z = p[k + 2]! * d.sz; out[i * 3] = d.x + x * c + z * s; out[i * 3 + 1] = d.y + p[k + 1]! * d.sy + x * (d.right ?? 0) + z * (d.front ?? 0); out[i * 3 + 2] = d.z - x * s + z * c; }
   world.set(d, out); return out;
 }
@@ -31,7 +32,7 @@ export function overSurface(d: Drawn, step: number, each: (x: number, y: number,
   const t = trianglesOf(d);
   for (let i = 0; i < t.length; i += 9) {
     const ax = t[i]!, ay = t[i + 1]!, az = t[i + 2]!, bx = t[i + 3]! - ax, by = t[i + 4]! - ay, bz = t[i + 5]! - az, cx = t[i + 6]! - ax, cy = t[i + 7]! - ay, cz = t[i + 8]! - az;
-    const n = Math.max(1, Math.ceil(Math.max(Math.hypot(bx, by, bz), Math.hypot(cx, cy, cz), Math.hypot(bx - cx, by - cy, bz - cz)) / step));
+    const n = Math.max(1, Math.ceil(Math.max(hypot(bx, by, bz), hypot(cx, cy, cz), hypot(bx - cx, by - cy, bz - cz)) / step));
     for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) each(ax + (bx * u + cx * v) / n, ay + (by * u + cy * v) / n, az + (bz * u + cz * v) / n);
   }
 }

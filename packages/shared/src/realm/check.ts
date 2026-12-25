@@ -1,3 +1,4 @@
+import { hypot, sq } from '../exact.ts';
 import { FINDS } from '../finds/defs.ts';
 import { contSlope, regionAt, siteById, waterAt, waystoneAt, waystoneSites } from '../continent/index.ts';
 import { AURAS } from '../data/auras.ts';
@@ -65,7 +66,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
   return {
     errors, hints, facts: {
       hubs: Object.keys(draft.hubs).length, areas: Object.keys(draft.areas).length, people: Object.keys(draft.people).length, tales: Object.keys(draft.tales).length, tasks: Object.keys(draft.tasks ?? {}).length, 'enemy kinds': Object.keys(draft.enemies).length, named: book.named.length,
-      'enemies about': census.length, things: plan.things.length, structures: plan.structures.length, 'metres across': Math.round(Math.hypot(surveyOf(book.id)!.maxX - surveyOf(book.id)!.minX, surveyOf(book.id)!.maxZ - surveyOf(book.id)!.minZ)),
+      'enemies about': census.length, things: plan.things.length, structures: plan.structures.length, 'metres across': Math.round(hypot(surveyOf(book.id)!.maxX - surveyOf(book.id)!.minX, surveyOf(book.id)!.maxZ - surveyOf(book.id)!.minZ)),
     },
   };
 
@@ -156,19 +157,19 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     for (const s of everybody) {
       if (s.route) continue;
       const far = ENEMIES[s.enemy].aggroRadius + s.roam, who = `${short(s.enemy)} at ${at(s)}`;
-      for (const [id, p] of plan.people) if (Math.hypot(p.x - s.x, p.z - s.z) < far + 2) bad(`ground: ${who} would attack whoever talks to ${short(id)}`);
-      for (const w of plan.wakes) if (Math.hypot(w.x - s.x, w.z - s.z) < far + 1) bad(`ground: ${who} waits for people to wake up at ${at(w)}`);
+      for (const [id, p] of plan.people) if (hypot(p.x - s.x, p.z - s.z) < far + 2) bad(`ground: ${who} would attack whoever talks to ${short(id)}`);
+      for (const w of plan.wakes) if (hypot(w.x - s.x, w.z - s.z) < far + 1) bad(`ground: ${who} waits for people to wake up at ${at(w)}`);
     }
     // Those on an island are for whoever likes to swim. The second layer (open.ts) lives there as well, and is not counted.
     if (stuck > census.filter((s) => s.camp < OPEN_CAMPS).length * 0.04) bad(`ground: ${stuck} of ${census.length} enemies are out of reach`);
     const list = [...plan.places.values()];
-    list.forEach((a, i) => { for (const b of list.slice(i + 1)) { const d = Math.hypot(a.outline.x - b.outline.x, a.outline.z - b.outline.z), most = Math.max(heartOf(a.outline).r, heartOf(b.outline).r); if (d < most * 0.85) bad(`ground: ${short(a.row.id)} and ${short(b.row.id)} lie on top of each other, ${d.toFixed(0)} m apart`); else if (d < (a.outline.r + b.outline.r) * 0.75) hint(`ground: ${short(a.row.id)} and ${short(b.row.id)} run into each other`); } });
-    for (const p of list) if (p.row.packs.length > 0) { const n = inArea.get(p.row.id)?.length ?? 0, want = (Math.PI * p.outline.r ** 2) / p.row.every ** 2 * 0.35; if (n < want) hint(`ground: only ${n} enemies found room in ${short(p.row.id)}, about ${Math.round(want * 2)} were meant`); }
+    list.forEach((a, i) => { for (const b of list.slice(i + 1)) { const d = hypot(a.outline.x - b.outline.x, a.outline.z - b.outline.z), most = Math.max(heartOf(a.outline).r, heartOf(b.outline).r); if (d < most * 0.85) bad(`ground: ${short(a.row.id)} and ${short(b.row.id)} lie on top of each other, ${d.toFixed(0)} m apart`); else if (d < (a.outline.r + b.outline.r) * 0.75) hint(`ground: ${short(a.row.id)} and ${short(b.row.id)} run into each other`); } });
+    for (const p of list) if (p.row.packs.length > 0) { const n = inArea.get(p.row.id)?.length ?? 0, want = (Math.PI * sq(p.outline.r)) / sq(p.row.every) * 0.35; if (n < want) hint(`ground: only ${n} enemies found room in ${short(p.row.id)}, about ${Math.round(want * 2)} were meant`); }
   }
 
   // ── Can every tale be told to its end, and is it worth it? ──
   function tales(): void {
-    const spot = (id: PlaceId): Spot & { r: number } => PLACES[id], stones = waystoneSites().filter((s) => s.region === book.id).map(waystoneAt), toStone = (a: Spot): number => Math.min(...stones.map((s) => Math.hypot(s.x - a.x, s.z - a.z)));
+    const spot = (id: PlaceId): Spot & { r: number } => PLACES[id], stones = waystoneSites().filter((s) => s.region === book.id).map(waystoneAt), toStone = (a: Spot): number => Math.min(...stones.map((s) => hypot(s.x - a.x, s.z - a.z)));
     // On foot, or by way of two waystones where that is shorter.
     const away = (a: Spot, b: Spot & { r?: number }): number => Math.max(0, Math.min(lengthOf(wayBetween(a, b)), toStone(a) + toStone(b) + 60) - (b.r ?? 0) * 0.8);
     const killsOnly = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'kill' && g.count > 1), order: TaleDef[] = [], done = new Set<string>();
@@ -238,7 +239,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     const s = surveyOf(book.id)!; let all = 0, near = 0;
     for (let x = s.minX; x <= s.maxX; x += 80) for (let z = s.minZ; z <= s.maxZ; z += 80) {
       if (regionAt(x, z) !== book.id || waterAt(x, z) || contSlope(x, z, 4) > 0.9) continue;
-      all++; if (goals.some((g) => (g.x - x) ** 2 + (g.z - z) ** 2 < (g.r + REASON_M) ** 2)) near++;
+      all++; if (goals.some((g) => sq(g.x - x) + sq(g.z - z) < sq(g.r + REASON_M))) near++;
     }
     const share = all > 0 ? near / all : 1, said = `reason: ${Math.round(share * 100)} % of the ground lies within ${REASON_M} m of something a quest wants`;
     if (share < POOR) bad(`${said}, at least ${POOR * 100} % must`); else if (share < WANTED) hint(`${said}, ${WANTED * 100} % would be good`);

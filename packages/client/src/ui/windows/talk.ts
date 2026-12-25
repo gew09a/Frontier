@@ -5,7 +5,7 @@ import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
 import { countText, isErrand, openLine, taleStatus, type TaleStatus, TALE_PAGES } from '../logic/tales.ts';
 import { waitText } from '../logic/quests.ts';
-import { canAct, favourite, firstPage, goOn, hasHall, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
+import { canAct, favourite, firstPage, goOn, handInWords, hasHall, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -45,6 +45,8 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   let lastNpc = -1, quietUntil = 0, shownPage = '';
   /** Which of the things offered I want, and for which tale. */
   let gift = 0, giftOf = '';
+  /** To be put on as soon as it is mine. */
+  let wish: { name: string; base: string; until: number } | null = null;
   /** Me, wearing what I am about to choose. */
   const figure = createFigure(ui);
   const lines: Line[] = [];
@@ -52,8 +54,12 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const rows = (): TalkRow[] => talkRows(offers.map((offer) => ({ offer, status: taleStatus(offer, state.tales, logIsNewer) })), services, answers);
   const statusOf = (id: string): TaleStatus | null => { const r = rows().find((x) => x.t === 'tale' && x.id === id); return r?.t === 'tale' ? r.status : null; };
 
-  const send = (action: 'accept' | 'turnin' | 'abandon', id: string) => {
+  const chosenGift = (id: string): ItemInstance | undefined => (giftOf === id ? taleGifts(TALES[id]!, state.classId ?? 'warrior')[gift] : undefined);
+  const handIn = (id: string): ReturnType<typeof handInWords> => { const g = chosenGift(id); return handInWords(isErrand(TALES[id]!), !!g && verdictFor(ui, g) === 'better'); };
+  const send = (action: 'accept' | 'turnin' | 'abandon', id: string, wear = false) => {
     if (waiting) return;
+    const g = wear ? chosenGift(id) : undefined;
+    wish = g ? { name: g.name, base: g.base, until: performance.now() + ANSWER_MS * 2 } : null;
     waiting = { id, until: performance.now() + ANSWER_MS, heard: false, goOn: action !== 'abandon' };
     if (action === 'abandon') tracking.giveUp(id); else intents.quest(action, id, action === 'turnin' && giftOf === id ? gift : undefined);
     draw();
@@ -118,6 +124,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   // ── A page ──
   const drawPage = (d: TaleDef, s: TaleStatus) => {
     page.replaceChildren();
+    let foot: (() => void) | null = null;
     const c = state.classId ?? 'warrior', mine = state.tales.log.find((t) => t.id === d.id), scroll = div('talk__scroll', page);
     if (d.page) div('offers__label', scroll, `The book of the bounds, page ${d.page} of ${PAGES}`);
     div('offers__name', scroll, d.name);
@@ -144,6 +151,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
         const gear = offered[n]!;
         gift = n;
         boxes.forEach((b, i) => { b.classList.toggle('is-chosen', pick && i === n); if (pick) b.setAttribute('aria-checked', String(i === n)); });
+        foot?.();
         if (!words) return;
         words.replaceChildren();
         words.dataset.rarity = gear.rarity;
@@ -167,13 +175,23 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
       if (offered.length) choose(gift < offered.length ? gift : 0);
     }
 
-    const { button, say } = pageFoot(page, waiting !== null), count = mine ? countText(openLine(mine, d)) : '';
-    if (s === 'available' || s === 'past') button('Accept', 'btn--big', 'Enter', () => send('accept', d.id));
-    else if (s === 'ready') button(isErrand(d) ? 'I came as asked' : 'Hand it in', 'btn--big', 'Enter', () => send('turnin', d.id));
-    else if (s === 'resting') say(`Posted again ${waitText(restsFor(d.id))}.`);
-    else if (s === 'active') { say(count ? `Under way: ${count}.` : 'Under way.'); button('Give up', 'btn--plain', '', () => send('abandon', d.id)); } else if (s === 'level') say(`Come back at level ${d.minLevel}.`);
-    else say(`You already carry ${MAX_ACTIVE_TALES} quests. Finish or give up one first.`);
-    if (hallBehind) button('Back', 'btn--plain', 'Esc', () => { back(); });
+    const count = mine ? countText(openLine(mine, d)) : '';
+    // Which thing I have chosen decides what handing in does, so the buttons are drawn again with it.
+    foot = () => {
+      page.querySelector('.offers__foot')?.remove();
+      const { button, say } = pageFoot(page, waiting !== null);
+      if (s === 'available' || s === 'past') button('Accept', 'btn--big', 'Enter', () => send('accept', d.id));
+      else if (s === 'ready') {
+        const w = handIn(d.id);
+        button(w.main, 'btn--big', 'Enter', () => send('turnin', d.id, w.wears));
+        if (w.plain) { page.querySelector('.offers__foot')!.classList.add('is-more'); button(w.plain, 'btn--plain', '', () => send('turnin', d.id)); }
+      }
+      else if (s === 'resting') say(`Posted again ${waitText(restsFor(d.id))}.`);
+      else if (s === 'active') { say(count ? `Under way: ${count}.` : 'Under way.'); button('Give up', 'btn--plain', '', () => send('abandon', d.id)); } else if (s === 'level') say(`Come back at level ${d.minLevel}.`);
+      else say(`You already carry ${MAX_ACTIVE_TALES} quests. Finish or give up one first.`);
+      if (hallBehind) button('Back', 'btn--plain', 'Esc', () => { back(); });
+    };
+    foot();
   };
 
   /** What helps me most is chosen already: whoever just presses Enter gets something sensible. */
@@ -234,6 +252,8 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   });
   ui.on('local:tales', () => { if (state.tales.log.some((t) => t.status === 'ready' && Object.hasOwn(TALES, t.id) && taleGifts(TALES[t.id]!, state.classId ?? 'warrior').length > 0)) figure.soon(); logIsNewer = true; if (waiting?.id) waiting.heard = true; else if (win.open) draw(); });
   ui.on('local:inventory', () => { if (win.open && !waiting) draw(); });
+  // It has a name of its own only once it is mine.
+  ui.on('loot', (ev) => { if (!wish || ev.from !== 'quest') return; const w = wish, mine = performance.now() < w.until ? ev.items.find((i) => i.name === w.name && i.base === w.base) : undefined; wish = null; if (mine) intents.equip(mine.uid); });
   ui.on('aura', (ev) => { if (win.open && ev.on && ev.dst === state.me?.id && ev.aura === 'rested') answered(); });
   ui.on('local:notice', (ev) => { if (ev.kind === 'error' && waiting) { waiting = null; draw(); } });
 
@@ -252,7 +272,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     act() {
       if (open === null) { if (chosen >= 0) choose(chosen); return; }
       const s = statusOf(open);
-      if (s && canAct(s)) send(s === 'ready' ? 'turnin' : 'accept', open);
+      if (s && canAct(s)) send(s === 'ready' ? 'turnin' : 'accept', open, s === 'ready' && handIn(open).wears);
     },
     back,
     update(_dt, now) {

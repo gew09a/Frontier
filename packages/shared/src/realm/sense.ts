@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import { biomeAt, contHeight, contRoadDistance, contSlope, regionAt, theLand, waterAt } from '../continent/index.ts';
 import { FIND_LIST, besideFind } from '../finds/defs.ts';
@@ -61,10 +62,10 @@ const VIEW_M = 48, VIEW_HALF_M = 6.5, CAMPING = /tent$|campfire|barricade|crates
 function clearViews(own: readonly Structure[], views: readonly (Spot & { yaw: number })[]): Structure[] {
   const out = [...own];
   for (const v of views) {
-    const c = Math.cos(v.yaw), n = Math.sin(v.yaw), seen = (s: Structure): { right: number; before: number } => { const x = s.x - v.x, z = s.z - v.z; return { right: x * c - z * n, before: x * n + z * c }; };
+    const c = cos(v.yaw), n = sin(v.yaw), seen = (s: Structure): { right: number; before: number } => { const x = s.x - v.x, z = s.z - v.z; return { right: x * c - z * n, before: x * n + z * c }; };
     const camp = out.map((s, i) => ({ s, i, ...seen(s) })).filter((q) => q.before > -3 && q.before < VIEW_M + 12 && Math.abs(q.right) < VIEW_HALF_M + 12 && CAMPING.test(q.s.kind)), left = new Set(camp.filter((q) => q.before < VIEW_M && Math.abs(q.right) < VIEW_HALF_M));
     while (left.size) {
-      const group = [[...left][0]!]; left.delete(group[0]!); for (let k = 0; k < group.length; k++) for (const q of camp) if (!group.includes(q) && Math.hypot(q.s.x - group[k]!.s.x, q.s.z - group[k]!.s.z) < 6.5) { group.push(q); left.delete(q); }
+      const group = [[...left][0]!]; left.delete(group[0]!); for (let k = 0; k < group.length; k++) for (const q of camp) if (!group.includes(q) && hypot(q.s.x - group[k]!.s.x, q.s.z - group[k]!.s.z) < 6.5) { group.push(q); left.delete(q); }
       const mean = group.reduce((a, q) => a + q.right, 0) / group.length, side = mean < 0 ? -1 : 1, by = Math.max(...group.map((q) => VIEW_HALF_M + Math.min(3, plateOf(q.s).r) - q.right * side)); if (by > 0 && by < 22) for (const q of group) out[q.i] = { ...q.s, x: q.s.x + side * by * c, z: q.s.z - side * by * n };
     }
   }
@@ -96,7 +97,7 @@ export const bears = (s: Structure): boolean => steepUnder(s) <= mostUnder(s) &&
 /** Where the hill is too steep for it, a few paces aside; and where it is steep all round, nobody has put it up. */
 function flatter(s: Structure, ok: (x: number, z: number) => boolean): Structure[] {
   if (s.kind === 'waystone' || s.kind === 'spring_head' || BOATS.has(s.kind) || bears(s)) return [s];
-  if (!ROWS.test(s.kind)) for (let r = 1; r <= 5; r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + Math.sin(a) * r, z: s.z + Math.cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t)) return [t]; }
+  if (!ROWS.test(s.kind)) for (let r = 1; r <= 5; r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + sin(a) * r, z: s.z + cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t)) return [t]; }
   return isHouse(s.kind) ? [s] : [];
 }
 
@@ -106,10 +107,10 @@ function flatter(s: Structure, ok: (x: number, z: number) => boolean): Structure
 export function headsOf(region: RegionId, taken: readonly Spot[]): { springs: Structure[]; stones: (Spot & { s: number })[] } {
   const springs: Structure[] = [], stones: (Spot & { s: number })[] = [], rivers = theLand().rivers.filter((r) => r.kind === 'river' && r.points.length > 3);
   for (const r of rivers) {
-    const a = r.points[0]!, b = r.points[3]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l;
-    if (regionAt(a.x, a.z) === region && ![3, 6, 10, 16].some((d) => waterAt(a.x - ux * d, a.z - uz * d)) && !taken.some((w) => Math.hypot(w.x - a.x, w.z - a.z) < 8)) springs.push({ kind: 'spring_head', x: a.x - ux * 0.6, z: a.z - uz * 0.6, yaw: Math.atan2(ux, uz), s: Math.max(0.85, Math.min(1.3, a.half / 1.7)), seed: 1 });
-    const e = r.points.at(-1)!, f = r.points.at(-4)!, k = Math.hypot(e.x - f.x, e.z - f.z) || 1, vx = (e.x - f.x) / k, vz = (e.z - f.z) / k; if (regionAt(e.x, e.z) !== region) continue;
-    if (rivers.some((o) => o !== r && o.points.some((p) => Math.hypot(p.x - e.x, p.z - e.z) < p.half + e.half + 3)) || [6, 12, 20, 30, 40].some((d) => Array.from({ length: 12 }, (_, i) => waterAt(e.x + Math.sin(i * 0.524) * d, e.z + Math.cos(i * 0.524) * d)).some((w) => w && w.kind !== 'river'))) continue;
+    const a = r.points[0]!, b = r.points[3]!, l = hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l;
+    if (regionAt(a.x, a.z) === region && ![3, 6, 10, 16].some((d) => waterAt(a.x - ux * d, a.z - uz * d)) && !taken.some((w) => hypot(w.x - a.x, w.z - a.z) < 8)) springs.push({ kind: 'spring_head', x: a.x - ux * 0.6, z: a.z - uz * 0.6, yaw: atan2(ux, uz), s: Math.max(0.85, Math.min(1.3, a.half / 1.7)), seed: 1 });
+    const e = r.points.at(-1)!, f = r.points.at(-4)!, k = hypot(e.x - f.x, e.z - f.z) || 1, vx = (e.x - f.x) / k, vz = (e.z - f.z) / k; if (regionAt(e.x, e.z) !== region) continue;
+    if (rivers.some((o) => o !== r && o.points.some((p) => hypot(p.x - e.x, p.z - e.z) < p.half + e.half + 3)) || [6, 12, 20, 30, 40].some((d) => Array.from({ length: 12 }, (_, i) => waterAt(e.x + sin(i * 0.524) * d, e.z + cos(i * 0.524) * d)).some((w) => w && w.kind !== 'river'))) continue;
     for (const [u, v, s] of [[0, 1.6, 1.3], [-1.3, 0.7, 1], [1.25, 0.9, 0.9], [-0.6, 3, 0.75], [1.1, 2.6, 1.05]] as const) stones.push({ x: e.x + (vx * v - vz * u) * e.half * 0.9, z: e.z + (vz * v + vx * u) * e.half * 0.9, s: s * Math.max(0.6, e.half / 3) });
   }
   return { springs, stones };
@@ -126,7 +127,7 @@ const STRANDED: ReadonlySet<HeartName> = new Set<HeartName>(['barge_yard', 'dry_
 const DAMP_M = 40, DRY_LAND: Readonly<Partial<Record<StructureKind, StructureKind>>> = { stilt_hut: 'reed_hut', stilt_house: 'cottage' };
 export function damp(x: number, z: number): boolean {
   const b = biomeAt(x, z); if (b === 'marsh' || b === 'mangrove') return true;
-  for (let i = 0; i < 24; i++) { const a = i * 0.2618, d = (DAMP_M * ((i % 4) + 1)) / 4; if (waterAt(x + Math.sin(a) * d, z + Math.cos(a) * d)) return true; }
+  for (let i = 0; i < 24; i++) { const a = i * 0.2618, d = (DAMP_M * ((i % 4) + 1)) / 4; if (waterAt(x + sin(a) * d, z + cos(a) * d)) return true; }
   return false;
 }
 /** What has always been called a standing stone is one, and not a churchyard cross three times as high as a man with a grave to match. */
@@ -138,11 +139,11 @@ function asMeant(s: Structure): Structure {
 /** A boat is on the water and in nothing else, or it is a wreck, or somebody has put a cart there and not a boat. */
 function afloat(s: Structure, o: Pick<Told, 'region' | 'book' | 'places'>, boats: Structure[], others: readonly Structure[]): Structure[] {
   if (!BOATS.has(s.kind)) return [s];
-  const p = plateOf(s), by = others.filter((b) => Math.abs(b.x - s.x) < HAUL_M + 16 && Math.abs(b.z - s.z) < HAUL_M + 16 && !/dock|jetty|pier|boardwalk|quay/.test(b.kind)), hold = (x: number, z: number, yaw: number): boolean => { const c = Math.cos(yaw), n = Math.sin(yaw); for (const u of [-1, 0, 1]) for (const v of [-1, -0.5, 0, 0.5, 1]) { const w = waterAt(x + u * p.hx * c + v * p.hz * n, z - u * p.hx * n + v * p.hz * c); if (!w || w.kind === 'lava' || w.depth < (u || v ? 0.12 : 0.3)) return false; } return regionAt(x, z) === o.region && !boats.some((b) => Math.hypot(b.x - x, b.z - z) < 4.2 * Math.max(1, s.s)) && !by.some((b) => covers(b, x, z, 2.1 * s.s)); };
-  for (let r = 0; r <= HAUL_M; r += 1.5) for (let k = 0; k < Math.max(1, r * 2); k++) { const a = (k / Math.max(1, r * 2)) * Math.PI * 2 + s.seed, x = s.x + Math.sin(a) * r, z = s.z + Math.cos(a) * r; if (!waterAt(x, z)) continue; for (const t of [0, 0.8, 1.6, 2.4]) if (hold(x, z, s.yaw + t)) { const b = { ...s, x, z, yaw: s.yaw + t }; boats.push(b); return [b]; } }
+  const p = plateOf(s), by = others.filter((b) => Math.abs(b.x - s.x) < HAUL_M + 16 && Math.abs(b.z - s.z) < HAUL_M + 16 && !/dock|jetty|pier|boardwalk|quay/.test(b.kind)), hold = (x: number, z: number, yaw: number): boolean => { const c = cos(yaw), n = sin(yaw); for (const u of [-1, 0, 1]) for (const v of [-1, -0.5, 0, 0.5, 1]) { const w = waterAt(x + u * p.hx * c + v * p.hz * n, z - u * p.hx * n + v * p.hz * c); if (!w || w.kind === 'lava' || w.depth < (u || v ? 0.12 : 0.3)) return false; } return regionAt(x, z) === o.region && !boats.some((b) => hypot(b.x - x, b.z - z) < 4.2 * Math.max(1, s.s)) && !by.some((b) => covers(b, x, z, 2.1 * s.s)); };
+  for (let r = 0; r <= HAUL_M; r += 1.5) for (let k = 0; k < Math.max(1, r * 2); k++) { const a = (k / Math.max(1, r * 2)) * Math.PI * 2 + s.seed, x = s.x + sin(a) * r, z = s.z + cos(a) * r; if (!waterAt(x, z)) continue; for (const t of [0, 0.8, 1.6, 2.4]) if (hold(x, z, s.yaw + t)) { const b = { ...s, x, z, yaw: s.yaw + t }; boats.push(b); return [b]; } }
   if (stranded(o, s.x, s.z)) return [s];
-  for (let k = 0; k < 24; k++) { const a = k * 0.2618, d = 12 + (k % 4) * (SHORE_M / 4); if (waterAt(s.x + Math.sin(a) * d, s.z + Math.cos(a) * d)) return [{ ...s, kind: 'f_ribs', s: Math.min(1.1, 0.75 * s.s) }]; }
+  for (let k = 0; k < 24; k++) { const a = k * 0.2618, d = 12 + (k % 4) * (SHORE_M / 4); if (waterAt(s.x + sin(a) * d, s.z + cos(a) * d)) return [{ ...s, kind: 'f_ribs', s: Math.min(1.1, 0.75 * s.s) }]; }
   return s.seed % 3 ? [{ ...s, kind: 'cart', s: 1 }] : [];
 }
 /** Whether boats lie on dry land here because there was a river once. */
-export const stranded = ({ region, book, places }: Pick<Told, 'region' | 'book' | 'places'>, x: number, z: number): boolean => Object.entries(book.draft.areas).some(([id, a]) => { const l = a.heart && STRANDED.has(a.heart) ? places.get(`${region}:${id}`)?.outline : undefined; return l !== undefined && Math.hypot(l.x - x, l.z - z) < l.r * 1.5; });
+export const stranded = ({ region, book, places }: Pick<Told, 'region' | 'book' | 'places'>, x: number, z: number): boolean => Object.entries(book.draft.areas).some(([id, a]) => { const l = a.heart && STRANDED.has(a.heart) ? places.get(`${region}:${id}`)?.outline : undefined; return l !== undefined && hypot(l.x - x, l.z - z) < l.r * 1.5; });

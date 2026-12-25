@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
@@ -121,8 +122,8 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
   const find = (at: At, ok = here, within = at.within ?? 120): Spot => {
     const from = named(at.by);
     let { x, z } = from;
-    if (at.dir) { x += Math.sin(COMPASS[at.dir]) * (at.dist ?? 0); z += Math.cos(COMPASS[at.dir]) * (at.dist ?? 0); }
-    if (at.toward) { const to = named(at.toward), dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1, k = at.dist !== undefined && at.share === undefined ? at.dist / l : at.share ?? 0.5, off = at.aside ?? 0; x += dx * k - (dz / l) * off; z += dz * k + (dx / l) * off; }
+    if (at.dir) { x += sin(COMPASS[at.dir]) * (at.dist ?? 0); z += cos(COMPASS[at.dir]) * (at.dist ?? 0); }
+    if (at.toward) { const to = named(at.toward), dx = to.x - from.x, dz = to.z - from.z, l = hypot(dx, dz) || 1, k = at.dist !== undefined && at.share === undefined ? at.dist / l : at.share ?? 0.5, off = at.aside ?? 0; x += dx * k - (dz / l) * off; z += dz * k + (dx / l) * off; }
     const wish = wants(at.want), wet = wish.includes('shallows'), good = wet ? (px: number, pz: number) => regionAt(px, pz) === id && fits('shallows', px, pz) > 0 : ok;
     if (wish.length === 0 && good(x, z)) return { x, z };
     const spot = seek({ x, z }, Math.max(within, wish.length ? 40 : 60), wish, good) ?? seek({ x, z }, within + 260, wish, good);
@@ -141,14 +142,14 @@ function goes(hub: HubPlan, s: Structure): void {
 }
 
 /** Outside its last hedge a village is open country: whoever comes from the next one walks up to the first house. */
-function throughOf(hub: HubPlan): (x: number, z: number) => boolean { const t = townOf(hub)!; return (x, z) => !t.plots.some((p) => toRim(p.quad, { x, z }) < 2.5) && !t.strips.some((q) => q.points.some((p) => Math.hypot(p.x - x, p.z - z) < q.half + 2)) && (!t.input.wall || t.gates.some((g) => { const [u, v] = seenFrom(g, { x, z }); return v > 2.5 && v < 60 && Math.abs(u) < v * 1.2 + 3; })); }
+function throughOf(hub: HubPlan): (x: number, z: number) => boolean { const t = townOf(hub)!; return (x, z) => !t.plots.some((p) => toRim(p.quad, { x, z }) < 2.5) && !t.strips.some((q) => q.points.some((p) => hypot(p.x - x, p.z - z) < q.half + 2)) && (!t.input.wall || t.gates.some((g) => { const [u, v] = seenFrom(g, { x, z }); return v > 2.5 && v < 60 && Math.abs(u) < v * 1.2 + 3; })); }
 
 type Locator = ReturnType<typeof createLocator>;
 interface HubSpot { name: string; h: RegionContent['draft']['hubs'][string]; spot: Spot }
 const hubsIn = ({ draft }: RegionContent, find: Locator): HubSpot[] => Object.entries(draft.hubs).map(([name, h]) => ({ name, h, spot: find.find(h.at) }));
 /** One of them laid out: at the land's own site if it has one there, or else on open ground. */
 function hubAt({ id: region }: RegionContent, find: Locator, { name, h, spot }: HubSpot, hubs: readonly HubSpot[]): { id: RealmId; site: Site | undefined; exact: Site; plan: HubPlan } {
-  const id: RealmId = `${region}:${name}`, site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: HUB_R[h.kind] };
+  const id: RealmId = `${region}:${name}`, site = find.site(h.at.by), exact = site && hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: HUB_R[h.kind] };
   return { id, site, exact, plan: layOutHub(id, h, exact, hubs.filter((o) => o.name !== name).map((o) => ({ ...o.spot, kind: o.h.kind }))) };
 }
 /** Nearer than this to a gate, and one sees the road from there. */
@@ -160,7 +161,7 @@ export function townsOver(region: RegionId): HubPlan[] {
   return BOOKS.flatMap((book) => {
     if (book.id === region) return [];
     const find = createLocator(book, () => {}), hubs = hubsIn(book, find);
-    return hubs.filter(({ h, spot }) => h.kind !== 'camp' && Array.from({ length: 32 }, (_, i) => { const d = i % 2 ? TOWN_REACH_M : TOWN_REACH_M / 2; return regionAt(spot.x + Math.sin(i * 0.196) * d, spot.z + Math.cos(i * 0.196) * d); }).includes(region)).map((o) => hubAt(book, find, o, hubs).plan);
+    return hubs.filter(({ h, spot }) => h.kind !== 'camp' && Array.from({ length: 32 }, (_, i) => { const d = i % 2 ? TOWN_REACH_M : TOWN_REACH_M / 2; return regionAt(spot.x + sin(i * 0.196) * d, spot.z + cos(i * 0.196) * d); }).includes(region)).map((o) => hubAt(book, find, o, hubs).plan);
   });
 }
 
@@ -171,7 +172,7 @@ function settle(book: RegionContent): RegionPlan {
   /** What must not stand on top of each other, and how much room each wants. */
   const taken: Clearing[] = [];
   const clear = (x: number, z: number, r: number, keep = r): void => { clearings.push({ x, z, r }); taken.push({ x, z, r: keep }); };
-  const roomy = (x: number, z: number, r: number): boolean => taken.every((t) => (t.x - x) ** 2 + (t.z - z) ** 2 > (t.r + r) ** 2);
+  const roomy = (x: number, z: number, r: number): boolean => taken.every((t) => sq(t.x - x) + sq(t.z - z) > sq(t.r + r));
   const place = (name: string): Place => places.get(name.includes(':') ? name : `${region}:${name}`)!;
 
   // ── Hubs, then areas: an area may lie by a hub, and a hub by an area ──
@@ -181,7 +182,7 @@ function settle(book: RegionContent): RegionPlan {
     places.set(id, { row: book.places[id]!, outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
     structures.push(...plan.structures); guards.push(...plan.guards); villagers.push(...plan.villagers);
     // Beside a roadside stone nobody puts up a second one: that one moves in with them, and gets their name.
-    const milestone = exact.id === id ? sitesOf(region).find((s) => s.kind === 'waystone' && !stones[s.id] && Math.hypot(s.x - plan.square.x, s.z - plan.square.z) < 60) : undefined;
+    const milestone = exact.id === id ? sitesOf(region).find((s) => s.kind === 'waystone' && !stones[s.id] && hypot(s.x - plan.square.x, s.z - plan.square.z) < 60) : undefined;
     if (exact.id === id && !milestone) sites.push({ id, kind: h.kind === 'camp' ? 'camp' : 'village', region, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
     stones[milestone?.id ?? exact.id] = plan.stone;
     if (plan.chest) chests.push(plan.chest);
@@ -189,9 +190,9 @@ function settle(book: RegionContent): RegionPlan {
     // In a town nothing grows but what was planted. In a village trees stand between the houses.
     if (plan.town) {
       // Trees make way for plots and streets, and stand where nobody has asked for the ground.
-      taken.push({ ...plan.square, r: plan.r + 12 }); for (const p of townOf(plan)!.plots) clearings.push({ x: (p.quad[0].x + p.quad[2].x) / 2, z: (p.quad[0].z + p.quad[2].z) / 2, r: Math.hypot(p.w, p.d) / 2 + 1 }); for (const l of plan.lanes) clearings.push({ x: l.x, z: l.z, r: l.r + 2 }); clearings.push({ ...plan.square, r: 20 }); for (const q of townOf(plan)!.strips) for (const [i, p] of q.points.entries()) if (i % 2 === 0) { clearings.push({ x: p.x, z: p.z, r: q.half + 2.4 }); taken.push({ x: p.x, z: p.z, r: q.half + 1 }); }
+      taken.push({ ...plan.square, r: plan.r + 12 }); for (const p of townOf(plan)!.plots) clearings.push({ x: (p.quad[0].x + p.quad[2].x) / 2, z: (p.quad[0].z + p.quad[2].z) / 2, r: hypot(p.w, p.d) / 2 + 1 }); for (const l of plan.lanes) clearings.push({ x: l.x, z: l.z, r: l.r + 2 }); clearings.push({ ...plan.square, r: 20 }); for (const q of townOf(plan)!.strips) for (const [i, p] of q.points.entries()) if (i % 2 === 0) { clearings.push({ x: p.x, z: p.z, r: q.half + 2.4 }); taken.push({ x: p.x, z: p.z, r: q.half + 1 }); }
     } else clear(plan.square.x, plan.square.z, h.kind === 'town' || h.kind === 'city' ? plan.r + 3 : 14, plan.r + 12);
-    for (const s of plan.structures) { const f = sizeOf(s.kind, s.s); clearings.push({ x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 2 }); }
+    for (const s of plan.structures) { const f = sizeOf(s.kind, s.s); clearings.push({ x: s.x, z: s.z, r: hypot(f.hx, f.hz) + 2 }); }
     if (plan.doors.size === 0) complain(`hub "${name}": nothing could be built there`);
     if (plan.town) for (const k of townOf(plan)!.missing) if (h.build.some((b) => b.split('*')[0] === k)) complain(`hub "${name}": no room for ${k}`);
     else for (const want of new Set(h.build)) { const [kind, n = '1'] = want.split('*'), have = plan.structures.filter((s) => s.kind === kind).length; if (have < Number(n)) complain(`hub "${name}": room for ${have} of ${n} ${kind}`); }
@@ -201,8 +202,8 @@ function settle(book: RegionContent): RegionPlan {
   const entry = entryOf(book, (name) => places.get(`${region}:${name}`)?.hub?.square, complain);
   // ── The tracks people use every day: from gate to gate, whichever two are nearest on foot. First come, so that everything else keeps off them ──
   const spans: Span[] = [], lanes = (draft.lanes ?? []).flatMap(({ from, to }): Spot[][] => {
-    const out = (name: string, far: Spot): Spot[] => { const h = places.get(`${region}:${name}`)?.hub; if (!h) return []; const l = h.gates.map((g) => ({ x: g.x + Math.sin(g.yaw) * 4, z: g.z + Math.cos(g.yaw) * 4 })); if (l.length) return l; const d = Math.hypot(far.x - h.square.x, far.z - h.square.z) || 1; return [{ x: h.square.x + ((far.x - h.square.x) / d) * h.r, z: h.square.z + ((far.z - h.square.z) / d) * h.r }]; };
-    const a = places.get(`${region}:${from}`)?.hub?.square, ends = to === 'road' && a ? roadEnds(a, 900) : [], b = ends[0] ?? places.get(`${region}:${to}`)?.hub?.square, free = (x: number, z: number): boolean => regionAt(x, z) === region && safe.every((s) => !s.town || Math.hypot(s.x - x, s.z - z) > s.r + 1 || s.through?.(x, z));
+    const out = (name: string, far: Spot): Spot[] => { const h = places.get(`${region}:${name}`)?.hub; if (!h) return []; const l = h.gates.map((g) => ({ x: g.x + sin(g.yaw) * 4, z: g.z + cos(g.yaw) * 4 })); if (l.length) return l; const d = hypot(far.x - h.square.x, far.z - h.square.z) || 1; return [{ x: h.square.x + ((far.x - h.square.x) / d) * h.r, z: h.square.z + ((far.z - h.square.z) / d) * h.r }]; };
+    const a = places.get(`${region}:${from}`)?.hub?.square, ends = to === 'road' && a ? roadEnds(a, 900) : [], b = ends[0] ?? places.get(`${region}:${to}`)?.hub?.square, free = (x: number, z: number): boolean => regionAt(x, z) === region && safe.every((s) => !s.town || hypot(s.x - x, s.z - z) > s.r + 1 || s.through?.(x, z));
     const best = a && b ? out(from, b).flatMap((p) => (ends.length ? ends : out(to, a)).flatMap((q) => { const l = laneBetween(p, q, free), w = l && bridged(l); return w ? [w] : []; })).sort((p, q) => p.lane.length + p.spans.length * 25 - q.lane.length - q.spans.length * 25)[0] : undefined;
     if (!best) { complain(`lanes: no way on foot from "${from}" to "${to}"`); return []; }
     spans.push(...best.spans);
@@ -210,20 +211,20 @@ function settle(book: RegionContent): RegionPlan {
     return [best.lane];
   });
   // Whoever lives where no road comes by has trodden one, and needs nobody to write that down for him. Only who is somewhere else next week leaves none.
-  const lonely = [...places].flatMap(([id, p]) => { const h = p.hub, name = id.slice(region.length + 1); if (!h || draft.hubs[name]!.roving) return []; const gates = h.gates.length ? h.gates.map((g) => ({ x: g.x + Math.sin(g.yaw) * 3, z: g.z + Math.cos(g.yaw) * 3 })) : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: h.square.x + Math.sin(i * 0.785) * (h.r + 2), z: h.square.z + Math.cos(i * 0.785) * (h.r + 2) })); return [h.square, ...gates].some((g) => contRoadDistance(g.x, g.z) < NEAR_ROAD_M || (lanes.length > 0 && toLines(lanes, g.x, g.z, NEAR_ROAD_M + 1) < NEAR_ROAD_M)) ? [] : [{ name, gates }]; });
+  const lonely = [...places].flatMap(([id, p]) => { const h = p.hub, name = id.slice(region.length + 1); if (!h || draft.hubs[name]!.roving) return []; const gates = h.gates.length ? h.gates.map((g) => ({ x: g.x + sin(g.yaw) * 3, z: g.z + cos(g.yaw) * 3 })) : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: h.square.x + sin(i * 0.785) * (h.r + 2), z: h.square.z + cos(i * 0.785) * (h.r + 2) })); return [h.square, ...gates].some((g) => contRoadDistance(g.x, g.z) < NEAR_ROAD_M || (lanes.length > 0 && toLines(lanes, g.x, g.z, NEAR_ROAD_M + 1) < NEAR_ROAD_M)) ? [] : [{ name, gates }]; });
   if (lonely.length) { const own = [...places.values()].flatMap((p) => (p.hub ? [p.hub] : [])), home = waysHome(region, lonely, lanes, own, tilledIn(own)); for (const w of home) { spans.push(...w.spans); lanes.push(w.lane); for (const q of evenly(w.lane, 3)) { worn.push({ x: q.x, z: q.z, r: 2.1 }); taken.push({ x: q.x, z: q.z, r: 3 }); clearings.push({ x: q.x, z: q.z, r: 3 }); } } for (const l of lonely) if (!home.some((w) => w.name === l.name)) complain(`hub "${l.name}": no way on foot to any road`); }
   // Ground that belongs to somebody else: where towns may be founded, waystones, bridges, doors of dungeons.
   for (const o of sitesOf(region)) { const r = { founding: o.r + 6, waystone: 7, bridge: o.r + 4, dungeon: 14, gate: 12 }[o.kind as 'gate']; if (r && roomy(o.x, o.z, 0)) taken.push({ x: o.x, z: o.z, r }); }
 
   // ── Somewhere in an area ──
   const steady = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) < 0.55;
-  const outOfTown = (x: number, z: number, far: number): boolean => safe.every((s) => Math.hypot(s.x - x, s.z - z) > s.r + far);
+  const outOfTown = (x: number, z: number, far: number): boolean => safe.every((s) => hypot(s.x - x, s.z - z) > s.r + far);
   const somewhere = (area: string, rng: Rng, room: number, o: { deep?: number; road?: number; peace?: boolean; want?: readonly Want[]; flat?: boolean }): Spot | null => {
     const { outline } = place(area), wish = o.want ?? [], wet = wish.includes('shallows');
     let best: Spot | null = null, score = 0;
     // The strip where one can stand in the water is narrow: it takes more throws to hit it.
     for (let i = 0, most = wet ? 2400 : 420; i < most; i++) {
-      const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * (o.deep ?? 0.92) * edgeAt(outline, a), x = outline.x + Math.sin(a) * d, z = outline.z + Math.cos(a) * d;
+      const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * (o.deep ?? 0.92) * edgeAt(outline, a), x = outline.x + sin(a) * d, z = outline.z + cos(a) * d;
       if (wet ? regionAt(x, z) !== region || fits('shallows', x, z) === 0 : !steady(x, z)) continue;
       if (contRoadDistance(x, z) < (o.road ?? 6) || !roomy(x, z, room) || (o.peace && !outOfTown(x, z, 14)) || (o.flat && unevenness(x, z, room * 0.8) > LEVEL)) continue;
       const s = wish.length === 0 ? 1 : wish.reduce((sum, w, k) => sum + fits(w, x, z) / (k + 1), 0) + 0.01;
@@ -234,20 +235,20 @@ function settle(book: RegionContent): RegionPlan {
   };
   /** Puts up a set piece. */
   const build = (look: CampLook | undefined, at: Spot, rng: Rng, keep = 0): void => {
-    const yaw = rng() * Math.PI * 2, pieces = piecesOf(look, rng), c = Math.cos(yaw), s = Math.sin(yaw);
+    const yaw = rng() * Math.PI * 2, pieces = piecesOf(look, rng), c = cos(yaw), s = sin(yaw);
     for (const [kind, dx, dz, turn = 0, size = 1] of pieces) {
-      const x = at.x + dx * c + dz * s, z = at.z - dx * s + dz * c, f = sizeOf(kind, size), r = Math.hypot(f.hx, f.hz);
+      const x = at.x + dx * c + dz * s, z = at.z - dx * s + dz * c, f = sizeOf(kind, size), r = hypot(f.hx, f.hz);
       if (!dry(x, z) || contRoadDistance(x, z) < r * 0.7) continue;
       structures.push({ kind, x, z, yaw: yaw + turn, s: size, seed: Math.floor(rng() * 1e9) });
       clearings.push({ x, z, r: r + 1.8 });
     }
     clear(at.x, at.z, pieces.length ? Math.min(12, roomOf(pieces)) : 3, Math.max(keep, roomOf(pieces)));
   };
-  const freeOfWalls = (x: number, z: number, r = 0.8): boolean => { for (const s of Object.values(stones)) if (Math.hypot(s.x - x, s.z - z) < 1.6 + r) return false; for (const s of structures) { if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue; const f = sizeOf(s.kind, s.s); if (Math.hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false; /* A smithy's floor goes on under its eaves, and there one is indoors. */ const room = insideOf(s); if (room && onFloor(s, room, x, z, 0.45)) return false; }
+  const freeOfWalls = (x: number, z: number, r = 0.8): boolean => { for (const s of Object.values(stones)) if (hypot(s.x - x, s.z - z) < 1.6 + r) return false; for (const s of structures) { if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue; const f = sizeOf(s.kind, s.s); if (hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false; /* A smithy's floor goes on under its eaves, and there one is indoors. */ const room = insideOf(s); if (room && onFloor(s, room, x, z, 0.45)) return false; }
     // Nor in what stands between the houses: a barrel, a hurdle, somebody's dung heap.
-    for (const p of places.values()) if (p.hub?.town && Math.hypot(p.hub.square.x - x, p.hub.square.z - z) < p.hub.r + 20 && roomIn(p.hub, x, z) < (r < 0.5 ? 0.68 : 0.98)) return false;
+    for (const p of places.values()) if (p.hub?.town && hypot(p.hub.square.x - x, p.hub.square.z - z) < p.hub.r + 20 && roomIn(p.hub, x, z) < (r < 0.5 ? 0.68 : 0.98)) return false;
     return true; };
-  const beside = (at: Spot, rng: Rng, from: number, to: number, ok: (x: number, z: number) => boolean = steady): Spot => { for (let i = 0; i < 60; i++) { const a = rng() * Math.PI * 2, d = from + rng() * (to - from), x = at.x + Math.sin(a) * d, z = at.z + Math.cos(a) * d; if (ok(x, z) && freeOfWalls(x, z)) return { x, z }; } return at; };
+  const beside = (at: Spot, rng: Rng, from: number, to: number, ok: (x: number, z: number) => boolean = steady): Spot => { for (let i = 0; i < 60; i++) { const a = rng() * Math.PI * 2, d = from + rng() * (to - from), x = at.x + sin(a) * d, z = at.z + cos(a) * d; if (ok(x, z) && freeOfWalls(x, z)) return { x, z }; } return at; };
 
   // ── People: before their doors, or out in the country with a fire of their own ──
   const crowd = new Map<string, number>();
@@ -259,31 +260,31 @@ function settle(book: RegionContent): RegionPlan {
       crowd.set(key, n + 1);
       const door = d.by && d.by !== 'square' && d.by !== 'gate' ? hub.doors.get(d.by) : undefined;
       if (d.by && d.by !== 'square' && d.by !== 'gate' && !door) complain(`${name} stands at "${d.by}" in ${d.at}, which was not built`);
-      const free = (x: number, z: number): boolean => dry(x, z) && freeOfWalls(x, z, 0.35) && [...people.values()].every((p) => Math.hypot(p.x - x, p.z - z) > 3.6);
+      const free = (x: number, z: number): boolean => dry(x, z) && freeOfWalls(x, z, 0.35) && [...people.values()].every((p) => hypot(p.x - x, p.z - z) > 3.6);
       let at: Door | null = null;
       // A board where work is posted is the board that stands there, not a second one beside it.
       if (d.board && door) {
-        const near = structures.findIndex((s) => s.kind === 'notice_board' && Math.hypot(s.x - door.x, s.z - door.z) < 4);
+        const near = structures.findIndex((s) => s.kind === 'notice_board' && hypot(s.x - door.x, s.z - door.z) < 4);
         if (near >= 0) { const [s] = structures.splice(near, 1); at = { x: s!.x, z: s!.z, yaw: s!.yaw }; goes(hub, s!); }
       }
-      if (door && !at) for (const off of [1.7, -1.7, 3.6, -3.6, 0, 5.2, -5.2]) { for (const out of [0, 1.2, 2.4]) { const x = door.x + Math.cos(door.yaw) * off + Math.sin(door.yaw) * out, z = door.z - Math.sin(door.yaw) * off + Math.cos(door.yaw) * out; if (free(x, z)) { at = { x, z, yaw: door.yaw + (rng() - 0.5) * 0.5 }; break; } } if (at) break; }
-      const gate = hub.gates[n % Math.max(1, hub.gates.length)], about: Spot = d.by === 'gate' && gate ? { x: gate.x - Math.sin(gate.yaw) * 7, z: gate.z - Math.cos(gate.yaw) * 7 } : door ?? hub.square;
-      for (let i = 0; i < 90 && !at; i++) { const a = rng() * Math.PI * 2, r = 3 + i * 0.12, x = about.x + Math.sin(a) * r, z = about.z + Math.cos(a) * r; if (free(x, z)) at = { x, z, yaw: Math.atan2(hub.square.x - x, hub.square.z - z) }; }
+      if (door && !at) for (const off of [1.7, -1.7, 3.6, -3.6, 0, 5.2, -5.2]) { for (const out of [0, 1.2, 2.4]) { const x = door.x + cos(door.yaw) * off + sin(door.yaw) * out, z = door.z - sin(door.yaw) * off + cos(door.yaw) * out; if (free(x, z)) { at = { x, z, yaw: door.yaw + (rng() - 0.5) * 0.5 }; break; } } if (at) break; }
+      const gate = hub.gates[n % Math.max(1, hub.gates.length)], about: Spot = d.by === 'gate' && gate ? { x: gate.x - sin(gate.yaw) * 7, z: gate.z - cos(gate.yaw) * 7 } : door ?? hub.square;
+      for (let i = 0; i < 90 && !at; i++) { const a = rng() * Math.PI * 2, r = 3 + i * 0.12, x = about.x + sin(a) * r, z = about.z + cos(a) * r; if (free(x, z)) at = { x, z, yaw: atan2(hub.square.x - x, hub.square.z - z) }; }
       people.set(id, at ?? { x: about.x, z: about.z, yaw: 0 });
       continue;
     }
     const at = d.spot ? find.find(d.spot, (x, z) => steady(x, z) && contRoadDistance(x, z) > 2.5 && roomy(x, z, 8)) : somewhere(d.at, rng, 9, { road: 4, want: ['road'], flat: true }) ?? home.outline;
     build(d.camp ?? 'fire', at, rng);
     const spot = beside(at, rng, 1.6, 3.4);
-    people.set(id, { ...spot, yaw: Math.atan2(at.x - spot.x, at.z - spot.z) + Math.PI + (rng() - 0.5) });
-    if (!safe.some((s) => Math.hypot(s.x - at.x, s.z - at.z) < 30)) { safe.push({ x: at.x, z: at.z, r: 9, town: false }); wakes.push({ ...beside(at, rng, 3.5, 6), yaw: 0 }); taken.push({ x: at.x, z: at.z, r: PEACE }); }
+    people.set(id, { ...spot, yaw: atan2(at.x - spot.x, at.z - spot.z) + Math.PI + (rng() - 0.5) });
+    if (!safe.some((s) => hypot(s.x - at.x, s.z - at.z) < 30)) { safe.push({ x: at.x, z: at.z, r: 9, town: false }); wakes.push({ ...beside(at, rng, 3.5, 6), yaw: 0 }); taken.push({ x: at.x, z: at.z, r: PEACE }); }
   }
 
   // ── Those with a name, each in their own place; then the camps; then what is lying about ──
   let camp = 1;
   const stand = (who: readonly EnemyId[], at: Spot, level: number, area: PlaceId | null, rng: Rng, more: Partial<RealmSpawn> = {}): void => {
     const turn = rng() * Math.PI * 2;
-    who.forEach((enemy, k) => { const a = turn + (k / who.length) * Math.PI * 2, d = who.length === 1 ? 0 : 1.6 + who.length * 0.35; spawns.push({ enemy, x: at.x + Math.sin(a) * d, z: at.z + Math.cos(a) * d, level, roam: 2.5, camp, area, ...more }); });
+    who.forEach((enemy, k) => { const a = turn + (k / who.length) * Math.PI * 2, d = who.length === 1 ? 0 : 1.6 + who.length * 0.35; spawns.push({ enemy, x: at.x + sin(a) * d, z: at.z + cos(a) * d, level, roam: 2.5, camp, area, ...more }); });
   };
   const levelIn = (area: string, o: readonly [number, number] | undefined, rng: Rng): number => { const [lo, hi] = o ?? place(area).row.levels ?? book.def.levels; return lo + Math.floor(rng() * (hi - lo + 1)); };
   for (const n of book.named) {
@@ -308,19 +309,19 @@ function settle(book: RegionContent): RegionPlan {
       if (!at) { complain(`no room for camp ${i + 1} (${typeof c.look === 'string' ? c.look : 'own layout'}) in ${c.area}`); continue; }
       build(c.look, at, rng, hostile ? Math.max(room, 15) : room);
       if (hostile) { /* nobody younger than his kind begins */ stand(c.who, beside(at, rng, 1.5, 3.5), Math.max(levelIn(c.area, c.levels, rng), ...c.who.map((w) => ENEMIES[w]?.level ?? 1)), c.area, rng); camp++; }
-      for (const [t, n] of Object.entries(c.things)) for (let j = 0; j < n; j++) put(t as ThingId, beside(at, rng, 2.5, room, (x, z) => steady(x, z) && things.every((o) => Math.hypot(o.x - x, o.z - z) > 1.8)), rng);
+      for (const [t, n] of Object.entries(c.things)) for (let j = 0; j < n; j++) put(t as ThingId, beside(at, rng, 2.5, room, (x, z) => steady(x, z) && things.every((o) => hypot(o.x - x, o.z - z) > 1.8)), rng);
     }
   });
   for (const t of Object.values(book.things)) for (let i = 0; i < (t.draft.n ?? 0); i++) {
     const rng = mulberry32(hashString(`${t.id} ${i}`)), d = t.draft, want = wants(d.want), gap = (d.apart ?? 14) / 2;
-    const at = d.at ? find.find({ ...d.at, want: d.at.want ?? d.want }, (x, z) => steady(x, z) && things.every((o) => Math.hypot(o.x - x, o.z - z) > (d.apart ?? 6)) && freeOfWalls(x, z, 0.6), d.at.within ?? 40) : somewhere(d.area, rng, gap, { road: want.includes('road') ? 1 : 3, want });
+    const at = d.at ? find.find({ ...d.at, want: d.at.want ?? d.want }, (x, z) => steady(x, z) && things.every((o) => hypot(o.x - x, o.z - z) > (d.apart ?? 6)) && freeOfWalls(x, z, 0.6), d.at.within ?? 40) : somewhere(d.area, rng, gap, { road: want.includes('road') ? 1 : 3, want });
     if (at) put(t.id, at, rng); else complain(`room for ${i} of ${d.n} "${t.name}" in ${d.area}`);
   }
   // ── A stone to wake up at wherever it is a long way to the nearest ──
   for (const p of places.values()) {
-    if (p.hub || wakes.some((w) => Math.hypot(w.x - p.outline.x, w.z - p.outline.z) < p.outline.r + 170)) continue;
-    const rng = mulberry32(hashString(`${p.row.id} wake`)), far = (o: Place): number => Math.hypot(o.outline.x - p.outline.x, o.outline.z - p.outline.z), town = [...places.values()].filter((o) => o.hub).sort((a, b) => far(a) - far(b))[0];
-    const a = town ? Math.atan2(town.outline.x - p.outline.x, town.outline.z - p.outline.z) : 0, d = edgeAt(p.outline, a) * 1.02, at = seek({ x: p.outline.x + Math.sin(a) * d, z: p.outline.z + Math.cos(a) * d }, 60, ['road', 'flat'], (x, z) => steady(x, z) && contRoadDistance(x, z) > 2 && roomy(x, z, 6));
+    if (p.hub || wakes.some((w) => hypot(w.x - p.outline.x, w.z - p.outline.z) < p.outline.r + 170)) continue;
+    const rng = mulberry32(hashString(`${p.row.id} wake`)), far = (o: Place): number => hypot(o.outline.x - p.outline.x, o.outline.z - p.outline.z), town = [...places.values()].filter((o) => o.hub).sort((a, b) => far(a) - far(b))[0];
+    const a = town ? atan2(town.outline.x - p.outline.x, town.outline.z - p.outline.z) : 0, d = edgeAt(p.outline, a) * 1.02, at = seek({ x: p.outline.x + sin(a) * d, z: p.outline.z + cos(a) * d }, 60, ['road', 'flat'], (x, z) => steady(x, z) && contRoadDistance(x, z) > 2 && roomy(x, z, 6));
     if (!at) continue;
     structures.push({ kind: 'waystone', x: at.x, z: at.z, yaw: a, s: 0.75, seed: hashString(p.row.id) });
     clear(at.x, at.z, 4, PEACE - 6);
@@ -365,7 +366,7 @@ function settle(book: RegionContent): RegionPlan {
   const all = [...laid.town, ...laid.own];
   // The clearing round a building goes with it, and grows over where nothing has been built after all.
   const went = new Map(laid.went.map((w) => [`${Math.round(w.from.x * 1000)} ${Math.round(w.from.z * 1000)}`, w]));
-  for (let i = clearings.length - 1; i >= 0; i--) { const c = clearings[i]!, w = went.get(`${Math.round(c.x * 1000)} ${Math.round(c.z * 1000)}`); if (!w) continue; const f = sizeOf(w.from.kind, w.from.s); if (Math.abs(c.r - Math.hypot(f.hx, f.hz) - 2) > 0.25) continue; if (w.to) clearings[i] = { x: w.to.x, z: w.to.z, r: c.r }; else clearings.splice(i, 1); }
+  for (let i = clearings.length - 1; i >= 0; i--) { const c = clearings[i]!, w = went.get(`${Math.round(c.x * 1000)} ${Math.round(c.z * 1000)}`); if (!w) continue; const f = sizeOf(w.from.kind, w.from.s); if (Math.abs(c.r - hypot(f.hx, f.hz) - 2) > 0.25) continue; if (w.to) clearings[i] = { x: w.to.x, z: w.to.z, r: c.r }; else clearings.splice(i, 1); }
   // Then what lies between the things: only where somebody has thought about what the places are made of.
   if (spreads(book)) all.push(...between({ region, places, towns, standing: [...all, ...laid.others], own: laid.own, planted, clearings, worn, lanes, ways, bare, spawns, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
   // A foot is no more exact than twenty centimetres, and that is a third less to write down.

@@ -1,3 +1,4 @@
+import { cos, sin } from '../../exact.ts';
 import type { Rng } from '../../rng.ts';
 import type { Piece } from '../draft.ts';
 import type { Ground, TOOLS } from '../grounds.ts';
@@ -9,7 +10,7 @@ import type { Ground, TOOLS } from '../grounds.ts';
  */
 export const downsGrounds = ({ E, W, N, S, j, any, one, line, some }: typeof TOOLS) => {
   /** Pieces on a ring round (x, z), looking outwards, from angle a to angle b. */
-  const arc = (kind: Piece[0], x: number, z: number, r: number, n: number, a = 0, b = Math.PI * 2, s = 1, rng?: Rng, lost = 0): Piece[] => Array.from({ length: n }, (_, i): Piece => { const t = a + ((i + 0.5) / n) * (b - a); return [kind, x + Math.sin(t) * r, z + Math.cos(t) * r, t, s]; }).filter(() => !rng || rng() >= lost);
+  const arc = (kind: Piece[0], x: number, z: number, r: number, n: number, a = 0, b = Math.PI * 2, s = 1, rng?: Rng, lost = 0): Piece[] => Array.from({ length: n }, (_, i): Piece => { const t = a + ((i + 0.5) / n) * (b - a); return [kind, x + sin(t) * r, z + cos(t) * r, t, s]; }).filter(() => !rng || rng() >= lost);
   /** Rows of one kind side by side, each bent a little like every field that oxen have ploughed. */
   const beds = (kind: Piece[0], x: number, z: number, n: number, rows: number, dx: number, dz: number, r: Rng, lost = 0.06): Piece[] => Array.from({ length: n * rows }, (_, i): Piece => { const c = (i % n) - (n - 1) / 2, k = Math.floor(i / n); return [kind, x + c * dx, z + k * dz + c * c * 0.07 + j(r, 0.08), -c * 0.05]; }).filter(() => r() >= lost);
   return {

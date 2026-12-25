@@ -1,3 +1,4 @@
+import { atan } from '../exact.ts';
 import type { EnemyAbilityDef, School } from '../data/types.ts';
 import type { AbilityDraft } from '../realm/draft.ts';
 
@@ -29,7 +30,7 @@ export const ring = (name: string, school: School, inner: number, r: number, cas
 });
 /** Straight ahead: step aside. */
 export const line = (name: string, school: School, len: number, width: number, castMs: number, coeff: number, o: { aura?: string; every?: number; rush?: number; cast?: AbilityDraft['fx']['cast'] } = {}): AbilityDraft => ({
-  ...base, name, school, target: 'none', area: { k: 'frontCone', r: len, angle: Math.min(1.2, (2 * Math.atan(width / len)) * 1.4), maxTargets: 20 }, range: len, castMs, cooldownMs: o.every ?? 11_000,
+  ...base, name, school, target: 'none', area: { k: 'frontCone', r: len, angle: Math.min(1.2, (2 * atan(width / len)) * 1.4), maxTargets: 20 }, range: len, castMs, cooldownMs: o.every ?? 11_000,
   effects: [...(o.rush ? [{ t: 'dash', dir: 'forward', distance: o.rush, seconds: 0.4, hop: 0 } as const] : []), ...hit(5, coeff, o.aura)], fx: { cast: o.cast ?? (o.rush ? 'dash' : 'swing'), tier: 'large' }, telegraph: { shape: { k: 'line', len, width }, at: 'self' }, ai: { minRange: o.rush ? 3 : 0, maxRange: len - 0.5, weight: 4 },
 });
 export const cone = (name: string, school: School, r: number, angle: number, castMs: number, coeff: number, o: { aura?: string; every?: number; cast?: AbilityDraft['fx']['cast']; breakable?: boolean } = {}): AbilityDraft => ({

@@ -22,6 +22,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=continent&at=hollowdown[&h=300]        the big land; see continent-mode.ts
  *   ?mode=wear&kind=mail, ?mode=wear&who=…        what players wear; see wear-mode.ts
  *   ?mode=wild&b=jungle, ?mode=wild&list=redwood:0   what grows on the continent; see wild-mode.ts
+ *   ?mode=print                                what this browser makes of all towns, to compare with the server; see print-mode.ts
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  */
@@ -148,6 +149,8 @@ if (mode === 'unit') {
   await (await import('./wear-mode.ts')).wearScene({ q, scene, camera, renderer });
 } else if (mode === 'wild') {
   (await import('./wild-mode.ts')).wildScene({ q, scene, camera, renderer });
+} else if (mode === 'print') {
+  await (await import('./print-mode.ts')).printScene();
 } else if (mode === 'surfaces') {
   studio();
   (await import('./surface-mode.ts')).surfaceScene({ q, scene, camera, renderer });

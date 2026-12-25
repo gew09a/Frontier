@@ -55,6 +55,10 @@
 .figure__say { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0 3px; text-align: center; font: 700 12px/1.1 var(--sans); color: #ffe9b4; background: rgb(27 19 34 / .72); }
 .talk__page .offers__foot { flex: none; gap: 8px; padding-top: 2px; min-height: 46px; }
 .hud .talk__page .btn--big { padding-inline: 10px; font-size: 18px; }
+/* Three buttons: what one mostly wants has a line of its own. */
+.talk__page .offers__foot.is-more { flex-wrap: wrap; }
+.talk__page .offers__foot.is-more .btn--big { flex: 1 0 100%; }
+.talk__page .offers__foot.is-more .btn--plain { flex: 1; }
 
 /* Whatever comes from pressing F stands where the first hints would, and wants Enter for itself. */
 .hud:has(:is(.win--talk, .win--shop, .win--trainer):not([hidden])) .guide { visibility: hidden; }

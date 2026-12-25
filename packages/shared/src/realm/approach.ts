@@ -1,3 +1,4 @@
+import { atan2, hypot } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import { contRoadDistance, contRoads, contSlope, regionAt, waterAt } from '../continent/index.ts';
 import { besideFind } from '../finds/defs.ts';
@@ -80,7 +81,7 @@ function fieldOf(o: { region: RegionId; about: readonly Spot[]; /** Metres it lo
  */
 export function waysHome(region: RegionId, homes: readonly { name: string; gates: readonly Spot[] }[], lanes: readonly (readonly Spot[])[], towns: readonly HubPlan[], tilled: (x: number, z: number, r: number) => boolean): { name: string; lane: Spot[]; spans: Span[] }[] {
   if (!homes.length) return [];
-  const f = fieldOf({ region, about: homes.flatMap((q) => q.gates), edge: 900, roads: roadsOf(region, lanes, towns.filter((t) => !homes.some((q) => q.gates.some((g) => Math.hypot(g.x - t.square.x, g.z - t.square.z) < t.r + 12)))), worn: [], structures: towns.flatMap((t) => t.structures), spawns: [], tilled }); f.search(f.roads());
+  const f = fieldOf({ region, about: homes.flatMap((q) => q.gates), edge: 900, roads: roadsOf(region, lanes, towns.filter((t) => !homes.some((q) => q.gates.some((g) => hypot(g.x - t.square.x, g.z - t.square.z) < t.r + 12)))), worn: [], structures: towns.flatMap((t) => t.structures), spawns: [], tilled }); f.search(f.roads());
   return homes.flatMap(({ name, gates }) => {
     const best = gates.map((g) => ({ g, i: f.of(g.x, g.z) })).filter((q) => q.i >= 0 && f.cost[q.i]! < Infinity).sort((a, b) => f.cost[a.i]! - f.cost[b.i]!)[0]; if (!best) return [];
     const path = f.pathTo(best.i); let from = 0; for (let i = 0; i < path.length; i++) if (f.what[path[i]!] === ROAD) from = i;
@@ -107,7 +108,7 @@ export function joinPlaces(o: Joining): Spot[][] {
   // And whoever is done with one of them sees where it goes on: to the nearest of the others, if that would mostly be grass.
   const told = new Set<string>();
   for (const g of ends) {
-    const next = ends.filter((o) => o !== g).sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z))[0]; if (!next || Math.hypot(next.x - g.x, next.z - g.z) > NEXT_M || told.has(`${next.id} ${g.id}`)) continue; told.add(`${g.id} ${next.id}`);
+    const next = ends.filter((o) => o !== g).sort((a, b) => hypot(a.x - g.x, a.z - g.z) - hypot(b.x - g.x, b.z - g.z))[0]; if (!next || hypot(next.x - g.x, next.z - g.z) > NEXT_M || told.has(`${next.id} ${g.id}`)) continue; told.add(`${g.id} ${next.id}`);
     search([g.i], next.i, 0.62); if (cost[next.i] === Infinity) continue; const path = pathTo(next.i); if (path.filter((i) => !what[i]).length > path.length * 0.25) join(path, `${g.id} ${next.id}`);
   }
   return trodden;
@@ -120,6 +121,6 @@ export function joinPlaces(o: Joining): Spot[][] {
     for (const q of lane) { if (contRoadDistance(q.x, q.z) > 0.5 && (waterAt(q.x, q.z)?.depth ?? 0) <= TOO_DEEP) o.worn.push({ x: fifth(q.x + (rng() - 0.5) * 0.7), z: fifth(q.z + (rng() - 0.5) * 0.7), r: fifth(TREAD_M + rng() * 0.4) }); }
     for (let i = 0; i < lane.length; i += 2) o.clearings.push({ x: fifth(lane[i]!.x), z: fifth(lane[i]!.z), r: TREAD_M + 2 });
     for (let i = o.planted.length - 1; i >= 0; i--) { const t = o.planted[i]!; if (lane.some((q) => Math.abs(q.x - t.x) < 3 && Math.abs(q.z - t.z) < 3)) o.planted.splice(i, 1); }
-    if (fromRoad && lane.length > 5) for (const k of [2, 3, 4]) { const p = lane[k]!, q = lane[k + 1]!, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, side = rng() < 0.5 ? 1 : -1, x = p.x - ((q.z - p.z) / l) * side * 2.7, z = p.z + ((q.x - p.x) / l) * side * 2.7; if (contRoadDistance(x, z) < 2.1 || waterAt(x, z) || o.tilled(x, z, 1)) continue; o.structures.push({ kind: 'signpost', x: fifth(x), z: fifth(z), yaw: Math.round(Math.atan2(p.x - q.x, p.z - q.z) * 100) / 100, s: 1, seed: Math.floor(rng() * 240) }); break; }
+    if (fromRoad && lane.length > 5) for (const k of [2, 3, 4]) { const p = lane[k]!, q = lane[k + 1]!, l = hypot(q.x - p.x, q.z - p.z) || 1, side = rng() < 0.5 ? 1 : -1, x = p.x - ((q.z - p.z) / l) * side * 2.7, z = p.z + ((q.x - p.x) / l) * side * 2.7; if (contRoadDistance(x, z) < 2.1 || waterAt(x, z) || o.tilled(x, z, 1)) continue; o.structures.push({ kind: 'signpost', x: fifth(x), z: fifth(z), yaw: Math.round(atan2(p.x - q.x, p.z - q.z) * 100) / 100, s: 1, seed: Math.floor(rng() * 240) }); break; }
   }
 }

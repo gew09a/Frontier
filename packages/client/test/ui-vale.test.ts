@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   AREA_IDS, INVENTORY_SIZE, emptyGear, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
-  type InventoryState, type ItemInstance, type TaleOffer, type VendorId, type WireTale,
+  type InventoryState, type PersonId, type ItemInstance, type TaleOffer, type VendorId, type WireTale,
 } from '@frontier/shared';
 import { createTracking } from '../src/ui/tracking.ts';
 import { failText } from '../src/ui/logic/errors.ts';
@@ -12,8 +12,8 @@ import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, t
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalLines, isErrand, isOverMyHead, markOver, nearestGoal, nextAfter, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
-import { favourite, firstPage, goOn, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
+import { areaBand, countText, goalLines, isErrand, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { favourite, firstPage, goOn, handInWords, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
 const item = (base: string, ilvl: number, rarity: ItemInstance['rarity'] = 'common') => rollItem(base, ilvl, rarity, () => 0.5, `${base}${ilvl}${rarity}`);
@@ -265,6 +265,17 @@ describe('a conversation', () => {
     const past = rows([['a', 'past'], ['b', 'available']]);
     expect(past.map((r) => (r.t === 'tale' ? r.id : ''))).toEqual(['b', 'a']); expect(goOn(rows([['a', 'past']]))).toBe('bye'); expect(firstPage(rows([['a', 'past']]))).toBe('a');
   });
+  it('knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it', () => {
+    const vale = Object.values(TALES).filter((t) => t.region === null && (!t.classId || t.classId === 'mage')).map((t) => t.id.slice(5)), but = (...x: string[]) => log([], vale.filter((v) => !x.includes(v)));
+    expect(nextOffer(but('road', 'nineteen'), 10, 'mage', null, PEOPLE.alda.x, PEOPLE.alda.z)?.id).toBe('tale:road'); expect(nextOffer(but(), 11, 'mage', null, 0, 0)).toBeNull();
+    const state = { quests: { log: [] }, tales: but(), zone: 'briarvale', me: { name: 'Una', level: 11, x: 0, z: 0 }, entities: new Map() } as Record<string, unknown>;
+    const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]);
+    expect(t.followed).toMatchObject({ asks: true, name: 'The Coach to Hollowdown', d: { giver: 'bram' } });
+    const g = PEOPLE['hollowdown:garrod' as PersonId]; state.zone = 'continent'; state.me = { name: 'Una', level: 11, x: g.x + 3, z: g.z };
+    expect(nextOffer(but(), 11, 'mage', 'hollowdown', g.x, g.z)?.giver).toBe(g.id);
+    // Work in the log that is for him comes first.
+    state.tales = log([wire('hollowdown:arrivals', 'ready')], vale); expect(t.followed?.id).toBe('tale:hollowdown:arrivals');
+  });
   it('points at work that is for one when one joins, however the log comes in, and afterwards at what one has just been given', () => {
     let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {};
     const state = { quests: { log: [] }, tales: log([]), zone: 'briarvale', me: { name: 'Una', level: 6, x: 170, z: 71 }, entities: new Map() } as Record<string, unknown>;
@@ -275,6 +286,10 @@ describe('a conversation', () => {
     clock += 60_000; state.tales = log([wire('short', 'ready'), wire('lake', 'active'), wire('sashes', 'active'), wire('words', 'active'), wire('nets', 'active')], ['welcome', 'lesson', 'farm']); heard['local:tales']!();
     expect(t.followed?.id).toBe('tale:nets');
     now.mockRestore();
+  });
+  it('puts a better thing on when it is handed over, says so, and leaves the plain way beside it', () => {
+    expect(handInWords(false, true)).toEqual({ main: 'Hand it in and put it on', wears: true, plain: 'Hand it in' });
+    expect(handInWords(false, false)).toEqual({ main: 'Hand it in', wears: false, plain: null }); expect(handInWords(true, false).main).toBe('I came as asked');
   });
   it('leads round the bounds: the nearest work first, then to whoever has the next page', () => {
     const done = (...d: string[]) => log([], d);
