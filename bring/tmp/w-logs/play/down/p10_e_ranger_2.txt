@@ -1,0 +1,377 @@
+0:00  L11  event   The Fourth One
+0:00  L11  level   level 11
+0:00  L11  place   Third Milestone
+0:00  L11  place   Wethercross
+0:00  L11  level   level 2
+0:00  L11  person  Ilse Garrod
+0:03  L11  foe     Hedge Boar
+0:08  L11  foe     Toll Archer
+0:09  L11  foe     Tollman
+0:24  L11  place   The Long Hedges
+0:41  L11  gear    Copper Ember Core of the Kiln (uncommon trinket 9)
+1:44  L12  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+1:44  L12  level   level 12
+1:45  L12          -> to Ilse Garrod with Nineteen Kitchens (10 m)
+1:52  L12  done    Nineteen Kitchens
+1:52  L12  gear    Marksman's Drape (rare back 11)
+1:53  L12  gear    Marksman's Drape (rare back 11)
+2:02  L12  quest   The Fourth One Was Stolen
+        offered at level 12, meant for 8
+2:04  L12          -> to Maud Tansley with The Fourth One Was Stolen (553 m)
+2:54  L12  person  Perkin
+3:09  L12  person  Osric Penn
+3:13  L12  person  Imogen Vetch
+3:13  L12  person  Brandt Holloway
+3:15  L12  person  Perpetua Gaunt
+3:15  L12  event   At Large
+3:16  L12  person  Tam Fletcher
+3:16  L12  person  Dorrie Whitlock
+3:17  L12  person  Market Board
+3:17  L12  person  Maud Tansley
+3:18  L12  person  Lettie Tansley
+3:28  L12  done    The Fourth One Was Stolen
+3:37  L12  quest   Write Down What Floats
+        offered at level 12, meant for 9
+3:45  L12  quest   Up to High Fold
+        offered at level 12, meant for 8
+5:26  L12  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+5:27  L12          -> a lesson (11 m)
+5:31  L12  skill   Mark the Prey 1
+5:35  L12  skill   Poison Arrow 3
+5:41  L12          -> a golden mark: Perpetua Gaunt (15 m)
+5:52  L12  quest   Four Dozen Candles
+        offered at level 12, meant for 9
+5:55  L12          -> a golden mark: Osric Penn (123 m)
+6:11  L12  quest   Once a Month, on Foot
+        offered at level 12, meant for 11
+6:13  L12          -> a golden mark: Abel Crouch (184 m)
+6:25  L12  person  Abel Crouch
+6:36  L12  quest   Digging the Wrong Way
+        offered at level 12, meant for 11
+6:38  L12          -> Once a Month, on Foot: The lookout's seat (234 m)
+7:14  L12  foe     Down Wolf
+7:24  L12  foe     Tor Ram
+7:29  L12  foe     Downs Ghoul
+7:34  L12          -> Digging the Wrong Way: Ask Josse Tully (191 m)
+7:39  off the horse at -2244, 1422, 40 m from a road, 100%, by hollowdown:down_wolf 10 from 9 m
+7:50  L12  foe     Osier Bogling
+7:58  L12  place   Gallows Rise
+8:14  L12  person  Josse Tully
+8:28  L12          -> Digging the Wrong Way: Stand under the gallows (172 m)
+8:43  L12  foe     Gorged Ghoul
+8:43  L12  event   Twenty
+8:48  L12  foe     Mother Midden
+9:16  L12  event   Twenty: By the books of the Host you have served for one day, with distinction. (good)
+9:17  L12          -> to Josse Tully with Digging the Wrong Way (146 m)
+9:49  L12  done    Digging the Wrong Way
+9:49  L12  gear    Oxhide Strap of the Kiln (uncommon waist 11)
+9:50  L12  gear    Oxhide Strap of the Kiln (uncommon waist 11)
+9:59  L12  quest   The Same Salt
+        offered at level 12, meant for 11
+10:01  L12          -> The Same Salt: Ghouls salted (16 m)
+11:31  L12          -> to Josse Tully with The Same Salt (47 m)
+11:51  L12  done    The Same Salt
+11:51  L12  gear    Oxhide Hood of Hail (uncommon head 11)
+11:53  L12  gear    Oxhide Hood of Hail (uncommon head 11)
+12:02  L12  quest   Who Wastes Nothing
+        offered at level 12, meant for 12
+12:04  L12          -> Who Wastes Nothing: Mother Midden slain (186 m)
+12:29  off the horse at -2065, 1169, 40 m from a road, 100%, by hollowdown:mother_midden 12 from 6 m
+13:04  L12  gear    Copper Ember Core of the Whetstone (uncommon trinket 14)
+13:05  L12  gear    Stonebreaker's Spaulders (rare shoulders 14)
+13:07  L12          -> to Josse Tully with Who Wastes Nothing (140 m)
+13:37  L12  done    Who Wastes Nothing
+13:37  L12  gear    Redhanded Leggings (rare legs 13)
+13:38  L12  gear    Redhanded Leggings (rare legs 13)
+13:40  L12          -> Once a Month, on Foot: A drover, asked (440 m)
+14:08  off the horse at -1963, 1264, 40 m from a road, 100%, by hollowdown:gorged_ghoul 11 from 12 m
+15:11  L12  place   The Home Farms
+15:17  L12          -> Once a Month, on Foot: A drover, asked (120 m)
+15:19  L12          -> to Joan Keel with Write Down What Floats (736 m)
+15:22  L12  foe     Unclaimed Dead
+15:29  L12  foe     Bell Walker
+15:30  off the horse at -1886, 1467, 40 m from a road, 100%, by hollowdown:ghoul 12 from 13 m
+16:10  L12  foe     Osier Croaker
+16:12  L12  place   The Millrace
+18:11  L12  place   Nether Staithe
+18:28  L12  person  Joan Keel
+18:30  L12  person  Ferry Post
+18:38  L12  done    Write Down What Floats
+18:47  L12  quest   Rung Once for the Living
+        offered at level 12, meant for 11
+18:57  L12  quest   The Ones I Don't Catch
+        offered at level 12, meant for 12
+18:59  L12          -> a golden mark: Anstey Marl (18 m)
+18:59  L12  person  Anstey Marl
+19:01  L12  person  Goody Marsh
+19:11  L12  quest   Dear Hester
+        offered at level 12, meant for 11
+19:14  L12          -> to Sister Philippa with Four Dozen Candles (28 m)
+19:18  L12  person  Sister Philippa
+19:29  L12  done    Four Dozen Candles
+19:38  L12  quest   Paid in Full
+        offered at level 12, meant for 12
+19:39  L12          -> a golden mark: Piers Lannock (18 m)
+19:41  L12  person  Piers Lannock
+19:55  L12  quest   Lamps on the Wrong Bank
+        offered at level 12, meant for 11
+19:56  L12          -> Rung Once for the Living: The landing held (178 m)
+20:12  off the horse at -2546, 2228, 40 m from a road, 100%, by hollowdown:unclaimed 10 from 11 m
+20:19  L12  place   The Osiers
+20:27  L12  event   Rung Once for the Living: They are coming
+20:29  L12  event   Rung Once for the Living: Wave 1 of 3
+20:39  L12  event   Rung Once for the Living: Wave 2 of 3
+20:39  L12  foe     Drowned Pilgrim
+20:50  L12  event   Rung Once for the Living: Wave 3 of 3
+21:10  L12          -> to Joan Keel with Rung Once for the Living (151 m)
+21:13  off the horse at -2527, 2248, 40 m from a road, 100%, by hollowdown:osier_bogling 10 from 13 m
+21:19  L12  gear    Oxhide Gloves of the Quarry (uncommon hands 10)
+21:57  L12  done    Rung Once for the Living
+21:59  L12          -> Paid in Full: Slips, paid in full (324 m)
+22:19  L12  event   Move Along a Little
+22:24  L12  foe     Penny Shade
+22:34  L12  place   Pennyfield
+22:49  L13  event   Move Along a Little: It has moved up one, to make room for the next. (good)
+22:49  L13  level   level 13
+25:35  L13  foe     Ash Hound
+25:35  L13  foe     Ash Levy
+25:36  L13  foe     Host Crossbow
+25:59  L13  foe     The Almoner
+26:31  L13          -> Dear Hester: A letter, down in the south (203 m)
+26:59  L13  foe     Tor Ogre
+27:07  L13          -> to Sister Philippa with Paid in Full (556 m)
+27:22  off the horse at -2855, 2602, 40 m from a road, 100%, by hollowdown:ghoul 12 from 12 m
+27:43  L13  foe     Handprint Pike
+27:44  L13  foe     Fire-Pot Boy
+27:47  L13  foe     Camp Sergeant
+29:08  L13  gear    Oxhide Armguards of the Kiln (uncommon wrists 10)
+29:53  L13  done    Paid in Full
+29:53  L13  gear    Oxhide Strap of the Quarry (uncommon waist 12)
+29:54  L13  gear    Oxhide Strap of the Quarry (uncommon waist 12)
+30:05  L13  quest   Where the River Was
+        offered at level 13, meant for 12
+30:13  L13  quest   Ask the Corn Lady
+        offered at level 13, meant for 13
+30:15  L13          -> Ask the Corn Lady: The Corn Lady, asked (283 m)
+31:02  L13          -> Ask the Corn Lady: The Corn Lady, asked (120 m)
+31:05  L13          -> Where the River Was: High marks read (184 m)
+31:17  off the horse at -2135, 1980, 40 m from a road, 100%, by hollowdown:drowned_pilgrim 12 from 12 m
+31:25  L13  place   The Old Bed
+32:13  off the horse at -1970, 1960, 40 m from a road, 100%, by hollowdown:drowned_pilgrim 13 from 17 m
+33:01  L13          -> to Nan Withy with Where the River Was (110 m)
+33:05  off the horse at -2028, 1974, 40 m from a road, 100%, by hollowdown:drowned_pilgrim 12 from 14 m
+33:36  L13  person  Nan Withy
+33:49  L13  done    Where the River Was
+33:59  L13  quest   Read Them Their Names
+        offered at level 13, meant for 13
+34:09  L13  quest   If You Don't Mean It
+        offered at level 13, meant for 12
+34:11  L13          -> Read Them Their Names: Names read out (73 m)
+35:24  L13          -> to Nan Withy with Read Them Their Names (90 m)
+35:53  L13  done    Read Them Their Names
+35:55  L13          -> to Gaffer Noakes with Up to High Fold (884 m)
+36:01  off the horse at -2161, 2068, 40 m from a road, 100%, by hollowdown:down_wolf 12 from 16 m
+36:55  L13  person  Tibb Arkle
+37:06  L13          by waystone from Nether Staithe to Third Milestone
+37:15  L13  person  Wat Sparrow
+37:36  L13  place   High Fold
+37:39  L13  person  Hob Marrable
+37:44  L13  person  Gaffer Noakes
+37:57  L13  done    Up to High Fold
+38:06  L13  quest   Shepherd of the Tor
+        offered at level 13, meant for 12
+38:08  L13          -> Dear Hester: A letter, near the Fold (157 m)
+38:30  L13          -> a golden mark: Rosamund Noakes (326 m)
+39:02  L13  person  Rosamund Noakes
+39:13  L13  quest   The Man With the Tape
+        offered at level 13, meant for 8
+39:22  L13  quest   As If You Were Late
+        offered at level 13, meant for 12
+39:24  L13          -> Lamps on the Wrong Bank: Lamps put out (331 m)
+39:29  L13  event   Four Dogs Short
+39:37  L13  place   The Sheepwalks
+40:09  L13  foe     Low Water Netter
+40:09  L13  foe     Low Water Man
+40:11  L13  place   The Barge Graves
+40:17  off the horse at -3392, 2225, 40 m from a road, 100%, by hollowdown:low_water_man 11 from 12 m
+40:30  L13  foe     Jess Low-Water
+40:36  off the horse at -3450, 2259, 40 m from a road, 100%, by hollowdown:low_water_man 11 from 10 m
+41:18  L13  event   The Other End
+41:33  L13  event   The Other End: He has taken it in the other hand. (good)
+41:34  L13          -> Lamps on the Wrong Bank: Low Water men slain (0 m)
+41:49  L13          -> to Lucian Frye with The Man With the Tape (140 m)
+41:58  off the horse at -3642, 2382, 40 m from a road, 100%, by hollowdown:low_water_netter 11 from 15 m
+42:25  L13  person  Lucian Frye
+42:35  L13  done    The Man With the Tape
+42:44  L13  quest   The One Who Said Something
+        offered at level 13, meant for 12
+42:46  L13          -> Dear Hester: A letter, out by the tor (272 m)
+42:52  L13  place   The White Ewe
+43:28  L13          -> Dear Hester: A letter, out by the tor (120 m)
+43:31  L13          -> to Enoch Trow with Lamps on the Wrong Bank (352 m)
+43:43  off the horse at -3668, 2215, 40 m from a road, 100%, by hollowdown:low_water_netter 11 from 14 m
+44:19  L13  gear    Copper Signet of the West Wind (uncommon finger 11)
+45:26  L13  person  Enoch Trow
+45:40  L13  done    Lamps on the Wrong Bank
+45:40  L13  gear    Oxhide Hood of the Kiln (uncommon head 11)
+45:41  L13  gear    Oxhide Hood of the Kiln (uncommon head 11)
+45:52  L13  quest   Forty Hundredweight
+        offered at level 13, meant for 11
+46:02  L13  quest   Low Water
+        offered at level 13, meant for 12
+46:04  L13          -> Forty Hundredweight: Bills of lading (0 m)
+47:15  something in the way at -3354.5, 2180.6 towards -3356.0, 2179.8
+48:05  L13          -> Low Water: Jess Low-Water slain (89 m)
+48:46  L13  gear    Hornet-Sting Ring (rare finger 14)
+48:48  L13  gear    Copper Amulet of Hail (uncommon neck 14)
+48:50  L13          -> to Enoch Trow with Low Water (85 m)
+49:15  L13          -> to Enoch Trow with Low Water (1 m)
+49:24  L14  level   level 14
+49:25  L14  done    Low Water
+49:25  L14  gear    Coalwalker's Recurve (rare mainhand 13)
+49:27  L14  gear    Coalwalker's Recurve (rare mainhand 13)
+49:29  L14          -> Shepherd of the Tor: Grumbald slain (403 m)
+49:47  L14  place   Wether Tor
+49:59  off the horse at -3259, 2549, 40 m from a road, 100%, by hollowdown:tor_ogre 11 from 9 m
+50:15  L14  gear    Coldfingered Drape (rare back 12)
+50:31  L14  foe     Grumbald
+50:58  L14  gear    Brandished Shoulders (rare shoulders 14)
+51:00  L14          -> to Sister Philippa with Forty Hundredweight (654 m)
+54:41  L14  done    Forty Hundredweight
+54:43  L14          -> a golden mark: Ferry Post (21 m)
+54:56  L14  quest   More Names
+        offered at level 14, meant for 13
+54:58  L14          -> a golden mark: Joan Keel (9 m)
+55:10  L14  quest   Still on His Round
+        offered at level 14, meant for 14
+55:19  L14  quest   Further Than the Ferry
+        offered at level 14, meant for 12
+55:21  L14          -> As If You Were Late: The shepherd in the cage (270 m)
+55:57  L14  event   The Men
+56:43  L14  event   The Men: The men have arrived, and would like to know where the men are to sleep. (good)
+56:45  L14          -> The One Who Said Something: The stone by Wethercross (175 m)
+57:08  L14          -> More Names: Names read out (445 m)
+57:15  off the horse at -2305, 1665, 40 m from a road, 100%, by hollowdown:osier_croaker 9 from 11 m
+59:17  L14          -> to Hedley Coram with Further Than the Ferry (392 m)
+60:58  L14  place   Oxcombe
+61:01  L14  person  Jem Yarrow
+61:13  L14  person  Hedley Coram
+61:31  L14  done    Further Than the Ferry
+61:41  L14  quest   Bread on the Step
+        offered at level 14, meant for 13
+61:51  L14  quest   Second Prize
+        offered at level 14, meant for 12
+61:53  L14          -> a golden mark: Harl Beckett (46 m)
+61:58  L14  person  Harl Beckett
+62:11  L14  quest   Somebody at the Door
+        offered at level 14, meant for 13
+62:14  L14          -> Somebody at the Door: Edie Beckett seen home (76 m)
+62:18  L14  person  Church Door
+62:23  L14  person  Edie Beckett
+62:25  L14  event   Somebody at the Door: Stay with Edie Beckett
+63:46  L14  event   Somebody at the Door: They have found Edie Beckett
+63:47  off the horse at -1703, 2002, 40 m from a road, 100%, by hollowdown:ghoul 13 from 0 m
+65:11  L14          -> Bread on the Step: Loaves put out (192 m)
+65:13  off the horse at -1844, 2000, 40 m from a road, 100%, by hollowdown:bell_walker 13 from 6 m
+67:41  L14          -> Bread on the Step: Ghouls driven off (0 m)
+68:15  L14          -> to Harl Beckett with Somebody at the Door (306 m)
+69:49  L14  done    Somebody at the Door
+69:52  L14          -> to Hedley Coram with Bread on the Step (32 m)
+70:09  L14  done    Bread on the Step
+70:11  L14          -> a golden mark: Church Door (22 m)
+70:21  L14  quest   Tomorrow's Bread
+        offered at level 14, meant for 13
+70:23  L14          -> Second Prize: Pens opened (266 m)
+70:38  L14  foe     Prize Cockerel
+70:54  L14  foe     Prize Tup
+70:57  L14  place   The Prize Field
+71:14  L14  foe     Lady Marigold
+71:15  L14  foe     Prize Sow
+71:51  L14          -> Second Prize: Prize animals seen to (0 m)
+72:17  something in the way at -1082.1, 1991.1 towards -1080.8, 1992.6
+72:46  L14          -> As If You Were Late: The den, looked into (227 m)
+73:44  L14          -> As If You Were Late: The wolf wires, past Oxcombe (167 m)
+74:11  L14          -> As If You Were Late: The wolf wires, past Oxcombe (120 m)
+74:20  L14          -> to Hedley Coram with Second Prize (535 m)
+track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3166,1441 -3162,1440 -3152,1440 -3161,1441 -3161,1441 -3168,1440 -3175,1440 -3182,1440 -3188,1441 -3195,1441 -3202,1441 -3208,1442 -3215,1443 -3222,1444 -3228,1445 -3235,1446 -3240,1447 -3251,1451 -3251,1451 -3251,1451 -3251,1451 -3213,1448 -3160,1444 -3108,1444 -3064,1471 -3018,1495 -2968,1513 -2916,1519 -2863,1517 -2814,1499 -2763,1490 -2710,1486 -2658,1480 -2606,1472 -2554,1474 -2515,1486 -2515,1486 -2515,1486 -2515,1486 -2515,1486 -2515,1486 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2511,1483 -2527,1479 -2527,1479 -2527,1479 -2539,1485 -2539,1485 -2539,1485 -2583,1473 -2599,1473 -2599,1473 -2583,1473 -2531,1480 -2498,1504 -2482,1508 -2482,1508 -2479,1511 -2442,1516 -2420,1517 -2443,1543 -2467,1557 -2468,1567 -2424,1540 -2380,1514 -2327,1514 -2283,1488 -2245,1452 -2244,1450 -2244,1422 -2235,1424 -2234,1391 -2234,1358 -2236,1325 -2242,1323 -2242,1301 -2239,1269 -2237,1257 -2237,1257 -2237,1257 -2192,1240 -2144,1217 -2092,1212 -2053,1189 -2053,1189 -2053,1189 -2053,1189 -2053,1189 -2053,1189 -2069,1205 -2119,1215 -2170,1225 -2218,1246 -2236,1253 -2236,1253 -2236,1253 -2236,1253 -2236,1253 -2241,1258 -2237,1271 -2237,1272 -2237,1272 -2237,1272 -2237,1272 -2237,1272 -2256,1278 -2257,1279 -2257,1291 -2258,1304 -2255,1302 -2255,1302 -2255,1302 -2255,1302 -2264,1300 -2277,1303 -2277,1303 -2261,1285 -2240,1259 -2238,1257 -2238,1257 -2238,1257 -2238,1257 -2238,1257 -2207,1236 -2159,1215 -2107,1209 -2084,1191 -2069,1169 -2073,1174 -2072,1178 -2072,1178 -2069,1178 -2068,1180 -2066,1178 -2067,1178 -2071,1183 -2114,1212 -2165,1223 -2213,1244 -2236,1253 -2236,1253 -2236,1253 -2195,1241 -2146,1221 -2094,1222 -2041,1228 -1991,1238 -1963,1264 -1963,1263 -1963,1260 -1951,1275 -1937,1290 -1924,1301 -1905,1320 -1907,1326 -1900,1333 -1900,1333 -1876,1352 -1853,1376 -1830,1399 -1812,1419 -1812,1419 -1843,1427 -1882,1463 -1886,1467 -1899,1477 -1923,1500 -1953,1510 -1980,1528 -2008,1545 -2033,1566 -2056,1589 -2083,1608 -2109,1629 -2134,1650 -2153,1669 -2169,1686 -2188,1703 -2204,1719 -2219,1732 -2214,1734 -2231,1750 -2241,1761 -2245,1773 -2270,1794 -2285,1807 -2310,1829 -2334,1852 -2357,1875 -2364,1891 -2378,1891 -2397,1911 -2411,1925 -2426,1939 -2450,1962 -2475,1984 -2499,2005 -2517,2032 -2525,2045 -2547,2062 -2548,2065 -2548,2065 -2548,2065 -2548,2065 -2548,2065 -2553,2067 -2562,2071 -2562,2071 -2562,2071 -2530,2076 -2528,2077 -2528,2077 -2528,2077 -2529,2077 -2535,2092 -2535,2092 -2535,2092 -2542,2101 -2550,2153 -2549,2206 -2545,2228 -2545,2234 -2545,2267 -2545,2270 -2545,2276 -2545,2272 -2545,2276 -2541,2286 -2539,2285 -2535,2281 -2536,2283 -2529,2267 -2527,2248 -2527,2244 -2534,2213 -2548,2183 -2550,2150 -2550,2117 -2548,2084 -2548,2069 -2548,2069 -2548,2069 -2568,2104 -2604,2140 -2644,2175 -2681,2212 -2718,2249 -2726,2258 -2737,2271 -2743,2280 -2745,2285 -2758,2310 -2762,2317 -2765,2333 -2775,2333 -2790,2332 -2790,2336 -2801,2335 -2806,2339 -2798,2351 -2790,2357 -2794,2370 -2794,2374 -2798,2387 -2798,2388 -2796,2402 -2812,2416 -2812,2421 -2819,2415 -2822,2408 -2825,2412 -2823,2359 -2822,2326 -2831,2282 -2831,2286 -2841,2302 -2854,2309 -2863,2314 -2853,2332 -2836,2343 -2829,2359 -2817,2389 -2809,2420 -2806,2439 -2806,2472 -2814,2478 -2852,2453 -2856,2449 -2856,2449 -2880,2446 -2906,2463 -2909,2477 -2909,2480 -2911,2508 -2911,2513 -2913,2523 -2901,2546 -2882,2573 -2878,2605 -2875,2638 -2873,2671 -2873,2704 -2873,2734 -2873,2728 -2861,2678 -2857,2626 -2854,2611 -2843,2600 -2821,2576 -2824,2571 -2809,2554 -2786,2530 -2779,2521 -2773,2529 -2775,2519 -2752,2496 -2741,2483 -2741,2479 -2728,2454 -2706,2430 -2684,2406 -2663,2380 -2655,2350 -2653,2317 -2652,2284 -2642,2255 -2646,2264 -2638,2255 -2616,2231 -2593,2207 -2570,2184 -2553,2156 -2551,2123 -2538,2094 -2528,2077 -2528,2077 -2528,2077 -2528,2077 -2528,2077 -2528,2077 -2528,2077 -2511,2063 -2463,2047 -2411,2042 -2376,2043 -2354,2042 -2321,2042 -2289,2036 -2264,2015 -2241,1994 -2241,1994 -2213,1994 -2164,1980 -2135,1984 -2129,1980 -2101,1977 -2068,1976 -2060,1985 -2058,1978 -2056,1976 -2049,1964 -2033,1943 -2014,1958 -2002,1958 -1970,1960 -1970,1963 -1961,1948 -1942,1948 -1974,1943 -2025,1941 -2023,1949 -2030,1943 -2027,1946 -2014,1958 -2024,1969 -2028,1977 -2036,1990 -2060,2013 -2065,2019 -2082,2019 -2102,2046 -2112,2065 -2112,2065 -2112,2065 -2112,2065 -2112,2065 -2112,2065 -2112,2065 -2090,2070 -2078,2073 -2082,2071 -2053,2073 -2050,2065 -2054,2054 -2055,2050 -2059,2034 -2039,2029 -2027,2023 -2025,2025 -2017,2030 -2013,2022 -2008,2014 -2010,2016 -2034,2038 -2061,2054 -2093,2060 -2112,2066 -2112,2066 -2112,2066 -2143,2068 -2161,2068 -2184,2066 -2217,2066 -2250,2066 -2283,2065 -2316,2065 -2349,2065 -2370,2065 -2393,2065 -2426,2065 -2459,2065 -2492,2065 -2525,2066 -3253,1449 -3256,1466 -3278,1514 -3290,1565 -3285,1616 -3255,1660 -3230,1706 -3245,1750 -3249,1757 -3249,1757 -3249,1757 -3249,1757 -3261,1757 -3294,1739 -3329,1708 -3367,1671 -3382,1655 -3330,1653 -3277,1655 -3237,1680 -3226,1731 -3194,1765 -3175,1780 -3154,1789 -3154,1789 -3154,1789 -3154,1789 -3160,1790 -3172,1836 -3145,1881 -3126,1930 -3162,1968 -3199,2006 -3237,2043 -3274,2081 -3302,2124 -3339,2161 -3371,2203 -3392,2226 -3392,2227 -3399,2234 -3442,2254 -3453,2251 -3456,2261 -3463,2266 -3468,2267 -3494,2287 -3510,2299 -3501,2304 -3520,2308 -3541,2309 -3550,2322 -3550,2324 -3571,2325 -3571,2325 -3574,2326 -3589,2330 -3614,2355 -3642,2382 -3641,2392 -3656,2415 -3678,2438 -3678,2437 -3697,2462 -3703,2475 -3703,2475 -3703,2475 -3703,2475 -3706,2460 -3733,2417 -3734,2364 -3735,2311 -3735,2259 -3755,2213 -3768,2198 -3762,2191 -3770,2196 -3752,2198 -3704,2215 -3668,2215 -3660,2208 -3633,2207 -3610,2228 -3606,2229 -3586,2232 -3582,2233 -3563,2236 -3562,2244 -3552,2245 -3544,2245 -3552,2251 -3552,2251 -3552,2251 -3521,2252 -3488,2252 -3455,2252 -3422,2252 -3389,2252 -3356,2252 -3323,2250 -3305,2247 -3305,2247 -3305,2247 -3305,2247 -3305,2247 -3305,2247 -3305,2247 -3310,2245 -3324,2240 -3326,2242 -3335,2254 -3336,2247 -3346,2235 -3349,2233 -3349,2233 -3349,2233 -3349,2233 -3349,2220 -3351,2207 -3353,2194 -3355,2183 -3355,2181 -3359,2161 -3360,2154 -3368,2143 -3367,2137 -3385,2128 -3388,2126 -3394,2118 -3400,2118 -3407,2120 -3407,2120 -3407,2147 -3416,2178 -3423,2203 -3423,2208 -3414,2211 -3415,2214 -3415,2218 -3413,2216 -3413,2216 -3385,2223 -3339,2244 -3306,2246 -3306,2246 -3306,2246 -3306,2246 -3306,2246 -3299,2253 -3266,2294 -3265,2346 -3265,2399 -3265,2452 -3265,2505 -3259,2549 -3262,2540 -3261,2538 -3260,2534 -3240,2559 -3218,2583 -3217,2616 -3210,2637 -3210,2638 -3210,2637 -3200,2635 -3197,2635 -3198,2635 -3175,2616 -3155,2597 -3165,2599 -3165,2602 -3162,2605 -3162,2609 -3160,2608 -3153,2597 -3135,2585 -3112,2562 -3088,2540 -3062,2520 -3036,2499 -3012,2476 -2992,2456 -2988,2459 -2971,2438 -2945,2418 -2939,2412 -2919,2401 -2895,2378 -2872,2355 -2865,2349 -2856,2344 -2832,2323 -2806,2302 -2782,2279 -2754,2265 -2724,2255 -2698,2234 -2675,2211 -2651,2187 -2628,2164 -2605,2141 -2584,2116 -2570,2102 -2579,2111 -2593,2125 -2587,2135 -2556,2135 -2548,2105 -2534,2081 -2528,2077 -2528,2077 -2537,2075 -2547,2076 -2547,2076 -2548,2069 -2548,2069 -2548,2069 -2548,2069 -2548,2069 -2546,2054 -2544,2032 -2544,2010 -2542,1982 -2519,1936 -2518,1884 -2514,1831 -2513,1786 -2512,1786 -2512,1786 -2504,1786 -2474,1777 -2467,1774 -2467,1774 -2467,1774 -2467,1774 -2467,1774 -2448,1752 -2411,1714 -2380,1673 -2365,1625 -2350,1625 -2311,1661 -2303,1667 -2282,1675 -2258,1699 -2244,1713 -2233,1725 -2227,1729 -2215,1732 -2193,1750 -2170,1773 -2146,1796 -2118,1809 -2090,1820 -2089,1823 -2074,1836 -2074,1835 -2079,1856 -2075,1851 -2075,1850 -2057,1834 -2048,1831 -2017,1838 -2011,1839 -2003,1821 -2002,1819 -1987,1820 -1983,1823 -1973,1825 -1973,1825 -1948,1825 -1916,1829 -1884,1833 -1880,1834 -1869,1828 -1837,1831 -1804,1833 -1771,1833 -1738,1836 -1705,1841 -1672,1841 -1643,1847 -1629,1877 -1618,1908 -1605,1938 -1592,1968 -1581,1999 -1570,2031 -1562,2063 -1555,2086 -1555,2097 -1561,2099 -1561,2099 -1561,2099 -1561,2099 -1561,2099 -1561,2099 -1561,2099 -1529,2068 -1529,2068 -1529,2068 -1537,2073 -1530,2114 -1489,2135 -1493,2132 -1511,2122 -1526,2116 -1540,2105 -1550,2088 -1556,2072 -1563,2053 -1568,2037 -1572,2019 -1586,2013 -1604,2013 -1624,2013 -1641,2013 -1657,2009 -1673,2004 -1693,2003 -1694,2001 -1710,2001 -1729,2001 -1747,2001 -1752,2001 -1743,2005 -1743,2005 -1747,2002 -1771,2001 -1791,2001 -1793,2001 -1788,2012 -1796,2000 -1801,1992 -1801,1992 -1832,2001 -1847,2004 -1844,2000 -1845,2011 -1830,1997 -1807,1973 -1784,1950 -1761,1927 -1742,1899 -1719,1876 -1696,1853 -1673,1829 -1653,1804 -1656,1771 -1667,1741 -1680,1710 -1686,1680 -1675,1665 -1675,1666 -1676,1655 -1683,1651 -1672,1609 -1660,1589 -1654,1583 -1653,1585 -1651,1574 -1619,1603 -1585,1619 -1589,1636 -1598,1635 -1589,1637 -1582,1639 -1600,1645 -1602,1645 -1585,1660 -1577,1675 -1567,1668 -1555,1661 -1555,1661 -1580,1682 -1602,1704 -1614,1722 -1620,1730 -1618,1730 -1643,1752 -1655,1779 -1645,1811 -1633,1841 -1622,1872 -1611,1903 -1598,1934 -1586,1964 -1574,1995 -1568,2027 -1561,2060 -1538,2072 -1529,2068 -1529,2068 -1543,2079 -1560,2099 -1560,2099 -1560,2099 -1543,2111 -1543,2111 -1543,2111 -1500,2125 -1452,2147 -1401,2154 -1350,2143 -1297,2143 -1245,2140 -1202,2120 -1163,2088 -1132,2058 -1127,2048 -1095,2006 -1095,1991 -1088,1980 -1075,1975 -1062,1989 -1070,1986 -1062,1990 -1065,1991 -1062,1986 -1062,1986 -1083,1990 -1083,1990 -1084,2005 -1084,2009 -1084,2009 -1084,2009 -1084,2009 -1084,2010 -1071,2025 -1048,2049 -1041,2080 -1040,2107 -1036,2132 -1036,2165 -1036,2198 -1035,2230 -1023,2241 -1031,2245 -1035,2247 -1035,2247 -1006,2270 -967,2306 -928,2341 -901,2364 -901,2364 -897,2373 -900,2366 -932,2364 -965,2364 -998,2364 -1031,2364 -1064,2364 -1097,2361 -1130,2358
+
+ranger: level 14 after 75 min, 0 deaths, 127 kills, 19 quests, 26860 coins, 33 rides, off again for a fight 19 times; xp discovery 7545, kill 16497, objective 3450, quest 24055
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:44  13 at 22:49  14 at 49:24
+more than 3 min without news: 50:58-54:41 after Brandished Shoulders (rare shoulders 14); 56:43-60:58 after The Men: The men have arrived, and would like to know where the men are to sleep. (good); 63:46-69:49 after Somebody at the Door: They have found Edie Beckett; 71:15-75:00 after Prize Sow
+time: walk 59%, fight 18%, read 12%, rest 2%, work 4%, idle 4%, dead 0%; words 9% of it all, the rest of the reading is buttons and lessons (offers 5.4%, rewards 3.2%, buttons 2.3%, clothes 0.6%, lessons 0.2%, scenes 0.2%, shops 0.1%); walking with nobody and nothing near 291 s
+min  walk fight read rest work  alone  where | new
+  0    19   22    2    0   18     0  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges; gear Copper Ember Core of the Kiln (uncommon trinket 9)
+  1    11    0   12    0   35     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12; done Nineteen Kitchens; gear Marksman's Drape (rare back 11); gear Marksman's Drape (rare back 11)
+  2    55    0    3    0    0     0  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen; person Perkin
+  3    33    0   27    0    0     0  The Long Hedges, Wethercross | person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; event At Large; person Tam Fletcher; person Dorrie Whitlock; person Market Board; person Maud Tansley; person Lettie Tansley; done The Fourth One Was Stolen; quest Write Down What Floats; quest Up to High Fold
+  4    60    0    0    0    0     0  Wethercross | 
+  5    33    0   21    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); skill Mark the Prey 1; skill Poison Arrow 3; quest Four Dozen Candles
+  6    36    0   20    0    0    17  Wethercross | quest Once a Month, on Foot; person Abel Crouch; quest Digging the Wrong Way
+  7    50    5    0    0    3    13  Wethercross, Gallows Rise | foe Down Wolf; foe Tor Ram; foe Downs Ghoul; foe Osier Bogling; place Gallows Rise
+  8    33    5   10    0    1     0  Gallows Rise | person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden
+  9    19    0   22    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good); done Digging the Wrong Way; gear Oxhide Strap of the Kiln (uncommon waist 11); gear Oxhide Strap of the Kiln (uncommon waist 11); quest The Same Salt
+ 10    11   27    0   16    4     0  Gallows Rise | 
+ 11    14    6   20   17    2     6  Gallows Rise | done The Same Salt; gear Oxhide Hood of Hail (uncommon head 11); gear Oxhide Hood of Hail (uncommon head 11)
+ 12    25   30    3    0    0     0  Gallows Rise | quest Who Wastes Nothing
+ 13    39    2   15    0    1     0  Gallows Rise | gear Copper Ember Core of the Whetstone (uncommon trinket 14); gear Stonebreaker's Spaulders (rare shoulders 14); done Who Wastes Nothing; gear Redhanded Leggings (rare legs 13); gear Redhanded Leggings (rare legs 13)
+ 14    34   24    0    0    2     3  Gallows Rise | 
+ 15    47    6    0    0    1    16  The Home Farms | place The Home Farms; foe Unclaimed Dead; foe Bell Walker
+ 16    55    5    0    0    1     0  The Millrace | foe Osier Croaker; place The Millrace
+ 17    55    5    0    0    1     0  The Millrace | 
+ 18    31    0   27    0    0    17  The Millrace, Nether Staithe | place Nether Staithe; person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl
+ 19    13    0   41    0    0     0  Nether Staithe | person Goody Marsh; quest Dear Hester; person Sister Philippa; done Four Dozen Candles; quest Paid in Full; person Piers Lannock; quest Lamps on the Wrong Bank
+ 20    24   27    0    0    4     9  Nether Staithe, The Osiers | place The Osiers; event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for the Living: Wave 2 of 3; foe Drowned Pilgrim; event Rung Once for the Living: Wave 3 of 3
+ 21    35    8   12    0    2    16  The Osiers, Nether Staithe | gear Oxhide Gloves of the Quarry (uncommon hands 10); done Rung Once for the Living
+ 22    38   20    0    0    2     9  Nether Staithe, Pennyfield | event Move Along a Little; foe Penny Shade; place Pennyfield; event Move Along a Little: It has moved up one, to make room for the next. (good); level level 13
+ 23    24   33    0    0    3     0  Pennyfield | 
+ 24    38   20    0    0    2     5  Pennyfield | 
+ 25    48   11    0    0    1     2  Pennyfield | foe Ash Hound; foe Ash Levy; foe Host Crossbow; foe The Almoner
+ 26    42   15    0    0    1     1  Pennyfield | foe Tor Ogre
+ 27    38   18    0    0    2     0  Pennyfield | foe Handprint Pike; foe Fire-Pot Boy; foe Camp Sergeant
+ 28    50    9    0    0    1     0  Pennyfield, The Osiers | 
+ 29    36    6   18    0    1    15  The Osiers, Nether Staithe | gear Oxhide Armguards of the Kiln (uncommon wrists 10); done Paid in Full; gear Oxhide Strap of the Quarry (uncommon waist 12); gear Oxhide Strap of the Quarry (uncommon waist 12)
+ 30    44    0   14    0    0     6  Nether Staithe | quest Where the River Was; quest Ask the Corn Lady
+ 31    32   13    0    0    9     0  The Old Bed | place The Old Bed
+ 32    31   15    0    0   12     0  The Old Bed | 
+ 33    24   12   22    0    1     0  The Old Bed | person Nan Withy; done Where the River Was; quest Read Them Their Names
+ 34    24   21   10    0    4     1  The Old Bed | quest If You Don't Mean It
+ 35    29   15   10    0    3     8  The Old Bed | done Read Them Their Names
+ 36    55    5    0    0    0     2  Nether Staithe | person Tibb Arkle
+ 37    43    0   14    0    0     4  Nether Staithe, Third Milestone, High Fold | person Wat Sparrow; place High Fold; person Hob Marrable; person Gaffer Noakes; done Up to High Fold
+ 38    48    0    7    0    0    17  High Fold | quest Shepherd of the Tor
+ 39    39    0   19    0    0    11  High Fold, The Sheepwalks | person Rosamund Noakes; quest The Man With the Tape; quest As If You Were Late; event Four Dogs Short; place The Sheepwalks
+ 40    37   17    0    0    6     0  The Sheepwalks, The Barge Graves | foe Low Water Netter; foe Low Water Man; place The Barge Graves; foe Jess Low-Water
+ 41    29   17    0    0   10     0  The Barge Graves | event The Other End; event The Other End: He has taken it in the other hand. (good)
+ 42    33    6   18    0    1     1  The Barge Graves, The White Ewe | person Lucian Frye; done The Man With the Tape; quest The One Who Said Something; place The White Ewe
+ 43    41   12    0    0    2     0  The White Ewe, The Barge Graves | 
+ 44    20   25    2   11    2     0  The Barge Graves | gear Copper Signet of the West Wind (uncommon finger 11)
+ 45    28    0   32    0    0     0  The Barge Graves, The Sheepwalks | person Enoch Trow; done Lamps on the Wrong Bank; gear Oxhide Hood of the Kiln (uncommon head 11); gear Oxhide Hood of the Kiln (uncommon head 11); quest Forty Hundredweight
+ 46    14   27    2   11    2     1  The Sheepwalks, The Barge Graves | quest Low Water
+ 47    28   29    0    0    3    14  The Barge Graves | 
+ 48    23   29    3    0    1     4  The Barge Graves | gear Hornet-Sting Ring (rare finger 14); gear Copper Amulet of Hail (uncommon neck 14)
+ 49    33    1   22    0    0     1  The Barge Graves, The Sheepwalks, Wether Tor | level level 14; done Low Water; gear Coalwalker's Recurve (rare mainhand 13); gear Coalwalker's Recurve (rare mainhand 13); place Wether Tor
+ 50    18   36    3    0    1     0  Wether Tor | gear Coldfingered Drape (rare back 12); foe Grumbald; gear Brandished Shoulders (rare shoulders 14)
+ 51    32   26    0    0    1     2  Wether Tor, Pennyfield | 
+ 52    44   15    0    0    2     0  Pennyfield | 
+ 53    60    0    0    0    0    16  Pennyfield, Nether Staithe | 
+ 54    35    0   21    0    0    21  Nether Staithe | done Forty Hundredweight; quest More Names
+ 55    38    0   20    0    0    18  Nether Staithe, The Millrace | quest Still on His Round; quest Further Than the Ferry; event The Men
+ 56    23    5    0    0    8     0  The Millrace | event The Men: The men have arrived, and would like to know where the men are to sleep. (good)
+ 57    50    6    0    0    2     0  The Millrace | 
+ 58    33   23    0    0    4     0  The Millrace, The Old Bed | 
+ 59    26   20    0    9    3     0  The Old Bed | 
+ 60    60    0    0    0    0     4  The Old Bed, The Home Farms, Oxcombe | place Oxcombe
+ 61    28    0   30    0    0     5  Oxcombe | person Jem Yarrow; person Hedley Coram; done Further Than the Ferry; quest Bread on the Step; quest Second Prize; person Harl Beckett
+ 62    44    0   13    0    0     2  Oxcombe | quest Somebody at the Door; person Church Door; person Edie Beckett; event Somebody at the Door: Stay with Edie Beckett
+ 63    55    5    0    0    1     0  Oxcombe, The Old Bed | event Somebody at the Door: They have found Edie Beckett
+ 64    21   30    0    8    1     0  The Old Bed | 
+ 65    50    8    0    0    1     0  The Old Bed, The Home Farms | 
+ 66    46    7    0    0    6     0  The Home Farms | 
+ 67    34   16    0    0    8     0  The Home Farms | 
+ 68    42   14    0    0    2     6  The Home Farms | 
+ 69    49    0   10    0    0     8  The Home Farms, Oxcombe | done Somebody at the Door
+ 70    39    0   17    0    0     7  Oxcombe, The Prize Field | done Bread on the Step; quest Tomorrow's Bread; foe Prize Cockerel; foe Prize Tup; place The Prize Field
+ 71    30   14    0    0   13     0  The Prize Field | foe Lady Marigold; foe Prize Sow
+ 72    21   24    0   12    1     0  The Prize Field | 
+ 73    43   10    0    0    4     0  The Prize Field | 
+ 74    44    8    0    0    2     1   | 
