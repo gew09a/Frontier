@@ -1,0 +1,9 @@
+wallback {"calls":56,"triangles":115138,"programs":21,"geometries":42,"createMs":1432,"updateMs":0.032}
+wall2 {"calls":50,"triangles":101871,"createMs":1432,"updateMs":0.015}
+wall3 {"calls":34,"triangles":36109,"createMs":1432,"updateMs":0.017}
+corner {"calls":30,"triangles":73544,"createMs":1432,"updateMs":0.018}
+low {"calls":49,"triangles":89326,"createMs":1432,"updateMs":0.008}
+up {"calls":69,"triangles":165836,"createMs":1432,"updateMs":0.007}
+down {"calls":38,"triangles":55920,"createMs":1432,"updateMs":0.005}
+wheel {"calls":42,"triangles":74538,"createMs":1432,"updateMs":0.003}
+exit 0

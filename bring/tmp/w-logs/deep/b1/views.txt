@@ -1,0 +1,8 @@
+wallback mode=hall&orbit=1&x=0&z=1.2&yaw=180
+wall2 mode=hall&orbit=1&at=walk&x=18.7&z=47&yaw=90
+wall3 mode=hall&orbit=1&x=20.5&z=56&yaw=0
+corner mode=hall&orbit=1&at=ossuary&yaw=0
+low mode=hall&orbit=1&at=cryptstair&yaw=90
+up mode=hall&orbit=1&at=nave2&pitch=-0.3
+down mode=hall&orbit=1&at=nave2&pitch=1.1
+wheel mode=hall&orbit=1&at=walk&back=2
