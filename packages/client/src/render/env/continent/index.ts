@@ -146,7 +146,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     standsWithin(x, z, r) { let n = 0; for (const t of models.items) if ((t.sort === 'built' || t.sort === 'large') && t.mesh !== null && Math.hypot(t.x - x, t.z - z) < r) n++; return n; },
     setDetail(l) {
       if (l === level) return;
-      level = l; was = fine; way = 0; held = 0; air.shadows(l > 1);
+      level = l; was = fine; way = 0; held = 0; air.shadows(l > 1); cover.span(l > 2 ? 1.7 : 1);
       // Nobody has seen anything yet, or a cover hides it.
       if (last.x === 1e9 || coming) finely(GLIDE_S);
       last.set(1e9, 0, 0);

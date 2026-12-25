@@ -318,8 +318,8 @@ export function createValeFoliage(cover: ValeCover): ValeFoliage {
     survey(x, z) {
       most.fill(0);
       // As far as the furthest tuft stands, or a whole field of wheat would come up in front of somebody at once.
-      for (let i = 0; i < 17; i++) {
-        const a = i * 0.785 + (i > 7 ? 0.39 : 0), d = i === 16 ? 0 : i > 7 ? 19 : 37;
+      for (let i = 0; i < 25; i++) {
+        const a = i * 0.785 + (i > 7 && i < 16 ? 0.39 : 0), d = i === 24 ? 0 : i > 15 ? 25 : i > 7 ? 50 : 75;
         cover.shares(x + Math.sin(a) * d, z + Math.cos(a) * d, here);
         for (let k = 0; k < SHARES; k++) if (here[k]! > most[k]!) most[k] = here[k]!;
       }
