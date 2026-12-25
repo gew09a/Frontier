@@ -1,17 +1,149 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 35344ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17808ms
-     ✓ ranger at 0 ms round trip 14297ms
-     ✓ mage at 120 ms round trip 19402ms
-     ✓ ranger at 120 ms round trip 15110ms
-     ✓ mage at 200 ms round trip 20443ms
-     ✓ ranger at 200 ms round trip 15489ms
+ ❯ packages/server/test/finds.test.ts (93 tests | 1 failed) 156793ms
+   ✓ what is written on finds (7)
+     ✓ reads as it should, and names only what there is 31ms
+     ✓ every set has a place for each of its parts, once 3ms
+     ✓ ids are one of a kind, and every map leads to a hole of its own 2ms
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 685ms
+     ✓ every basket hangs on a line with another at its end 2ms
+     ✓ whoever is told to look for a pole finds something tall 207ms
+     ✓ there is a piece of gear for every class wherever one is promised 52ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1981ms
+     ✓ give at least nine tenths of the country a reason within 100 m 120ms
+     ✓ neither hang in the air nor sink into the hill 5ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1621ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 457ms
+     ✓ give at least nine tenths of the country a reason within 100 m 115ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 670ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 968ms
+     ✓ give at least nine tenths of the country a reason within 100 m 112ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1066ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 760ms
+     ✓ give at least nine tenths of the country a reason within 100 m 112ms
+     ✓ neither hang in the air nor sink into the hill 3ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 627ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2104ms
+     ✓ give at least nine tenths of the country a reason within 100 m 72ms
+     ✓ neither hang in the air nor sink into the hill 3ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1384ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2037ms
+     ✓ give at least nine tenths of the country a reason within 100 m 126ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1492ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2319ms
+     ✓ give at least nine tenths of the country a reason within 100 m 89ms
+     ✓ neither hang in the air nor sink into the hill 3ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 885ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1784ms
+     ✓ give at least nine tenths of the country a reason within 100 m 167ms
+     ✓ neither hang in the air nor sink into the hill 3ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 3943ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1371ms
+     ✓ give at least nine tenths of the country a reason within 100 m 132ms
+     ✓ neither hang in the air nor sink into the hill 3ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 791ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1858ms
+     ✓ give at least nine tenths of the country a reason within 100 m 52ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 703ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 786ms
+     ✓ give at least nine tenths of the country a reason within 100 m 34ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 582ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 540ms
+     ✓ give at least nine tenths of the country a reason within 100 m 137ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 402ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1454ms
+     ✓ give at least nine tenths of the country a reason within 100 m 186ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 639ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1405ms
+     ✓ give at least nine tenths of the country a reason within 100 m 25ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 406ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 533ms
+     ✓ give at least nine tenths of the country a reason within 100 m 39ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 285ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1148ms
+     ✓ give at least nine tenths of the country a reason within 100 m 148ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 523ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 949ms
+     ✓ know the pieces as walls 5ms
+   ❯ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3643ms
+     ✓ finds and settles everything there is in hollowdown 10593ms
+     ✓ finds and settles everything there is in sallowfen 4366ms
+     ✓ finds and settles everything there is in elderwood 6477ms
+     ✓ finds and settles everything there is in skerrow 4801ms
+     ✓ finds and settles everything there is in dawnreach 9525ms
+     ✓ finds and settles everything there is in highmarch 8020ms
+     ✓ finds and settles everything there is in amberveldt 9459ms
+     × finds and settles everything there is in jadewater 13674ms
+     ✓ finds and settles everything there is in sunscar 6886ms
+     ✓ finds and settles everything there is in frostmere 6977ms
+     ✓ finds and settles everything there is in gloamwood 5380ms
+     ✓ finds and settles everything there is in palewaste 4688ms
+     ✓ finds and settles everything there is in cinderlands 6856ms
+     ✓ finds and settles everything there is in stormcrown 4215ms
+     ✓ finds and settles everything there is in wyrmspine 3004ms
+     ✓ finds and settles everything there is in riven 4503ms
+     ✓ is told by whoever knew the name on a stone, once 1018ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1346ms
+   ✓ saving (1)
+     ✓ drops what makes no sense and keeps the rest 0ms
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  19:38:17
-   Duration  37.82s (tests 94%, transform 5%, import 1%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/finds.test.ts > somebody who goes to see > finds and settles everything there is in jadewater
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "find:jadewater:beast_2: nobody is at home",
++ ]
+
+ ❯ packages/server/test/finds.test.ts:157:19
+    155|       if (g.zone.faults.length) { wrong.push(`${f.id}: ${String(g.zone…
+    156|     }
+    157|     expect(wrong).toEqual([]);
+       |                   ^
+    158|     for (const s of Object.values(FIND_SETS)) if (s.region === region)…
+    159|   }, 600_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 92 passed (93)
+   Start at  19:36:24
+   Duration  161.44s (tests 97%, transform 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > somebody who goes to see > finds and settles everything there is in jadewater,line=157,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:jadewater:beast_2: nobody is at home",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:157:19%0A%0A
