@@ -1,0 +1,310 @@
+0:00  L42  level   level 42
+0:00  L42  place   Highanvil
+0:00  L42  person  Dorit Hale
+0:00  L42  person  Nan Tiller
+0:00  L42  person  Iron Plate
+0:01  L42          -> a golden mark: Dorit Hale (3 m)
+0:13  L42  quest   Ground First
+        offered at level 42, meant for 42
+0:15  L42          -> Ground First: Earth spikes knocked in (1432 m)
+0:16  L42  person  Gilbert Rowe
+0:46  L42  foe     Cloud Moth
+0:49  L42  foe     Unmilked Cloud
+0:49  L42  place   Widow Tarn
+0:55  L42  foe     Gale Harpy
+1:23  L42  foe     Aunt Hail
+1:26  L42  foe     Snow Yearling
+1:51  L42  foe     Summit Ram
+1:53  L42  foe     Fold Wall, Got Up
+2:09  L42  foe     Stray Squall
+2:14  L42  foe     Scree Walker
+2:58  L42  place   The Folds
+3:00  L42  place   The Stone Choir
+3:58  L42  foe     Choir Stone
+4:26  L42  foe     Hail Ewe
+4:41  L42  foe     Summit Wolf
+4:51  L42  foe     Storm Crow
+5:01  stuck at 1060, -784
+5:26  L42  place   The Iron Gate
+6:25  L42  foe     Spark, Second Form
+   5:48 81% life 64% to spend, at 1074,-608: stormcrown:stray_squall43 5 m 53%
+   5:50 72% life 63% to spend, at 1074,-608: stormcrown:stray_squall43 2 m 27%
+   5:52 56% life 54% to spend, at 1074,-608: stormcrown:stray_squall43 2 m 1%
+   5:54 56% life 36% to spend, at 1075,-601: nobody
+   5:56 56% life 44% to spend, at 1077,-588: nobody
+   5:58 60% life 57% to spend, at 1084,-577: nobody
+   6:00 72% life 80% to spend, at 1092,-567: nobody
+   6:02 84% life 100% to spend, at 1097,-555: nobody
+   6:04 96% life 100% to spend, at 1101,-542: nobody
+   6:06 100% life 100% to spend, at 1101,-529: nobody
+   6:08 100% life 100% to spend, at 1102,-516: nobody
+   6:10 100% life 88% to spend, at 1102,-508: stormcrown:storm_crow42 12 m 79%, stormcrown:storm_crow42 18 m 100%
+   6:12 100% life 86% to spend, at 1103,-497: stormcrown:storm_crow42 7 m 100%, stormcrown:storm_crow42 9 m 69%
+   6:14 85% life 85% to spend, at 1103,-497: stormcrown:storm_crow42 2 m 100%, stormcrown:storm_crow42 3 m 55%
+   6:16 46% life 76% to spend, at 1103,-497: stormcrown:storm_crow42 2 m 100%, stormcrown:storm_crow42 2 m 29%
+   6:18 51% life 67% to spend, at 1103,-497: stormcrown:storm_crow42 2 m 100%, stormcrown:storm_crow42 2 m 3%
+   6:20 67% life 49% to spend, at 1103,-497: stormcrown:storm_crow42 2 m 100%
+   6:22 51% life 40% to spend, at 1103,-497: stormcrown:storm_crow42 2 m 65%
+   6:24 36% life 31% to spend, at 1103,-497: stormcrown:storm_crow42 2 m 43%
+   6:26 27% life 18% to spend, at 1097,-496: stormcrown:storm_crow42 7 m 11%
+   6:28 25% life 28% to spend, at 1091,-492: stormcrown:storm_crow42 7 m 9%
+   6:30 21% life 10% to spend, at 1094,-494: stormcrown:spark42 13 m 100%, stormcrown:stray_squall42 15 m 100%, stormcrown:spark42 17 m 100%
+        began at 21%, 2 s, most at once 3, potions 8: Spark, Second Form 42 after 0 s 65%, Stray Squall 42 after 0 s 100%, Spark, Second Form 42 after 0 s 100%
+6:31  fell at 1094, -494, beside stormcrown:stray_squall 42, stormcrown:spark 42, stormcrown:spark 42
+6:31  L42  event   died
+6:37  L42  place   The Hanging Floors
+6:41  L42          -> Ground First: Earth spikes knocked in (73 m)
+6:47  L42  foe     Mutter
+   6:52 100% life 100% to spend, at 1005,-344: nobody
+   6:54 100% life 100% to spend, at 1003,-357: nobody
+   6:56 100% life 100% to spend, at 1003,-358: nobody
+   6:58 100% life 100% to spend, at 1004,-365: nobody
+   7:00 100% life 84% to spend, at 1003,-370: stormcrown:hail_ewe44 13 m 83%
+   7:02 90% life 68% to spend, at 1003,-370: stormcrown:hail_ewe44 2 m 83%
+   7:04 90% life 57% to spend, at 1006,-363: stormcrown:hail_ewe44 8 m 53%
+   7:06 90% life 56% to spend, at 1006,-363: stormcrown:hail_ewe44 5 m 41%
+   7:08 62% life 47% to spend, at 1006,-363: stormcrown:hail_ewe44 2 m 20%
+   7:10 62% life 29% to spend, at 1004,-367: nobody
+   7:12 62% life 37% to spend, at 1002,-376: nobody
+   7:14 66% life 49% to spend, at 1002,-376: nobody
+   7:16 78% life 72% to spend, at 1012,-376: nobody
+   7:18 90% life 96% to spend, at 1020,-383: nobody
+   7:20 90% life 88% to spend, at 1021,-380: stormcrown:storm_crow42 3 m 77%, stormcrown:storm_crow42 15 m 100%
+   7:22 82% life 77% to spend, at 1021,-376: stormcrown:storm_crow42 2 m 100%, stormcrown:storm_crow42 3 m 70%
+   7:24 54% life 77% to spend, at 1021,-376: stormcrown:storm_crow42 2 m 100%, stormcrown:storm_crow42 2 m 44%
+   7:26 61% life 67% to spend, at 1021,-376: stormcrown:storm_crow42 2 m 100%, stormcrown:storm_crow42 2 m 18%
+   7:28 36% life 42% to spend, at 1021,-376: stormcrown:storm_crow42 2 m 100%
+   7:30 25% life 41% to spend, at 1021,-376: stormcrown:storm_crow42 2 m 87%
+   7:32 8% life 32% to spend, at 1021,-376: stormcrown:storm_crow42 2 m 53%
+   7:34 1% life 22% to spend, at 1021,-376: stormcrown:storm_crow42 2 m 27%
+        began at 90%, 16 s, most at once 2, potions 8: Storm Crow 42 after 0 s dead, Storm Crow 42 after 0 s 27%
+7:34  fell at 1021, -376, beside stormcrown:storm_crow 42
+7:34  L42  event   died
+7:43  L42          the arrow: Mrs Peverell (384 m) has Nineteenth and Twentieth
+8:37  L42  foe     Typical
+   8:28 78% life 100% to spend, at 962,-279: nobody
+   8:30 90% life 100% to spend, at 956,-279: nobody
+   8:32 100% life 100% to spend, at 943,-279: nobody
+   8:34 100% life 100% to spend, at 930,-279: nobody
+   8:36 100% life 100% to spend, at 917,-279: nobody
+   8:38 100% life 100% to spend, at 904,-280: nobody
+   8:40 100% life 100% to spend, at 891,-282: nobody
+   8:42 100% life 100% to spend, at 877,-282: nobody
+   8:44 100% life 100% to spend, at 864,-281: nobody
+   8:46 100% life 100% to spend, at 851,-279: nobody
+   8:48 100% life 90% to spend, at 847,-277: stormcrown:unmilked43 10 m 85%, stormcrown:unmilked43 11 m 100%
+   8:50 100% life 88% to spend, at 849,-270: stormcrown:unmilked43 5 m 80%, stormcrown:unmilked43 5 m 96%
+   8:52 100% life 95% to spend, at 855,-268: stormcrown:unmilked43 7 m 80%, stormcrown:unmilked43 7 m 96%
+   8:54 100% life 88% to spend, at 857,-265: stormcrown:unmilked43 7 m 96%, stormcrown:unmilked43 9 m 63%
+   8:56 74% life 87% to spend, at 857,-265: stormcrown:unmilked43 3 m 96%, stormcrown:unmilked43 3 m 46%
+   8:58 74% life 61% to spend, at 857,-265: stormcrown:unmilked43 3 m 24%, stormcrown:unmilked43 3 m 96%
+   9:00 48% life 60% to spend, at 857,-265: stormcrown:unmilked43 3 m 6%, stormcrown:unmilked43 3 m 96%
+   9:02 59% life 51% to spend, at 857,-265: stormcrown:unmilked43 3 m 88%
+   9:04 59% life 50% to spend, at 857,-261: stormcrown:unmilked43 3 m 79%
+   9:06 46% life 23% to spend, at 857,-261: stormcrown:unmilked43 3 m 53%, stormcrown:mutter44 7 m 95%
+   9:08 46% life 32% to spend, at 857,-257: stormcrown:unmilked43 6 m 51%, stormcrown:mutter44 10 m 95%
+   9:10 15% life 23% to spend, at 857,-257: stormcrown:unmilked43 3 m 27%, stormcrown:mutter44 10 m 95%
+        began at 100%, 25 s, most at once 2, potions 6: Unmilked Cloud 43 after 0 s dead, Unmilked Cloud 43 after 1 s 19%, Mutter 44 after 18 s 95%
+9:11  fell at 857, -257, beside stormcrown:unmilked 43, stormcrown:mutter 44
+9:11  L42  event   died
+9:28  L42          the arrow: Perrock (394 m) has No Complaints
+10:12  L42  foe     Number One
+10:23  L42  place   Thunder Steps
+10:40  L42  person  Mrs Peverell
+10:40  L42  person  Suggestions
+10:41  L42  person  Perrock
+10:41  L42  person  Osgood Tilley
+10:53  L42  quest   No Complaints
+        offered at level 42, meant for 43
+10:55  L42          -> a golden mark: Osgood Tilley (6 m)
+10:55  L42  person  Clement Voss
+11:06  L42  quest   Exhibit Seventeen
+        offered at level 42, meant for 42
+11:08  L42          -> a golden mark: Mrs Peverell (16 m)
+11:22  L42  quest   Nineteenth and Twentieth
+        offered at level 42, meant for 42
+11:25  L42          -> a golden mark: Tobias Ling (147 m)
+11:33  L42  person  Winifred Stamp
+11:36  L42  person  Tobias Ling
+11:47  L42  quest   It Was Crying
+        offered at level 42, meant for 43
+11:49  L42          -> Nineteenth and Twentieth: Handfuls of moth down (84 m)
+12:02  L42  place   The Fallen Observatory
+13:29  something in the way at 406.1, -179.5 towards 407.1, -181.1
+13:55  L42          -> a golden mark: Professor Emeric Lodd (24 m)
+13:57  L42  person  Professor Emeric Lodd
+14:09  L42  quest   Smuts on the Glass
+        offered at level 42, meant for 42
+14:11  L42          -> Smuts on the Glass: Lenses cleaned (60 m)
+15:05  L42  foe     Varrick Raider
+15:09  L42  foe     Turf Bear
+15:27  L42          -> to Professor Emeric Lodd with Smuts on the Glass (136 m)
+16:07  L42  done    Smuts on the Glass
+16:16  L42  quest   Regarding Your Ash
+        offered at level 42, meant for 43
+16:18  L42          -> to Mrs Peverell with Nineteenth and Twentieth (147 m)
+17:05  L42  done    Nineteenth and Twentieth
+17:08  L42          -> Ground First: Earth spikes knocked in (397 m)
+20:45  L42          -> It Was Crying: Calves cut loose (526 m)
+21:12  L42  place   The Rod Line
+21:15  L42  foe     Twice-Fired
+21:15  L42  foe     Stoker
+21:18  L42  foe     Host Crossbow
+21:18  L42  foe     Ash Hound
+21:19  L42  foe     Slag-Walker
+21:20  L42  foe     Hand of the Kiln
+   21:36 58% life 31% to spend, at 1009,-146: host:veteran47 2 m 78%
+   21:38 45% life 30% to spend, at 1009,-146: host:veteran47 2 m 48%
+   21:40 38% life 21% to spend, at 1009,-146: host:veteran47 2 m 25%
+   21:42 38% life 10% to spend, at 1003,-142: host:veteran47 9 m 6%
+   21:44 38% life 9% to spend, at 1006,-145: nobody
+   21:46 38% life 17% to spend, at 1010,-148: nobody
+   21:48 38% life 24% to spend, at 1010,-148: nobody
+   21:50 50% life 47% to spend, at 1010,-148: nobody
+   21:52 62% life 71% to spend, at 1010,-148: nobody
+   21:54 74% life 94% to spend, at 1010,-148: nobody
+   21:56 86% life 100% to spend, at 1009,-147: nobody
+   21:58 91% life 88% to spend, at 1012,-141: host:veteran47 17 m 100%, host:crossbow47 18 m 78%
+   22:00 73% life 72% to spend, at 1012,-141: host:veteran47 2 m 100%, host:crossbow47 18 m 78%
+   22:02 66% life 63% to spend, at 1012,-141: host:veteran47 2 m 100%, host:crossbow47 18 m 35%
+   22:04 38% life 62% to spend, at 1013,-138: host:veteran47 2 m 100%, host:crossbow47 17 m 21%
+   22:06 56% life 51% to spend, at 1013,-138: host:veteran47 2 m 93%
+   22:08 49% life 42% to spend, at 1013,-138: host:veteran47 2 m 65%
+   22:10 42% life 33% to spend, at 1013,-138: host:veteran47 2 m 34%
+   22:12 35% life 23% to spend, at 1015,-139: host:veteran47 2 m 1%
+   22:14 35% life 33% to spend, at 1027,-138: host:veteran47 10 m 100%, host:veteran47 12 m 100%
+   22:16 9% life 40% to spend, at 1023,-137: host:veteran47 3 m 100%, host:veteran47 6 m 100%
+   22:18 2% life 48% to spend, at 1017,-138: host:veteran47 3 m 100%, host:veteran47 9 m 100%
+        began at 2%, 1 s, most at once 2, potions 1: Twice-Fired 47 after 0 s 81%, Twice-Fired 47 after 0 s 100%
+22:19  fell at 1017, -135, beside stormcrown:snow_yearling 43, host:veteran 47, host:veteran 47
+22:19  L42  event   died
+22:28  L42          -> It Was Crying: Calves cut loose (424 m)
+23:37  L42  foe     Rain Thief
+23:40  L42  foe     Well Singer
+23:44  L42  foe     Cloud Netter
+23:44  L42  place   The Dry Camp
+   23:18 86% life 96% to spend, at 1033,-55: nobody
+   23:20 98% life 100% to spend, at 1031,-50: nobody
+   23:22 100% life 100% to spend, at 1029,-37: nobody
+   23:24 100% life 100% to spend, at 1032,-25: nobody
+   23:26 100% life 100% to spend, at 1035,-14: nobody
+   23:28 100% life 100% to spend, at 1035,-11: nobody
+   23:30 100% life 100% to spend, at 1028,-8: nobody
+   23:32 100% life 100% to spend, at 1029,-1: nobody
+   23:34 100% life 100% to spend, at 1038,8: nobody
+   23:36 100% life 100% to spend, at 1048,18: nobody
+   23:38 100% life 100% to spend, at 1055,28: nobody
+   23:40 100% life 100% to spend, at 1063,39: nobody
+   23:42 100% life 100% to spend, at 1072,49: nobody
+   23:44 100% life 100% to spend, at 1082,58: nobody
+   23:46 100% life 100% to spend, at 1090,68: nobody
+   23:48 100% life 100% to spend, at 1097,79: nobody
+   23:50 100% life 100% to spend, at 1104,90: nobody
+   23:52 100% life 90% to spend, at 1108,94: stormcrown:rain_thief43 15 m 100%, stormcrown:cloud_netter43 17 m 81%
+   23:54 69% life 75% to spend, at 1108,94: stormcrown:rain_thief43 2 m 100%, stormcrown:cloud_netter43 20 m 63%
+   23:56 40% life 55% to spend, at 1108,94: stormcrown:rain_thief43 2 m 94%, stormcrown:cloud_netter43 19 m 40%
+   23:58 41% life 55% to spend, at 1108,94: stormcrown:rain_thief43 2 m 66%, stormcrown:cloud_netter43 19 m 38%
+   24:00 17% life 45% to spend, at 1108,94: stormcrown:rain_thief43 2 m 46%, stormcrown:cloud_netter43 19 m 36%
+        began at 100%, 11 s, most at once 2, potions 0: Cloud Netter 43 after 0 s 36%, Rain Thief 43 after 0 s 21%
+24:01  fell at 1108, 94, beside stormcrown:rain_thief 43, stormcrown:rain_thief 43, stormcrown:rain_thief 43
+24:01  L42  event   died
+24:07  L42  person  Sabeen
+24:11  L42          -> Exhibit Seventeen: Pieces of Pane Seventeen (226 m)
+   24:08 100% life 31% to spend, at 1254,249: nobody
+   24:10 100% life 54% to spend, at 1254,249: nobody
+   24:12 100% life 78% to spend, at 1254,254: nobody
+   24:14 100% life 100% to spend, at 1254,268: nobody
+   24:16 100% life 100% to spend, at 1251,281: nobody
+   24:18 100% life 91% to spend, at 1249,282: stormcrown:rain_thief44 10 m 100%, stormcrown:cloud_netter44 19 m 82%
+   24:20 68% life 66% to spend, at 1249,282: stormcrown:rain_thief44 2 m 80%, stormcrown:cloud_netter44 18 m 82%
+   24:22 29% life 56% to spend, at 1249,282: stormcrown:rain_thief44 2 m 60%, stormcrown:cloud_netter44 19 m 82%
+        began at 100%, 8 s, most at once 2, potions 0: Cloud Netter 44 after 0 s 82%, Rain Thief 44 after 0 s 48%
+24:23  fell at 1249, 282, beside stormcrown:rain_thief 44
+24:23  L42  event   died
+24:34  L42          -> Exhibit Seventeen: Pieces of Pane Seventeen (226 m)
+   24:30 100% life 56% to spend, at 1254,249: nobody
+   24:32 100% life 79% to spend, at 1254,249: nobody
+   24:34 100% life 100% to spend, at 1254,249: nobody
+   24:36 100% life 100% to spend, at 1254,260: nobody
+   24:38 100% life 100% to spend, at 1253,273: nobody
+   24:40 100% life 89% to spend, at 1250,279: stormcrown:cloud_netter44 17 m 82%
+   24:42 87% life 73% to spend, at 1250,279: stormcrown:cloud_netter44 19 m 82%
+   24:44 74% life 64% to spend, at 1250,279: stormcrown:cloud_netter44 19 m 41%
+   24:46 61% life 54% to spend, at 1250,279: stormcrown:cloud_netter44 20 m 10%
+   24:48 61% life 62% to spend, at 1245,286: stormcrown:rain_thief44 7 m 100%
+   24:50 31% life 59% to spend, at 1239,293: stormcrown:rain_thief44 3 m 95%
+   24:52 20% life 52% to spend, at 1235,301: stormcrown:rain_thief44 9 m 78%
+   24:54 18% life 51% to spend, at 1235,301: stormcrown:rain_thief44 4 m 61%
+   24:56 5% life 42% to spend, at 1235,301: stormcrown:rain_thief44 2 m 34%
+        began at 31%, 6 s, most at once 1, potions 0: Rain Thief 44 after 0 s 34%
+24:56  fell at 1235, 301, beside stormcrown:rain_thief 44
+24:56  L42  event   died
+25:06  L42          -> No Complaints: Rams, licking, seen off (241 m)
+26:24  L42  place   The Foot of It
+   27:36 76% life 100% to spend, at 1200,534: nobody
+   27:38 88% life 100% to spend, at 1197,535: nobody
+   27:40 100% life 100% to spend, at 1190,542: nobody
+   27:42 100% life 100% to spend, at 1187,548: nobody
+   27:44 100% life 100% to spend, at 1175,554: nobody
+   27:46 100% life 100% to spend, at 1164,560: nobody
+   27:48 100% life 82% to spend, at 1164,562: stormcrown:crown_ram43 3 m 81%
+   27:50 100% life 83% to spend, at 1160,566: stormcrown:crown_ram43 6 m 79%
+   27:52 89% life 82% to spend, at 1160,567: stormcrown:crown_ram43 4 m 55%
+   27:54 77% life 82% to spend, at 1159,568: stormcrown:crown_ram43 3 m 46%
+   27:56 77% life 56% to spend, at 1159,568: stormcrown:crown_ram43 3 m 14%
+   27:58 66% life 55% to spend, at 1159,568: stormcrown:crown_ram43 2 m 5%
+   28:00 54% life 54% to spend, at 1159,568: nobody
+   28:02 54% life 38% to spend, at 1159,568: stormcrown:crown_ram43 1 m 76%, stormcrown:crown_ram43 6 m 77%
+   28:04 54% life 27% to spend, at 1164,562: stormcrown:crown_ram43 4 m 72%, stormcrown:crown_ram43 9 m 53%
+   28:06 43% life 12% to spend, at 1167,559: stormcrown:crown_ram43 5 m 71%, stormcrown:crown_ram43 8 m 21%
+   28:08 43% life 11% to spend, at 1169,560: stormcrown:crown_ram43 4 m 9%, stormcrown:crown_ram43 5 m 69%
+   28:10 34% life 12% to spend, at 1169,560: stormcrown:crown_ram43 2 m 69%
+   28:12 23% life 11% to spend, at 1169,560: stormcrown:crown_ram43 2 m 59%
+   28:14 11% life 12% to spend, at 1169,560: stormcrown:crown_ram43 3 m 48%
+   28:16 0% life 11% to spend, at 1169,560: stormcrown:crown_ram43 3 m 40%
+   28:18 0% life 12% to spend, at 1169,562: stormcrown:crown_ram43 1 m 30%
+        began at 54%, 19 s, most at once 2, potions 0: Summit Ram 43 after 2 s dead, Summit Ram 43 after 2 s 23%
+28:18  fell at 1169, 563, beside stormcrown:crown_ram 43
+28:18  L42  event   died
+28:24  L42  foe     The Neighbours
+28:24  L42  place   Hammerhead
+28:27  L42          -> No Complaints: Rams, licking, seen off (95 m)
+29:18  L42  foe     Overseer
+29:41  L42  foe     A Fine Day
+track 777,-1888 776,-1889 776,-1889 776,-1889 766,-1864 758,-1844 745,-1819 744,-1809 745,-1802 731,-1781 709,-1757 700,-1727 698,-1705 697,-1688 700,-1690 685,-1670 662,-1646 649,-1617 643,-1598 643,-1571 649,-1539 653,-1508 655,-1475 672,-1447 695,-1425 705,-1420 715,-1401 732,-1374 726,-1342 723,-1309 722,-1277 745,-1253 760,-1226 763,-1196 778,-1167 801,-1144 823,-1119 842,-1092 864,-1068 883,-1042 891,-1023 889,-1019 889,-1019 897,-1015 903,-1015 890,-1020 890,-1020 898,-1009 918,-982 936,-955 956,-930 953,-929 952,-930 971,-903 988,-877 1003,-854 1016,-840 1024,-810 1050,-794 1051,-777 1061,-785 1062,-786 1063,-778 1049,-757 1053,-747 1065,-716 1070,-684 1070,-651 1074,-619 1075,-602 1074,-608 1076,-595 1092,-567 1101,-536 1102,-508 1103,-497 1103,-497 1103,-497 1094,-494 1094,-494 1003,-284 1005,-309 1006,-332 1003,-358 1003,-370 1006,-363 1004,-367 1005,-376 1021,-380 1021,-376 1021,-376 1021,-376 1021,-376 995,-284 962,-279 962,-279 962,-279 962,-279 962,-279 962,-279 962,-279 962,-279 956,-279 923,-279 891,-282 858,-280 849,-270 857,-265 857,-265 857,-261 857,-257 857,-257 1003,-284 1003,-284 992,-284 960,-279 927,-279 894,-280 862,-280 829,-279 819,-275 823,-271 821,-270 789,-273 758,-271 725,-268 696,-254 665,-243 634,-230 615,-225 615,-225 615,-225 612,-226 612,-226 619,-233 621,-236 621,-236 621,-236 602,-211 574,-192 556,-181 556,-181 555,-180 530,-159 504,-139 472,-131 440,-125 409,-114 384,-93 365,-89 369,-89 363,-91 371,-89 395,-110 417,-134 406,-162 404,-161 406,-161 402,-166 404,-162 404,-162 404,-162 407,-179 415,-182 417,-182 417,-197 425,-194 428,-189 441,-171 441,-171 441,-171 445,-146 449,-115 438,-109 415,-104 422,-96 423,-94 415,-102 387,-92 383,-79 376,-59 375,-44 369,-12 369,-9 369,-9 365,-4 365,-20 364,-52 373,-83 395,-107 421,-128 434,-155 439,-168 439,-168 439,-168 439,-168 448,-166 473,-146 505,-147 532,-165 558,-185 586,-203 611,-219 622,-236 622,-236 622,-236 628,-228 659,-238 690,-248 719,-260 750,-267 783,-268 815,-267 830,-268 825,-261 824,-260 826,-256 826,-252 825,-258 826,-256 826,-256 841,-277 853,-289 853,-289 853,-291 854,-292 858,-304 858,-304 876,-324 904,-341 934,-345 938,-345 942,-346 947,-350 959,-354 988,-356 1000,-362 1003,-363 1005,-363 1003,-371 1010,-376 1022,-376 1022,-376 1022,-376 1022,-376 1022,-376 1032,-394 1033,-399 1031,-396 1031,-396 1027,-370 1022,-338 1017,-306 1013,-273 1012,-240 1012,-207 1012,-174 1012,-161 1009,-149 1009,-146 1009,-146 1010,-148 1010,-148 1010,-148 1012,-141 1013,-138 1013,-138 1029,-139 1017,-135 1017,-135 1004,-275 1004,-242 1012,-211 1012,-178 1010,-145 1012,-112 1015,-86 1015,-86 1012,-88 1032,-62 1031,-50 1032,-19 1028,-8 1043,13 1063,39 1086,63 1104,90 1108,94 1108,94 1108,94 1254,249 1253,274 1249,282 1249,282 1254,249 1254,253 1250,279 1250,279 1239,293 1235,301 1235,301 1254,249 1253,272 1247,304 1249,305 1249,305 1249,305 1249,305 1248,306 1248,311 1248,310 1248,310 1248,310 1245,324 1225,350 1215,380 1214,413 1214,446 1215,477 1225,490 1227,494 1227,494 1234,501 1237,508 1237,508 1237,508 1225,520 1208,536 1200,534 1200,534 1200,534 1200,534 1190,542 1169,557 1160,566 1159,568 1159,568 1165,561 1169,560 1169,560 1169,563 1337,488 1325,499 1325,500 1327,503 1327,503 1329,505 1329,505 1329,505 1329,505 1314,519 1290,541 1262,557 1236,577 1205,588 1172,590 1145,606 1136,615 1136,615 1137,616
+
+mage: level 42 after 30 min, 8 deaths, 46 kills, 2 quests, 53196 coins; xp discovery 14220, kill 26167, quest 11300
+levels: 42 at 0:00  42 at 0:00
+more than 3 min without news: 17:05-21:12 after Nineteenth and Twentieth
+time: walk 50%, fight 28%, read 5%, rest 8%, work 3%, idle 3%, dead 3%; words 4% of it all, the rest of the reading is buttons and lessons (offers 3.2%, buttons 1.1%, rewards 0.9%, shops 0.1%); walking with nobody and nothing near 91 s
+min  walk fight read rest work  alone  where | new
+  0    45    0   12    0    0    26  Highanvil, Widow Tarn | level level 42; place Highanvil; person Dorit Hale; person Nan Tiller; person Iron Plate; quest Ground First; person Gilbert Rowe; foe Cloud Moth; foe Unmilked Cloud; place Widow Tarn; foe Gale Harpy
+  1    50   10    0    0    1     0  Widow Tarn | foe Aunt Hail; foe Snow Yearling; foe Summit Ram; foe Fold Wall, Got Up
+  2    60    0    0    0    0     7  The Folds | foe Stray Squall; foe Scree Walker; place The Folds
+  3    27   23    0    9    1     1  The Folds, The Stone Choir | place The Stone Choir; foe Choir Stone
+  4    50    9    0    0    1     0  The Stone Choir, The Folds | foe Hail Ewe; foe Summit Wolf; foe Storm Crow
+  5    49   10    0    0    1     2  The Iron Gate | place The Iron Gate
+  6    25   23    0    0    3     0  The Iron Gate, The Hanging Floors | foe Spark, Second Form; event died; place The Hanging Floors; foe Mutter
+  7    13   34    0    0    3     0  The Hanging Floors, The Iron Gate | event died
+  8    17   25    0   18    0     0  The Hanging Floors | foe Typical
+  9    28   15    0    0    0     0  The Hanging Floors | event died
+ 10    34    9   14    0    1    17  The Hanging Floors, Thunder Steps | foe Number One; place Thunder Steps; person Mrs Peverell; person Suggestions; person Perrock; person Osgood Tilley; quest No Complaints; person Clement Voss
+ 11    26    0   29    0    0     7  Thunder Steps | quest Exhibit Seventeen; quest Nineteenth and Twentieth; person Winifred Stamp; person Tobias Ling; quest It Was Crying
+ 12    41   18    0    0    1     0  The Fallen Observatory | place The Fallen Observatory
+ 13    13   32    1   11    2     0  The Fallen Observatory | person Professor Emeric Lodd
+ 14    28   11    9    0    9     0  The Fallen Observatory | quest Smuts on the Glass
+ 15    39   10    3    0    6     0  The Fallen Observatory | foe Varrick Raider; foe Turf Bear
+ 16    36    0   23    0    0     7  The Fallen Observatory, Thunder Steps | done Smuts on the Glass; quest Regarding Your Ash
+ 17    34   18    7    0    0    17  Thunder Steps, The Hanging Floors | done Nineteenth and Twentieth
+ 18    15   25    0   18    2     0  The Hanging Floors | 
+ 19    43   12    0    0    5     0  The Hanging Floors, The Iron Gate | 
+ 20    19   19    0   14    6     0  The Iron Gate, The Hanging Floors | 
+ 21    25   24    0   10    1     0  The Hanging Floors, The Rod Line | place The Rod Line; foe Twice-Fired; foe Stoker; foe Host Crossbow; foe Ash Hound; foe Slag-Walker; foe Hand of the Kiln
+ 22    35   15    0    0    1     2  The Rod Line, The Hanging Floors | event died
+ 23    41   18    0    0    1     0  The Rod Line, The Dry Camp | foe Rain Thief; foe Well Singer; foe Cloud Netter; place The Dry Camp
+ 24    12   23    0    0    1     0  The Dry Camp | event died; person Sabeen; event died; event died
+ 25    11   18    0   24    1     0  The Dry Camp | 
+ 26    29   24    0    6    1     2  The Dry Camp, The Foot of It | place The Foot of It
+ 27    14   22    0   22    1     4  The Foot of It | 
+ 28     3   38    0   10    1     0  The Foot of It, Hammerhead | event died; foe The Neighbours; place Hammerhead
+ 29    35   18    0    7    0     0  Hammerhead, The Foot of It | foe Overseer; foe A Fine Day

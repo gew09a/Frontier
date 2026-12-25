@@ -1,0 +1,219 @@
+0:00  L42  level   level 42
+0:00  L42  place   Highanvil
+0:00  L42  person  Dorit Hale
+0:00  L42  person  Nan Tiller
+0:00  L42  person  Iron Plate
+0:01  L42          -> a golden mark: Dorit Hale (3 m)
+0:13  L42  quest   Ground First
+        offered at level 42, meant for 42
+0:15  L42          -> Ground First: Earth spikes knocked in (1432 m)
+0:16  L42  person  Gilbert Rowe
+0:46  L42  foe     Cloud Moth
+0:49  L42  place   Widow Tarn
+0:50  L42  foe     Unmilked Cloud
+0:55  L42  foe     Gale Harpy
+1:23  L42  foe     Aunt Hail
+1:27  L42  foe     Snow Yearling
+1:50  L42  foe     Summit Ram
+1:54  L42  foe     Fold Wall, Got Up
+1:59  L42  foe     Stray Squall
+2:15  L42  foe     Scree Walker
+2:58  L42  place   The Folds
+3:00  L42  place   The Stone Choir
+3:01  L42  foe     Hail Ewe
+   2:58 100% life 100% to spend, at 814,-1131: nobody
+   3:00 100% life 100% to spend, at 822,-1120: nobody
+   3:02 100% life 100% to spend, at 830,-1109: nobody
+   3:04 100% life 100% to spend, at 837,-1099: nobody
+   3:06 100% life 100% to spend, at 845,-1088: nobody
+   3:08 100% life 100% to spend, at 854,-1078: nobody
+   3:10 100% life 100% to spend, at 863,-1069: nobody
+   3:12 100% life 100% to spend, at 869,-1058: nobody
+   3:14 100% life 100% to spend, at 878,-1048: nobody
+   3:16 100% life 100% to spend, at 886,-1038: nobody
+   3:18 100% life 88% to spend, at 891,-1031: stormcrown:gale_harpy45 14 m 83%, stormcrown:gale_harpy45 16 m 100% hidden at 889.6,-1015.4
+   3:20 100% life 84% to spend, at 892,-1021: stormcrown:gale_harpy45 7 m 100%, stormcrown:gale_harpy45 8 m 78%
+   3:22 92% life 85% to spend, at 892,-1020: stormcrown:gale_harpy45 2 m 100%, stormcrown:gale_harpy45 5 m 66%
+   3:24 83% life 92% to spend, at 892,-1016: stormcrown:gale_harpy45 3 m 100%, stormcrown:gale_harpy45 7 m 66%
+   3:26 54% life 92% to spend, at 892,-1016: stormcrown:gale_harpy45 2 m 66%, stormcrown:gale_harpy45 2 m 90%
+   3:28 54% life 75% to spend, at 892,-1016: stormcrown:gale_harpy45 2 m 66%, stormcrown:gale_harpy45 2 m 61%
+   3:30 37% life 74% to spend, at 892,-1016: stormcrown:gale_harpy45 2 m 66%, stormcrown:gale_harpy45 2 m 46%
+   3:32 44% life 65% to spend, at 892,-1016: stormcrown:gale_harpy45 2 m 66%, stormcrown:gale_harpy45 2 m 28%
+   3:34 10% life 44% to spend, at 892,-1015: stormcrown:gale_harpy45 2 m 61%, stormcrown:gale_harpy45 3 m 3%
+   3:36 10% life 53% to spend, at 896,-1004: stormcrown:gale_harpy45 7 m 61%, stormcrown:gale_harpy45 8 m 1%
+   3:38 10% life 44% to spend, at 896,-1003: stormcrown:gale_harpy45 3 m 61%
+   3:40 2% life 35% to spend, at 896,-1006: stormcrown:gale_harpy45 1 m 41%
+        began at 100%, 23 s, most at once 2, potions 10: Gale Harpy 45 after 0 s 39%, Gale Harpy 45 after 0 s dead
+3:40  fell at 896, -1005, beside stormcrown:gale_harpy 45
+3:40  L42  event   died
+3:46  L42  person  Lucas Thole
+3:46  L42  foe     March Ram
+3:49  L42          -> a golden mark: Lucas Thole (3 m)
+4:00  L42  quest   Slightly Flat
+        offered at level 42, meant for 44
+4:02  L42          -> Ground First: Earth spikes knocked in (602 m)
+4:09  L42  foe     Roof Crow
+4:16  L42  foe     Royal Stag
+4:19  L42  foe     Scree Wolf
+4:21  L42  foe     Shaggy Bull
+5:19  L42  place   The Hanging Floors
+5:57  L42  foe     Mutter
+6:01  L42  foe     Storm Crow
+6:08  L42  place   The Iron Gate
+6:09  L42  foe     Summit Wolf
+7:57  L42          -> to Dorit Hale with Ground First (1159 m)
+10:42  L42  foe     Tolm Raider
+   10:58 94% life 100% to spend, at 783,-815: nobody
+   11:00 94% life 100% to spend, at 783,-828: nobody
+   11:02 94% life 100% to spend, at 783,-842: nobody
+   11:04 100% life 100% to spend, at 783,-855: nobody
+   11:06 100% life 100% to spend, at 782,-868: nobody
+   11:08 100% life 100% to spend, at 780,-881: nobody
+   11:10 100% life 100% to spend, at 779,-894: nobody
+   11:12 100% life 100% to spend, at 778,-907: nobody
+   11:14 100% life 100% to spend, at 778,-921: nobody
+   11:16 100% life 100% to spend, at 778,-933: nobody
+   11:18 100% life 100% to spend, at 782,-944: nobody
+   11:20 100% life 100% to spend, at 785,-957: nobody
+   11:22 100% life 100% to spend, at 785,-970: nobody
+   11:24 100% life 85% to spend, at 785,-972: stormcrown:snow_yearling45 11 m 100% hidden at 781.1,-982.0, stormcrown:snow_yearling45 18 m 80%
+   11:26 100% life 92% to spend, at 784,-975: stormcrown:snow_yearling45 6 m 100% hidden at 782.9,-980.9, stormcrown:snow_yearling45 11 m 80% hidden at 782.3,-986.2
+   11:28 70% life 90% to spend, at 784,-973: stormcrown:snow_yearling45 9 m 94%, stormcrown:snow_yearling45 12 m 80% hidden at 782.4,-985.2
+   11:30 54% life 81% to spend, at 784,-973: stormcrown:snow_yearling45 8 m 80%, stormcrown:snow_yearling45 9 m 84%
+   11:32 72% life 80% to spend, at 784,-973: stormcrown:snow_yearling45 8 m 80%, stormcrown:snow_yearling45 9 m 66%
+   11:34 54% life 64% to spend, at 784,-973: stormcrown:snow_yearling45 8 m 80%, stormcrown:snow_yearling45 9 m 40%
+   11:36 44% life 55% to spend, at 784,-973: stormcrown:snow_yearling45 8 m 80%, stormcrown:snow_yearling45 9 m 13%
+   11:38 26% life 46% to spend, at 784,-973: stormcrown:snow_yearling45 8 m 80%, stormcrown:snow_yearling45 9 m 4%
+   11:40 8% life 45% to spend, at 784,-973: stormcrown:snow_yearling45 8 m 70%
+        began at 100%, 18 s, most at once 2, potions 7: Snow Yearling 45 after 0 s 70%, Snow Yearling 45 after 0 s dead
+11:40  fell at 784, -973, beside stormcrown:snow_yearling 45, stormcrown:fold_wall 45, stormcrown:fold_wall 45
+11:40  L42  event   died
+11:57  L42          -> to Dorit Hale with Ground First (735 m)
+13:03  L42  foe     Roc Chick
+14:59  stuck at 745, -1854
+15:21  L42  done    Ground First
+15:23  L42          -> a golden mark: Iron Plate (9 m)
+15:33  L42  quest   Spikes, Again
+        offered at level 42, meant for 42
+15:35  L42          -> a golden mark: Odd of the Twice-Struck (43 m)
+15:39  L42  person  Odd of the Twice-Struck
+15:54  L42  quest   A Word, Lost
+        offered at level 42, meant for 43
+15:55  L42          -> a golden mark: Tessa Clapper (154 m)
+16:06  L42  person  Corwen Pitch
+16:09  L42  person  Tessa Clapper
+16:10  L42  person  Isaura Quill
+16:23  L42  quest   One Bell, a Finger Wider
+        offered at level 42, meant for 44
+16:25  L42          -> a golden mark: Joss Arden (112 m)
+16:32  L42  person  Joss Arden
+16:44  L42  quest   What the Crows Are For
+        offered at level 42, meant for 42
+16:46  L42          -> a golden mark: Amity Crewe (155 m)
+17:01  L42  person  Amity Crewe
+17:14  L42  quest   Yes, You at the Back
+        offered at level 42, meant for 42
+17:16  L42          -> Yes, You at the Back: Questions heard at last (572 m)
+18:52  L42  place   The Lightning School
+18:53  L42  foe     Spark, Second Form
+18:54  L42  foe     Prefect
+20:24  L42          -> to Amity Crewe with Yes, You at the Back (503 m)
+21:41  stuck at 591, -1549
+21:55  L42          -> to Amity Crewe with Yes, You at the Back (313 m)
+22:36  stuck at 485, -1582
+22:50  L42          -> to Amity Crewe with Yes, You at the Back (327 m)
+24:33  L42  person  Berrin Holt
+24:47  L42  done    Yes, You at the Back
+24:57  L42  quest   The Headmaster's Voice
+        offered at level 42, meant for 43
+24:59  L42          -> The Headmaster's Voice: The Headmaster retired (746 m)
+27:41  L42  foe     The Headmaster
+   27:24 100% life 100% to spend, at 440,-1342: nobody
+   27:26 100% life 100% to spend, at 432,-1333: nobody
+   27:28 100% life 100% to spend, at 422,-1324: nobody
+   27:30 100% life 100% to spend, at 412,-1315: nobody
+   27:32 100% life 89% to spend, at 407,-1311: stormcrown:spark42 10 m 48%, stormcrown:spark42 10 m 100%, stormcrown:spark42 15 m 100%
+   27:34 85% life 61% to spend, at 407,-1314: stormcrown:spark42 3 m 86%, stormcrown:spark42 4 m 34%, stormcrown:spark42 6 m 87%
+   27:36 75% life 62% to spend, at 408,-1315: stormcrown:spark42 3 m 38%
+   27:38 65% life 61% to spend, at 404,-1311: nobody
+   27:40 61% life 69% to spend, at 395,-1302: nobody
+   27:42 59% life 76% to spend, at 386,-1292: nobody
+   27:44 59% life 69% to spend, at 379,-1284: stormcrown:headmaster43 17 m 100%
+   27:46 59% life 70% to spend, at 379,-1284: stormcrown:headmaster43 17 m 94%
+   27:48 59% life 46% to spend, at 379,-1284: stormcrown:headmaster43 17 m 90%
+   27:50 59% life 36% to spend, at 379,-1284: stormcrown:headmaster43 17 m 82%
+   27:52 49% life 36% to spend, at 379,-1284: stormcrown:headmaster43 17 m 76%
+   27:54 68% life 10% to spend, at 379,-1284: stormcrown:headmaster43 17 m 64%
+   27:56 59% life 11% to spend, at 379,-1284: stormcrown:headmaster43 17 m 63%
+   27:58 59% life 10% to spend, at 379,-1284: stormcrown:headmaster43 17 m 57%
+   28:00 50% life 11% to spend, at 379,-1284: stormcrown:headmaster43 17 m 53%
+   28:02 41% life 10% to spend, at 379,-1284: stormcrown:headmaster43 17 m 48%
+   28:04 41% life 11% to spend, at 379,-1284: stormcrown:spark42 13 m 100%, stormcrown:spark42 14 m 100%, stormcrown:spark42 15 m 100%, stormcrown:spark42 17 m 100%, stormcrown:headmaster43 17 m 41%
+   28:06 23% life 3% to spend, at 379,-1284: stormcrown:spark42 2 m 100%, stormcrown:spark42 2 m 100%, stormcrown:spark42 2 m 100%, stormcrown:spark42 2 m 100%, stormcrown:headmaster43 17 m 38%
+        began at 60%, 26 s, most at once 5, potions 3: The Headmaster 43 after 2 s 37%, Spark, Second Form 42 after 21 s 100%, Spark, Second Form 42 after 21 s 100%, Spark, Second Form 42 after 21 s 100%, Spark, Second Form 42 after 21 s 100%
+28:07  fell at 379, -1284, beside 
+28:07  L42  event   died
+28:16  L42          -> The Headmaster's Voice: The Headmaster retired (187 m)
+   28:28 100% life 100% to spend, at 416,-1378: nobody
+   28:30 100% life 100% to spend, at 407,-1368: nobody
+   28:32 100% life 100% to spend, at 398,-1359: nobody
+   28:34 100% life 100% to spend, at 389,-1349: nobody
+   28:36 100% life 100% to spend, at 380,-1339: nobody
+   28:38 100% life 100% to spend, at 375,-1327: nobody
+   28:40 100% life 100% to spend, at 375,-1314: nobody
+   28:42 100% life 100% to spend, at 374,-1301: nobody
+   28:44 100% life 86% to spend, at 372,-1289: stormcrown:headmaster43 17 m 100%
+   28:46 100% life 86% to spend, at 372,-1289: stormcrown:headmaster43 20 m 94%
+   28:48 100% life 62% to spend, at 372,-1289: stormcrown:headmaster43 24 m 85%
+   28:50 100% life 53% to spend, at 372,-1289: stormcrown:headmaster43 24 m 76%
+   28:52 100% life 52% to spend, at 372,-1289: stormcrown:headmaster43 24 m 72%
+   28:54 100% life 26% to spend, at 370,-1286: stormcrown:headmaster43 21 m 65%
+   28:56 100% life 34% to spend, at 370,-1285: stormcrown:prefect42 15 m 100%, stormcrown:headmaster43 19 m 57%
+   28:58 73% life 11% to spend, at 370,-1285: stormcrown:prefect42 15 m 85%, stormcrown:headmaster43 19 m 57%
+   29:00 58% life 11% to spend, at 370,-1285: stormcrown:prefect42 15 m 77%, stormcrown:headmaster43 19 m 57%
+   29:02 68% life 11% to spend, at 370,-1285: stormcrown:prefect42 15 m 65%, stormcrown:headmaster43 19 m 57%
+   29:04 43% life 11% to spend, at 370,-1285: stormcrown:prefect42 15 m 58%, stormcrown:headmaster43 19 m 57%
+   29:06 43% life 5% to spend, at 370,-1285: stormcrown:prefect42 15 m 50%, stormcrown:headmaster43 19 m 57%
+   29:08 33% life 14% to spend, at 370,-1285: stormcrown:prefect42 15 m 49%, stormcrown:headmaster43 19 m 57%
+   29:10 24% life 5% to spend, at 370,-1285: stormcrown:prefect42 15 m 44%, stormcrown:headmaster43 19 m 57%
+        began at 100%, 30 s, most at once 2, potions 2: The Headmaster 43 after 2 s 57%, Prefect 42 after 12 s 37%
+29:11  fell at 370, -1285, beside 
+29:11  L42  event   died
+29:20  L42          -> What the Crows Are For: Storm crows brought down (1063 m)
+track 777,-1888 776,-1889 776,-1889 776,-1889 766,-1864 758,-1844 745,-1819 744,-1809 745,-1802 731,-1781 709,-1757 700,-1727 698,-1705 698,-1689 700,-1691 686,-1670 663,-1646 650,-1618 643,-1599 643,-1572 649,-1540 653,-1509 655,-1476 672,-1448 694,-1425 706,-1421 714,-1402 732,-1375 726,-1343 723,-1310 721,-1278 744,-1254 760,-1227 763,-1197 777,-1168 800,-1145 822,-1120 841,-1093 863,-1069 882,-1043 892,-1021 892,-1016 892,-1016 895,-1009 896,-1006 896,-1005 648,-918 648,-918 648,-918 653,-903 673,-877 681,-846 684,-814 695,-784 709,-756 711,-736 706,-718 704,-705 731,-697 763,-692 790,-674 820,-663 843,-640 866,-616 890,-593 905,-577 900,-581 900,-583 900,-581 900,-581 900,-581 922,-561 945,-537 969,-514 982,-497 1006,-475 1034,-457 1030,-445 1023,-431 1026,-407 1025,-395 1025,-395 1026,-393 1026,-394 1026,-394 1026,-394 1028,-395 1011,-384 1004,-380 1008,-380 1008,-380 1008,-380 1008,-380 1008,-380 1004,-378 1001,-362 987,-373 966,-397 965,-399 965,-399 965,-399 965,-399 965,-399 965,-399 965,-399 949,-418 926,-441 915,-470 914,-466 914,-466 914,-466 914,-466 909,-472 909,-472 900,-473 897,-495 876,-517 865,-536 860,-566 880,-574 884,-586 862,-597 831,-604 805,-622 783,-647 777,-679 776,-712 775,-745 774,-778 775,-811 787,-815 774,-824 783,-828 783,-861 779,-894 778,-927 785,-957 785,-972 784,-973 784,-973 784,-973 784,-973 649,-918 649,-918 649,-937 633,-966 628,-998 628,-1031 634,-1059 649,-1073 650,-1099 663,-1123 657,-1141 652,-1165 662,-1196 684,-1220 684,-1246 669,-1275 668,-1308 676,-1339 682,-1371 680,-1401 663,-1429 658,-1447 663,-1463 663,-1496 663,-1529 663,-1530 663,-1530 669,-1548 687,-1575 703,-1603 703,-1636 710,-1665 710,-1698 710,-1731 710,-1764 716,-1797 737,-1821 739,-1842 745,-1853 764,-1863 776,-1889 776,-1889 776,-1889 779,-1881 770,-1883 770,-1883 797,-1869 809,-1870 809,-1870 809,-1870 784,-1871 754,-1885 724,-1875 716,-1871 716,-1871 716,-1871 698,-1857 676,-1842 676,-1842 676,-1842 693,-1857 715,-1880 707,-1912 721,-1925 721,-1925 721,-1925 707,-1913 715,-1881 718,-1858 724,-1834 732,-1808 715,-1779 697,-1752 675,-1728 662,-1712 638,-1689 617,-1664 599,-1642 588,-1624 587,-1598 590,-1571 581,-1558 558,-1534 540,-1507 526,-1477 516,-1446 507,-1416 495,-1400 491,-1397 485,-1385 484,-1368 492,-1349 495,-1344 495,-1344 488,-1325 488,-1325 488,-1325 488,-1325 488,-1325 481,-1318 477,-1317 480,-1294 485,-1295 489,-1296 489,-1329 489,-1362 496,-1392 513,-1420 535,-1445 557,-1469 581,-1489 598,-1495 606,-1506 607,-1517 579,-1535 560,-1546 557,-1554 575,-1551 591,-1549 600,-1527 601,-1525 601,-1525 572,-1537 550,-1554 537,-1560 529,-1567 522,-1577 492,-1574 476,-1570 486,-1581 488,-1562 490,-1556 490,-1556 484,-1567 488,-1579 477,-1577 475,-1580 467,-1580 487,-1593 494,-1619 506,-1646 517,-1673 535,-1700 556,-1725 575,-1751 599,-1773 622,-1797 645,-1821 669,-1843 696,-1860 724,-1878 736,-1900 735,-1913 738,-1926 725,-1925 725,-1925 725,-1925 725,-1925 727,-1926 748,-1911 737,-1884 728,-1858 730,-1830 734,-1800 727,-1768 723,-1736 715,-1705 695,-1679 675,-1653 663,-1632 647,-1605 642,-1585 624,-1560 612,-1530 589,-1507 566,-1484 546,-1457 524,-1433 501,-1409 492,-1400 489,-1396 467,-1371 458,-1361 460,-1362 460,-1362 460,-1362 459,-1361 436,-1337 412,-1315 408,-1315 395,-1302 379,-1284 379,-1284 379,-1284 379,-1284 379,-1284 379,-1284 466,-1429 453,-1416 430,-1392 407,-1368 385,-1344 375,-1314 372,-1289 372,-1289 370,-1285 370,-1285 370,-1285 370,-1285 370,-1285 466,-1429 471,-1402 474,-1369 476,-1337 484,-1305 484,-1307 487,-1285 492,-1274
+
+mage: level 42 after 30 min, 4 deaths, 38 kills, 2 quests, 50381 coins; xp discovery 11290, kill 12422, quest 10735
+levels: 42 at 0:00  42 at 0:00
+more than 3 min without news: 6:09-10:42 after Summit Wolf; 18:54-24:33 after Prefect
+time: walk 67%, fight 15%, read 6%, rest 5%, work 2%, idle 3%, dead 2%; words 5% of it all, the rest of the reading is buttons and lessons (offers 3.7%, buttons 1.3%, rewards 1.0%); walking with nobody and nothing near 112 s
+min  walk fight read rest work  alone  where | new
+  0    45    0   12    0    0    25  Highanvil, Widow Tarn | level level 42; place Highanvil; person Dorit Hale; person Nan Tiller; person Iron Plate; quest Ground First; person Gilbert Rowe; foe Cloud Moth; place Widow Tarn; foe Unmilked Cloud; foe Gale Harpy
+  1    51    9    0    0    1     0  Widow Tarn | foe Aunt Hail; foe Snow Yearling; foe Summit Ram; foe Fold Wall, Got Up; foe Stray Squall
+  2    60    0    0    0    0    10  The Folds | foe Scree Walker; place The Folds
+  3    17   23   10    0    0     0  The Folds, The Stone Choir | place The Stone Choir; foe Hail Ewe; event died; person Lucas Thole; foe March Ram
+  4    57    0    1    0    0     0  The Stone Choir | quest Slightly Flat; foe Roof Crow; foe Royal Stag; foe Scree Wolf; foe Shaggy Bull
+  5    33   15    0   11    1     0  The Hanging Floors | place The Hanging Floors; foe Mutter
+  6    30   19    0    5    6     0  The Hanging Floors, The Iron Gate | foe Storm Crow; place The Iron Gate; foe Summit Wolf
+  7    11   10    0   25   11     0  The Iron Gate, The Hanging Floors | 
+  8    19   25    0   16    0     0  The Hanging Floors | 
+  9    32   16    0   11    1     3  The Hanging Floors | 
+ 10    53    5    0    0    1     3  The Hanging Floors, The Stone Choir | foe Tolm Raider
+ 11    26   17    0    0    0     0  The Stone Choir | event died
+ 12    60    0    0    0    0     0  The Stone Choir | 
+ 13    50   10    0    0    0     0  Widow Tarn | foe Roc Chick
+ 14    59    1    0    0    1    18  Widow Tarn, Highanvil | 
+ 15    24    0   31    0    0     5  Highanvil | done Ground First; quest Spikes, Again; person Odd of the Twice-Struck; quest A Word, Lost
+ 16    35    0   22    0    0     2  Highanvil | person Corwen Pitch; person Tessa Clapper; person Isaura Quill; quest One Bell, a Finger Wider; person Joss Arden; quest What the Crows Are For
+ 17    47    0   11    0    0    12  Highanvil, Widow Tarn | person Amity Crewe; quest Yes, You at the Back
+ 18    60    0    0    0    0     5  Widow Tarn, The Lightning School | place The Lightning School; foe Spark, Second Form; foe Prefect
+ 19    16   22    0   17    4     0  The Lightning School | 
+ 20    41   15    0    0    3     1  The Lightning School, Widow Tarn | 
+ 21    50    0    0    0    0     0  Widow Tarn | 
+ 22    50    0    0    0    0     6  Widow Tarn | 
+ 23    60    0    0    0    0     2  Widow Tarn | 
+ 24    37    0   21    0    0     2  Widow Tarn, Highanvil | person Berrin Holt; done Yes, You at the Back; quest The Headmaster's Voice
+ 25    60    0    0    0    0    15  Highanvil, Widow Tarn | 
+ 26    50   10    0    0    0     0  Widow Tarn, The Lightning School | 
+ 27    18   29    0   14    0     0  The Lightning School | foe The Headmaster
+ 28    27   23    0    0    0     0  The Lightning School | event died
+ 29    24   26    0    0    0     3  The Lightning School | event died
