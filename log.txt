@@ -1,52 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 1778ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 525ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 320ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 17ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 4400ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 632ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 351ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 383ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 225ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 60ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 31ms
- ✓ packages/server/test/saving.test.ts (8 tests) 3574ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 3508ms
- ✓ packages/server/test/control.test.ts (9 tests) 10ms
- ✓ packages/client/test/climb.test.ts (18 tests) 38ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 7650ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 4124ms
-     ✓ is not where anybody lives, sells, guards or wakes up 827ms
-     ✓ one gets through on the road 1895ms
-     ✓ a browser, which knows less, lays out the same 331ms
- ✓ packages/client/test/hall-env.test.ts (3 tests) 1406ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 338ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1031ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 4ms
- ✓ packages/server/test/planter.test.ts (2 tests) 4944ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 3277ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1197ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1408ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1381ms
- ✓ packages/client/test/stall.test.ts (1 test) 404ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
- ✓ packages/server/test/filenames.test.ts (1 test) 6ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 38734ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 18026ms
+     ✓ ranger at 0 ms round trip 14492ms
+     ✓ mage at 120 ms round trip 19798ms
+     ✓ ranger at 120 ms round trip 15394ms
+     ✓ mage at 200 ms round trip 20922ms
+     ✓ ranger at 200 ms round trip 15500ms
 
- Test Files  16 passed (16)
-      Tests  370 passed (370)
-   Start at  12:47:51
-   Duration  40.19s (tests 67%, import 21%, transform 13%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  12:47:50
+   Duration  42.67s (tests 91%, transform 7%, import 2%)
 
