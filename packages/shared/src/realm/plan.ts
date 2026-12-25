@@ -213,8 +213,9 @@ function settle(book: RegionContent): RegionPlan {
   });
   // Whoever lives where no road comes by has trodden one, and needs nobody to write that down for him. Only who is somewhere else next week leaves none.
   const lonely = [...places].flatMap(([id, p]) => { const h = p.hub, name = id.slice(region.length + 1); if (!h || draft.hubs[name]!.roving) return []; const gates = h.gates.length ? h.gates.map((g) => ({ x: g.x + sin(g.yaw) * 3, z: g.z + cos(g.yaw) * 3 })) : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: h.square.x + sin(i * 0.785) * (h.r + 2), z: h.square.z + cos(i * 0.785) * (h.r + 2) })); return [h.square, ...gates].some((g) => contRoadDistance(g.x, g.z) < NEAR_ROAD_M || (lanes.length > 0 && toLines(lanes, g.x, g.z, NEAR_ROAD_M + 1) < NEAR_ROAD_M)) ? [] : [{ name, gates }]; });
+  const climbs: Spot[][] = [];
   if (lonely.length) { const own = [...places.values()].flatMap((p) => (p.hub ? [p.hub] : [])), home = waysHome(region, lonely, lanes, own, tilledIn(own)); for (const w of home) {
-    spans.push(...w.spans); lanes.push(w.lane);
+    spans.push(...w.spans); if (w.steep) climbs.push(w.lane); else lanes.push(w.lane);
     // The post with the arms stood where somebody has now trodden a way: it stands beside it.
     for (const q of own) for (const t of q.structures) if (t.kind === 'signpost') { let n = w.lane[0]!; for (const c of evenly(w.lane, 0.5)) if (hypot(c.x - t.x, c.z - t.z) < hypot(n.x - t.x, n.z - t.z)) n = c; const d = hypot(t.x - n.x, t.z - n.z); if (d >= 4.4) continue; const u = d > 0.1 ? (t.x - n.x) / d : cos(t.yaw), v = d > 0.1 ? (t.z - n.z) / d : -sin(t.yaw); t.x = Math.round((n.x + u * 4.4) * 20) / 20; t.z = Math.round((n.z + v * 4.4) * 20) / 20; }
     for (const q of evenly(w.lane, 3)) { worn.push({ x: q.x, z: q.z, r: 2.1 }); taken.push({ x: q.x, z: q.z, r: 3 }); clearings.push({ x: q.x, z: q.z, r: 3 }); } } for (const l of lonely) if (!home.some((w) => w.name === l.name)) complain(`hub "${l.name}": no way on foot to any road`); }
@@ -339,7 +340,7 @@ function settle(book: RegionContent): RegionPlan {
     stand(p.who, way[0]!, p.level, null, rng, { route: way, roam: 0 });
     camp++;
   });
-  const ways: Spot[][] = [], bare: Clearing[] = [];
+  const ways: Spot[][] = [...climbs], bare: Clearing[] = [];
   if (spreads(book)) fill({
     region, book, places, taken, structures, clearings, worn, planted, hearts, lanes, ways, bare, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
     stand: (who, at, level, area, rng, mild) => { stand(who, at, level, area, rng, mild ? { mild: true } : {}); camp++; },

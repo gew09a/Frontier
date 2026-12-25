@@ -11,7 +11,7 @@ import { townOf } from './builtTown.ts';
 import type { Spot } from './ground.ts';
 import type { HubPlan } from './hubs.ts';
 import type { Clearing, Heart, Place, Planted, RealmSpawn } from './plan.ts';
-import { TOO_DEEP, bridged, type Span } from './spans.ts';
+import { TOO_DEEP, boardsAt, bridged, type Span } from './spans.ts';
 import { evenly } from './ways.ts';
 
 /**
@@ -78,22 +78,27 @@ function fieldOf(o: { region: RegionId; about: readonly Spot[]; /** Metres it lo
   return { of, at, what, cost, search, pathTo, again: (i) => { price[i] = 0; }, shut: (i) => { price[i] = Infinity; }, roads: () => Array.from({ length: n }, (_, i) => i).filter((i) => what[i] === ROAD && regionAt(at(i).x, at(i).z) === region) };
 }
 
+/** Whether anybody can walk it from one end to the other and back without a jump: nowhere does the ground rise faster than feet go up. */
+function walksWell(lane: readonly Spot[], spans: readonly Span[]): boolean {
+  let was: number | null = null; for (const q of evenly(lane, 0.5)) { const h = Math.max(contHeight(q.x, q.z), boardsAt(spans, q.x, q.z)); if (was !== null && Math.abs(h - was) > CONTINENT_CLIMB * 0.5) return false; was = h; } return true;
+}
+export interface WayHome { name: string; lane: Spot[]; spans: Span[]; /** No cart comes up there: a footpath over ledges, where one jumps now and then. */ steep: boolean }
 /**
  * Where people live a track leads to the next road, whether an author has thought of it or not: from whichever gate has the
  * shortest way. `homes`: the gates of every camp and village that no road comes near.
  */
-export function waysHome(region: RegionId, homes: readonly { name: string; gates: readonly Spot[] }[], lanes: readonly (readonly Spot[])[], towns: readonly HubPlan[], tilled: (x: number, z: number, r: number) => boolean): { name: string; lane: Spot[]; spans: Span[] }[] {
+export function waysHome(region: RegionId, homes: readonly { name: string; gates: readonly Spot[] }[], lanes: readonly (readonly Spot[])[], towns: readonly HubPlan[], tilled: (x: number, z: number, r: number) => boolean): WayHome[] {
   if (!homes.length) return [];
   const around = towns.filter((t) => !homes.some((q) => q.gates.some((g) => hypot(g.x - t.square.x, g.z - t.square.z) < t.r + 12)));
   // Into a town one goes by its gate, and not over the wall where a street happens to be near.
   const doors = around.flatMap((t) => t.gates.map((g) => { const q = { x: g.x + sin(g.yaw) * 3, z: g.z + cos(g.yaw) * 3 }; return [q, { x: q.x + sin(g.yaw) * 9, z: q.z + cos(g.yaw) * 9 }]; }));
   const field = (climb: number): Field => fieldOf({ region, home: around, climb, about: homes.flatMap((q) => q.gates), edge: 1300, roads: [...roadsOf(region, lanes, []), ...doors], worn: [], structures: towns.flatMap((t) => t.structures), spawns: [], tilled });
-  const wayOf = (f: Field, { name, gates }: { name: string; gates: readonly Spot[] }, there: (i: number) => boolean): { name: string; lane: Spot[]; spans: Span[] }[] => {
+  const wayOf = (f: Field, { name, gates }: { name: string; gates: readonly Spot[] }, there: (i: number) => boolean): WayHome[] => {
     const best = gates.map((g) => ({ g, i: f.of(g.x, g.z) })).filter((q) => q.i >= 0 && f.cost[q.i]! < Infinity).sort((a, b) => f.cost[a.i]! - f.cost[b.i]!)[0]; if (!best) return [];
     const path = f.pathTo(best.i); let from = 0; for (let i = 0; i < path.length; i++) if (there(path[i]!)) from = i;
-    const way = bridged(evenly(smooth([...path.slice(from).map(f.at).slice(0, -1), best.g].reverse()), 4).map((p) => ({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 }))); return way ? [{ name, lane: way.lane, spans: way.spans }] : [];
+    const way = bridged(evenly(smooth([...path.slice(from).map(f.at).slice(0, -1), best.g].reverse()), 4).map((p) => ({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 }))); return way ? [{ name, lane: way.lane, spans: way.spans, steep: !walksWell(way.lane, way.spans) }] : [];
   };
-  const out: { name: string; lane: Spot[]; spans: Span[] }[] = [], left = (): typeof homes => homes.filter((h) => !out.some((w) => w.name === h.name));
+  const out: WayHome[] = [], left = (): typeof homes => homes.filter((h) => !out.some((w) => w.name === h.name));
   for (const climb of EASY) { if (!left().length) return out; const f = field(climb); f.search(f.roads()); out.push(...left().flatMap((h) => wayOf(f, h, (i) => f.what[i] === ROAD))); }
   const ropes = (SPOTS[region] ?? []).filter((r) => r[0] === 'rope'), f = field(EASY[1]!); if (!left().length || !ropes.length) return out;
   // Whoever lives where no foot comes up goes over the chasm in a basket: then the track leads to that.
