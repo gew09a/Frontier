@@ -1,60 +1,102 @@
-        offered at level 20, meant for 21
-19:01  L20          -> Two Sixty-Fours: Sheets caught, not read (283 m)
-19:07  L20  person  Pip Ledder
-19:31  L20  foe     Royal Stag
-19:32  L20  foe     Prompter
-19:32  L20  foe     Man of the Chorus
-19:34  L20  place   Tollgate Tower
-21:29  L20          -> to Barto Ledder with Two Sixty-Fours (234 m)
-22:33  L20  done    Two Sixty-Fours
-22:35  L20          -> a golden mark: Rate Card (20 m)
-22:46  L20  quest   The Window Again
-        offered at level 20, meant for 21
-22:47  L20          -> a golden mark: Lisbet Ledder (146 m)
-22:58  L20  person  Lisbet Ledder
-23:11  L20  quest   Omitted, No Funds
-        offered at level 20, meant for 22
-23:13  L20          -> The Window Again: Sheets caught (293 m)
-24:54  L20  gear    Bronze Lodestone of the Kiln (uncommon trinket 21)
-25:32  stuck at -760, 1320
-25:53  L20  foe     Let-Go Hound
-25:54  L20  foe     Letter Crow
-26:40  L20          -> to Rate Card with The Window Again (355 m)
-26:52  something in the way at -798.6, 1381.4 towards -797.2, 1382.2
-track -395,594 -395,594 -395,594 -397,598 -401,597 -401,597 -390,601 -390,601 -392,599 -407,597 -407,597 -407,595 -407,595 -407,595 -407,595 -408,606 -387,630 -365,653 -349,667 -358,673 -369,680 -350,
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-warrior: level 20 after 30 min, 2 deaths, 40 kills, 1 quests, 25546 coins; xp discovery 2890, kill 14488, quest 6750
-levels: 20 at 0:00  20 at 0:00
-more than 3 min without news: 4:02-7:38 after Handprint Pike; 10:25-13:43 after The Broken Broch; 25:54-30:00 after Letter Crow
-time: walk 53%, fight 27%, read 6%, rest 9%, work 3%, idle 2%, dead 1%; words 4% of it all, the rest of the reading is buttons and lessons (offers 2.5%, buttons 1.2%, scenes 1.1%, rewards 0.7%, clothe
-min  walk fight read rest work  alone  where | new
-  0     9    0   38    0    0     0  Stanmoor | level level 20; place Stanmoor; person Morrit Varrick; person Hedda Brask; person Stig Half-Ear; person Perrock; person The Boasting Post; quest Sit! Ar
-  1    47    0   12    0    0    28  Stanmoor, The Home Grass | quest Said: "I Could Take Eight"; quest Said: "What Wolves?"; foe Scree Wolf; foe Tolm Raider; place The Home Grass
-  2    29   29    0    0    2     0  The Home Grass | foe March Ram; foe Tolm Slinger
-  3    22   27    0   10    1     1  The Home Grass | foe Old Argument; foe Sapper
-  4    11   34    0   14    1     0  The Home Grass | foe Handprint Pike
-  5    12   47    0    0    1     0  The Home Grass | 
-  6    16   17    0   25    2     0  The Home Grass | 
-  7    18   31    0    0    0     0  The Home Grass | event died
-  8    53    0    5    0    0    33  Stanmoor | person Ketta Brask; person Ottild Crane-Foot
-  9    60    0    0    0    0    54  Stanmoor | 
- 10    52    8    0    0    0     0  Stanmoor, The Broken Broch | foe Roof Crow; place The Broken Broch
- 11    12   33    0   13    2     3  The Broken Broch | 
- 12    58    0    0    0    0    16  The Broken Broch, Stanmoor | 
- 13    53    0    5    0    0    15  Stanmoor, The Broken Broch | foe Old Draught
- 14    48   12    0    0    1     0  The Broken Broch | foe Sung Dead
- 15    15   34    0   10    1     0  The Broken Broch, The Seven Cairns | place The Seven Cairns; foe Nobody in Particular; foe Sung Archer; foe Fire-Pot Boy; foe Twice-Fired
- 16    19   29    0   11    2     0  The Seven Cairns | 
- 17    32   14    0   13    1     0  The Seven Cairns | foe Sung Hero
- 18     7   34   12    0    1     0  The Seven Cairns, Ledder's Bar | event died; person Rate Card; place Ledder's Bar; person Barto Ledder; quest Two Sixty-Fours
- 19    57    0    0    0    2    18  Ledder's Bar, Tollgate Tower | person Pip Ledder; foe Royal Stag; foe Prompter; foe Man of the Chorus; place Tollgate Tower
- 20    25   21    0    0   11     0  Tollgate Tower | 
- 21    53    0    0    0    5     4  Tollgate Tower, Ledder's Bar | 
- 22    37    0   19    0    0    23  Ledder's Bar | done Two Sixty-Fours; quest The Window Again; person Lisbet Ledder
- 23    46    0   11    0    1    21  Ledder's Bar, Tollgate Tower | quest Omitted, No Funds
- 24    26   21    2    5    6     0  Tollgate Tower | gear Bronze Lodestone of the Kiln (uncommon trinket 21)
- 25    46    3    0    6    4     0  Tollgate Tower | foe Let-Go Hound; foe Letter Crow
- 26    16   29    0   11    3     0  Tollgate Tower | 
- 27    23   22    0   14    1     0  Tollgate Tower | 
- 28    15   32    0   12    1     0  Tollgate Tower | 
- 29    30   15    0   14    1    11  Tollgate Tower, Ledder's Bar | 
+Running 30 tests using 1 worker
+
+(node:3006) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   1 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.3s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓   2 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.3s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   3 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.9s)
+(node:3418) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   4 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.4s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓   5 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.7s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   6 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
+(node:3828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   7 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓   8 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
+(node:4215) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.9s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.5s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  12 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
+(node:4620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  13 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  14 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  15 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+(node:5006) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  16 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  17 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  18 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
+(node:5413) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  19 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  20 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.7s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  21 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
+(node:5800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  22 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  23 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  24 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+(node:6208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  25 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.0s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  26 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  27 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+(node:6600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  28 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.0s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  29 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.8s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  30 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+
+  30 passed (4.3m)
