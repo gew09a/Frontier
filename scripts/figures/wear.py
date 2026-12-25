@@ -16,12 +16,12 @@ class Piece:
     def __init__(s, v, f, w, paint, layer='steel', gloss=.5, metal=0., crease=38, name='', dirt=1., uv=None, scale=1.):
         s.v = np.asarray(v, float); s.f = [list(map(int, x)) for x in f]; s.w = np.asarray(w, float); s.name = name; s.crease = crease; s.dirt = dirt; s.uv = uv; s.scale = scale
         c = np.asarray(rgb(paint) if isinstance(paint, str) else paint, float); s.c = np.tile(c, (len(s.v), 1)) if c.ndim == 1 else c
-        s.layer, s.gloss, s.metal = layer, gloss, metal
+        s.layer, s.gloss, s.metal = layer, gloss, metal; s.m = None  # m: layer, gloss, metal point by point, where they differ
     def mirror(s):
         w = s.w.copy()
         for n in BONES:
             if n.endswith('L') and n[:-1] + 'R' in BI: a, b = BI[n], BI[n[:-1] + 'R']; w[:, [a, b]] = s.w[:, [b, a]]
-        p = Piece(s.v * [-1, 1, 1], [x[::-1] for x in s.f], w, s.c, s.layer, s.gloss, s.metal, s.crease, s.name, s.dirt, s.uv, s.scale); return p
+        p = Piece(s.v * [-1, 1, 1], [x[::-1] for x in s.f], w, s.c, s.layer, s.gloss, s.metal, s.crease, s.name, s.dirt, s.uv, s.scale); p.m = s.m; return p
     def both(s): return [s, s.mirror()]
 
 def only(n, share=None):
@@ -85,7 +85,7 @@ def grid(R, u, t, nu, nt, out=.006, closed=False):
 def normals(g, closed=False):
     a = np.gradient(g, axis=0); b = (np.roll(g, -1, 1) - np.roll(g, 1, 1)) if closed else np.gradient(g, axis=1); n = np.cross(a, b); L = np.linalg.norm(n, axis=-1, keepdims=True); return n / np.maximum(L, 1e-9)
 
-def plate(g, w, paint, thick=.004, rim=0., high=None, closed=False, trim=None, flip=False, **k):
+def plate(g, w, paint, thick=.004, rim=0., high=None, closed=False, trim=None, flip=False, trimmat=None, **k):
     """A sheet with thickness. `rim` = width of a raised border (0: only its edge). `w`: weights for all, or per grid point."""
     nt, nu = g.shape[:2]; n = normals(g, closed); high = rim * .32 if high is None else high; W = np.asarray(w, float); W = np.tile(W, (nt, nu, 1)) if W.ndim == 1 else W
     mid = g.reshape(-1, 3).mean(0); turned = (n * (g - mid)).sum() < 0; turned = (not turned) if flip else turned
@@ -109,6 +109,7 @@ def plate(g, w, paint, thick=.004, rim=0., high=None, closed=False, trim=None, f
                 for j in range(m): q = (j + 1) % m; f.append([prev[q], prev[j], cur[j], cur[q]])
             prev = cur
     V = np.concatenate(v); up = np.concatenate(ups); P = Piece(V, f, np.concatenate(ww), np.concatenate(cc), **k); knit(P)
+    if trimmat and rim > 0: tr = np.concatenate([np.zeros(nt * nu, bool)] + [np.full(len(x), r % len(rows) < 4) for r, x in enumerate(v[1:])]); P.m = np.where(tr[:, None], [LAYER[trimmat[0]], trimmat[1], trimmat[2]], [LAYER[P.layer], P.gloss, P.metal])
     # every connected part is turned so that what lies on top looks up
     return face_up(P, up)
 
@@ -198,6 +199,15 @@ def relax(v, f, n=1, k=.5, keep=None):
         s = np.zeros_like(v); np.add.at(s, e[:, 0], v[e[:, 1]]); np.add.at(s, e[:, 1], v[e[:, 0]]); m = s / np.maximum(d, 1)[:, None]; q = np.full(len(v), k) if keep is None else k * (1 - keep); v = v + (m - v) * q[:, None]
     return v
 
+def even_border(v, f, n=10):
+    """A cut edge runs smoothly, whatever faces it was cut along."""
+    cnt = {}
+    for q in f:
+        for a, b in zip(q, list(q[1:]) + [q[0]]): k = (min(a, b), max(a, b)); cnt[k] = cnt.get(k, 0) + 1
+    e = np.array([k for k, c in cnt.items() if c == 1]); ids = np.unique(e); v = v.copy(); d = np.bincount(e.ravel(), minlength=len(v))
+    for _ in range(n):
+        s = np.zeros_like(v); np.add.at(s, e[:, 0], v[e[:, 1]]); np.add.at(s, e[:, 1], v[e[:, 0]]); v[ids] = v[ids] * .4 + s[ids] / d[ids][:, None] * .6
+    return v
 def subset(v, f, w=None, extra=None):
     ids = np.unique([i for q in f for i in q]); m = {int(a): b for b, a in enumerate(ids)}; return v[ids], [[m[int(i)] for i in q] for q in f], (w[ids] if w is not None else None), ids
 def subdivide(v, f, w=None):
@@ -221,7 +231,7 @@ def lighten(P, faces):
     m = o.modifiers.new('d', 'DECIMATE'); m.ratio = faces / n0; m.use_collapse_triangulate = True; v, f = back(o)
     from scipy.spatial import cKDTree
     N = vnormals(P.v, P.f) if getattr(P, 'n', None) is None else P.n; d, i = cKDTree(P.v).query(v, k=4); h = 1 / np.maximum(d, 1e-5) ** 2; h /= h.sum(1, keepdims=True); mix = lambda a: (a[i] * h[..., None]).sum(1)
-    q = Piece(v, f, mix(P.w), P.c[i[:, 0]], P.layer, P.gloss, P.metal, P.crease, P.name, P.dirt, None if P.uv is None else mix(P.uv), P.scale); q.n = unit(mix(N)); return q
+    q = Piece(v, f, mix(P.w), P.c[i[:, 0]], P.layer, P.gloss, P.metal, P.crease, P.name, P.dirt, None if P.uv is None else mix(P.uv), P.scale); q.n = unit(mix(N)); q.m = None if P.m is None else P.m[i[:, 0]]; return q
 def vnormals(v, f):
     n = np.zeros_like(v); q3 = [(q[0], q[i], q[i + 1]) for q in f for i in range(1, len(q) - 1)]; t = np.array(q3); c = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
     for k in range(3): np.add.at(n, t[:, k], c)

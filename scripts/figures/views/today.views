@@ -1,0 +1,18 @@
+warrior-front 640x960 mode=vale&at=town&hero=warrior&turn=205&d=3.35&h=1.12&pitch=-1&fov=40
+warrior-back 640x960 mode=vale&at=town&hero=warrior&turn=-25&d=3.35&h=1.12&pitch=-1&fov=40
+warrior-face 640x640 mode=vale&at=town&hero=warrior&turn=207&d=1.05&h=1.80&pitch=-1&fov=30
+warrior-9m 1100x620 mode=vale&at=town&hero=warrior&orbit=1&back=9&fov=50
+warrior-9mrun 1100x620 mode=vale&at=town&hero=warrior&orbit=1&back=9&fov=50&act=run
+warrior-poses 1500x700 mode=cells&mute=1&cols=4&sky=%239fa8a0&floor=%238b8a66&cells=warrior~idle~0.3~35~4~1.2~ ~0.5;warrior~run~0.1~60;warrior~attack~0.12~30;warrior~attack~0.24~30
+D_warrior-front 640x960 mode=vale&sober=1&bodies=0.35,0.1,0.35,0.72&at=town&hero=warrior&turn=205&d=3.35&h=1.12&pitch=-1&fov=40
+D_warrior-back 640x960 mode=vale&sober=1&bodies=0.35,0.1,0.35,0.72&at=town&hero=warrior&turn=-25&d=3.35&h=1.12&pitch=-1&fov=40
+D_warrior-face 640x640 mode=vale&sober=1&bodies=0.35,0.1,0.35,0.72&at=town&hero=warrior&turn=207&d=1.05&h=1.80&pitch=-1&fov=30
+D_warrior-9m 1100x620 mode=vale&sober=1&bodies=0.35,0.1,0.35,0.72&at=town&hero=warrior&orbit=1&back=9&fov=50
+D_warrior-9mrun 1100x620 mode=vale&sober=1&bodies=0.35,0.1,0.35,0.72&at=town&hero=warrior&orbit=1&back=9&fov=50&act=run
+D_warrior-poses 1500x700 sober=1&bodies=0.35,0.1,0.35,0.72&mode=cells&mute=1&cols=4&sky=%239fa8a0&floor=%238b8a66&cells=warrior~idle~0.3~35~4~1.2~ ~0.5;warrior~run~0.1~60;warrior~attack~0.12~30;warrior~attack~0.24~30
+warrior_bare-front 640x960 mode=vale&at=town&hero=warrior%2B-head&turn=205&d=3.35&h=1.12&pitch=-1&fov=40
+warrior_bare-back 640x960 mode=vale&at=town&hero=warrior%2B-head&turn=-25&d=3.35&h=1.12&pitch=-1&fov=40
+warrior_bare-face 640x640 mode=vale&at=town&hero=warrior%2B-head&turn=207&d=1.05&h=1.80&pitch=-1&fov=30
+warrior_bare-9m 1100x620 mode=vale&at=town&hero=warrior%2B-head&orbit=1&back=9&fov=50
+warrior_bare-9mrun 1100x620 mode=vale&at=town&hero=warrior%2B-head&orbit=1&back=9&fov=50&act=run
+warrior_bare-poses 1500x700 mode=cells&mute=1&cols=4&sky=%239fa8a0&floor=%238b8a66&cells=warrior%2B-head~idle~0.3~35~4~1.2~ ~0.5;warrior%2B-head~run~0.1~60;warrior%2B-head~attack~0.12~30;warrior%2B-head~attack~0.24~30

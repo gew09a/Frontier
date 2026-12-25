@@ -1,6 +1,0 @@
-T_warrior 1260x860 mode=cells&mute=1&cols=3&sky=%23878f90&floor=%23605f4c&cells=warrior~idle~0.3~28~4~1.12~ ~0.5;warrior~idle~0.3~208~4~1.12~ ~0.5;warrior~idle~0.3~28~2~0.235~ ~0.905
-D_warrior 1260x860 sober=1&bodies=0.35,0.1,0.35,0.72&mode=cells&mute=1&cols=3&sky=%23878f90&floor=%23605f4c&cells=warrior~idle~0.3~28~4~1.12~ ~0.5;warrior~idle~0.3~208~4~1.12~ ~0.5;warrior~idle~0.3~28~2~0.235~ ~0.905
-Dshape_warrior 1260x860 sober=1&mode=cells&mute=1&cols=3&sky=%23878f90&floor=%23605f4c&cells=warrior~idle~0.3~28~4~1.12~ ~0.5;warrior~idle~0.3~208~4~1.12~ ~0.5;warrior~idle~0.3~28~2~0.235~ ~0.905
-Dshade_warrior 1260x860 x=1&bodies=0.35,0.1,0.35,0.72&mode=cells&mute=1&cols=3&sky=%23878f90&floor=%23605f4c&cells=warrior~idle~0.3~28~4~1.12~ ~0.5;warrior~idle~0.3~208~4~1.12~ ~0.5;warrior~idle~0.3~28~2~0.235~ ~0.905
-T_game 1100x620 mode=vale&at=town&orbit=1&fov=50&hero=warrior
-D_game 1100x620 mode=vale&at=town&orbit=1&fov=50&hero=warrior&sober=1&bodies=0.35,0.1,0.35,0.72

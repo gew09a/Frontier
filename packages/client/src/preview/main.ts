@@ -26,6 +26,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=print                                what this browser makes of all towns, to compare with the server; see print-mode.ts
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=pops&route=farm                         what snaps while one walks; see pops-mode.ts and scripts/pops.mjs
+ *   &people=B_warrior&hero=fig:B_warrior[&act=run]   a proposed figure in any of the places (vale, continent, hall), after scripts/figures/people.py B_warrior
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  */
 const q = new URLSearchParams(location.search);

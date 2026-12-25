@@ -113,7 +113,7 @@ def turn(axis, a):
 
 class Person:
     """One body: `v` in metres with its soles on the ground, facing +z, its left at +x. `curl` how far the fingers close, 0..1."""
-    def __init__(s, tall=1.9, curl=1.0, heads=None, **recipe):
+    def __init__(s, tall=1.9, curl=1.0, heads=None, hands=1.07, broad=0., deep=0., **recipe):
         recipe['more'] = {'eyes/%-eye-height2-decr': .45, 'eyes/%-eye-height3-decr': .2, **(recipe.get('more') or {})}; b = base(); v = shape(**recipe); body = np.unique([c[0] for f in b.group['body'] for c in f])
         s.recipe = recipe
         # How many heads high somebody is, is the first thing one sees.
@@ -126,7 +126,15 @@ class Person:
         low, top = v[body][:, 1].min(), v[body][:, 1].max(); k = tall / (top - low); v = (v - [0, low, 0]) * k; s.scale = k
         s.J = J = joints(v); s.tall = tall; s.chin = s.chin_y(v, J)
         s.v = v; s.body = body
-        s._fingers(curl)
+        if broad or deep:
+            # Shoulders further out, arms and all that hangs on them along; a deeper chest. Waist and hips stay.
+            sx, y0, y1 = abs(J['l-shoulder'][0]), J['spine-3'][1], J['l-shoulder'][1] - .10; ax = abs(v[:, 0]); st = lambda q: (lambda t: t * t * (3 - 2 * t))(np.clip(q, 0, 1)); up = np.where(ax > sx * .92, 1, st((v[:, 1] - y0) / (y1 - y0))) * (v[:, 1] > J['l-upper-leg'][1] - .05 * (ax < sx * .92)) ; hd = st((v[:, 1] - J['neck'][1] + .02) / .05) * (ax < sx * .7)
+            v[:, 0] += np.sign(v[:, 0]) * broad * st(ax / sx * 1.05 - .05) * up * (1 - hd); ch = np.exp(-((v[:, 1] - (J['l-shoulder'][1] - .13)) / .15) ** 2) * (ax < sx * 1.02) * (1 - hd); v[:, 2] += (v[:, 2] - J['spine-2'][2]) * deep * ch; J = joints(v)
+        for sd, L in (('l', 'L'), ('r', 'R')):
+            w = sum((np.bincount(i, k, len(v)) for n, (i, k) in b.weights.items() if n.endswith('.' + L) and (n.startswith(('wrist', 'metacarpal', 'finger')))), np.zeros(len(v)));
+            for q in [n for n in b.joint if n.startswith(f'{sd}-finger') or n in (f'{sd}-hand-2', f'{sd}-hand-3')]: w[b.joint[q]] = 1
+            v += (v - J[f'{sd}-hand']) * (hands - 1) * np.clip(w, 0, 1)[:, None]
+        s.J = J = joints(v); s._fingers(curl)
         s._frames(); s._weights()
         s.faces = [[c[0] for c in f] for f in b.group['body']]; s.uvf = [[c[1] for c in f] for f in b.group['body']]
         s.eyes = [[c[0] for c in f] for g in ('helper-l-eye', 'helper-r-eye') for f in b.group[g]]; s.eyeuv = [[c[1] for c in f] for g in ('helper-l-eye', 'helper-r-eye') for f in b.group[g]]

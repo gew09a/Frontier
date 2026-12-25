@@ -25,7 +25,7 @@ class Ball:
 ID = np.eye(3)
 class Tailor(Dressed):
     """The rounds are measured once and shared by everything that goes over them."""
-    def __init__(s, P): super().__init__(P); s._r = {}
+    def __init__(s, P, solid=.003): super().__init__(P); s._r = {}; s.solid = solid  # how thick iron and leather are where nobody says
     def j(s, n): return s.P.J[n]
     def b(s, n): return s.P.at[BI[n]]
     def round(s, n):
@@ -63,23 +63,23 @@ class Tailor(Dressed):
         for q in np.linspace(0, 1, 9):
             p = a + (c - a) * q; o = Vector((p[0], p[1] + .3, p[2])); h = tr.ray_cast(o, Vector((0, -1, 0)), .6); y = h[0][1] + pad * .9 if h[0] is not None else p[1]; pts.append([p[0], max(y, p[1]) if 0 < q < 1 else p[1], p[2]])
         return tube(relax_line(pts), w, only('chest'), paint, n=6, flat=.22, up=[1, 0, 0], layer='leather', gloss=.3).both()
-    def gorget(s, paint, trim=None, pad=.010, high=.55, lames=2, rim=.008, gloss=.55, flare=.02):
+    def gorget(s, paint, trim=None, pad=.010, high=.55, lames=2, rim=.008, gloss=.55, flare=.02, thick=.003):
         R = s.round('neck'); o = []
         for i in range(lames):
             a, b = i * high / lames - .12 * (i == 0), (i + 1) * high / lames + .06; g = grid(R, (0, 2 * np.pi), (a, b), 26, 3, lambda u, t, p, q, i=i: pad + .004 * (lames - i) + (flare * (1 - q) ** 2 if i == 0 else 0) + (.006 * q ** 2 if i == lames - 1 else 0), closed=True)
-            o.append(plate(g, only({'chest': 1 - .3 * i, 'head': .3 * i}), paint, .003, rim if i == lames - 1 else .0, closed=True, trim=trim, layer='steel', gloss=gloss, metal=1., name='gorget'))
+            o.append(plate(g, only({'chest': 1 - .3 * i, 'head': .3 * i}), paint, thick, rim if i == lames - 1 else .0, closed=True, trim=trim, layer='steel', gloss=gloss, metal=1., name='gorget'))
         return o
-    def pauldron(s, paint, trim=None, lames=4, pad=.022, size=1., rim=.009, gloss=.55, spread=1.75, ridge=.0, top=-.02, end=.52, flare=.012, crest=0.):
+    def pauldron(s, paint, trim=None, lames=4, pad=.022, size=1., rim=.009, gloss=.55, spread=1.75, ridge=.0, top=-.02, end=.52, flare=.012, crest=0., thick=.003, rims=False):
         """Lames over the point of the shoulder; the upper ones ride the shoulder, the last ones the arm."""
         R = s.round('arm'); o = []; L = R.len
         for i in range(lames):
             q0, q1 = top + (end - top) * i / lames, top + (end - top) * (i + 1.35) / lames; c = 1.42
-            def out(u, t, p, q, i=i): d = (u - c); return pad * size + (lames - i) * .0032 + flare * q ** 3 + ridge * np.exp(-(d / .2) ** 2) + (-.055 * (1 - q) ** 2 * size if i == 0 else 0) + crest * np.exp(-((u - .55) / .16) ** 2) * (i == 0) * q
+            def out(u, t, p, q, i=i): d = (u - c); return pad * size + (lames - i) * max(.0032, thick * 1.15) + flare * q ** 3 + ridge * np.exp(-(d / .2) ** 2) + (-.055 * (1 - q) ** 2 * size if i == 0 else 0) + crest * np.exp(-((u - .55) / .16) ** 2) * (i == 0) * q
             nr = spread * (1 - .1 * i); g = grid(R, (c - nr, c + nr * .92), (q0, q1), 18, 5 if i == 0 else 3, out)
-            k = i / max(1, lames - 1); o.append(plate(g, only({'pad' + 'L': 1 - k * .85, 'armL': k * .85 + .01, 'chest': .18 * (1 - k)}), paint, .003, rim if (i in (0, lames - 1) or lames < 3) else .0, trim=trim, layer='steel', gloss=gloss, metal=1., name='pauldron').both())
+            k = i / max(1, lames - 1); o.append(plate(g, only({'pad' + 'L': 1 - k * .85, 'armL': k * .85 + .01, 'chest': .18 * (1 - k)}), paint, thick, rim if (i in (0, lames - 1) or lames < 3 or rims) else .0, trim=trim, layer='steel', gloss=gloss, metal=1., name='pauldron').both())
         return sum(o, [])
-    def tube_plate(s, where, t0, t1, w, paint, trim=None, pad=.008, rim=.008, u=None, nu=18, nt=7, gloss=.55, extra=None, thick=.003, layer='steel', metal=1., name=''):
-        R = s.round(where); f = (lambda uu, t, p, q: pad + (extra(uu, t, p, q) if extra else 0)); cl = u is None; g = grid(R, (0, 2 * np.pi) if cl else u, (t0, t1), nu, nt, f, closed=cl); ww = w(g) if callable(w) else only(w); return plate(g, ww, paint, thick, rim, closed=cl, trim=trim, layer=layer, gloss=gloss, metal=metal, name=name).both()
+    def tube_plate(s, where, t0, t1, w, paint, trim=None, pad=.008, rim=.008, u=None, nu=18, nt=7, gloss=.55, extra=None, thick=None, layer='steel', metal=1., name=''):
+        R = s.round(where); f = (lambda uu, t, p, q: pad + (extra(uu, t, p, q) if extra else 0)); thick = thick or s.solid; cl = u is None; g = grid(R, (0, 2 * np.pi) if cl else u, (t0, t1), nu, nt, f, closed=cl); ww = w(g) if callable(w) else only(w); return plate(g, ww, paint, thick, rim, closed=cl, trim=trim, layer=layer, gloss=gloss, metal=metal, name=name).both()
     def arms(s, paint, trim=None, pad=.009, wing=.03, gloss=.55, rim=.007, upper=True):
         o = []
         if upper: o += s.tube_plate('arm', .50, .84, 'armL', paint, trim, pad, 0, gloss=gloss, nt=4, name='upper')
@@ -89,16 +89,16 @@ class Tailor(Dressed):
         fw = lambda g: s.fore_w(g); o += s.tube_plate('fore', .2, .86, fw, paint, trim, pad, rim, gloss=gloss, nt=6, extra=lambda u, t, p, q: .004 * np.exp(-((u - 1.6) / .15) ** 2), name='vambrace'); return o
     def fore_w(s, g):
         e, w = s.j('l-elbow'), s.j('l-hand'); d = w - e; L = np.linalg.norm(d); t = (np.asarray(g) - e) @ (d / L) / L; k = sm(t, .25, .95); ww = np.zeros((*t.shape, len(BONES))); ww[..., BI['foreL']] = 1 - k; ww[..., BI['twistL']] = k; return ww
-    def gauntlet(s, paint, trim=None, leather='#3a2c22', cuff=.034, gloss=.55, plates=True, rim=.006):
+    def gauntlet(s, paint, trim=None, leather='#3a2c22', cuff=.034, gloss=.55, plates=True, rim=.006, up=.62, big=1.):
         o = s.glove(leather)
-        if cuff: o += s.tube_plate('fore', .62, 1.0, {'twistL': 1}, paint, trim, .014, rim, gloss=gloss, nt=5, extra=lambda u, t, p, q: cuff * (1 - q) ** 1.6, name='cuff')
+        if cuff: o += s.tube_plate('fore', up, 1.0, {'twistL': 1}, paint, trim, .014, rim, gloss=gloss, nt=5, extra=lambda u, t, p, q: cuff * (1 - q) ** 1.6, name='cuff')
         if plates:
             # Lames over the back of the hand and the first joints of the fingers.
             P = s.P; i = BI['handL']; F, a = P.F[i], P.at[i]; kn = np.linalg.norm(s.j('l-finger-3-1') - a); d = -F[:, 1]; side = np.sign((s.j('l-finger-3-3') - s.j('l-finger-3-1')) @ F[:, 0]) or 1
             fr = np.c_[F[:, 2], d, -F[:, 0] * side]; R = Round(s, ('handL',), a + d * kn * .12, a + d * kn * 1.08, fr, nt=16, far=.1, soft=2, keep=5)
-            for q in range(3): g = grid(R, (-.95, .95), (q * .34 - .02, q * .34 + .4), 8, 2, .006 + .002 * (2 - q)); o += plate(g, only('handL'), paint, .002, 0, layer='steel', gloss=gloss, metal=1., name='hand').both()
+            for q in range(3): g = grid(R, (-.95, .95), (q * .34 - .02, q * .34 + .4), 8, 2, (.006 + .003 * (2 - q)) * big); o += plate(g, only('handL'), paint, .002 + .003 * (big > 1), 0, layer='steel', gloss=gloss, metal=1., name='hand').both()
             for f in range(2, 6):
-                p, q, e = (s.j(f'l-finger-{f}-{n}') for n in (1, 2, 3)); c, m = s.curled(f); x = unit(m - c); up = -F[:, 0] * side; n0 = unit(up - x * (up @ x)); B = np.c_[F[:, 2], x, n0]; o += box((c + m) / 2 + n0 * .009, (.017, np.linalg.norm(m - c) * .96, .012), np.c_[unit(F[:, 2] - x * (F[:, 2] @ x)), x, n0], only('handL'), paint, bev=.35, layer='steel', gloss=gloss, metal=1., name='finger').both()
+                p, q, e = (s.j(f'l-finger-{f}-{n}') for n in (1, 2, 3)); c, m = s.curled(f); x = unit(m - c); up = -F[:, 0] * side; n0 = unit(up - x * (up @ x)); B = np.c_[F[:, 2], x, n0]; o += box((c + m) / 2 + n0 * .009 * big, (.017 * big, np.linalg.norm(m - c) * .96, .012 * big), np.c_[unit(F[:, 2] - x * (F[:, 2] @ x)), x, n0], only('handL'), paint, bev=.35, layer='steel', gloss=gloss, metal=1., name='finger').both()
         return o
     def curled(s, f):
         """Where a finger's first link lies once the hand is closed: read off the bent mesh."""
@@ -107,13 +107,13 @@ class Tailor(Dressed):
     def glove(s, paint, pad=.0022, layer='leather', gloss=.3, cuff=True):
         P = s.P; b = {BI['handL'], BI['twistL']}; f = [q for q in P.faces if all(P.v[i][0] > 0 for i in q) and sum(P.w[i, BI['handL']] for i in q) / len(q) > .3]; v, f, w, ids = subset(P.v, f, P.w); n = vnormals(v, f); s.gloved = True
         return Piece(v + n * pad, f, w, paint, layer, gloss, 0., name='glove').both()
-    def fauld(s, paint, trim=None, lames=4, pad=.02, a=.10, b=.86, rim=.007, gloss=.55, flare=.012, back=True, dip=.05):
+    def fauld(s, paint, trim=None, lames=4, thick=.003, pad=.02, a=.10, b=.86, rim=.007, gloss=.55, flare=.012, back=True, dip=.05):
         R = s.round('waist'); o = []
         for i in range(lames):
             q0, q1 = a + (b - a) * i / lames, a + (b - a) * (i + 1.3) / lames
             for c, sp in ((0, 1.72),) + (((np.pi, 1.5),) if back else ()):
                 g = grid(R, (c - sp, c + sp), (lambda u, q0=q0: q0, lambda u, q1=q1, c=c, i=i: q1 + dip * np.cos((u - c)) * (i + 1) / lames), 20, 2, lambda u, t, p, q, i=i: pad + i * .0045 + flare * q); k = i / max(1, lames - 1) * .22; w = np.zeros((*g.shape[:2], len(BONES))); x = g[..., 0]; sd = sm(x, -.1, .1); w[..., BI['hips']] = 1 - k; w[..., BI['legL']] = k * sd; w[..., BI['legR']] = k * (1 - sd)
-                o.append(plate(g, w, paint, .003, rim if i == lames - 1 else 0, trim=trim, layer='steel', gloss=gloss, metal=1., name='fauld'))
+                o.append(plate(g, w, paint, thick, rim if i == lames - 1 else 0, trim=trim, layer='steel', gloss=gloss, metal=1., name='fauld'))
         return o
     def tassets(s, paint, trim=None, pad=.03, t0=.02, t1=.42, u=(-.75, 1.25), rim=.009, gloss=.55, point=.05, ridge=.008, legs=.62, lames=1):
         o = []; c = (u[0] + u[1]) / 2
@@ -130,7 +130,7 @@ class Tailor(Dressed):
         if greave: o += s.tube_plate('shin', .10, .90, 'shinL', paint, trim, pad * .8, rim, u=None if shin_closed else (-1.6, 1.7), nu=20, nt=9, gloss=gloss, extra=lambda u, t, p, q: keel * np.exp(-(((u + np.pi) % (2 * np.pi) - np.pi) / .14) ** 2) + .012 * sm(q, .82, 1), name='greave')
         return o
     # ── on the feet ─────────────────────────────────────────────────────────────
-    def shoe(s, paint, sole='#2a211b', pad=.006, toe=.004, heel=.012, layer='leather', gloss=.3, metal=0., lames=0, point=0., trim=None):
+    def shoe(s, paint, sole='#2a211b', solid=.016, wide=1., pad=.006, toe=.004, heel=.012, layer='leather', gloss=.3, metal=0., lames=0, point=0., trim=None):
         R = s.round('foot'); nu, nt = 18, 12; low = .006
         def out(u, t, p, q): return pad + toe * sm(t, .72, 1.) * np.cos(np.clip(u, -1.5, 1.5)) * .5
         g = grid(R, (0, 2 * np.pi), (0.0, 1.0), nu, nt, out, closed=True)
@@ -143,8 +143,8 @@ class Tailor(Dressed):
         rim = []; pr = g[:, :, :]; side = s.P.F[BI['footL']][:, 0]; c = s.P.at[BI['footL']] * [1, 0, 1]; pts = []
         zz = (g.reshape(-1, 3) - c) @ ax; xx = (g.reshape(-1, 3) - c) @ side; lo, hi = zz.min() - .008, (tip - c) @ ax + .004
         L, Rr = [], []
-        for q in np.linspace(0, 1, 9): z = lo + (hi - lo) * q; m = abs(zz - z) < .03; a, b = (xx[m].min(), xx[m].max()) if m.any() else (0, 0); e = np.sqrt(max(0, 1 - max(0, (q - .82) / .18) ** 2)) * np.sqrt(max(0, 1 - max(0, (.1 - q) / .1) ** 2)); mid = (a + b) / 2; h = (b - a) / 2 * .93 * max(e, .3); L.append(c + ax * z + side * (mid - h)); Rr.append(c + ax * z + side * (mid + h))
-        ring = np.array(L + Rr[::-1]); ring[:, 1] = 0; m = len(ring); up = ring + [0, .016, 0]; ct = ring.mean(0); v = np.concatenate([ring, up]); f = [[j, (j + 1) % m, m + (j + 1) % m, m + j] for j in range(m)] + [list(range(m))[::-1], [m + j for j in range(m)]]; S = knit(Piece(v, f, np.tile(only('footL'), (len(v), 1)), sole, 'leather', .15, 0., 30, 'sole')); n = np.cross(S.v[S.f[0][1]] - S.v[S.f[0][0]], S.v[S.f[0][2]] - S.v[S.f[0][0]]); S.f = [q[::-1] for q in S.f] if n @ (S.v[S.f[0][0]] - ct) < 0 else S.f; o += S.both()
+        for q in np.linspace(0, 1, 9): z = lo + (hi - lo) * q; m = abs(zz - z) < .03; a, b = (xx[m].min(), xx[m].max()) if m.any() else (0, 0); e = np.sqrt(max(0, 1 - max(0, (q - .82) / .18) ** 2)) * np.sqrt(max(0, 1 - max(0, (.1 - q) / .1) ** 2)); mid = (a + b) / 2; h = (b - a) / 2 * .93 * wide * max(e, .3); L.append(c + ax * z + side * (mid - h)); Rr.append(c + ax * z + side * (mid + h))
+        ring = np.array(L + Rr[::-1]); ring[:, 1] = 0; m = len(ring); up = ring + [0, solid, 0]; ct = ring.mean(0); v = np.concatenate([ring, up]); f = [[j, (j + 1) % m, m + (j + 1) % m, m + j] for j in range(m)] + [list(range(m))[::-1], [m + j for j in range(m)]]; S = knit(Piece(v, f, np.tile(only('footL'), (len(v), 1)), sole, 'leather', .15, 0., 30, 'sole')); n = np.cross(S.v[S.f[0][1]] - S.v[S.f[0][0]], S.v[S.f[0][2]] - S.v[S.f[0][0]]); S.f = [q[::-1] for q in S.f] if n @ (S.v[S.f[0][0]] - ct) < 0 else S.f; o += S.both()
         if lames:
             for i in range(lames): q = .28 + i * .60 / lames; g = grid(R, (-1.75, 1.75), (q, q + .74 / lames), 14, 2, lambda u, t, p, z, i=i: pad + .004 + .0025 * (lames - i) + out(u, t, p, z) - pad); g[..., 1] = np.maximum(g[..., 1], .010); o += plate(g, only('footL'), paint, .002, 0, layer=layer, gloss=gloss, metal=metal, name='sabaton').both()
         return o
@@ -158,12 +158,12 @@ class Tailor(Dressed):
     def ankle_w(s, g):
         y = np.asarray(g)[..., 1]; a = s.j('l-ankle')[1]; k = sm(y, a + .07, a - .01); w = np.zeros((*y.shape, len(BONES))); w[..., BI['shinL']] = 1 - k; w[..., BI['footL']] = k; return w
     # ── straps ──────────────────────────────────────────────────────────────────
-    def belt(s, paint, y, w=.045, pad=.006, tilt=0., metal='#8d7a52', where='trunk', tail=.16, bones=None, more=()):
+    def belt(s, paint, y, w=.045, pad=.006, tilt=0., metal='#8d7a52', where='trunk', tail=.16, bones=None, more=(), thick=.004, buckle=1.):
         """`y` metres above the ground."""
-        c = np.array([0, y, -.005]); R = Round(s, ('hips', 'spine', 'chest', 'legL', 'legR'), c - [0, w * .5 + .02, 0], c + [0, w * .5 + .02, 0], ID, nt=5, far=.32, soft=1, keep=5, more=more); g = grid(R, (0, 2 * np.pi), (.5 - .5 * w / (w + .04), .5 + .5 * w / (w + .04)), 30, 2, lambda u, t, p, q: pad, closed=True); g[..., 1] += tilt * g[..., 0] / .18
-        W = s.torso_w(g) if bones is None else only(bones); o = [plate(g, W, paint, .004, 0, closed=True, layer='leather', gloss=.35, name='belt')]; f = R.at(np.array([0.]), np.array([.5]), pad + .004)[0]; ww = W[0, 0] if np.ndim(W) == 3 else W
-        fr = [(-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)]; k = w * .62; pts = [f + [a * k * .85, b * k, .004] for a, b in fr]; o.append(tube(pts[:-1] + [pts[0]], .0045, ww, metal, n=5, cap=False, layer='steel', gloss=.6, metal=1., name='buckle')); o.append(tube([f + [-k * .8, 0, .008], f + [k * .9, .002, .010]], .003, ww, metal, n=4, layer='steel', gloss=.6, metal=1.))
-        if tail: z = f + [k * 1.1, 0, .006]; o.append(ribbon([z, z + [.03, -.02, .004], z + [.045, -.07, .002], z + [.05, -tail, -.004]], w * .8, [0, 0, 1], ww, paint, layer='leather', gloss=.35))
+        c = np.array([0, y, -.005]); R = Round(s, ('hips', 'spine', 'chest', 'legL', 'legR'), c - [0, w * .5 + .02, 0], c + [0, w * .5 + .02, 0], ID, nt=5, far=.32, soft=1, keep=5, more=more); g = grid(R, (0, 2 * np.pi), (.5 - .5 * w / (w + .04), .5 + .5 * w / (w + .04)), 30, 2, lambda u, t, p, q: pad + thick, closed=True); g[..., 1] += tilt * g[..., 0] / .18
+        W = s.torso_w(g) if bones is None else only(bones); o = [plate(g, W, paint, thick, 0, closed=True, layer='leather', gloss=.35, name='belt')]; f = R.at(np.array([0.]), np.array([.5]), pad + thick + .003)[0]; ww = W[0, 0] if np.ndim(W) == 3 else W
+        fr = [(-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)]; k = w * .62 * buckle; pts = [f + [a * k * .85, b * k, .004] for a, b in fr]; o.append(tube(pts[:-1] + [pts[0]], .0045 * buckle ** 1.5, ww, metal, n=6, cap=False, layer='steel', gloss=.6, metal=1., name='buckle')); o.append(tube([f + [-k * .8, 0, .008], f + [k * .9, .002, .010]], .003, ww, metal, n=4, layer='steel', gloss=.6, metal=1.))
+        if tail: z = f + [k * 1.0, 0, .008]; o.append(ribbon([z, z + [.022, -.004, .003], z + [.036, -.024, .006], z + [.040, -.06, .012], z + [.042, -tail * .7, .012 + tail * .12], z + [.040, -tail, .012 + tail * .2]], w * .72, [0, .2, 1], ww, paint, layer='leather', gloss=.35))
         return o
     def pouch(s, at, size, F, w, paint, flap=None):
         x, y, z = size; o = [box(at, (x, y, z), F, w, paint, bev=.45, layer='leather', gloss=.3, name='pouch'), box(at + F[:, 1] * y * .22 + F[:, 2] * .004, (x * 1.06, y * .56, z * 1.06), F, w, flap or paint, bev=.4, layer='leather', gloss=.3)]; o.append(box(at - F[:, 1] * y * .02 + F[:, 2] * (z * .56), (.012, .02, .006), F, w, '#8d7a52', layer='steel', gloss=.6, metal=1.)); return o

@@ -21,4 +21,4 @@ if __name__ == '__main__':
     for i, s in enumerate(specs):
         n, *vs = s.split(','); h = show(n, (i * 3., 0, 0))
         for q in vs or ['full']: V = VIEW[q]; S.append(dict(at=(i * 3. + V.get('x', 0) * h['tall'], V['y'] * h['tall'], 0 if V['y'] < .6 else .02), size=V['size'] * h['tall'], yaw=V['yaw'], w=w, h=hh, samples=int(os.environ.get('N', 12))))
-    view.sheet(out, S, int(os.environ.get('COLS', 0)) or None)
+    view.shot("/tmp/w-logs/figures/out/_warm.png", **{**S[0], "samples": 1, "w": 16, "h": 16}); view.sheet(out, S, int(os.environ.get('COLS', 0)) or None)

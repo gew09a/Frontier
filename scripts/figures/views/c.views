@@ -1,3 +1,0 @@
-C_warrior 1260x860 people=C_warrior&mode=cells&mute=1&cols=3&sky=%23878f90&floor=%23605f4c&cells=fig:C_warrior~idle~0.3~28~4~1.12~ ~0.5;fig:C_warrior~idle~0.3~208~4~1.12~ ~0.5;fig:C_warrior~idle~0.3~28~2~0.235~ ~0.905
-C_game 1100x620 mode=vale&people=C_warrior&at=town&orbit=1&fov=50&hero=fig:C_warrior
-C_poses 1260x700 people=C_warrior&mode=cells&mute=1&cols=3&sky=%23878f90&floor=%23605f4c&cells=fig:C_warrior~run~0.1~40~4~1.15~ ~0.5;fig:C_warrior~attack~0.12~30~4~1.25;fig:C_warrior~attack~0.24

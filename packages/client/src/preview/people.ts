@@ -3,6 +3,9 @@ import type { CharacterDefinition } from '../render/characters/body.ts';
 import { createCharacterView, type FrontierCharacter } from '../render/characters/view.ts';
 import { createRig, type RigSpec } from '../render/characters/rig.ts';
 import { extras } from '../render/characters/outfits/frames.ts';
+import type { AnimSet } from '../render/characters/animator.ts';
+import type { PoseSpec } from '../render/characters/channels.ts';
+import { folkAnims } from '../render/characters/clips/folk.ts';
 import { MAKE } from '../render/characters/outfits/stance.ts';
 import type { Grip } from '../render/characters/outfits/types.ts';
 import { personMaterial, personUniforms } from '../render/materials/toon.ts';
@@ -11,7 +14,7 @@ import { personMaterial, personUniforms } from '../render/materials/toon.ts';
  * Proposals for people, made outside the game (scripts/figures) and shown here in its light and with its clips. `fig:<name>` as a
  * unit is preview/people/<name>.bin with <name>.png for the head. &people=a,b,c loads them before anything is drawn.
  */
-interface Head { n: number; t: number; bones: string[]; at: number[][]; F: number[][]; spec: Record<string, number>; palm: [number, number]; tall: number; grip?: Grip; look?: number[]; look2?: number[]; anim?: string }
+interface Head { n: number; t: number; bones: string[]; at: number[][]; F: number[][]; spec: Record<string, number>; palm: [number, number]; tall: number; grip?: Grip; folk?: { relax: PoseSpec; ready?: PoseSpec; gait?: Partial<AnimSet['gait']> }; look?: number[]; look2?: number[]; anim?: string }
 const HERE = '/src/preview/people/', defs = new Map<string, { def: CharacterDefinition; h: Head }>();
 const NONE = 'root';
 
@@ -40,7 +43,7 @@ export async function loadPeople(names: readonly string[]): Promise<void> {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('aSmooth', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aMat', new THREE.BufferAttribute(mat, 4)); geo.setAttribute('aSkin', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('aFx', new THREE.BufferAttribute(fx, 4));
     geo.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(idx16, (v) => to[v]!), 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(wei, 4)); geo.setIndex(new THREE.BufferAttribute(tri, 1));
     const head = await new THREE.TextureLoader().loadAsync(`${HERE}${name}.png`).catch(() => new THREE.Texture()); head.colorSpace = THREE.SRGBColorSpace; head.anisotropy = 4;
-    const def: CharacterDefinition = { rig: spec, anim: MAKE[h.grip ?? 'shield'](spec), height: h.tall, rim: '#dfe6ea', rimStrength: 0.7, muzzle: { bone: 'handR', at: [0, 0, 0.3] }, build() { throw new Error('made'); }, made: { built: { rig, geometry: geo, triangles: h.t }, material: personMaterial(head), ink: false } };
+    const def: CharacterDefinition = { rig: spec, anim: h.folk ? folkAnims(spec, h.folk.relax, h.folk.ready, h.folk.gait) : MAKE[h.grip ?? 'shield'](spec), height: h.tall, rim: '#dfe6ea', rimStrength: 0.7, muzzle: { bone: 'handR', at: [0, 0, 0.3] }, build() { throw new Error('made'); }, made: { built: { rig, geometry: geo, triangles: h.t }, material: personMaterial(head), ink: false } };
     defs.set(name, { def, h });
   }));
 }

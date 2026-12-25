@@ -20,7 +20,7 @@ import { simulate, spawnUnit } from './simulate.ts';
 
 /**
  * Briarvale previews, seen as in the game: somebody stands there, the camera hangs behind.
- *   ?mode=vale&at=town|square|gate|farm|wood|lake|quarry|web|watch|bandits|graves|keep|throne|road|dawn[&yaw=deg][&x=][&z=][&d=8][&h=3][&hero=warrior|0][&folk=1][&tele=1][&foes=spinner,spinner,spinner][&rain=1,1,1]
+ *   ?mode=vale&at=town|square|gate|farm|wood|lake|quarry|web|watch|bandits|graves|keep|throne|road|dawn[&yaw=deg][&x=][&z=][&d=8][&h=3][&hero=warrior|0][&act=run][&turn=180][&folk=1][&tele=1][&foes=spinner,spinner,spinner][&rain=1,1,1]
  *   ?mode=vale&at=hill|over|east     from above; or any place with &h=40&d=60
  *   ?mode=valekit&list=inn:0,store:0,deer[&far=1][&gap=14][&d=40][&h=7][&up=4][&turn=0.4]
  *   &orbit=1                         the camera the game has, with &pitch=0.24 as it is there; &back=9 how far away
@@ -83,9 +83,9 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); smokeEye.copy(camera.position);
     cast.clear();
-    const put = (unit: string, px: number, pz: number, a: number, doing?: string) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, doing ? `do:${doing}` : 'idle', 0.3); u.object.position.set(px, valeHeight(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const put = (unit: string, px: number, pz: number, a: number, doing?: string, act = 'idle') => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, doing ? `do:${doing}` : act, 0.3); u.object.position.set(px, valeHeight(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
-    if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
+    if (hero !== '0') { put(hero, x, z, yaw + (num('turn', 0) * Math.PI) / 180, undefined, s.get('act') ?? 'idle'); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (s.has('folk')) {
       for (const id of PERSON_IDS) { const p = PEOPLE[id]; if (Math.hypot(p.x - x, p.z - z) < 45) put(s.get('folk') === '2' ? p.look : 'villager', p.x, p.z, p.yaw); }
       for (const g of VALE_GUARDS) if (Math.hypot(g.x - x, g.z - z) < 45) put('guard', g.x, g.z, g.yaw);
