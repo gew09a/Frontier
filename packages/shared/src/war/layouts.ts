@@ -81,7 +81,7 @@ function toll(s: Sheet): void {
   hearth(s, -6 * side, -6);
   p.put('host_tollbar', 0, 8.5, { road: true, slack: 0.4, steep: 4 }); p.put('host_tower', 7.4 * side, -4.6, { steep: 3, slack: 3 }); p.put('host_tent', -12.4 * side, -6.4, { yaw: side * 1.5, gap: 2 }); p.put('host_tent', -8.6 * side, -14.6, { yaw: side * 1.45, gap: 2 }); p.put('host_dump', 8.6 * side, -11.5, { yaw: -side * 1.5 }); p.put('host_board', 4 * side, 5.4, { yaw: -side * 0.6, steep: 3, slack: 1.5, road: true }); p.put('host_wagon', 6 * side, 13.6, { yaw: 0.2 }); banners(s, 5.6, 2.4); cages(s, [[10.6 * side, -5]]); if (rng() < 0.6) p.put('host_scaffold', -8 * side, 9, { yaw: 0.3 * side });
   for (const k of [-1, 1]) p.put('host_stakes', k * 5.4, 11.4, { yaw: k * 0.5, slack: 2, steep: 3, road: true });
-  captain(s, -3.4 * side, -6, 0); squad(s, 'bar', 3.4, 6.2, ['foot', 'foot'], 0); squad(s, 'back', 4 * side, -9.5, ['shot'], 0); squad(s, 'tents', -9 * side, -18.5, ['foot', 'shot'], 1); squad(s, 'road', 0, 20, ['foot', 'hound'], 2, { route: [p.spot(-1.6, 17), p.spot(-1.6, 34)] });
+  captain(s, -3.4 * side, -6, 0); squad(s, 'bar', 3.4, 6.2, ['foot', 'foot'], 0); /* Out of earshot of the captain: whoever takes him on takes him on alone. */ squad(s, 'back', 5 * side, -17.5, ['shot'], 0); squad(s, 'tents', -9 * side, -20.5, ['foot', 'shot'], 1); squad(s, 'road', 0, 20, ['foot', 'hound'], 2, { route: [p.spot(-1.6, 17), p.spot(-1.6, 34)] });
   s.yards.push({ x: at.x, z: at.z, r: 9, grade: 0.45 }); for (const b of p.boxes) s.clears.push({ x: b.x, z: b.z, r: hypot(b.hx, b.hz) + 2 }); s.clears.push({ ...p.spot(-7 * side, -8), r: 9 }, { ...p.spot(8 * side, -8), r: 9 }); fell(p, 16, 34, 7, s.clears); if (rng() < 0.5) burntFarm(s, 27, 42);
 }
 
