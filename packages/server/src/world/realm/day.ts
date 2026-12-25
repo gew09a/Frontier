@@ -24,11 +24,16 @@ interface Town extends Voices {
   /** A spot that belongs to most of the town: whatever has a way to it has a way to everywhere. Null: not found yet. */ heart: { x: number; z: number } | null; /** Which of them is being tried. */ trying: number;
   /** Those that have been moved off whatever stands there. */ clear: Set<Errand>;
   /** Which way is being learned just now. */ learning: number;
+  /** Since when nobody has been near. */ quietSince: number;
 }
 /** From this far away one can see somebody walk. */
 const SEEN_M = 95;
 /** Milliseconds of a tick for learning one's way about, for one town, and how many squares are looked at between two looks at the clock. */
 const STUDY_MS = 0.6, SQUARES = 60;
+/** The same until they know the first few: before that nobody can go anywhere, and somebody is looking at them. */
+const AT_FIRST_MS = 2.5, FIRST_WAYS = 5;
+/** All the ways through a town take ten megabytes and more, and there are more than fifty towns: where nobody has been for so long, they are forgotten and learned again. */
+const FORGETS_MS = 5 * 60_000;
 /** In the morning so many doors open at a time, every so many ticks. */
 const DOORS = 3, DOOR_TICKS = 70, BODY = 0.42, LOOKS_UP_M = 4.2;
 
@@ -40,14 +45,14 @@ function hubsOf(zone: Zone): readonly { id: string; region: RegionId; hub: HubPl
   return list;
 }
 
+const streetsOf = (zone: Zone, hub: HubPlan): Streets => createStreets(Math.round(hub.square.x), Math.round(hub.square.z), Math.ceil(hub.r) + 8, (x, z) => isClear(zone.collision, x, z, BODY));
 function townOf(zone: Zone, h: { id: string; region: RegionId; hub: HubPlan }): Town {
   let all = towns.get(zone); if (!all) towns.set(zone, all = new Map());
   let t = all.get(h.id);
   if (!t) {
     const { x, z } = h.hub.square, errands = hubErrands(h.hub).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
     t = {
-      ...newVoices(), hub: h.hub, region: h.region, errands, homes: errands.filter((q) => q.home), who: hubFolk(h.id, h.region, h.hub), folk: new Map(), asleep: new Set(), lost: new Set(), clear: new Set(), heart: null, trying: 0, learning: 0,
-      streets: createStreets(Math.round(x), Math.round(z), Math.ceil(h.hub.r) + 8, (px, pz) => isClear(zone.collision, px, pz, BODY)),
+      ...newVoices(), hub: h.hub, region: h.region, errands, homes: errands.filter((q) => q.home), who: hubFolk(h.id, h.region, h.hub), folk: new Map(), asleep: new Set(), lost: new Set(), clear: new Set(), heart: null, trying: 0, learning: 0, quietSince: zone.now, streets: streetsOf(zone, h.hub),
       lines: { greetings: [...ROAD_GREETINGS, ...(COUNTRY_GREETINGS[h.region] ?? []), ...(COUNTRY_GREETINGS[h.region] ?? [])], talk: ROAD_TALK, noticed: ROAD_NOTICED, gossip: [] },
     };
     all.set(h.id, t);
@@ -85,9 +90,15 @@ export function runHubs(zone: Zone): void {
   if (all) for (const t of all.values()) {
     about.length = 0;
     for (const p of zone.players.values()) if (Math.hypot(p.move.x - t.hub.square.x, p.move.z - t.hub.square.z) < t.hub.r + SEEN_M) about.push(p);
-    if (about.length > 0) live(zone, t);
+    if (about.length > 0) { t.quietSince = zone.now; live(zone, t); } else if ((t.learning > 0 || t.trying > 0) && zone.now - t.quietSince > FORGETS_MS) forgetWays(zone, t);
   }
   if (zone.tick % 4 === 1) for (const e of zone.npcs.values()) atWork(zone, e);
+}
+
+/** Whoever was on his way stops where he is, or he would look for it all over town at the first step. */
+function forgetWays(zone: Zone, t: Town): void {
+  t.streets = streetsOf(zone, t.hub); t.heart = null; t.trying = t.learning = 0;
+  for (const [id, w] of t.folk) { if (!zone.npcs.has(id)) { t.folk.delete(id); continue; } w.to = null; w.via = []; w.at = null; w.until = 0; }
 }
 
 /** Those with a name, at their posts. */
@@ -108,7 +119,7 @@ function live(zone: Zone, t: Town): void {
   // They get to know their town one way after the other. Until somebody knows the way he stays where he is.
   // First the trees have to stand: to ask for a square in a cell nobody has planted yet plants all of it, and that takes a tick of its own.
   if (t.learning < t.errands.length && (zone.land?.warm(t.hub.square.x, t.hub.square.z, t.hub.r + 10, zone.tick % 10 === 0 ? 1 : 0) ?? 0) === 0) {
-    for (const end = performance.now() + STUDY_MS; t.learning < t.errands.length && performance.now() < end;) if (t.heart) learn(zone, t, t.heart); else findHeart(t);
+    for (const end = performance.now() + (t.learning < FIRST_WAYS ? AT_FIRST_MS : STUDY_MS); t.learning < t.errands.length && performance.now() < end;) if (t.heart) learn(zone, t, t.heart); else findHeart(t);
   }
   if (!night && t.asleep.size > 0 && zone.tick % DOOR_TICKS === 0) {
     let n = 0; for (const key of t.asleep) { t.asleep.delete(key); if (++n >= DOORS) break; }
@@ -132,6 +143,7 @@ function findHeart(t: Town): void {
 /** One place more they know the way to. The plan says where the door is, the ground what stands in front of it, and whoever lies behind a garden wall is moved before it. */
 function learn(zone: Zone, t: Town, heart: { x: number; z: number }): void {
   const q = t.errands[t.learning]!;
+  if (t.lost.has(q)) { t.learning++; return; }
   if (!t.clear.has(q)) {
     const at = resolveCollisions(zone.collision, q.x, q.z, 0.5), out = t.streets.exit(at.x, at.z, heart.x, heart.z, 4);
     q.x = out?.x ?? at.x; q.z = out?.z ?? at.z; t.clear.add(q);
