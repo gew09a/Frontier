@@ -90,7 +90,7 @@ export function installGameDebug(game: Game): GameDebug {
     get siege() { return state.sieges.find((s) => s.node === state.currentNode) ?? state.sieges[0] ?? null; },
     get modifiers() { return state.modifiers; },
     headOnScreen(id) {
-      const e = state.entities.get(id), at = { x: 0, y: 0, depth: 0 };
+      const e = state.entities.get(id) ?? state.afar.get(id), at = { x: 0, y: 0, depth: 0 };
       if (!e || !game.context.project(e.x, e.y + (e.view?.height ?? 1.8), e.z, at)) return null;
       return { x: at.x / renderer.width, y: at.y / renderer.height };
     },
