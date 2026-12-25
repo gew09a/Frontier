@@ -1,0 +1,736 @@
+0:00  L47  level   level 47
+0:00  L47  place   Edge
+0:00  L47  place   First Knot
+0:00  L47  person  Perrin Shale
+0:01  L47          -> a golden mark: Perrin Shale (3 m)
+0:24  L47  quest   Mind the Step
+        offered at level 47, meant for 47
+0:26  L47          -> to Berengaria Post with Mind the Step (201 m)
+0:31  L47  foe     Ledge Goat
+0:31  L47  place   The Hawsers
+0:34  L47  foe     Line-Cutter
+0:35  L47  foe     Line-Cutter Lookout
+0:58  L47  person  Goodwin Pell
+1:04  L47  person  Anselm Wray
+1:07  L47  person  Tamsel
+1:11  L47  person  Bec
+1:11  L47  person  Hesper Loam
+1:12  L47  person  The Loose Ends
+1:13  L47  person  Os
+1:13  L47  person  Dunstan Fell
+1:14  L47  person  Berengaria Post
+1:35  L47  done    Mind the Step
+1:57  L47  quest   Hold This a Moment
+        offered at level 47, meant for 47
+1:59  L47          -> a golden mark: Dunstan Fell (8 m)
+2:25  L47  quest   Included in the Price
+        offered at level 47, meant for 47
+2:28  L47          -> Included in the Price: Lanes woken up (6 m)
+3:29  L47          -> to Dunstan Fell with Included in the Price (8 m)
+3:54  L47  done    Included in the Price
+3:57  L47          -> a golden mark: The Loose Ends (8 m)
+4:10  L47  quest   Tonight: You
+        offered at level 47, meant for 47
+4:19  L47  quest   Weight on the Line
+        offered at level 47, meant for 47
+4:20  L47          -> Tonight: You: Lanes woken up (5 m)
+4:50  L47          -> to The Loose Ends with Tonight: You (22 m)
+5:09  L47          -> a golden mark: Hesper Loam (11 m)
+5:36  L47  quest   Rye, Cut in Two
+        offered at level 47, meant for 47
+5:38  L47          -> a golden mark: Ivo Tarn (42 m)
+5:46  L47  person  Ivo Tarn
+6:25  L47  quest   Did Anybody Ask Them?
+        offered at level 47, meant for 48
+6:27  L47          -> a golden mark: Verity Sable (46 m)
+6:50  L47  person  Verity Sable
+7:17  L47  quest   One, Two, Three, Four
+        offered at level 47, meant for 47
+7:18  L47          -> Weight on the Line: Line vultures driven off (83 m)
+7:22  L47  person  Linnet Sharpe
+7:33  L47  foe     Hauled-Up Dead
+7:35  L47  place   The Arches
+7:58  L47  foe     Line Vulture
+   7:32 100% life 100% to spend, at 3665,-431: nobody
+   7:34 100% life 100% to spend, at 3678,-429: nobody
+   7:36 100% life 100% to spend, at 3688,-422: nobody
+   7:38 100% life 100% to spend, at 3699,-414: nobody
+   7:40 100% life 100% to spend, at 3710,-407: nobody
+   7:42 100% life 100% to spend, at 3722,-403: nobody
+   7:44 100% life 86% to spend, at 3734,-403: riven:hauled_dead47 12 m 100%
+   7:46 100% life 93% to spend, at 3734,-403: riven:hauled_dead47 4 m 82%
+   7:48 100% life 67% to spend, at 3730,-401: riven:hauled_dead47 7 m 58%
+   7:50 85% life 58% to spend, at 3730,-401: riven:hauled_dead47 2 m 25%
+   7:52 75% life 49% to spend, at 3730,-401: nobody
+   7:54 73% life 56% to spend, at 3742,-401: nobody
+   7:56 69% life 64% to spend, at 3755,-401: nobody
+   7:58 69% life 71% to spend, at 3768,-401: nobody
+   8:00 69% life 79% to spend, at 3781,-399: nobody
+   8:02 73% life 77% to spend, at 3788,-397: riven:line_vulture48 16 m 81%
+   8:04 73% life 74% to spend, at 3788,-394: riven:line_vulture48 3 m 75%, riven:hauled_dead48 5 m 96%
+   8:06 66% life 74% to spend, at 3787,-392: riven:line_vulture48 3 m 62%, riven:hauled_dead48 6 m 96%, riven:hauled_dead48 13 m 100%
+   8:08 58% life 64% to spend, at 3787,-392: riven:line_vulture48 2 m 50%, riven:hauled_dead48 2 m 96%, riven:hauled_dead48 5 m 100%
+   8:10 68% life 72% to spend, at 3788,-394: riven:line_vulture48 1 m 39%, riven:hauled_dead48 2 m 96%, riven:hauled_dead48 2 m 100%
+   8:12 27% life 56% to spend, at 3788,-394: riven:hauled_dead48 2 m 94%, riven:hauled_dead48 2 m 100%
+   8:14 3% life 47% to spend, at 3788,-394: riven:hauled_dead48 2 m 66%, riven:hauled_dead48 2 m 100%
+        began at 69%, 16 s, most at once 3, potions 10: Line Vulture 48 after 3 s dead, Hauled-Up Dead 48 after 6 s 56%, Hauled-Up Dead 48 after 8 s 100%
+8:14  fell at 3788, -394, beside riven:hauled_dead 48, riven:hauled_dead 48
+8:14  L47  event   died
+8:23  L47          -> Weight on the Line: Line vultures driven off (108 m)
+   8:34 100% life 100% to spend, at 3616,-437: nobody
+   8:36 100% life 100% to spend, at 3628,-443: nobody
+   8:38 100% life 100% to spend, at 3640,-446: nobody
+   8:40 100% life 100% to spend, at 3652,-441: nobody
+   8:42 100% life 100% to spend, at 3663,-435: nobody
+   8:44 100% life 100% to spend, at 3672,-425: nobody
+   8:46 100% life 100% to spend, at 3682,-417: nobody
+   8:48 100% life 100% to spend, at 3694,-411: nobody
+   8:50 100% life 100% to spend, at 3707,-408: nobody
+   8:52 100% life 100% to spend, at 3720,-407: nobody
+   8:54 100% life 100% to spend, at 3733,-406: nobody
+   8:56 100% life 100% to spend, at 3746,-405: nobody
+   8:58 100% life 100% to spend, at 3760,-404: nobody
+   9:00 100% life 100% to spend, at 3772,-401: nobody
+   9:02 100% life 100% to spend, at 3785,-399: nobody
+   9:04 100% life 92% to spend, at 3792,-398: riven:line_vulture48 16 m 67%
+   9:06 87% life 89% to spend, at 3792,-395: riven:line_vulture48 2 m 60%, riven:hauled_dead48 3 m 96%
+   9:08 48% life 88% to spend, at 3792,-395: riven:line_vulture48 2 m 48%, riven:hauled_dead48 2 m 96%
+   9:10 72% life 89% to spend, at 3800,-394: riven:line_vulture48 5 m 35%, riven:hauled_dead48 7 m 96%
+   9:12 52% life 80% to spend, at 3800,-394: riven:line_vulture48 2 m 12%, riven:hauled_dead48 2 m 96%
+   9:14 29% life 63% to spend, at 3800,-394: riven:hauled_dead48 2 m 96%
+   9:16 21% life 53% to spend, at 3800,-394: riven:hauled_dead48 2 m 59%
+        began at 100%, 18 s, most at once 2, potions 9: Line Vulture 48 after 4 s dead, Hauled-Up Dead 48 after 6 s 49%
+9:17  fell at 3800, -394, beside riven:hauled_dead 48
+9:17  L47  event   died
+9:26  L47          -> Rye, Cut in Two: Vultures off the line (108 m)
+11:37  stuck at 3865, -396
+11:40  L47  foe     Midmost Sleeper
+12:03  L47          -> Rye, Cut in Two: The basket sent out (69 m)
+12:03  no way to 3838, -393
+12:08  no way to 3838, -393
+12:13  no way to 3838, -393
+12:14  L47  foe     Stray Spark
+12:27  no way to 3838, -393
+   12:18 100% life 86% to spend, at 3923,-310: nobody
+   12:20 92% life 82% to spend, at 3918,-306: riven:line_vulture48 9 m 70% hidden at 3924.6,-310.7
+   12:22 92% life 91% to spend, at 3913,-311: riven:line_vulture48 6 m 68%
+   12:24 77% life 82% to spend, at 3913,-311: riven:line_vulture48 2 m 44%
+   12:26 67% life 73% to spend, at 3913,-311: riven:line_vulture48 2 m 11%
+   12:28 57% life 55% to spend, at 3915,-309: nobody
+   12:30 53% life 63% to spend, at 3915,-308: nobody
+   12:32 53% life 70% to spend, at 3915,-308: nobody
+   12:34 53% life 78% to spend, at 3908,-318: nobody
+   12:36 60% life 95% to spend, at 3909,-320: nobody
+   12:38 72% life 100% to spend, at 3920,-312: nobody
+   12:40 60% life 80% to spend, at 3918,-311: riven:line_vulture48 5 m 75%, riven:line_vulture48 8 m 95% hidden at 3923.3,-318.2
+   12:42 58% life 87% to spend, at 3914,-312: riven:line_vulture48 5 m 75%, riven:line_vulture48 9 m 95% hidden at 3921.6,-314.5
+   12:44 54% life 96% to spend, at 3905,-313: riven:line_vulture48 6 m 73%, riven:line_vulture48 8 m 95%
+   12:46 73% life 87% to spend, at 3905,-313: riven:line_vulture48 2 m 95%, riven:line_vulture48 2 m 33%
+   12:48 56% life 61% to spend, at 3905,-313: riven:line_vulture48 2 m 95%
+   12:50 46% life 61% to spend, at 3905,-313: riven:line_vulture48 2 m 73%
+   12:52 36% life 51% to spend, at 3905,-313: riven:line_vulture48 2 m 62%
+   12:54 19% life 51% to spend, at 3905,-313: riven:line_vulture48 2 m 28%
+   12:56 12% life 40% to spend, at 3905,-313: riven:line_vulture48 2 m 10%
+   12:58 2% life 39% to spend, at 3905,-313: nobody
+   13:00 0% life 46% to spend, at 3905,-313: nobody
+13:00  no way to 3838, -393
+13:01  no way to 3838, -393
+13:02  no way to 3838, -393
+13:03  no way to 3838, -393
+13:03  no way to 3838, -393
+13:04  no way to 3838, -393
+13:05  no way to 3838, -393
+13:05  no way to 3838, -393
+13:06  no way to 3838, -393
+13:07  no way to 3838, -393
+13:07  no way to 3838, -393
+13:08  no way to 3838, -393
+13:09  no way to 3838, -393
+13:10  no way to 3838, -393
+13:10  no way to 3838, -393
+13:11  no way to 3838, -393
+13:12  no way to 3838, -393
+13:12  no way to 3838, -393
+13:13  no way to 3838, -393
+13:14  no way to 3838, -393
+13:14  no way to 3838, -393
+13:15  no way to 3838, -393
+13:16  no way to 3838, -393
+13:17  no way to 3838, -393
+13:17  no way to 3838, -393
+13:18  no way to 3838, -393
+13:19  no way to 3838, -393
+13:19  no way to 3838, -393
+13:20  no way to 3838, -393
+13:21  no way to 3838, -393
+13:21  no way to 3838, -393
+13:22  no way to 3838, -393
+13:23  no way to 3838, -393
+13:24  no way to 3838, -393
+13:24  no way to 3838, -393
+13:25  no way to 3838, -393
+13:26  no way to 3838, -393
+13:26  no way to 3838, -393
+13:27  no way to 3838, -393
+13:28  no way to 3838, -393
+13:28  no way to 3838, -393
+13:29  no way to 3838, -393
+13:30  no way to 3838, -393
+13:31  no way to 3838, -393
+13:31  no way to 3838, -393
+13:32  no way to 3838, -393
+13:33  no way to 3838, -393
+13:33  no way to 3838, -393
+13:34  no way to 3838, -393
+13:35  no way to 3838, -393
+13:35  no way to 3838, -393
+13:36  no way to 3838, -393
+13:37  no way to 3838, -393
+13:38  no way to 3838, -393
+13:38  no way to 3838, -393
+13:39  no way to 3838, -393
+13:40  no way to 3838, -393
+13:40  no way to 3838, -393
+13:41  no way to 3838, -393
+13:42  no way to 3838, -393
+13:42  no way to 3838, -393
+13:43  no way to 3838, -393
+13:44  no way to 3838, -393
+13:45  no way to 3838, -393
+13:45  no way to 3838, -393
+13:46  no way to 3838, -393
+13:47  no way to 3838, -393
+13:47  no way to 3838, -393
+13:48  no way to 3838, -393
+13:49  no way to 3838, -393
+13:49  no way to 3838, -393
+13:50  no way to 3838, -393
+13:51  no way to 3838, -393
+13:52  no way to 3838, -393
+13:52  no way to 3838, -393
+13:53  no way to 3838, -393
+13:54  no way to 3838, -393
+13:54  no way to 3838, -393
+13:55  no way to 3838, -393
+13:56  no way to 3838, -393
+13:56  no way to 3838, -393
+13:57  no way to 3838, -393
+13:58  no way to 3838, -393
+13:59  no way to 3838, -393
+13:59  no way to 3838, -393
+14:00  no way to 3838, -393
+14:01  no way to 3838, -393
+14:01  no way to 3838, -393
+14:02  no way to 3838, -393
+14:03  no way to 3838, -393
+14:03  no way to 3838, -393
+14:04  no way to 3838, -393
+14:05  no way to 3838, -393
+14:06  no way to 3838, -393
+14:06  no way to 3838, -393
+14:07  no way to 3838, -393
+14:08  no way to 3838, -393
+14:08  no way to 3838, -393
+14:09  no way to 3838, -393
+14:10  no way to 3838, -393
+14:10  no way to 3838, -393
+14:11  no way to 3838, -393
+14:12  no way to 3838, -393
+14:13  no way to 3838, -393
+14:13  no way to 3838, -393
+14:14  no way to 3838, -393
+14:15  no way to 3838, -393
+14:15  no way to 3838, -393
+14:16  no way to 3838, -393
+14:17  no way to 3838, -393
+14:17  no way to 3838, -393
+14:18  no way to 3838, -393
+14:19  no way to 3838, -393
+14:20  no way to 3838, -393
+14:20  no way to 3838, -393
+14:21  no way to 3838, -393
+14:22  no way to 3838, -393
+14:22  no way to 3838, -393
+14:23  no way to 3838, -393
+14:24  no way to 3838, -393
+14:24  no way to 3838, -393
+14:25  no way to 3838, -393
+14:26  no way to 3838, -393
+14:27  no way to 3838, -393
+14:27  no way to 3838, -393
+14:28  no way to 3838, -393
+14:29  no way to 3838, -393
+14:29  no way to 3838, -393
+14:30  no way to 3838, -393
+14:31  no way to 3838, -393
+14:31  no way to 3838, -393
+14:32  no way to 3838, -393
+14:33  no way to 3838, -393
+14:34  no way to 3838, -393
+14:34  no way to 3838, -393
+14:35  no way to 3838, -393
+14:36  no way to 3838, -393
+14:36  no way to 3838, -393
+14:37  no way to 3838, -393
+14:38  no way to 3838, -393
+14:38  no way to 3838, -393
+14:39  no way to 3838, -393
+14:40  no way to 3838, -393
+14:41  no way to 3838, -393
+14:41  no way to 3838, -393
+14:42  no way to 3838, -393
+14:43  no way to 3838, -393
+14:43  no way to 3838, -393
+14:44  no way to 3838, -393
+14:45  no way to 3838, -393
+14:45  no way to 3838, -393
+14:46  no way to 3838, -393
+14:47  no way to 3838, -393
+14:48  no way to 3838, -393
+14:48  no way to 3838, -393
+14:49  no way to 3838, -393
+14:50  no way to 3838, -393
+14:50  no way to 3838, -393
+14:51  no way to 3838, -393
+14:52  no way to 3838, -393
+14:52  no way to 3838, -393
+14:53  no way to 3838, -393
+14:54  no way to 3838, -393
+14:55  no way to 3838, -393
+14:55  no way to 3838, -393
+14:56  no way to 3838, -393
+14:57  no way to 3838, -393
+14:57  no way to 3838, -393
+14:58  no way to 3838, -393
+14:59  no way to 3838, -393
+14:59  no way to 3838, -393
+15:00  no way to 3838, -393
+15:01  no way to 3838, -393
+15:02  no way to 3838, -393
+15:02  no way to 3838, -393
+15:03  no way to 3838, -393
+15:04  no way to 3838, -393
+15:04  no way to 3838, -393
+15:05  no way to 3838, -393
+15:06  no way to 3838, -393
+15:06  no way to 3838, -393
+15:07  no way to 3838, -393
+15:08  no way to 3838, -393
+15:09  no way to 3838, -393
+15:09  no way to 3838, -393
+15:10  no way to 3838, -393
+15:11  no way to 3838, -393
+15:11  no way to 3838, -393
+15:12  no way to 3838, -393
+15:13  no way to 3838, -393
+15:13  no way to 3838, -393
+15:14  no way to 3838, -393
+15:15  no way to 3838, -393
+15:16  no way to 3838, -393
+15:16  no way to 3838, -393
+15:17  no way to 3838, -393
+15:18  no way to 3838, -393
+15:18  no way to 3838, -393
+15:19  no way to 3838, -393
+15:20  no way to 3838, -393
+15:20  no way to 3838, -393
+15:21  no way to 3838, -393
+15:22  no way to 3838, -393
+15:23  no way to 3838, -393
+15:23  no way to 3838, -393
+15:24  no way to 3838, -393
+15:25  no way to 3838, -393
+15:25  no way to 3838, -393
+15:26  no way to 3838, -393
+15:27  no way to 3838, -393
+15:27  no way to 3838, -393
+15:28  no way to 3838, -393
+15:29  no way to 3838, -393
+15:30  no way to 3838, -393
+15:30  no way to 3838, -393
+15:31  no way to 3838, -393
+15:32  no way to 3838, -393
+15:32  no way to 3838, -393
+15:33  no way to 3838, -393
+15:34  no way to 3838, -393
+15:34  no way to 3838, -393
+15:35  no way to 3838, -393
+15:36  no way to 3838, -393
+15:37  no way to 3838, -393
+15:37  no way to 3838, -393
+15:38  no way to 3838, -393
+15:39  no way to 3838, -393
+15:39  no way to 3838, -393
+15:40  no way to 3838, -393
+15:41  no way to 3838, -393
+15:41  no way to 3838, -393
+15:42  no way to 3838, -393
+15:43  no way to 3838, -393
+15:44  no way to 3838, -393
+15:44  no way to 3838, -393
+15:45  no way to 3838, -393
+15:46  no way to 3838, -393
+15:46  no way to 3838, -393
+15:47  no way to 3838, -393
+15:48  no way to 3838, -393
+15:48  no way to 3838, -393
+15:49  no way to 3838, -393
+15:50  no way to 3838, -393
+15:51  no way to 3838, -393
+15:51  no way to 3838, -393
+15:52  no way to 3838, -393
+15:53  no way to 3838, -393
+15:53  no way to 3838, -393
+15:54  no way to 3838, -393
+15:55  no way to 3838, -393
+15:55  no way to 3838, -393
+15:56  no way to 3838, -393
+15:57  no way to 3838, -393
+15:58  no way to 3838, -393
+15:58  no way to 3838, -393
+15:59  no way to 3838, -393
+16:00  no way to 3838, -393
+16:00  no way to 3838, -393
+16:01  no way to 3838, -393
+16:02  no way to 3838, -393
+16:02  no way to 3838, -393
+16:03  no way to 3838, -393
+16:04  no way to 3838, -393
+16:05  no way to 3838, -393
+16:05  no way to 3838, -393
+16:06  no way to 3838, -393
+16:07  no way to 3838, -393
+16:07  no way to 3838, -393
+16:08  no way to 3838, -393
+16:09  no way to 3838, -393
+16:09  no way to 3838, -393
+16:10  no way to 3838, -393
+16:11  no way to 3838, -393
+16:12  no way to 3838, -393
+16:12  no way to 3838, -393
+16:13  no way to 3838, -393
+16:14  no way to 3838, -393
+16:14  no way to 3838, -393
+16:15  no way to 3838, -393
+16:16  no way to 3838, -393
+16:16  no way to 3838, -393
+16:17  no way to 3838, -393
+16:18  no way to 3838, -393
+16:19  no way to 3838, -393
+16:19  no way to 3838, -393
+16:20  no way to 3838, -393
+16:21  no way to 3838, -393
+16:21  no way to 3838, -393
+16:22  no way to 3838, -393
+16:23  no way to 3838, -393
+16:23  no way to 3838, -393
+16:24  no way to 3838, -393
+16:25  no way to 3838, -393
+16:26  no way to 3838, -393
+16:26  no way to 3838, -393
+16:27  no way to 3838, -393
+16:28  no way to 3838, -393
+16:28  no way to 3838, -393
+16:29  no way to 3838, -393
+16:30  no way to 3838, -393
+16:30  no way to 3838, -393
+16:31  no way to 3838, -393
+16:32  no way to 3838, -393
+16:33  no way to 3838, -393
+16:33  no way to 3838, -393
+16:34  no way to 3838, -393
+16:35  no way to 3838, -393
+16:35  no way to 3838, -393
+16:36  no way to 3838, -393
+16:37  no way to 3838, -393
+16:37  no way to 3838, -393
+16:38  no way to 3838, -393
+16:39  no way to 3838, -393
+16:40  no way to 3838, -393
+16:40  no way to 3838, -393
+16:41  no way to 3838, -393
+16:42  no way to 3838, -393
+16:42  no way to 3838, -393
+16:43  no way to 3838, -393
+16:44  no way to 3838, -393
+16:44  no way to 3838, -393
+16:45  no way to 3838, -393
+16:46  no way to 3838, -393
+16:47  no way to 3838, -393
+16:47  no way to 3838, -393
+16:48  no way to 3838, -393
+16:49  no way to 3838, -393
+16:49  no way to 3838, -393
+16:50  no way to 3838, -393
+16:51  no way to 3838, -393
+16:51  no way to 3838, -393
+16:52  no way to 3838, -393
+16:53  no way to 3838, -393
+16:54  no way to 3838, -393
+16:54  no way to 3838, -393
+16:55  no way to 3838, -393
+16:56  no way to 3838, -393
+16:56  no way to 3838, -393
+16:57  no way to 3838, -393
+16:58  no way to 3838, -393
+16:58  no way to 3838, -393
+16:59  no way to 3838, -393
+17:00  no way to 3838, -393
+17:01  no way to 3838, -393
+17:01  no way to 3838, -393
+17:02  no way to 3838, -393
+17:03  no way to 3838, -393
+17:03  no way to 3838, -393
+17:04  no way to 3838, -393
+17:05  no way to 3838, -393
+17:05  no way to 3838, -393
+17:06  no way to 3838, -393
+17:07  no way to 3838, -393
+17:08  no way to 3838, -393
+17:08  no way to 3838, -393
+17:09  no way to 3838, -393
+17:10  no way to 3838, -393
+17:10  no way to 3838, -393
+17:11  no way to 3838, -393
+17:12  no way to 3838, -393
+17:12  no way to 3838, -393
+17:13  no way to 3838, -393
+17:14  no way to 3838, -393
+17:15  no way to 3838, -393
+17:15  no way to 3838, -393
+17:16  no way to 3838, -393
+17:17  no way to 3838, -393
+17:17  no way to 3838, -393
+17:18  no way to 3838, -393
+17:19  no way to 3838, -393
+17:19  no way to 3838, -393
+17:20  no way to 3838, -393
+17:21  no way to 3838, -393
+17:22  no way to 3838, -393
+17:22  no way to 3838, -393
+17:23  no way to 3838, -393
+17:24  no way to 3838, -393
+17:24  no way to 3838, -393
+17:25  no way to 3838, -393
+17:26  no way to 3838, -393
+17:26  no way to 3838, -393
+17:27  no way to 3838, -393
+17:28  no way to 3838, -393
+17:29  no way to 3838, -393
+17:29  no way to 3838, -393
+17:30  no way to 3838, -393
+17:31  no way to 3838, -393
+17:31  no way to 3838, -393
+17:32  no way to 3838, -393
+17:33  no way to 3838, -393
+17:33  no way to 3838, -393
+17:34  no way to 3838, -393
+17:35  no way to 3838, -393
+17:36  no way to 3838, -393
+17:36  no way to 3838, -393
+17:37  no way to 3838, -393
+17:38  no way to 3838, -393
+17:38  no way to 3838, -393
+17:39  no way to 3838, -393
+17:40  no way to 3838, -393
+17:40  no way to 3838, -393
+17:41  no way to 3838, -393
+17:42  no way to 3838, -393
+17:43  no way to 3838, -393
+17:43  no way to 3838, -393
+17:44  no way to 3838, -393
+17:45  no way to 3838, -393
+17:45  no way to 3838, -393
+17:46  no way to 3838, -393
+17:47  no way to 3838, -393
+17:47  no way to 3838, -393
+17:48  no way to 3838, -393
+17:49  no way to 3838, -393
+17:50  no way to 3838, -393
+17:50  no way to 3838, -393
+17:51  no way to 3838, -393
+17:52  no way to 3838, -393
+17:52  no way to 3838, -393
+17:53  no way to 3838, -393
+17:54  no way to 3838, -393
+17:54  no way to 3838, -393
+17:55  no way to 3838, -393
+17:56  no way to 3838, -393
+17:57  no way to 3838, -393
+17:57  no way to 3838, -393
+17:58  no way to 3838, -393
+17:59  no way to 3838, -393
+17:59  no way to 3838, -393
+18:00  no way to 3838, -393
+18:01  no way to 3838, -393
+18:01  no way to 3838, -393
+18:02  no way to 3838, -393
+18:03  no way to 3838, -393
+18:04  no way to 3838, -393
+18:04  no way to 3838, -393
+18:05  no way to 3838, -393
+18:06  no way to 3838, -393
+18:06  no way to 3838, -393
+18:07  no way to 3838, -393
+18:08  no way to 3838, -393
+18:08  no way to 3838, -393
+18:09  no way to 3838, -393
+18:10  no way to 3838, -393
+18:11  no way to 3838, -393
+18:11  no way to 3838, -393
+18:12  no way to 3838, -393
+18:13  no way to 3838, -393
+18:13  no way to 3838, -393
+18:14  no way to 3838, -393
+18:15  no way to 3838, -393
+18:15  no way to 3838, -393
+18:16  no way to 3838, -393
+18:17  no way to 3838, -393
+18:18  no way to 3838, -393
+18:18  no way to 3838, -393
+18:19  no way to 3838, -393
+18:20  no way to 3838, -393
+18:20  no way to 3838, -393
+18:21  no way to 3838, -393
+18:22  no way to 3838, -393
+18:22  no way to 3838, -393
+18:23  no way to 3838, -393
+18:24  no way to 3838, -393
+18:25  no way to 3838, -393
+18:25  no way to 3838, -393
+18:26  no way to 3838, -393
+18:27  no way to 3838, -393
+18:27  no way to 3838, -393
+18:28  no way to 3838, -393
+18:29  no way to 3838, -393
+18:29  no way to 3838, -393
+18:30  no way to 3838, -393
+18:31  no way to 3838, -393
+18:32  no way to 3838, -393
+18:32  no way to 3838, -393
+18:33  no way to 3838, -393
+18:34  no way to 3838, -393
+18:34  no way to 3838, -393
+18:35  no way to 3838, -393
+18:36  no way to 3838, -393
+18:36  no way to 3838, -393
+18:37  no way to 3838, -393
+18:38  no way to 3838, -393
+18:39  no way to 3838, -393
+18:39  no way to 3838, -393
+18:40  no way to 3838, -393
+18:41  no way to 3838, -393
+18:41  no way to 3838, -393
+18:42  no way to 3838, -393
+18:43  no way to 3838, -393
+18:43  no way to 3838, -393
+18:44  no way to 3838, -393
+18:45  no way to 3838, -393
+18:46  no way to 3838, -393
+18:46  no way to 3838, -393
+18:47  no way to 3838, -393
+18:48  no way to 3838, -393
+18:48  no way to 3838, -393
+18:49  no way to 3838, -393
+18:50  no way to 3838, -393
+18:50  no way to 3838, -393
+18:51  no way to 3838, -393
+18:52  no way to 3838, -393
+18:53  no way to 3838, -393
+18:53  no way to 3838, -393
+18:54  no way to 3838, -393
+18:55  no way to 3838, -393
+18:55  no way to 3838, -393
+18:56  no way to 3838, -393
+18:57  no way to 3838, -393
+18:57  no way to 3838, -393
+18:58  no way to 3838, -393
+18:59  no way to 3838, -393
+19:00  no way to 3838, -393
+19:00  no way to 3838, -393
+19:01  no way to 3838, -393
+19:02  no way to 3838, -393
+19:02  no way to 3838, -393
+19:03  no way to 3838, -393
+        began at 53%, 392 s, most at once 2, potions 8: Line Vulture 48 after 7 s dead, Line Vulture 48 after 7 s dead
+19:04  fell at 3905, -313, beside 
+19:04  L47  event   died
+19:13  L47          -> to The Loose Ends with Weight on the Line (11 m)
+19:21  L47          -> Hold This a Moment: Posts seen to (153 m)
+21:28  L47          -> Rye, Cut in Two: The basket sent out (136 m)
+21:36  L47          -> to Berengaria Post with Hold This a Moment (207 m)
+23:02  L47  done    Hold This a Moment
+23:26  L47  quest   One Stroke
+        offered at level 47, meant for 47
+23:27  L47          -> to Hesper Loam with Rye, Cut in Two (14 m)
+23:43  L47  done    Rye, Cut in Two
+23:44  L47          -> a golden mark: Ivo Tarn (42 m)
+24:28  L47  quest   Let Down Gently
+        offered at level 47, meant for 47
+24:30  L47          -> a golden mark: Verity Sable (46 m)
+25:19  L47  quest   The Other Person's Lines
+        offered at level 47, meant for 48
+25:21  L47          -> Let Down Gently: Tags off the ropes (83 m)
+   28:02 52% life 60% to spend, at 3782,-421: nobody
+   28:04 64% life 83% to spend, at 3782,-421: nobody
+   28:06 76% life 100% to spend, at 3782,-421: nobody
+   28:08 88% life 100% to spend, at 3782,-419: nobody
+   28:10 100% life 100% to spend, at 3784,-406: nobody
+   28:12 100% life 86% to spend, at 3788,-395: nobody
+   28:14 100% life 96% to spend, at 3788,-395: riven:hauled_dead48 12 m 73%
+   28:16 100% life 60% to spend, at 3788,-396: riven:hauled_dead48 5 m 42%
+   28:18 92% life 61% to spend, at 3788,-396: riven:hauled_dead48 2 m 27%
+   28:20 76% life 52% to spend, at 3788,-396: nobody
+   28:22 74% life 59% to spend, at 3791,-385: nobody
+   28:24 70% life 52% to spend, at 3791,-379: riven:hauled_dead48 16 m 83%
+   28:26 68% life 36% to spend, at 3791,-379: riven:hauled_dead48 5 m 67%
+   28:28 68% life 35% to spend, at 3792,-380: riven:hauled_dead48 3 m 55%
+   28:30 73% life 26% to spend, at 3792,-380: riven:hauled_dead48 2 m 33%
+   28:32 63% life 15% to spend, at 3792,-380: riven:hauled_dead48 2 m 14%
+   28:34 53% life 6% to spend, at 3792,-380: nobody
+   28:36 49% life 14% to spend, at 3801,-377: nobody
+   28:38 49% life 6% to spend, at 3810,-373: riven:hauled_dead47 4 m 81%
+   28:40 35% life 5% to spend, at 3810,-373: riven:hauled_dead47 2 m 71%
+   28:42 23% life 6% to spend, at 3810,-371: riven:hauled_dead47 2 m 59%
+   28:44 14% life 7% to spend, at 3810,-370: riven:hauled_dead47 2 m 48%
+        began at 53%, 12 s, most at once 1, potions 6: Hauled-Up Dead 47 after 3 s 36%
+28:46  fell at 3810, -370, beside riven:hauled_dead 47
+28:46  L47  event   died
+28:55  L47          -> Let Down Gently: Tags off the ropes (108 m)
+track 3319,-260 3318,-261 3318,-261 3318,-261 3318,-261 3318,-261 3337,-279 3358,-305 3369,-336 3384,-365 3404,-391 3423,-418 3452,-429 3481,-412 3513,-405 3545,-397 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3548,-389 3545,-389 3545,-389 3545,-389 3545,-389 3545,-389 3558,-390 3560,-374 3549,-378 3537,-369 3521,-377 3535,-378 3564,-376 3546,-399 3524,-397 3538,-400 3560,-389 3550,-380 3552,-378 3557,-389 3545,-390 3545,-390 3545,-390 3545,-390 3546,-396 3546,-396 3546,-396 3546,-396 3546,-396 3545,-401 3557,-405 3569,-394 3553,-378 3544,-373 3537,-369 3560,-374 3551,-399 3547,-398 3542,-398 3538,-397 3538,-397 3538,-397 3538,-397 3538,-397 3546,-402 3560,-423 3548,-441 3538,-447 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3540,-448 3561,-431 3556,-432 3555,-457 3579,-448 3587,-435 3587,-435 3587,-435 3587,-435 3587,-435 3592,-432 3623,-441 3652,-433 3683,-426 3710,-407 3734,-403 3730,-401 3749,-401 3781,-399 3788,-394 3788,-394 3788,-394 3788,-394 3564,-408 3592,-425 3622,-440 3652,-441 3677,-421 3707,-408 3740,-406 3772,-401 3792,-396 3800,-394 3800,-394 3800,-394 3559,-400 3573,-415 3602,-430 3632,-445 3662,-436 3686,-415 3718,-407 3751,-405 3762,-391 3755,-377 3755,-377 3755,-377 3755,-377 3756,-378 3778,-403 3801,-427 3824,-449 3836,-435 3838,-432 3838,-432 3844,-421 3846,-417 3846,-417 3846,-417 3851,-412 3865,-396 3865,-396 3872,-380 3871,-358 3866,-349 3876,-334 3876,-332 3882,-325 3901,-323 3907,-320 3918,-306 3913,-311 3915,-308 3904,-324 3918,-311 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3905,-313 3547,-399 3547,-399 3565,-411 3595,-427 3624,-441 3647,-420 3670,-396 3684,-366 3691,-345 3686,-334 3691,-342 3705,-349 3720,-378 3725,-387 3736,-401 3731,-400 3738,-404 3741,-406 3764,-420 3765,-418 3761,-415 3779,-396 3790,-388 3790,-393 3791,-381 3798,-392 3815,-410 3821,-406 3828,-401 3809,-404 3778,-411 3747,-418 3748,-419 3748,-419 3716,-427 3707,-428 3707,-427 3689,-428 3658,-435 3628,-443 3598,-428 3569,-413 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3543,-396 3538,-398 3538,-398 3539,-398 3565,-416 3550,-437 3538,-447 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3551,-440 3560,-430 3549,-445 3569,-463 3587,-435 3587,-435 3587,-435 3587,-435 3587,-435 3587,-435 3609,-434 3638,-442 3668,-431 3694,-413 3696,-411 3696,-411 3715,-415 3714,-416 3725,-413 3742,-406 3738,-396 3735,-392 3735,-392 3735,-392 3735,-392 3735,-392 3745,-399 3764,-414 3764,-413 3771,-414 3770,-415 3770,-415 3770,-415 3770,-415 3770,-415 3775,-408 3775,-409 3780,-419 3782,-423 3782,-421 3782,-421 3782,-421 3782,-421 3784,-406 3788,-395 3788,-396 3791,-379 3792,-380 3797,-380 3810,-373 3810,-370 3810,-370 3559,-400 3581,-419 3610,-434 3640,-446 3668,-430 3694,-411 3727,-407 3760,-404 3786,-416 3809,-440 3829,-440 3849,-414 3865,-396
+
+mage: level 47 after 30 min, 4 deaths, 25 kills, 4 quests, 69017 coins; xp discovery 4450, quest 30150, kill 17099
+levels: 47 at 0:00  47 at 0:00
+more than 3 min without news: 12:14-19:04 after Stray Spark; 19:04-23:02 after died; 25:19-28:46 after The Other Person's Lines
+time: walk 35%, fight 14%, read 18%, rest 5%, work 4%, idle 23%, dead 2%; words 16% of it all, the rest of the reading is buttons and lessons (offers 12.1%, rewards 3.6%, buttons 2.1%, shops 0.1%); walking with nobody and nothing near 75 s
+min  walk fight read rest work  alone  where | new
+  0    34    0   22    0    0     1  First Knot, The Hawsers, Edge | level level 47; place Edge; place First Knot; person Perrin Shale; quest Mind the Step; foe Ledge Goat; place The Hawsers; foe Line-Cutter; foe Line-Cutter Lookout; person Goodwin Pell
+  1    17    0   41    0    0     0  Edge | person Anselm Wray; person Tamsel; person Bec; person Hesper Loam; person The Loose Ends; person Os; person Dunstan Fell; person Berengaria Post; done Mind the Step; quest Hold This a Moment
+  2    24    0   26    0    8     0  Edge | quest Included in the Price
+  3    28    0   21    0    8     0  Edge | done Included in the Price
+  4    24    0   19    0   13     0  Edge | quest Tonight: You; quest Weight on the Line
+  5    21    0   36    0    0     0  Edge | quest Rye, Cut in Two; person Ivo Tarn
+  6    25    0   34    0    0     4  Edge | quest Did Anybody Ask Them?; person Verity Sable
+  7    33    8   17    0    1     7  Edge, The Arches | quest One, Two, Three, Four; person Linnet Sharpe; foe Hauled-Up Dead; place The Arches; foe Line Vulture
+  8    38   14    0    0    0     8  The Arches, Edge | event died
+  9    36   15    0    0    0     8  The Arches, Edge | event died
+ 10    24   21    0   14    1     1  The Arches | 
+ 11    28   16    0   14    1     1  The Arches | foe Midmost Sleeper
+ 12    26   27    0    3    1     0   | foe Stray Spark
+ 13     0    0    0    1    0     0   | 
+ 14     0    0    0    0    0     0   | 
+ 15     0    0    0    0    0     0   | 
+ 16     0    0    0    0    0     0   | 
+ 17     0    0    0    0    0     0   | 
+ 18     0    0    0    0    0     0   | 
+ 19    34    6    5    0    0     8  Edge, The Arches | event died
+ 20    23   18    0    0   17     0  The Arches | 
+ 21    26   18    0    0   11     0  The Arches | 
+ 22    34   10   16    0    1     8  The Arches, Edge | 
+ 23    18    0   38    0    0     0  Edge | done Hold This a Moment; quest One Stroke; done Rye, Cut in Two
+ 24    28    0   30    0    0     4  Edge | quest Let Down Gently
+ 25    22   16   20    0    1     9  Edge, The Arches | quest The Other Person's Lines
+ 26    12   25    0   21    2     0  The Arches | 
+ 27     4   27    0   27    2     0  The Arches | 
+ 28    14   27    0    8    1     0  The Arches, Edge | event died
+ 29    60    0    0    0    0    15  Edge, The Arches | 
