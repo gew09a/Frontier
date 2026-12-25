@@ -1,91 +1,85 @@
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 1:07  18 at 39:49  19 at 77:46  20 at 110:56
- 60    21   29    0    9    1     0  The Stumps, The Heart's Ground | gear Hornet-Sting Cuirass (rare chest 18)
- 61    18   24    0    0    1     0  The Heart's Ground, The Stumps | event died
- 62     8   23    1   28    1     0  The Heart's Ground | gear Riveted Armguards of the Quarry (uncommon wrists 20)
- 63    10   20    0   30    1     0  The Heart's Ground | 
- 64     9   30    0   20    1     0  The Heart's Ground | 
- 65    21   32    2    3    2     0  The Heart's Ground | gear Heavyset Signet (rare finger 19); foe Handprint Pike
- 66    45    0   14    0    0    12  The Heart's Ground, Rootholm | done Leaning on the House; gear Riveted Girdle of the Quarry (uncommon waist 18); gear Riveted Girdle of the Quarry (uncommon waist 
- 67    60    0    0    0    0    10  Rootholm | 
- 68    25   31    0    4    1     0   | foe Host Crossbow; foe Toll Captain; foe Ash Hound; person Garrick Lock
- 69    23   34    0    0    2     1   | 
- 70    31   29    0    0    1     0  The Silk Water | foe Stitcher; foe Swaddler; place The Silk Water; foe Bobbin
- 71    35   18    0    3    5     0  The Silk Water | 
- 72    20   22    0    9    9     2  The Silk Water | 
- 73    43    0    9    3    3     0  The Silk Water, The Moth Lofts | place The Moth Lofts; person Cade of the Hollow Beech
- 74    34    9   11    0    3     0  The Silk Water | done Nobody Signs Them Out; gear Oilskin Cape of the Quarry (uncommon back 17); gear Oilskin Cape of the Quarry (uncommon back 17); quest Lift a C
- 75    20   32    0    0    7     0  The Silk Water | 
- 76    41   10    0    0    9     2  The Silk Water | 
- 77    32    0   24    0    3     0  The Silk Water | level level 19; done Lift a Corner; quest Behind the Spiders
- 78    43    0   15    0    0     0  The Moth Lofts, The Silk Water | quest Three Scars; quest A Man With a Splinter; foe Sister Bodkin
- 79    15   31    2    9    1     0  The Silk Water | gear Restless Ring (rare finger 20)
- 80    26    0   32    0    0     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
- 81    24    0   32    0    0     0  The Last Sill, The Silk Water | quest The Good Intention; quest Where the Light Stops; quest In Time With Me
- 82    42   18    0    0    1     0  The Silk Water, The Moth Lofts | foe Hollow-Tree Bats
- 83    35   19    0    0    6     0  The Moth Lofts | 
- 84    33   18    0    0    6     0  The Moth Lofts | 
- 85    24   22    0   11    1     0  The Moth Lofts, The Dim Edge | foe Thin Shade; place The Dim Edge; foe Dusk Stalker
- 86    13   26    0   18    3     0  The Dim Edge | 
- 87    30   11    2   11    6     1  The Dim Edge | gear Coldfingered Band (rare finger 20)
- 88    41   11    0    0    6     1  The Dim Edge | 
- 89    26   10   22    0    1     0  The Dim Edge, The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; quest Up Late for the Fireworks
- 90    21    3   31    0    0     1  The Last Sill, The Silk Water, The Dim Edge | quest Only What's Fallen; done Where the Light Stops; gear Bronze Amulet of the Kiln (uncommon neck 19); gear Bronze 
- 91    31   17    0   10    3     3  The Dim Edge | 
- 92    13   33    0   10    3     0  The Dim Edge | 
- 93    11   23    0   24    2     0  The Dim Edge | 
- 94    25   21    0   13    1     0  The Dim Edge | 
- 95    20   19    2   17    1     0  The Dim Edge | gear Quickhand Ember Core (rare trinket 20)
- 96    40    0   16    0    0     1  The Dim Edge, The Silk Water, The Last Sill | done Up Late for the Fireworks
- 97    20   16   19    0    1     0  The Last Sill, The Silk Water, The Dim Edge | quest More at the Window; quest Does Anybody Want Anything
- 98    30   18    2    8    2     0  The Dim Edge | gear Bronze Ember Core of the Kiln (uncommon trinket 19)
- 99    41    9    4    0    2    12  The Dim Edge, The Silk Water, The Last Sill | 
-100    44   16    0    0    0     5  The Dim Edge | foe Edric
-101    20   27    2    9    1     0  The Dim Edge | gear Ditchfighter's Slab (rare twohand 22)
-102    45    0   13    0    0     6  The Dim Edge, The Silk Water, The Last Sill | done Does Anybody Want Anything; gear Restless Maul (rare twohand 21); gear Restless Maul (rare twohand 21)
-103    22   32    2    0    2     0  The Last Sill | 
-104    27    8   12   11    1     0   | done Three Scars; gear Oldsoldier's Chausses (rare legs 19); gear Oldsoldier's Chausses (rare legs 19)
-105    31   26    0    0    3     0  The Moth Lofts | 
-106    41    8    0    0    8     0  The Moth Lofts, The Silk Water | 
-107    53    0    7    0    0     0  The Silk Water, The Last Sill | 
-108    24   29    0    2    3     0  The Last Sill, The Silk Water | 
-109    49   11    0    0    1     2  The Silk Water | 
-110    39    7   14    0    1     0  The Silk Water, Ivy Court | place Ivy Court; foe Hop Boar; person Matthias Serle; level level 20; done One of Everything
-111    25   21    7    0    5     0  Ivy Court | quest The Respondent Grew Over It
-112    27   15    0    9    8     0  Ivy Court | 
-113    29   25    0    0    4     0  Ivy Court | foe The Bailiff
-114    10   19   18   11    1     0  Ivy Court | done The Respondent Grew Over It
-115    26   28    2    0    2     0  Ivy Court | quest Stones Are Admissible
-116    41   15    0    0    1     0  Ivy Court, The Listening Stones | place The Listening Stones
-117    13   38    0    9    1     0  The Listening Stones | event Very Dull
-118    27   25    0    7    1     0  The Listening Stones, The Leaffall | event Very Dull: He has pulled his hat down over his own. (good); foe Camp Sergeant; person Oswin Pound; person Elspet Yarrow;
-119    15   39    0    2    5     0  The Leaffall | 
-120    13   34    0   10    2     0  The Leaffall | 
-121    10   34    0   12    4     0  The Leaffall | 
-122    31   20    0    8    1     7  The Leaffall | 
-123     9    0    0    0    0     2  The Leaffall | 
-124    33    8    0    0    0     5  The Leaffall | event rootpit falls after 8:02
-125    32    0   24    0    0     0  The Leaffall | foe Spoons; person Ines of the Wet Alder; done I Saw Ground
-126    52    7    0    0    0     0  The Leaffall | 
-127    31   29    0    0    1     0  The Leaffall, The Ringed Acre | foe Ringer; place The Ringed Acre; foe Rafe Coyle
-128    51    7    0    0    1    13  The Ringed Acre, Thornglade | event Much Better, Thank You; event Much Better, Thank You: He is holding his thumb up to the light. (good); place Thornglade; person
-129    24    0   33    0    0     9  Thornglade | done But You'd Have More Bark; gear Courier's Brazier Stone (rare trinket 17); gear Courier's Brazier Stone (rare trinket 17); quest Say Good Evening;
-130    39    0   17    0    1     3  Thornglade | person Bettany of the Bent Thorn; event In Arrears; event In Arrears: You are one button short. You have a receipt for it, and change. (good)
-131    60    0    0    0    0     0   | person Clemence Ashcombe
-132    38    0   19    0    1     0   | 
-133    40   18    0    0    2     0  The Weeping Rows | 
-134    50    0   10    0    0     0  The Weeping Rows, The Rent Table | person Wenna of the Bent Thorn
-135    26   16   10    0    5     1  The Rent Table, The Weeping Rows | done Behind the Spiders; quest A Minute and a Bit of Clay
-136    20   25    0   10    5     0  The Weeping Rows | 
-137    44    6    0    2    7     0  The Weeping Rows | 
-138    27   17    0   10    4     0  The Weeping Rows | 
-139    16    0   42    0    0     0  The Weeping Rows, The Rent Table | done A Minute and a Bit of Clay; quest You Only Get the One; quest The Right Side of the Bed; quest The First Tap
-140    43   16    0    0    1     0  The Rent Table, The Stumps | event Third From the End: She is going home on one shoe. (good)
-141    37   21    0    0    2     0  The Stumps | 
-142    32   23    0    4    2     1  The Stumps | foe The Mother of the Rows
-143    41   18    0    0    1     0  The Stumps | 
-144    39    9    0   11    1     0  The Stumps | 
-145    38   21    0    0    2     1  The Stumps | 
-146    47   12    0    0    1     0  The Stumps | 
-147    21   26    0   10    2     0  The Stumps | 
-148    54    6    0    0    0     0  The Stumps, The Heart's Ground, The Rent Table | 
-149    31   14   12    0    2     0  The Rent Table | done The Right Side of the Bed
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realm.test.ts (51 tests) 167329ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 6088ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2037ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1916ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11589ms
+     ✓ has something for the other two classes as well 1149ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7679ms
+     ✓ has something for the other two classes as well 1210ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6983ms
+     ✓ has something for the other two classes as well 943ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7887ms
+     ✓ has something for the other two classes as well 1020ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8747ms
+     ✓ has something for the other two classes as well 1893ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7507ms
+     ✓ has something for the other two classes as well 1473ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8776ms
+     ✓ has something for the other two classes as well 1769ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13164ms
+     ✓ has something for the other two classes as well 1139ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5956ms
+     ✓ has something for the other two classes as well 1041ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8107ms
+     ✓ has something for the other two classes as well 1020ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6575ms
+     ✓ has something for the other two classes as well 1034ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5602ms
+     ✓ has something for the other two classes as well 1088ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8095ms
+     ✓ has something for the other two classes as well 977ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6325ms
+     ✓ has something for the other two classes as well 1059ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5289ms
+     ✓ has something for the other two classes as well 872ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7543ms
+     ✓ has something for the other two classes as well 1177ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2465ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 621ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 556ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 568ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 831ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1481ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 735ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1060ms
+     ✓ a wave has somebody for each of those who are there 616ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 755ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 567ms
+     ✓ gives nobody the quest of another class 512ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 490ms
+     ✓ a stable takes one to every stone one has touched, its own included 613ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 553ms
+
+ Test Files  1 passed (1)
+      Tests  51 passed (51)
+   Start at  18:33:28
+   Duration  171.26s (tests 98%, transform 2%)
+
