@@ -1,0 +1,257 @@
+0:00  L47  level   level 47
+0:00  L47  place   Edge
+0:00  L47  place   First Knot
+0:00  L47  person  Perrin Shale
+0:01  L47          -> a golden mark: Perrin Shale (3 m)
+0:24  L47  quest   Mind the Step
+        offered at level 47, meant for 47
+0:26  L47          -> to Berengaria Post with Mind the Step (201 m)
+0:30  L47  foe     Ledge Goat
+0:31  L47  place   The Hawsers
+0:33  L47  foe     Line-Cutter
+0:58  L47  person  Goodwin Pell
+1:04  L47  person  Anselm Wray
+1:07  L47  person  Tamsel
+1:11  L47  person  Bec
+1:11  L47  person  Hesper Loam
+1:12  L47  person  The Loose Ends
+1:13  L47  person  Os
+1:13  L47  person  Dunstan Fell
+1:14  L47  person  Berengaria Post
+1:35  L47  done    Mind the Step
+1:57  L47  quest   Hold This a Moment
+        offered at level 47, meant for 47
+1:59  L47          -> a golden mark: Dunstan Fell (8 m)
+2:25  L47  quest   Included in the Price
+        offered at level 47, meant for 47
+2:28  L47          -> Included in the Price: Lanes woken up (6 m)
+3:29  L47          -> to Dunstan Fell with Included in the Price (8 m)
+3:54  L47  done    Included in the Price
+3:57  L47          -> a golden mark: The Loose Ends (8 m)
+4:10  L47  quest   Tonight: You
+        offered at level 47, meant for 47
+4:19  L47  quest   Weight on the Line
+        offered at level 47, meant for 47
+4:20  L47          -> Tonight: You: Lanes woken up (5 m)
+4:50  L47          -> to The Loose Ends with Tonight: You (22 m)
+5:09  L47          -> a golden mark: Hesper Loam (11 m)
+5:36  L47  quest   Rye, Cut in Two
+        offered at level 47, meant for 47
+5:38  L47          -> a golden mark: Ivo Tarn (42 m)
+5:46  L47  person  Ivo Tarn
+6:25  L47  quest   Did Anybody Ask Them?
+        offered at level 47, meant for 48
+6:27  L47          -> a golden mark: Verity Sable (46 m)
+6:50  L47  person  Verity Sable
+7:17  L47  quest   One, Two, Three, Four
+        offered at level 47, meant for 47
+7:18  L47          -> Weight on the Line: Line vultures driven off (83 m)
+7:22  L47  person  Linnet Sharpe
+7:33  L47  foe     Hauled-Up Dead
+7:35  L47  place   The Arches
+8:08  L47  foe     Line Vulture
+9:17  L47  foe     Midmost Sleeper
+11:27  L47          -> Hold This a Moment: Posts seen to (36 m)
+11:32  L47  foe     Seam Eel
+11:34  L47  place   The Sundering
+   11:26 83% life 35% to spend, at 3847,-434: nobody
+   11:28 82% life 36% to spend, at 3846,-439: nobody
+   11:30 81% life 36% to spend, at 3842,-452: nobody
+   11:32 81% life 36% to spend, at 3839,-464: nobody
+   11:34 83% life 35% to spend, at 3834,-477: nobody
+   11:36 95% life 27% to spend, at 3827,-487: nobody
+   11:38 100% life 19% to spend, at 3824,-500: nobody
+   11:40 100% life 11% to spend, at 3823,-513: nobody
+   11:42 100% life 3% to spend, at 3819,-525: nobody
+   11:44 100% life 0% to spend, at 3814,-537: nobody
+   11:46 100% life 0% to spend, at 3806,-547: nobody
+   11:48 100% life 0% to spend, at 3806,-561: nobody
+   11:50 100% life 0% to spend, at 3805,-574: nobody
+   11:52 100% life 0% to spend, at 3802,-587: nobody
+   11:54 100% life 0% to spend, at 3798,-599: riven:hauled_dead50 15 m 100%
+   11:56 100% life 31% to spend, at 3794,-603: riven:hauled_dead50 5 m 94%, riven:hauled_dead50 6 m 100%
+   11:58 79% life 43% to spend, at 3792,-604: riven:hauled_dead50 2 m 81%, riven:hauled_dead50 2 m 93%
+   12:00 62% life 41% to spend, at 3792,-604: riven:hauled_dead50 2 m 69%, riven:hauled_dead50 2 m 80%
+   12:02 43% life 47% to spend, at 3792,-604: riven:hauled_dead50 2 m 51%, riven:hauled_dead50 2 m 72%
+   12:04 27% life 33% to spend, at 3792,-604: riven:hauled_dead50 2 m 38%, riven:hauled_dead50 2 m 62%
+   12:06 16% life 76% to spend, at 3792,-604: riven:hauled_dead50 2 m 62%, riven:hauled_dead50 2 m 24%
+   12:08 6% life 39% to spend, at 3793,-607: riven:hauled_dead50 2 m 50%, riven:hauled_dead50 2 m 7%
+        began at 100%, 15 s, most at once 2, potions 6: Hauled-Up Dead 50 after 0 s 45%, Hauled-Up Dead 50 after 0 s 2%
+12:08  fell at 3793, -607, beside riven:hauled_dead 50, riven:hauled_dead 50
+12:08  L47  event   died
+12:14  L47  person  Grandfer Toly
+12:14  L47  person  Gussy Finch
+12:14  L47  person  Pegged-Up Sheet
+12:14  L47  place   Fourwinds
+12:18  L47          -> a golden mark: Pegged-Up Sheet (10 m)
+12:31  L47  quest   Moths in the Good Grass
+        offered at level 47, meant for 49
+12:33  L47          -> Did Anybody Ask Them?: What nobody said (195 m)
+12:33  L47  person  Ottilie Crane
+13:16  L47  foe     Squall
+13:18  L47  place   The Catch
+13:44  L47  foe     Glass Beetle
+13:50  L47          -> Did Anybody Ask Them?: What nobody said (135 m)
+13:53  L47          -> to The Loose Ends with Weight on the Line (497 m)
+14:24  L47          by waystone from Fourwinds to Edge
+14:38  L47          -> Hold This a Moment: Posts seen to (153 m)
+   16:10 69% life 55% to spend, at 3745,-400: riven:hauled_dead47 2 m 14%
+   16:12 75% life 34% to spend, at 3745,-400: nobody
+   16:14 74% life 35% to spend, at 3742,-404: nobody
+   16:16 74% life 35% to spend, at 3742,-404: nobody
+   16:18 74% life 35% to spend, at 3737,-399: nobody
+   16:20 86% life 27% to spend, at 3727,-389: nobody
+   16:22 98% life 19% to spend, at 3726,-387: nobody
+   16:24 100% life 11% to spend, at 3726,-388: nobody
+   16:26 100% life 3% to spend, at 3726,-401: nobody
+   16:28 100% life 0% to spend, at 3722,-413: nobody
+   16:30 100% life 0% to spend, at 3713,-423: nobody
+   16:32 100% life 0% to spend, at 3705,-431: nobody
+   16:34 100% life 0% to spend, at 3705,-431: nobody
+   16:36 100% life 0% to spend, at 3712,-431: riven:hauled_dead48 10 m 100%, riven:hauled_dead48 12 m 100% hidden at 3706.8,-441.9
+   16:38 100% life 36% to spend, at 3710,-436: riven:hauled_dead48 3 m 93%, riven:hauled_dead48 5 m 100% hidden at 3707.6,-440.2
+   16:40 81% life 61% to spend, at 3710,-436: riven:hauled_dead48 2 m 73%, riven:hauled_dead48 2 m 95%
+   16:42 60% life 61% to spend, at 3710,-436: riven:hauled_dead48 2 m 59%, riven:hauled_dead48 2 m 82%
+   16:44 49% life 26% to spend, at 3710,-436: riven:hauled_dead48 2 m 39%, riven:hauled_dead48 2 m 68%
+   16:46 32% life 72% to spend, at 3710,-436: riven:hauled_dead48 2 m 21%, riven:hauled_dead48 2 m 58%
+   16:48 26% life 82% to spend, at 3711,-436: riven:hauled_dead48 2 m 5%, riven:hauled_dead48 4 m 53%
+   16:50 11% life 67% to spend, at 3710,-438: riven:hauled_dead48 2 m 47%
+   16:52 2% life 79% to spend, at 3710,-438: riven:hauled_dead48 2 m 32%
+        began at 100%, 17 s, most at once 2, potions 4: Hauled-Up Dead 48 after 0 s dead, Hauled-Up Dead 48 after 0 s 26%
+16:52  fell at 3710, -438, beside riven:hauled_dead 48
+16:52  L47  event   died
+17:02  L47          -> Rye, Cut in Two: The basket sent out (269 m)
+18:12  L47          -> to Hesper Loam with Rye, Cut in Two (219 m)
+19:23  L47  done    Rye, Cut in Two
+19:25  L47          -> Did Anybody Ask Them?: What Stone says (400 m)
+19:36  L47  person  Hild Garrow
+19:52  L47  foe     Lamp Moth
+20:04  L47  foe     Walking Wall
+21:02  L47          -> Did Anybody Ask Them?: What Air says (830 m)
+21:02  no way to 3050, -621
+21:22  no way to 3050, -621
+21:33  L47          the arrow: Perrin Shale (304 m) has Nine, I Hope
+21:33  no way to 3317, -262
+21:47  L47          the arrow: Ferrand Oke (570 m) has A Map of a Man
+21:47  no way to 3162, -481
+22:02  L47          the arrow: Corbin Brack (783 m) has About the Towels
+22:02  no way to 3785, 683
+22:17  L47          the arrow: Tilda Brack (791 m) has Somebody to Say It To
+22:17  no way to 3785, 692
+22:32  L47          the arrow: Corbin Brack (783 m) has Kept in One Pot
+22:32  no way to 3785, 683
+22:47  L47          the arrow: Tilda Brack (788 m) has Let It Bang
+22:47  no way to 3785, 692
+23:01  L47          -> Hold This a Moment: Posts seen to (298 m)
+23:01  no way to 3692, -343
+23:02  L47  place   The Loose Ground
+23:07  no way to 3692, -343
+23:13  no way to 3692, -343
+23:19  no way to 3773, -308
+23:24  no way to 3773, -308
+23:30  no way to 3773, -308
+23:36  no way to 3773, -308
+23:41  no way to 3773, -308
+23:47  no way to 3773, -308
+23:53  no way to 3773, -308
+23:58  no way to 3773, -308
+24:04  no way to 3773, -308
+24:10  no way to 3773, -308
+24:16  no way to 3773, -308
+24:21  no way to 3773, -308
+24:27  no way to 3773, -308
+24:33  no way to 3773, -308
+24:38  no way to 3773, -308
+24:44  no way to 3773, -308
+24:50  no way to 3773, -308
+24:55  no way to 3773, -308
+25:01  no way to 3773, -308
+25:07  no way to 3773, -308
+25:13  no way to 3773, -308
+25:18  no way to 3773, -308
+25:24  no way to 3773, -308
+25:30  no way to 3773, -308
+25:35  no way to 3773, -308
+25:41  no way to 3773, -308
+25:47  no way to 3773, -308
+25:52  no way to 3773, -308
+25:58  no way to 3773, -308
+26:04  no way to 3773, -308
+26:10  no way to 3773, -308
+26:15  no way to 3773, -308
+26:21  no way to 3773, -308
+26:27  no way to 3773, -308
+26:32  no way to 3773, -308
+26:38  no way to 3773, -308
+26:44  no way to 3773, -308
+26:49  no way to 3773, -308
+26:55  no way to 3773, -308
+27:01  no way to 3773, -308
+27:07  no way to 3773, -308
+27:12  no way to 3773, -308
+27:18  no way to 3773, -308
+27:24  no way to 3773, -308
+27:29  no way to 3773, -308
+27:35  no way to 3773, -308
+27:41  no way to 3773, -308
+27:46  no way to 3773, -308
+27:52  no way to 3773, -308
+27:58  no way to 3773, -308
+28:04  no way to 3773, -308
+28:09  no way to 3773, -308
+28:15  no way to 3773, -308
+28:21  no way to 3773, -308
+28:26  no way to 3773, -308
+28:32  no way to 3773, -308
+28:38  no way to 3773, -308
+28:43  no way to 3773, -308
+28:49  no way to 3773, -308
+28:55  no way to 3773, -308
+29:01  no way to 3773, -308
+29:06  no way to 3773, -308
+29:12  no way to 3773, -308
+29:18  no way to 3773, -308
+29:23  no way to 3773, -308
+29:29  no way to 3773, -308
+29:35  no way to 3773, -308
+29:40  no way to 3773, -308
+29:46  no way to 3773, -308
+29:52  no way to 3773, -308
+29:58  no way to 3773, -308
+track 3319,-260 3318,-261 3318,-261 3318,-261 3318,-261 3318,-261 3337,-279 3358,-305 3369,-336 3384,-365 3404,-391 3423,-418 3452,-429 3481,-412 3513,-405 3545,-397 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3548,-389 3545,-389 3545,-389 3545,-389 3545,-389 3545,-389 3558,-390 3560,-374 3549,-378 3537,-369 3521,-377 3535,-378 3564,-376 3546,-399 3524,-397 3538,-400 3560,-389 3550,-380 3552,-378 3557,-389 3545,-390 3545,-390 3545,-390 3545,-390 3546,-396 3546,-396 3546,-396 3546,-396 3546,-396 3545,-401 3557,-405 3569,-394 3553,-378 3544,-373 3537,-369 3560,-374 3551,-399 3547,-398 3542,-398 3538,-397 3538,-397 3538,-397 3538,-397 3538,-397 3546,-402 3560,-423 3548,-441 3538,-447 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3540,-448 3561,-431 3556,-432 3555,-457 3579,-448 3587,-435 3587,-435 3587,-435 3587,-435 3587,-435 3592,-432 3623,-441 3652,-433 3683,-426 3710,-407 3741,-404 3742,-402 3742,-402 3746,-402 3751,-402 3775,-413 3773,-420 3773,-420 3771,-420 3771,-420 3771,-420 3771,-420 3771,-420 3775,-423 3786,-431 3786,-431 3786,-435 3786,-435 3780,-437 3757,-447 3757,-447 3753,-446 3753,-446 3753,-446 3753,-446 3753,-446 3740,-459 3736,-468 3736,-468 3734,-472 3734,-472 3750,-467 3768,-477 3768,-477 3776,-474 3777,-471 3774,-481 3779,-477 3779,-477 3796,-476 3822,-457 3846,-435 3847,-434 3847,-434 3847,-434 3842,-452 3831,-482 3823,-513 3810,-542 3805,-574 3793,-603 3792,-604 3792,-604 3793,-607 3687,-853 3695,-855 3695,-855 3695,-855 3695,-864 3697,-883 3687,-900 3702,-929 3730,-938 3760,-942 3774,-947 3785,-953 3766,-963 3740,-983 3716,-1006 3693,-1029 3673,-1047 3669,-1044 3666,-1042 3672,-1048 3672,-1036 3671,-1003 3667,-970 3666,-937 3665,-905 3683,-878 3689,-850 3557,-403 3547,-398 3555,-404 3583,-421 3613,-436 3639,-429 3662,-406 3679,-378 3690,-348 3694,-350 3694,-350 3694,-350 3693,-345 3693,-345 3710,-355 3724,-383 3729,-394 3744,-401 3744,-401 3745,-400 3745,-400 3742,-404 3727,-389 3726,-395 3713,-423 3705,-431 3710,-436 3710,-436 3710,-438 3710,-438 3559,-400 3570,-414 3600,-429 3629,-444 3661,-445 3686,-424 3717,-415 3750,-414 3772,-420 3771,-419 3771,-419 3772,-421 3790,-423 3818,-408 3828,-401 3811,-404 3780,-411 3749,-418 3721,-435 3708,-440 3708,-440 3698,-441 3665,-443 3632,-444 3603,-430 3573,-416 3544,-401 3538,-398 3538,-398 3538,-398 3562,-384 3555,-354 3553,-323 3554,-290 3551,-257 3551,-224 3551,-191 3551,-158 3553,-125 3546,-125 3544,-122 3546,-120 3547,-117 3547,-117 3547,-119 3547,-120 3547,-120 3547,-120 3551,-121 3552,-104 3552,-93 3552,-93 3551,-95 3554,-78 3557,-76 3560,-74 3561,-74 3561,-74 3564,-69 3566,-68 3566,-68 3566,-68 3566,-68 3566,-68 3567,-68 3567,-68 3567,-68 3569,-69 3575,-67 3575,-67 3580,-65 3585,-63 3585,-63 3593,-59 3606,-52 3613,-50 3620,-47 3625,-44 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43 3626,-43
+
+warrior: level 47 after 30 min, 2 deaths, 27 kills, 3 quests, 64682 coins; xp discovery 12970, quest 23595, kill 18518
+levels: 47 at 0:00  47 at 0:00
+more than 3 min without news: 13:44-16:52 after Glass Beetle; 23:02-30:00 after The Loose Ground
+time: walk 54%, fight 16%, read 14%, rest 3%, work 4%, idle 9%, dead 1%; words 12% of it all, the rest of the reading is buttons and lessons (offers 9.0%, rewards 2.7%, buttons 1.9%, shops 0.1%); walking with nobody and nothing near 91 s
+min  walk fight read rest work  alone  where | new
+  0    34    0   22    0    0     1  First Knot, The Hawsers, Edge | level level 47; place Edge; place First Knot; person Perrin Shale; quest Mind the Step; foe Ledge Goat; place The Hawsers; foe Line-Cutter; person Goodwin Pell
+  1    17    0   41    0    0     0  Edge | person Anselm Wray; person Tamsel; person Bec; person Hesper Loam; person The Loose Ends; person Os; person Dunstan Fell; person Berengaria Post; done Mind the Step; quest Hold This a Moment
+  2    24    0   26    0    8     0  Edge | quest Included in the Price
+  3    28    0   21    0    8     0  Edge | done Included in the Price
+  4    24    0   19    0   13     0  Edge | quest Tonight: You; quest Weight on the Line
+  5    21    0   36    0    0     0  Edge | quest Rye, Cut in Two; person Ivo Tarn
+  6    25    0   34    0    0     4  Edge | quest Did Anybody Ask Them?; person Verity Sable
+  7    25   16   17    0    0     7  Edge, The Arches | quest One, Two, Three, Four; person Linnet Sharpe; foe Hauled-Up Dead; place The Arches
+  8     9   29    0   19    2     0  The Arches | foe Line Vulture
+  9     8   39    0   13    1     0  The Arches | foe Midmost Sleeper
+ 10    10   38    0   11    1     4  The Arches | 
+ 11    37   21    0    0    0     4  The Arches, The Sundering | foe Seam Eel; place The Sundering
+ 12    28    9   12    0    0    12  The Sundering, Fourwinds | event died; person Grandfer Toly; person Gussy Finch; person Pegged-Up Sheet; place Fourwinds; quest Moths in the Good Grass; person Ottilie Crane
+ 13    43   11    0    0    1    10  The Catch | foe Squall; place The Catch; foe Glass Beetle
+ 14    48    0    7    0    0    21  Fourwinds, Edge | 
+ 15    23   26    0    0   11     1  Edge, The Arches | 
+ 16    15   27    0    0   11     0  The Arches, Edge | event died
+ 17    40   17    0    0    1     7  Edge, The Arches | 
+ 18    43   11    0    0    4     8  The Arches, Edge | 
+ 19    46    0   12    0    0     7  Edge | done Rye, Cut in Two; person Hild Garrow; foe Lamp Moth
+ 20    12   30    0   15    2     0   | foe Walking Wall
+ 21    19   15    0    0    1     5   | 
+ 22    20    0    0    0    0     0   | 
+ 23    51    0    0    0    0     0  The Loose Ground | place The Loose Ground
+ 24    53    0    0    0    0     0  The Loose Ground | 
+ 25    52    0    0    0    0     0  The Loose Ground | 
+ 26    53    0    0    0    0     0  The Loose Ground | 
+ 27    52    0    0    0    0     0  The Loose Ground | 
+ 28    53    0    0    0    0     0  The Loose Ground | 
+ 29    52    0    0    0    0     0  The Loose Ground | 
