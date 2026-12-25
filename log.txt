@@ -1,62 +1,102 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 11 begun, 7 caught, 4 got away
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 13592ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 6026ms
-     ✓ wolves hunt, and now and then they really catch something 845ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 454ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2017ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 407ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 674ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1410ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 80ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3021ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 678ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1762ms
- ✓ packages/client/test/camera.test.ts (15 tests) 1951ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1828ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 129ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 1770ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1187ms
- ✓ packages/server/test/control.test.ts (10 tests) 15ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 19ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
- ✓ packages/client/test/steering.test.ts (15 tests) 9ms
- ✓ packages/shared/test/town.test.ts (6 tests) 17513ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1145ms
-     ✓ holds its rules whatever the land is like (stage 4) 2318ms
-     ✓ holds its rules whatever the land is like (stage 5) 4401ms
-     ✓ holds its rules whatever the land is like (stage 6) 7200ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2283ms
- ✓ packages/client/test/actors.test.ts (2 tests) 13ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 8837ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1046ms
-     ✓ keep out of towns and off waystones, and out of deep water 7068ms
- ✓ packages/client/test/finds.test.ts (3 tests) 7ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 13ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 873ms
- ✓ packages/server/test/loop.test.ts (1 test) 1203ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
+ ✓ packages/server/test/sieges.test.ts (14 tests) 662ms
+ ✓ packages/server/test/party.test.ts (17 tests) 2477ms
+   ✓ private copies (10)
+     ✓ show whoever has left the party the door 452ms
+     ✓ leave nothing behind 1365ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 339ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5564ms
+   ✓ the bestiary (106)
+     ✓ mount_wyvern: a parent before every child, weights that add up, and a skin that is closed over its bones 301ms
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 322ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 157ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 3082ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2236ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 779ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 49ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8999ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5069ms
+     ✓ predicts Disengage to the centimetre 1871ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/account.test.ts (15 tests) 33ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2758ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1378ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1155ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 39553ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2658ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 436ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 556ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 692ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 35208ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1486ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1437ms
+ ✓ packages/server/test/login.test.ts (6 tests) 15ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1182ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 637ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 7ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 470ms
+ ✓ packages/server/test/env.test.ts (3 tests) 10ms
+ ✓ packages/client/test/stall.test.ts (1 test) 406ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 405ms
 
  Test Files  18 passed (18)
-      Tests  173 passed (173)
-   Start at  19:59:34
-   Duration  65.15s (tests 77%, import 15%, transform 8%)
+      Tests  356 passed (356)
+   Start at  19:59:13
+   Duration  87.92s (tests 78%, import 13%, transform 9%)
 
