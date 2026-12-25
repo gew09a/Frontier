@@ -1,20 +1,26 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 6848ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 797ms
-     ✓ mage against one of its own level: wins, and notices 422ms
-     ✓ ranger against one of its own level: wins, and notices 370ms
-     ✓ the first enemy forgives everything, an elite does not 1627ms
-     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 340ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 354ms
-     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 330ms
-     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 334ms
-     ✓ the Hollow King falls to two who know what they are doing 320ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  16:15:38
-   Duration  11.44s (tests 60%, transform 33%, import 6%)
-
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+4 processors,  AMD EPYC 9V74 80-Core Processor
+a              q=auto    27 s  login: painter 2395 ms of processor per picture, 1014 ms between two (15); 704x396: 10 calls 137k
+a              q=auto    39 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T16:07:20.145Z
+a              q=auto    76 s  first: painter 9089 ms of processor per picture, 2449 ms between two (7); 704x396: 85 calls 516k
+a              q=auto    91 s  second: painter 9345 ms of processor per picture, 2523 ms between two (6); 704x396: 102 calls 571k
+b              q=auto    26 s  login: painter 3294 ms of processor per picture, 1109 ms between two (14); 704x396: 15 calls 139k
+b              q=auto    65 s  first: painter 5884 ms of processor per picture, 1603 ms between two (10); 704x396: 82 calls 504k
+b              q=auto    81 s  second: painter 7395 ms of processor per picture, 2005 ms between two (8); 704x396: 98 calls 558k
+b:three        q=auto    26 s  login: painter 3422 ms of processor per picture, 1172 ms between two (13); 704x396: 15 calls 139k; 70 places changed
+b:three        q=auto    67 s  first: painter 7850 ms of processor per picture, 2117 ms between two (8); 704x396: 82 calls 505k; 70 places changed
+b:three        q=auto    82 s  second: painter 8189 ms of processor per picture, 2214 ms between two (7); 704x396: 95 calls 549k; 70 places changed
+a              q=auto    26 s  login: painter 2616 ms of processor per picture, 851 ms between two (18); 704x396: 10 calls 137k
+a              q=auto    65 s  first: painter 7977 ms of processor per picture, 2167 ms between two (7); 704x396: 80 calls 500k
+a              q=auto    83 s  second: painter 9234 ms of processor per picture, 2482 ms between two (7); 704x396: 93 calls 540k
+b              q=auto    26 s  login: painter 3412 ms of processor per picture, 1418 ms between two (11); 704x396: 15 calls 139k
+b              q=auto    65 s  first: painter 7291 ms of processor per picture, 1991 ms between two (8); 704x396: 83 calls 507k
+b              q=auto    81 s  second: painter 7396 ms of processor per picture, 2002 ms between two (8); 704x396: 97 calls 555k
+b:three        q=auto    26 s  login: painter 3361 ms of processor per picture, 1098 ms between two (14); 704x396: 15 calls 139k; 70 places changed
+b:three        q=auto    67 s  first: painter 7746 ms of processor per picture, 2121 ms between two (8); 704x396: 82 calls 504k; 70 places changed
+b:three        q=auto    82 s  second: painter 8170 ms of processor per picture, 2204 ms between two (7); 704x396: 95 calls 548k; 70 places changed
