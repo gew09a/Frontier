@@ -214,7 +214,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   expected.level = detail();
   const grant = createGrant();
   let rich = false;
-  const richly = (): boolean => (rich = grant(detail() === 3 && shadowed() && (!backend.software || byHand), opts.settings.light));
+  const richly = (): boolean => (rich = grant(detail() === 3 && shadowed() && (!backend.software || byHand), opts.settings.light && opts.settings.shadows && quality !== 'low'));
   const mood = (e: EnvironmentView) => {
     const shadows = shadowed();
     backend.setShadows(shadows);
