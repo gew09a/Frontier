@@ -11,10 +11,13 @@ const ACROSS = [-1.06, -0.55, 0, 0.55, 1.06] as const;
 /** Rivers are cut into pieces this long, metres, and all pieces of a square this wide are drawn as one: a land has a hundred of them. */
 const PIECE = 700, SQUARE = 2048;
 
-export interface Rivers { readonly object: THREE.Group; dispose(): void }
+/** Farther than this from the eye a square is drawn plainly: fewer rows where the river runs straight, and three across. So far a bend may be off, in metres, and the water in height. Nobody tells the two apart, and all the rivers of a continent cost what one does. */
+const PLAIN_M = 900, OFF = 1.4, DROP = 0.6;
+
+export interface Rivers { readonly object: THREE.Group; look(eye: THREE.Vector3): void; dispose(): void }
 
 export function createRivers(lines: readonly RiverLine[]): Rivers {
-  interface Bed { pos: number[]; level: number[]; height: number[]; flow: number[]; idx: number[]; box: THREE.Box3 }
+  interface Bed { pos: number[]; level: number[]; height: number[]; flow: number[]; idx: number[]; plain: number[]; box: THREE.Box3 }
   const object = new THREE.Group(), mat = createWaterMaterial(true), geos: THREE.BufferGeometry[] = [], n = ACROSS.length, beds = new Map<number, Bed>(), v = new THREE.Vector3();
   object.name = 'rivers';
   for (const r of lines) for (let from = 0; from + 1 < r.points.length;) {
@@ -22,8 +25,8 @@ export function createRivers(lines: readonly RiverLine[]): Rivers {
     while (to < r.points.length - 1 && len < PIECE) { len += Math.hypot(r.points[to]!.x - r.points[to - 1]!.x, r.points[to]!.z - r.points[to - 1]!.z); to++; }
     const rows = to - from + 1, mid = r.points[(from + to) >> 1]!, key = Math.floor(mid.x / SQUARE) * 64 + Math.floor(mid.z / SQUARE);
     let bed = beds.get(key);
-    if (!bed) beds.set(key, (bed = { pos: [], level: [], height: [], flow: [], idx: [], box: new THREE.Box3() }));
-    const { pos, level, height, flow, idx, box } = bed, first = pos.length / 3;
+    if (!bed) beds.set(key, (bed = { pos: [], level: [], height: [], flow: [], idx: [], plain: [], box: new THREE.Box3() }));
+    const { pos, level, height, flow, idx, plain, box } = bed, first = pos.length / 3;
     for (let i = 0; i < rows; i++) {
       const p = r.points[from + i]!, a = r.points[Math.max(0, from + i - 1)]!, b = r.points[Math.min(r.points.length - 1, from + i + 1)]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, dx = (b.x - a.x) / l, dz = (b.z - a.z) / l;
       const fall = Math.max(0, (a.level - b.level) / l), speed = r.kind === 'lava' ? 0.35 : 0.5 + 4.5 * Math.sqrt(Math.min(0.6, fall)), deep = 0.4 + Math.min(3.6, 0.13 * p.half), white = Math.min(1, Math.max(0, (fall - 0.05) / 0.25));
@@ -36,15 +39,23 @@ export function createRivers(lines: readonly RiverLine[]): Rivers {
         if (i > 0 && q > 0) idx.push(o - n - 1, o - 1, o, o - n - 1, o, o - n);
       });
     }
+    for (let a = 0; a < rows - 1;) {
+      const p = r.points[from + a]!, straight = (b: number): boolean => { const q = r.points[from + b]!, l = Math.hypot(q.x - p.x, q.z - p.z) || 1; for (let i = a + 1; i < b; i++) { const o = r.points[from + i]!, t = (i - a) / (b - a); if (Math.abs((o.x - p.x) * (q.z - p.z) - (o.z - p.z) * (q.x - p.x)) / l > OFF || Math.abs(o.half - p.half - (q.half - p.half) * t) > OFF || Math.abs(o.level - p.level - (q.level - p.level) * t) > DROP) return false; } return true; };
+      let b = a + 1; while (b + 1 < rows && b - a < 12 && straight(b + 1)) b++;
+      const mid = n >> 1; for (const [u, v] of [[0, mid], [mid, n - 1]] as const) { const o = first + a * n, q = first + b * n; plain.push(o + u, q + u, q + v, o + u, q + v, o + v); }
+      a = b;
+    }
     from = to;
   }
-  for (const { pos, level, height, flow, idx, box } of beds.values()) {
+  const squares: { mesh: THREE.Mesh; near: THREE.BufferGeometry; far: THREE.BufferGeometry; box: THREE.Box3 }[] = [];
+  for (const { pos, level, height, flow, idx, plain, box } of beds.values()) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('aLevel', new THREE.BufferAttribute(new Float32Array(level), 2)); g.setAttribute('aH', new THREE.BufferAttribute(new Float32Array(height), 2)); g.setAttribute('aFlow', new THREE.BufferAttribute(new Int8Array(flow), 4));
     g.setIndex(idx); g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-    geos.push(g);
-    const m = new THREE.Mesh(g, mat);
+    const far = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) far.setAttribute(k, a); far.setIndex(plain); far.boundingSphere = g.boundingSphere;
+    geos.push(g, far);
+    const m = new THREE.Mesh(g, mat); squares.push({ mesh: m, near: g, far, box });
     m.name = 'water'; m.renderOrder = -1; m.matrixAutoUpdate = false; object.add(m);
   }
-  return { object, dispose() { object.removeFromParent(); for (const g of geos) g.dispose(); mat.dispose(); } };
+  return { object, look(eye) { for (const q of squares) { const d = Math.hypot(Math.max(q.box.min.x - eye.x, 0, eye.x - q.box.max.x), Math.max(q.box.min.z - eye.z, 0, eye.z - q.box.max.z)); q.mesh.geometry = d > PLAIN_M ? q.far : q.near; } }, dispose() { object.removeFromParent(); for (const g of geos) g.dispose(); mat.dispose(); } };
 }

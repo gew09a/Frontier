@@ -107,7 +107,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
 
   const eye = new THREE.Vector3(), stood = new THREE.Vector3();
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
-  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); streets?.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); signs.look(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); rivers.look(eye); bridges.look(eye); streets?.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); signs.look(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
