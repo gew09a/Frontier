@@ -1,4 +1,4 @@
-import { PLACES, siteById, taleXp, type PlaceId } from '@frontier/shared';
+import { PLACES, taleXp, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { far, keepUp, leaves, look, meeting as told, on, speak, type Meeting, type P } from '../../vale/meeting.ts';
 import { says, type Piece } from '../../vale/pieces.ts';
@@ -13,7 +13,7 @@ const here = (p: PlayerEntity): boolean => p.level >= 13 && p.level <= 23;
 const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:elderwood:${id}`) || p.tales.active.some((t) => t.id === `tale:elderwood:${id}`));
 const wood = (hub: string): P => squareOf('elderwood', hub);
 
-// ── From the milestone up to Thornglade ─────────────────────────────────────────
+// ── From Five Nights down to the Burning Ground ─────────────────────────────────
 
 /** The post cart was under Old Stagger on Thursday. The post was not. */
 const LETTER: Piece = meeting({
@@ -33,7 +33,7 @@ const LETTER: Piece = meeting({
   },
   end: { good: 'You have been written to. It has rained there, too.', bad: 'Behind you somebody is calling a name into the wood, and waiting.' },
   share: 0.3, coins: 20, goods: { stew: 1 },
-}, () => { const gate = siteById('briarvale_gate')!; return wayFrom('elderwood', { x: gate.x, z: gate.z }, wood('thornglade'), 330); });
+}, () => { const { x, z } = wood('five_nights'); return { x: x + 25, z: z + 185 }; });
 
 // ── From Thornglade over to the Ringed Acre ─────────────────────────────────────
 
@@ -125,7 +125,7 @@ const DOOR: Piece = meeting({
 /** The Host has been told to hold the wood. Nobody has told the wood. */
 const BLINK: Piece = meeting({
   id: 'blink', title: 'While I Blink', body: 'host_levy', name: 'A Levyman Walking Backwards', comes: 'A soldier of the Host is coming along the way, the wrong way round',
-  meant: (p) => here(p) && p.level >= 14 && did(p, 'one_legged', 'ticking', 'follow_nose', 'hare'),
+  meant: (p) => here(p) && p.level >= 14 && did(p, 'notice'),
   tick(m) {
     const { zone, run, e, p, age } = m;
     switch (run.step) {
@@ -140,7 +140,7 @@ const BLINK: Piece = meeting({
   },
   end: { good: 'He has blinked twice. That has to last him until tomorrow.', bad: 'There are a great many trees.' },
   share: 0.35, coins: 12, goods: { might: 1 },
-}, () => { const a = wood('five_nights'), b = PLACES['elderwood:deep_fern' as PlaceId], k = 170 / Math.hypot(b.x - a.x, b.z - a.z); return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k }; });
+}, () => { const { x, z } = PLACES['elderwood:greenfall' as PlaceId]; return { x, z: z - 140 }; });
 
 // ── From Rootholm out to the Leaffall ───────────────────────────────────────────
 

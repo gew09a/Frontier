@@ -50,7 +50,7 @@ const THINK_MS = 8, SWIM_M = 1.15;
  * After the last one of a wave has fallen; longer when all who are there are hurt, so that one can sit down and eat something;
  * and however it goes, the next one does not wait longer than this.
  */
-const BREATH_MS = 4000, REST_MS = 18_000, HURT = 0.75, WAVE_MS = 40_000;
+const SECOND_MS = 9000, BREATH_MS = 4000, REST_MS = 18_000, HURT = 0.75, WAVE_MS = 40_000;
 
 const near = (zone: Zone, s: Scene, r: number): PlayerEntity[] => [...s.crew].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p && p.state !== 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < r);
 const same = (p: PlayerEntity, s: Pick<Scene, 'tale' | 'i'>): boolean => openGoals(p, TALES[s.tale.id]!.goals[s.i]!.t).some((o) => o.tale.id === s.tale.id && o.i === s.i);
@@ -98,7 +98,8 @@ function sendWave(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): void {
     // They came for whoever is here, and they do not go home.
     e.home.x = s.at.x; e.home.z = s.at.z;
     for (const c of crew) { addThreat(e.threat, c.id, 1 + zone.rng()); e.credit.add(c.id); }
-    e.ai.reactAt = zone.now + 300 + k * 200;
+    // To somebody alone they come one after the other: whoever is second stands there for a while and lets the first one try.
+    e.ai.reactAt = zone.now + 300 + k * (crew.length === 1 ? SECOND_MS : 200);
     requestState(e, 'alert');
     e.awakeUntil = zone.now + 5000;
     addEntity(zone, e);
