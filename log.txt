@@ -1,3 +1,129 @@
-mage: level 24 after 30 min, 1 deaths, 77 kills, 4 quests, 33310 coins; xp discovery 1620, quest 14840, kill 13319
-mage: level 24 after 30 min, 1 deaths, 90 kills, 4 quests, 33155 coins; xp discovery 1620, quest 14840, kill 14772
-mage: level 24 after 30 min, 1 deaths, 84 kills, 2 quests, 29899 coins; xp discovery 2285, quest 6660, kill 15014
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/pieces.test.ts (43 tests) 45478ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 11011ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 590ms
+     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 313ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 612ms
+   ✓ lanterns on the lake (1)
+     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 333ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 615ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1895ms
+     ✓ let whoever walks on walk on, and have an answer to it 304ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 7545ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 2660ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10408ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 520ms
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+
+ ✓ packages/server/test/dm.test.ts (24 tests) 1938ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 813ms
+     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 384ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 45033ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 800ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 508ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1276ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1215ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3524ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 583ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1431ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1158ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1309ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 668ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1376ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1277ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1239ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1351ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 427ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1221ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1179ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2312ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4106ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3328ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 388ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 462ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 393ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 521ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 1188ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 503ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 388ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 348ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 361ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 352ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 477ms
+     ✓ stay away by themselves where nobody has watched them yet 1244ms
+     ✓ leave somebody alone who stands about 773ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 16ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 30ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 1016ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 10ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 39607ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2701ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 445ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 554ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 694ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 35212ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 5881ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4862ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 686ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 9ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 9269ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 9230ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 2440ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 2406ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 608ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 446ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 18ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 14ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 6ms
+
+ Test Files  17 passed (17)
+      Tests  316 passed (316)
+   Start at  19:31:37
+   Duration  174.80s (tests 88%, import 9%, transform 3%)
+
