@@ -163,6 +163,15 @@ Checked on GitHub's machines: all 2856 tests green (274eb50a and ad5a6873; one o
 
 Checked on GitHub's machines: all tests green (19 of 19 groups, last on the state with the new distances), in the browser the first milestone, Briarvale and the commands.
 
+**The living seen from 150 m, a swimmer one can see, six new places in the Elderwood (M12, round six, thirteenth part), 2026-12-25, evening.**
+- **Enemies, animals and people are drawn from about 150 m on** (62 before), woven in over a moment instead of standing there at once; names step aside where they would lie on top of each other, strangers' effects grow quiet in a battle. `npm run sandbox -- --crowd=60` puts sixty people on the square.
+- **Trees far off were a screen of dots** for a while after arriving in a new country, and bare hills beyond: a tree stays a whole one now until its distant picture is ready.
+- **Under water** one sees the diver: shield at the waist, robes that close, weed in meadows with open sand between, more light in the deep; beside a slope the camera slides up along the ground.
+- **The Elderwood** has the first six of its nineteen places in full: the Moss Gate, the Leaffall, the Ringed Acre, the Deep Fern, the Burning Ground, the Windfalls.
+- A founded place in the Pale Waste had no minster; each of the forty has one now.
+
+Checked on GitHub's machines: all tests green (19 of 19 groups) on 1657ec59, and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).
