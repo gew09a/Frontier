@@ -1,60 +1,60 @@
-   28:50 100% life 90% to spend, at 1770,-2198: wyrmspine:weathercock46 13 m 95%
-   28:52 94% life 88% to spend, at 1768,-2187: wyrmspine:weathercock46 8 m 94%
-   28:54 94% life 87% to spend, at 1768,-2187: wyrmspine:weathercock46 4 m 90%
-   28:56 89% life 80% to spend, at 1772,-2188: wyrmspine:weathercock46 2 m 87%
-   28:58 83% life 70% to spend, at 1772,-2188: wyrmspine:weathercock46 2 m 78%
-   29:00 78% life 63% to spend, at 1774,-2189: wyrmspine:weathercock46 2 m 69%
-   29:02 73% life 54% to spend, at 1774,-2189: wyrmspine:weathercock46 2 m 63%
-   29:04 73% life 61% to spend, at 1779,-2186: wyrmspine:weathercock46 3 m 63%
-   29:06 62% life 40% to spend, at 1782,-2184: wyrmspine:weathercock46 5 m 56%
-   29:08 62% life 25% to spend, at 1785,-2181: wyrmspine:weathercock46 4 m 55%
-   29:10 62% life 32% to spend, at 1792,-2176: wyrmspine:weathercock46 8 m 48%
-   29:12 62% life 31% to spend, at 1793,-2174: wyrmspine:weathercock46 6 m 42%
-   29:14 51% life 9% to spend, at 1793,-2174: nobody
-   29:16 51% life 16% to spend, at 1793,-2174: nobody
-   29:18 51% life 24% to spend, at 1783,-2174: nobody
-   29:20 58% life 40% to spend, at 1770,-2175: nobody
-   29:22 64% life 41% to spend, at 1763,-2179: wyrmspine:tender_drakeling47 13 m 84%, wyrmspine:tender_drakeling47 17 m 100%
-   29:24 38% life 29% to spend, at 1765,-2177: wyrmspine:tender_drakeling47 4 m 60%, wyrmspine:tender_drakeling47 5 m 93%
-   29:26 8% life 30% to spend, at 1765,-2177: wyrmspine:tender_drakeling47 2 m 93%, wyrmspine:tender_drakeling47 2 m 48%
-        began at 64%, 5 s, most at once 2, potions 0: Tender Drakeling 47 after 0 s 48%, Tender Drakeling 47 after 0 s 93%
-29:26  fell at 1765, -2177, beside wyrmspine:tender_drakeling 47, wyrmspine:tender_drakeling 47
-29:26  L45  event   died
-29:36  L45          -> WANTED! SKINS! OLD ONES!: Old skins fetched (239 m)
-track 1627,-2862 1627,-2862 1627,-2862 1627,-2862 1627,-2862 1619,-2858 1623,-2861 1652,-2867 1684,-2859 1692,-2867 1692,-2867 1692,-2867 1692,-2867 1692,-2867 1692,-2867 1698,-2857 1698,-2857 1698,-2
+25:51  nobody gets at Bailiff Bird at 2566, 2798
+25:53  L28          nothing to do, looking for a fight
+26:07  L28          nothing to do, looking for a fight
+26:34  L28          nothing to do, looking for a fight
+26:49  L28          nothing to do, looking for a fight
+27:30  L28          by waystone from Saltgate to Last Shade
+27:38  L28          -> a golden mark: Bessa Eight-Fathom (115 m)
+27:38  no way to 2160, 3728
+27:45  L28          -> a golden mark: Bessa Eight-Fathom (229 m)
+27:45  no way to 2160, 3728
+27:53  L28          -> a golden mark: Bessa Eight-Fathom (301 m)
+27:53  no way to 2160, 3728
+28:00  L28          -> a golden mark: Bessa Eight-Fathom (404 m)
+28:00  no way to 2160, 3728
+28:07  L28          nothing to do, looking for a fight
+28:25  nobody gets at Thirst Beetle at 2189, 3550
+28:26  L28          nothing to do, looking for a fight
+28:31  L28          nothing to do, looking for a fight
+28:38  L28          nothing to do, looking for a fight
+28:44  L28          nothing to do, looking for a fight
+29:09  L28          nothing to do, looking for a fight
+29:19  L28          nothing to do, looking for a fight
+29:37  L28          nothing to do, looking for a fight
+track 2215,3703 2215,3703 2215,3703 2215,3703 2215,3703 2214,3702 2214,3702 2214,3702 2214,3702 2214,3702 2214,3703 2189,3724 2158,3734 2127,3747 2112,3775 2105,3789 2106,3784 2088,3756 2071,3729 2056
 
-mage: level 45 after 30 min, 6 deaths, 32 kills, 1 quests, 50357 coins; xp discovery 14045, quest 2475, kill 22159
-levels: 45 at 0:00  45 at 0:00
-more than 3 min without news: 17:02-20:21 after The Tallow Alderman; 24:26-28:46 after The Rope-Walk
-time: walk 52%, fight 20%, read 16%, rest 4%, work 3%, idle 3%, dead 2%; words 15% of it all, the rest of the reading is buttons and lessons (offers 13.5%, buttons 1.6%, rewards 1.0%, shops 0.2%); wal
+mage: level 28 after 30 min, 2 deaths, 40 kills, 2 quests, 36783 coins; xp discovery 3950, kill 13624, quest 12290
+levels: 28 at 0:00  28 at 0:00
+more than 3 min without news: 7:07-11:34 after Thirst Beetle; 22:26-30:00 after Mirel Three-Fathom
+time: walk 47%, fight 20%, read 13%, rest 12%, work 2%, idle 6%, dead 1%; words 11% of it all, the rest of the reading is buttons and lessons (offers 8.9%, buttons 1.9%, rewards 1.7%, shops 0.3%); wal
 min  walk fight read rest work  alone  where | new
-  0    19    0   36    0    0     0  Ribgate | level level 45; place Drakewatch; place Ribgate; person Gerda Latchet; quest Whose Are You; person The Reader; person Solly Crewe; person Third Door; per
-  1     4    0   52    0    0     0  Ribgate | quest One's Hand Might Slip; quest WANTED! SKINS! OLD ONES!; quest WANTED! QUILLS!; person Cosima Penniman
-  2    15    0   42    0    0     0  Ribgate | quest A Cheerful Prospect; person Jud Lamm; person Hanne Brock; quest A Large Family
-  3    42    0   17    0    0     1  Ribgate, The Last of Her | quest Kindly Settle Up; foe Terrace Ram; foe Bone Beetle; place The Last of Her; foe Twice-Fired; foe Ash Hound; foe Toll Captain; foe H
-  4    60    0    0    0    0     4  The Last of Her, Drakewatch | foe Marrow Man; foe Marrow Worm; foe Provident Nurse; foe Provident Man
-  5    32    0   28    0    0    22  Drakewatch, The Open Hand | place The Open Hand; person Harbottle Shin; person Winnie Stock; person Nothing Yet; person The Carving Board; person Marjory Kell; per
-  6     3    0   53    0    0     0  Drakewatch | quest What There Is Left; quest Never Been Out; person Mungo Fatt
-  7    14    0   43    0    0     0  Drakewatch | quest Soap, Lamps, and a Bishop; quest The Everlasting Pot
-  8    46    8    0    0    6     8  Drakewatch, The Last of Her | foe Marrow Slinger
-  9    29   26    0    0    1     0  The Last of Her | event died
- 10    28    0   26    0    0     0  The Last of Her, Drakewatch | person Father Osgood Rume; person Corisande Weld; person Thessaly Burr; quest What She Dreams
- 11    44    9    0    0    6     8  Drakewatch, The Last of Her | 
- 12    50    9    0    0    1     4  The Last of Her | 
- 13    26   23    0    0    1    10  The Last of Her, Ribgate | foe Quill Cat; event died
- 14    13   34    0   12    1     5  Ribgate, The Marrow Run | foe Walking Tallow; place The Marrow Run
- 15    13   45    0    0    2     4  The Marrow Run | 
- 16    43    8    0    0    0    23  The Marrow Run, Ribgate | event died
- 17    18   26    0   15    1     0  The Marrow Run | foe The Tallow Alderman
- 18    48   11    0    0    1     0  The Marrow Run | 
- 19    59    0    0    0    0     2  The Marrow Run | 
- 20    34   17    0    0    0     0  The Marrow Run, The Long Jaw | event died; person Spindle; place The Long Jaw; foe Ridge Drake; foe Hoodoo; foe Rib Bats; foe Beacon Keeper
- 21    50    8    0    0    1     0  The Long Jaw, The Ribs | foe Rib Giant; place The Ribs
- 22    60    0    0    0    0     0  The Ribs, The Scorched Tents, The Molt | foe Carrion Judge; place The Scorched Tents; foe Tender Drakeling; place The Molt
- 23    22   26    0   11    1     0  The Molt | 
- 24    23   21    0    0    5     0  The Molt, The Red Terraces, The Rope-Walk | event died; person Ploughshare; place The Red Terraces; place The Rope-Walk
- 25    24   11    0   16    8     0  The Rope-Walk, The Red Terraces | 
- 26    30   20    0    0    9     4  The Red Terraces | 
- 27    35   20    0    0    3     1  The Red Terraces, The Molt | 
- 28    18   26    0   15    1     0  The Molt | foe Weathercock
- 29    29   19    0    0    1     2  The Molt, The Red Terraces | event died
+  0    10    0   44    0    0     2  Last Shade | level level 28; place Last Shade; place Saltgate; person Orru Nine-Fathom; person The Well Rope; person Teo Two-Fathom; quest It's Sweating; quest The
+  1    28   16    0    5    8     6  Last Shade, The Dry Side | place The Dry Side; foe Bailiff Bird; foe Salt Dog; foe Sand Scorpion
+  2    22   19    0   17    1     4  The Dry Side | foe Well-Rope Snake; event died
+  3    39    0    5    0    6     8  The Dry Side, Last Shade | person Rufa Six-Fathom
+  4    54    0    0    0    4    10  The Dry Side | 
+  5    23    0   35    0    0     7  The Dry Side, Last Shade | done The First One's on the Law
+  6    20    0   34    0    0    13  Last Shade | quest Next Case; quest It Rattles
+  7    24   35    0    0    1     7  Last Shade, The Thorn Flats | place The Thorn Flats; foe Thirst Beetle
+  8    15   15    0   30    1     0  The Thorn Flats | 
+  9    15   25    0   17    1     3  The Thorn Flats | 
+ 10    53    0    6    0    0    22  The Thorn Flats, Last Shade | 
+ 11    38   12    0    8    0    16  Last Shade, Colossus Feet | foe Pebble Slinger; place Colossus Feet
+ 12    18   21    0   15    5     1  Colossus Feet | foe Pebble Man
+ 13    17   29    0    0    4     0  Colossus Feet | event died
+ 14    10   20    0   21    6     0  Colossus Feet | 
+ 15    35   13    0   12    1     1  Colossus Feet, Last Shade | foe Night Scorpion
+ 16    30    0   26    0    0    18  Last Shade | done It Rattles; quest Feast of Pebbles
+ 17    48    0    1    0    0    40  Last Shade | 
+ 18    60    0    0    0    0     3  Last Shade, The Thorn Flats | 
+ 19    60    0    0    0    0     0  The Thorn Flats, The Red Bowl | place The Red Bowl; foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Pay-Chest Scorpion; foe Twice-Fired; foe Ash Hound
+ 20    36    0   24    0    0     5  The Red Bowl, Saltgate | foe Dust Devil; person Isko One-Fathom
+ 21    25    0   31    0    0     0  Saltgate | quest A Hand Lower; person Juna Thirty-Fathom; quest The Spilled Cup; person Ume Nine-Fathom; person Sela Seven-Fathom; person Osmer Ten-Fathom; person 
+ 22    30    6   18    0    1     1  Saltgate | quest Sand in a Hurry; person Mirel Three-Fathom
+ 23    12   28    0   15    1     2  The Red Bowl | 
+ 24     3   29    0   20    2     0  The Red Bowl | 
+ 25    27   15    0   13    1     0  The Red Bowl | 
+ 26    14   25    0   15    1     0  The Red Bowl | 
+ 27    48    0    2    0    0    13  The Red Bowl, Saltgate, Last Shade | 
+ 28    26   20    0    5    0    20  Last Shade, The Thorn Flats | 
+ 29     7   25    0   22    1     1  The Thorn Flats | 
