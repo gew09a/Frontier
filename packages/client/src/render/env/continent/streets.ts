@@ -117,7 +117,7 @@ function* build(t: Town, s: Surface, high: (x: number, z: number) => number = co
 /** The same for villages that stand somewhere else: Briarvale has a land of its own. */
 export function* villageSteps(all: readonly Town[], high: (x: number, z: number) => number): Steps<{ object: THREE.Group; dispose(): void }> {
   const object = new THREE.Group(), material = createPavingMaterial(); object.name = 'village ground';
-  for (const t of all) { const group = yield* build(t, surfaceOf(t), high); for (const m of group.children) (m as THREE.Mesh).material = material; object.add(group); }
+  for (const [i, t] of all.entries()) { const job = build(t, surfaceOf(t), high); let group: THREE.Group; for (;;) { const q = job.next(); if (q.done) { group = q.value; break; } yield (i + q.value) / all.length; } for (const m of group.children) (m as THREE.Mesh).material = material; object.add(group); }
   return { object, dispose() { for (const g of object.children) for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); material.dispose(); } };
 }
 /** For whoever wants to see it without a browser. */

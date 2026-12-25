@@ -10,7 +10,7 @@ import { damage } from '../src/sim/combat/damage.ts';
 import { die } from '../src/sim/combat/death.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
-import { castOf, extrasOf, runningPieces, startPiece, tryPiece } from '../src/world/vale/pieces.ts';
+import { castOf, extrasOf, runningPieces, startPiece, tellPieces, tryPiece } from '../src/world/vale/pieces.ts';
 import { setTale } from '../src/world/vale/tales.ts';
 import { setLevel } from '../src/sim/combat/progression.ts';
 
@@ -313,6 +313,33 @@ describe('those who come up and speak', () => {
   it('leave somebody alone who is fighting, or for whom they are not meant', () => {
     const o = out('relief', 'farm'); o.a.run(5000); expect(runningPieces(o.a.zone)).toHaveLength(0);
     const f = out('relief', 'sashes'); f.a.run(4000, () => { f.s.p.lastCombatAt = f.a.now; return false; }); expect(runningPieces(f.a.zone)).toHaveLength(0);
+  });
+});
+
+describe('two at the same event', () => {
+  const both = () => {
+    const a = createArena(BRIARVALE, 5, { start: 'briarvale' }), [one, two] = [a.join('warrior'), a.join('mage')], m = MEETINGS.find((x) => x.id === 'piece:toll')!;
+    for (const s of [one, two]) { s.p.god = true; teleportPlayer(a.zone, s.p, m.at.x, m.at.z); }
+    a.run(300);
+    startPiece(a.zone, m); a.run(1000);
+    expect(runningPieces(a.zone)[0]!.crew.size).toBe(2);
+    return { a, one, two, m };
+  };
+  it('who walks off has it no longer on the board, is not paid, and does not count for the other one; who comes back is part of it again', () => {
+    const { a, one, two, m } = both(), run = runningPieces(a.zone)[0]!, coins = two.p.inv.coins;
+    teleportPlayer(a.zone, two.p, m.at.x + 200, m.at.z);
+    a.run(4000); expect(run.crew.size).toBe(2);
+    a.run(6000); expect(run.crew.size).toBe(1); expect(scenes(two).at(-1)).toMatchObject({ tale: m.id, text: null });
+    teleportPlayer(a.zone, two.p, m.at.x + 5, m.at.z);
+    a.run(400); expect(run.crew.size).toBe(2); expect(scenes(two).at(-1)).toMatchObject({ title: 'Toll' });
+    teleportPlayer(a.zone, two.p, m.at.x + 200, m.at.z);
+    a.run(120_000, () => run.step < 0);
+    expect(scenes(one).at(-1)!.end).toBeDefined(); expect(scenes(two).at(-1)).toMatchObject({ text: null }); expect(two.p.inv.coins).toBe(coins);
+  });
+  it('who opens the game in a second window reads there what is going on', () => {
+    const { a, one } = both(), told = () => one.p.outbox.filter((m) => m.t === 'scene');
+    expect(told()).toEqual([]);
+    tellPieces(a.zone, one.p); expect(told()).toMatchObject([{ title: 'Toll', text: runningPieces(a.zone)[0]!.text }]);
   });
 });
 

@@ -18,6 +18,8 @@ import { siegesFor, wholeWar } from '../world/siegeWire.ts';
 import { forgetTold } from '../world/questLog.ts';
 import { tellFinds } from '../world/finds/log.ts';
 import { forgetTales } from '../world/vale/tales.ts';
+import { tellPieces } from '../world/vale/pieces.ts';
+import { tellScenes } from '../world/realm/scenes.ts';
 import { forgetTowns } from '../world/settlements/run.ts';
 import { forgetWar } from '../world/war/run.ts';
 import { applyIntent } from './intents.ts';
@@ -196,6 +198,8 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     if (player.ways.length > 0) send(s, { t: 'ways', known: [...player.ways] });
     if (Object.keys(player.finds).length > 0) send(s, tellFinds(player));
     if (player.seen.length > 0) send(s, { t: 'places', seen: [...player.seen] });
+    tellPieces(zone, player);
+    tellScenes(zone, player);
     opts.log(`${player.name} ${how} as ${player.classId}`);
   };
 
