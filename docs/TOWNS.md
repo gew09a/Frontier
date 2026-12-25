@@ -94,6 +94,7 @@ work the other way round (`vale/dress.ts`): the houses are given, and what belon
 - From every door a path leads to the lane, in a village another one to the well.
 - Larkwell ploughs outside its south wall, in strips like everybody (`furlongs` in `town.ts`), and a cart track leads there from the east
   gate. Nobody ploughs beyond the brook.
+- Where a lane goes past the back or the side of a house, something leans on the wall: wood, barrels, crates, a bush.
 - `keptSpots()` lists where people stand, walk, sit, wake up, practise and find things. Nothing is put there, and
   `test/vale-villages.test.ts` asks that nobody has less room than he had.
 - The square of Larkwell stays a square with its fountain. The three streets run into it, cobbled, a little crooked, with one gutter.
