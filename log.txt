@@ -1,684 +1,120 @@
-  33.0 1-in took 12255 ms
-  35.0 2-map took 1741 ms
-  37.1 2-bag took 1547 ms
-  39.2 2-character took 1582 ms
-  41.3 2-quests took 1560 ms
-  43.5 2-abilities took 1544 ms
-  45.6 2-talents took 1529 ms
-  91.3 3-continent took 45114 ms
-  94.8 4-map took 3110 ms
- 135.2 5-town took 40063 ms
- 135.2 errors 0
-1-in.cpuprofile tasks 232 over 50: 13 over 100: 9
-== 2814 samples (58 gc) at 3.1 s
-    2756 runSteps steps.ts:24
-    2747 valeSteps index.ts:132
-    2745 from index.ts:87
-    1503 kitSteps batch.ts:61
-    1227 landSteps land.ts:137
-     903 propGeometry prop.ts:18
-     803 add worldMesh.ts:682
-     655 add worldMesh.ts:287
-     596 build structures.ts:608
-     510 finely round.ts:3
-     509 (anon) structures.ts:608
-     443 scatterSteps layout.ts:231
-     310 valeGround ground.ts:35
-     224 seeing structures.ts:604
-     222 eyes eyes.ts:139
-     217 look eyes.ts:77
-== 1216 samples (15 gc) at 6.5 s
-    1201 runSteps steps.ts:24
-    1198 valeSteps index.ts:132
-    1059 from index.ts:87
-     849 kitSteps batch.ts:61
-     752 propGeometry prop.ts:18
-     748 add worldMesh.ts:287
-     705 add worldMesh.ts:682
-     144 hillSteps skyline.ts:60
-     108 build structures.ts:608
-      93 finely round.ts:3
-      85 (anon) structures.ts:608
-      84 place worldMesh.ts:675
-      84 stamp prop.ts:6
-      66 bushes undergrowth.ts:5
-      65 groundMeshSteps groundMesh.ts:215
-      48 (anon) undergrowth.ts:21
-== 831 samples (14 gc) at 5.9 s
-     817 (root) :0
-     817 kitSteps batch.ts:61
-     817 from index.ts:87
-     817 runSteps steps.ts:24
-     627 propGeometry prop.ts:18
-     579 add worldMesh.ts:682
-     533 add worldMesh.ts:287
-     187 build structures.ts:608
-     163 finely round.ts:3
-     153 (anon) structures.ts:608
-      35 loft poly.ts:163
-      33 build worldMesh.ts:689
-      23 join poly.ts:113
-      23 hash worldMesh.ts:20
-      20 cut worldMesh.ts:271
-      19 tube poly.ts:334
-== 587 samples (5 gc) at 8.6 s
-     582 frame Game.ts:307
-     494 (anon) moduleHost.ts:27
-     494 attempt moduleHost.ts:5
-     494 update moduleHost.ts:26
-     491 update index.ts:284
-     431 update minimap.ts:214
-     430 enter minimap.ts:115
-     429 valePaper valePaper.ts:120
-     429 paper minimap.ts:24
-     418 washOf valeGeometry.ts:55
-     387 contours contour.ts:26
-     328 (anon) valePaper.ts:21
-     328 washes valePaper.ts:20
-      92 lake valePaper.ts:28
-      44 update tracker.ts:123
-      39 render Renderer.ts:40
-== 276 samples (9 gc) at 8.2 s
-     267 onMessage Session.ts:190
-     267 receive Session.ts:426
-     267 sock.onmessage Connection.ts:33
-     227 onWelcome Session.ts:108
-     226 enterWorld Session.ts:82
-     204 onWorld Game.ts:65
-     204 onWorld core.ts:106
-     203 mountModules Game.ts:233
-     197 mount moduleHost.ts:16
-     130 createAudio index.ts:18
-      57 createHud index.ts:107
-      46 createGraph graph.ts:76
-      40 onNodes Session.ts:69
-      40 createNodeCollision nodeCollision.ts:7
-      30 worldScatter layout.ts:1424
-      22 valeCollision valeCollision.ts:4
-== 196 samples (10 gc) at 7.4 s
-     186 runSteps steps.ts:24
-     184 valeSteps index.ts:132
-     134 from index.ts:87
-      95 worldBatchSteps batch.ts:88
-      95 addGeometry three.js:19599
-      90 setGeometryAt three.js:19647
-      57 copyAttributeData three.js:19243
-      38 lifeSteps life.ts:223
-      22 propGeometry prop.ts:18
-      19 add worldMesh.ts:682
-      15 add worldMesh.ts:287
-      10 setX three.js:13079
-       9 valeStanding layout.ts:381
-       9 add batch.ts:157
-       8 (anon) clear.ts:110
-       8 lonePieces clear.ts:109
-2-abilities.cpuprofile tasks 10 over 50: 0 over 100: 0
-== 16 samples (15 gc) at 0.3 s
-       1 worker.onmessage library.ts:41
-       1 (root) :0
-== 2 samples (1 gc) at 0.3 s
-       1 onSnap Session.ts:149
-       1 receive Session.ts:426
-       1 onMessage Session.ts:190
-       1 reconcile Prediction.ts:207
-       1 sock.onmessage Connection.ts:33
-== 1 samples (0 gc) at 0.3 s
-       1 (root) :0
-== 1 samples (0 gc) at 0.6 s
-       1 worker.onmessage library.ts:41
-       1 (root) :0
-== 1 samples (0 gc) at 0.7 s
-       1 worker.onmessage library.ts:41
-       1 (root) :0
-== 1 samples (0 gc) at 0.9 s
-       1 worker.onmessage library.ts:41
-       1 (root) :0
-2-bag.cpuprofile tasks 12 over 50: 1 over 100: 0
-== 68 samples (3 gc) at 1.0 s
-      65 frame Game.ts:307
-      36 update Actors.ts:199
-      33 build Actors.ts:57
-      33 createCharacter index.ts:6
-      32 createCharacterView view.ts:43
-      29 bodyFor view.ts:11
-      29 buildBody body.ts:3
-      26 (anon) body.ts:31
-      26 finely round.ts:3
-      23 build kit.ts:39
-      12 part body.ts:16
-      12 render Renderer.ts:40
-      12 render finish.ts:269
-      12 render Renderer.ts:237
-      12 folk npcs.ts:92
-      11 WebGLRenderer.render three.js:52926
-== 14 samples (0 gc) at 0.4 s
-      14 frame Game.ts:307
-       6 render Renderer.ts:237
-       5 render Renderer.ts:40
-       5 render finish.ts:269
-       5 WebGLRenderer.render three.js:52926
-       4 WebGLRenderer.renderBufferDirect three.js:52716
-       3 attempt moduleHost.ts:5
-       3 (anon) moduleHost.ts:27
-       3 update moduleHost.ts:26
-       3 setProgram three.js:53267
-       3 renderScene three.js:53054
-       3 renderObjects three.js:53129
-       3 renderObject three.js:53139
-       2 update Actors.ts:199
-       2 update animator.ts:226
-       2 solvePose solve.ts:16
-== 14 samples (0 gc) at 0.6 s
-      14 frame Game.ts:307
-       6 update Actors.ts:199
-       6 build Actors.ts:57
-       6 createCharacterView view.ts:43
-       6 createCharacter index.ts:6
-       5 (anon) body.ts:31
-       5 bodyFor view.ts:11
-       5 buildBody body.ts:3
-       5 build npcs.ts:567
-       5 finely round.ts:3
-       4 sides body.ts:25
-       4 (anon) npcs.ts:345
-       4 part body.ts:16
-       4 folk npcs.ts:92
-       4 add mesh.ts:57
-       4 render Renderer.ts:40
-== 6 samples (0 gc) at 0.9 s
-       6 frame Game.ts:307
-       2 update Actors.ts:199
-       2 update animator.ts:226
-       2 update view.ts:273
-       2 render Renderer.ts:40
-       2 render finish.ts:269
-       2 WebGLRenderer.render three.js:52926
-       2 render Renderer.ts:237
-       1 solvePose solve.ts:16
-       1 solve biped.ts:82
-       1 setFromRotationMatrix three.js:3707
-       1 twoBone ik.ts:22
-       1 aim ik.ts:10
-       1 update life.ts:299
-       1 update index.ts:262
-       1 attempt moduleHost.ts:5
-== 1 samples (0 gc) at 0.2 s
-       1 (root) :0
-       1 worker.onmessage library.ts:41
-== 1 samples (0 gc) at 0.3 s
-       1 update State.ts:413
-       1 receive Session.ts:426
-       1 apply State.ts:417
-       1 onSnap Session.ts:149
-       1 onMessage Session.ts:190
-       1 sock.onmessage Connection.ts:33
-2-character.cpuprofile tasks 10 over 50: 1 over 100: 1
-== 249 samples (0 gc) at 0.4 s
-     249 (root) :0
-     240 update moduleHost.ts:26
-     240 attempt moduleHost.ts:5
-     240 (anon) moduleHost.ts:27
-     240 update index.ts:284
-     239 update character.ts:199
-     237 createDoll doll.ts:21
-     237 dress portrait.ts:6
-     192 getContext :0
-     192 WebGLRenderer three.js:51958
-     192 getContext three.js:52172
-      24 resize doll.ts:64
-      22 WebGLRenderer.render three.js:52926
-      20 draw doll.ts:79
-      20 renderObjects three.js:53129
-      20 renderScene three.js:53054
-== 17 samples (0 gc) at 0.8 s
-      17 (root) :0
-      11 update Actors.ts:199
-       8 createCharacter index.ts:6
-       8 build Actors.ts:57
-       8 createCharacterView view.ts:43
-       7 buildBody body.ts:3
-       7 bodyFor view.ts:11
-       6 finely round.ts:3
-       6 build kit.ts:39
-       6 (anon) body.ts:31
-       5 part body.ts:16
-       4 folk npcs.ts:92
-       4 add mesh.ts:57
-       4 render Renderer.ts:237
-       4 render finish.ts:269
-       4 render Renderer.ts:40
-== 7 samples (0 gc) at 0.3 s
-       7 (root) :0
-       4 render Renderer.ts:237
-       4 render finish.ts:269
-       4 render Renderer.ts:40
-       4 WebGLRenderer.render three.js:52926
-       2 WebGLRenderer.renderBufferDirect three.js:52716
-       2 renderObjects three.js:53129
-       2 renderScene three.js:53054
-       2 renderObject three.js:53139
-       1 update foliage.ts:196
-       1 show crop.ts:127
-       1 update index.ts:262
-       1 update moduleHost.ts:26
-       1 attempt moduleHost.ts:5
-       1 update minimap.ts:214
-       1 populate minimap.ts:135
-== 1 samples (0 gc) at 0.3 s
-       1 onKey keys.ts:119
-       1 stage character.ts:100
-       1 (root) :0
-       1 handle keys.ts:60
-       1 set manager.ts:19
-       1 toggle manager.ts:75
-== 1 samples (0 gc) at 0.4 s
-       1 put library.ts:19
-       1 (root) :0
-== 1 samples (0 gc) at 0.4 s
-       1 onSnapshot Interpolation.ts:171
-       1 onMessage Session.ts:190
-       1 (root) :0
-       1 receive Session.ts:426
-       1 onSnap Session.ts:149
-2-map.cpuprofile tasks 14 over 50: 1 over 100: 0
-== 63 samples (3 gc) at 0.2 s
-      60 onKey keys.ts:119
-      60 handle keys.ts:60
-      59 toggle manager.ts:75
-      59 set manager.ts:19
-      59 openMap index.ts:177
-      58 onOpen valeWindow.ts:22
-      43 fit valeWindow.ts:98
-      42 valePaper valePaper.ts:120
-      17 trees valePaper.ts:99
-       9 dataUri draw.ts:25
-       7 washes valePaper.ts:20
-       6 (anon) valePaper.ts:21
-       6 washOf valeGeometry.ts:55
-       6 valeGround ground.ts:35
-       5 drawBuildings buildings.ts:147
-       5 isKeptFree valeGeometry.ts:105
-== 30 samples (2 gc) at 0.6 s
-      28 frame Game.ts:307
-      19 update Actors.ts:199
-      16 createCharacter index.ts:6
-      16 build Actors.ts:57
-      16 createCharacterView view.ts:43
-      15 bodyFor view.ts:11
-      15 buildBody body.ts:3
-      14 finely round.ts:3
-      14 (anon) body.ts:31
-      10 part body.ts:16
-       8 add mesh.ts:57
-       7 build npcs.ts:408
-       7 render Renderer.ts:40
-       7 render finish.ts:269
-       7 render Renderer.ts:237
-       7 WebGLRenderer.render three.js:52926
-== 29 samples (0 gc) at 0.4 s
-      29 frame Game.ts:307
-      14 update Actors.ts:199
-      13 createCharacter index.ts:6
-      13 build Actors.ts:57
-      13 createCharacterView view.ts:43
-      12 bodyFor view.ts:11
-      12 buildBody body.ts:3
-      11 finely round.ts:3
-      11 (anon) body.ts:31
-      11 build kit.ts:39
-      10 (anon) moduleHost.ts:27
-      10 update moduleHost.ts:26
-      10 attempt moduleHost.ts:5
-       9 part body.ts:16
-       9 update index.ts:284
-       8 folk npcs.ts:92
-== 27 samples (0 gc) at 0.2 s
-      27 frame Game.ts:307
-      19 update Actors.ts:199
-      17 createCharacter index.ts:6
-      17 build Actors.ts:57
-      15 createCharacterView view.ts:43
-      13 bodyFor view.ts:11
-      13 buildBody body.ts:3
-      12 finely round.ts:3
-      12 (anon) body.ts:31
-      12 build kit.ts:39
-      11 part body.ts:16
-       9 add mesh.ts:57
-       7 folk npcs.ts:92
-       6 sides body.ts:25
-       4 (anon) npcs.ts:345
-       3 dress town.ts:1642
-== 15 samples (0 gc) at 1.6 s
-      15 frame Game.ts:307
-      10 (anon) moduleHost.ts:27
-      10 update moduleHost.ts:26
-      10 attempt moduleHost.ts:5
-       9 update index.ts:284
-       7 update tracker.ts:123
-       4 render Renderer.ts:40
-       4 WebGLRenderer.renderBufferDirect three.js:52716
-       4 renderObject three.js:53139
-       4 renderScene three.js:53054
-       4 render finish.ts:269
-       4 renderObjects three.js:53129
-       4 render Renderer.ts:237
-       4 WebGLRenderer.render three.js:52926
-       4 setProgram three.js:53267
-       2 upload three.js:46349
-== 8 samples (0 gc) at 1.8 s
-       8 frame Game.ts:307
-       7 render Renderer.ts:40
-       7 render finish.ts:269
-       7 render Renderer.ts:237
-       6 WebGLRenderer.render three.js:52926
-       4 updateMatrixWorld three.js:10157
-       2 renderObject three.js:53139
-       2 renderScene three.js:53054
-       2 renderObjects three.js:53129
-       1 createCharacter index.ts:6
-       1 update animator.ts:226
-       1 build Actors.ts:57
-       1 update Actors.ts:199
-       1 createCharacterView view.ts:43
-       1 update view.ts:273
-       1 send rig.ts:127
-2-quests.cpuprofile tasks 11 over 50: 0 over 100: 0
-== 26 samples (0 gc) at 0.6 s
-      26 (root) :0
-      14 update Actors.ts:199
-      12 buildBody body.ts:3
-      12 createCharacter index.ts:6
-      12 createCharacterView view.ts:43
-      12 build Actors.ts:57
-      12 bodyFor view.ts:11
-      11 finely round.ts:3
-      11 build kit.ts:39
-      11 (anon) body.ts:31
-       9 part body.ts:16
-       9 add mesh.ts:57
-       7 folk npcs.ts:92
-       6 attempt moduleHost.ts:5
-       6 update moduleHost.ts:26
-       6 (anon) moduleHost.ts:27
-== 6 samples (3 gc) at 0.6 s
-       3 (root) :0
-       3 frame doll.ts:90
-== 6 samples (0 gc) at 0.8 s
-       6 (root) :0
-       3 render Renderer.ts:237
-       3 render Renderer.ts:40
-       3 WebGLRenderer.render three.js:52926
-       3 render finish.ts:269
-       2 update index.ts:284
-       2 attempt moduleHost.ts:5
-       2 update moduleHost.ts:26
-       2 (anon) moduleHost.ts:27
-       2 WebGLRenderer.renderBufferDirect three.js:52716
-       1 update camera.ts:239
-       1 touches camera.ts:62
-       1 watchBlockers camera.ts:150
-       1 stackPlates plates.ts:23
-       1 update nameplates.ts:288
-       1 projectObject three.js:53008
-== 4 samples (0 gc) at 0.8 s
-       4 (root) :0
-       2 update index.ts:284
-       2 attempt moduleHost.ts:5
-       2 update moduleHost.ts:26
-       2 update nameplates.ts:288
-       2 (anon) moduleHost.ts:27
-       2 render Renderer.ts:237
-       2 render Renderer.ts:40
-       2 WebGLRenderer.render three.js:52926
-       2 render finish.ts:269
-       1 (anon) dom.ts:49
-       1 update enemyCast.ts:30
-       1 dress nameplates.ts:192
-       1 (anon) dom.ts:89
-       1 update three.js:45499
-       1 projectObject three.js:53008
-== 1 samples (0 gc) at 0.3 s
-       1 worker.onmessage library.ts:41
-       1 put library.ts:19
-== 1 samples (0 gc) at 0.3 s
-       1 sock.onmessage Connection.ts:33
-       1 receive Session.ts:426
-2-talents.cpuprofile tasks 6 over 50: 0 over 100: 0
-== 1 samples (0 gc) at 0.3 s
-       1 createBuffer :0
-       1 put library.ts:19
-       1 worker.onmessage library.ts:41
-== 1 samples (0 gc) at 0.7 s
-       1 put library.ts:19
-       1 worker.onmessage library.ts:41
-== 1 samples (0 gc) at 0.7 s
-       1 sock.onmessage Connection.ts:33
-== 1 samples (0 gc) at 0.7 s
-       1 put library.ts:19
-       1 worker.onmessage library.ts:41
-== 1 samples (0 gc) at 1.3 s
-       1 put library.ts:19
-       1 worker.onmessage library.ts:41
-== 1 samples (0 gc) at 1.5 s
-       1 sock.onmessage Connection.ts:33
-3-continent.cpuprofile tasks 311 over 50: 38 over 100: 19
-== 462 samples (0 gc) at 19.0 s
-     462 frame Game.ts:307
-     459 render finish.ts:269
-     459 render Renderer.ts:237
-     459 render Renderer.ts:40
-     459 WebGLRenderer.render three.js:52926
-     457 WebGLRenderer.renderBufferDirect three.js:52716
-     456 setProgram three.js:53267
-     456 renderScene three.js:53054
-     456 renderObjects three.js:53129
-     456 renderObject three.js:53139
-     455 uniform3f :0
-     455 setValueV3f three.js:45860
-     455 upload three.js:46349
-       2 add worldMesh.ts:682
-       2 (anon) prop.ts:27
-       2 add worldMesh.ts:287
-== 457 samples (7 gc) at 4.7 s
-     450 (root) :0
-     447 continentSteps index.ts:69
-     447 settle index.ts:226
-     446 work index.ts:138
-     339 refill built.ts:307
-     339 work built.ts:413
-     303 sampleGrid index.ts:208
-     298 high index.ts:74
-     298 put built.ts:281
-     298 seatOfBuilt built.ts:179
-     297 heightFor planting.ts:150
-     275 leanOf lean.ts:9
-     272 leanAt lean.ts:19
-     250 at lean.ts:20
-      66 work labour.ts:121
-      63 doTask labour.ts:1
-== 344 samples (12 gc) at 3.8 s
-     332 (root) :0
-     327 continentSteps index.ts:69
-     327 settle index.ts:226
-     326 work index.ts:138
-     208 work models.ts:205
-     206 make models.ts:68
-     197 geometryOf models.ts:13
-     115 work labour.ts:121
-     106 doTask labour.ts:1
-     106 build build.ts:119
-     105 (anon) prop.ts:27
-      94 add worldMesh.ts:682
-      93 add worldMesh.ts:287
-      80 build structures.ts:608
-      66 finely round.ts:3
-      66 (anon) structures.ts:608
-== 319 samples (29 gc) at 4.3 s
-     290 runSteps steps.ts:24
-     290 work index.ts:138
-     290 settle index.ts:226
-     290 (root) :0
-     252 refill built.ts:307
-     252 work built.ts:413
-     251 structures realm.ts:483
-     251 build realm.ts:412
-     251 list built.ts:302
-     249 (anon) townscape.ts:1298
-     249 townPieces townscape.ts:1296
-     248 townscapeOf townscape.ts:843
-     248 townOf builtTown.ts:119
-     247 townSteps town.ts:24
-     247 buildTown town.ts:17
-      57 layWays streets.ts:436
-== 294 samples (0 gc) at 2.4 s
-     294 surfaceArrays surfaces.ts:411
-      19 at surfaces.ts:415
-== 262 samples (6 gc) at 1.9 s
-     256 fetchLand land.ts:9
-     256 (root) :0
-     196 createGround ground.ts:19
-     194 indexLines near.ts:7
-     191 each near.ts:9
-      56 decodeLand data.ts:40
-      36 guess16 data.ts:6
-      15 map data.ts:47
-      15 guess8 data.ts:14
-       5 linesOf data.ts:22
-       4 pick data.ts:27
-       3 (anon) data.ts:27
-       3 pointsOf index.ts:21
-       3 (anon) index.ts:38
-       1 (anon) data.ts:33
-       1 (anon) data.ts:32
-4-map.cpuprofile tasks 3 over 50: 0 over 100: 0
-== 21 samples (3 gc) at 0.4 s
-      18 openMap index.ts:177
-      18 begin window.ts:250
-      18 toggle manager.ts:75
-      18 set manager.ts:19
-      18 (root) :0
-      18 onKey keys.ts:119
-      18 onOpen window.ts:92
-      13 path window.ts:253
-       7 (anon) window.ts:253
-       2 h dom.ts:1
-       2 div dom.ts:11
-       1 line window.ts:254
-       1 createElementNS :0
-       1 siteName ways.ts:100
-       1 createElement :0
-       1 appendChild :0
-== 16 samples (0 gc) at 1.5 s
-      16 worker.onmessage labour.ts:80
-      16 (root) :0
-      16 finish labour.ts:35
-      11 settle window.ts:327
-       2 putImageData :0
-== 1 samples (0 gc) at 2.9 s
-       1 sock.onmessage Connection.ts:33
-       1 (root) :0
-       1 onMessage Session.ts:190
-5-town.cpuprofile tasks 153 over 50: 20 over 100: 14
-== 219 samples (28 gc) at 0.5 s
-     191 sock.onmessage Connection.ts:33
-     191 (root) :0
-     190 onMessage Session.ts:190
-     189 onZone Session.ts:139
-     189 enterWorld Session.ts:82
-     188 reset Prediction.ts:85
-     188 height collision.ts:19
-     188 carry movement.ts:35
-     188 createMoveState movement.ts:40
-     187 (anon) homes.ts:125
-     186 liftAt builtTown.ts:335
-     186 over homes.ts:120
-     184 surfaceIn builtTown.ts:326
-     182 townOf builtTown.ts:119
-     180 townSteps town.ts:24
-     180 buildTown town.ts:17
-== 187 samples (5 gc) at 2.1 s
-     182 (root) :0
-     119 update index.ts:166
-      91 work index.ts:138
-      91 settle index.ts:226
-      87 work labour.ts:121
-      81 cell workshop.ts:22
-      81 doTask labour.ts:1
-      59 thicketCell thickets.ts:37
-      57 (anon) install.ts:13
-      57 cellGround ground.ts:25
-      47 get scatter cell.ts:189
-      46 scatter index.ts:207
-      46 cellScatter index.ts:35
-      45 growCell growthCell.ts:162
-      35 seedAt growthCell.ts:130
-      35 (anon) shared-labour.ts:14
-== 132 samples (4 gc) at 3.3 s
-     128 (root) :0
-     120 update index.ts:166
-     105 work index.ts:138
-     105 settle index.ts:226
-      48 work labour.ts:121
-      45 doTask labour.ts:1
-      45 build build.ts:119
-      40 work feetNear.ts:78
-      40 draw feetNear.ts:45
-      26 stamp feetNear.ts:30
-      18 footDistance feet.ts:84
-      15 update skyline.ts:347
-      15 holdLayout layouts.ts:596
-      15 find skyline.ts:301
-      14 paint build.ts:336
-      12 stronghold layoutBrick.ts:650
-== 129 samples (4 gc) at 3.5 s
-     125 (root) :0
-     115 update index.ts:166
-     109 work index.ts:138
-     109 settle index.ts:226
-      72 work labour.ts:121
-      68 doTask labour.ts:1
-      66 plantNear planting.ts:77
-      63 cellGround ground.ts:25
-      63 (anon) shared-labour.ts:14
-      62 (anon) install.ts:13
-      60 get scatter cell.ts:189
-      55 scatter index.ts:207
-      55 growCell growthCell.ts:162
-      55 cellScatter index.ts:35
-      50 seedAt growthCell.ts:130
-      37 work feetNear.ts:78
-== 128 samples (4 gc) at 4.2 s
-     124 (root) :0
-     115 update index.ts:166
-     114 work index.ts:138
-     114 settle index.ts:226
-     109 make models.ts:68
-     109 work models.ts:205
-     106 geometryOf models.ts:13
-      58 build structures.ts:608
-      53 finely round.ts:3
-      53 (anon) structures.ts:608
-      47 (anon) prop.ts:27
-      41 add worldMesh.ts:682
-      37 add worldMesh.ts:287
-      29 build index.ts:192
-      29 seeing structures.ts:604
-      29 (anon) eyes.ts:169
-== 118 samples (4 gc) at 6.7 s
-     114 (root) :0
-     108 update index.ts:166
-     107 work index.ts:138
-     107 settle index.ts:226
-      95 make models.ts:68
-      95 work models.ts:205
-      92 geometryOf models.ts:13
-      58 (anon) prop.ts:27
-      46 add worldMesh.ts:682
-      44 add worldMesh.ts:287
-      30 build structures.ts:608
-      24 finely round.ts:3
-      24 (anon) structures.ts:608
-      10 refill built.ts:307
-      10 work built.ts:413
-       9 put built.ts:281
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/vale.test.ts (26 tests) 11803ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 10945ms
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+
+ ✓ packages/server/test/dm.test.ts (24 tests) 1943ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 770ms
+     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 382ms
+ ✓ packages/server/test/server.test.ts (15 tests) 48702ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 6710ms
+     ✓ serves static files without ever leaving the folder 419ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4488ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3472ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 19506ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 753ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4802ms
+     ✓ shows other players running, jumping and stopping 1313ms
+     ✓ bounds a client that sends commands 10x too fast 4326ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 627ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 673ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 520ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 572ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 514ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 839ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 700ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 293ms
+ ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 5445ms
+   ✓ the bestiary (97)
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 366ms
+ ✓ packages/server/test/open.test.ts (52 tests) 37563ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1237ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 523ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 340ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 540ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 568ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 427ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 474ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 458ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 461ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 501ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 446ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 505ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 532ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 552ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 372ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 538ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1310ms
+     ✓ put nobody into a wall, a rock or a house 3045ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 1016ms
+     ✓ leave the places of a much weaker neighbour in peace 18593ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 338ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 322ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 373ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 394ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 369ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 51ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 5350ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 2169ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 2008ms
+ ✓ packages/client/test/account.test.ts (15 tests) 34ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 6415ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 5417ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 631ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 8ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 497ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 7ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 6ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 62ms
+
+ Test Files  16 passed (16)
+      Tests  494 passed (494)
+   Start at  03:29:10
+   Duration  137.95s (tests 87%, import 7%, transform 5%)
+
