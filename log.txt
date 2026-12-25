@@ -1,127 +1,61 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (24 tests) 2812ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 360ms
-   ✓ who and what is where (9)
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 2049ms
-stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
-war: 0.0041 ms a tick, 169 columns
+ ✓ packages/server/test/talents.test.ts (116 tests) 506ms
+ ✓ packages/server/test/pieces.test.ts (36 tests) 38072ms
+   ✓ the stampede at Goldmeadow (5)
+     ✓ leaves somebody alone who has done nothing about the boars yet 4712ms
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 578ms
+     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 5251ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 489ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 513ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1509ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5898ms
+   ✓ over a real connection (14)
+     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 23ms
+ ✓ packages/client/test/quick-batch.test.ts (6 tests) 236ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8996ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5073ms
+     ✓ predicts Disengage to the centimetre 1864ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
+ ✓ packages/client/test/director.test.ts (13 tests) 10ms
+ ✓ packages/shared/test/realm.test.ts (11 tests) 627ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 585ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 866ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 846ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 3045ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 603ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 920ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 439ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1040ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 7313ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7273ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 39, pigeon sparrow deer jay rabbit squirrel crow hen frog gull
 
- ✓ packages/server/test/war.test.ts (11 tests) 7484ms
-   ✓ a hold (2)
-     ✓ stands there with soldiers in it, and falls when its captain and its fire do 1241ms
-   ✓ the Host (4)
-     ✓ comes back, and nobody has to be there for it 855ms
-     ✓ is seen marching, storms the place, and loses if somebody stands in the way 701ms
-     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1035ms
-   ✓ what comes of it (5)
-     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 867ms
-     ✓ makes the goods of a country cheaper, one gate after the other 334ms
-     ✓ does not kill whoever comes back into the middle of it before they can see anything 446ms
-     ✓ is the same world after a restart, down to who is on the road 578ms
-     ✓ costs next to nothing with nobody near 407ms
- ✓ packages/server/test/realmPieces.test.ts (20 tests) 39734ms
-   ✓ the fourth milestone (2)
-     ✓ is stopped, pushed to Ilse, defended once more, and pays 1720ms
-     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 755ms
-   ✓ four dogs short (2)
-     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 748ms
-     ✓ graze where they are when nobody drives them 489ms
-   ✓ the prisoner of Wethercross (2)
-     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 885ms
-     ✓ is let go when nobody runs 989ms
-   ✓ the man with one boot (2)
-     ✓ gets to Wethercross when somebody gets between them and him 651ms
-     ✓ is taken back when nobody does, and nobody is hit for standing aside 775ms
-   ✓ since tuesday (3)
-     ✓ is over when he has run into the post often enough, past somebody who steps aside 403ms
-     ✓ can be won from wherever he starts: he goes round a hurdle he has run into 309ms
-     ✓ does not get better for standing still, and nobody is hurt by it 549ms
-   ✓ those one meets on the road (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 3818ms
-     ✓ get to one wherever on the road one is 4220ms
-     ✓ leave alone whoever is not meant 2926ms
-   ✓ over a real connection (5)
-     ✓ fourth is seen by whoever is there, and throws nobody out 9277ms
-     ✓ goose is seen by whoever is there, and throws nobody out 363ms
-     ✓ hue is seen by whoever is there, and throws nobody out 8248ms
-     ✓ drove is seen by whoever is there, and throws nobody out 2253ms
-     ✓ post is seen by whoever is there, and throws nobody out 351ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2269ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 306ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 652ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+ ✓ packages/client/test/vale-company.test.ts (3 tests) 1071ms
+   ✓ small animals keep one company (3)
+     ✓ is there along every road of the vale, and changes with the ground 1057ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 11ms
+ ✓ packages/server/test/names.test.ts (4 tests) 170ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 1015ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 53ms
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 11755ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 977ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 6827ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 300ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 391ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 421ms
-     ✓ Morghul beats most who come alone, whatever they play 1025ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 484ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 345ms
- ✓ packages/server/test/siegeWire.test.ts (2 tests) 3322ms
-   ✓ a siege, played (1)
-     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3056ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 2795ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1010ms
-     ✓ keeps its distance across the borders of cells 1601ms
- ✓ packages/server/test/pace.test.ts (9 tests) 21665ms
-   ✓ a change of speed at 0 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2761ms
-     ✓ is not felt when it is taken back before it was due 1552ms
-   ✓ a change of speed at 120 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3132ms
-     ✓ is not felt when it is taken back before it was due 2183ms
-   ✓ a change of speed at 200 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3360ms
-     ✓ is not felt when it is taken back before it was due 3204ms
-   ✓ a leap (1)
-     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2523ms
-   ✓ what cannot wait (2)
-     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1083ms
-     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1867ms
- ✓ packages/client/test/host.test.ts (4 tests) 664ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 636ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
- ✓ packages/client/test/pastime-clips.test.ts (5 tests) 68ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 253ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 9ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 4516ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1773ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1336ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1406ms
-
- Test Files  16 passed (16)
-      Tests  166 passed (166)
-   Start at  03:41:20
-   Duration  116.29s (tests 85%, import 9%, transform 5%)
+ Test Files  15 passed (15)
+      Tests  261 passed (261)
+   Start at  03:41:58
+   Duration  82.89s (tests 76%, import 17%, transform 7%)
 
