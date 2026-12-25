@@ -1,39 +1,13 @@
-  25.4 in
-  66.1 ricks0 [2750.19784,1138.06141,[["Night Runner",7],["Night Runner",12],["Night Runner Archer",12],["Night Runner Archer",27],["Night Runner",27],["Night Runner",39],["Rick Beetle",40],["Rick Beetle",40],["Rick Beetle",45],["Night Runner",45],["Night Runner",46],["Hay Thief",55],["Night Runner",57],["Rick Beetle",60]]]
-  73.6 picture ricks0 2750,131.3,1138 people 0 foes 9
-  80.1 ricks1 [2745.53092,1079.26155,[["Rick Beetle",18],["Night Runner",18],["Night Runner Archer",21],["Rick Beetle",22],["Night Runner",24],["Night Runner Archer",31],["Night Runner",32],["Night Runner",37],["Night Runner Archer",42],["Rick Beetle",43],["Night Runner",44],["Night Runner",46],["Night Runner Archer",53],["Night Runner",54],["Night Runner",57]]]
-  80.2 [pageerror] RangeError: Maximum call stack size exceeded
-    at Object.yards [as onYards] (http://127.0.0.1:5451/src/render/env/continent/index.ts:106:57)
-    at Object.work (http://127.0.0.1:5451/src/render/env/continent/built.ts:428:19)
-    at work (http://127.0.0.1:5451/src/render/env/continent/index.ts:142:126)
-    at Object.update (http://127.0.0.1:5451/src/render/env/continent/index.ts:198:17)
-    at fr
-  86.7 picture ricks1 2746,131.4,1079 people 0 foes 11
-  93.3 muster0 [-1900.80216,475.06141,[["Straw Recruit",6],["Straw Recruit",15],["Straw Recruit",23],["Straw Recruit",29],["Straw Recruit",31],["Straw Recruit",32],["Straw Skirmisher",35],["Straw Recruit",41],["Straw Recruit",43],["Straw Recruit",54],["Straw Recruit",55],["Sergeant Stook",55],["Straw Recruit",56]]]
- 100.0 picture muster0 -1901,34.5,475 people 0 foes 9
- 105.9 [pageerror] RangeError: Maximum call stack size exceeded
-    at Object.yards [as onYards] (http://127.0.0.1:5451/src/render/env/continent/index.ts:106:57)
-    at Object.work (http://127.0.0.1:5451/src/render/env/continent/built.ts:428:19)
-    at work (http://127.0.0.1:5451/src/render/env/continent/index.ts:142:126)
-    at Object.settle (http://127.0.0.1:5451/src/render/env/continent/index.ts:237:17)
-    at ne
- 106.6 muster1 [-1905.46908,416.26155,[["Straw Recruit",4],["Straw Recruit",14],["Straw Recruit",23],["Straw Recruit",26],["Straw Recruit",26],["Straw Recruit",29],["Straw Recruit",30],["Straw Skirmisher",32],["Straw Recruit",44],["Straw Recruit",45],["Straw Recruit",47],["Straw Recruit",52],["Straw Recruit",52],["Straw Recruit",56],["Straw Recruit",58]]]
- 114.0 picture muster1 -1905,34.4,416 people 0 foes 10
- 120.5 slayer0 [2111.1978400000003,-1719.93859,[["Marrow Man",19],["Marrow Slinger",21],["Marrow Man",26],["Marrow Man",26],["Quill Cat",26],["Carrion Judge",28],["Carrion Judge",32],["Carrion Judge",35],["Marrow Slinger",39],["Marrow Man",42],["Marrow Man",47],["Marrow Slinger",50],["Terrace Ram",54],["Marrow Slinger",55],["Quill Cat",60]]]
- 128.0 picture slayer0 2111,224.2,-1720 people 0 foes 10
- 134.5 slayer1 [2106.53092,-1778.73845,[["Twice-Fired",17],["Marrow Man",19],["Glaze-Hand",23],["Hand of the Kiln",29],["Twice-Fired",30],["Scale-Broker Vess",30],["Host Crossbow",31],["Hand of the Kiln",36],["Marrow Man",37],["Fired Man",39],["Marrow Slinger",41],["Marrow Man",45],["Glaze-Hand",46],["Twice-Fired",47],["Twice-Fired",48],["Ash Hound",49],["Hand of the Kiln",52],["Quill Cat",54],["Twice-Fired",55],["Twice-Fired",57],["Fired Man",59]]]
- 142.0 picture slayer1 2107,224.2,-1779 people 2 foes 12
- 142.2 | [server] Una left
 
-muster0.jpg
-muster0.png
-muster1.jpg
-muster1.png
-ricks0.jpg
-ricks0.png
-ricks1.jpg
-ricks1.png
-slayer0.jpg
-slayer0.png
-slayer1.jpg
-slayer1.png
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4551ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 510ms
+     ✓ the first enemy forgives everything, an elite does not 1105ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  18:01:35
+   Duration  8.63s (tests 53%, transform 39%, import 7%)
+
