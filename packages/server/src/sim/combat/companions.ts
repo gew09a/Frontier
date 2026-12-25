@@ -1,7 +1,8 @@
-import { COMMANDS_PER_TICK, TICK_MS, copyMoveState, createMoveState, hashString, resolveCollisions, startDash, stepMovement, talentMods, type MoveCommand } from '@frontier/shared';
+import { caveWay } from '../ai/caveWay.ts';
+import { trueDx, xFor, COMMANDS_PER_TICK, TICK_MS, copyMoveState, createMoveState, hashString, resolveCollisions, startDash, stepMovement, talentMods, type MoveCommand } from '@frontier/shared';
 import { createNpc, wrapAngle, type EnemyEntity, type Entity, type NpcEntity, type PlayerEntity } from '../entities.ts';
 import { forEach } from '../faults.ts';
-import { addEntity, removeEntity, type Zone } from '../zone.ts';
+import { addEntity, removeEntity, type Zone, walks } from '../zone.ts';
 import { emitFire, launch } from './effects.ts';
 import type { Attacker, Payload } from './model.ts';
 import { canSee, edgeDistance, livingEnemy, snapshotAttacker } from './rules.ts';
@@ -77,7 +78,7 @@ const BITTEN: Payload = { abil: null, school: 'physical', effects: [{ t: 'damage
 export function sendHound(zone: Zone, p: PlayerEntity, by: Attacker, abil: string, f: { base: number; coeff: number; aura?: string }, target: Entity): void {
   const e = houndOf(zone, p);
   if (!e?.pack) return;
-  const dx = target.move.x - e.move.x, dz = target.move.z - e.move.z, far = Math.hypot(dx, dz) || 1, reach = Math.max(0.2, far - target.radius - e.radius - 0.4);
+  const dx = xFor(e.move.x, target.move.x) - e.move.x, dz = target.move.z - e.move.z, far = Math.hypot(dx, dz) || 1, reach = Math.max(0.2, far - target.radius - e.radius - 0.4);
   const ms = Math.max(240, Math.min(700, (reach / 24) * 1000));
   e.move.yaw = Math.atan2(dx, dz);
   startDash(e.move, dx / far, dz / far, reach, ms / 1000, 3.2);
@@ -117,14 +118,17 @@ function follow(zone: Zone, e: NpcEntity): void {
   const foe = prey(zone, p), m = e.move;
   e.state = foe ? 'combat' : 'idle';
   e.target = foe?.id ?? null;
-  const away = Math.hypot(p.move.x - m.x, p.move.z - m.z);
+  // Its owner has gone into a cave: it goes after him, through the mouth.
+  const px = xFor(m.x, p.move.x), away = Math.hypot(px - m.x, p.move.z - m.z);
   if (away > LOST_M) { heel(zone, p, e); return; }
 
   let gx: number, gz: number, stop: number;
-  if (foe) { gx = foe.move.x; gz = foe.move.z; stop = foe.radius + e.radius + BITE.reach * 0.55; } else {
+  if (foe) { gx = xFor(m.x, foe.move.x); gz = foe.move.z; stop = foe.radius + e.radius + BITE.reach * 0.55; } else {
     const a = p.move.yaw + (pack.side * Math.PI) / 2 + Math.PI * 0.18 * Math.sign(pack.side);
-    gx = p.move.x + Math.sin(a) * HEEL_M * Math.abs(pack.side); gz = p.move.z + Math.cos(a) * HEEL_M * Math.abs(pack.side); stop = 0.5;
+    gx = px + Math.sin(a) * HEEL_M * Math.abs(pack.side); gz = p.move.z + Math.cos(a) * HEEL_M * Math.abs(pack.side); stop = 0.5;
   }
+  const round = zone.dungeon ? null : caveWay(zone, m.x, m.z, foe ? foe.move.x : p.move.x, gz);
+  if (round) { gx = round.x; gz = round.z; stop = 0.2; }
   const dx = gx - m.x, dz = gz - m.z, d = Math.hypot(dx, dz) || 1;
   // At heel it keeps still until its owner has really gone somewhere, or it would shuffle about with every turn.
   const go = m.dashT <= 0 && d > (foe || e.spd > 0.5 ? stop : 2.2);
@@ -133,8 +137,8 @@ function follow(zone: Zone, e: NpcEntity): void {
   m.yaw = wrapAngle(m.yaw + Math.max(-TURN * DT, Math.min(TURN * DT, wrapAngle(want - m.yaw))));
   const x0 = m.x, z0 = m.z;
   cmd.mx = go ? dx / d : 0; cmd.mz = go ? dz / d : 0; cmd.yaw = m.yaw;
-  for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(m, cmd, speed, zone.scramble, e.radius);
-  e.spd = Math.hypot(m.x - x0, m.z - z0) / DT;
+  for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(m, cmd, speed, walks(zone, m.x), e.radius);
+  e.spd = Math.hypot(trueDx(x0, m.x), m.z - z0) / DT;
   // Behind a house, on the wrong side of a wall.
   if (go && !foe && e.spd < 0.5 && away > 8) { if (zone.now - e.lastCombatAt > STUCK_MS) { heel(zone, p, e); e.lastCombatAt = zone.now; } } else e.lastCombatAt = zone.now;
   if (foe) bite(zone, p, e, foe);

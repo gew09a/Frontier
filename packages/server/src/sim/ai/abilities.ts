@@ -1,4 +1,4 @@
-import { ENEMY_ABILITIES, INTERP_DELAY_MS, type EnemyAbilityDef } from '@frontier/shared';
+import { xFor, ENEMY_ABILITIES, INTERP_DELAY_MS, type EnemyAbilityDef } from '@frontier/shared';
 import { emitFire, fireAbility, leapAt, runSelfEffects } from '../combat/effects.ts';
 import { canSee, edgeDistance, livingPlayer, snapshotAttacker } from '../combat/rules.ts';
 import { stopCasting } from '../combat/stopCasting.ts';
@@ -53,7 +53,7 @@ export function tryAbility(zone: Zone, e: EnemyEntity, foe: PlayerEntity): 'cast
   e.lastCastAt = zone.now;
   e.ai.usefulAt = zone.now;
   // Face the victim, and stay that way: a cone must point where its warning points.
-  const yaw = Math.atan2(foe.move.x - e.move.x, foe.move.z - e.move.z);
+  const yaw = Math.atan2(xFor(e.move.x, foe.move.x) - e.move.x, foe.move.z - e.move.z);
   e.move.yaw = yaw;
   e.ai.lookYaw = yaw;
   const target = def.target === 'enemy' ? foe.id : null;

@@ -10,6 +10,7 @@ import { VALE_BOUNDS } from './vale/terrain.ts';
 import { VALE_CLIMB, VALE_UNDER, valeHeight, valeWater } from './vale/relief.ts';
 import { VALE_STRAW } from './vale/straw.ts';
 import { valeSpawns } from './vale/wild.ts';
+import { type Underland } from './caves/index.ts';
 import { DUNGEONS, dungeonZone, type DungeonId } from './dungeons/index.ts';
 
 export type ZoneId = 'sandbox' | 'frontier' | 'briarvale' | 'continent' | DungeonId;
@@ -52,6 +53,8 @@ export interface ZoneDef {
   storey?: number;
   /** Lakes and rivers one swims in, and what lies under their jetties (see CollisionWorld). */
   water?: CollisionWorld['water']; under?: CollisionWorld['under'];
+  /** The caves under it. */
+  underland?(): Underland;
   /** Zones too big to list make their own world, cell by cell. `colliders` is empty there. */
   makeCollision?(): MutableCollisionWorld;
 }

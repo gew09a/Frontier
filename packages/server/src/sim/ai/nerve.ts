@@ -1,4 +1,4 @@
-import { CRIES, leashOf } from '@frontier/shared';
+import { xFor, CRIES, leashOf } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../entities.ts';
 import { emitAt, girth, type Zone } from '../zone.ts';
 import { currentFoe } from './senses.ts';
@@ -53,9 +53,9 @@ export const breakState: AiState = {
     const foe = currentFoe(zone, e);
     if (!foe) return 'evade';
     if (zone.now >= ai.until) { stopMoving(ai); shout(zone, e, foe, 'turns', true); return 'chase'; }
-    const d = Math.hypot(move.x - foe.move.x, move.z - foe.move.z) || 1, out = Math.hypot(move.x - home.x, move.z - home.z), bend = Math.max(0, out / leashOf(e.def).soft - BENDS_AT) * 3;
-    let x = (move.x - foe.move.x) / d, z = (move.z - foe.move.z) / d;
-    if (bend > 0 && out > 1) { x += ((home.x - move.x) / out) * bend; z += ((home.z - move.z) / out) * bend; }
+    const fx = xFor(move.x, foe.move.x), hx = xFor(move.x, home.x), d = Math.hypot(move.x - fx, move.z - foe.move.z) || 1, out = Math.hypot(move.x - hx, move.z - home.z), bend = Math.max(0, out / leashOf(e.def).soft - BENDS_AT) * 3;
+    let x = (move.x - fx) / d, z = (move.z - foe.move.z) / d;
+    if (bend > 0 && out > 1) { x += ((hx - move.x) / out) * bend; z += ((home.z - move.z) / out) * bend; }
     const dir = steerToward(zone.collision, move.x, move.z, move.x + x * 8, move.z + z * 8, girth(zone, e), ai.side);
     ai.side = dir.side; ai.wishX = dir.x; ai.wishZ = dir.z; ai.wishPace = dir.x === 0 && dir.z === 0 ? 0 : 1; ai.rush = RUN_RUSH;
     if (ai.wishPace > 0) ai.lookYaw = Math.atan2(dir.x, dir.z);

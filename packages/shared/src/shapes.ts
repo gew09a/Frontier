@@ -1,8 +1,10 @@
+import { joined, trueDx } from './caves/under.ts';
 import type { TelegraphShape } from './data/types.ts';
 
 /** Is a point (with body radius r) inside a telegraph drawn at (ox, oz) facing `yaw`? */
 export function insideShape(shape: TelegraphShape, ox: number, oz: number, yaw: number, x: number, z: number, r = 0): boolean {
-  const dx = x - ox, dz = z - oz;
+  if (!joined(ox, oz, x, z)) return false;
+  const dx = trueDx(ox, x), dz = z - oz;
   const d = Math.hypot(dx, dz);
   switch (shape.k) {
     case 'circle': return d <= shape.r + r;

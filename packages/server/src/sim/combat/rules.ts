@@ -1,4 +1,4 @@
-import { CLASSES, DIVING, INTERP_DELAY_MS, RANGE_TOLERANCE, SWIM_DEPTH, WEAK_BELOW, apart, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
+import { MOUTH_REACH, UNDER_M, joined, sheetOf, theMouths, trueDx, trueX, CLASSES, DIVING, INTERP_DELAY_MS, RANGE_TOLERANCE, SWIM_DEPTH, WEAK_BELOW, apart, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import type { Zone } from '../zone.ts';
 import { PLAIN_ATTACKER, type Attacker } from './model.ts';
@@ -88,6 +88,12 @@ export function against(e: Entity, vs: Readonly<Partial<Record<TargetState, numb
 }
 
 const found: Entity[] = [];
+/** Near the mouth of a cave: how far away on the map the other side of it lies. 0: there is none. */
+export function acrossFrom(x: number, z: number, reach = MOUTH_REACH): number {
+  const at = sheetOf(x), tx = trueX(x);
+  for (const m of theMouths()) if ((m.from === at || m.to === at) && (tx - m.x) ** 2 + (z - m.z) ** 2 < reach ** 2) return (m.from === at ? m.to - m.from : m.from - m.to) * UNDER_M;
+  return 0;
+}
 
 /** Under water a circle is a ball, and a body is this tall above and below its middle. */
 const TALL = 0.9;
@@ -100,8 +106,11 @@ export function offLevel(zone: Zone, e: Entity, y: number | undefined): number {
 /** Living members of `side` whose body touches the circle, nearest first, at most `max`. `y`: how high it lies, under water (`heightOf`). */
 export function inCircle(zone: Zone, side: Entity['kind'], x: number, z: number, r: number, max: number, y?: number): Entity[] {
   // 2 m covers the biggest body radius, which the grid (centres only) does not know about.
-  const hits = zone.grid.query(x, z, r + 2, found).filter((e) => e.kind === side && e.state !== 'dead' && !isAloft(e) && Math.hypot(e.move.x - x, e.move.z - z, offLevel(zone, e, y)) <= r + e.radius);
-  if (hits.length > 1) hits.sort((a, b) => Math.hypot(a.move.x - x, a.move.z - z) - Math.hypot(b.move.x - x, b.move.z - z));
+  const off = zone.underland ? acrossFrom(x, z) : 0, test = (e: Entity): boolean => e.kind === side && e.state !== 'dead' && !isAloft(e) && Math.hypot(trueDx(x, e.move.x), e.move.z - z, offLevel(zone, e, y)) <= r + e.radius;
+  const hits = zone.grid.query(x, z, r + 2, found).filter(test);
+  // Near the mouth of a cave a circle reaches over the line.
+  if (off !== 0) for (const e of zone.grid.query(x + off, z, r + 2, found)) if (joined(x, z, e.move.x, e.move.z) && test(e)) hits.push(e);
+  if (hits.length > 1) hits.sort((a, b) => Math.hypot(trueDx(x, a.move.x), a.move.z - z) - Math.hypot(trueDx(x, b.move.x), b.move.z - z));
   if (hits.length > max) hits.length = max;
   return hits;
 }

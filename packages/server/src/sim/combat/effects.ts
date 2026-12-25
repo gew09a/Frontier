@@ -1,4 +1,4 @@
-import { DIVING, arrivalMs, chargeAt, insideShape, startDash, type Ability, type AbilityDef, type Effect } from '@frontier/shared';
+import { xFor, DIVING, arrivalMs, chargeAt, insideShape, startDash, type Ability, type AbilityDef, type Effect } from '@frontier/shared';
 import { round2, round3, type Entity, type PlayerEntity } from '../entities.ts';
 import { takeOut } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
@@ -39,7 +39,7 @@ function areaTargets(zone: Zone, src: Entity, def: AbilityDef, target: Entity | 
   const foe = (src.kind === 'player') === (def.allies === true) ? 'player' : 'enemy';
   switch (def.area.k) {
     case 'line': {
-      const { r, width, maxTargets } = def.area, toward = target ? Math.atan2(target.move.x - x, target.move.z - z) : yaw;
+      const { r, width, maxTargets } = def.area, toward = target ? Math.atan2(xFor(x, target.move.x) - x, target.move.z - z) : yaw;
       return inCircle(zone, foe, x, z, r, Infinity, y).filter((e) => insideShape({ k: 'line', len: r, width }, x, z, toward, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
     }
     case 'aroundSelf': return inCircle(zone, foe, x, z, def.area.r, def.area.maxTargets, y);
@@ -145,9 +145,9 @@ function dash(zone: Zone, src: Entity, f: { dir: 'back' | 'forward' | 'heading' 
 
 /** The leap at the end of a wind-up: to the middle of its warning, or as far as it goes along it. */
 export function leapAt(zone: Zone, src: Entity, abil: string, f: { distance: number; seconds: number; hop: number }, to: { x: number; z: number } | null): void {
-  const m = src.move, yaw = to ? Math.atan2(to.x - m.x, to.z - m.z) : m.yaw;
+  const m = src.move, tx = to ? xFor(m.x, to.x) : 0, yaw = to ? Math.atan2(tx - m.x, to.z - m.z) : m.yaw;
   // Whoever still stands there is hit, not stood upon.
-  const far = to ? Math.max(0.5, Math.hypot(to.x - m.x, to.z - m.z) - src.radius - 0.5) : f.distance;
+  const far = to ? Math.max(0.5, Math.hypot(tx - m.x, to.z - m.z) - src.radius - 0.5) : f.distance;
   startDash(m, Math.sin(yaw), Math.cos(yaw), far, f.seconds, f.hop);
   emitAt(zone, { e: 'dash', id: src.id, leap: { abil, x: round3(m.x), z: round3(m.z), yaw: round3(yaw) } }, m.x, m.z);
 }
