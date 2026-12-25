@@ -2,7 +2,7 @@ import { createSearch, type Ground, type Point, type Search } from './search.ts'
 
 /** Where the arrow points now, and how far it is by the way it leads. */
 export interface Lead { x: number; z: number; away: number }
-interface Way { /** Where a wall, a house or deep water is right beside it: there one keeps to the middle. */ tight: Uint8Array; readonly to: Point; /** Where I was when it was looked for. */ readonly from: Point; level: number; /** Null: nobody has found out yet; empty: there is none, straight on. */ line: Point[] | null; /** Metres from each of its points to the end. */ left: Float32Array; at: number; asked: number; used: number; stale: boolean; readonly lead: Lead; led: number }
+interface Way { /** Where a wall, a house or deep water is right beside it: there one keeps to the middle. */ tight: Uint8Array; readonly to: Point; /** Where I was when it was looked for. */ readonly from: Point; level: number; /** Null: nobody has found out yet; empty: there is none, straight on. */ line: Point[] | null; /** Metres from each of its points to the end. */ left: Float32Array; at: number; asked: number; used: number; stale: boolean; later: boolean; readonly lead: Lead; led: number }
 
 /** Closer than this one sees where one is going; with a wall in between only when one stands before it. */
 const SEEN_M = 28, THERE_M = 6;
@@ -17,13 +17,15 @@ const BESIDE_M = 6, AHEAD_M = 150, LEAST_M = 18;
 /** The same where it is tight: a gate is five metres wide, and whoever runs past the middle of it by three runs into its post. `TIGHT`: what costs as much as this beside the way (search.ts) is meant. */
 const TIGHT_M = 1.1, TIGHT = 50;
 /** Not more often than this is a way looked for again, a lead worked out again; and one that nobody asks for is forgotten. */
-const AGAIN_MS = 1500, LEAD_MS = 90, FORGET_MS = 8000;
+const AGAIN_MS = 1500, LEAD_MS = 90, FORGET_MS = 20_000;
 /** So long after somebody has asked for it a way is still wanted: longer than the longest frame of a slow machine. */
 const WANTED_MS = 4000;
 
 export interface Guide {
-  /** From here to there, for somebody of this level. `key`: whose way it is. The answer is used again for the next question of the same key. */
-  lead(key: string, me: Point, level: number, to: Point, now: number): Lead;
+  /** From here to there, for somebody of this level. `key`: whose way it is. The answer is used again for the next question of the same key. `later`: nobody looks at it, somebody only wants to know how far it is. */
+  lead(key: string, me: Point, level: number, to: Point, now: number, later?: boolean): Lead;
+  /** Metres it was when somebody last asked for it, or null while nobody knows. */
+  far(key: string): number | null;
   /** Looks for ways for so many milliseconds, if anybody waits for one. Once a frame. */
   work(ms: number, now: number): void;
   /** For a map: the way there from here on, if there is one. */
@@ -51,9 +53,9 @@ export function createGuide(ground: Ground): Guide {
   }
 
   return {
-    lead(key, me, level, to, now) {
+    lead(key, me, level, to, now, later = false) {
       let w = ways.get(key); const straight = Math.hypot(to.x - me.x, to.z - me.z);
-      if (!w || Math.hypot(w.to.x - to.x, w.to.z - to.z) > SAME_M) ways.set(key, w = { to: { x: to.x, z: to.z }, from: { x: me.x, z: me.z }, level, line: null, tight: new Uint8Array(0), left: new Float32Array(0), at: 0, asked: -Infinity, used: now, stale: false, lead: { x: to.x, z: to.z, away: straight }, led: -Infinity });
+      if (!w || Math.hypot(w.to.x - to.x, w.to.z - to.z) > SAME_M) ways.set(key, w = { to: { x: to.x, z: to.z }, from: { x: me.x, z: me.z }, level, line: null, tight: new Uint8Array(0), left: new Float32Array(0), at: 0, asked: -Infinity, used: now, stale: false, later, lead: { x: to.x, z: to.z, away: straight }, led: -Infinity });
       const o = w.lead, { from, line } = w; w.used = now;
       if (line && (straight > SEEN_M || (straight > THERE_M && w.at < line.length - 1 && w.tight.indexOf(1, w.at) >= 0))) {
         if (now - w.led < LEAD_MS) return o;
@@ -70,12 +72,13 @@ export function createGuide(ground: Ground): Guide {
     work(ms, now) {
       if (!on) {
         for (const [key, w] of ways) if (now - w.used > FORGET_MS) ways.delete(key);
-        for (const w of ways.values()) if ((w.line === null || w.stale) && now - w.asked >= AGAIN_MS && now - w.used < WANTED_MS) { on = w; break; }
+        for (const w of ways.values()) if ((w.line === null || w.stale) && now - w.asked >= AGAIN_MS && now - w.used < WANTED_MS && (!on || (on.later && !w.later))) on = w;
         if (!on) return; on.asked = now; search ??= createSearch(ground); search.begin(on.from, on.to, on.level);
       }
       const line = search!.step(ms); if (!line) return; const left = new Float32Array(line.length); for (let i = line.length - 2; i >= 0; i--) left[i] = left[i + 1]! + Math.hypot(line[i + 1]!.x - line[i]!.x, line[i + 1]!.z - line[i]!.z);
-      on.line = line; on.tight = Uint8Array.from(line, tightAt); on.left = left; on.stale = false; on.at = 0; on.led = -Infinity; on = null;
+      on.line = line; on.tight = Uint8Array.from(line, tightAt); on.left = left; on.stale = false; on.at = 0; on.led = -Infinity; if (line.length > 1) on.lead.away = left[0]!; on = null;
     },
+    far(key) { const w = ways.get(key); return w?.line && w.line.length > 1 && !w.stale ? w.lead.away : null; },
     way(key) { const w = ways.get(key); return w?.line && w.line.length > 1 ? { line: w.line, at: w.at } : null; },
   };
 }

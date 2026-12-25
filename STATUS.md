@@ -152,6 +152,16 @@ Checked on GitHub's machines, on the state itself (ba01184b): all 2825 tests gre
 
 Checked on GitHub's machines: all 2856 tests green (274eb50a and ad5a6873; one of them, the pace at 120 ms, is red about one time in seven by 4 cm too much and is being looked at), in the browser the first milestone, accounts, the journey, Briarvale and the commands.
 
+**Diving, an arrow that knows the ways, towns that show what they are, and a picture that uses the card (M12, round six, twelfth part), 2026-12-25, afternoon.**
+- **One can dive:** Stillmere's lake (12 m at its deepest) and every water of the continent that is deep enough. X goes under, or looking down and swimming on; Space up; letting go one hangs still. Breath lasts 60 s, then it costs 8 % of all health every 2 s (`BREATH`). Docks and low banks can be climbed. Distance, sight and areas count in three dimensions as soon as one of two is under water. No creatures down there yet.
+- **The arrow leads along the ways:** the task list's arrow, the mark on the compass and the small map point at the next bend of the road, the metres are those one has to walk, the next 130 m are dotted on the small map. Which task comes next goes by the way as well.
+- **Founded places show what they have become:** a belfry at the town, a minster at the city, a great tower, tall houses and great gates at the metropolis.
+- **Narrow town houses, halls and barns vanished at 115 m in every town.** They stay as long as any other house now.
+- **The quality that is found by itself** held the stutter of loading against the machine and never gave shadows back. It asks the graphics card's own clock now: a card with room to spare gets everything, and what was given up comes back.
+- **Running with 120 ms of delay** put one 4 cm too far about once in seven tries. Repaired.
+
+Checked on GitHub's machines: all tests green (19 of 19 groups on ca92021f, and again on the state with the arrow's second step), in the browser the first milestone, Briarvale and the commands.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).
