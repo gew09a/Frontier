@@ -1,90 +1,102 @@
-        offered at level 16, meant for 16
-68:05  L16          -> Matching Up: Labels (199 m)
-68:51  L16  gear    Fustian Handwraps of the Kiln (uncommon hands 15)
-69:54  L16          -> The Living Too: Coops cut open (152 m)
-72:32  L16          -> The Living Too: Goody Lack stopped (155 m)
-73:40  L16  foe     Goody Lack
-74:10  L16  gear    Oldsoldier's Wraps (rare wrists 18)
-74:12  L16          -> to Ines Marchbanks with The Living Too (259 m)
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3167,1441 -3162,1440 -3151,1440 -3151,1440 -3165,1440 -3172,1440 -3179,1440 -3186,1440 -3193,1441 -3199,1441 -3206,1442 -3213,1442 -3219,1443 -3225,1
 
-mage: level 16 after 75 min, 2 deaths, 126 kills, 13 quests, 28668 coins; xp discovery 9100, kill 20018, objective 8778, quest 23615
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 20:31  16 at 44:14
-more than 3 min without news: 10:59-14:45 after Kettle Toad; 52:51-55:52 after The First Nay; 58:00-61:02 after Arcane Blast 4; 63:33-67:24 after Bronze Amulet of Hail (uncommon neck 16); 68:51-73:40 
-time: walk 62%, fight 20%, read 10%, rest 1%, work 4%, idle 3%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.0%, rewards 2.5%, buttons 1.8%, lessons 0.7%, clot
-min  walk fight read rest work  alone  where | new
-  0    22   14    0    0   24     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; 
-  1    30    0    0    0   29     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow
-  2    60    0    0    0    0    23  High Fold, The Sheepwalks | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd; place The Sheepwalks
-  3    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; foe Low Water Man
-  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Unclaimed Dead; foe Downs Ghoul; foe Tor Ogre; place Wether Tor; event Whatever Com
-  5    50    0   10    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern
-  6    16    0   38    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
-  7     7    0   46    0    0     0  Reedwick | person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door; quest Entered as Timber
-  8    31    0   27    0    0     0  Reedwick | quest The Wrong Window; person Olwen Inkhorn; quest A Little Lower; skill Hush 3; skill Ember Brand 2
-  9    43    6    8    0    1    33  Reedwick, Longreed | skill Meteor 3; event It Has an Aspect; event It Has an Aspect: He has moved the wall. (good); foe Bull Bittern; place Longreed
- 10    27   30    0    0    2     5  Longreed | foe Elver; foe Kettle Toad
- 11    33   17    0    0    8     0  Longreed | 
- 12    41    9    0    0    8     0  Longreed | 
- 13    32   15    0   11    2     5  Longreed, Reedwick | 
- 14    45    0   11    0    0    18  Reedwick | person Jessamy Boot
- 15    50    9    0    0    0    42  Reedwick | event A Year and a Day; event A Year and a Day: He is changing arms. (good); foe Driftjaw
- 16    35   24    0    0    1     1  The Drift | place The Drift; foe Hurrier
- 17    51    8    0    0    0     2  The Drift | foe Item Forty
- 18    47   12    0    0    1     3  The Drift | 
- 19    41   15    0    0    1     2  The Drift, Reedwick | 
- 20    31    0   27    0    0     3  Reedwick | person Dob Saddle; person Hew Mast; level level 15; done Entered as Timber; quest Item Forty; quest To Be Kept, in Case
- 21    28    0   29    0    0     2  Reedwick | skill Clear Mind 1; skill Firebolt 4; quest One to Ten; quest One Out Since Thursday
- 22    60    0    0    0    0    60  Reedwick | 
- 23    55    5    0    0    0    20  Reedwick, The Drift | 
- 24    14   31    2   10    1     0  The Drift | gear Bronze Signet of the Long Road (uncommon finger 16)
- 25    60    0    0    0    0    24  The Drift, Reedwick | 
- 26    48    0   11    0    0     7  Reedwick | done Item Forty; gear Quickhand Ember Core (rare trinket 15); gear Quickhand Ember Core (rare trinket 15)
- 27    60    0    0    0    0     3  Reedwick, The Drift, Hurry Bend | foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Ash Levy; event Never Stop; person Nele Pound; foe Ash Hound; event 
- 28    44   11    0    0    4     0  Hurry Bend | 
- 29    39   12    0    0    7     0  Hurry Bend, Lantern Island | foe Bogling Deacon; foe Pew Bogling; place Lantern Island
- 30    37   21    0    0    2     0  Lantern Island | foe Lantern Moth
- 31    27   30    0    0    2     2  Lantern Island, The Reeve's Folly | foe Marsh Light; place The Reeve's Folly
- 32    14   34    2    8    2     4  The Reeve's Folly | gear Copper Band of the Kiln (uncommon finger 14)
- 33    19   31    0    9    1     0  The Reeve's Folly | foe Settled Dead
- 34    32   20    0    0    4     0  The Reeve's Folly | 
- 35    30   18    0    0    9     1  The Reeve's Folly, The Keeping | foe Hurdle Man; place The Keeping; foe Fen Hag
- 36    31   18    0    8    3     0  The Keeping, The Reeve's Folly, The Bellwater | place The Bellwater; foe Stoker; foe Long Eel; foe Fire-Pot Boy; foe Ganger
- 37    16   36    0    0    1     0  The Reeve's Folly | event died; person Dribble
- 38    36   14    0    0    0     0  The Reeve's Folly | event Not Yet Collected; event Not Yet Collected: She has left the line empty. (good); event died; event fort_leech falls after 3:28
- 39    48   12    0    0    1     0  The Reeve's Folly, Lantern Island | 
- 40    47   11    0    0    2     7  Lantern Island, Reedwick | 
- 41    26    0   31    0    0    12  Reedwick | done A Little Lower; done Helped to Rest
- 42    25    0   29    0    0     0  Reedwick | quest It's Bound to Be Blackmail; done The Wrong Window; gear Fustian Hood of the Quarry (uncommon head 14); gear Fustian Hood of the Quarry (uncommon h
- 43    60    0    0    0    0     7  Reedwick, The Drift | event Never Stop: He is very pleased with you. (good)
- 44    45    8    0    0    6     0  Hurry Bend | level level 16
- 45    29   20    0    0    8     0  Hurry Bend | 
- 46    48   10    0    0    1     0  Hurry Bend | foe Peat Man
- 47    51    3    0    0    1     0  The Posts | event A Tuesday One; event A Tuesday One: He is starting again, with the eyebrows. (good); place The Posts; foe Staked Man; person Ansel Oar
- 48    35   22    0    0    1     0  The Posts | 
- 49    45   12    2    0    1     1  The Posts, The Drowned Oak | gear Fustian Cuffs of the Quarry (uncommon wrists 14); place The Drowned Oak
- 50    55    0    0    0    2     0  The Drowned Oak, The Posts | foe Walking Root
- 51    35   14    0    0    4     0  The Posts | 
- 52    43   16    0    0    1     0  The Posts | foe The First Nay
- 53    42   18    0    0    1     0  The Posts | 
- 54    46   12    0    0    2     2  The Posts, The Drift | 
- 55    52    7    0    0    1     5  The Drift, Reedwick | event A Year and a Day: He is changing arms. (good)
- 56    49    0    2    0    0    27  Reedwick | 
- 57    13    0   43    0    0     0  Reedwick | done It's Bound to Be Blackmail; done To Be Kept, in Case; quest The Same Day; quest From Nobody in Particular; skill Glass Ward 2
- 58    54    0    4    0    0    19  Reedwick | skill Arcane Blast 4
- 59    54    6    0    0    1     0  Lantern Island | 
- 60    49   10    0    0    1     1  Lantern Island | 
- 61     8    0   48    0    0     3  The Waiting | place The Waiting; person Corporal Fenn; person Tilda Roan; person Josiah Pole; person The List; person Ines Marchbanks; done From Nobody in Particul
- 62    38    7   11    0    0     0  The Waiting, The Keeping | quest Anybody Further On; quest It Is Leaning Again; event Nearly; person Prudence Halfdoor; event Nearly: He is counting it out on his 
- 63    19   34    3    0    3     1  The Keeping | gear Worsted Gloves of the Lantern (uncommon hands 16); gear Bronze Amulet of Hail (uncommon neck 16)
- 64    34   24    0    0    2     0  The Keeping, The Reeve's Folly | 
- 65    20   37    0    0    2     0  The Keeping | 
- 66    57    1    0    0    1     5  The Keeping | 
- 67    17    0   42    0    0     0  The Waiting | done Kept; quest A Bow With a Tuck; quest The Living Too; quest Fine as Flour
- 68    35   17    5    0    1     0  The Waiting, The Keeping | quest Matching Up; gear Fustian Handwraps of the Kiln (uncommon hands 15)
- 69    23   32    0    0    3     0  The Keeping | 
- 70    32   24    0    0    4     0  The Keeping | 
- 71    24   28    0    0    7     0  The Keeping | 
- 72    18   20    0   15    4     0  The Keeping | 
- 73    24   35    0    0    1     0  The Keeping | foe Goody Lack
- 74    40   16    2    0    1     0  The Keeping | gear Oldsoldier's Wraps (rare wrists 18)
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+
+ ✓ packages/server/test/dm.test.ts (24 tests) 1417ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 566ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 585ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 484ms
+ ✓ packages/server/test/open.test.ts (52 tests) 29649ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 923ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 383ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 399ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 407ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 331ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 365ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 345ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 352ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 373ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 337ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 370ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 402ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 401ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 377ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 981ms
+     ✓ put nobody into a wall, a rock or a house 2290ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2245ms
+     ✓ leave the places of a much weaker neighbour in peace 14045ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 301ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 4615ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 4542ms
+ ✓ packages/shared/test/realm.test.ts (11 tests) 540ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 510ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 9ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 4370ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3707ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 398ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 669ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 654ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 10461ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 5553ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1162ms
+     ✓ one gets through on the road 2670ms
+     ✓ a browser, which knows less, lays out the same 457ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 2316ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 484ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 486ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 352ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 958ms
+ ✓ packages/client/test/host.test.ts (4 tests) 649ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 620ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 273ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
+ ✓ packages/client/test/party.test.ts (4 tests) 18ms
+
+ Test Files  16 passed (16)
+      Tests  173 passed (173)
+   Start at  16:05:29
+   Duration  71.24s (tests 80%, import 12%, transform 9%)
+
