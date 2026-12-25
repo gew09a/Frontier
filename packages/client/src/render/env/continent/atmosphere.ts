@@ -17,6 +17,7 @@ export interface Atmosphere {
   readonly object: THREE.Group;
   readonly sky: THREE.Mesh;
   readonly sun: THREE.DirectionalLight;
+  readonly hemi: THREE.HemisphereLight;
   readonly mood: EnvironmentView['mood'];
   readonly mix: MoodMix;
   readonly hour: Hour;
@@ -61,7 +62,7 @@ export function createAtmosphere(inside: () => boolean = () => false): Atmospher
   };
 
   return {
-    object, sky: sky.mesh, sun, mood, mix, hour, cloud: u.uCloud!.value as THREE.Color, under: u.uUnder!.value as THREE.Color,
+    object, sky: sky.mesh, sun, hemi, mood, mix, hour, cloud: u.uCloud!.value as THREE.Color, under: u.uUnder!.value as THREE.Color,
     update(dt, focus, eye, ground) {
       const high = Math.max(0, eye.y - ground - 20);
       base = base < -1e3 ? ground : base + (ground - base) * (1 - Math.exp(-dt * 0.35));

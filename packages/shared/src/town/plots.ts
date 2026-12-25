@@ -38,7 +38,7 @@ const NEEDS: Readonly<Partial<Record<StructureKind, Need>>> = {
 /** What can be seen over the roofs, the tallest first. */
 export const LANDMARKS: readonly StructureKind[] = ['mage_tower', 'keep', 'chapel', 'guildhall'];
 /** Houses that have a side wall worth something when they stand on a corner. */
-export const CORNERED: ReadonlySet<StructureKind> = new Set<StructureKind>(['high_house', 'gable_house', 'townhouse', 'fine_house']);
+export const CORNERED: ReadonlySet<StructureKind> = new Set<StructureKind>(['high_house', 'merchant_house', 'gable_house', 'townhouse', 'fine_house']);
 /** What is kept for somebody (`TownInput.lots`): large enough for whatever of that size may come, and near where people come past. Each one of a size lies a little further out than the one before. */
 const KEPT: Readonly<Record<LotSize, Need & { step: number }>> = {
   s: { w: 9.8, d: 12.5, at: ['main', 'side', 'market'], near: 34, step: 17 }, m: { w: 15.6, d: 17.5, at: ['market', 'main', 'side'], near: 14, step: 9 }, l: { w: 18.6, d: 20.5, at: ['market', 'main', 'side'], near: 16, step: 18 },

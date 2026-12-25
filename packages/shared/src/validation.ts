@@ -3,6 +3,7 @@ import { MAX_LEVEL } from './constants.ts';
 import { NODE_IDS, type NodeId } from './data/nodes.ts';
 import { dmDirectiveSchema } from './dm.ts';
 import { isReservedName } from './names.ts';
+import { FRAME_PARTS, type FramePart, type FrameReport } from './frames.ts';
 import type { ClientMsg } from './protocol.ts';
 import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
 import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
@@ -129,6 +130,14 @@ export const createCharacterSchema = z.strictObject({
 });
 export const deleteCharacterSchema = z.strictObject({ confirmName: z.string().max(64) });
 export const characterIdSchema = z.uuid();
+const ms = z.number().min(0).max(120_000), count = z.number().int().min(0).max(1e9), words = z.string().max(160);
+export const frameReportSchema: z.ZodType<FrameReport> = z.strictObject({
+  card: words, browser: words, width: count, height: count, dpr: z.number().min(0).max(16), ratio: z.number().min(0).max(16),
+  quality: words, blades: z.number().min(0).max(1), shadows: z.boolean(), finish: z.boolean(), detail: z.number().int().min(0).max(3), wantsShadows: z.boolean(), seconds: ms, frames: count,
+  median: ms, worst: ms, longest: ms, hitchIn: z.enum([...FRAME_PARTS, 'outside']), hitchPart: ms,
+  own: z.strictObject(Object.fromEntries(FRAME_PARTS.map((p) => [p, ms])) as Record<FramePart, typeof ms>), gpu: z.strictObject({ median: ms, longest: ms }).nullable(),
+  triangles: count, calls: count, living: count, players: count, seen: count, zone: words, place: words, x: finite, z: finite,
+});
 export const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
 // ── Admin API ───────────────────────────────────────────────────────────────────

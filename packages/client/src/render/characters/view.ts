@@ -49,6 +49,8 @@ export interface FrontierCharacter extends CharacterView {
   readonly wings: string;
   /** Count of foot touchdowns; a change means "play a footstep now". */
   readonly footfalls: number;
+  /** Count of strokes while it swims. */
+  readonly strokes: number;
   /** Count of loud moments in what it is busy with (`setDoing`). */
   readonly blows: number;
 }
@@ -133,7 +135,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   };
   if (def.wears) { mesh.visible = ink.visible = false; tailor(!desc.later); }
   carry?.scale.setScalar(0.0001);
-  const motionIn = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0, flying: false };
+  const motionIn = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0, flying: false, swim: 0 };
 
   let affix: MobAffix | null = null, roused = false, rouse = 0, clock = 0, fuse = 0;
 
@@ -151,7 +153,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     get dressing() { return fitting !== null; },
     setGear(gear, now = false) { looks = gear; tailor(now); },
     setTool(look) { if (look !== tool) { tool = look; tailor(false); } },
-    get footfalls() { return anim.footfalls; }, get blows() { return anim.blows; },
+    get footfalls() { return anim.footfalls; }, get blows() { return anim.blows; }, get strokes() { return anim.strokes; },
     get wingbeats() { return anim.flight?.beats ?? 0; }, wings: desc.def,
     play(action: CharacterAction, ms?: number) { anim.play(action, ms); },
     strike(action, contactIn, raised = false) { anim.strike(action, contactIn, raised); },
@@ -212,7 +214,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
         work(fitting);
         if (fitting.clothes) { putOn(fitting.clothes); fitting = null; } else if (fitting.failed) fitting = null;
       }
-      motionIn.speed = motion.speed; motionIn.moveAngle = motion.moveAngle; motionIn.grounded = motion.grounded; motionIn.vy = motion.vy; motionIn.flying = motion.flying ?? false;
+      motionIn.speed = motion.speed; motionIn.moveAngle = motion.moveAngle; motionIn.grounded = motion.grounded; motionIn.vy = motion.vy; motionIn.flying = motion.flying ?? false; motionIn.swim = motion.swim ?? 0;
       motionIn.yaw = object.rotation.y;
       anim.update(dt, motionIn);
       if (viewFocus.on && !desc.close) {

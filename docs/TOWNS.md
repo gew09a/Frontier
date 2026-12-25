@@ -95,6 +95,12 @@ The same rules where ground is dearest of all, so that even the air over the str
   then. Beside ground kept for the steward there is either room for a farm or nothing is left over; and where the first road has no room for six families,
   they live along the second one, too.
 - The nearest to the middle comes first. Ground nobody lives on yet, next to somebody's house, is an orchard or a piece of corn.
+- **What a place has become is seen at once** (`landmarks.ts`), from its green and from the road. A town (5) has a hall with a belfry and a clock. A city (6)
+  has pulled down the lord's old barn and built a minster there, thirty metres high, and has begun a tower on the nearest of its small squares; at a cliff,
+  where nobody would build a church, the tower has to do. The largest (7) have both, houses of five and six storeys round the market with an arcade below,
+  the town's colours round the market and from almost every front, and on every high road a gate nobody forgets. All of it stands on ground that was there
+  before, belongs to nobody, costs nobody anything, and never takes a lot from the steward. Each country has its own crown for them: a spire, a dome, or
+  roofs one above the other.
 
 ## Round houses that stand already
 
@@ -144,5 +150,6 @@ a fire and no sign. Below a house in a city work is done with the flap let down;
 | What the ground is made of and how high one stands on it | `surface.ts`; how it is drawn: `client/render/env/continent/paving.ts` |
 | Houses that stand already (Briarvale) | `vale/dress.ts` |
 | The middle of a town that grows, and its camp | `growing.ts` |
+| By what one tells its stage from afar | `landmarks.ts`; the models: `client/render/env/kit/town/landmarks.ts`, by country `kit/city/index.ts` (`CROWN`) |
 | How far a model really goes, with its eaves | `spans.ts` |
 | Which hub of the realm is built this way | `realm/builtTown.ts` (`isBuilt`); then raise `TOWN_VERSION` in `bake.ts` and bake the country |

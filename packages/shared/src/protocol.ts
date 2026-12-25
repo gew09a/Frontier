@@ -1,5 +1,6 @@
 import type { ItemInstance } from './items/types.ts';
 import type { GearClientMsg, GearDevCommand, InventoryState } from './protocol/gear.ts';
+import type { Air } from './diving.ts';
 import type { CombatStats } from './combat.ts';
 import type { ClassId, School, TelegraphShape } from './data/types.ts';
 import type { NodeId, NodeOwner, NodeTier, StrongholdLevel } from './data/nodes.ts';
@@ -29,7 +30,7 @@ import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from 
 
 // ── Client → server: intents only ───────────────────────────────────────────────
 
-/** [seq, mx, mz, yaw, flags, my]; flags bit 0 = jump, bit 1 = hurry (flying). mx/mz world-space, |m| <= 1. my: up and down, sent only while flying. */
+/** [seq, mx, mz, yaw, flags, my]; flags bit 0 = jump, bit 1 = hurry (flying). mx/mz world-space, |m| <= 1. my: up and down, sent only in the air and in deep water. */
 export type WireCommand = [number, number, number, number, number, number?];
 
 export type ClientMsg =
@@ -151,7 +152,7 @@ export interface EntityFull {
 export type EntityDelta = { id: number } & Partial<Omit<EntityFull, 'id' | 'k' | 'd'>>;
 
 /** Authoritative movement for reconciliation, taken right after command `ack`. */
-export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Speed right after command `ack`. */ spd: number; /** Announced change: from command [0] on the speed is [1]. See pace.ts. */ nx?: readonly [number, number]; /** Swimming or flying (see MoveMode). Left out: on foot. */ m?: 1 | 2; /** What the feet are up to (see packFeet). Left out: nothing. */ f?: number }
+export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Speed right after command `ack`. */ spd: number; /** Announced change: from command [0] on the speed is [1]. See pace.ts. */ nx?: readonly [number, number]; /** Swimming or flying (see MoveMode). Left out: on foot. */ m?: 1 | 2 | 3; /** What the feet are up to (see packFeet). Left out: nothing. */ f?: number }
 
 export interface SelfState extends TalentSelf {
   res: number; mres: number;
@@ -165,6 +166,8 @@ export interface SelfState extends TalentSelf {
   stats: Omit<CombatStats, 'maxHp'>;
   /** Threat on the current target, 0–130 (see threatPercent). */
   threat: number;
+  /** Breath, while one is under water or getting it back (diving.ts). */
+  air?: Air | null;
   /** Ability queued by the server's spell queue. */
   queued: string | null;
   /** Abilities learned or given by a talent, and in which rank. What is missing cannot be used, whatever the level. */

@@ -293,6 +293,8 @@ export const SKERROW = region({
 - **The log** (L) has every quest by country, with your text, and room for five at the edge of the screen. Later stages stay hidden until their turn.
 - **Escort and defend** say how they stand in the tracker. A `useOn` tool is offered on F when an enemy is ready for it.
 
+**The arrow leads along the ways.** The arrow of the task list, the mark on the compass and the one at the rim of the small map point at the next bend of the road or track, not at the place itself, and the metres are those of the way; the next stretch of it is dotted on the small map. It goes by whatever is trodden (roads, `lanes`, the tracks between your grounds, the streets and gates of a town, baskets on a line), across a meadow where that is shorter by far, round what is steep, deep or walled, past the holds of the Host, and round every place whose `levels` begin two or more above the player's. So a place that nobody should go through on his way to another needs a track on one side of it, and `levels` that say what it is. Client `ui/logic/route/`: `grounds.ts` writes the country onto a sheet of squares (8 m; Briarvale 4 m), `search.ts` finds the way (3 ms for most, in slices), `guide.ts` says which way to point; `client/test/route.test.ts` walks behind it.
+
 ## How it works, for whoever extends it
 
 | File | |

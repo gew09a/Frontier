@@ -1,5 +1,6 @@
 import type { Doing, School } from '@frontier/shared';
 import type { CharacterAction } from '../../contracts.ts';
+import * as THREE from 'three';
 import { applyClip, clipWeight, CONTACT, poseDelta, type Clip } from './clip.ts';
 import { CH, newPose, type Pose, type PoseSpec } from './channels.ts';
 import type { GaitStyle } from './locomotion.ts';
@@ -8,10 +9,11 @@ import { bipedMotor } from './motors/biped.ts';
 import { crawlerMotor } from './motors/crawler.ts';
 import { motorMore } from './motors/more.ts';
 import type { Motor } from './motors/motor.ts';
-import type { Rig, SkeletonInstance } from './rig.ts';
+import { B, type Rig, type SkeletonInstance } from './rig.ts';
 import { workClip } from './clips/works.ts';
 import { BEATS, pastimeClips } from './clips/pastimes.ts';
 import { sitting, type RideMotion } from './clips/ride.ts';
+import { createSwimmer } from './clips/swim.ts';
 import { wingedMotor } from './wings/motor.ts';
 import type { FlightStyle } from './wings/style.ts';
 import { newSecondary, updateSecondary, type SecondaryInput } from './secondary.ts';
@@ -32,6 +34,8 @@ export interface AnimSet {
   beast?: BeastStyle;
   /** People only: how they sit on a mount with these things in their hands. */
   saddle?: Pose;
+  /** People only: where these things hang while they swim, right hand and left. Left out: they stay in the hand. */
+  stowed?: { R?: Stowed; L?: Stowed };
   /** Wings only: how it flies. */
   flight?: FlightStyle;
   /** Variants alternate on successive calls (right slash, left slash). */
@@ -49,7 +53,10 @@ export interface AnimSet {
   fidgets?: { clips: readonly Clip[]; every: number };
 }
 
-export interface MotionInput { speed: number; moveAngle: number; grounded: boolean; vy: number; yaw: number; /** On its wings; for bodies that have some. */ flying?: boolean }
+export interface MotionInput { speed: number; moveAngle: number; grounded: boolean; vy: number; yaw: number; /** On its wings; for bodies that have some. */ flying?: boolean; /** 0 on land, 1 swimming on the surface, 2 below it. */ swim?: number }
+
+/** Where something hangs while both hands are at the swimming: place and bearing in the space of the chest. Its long side runs along +z. */
+export interface Stowed { p: readonly [number, number, number]; /** Pitch, yaw, roll as for a grip. */ r: readonly [number, number, number] }
 
 export interface Animator {
   play(a: CharacterAction, ms?: number): void;
@@ -89,6 +96,8 @@ export interface Animator {
   readonly castLevel: number;
   readonly deadLevel: number;
   readonly footfalls: number;
+  /** Count of strokes while swimming. */
+  readonly strokes: number;
   /** Count of loud moments in what it is busy with: hammer on iron, axe in wood. */
   readonly blows: number;
 }
@@ -96,6 +105,20 @@ export interface Animator {
 const NO_BEATS: readonly number[] = [];
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
+
+const onChest = new THREE.Quaternion(), handAt = new THREE.Vector3(), wanted = new THREE.Vector3(), wantedTurn = new THREE.Quaternion(), step = new THREE.Vector3(), bearing = new THREE.Euler(0, 0, 0, 'YXZ');
+/** Takes what a hand holds to its place on the back, `w` of the way: said in the space of the chest, done in that of the hand it still belongs to. */
+function stow(inst: SkeletonInstance, grip: number | undefined, pad: number, to: Stowed | undefined, w: number): void {
+  if (grip === undefined) return;
+  const g = inst.bones[grip]!;
+  if (!to || w <= 0) { g.position.set(0, 0, 0); g.quaternion.identity(); return; }
+  handAt.copy(inst.bones[pad + 1]!.position); onChest.identity();
+  for (let i = pad + 1; i <= pad + 3; i++) { const b = inst.bones[i]!; if (i > pad + 1) handAt.add(step.copy(b.position).applyQuaternion(onChest)); onChest.multiply(b.quaternion); }
+  onChest.invert();
+  wanted.set(to.p[0], to.p[1], to.p[2]).sub(handAt).applyQuaternion(onChest);
+  wantedTurn.setFromEuler(bearing.set(to.r[0], to.r[1], to.r[2], 'YXZ')).premultiply(onChest);
+  g.position.set(0, 0, 0).lerp(wanted, w); g.quaternion.identity().slerp(wantedTurn, w);
+}
 
 export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet, scale: number, seed: number): Animator {
   // One object for a lifetime: the motor holds on to it, and `restyle` changes what is in it.
@@ -126,6 +149,8 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
   let ready = 0, readyTarget = 0, air = 0, stunW = 0, stunOn = false;
   let flinchT = 9, flinchSide = 1, flinchBack = 1, flinchAmp = 1;
   let landV = 0, landX = 0, wasGrounded = true, lastVy = 0;
+  const swimmer = rig.spec.plan ? null : createSwimmer(rig.spec, seed % 7), grips = [rig.index.gripR, rig.index.gripL] as const;
+  let shown = 0;
   let deadOn = false, deadT = 0, castLevel = 0, deadLevel = 0;
 
   const clipFor = (a: CharacterAction, school: School | null = null): Clip | null => {
@@ -161,6 +186,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
     },
     get blows() { return blows; },
     get footfalls() { return set.gait.hover ? 0 : gait.steps; },
+    get strokes() { return swimmer?.strokes ?? 0; },
     play(a, ms) {
       if (deadOn) return;
       if (a === 'hit') { flinchT = 0; flinchSide = -flinchSide; flinchBack = 1; flinchAmp = ms ? Math.min(1.4, ms / 220) : 1; return; }
@@ -214,7 +240,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
       secIn.used = used;
       if (next === current) return;
       current = next;
-      set.fidgets = undefined; set.beast = undefined; set.saddle = undefined;
+      set.fidgets = undefined; set.beast = undefined; set.saddle = undefined; set.stowed = undefined;
       Object.assign(set, next);
       fidget = null;
       if (castClip) castClip = workClip(rig.spec, castKind) ?? (castSchool && set.casts[`${castKind}:${castSchool}`]) ?? set.casts[castKind] ?? set.casts.channel ?? null;
@@ -271,7 +297,9 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
         }
 
         // 2. Legs and torso follow the ground.
-        if (!ridePose) motor.walk(pose, dt, speed, m); else gait.w = 0;
+        const afloat = swimmer !== null && !ridePose && ((m.swim ?? 0) > 0 || swimmer.w > 0);
+        if (afloat && m.swim) gait.w = 0; else if (!ridePose) motor.walk(pose, dt, speed, m); else gait.w = 0;
+        if (afloat) swimmer.apply(pose, dt, m, scale, r > 0.3 || action !== null || castClip !== null || stunOn, time);
 
         load += ((loadOn ? 1 : 0) - load) * (1 - Math.exp(-dt * 7));
         if (load > 0.01) {
@@ -285,7 +313,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
         if (air > 0.01) motor.air(pose, air, clamp01(0.5 + m.vy * 0.09));
 
         // 4. Cast pose, driven by progress so it always finishes on time.
-        const lower = ridePose ? 0 : 1 - gait.w * 0.92;
+        const lower = ridePose ? 0 : (1 - gait.w * 0.92) * (1 - 0.8 * (swimmer?.w ?? 0));
         if (castClip) {
           castAge += dt;
           applyClip(castClip, castP, 1, lower, pose);
@@ -333,6 +361,8 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
       fresh = false;
 
       motor.solve(pose);
+      const away = swimmer !== null && !deadOn && !ridePose ? swimmer.stowed * swimmer.w : 0;
+      if (away > 0.002 || shown > 0) { shown = away > 0.002 ? away : 0; stow(inst, grips[0], B.padR, set.stowed?.R, shown); stow(inst, grips[1], B.padL, set.stowed?.L, shown); }
       secIn.dt = dt; secIn.fwd = ridePose ? Math.min(7, speed * 0.6) : speed * Math.cos(m.moveAngle) * (m.grounded ? gait.w : 1); secIn.side = speed * Math.sin(m.moveAngle) * gait.w;
       secIn.vy = m.vy; secIn.yaw = m.yaw; secIn.dead = deadLevel; secIn.cast = castLevel; secIn.seated = ridePose !== null;
       updateSecondary(rig, inst, sec, pose, secIn);

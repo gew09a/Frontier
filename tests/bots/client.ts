@@ -156,7 +156,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   const step: Bot['step'] = (c) => {
     if (!state || !world) throw new Error('bot has not joined yet');
     // Rounded before use, so both sides simulate the very same numbers.
-    const cmd: MoveCommand = { seq: ++seq, mx: round4(c.mx), mz: round4(c.mz), yaw: round4(c.yaw), jump: c.jump, my: state.mode === FLYING ? round4(c.my ?? 0) : 0, fast: state.mode === FLYING && c.fast === true };
+    const cmd: MoveCommand = { seq: ++seq, mx: round4(c.mx), mz: round4(c.mz), yaw: round4(c.yaw), jump: c.jump, my: state.mode !== ON_FOOT ? round4(c.my ?? 0) : 0, fast: state.mode === FLYING && c.fast === true };
     stepMovement(state, cmd, paceAt(pace, cmd.seq), world);
     heading = headingOf(cmd);
     pending.push(cmd);

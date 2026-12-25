@@ -37,6 +37,8 @@ export interface ServerConfig {
   adminToken: string | null;
   /** The dungeon master. */
   dm: DmConfig;
+  /** Where a client in development writes down once a minute how smoothly it ran. Null: nowhere, and nobody is asked. */
+  frameLog: string | null;
   /** Built client to serve, or null (Vite serves it in dev). */
   staticDir: string | null;
 }
@@ -146,6 +148,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
       everyDays: days(env, 'DM_EVERY_DAYS', production ? 7 : DM_DEFAULTS.everyDays),
       openAiKey: env.OPENAI_API_KEY?.trim() || null, openAiModel: env.OPENAI_MODEL || DM_DEFAULTS.openAiModel, openAiBaseUrl: apiAddress(env, 'OPENAI_BASE_URL', DM_DEFAULTS.openAiBaseUrl),
     },
+    frameLog: flag(env, 'DEV_COMMANDS', !production) ? fileURLToPath(new URL('../../../perf.log', import.meta.url)) : null,
     staticDir: production ? fileURLToPath(new URL('../../client/dist', import.meta.url)) : null,
   };
   assertRunnable(config);
