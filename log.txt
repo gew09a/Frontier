@@ -1,107 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (46 tests) 10340ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 10082ms
- ✓ packages/server/test/vale.test.ts (28 tests) 12335ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 11424ms
- ✓ packages/server/test/server.test.ts (15 tests) 49331ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 6428ms
-     ✓ serves static files without ever leaving the folder 423ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4481ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3453ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20462ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4791ms
-     ✓ shows other players running, jumping and stopping 1354ms
-     ✓ bounds a client that sends commands 10x too fast 4324ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 608ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 676ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 501ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 563ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 510ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 28ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 391ms
- ✓ packages/client/test/route.test.ts (11 tests) 7875ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2365ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 890ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3475ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 760ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 731ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 686ms
- ✓ packages/client/test/flora.test.ts (10 tests) 2096ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1717ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 75ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+ ✓ packages/server/test/finds.test.ts (93 tests) 161134ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 650ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1990ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1607ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 452ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 721ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 942ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1077ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 756ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 586ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2088ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1391ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1959ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1506ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2291ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 882ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1798ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4036ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1370ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 796ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1834ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 693ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 765ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 594ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 544ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 423ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1440ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 664ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1468ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 416ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 543ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1218ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 533ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 927ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3554ms
+     ✓ finds and settles everything there is in hollowdown 10925ms
+     ✓ finds and settles everything there is in sallowfen 4414ms
+     ✓ finds and settles everything there is in elderwood 6595ms
+     ✓ finds and settles everything there is in skerrow 4923ms
+     ✓ finds and settles everything there is in dawnreach 9724ms
+     ✓ finds and settles everything there is in highmarch 8369ms
+     ✓ finds and settles everything there is in amberveldt 10044ms
+     ✓ finds and settles everything there is in jadewater 14191ms
+     ✓ finds and settles everything there is in sunscar 7302ms
+     ✓ finds and settles everything there is in frostmere 7412ms
+     ✓ finds and settles everything there is in gloamwood 5591ms
+     ✓ finds and settles everything there is in palewaste 4782ms
+     ✓ finds and settles everything there is in cinderlands 7145ms
+     ✓ finds and settles everything there is in stormcrown 4433ms
+     ✓ finds and settles everything there is in wyrmspine 3070ms
+     ✓ finds and settles everything there is in riven 4733ms
+     ✓ is told by whoever knew the name on a stone, once 1011ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1457ms
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 16965ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1547ms
-     ✓ out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s 378ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 393ms
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 9293ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 462ms
-     ✓ a level 1 ranger who kites a brute perfectly still bleeds for it 317ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 610ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 646ms
-     ✓ Morghul beats most who come alone, whatever they play 1505ms
- ✓ packages/server/test/homes.test.ts (6 tests) 17442ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 10133ms
-     ✓ whoever has to appear where a house stands appears in the street before it 5839ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 491ms
- ✓ packages/shared/test/host.test.ts (3 tests) 926ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 909ms
- ✓ packages/client/test/climb.test.ts (18 tests) 66ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 57804ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7351ms
-     ✓ see garrisons only where a hold stands on them 1110ms
-     ✓ are crossed by the Host, and not used by it 587ms
-     ✓ are walked from end to end, and nobody goes for the traveller 28089ms
-     ✓ are ridden as well, and nobody goes for the rider 19766ms
- ✓ packages/server/test/door.test.ts (2 tests) 2166ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2085ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 8ms
- ✓ packages/server/test/ready.test.ts (5 tests) 6686ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5766ms
-     ✓ makes a mage of 5, 20 and 50 362ms
-     ✓ makes a ranger of 5, 20 and 50 350ms
-
- Test Files  17 passed (17)
-      Tests  240 passed (240)
-   Start at  19:50:06
-   Duration  205.73s (tests 91%, import 6%, transform 3%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  19:50:53
+   Duration  165.80s (tests 97%, transform 2%)
 
