@@ -7,11 +7,12 @@
  */
 import { spawn } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { arch, constants, cpus, homedir, release, setPriority, totalmem, version } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { arch, constants, cpus, homedir, release, setPriority, totalmem, userInfo, version } from 'node:os';
 import { dirname, join } from 'node:path';
 import { startEmbedded, stopEmbedded } from '../embedded-postgres.mjs';
 import { freePortAfter, isFree, root, sleep } from '../run-lib.mjs';
+import { againAsAdministrator, isRefused } from '../windows-needs.mjs';
 import { otherWindow } from './door.mjs';
 
 const WINDOWS = process.platform === 'win32';
@@ -20,8 +21,14 @@ const GAME_PORT = 8790, DATABASE_PORT = 54340;
 /** The first start on a slow disk with a virus scanner takes its time. */
 const PATIENCE_S = 180;
 
-const home = process.env.FRONTIER_DATA || (WINDOWS ? join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'Frontier') : join(homedir(), '.frontier'));
+/** Where the world lives: where Windows says that this user's programs keep their things, or where they really are, if somebody else's name stands there. */
+const homes = process.env.FRONTIER_DATA ? [process.env.FRONTIER_DATA] : WINDOWS ? [...new Set([process.env.LOCALAPPDATA, join(homedir(), 'AppData', 'Local'), join(userInfo().homedir, 'AppData', 'Local')].filter(Boolean).map((d) => join(d, 'Frontier')))] : [join(homedir(), '.frontier')];
+const writable = async (dir) => { const f = join(dir, `try-${process.pid}.tmp`); try { await mkdir(dir, { recursive: true }); await writeFile(f, ''); await rm(f, { force: true }); return true; } catch { return false; } };
+let home = homes[0];
+for (const dir of homes) if (await writable(dir)) { home = dir; break; }
 const running = join(home, 'running.json'), log = join(home, 'game.log');
+/** Where "Play Frontier" lies. */
+const folder = dirname(root.replace(/[\\/]$/, ''));
 const say = (line) => console.log(`  ${line}`);
 const address = (port) => `http://127.0.0.1:${port}/`;
 const alive = async (port) => { try { return (await fetch(`${address(port)}api/health`, { signal: AbortSignal.timeout(2000) })).ok; } catch { return false; } };
@@ -37,7 +44,7 @@ let server = null, stopping = false;
 let open = null;
 
 /** Saves everybody, then stops the database. Also the database of a last time that was cut off. */
-async function stop(code) {
+async function stop(code, goodbye = 'Everything is saved. Good night.') {
   if (stopping) return;
   stopping = true;
   if (server && server.exitCode === null && server.signalCode === null) {
@@ -48,7 +55,7 @@ async function stop(code) {
   }
   await writeFile(running, '{}').catch(() => {});
   try { await stopEmbedded(); } catch (err) { say(err.message); code ||= 1; }
-  if (code === 0) say('Everything is saved. Good night.');
+  if (code === 0) say(goodbye);
   process.exit(code);
 }
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) process.on(sig, () => void stop(0));
@@ -58,7 +65,7 @@ async function report(what) {
   const tail = async (file) => (await readFile(file, 'utf8').catch(() => '(none)')).split(/\r?\n/).slice(-60).join('\n');
   const text = `Frontier did not start.\n\n${what}\n\nGame: ${(await readFile(join(root, 'version.txt'), 'utf8').catch(() => 'unknown')).trim()}\nSystem: ${version()} ${release()} ${arch()} (${process.env.PROCESSOR_ARCHITEW6432 || process.env.PROCESSOR_ARCHITECTURE || ''}), Node ${process.version}, ${Math.round(totalmem() / 2 ** 30)} GB, ${cpus()[0]?.model ?? ''}\nFolder: ${root}\nWorld: ${home}\n\n--- game.log\n${await tail(log)}\n\n--- postgres.log\n${await tail(join(home, 'postgres.log'))}\n`;
   // Beside "Play Frontier"; where the game may not write there, beside the world.
-  for (const dir of [dirname(root.replace(/[\\/]$/, '')), home]) { const file = join(dir, 'problem.txt'); if (await writeFile(file, text.replace(/\r?\n/g, WINDOWS ? '\r\n' : '\n')).then(() => true, () => false)) return file; }
+  for (const dir of [folder, home]) { const file = join(dir, 'problem.txt'); if (await writeFile(file, text.replace(/\r?\n/g, WINDOWS ? '\r\n' : '\n')).then(() => true, () => false)) return file; }
   return log;
 }
 
@@ -66,6 +73,8 @@ let troubled = false;
 async function trouble(what) {
   if (troubled || stopping) return;
   troubled = true;
+  const said = await Promise.all([log, join(home, 'postgres.log')].map((f) => readFile(f, 'utf8').catch(() => '')));
+  if (isRefused([what, ...said].join('\n')) && await againAsAdministrator(join(folder, 'Play Frontier.bat'), folder, say)) return stop(0, 'It goes on in the new window.');
   const file = await report(what);
   console.error(`\n  The game could not start:\n\n    ${what.split('\n').join('\n    ')}\n\n  Please send this file to whoever gave you the game:\n\n    ${file}\n`);
   await stop(1);

@@ -47,6 +47,14 @@ describe('finding a resolution', () => {
     expect([a.scale, a.shadows]).toEqual([1, true]);
   });
 
+  it('takes nothing for good from a machine that is held to thirty pictures a second', () => {
+    // A limit in the driver, a laptop on battery: whatever is left out, a picture takes a thirtieth of a second.
+    for (const ms of [33.3, 25, 41]) {
+      const a = createAdaptive(); for (let t = 0; t < 90_000; t += ms) a.frame(ms);
+      expect([a.scale, a.finish, a.shadows, a.blades], `${ms} ms`).toEqual([1, true, true, 1]);
+    }
+  });
+
   it('a hitch or a hidden tab changes nothing, and it goes up again when it can', () => {
     const a = createAdaptive();
     for (const ms of [16, 900, 16, 16, 120_000, 16, 400, 300]) a.frame(ms);

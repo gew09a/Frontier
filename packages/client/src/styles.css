@@ -85,7 +85,7 @@ kbd { font: inherit; font-size: .86em; padding: .05em .45em; border: 1px solid r
 .cover button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
 /* Over the login, and out of the way of every click. */
 .advice {
-  position: absolute; right: 1.25rem; bottom: 1.25rem; z-index: 60; display: grid; gap: .3rem; max-width: 25rem; padding: .8rem 1rem;
+  position: absolute; right: 1.25rem; top: 1.25rem; z-index: 60; display: grid; gap: .3rem; max-width: 25rem; padding: .8rem 1rem;
   font: 500 .95rem/1.35 var(--text); color: var(--cream); background: rgb(20 14 10 / .88); border-left: 3px solid var(--brass); border-radius: 3px; pointer-events: none;
 }
 .advice strong { font: 700 1.1rem var(--display); }

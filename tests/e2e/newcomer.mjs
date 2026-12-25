@@ -2,7 +2,7 @@
  * The first hours as somebody who knows nothing, in the real client, from the login on, with a picture at every step.
  *   node tests/e2e/newcomer.mjs out=/tmp/first class=warrior minutes=15 [steps=file.json] [every=20] [q=low] [size=1280x720] [share=0.4] [wall=330] [keep=1]
  * Who goes where the arrow goes is newcomer.ts. Here are the windows: read, pictured, and answered with the keys that stand on them.
- * steps: a list, one after the other: {"dev":{...}} {"chat":"/ready 6"} {"at":[x,z]} {"look":[yaw,pitch]} {"shot":"name"} {"key":"KeyM"} {"wait":ms} {"go":[x,z,r]} {"play":seconds} {"until":"code (gets d)","s":60}
+ * steps: a list, one after the other: {"dev":{...}} {"chat":"/ready 6"} {"at":[x,z]} {"look":[yaw,pitch]} {"shot":"name"} {"key":"KeyM"} {"wait":ms} {"go":[x,z,r]} {"play":seconds} {"until":"code (gets d)","s":60} {"interact":"bram"} {"click":"words on a button"}
  * keep=1: the database stays, and the next run with the same `out` goes on with the same character. wall: seconds for everything.
  * Out: pictures, and log.txt with what stood on the screen at each, what lay on top of something else, and which text was cut off.
  */
@@ -145,6 +145,9 @@ for (const s of steps) {
     if (s.at) { await page.evaluate(([x, z]) => window.__GAME_DEBUG__.dev({ k: 'teleport', x, z }), s.at); await wait(1300); await inside(); }
     if (s.look) await page.evaluate(([y, p]) => window.__GAME_DEBUG__.look(y, p), s.look);
     if (s.key) for (const k of [s.key].flat()) { await page.keyboard.press(k); await wait(500); }
+    // A row or a button with these words on it, in whatever window is open.
+    if (s.click) { await page.locator('.win:not([hidden])').getByRole('button', { name: new RegExp(s.click, 'i') }).first().click({ timeout: 8000 }); await wait(700); }
+    if (s.interact) { await page.evaluate((w) => { const d = window.__GAME_DEBUG__, e = d.entities.find((x) => x.meta.who === w); if (e) d.interact(e.id); }, s.interact); await wait(1200); }
     if (s.eval) say('=', JSON.stringify(await page.evaluate(`((d) => (${s.eval}))(window.__GAME_DEBUG__)`))?.slice(0, 900));
     if (s.until) await page.waitForFunction(`((d) => (${s.until}))(window.__GAME_DEBUG__)`, null, { timeout: (s.s ?? 60) * 1000 });
     if (s.go) { await page.evaluate(([x, z, r]) => { window.__NEW__.wish = { x, z, r: r ?? 2 }; }, s.go); await playFor(Infinity); }

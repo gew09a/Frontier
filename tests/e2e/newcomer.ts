@@ -1,5 +1,5 @@
 import {
-  BRIARVALE, PEOPLE, TALES, collisionForZone, compare, goalOpen, insideShape, isMeant, trainerOf, valeRoadDistance, wearProblem,
+  BRIARVALE, PEOPLE, TALES, collisionForZone, compare, PLACES, goalOpen, insideShape, isMeant, trainerOf, valeRoadDistance, wearProblem,
   type ClassId, type EnemyId, type GameEvent, type TaleDef, type WireTale,
 } from '../../packages/shared/src/index.ts';
 import { NOWHERE, buildNav, cellAt, wayPoint, type NavField, type NavGrid } from '../../packages/shared/src/dungeons/nav.ts';
@@ -173,13 +173,19 @@ export function play(every = 20_000): Newcomer {
     const trainer = PEOPLE[trainerOf(cls)];
     if (text('.guide__h') === 'Learn something' && Math.hypot(trainer.x - p.x, trainer.z - p.z) < 55) { visit(trainer.id); return; }
     if (!mine) { me.note = 'no arrow'; const hint = text('.guide__h'); if (hint === 'Look around') { toward(p.x + 4, p.z, 1); return; } visit('alda'); return; }
+    // In the other world: the server says where one gets on the coach, or who is nearest.
+    const away = (who: string): boolean => (d.zone === 'continent') !== (PEOPLE[who as keyof typeof PEOPLE].area in PLACES && PLACES[PEOPLE[who as keyof typeof PEOPLE].area].zone === 'continent');
     const { d: def, t } = mine, now = `${def.id} ${t?.status} ${t?.parts}`;
     if (now !== goalWas) { goalWas = now; goalAt = at; }
     // Two minutes and a half without getting anywhere: somebody gives him a hand, and that is written down.
     if (t && t.status === 'active' && at - goalAt > 150_000) { goalAt = at; me.helped.push(`no further with ${def.name} (${t.parts}), done for him`); d.dev({ k: 'tale', id: def.id, state: 'ready' }); return; }
     const g = t ? nearestGoal(t.goals, p.x, p.z) : null;
     if (!t) { visit(def.giver); return; }
-    if (t.status === 'ready' || def.goals.every((q) => q.t === 'talk' && !q.who)) { visit(typeof def.ender === 'string' ? def.ender : def.ender[cls]); return; }
+    if (t.status === 'ready' || def.goals.every((q) => q.t === 'talk' && !q.who)) {
+      const who = typeof def.ender === 'string' ? def.ender : def.ender[cls];
+      if (away(who)) { if (d.zone === 'briarvale') visit('bram'); else if (g) toward(g.x, g.z, 2); return; }
+      visit(who); return;
+    }
     const thing = d.entities.filter((e) => e.kind === 'object' && want.things.has(e.def) && e.meta.use === 'work' && !(shy.get(e.id)! > at)).sort((a, b) => a.distance - b.distance)[0];
     if (thing && thing.distance < 60) { me.note = `at work on ${thing.name || thing.def}`; if (useIt(thing, 1.9)) { busyUntil = at + 3600; shy.set(thing.id, (shy.get(thing.id) ?? 0) < 0 ? at + 30_000 : -1); } return; }
     const tool = def.goals.some((q, i) => q.t === 'useOn' && goalOpen(def, t.parts, i));

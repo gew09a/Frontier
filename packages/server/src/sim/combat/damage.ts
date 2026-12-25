@@ -1,5 +1,6 @@
 import { CLASSES, THREAT_PER_HEAL, WEAK_BELOW, rollDamage, rollHeal, talentMods, type School } from '@frontier/shared';
 import { strikeMult } from '../../world/modifiers.ts';
+import { shaken } from '../../world/riding.ts';
 import type { Entity, PlayerEntity } from '../entities.ts';
 import { emitAt, type Zone } from '../zone.ts';
 import { absorb, applyAura, removeAuras } from './auras.ts';
@@ -83,6 +84,7 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
     addThreatTo(zone, dst, by.owner, rolled.amount * (spec.threat ?? 1) * by.threat);
   } else if (dst.kind === 'player') {
     if (dst.casting?.def.breaksOnDamage) stopCasting(zone, dst, 'interrupted', by.id);
+    if (dst.mount !== null && amount > 0) shaken(zone, dst, spec.kind !== 'dot');
     const own = CLASSES[dst.classId].resource.fromDamageTaken;
     if (own) gainResource(dst, ((own + talentMods(dst.talents).self.gainWhenHurt) * Math.min(rolled.amount, dst.stats.maxHp)) / dst.stats.maxHp);
   }

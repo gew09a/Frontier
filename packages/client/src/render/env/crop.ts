@@ -29,9 +29,6 @@ export class View {
   private ex = 0; private ey = 0; private ez = 0; private open = true;
   private readonly sights = new Map<number, Sight>();
 
-  /** Squares on which nothing can grow, whatever is planted. */
-  constructor(readonly barren: { (x: number, z: number, half: number): boolean; readonly version: number } | null = null) {}
-
   /** `camera`: nothing when nobody knows it; then everything is in sight. */
   look(x: number, z: number, camera: THREE.Camera | null | undefined): this {
     this.x = x; this.z = z; this.frame++;
@@ -65,7 +62,7 @@ export class View {
       let v = 0;
       for (let i = bx; i <= ax && v < 2; i++) for (let j = bz; j <= az && v < 2; j++) {
         const x = x0 + wide / 2 + i * tile, z = z0 + wide / 2 + j * tile, d = Math.hypot(x - this.x, z - this.z);
-        if (d - r - 1 >= to || d + r + 1 <= from || !this.sees(x, z, r, true) || this.barren?.(x, z, wide / 2)) continue;
+        if (d - r - 1 >= to || d + r + 1 <= from || !this.sees(x, z, r, true)) continue;
         v = d - r < to && d + r > from && this.sees(x, z, r, false) ? 2 : Math.max(v, 1);
       }
       s.seen[c] = v; if (v === 2) s.count++;
@@ -90,7 +87,7 @@ export function createCrop(geometry: THREE.BufferGeometry, material: THREE.Mater
 
   const mesh = new THREE.InstancedMesh(geometry, material, n), list = mesh.instanceMatrix.array as Float32Array;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
-  const have = new Uint8Array(cells); let had = -1, wrote = 0, soil = -1;
+  const have = new Uint8Array(cells); let had = -1, wrote = 0;
   const upTo = (c: number, count: number): number => { let a = first[c]!, b = first[c + 1]!; while (a < b) { const m = (a + b) >> 1; if (order[m]! < count) a = m + 1; else b = m; } return a - first[c]!; };
 
   return {
@@ -99,10 +96,9 @@ export function createCrop(geometry: THREE.BufferGeometry, material: THREE.Mater
       mesh.visible = count > 0; if (!count) return;
       // In steps: while a number glides nobody writes the list anew in every frame.
       const step = Math.max(1, n >> 6), many = Math.min(n, Math.ceil(count / step) * step), s = view.squares(tile, from, to);
-      // A street has been laid, or the pictures of the ground have only just come.
-      const on = view.barren?.version ?? 0; let same = many === had && on === soil && s.count > wrote * 0.6; for (let c = 0; c < cells && same; c++) same = s.seen[c]! < 2 || have[c] === 1;
+      let same = many === had && s.count > wrote * 0.6; for (let c = 0; c < cells && same; c++) same = s.seen[c]! < 2 || have[c] === 1;
       if (same) return;
-      had = many; soil = on; wrote = s.count; let at = 0;
+      had = many; wrote = s.count; let at = 0;
       for (let c = 0; c < cells; c++) { have[c] = s.seen[c] ? 1 : 0; if (!have[c]) continue; const k = upTo(c, many), a = first[c]! * 16; list.set(all.subarray(a, a + k * 16), at * 16); at += k; }
       // One is always drawn, or its shader would be made at the moment somebody turns round.
       if (!at) { list.set(all.subarray(0, 16), 0); at = 1; }

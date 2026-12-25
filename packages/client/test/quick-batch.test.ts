@@ -115,4 +115,9 @@ describe('a batch that knows where its things are', () => {
     const near = SHAPES[1]!.index!.count, plain = SHAPES[0]!.index!.count, far = (id: number): boolean => Math.hypot((id % 10) * 7 - 32, Math.floor(id / 10) * 7 - 18) > 14 + 0.7;
     expect(picture!.every((q) => q[1] === near)).toBe(true); expect(shadow!.length).toBeGreaterThan(30); for (const [, n, id] of shadow!) expect(n, `thing ${id}`).toBe(far(id!) ? plain : near);
   });
+  it('does not take a very broad thing for a near one', () => {
+    const [, b] = pair(2); for (const [i, x] of [-17, 24].entries()) { b.addInstance(1); b.setMatrixAt(i, new THREE.Matrix4().makeScale(20, 20, 20).setPosition(x, 0, 0)); } b.rougher.set(1, 0);
+    sun.position.set(0, 60, 1); sun.lookAt(0, 0, 0); sun.updateMatrixWorld(true); Object.assign(viewFocus, { on: true, x: 0, z: 0 }); frame(b); /* Nothing has stirred since. */ const { shadow } = frame(b); Object.assign(viewFocus, { on: false });
+    const count = (id: number): number | undefined => shadow!.find((q) => q[2] === id)?.[1]; expect(count(0)).toBe(SHAPES[1]!.index!.count); expect(count(1)).toBe(SHAPES[0]!.index!.count);
+  });
 });

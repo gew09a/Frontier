@@ -57,7 +57,7 @@ export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   glass_ward: { release: 'ward_up' }, clear_mind: { release: 'clear_mind' }, hoarfrost: { release: 'arcane_release', hit: 'ice_hit' }, lull: { castLoop: 'heal_cast', release: 'lullaby' },
   flashfire: { swing: 'flame_breath' }, stoke: { release: 'stoke' }, pyre: { release: 'fire_release', hit: 'dot_tick' },
   splinters: { release: 'arcane_release', hit: 'arcane_tap_hit' }, stillness: { release: 'arcane_release', hit: 'freeze' }, hollow_star: { release: 'arcane_release', hit: 'dot_tick' },
-  banked_embers: { release: 'renew' }, hearthward: { release: 'ward_up' }, gather_round: { castLoop: 'heal_cast', release: 'renew' }, last_lantern: { release: 'lantern' },
+  mount_up: { release: 'horse_snort' }, banked_embers: { release: 'renew' }, hearthward: { release: 'ward_up' }, gather_round: { castLoop: 'heal_cast', release: 'renew' }, last_lantern: { release: 'lantern' },
   pinning_shot: { release: 'bow_loose', hit: 'arrow_heavy' }, rattling_shot: { release: 'bow_loose', hit: 'deflect' }, mark_prey: { release: 'call_dog' }, jaw_trap: { release: 'trap_set', hit: 'trap_snap', material: true },
   field_dressing: { release: 'goods_take' }, smoke_pot: { release: 'smoke' }, last_word: { release: 'bow_heavy', hit: 'arrow_heavy' }, held_breath: { release: 'breath_in' }, through: { castOnce: 'bow_draw', swing: 'through_shot', hit: 'arrow_heavy' },
   long_knife: { swing: 'knife', material: true }, flense: { swing: 'knife', hit: 'tear' }, thornbed: { release: 'swing_light', hit: 'dot_tick' }, knife_dance: { swing: 'whirl', material: true },

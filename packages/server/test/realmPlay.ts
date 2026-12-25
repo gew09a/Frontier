@@ -72,15 +72,15 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
     }
   }
 
-  function hunt(id: string, i: number, foes: readonly EnemyId[], each: (e: EnemyEntity) => void): string | null {
+  function hunt(id: string, i: number, foes: readonly EnemyId[], each: (e: EnemyEntity) => void, rounds = 2): string | null {
     const def = TALES[id]!, open = (): boolean => goalOpen(def, wire(id)?.parts ?? [], i), at = wire(id)!.goals[0]!;
     // Where the arrow points first, then ever further from it.
     const spots = foes.flatMap((f) => byEnemy.get(f) ?? []).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z));
     // Somebody there is only one of may have fallen already, in another quarrel: then one waits for them like everybody else.
-    // Once round, and if that was not enough, round again when they have come back, as people do.
-    for (const [n, s] of [...spots, ...spots].entries()) {
+    // Once round, and if that was not enough, round again when they have come back, as people do. Where not every one of them has it on him, a few times more.
+    for (const [n, s] of Array.from({ length: rounds }, () => spots).flat().entries()) {
       if (!open()) return null;
-      if (n === spots.length) run(300_000);
+      if (n > 0 && n % spots.length === 0) run(300_000);
       go(s.x, s.z + 3);
       // A corner of the land takes a moment to come alive, and longer on a busy machine.
       for (let t = 0; t < 8 && alive(foes).length === 0; t++) run(250);
@@ -88,7 +88,7 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
       for (const e of alive(foes)) { if (!open()) return null; go(e.move.x, e.move.z + e.def.radius + 1.2); each(e); }
     }
     run(200);
-    return open() ? `goal ${i + 1}: all ${spots.length} of ${foes.join(', ')} are dead, and it is still not enough` : null;
+    return open() ? `goal ${i + 1}: all ${spots.length} of ${foes.join(', ')} have fallen ${rounds} times, and it is still not enough` : null;
   }
   /** Whoever comes in waves falls as they come. */
   function stand(until: () => boolean, mostMs: number, follow?: () => { x: number; z: number } | null): boolean {
@@ -106,7 +106,7 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
     if (!at) return `goal ${i + 1}: the arrow points nowhere`;
     switch (g.t) {
       case 'kill': return hunt(id, i, g.enemies, slay);
-      case 'collect': return hunt(id, i, g.from, slay);
+      case 'collect': return hunt(id, i, g.from, slay, g.chance < 1 ? 6 : 2);
       case 'useOn': return hunt(id, i, g.enemies, (e) => {
         if (g.when === 'dead') { slay(e); say({ t: 'tool', tale: id, target: e.id }); } else { e.credit.add(p.id); e.hp = Math.floor(e.stats.maxHp * (TOOL.weak - 0.05)); say({ t: 'tool', tale: id, target: e.id }); }
         run(900);
