@@ -4,13 +4,13 @@ import { iconClass } from '../icons/index.ts';
 import { bearing, headingOf, metres } from '../logic/compass.ts';
 import { goalCount, objective, progressText } from '../logic/quests.ts';
 import { points, pushOf } from '../logic/siege.ts';
-import { countText, isOnTheWay, openLine, taleTask } from '../logic/tales.ts';
+import { countText, isOnTheWay, openLine, shortName, taleTask, waitsForWord } from '../logic/tales.ts';
 import { MOST_TRACKED } from '../logic/tracked.ts';
 import { countryOfTask, type Task, type Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 
 interface Row {
-  el: HTMLButtonElement; id: string; shown: Writer<boolean>; followed: Writer<boolean>; ready: Writer<boolean>; siege: Writer<boolean>; here: Writer<boolean>; away: Writer<boolean>;
+  el: HTMLButtonElement; id: string; shown: Writer<boolean>; followed: Writer<boolean>; ready: Writer<boolean>; siege: Writer<boolean>; long: Writer<boolean>; here: Writer<boolean>; away: Writer<boolean>;
   arrow: HTMLElement; turn: number;
   name: Writer<string>; what: Writer<string>; count: Writer<string>; far: Writer<string>;
   steps: HTMLElement; made: number; done: number;
@@ -24,6 +24,8 @@ const LOG_KEY = 'L';
 const BOXES = 8;
 /** A line in the list, the card of the followed one, and what hangs below: the news and the buttons in the corner. */
 const LINE_PX = 38, CARD_PX = 96, KEEP_PX = 224;
+/** So many letters have no room beside the buttons at full size. */
+const LONG = 22;
 /** Between the tracker and the column of buttons in the corner. On a small screen the lines stand beside it, and not under it. */
 const MENU_GAP_PX = 8;
 
@@ -56,7 +58,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     const foot = div('quest__foot', t);
     const steps = div('quest__steps', foot), count2 = textOf(div('quest__count quest__count--foot', foot)), far = textOf(div('quest__far', foot));
     const row: Row = {
-      el, id: '', shown: shownOf(el), followed: flagOf(el, 'is-followed'), ready: flagOf(el, 'is-ready'), siege: flagOf(el, 'is-siege'), here: flagOf(el, 'is-here'), away: flagOf(el, 'is-away'),
+      el, id: '', shown: shownOf(el), followed: flagOf(el, 'is-followed'), ready: flagOf(el, 'is-ready'), siege: flagOf(el, 'is-siege'), long: flagOf(el, 'is-long'), here: flagOf(el, 'is-here'), away: flagOf(el, 'is-away'),
       arrow, turn: NaN, name, what, count: (v) => { count(v); count2(v); }, far, steps, made: 0, done: -1, of: null, mine: false, carrying: null, by: '',
     };
     el.addEventListener('click', () => { if (row.id) tracking.follow(row.id); });
@@ -81,7 +83,8 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   };
 
   const write = (r: Row, task: Task, mine: boolean, fresh: boolean) => {
-    r.name(task.name);
+    const name = mine ? task.name : shortName(task.name);
+    r.name(name); r.long(!mine && name.length >= LONG);
     if (task.kind === 'quest') {
       const { q } = task, { carrying } = state.quests, nodes = state.world?.nodes, war = pushOf(q.def), total = goalCount(q.def) > 1 ? goalCount(q.def) : 0;
       r.what(war && mine ? `${objective(q, carrying, nodes)}. Up to ${points(war)} in the siege.` : objective(q, carrying, nodes));
@@ -91,7 +94,8 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     } else {
       const { t, d } = task, line = openLine(t, d), total = !task.ready && line.of > 1 ? line.of : 0;
       const scene = state.scenes.get(t.id), what = taleTask(t, d, state.classId ?? 'warrior');
-      r.what(scene ? `${what}. ${scene.text}` : r.by ? `${what}. By waystone to ${r.by}` : what);
+      const word = scene ? null : waitsForWord(t, d);
+      r.what(scene ? `${what}. ${scene.text}` : word ? `${what}. Tell ${word} when you are ready` : r.by ? `${what}. By waystone to ${r.by}` : what);
       r.count(task.ready ? (isOnTheWay(d) ? '' : 'Done') : countText(line));
       steps(r, total, line.have, fresh);
       r.siege(false);

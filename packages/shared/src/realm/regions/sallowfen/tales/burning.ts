@@ -23,7 +23,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('stilt_fort', 'The Stilt Fort taken')], pay: { gear: ['weapon', 'offhand', 'feet'], rarity: 'rare' },
   },
   one_to_ten: {
-    level: 15, name: 'One to Ten', giver: 'nib', after: ['arrivals'], minLevel: 13, weight: 1.5, hard: true,
+    level: 15, name: 'One to Ten', giver: 'nib', after: ['arrivals'], minLevel: 15, weight: 1.5, hard: true,
     text: 'You were number eleven. Nobody\'s ever asked about one to ten.\n\nThey went over before breakfast, in a row, to Fort Leech, along the west dyke. They never came back. Fetch them home.',
     calls: 'Number six has got a goose under his arm! You\'ll know him by the goose!',
     wait: 'There was one with a goose under his arm. That\'s number six. You\'ll know him by the goose.',

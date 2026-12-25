@@ -1,7 +1,7 @@
 import { ask, collect, defend, kill, use } from '../../../author.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
-/** Down at the staithe: mills that stopped, churchgoers in the willows, lamps on the wrong bank. Levels 9 to 12. */
+/** Down at the staithe: mills that stopped, churchgoers in the willows, lamps on the wrong bank, and somebody sitting beside them who has all three pieces of work there are at the bend. Levels 9 to 12. */
 export const RIVER: Readonly<Record<string, TaleDraft>> = {
   face_up: {
     level: 9, name: 'Face Up on the Bank', giver: 'joan', after: ['downriver'],
@@ -36,16 +36,16 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('washed_up', 6, 'The drowned looked at', 'osiers')], pay: { gear: ['neck', 'back'] },
   },
   false_lamps: {
-    level: 11, name: 'Lamps on the Wrong Bank', giver: 'lannock', after: ['face_up'],
-    text: 'Eleven barges in a year, all on the one bend. There\'s a row of lamps there, and no water under them.\n\nI asked Dawnhold for men, and Dawnhold sent a form. Put out five.',
+    level: 11, name: 'Lamps on the Wrong Bank', giver: 'lannock', ender: 'trow', after: ['face_up'],
+    text: 'Eleven barges in a year, all on the one bend. There\'s a row of lamps, and no water under them.\n\nI asked Dawnhold for men, and Dawnhold sent a form. Put out five, and tell Enoch Trow. He\'s sat by what\'s left of his.',
     calls: 'And as many of the people who light them as feel strongly about it!',
     wait: 'South, past the Osiers, where the bank turns to sand. Count the masts sticking up, and that\'s the place.',
-    done: 'Black as a boot out there tonight.\n\nI\'ve filled in the form. "Number of men required." I\'ve put "none now", and your name, so they\'ll know who to be embarrassed at.',
+    done: 'Black as a boot out there. That\'s how it ought to look.\n\nTwenty years I steered by the one lamp, and there was always water under it. Then one night they\'d moved it forty yards, and I\'d said good evening to it before I knew.',
     goals: [use('false_lamp', 5, 'Lamps put out', 'barge_graves'), kill(['low_water_man', 'low_water_netter'], 6, 'Low Water men slain', 'barge_graves')], pay: { gear: ['head', 'legs'] },
   },
   forty_hundredweight: {
-    level: 11, name: 'Forty Hundredweight', giver: 'lannock', ender: 'philippa', after: ['false_lamps', 'pennies'],
-    text: 'A wrecker takes wine. These left the brandy and took the captain\'s papers.\n\nGet me five of the bills. Then show the Sister, because one word keeps coming up on them, and it\'s "Orla".',
+    level: 11, name: 'Forty Hundredweight', giver: 'trow', ender: 'philippa', after: ['false_lamps', 'pennies'],
+    text: 'Wreckers take wine. These left the brandy and took my papers.\n\nGet five of the bills off them. Not for me, I know what I was carrying. Show the Sister at the staithe, because one word keeps coming up on them, and it\'s "Orla".',
     calls: 'Folded small! Try the hats!',
     wait: 'Folded small. Try the hats.',
     done: 'Lead. Forty hundredweight, to the Abbey. And we never had a roof mended in my time.\n\nIt weighs as much as not burying people. He had them sewn up with it. And he kept the pennies.',
@@ -60,15 +60,15 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [defend('ferry_bell', [['unclaimed'], ['drowned_pilgrim'], ['unclaimed', 'drowned_pilgrim']], 11, 'The landing held', 'osiers')], pay: { gear: ['ring', 'trinket'] }, weight: 1.2,
   },
   jess: {
-    level: 12, name: 'Low Water', giver: 'lannock', after: ['forty_hundredweight'], hard: true, weight: 1.7,
-    text: 'Jess Low-Water never scratched a boat in twenty years. Then the abbey asked her to lose one for them. After that I suppose it\'s only arithmetic.\n\nShe\'s on the sand, with her crew. Stop her.',
+    level: 12, name: 'Low Water', giver: 'trow', after: ['false_lamps'], hard: true, weight: 1.7,
+    text: 'Jess Low-Water piloted this bend for twenty years and never scratched a boat. Then somebody asked her to lose one for them. After that I suppose it\'s only arithmetic.\n\nShe\'s on the sand, with her crew. Stop her.',
     calls: 'She\'ll throw a net first! Don\'t be where it lands!',
     wait: 'She\'ll be the one not looking at the water. The rest of them can\'t help it.',
     done: 'She\'d a chart on her. Twenty years of soundings, the best there is of this river.\n\nIt stops at the abbey. She\'s drawn the bank up to the wall, and then she\'s put the pen down.',
     goals: [kill('jess_low_water', 1, 'Jess Low-Water slain', 'barge_graves')], pay: { gear: ['weapon', 'head', 'ring'], rarity: 'rare' },
   },
   chandler: {
-    level: 9, name: 'Four Dozen Candles', giver: 'gaunt', ender: 'philippa', after: ['downriver'], weight: 0.6,
+    level: 9, name: 'Four Dozen Candles', giver: 'gaunt', ender: 'philippa', after: ['arrivals'], minLevel: 9, weight: 0.6,
     text: 'A nun from Nether Staithe paid me for four dozen candles, and left them on the counter. She\'d heard the bell.\n\nTake them down to her. And ask Joan Keel first if she\'s eating.',
     calls: 'If she isn\'t, I\'ll put a ham in!',
     wait: 'Keep them dry. They\'re the last of the abbey\'s own, there won\'t be more.',

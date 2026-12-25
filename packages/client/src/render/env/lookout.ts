@@ -5,6 +5,7 @@ import { createWorldMaterial, tone as hex, toonStructureMaterial, viewFocus, wor
 import { createMeshBuilder, type MeshBuilder } from '../materials/geo/index.ts';
 import { lightUniforms } from './continent/light.ts';
 import { createContinentSky } from './continent/sky.ts';
+import { HOME_FAR } from './kit/biomes/index.ts';
 import { propGeometry, stamp } from './kit/index.ts';
 import type { Prop } from './kit/prop.ts';
 import { KIT, type KitId } from './kit/structures.ts';
@@ -96,8 +97,8 @@ function near(mb: MeshBuilder): void {
   for (const [x, z, s, v] of [[-8.8, -2.6, 0.9, 0], [-12.4, -3.2, 1.2, 1], [6.2, -6.2, 1.0, 2], [8.6, -4.0, 0.8, 4], [4.9, -3.4, 0.5, 0], [-13.4, -7, 1.2, 2], [10.6, -7, 1.2, 1]] as const) put(mb, 'bush', v, 0, x, z, v * 1.3, s, 0.1);
 }
 
-/** The valley: a town round its square, a castle over it, a mill, and trees wherever nobody ploughs. */
-function valley(mb: MeshBuilder): void {
+/** The valley: a town round its square, a castle over it, a mill, and trees wherever nobody ploughs. `plain`: the trees as they are on a horizon, a tenth of the triangles. */
+function valley(mb: MeshBuilder, plain: boolean): void {
   const rnd = mulberry32(311), taken: [number, number, number][] = [];
   const free = (x: number, z: number, r: number): boolean => taken.every(([a, b, q]) => Math.hypot(a - x, b - z) > q + r) && wayFrom(x, z) > r * 0.55 + 1.2;
   const house = (id: KitId, a: number, d: number, r: number, yaw = Math.atan2(-Math.cos(a), -Math.sin(a))): void => { const x = TOWN.x + Math.cos(a) * d, z = TOWN.z + Math.sin(a) * d; if (!free(x, z, r)) return; taken.push([x, z, r]); put(mb, id, taken.length, 1, x, z, yaw, 1, 0.3); };
@@ -114,7 +115,11 @@ function valley(mb: MeshBuilder): void {
     const a = -2.75 + rnd() * 1.75, r = 30 + 440 * rnd() ** 0.62, tx = Math.cos(a) * r, tz = Math.sin(a) * r, d = Math.hypot(tx - TOWN.x, tz - TOWN.z), wood = noise2(tx * 0.022 + 50, tz * 0.022);
     // In copses, along the edges, and none before the town or it could not be seen.
     if (d < 47 || (d < 88 && rnd() > 0.08) || Math.hypot(tx - CASTLE.x, tz - CASTLE.z) < 34 || Math.hypot(tx - MILL.x, tz - MILL.z) < 24 || wood < 0.52 - (r > 230 ? 0.22 : 0) || wayFrom(tx, tz) < 6 || (r < 120 && Math.abs(Math.atan2(tx, -tz) + 0.52) < 0.34)) continue;
-    const cold = r > 170 && noise2(tx * 0.01, tz * 0.01 + 8) > 0.5; put(mb, cold ? (i % 2 ? 'fir' : 'pine') : TREES[i % 5]!, i, 1, tx, tz, rnd() * 6.28, (0.8 + rnd() * 0.45) * (r > 260 ? 1.35 : 1), 0.3); i++;
+    const cold = r > 170 && noise2(tx * 0.01, tz * 0.01 + 8) > 0.5, kind = cold ? (i % 2 ? 'fir' : 'pine') : TREES[i % 5]!, yaw = rnd() * 6.28, size = (0.8 + rnd() * 0.45) * (r > 260 ? 1.35 : 1), far = plain && r > 55 ? (HOME_FAR as Partial<Record<KitId, (v: number) => Prop>>)[kind] : undefined;
+    // Every third of them is not missed.
+    if (far && i % 3 === 2) { i++; continue; }
+    if (far) stamp(mb, far(i), { p: [tx, lookoutHeight(tx, tz) - 0.3, tz], yaw, scale: size }); else put(mb, kind, i, 1, tx, tz, yaw, size, 0.3);
+    i++;
   }
 }
 
@@ -135,8 +140,8 @@ function sown(prop: Prop, mat: THREE.Material, count: number, reach: number, siz
 export function createLookout(): EnvironmentView & { readonly height: H } {
   const object = new THREE.Group(); object.name = 'env:lookout';
   const owned: { dispose(): void }[] = [], own = <T extends { dispose(): void }>(o: T): T => { owned.push(o); return o; }, still = (o: THREE.Object3D): void => { o.matrixAutoUpdate = false; o.updateMatrix(); object.add(o); };
-  const land = new THREE.Mesh(own(buildTerrain({ bounds: { minX: -16, maxX: 16, minZ: -20, maxZ: 12 }, height: lookoutHeight, tone, bare: () => 0, cell: 0.9, grow: 1.09, extent: 900, maxCell: 17 })), own(groundMaterial())); land.receiveShadow = true; still(land);
-  const a = createMeshBuilder(false), b = createMeshBuilder(false); near(a); valley(b);
+  const earth = own(groundMaterial()), ground = (cell: number, grow: number, maxCell: number): THREE.Mesh => { const m = new THREE.Mesh(own(buildTerrain({ bounds: { minX: -16, maxX: 16, minZ: -20, maxZ: 12 }, height: lookoutHeight, tone, bare: () => 0, cell, grow, extent: 900, maxCell })), earth); m.receiveShadow = true; still(m); return m; };
+  const land = ground(0.9, 1.09, 17), a = createMeshBuilder(false), b = createMeshBuilder(false); near(a); valley(b, false);
   const knoll = new THREE.Mesh(own(a.build(false)), toonStructureMaterial()), below = new THREE.Mesh(own(b.build(false)), toonStructureMaterial()); knoll.castShadow = knoll.receiveShadow = true; still(knoll); still(below);
   const grown: [THREE.InstancedMesh, number][] = [], leaves = own(leafMaterial()), patches = (x: number, z: number, m: number, from: number): number => smoothstep(from, from + 0.12, noise2(x * m + 31, z * m - 12));
   for (const mesh of [
@@ -146,8 +151,10 @@ export function createLookout(): EnvironmentView & { readonly height: H } {
     ...(['#c83a28', '#ece2c8', '#5b64c0'] as const).map((petal, i) => sown(blossoms(23 + i, 12, 1.7, 1.3, petal), leaves, 260, 20, [0.95, 1.5], 10 + i, '#ffffff', '#ffffff', 1.35, (x, z) => patches(x + i * 40, z, 0.2, 0.44))),
   ]) { own(mesh); owned.push(mesh.geometry); still(mesh); grown.push([mesh, mesh.count]); }
 
-  const sky = createContinentSky(), u = sky.u, colour = (k: string, v: string): void => { (u[k]!.value as THREE.Color).set(v); };
-  colour('uHorizon', '#ecd3aa'); colour('uMid', '#b4ccd2'); colour('uHigh', '#5a8fc0'); colour('uCloud', '#fff1da'); colour('uUnder', '#a99fae'); u.uCover!.value = 0.56; u.uGlow!.value = 0.10; (u.uSun!.value as THREE.Vector3).copy(SUN); (u.uMoon!.value as THREE.Vector3).set(0, -1, 0);
+  /** For machines that paint without a card; made when the first of them asks. */
+  let plain: THREE.Mesh[] | null = null;
+  const sky = createContinentSky(true), u = sky.u, colour = (k: string, v: string): void => { (u[k]!.value as THREE.Color).set(v); };
+  colour('uHorizon', '#ecd3aa'); colour('uMid', '#b4ccd2'); colour('uHigh', '#5a8fc0'); colour('uCloud', '#fff1da'); colour('uUnder', '#a99fae'); u.uCover!.value = 0.54; u.uGlow!.value = 0.10; (u.uSun!.value as THREE.Vector3).copy(SUN); (u.uMoon!.value as THREE.Vector3).set(0, -1, 0);
   object.add(sky.mesh);
   const sun = new THREE.DirectionalLight('#ffd9a0', 4.3), hemi = new THREE.HemisphereLight('#bccfe8', '#94864f', 2.35), cam = sun.shadow.camera;
   sun.position.copy(SUN).multiplyScalar(60).add(new THREE.Vector3(-2, 0, -5)); sun.target.position.set(-2, 0, -5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); cam.left = cam.bottom = -19; cam.right = cam.top = 19; cam.near = 5; cam.far = 120; cam.updateProjectionMatrix();
@@ -164,8 +171,12 @@ export function createLookout(): EnvironmentView & { readonly height: H } {
       worldUniforms.uDark.value = 0; worldUniforms.uFogLift.value = 0; worldUniforms.uFogNorth.value.w = 0; worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uShade.value.set(0, 0, 0, 0); worldUniforms.uPall.value.set(0.97, 0.96, 0.95, 0.84);
       lightUniforms.uNight.value = 0; lightUniforms.uSunCol.value.copy(sun.color).multiplyScalar(1.1);
     },
-    // They stand in no order, so fewer of them are thinner everywhere.
-    setDetail(level) { for (const [mesh, all] of grown) mesh.count = Math.round(all * [0.3, 0.6, 1, 1][level]!); },
+    // The tufts stand in no order, so fewer of them are thinner everywhere.
+    setDetail(level) {
+      if (level === 0 && !plain) { const m = createMeshBuilder(false); valley(m, true); const far = new THREE.Mesh(own(m.build(false)), toonStructureMaterial()); still(far); plain = [ground(2, 1.2, 30), far]; }
+      for (const m of [land, below]) m.visible = level > 0; for (const m of plain ?? []) m.visible = level === 0;
+      for (const [i, [mesh, all]] of grown.entries()) mesh.count = Math.round(all * (level === 0 ? (i === 1 ? 0.08 : 0.15) : [0, 0.6, 1, 1][level]!));
+    },
     dispose() { viewFocus.on = false; worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66); object.removeFromParent(); for (const o of owned) o.dispose(); sky.dispose(); sun.shadow.map?.dispose(); sun.dispose(); hemi.dispose(); },
   };
 }

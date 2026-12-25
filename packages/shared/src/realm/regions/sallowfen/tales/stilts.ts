@@ -33,7 +33,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
     calls: 'I\'ve made sandwiches! If I say it\'s not so bad, you\'re to agree with me!',
     wait: 'Stay on the outside. I bump into people when I\'m thinking.',
     done: 'It\'s not so bad. No, don\'t. I know.\n\nThat\'s withy work, though. It\'s good for ten years, and it\'s been up for ninety. There\'s nothing holding that but them. It isn\'t a wall with some women behind it. It\'s just the women.',
-    goals: [escort('wenna', 'hundred_mouths', [['hurdle_man'], ['hurdle_man', 'fen_hag'], ['standing_water']], 17, 'Wenna walked to the Mouths', 'Oh. It\'s enormous. It\'s all weaving, look, it just goes on. And the lashings are rotten. Who\'s been doing these lashings?')], pay: { gear: ['legs', 'head'] },
+    goals: [escort('wenna', 'hundred_mouths', [['hurdle_man'], ['fen_hag'], ['standing_water']], 17, 'Wenna walked to the Mouths', 'Oh. It\'s enormous. It\'s all weaving, look, it just goes on. And the lashings are rotten. Who\'s been doing these lashings?')], pay: { gear: ['legs', 'head'] },
   },
   whose_wood: {
     level: 17, name: 'It Was Lent', giver: 'hal', after: ['by_daylight'], weight: 0.9,

@@ -168,7 +168,7 @@ Two abilities for ordinary ones, three or four for champions. Every ability asks
 | shrug it off, but notice | `e_lunge e_hamstring e_boar_charge e_bog_leap e_leap_at e_candle_flick e_venom_bite e_dirty_cut e_rend e_loose e_rock_toss e_hook` |
 | hurry up | `e_rally` (below half health), and calling for friends |
 
-Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning). They get effects and sounds by their school and tier; one made out of a shared ability (`{ ...REALM_ABILITIES.e_rend, name: '...' }`) looks and sounds like that one.
+Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning; with `minFoes: 2` somebody calls for help only when there is more than one against him). They get effects and sounds by their school and tier; one made out of a shared ability (`{ ...REALM_ABILITIES.e_rend, name: '...' }`) looks and sounds like that one.
 
 ### What they carry
 
@@ -203,7 +203,7 @@ Merchants: `vendors: { arms: { title: 'Cutler and Daughter', goods: ['potion'], 
       pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
     }
 
-`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is two below `level` unless you say otherwise. `hard`: better not alone. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
+`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is two below `level` unless you say otherwise. `hard`: better not alone. A quest with a hold of the Host in it is always `hard`, and nobody is offered it below its level. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
 
 ### Goals
 
@@ -293,7 +293,7 @@ export const SKERROW = region({
 | `ground.ts`, `outline.ts`, `ways.ts` | questions to the land: sites, wishes, outlines, roads |
 | `hubs.ts`, `camps.ts` | layouts |
 | `grow.ts`, `grounds.ts`, `filling.ts`, `remains.ts`, `landmarks.ts` | larger places: how far an area spreads, what it is made of, how that is laid and joined by tracks, small remains, what is tall and from where one sees it |
-| `grounds/` | grounds that belong to one kind of country: `downs.ts` Hollowdown, `fens.ts` the Sallowfen, `oldwood.ts` the Elderwood, `crown.ts` Dawnreach and the Highmarch. No ground should stand in more than two places of five (`landWays.test.ts`) |
+| `grounds/` | grounds that belong to one kind of country: `downs.ts` Hollowdown, `fens.ts` the Sallowfen, `oldwood.ts` the Elderwood, `crown.ts` Dawnreach and the Highmarch. No ground stands in more than 45 of a hundred places of a country (`landWays.test.ts`) |
 | `approach.ts` | how one gets there: from every place a trodden track to the next road, from place to place where it would mostly be grass, and from every camp or village without a road a track that is on the map as well (a footpath, and not on the map, where the rock rises in ledges and one has to jump: Climbers' Rest, the rod camp, Ballast). A camp that moves on says so in its draft: `roving: true` |
 | `homestead.ts` | what lies between the things: crofts behind hurdles, wood at the wall, orchards at barns, brambles in ruins, a trodden path to each door |
 | `arrivals.ts` | the first 400 m of a country behind each border, and 200 m of the open country before each town: what marks the border (`MANNERS`), and what stands along the road from there. The tracks of `approach.ts` are lined by the same hand. `scripts/sense/arrivals.ts --list` says what a traveller meets, and where a road is bare |

@@ -18,6 +18,7 @@ function usable(zone: Zone, e: EnemyEntity, def: EnemyAbilityDef, dist: number, 
   if (dist < ai.minRange || dist > ai.maxRange) return false;
   if (ai.belowHp !== undefined && e.hp > e.stats.maxHp * ai.belowHp) return false;
   if (ai.oncePerFight && e.spent.has(def.id)) return false;
+  if (ai.minFoes !== undefined && e.threat.entries.size < ai.minFoes) return false;
   if (def.interruptible && zone.now < e.lockedUntil) return false;
   if ((e.cooldowns.get(def.id) ?? 0) > zone.now) return false;
   return sees || def.target === 'none';

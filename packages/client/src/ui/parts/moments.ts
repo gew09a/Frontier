@@ -144,7 +144,8 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
     for (const n of taleNews(before, tales)) {
       const c = state.classId ?? 'warrior';
       switch (n.t) {
-        case 'taken': toast(n.d.id, 'goal', n.d.name, taleTask(n.w, n.d, c)); break;
+        // What the arrow follows from now on stands on its card already.
+        case 'taken': if (tracking.followed?.id !== n.d.id) toast(n.d.id, 'goal', n.d.name, taleTask(n.w, n.d, c)); break;
         case 'progress': toast(n.d.id, 'goal', n.d.name, `${n.line.label} ${countText(n.line)}`.trim()); break;
         case 'ready': if (!isErrand(n.d)) toast(n.d.id, 'ready', n.d.name, isOnTheWay(n.d) ? taleTask(n.w, n.d, c) : `Done. ${taleTask(n.w, n.d, c)}`, 'is-gold'); break;
         case 'done': push({ node: null, tone: 'quest', icon: iconClass('mk', 'done'), title: n.d.name, text: `Complete. ${rewardWords(n.d).join(', ')}` }); break;

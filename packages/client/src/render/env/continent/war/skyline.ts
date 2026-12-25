@@ -7,8 +7,8 @@ import { propGeometrySliced } from '../../kit/prop.ts';
 import { lightUniforms } from '../light.ts';
 
 /**
- * The occupation from afar. Every hold the Host has makes smoke by day and a light by night, and one can count them from
- * any hill; a hold that was freed makes neither. That is the whole idea: the sky over a country says who has it. The Kiln
+ * The occupation from afar. Every hold the Host has makes smoke by day and a light by night, and one can count the lights from
+ * any hill; of the smoke one sees the five nearest, or the sky over the downs is nothing but smoke. A hold that was freed makes neither. That is the whole idea: the sky over a country says who has it. The Kiln
  * makes more of both than all the others together, and enough to clear the mountains, or the Highmarch would never see it.
  * Its towers stay on the skyline where other buildings are long gone.
  */
@@ -126,8 +126,22 @@ void main() {
   }
 }`;
 
+/** So many columns of smoke at once, the Kiln's not counted; how much nearer another one has to be to take a place; and seconds in which one comes or goes. */
+export const COLUMNS = 5, TAKES_OVER = 0.88, COMES_S = 5;
+/** Which of them smoke for somebody who stands here: the nearest. `shown` ones keep their place until another is nearer by a good bit, so nothing flickers between two. */
+export function smoking<T extends { x: number; z: number; shown: number }>(list: readonly T[], x: number, z: number, most = COLUMNS): Set<T> {
+  return new Set(list.map((p) => ({ p, d: Math.hypot(p.x - x, p.z - z) * (p.shown > 0 ? TAKES_OVER : 1) })).sort((a, b) => a.d - b.d).slice(0, most).map((q) => q.p));
+}
+/** One step of coming and going: what goes, goes first, and only then does the next one rise. True while anything moves. */
+export function comeAndGo<T extends { shown: number }>(list: readonly T[], wanted: ReadonlySet<T>, dt: number, most = COLUMNS): boolean {
+  let moved = false, taken = 0; for (const p of list) if (!wanted.has(p) && p.shown > 0) { p.shown = Math.max(0, p.shown - dt / COMES_S); moved = true; }
+  for (const p of list) if (p.shown > 0) taken++;
+  for (const p of list) if (wanted.has(p) && p.shown < 1) { if (p.shown === 0 && taken >= most) continue; if (p.shown === 0) taken++; p.shown = Math.min(1, p.shown + dt / COMES_S); moved = true; }
+  return moved;
+}
+
 export interface Skyline { readonly object: THREE.Group; /** `over`: how thick the clouds lie over a place, 0 to 1. */ update(dt: number, over: (x: number, z: number) => number, eye: THREE.Vector3, lit: THREE.Color, shade: THREE.Color, fog: THREE.Color): void; /** Towers that are still to be built. */ work(until: number): boolean; dispose(): void }
-interface Pillar { s: SmokeSource; x: number; y: number; z: number; tx: number; ty: number; tz: number; on: number; found: boolean; seed: number }
+interface Pillar { s: SmokeSource; x: number; y: number; z: number; tx: number; ty: number; tz: number; on: number; found: boolean; seed: number; /** How much of its smoke one sees, 0 to 1. */ shown: number }
 /** From here on buildings are gone (see built.ts), so from a little before here these stand in for them. */
 const TOWERS_FROM = 1350, TOWERS_TO = 5000, KNOWN_M = 1100, MOST = 260;
 
@@ -156,11 +170,11 @@ export function createSkyline(height: (x: number, z: number) => number): Skyline
   const smoke = new THREE.Mesh(g, material); smoke.frustumCulled = false; smoke.renderOrder = 3.8; smoke.matrixAutoUpdate = false; object.add(smoke);
 
   let pillars: Pillar[] = [], known = -1, order: Pillar[] = [], sorted = 0;
-  const last = new THREE.Vector3(1e9, 0, 0), towers = new THREE.Group(); let building: Steps<void> | null = null, built = false; object.add(towers); towers.visible = false;
+  const last = new THREE.Vector3(1e9, 0, 0), towers = new THREE.Group(); let building: Steps<void> | null = null, built = false, fires: Pillar[] = [], wanted: ReadonlySet<Pillar> = new Set(); let anew = true; const ranked = new THREE.Vector3(1e9, 0, 0); object.add(towers); towers.visible = false;
   const refill = (): void => {
     known = edition; const old = new Map(pillars.map((p) => [p.s.def.id, p]));
-    pillars = [...sources.values()].slice(0, MOST).map((s, i) => { const { x, z, kind } = s.def, o = old.get(s.def.id); if (o && o.s.def === s.def) { o.s = s; return o; } const y = height(x, z) + LOOK[kind].up; return { s, x, y, z, tx: x, ty: y, tz: z, on: s.held() ? 1 : 0, found: false, seed: ((i * 0.618 + x * 0.0137) % 1 + 1) % 1 }; });
-    last.set(1e9, 0, 0);
+    pillars = [...sources.values()].slice(0, MOST).map((s, i) => { const { x, z, kind } = s.def, o = old.get(s.def.id); if (o && o.s.def === s.def) { o.s = s; return o; } const y = height(x, z) + LOOK[kind].up; return { s, x, y, z, tx: x, ty: y, tz: z, on: s.held() ? 1 : 0, found: false, shown: s.def.kind === 'kiln' ? 1 : 0, seed: ((i * 0.618 + x * 0.0137) % 1 + 1) % 1 }; });
+    last.set(1e9, 0, 0); anew = true; if (!old.size) ranked.set(1e9, 0, 0);
   };
   /** Where exactly it comes out: known once somebody is near enough for the hold itself to be there. */
   const find = (p: Pillar): void => {
@@ -191,12 +205,15 @@ export function createSkyline(height: (x: number, z: number) => number): Skyline
         if (p.x !== p.tx || p.z !== p.tz) { if (Math.hypot(p.x - p.tx, p.z - p.tz) < 0.1) { p.x = p.tx; p.y = p.ty; p.z = p.tz; } else { p.x += (p.tx - p.x) * calm; p.y += (p.ty - p.y) * calm; p.z += (p.tz - p.z) * calm; } stirred = true; }
         if (p.s.def.kind === 'kiln') { if (p.on > 0 && eye.y < 250) watch(eye, p.x, p.z); if (d < TOWERS_TO && !built && !building) building = raise(p.s.def); towers.visible = d > TOWERS_FROM && d < TOWERS_TO; }
       }
+      // Whoever has been put somewhere finds the sky as it is there; whoever walks sees it change.
+      const leapt = eye.distanceToSquared(ranked) > 200 * 200; if (leapt || anew || stirred || eye.distanceToSquared(ranked) > 15 * 15) { ranked.copy(eye); anew = false; fires = pillars.filter((p) => p.s.def.kind !== 'kiln'); wanted = smoking(fires.filter((p) => p.on > 0), eye.x, eye.z); }
+      if (leapt) { for (const p of fires) p.shown = wanted.has(p) ? 1 : 0; stirred = true; } else if (comeAndGo(fires, wanted, dt)) stirred = true;
       sorted += dt;
       if (eye.distanceToSquared(last) > 3600 || (stirred && sorted > 0.05)) {
         // Far ones first, and the lights over everything.
         if (eye.distanceToSquared(last) > 3600) { last.copy(eye); order = pillars.slice().sort((a, b) => Math.hypot(b.x - eye.x, b.z - eye.z) - Math.hypot(a.x - eye.x, a.z - eye.z)); }
         sorted = 0; let n = 0;
-        for (const light of [0, 1]) for (const p of order) { if (p.on <= 0) continue; const l = LOOK[p.s.def.kind]; foot.setXYZW(n, p.x, p.y + (light ? 0 : l.over ?? 0), p.z, p.seed); form.setXYZW(n, l.h * (0.86 + 0.28 * p.seed), light ? l.light : l.w, l.soot, light); more.setXYZ(n, p.on, l.far, over(p.x, p.z)); n++; }
+        for (const light of [0, 1]) for (const p of order) { if (p.on <= 0 || (!light && p.shown <= 0)) continue; const l = LOOK[p.s.def.kind]; foot.setXYZW(n, p.x, p.y + (light ? 0 : l.over ?? 0), p.z, p.seed); form.setXYZW(n, l.h * (0.86 + 0.28 * p.seed), light ? l.light : l.w, l.soot, light); more.setXYZ(n, light ? p.on : p.on * p.shown, l.far, over(p.x, p.z)); n++; }
         g.instanceCount = n; foot.needsUpdate = form.needsUpdate = more.needsUpdate = true;
       }
     },
