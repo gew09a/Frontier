@@ -1,3 +1,3 @@
-warrior: level 14 after 30 min, 0 deaths, 0 kills, 0 quests, 16000 coins; xp discovery 660
-warrior: level 14 after 30 min, 0 deaths, 0 kills, 0 quests, 16000 coins; xp discovery 660
-warrior: level 14 after 30 min, 0 deaths, 0 kills, 0 quests, 16000 coins; xp discovery 660
+mage: level 14 after 30 min, 0 deaths, 0 kills, 0 quests, 16000 coins; xp discovery 660
+mage: level 14 after 30 min, 0 deaths, 0 kills, 0 quests, 16000 coins; xp discovery 660
+mage: level 14 after 30 min, 0 deaths, 0 kills, 0 quests, 16000 coins; xp discovery 660
