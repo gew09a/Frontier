@@ -1,40 +1,14 @@
-  seed 1 at 2.2 min, after 65 s, began 86% hp 58% res at 45,41: gudgeon11[gudgeon] at 0s 4%, gudgeon_fry10[add] at 12s dead, gudgeon_fry10[add] at 12s dead, gudgeon_fry10[add] at 29s dead, gudgeon_fry10[add] at 29s dead, gudgeon_fry10[add] at 29s dead | e_undertow 42, blow 28, e_silt_spit 28, e_tail_sweep 21, e_belly_flop 8
-  seed 2 no fall
-  seed 3 no fall
-  seed 4 at 10.5 min, after 68 s, began 100% hp 100% res at -12,-8: abbot13[abbot] at 0s 7%, bell_thrall12[add] at 12s dead, drowned_novice10[add] at 36s 60% | e_crozier 44, e_absolution 35, blow 31, e_high_water 30, e_cold_hands 2
-  seed 5 no fall
-  seed 6 no fall
-  seed 7 no fall
-  seed 8 no fall
-  seed 9 no fall
-  seed 10 no fall
-  seed 11 no fall
-  seed 12 no fall
-  seed 13 no fall
-  seed 14 at 3.4 min, after 52 s, began 82% hp 86% res at 33,-1: scrivener12[scrivener] at 0s 10%, blotted_copy11[add] at 28s dead, blotted_copy11[add] at 28s dead | h_pages 89, e_margin_note 18, e_ink_rain 13, e_quill_cut 6, inked 3, blow 1
-  seed 15 no fall
-  seed 16 no fall
-  seed 17 no fall
-  seed 18 no fall
-  seed 19 no fall
-  seed 20 no fall
-  seed 21 no fall
-  seed 22 no fall
-  seed 23 no fall
-  seed 24 no fall
-ranger L14 ordinary, falls in 24 runs by who was there: add+gudgeon 1, abbot+add 1, add+scrivener 1
-  won, but against two groups at once: never
-  seed 1 no fall
-  seed 2 no fall
-  seed 3 no fall
-  seed 4 no fall
-  seed 5 no fall
-  seed 6 no fall
-  seed 7 at 4.0 min, after 58 s, began 84% hp 49% res at 33,-1: scrivener12[scrivener] at 0s 2%, blotted_copy11[add] at 38s dead, blotted_copy11[add] at 38s dead | e_ink_rain 38, h_pages 33, e_read_name 30, e_margin_note 14, e_quill_cut 7, inked 7
-  seed 8 no fall
-  seed 9 no fall
-  seed 10 at 10.7 min, after 69 s, began 100% hp 100% res at -11,-13: abbot13[abbot] at 0s 32%, bell_thrall12[add] at 12s dead, drowned_novice10[add] at 60s dead | blow 41, e_absolution 40, e_crozier 34, e_high_water 17, h_toll 15, e_cold_hands 2
-  seed 11 no fall
-  seed 12 no fall
-ranger L13 ordinary, falls in 12 runs by who was there: add+scrivener 1, abbot+add 1
-  won, but against two groups at once: never
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 49639ms
+   ✓ settlements on the real land (4)
+     ✓ there are some forty places the land suggests, and every one has room for a town 18068ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 30474ms
+     ✓ is the same every time, on both sides 322ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  13:41:19
+   Duration  52.85s (tests 94%, transform 5%, import 1%)
+
