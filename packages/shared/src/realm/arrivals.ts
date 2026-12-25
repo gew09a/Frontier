@@ -20,7 +20,7 @@ import { evenly } from './ways.ts';
  * another that people have built, kept or lost at the road, never more than some forty paces apart. By rule, for every
  * border and every gate alike. Asked for on 2026-12-24.
  */
-export const ARRIVE_M = 200;
+export const ARRIVE_M = 200, /** and so far behind a border, where everything is new. */ BORDER_M = 400;
 const STEP_M = 4, POINTS = ARRIVE_M / STEP_M;
 export interface Arrival { /** The country one walks in, */ into: RegionId; /** and the one one comes from: null out of a town. */ from: RegionId | null; half: number; /** Every four metres, away from the border or the town. */ pts: readonly Spot[]; /** No road, but a track over the open country to a place. */ track?: true }
 
@@ -37,9 +37,9 @@ function whose(r: RoadLine): Told {
 export function arrivalsIn(region: RegionId, towns: readonly { x: number; z: number; r: number }[]): Arrival[] {
   const out: Arrival[] = [];
   for (const r of contRoads()) {
-    const { pts, of } = whose(r), run = (i: number, d: 1 | -1): Spot[] => { const l: Spot[] = []; for (let k = i; k >= 0 && k < pts.length && l.length < POINTS && of[k] === region; k += d) l.push(pts[k]!); return l; };
+    const { pts, of } = whose(r), run = (i: number, d: 1 | -1, most = POINTS): Spot[] => { const l: Spot[] = []; for (let k = i; k >= 0 && k < pts.length && l.length < most && of[k] === region; k += d) l.push(pts[k]!); return l; };
     for (let i = 1; i < pts.length; i++) {
-      if (of[i] !== of[i - 1]) { const into = of[i] === region ? 1 : of[i - 1] === region ? -1 : 0, from = into > 0 ? of[i - 1]! : of[i]!; if (into && from) out.push({ into: region, from, half: r.half, pts: into > 0 ? run(i, 1) : run(i - 1, -1) }); }
+      if (of[i] !== of[i - 1]) { const into = of[i] === region ? 1 : of[i - 1] === region ? -1 : 0, from = into > 0 ? of[i - 1]! : of[i]!; if (into && from) out.push({ into: region, from, half: r.half, pts: into > 0 ? run(i, 1, BORDER_M / STEP_M) : run(i - 1, -1, BORDER_M / STEP_M) }); }
       if (of[i] !== region || of[i - 1] !== region) continue;
       for (const t of towns) { const a = hypot(pts[i - 1]!.x - t.x, pts[i - 1]!.z - t.z) < t.r, b = hypot(pts[i]!.x - t.x, pts[i]!.z - t.z) < t.r; if (a !== b) out.push({ into: region, from: null, half: r.half, pts: a ? run(i, 1) : run(i - 1, -1) }); }
     }
