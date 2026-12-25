@@ -1,47 +1,81 @@
-bots still there 25 of 25
-wethercross, 25 people: processor per tick median 5.0, p95 18.5, p99 24.2, most 400.5 ms, over 50: 1 of 1797; heap 231 MB; {"duration":{"mean":1.9964963558331328,"p95":2.627968000000692,"max":5.0500409999949625},"interval":{"mean":50.000000022500004,"p95":50.00640100000601,"max":50.968599999992875},"skippedTicks":4}
- 100 % (root) 
-  48 % (anon) loop.ts
-  48 % failedInARow server.ts
-  46 % processImmediate timers
-  33 % processTimers timers
-  32 % listOnTimeout timers
-  30 % (anon) builtTown.ts
-  30 % (anon) world.ts
-  29 % townsToLay townscape.ts
-  29 % layOne townscape.ts
-  29 % townSteps town.ts
-  25 % (anon) gateway.ts
-  24 % tickWorld world.ts
-  24 % tickZone tick.ts
-  23 % flushTick gateway.ts
-  16 % onStreamRead stream_base_commons
-  15 % Readable.push readable
-  15 % addChunk readable
-  15 % readableAddChunkPushByteMode readable
-  14 % Writable.write writable
-  14 % emit node:events
-  14 % socketOnData websocket.js
-  14 % _write writable
-  14 % writeOrBuffer writable
-  14 % _write receiver.js
-  14 % startLoop receiver.js
-  13 % (anon) latency.ts
-  13 % getData receiver.js
-  13 % dataMessage receiver.js
-  12 % forEach faults.ts
-  12 % receiverOnMessage websocket.js
-  11 % buildSnapshot snapshots.ts
-  11 % clearBuffer writable
-  11 % Writable.uncork writable
-  11 % Socket._writeGeneric node:net
-  11 % Socket._writev node:net
-  11 % doWrite writable
-  10 % writevGeneric stream_base_commons
-  10 % cutPlots plots.ts
-   9 % writev 
-   9 % (anon) plots.ts
-   9 % check validate.ts
-   6 % runRealm settle.ts
-   6 % (anon) playerCommands.ts
-   6 % runCommands playerCommands.ts
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/finds.test.ts (93 tests) 120885ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 557ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1863ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1398ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 433ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 605ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 917ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 988ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 731ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 533ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2032ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1269ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1870ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1361ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2177ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 760ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1706ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 3690ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1316ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 689ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1751ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 615ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 726ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 539ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 527ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 351ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1366ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 578ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1338ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 366ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 519ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1134ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 481ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 820ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2799ms
+     ✓ finds and settles everything there is in hollowdown 7781ms
+     ✓ finds and settles everything there is in sallowfen 3263ms
+     ✓ finds and settles everything there is in elderwood 4697ms
+     ✓ finds and settles everything there is in skerrow 3669ms
+     ✓ finds and settles everything there is in dawnreach 6241ms
+     ✓ finds and settles everything there is in highmarch 5771ms
+     ✓ finds and settles everything there is in amberveldt 6601ms
+     ✓ finds and settles everything there is in jadewater 10293ms
+     ✓ finds and settles everything there is in sunscar 4822ms
+     ✓ finds and settles everything there is in frostmere 4216ms
+     ✓ finds and settles everything there is in gloamwood 4042ms
+     ✓ finds and settles everything there is in palewaste 3287ms
+     ✓ finds and settles everything there is in cinderlands 4657ms
+     ✓ finds and settles everything there is in stormcrown 3040ms
+     ✓ finds and settles everything there is in wyrmspine 2225ms
+     ✓ finds and settles everything there is in riven 3431ms
+     ✓ is told by whoever knew the name on a stone, once 777ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1019ms
+
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  03:20:26
+   Duration  125.67s (tests 96%, transform 3%, import 1%)
+
