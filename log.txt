@@ -1,12 +1,12 @@
-c            q=low      2.3 s  the form is there
-c            q=low      8.6 s  login: 175 ms between two pictures (36: 106 156 103 48 44 25 44 19); processor per picture: painter 330, game 211; 58k triangles, 3 calls; new: 6 programs, 97.2 MB
-c            q=low     14.1 s  login, later: 1345 ms between two pictures (4: 1200 1152 1570 1456); processor per picture: painter 2855, game 1735; 350k triangles, 15 calls; new: 0 programs, 0.5 MB
-c            q=low     28.3 s  login, much later: 1025 ms between two pictures (8: 294 1091 1003 2167 937 877 805 1027); processor per picture: painter 3024, game 3; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
-c            q=low     29.6 s  a class chosen
-c            q=low     29.7 s  typed
-c            q=low     32.6 s  in the world
-c            q=low     39.0 s  world, at once: 3212 ms between two pictures (2: 38 6387); processor per picture: painter 5120, game 3610; 487k triangles, 67 calls; new: 0 programs, 0.6 MB
-c            q=low     55.3 s  world, 15 s later: 1181 ms between two pictures (7: 1103 1586 33 1608 1294 1283 1358); processor per picture: painter 3774, game 623; 530k triangles, 80 calls; new: 0 programs, 0.5 MB
-c            q=low     78.3 s  world, 35 s later: 1296 ms between two pictures (10: 609 1373 1403 1370 1322 1393 1376 1374); processor per picture: painter 4760, game 109; 605k triangles, 104 calls; new: 0 programs, 0.6 MB
+b            q=low     12.5 s  the form is there
+b            q=low     18.7 s  login: 172 ms between two pictures (36: 153 107 153 121 56 25 12 23); processor per picture: painter 301, game 201; 39k triangles, 2 calls; new: 6 programs, 97.2 MB
+b            q=low     24.5 s  login, later: 1141 ms between two pictures (5: 1171 1370 178 1369 1618); processor per picture: painter 2420, game 1378; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
+b            q=low     40.3 s  login, much later: 840 ms between two pictures (10: 1 2 1341 1170 1129 1096 960 931); processor per picture: painter 3010, game 21; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
+b            q=low     42.3 s  a class chosen
+b            q=low     42.3 s  typed
+b            q=low     45.8 s  in the world
+b            q=low     52.8 s  world, at once: 3496 ms between two pictures (2: 99 6892); processor per picture: painter 5870, game 4070; 487k triangles, 67 calls; new: 0 programs, 0.6 MB
+b            q=low     69.1 s  world, 15 s later: 1660 ms between two pictures (5: 1577 1823 1876 1594 1431); processor per picture: painter 4936, game 1264; 530k triangles, 80 calls; new: 0 programs, 0.2 MB
+b            q=low     91.4 s  world, 35 s later: 1363 ms between two pictures (9: 904 1423 1456 1378 1337 1355 1481 1394); processor per picture: painter 5000, game 122; 605k triangles, 104 calls; new: 0 programs, 0.6 MB
 [server] Wilmot joined as mage
 [server] Wilmot left
