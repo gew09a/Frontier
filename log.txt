@@ -1,60 +1,14 @@
-23:06  L42  quest   It Was Crying
-        offered at level 42, meant for 43
-23:08  L42          -> Nineteenth and Twentieth: Handfuls of moth down (84 m)
-23:21  L42  place   The Fallen Observatory
-25:46  L42          -> a golden mark: Professor Emeric Lodd (25 m)
-25:48  L42  person  Professor Emeric Lodd
-26:00  L42  quest   Smuts on the Glass
-        offered at level 42, meant for 42
-26:02  L42          -> Smuts on the Glass: Lenses cleaned (60 m)
-26:59  L42  foe     Varrick Raider
-27:02  L42  foe     Turf Bear
-27:10  L42  place   The Upper Grazings
-27:23  L42          -> to Professor Emeric Lodd with Smuts on the Glass (138 m)
-28:03  L42  done    Smuts on the Glass
-28:12  L42  quest   Regarding Your Ash
-        offered at level 42, meant for 43
-28:14  L42          -> to Mrs Peverell with Nineteenth and Twentieth (147 m)
-29:01  L42  done    Nineteenth and Twentieth
-29:01  L42  gear    Gilded Amulet of the Kiln (uncommon neck 42)
-29:02  L42  gear    Gilded Amulet of the Kiln (uncommon neck 42)
-29:05  L42          -> It Was Crying: Calves cut loose (621 m)
-29:29  L42  foe     Spark, Second Form
-29:31  L42  place   The Rod Line
-track 777,-1888 776,-1889 776,-1889 776,-1889 766,-1864 758,-1844 745,-1819 744,-1809 745,-1802 731,-1781 709,-1757 700,-1727 698,-1705 697,-1688 700,-1689 684,-1667 663,-1642 652,-1612 643,-1597 642,
 
-mage: level 42 after 30 min, 1 deaths, 33 kills, 3 quests, 56458 coins; xp discovery 13095, kill 18570, quest 17125
-levels: 42 at 0:00  42 at 0:00
-more than 3 min without news: 9:52-15:45 after Tolm Raider
-time: walk 63%, fight 18%, read 8%, rest 4%, work 3%, idle 4%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 5.0%, buttons 1.7%, rewards 1.4%, shops 0.1%, clothes
-min  walk fight read rest work  alone  where | new
-  0    45    0   12    0    0    26  Highanvil, Widow Tarn | level level 42; place Highanvil; person Dorit Hale; person Nan Tiller; person Iron Plate; quest Ground First; person Gilbert Rowe; foe Clou
-  1    40   19    0    0    1     2  Widow Tarn | foe Aunt Hail; foe Snow Yearling
-  2    60    0    0    0    0     7  Widow Tarn | foe Summit Ram; foe Fold Wall, Got Up; foe Stray Squall; foe Scree Walker
-  3    32   16    2    0    0     2  The Folds, The Stone Choir | place The Folds; place The Stone Choir; event died; person Lucas Thole; foe March Ram
-  4    50    0    8    0    0     0  The Stone Choir | quest Slightly Flat; foe Roof Crow; foe Royal Stag; foe Scree Wolf; foe Shaggy Bull
-  5    47   12    0    0    1     0  The Hanging Floors | place The Hanging Floors; foe Mutter; foe Storm Crow
-  6    22   26    0    6    6     0  The Hanging Floors, The Iron Gate | place The Iron Gate; foe Summit Wolf
-  7    18   23    0    9    8     0  The Iron Gate, The Hanging Floors | foe Hail Ewe
-  8    37   13    0    8    1     0  The Hanging Floors | 
-  9    58    1    0    0    1     0  The Hanging Floors, The Stone Choir | foe Tolm Raider
- 10    39   19    0    0    1     0  The Stone Choir | 
- 11    36   13    0    0    1     0  The Stone Choir | 
- 12    44    6    0    0    1     0  The Stone Choir | 
- 13    50    0    0    0    0     4   | 
- 14    45   15    0    0    1     0  Widow Tarn | 
- 15    14   17   10   17    1     0  Widow Tarn | person Tirza; quest Whites on a Monday
- 16    22   19    0   10    8     0  Widow Tarn | 
- 17    23    0   29    0    6     1  Widow Tarn | done Whites on a Monday; quest She Means Well
- 18    57    0    1    0    0     0  Widow Tarn | quest Somebody Cold
- 19    60    0    0    0    0     0  The Stone Choir | foe Roc Chick
- 20    60    0    0    0    0     0  The Stone Choir | 
- 21    60    0    0    0    0    18  Thunder Steps | place Thunder Steps
- 22    18    0   37    0    0     1  Thunder Steps | person Mrs Peverell; person Clement Voss; quest Nineteenth and Twentieth; person Osgood Tilley; person Perrock; person Suggestions; quest Exhibit S
- 23    34   17    7    0    1     6  Thunder Steps, The Fallen Observatory | quest It Was Crying; place The Fallen Observatory
- 24    17   35    0    7    1     0  The Fallen Observatory | 
- 25     9   21   10   17    1     0  The Fallen Observatory | person Professor Emeric Lodd
- 26    32   13    1    0   12     0  The Fallen Observatory | quest Smuts on the Glass; foe Varrick Raider
- 27    36   12    7    0    3     0  The Fallen Observatory, The Upper Grazings | foe Turf Bear; place The Upper Grazings
- 28    36    0   23    0    0     6  The Fallen Observatory, Thunder Steps | done Smuts on the Glass; quest Regarding Your Ash
- 29    34   19    4    0    1    20  Thunder Steps, The Rod Line | done Nineteenth and Twentieth; gear Gilded Amulet of the Kiln (uncommon neck 42); gear Gilded Amulet of the Kiln (uncommon neck 42); 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6184ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1411ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1015ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1476ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  16:39:14
+   Duration  10.71s (tests 58%, transform 35%, import 7%)
+
