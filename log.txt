@@ -1,5 +1,16 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.324000000000003,"low":0
-{"kind":"pack","name":"wheel_guard","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":20.048,"low":0.904373545
-{"kind":"pack","name":"rest_walk","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.226,"low":0.92819668106
-{"kind":"pack","name":"rest_west","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.546,"low":0.84579552783
-{"kind":"pack","name":"rest_guard","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":24.667999999999996,"low":
+streetA-h {"calls":82,"triangles":2280154,"programs":46,"geometries":66,"createMs":8362,"updateMs":0.397}
+streetB-h {"calls":71,"triangles":1650662,"createMs":8362,"updateMs":0.545}
+streetC-h {"calls":61,"triangles":1368242,"createMs":8362,"updateMs":0.405}
+farmA-h {"calls":46,"triangles":1180853,"createMs":8362,"updateMs":0.313}
+farmB-h {"calls":67,"triangles":1381720,"createMs":8362,"updateMs":0.245}
+farmC-h {"calls":44,"triangles":1131078,"createMs":8362,"updateMs":0.253}
+woodA-h {"calls":43,"triangles":1263095,"createMs":8362,"updateMs":0.26}
+woodB-h {"calls":54,"triangles":1416202,"createMs":8362,"updateMs":0.272}
+woodC-h {"calls":44,"triangles":1237326,"createMs":8362,"updateMs":0.242}
+lakeA-h {"calls":54,"triangles":1300408,"createMs":8362,"updateMs":0.24}
+lakeB-h {"calls":64,"triangles":1365181,"createMs":8362,"updateMs":0.242}
+holdA-h {"calls":41,"triangles":1080549,"createMs":8362,"updateMs":0.233}
+holdB-h {"calls":36,"triangles":804319,"createMs":8362,"updateMs":0.17}
+campA-h {"calls":43,"triangles":1123648,"createMs":8362,"updateMs":0.337}
+campB-h {"calls":53,"triangles":1294204,"createMs":8362,"updateMs":0.195}
+objects-h {"calls":83,"triangles":1952443,"createMs":8362,"updateMs":0.418}
