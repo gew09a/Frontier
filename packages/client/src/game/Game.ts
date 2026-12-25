@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BAR_ROW, BAR_SLOTS, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { BAR_ROW, BAR_SLOTS, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
@@ -294,6 +294,7 @@ export function createGame(o: GameOptions) {
       focus.set(me.x, me.y, me.z);
       orbit.setGiant(giantNear(me));
       orbit.setFlight(me.mode === FLYING, Math.hypot(me.vx, me.vy, me.vz));
+      if (me.mode === DIVING) orbit.setDiving(zone.under?.water(me.x, me.z)?.level ?? null); else orbit.setDiving(null);
       watchProps();
       orbit.update(dt, me.x, me.y, me.z);
       updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers);

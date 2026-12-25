@@ -1,5 +1,5 @@
 import {
-  FLYING, INPUT_DT, ON_FOOT, PLAYER_RADIUS, STEP_UP, copyMoveState, createMoveState, createPace, endFlight, headingOf, paceAt, resolveCollisions, startDash, startFlight, stepMovement, unpackFeet,
+  DIVING, FLYING, INPUT_DT, ON_FOOT, PLAYER_RADIUS, SWIMMING, STEP_UP, copyMoveState, createMoveState, createPace, endFlight, headingOf, paceAt, resolveCollisions, startDash, startFlight, stepMovement, unpackFeet,
   type CollisionWorld, type MoveCommand, type MoveState, type Pace, type SelfMove, type WireCommand,
 } from '@frontier/shared';
 
@@ -20,7 +20,7 @@ const ERROR_WINDOW = 100;
 /** Command values are rounded before they are used, so both sides simulate the same number. */
 const quantize = (v: number) => Math.round(v * 1e4) / 1e4;
 
-export interface DashParams { dx: number; dz: number; distance: number; seconds: number; hop: number }
+export interface DashParams { dx: number; dz: number; distance: number; seconds: number; hop: number; /** Metres up or down, in the water. */ rise?: number }
 interface PendingDash extends DashParams { req: number; seq: number; confirmed: boolean }
 /** Up on a mount, or down from it, right after this command. */
 interface PendingRide { seq: number; on: boolean }
@@ -71,6 +71,9 @@ export class Prediction {
   get speed(): number { return paceAt(this.pace, this.seqValue + 1); }
   get dashing(): boolean { return this.state.dashT > 0; }
   get flying(): boolean { return this.state.mode === FLYING; }
+  /** On the surface of deep water, and below it. */
+  get swimming(): boolean { return this.state.mode === SWIMMING; }
+  get diving(): boolean { return this.state.mode === DIVING; }
   /** Total visible corrections so far; the metrics layer turns it into a rate. */
   get correctionCount(): number { return this.corrections; }
 
@@ -109,7 +112,7 @@ export class Prediction {
     this.offZ += oldZ - this.renderZ();
   }
 
-  /** Simulate one 1/60 s command now and remember it for sending and replay. `my` and `fast` count only in the air. */
+  /** Simulate one 1/60 s command now and remember it for sending and replay. `my` counts only in the air and in deep water, `fast` only in the air. */
   step(mx: number, mz: number, yaw: number, jump: boolean, my = 0, fast = false): void {
     const cmd = this.ring[++this.seqValue % RING]!;
     cmd.seq = this.seqValue;
@@ -117,13 +120,15 @@ export class Prediction {
     cmd.mz = quantize(mz);
     cmd.yaw = quantize(yaw);
     cmd.jump = jump;
-    cmd.my = this.flying ? quantize(my) : 0;
+    cmd.my = this.state.mode !== ON_FOOT ? quantize(my) : 0;
     cmd.fast = this.flying && fast;
     this.markPrev();
-    const s = this.state, stood = s.grounded, was = s.on;
+    const s = this.state, stood = s.grounded, was = s.on, swam = s.mode === SWIMMING;
     stepMovement(s, cmd, paceAt(this.pace, cmd.seq), this.world);
     // Onto a stone or down from it in one step: the feet are there at once, the eye follows.
     if (s.grounded && (s.on || was) && (stood || s.y > this.prevY)) { const up = s.y - this.prevY; if (Math.abs(up) > (s.on === was ? STEP_STEEP_M : STEP_SEEN_M)) { this.offY -= up; this.prevY = s.y; } }
+    // Out of the water onto a bank or a jetty: two metres up in one step for the feet, a pull and a swing for the eye.
+    if (swam && s.mode === ON_FOOT && s.grounded && s.y - this.prevY > STEP_SEEN_M) { this.offY -= s.y - this.prevY; this.prevY = s.y; }
     if (this.pending >= RING) this.ackedSeq = this.seqValue - RING + 1;
   }
 
@@ -147,7 +152,7 @@ export class Prediction {
   /** Start a dash right after the newest command, exactly where the server will start it. */
   dash(req: number, p: DashParams): void {
     this.dashes.push({ ...p, req, seq: this.seqValue, confirmed: false });
-    startDash(this.state, p.dx, p.dz, p.distance, p.seconds, p.hop);
+    startDash(this.state, p.dx, p.dz, p.distance, p.seconds, p.hop, p.rise);
   }
 
   /** Take off or get off right after the newest command, exactly where the server will. Returns that command. */
@@ -191,7 +196,7 @@ export class Prediction {
       // Already part of the server's state, or acknowledged long enough ago to be over.
       if (d.confirmed || m.dT > 0) this.dashes.splice(i, 1);
       // The server has run past the key press without seeing the cast yet: it will start late.
-      else startDash(s, d.dx, d.dz, d.distance, d.seconds, d.hop);
+      else startDash(s, d.dx, d.dz, d.distance, d.seconds, d.hop, d.rise);
     }
     // On the very command it was pressed at, the server's own word tells whether it has seen that yet.
     while (this.rides.length > 0 && (this.rides[0]!.seq < m.ack || (this.rides[0]!.seq === m.ack && this.rides[0]!.on === this.flying))) this.rides.shift();
@@ -199,7 +204,7 @@ export class Prediction {
     for (let q = m.ack + 1; q <= this.seqValue; q++) {
       if (q === this.seqValue) this.markPrev();
       stepMovement(s, this.ring[q % RING]!, paceAt(this.pace, q), this.world);
-      for (const d of this.dashes) if (d.seq === q) startDash(s, d.dx, d.dz, d.distance, d.seconds, d.hop);
+      for (const d of this.dashes) if (d.seq === q) startDash(s, d.dx, d.dz, d.distance, d.seconds, d.hop, d.rise);
       for (const r of this.rides) if (r.seq === q) this.applyRide(r.on);
     }
     s.yaw = this.before.yaw;

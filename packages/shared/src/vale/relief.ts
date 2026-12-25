@@ -1,11 +1,13 @@
 import { atan2, cos, exp, hypot, pow, sin, sq } from '../exact.ts';
+import type { WaterAt } from '../continent/api.ts';
 import { createHeightfield } from '../heightfield.ts';
+import type { Beneath } from '../world.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { BROOK_DEEP, brookAt } from './brook.ts';
 import { VALE_STRUCTURES } from './built.ts';
 import { stonesUp } from './dress.ts';
 import { valeDecks } from './decks.ts';
-import { AREAS, BARROWS, QUARRY, VALE_BOUNDS, VALE_CELL, WATER_Y, barrowReach, galleryDistance, keepDistance, lakeAt, onRamp, quarryDistance, smooth, townDistance, valeRoadDistance, valeRoadLevel } from './terrain.ts';
+import { AREAS, BARROWS, LAKE, QUARRY, VALE_BOUNDS, VALE_CELL, WATER_Y, barrowReach, galleryDistance, keepDistance, lakeAt, onRamp, quarryDistance, smooth, townDistance, valeRoadDistance, valeRoadLevel } from './terrain.ts';
 
 /**
  * The lie of the land. The vale climbs from the farms in the south-west to the castle in the north:
@@ -132,6 +134,8 @@ function rawHeight(x: number, z: number): number {
     if (ledges > 0.01) h = mix(h, stepped(h + 1.5 * sin(x * 0.09 + 1.2) + 1.1 * sin(z * 0.12 + x * 0.05), 5.5) - 0.4, ledges);
   }
   if (l < 1.08) h = mix(WATER_Y - 3.2, WATER_Y + 0.55, smooth(0.42, 1.08, l));
+  // The drowned spire stands on a rise: whoever built a chapel there did not build it in a hole.
+  if (l < 0.76) h -= deepOf(x, z) * smooth(0.76, 0.3, l) * smooth(5, 16, hypot(x - 224, z - 20));
 
   // Roads are cut into the hillside and banked up over hollows.
   const level = valeRoadLevel(x, z);
@@ -178,6 +182,12 @@ function rawHeight(x: number, z: number): number {
 const PIT_Y = 7;
 
 
+/** How much deeper than a man can stand the lake is out in the middle: humps and hollows, and through them the bed the Lark had before there was a lake. */
+function deepOf(x: number, z: number): number {
+  const old = LAKE.x - 6 + 11 * sin(z * 0.062 + 0.7) + 4 * sin(z * 0.15), d = Math.abs(x - old);
+  return 4.6 + 1.7 * sin(x * 0.13 + 1.3) * cos(z * 0.1 - 0.4) + 0.8 * sin((x + z) * 0.21) + 3.6 * (1 - smooth(2, 10.5, d));
+}
+
 export const VALE_FIELD = createHeightfield(VALE_BOUNDS, VALE_CELL, rawHeight);
 /** The land alone, without the boards that lie over it: what a building stands on. */
 export const valeLand = VALE_FIELD.height;
@@ -193,6 +203,20 @@ export function valeHeight(x: number, z: number): number {
   for (let i = 0; i < boards.length; i++) { const d = boards[i]!; if (x - d.x > d.reach || d.x - x > d.reach || z - d.z > d.reach || d.z - z > d.reach) continue; const up = d.over(x, z); if (up !== null && d.base + up > land) return d.base + up; }
   return land;
 }
+
+/** Further out from the middle than this in lakeAt() the lake reaches nowhere. */
+const LAKE_FAR = 1.3;
+const pool = { kind: 'lake' as const, level: WATER_Y, depth: 0, flowX: 0, flowZ: 0 };
+/** The lake, boards or not. The Lark is no water to swim in: a man can wade it everywhere, and it is over before it slows him down. One object, overwritten by every call. */
+function lakeWater(x: number, z: number): WaterAt | null {
+  if (Math.abs(x - LAKE.x) > 78 || Math.abs(z - LAKE.z) > 86 || lakeAt(x, z) > LAKE_FAR) return null;
+  const bed = valeLand(x, z); if (bed >= WATER_Y) return null;
+  pool.depth = WATER_Y - bed; return pool;
+}
+/** What feet get wet in: under a dock's boards there is water, on them there is none. */
+export const valeWater = (x: number, z: number): WaterAt | null => { const w = lakeWater(x, z); return w && valeHeight(x, z) >= WATER_Y ? null : w; };
+/** See CollisionWorld.under. */
+export const VALE_UNDER: Beneath = { height: (x, z) => valeLand(x, z) + stonesUp(x, z), water: lakeWater };
 
 /** What feet hold on: a little under 48 degrees, which is also where the ground shader lays bare rock. */
 export const VALE_CLIMB = 1.1;

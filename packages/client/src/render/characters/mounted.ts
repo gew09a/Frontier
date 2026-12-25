@@ -34,7 +34,7 @@ export function mountUp(rider: FrontierCharacter, riderDef: string, mount: Front
     ...rider,
     rider, mount, object: mount.object, height: Math.max(mount.height, seat.y + rider.height - rider.hipHeight + SEAT.cushion), radius: mount.radius,
     // Getters do not survive a spread.
-    get triangles() { return rider.triangles + mount.triangles; }, get dressing() { return rider.dressing; }, get winding() { return rider.winding; }, get footfalls() { return mount.footfalls; }, get blows() { return rider.blows; }, get flight() { return mount.flight; }, get wingbeats() { return mount.wingbeats; }, wings: mount.wings,
+    get triangles() { return rider.triangles + mount.triangles; }, get dressing() { return rider.dressing; }, get winding() { return rider.winding; }, get footfalls() { return mount.footfalls; }, get blows() { return rider.blows; }, get strokes() { return 0; }, get flight() { return mount.flight; }, get wingbeats() { return mount.wingbeats; }, wings: mount.wings,
     setHighlight(on) { rider.setHighlight(on); mount.setHighlight(on); },
     setStealthTint(c) { rider.setStealthTint(c); mount.setStealthTint(c); },
     setDead(on, instant) { rider.setDead(on, instant); mount.setDead(on, instant); },

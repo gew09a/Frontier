@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BRIARVALE, PLAYER_RADIUS, PLAYER_SPEED, STEP_UP, VALE_BOUNDS, VALE_STRUCTURES, collisionForZone, copyMoveState, createMoveState, lakeAt, mulberry32, resolveCollisions, stepMovement, valeHeight,
+  BRIARVALE, ON_FOOT, PLAYER_RADIUS, PLAYER_SPEED, STEP_UP, VALE_BOUNDS, VALE_STRUCTURES, collisionForZone, copyMoveState, createMoveState, lakeAt, mulberry32, resolveCollisions, stepMovement, valeHeight,
   type Collider, type MoveState,
 } from '../src/index.ts';
 
@@ -56,7 +56,7 @@ describe('hopping all over Briarvale', () => {
         asked++; moved = Math.max(moved, Math.hypot(s.x - lastX, s.z - lastZ));
         if (asked === 900) { if (moved < 2 && !wayOut(s)) stuck.push(`${s.x.toFixed(1)}/${s.z.toFixed(1)}`); asked = 0; moved = 0; lastX = s.x; lastZ = s.z; }
       }
-      if (Math.abs(s.y - world.height(s.x, s.z)) > 4 && s.grounded) bad.push(`${(s.y - world.height(s.x, s.z)).toFixed(1)} m up at ${s.x.toFixed(1)}/${s.z.toFixed(1)}`);
+      if (Math.abs(s.y - world.height(s.x, s.z)) > 4 && s.grounded && s.mode === ON_FOOT) bad.push(`${(s.y - world.height(s.x, s.z)).toFixed(1)} m up at ${s.x.toFixed(1)}/${s.z.toFixed(1)}`);
     }
     expect([...new Set(bad)].slice(0, 12)).toEqual([]);
     expect(stuck).toEqual([]);

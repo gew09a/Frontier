@@ -18,6 +18,8 @@ import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms, thrift } from '
 /** Uniforms shared by every world material. The environment advances time and wind. */
 export const worldUniforms = {
   uTime: { value: 0 },
+  /** Under water (env/sunk.ts): how strong the light net is, where the surface lies, seconds, how fast colours go with depth. All zero while the lens is dry. */
+  uSunk: { value: new THREE.Vector4(0, 0, 0, 0) },
   uWind: { value: new THREE.Vector3(0.8, 0.35, 1) },
   /** 0 = plain distance fog. 1 = fog hugs the ground, so tall things stay readable across the map. */
   uFogLift: { value: 0 },
@@ -316,6 +318,20 @@ float hazeOf( vec3 way, float eyeY ) {
 }
 vec3 hazeColour( vec3 fog, vec3 way ) { return mix( fog, uHazeSun.rgb, uHazeSun.a * pow( max( dot( normalize( way ), uHazeDir ), 0.0 ), 6.0 ) ); }
 `;
+/** What water does to whatever is in it: red goes first with every metre over it, and the waves lay a moving net of light on what looks up. */
+export const SUNK_GLSL = /* glsl */`
+uniform vec4 uSunk;
+float sunkHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float sunkNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( sunkHash( i ), sunkHash( i + vec2( 1, 0 ) ), f.x ), mix( sunkHash( i + vec2( 0, 1 ) ), sunkHash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+vec3 underWater( vec3 c, vec3 p, float facing ) {
+  float d = uSunk.y - p.y;
+  if ( d < 0.0 ) return c;
+  vec2 q = p.xz + p.y * 0.35;
+  float net = 1.0 - 3.4 * abs( sunkNoise( q * 0.85 + vec2( uSunk.z * 0.30, uSunk.z * 0.07 ) ) - sunkNoise( q * 0.85 + vec2( 4.0 - uSunk.z * 0.11, 9.0 + uSunk.z * 0.26 ) ) );
+  net = smoothstep( 0.45, 0.95, net ) * uSunk.x * exp( - d * 0.13 ) * smoothstep( 0.05, 0.6, d ) * facing;
+  return c * exp( - d * uSunk.w * vec3( 1.0, 0.34, 0.26 ) ) * ( 1.0 + 0.95 * net ) + vec3( 0.020, 0.032, 0.026 ) * net;
+}
+`;
 /** Soft patches some hundred metres across. Only the light of the sun is kept off, never that of the sky. */
 const SHADE_GLSL = /* glsl */`
 uniform vec4 uShade;
@@ -333,6 +349,7 @@ if ( uShade.x > 0.0 ) reflectedLight.directDiffuse *= underClouds( ( cameraPosit
 const FOG_FRAG = `#ifdef USE_FOG
 if ( uHaze.x > 0.0 ) {
   vec3 hazeWay = - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
+  if ( uSunk.w > 0.0 ) gl_FragColor.rgb = underWater( gl_FragColor.rgb, hazeWay + cameraPosition, clamp( ( vec4( normal, 0.0 ) * viewMatrix ).y * 0.8 + 0.35, 0.0, 1.0 ) );
   gl_FragColor.rgb = mix( gl_FragColor.rgb, hazeColour( fogColor, hazeWay ), hazeOf( hazeWay, cameraPosition.y ) );
 } else {
 ${PLAIN_FOG}
@@ -353,18 +370,19 @@ function patchRamp(fragment: string, soft: boolean): string {
   return fragment.replace('#include <gradientmap_pars_fragment>', soft ? SOFT_LIGHT : PAINTED ? BROAD_RAMP : RAMP).replace('#include <lights_fragment_begin>', soft || PAINTED ? SOFT_LIGHTS : STEPPED_LIGHTS);
 }
 
-const SKIN_FOG = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 0.55;\n\tgl_FragColor.rgb = mix(');
+const SKIN_FOG = `if ( uSunk.w > 0.0 ) gl_FragColor.rgb = underWater( gl_FragColor.rgb, cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, clamp( ( vec4( normal, 0.0 ) * viewMatrix ).y * 0.8 + 0.35, 0.0, 1.0 ) );\n${THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 0.55;\n\tgl_FragColor.rgb = mix(')}`;
 
 function createCharacterMaterial(): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
   m.name = 'toon-character';
   m.onBeforeCompile = (s) => {
+    s.uniforms.uSunk = worldUniforms.uSunk;
     if (PAINTED) { s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uAround = aroundUniforms.uAround; }
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${SKIN_PARS}\nvoid main() {`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}`);
     s.fragmentShader = patchRamp(s.fragmentShader, false)
-      .replace('void main() {', `${SKIN_FRAG_PARS}${PAINTED ? 'uniform vec4 uAround;\n' : ''}\nvoid main() {`)
+      .replace('void main() {', `${SKIN_FRAG_PARS}\n${SUNK_GLSL}${PAINTED ? 'uniform vec4 uAround;\n' : ''}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${SKIN_FRAG_COLOR}`)
       .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
       .replace('#include <normal_fragment_maps>', PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.72 - 0.35 * uBodies.y ) );' : '#include <normal_fragment_maps>')
@@ -498,7 +516,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uWind = worldUniforms.uWind;
     s.uniforms.uFogLift = worldUniforms.uFogLift; s.uniforms.uDark = worldUniforms.uDark;
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
-    s.uniforms.uPall = worldUniforms.uPall;
+    s.uniforms.uPall = worldUniforms.uPall; s.uniforms.uSunk = worldUniforms.uSunk;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
     Object.assign(s.uniforms, surfaceUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
     const defines = `${thrift.on ? '#define THRIFTY\n' : ''}${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n' : ''}`;
@@ -510,7 +528,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)

@@ -165,7 +165,7 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
   };
 
   return {
-    bounds, height, water, climb,
+    bounds, height, water, climb, under: { height: land, water: (x, z) => o.water(x, z) },
     warm(x, z, r, budget) {
       const cx = cellOf(x), cz = cellOf(z);
       let took = 0, ordered = 0;

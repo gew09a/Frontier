@@ -115,27 +115,6 @@ export function* scatterSteps(): Generator<void, void, void> {
   scattered ??= [...open, ...valeVillages().flatMap((v) => v.town.trees)];
 }
 
-/**
- * Too deep to wade: circles inside the lake's outline. Low, so arrows and spells cross the water. Round the docks they are
- * small and close together and begin a hand's breadth from the boards: one walks out over deep water, but not off into it.
- */
-function deepWater(): Collider[] {
-  const out: Collider[] = [], away = (x: number, z: number): number => valeDecks().reduce((m, d) => Math.min(m, d.away(x, z)), 99);
-  const sink = (x: number, z: number, sizes: readonly number[], room: number): void => {
-    // A circle stays inside the deep part when its whole rim does.
-    for (const r of sizes) {
-      if (r + 0.3 > room || ![0, 1, 2, 3, 4, 5, 6, 7].every((k) => lakeAt(x + sin(k * 0.785) * r, z + cos(k * 0.785) * r) < DEEP)) continue;
-      out.push({ k: 'circle', x, z, r, h: 0.2, tag: 'deepwater' });
-      return;
-    }
-  };
-  for (let x = LAKE.x - LAKE.rx - 8; x <= LAKE.x + LAKE.rx + 8; x += 6) for (let z = LAKE.z - LAKE.rz - 8; z <= LAKE.z + LAKE.rz + 8; z += 6) {
-    const room = away(x, z); sink(x, z, [7, 5, 3.4], room);
-    if (room < 12) for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) { const px = x - 2.4 + i * 1.2, pz = z - 2.4 + k * 1.2; sink(px, pz, [1.6, 1, 0.6], away(px, pz)); }
-  }
-  return out;
-}
-
 let standing: Structure[] | null = null;
 /** Everything that was laid out and whatever has grown round the houses since (dress.ts), less the pieces of walls and fences that would have to climb a bank, because nobody builds them there; and less whatever is left of a row when it is a single piece, which fences nothing. */
 export const valeStanding = (): readonly Structure[] => {
@@ -151,7 +130,7 @@ export const valeStanding = (): readonly Structure[] => {
 
 let colliders: Collider[] | null = null;
 export const valeColliders = (): Collider[] => (colliders ??= [
-  ...valeScatter().map((p): Collider => ({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind })), ...structureColliders(valeStanding().filter((s) => !roomOf(s))), ...VALE_STRUCTURES.flatMap((s) => { const r = roomOf(s); return r ? roomColliders(s, r) : []; }), ...deepWater(),
+  ...valeScatter().map((p): Collider => ({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind })), ...structureColliders(valeStanding().filter((s) => !roomOf(s))), ...VALE_STRUCTURES.flatMap((s) => { const r = roomOf(s); return r ? roomColliders(s, r) : []; }),
 ]);
 
 /** Middle of an area, for whoever wants to put something there. */

@@ -92,7 +92,7 @@ export interface Impact {
   /** Chosen when it was fired (homing). */
   targets: readonly number[];
   /** Or: whoever stands in this circle when it lands. */
-  zone: { x: number; z: number; r: number; max: number; /** For friends of the attacker, not for enemies. */ allies?: boolean } | null;
+  zone: { x: number; z: number; /** Under water: how high. */ y?: number; r: number; max: number; /** For friends of the attacker, not for enemies. */ allies?: boolean } | null;
 }
 
 /** A ground warning. Drawn from `start`, judged per player shortly after `end`. */
@@ -103,6 +103,8 @@ export interface Telegraph {
   abil: string;
   shape: TelegraphShape;
   x: number; z: number; yaw: number;
+  /** Under water: how high. */
+  y?: number;
   start: number;
   end: number;
   /** The cast behind it finished, so an interrupt can no longer call it off. */
@@ -119,6 +121,8 @@ export interface Field {
   abil: string | null;
   payload: Payload;
   x: number; z: number;
+  /** Under water: how high. */
+  y?: number;
   nextAt: number;
   end: number;
 }
