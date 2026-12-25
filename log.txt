@@ -1,15 +1,75 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 26074ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25369ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25580ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25869ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26071ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  15:02:25
-   Duration  29.83s (tests 88%, transform 10%, import 2%)
+ ✓ packages/server/test/sieges.test.ts (14 tests) 655ms
+ ✓ packages/server/test/living.test.ts (13 tests) 1088ms
+   ✓ spawns follow the node (2)
+     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 339ms
+ ✓ packages/client/test/quick-batch.test.ts (8 tests) 248ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1716ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 945ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 181ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 276ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2285ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1155ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 946ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2208ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 925ms
+     ✓ draws the whole of it as one well-formed picture 1256ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 693ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1150ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 607ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 313ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 9ms
+ ✓ packages/client/test/town-houses.test.ts (2 tests) 5553ms
+   ✓ the houses of a town (2)
+     ✓ turn no wall without a window to anybody 3377ms
+     ✓ wear the colours of their country, walls and roof 2174ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 8ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 11ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1102ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1099ms
+
+ Test Files  16 passed (16)
+      Tests  141 passed (141)
+   Start at  15:02:24
+   Duration  37.45s (tests 49%, import 29%, transform 21%)
+
+     Import  1105 modules were evaluated 2184 times · 10.53s total, 29% of tracked time
+             ~5.20s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
