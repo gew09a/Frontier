@@ -1,43 +1,33 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 9 tests using 1 worker
 
- ✓ packages/server/test/wayside.test.ts (48 tests) 43578ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 864ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 466ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1330ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 1194ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3364ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 498ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1494ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1253ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1133ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 591ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1255ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1183ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1157ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1305ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 398ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1065ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1233ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2319ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4299ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3494ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 402ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 345ms
-     ✓ leave the road to whoever travels, and him alone: taken_along 329ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 373ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 346ms
-     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 420ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 345ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 366ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 403ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 398ms
-     ✓ stay away by themselves where nobody has watched them yet 1177ms
-     ✓ leave somebody alone who stands about 744ms
+(node:3123) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (6.3s)
+  ✓  2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (2.8s)
+  ✓  3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (2.8s)
+  ✓  4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (2.9s)
+  ✓  5 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (2.8s)
+  ✓  6 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (2.7s)
+  ✓  7 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (2.2s)
+  ✓  8 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (2.4s)
+  ✓  9 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (28.1s)
 
- Test Files  1 passed (1)
-      Tests  48 passed (48)
-   Start at  04:08:07
-   Duration  48.39s (tests 90%, transform 8%, import 2%)
-
+  9 passed (1.4m)
