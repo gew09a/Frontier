@@ -58,6 +58,14 @@ describe('finding a resolution', () => {
     // Riding into the next country without anybody saying so: the card has said before that it is bored.
     arrive(a, 5.5); expect([a.scale, a.finish, a.shadows, a.blades, a.rich]).toEqual([1, true, true, 1, true]);
   });
+  it('draws the land in its shortest ranges only where the card itself is slow', () => {
+    // The processor holds it up: the shadows go in the end, and nothing else.
+    const a = createAdaptive(); let shadows = true; for (let i = 0; i < 4000 && shadows; i++) { a.gpu(5); a.frame(1000 / 9); shadows = a.shadows; }
+    expect(a.shadows).toBe(false); expect(a.slow).toBe(false);
+    // The card is slow, or says nothing and everything is slow.
+    const b = createAdaptive(); for (let i = 0; i < 1500 && b.shadows; i++) b.frame(1000 / 5); expect(b.shadows).toBe(false); expect(b.slow).toBe(true);
+    expect(createAdaptive(true).slow).toBe(true); expect(createAdaptive().slow).toBe(false);
+  });
   it('takes the greatest detail back from a card that begins to labour, and does not go to and fro', () => {
     const a = createAdaptive(false, { rich: true }); expect(a.rich).toBe(true);
     smooth(a, 20, 10); expect(a.rich).toBe(true);

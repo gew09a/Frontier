@@ -186,7 +186,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   const shadowed = (): boolean => opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
   /** What the shaders on the card were built for, and whether new ones are being built. */
   let builtFor: boolean | null = null, building = false;
-  const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' || !fit.shadows ? 0 : quality === 'high' || fit.rich ? 3 : fit.finish ? 2 : 1);
+  const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' ? 0 : quality === 'high' ? 3 : fit.slow ? 0 : fit.rich ? 3 : fit.finish ? 2 : 1);
   const mood = (e: EnvironmentView) => {
     const shadows = shadowed();
     backend.setShadows(shadows);

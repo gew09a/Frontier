@@ -45,7 +45,7 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 /** From how far one sees into a house through its door. */
 const ROOM_M = 30;
 /** How much sooner everything turns into its silhouette where the computer is slow; and how far small things are seen there. */
-const PLAIN_LOD = 0.44, PLAIN_HIDE = 0.7;
+const PLAIN_LOD = 0.62, PLAIN_HIDE = 0.85;
 /** And how much further out where the card has room to spare; so many seconds from the one to the other. */
 const RICH_LOD = 1.4, RICH_HIDE = 1.7, SLIDES_S = 3;
 /** From one end of the vale one sees to the other. */
@@ -159,7 +159,8 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       if (plain !== (level === 0)) { foliage.sparse(level === 0); lastX = Infinity; }
       foliage.beyond(level > 2 ? 1 : level > 1 ? 0.6 : 0);
       if (level > 0) lights.reach(level > 1 ? WIDE_M : 30, level > 1 ? WIDE_SIZE : undefined);
-      plain = level === 0; DIM.value.set(plain ? 0.62 : 0, level > 1 ? 48 : 28); mood.exposure = plain ? 0.88 : 1; },
+      // Shadows may be switched off where everything else is there.
+      const bare = level === 0 || !lights.sun.castShadow; plain = level === 0; DIM.value.set(bare ? 0.62 : 0, level > 1 ? 48 : 28); mood.exposure = bare ? 0.88 : 1; },
     // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
     ceiling: (x, z) => (home === null ? (below ? (galleryDistance(x, z) < -0.2 ? below + 4.5 : -Infinity) : Infinity) : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
     update(dt, timeSec, focus, camera) {
