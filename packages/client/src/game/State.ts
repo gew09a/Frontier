@@ -1,3 +1,4 @@
+import { sheetOf, trueX } from '@frontier/shared';
 import {
   AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
   ON_FOOT, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type FindState, type ZoneDef, type ZoneId,
@@ -307,15 +308,15 @@ export class GameState implements ClientState {
     const enemy = full.k === 'enemy' ? ENEMIES[full.d as EnemyId] : undefined;
     const e: GameEntity = {
       id: full.id, kind: full.k, def: full.d, name: full.n, level: full.lvl,
-      x: full.x, y: 0, z: full.z, yaw: full.yaw, speed: 0, vx: 0, vz: 0, grounded: full.h <= 0.01, mode: ON_FOOT, mount: null,
+      x: trueX(full.x), y: 0, z: full.z, sheet: sheetOf(full.x), yaw: full.yaw, speed: 0, vx: 0, vz: 0, grounded: full.h <= 0.01, mode: ON_FOOT, mount: null,
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null, seatedOn: null,
       track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
     };
-    e.y = full.alt ?? (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;
-    e.track.push(time, prevTime, full.x, full.z, full.h, full.yaw, full.alt ?? NaN);
+    e.y = full.alt ?? (this.zoneDef?.height(full.x, e.z) ?? 0) + full.h;
+    e.track.push(time, prevTime, e.x, full.z, full.h, full.yaw, full.alt ?? NaN);
     this.entities.set(full.id, e);
     if (isSelf) this.me = e;
     return e;
@@ -343,7 +344,8 @@ export class GameState implements ClientState {
     const n = e.net;
     const moved = d.x !== undefined || d.z !== undefined || d.h !== undefined || d.yaw !== undefined || d.alt !== undefined;
     Object.assign(n, d);
-    if (moved && !e.isSelf) e.track.push(time, prevTime, n.x, n.z, n.h, n.yaw, n.alt ?? NaN);
+    if (d.x !== undefined) e.sheet = sheetOf(n.x);
+    if (moved && !e.isSelf) e.track.push(time, prevTime, trueX(n.x), n.z, n.h, n.yaw, n.alt ?? NaN);
     if (d.n !== undefined) e.name = d.n;
     if (d.lvl !== undefined) e.level = d.lvl;
     if (d.mhp !== undefined) e.maxHp = d.mhp;

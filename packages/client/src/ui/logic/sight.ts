@@ -1,4 +1,4 @@
-import { ZONES, isDungeon, lineOfSightBlocked, type WireDungeon } from '@frontier/shared';
+import { onSheet, ZONES, isDungeon, lineOfSightBlocked, type WireDungeon } from '@frontier/shared';
 import type { ClientEntity, ClientState } from '../../contracts.ts';
 import { valeCollision } from '../../game/valeCollision.ts';
 import { createDungeonCollision, type DungeonCollision } from '../../game/party/dungeonCollision.ts';
@@ -41,7 +41,7 @@ export function createPlateSight(state: ClientState, indoors: (e: ClientEntity) 
     if (!me || e.state === 'combat' || e.id === state.targetId || e.id === state.hoverId || Math.hypot(e.x - me.x, e.z - me.z) < HEARS_M) return true;
     const now = performance.now(), was = known.get(e.id);
     if (was && now - was.at < ASK_EVERY_MS) return was.missed < 2;
-    const hidden = lineOfSightBlocked(valeCollision(), me.x, me.z, e.x, e.z), missed = hidden ? Math.min(2, (was?.missed ?? 1) + 1) : 0;
+    const hidden = lineOfSightBlocked(valeCollision(), onSheet(me.x, me.sheet), me.z, onSheet(e.x, e.sheet), e.z), missed = hidden ? Math.min(2, (was?.missed ?? 1) + 1) : 0;
     if (known.size > 300) known.clear();
     known.set(e.id, { at: now - (e.id % 7) * 12, missed });
     return missed < 2;

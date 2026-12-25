@@ -1,4 +1,4 @@
-import {
+import { trueX,
   WORLD_ABILITIES, collisionForZone, isDungeon,
   type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
@@ -198,9 +198,13 @@ export function createSession(d: SessionDeps): Session {
       if (m.self.bar) bus.emit({ e: 'local:bar' });
     }
     prediction.reconcile(m.move);
-    confirmed.x = m.move.x; confirmed.z = m.move.z;
+    confirmed.x = trueX(m.move.x); confirmed.z = m.move.z;
     if (m.ev) {
       for (const ev of m.ev) {
+        // Things happen where they truly are, for whoever draws and plays them.
+        if ('x' in ev) ev.x = trueX(ev.x);
+        if ('x2' in ev) ev.x2 = trueX(ev.x2);
+        if (ev.e === 'dash' && ev.leap) ev.leap.x = trueX(ev.leap.x);
         if (ev.e === 'fire' && ev.src === state.selfId && ev.abil) caster.onFired(ev.abil);
         else if (ev.e === 'castStart' && ev.src === state.selfId) { if (ev.abil in WORLD_ABILITIES) channel.onCastStart(ev.abil, ev.start, ev.end); else caster.onCastStart(ev.abil); }
         else if (ev.e === 'castStop' && ev.src === state.selfId) { if (ev.abil in WORLD_ABILITIES) channel.onCastStop(ev.abil); else caster.onCastStop(ev.abil, ev.reason); }

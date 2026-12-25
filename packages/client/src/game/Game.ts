@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BAR_ROW, BAR_SLOTS, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { onSheet, BAR_ROW, BAR_SLOTS, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
@@ -66,7 +66,8 @@ export function createGame(o: GameOptions) {
   clearLens(outlineMaterial());
 
   let zone: ZoneDef = SANDBOX;
-  const groundHeight = (x: number, z: number) => zone.height(x, z);
+  /** For whatever lies on the ground near me: that of the cave, if I am in one. */
+  const groundHeight = (x: number, z: number) => zone.height(onSheet(x, state.me?.sheet), z);
 
   const core = createCore({
     url: defaultSocketUrl(import.meta.env.MODE !== 'production' && o.params.lag ? '/ws-lag' : '/ws'),

@@ -58,8 +58,6 @@ const WIDE_FROM = 4.6, WIDE_FULL = 1.6, WIDER = 13;
 const FADE_FROM = 0.95, FADE_FULL = 0.55;
 /** With the lens beside the line of sight: how far one stands beside the middle of the picture, as a share of it. */
 const OFF_MIDDLE = 0.5;
-/** What the roof takes from the angle one asked for the head gives back in part, up to so many radians. */
-const NOD = 0.55, NOD_MOST = 0.38;
 /** One's own chest stays within so many radians of the middle, sideways and up and down, whatever the lens is up to; it is so far under the pivot. */
 const KEEP_SIDE = 0.45, KEEP_UP = 0.36, CHEST_M = 0.4;
 /** Except right behind one's neck, from ... to ... metres: there one's body goes, and what counts is what lies ahead, not one's own boots. */
@@ -216,11 +214,12 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     const beside = Math.sin(lens.a) * lens.h, back = Math.cos(lens.a) * lens.h;
     boom = lens.h * Math.hypot(1, lens.s);
     eye.set(shoulder + beside - cy * offX + sy * offZ, lens.s * lens.h, back - sy * offX - cy * offZ);
-    const nod = Math.max(-NOD_MOST, Math.min(NOD_MOST, (pitch - Math.atan(lens.s)) * NOD));
     // Which way it looks, as angles: the one who is followed never leaves the picture.
     const deep = Math.max(0.3, eye.z + 1.1), body = Math.atan2(-eye.x, Math.max(0.15, back)), chest = Math.atan2(-CHEST_M - eye.y, Math.max(0.3, Math.hypot(eye.x, back)));
     const turn = Math.max(body - KEEP_SIDE, Math.min(body + KEEP_SIDE, Math.atan2(-beside * (1 - OFF_MIDDLE), deep)));
-    const lift = Math.max(chest - KEEP_UP, Math.min(chest + KEEP_UP + KEEP_WIDER * (wider / WIDER) + AHEAD * Math.max(0, Math.min(1, (AHEAD_FROM - boom) / (AHEAD_FROM - AHEAD_FULL))), Math.atan2(0.25 + 0.4 * (1 - near) + giant * GIANT_UP - eye.y, deep) - nod));
+    // Up and down it looks as it would outside, where the lens had all the room it asks for: it may come and go, the picture does not nod.
+    const wish = Math.atan2(0.25 + 0.4 * (1 - near) + giant * GIANT_UP - Math.sin(pitch) * reach, Math.cos(pitch) * reach + 1.1);
+    const lift = Math.max(chest - KEEP_UP, Math.min(chest + KEEP_UP + KEEP_WIDER * (wider / WIDER) + AHEAD * Math.max(0, Math.min(1, (AHEAD_FROM - boom) / (AHEAD_FROM - AHEAD_FULL))), wish));
     aim.set(eye.x + Math.tan(Math.max(-1.3, Math.min(1.3, turn))) * deep, eye.y + (Math.tan(lift) * deep) / Math.cos(Math.max(-1.3, Math.min(1.3, turn))), back - deep);
   };
   /** From over-the-shoulder to the world. */

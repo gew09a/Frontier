@@ -2,6 +2,7 @@ export * from './constants.ts';
 export * from './rng.ts';
 export * from './world.ts';
 export * from './caves/index.ts';
+export * from './caves/list.ts';
 export * from './movement.ts';
 export * from './flight.ts';
 export * from './diving.ts';

@@ -1,3 +1,4 @@
+import { trueX } from '@frontier/shared';
 import type { ClassId, PartyServerMsg, WireParty, WireVitals, ZoneId } from '@frontier/shared';
 
 /** What this client knows about its party: who, and how they are doing right now. */
@@ -22,7 +23,7 @@ export interface PartyMemberView {
 export interface PartyView { readonly members: readonly PartyMemberView[]; readonly leading: boolean }
 export interface InviteView { readonly from: string; readonly until: number }
 
-const apply = (m: PartyMemberView, v: WireVitals): void => { [, m.hp, m.maxHp, m.res, m.maxRes, m.x, m.z] = v; m.dead = v[7] === 1; };
+const apply = (m: PartyMemberView, v: WireVitals): void => { [, m.hp, m.maxHp, m.res, m.maxRes, m.x, m.z] = v; m.x = trueX(m.x); m.dead = v[7] === 1; };
 
 export function partyView(wire: WireParty | null, old: PartyView | null, last: readonly WireVitals[]): PartyView | null {
   if (!wire) return null;

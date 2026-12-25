@@ -1,4 +1,4 @@
-import { DIVING, FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING, SWIM_DEPTH, isSteed, type ZoneDef } from '@frontier/shared';
+import { onSheet, DIVING, FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING, SWIM_DEPTH, isSteed, type ZoneDef } from '@frontier/shared';
 import type { InterpolatedPose } from '../net/Interpolation.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import type { GameEntity, GameState } from './State.ts';
@@ -8,7 +8,7 @@ const pose: InterpolatedPose = { x: 0, z: 0, h: 0, alt: NaN, yaw: 0, vx: 0, vz: 
 
 function placeSelf(e: GameEntity, local: LocalPlayer): void {
   const p = local.pose;
-  e.x = p.x; e.y = p.y; e.z = p.z;
+  e.x = p.x; e.y = p.y; e.z = p.z; e.sheet = p.sheet;
   e.yaw = local.visualYaw;
   e.vx = p.vx; e.vz = p.vz; e.vy = p.vy;
   e.speed = p.speed;
@@ -24,7 +24,7 @@ function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: 
   e.track.sample(renderTime, latestSnap, pose);
   e.x = pose.x; e.z = pose.z; e.yaw = pose.yaw;
   // What flies or swims is not carried by the ground, and must not be drawn bobbing over every hollow in it.
-  const free = pose.alt === pose.alt, water = free && zone.under ? zone.under.water(pose.x, pose.z) : null, down = water !== null && pose.alt < water.level - SWIM_DEPTH - UNDER_M, below = (down ? zone.under! : zone).height(pose.x, pose.z);
+  const free = pose.alt === pose.alt, water = free && zone.under ? zone.under.water(pose.x, pose.z) : null, down = water !== null && pose.alt < water.level - SWIM_DEPTH - UNDER_M, below = down ? zone.under!.height(pose.x, pose.z) : zone.height(onSheet(pose.x, e.sheet), pose.z);
   e.y = free ? Math.max(pose.alt, below) : below + pose.h;
   e.mount = typeof e.meta.mount === 'string' ? e.meta.mount : null;
   e.mode = !free ? ON_FOOT : e.mount && !isSteed(e.mount) ? FLYING : down ? DIVING : SWIMMING;

@@ -20,6 +20,8 @@ export interface ClientEntity {
   level: number;
   /** Rendered transform: interpolated for remotes, predicted + smoothed for self. y is world height. */
   x: number; y: number; z: number; yaw: number;
+  /** 0 on the land, 1 and more in a cave below it. x is where he truly is, either way (shared/caves/under.ts); on the wire and for the collision world it is `onSheet`. */
+  sheet?: number;
   /** Rendered horizontal speed (m/s) and velocity direction, for locomotion. */
   speed: number; vx: number; vz: number;
   grounded: boolean;

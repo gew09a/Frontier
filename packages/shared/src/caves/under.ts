@@ -15,6 +15,8 @@ export const sheetOf = (x: number): number => Math.round(x / UNDER_M);
 export const isUnder = (x: number): boolean => x > UNDER_M / 2;
 /** Where it is on the map, whichever sheet it is on. */
 export const trueX = (x: number): number => (x > UNDER_M / 2 ? x - Math.round(x / UNDER_M) * UNDER_M : x);
+/** The same place for the wire and the collision world: its number on that sheet. */
+export const onSheet = (x: number, sheet = 0): number => (sheet === 0 ? x : x + sheet * UNDER_M);
 /** From `x` to `to`, as far as it truly is, whatever sheets they are on. */
 export const trueDx = (x: number, to: number): number => { const d = to - x; return d > UNDER_M / 2 || d < -UNDER_M / 2 ? d - Math.round(d / UNDER_M) * UNDER_M : d; };
 
