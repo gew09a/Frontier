@@ -1,103 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/realm.test.ts (47 tests | 1 failed | 45 skipped) 11910ms
-   ↓ briarvale, played by a warrior (1)
-     ↓ can be told from the first quest to the last, out to the people of the next country
-   ↓ briarvale, played by a mage (1)
-     ↓ can be told from the first quest to the last, out to the people of the next country
-   ↓ briarvale, played by a ranger (1)
-     ↓ can be told from the first quest to the last, out to the people of the next country
-   ↓ hollowdown, played by a warrior (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ sallowfen, played by a mage (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ elderwood, played by a ranger (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ❯ skerrow, played by a warrior (2)
-     × can be told from the first quest to the last, and all its boards worked off 10689ms
-     ✓ has something for the other two classes as well 1070ms
-   ↓ dawnreach, played by a mage (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ highmarch, played by a ranger (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ amberveldt, played by a warrior (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ jadewater, played by a mage (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ sunscar, played by a ranger (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ frostmere, played by a warrior (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ gloamwood, played by a mage (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ palewaste, played by a ranger (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ cinderlands, played by a warrior (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ stormcrown, played by a mage (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ wyrmspine, played by a ranger (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ riven, played by a warrior (2)
-     ↓ can be told from the first quest to the last, and all its boards worked off
-     ↓ has something for the other two classes as well
-   ↓ work from a board (2)
-     ↓ is posted again after a while, not at once, and never counts as done for good
-     ↓ a board neither turns round nor is a place where quests of the log get lost
-   ↓ stages (1)
-     ↓ what comes later does not count before its turn, and the arrow knows
-   ↓ a thing to use on somebody (1)
-     ↓ is only for whom it is meant, only when they are ready for it, and once
-   ↓ a place to hold and somebody to walk with (2)
-     ↓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again
-     ↓ whoever is walked with waits for company, and is at home again when it fails
-   ↓ the log (3)
-     ↓ has room for so many and no more
-     ↓ gives nobody the quest of another class
-     ↓ keeps everything in the database and finds it there again, old rows as well
-   ↓ on the land (3)
-     ↓ a place is found once, with a little experience for it
-     ↓ a stable takes one to every stone one has touched, its own included
-     ↓ tells whoever counts how busy a place is about every quest and every piece of work
+ ✓ packages/server/test/realm.test.ts (47 tests) 207151ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 8298ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2642ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2425ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15361ms
+     ✓ has something for the other two classes as well 1494ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9593ms
+     ✓ has something for the other two classes as well 1507ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10040ms
+     ✓ has something for the other two classes as well 1228ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8257ms
+     ✓ has something for the other two classes as well 1350ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11587ms
+     ✓ has something for the other two classes as well 2442ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9388ms
+     ✓ has something for the other two classes as well 1843ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11486ms
+     ✓ has something for the other two classes as well 2395ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16442ms
+     ✓ has something for the other two classes as well 1430ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7584ms
+     ✓ has something for the other two classes as well 1303ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10556ms
+     ✓ has something for the other two classes as well 1283ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8065ms
+     ✓ has something for the other two classes as well 1221ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6850ms
+     ✓ has something for the other two classes as well 1330ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10180ms
+     ✓ has something for the other two classes as well 1191ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7983ms
+     ✓ has something for the other two classes as well 1189ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6322ms
+     ✓ has something for the other two classes as well 997ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8935ms
+     ✓ has something for the other two classes as well 1446ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3195ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 828ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 908ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 724ms
+   ✓ a place to hold and somebody to walk with (2)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1095ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1016ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 715ms
+     ✓ gives nobody the quest of another class 662ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 639ms
+     ✓ a stable takes one to every stone one has touched, its own included 837ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 696ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  03:53:30
+   Duration  211.74s (tests 98%, transform 2%)
 
- FAIL  packages/server/test/realm.test.ts > skerrow, played by a warrior > can be told from the first quest to the last, and all its boards worked off
-AssertionError: expected [ Array(1) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "tale:skerrow:did_not_fit: goal 1: all 8 of skerrow:pennant_bosun are dead, and it is still not enough",
-+ ]
-
- ❯ packages/server/test/realm.test.ts:64:19
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 1 passed | 45 skipped (47)
-   Start at  03:56:46
-   Duration  15.78s (tests 76%, transform 20%, import 4%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/realm.test.ts,title=packages/server/test/realm.test.ts > skerrow%2C played by a warrior > can be told from the first quest to the last%2C and all its boards worked off,line=64,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:skerrow:did_not_fit: goal 1: all 8 of skerrow:pennant_bosun are dead, and it is still not enough",%0A+ ]%0A%0A ❯ packages/server/test/realm.test.ts:64:19%0A%0A
