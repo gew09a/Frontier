@@ -1,16 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 13994ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 6048ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1472ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 551ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 5613ms
+ ✓ packages/client/test/pastime-clips.test.ts (5 tests) 70ms
 
  Test Files  1 passed (1)
-      Tests  11 passed (11)
-   Start at  03:43:35
-   Duration  22.86s (tests 61%, import 20%, transform 19%)
+      Tests  5 passed (5)
+   Start at  03:43:53
+   Duration  4.27s (transform 79%, import 19%, tests 2%)
 
