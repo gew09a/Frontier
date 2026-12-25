@@ -1,15 +1,3 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/aldermark.test.ts (12 tests) 77305ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 70781ms
-     ✓ remembers who was killed, also while nobody is there 633ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4930ms
-
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  16:39:11
-   Duration  82.74s (tests 94%, transform 5%, import 1%)
-
+warrior: level 16 after 30 min, 0 deaths, 47 kills, 6 quests, 22775 coins; xp discovery 2315, quest 15130, kill 9511
+warrior: level 17 after 30 min, 0 deaths, 43 kills, 7 quests, 22022 coins; xp discovery 3480, quest 18640, kill 8790
+warrior: level 16 after 30 min, 0 deaths, 49 kills, 6 quests, 23620 coins; xp discovery 2315, quest 15130, kill 10061
