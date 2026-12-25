@@ -1,77 +1,63 @@
+  29.4 in
+  84.6 boards1 ["A Man With a Board on Each Foot",2.5]
+ 102.2 picture boards1 -2797,2.2,3318 people 1 foes 9
+ 102.2 boards2 ["A Man With a Board on Each Foot",2.5]
+ 117.7 picture boards2 -2797,2.2,3318 people 0 foes 9
+ 117.7 boards3 undefined
+ 133.4 picture boards3 -2797,2.2,3318 people 0 foes 8
+ 133.4 boards4 undefined
+ 149.1 picture boards4 -2797,2.2,3318 people 0 foes 9
+ 149.1 boards5 undefined
+ 164.5 picture boards5 -2797,2.2,3318 people 0 foes 9
+ 177.4 toes1 ["Somebody in a Clean Apron",3.3]
+ 189.7 picture toes1 -3325,0.6,3538 people 1 foes 4
+ 189.7 toes2 ["Somebody in a Clean Apron",2.6]
+ 202.1 picture toes2 -3325,0.6,3538 people 1 foes 5
+ 202.1 toes3 ["Somebody in a Clean Apron",7.6]
+ 214.7 picture toes3 -3325,0.6,3538 people 0 foes 4
+ 214.7 toes4 undefined
+ 227.3 picture toes4 -3325,0.6,3538 people 0 foes 4
+ 227.3 toes5 undefined
+ 237.1 picture toes5 -3325,0.6,3538 people 0 foes 4
+ 250.0 ears1 ["A Woman With a Drawing",3.1]
+ 261.8 picture ears1 -2775,1.4,3807 people 1 foes 4
+ 261.8 ears2 ["A Woman With a Drawing",2.4]
+ 277.7 picture ears2 -2775,1.4,3807 people 0 foes 4
+ 277.7 ears3 undefined
+ 293.4 picture ears3 -2775,1.4,3807 people 0 foes 5
+ 293.4 ears4 undefined
+ 308.8 picture ears4 -2775,1.4,3807 people 0 foes 4
+ 308.8 ears5 undefined
+ 324.3 picture ears5 -2775,1.4,3807 people 0 foes 4
+ 333.6 | [server] Una left
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlements.test.ts (21 tests) 12195ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1587ms
-     ✓ only counts what happens in its own country 303ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 321ms
-     ✓ is one where nobody hostile walks about between the houses 404ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 319ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 321ms
-     ✓ plants a camp there, in one go with the coins it took 589ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 426ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 574ms
-     ✓ lets somebody run one place only 856ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 470ms
-     ✓ is where one wakes up, once one has moved in 305ms
-     ✓ sends coaches between places that have stables 1695ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 684ms
-     ✓ leave something to mend when nobody holds them 368ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 610ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 12069ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 8675ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 524ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1772ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2179ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1007ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 576ms
-   ✓ says the same to a server and to a browser that has every number off the wire 476ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 114ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 54ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3141ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3125ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 26ms
- ✓ packages/server/test/homes.test.ts (6 tests) 13570ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 8049ms
-     ✓ whoever has to appear where a house stands appears in the street before it 4443ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 390ms
- ✓ packages/client/test/places.test.ts (5 tests) 1115ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1071ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 45 ns, height 111 ns, water 242 ns, one movement step 6.3 us, planting a cell 1.6 ms (worst 219.0), wild cell 0.24 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 10451ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1480ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 7798ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 10665ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9904ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/client/test/crests.test.ts (1 test) 534ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 532ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 5603ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 977ms
-
- Test Files  16 passed (16)
-      Tests  158 passed (158)
-   Start at  16:05:29
-   Duration  85.91s (tests 86%, import 8%, transform 6%)
-
+boards1.jpg
+boards1.png
+boards2.jpg
+boards2.png
+boards3.jpg
+boards3.png
+boards4.jpg
+boards4.png
+boards5.jpg
+boards5.png
+ears1.jpg
+ears1.png
+ears2.jpg
+ears2.png
+ears3.jpg
+ears3.png
+ears4.jpg
+ears4.png
+ears5.jpg
+ears5.png
+toes1.jpg
+toes1.png
+toes2.jpg
+toes2.png
+toes3.jpg
+toes3.png
+toes4.jpg
+toes4.png
+toes5.jpg
+toes5.png
