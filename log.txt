@@ -1,16 +1,126 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (5 tests) 53979ms
-   ✓ settlements on the real land (5)
-     ✓ there are some forty places the land suggests, and every one has room for a town 8183ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 39088ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 4060ms
-     ✓ is worked out in pieces that no tick feels 958ms
-     ✓ is the same every time, on both sides 1072ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 2276ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 703ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 354ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 410ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  19:26:20
-   Duration  57.09s (tests 95%, transform 4%, import 1%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 6144ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1676ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2363ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1006ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 33959ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10419ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 7851ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 13895ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1069ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 19ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 5815ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 917ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 464ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 524ms
+     ✓ is shared by everybody who looks the same, and thrown away in the end 311ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 93ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 79ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3173ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3157ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 60831ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 12264ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 790ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1619ms
+     ✓ is complete, reachable, readable and fair 1863ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 605ms
+     ✓ is complete, reachable, readable and fair 1536ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1298ms
+     ✓ is complete, reachable, readable and fair 1374ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 765ms
+     ✓ is complete, reachable, readable and fair 1267ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2178ms
+     ✓ is complete, reachable, readable and fair 2022ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1983ms
+     ✓ is complete, reachable, readable and fair 1612ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2360ms
+     ✓ is complete, reachable, readable and fair 1852ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1913ms
+     ✓ is complete, reachable, readable and fair 1809ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1275ms
+     ✓ is complete, reachable, readable and fair 1389ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1896ms
+     ✓ is complete, reachable, readable and fair 1656ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 766ms
+     ✓ is complete, reachable, readable and fair 1276ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 871ms
+     ✓ is complete, reachable, readable and fair 1175ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1614ms
+     ✓ is complete, reachable, readable and fair 1706ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1420ms
+     ✓ is complete, reachable, readable and fair 1320ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 773ms
+     ✓ is complete, reachable, readable and fair 1162ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1271ms
+     ✓ is complete, reachable, readable and fair 1442ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 936ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 858ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 593ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1879ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 476ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1351ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 57ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 5ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 92ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 21ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 4726ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1880ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1403ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1440ms
+
+ Test Files  17 passed (17)
+      Tests  477 passed (477)
+   Start at  19:25:05
+   Duration  137.59s (tests 89%, import 6%, transform 5%)
 
