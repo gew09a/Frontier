@@ -1,37 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realmPieces.test.ts (24 tests) 47250ms
-   ✓ the fourth milestone (2)
-     ✓ is stopped, pushed to Ilse, defended once more, and pays 1386ms
-     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 584ms
-   ✓ four dogs short (2)
-     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 560ms
-     ✓ graze where they are when nobody drives them 360ms
-   ✓ the prisoner of Wethercross (2)
-     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 712ms
-     ✓ is let go when nobody runs 822ms
-   ✓ the man with one boot (2)
-     ✓ gets to Wethercross when somebody gets between them and him 481ms
-     ✓ is taken back when nobody does, and nobody is hit for standing aside 593ms
-   ✓ since tuesday (3)
-     ✓ is over when he has run into the post often enough, past somebody who steps aside 301ms
-     ✓ does not get better for standing still, and nobody is hurt by it 453ms
-   ✓ those one meets on the ways of Hollowdown (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 2867ms
-     ✓ get to one wherever on the road one is 3194ms
-     ✓ leave alone whoever is not meant 2258ms
-   ✓ those one meets on the ways of the Elderwood (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 4800ms
-     ✓ get to one wherever on the road one is 4867ms
-     ✓ leave alone whoever is not meant 3270ms
-   ✓ over a real connection (5)
-     ✓ fourth is seen by whoever is there, and throws nobody out 8438ms
-     ✓ hue is seen by whoever is there, and throws nobody out 8286ms
-     ✓ drove is seen by whoever is there, and throws nobody out 2192ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 3934ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 443ms
+     ✓ the first enemy forgives everything, an elite does not 944ms
 
  Test Files  1 passed (1)
-      Tests  24 passed (24)
-   Start at  14:50:13
-   Duration  50.76s (tests 93%, transform 5%, import 1%)
+      Tests  20 passed (20)
+   Start at  14:51:04
+   Duration  7.17s (tests 56%, transform 37%, import 7%)
 
