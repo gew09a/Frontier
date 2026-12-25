@@ -4,7 +4,7 @@ import { biomeAt, contHeight, contRoadDistance, contSlope, regionAt, theLand, wa
 import { FIND_LIST, besideFind } from '../finds/defs.ts';
 import { piecesAt } from '../finds/pieces.ts';
 import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
-import { reachOf } from '../sense/clear.ts';
+import { COVER } from '../sense/cover.ts';
 import { isLevel, leanOf } from '../sense/lean.ts';
 import { isHouse } from '../sense/roads.ts';
 import { covers, plateOf, tidy } from '../sense/tidy.ts';
@@ -83,11 +83,11 @@ function steepUnder(s: Structure): number {
   return hi - lo;
 }
 /** Long and stiff, and lying on the ground with all four corners: how far one of them hangs in the air when it leans as the ground does (sense/lean.ts). */
-const BOARDS = /^(duckboard|open_shelf|stone_sled|reed_stand)$/, HANG_M = 0.13;
+const BOARDS = /^(duckboard|open_shelf|stone_sled|reed_stand)$/, HANG_M = 0.12, /** Boards lie on sleepers, a hand high, which are part of them. */ SLEEPERS_M = 0.1;
 function hangsBy(s: Structure): number {
-  const l = leanOf(s, contHeight), [a, b, d, e] = reachOf(s.kind), k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s, c = cos(s.yaw), n = sin(s.yaw); let most = 0;
+  const l = leanOf(s, contHeight), [a, b, d, e] = COVER[s.kind] ?? [-0.5, 0.5, -0.5, 0.5], k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s, c = cos(s.yaw), n = sin(s.yaw); let most = 0;
   for (const u of [a, 0, b]) for (const v of [d, 0, e]) { const x = u * s.s, z = v * k; most = Math.max(most, l.y + x * l.right + z * l.front - contHeight(s.x + x * c + z * n, s.z - x * n + z * c)); }
-  return most;
+  return most + (s.kind === 'duckboard' ? SLEEPERS_M : 0);
 }
 /** How far the ground lies off the straight line between the two ends of a piece of wall: over that it would hang, or be buried. */
 function bumpUnder(s: Structure): number {
