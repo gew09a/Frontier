@@ -1,40 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realmPieces.test.ts (24 tests) 68403ms
-   ✓ the fourth milestone (2)
-     ✓ is stopped, pushed to Ilse, defended once more, and pays 2315ms
-     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 1001ms
-   ✓ four dogs short (2)
-     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 947ms
-     ✓ graze where they are when nobody drives them 642ms
-   ✓ the prisoner of Wethercross (2)
-     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 1088ms
-     ✓ is let go when nobody runs 1296ms
-   ✓ the man with one boot (2)
-     ✓ gets to Wethercross when somebody gets between them and him 849ms
-     ✓ is taken back when nobody does, and nobody is hit for standing aside 947ms
-   ✓ since tuesday (3)
-     ✓ is over when he has run into the post often enough, past somebody who steps aside 503ms
-     ✓ can be won from wherever he starts: he goes round a hurdle he has run into 367ms
-     ✓ does not get better for standing still, and nobody is hurt by it 759ms
-   ✓ those one meets on the ways of Hollowdown (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 4809ms
-     ✓ get to one wherever on the road one is 5768ms
-     ✓ leave alone whoever is not meant 3602ms
-   ✓ those one meets on the ways of the Elderwood (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 7539ms
-     ✓ get to one wherever on the road one is 8557ms
-     ✓ leave alone whoever is not meant 5326ms
-   ✓ over a real connection (5)
-     ✓ fourth is seen by whoever is there, and throws nobody out 10574ms
-     ✓ goose is seen by whoever is there, and throws nobody out 429ms
-     ✓ hue is seen by whoever is there, and throws nobody out 8320ms
-     ✓ drove is seen by whoever is there, and throws nobody out 2324ms
-     ✓ post is seen by whoever is there, and throws nobody out 430ms
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 44242ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 37883ms
+     ✓ remembers who was killed, also while nobody is there 555ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4899ms
 
  Test Files  1 passed (1)
-      Tests  24 passed (24)
-   Start at  14:03:10
-   Duration  74.02s (tests 93%, transform 6%, import 2%)
+      Tests  12 passed (12)
+   Start at  14:03:47
+   Duration  48.89s (tests 91%, transform 8%, import 2%)
 
