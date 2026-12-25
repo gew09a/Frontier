@@ -1,0 +1,39 @@
+  25.6 in
+  40.7 one_too_many 0 Goose graze v0.0, Goose graze v0.0, Goose graze v0.0, Goosewife talk v0.0, Goose graze v0.0
+  40.7        Goosewife: One. Two. Three. Four.
+  40.7        Goosewife: One, two, three, four.
+  40.7        Goosewife: I left the house with three.
+  50.7 one_too_many 1 Goose graze v0.0, Goose graze v0.0, Goose graze v0.0, Goose graze v0.0, Goosewife watch v0.0
+  50.7        Goosewife: Which of you isn't mine?
+  50.7        Goosewife: Nobody? All right. We'll all go home, and we'll see who can lay.
+  60.1 one_too_many 2 Goose graze v0.0, Goose graze v0.0, Goose graze v0.0, Goose graze v0.0, Goosewife talk v0.0
+  60.1        Goosewife: It had better be good at it.
+  70.1 one_too_many 3 Goose idle v1.5, Goose idle v1.6, Goose idle v1.6, Goose idle v1.6, Goosewife idle v1.6
+  80.1 one_too_many 4 Goosewife idle v2.1, Goose idle v2.1, Goose idle v2.1, Goose idle v2.0, Goose idle v1.9
+  89.5 one_too_many 5 Goosewife idle v2.1, Goose idle v2.0, Goose idle v2.0, Goose idle v2.1, Goose idle v2.1
+  99.0 one_too_many 6 Goose idle v1.0, Goosewife idle v1.1, Goose idle v1.1, Goose idle v1.1, Goose idle v1.1
+ 109.1 one_too_many 7 Goose idle v2.3, Goose watch v0.0, Goose watch v0.0, Goosewife watch v0.0, Goose watch v0.0
+ 118.1 one_too_many 8 Goose watch v0.0, Goose watch v0.0, Goosewife watch v0.0, Goose watch v0.0, Goose watch v0.0
+ 127.7 one_too_many 9 Goose watch v0.0, Goose watch v0.0, Goosewife watch v0.0, Goose watch v0.0, Goose watch v0.0
+ 137.2 one_too_many 10 Goose watch v0.0, Goose watch v0.0, Goosewife watch v0.0, Goose watch v0.0, Goose watch v0.0
+ 146.8 one_too_many 11 Goose watch v0.0, Goose watch v0.0, Goosewife watch v0.0, Goose watch v0.0, Goose watch v0.0
+ 156.5 one_too_many 12 Goose watch v0.0, Goose watch v0.0, Goosewife watch v0.0, Goose watch v0.0, Goose watch v0.0
+ 169.4 the_ram_will_not 0 Cart idle v0.0, Carter talk v0.0, Ram watch v0.0
+ 169.4        Carter: I had an ox once. An ox goes.
+ 179.9 the_ram_will_not 1 Cart idle v0.0, Carter talk v0.0, Ram watch v0.0
+ 179.9        Carter: Nice wolves. He's all gristle, you know.
+ 202.7 the_ram_will_not 2 Ram idle v2.6, Cart idle v0.0, Carter idle v2.7
+ 202.8        Bogling Tidecaller: Dry one! Dry one!
+ 202.8        Carter: Go on. Go ON. What do you mean, no?
+ 202.8        Carter: Take this, Una. I'd give you the ram, but you've been kind to me.
+ 202.8        loot: 
+ 213.4 the_ram_will_not 3 Cart idle v1.8, Carter idle v1.9, Ram idle v1.8
+ 223.9 the_ram_will_not 4 Cart idle v0.2, Ram idle v2.6, Carter idle v2.8
+ 234.3 the_ram_will_not 5 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 244.3 the_ram_will_not 6 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 254.4 the_ram_will_not 7 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 264.4 the_ram_will_not 8 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 274.4 the_ram_will_not 9 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 284.4 the_ram_will_not 10 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 294.4 the_ram_will_not 11 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 304.3 the_ram_will_not 12 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
