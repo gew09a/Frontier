@@ -1,13 +1,60 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 4200ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 533ms
-     ✓ the first enemy forgives everything, an elite does not 995ms
+(node:3239) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (1.3m)
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  02:56:40
-   Duration  8.00s (tests 53%, transform 39%, import 8%)
 
+  1) tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('.win--bank')
+    Expected: hidden
+    Received: visible
+    Timeout:  30000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('.win--bank') with timeout 30000ms
+      - waiting for locator('.win--bank')
+        62 × locator resolved to <section class="win win--bank" aria-label="Storehouse">…</section>
+           - unexpected value "visible"
+
+
+      54 |   await expect(bag).toBeHidden();
+      55 |   await page.waitForTimeout(400);
+    > 56 |   await expect(bank).toBeHidden();
+         |                      ^
+      57 |   await page.keyboard.press('KeyF');
+      58 |   await expect(bank).toBeVisible();
+      59 |
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-bank.spec.ts:56:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/error-context.md
+
+    Error Context: test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/error-context.md
+
+  1 failed
+    tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave 
