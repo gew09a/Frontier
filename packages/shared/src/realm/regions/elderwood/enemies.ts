@@ -67,6 +67,7 @@ const call = (name: string, enemy: string, count: number, belowHp = 0.55): Abili
   effects: [{ t: 'summon', enemy: `elderwood:${enemy}`, count }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true },
 });
 export const ABILITIES: Readonly<Record<string, AbilityDraft>> = {
-  call_brushwood: call('Get Up', 'windfall', 1), call_sawyers: call('Lads!', 'bark_stripper', 1), call_strippers: call('All Round Him', 'bark_stripper', 2), call_staff: call('Kindly Attend', 'tapper', 1), call_orderlies: call('Orderlies', 'bobbin', 4),
+  // Those of the first strand call one, and late: they are asked for at fifteen and sixteen.
+  call_brushwood: call('Get Up', 'windfall', 1, 0.25), call_sawyers: call('Lads!', 'bark_stripper', 1, 0.3), call_strippers: call('All Round Him', 'bark_stripper', 1, 0.3), call_staff: call('Kindly Attend', 'tapper', 1), call_orderlies: call('Orderlies', 'bobbin', 4),
   call_witnesses: call('Before Witnesses', 'small_change', 4), call_drippings: call('Weep', 'quick_resin', 1), call_company: call('Not Alone', 'thin_shade', 1),
 };
