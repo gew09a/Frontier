@@ -20,6 +20,7 @@ import type { GameEntity, GameState } from './State.ts';
 import { holdGround } from './holdGround.ts';
 import { findStore } from './findStore.ts';
 import { townGround } from './townGround.ts';
+import { setWall } from '../wallClock.ts';
 
 /** A character of a logged-in account, or a throwaway one where nothing is saved. */
 export type JoinRequest = { scene: SceneId | null } & ({ token: string; characterId: string } | { name: string; classId: ClassId });
@@ -156,6 +157,7 @@ export function createSession(d: SessionDeps): Session {
     state.connected = true;
     clock.reset();
     clock.seed(m.time, performance.now());
+    setWall(m.wall);
     pings = 0; nextPing = 0;
     state.spend(0);
     enterWorld(m.zone, m.you.x, m.you.z, m.you.yaw, true);
