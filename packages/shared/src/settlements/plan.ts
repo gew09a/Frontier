@@ -96,9 +96,9 @@ const inBox = (r: Rect, x: number, z: number): boolean => { const c = cos(r.yaw)
 /** What is asked of the town rules on the day of the plan: for the largest it can become. */
 const planInput = (s: PlanSeat): TownInput => ({ id: s.id, x: s.x, z: s.z, yaw: s.yaw, stage: 7, most: 7, style: { front: 'low_wall', side: 'hedge' }, wanted: ['tithe_barn@4?', 'tree_ring*3@6'], wall: 'palisade', lots: KEPT, /* Whoever plants a charter means this spot; the land only means about here. */ ...(s.origin === 'charter' ? { here: true as const } : {}) });
 function* steps(s: PlanSeat): Generator<undefined, TownPlan> {
-  const asked = planInput(s); yield; const plain = landOf(s, [], null), at = asked.here ? asked : rooted(asked, plain); yield;
+  const asked = planInput(s); yield; const plain = landOf(s, [], null); yield; const at = asked.here ? asked : rooted(asked, plain); yield;
   // ── Is there water that carries a boat? Then one street of the town leads down to it ──
-  let shore: ReturnType<typeof shoreNear> = null, wet = 0; for (let a = 0; a < 40; a++) for (let d = 24; d < 190; d += 9) if (depthAt(at.x + sin(a * 0.1571) * d, at.z + cos(a * 0.1571) * d) > 1.5) wet++;
+  let shore: ReturnType<typeof shoreNear> = null, wet = 0; for (let a = 0; a < 40; a++) { if (a % 5 === 4) yield; for (let d = 24; d < 190; d += 9) if (depthAt(at.x + sin(a * 0.1571) * d, at.z + cos(a * 0.1571) * d) > 1.5) wet++; }
   if (wet > 0) { yield; const g = yield* readSteps(at.x, at.z, s.id, s.keeps); yield; shore = shoreNear(g, at); }
   const mid = shore?.line[shore.line.length >> 1], out = shore ? atan2(shore.ox, shore.oz) : 0, back = (d: number): Pt => ({ x: mid!.x - shore!.ox * d, z: mid!.z - shore!.oz * d });
   const bank: Rect | null = mid ? { ...back(9), yaw: out, hx: Math.min(34, shore!.line.length * 2 + 3), hz: 10 } : null, way: Pt[] | null = mid ? (() => { const a = { x: at.x, z: at.z }, b = back(3), l = hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.ceil(l / 6)); return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, z: a.z + ((b.z - a.z) * i) / n })); })() : null;

@@ -34,7 +34,7 @@ export function* readSteps(cx: number, cz: number, self: string, keeps: readonly
   const n = N, size = n * n, high = new Float32Array(size), wet = new Uint8Array(size), level = new Float32Array(size), grade = new Float32Array(size), road = new Float32Array(size), taken = new Uint8Array(size);
   const X = (i: number) => cx - HALF + (i % n) * STEP, Z = (i: number) => cz - HALF + Math.floor(i / n) * STEP;
   for (let i = 0; i < size; i++) {
-    if (i % 700 === 699) yield;
+    if (i % 100 === 99) yield;
     const x = X(i), z = Z(i), w = waterAt(x, z);
     high[i] = contHeight(x, z);
     if (w && w.depth > 0.05) { wet[i] = w.depth > 1.6 || w.kind === 'lava' ? Wet.Deep : Wet.Shallow; level[i] = w.level; }
