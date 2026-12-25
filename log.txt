@@ -1,26 +1,32 @@
-server stood still for 1117 ms at tick 1
-5 s: ground ready
-19 s: everybody is there
-80 people on 10 km by 10 km, 12 of them flying, 0 to 200 ms, 4 min
-min 1: tick mean 18.1, p95 28.9, max 55 ms, cpu per tick 32.2 (p95 67.2) ms, skipped 0; heap 295, rss 1085 MB; 80 players, 7174 enemies (984 awake), 1594 cells, 2883 blocks; load 1.0
-min 2: tick mean 15.0, p95 22.4, max 68 ms, cpu per tick 23.9 (p95 37.0) ms, skipped 0; heap 304, rss 944 MB; 80 players, 6817 enemies (1022 awake), 1494 cells, 2650 blocks; load 0.5
-min 3: tick mean 14.2, p95 20.3, max 40 ms, cpu per tick 22.0 (p95 31.2) ms, skipped 0; heap 308, rss 996 MB; 80 players, 6346 enemies (978 awake), 1402 cells, 2315 blocks; load 0.3
-min 4: tick mean 14.1, p95 20.6, max 46 ms, cpu per tick 21.5 (p95 30.6) ms, skipped 0; heap 308, rss 1045 MB; 80 players, 6199 enemies (947 awake), 1396 cells, 2173 blocks; load 1.1
-81.4 km on foot, 1.8 of them swimming, 138.1 km in the air
-384942 snapshots, 675 corrections above 5 cm, worst 293.3 cm; this process froze 1 times; 0 disconnected; traffic down 10.2 KB/s each
-   39 walking at 2625, 2624 5.8 cm: ack 1761 (+3), 10 pending, 47 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off 0.06/0.00/-0.01, input 0.77/0.63, dashes 0
-   39 walking at 2626, 2624 9.7 cm: ack 1765 (+4), 9 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off 0.10/0.00/-0.01, input 0.77/0.63, dashes 0
-   39 walking at 2627, 2624 64.1 cm: ack 1768 (+3), 9 pending, 47 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off 0.63/0.01/0.12, input 0.77/0.63, dashes 0
-   39 walking at 2627, 2624 13.9 cm: ack 1770 (+2), 15 pending, 128 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.14/-0.00/0.02, input 0.77/0.63, dashes 0
-   39 walking at 2627, 2624 13.4 cm: ack 1772 (+2), 16 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.13/-0.00/0.02, input 0.77/0.63, dashes 0
-   39 walking at 2627, 2624 21.2 cm: ack 1775 (+3), 14 pending, 22 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.21/-0.00/0.03, input 0.77/0.63, dashes 0
-   24 walking at -1329, -199 286.4 cm: ack 2000 (+3), 5 pending, 49 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off 2.78/0.28/0.61, input 0.65/0.76, dashes 0
-   24 walking at -1329, -199 17.5 cm: ack 2002 (+2), 6 pending, 54 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.17/-0.00/-0.04, input 0.65/0.76, dashes 0
-   48 walking at -1888, -757 9.5 cm: ack 1809 (+3), 8 pending, 57 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off 0.09/-0.01/0.02, input 0.80/-0.60, dashes 0
-   24 walking at -1329, -198 26.3 cm: ack 2005 (+3), 6 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.26/-0.01/-0.06, input 0.65/0.76, dashes 0
-   48 walking at -1888, -757 26.5 cm: ack 1812 (+3), 7 pending, 44 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off 0.26/-0.03/-0.00, input 0.80/-0.60, dashes 0
-   24 walking at -1329, -198 26.3 cm: ack 2008 (+3), 6 pending, 51 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.26/-0.01/-0.06, input 0.65/0.76, dashes 0
-   48 walking at -1887, -757 62.6 cm: ack 1815 (+3), 8 pending, 53 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off 0.53/-0.08/-0.32, input 0.80/-0.60, dashes 0
-   24 walking at -1329, -198 33.2 cm: ack 2012 (+4), 5 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.32/-0.01/-0.08, input 0.65/0.76, dashes 0
-   48 walking at -1886, -758 86.0 cm: ack 1818 (+3), 7 pending, 51 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off 0.61/-0.09/-0.60, input 0.80/-0.60, dashes 0
-heap from minute 2 to the end: +4.1 MB on 4 cores
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 6 tests using 1 worker
+
+(node:3739) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.3m)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (37.4s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (41.1s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (1.0m)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.2s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.5m)
+
+  Slow test file: tests/e2e/m8-briarvale.spec.ts (5.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  6 passed (6.1m)
