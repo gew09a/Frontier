@@ -19,6 +19,8 @@ import { refreshBuild, taughtTo } from '../../packages/server/src/world/talents.
 import { nextOffer } from '../../packages/client/src/ui/logic/tales.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { PLAY, type Skill } from './rotations.ts';
+import { CRAFT_NODES, GATHER_MS, cutsFor, isGrown, materialOf, patternOf, TRADES, type CraftNode } from '@frontier/shared/crafts';
+import { canSkin } from '../../packages/server/src/world/crafts/gather.ts';
 
 /**
  * The first hour in Briarvale, played through by somebody who walks, reads, fights, loots, rests and learns
@@ -387,6 +389,30 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (attackers().length) yield* fight(null);
     }
   }
+  /** What lies in the ground or on a thorn, nearest first; for hides, `beasts` brings one down and this takes it off. */
+  function* gather(of: readonly string[], open: () => boolean, beasts: () => Step): Step {
+    const from = a.now, bare = [...zone.enemies.values()].filter((e) => e.state === 'dead' && far(e) < 40 && canSkin(e, p.id));
+    while (open() && a.now - from < 300_000 && p.state !== 'dead') {
+      if (attackers().length) { yield* fight(null); continue; }
+      const skins = [...zone.enemies.values()].filter((e) => e.state === 'dead' && far(e) < 40 && canSkin(e, p.id)).sort((x, y) => far(x) - far(y))[0];
+      if (skins) { yield* go(skins.move, 2.2, 'walk', false); s.do({ t: 'skin', id: skins.id }); yield* wait(GATHER_MS + 350, 'work'); listen(); continue; }
+      const node = CRAFT_NODES.filter((n: CraftNode) => n.zone === zone.def.id && of.includes(n.material.id) && isGrown(p.crafts, n.id, Date.now()) && !sent.has(`node ${n.id}`)).sort((x, y) => d2(x) - d2(y))[0];
+      if (!node) { if (bare.length) return; yield* beasts(); listen(); if (!open()) return; continue; }
+      yield* go(node, 1.8); const e = [...zone.npcs.values()].find((o) => o.craft?.node === node);
+      if (!e) { sent.add(`node ${node.id}`); continue; }
+      const had = goods(of); s.do({ t: 'interact', id: e.id }); yield* wait(GATHER_MS + 350, 'work'); listen(); if (goods(of) === had) sent.add(`node ${node.id}`);
+    }
+  }
+  const d2 = (o: Spot): number => dist(p.move, o), goods = (of: readonly string[]): number => of.reduce((n, id) => n + (p.inv.goods[id] ?? 0), 0);
+  /** To the place the trade is worked at, take it up if need be, and make the first thing asked for that there is stuff for. */
+  function* make(g: Extract<TaleGoal, { t: 'make' }>): Step {
+    const q = patternOf(g.patterns[0]!)!, at = [...zone.npcs.values()].find((e) => e.craft?.station?.trade === q.trade); if (!at) return;
+    yield* go({ x: at.move.x + Math.sin(at.move.yaw) * 1.4, z: at.move.z + Math.cos(at.move.yaw) * 1.4 }, 1.2); yield* stands(CLICK_MS, 'buttons');
+    if (!p.crafts.now.includes(q.trade)) { s.do({ t: 'craft', do: 'take', npc: at.id, trade: q.trade }); yield* stands(2500, 'reads'); }
+    const of = materials(q); if (!of) return;
+    s.do({ t: 'craft', do: 'make', npc: at.id, pattern: q.id, of, cut: cutsFor(q)[0]!.id, tale: tales!.log.find((w) => TALES[w.id]!.goals.includes(g))?.id }); yield* wait(TRADES[q.trade].ms + 400, 'work'); listen();
+  }
+  const materials = (q: { bill: readonly (readonly [string, number])[] }): string | undefined => { const [fam] = q.bill[0]!; return Object.keys(p.inv.goods).find((id) => materialOf(id)?.family === fam); };
   /** A hold of the Host. Whoever comes alone fights as long as it goes; after that it counts as taken with friends, so that the rest of the evening can be told. */
   function* storm(id: HoldId, open: () => boolean, at: () => Spot | undefined): Step {
     const from = a.now, fell = out.deaths;
@@ -494,6 +520,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       case 'find': yield* discoverIt(g.id); return;
       case 'useOn': yield* hunt(g.enemies, g); return;
       case 'hold': yield* storm(g.id, open, at); return;
+      case 'gather': yield* gather(g.of, open, () => hunt([...new Set(zone.def.spawns.map((x) => x.enemy))].filter((e) => { const m = materialOf(g.of[0]!); return m?.family === 'hide' && ENEMIES[e].body === 'beast'; }))); return;
+      case 'make': yield* make(g); return;
       default: hopeless.set(t.id, 9);
     }
   }
