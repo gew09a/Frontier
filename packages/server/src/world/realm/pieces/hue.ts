@@ -42,7 +42,7 @@ function chase(zone: Zone, run: Run, e: EnemyEntity, man: NpcEntity): void {
 export const HUE: Piece = {
   id: 'piece:hue', title: 'One Short', get at() { return at(BEND); }, r: 92, get stand() { return at(96); }, everyMs: 12 * 60_000,
   // On the way back from High Fold, the first time one has been there, and ever after.
-  meant: (p) => p.level >= 8 && p.level <= 22 && (isPast(TALES['tale:hollowdown:headcount']!, p.level) || p.tales.done.includes('tale:hollowdown:to_the_fold') || p.tales.done.includes('tale:hollowdown:headcount')),
+  meant: (p) => p.level >= 8 && p.level <= 22 && (isPast(TALES['tale:hollowdown:headcount']!, p.level, (a) => p.tales.done.includes(a)) || p.tales.done.includes('tale:hollowdown:to_the_fold') || p.tales.done.includes('tale:hollowdown:headcount')),
   begin(zone, run) {
     const p = at(FROM), n = at(FROM - 4); men.set(run, { s: FROM, breathUntil: 0, ran: 0, heldMs: 0 });
     const man = extra(zone, run, 'folk_miner', 'A Man With One Boot', p.x, p.z, Math.atan2(n.x - p.x, n.z - p.z), 'runs');

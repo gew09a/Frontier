@@ -40,7 +40,7 @@ const needs = (run: Run): number => HOLDS + Math.min(FOR_MORE, Math.floor((run.c
 export const GOOSE: Piece = {
   id: 'piece:goose', title: 'At Large', get at() { return mid(); }, r: 46, get stand() { const m = mid(); return { x: m.x + 5, z: m.z + 4 }; }, everyMs: 13 * 60_000,
   // Whoever has done the Constable a favour has heard about her.
-  meant: (p) => p.level <= 24 && (isPast(TALES['tale:hollowdown:tollgate']!, p.level) || p.tales.done.some((t) => t === 'tale:hollowdown:tollgate' || t === 'tale:hollowdown:headcount')),
+  meant: (p) => p.level <= 24 && (isPast(TALES['tale:hollowdown:tollgate']!, p.level, (a) => p.tales.done.includes(a)) || p.tales.done.some((t) => t === 'tale:hollowdown:tollgate' || t === 'tale:hollowdown:headcount')),
   begin(zone, run) {
     const penn = personOf(zone, PENN), at = penn ? { x: penn.move.x + 1.6, z: penn.move.z + 1.4 } : mid(), e = extra(zone, run, 'goose', 'The Prisoner', at.x, at.z, 0, 'loose');
     minds.set(run, { to: { x: e.move.x, z: e.move.z }, looseUntil: 0, thinkAt: 0 });
