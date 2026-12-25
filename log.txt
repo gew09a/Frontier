@@ -16,17 +16,74 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+Running 5 tests using 1 worker
 
-(node:3255) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (38.4s)
-  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (12.8s)
-  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (2.1s)
-  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (31.5s)
-  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (25.9s)
-  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (24.6s)
-  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (3.2s)
-  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (14.6s)
+crowd square 60: own 17.0 ms a picture, 9.1 without them (sim 0.9, actors 3.4, env 1.9, modules 0.7, render 10.1), median 33.3 worst 122.27 longest 133.4 ms (render), 379 calls, 2454k triangles, 12.5 MB/s garbage, 28 kB/s; 61 players, 124 near, 204 bodies, 106 on screen, 43 names, 0 fighting
+  ✓  1 tests/e2e/crowd.spec.ts:47:57 › 60 players, square: a picture stays cheap (2.2m)
+crowd fight 60: own 13.4 ms a picture, 2.9 without them (sim 1.4, actors 2.2, env 0.5, modules 1.2, render 8.1), median 33.3 worst 100 longest 100 ms (outside), 186 calls, 1040k triangles, 9.1 MB/s garbage, 30 kB/s; 54 players, 74 near, 170 bodies, 66 on screen, 13 names, 54 fighting
+  ✓  2 tests/e2e/crowd.spec.ts:47:57 › 60 players, fight: a picture stays cheap (1.5m)
+148 m in 195 pictures; came into sight on the way: wolf 148 m, drawn from 118 m, 27 pixels high, 46.1 at once; guard 143 m, drawn from 81 m, 15 pixels high, 4.6 at once; levyman 144 m, drawn from 103 m, 25 pixels high, 8.5 at once; bear 225 m, drawn from 188 m, 16 pixels high, 3.4 at once; folk_peddler 143 m, drawn from 88 m, 13 pixels high, 3.1 at once; road_wolf 145 m, drawn from 92 m, 12 pixels high, 2.4 at once; road_wolf 143 m, drawn from 93 m, 14 pixels high, 3.0 at once; road_wolf 141 m, drawn from 89 m, 15 pixels high, 3.1 at once; levy_bow 143 m, drawn from 95 m, 21 pixels high, 4.4 at once; poacher 143 m, drawn from 97 m, 24 pixels high, 5.2 at once; guard 142 m, drawn from 81 m, 15 pixels high, 4.0 at once; guard 143 m, drawn from 80 m, 15 pixels high, 4.1 at once; guard 144 m, drawn from 79 m, 15 pixels high, 2.8 at once; guard 144 m, drawn from 77 m, 16 pixels high, 3.2 at once; folk_smith 143 m, drawn from 70 m, 18 pixels high, 4.1 at once; folk_carter 144 m, drawn from 77 m, 18 pixels high, 4.6 at once; levyman 147 m, drawn from 132 m, 0 pixels high, 0.0 at once; levy_bow 144 m, drawn from 73 m, 25 pixels high, 6.1 at once; folk_corporal 142 m, drawn from 62 m, 18 pixels high, 3.9 at once; widow_lace 222 m, drawn from 156 m, 11 pixels high, 1.8 at once; boar 146 m, drawn from 103 m, 34 pixels high, 14.4 at once; wolf 146 m, drawn from 138 m, 0 pixels high, 0.0 at once; burrowkin 149 m, drawn from 150 m, 0 pixels high, 0.0 at once; levyman 147 m, drawn from 73 m, 23 pixels high, 5.3 at once; levy_bow 146 m, drawn from 96 m, 41 pixels high, 38.8 at once; levyman 146 m, drawn from 115 m, 138 pixels high, 77.7 at once; poacher 148 m, drawn from 94 m, 37 pixels high, 19.8 at once; guard 148 m, drawn from 69 m, 20 pixels high, 4.4 at once; guard 146 m, drawn from 60 m, 18 pixels high, 7.4 at once; levyman 147 m, drawn from 114 m, 92 pixels high, 56.9 at once; road_wolf 144 m, drawn from 80 m, 20 pixels high, 5.5 at once; levyman 148 m, drawn from 134 m, 0 pixels high, 0.0 at once; levy_bow 146 m, drawn from 118 m, 120 pixels high, 53.9 at once; skeleton 148 m, drawn from 75 m, 19 pixels high, 11.8 at once; skeleton 146 m, drawn from 70 m, 20 pixels high, 9.6 at once; levyman 148 m, drawn from 90 m, 27 pixels high, 6.8 at once; rusk 224 m, drawn from 157 m, 14 pixels high, 2.5 at once; road_wolf 144 m, drawn from 80 m, 19 pixels high, 4.1 at once; cutthroat 146 m, drawn from 99 m, 36 pixels high, 8.4 at once; folk_trapper 142 m, drawn from 74 m, 20 pixels high, 3.9 at once; levy_bow 146 m, drawn from 115 m, 66 pixels high, 19.0 at once; cutthroat 144 m, drawn from 91 m, 29 pixels high, 5.7 at once; wolf 148 m, drawn from 138 m, 0 pixels high, 0.0 at once; levyman 144 m, drawn from 110 m, 57 pixels high, 10.8 at once; levyman 144 m, drawn from 108 m, 61 pixels high, 10.5 at once; boar 146 m, drawn from 126 m, 551 pixels high, 91.8 at once; levyman 149 m, drawn from 157 m, 0 pixels high, 0.0 at once; spinner 146 m, drawn from 99 m, 17 pixels high, 2.0 at once; cutthroat 144 m, drawn from 118 m, 49 pixels high, 5.8 at once; nailed_captain 142 m, drawn from 81 m, 23 pixels high, 2.7 at once; bear 222 m, drawn from 180 m, 15 pixels high, 1.4 at once; skeleton 144 m, drawn from 98 m, 23 pixels high, 1.6 at once; tithe_roll 104 m, drawn from 96 m, 0 pixels high, 0.0 at once; spinner 148 m, drawn from 123 m, 24 pixels high, 2.3 at once; spinner 146 m, drawn from 119 m, 25 pixels high, 2.3 at once; cutthroat 141 m, drawn from 81 m, 16 pixels high, 1.5 at once; magistrate 59 m, drawn from 99 m, 0 pixels high, 0.0 at once; levy_bow 147 m, drawn from 135 m, 134 pixels high, 12.8 at once; skeleton 145 m, drawn from 96 m, 15 pixels high, 1.4 at once; barrow_guard 225 m, drawn from 171 m, 11 pixels high, 1.1 at once; spinner 145 m, drawn from 116 m, 14 pixels high, 1.3 at once; wolf 145 m, drawn from 109 m, 13 pixels high, 1.3 at once; grole 226 m, drawn from 219 m, 35 pixels high, 3.4 at once; levyman 148 m, drawn from 142 m, 73 pixels high, 7.0 at once; nailed_captain 144 m, drawn from 112 m, 18 pixels high, 1.7 at once; levyman 149 m, drawn from 146 m, 0 pixels high, 0.0 at once; cutthroat 146 m, drawn from 119 m, 13 pixels high, 1.3 at once; poacher 145 m, drawn from 117 m, 14 pixels high, 1.3 at once; barrow_guard 222 m, drawn from 189 m, 11 pixels high, 1.0 at once; spinner 144 m, drawn from 125 m, 10 pixels high, 1.0 at once; hollow_king 224 m, drawn from 200 m, 14 pixels high, 1.4 at once; cutthroat 146 m, drawn from 126 m, 11 pixels high, 1.0 at once; poacher 144 m, drawn from 122 m, 11 pixels high, 1.1 at once; spinner 148 m, drawn from 137 m, 11 pixels high, 1.1 at once; nailed_captain 145 m, drawn from 130 m, 16 pixels high, 1.6 at once; bear 229 m, drawn from 222 m, 25 pixels high, 2.4 at once; skeleton 145 m, drawn from 132 m, 10 pixels high, 1.0 at once; skeleton 144 m, drawn from 131 m, 10 pixels high, 1.0 at once; cutthroat 147 m, drawn from 141 m, 10 pixels high, 0.9 at once; cutthroat 148 m, drawn from 141 m, 9 pixels high, 0.9 at once; skeleton 146 m, drawn from 138 m, 10 pixels high, 1.0 at once; poacher 145 m, drawn from 143 m, 11 pixels high, 1.0 at once; nailed_captain 144 m, drawn from 142 m, 11 pixels high, 1.1 at once; cutthroat 145 m, drawn from 145 m, 10 pixels high, 0.9 at once; spinner 148 m, drawn from 147 m, 8 pixels high, 0.7 at once; dole 230 m, drawn from 231 m, 10 pixels high, 0.9 at once
+  ✘  3 tests/e2e/crowd.spec.ts:89:1 › whoever stands in the meadow was there before one could see him (31.6s)
+(node:5277) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+arrived in Larkwell after 10.7 s, with everything: 38 pictures, longest 1100 ms (outside 6.1), worst hundredth 1100 ms; longest of each: sim 3.3, actors 4.9, env 10.5, modules 21.9, render 688.5
+arrived in Wethercross after 2.8 s, with everything: 53 pictures, longest 1000 ms (outside 7.4), worst hundredth 1000 ms; longest of each: sim 1.7, actors 2, env 109, modules 13.5, render 372
+  ✘  4 tests/e2e/crowd.spec.ts:132:1 › nobody waits in front of the first picture of a country (1.7m)
+(node:6185) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+crowd: 25 players, 31 enemies, 41 fighting, 339 hits in 8 s; js 5.9 ms (sim 1.2, actors 2.0, env 0.3, ui+fx 2.4), render 2.6 ms, 139 draws, 653k tris, 28 kB/s
+crowd: 1.2 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+  ✓  5 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (1.1m)
 
-  8 passed (3.1m)
+
+  1) tests/e2e/crowd.spec.ts:89:1 › whoever stands in the meadow was there before one could see him 
+
+    Error: folk_corporal
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 67
+    Received:   62.186520566013805
+
+      125 |   for (const s of drawn) {
+      126 |     // Told of at the edge of sight, and drawn long before one has to do with it: also at four times the pace, 26 m in the second a body is built in.
+    > 127 |     expect(s.known, s.def).toBeGreaterThan(AFAR_SMALL_M - 30); expect(s.drawn, s.def).toBeGreaterThan(AOI_ENTER + 5);
+          |                                                                                       ^
+      128 |   }
+      129 |   expect(drawn.length).toBeGreaterThan(3);
+      130 | });
+        at /home/runner/work/Frontier/Frontier/tests/e2e/crowd.spec.ts:127:87
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/crowd-whoever-stands-in-th-79065-re-before-one-could-see-him/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/crowd-whoever-stands-in-th-79065-re-before-one-could-see-him/error-context.md
+
+  2) tests/e2e/crowd.spec.ts:132:1 › nobody waits in front of the first picture of a country ───────
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 200
+    Received:   688.5
+
+      149 |   const abroad = await look('Wethercross');
+      150 |   // A fifth of a second on a painter without a card; on the owner's first evening it was 1.2 and 1.7 s on a real one.
+    > 151 |   expect(home.render).toBeLessThan(200); expect(abroad.render).toBeLessThan(200);
+          |                       ^
+      152 | });
+      153 |
+        at /home/runner/work/Frontier/Frontier/tests/e2e/crowd.spec.ts:151:23
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/crowd-nobody-waits-in-fron-c4b04--first-picture-of-a-country/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/crowd-nobody-waits-in-fron-c4b04--first-picture-of-a-country/error-context.md
+
+  2 failed
+    tests/e2e/crowd.spec.ts:89:1 › whoever stands in the meadow was there before one could see him ─
+    tests/e2e/crowd.spec.ts:132:1 › nobody waits in front of the first picture of a country ────────
+  3 passed (7.6m)
