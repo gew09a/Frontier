@@ -1,14 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 4264ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 957ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 652ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1131ms
+ ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 37988ms
+   ✓ settlements on the real land (4)
+     ✓ there are some forty places the land suggests, and every one has room for a town 14233ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 22865ms
 
  Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  03:48:42
-   Duration  8.27s (tests 52%, transform 40%, import 8%)
+      Tests  4 passed (4)
+   Start at  03:48:30
+   Duration  40.79s (tests 93%, transform 5%, import 1%)
 
