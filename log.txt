@@ -1,15 +1,68 @@
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5036ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5695ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4904ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5655ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4943ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5707ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4990ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5642ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5000ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5691ms
-      Tests  151 passed (151)
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 6 tests using 1 worker
+
+(node:3008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.1m)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (26.2s)
+  ✘  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (1.0m)
+  -  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do
+  -  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted
+  -  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture
+
+
+  1) tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('.win--talk')
+    Expected: visible
+    Received: hidden
+    Timeout:  30000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('.win--talk') with timeout 30000ms
+      - waiting for locator('.win--talk')
+        62 × locator resolved to <section hidden="" aria-label="Somebody" class="win win--talk is-waiting">…</section>
+           - unexpected value "hidden"
+
+
+      29 |     await expect(page.locator('.prompt')).toContainText(p.name);
+      30 |     await page.keyboard.press('KeyF');
+    > 31 |     await expect(page.locator('.win--talk')).toBeVisible();
+         |                                              ^
+      32 |     await expect(page.locator('.win--talk')).toContainText(p.name);
+      33 |   };
+      34 |
+        at speak (/home/runner/work/Frontier/Frontier/tests/e2e/m8-briarvale.spec.ts:31:46)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m8-briarvale.spec.ts:108:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/error-context.md
+
+    Error Context: test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/error-context.md
+
+  1 failed
+    tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar 
+  3 did not run
+  2 passed (3.4m)
