@@ -2,6 +2,7 @@ import { cos, sin } from '../exact.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
 import { Ground, halvesOf } from './furnish.ts';
+import { HALL, colours } from './landmarks.ts';
 import { STALLS, over, type MarketSpots } from './market.ts';
 import { deepIn, far, from, mix, type Pt } from './shape.ts';
 import { straightAhead } from './views.ts';
@@ -77,7 +78,8 @@ export function setPlaces(g: Ground, q: Places, m: Market | null, o: TownInput, 
   });
   if (stage >= 4) put('stocks', q.stocks);
   if (stage >= 5) {
-    if (q.hall) { put('tolbooth', q.hall); step('tolbooth', q.hall, 4); }
+    if (q.hall) { put(HALL[stage] ?? 'tolbooth', q.hall); step('tolbooth', q.hall, 4); }
+    if (stage >= 7 && m) colours(g, m, seed());
     for (const p of [from(q.board, -2.4, 0.2), from(q.stone, 2.6, -0.6)]) g.put('lamp_post', p.x, p.z, yaw, { large: true, gap: 0.1, seed: seed() });
   } else if (q.hall) {
     // Where the hall will stand the cattle drink for now, if the ground is level enough for water to stay there.
