@@ -1,3 +1,3 @@
-warrior: level 36 after 30 min, 0 deaths, 58 kills, 5 quests, 63531 coins; xp discovery 8270, kill 27494, quest 35820
-warrior: level 36 after 30 min, 1 deaths, 58 kills, 6 quests, 65233 coins; xp discovery 9365, kill 26700, quest 39295
-warrior: level 36 after 30 min, 4 deaths, 60 kills, 5 quests, 63904 coins; xp discovery 7115, kill 27821, quest 35820
+mage: level 18 after 30 min, 2 deaths, 52 kills, 6 quests, 28168 coins; xp discovery 1000, kill 14835, quest 16785
+mage: level 18 after 30 min, 1 deaths, 57 kills, 5 quests, 27954 coins; xp discovery 1000, kill 16110, quest 15475
+mage: level 18 after 30 min, 1 deaths, 51 kills, 6 quests, 28255 coins; xp discovery 1000, kill 14372, quest 16785

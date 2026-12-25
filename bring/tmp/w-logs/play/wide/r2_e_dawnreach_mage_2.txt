@@ -1,0 +1,135 @@
+0:00  L18  level   level 18
+0:00  L18  place   Fairlode
+0:00  L18  place   Dawnhold
+0:00  L18  person  Barnaby Stiles
+0:01  L18          -> a golden mark: Barnaby Stiles (3 m)
+0:12  L18  quest   Fine Body of Men
+        offered at level 18, meant for 18
+0:14  L18          -> a golden mark: Toll House Shutter (21 m)
+0:15  L18  person  Toll House Shutter
+0:15  L18  person  Tansy Marlow
+0:26  L18  quest   Garrison Notice: Ranks
+        offered at level 18, meant for 18
+0:28  L18          -> Garrison Notice: Ranks: Straw men laid flat (77 m)
+0:39  L18  person  Lark Dunmore
+0:45  L18  place   The Muster Fields
+0:47  L18  person  Corporal Wynn Tarrant
+0:47  L18  foe     Straw Recruit
+3:05  L18  foe     Straw Skirmisher
+3:25  L18          -> Fine Body of Men: The front rank (31 m)
+3:27  L18  foe     Sergeant Stook
+3:32  L18          -> to Corporal Wynn Tarrant with Fine Body of Men (67 m)
+4:00  L18  done    Fine Body of Men
+4:09  L18  quest   Absent From Parade
+        offered at level 18, meant for 18
+4:11  L18          -> Absent From Parade: Empty posts looked at (60 m)
+8:45  L18          -> to Corporal Wynn Tarrant with Absent From Parade (185 m)
+9:34  L18  done    Absent From Parade
+9:44  L18  quest   Evening Roll
+        offered at level 18, meant for 19
+9:46  L18          -> to Toll House Shutter with Garrison Notice: Ranks (100 m)
+10:03  L18  person  Humphrey Bale
+10:13  L18          -> a golden mark: Hester Pole (130 m)
+10:25  L18  person  Hester Pole
+10:37  L18  quest   Sewn in the Collar
+        offered at level 18, meant for 19
+10:46  L18  quest   Beautifully Spelled
+        offered at level 18, meant for 18
+10:48  L18          -> Sewn in the Collar: Name tapes (155 m)
+15:28  L18  foe     Straw Corporal
+15:44  L18          -> Evening Roll: The roll beaten to the end (184 m)
+16:12  L18  event   Evening Roll: They are coming
+16:14  L18  event   Evening Roll: Wave 1 of 3
+16:23  L18  event   Evening Roll: It has gone quiet. Sit down for a moment
+16:48  L18  event   Evening Roll: Wave 2 of 3
+   16:22 54% life 63% to spend, at -1815,474: dawnreach:straw_recruit18 1 m 100%, dawnreach:straw_recruit19 5 m 24%
+   16:24 68% life 37% to spend, at -1815,474: dawnreach:straw_recruit18 2 m 100%
+   16:26 54% life 36% to spend, at -1815,474: dawnreach:straw_recruit18 2 m 86%
+   16:28 46% life 35% to spend, at -1815,474: dawnreach:straw_recruit18 2 m 72%
+   16:30 39% life 26% to spend, at -1815,474: dawnreach:straw_recruit18 2 m 45%
+   16:32 31% life 15% to spend, at -1814,478: dawnreach:straw_recruit18 4 m 23%
+   16:34 31% life 8% to spend, at -1814,482: nobody
+   16:36 31% life 15% to spend, at -1814,477: nobody
+   16:38 31% life 23% to spend, at -1814,477: nobody
+   16:40 40% life 42% to spend, at -1814,477: nobody
+   16:42 52% life 65% to spend, at -1814,477: nobody
+   16:44 64% life 89% to spend, at -1814,477: nobody
+   16:46 76% life 100% to spend, at -1814,477: nobody
+   16:48 88% life 100% to spend, at -1814,477: nobody
+   16:50 90% life 87% to spend, at -1808,479: dawnreach:straw_slinger19 17 m 63%
+   16:52 78% life 71% to spend, at -1808,479: dawnreach:straw_slinger19 17 m 60%
+   16:54 65% life 70% to spend, at -1808,479: dawnreach:straw_slinger19 17 m 0%
+   16:56 65% life 70% to spend, at -1801,481: dawnreach:straw_recruit18 12 m 100%
+   16:58 40% life 67% to spend, at -1793,482: dawnreach:straw_recruit18 3 m 91%
+   17:00 22% life 60% to spend, at -1787,487: dawnreach:straw_recruit18 1 m 100%, dawnreach:straw_recruit18 8 m 66%
+   17:02 22% life 59% to spend, at -1786,489: dawnreach:straw_recruit18 2 m 100%, dawnreach:straw_recruit18 6 m 52%
+   17:04 6% life 58% to spend, at -1786,489: dawnreach:straw_recruit18 2 m 100%, dawnreach:straw_recruit18 2 m 39%
+        began at 40%, 7 s, most at once 2, potions 3: Straw Recruit 18 after 0 s 39%, Straw Recruit 18 after 1 s 100%
+17:04  fell at -1786, 489, beside dawnreach:straw_recruit 18, dawnreach:straw_recruit 18
+17:04  L18  event   died
+17:18  L18          -> to Hester Pole with Sewn in the Collar (148 m)
+18:02  L18  done    Sewn in the Collar
+18:04  L18          -> a golden mark: Barnaby Stiles (48 m)
+18:24  L18  quest   An Acre Each
+        offered at level 18, meant for 20
+18:26  L18          -> a golden mark: Toll House Shutter (25 m)
+18:39  L18  quest   Name Tapes, for the Crock
+        offered at level 18, meant for 19
+18:40  L18          -> Name Tapes, for the Crock: Name tapes (92 m)
+22:08  L18          -> Evening Roll: The roll beaten to the end (129 m)
+23:43  L18  event   Evening Roll: Wave 3 of 3
+24:06  L18          -> to Corporal Wynn Tarrant with Evening Roll (106 m)
+24:41  L18  done    Evening Roll
+24:51  L18  quest   Sergeant Stook
+        offered at level 18, meant for 19
+24:53  L18          -> to Toll House Shutter with Name Tapes, for the Crock (100 m)
+25:21  L18          -> Sergeant Stook: Sergeant Stook stood down (237 m)
+26:43  L18          -> to Corporal Wynn Tarrant with Sergeant Stook (82 m)
+27:10  L18  done    Sergeant Stook
+27:12  L18          -> to Aubrey Thrip with Beautifully Spelled (689 m)
+28:13  L18  foe     Fire-Pot Boy
+28:14  L18  foe     Handprint Pike
+28:14  L18  foe     Toll Captain
+28:14  L18  foe     Ash Levy
+28:16  L18  foe     Ash Hound
+29:04  L18  foe     Hop Boar
+29:15  L18  foe     Letter Crow
+29:28  L18  foe     Paper Runner
+29:58  L18  foe     Let-Go Hound
+track -2104,452 -2105,451 -2105,451 -2100,450 -2086,455 -2086,455 -2077,456 -2045,460 -2014,471 -1983,482 -1951,490 -1948,490 -1948,493 -1948,493 -1941,492 -1939,493 -1933,499 -1927,505 -1929,511 -1928,509 -1928,509 -1924,484 -1922,484 -1922,485 -1922,485 -1915,484 -1912,484 -1911,487 -1911,487 -1911,487 -1893,495 -1900,492 -1896,474 -1894,469 -1889,473 -1889,473 -1889,470 -1889,455 -1887,455 -1887,455 -1887,455 -1887,455 -1869,480 -1879,491 -1909,504 -1939,493 -1955,486 -1955,486 -1955,486 -1955,486 -1955,486 -1950,464 -1944,432 -1933,429 -1938,436 -1937,438 -1933,440 -1921,444 -1916,446 -1915,445 -1887,431 -1878,427 -1878,428 -1855,408 -1831,386 -1811,385 -1814,381 -1798,379 -1798,382 -1804,394 -1804,394 -1801,388 -1804,391 -1804,391 -1797,389 -1790,374 -1794,365 -1794,367 -1789,344 -1785,348 -1782,379 -1781,383 -1775,388 -1766,396 -1767,403 -1771,435 -1783,465 -1775,474 -1774,475 -1778,480 -1770,488 -1769,490 -1769,490 -1770,488 -1770,488 -1770,488 -1770,488 -1785,491 -1787,523 -1788,556 -1793,574 -1796,580 -1792,575 -1768,568 -1735,569 -1725,569 -1747,550 -1780,546 -1812,538 -1844,531 -1875,520 -1906,507 -1936,494 -1955,486 -1955,486 -1955,486 -1955,486 -1955,486 -1979,485 -2010,475 -2041,464 -2073,459 -2083,457 -2091,452 -2122,443 -2145,457 -2150,473 -2150,473 -2150,473 -2150,473 -2141,473 -2116,475 -2091,482 -2068,463 -2035,461 -2005,473 -1973,481 -1949,484 -1949,484 -1946,484 -1945,486 -1945,486 -1945,486 -1927,477 -1928,478 -1925,481 -1925,481 -1925,481 -1913,479 -1913,482 -1913,482 -1913,482 -1903,472 -1902,470 -1900,471 -1891,484 -1896,490 -1896,490 -1896,490 -1905,503 -1905,505 -1901,508 -1901,508 -1901,508 -1894,526 -1890,534 -1894,540 -1894,540 -1894,540 -1901,547 -1900,550 -1900,550 -1900,550 -1907,568 -1908,572 -1905,577 -1893,583 -1899,591 -1900,592 -1900,592 -1900,592 -1904,591 -1904,591 -1904,591 -1902,603 -1898,614 -1889,622 -1889,622 -1889,622 -1886,616 -1866,590 -1847,564 -1827,538 -1811,509 -1808,477 -1805,472 -1813,476 -1815,474 -1815,474 -1814,477 -1814,477 -1814,477 -1808,479 -1808,481 -1787,487 -1786,489 -1786,489 -1954,488 -1966,489 -1998,481 -2028,468 -2059,461 -2084,480 -2113,479 -2132,471 -2148,474 -2148,474 -2148,472 -2138,442 -2109,449 -2109,449 -2109,449 -2087,454 -2086,455 -2086,455 -2060,457 -2028,466 -1998,477 -1966,486 -1947,489 -1946,492 -1946,492 -1946,492 -1943,489 -1941,491 -1941,491 -1941,491 -1940,490 -1919,471 -1927,476 -1929,476 -1927,460 -1924,456 -1920,446 -1920,446 -1925,443 -1924,447 -1924,447 -1924,447 -1921,435 -1919,432 -1923,424 -1921,422 -1921,422 -1921,422 -1920,421 -1918,412 -1921,409 -1920,384 -1916,400 -1916,408 -1910,410 -1908,410 -1907,413 -1907,413 -1907,413 -1900,413 -1871,425 -1868,426 -1861,426 -1834,442 -1819,457 -1819,449 -1807,470 -1806,475 -1811,468 -1811,466 -1811,466 -1804,469 -1800,470 -1804,479 -1801,480 -1794,476 -1801,478 -1801,478 -1803,483 -1803,483 -1815,487 -1815,487 -1815,487 -1829,501 -1855,518 -1888,511 -1919,501 -1949,490 -1955,486 -1955,486 -1955,486 -1955,486 -1963,486 -1996,480 -2026,469 -2058,461 -2083,457 -2083,457 -2059,457 -2027,466 -1996,478 -1965,487 -1933,494 -1901,502 -1872,487 -1858,480 -1854,481 -1854,484 -1852,482 -1850,486 -1847,487 -1847,487 -1847,487 -1847,487 -1855,493 -1882,509 -1914,503 -1945,491 -1955,486 -1955,486 -1940,492 -1908,502 -1877,512 -1847,522 -1816,531 -1784,538 -1751,540 -1718,543 -1686,550 -1654,558 -1622,564 -1595,568 -1562,563 -1552,557 -1555,557 -1555,557 -1555,557 -1555,557 -1547,542 -1549,542 -1549,542 -1549,542 -1531,524 -1525,492 -1511,463 -1504,432 -1485,405 -1465,379 -1444,353 -1427,325 -1418,296 -1410,264 -1396,234
+
+mage: level 18 after 30 min, 1 deaths, 57 kills, 5 quests, 27954 coins; xp discovery 1000, kill 16110, quest 15475
+levels: 18 at 0:00  18 at 0:00
+more than 3 min without news: 4:09-9:34 after Absent From Parade; 10:46-15:28 after Beautifully Spelled; 18:39-23:43 after Name Tapes, for the Crock
+time: walk 38%, fight 29%, read 8%, rest 18%, work 3%, idle 3%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 3.9%, rewards 2.7%, buttons 1.9%); walking with nobody and nothing near 72 s
+min  walk fight read rest work  alone  where | new
+  0    25    9   20    0    1     5  Fairlode, The Muster Fields | level level 18; place Fairlode; place Dawnhold; person Barnaby Stiles; quest Fine Body of Men; person Toll House Shutter; person Tansy Marlow; quest Garrison Notice: Ranks; person Lark Dunmore; place The Muster Fields; person Corporal Wynn Tarrant; foe Straw Recruit
+  1     9   27    0   22    2     2  The Muster Fields | 
+  2     9   27    0   22    2     1  The Muster Fields | 
+  3    23   10   12   10    1    11  The Muster Fields | foe Straw Skirmisher; foe Sergeant Stook
+  4    20   17   10    8    3     0  The Muster Fields | done Fine Body of Men; quest Absent From Parade
+  5    19   34    0    4    2     0  The Muster Fields | 
+  6    21   18    0   15    5     0  The Muster Fields | 
+  7    14   30    0   15    2     0  The Muster Fields | 
+  8    41   10    0    0    6     0  The Muster Fields | 
+  9    37    0   21    0    0     3  The Muster Fields, Fairlode | done Absent From Parade; quest Evening Roll
+ 10    32    0   25    0    0    11  Fairlode | person Humphrey Bale; person Hester Pole; quest Sewn in the Collar; quest Beautifully Spelled
+ 11    28   22    0    9    1     5  Fairlode, The Muster Fields | 
+ 12     7   31    0   20    2     0  The Muster Fields | 
+ 13     7   23    0   28    2     2  The Muster Fields | 
+ 14     7   31    0   19    2     1  The Muster Fields | 
+ 15    20   18    0   19    1     1  The Muster Fields | foe Straw Corporal
+ 16    15   27    0   12    4     0  The Muster Fields | event Evening Roll: They are coming; event Evening Roll: Wave 1 of 3; event Evening Roll: It has gone quiet. Sit down for a moment; event Evening Roll: Wave 2 of 3
+ 17    34    4    8    0    0    11  The Muster Fields, Fairlode | event died
+ 18    33    0   22    0    0     9  Fairlode, The Muster Fields | done Sewn in the Collar; quest An Acre Each; quest Name Tapes, for the Crock
+ 19     8   30    0   20    2     0  The Muster Fields | 
+ 20    10   29    0   20    2     0  The Muster Fields | 
+ 21    11   31    0   15    2     0  The Muster Fields | 
+ 22    21   25    0    7    4     0  The Muster Fields | 
+ 23     7   25    0   17    2     0  The Muster Fields | event Evening Roll: Wave 3 of 3
+ 24    31    0   21    5    0     1  The Muster Fields, Fairlode | done Evening Roll; quest Sergeant Stook
+ 25    50    2    6    0    0     9  Fairlode, The Muster Fields | 
+ 26    17   29    0   12    1     0  The Muster Fields | 
+ 27    49    0    9    0    0     0  The Muster Fields | done Sergeant Stook
+ 28    20   20    0   18    2     0  The Muster Fields | foe Fire-Pot Boy; foe Handprint Pike; foe Toll Captain; foe Ash Levy; foe Ash Hound
+ 29    59    0    0    1    0     0  The Muster Fields | foe Hop Boar; foe Letter Crow; foe Paper Runner; foe Let-Go Hound
