@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { AOI_LEAVE, CELL_M, FLYING, regionAt, type EnemySpawn, type RegionId } from '@frontier/shared';
+import { CELL_M, FLYING, OUT_OF_SIGHT_M, regionAt, type EnemySpawn, type RegionId } from '@frontier/shared';
 import type { Entity, NpcEntity, PlayerEntity } from './entities.ts';
 import { addEntity, createSlot, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
 
@@ -65,8 +65,8 @@ export interface RegionLife {
   seenAt: Map<number, number>;
 }
 
-/** Alive before anybody can see it: the interest radius and a little more. */
-const REACH = AOI_LEAVE + 22;
+/** Alive before anybody can see it: the edge of sight and a little more. */
+const REACH = OUT_OF_SIGHT_M + 16;
 /** A cell stays this long after the last one has left: whoever only went around the hill finds it as it was. */
 const STAY_MS = 25_000;
 const LOOK_EVERY_TICKS = 10, CLEAN_EVERY_TICKS = 40;
@@ -217,7 +217,7 @@ function retire(life: RegionLife, slot: SpawnSlot): void {
 }
 
 const near: Entity[] = [];
-const watched = (zone: Zone, x: number, z: number): boolean => zone.grid.query(x, z, AOI_LEAVE, near).some((e) => e.kind === 'player');
+const watched = (zone: Zone, x: number, z: number): boolean => zone.grid.query(x, z, OUT_OF_SIGHT_M, near).some((e) => e.kind === 'player');
 
 /** Put away what nobody has been near for a while. Whoever is still in a fight, or in somebody's sight, holds the cell a little longer. */
 function clean(zone: Zone, life: RegionLife): void {

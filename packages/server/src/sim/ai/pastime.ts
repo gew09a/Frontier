@@ -48,6 +48,8 @@ export function takeUp(zone: Zone, e: EnemyEntity): boolean {
     ai.errand = null; ai.doing = doing; ai.until = until; ai.lookYaw = yaw; ai.nextLookAt = Infinity;
     return true;
   }
+  // First home, then whatever one does there.
+  if (e.slot && !e.march && Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z) > e.roam * 1.6 + 8) return false;
   const habit = e.march ? undefined : e.slot?.spawn.habit;
   if (habit && (e.roam === 0 || dice(e, 4) < 0.75)) {
     ai.doing = habit.doing; ai.until = zone.now + 9000 + dice(e, 3) * 12_000; ai.nextLookAt = Infinity;
@@ -71,6 +73,14 @@ export function takeUp(zone: Zone, e: EnemyEntity): boolean {
   // One sergeant's voice for the whole pack: all of them face the same way.
   else if (pick.toward === 'drill') ai.lookYaw = ((campOf(e) ?? e.id) * 2.399) % (Math.PI * 2);
   return true;
+}
+
+/** Somebody who has just come back: he lies in the ground for a moment, and then he does not. */
+const LIES_MS = 900;
+export function rise(zone: Zone, e: EnemyEntity): void {
+  // One has gone by before the first thing it takes up: it does not dig itself in again at once.
+  e.ai.doing = 'buried'; e.ai.pastimes = 1;
+  e.arrivedAt = zone.now + LIES_MS;
 }
 
 function nobodyWithin(zone: Zone, e: EnemyEntity, m: number): boolean {

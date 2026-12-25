@@ -61,5 +61,7 @@ export const AOI_LEAVE = 70;
 export const AFAR_M = 150, AFAR_SMALL_M = 105, AFAR_BIG_M = 230;
 /** This much further out they are let go of again. */
 export const AFAR_SLACK_M = 10;
+/** Whoever has to come from somewhere, or to go, without anybody seeing it, does it further off than this from everybody. */
+export const OUT_OF_SIGHT_M = AFAR_M + AFAR_SLACK_M + 2;
 /** Ticks between two words about somebody that far away; from `AFAR_RARE_M` on it is every second one of those. */
 export const AFAR_EVERY_TICKS = 4, AFAR_RARE_M = 105;
