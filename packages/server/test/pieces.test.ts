@@ -24,6 +24,21 @@ function yard(dx = 3, dz = 6): { a: Arena; s: SimPlayer } {
   return { a, s };
 }
 
+describe('the moment an event begins', () => {
+  it('waits until whoever is holding out against three waves has his hands free', () => {
+    const { a, s } = yard(), { zone } = a, coat = [...zone.npcs.values()].find((e) => e.thing?.id === 'carters_coat')!;
+    setTale(s.p, 'tale:assessor', 'active'); setTale(s.p, 'tale:wolves', 'active', [4, 1, 0, 0, 0, 0]);
+    teleportPlayer(zone, s.p, coat.move.x + 1.2, coat.move.z + 1.2); a.run(500);
+    s.do({ t: 'interact', id: coat.id }); a.run(6000);
+    expect(zone.realm!.scenes).toHaveLength(1);
+    // From here one hears the drum of the Count.
+    teleportPlayer(zone, s.p, 0, -25); a.run(4000);
+    expect(zone.realm!.scenes).toHaveLength(1); expect(runningPieces(zone).map((r) => r.piece.id)).not.toContain('piece:count');
+    zone.realm!.scenes.length = 0; a.run(4000);
+    expect(runningPieces(zone).map((r) => r.piece.id)).toContain('piece:count');
+  });
+});
+
 describe('the stampede at Goldmeadow', () => {
   it('leaves somebody alone who has done nothing about the boars yet', () => {
     const { a, s } = yard();

@@ -63,6 +63,7 @@
 .load__name { font: 700 15px/1.2 var(--serif); color: #ffe08a; }
 .load__sub { font: 400 13px/1.25 var(--sans); color: var(--bone-dim); }
 .quests { display: flex; flex-direction: column; gap: 5px; }
+.quests.is-beside > :not(.is-followed) { padding-right: 46px; }
 .hud .quest { position: relative; display: flex; gap: 9px; align-items: center; width: 100%; padding: 1px 4px; text-align: left; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 .quest__dial { position: relative; flex: none; width: 22px; height: 22px; margin: 0 4px; }
 .quest__arrow, .quest__here { position: absolute; inset: 0; }

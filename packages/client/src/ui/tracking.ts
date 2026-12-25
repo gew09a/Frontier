@@ -2,7 +2,7 @@ import { byStone, countryOf, isMeant, leavesHome, nodeAt, PEOPLE, regionAt, TALE
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
+import { isErrand, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
 import type { Ui } from './ui.ts';
 
@@ -76,6 +76,8 @@ export function createTracking(ui: Ui): Tracking {
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
     if (!me || (!vale && zone !== 'continent')) return null;
+    // The first one of all is Alda, whoever happens to stand half a step nearer.
+    if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const page = vale ? openPage(tales, level) : null;
     if (page || mine.some((x) => x.kind === 'tale' && !isOverMyHead(x, level))) return page;
     return nextOffer(tales, level, c, vale ? null : regionAt(me.x, me.z), me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);
@@ -92,7 +94,8 @@ export function createTracking(ui: Ui): Tracking {
     // The next page can wait until what there is to do here has been done.
     const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1), joined = who === pinsOf && performance.now() - since >= BASELINE_MS;
     // What comes in while one is still joining was in the log before: nobody has just been given it.
-    if (fresh && begun) id = !joined || (fresh.kind === 'tale' && fresh.d.page) ? near() : fresh.id;
+    // An errand is carried along until one passes there: it does not turn the arrow round in the middle of the way.
+    if (fresh && begun) id = !joined || (fresh.kind === 'tale' && (fresh.d.page || isErrand(fresh.d))) ? near() : fresh.id;
     for (const x of tasks) if (!known.has(x.id)) gaveUp.delete(x.id);
     if (!tasks.some((x) => x.id === id)) id = near();
     followed = tasks.find((x) => x.id === id) ?? null;

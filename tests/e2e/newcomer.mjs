@@ -113,6 +113,8 @@ async function answer() {
     if (w.id === 'win--talk' || w.id === 'win--offers') {
       const teach = page.locator('.win--talk').getByRole('button', { name: /teach/i }).first();
       if (!w.big && !w.mark && !w.say && await page.evaluate(() => document.querySelector('.guide__h')?.textContent === 'Learn something') && await teach.isVisible().catch(() => false)) { await teach.click({ timeout: 3000 }).catch(() => {}); await wait(600); continue; }
+      // A decision wants its own key; the warrior takes the first, the others the second (as in tests/bots/valeHour.ts).
+      if (w.say && !w.big) { await page.keyboard.press(cls === 'warrior' ? 'Digit1' : 'Digit2'); await wait(900); continue; }
       if (w.big || w.mark || w.say) { await page.keyboard.press('Enter'); await wait(650); continue; }
     }
     await page.keyboard.press('Escape'); await wait(400);

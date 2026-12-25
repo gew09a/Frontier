@@ -22,9 +22,14 @@ export function goalLines(d: TaleDef, parts: readonly number[] = []): GoalLine[]
 /** "3/8", or nothing where there is only one of it. */
 export const countText = (l: Pick<GoalLine, 'have' | 'of'>): string => (l.of > 1 ? `${l.have}/${l.of}` : '');
 
+/** Something is left to be brought or told, and the quest says what: it is not done yet. */
+export const isOnTheWay = (d: TaleDef): boolean => isErrand(d) || (d.ender !== d.giver && d.goals.some(isLastWord));
+/** Who wants to hear of it. One returns to somebody one has been with. */
+export const lastWay = (d: TaleDef, c: ClassId): string => d.goals.findLast(isLastWord)?.label ?? `${enderOf(d, c) === d.giver ? 'Return to' : 'Go and see'} ${PEOPLE[enderOf(d, c)].name}`;
+
 /** What to do next, in a few words. */
 export function taleTask(t: WireTale, d: TaleDef, c: ClassId): string {
-  if (t.status === 'ready') return isErrand(d) ? labelFor(d, d.goals[0]!.label, c) : `Return to ${PEOPLE[enderOf(d, c)].name}`;
+  if (t.status === 'ready') return isErrand(d) ? labelFor(d, d.goals[0]!.label, c) : lastWay(d, c);
   return openLine(t, d).label;
 }
 /** The part of a tale the tracker counts: the first that is not finished. Where one of several is enough, all of them, for whoever has to decide. */
