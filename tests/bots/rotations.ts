@@ -10,7 +10,17 @@ export interface Skill {
   /** Interrupt interruptible casts when the class can. */
   interrupt: boolean;
   reactionMs: number;
+  /** Nobody is equally quick every time: up to so much later, for each warning anew. */
+  waverMs?: number;
+  /** This one catches them all the same: the same answer every time for the same warning. */
+  misses?(what: string): boolean;
+  /** Somebody else sees to it that he gets out of the way (nimble.ts): here he only takes care not to walk into anything. */
+  led?: boolean;
 }
+/** How long it takes them to answer this one. */
+export const answers = (skill: Skill, n: number): number => skill.reactionMs + (skill.waverMs ?? 0) * (((n * 7919) % 97) / 96);
+/** They have noticed that somebody is speaking who can be stopped, and mean to do it. */
+const hears = (a: Arena, e: EnemyEntity, skill: Skill): boolean => skill.interrupt && !!e.casting?.def.interruptible && a.now - e.casting.start >= answers(skill, e.casting.start) && !skill.misses?.(`hush${e.casting.start}`);
 export const GOOD: Skill = { dodge: true, interrupt: true, reactionMs: 350 };
 export const CARELESS: Skill = { dodge: false, interrupt: false, reactionMs: 350 };
 
@@ -19,7 +29,7 @@ const MARGIN = 0.7;
 
 function dangers(a: Arena, skill: Skill): Tele[] {
   const gone = new Set(a.events('teleStop').map((t) => t.id));
-  return a.events('tele').filter((t) => t.end > a.now - 50 && a.now >= t.start + skill.reactionMs && !gone.has(t.id));
+  return a.events('tele').filter((t) => t.end > a.now - 50 && a.now >= t.start + answers(skill, t.id) && !gone.has(t.id) && !skill.misses?.(`tele${t.id}`));
 }
 const threatens = (t: Tele, x: number, z: number): boolean => insideShape(t.shape, t.x, t.z, t.yaw, x, z, MARGIN);
 
@@ -32,7 +42,7 @@ function free(a: Arena, x: number, z: number, tx: number, tz: number): boolean {
 
 /** Walk to the nearest safe spot. Returns true while busy surviving. */
 export function dodge(a: Arena, s: SimPlayer, skill: Skill): boolean {
-  if (!skill.dodge) return false;
+  if (!skill.dodge || skill.led) return false;
   const active = dangers(a, skill);
   const { x, z } = s.p.move;
   if (!active.some((t) => threatens(t, x, z))) return false;
@@ -100,7 +110,7 @@ export const INTERRUPT = { warrior: 'shield_bash', mage: 'hush', ranger: 'rattli
  */
 function silence(a: Arena, s: SimPlayer, e: EnemyEntity, skill: Skill, abil: string): boolean {
   const c = e.casting, own = s.p.casting;
-  if (!skill.interrupt || !c?.def.interruptible || a.now - c.start < skill.reactionMs || !ready(a, s, abil) || gap(s, e) > ABILITIES[abil]!.range) return false;
+  if (!c || !hears(a, e, skill) || !ready(a, s, abil) || gap(s, e) > ABILITIES[abil]!.range) return false;
   if (!own) { s.cast(abil, e.id); return true; }
   if (own.end > c.end - 400) s.do({ t: 'stopCast' });
   return true;
@@ -116,7 +126,7 @@ export function playWarrior(a: Arena, s: SimPlayer, role: Role, skill: Skill): v
     const blocked = skill.dodge && dangers(a, skill).some((t) => threatens(t, e.move.x, e.move.z) || threatens(t, s.p.move.x + (e.move.x - s.p.move.x) * 0.4, s.p.move.z + (e.move.z - s.p.move.z) * 0.4));
     if (gap(s, e) > 2.4 && !blocked) s.walkTo(e.move.x, e.move.z); else s.halt();
   }
-  if (skill.interrupt && e.casting?.def.interruptible && a.now - e.casting.start >= skill.reactionMs && gap(s, e) < 3.5 && ready(a, s, 'shield_bash')) { s.cast('shield_bash', e.id); return; }
+  if (hears(a, e, skill) && gap(s, e) < 3.5 && ready(a, s, 'shield_bash')) { s.cast('shield_bash', e.id); return; }
   // Guarding is a posture one takes, not something the first two blows do by themselves.
   if (role.tank && ready(a, s, 'defensive_stance') && !s.p.queued && !s.p.activeAuras.some((x) => x.def.id === 'defensive_stance') && a.now % 500 === 0) { s.cast('defensive_stance'); return; }
   if (role.tank && e.target !== null && e.target !== s.p.id && ready(a, s, 'taunt') && a.now % 500 === 0) s.cast('taunt', e.id);
