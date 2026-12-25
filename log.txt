@@ -1,5 +1,5 @@
 1
-abbot      mage+ranger L14 ordinary: won 34 of 40, 89 s, low 13 %, potions 0.9 | hurt by, % of all health: e_absolution 56, blow:abbot 51, e
-abbot      ranger+ranger L14 ordinary: won 39 of 40, 82 s, low 22 %, potions 0.8 | hurt by, % of all health: e_absolution 39, blow:abbot 36,
-abbot      mage+mage L14 ordinary: won 40 of 40, 104 s, low 41 %, potions 0.6 | hurt by, % of all health: e_absolution 69, blow:abbot 63, h_
-abbot      warrior+mage L14 ordinary: won 40 of 40, 105 s, low 49 %, potions 0.1 | hurt by, % of all health: h_toll 37, blow:abbot 21, e_abs
+abbot      mage+ranger L14 ordinary: won 34 of 40, 88 s, low 14 %, potions 0.9 | hurt by, % of all health: e_absolution 60, blow:abbot 42, e
+abbot      ranger+ranger L14 ordinary: won 39 of 40, 82 s, low 23 %, potions 0.8 | hurt by, % of all health: e_absolution 42, blow:abbot 30,
+abbot      mage+mage L14 ordinary: won 40 of 40, 102 s, low 38 %, potions 0.6 | hurt by, % of all health: e_absolution 74, blow:abbot 53, h_
+abbot      warrior+mage L14 ordinary: won 40 of 40, 106 s, low 49 %, potions 0.0 | hurt by, % of all health: h_toll 38, e_absolution 22, blo
