@@ -7,6 +7,7 @@ import { createPlayer, type PlayerEntity } from './entities.ts';
 import { isAiGround } from '../world/events.ts';
 import { createLiving, type LivingWorld } from '../world/living.ts';
 import { dropCrate } from '../world/questLog.ts';
+import { settleCrafts } from '../world/crafts/settle.ts';
 import { settleFinds } from '../world/finds/settle.ts';
 import { dropStaleQuests } from '../world/siegeQuests.ts';
 import { claimRewards } from '../world/siegeRewards.ts';
@@ -73,7 +74,7 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
     living = createLiving(frontier, { store: o.store, snapshot: o.snapshot, dayMs: o.dayMs ?? DAY_MS, travel: startZone !== sandbox, continent: zones.has('continent'), zones: () => zones.values() });
   }
   const vale = zones.get('briarvale');
-  if (vale) settleVale(vale);
+  if (vale) { settleVale(vale); settleCrafts(vale); }
   const land = zones.get('continent');
   // The hubs say where their waystones stand before these are put up, and move in afterwards. Settlements come last: they keep clear of all of them.
   if (land) {
@@ -91,6 +92,7 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
     settleAldermark(land);
     moveIn(land);
     settleFinds(land);
+    settleCrafts(land);
     settleTowns(land, { store: o.store, snapshot: o.snapshot, living, raids: o.raids ?? false, zones: () => zones.values() });
     settleWar(land, { store: o.store, snapshot: o.snapshot, living, zones: () => zones.values() });
     // Whose country is where: asked for the first time by somebody's first deed, and that tick would be a long one.
@@ -243,6 +245,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.skills = state.skills;
   p.ways = state.ways;
   p.finds = state.finds;
+  p.crafts = state.crafts;
   // Checked with the rules of today when it was read (see db/talents.ts).
   p.talents = state.talents;
   if (state.bar) { p.self.bar = state.bar; p.barSaved = true; }

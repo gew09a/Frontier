@@ -23,6 +23,8 @@ const item = z.object({
   base: z.string().refine((b) => Object.hasOwn(ITEM_BASES, b), 'no such item'), name: text.min(1), slot: z.enum(ITEM_SLOTS as [ItemSlot, ...ItemSlot[]]), rarity: z.enum(RARITIES as [Rarity, ...Rarity[]]), ilvl: amount,
   req: z.number().int().min(1).max(100), look: z.string().regex(/^[a-z0-9]+\/[a-z0-9_]+\/[a-z0-9_]+$/, 'not a look'), bind: z.enum(['none', 'equip', 'pickup']),
   unique_id: z.string().refine((u) => Object.hasOwn(UNIQUES, u), 'no such unique').nullish(), location: z.string().optional(), gear_place: z.string().nullish(),
+  // Whatever it is made of may be unknown today: the thing itself is whole without it.
+  made: z.object({ by: text, of: z.string().max(64), cut: z.string().max(64), finish: z.string().max(64).optional() }).nullish(),
   // Whatever is in there gets added up.
   stats: z.object({ power: amount.optional(), armor: amount.optional(), hp: amount.optional(), crit: amount.optional(), haste: amount.optional(), guard: amount.optional(), spirit: amount.optional() }).catchall(amount),
 }).refine((i) => ITEM_BASES[i.base]?.slot === i.slot, 'it is not made for that place')
@@ -43,7 +45,7 @@ export const effectProblem = (payload: unknown): string | null => problem(effect
 
 // Compile-time proof that what passes here is what the game expects.
 const _quest: (d: z.infer<typeof questDef>) => QuestDef = (d) => d as QuestDef;
-const _item: (i: z.infer<typeof item>) => Omit<ItemInstance, 'uid'> = (i) => i;
+const _item: (i: z.infer<typeof item>) => Omit<ItemInstance, 'uid' | 'made'> = ({ made: _, ...i }) => i;
 const _earned: (e: z.infer<typeof earnings>) => SiegeEarnings = (e) => e;
 void [_quest, _item, _earned];
 

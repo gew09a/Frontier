@@ -7,6 +7,7 @@ import { homeOf, wakesBlessed } from '../../world/settlements/towns.ts';
 import { respawnPoint } from '../spawnPoint.ts';
 import { emitAt, removeEntity, rouse, type Zone } from '../zone.ts';
 import { applyAura } from './auras.ts';
+import { leaveHides } from '../../world/crafts/gather.ts';
 import { rollDrops } from './loot.ts';
 import { withParty } from '../../world/party/credit.ts';
 import { NEUTRAL_MODS } from './model.ts';
@@ -66,6 +67,7 @@ function enemyDied(zone: Zone, e: EnemyEntity): void {
   const earned = e.guardDamage < e.stats.maxHp / 2;
   const earners = earned ? withParty(e, [...e.credit].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p)) : [];
   grantKillXp(zone, e, earners);
+  leaveHides(zone, e, earners);
   rollDrops(zone, e, earners);
   onEnemyDied(zone, e, slot, earners);
 }

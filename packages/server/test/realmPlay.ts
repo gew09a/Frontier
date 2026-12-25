@@ -125,6 +125,7 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
         say({ t: 'interact', id: e.id }); run(e.thing!.ms + 300);
       } return open() ? `goal ${i + 1}: could not work on ${g.thing}, ${wire(id)?.parts[i]} so far, ${wire(id)?.goals.length} places left, ${p.self.combat ? 'in a fight' : 'left alone'}: ${[...zone.enemies.values()].filter((e) => e.state !== 'dead' && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < 26).map((e) => `${e.def.id} ${e.state}`).join(', ')}` : null;
       case 'find': { const no = playFind({ zone, p, run, go, say, last }, g.id); return no ? `goal ${i + 1}: ${no}` : open() ? `goal ${i + 1}: done all there is to do at ${g.id}, and it does not count` : null; }
+      case 'gather': case 'make': return `goal ${i + 1}: nobody has shown this player how to make things`;
       case 'defend': {
         go(at.x + 0.8, at.z); peace();
         const e = [...zone.npcs.values()].find((o) => o.thing?.id === g.thing);

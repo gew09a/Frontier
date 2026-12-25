@@ -1,5 +1,7 @@
 import { coinText, goodEntry, INVENTORY_SIZE, itemWorth, wearProblem, type GoodDef, type ItemInstance } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
+import { goodIcon } from '../icons/index.ts';
+import { storesOf } from '../logic/crafts.ts';
 import { carried, sellGoodQuestion, sellQuestion } from '../logic/money.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Drag as BarDrag } from '../parts/drag.ts';
@@ -17,7 +19,7 @@ interface Question { text: string; yes: string; no: string; bad: boolean; /** Th
  * B or I: the bag. Double click or right click wears a piece of gear, dragging puts it anywhere else; a click eats or drinks a
  * good. While a storehouse is open a click stores, and at a merchant's counter it sells. What I might regret is asked first.
  */
-export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boolean }, eating: Eating, drag: Drag, toBar: BarDrag): Part {
+export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boolean }, eating: Eating, drag: Drag, toBar: BarDrag, toStores: () => void = () => {}): Part {
   const { state, intents } = ui.g;
   let dirty = true;
   let asked: Question | null = null;
@@ -57,6 +59,11 @@ export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boole
     return c;
   };
 
+  // Materials do not lie about in here: one line says that there are some, and leads to them.
+  const stores = h('button', 'bag__stores', win.body, { type: 'button', tabindex: '-1' });
+  keepFocusOut(stores);
+  const storesPic = div('craft__pic', stores), storesText = textOf(h('span', '', stores)), storesN = textOf(h('b', '', stores));
+  stores.addEventListener('click', () => { ui.tips.hide(); toStores(); });
   const foot = div('bag__foot', win.body);
   const countText = textOf(div('bag__count', foot));
   const sort = h('button', 'btn btn--plain bag__sort', foot, { type: 'button', tabindex: '-1', text: 'Sort' });
@@ -113,6 +120,9 @@ export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boole
       while (piles.length < kinds.length) piles.push(pile());
       piles.forEach((c, i) => { const k = kinds[i]; c.set(k?.def ?? null, k?.n ?? 0); c.el.hidden = !k; });
       goods.hidden = kinds.length === 0;
+      const kept = storesOf(state.inv?.goods ?? {});
+      stores.hidden = kept.length === 0;
+      if (kept.length) { storesPic.className = `craft__pic ${goodIcon(kept.at(-1)!.m.id)}`; storesText(kept.length === 1 ? kept[0]!.m.name : `Stores: ${kept.length} materials`); storesN(String(kept.reduce((n, x) => n + x.n, 0))); }
       countText(bag.length === 0 ? 'No gear in here' : `${bag.length} of ${INVENTORY_SIZE} used`);
       sort.hidden = bag.length < 2;
       const now = state.inv?.coins ?? 0;

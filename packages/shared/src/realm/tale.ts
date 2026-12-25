@@ -1,6 +1,7 @@
 import type { RegionId } from '../continent/api.ts';
 import type { EnemyId } from '../data/enemies.ts';
 import type { ItemInstance } from '../data/items.ts';
+import type { MaterialId, PatternId } from '../crafts/types.ts';
 import type { ClassId } from '../data/types.ts';
 import type { ThingId } from '../vale/things.ts';
 import type { PersonId } from '../vale/people.ts';
@@ -29,6 +30,10 @@ export type TaleGoal = Stage & (
   /** Something the slain have on them. Goes straight into the quest, not into the bag. */
   | { t: 'collect'; from: readonly EnemyId[]; chance: number; count: number; label: string; area: PlaceId; inside?: string }
   | { t: 'use'; thing: ThingId; count: number; label: string; area: PlaceId }
+  /** Materials, from wherever they are: what is in the stores already counts (crafts/). */
+  | { t: 'gather'; of: readonly MaterialId[]; count: number; label: string; area: PlaceId }
+  /** Something made for whoever asks: any of these patterns. It goes to them, and not into the bag. `who`: over the work, in the window. */
+  | { t: 'make'; patterns: readonly PatternId[]; count: number; label: string; area: PlaceId; who: string }
   /** Go and see somebody. Without `who` it is the one who finishes the quest; with it, somebody on the way, who has something to say. */
   | { t: 'talk'; label: string; who?: PersonId; says?: string; /** One's own words, on a button: then it counts when one says them, and not for coming by. */ say?: string }
   /** Be there. */

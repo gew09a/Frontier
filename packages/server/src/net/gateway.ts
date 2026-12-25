@@ -16,6 +16,7 @@ import type { Zone } from '../sim/zone.ts';
 import { wholeWorld } from '../world/living.ts';
 import { siegesFor, wholeWar } from '../world/siegeWire.ts';
 import { forgetTold } from '../world/questLog.ts';
+import { tellCrafts } from '../world/crafts/state.ts';
 import { tellFinds } from '../world/finds/log.ts';
 import { forgetTales } from '../world/vale/tales.ts';
 import { wallClock } from '../world/vale/night.ts';
@@ -198,6 +199,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     });
     if (player.ways.length > 0) send(s, { t: 'ways', known: [...player.ways] });
     if (Object.keys(player.finds).length > 0) send(s, tellFinds(player));
+    send(s, tellCrafts(player));
     if (player.seen.length > 0) send(s, { t: 'places', seen: [...player.seen] });
     tellPieces(zone, player);
     tellScenes(zone, player);

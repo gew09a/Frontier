@@ -1,4 +1,6 @@
 import { moveItem } from '../world/bank.ts';
+import { skin } from '../world/crafts/gather.ts';
+import { craftAction } from '../world/crafts/make.ts';
 import { chooseAtFind } from '../world/finds/meet.ts';
 import { takeWay } from '../world/aldermark/ways.ts';
 import { interact } from '../world/interact.ts';
@@ -46,6 +48,8 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'train': learn(zone, p, msg.abil); break;
     case 'way': takeWay(zone, p, msg.to); break;
     case 'find': chooseAtFind(zone, p, msg.npc, msg.pick); break;
+    case 'craft': craftAction(zone, p, msg, at); break;
+    case 'skin': skin(zone, p, msg.id, at); break;
     case 'civic': civic(zone, p, msg.act); break;
     case 'fly': if (msg.on ?? p.mount === null) mountUp(zone, p); else dismount(zone, p); break;
     case 'useGood': consumeGood(zone, p, msg.id, at); break;

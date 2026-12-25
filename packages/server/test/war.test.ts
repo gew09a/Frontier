@@ -215,7 +215,7 @@ describe('what comes of it', () => {
     const g = game(), d = holdDef(PEN)!, l = holdSpotOutside(d);
     const c: LoadedCharacter = {
       id: 'c', name: 'Asta', classId: 'mage', lease: 'l', version: 1, rewards: [],
-      state: { level: 8, xp: 0, zone: 'continent', at: { ...l, yaw: 1 }, hp: 60, resource: 50, inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} }, bank: [], quests: EMPTY_QUESTS, tales: NO_TALES, skills: null, seen: [], ways: [], finds: {}, talents: {}, bar: null, claimed: [] },
+      state: { level: 8, xp: 0, zone: 'continent', at: { ...l, yaw: 1 }, hp: 60, resource: 50, inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} }, bank: [], quests: EMPTY_QUESTS, tales: NO_TALES, skills: null, seen: [], ways: [], finds: {}, crafts: { trades: {}, now: [], made: [], taken: {} }, talents: {}, bar: null, claimed: [] },
     };
     const { player: p } = spawnCharacter(g.world, c);
     expect(Math.hypot(p.move.x - l.x, p.move.z - l.z)).toBeLessThan(4);

@@ -1,4 +1,4 @@
-import { GOODS, GOOD_COOLDOWN, GOOD_STACK, MAX_COINS, type GoodDef, type Goods, type InventoryState } from '@frontier/shared';
+import { GOODS, GOOD_COOLDOWN, stackOf, MAX_COINS, type GoodDef, type Goods, type InventoryState } from '@frontier/shared';
 import { applyAura, removeAuras } from '../sim/combat/auras.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
 import { snapshotAttacker } from '../sim/combat/rules.ts';
@@ -15,7 +15,7 @@ export const goodsOf = (inv: InventoryState, id: string): number => (Object.hasO
 export function changePurse(inv: InventoryState, coins: number, goods: Goods = {}): InventoryState {
   const next: Record<string, number> = { ...inv.goods };
   for (const [id, n] of Object.entries(goods)) {
-    const have = Math.min(GOOD_STACK, Math.max(0, (next[id] ?? 0) + n));
+    const have = Math.min(stackOf(id), Math.max(0, (next[id] ?? 0) + n));
     if (have === 0) delete next[id]; else next[id] = have;
   }
   return { ...inv, coins: Math.max(0, Math.min(MAX_COINS, inv.coins + coins)), goods: next };
@@ -24,7 +24,7 @@ export function changePurse(inv: InventoryState, coins: number, goods: Goods = {
 /** Eat or drink. Checked here in full; the client only knows when the button would do nothing. */
 export function consumeGood(zone: Zone, p: PlayerEntity, id: string, at: number): void {
   const def = Object.hasOwn(GOODS, id) ? GOODS[id]! : null;
-  if (!def?.effect || p.state === 'dead' || def.kind === 'junk') return;
+  if (!def?.effect || p.state === 'dead' || def.kind === 'junk' || def.kind === 'material') return;
   if (def.kind === 'horse') return callHorse(zone, p, def, at);
   if (goodsOf(p.inv, id) < 1) return refuse(p, `You have no ${def.name} left.`);
   if (p.level < def.minLevel) return refuse(p, `You need to be level ${def.minLevel} for that.`);

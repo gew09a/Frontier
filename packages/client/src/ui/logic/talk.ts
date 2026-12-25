@@ -47,6 +47,7 @@ export const SERVICE_TEXT: Readonly<Record<Service, { say: string; note: string 
   trade: { say: 'Show me your wares', note: '' },
   train: { say: 'Teach me', note: '' },
   rest: { say: 'A room for the night', note: `${Math.round((xpMult - 1) * 100)}% more experience from kills for ${Math.round(durationMs / 60_000)} minutes. Free` },
+  craft: { say: 'Let me work here', note: 'What can be made, of what, and to be taught how' },
   lead: { say: 'I am ready. Lead on', note: 'Stay close. They stop when you fall behind' },
   travel: { say: 'Take me down the Dawnhold Road', note: 'Out of the vale, into Hollowdown' },
   delve: { say: 'Drop me at the Drowned Abbey', note: 'A shortcut for trying things out. Only on servers that take commands' },

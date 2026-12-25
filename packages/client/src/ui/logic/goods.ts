@@ -34,4 +34,4 @@ export function goodLine(d: GoodDef): string {
   return e?.t === 'ride' ? `${Math.round((RIDE.pace - 1) * 100)}% faster than on foot` : e?.t === 'heal' ? `Heals ${Math.round(e.share * 100)}% at once` : e?.t === 'eat' ? `Heals ${Math.round(e.share * 100)}% over ${Math.round(AURAS.eating!.durationMs / 1000)} sec` : d.desc.replace(/\.$/, '');
 }
 
-export const KIND_NAMES = { horse: 'Horse', food: 'Food', potion: 'Draught', junk: 'Odds and ends' } as const;
+export const KIND_NAMES = { horse: 'Horse', food: 'Food', potion: 'Draught', junk: 'Odds and ends', material: 'Material' } as const;

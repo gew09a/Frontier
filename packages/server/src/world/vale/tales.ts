@@ -4,6 +4,7 @@ import {
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
+import { nodesNear, hideOf, isGrown, valeStations, CRAFT_NODES, patternOf } from '@frontier/shared/crafts';
 import { grantXp } from '../../sim/combat/progression.ts';
 
 import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -163,7 +164,9 @@ const slain = new WeakMap<PlayerEntity, Set<EnemyId>>();
 const isNamed = (id: EnemyId): boolean => ENEMIES[id].rank !== 'normal';
 /** Whoever has met him on the way does not stand before an empty lair until the next one comes: it counts from the start. */
 const isSeenTo = (p: PlayerEntity, t: TaleDef, g: TaleGoal): boolean => g.t === 'kill' && g.count === 1 && !t.repeat && !g.stage && g.enemies.some((id) => isNamed(id) && (slain.get(p)?.has(id) ?? false));
-const startOf = (p: PlayerEntity, t: TaleDef): TaleEntry => ({ id: t.id, parts: t.goals.map((g) => (isSeenTo(p, t, g) ? 1 : 0)) });
+/** What is in the stores already need not be looked for. */
+const stored = (p: PlayerEntity, g: TaleGoal): number => (g.t === 'gather' ? Math.min(g.count, g.of.reduce((n, m) => n + (p.inv.goods[m] ?? 0), 0)) : 0);
+const startOf = (p: PlayerEntity, t: TaleDef): TaleEntry => ({ id: t.id, parts: t.goals.map((g) => (isSeenTo(p, t, g) ? 1 : stored(p, g))) });
 
 /** Returns false if nothing came of it. */
 export function acceptTale(p: PlayerEntity, who: PersonId, id: string): boolean {
@@ -243,7 +246,8 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
     case 'explore': { const at = g.at && t.region ? spotOf(t.region, g.at) : PLACES[g.area]; return { x: Math.round(at.x), z: Math.round(at.z), r: g.r }; }
     case 'escort': { const e = PEOPLE[g.who]; return { x: e.x, z: e.z, r: 4 }; }
     case 'find': { const f = FINDS[g.id]; return f ? { x: Math.round(f.x), z: Math.round(f.z), r: 14 } : null; }
-    case 'use': case 'defend': return null;
+    case 'use': case 'defend': case 'make': return null;
+    case 'gather': { const a = PLACES[g.area]; return { x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) }; }
     case 'hold': case 'enter': { const h = holdDef(holdOfGoal(g) ?? ''), a = 'area' in g ? PLACES[g.area] : null; return h ? { x: h.x, z: h.z, r: h.r } : a ? { x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) } : null; }
     default: {
       const site = 'inside' in g && g.inside ? siteById(g.inside) : undefined, foes = g.t === 'collect' ? g.from : g.enemies, a = PLACES[g.area];
@@ -280,6 +284,21 @@ function nowOf(zone: Zone, g: TaleGoal): Place | null {
   const w = zone.realm?.scenes.find((s) => s.goneAt === null && s.walker?.who === g.who)?.walker, e = w && zone.npcs.get(w.npc);
   return e ? { x: Math.round(e.move.x / 3) * 3, z: Math.round(e.move.z / 3) * 3, r: 6 } : null;
 }
+/** Where what somebody was sent to gather grows, or what has it on. Beyond a walk the place the quest names. */
+const WALK_M = 240, FLOCK_M = 90;
+function growing(zone: Zone, p: PlayerEntity, g: Extract<TaleGoal, { t: 'gather' }>): Place[] {
+  const { x, z } = p.move, d = (o: { x: number; z: number }): number => Math.hypot(o.x - x, o.z - z), now = Date.now();
+  if (g.of.some((m) => m.endsWith('_hide'))) {
+    let best: EnemyEntity | null = null;
+    for (const e of zone.enemies.values()) if (e.state !== 'dead' && d(e.home) < FLOCK_M && g.of.includes(hideOf(e.def, e.level)?.id ?? '') && (!best || d(e.home) < d(best.home))) best = e;
+    if (best) return [{ x: Math.round(best.home.x), z: Math.round(best.home.z), r: OF_THEM_M }];
+  } else {
+    const near = nodesNear(zone.def.id, x, z, WALK_M).filter((n) => g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now)), all = near.length ? near : CRAFT_NODES.filter((n) => n.zone === zone.def.id && g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now));
+    if (all.length) return [...all].sort((a, b) => d(a) - d(b)).slice(0, 3).map((n) => ({ x: round(n.x), z: round(n.z), r: 2.5 }));
+  }
+  const a = PLACES[g.area];
+  return a ? [{ x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) }] : [];
+}
 /** Things somebody else has just used are not there; those nobody is near are, as far as anybody knows. */
 function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
   const def = TALES[t.id]!;
@@ -296,7 +315,9 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
     if (g.t === 'use' || g.t === 'defend') {
       if (gone.length === 0) for (const e of zone.npcs.values()) if (e.thing && e.state === 'dead') gone.push(e.move);
       for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5, g: i });
-    } else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
+    } else if (g.t === 'make') { for (const s of zone.vale ? valeStations() : []) if (g.patterns.some((k) => patternOf(k)?.trade === s.trade)) out.push({ x: round(s.x), z: round(s.z), r: 2.5, g: i }); }
+    else if (g.t === 'gather') out.push(...growing(zone, p, g).map((o) => ({ ...o, g: i })));
+    else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
   });
   return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES_MOST);
 }

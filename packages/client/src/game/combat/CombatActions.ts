@@ -46,7 +46,9 @@ const STILL_SPEED = 1.5;
 const MELEE_GAP = 6;
 
 function releaseAction(def: AbilityDef): CharacterAction {
-  return def.fx.cast === 'channel' ? 'throw' : def.fx.cast;
+  const { cast } = def.fx;
+  // Work with the hands is no blow at anybody, and never comes this way.
+  return cast === 'channel' || cast === 'mine' || cast === 'hew' || cast === 'reap' || cast === 'flay' || cast === 'forge' || cast === 'stitch' ? 'throw' : cast;
 }
 
 function meleeAuto(e: GameEntity): boolean {

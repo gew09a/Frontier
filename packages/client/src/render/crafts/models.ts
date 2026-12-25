@@ -1,0 +1,107 @@
+import { mulberry32 } from '@frontier/shared';
+import type { MaterialDef } from '@frontier/shared/crafts';
+import { block, clump, join, loft, rock, shard, tube, warp, xf, type Paint, type Poly, type V3 } from '../materials/geo/index.ts';
+import { part, type Prop } from '../env/kit/prop.ts';
+
+/**
+ * What lies there to be taken, and what is left when one has taken it. Everybody has to see from forty metres which of the
+ * two it is: a vein has its colour in it or a hole where it was, a trunk is long or cut, nettles stand or are stubble.
+ * Metres, the foot at 0, the front towards +z.
+ */
+type Rnd = () => number;
+const TAU = Math.PI * 2;
+
+// ── Metal ──
+interface Rock { stone: string; shade: string; top: string; ore: string; glow: number }
+const ROCKS: Readonly<Record<string, Rock>> = {
+  bloom: { stone: '#6f6252', shade: '#5a4e42', top: '#6c7048', ore: '#a8482a', glow: 0.1 },
+  candle_iron: { stone: '#6a6a6c', shade: '#525357', top: '#7c7c74', ore: '#c9a15a', glow: 0.16 },
+  ewe_iron: { stone: '#c2bca8', shade: '#9f9a88', top: '#8f9a68', ore: '#5d6470', glow: 0.04 },
+};
+function outcrop(r: Rnd, k: Rock, taken: boolean): Prop {
+  // Three slabs that lean on each other, and a seam that runs through all of them on one slant.
+  const slabs: readonly (readonly [number, number, number, number, number])[] = [[-0.42, 0.62, -0.08, 0.72, -0.16], [0.38, 0.46, 0.02, 0.58, 0.22], [0.02, 0.24, 0.42, 0.44, 0.1]], stone: Paint = { c: (f) => (f.ny > 0.72 ? k.top : f.g % 3 ? k.stone : k.shade), v: 0.07, top: 0.16, fade: [-0.2, 0.7, 0.62], surf: 'stone' };
+  const out: Prop = [part(join(...slabs.map(([x, y, z, s, lean]) => xf(rock(r, s, { detail: 1, cuts: 7, rough: 0.07, depth: 0.62 }), { s: [0.95, 1.12, 0.8], p: [x, y, z], r: [0.06, r() * TAU, lean] }))), stone)];
+  const seam: Poly[] = [], holes: Poly[] = [];
+  for (let i = 0; i < 15; i++) {
+    const t = i / 14, x = -0.95 + 1.8 * t, y = 0.86 - 0.52 * t + (r() - 0.5) * 0.13, z = 0.6 - Math.abs(x) * 0.18 - (y - 0.4) * 0.34 + (r() - 0.5) * 0.06, size = 0.085 + r() * 0.075;
+    if (taken) { if (i % 3 !== 1) holes.push(xf(rock(r, size * 1.15, { detail: 0, cuts: 4 }), { s: [1.2, 0.8, 0.5], p: [x, y, z - 0.03], r: [r() * 3, r() * 3, 0] })); } else seam.push(xf(rock(r, size, { detail: 0, cuts: 5 }), { s: [1.25, 0.85, 0.8], p: [x, y, z], r: [r() * 3, r() * 3, -0.28] }));
+  }
+  if (seam.length) out.push(part(join(...seam), { c: k.ore, glow: k.glow, v: 0.13, top: 0.32, surf: 'metal' }));
+  if (holes.length) out.push(part(join(...holes), { c: '#2b2622', v: 0.05, top: 0 }));
+  const n = taken ? 11 : 4, rubble = Array.from({ length: n }, (): Poly => { const a = (r() - 0.5) * 2.2, d = 0.75 + r() * 0.6; return xf(rock(r, 0.06 + r() * (taken ? 0.11 : 0.07), { detail: 0, cuts: 4 }), { p: [Math.sin(a) * d, 0.04, Math.cos(a) * d], r: [r() * 3, r() * 3, 0] }); });
+  out.push(part(join(...rubble), { c: taken ? k.shade : k.ore, v: 0.12, top: 0.2, surf: 'stone' }));
+  return out;
+}
+
+// ── Timber ──
+const BARK: Readonly<Record<string, readonly [bark: string, wood: string, leaf: string]>> = { lark_ash: ['#75705c', '#c7a878', '#6f7a3c'], ridge_fir: ['#6a4d3a', '#c79a62', '#3f5636'], hedge_elm: ['#5c4c3a', '#a9764c', '#667438'] };
+function trunk(r: Rnd, [bark, wood, leaf]: readonly [string, string, string], taken: boolean, fir: boolean): Prop {
+  const z0 = -1.75, z1 = taken ? 0.35 : 1.85, rad = (z: number): number => 0.29 - (z - z0) * 0.03, bend = (z: number): number => 0.05 * Math.sin(z * 1.4), wobble = (x: number, y: number, z: number): V3 => { const a = Math.atan2(y - 0.27, x), k = 1 + 0.06 * Math.sin(a * 5 + z * 2) + 0.04 * Math.sin(a * 9 - z); return [x * k + bend(z), 0.27 + (y - 0.27) * k, z]; };
+  const rings = Array.from({ length: 9 }, (_, i) => { const y = z0 + ((z1 - z0) * i) / 8; return { y, r: rad(y) }; }), log = (more: number, from: number, to: number): Poly => warp(xf(loft(from === z0 ? rings.map((q) => ({ ...q, r: q.r + more })) : [{ y: from, r: rad(from) + more }, { y: to, r: rad(to) + more }], { n: 11 }), { r: [Math.PI / 2, 0, 0], p: [0, 0.27, 0] }), wobble);
+  const out: Prop = [part(log(0, z0, z1), { c: bark, v: 0.09, top: 0.16, surf: 'bark' })];
+  // The end that has been cut is flat and bright, the one the wind broke is not.
+  const face = (z: number, turn: number): Poly => warp(xf(loft([{ y: 0, r: rad(z) * 0.93 }, { y: 0.03, r: rad(z) * 0.9 }], { n: 11 }), { r: [turn, 0, 0], p: [0, 0.27, z] }), wobble), splinters = (z: number, dir: number, n: number): Poly[] => Array.from({ length: n }, (_, i): Poly => { const a = (i / n) * TAU + r(), q = rad(z) * (0.3 + 0.55 * r()); return xf(shard(r, 0.2 + r() * 0.26, 0.055, 4, 0.1), { r: [dir * (Math.PI / 2 + (r() - 0.5) * 0.3), 0, 0], p: [Math.cos(a) * q, 0.27 + Math.sin(a) * q, z] }); });
+  out.push(part(join(face(z0, -Math.PI / 2), ...splinters(z0 + 0.06, -1, 7), ...(taken ? [face(z1, Math.PI / 2)] : [face(z1, Math.PI / 2), ...splinters(z1 - 0.04, 1, 6)])), { c: wood, v: 0.09, top: 0.12, surf: 'timber' }));
+  const stub = (z: number, a: number, len: number): Poly => { const s = Math.sin(a), c = Math.cos(a); return tube([[s * 0.15, 0.27 + c * 0.15, z], [s * (0.3 + len * 0.4), 0.27 + c * (0.3 + len * 0.4), z + 0.12], [s * (0.3 + len), 0.27 + c * (0.3 + len), z + 0.3]], [0.075, 0.05, 0.022], 5); };
+  out.push(part(join(...(taken ? [stub(-1.05, 0.7, 0.35), stub(-0.45, -0.9, 0.2)] : [stub(-1.05, 0.7, 0.5), stub(-0.3, -0.85, 0.75), stub(0.6, 0.45, 0.65), stub(1.2, -0.3, 0.55)])), { c: bark, v: 0.08, top: 0.14, surf: 'bark' }));
+  if (!taken) out.push(part(join(clump(r, fir ? 'needle' as never : 'broadleaf', [-0.72, 0.78, 0.12], [0.34, 0.24, 0.34], 9, 0.34), clump(r, fir ? 'needle' as never : 'broadleaf', [0.5, 0.86, 1.02], [0.36, 0.26, 0.34], 9, 0.34)), { c: leaf, v: 0.16, top: 0.16, round: true }));
+  else {
+    out.push(part(join(...Array.from({ length: 16 }, (): Poly => { const a = r() * TAU, d = 0.25 + r() * 0.75; return xf(block(0.05 + r() * 0.07, 0.018, 0.1 + r() * 0.08, { bev: 0.006 }), { p: [Math.sin(a) * d, 0.02, z1 + 0.35 + Math.cos(a) * d * 0.8], r: [(r() - 0.5) * 0.6, r() * TAU, (r() - 0.5) * 0.6] }); })), { c: wood, v: 0.14, top: 0.16, surf: 'timber' }));
+  }
+  out.push(part(xf(loft([{ y: 0, rx: 0.42, rz: 1.8 }, { y: 0.09, rx: 0.3, rz: 1.62 }], { n: 12 }), { p: [0, -0.05, taken ? -0.7 : 0] }), { c: '#5d6238', v: 0.12, top: 0.14, surf: 'moss' }));
+  return out;
+}
+
+// ── What grows ──
+const sway: Paint['sway'] = (_x, y) => Math.max(0, y) * 0.1;
+/** Tall, square, in fours, and nobody touches it twice. */
+function nettles(r: Rnd, taken: boolean): Prop {
+  const stems: Poly[] = [], leaves: Poly[] = [], tips: Poly[] = [];
+  for (let i = 0; i < 19; i++) {
+    const a = i * 2.4, d = 0.16 + 0.66 * Math.sqrt(i / 19), x = Math.sin(a) * d * 1.15, z = Math.cos(a) * d * 0.85, spared = i > 16, h = taken && !spared ? 0.1 + r() * 0.1 : 0.62 + r() * 0.42, lx = (r() - 0.5) * 0.24, lz = (r() - 0.5) * 0.24;
+    stems.push(tube([[x, 0, z], [x + lx * 0.4, h * 0.55, z + lz * 0.4], [x + lx, h, z + lz]], [0.022, 0.018, 0.009], 4));
+    if (taken && !spared) continue;
+    for (let k = 1; k < 6; k++) for (const s of [0, Math.PI]) { const t = k / 6, turn = a + s + (k % 2) * 1.571, size = 0.25 - t * 0.13; leaves.push(xf(warp(block(size * 0.52, 0.012, size, { bev: 0.004 }), (px, py, pz) => { const u = pz / size + 0.5; return [px * Math.sin(Math.min(1, u * 1.15 + 0.12) * Math.PI) * 1.2, py - u * u * size * 0.5, pz + size * 0.5]; }), { p: [x + lx * t, h * (0.2 + t * 0.78), z + lz * t], r: [-0.2, turn, 0] })); }
+    tips.push(xf(loft([{ y: 0, r: 0.03 }, { y: 0.07, r: 0.022 }, { y: 0.13, r: 0.004 }], { n: 5 }), { p: [x + lx, h - 0.02, z + lz] }));
+  }
+  const out: Prop = [part(join(...stems), { c: '#6d6f42', v: 0.08, sway })];
+  if (leaves.length) out.push(part(join(...leaves), { c: (f) => (f.g % 4 ? '#4f6b36' : '#5f7c40'), v: 0.14, top: 0.18, sway }), part(join(...tips), { c: '#8c9a62', v: 0.1, sway }));
+  if (taken) out.push(part(join(...Array.from({ length: 7 }, (_, i): Poly => { const a = i * 1.7; return tube([[Math.sin(a) * 0.3, 0.02, Math.cos(a) * 0.3], [Math.sin(a) * 0.55, 0.04, Math.cos(a) * 0.5], [Math.sin(a + 0.4) * 0.8, 0.015, Math.cos(a + 0.4) * 0.7]], [0.016, 0.014, 0.008], 4); })), { c: '#7d7a4a', v: 0.12 }));
+  return out;
+}
+/** Thin as thread, and blue on top. */
+function flax(r: Rnd, taken: boolean): Prop {
+  const stems: Poly[] = [], heads: Poly[] = [], pods: Poly[] = [];
+  for (let i = 0; i < 34; i++) {
+    const a = i * 2.4, d = 0.78 * Math.sqrt((i + 0.5) / 34), x = Math.sin(a) * d * 1.1, z = Math.cos(a) * d * 0.9, spared = i > 30, h = taken && !spared ? 0.08 + r() * 0.07 : 0.62 + r() * 0.26, lx = (r() - 0.5) * 0.3 + 0.08, lz = (r() - 0.5) * 0.3;
+    stems.push(tube([[x, 0, z], [x + lx * 0.35, h * 0.6, z + lz * 0.35], [x + lx, h, z + lz]], [0.011, 0.01, 0.006], 3));
+    if (taken && !spared) continue;
+    if (i % 3) heads.push(...[0, 1, 2, 3, 4].map((k): Poly => xf(block(0.05, 0.01, 0.075, { bev: 0.004 }), { p: [x + lx + Math.sin(k * 1.257) * 0.04, h + 0.012, z + lz + Math.cos(k * 1.257) * 0.04], r: [-0.45, k * 1.257, 0] }))); else pods.push(xf(rock(r, 0.035, { detail: 0, cuts: 0 }), { p: [x + lx, h, z + lz] }));
+  }
+  const out: Prop = [part(join(...stems), { c: '#8a9560', v: 0.1, sway })];
+  if (heads.length) out.push(part(join(...heads), { c: '#6f8fd0', v: 0.1, top: 0.2, glow: 0.1, sway }), part(join(...pods), { c: '#b59a5a', v: 0.1, sway }));
+  return out;
+}
+/** A thorn that every sheep in the parish has been past. */
+function woolThorn(r: Rnd, taken: boolean): Prop {
+  const twigs: Poly[] = [], tufts: Poly[] = [], thorns: Poly[] = [];
+  for (let i = 0; i < 11; i++) {
+    const a = i * 0.6 + r() * 0.4, d = 0.5 + r() * 0.42, h = 0.55 + r() * 0.5, x = Math.sin(a) * d, z = Math.cos(a) * d;
+    twigs.push(tube([[0, -0.1, 0], [x * 0.35, h * 0.62, z * 0.35], [x * 0.8, h, z * 0.8], [x * 1.25, h * 0.72, z * 1.25]], [0.05, 0.035, 0.022, 0.008], 4));
+    for (let k = 0; k < 3; k++) thorns.push(xf(shard(r, 0.11, 0.012, 3, 0), { p: [x * (0.5 + k * 0.25), h * (0.8 + (k === 1 ? 0.2 : 0)), z * (0.5 + k * 0.25)], r: [r() * 2, a + k, 0.8] }));
+    if (!taken || i % 5 === 0) for (let k = 0; k < (taken ? 1 : 3); k++) tufts.push(xf(rock(r, 0.055 + r() * 0.055, { detail: 1, cuts: 0, rough: 0.16 }), { s: [1.15, 0.75, 1], p: [x * (0.62 + k * 0.24) + (r() - 0.5) * 0.08, h * (0.92 - k * 0.1) + (r() - 0.5) * 0.07, z * (0.62 + k * 0.24)] }));
+  }
+  return [part(join(...twigs, ...thorns), { c: '#5a4a3c', v: 0.1, top: 0.12, surf: 'bark' }), part(clump(r, 'broadleaf', [0, 0.52, 0], [0.62, 0.34, 0.62], 20, 0.3), { c: '#6a7a42', v: 0.18, top: 0.18, round: [0, 0.4, 0] }), part(join(...tufts), { c: '#e6e0cf', v: 0.05, top: 0.14, sway: () => 0.02 })];
+}
+
+export function nodeProp(m: MaterialDef, seed: number, taken: boolean): Prop {
+  const r = mulberry32(seed % 7 + 3);
+  switch (m.family) {
+    case 'metal': return outcrop(r, ROCKS[m.id] ?? ROCKS.candle_iron!, taken);
+    case 'timber': return trunk(r, BARK[m.id] ?? BARK.lark_ash!, taken, m.id === 'ridge_fir');
+    default: return m.id === 'down_wool' ? woolThorn(r, taken) : m.id === 'nettle' ? nettles(r, taken) : flax(r, taken);
+  }
+}
+/** So many of each, so that two beside each other are not twins. */
+export const VARIANTS = 3;

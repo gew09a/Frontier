@@ -1,3 +1,4 @@
+import { nodeById } from '@frontier/shared/crafts';
 import {
   DUNGEONS, FINDS, GOODS, HORSES, RIDE, STEEDS, THINGS, WORLD_ABILITIES, arrivalMs, chargeAt, goodOf, isSteed, lineOfSightBlocked,
   type FindId, type Ability, type CastFailReason, type ClientMsg, type CollisionWorld,
@@ -21,6 +22,8 @@ import { toolFor, usedToolOn } from './tools.ts';
 const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(['lever', 'wheel', 'chest', 'shrine', 'bell'].map((k) => [`fixture_${k}`, 'use_fixture'])), ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])) };
 
 export interface GameIntents extends Intents {
+  /** The hide of a beast I have beaten. */
+  skin(id: number): void;
   targetPrevious(): void;
   /** F: whatever `state.interactId` points at. */
   interactNearest(): void;
@@ -229,10 +232,14 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       d.local().engage(id, performance.now());
       // What it says is known on this side too; the server only has to know that it was read.
       if (e.def === 'fixture_book' && useOf(e, state) && reachTo(e, state.me!) < 4.5) { const f = state.dungeon ? DUNGEONS[state.dungeon.id].fixtures.find((x) => x.id === e.meta.fixture) : undefined; if (f?.text && !f.needs?.split('+').some((n) => !isDone(n))) bus.emit({ e: 'local:read', fixture: f.id }); }
-      const ms = Number(e.meta.ms ?? 0), spot = typeof e.meta.find === 'string' ? FINDS[e.meta.find as FindId] : undefined, abil = spot ? `use_find_${spot.kind}` : CHANNEL_OF[e.def];
+      const ms = Number(e.meta.ms ?? 0), spot = typeof e.meta.find === 'string' ? FINDS[e.meta.find as FindId] : undefined, node = typeof e.meta.node === 'string' ? nodeById(e.meta.node) : undefined, abil = node ? `use_gather_${node.material.family}` : spot ? `use_find_${spot.kind}` : CHANNEL_OF[e.def];
       if (ms > 0 && abil && useOf(e, state)) channel.press(id, abil, ms); else send({ t: 'interact', id });
     },
     loot(id) { send({ t: 'loot', id }); },
+    skin(id) { d.local().engage(id, performance.now()); channel.press(id, WORLD_ABILITIES.use_gather_hide.id, WORLD_ABILITIES.use_gather_hide.castMs, () => { d.flush(); send({ t: 'skin', id }); }); },
+    craft({ trade, ...what }) { d.local().engage(what.npc, performance.now()); channel.press(what.npc, `use_craft_${trade}`, WORLD_ABILITIES[`use_craft_${trade}`].castMs, () => { d.flush(); send({ t: 'craft', do: 'make', ...what }); }); },
+    takeTrade(npc, trade) { d.flush(); send({ t: 'craft', do: 'take', npc, trade }); },
+    leaveTrade(trade) { send({ t: 'craft', do: 'leave', trade }); },
     equip(uid, place) { send({ t: 'equip', uid, ...(place ? { place } : {}) }); },
     unequip(slot, at) { send({ t: 'unequip', slot, ...(at === undefined ? {} : { at }) }); },
     swapWorn(a, b) { send({ t: 'swapWorn', a, b }); },
@@ -299,15 +306,16 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     interactNearest() {
       const e = state.interactId === null ? undefined : state.entities.get(state.interactId);
       if (!e) return;
-      const tool = e.kind === 'enemy' && !e.lootable ? toolFor(e, distanceTo(e), state.tales) : null;
+      const tool = e.kind === 'enemy' && !e.lootable && !e.hide ? toolFor(e, distanceTo(e), state.tales) : null;
       if (tool) { if (tool.goal.when === 'dead') usedToolOn(e.id); intents.tool(tool.tale, e.id); return; }
-      if (e.lootable) intents.loot(e.id); else intents.interact(e.id);
+      if (e.lootable) intents.loot(e.id); else if (e.hide) intents.skin(e.id); else intents.interact(e.id);
     },
     useEntity(id) {
       const e = state.entities.get(id);
       if (!e || e.isSelf) return;
       intents.setTarget(id);
       if (e.lootable) intents.loot(id);
+      else if (e.hide) intents.skin(id);
       else if (canFight(e)) setAuto(true);
       else if (e.kind === 'npc' || e.kind === 'object') intents.interact(id);
       else if (e.kind === 'player') bus.emit({ e: 'local:person', id });

@@ -233,7 +233,7 @@ export function createSaver(o: SaverOptions): Saver {
       for (const e of entries.values()) {
         if (!e.live) continue;
         const p = e.live;
-        const milestone = p.saveNow || p.inv !== e.latest.inv || p.bank !== e.latest.bank || p.quests !== e.latest.quests || p.tales !== e.latest.tales || p.skills !== e.latest.skills || p.seen !== e.latest.seen || p.ways !== e.latest.ways || p.finds !== e.latest.finds || p.talents !== e.latest.talents || (p.barSaved && p.self.bar !== e.latest.bar) || p.claimedRewards !== e.latest.claimed || p.level !== e.latest.level;
+        const milestone = p.saveNow || p.inv !== e.latest.inv || p.bank !== e.latest.bank || p.quests !== e.latest.quests || p.tales !== e.latest.tales || p.skills !== e.latest.skills || p.seen !== e.latest.seen || p.ways !== e.latest.ways || p.finds !== e.latest.finds || p.crafts !== e.latest.crafts || p.talents !== e.latest.talents || (p.barSaved && p.self.bar !== e.latest.bar) || p.claimedRewards !== e.latest.claimed || p.level !== e.latest.level;
         if (!milestone && now < e.periodicAt) continue;
         e.periodicAt = now + every;
         p.saveNow = false;

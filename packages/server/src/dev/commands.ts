@@ -1,3 +1,4 @@
+import { craftCommand } from '../world/crafts/dev.ts';
 import { findCommand } from '../world/finds/dev.ts';
 import { CLASSES, GOODS, type DevCommand } from '@frontier/shared';
 import { removeAuras } from '../sim/combat/auras.ts';
@@ -36,6 +37,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
       if (text.ok) restore(zoneOf(world, p), p);
       return note(p, text.message, text.ok ? 'info' : 'error');
     }
+    case 'craft': return note(p, craftCommand(p, cmd));
     case 'find': case 'finds': return note(p, findCommand(zoneOf(world, p), p, cmd));
     case 'goto': { const r = goTo(world, p, cmd.to); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'town': { const r = runTownCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }

@@ -117,8 +117,9 @@ export function markOf(e: Usable, carrying: boolean, busy: boolean): Mark {
   }
 }
 
-export function promptText(e: Usable & { lootable: boolean }): string {
+export function promptText(e: Usable & { lootable: boolean; hide?: boolean }): string {
   if (e.lootable) return `Loot ${e.name}`;
+  if (e.hide) return 'Take the hide';
   const task = BREAK[e.def], own = (e.meta as Partial<InteractMeta>).prompt;
   if (own) return own;
   if (task) return task;

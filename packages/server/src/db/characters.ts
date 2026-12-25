@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { LOOK_SLOTS, starterGear, visibleGear, type ClassId, type EntityFull, type ZoneId } from '@frontier/shared';
 import { MAX_CHARACTERS, characterIdSchema, nameKey } from '@frontier/shared/validation';
 import { ApiError } from '../http/errors.ts';
+import { craftsFrom } from '@frontier/shared/crafts';
 import type { Database, Sql } from './database.ts';
 import { questLogFrom, type QuestChanges, type QuestRow } from './quests.ts';
 import { earningsProblem, itemProblem, quarantine, questProblem, sift } from './rows.ts';
@@ -32,18 +33,18 @@ const isEmpty = (c: ItemChanges | QuestChanges | TaleChanges): boolean => typeof
  */
 export async function writeCharacter(sql: Sql, { id, lease, version, state, items, quests, tales, claims }: CharacterSave): Promise<boolean> {
   const row = await sql(
-    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, last_played_at = now()
+    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, crafts = $20, last_played_at = now()
      where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
     [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource, state.inv.coins, JSON.stringify(state.inv.goods), state.skills === null ? null : JSON.stringify(state.skills), [...state.seen],
-      JSON.stringify(state.talents), state.bar === null ? null : JSON.stringify(state.bar), [...state.ways], JSON.stringify(state.finds)],
+      JSON.stringify(state.talents), state.bar === null ? null : JSON.stringify(state.bar), [...state.ways], JSON.stringify(state.finds), JSON.stringify(state.crafts)],
   );
   if (row.count !== 1) return false;
   if (items.remove === 'all') await sql('delete from character_items where character_id = $1', [id]);
   else if (items.remove.length > 0) await sql('delete from character_items where character_id = $1 and uid = any($2::uuid[])', [id, items.remove]);
   if (items.put.length > 0) {
     await sql(
-      `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, location, bag_pos, gear_place)
-       select $1, i.* from jsonb_to_recordset($2::jsonb) as i(uid uuid, base text, name text, slot text, rarity text, ilvl integer, req integer, stats jsonb, look text, bind text, bound boolean, unique_id text, location text, bag_pos integer, gear_place text)`,
+      `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, made, location, bag_pos, gear_place)
+       select $1, i.* from jsonb_to_recordset($2::jsonb) as i(uid uuid, base text, name text, slot text, rarity text, ilvl integer, req integer, stats jsonb, look text, bind text, bound boolean, unique_id text, made jsonb, location text, bag_pos integer, gear_place text)`,
       [id, JSON.stringify(items.put)],
     );
   }
@@ -101,7 +102,7 @@ const summary = (r: SummaryRow): CharacterSummary => ({
 interface CharacterRow {
   name: string; class_id: ClassId; level: number; xp: number; zone: string; x: number | null; z: number | null; yaw: number | null;
   hp: number | null; resource: number | null; save_version: string;
-  coins: number; goods: unknown; skills: unknown; seen: string[]; talents: unknown; action_bar: unknown; ways: string[]; finds: unknown;
+  coins: number; goods: unknown; skills: unknown; seen: string[]; talents: unknown; action_bar: unknown; ways: string[]; finds: unknown; crafts: unknown;
 }
 
 export function createCharacterStore(db: Database, log: (line: string) => void = () => {}): CharacterStore {
@@ -144,13 +145,13 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
       return db.tx(async (sql) => {
         const found = await sql<CharacterRow>(
           `update characters set lease = $3, last_played_at = now() where id = $1 and account_id = $2 and deleted_at is null
-           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen, talents, action_bar, ways, finds`,
+           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen, talents, action_bar, ways, finds, crafts`,
           [id, accountId, lease],
         );
         const c = found.rows[0];
         if (!c) return null;
         // What the game cannot make sense of is put away, not played with.
-        const items = sift((await sql<ItemRow>('select uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, location, bag_pos, gear_place from character_items where character_id = $1 order by bag_pos', [id])).rows, itemProblem);
+        const items = sift((await sql<ItemRow>('select uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, made, location, bag_pos, gear_place from character_items where character_id = $1 order by bag_pos', [id])).rows, itemProblem);
         await quarantine(sql, 'character_items', items.bad.map((b) => ({ key: b.row.uid, problem: b.problem })), id, log);
         const quests = sift((await sql<QuestRow>('select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id', [id])).rows, (q) => (q.status === 'cooldown' ? null : questProblem(q.def)));
         await quarantine(sql, 'character_quests', quests.bad.map((b) => ({ key: b.row.quest_id, problem: b.problem })), id, log);
@@ -164,7 +165,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
             hp: c.hp, resource: c.resource, bank: own.bank, inv: { ...own.inv, coins: coinsFrom(c.coins), goods: goodsFrom(c.goods) },
-            quests: questLogFrom(quests.good), tales: taleLogFrom(tales), skills: skillsFrom(c.skills, c.class_id), seen: seenFrom(c.seen), ways: waysFrom(c.ways), finds: findsFrom(c.finds),
+            quests: questLogFrom(quests.good), tales: taleLogFrom(tales), skills: skillsFrom(c.skills, c.class_id), seen: seenFrom(c.seen), ways: waysFrom(c.ways), finds: findsFrom(c.finds), crafts: craftsFrom(c.crafts),
             talents: chosen.talents, bar: actionBarFrom(c.action_bar, c.class_id), claimed: [],
           },
         };
