@@ -1,75 +1,52 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+  23.7 in
+  51.5 q undefined
+  55.2 barrel1 ["A Man Who Rolls a Barrel",11.8]
+  66.4 picture barrel1 -4417,14.2,281 people 3 foes 3
+  66.4 barrel2 ["A Man Who Rolls a Barrel",2.5]
+  76.5 picture barrel2 -4417,14.2,281 people 3 foes 3
+  76.5 barrel3 ["A Man Who Rolls a Barrel",2.5]
+  86.0 picture barrel3 -4417,14.2,281 people 1 foes 3
+  86.0 barrel4 undefined
+  95.8 picture barrel4 -4417,14.2,281 people 1 foes 3
+ 106.6 door1 ["A Woman Carrying a Door",9.7]
+ 115.0 picture door1 -3430,57.0,366 people 2 foes 10
+ 115.0 door2 ["A Woman Carrying a Door",2.9]
+ 125.7 picture door2 -3430,57.0,366 people 2 foes 12
+ 125.7 door3 ["A Woman Carrying a Door",2.9]
+ 136.4 picture door3 -3430,57.0,366 people 2 foes 10
+ 136.4 door4 ["A Woman Carrying a Door",20.5]
+ 147.4 picture door4 -3430,57.0,366 people 0 foes 10
+ 147.4 door5 undefined
+ 158.1 picture door5 -3430,57.0,366 people 0 foes 10
+ 169.0 nearly1 ["A Man Who Has Been Kept",9.8]
+ 178.1 picture nearly1 -3107,1.2,3944 people 2 foes 7
+ 178.1 nearly2 ["A Man Who Has Been Kept",2.8]
+ 185.6 picture nearly2 -3107,1.2,3944 people 2 foes 7
+ 185.6 nearly3 ["A Man Who Has Been Kept",2.8]
+ 193.0 picture nearly3 -3107,1.2,3944 people 2 foes 6
+ 201.1 | [server] Una left
 
-Running 17 tests using 1 worker
-
-(node:2976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    ping 133 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 139 ms
-  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (17.9s)
-    moved locally after 8 ms, server confirmed after 187 ms
-  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (3.7s)
-  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (4.0s)
-  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (16.6s)
-  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.5s)
-  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (4.9s)
-  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.2s)
-  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (4.0s)
-    freeze 300 ms: recon max 11.00 cm, corrections 1
-  ✘   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.0s)
-(node:3972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (8.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
-  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.6s)
-    roaming: {"moved":7,"frames":759,"reversals":0,"tooFast":0}
-  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.7s)
-    remote sprint: {"moved":1,"frames":295,"reversals":0,"tooFast":0}, drawn at 6.59 m/s
-  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.4s)
-  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (3.0s)
-  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (3.0s)
-  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (15.4s)
-
-
-  1) tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
-
-    Error: expect(received).toBeLessThan(expected)
-
-    Expected: < 0.05
-    Received:   0.11002010936749722
-
-      160 |       const net = await read(page, (d) => d.net);
-      161 |       console.log(`    freeze ${ms} ms: recon max ${(net.reconError.max * 100).toFixed(2)} cm, corrections ${net.corrections}`);
-    > 162 |       expect(net.reconError.max).toBeLessThan(0.05);
-          |                                  ^
-      163 |     });
-      164 |   }
-      165 |
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:162:34
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band/error-context.md
-
-  1 failed
-    tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
-  16 passed (2.7m)
+barrel1.jpg
+barrel1.png
+barrel2.jpg
+barrel2.png
+barrel3.jpg
+barrel3.png
+barrel4.jpg
+barrel4.png
+door1.jpg
+door1.png
+door2.jpg
+door2.png
+door3.jpg
+door3.png
+door4.jpg
+door4.png
+door5.jpg
+door5.png
+nearly1.jpg
+nearly1.png
+nearly2.jpg
+nearly2.png
+nearly3.jpg
+nearly3.png
