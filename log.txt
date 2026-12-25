@@ -1,81 +1,90 @@
+74:15  L14          -> a golden mark: Perpetua Gaunt (28 m)
+74:29  L14  quest   Four Dozen Candles
+        offered at level 14, meant for 9
+74:32  L14          -> a lesson (17 m)
+74:38  L14  skill   Hush 3
+74:42  L14  skill   Ember Brand 2
+74:47  L14  skill   Meteor 3
+74:52  L14          -> She Counts People Now: Laid down in Pennyfield (85 m)
+track -3248,1452 -3216,1449 -3183,1444 -3178,1443 -3178,1443 -3178,1443 -3178,1443 -3178,1443 -3161,1441 -3159,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3154,1440 -3170,1440 -3177,1
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlements.test.ts (21 tests) 16131ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2774ms
-     ✓ counts the quests of the regions, and the work from their boards 328ms
-     ✓ only counts what happens in its own country 348ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 315ms
-     ✓ is one where nobody hostile walks about between the houses 389ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 357ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 334ms
-     ✓ plants a camp there, in one go with the coins it took 3780ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 344ms
-     ✓ is for the steward, a little for helpers, and for nobody else 322ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 348ms
-     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 306ms
-     ✓ lets somebody run one place only 786ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 556ms
-     ✓ counts what is hostile in its country for a notice 325ms
-     ✓ is where one wakes up, once one has moved in 360ms
-     ✓ sends coaches between places that have stables 874ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 777ms
-     ✓ leave something to mend when nobody holds them 528ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 723ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 14415ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 10517ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 719ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1779ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2222ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1007ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1062ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 766ms
-   ✓ says the same to a server and to a browser that has every number off the wire 623ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 154ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 78ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 4462ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4439ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 41ms
- ✓ packages/server/test/homes.test.ts (6 tests) 18219ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 10806ms
-     ✓ whoever has to appear where a house stands appears in the street before it 6008ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 517ms
- ✓ packages/client/test/places.test.ts (5 tests) 1591ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1541ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 8ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 57 ns, height 148 ns, water 305 ns, one movement step 8.2 us, planting a cell 2.2 ms (worst 288.6), wild cell 0.33 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 13985ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1950ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 10487ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 14655ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13673ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 6ms
- ✓ packages/client/test/crests.test.ts (1 test) 676ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 674ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 7174ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 1008ms
-
- Test Files  16 passed (16)
-      Tests  158 passed (158)
-   Start at  14:43:35
-   Duration  112.00s (tests 86%, import 8%, transform 6%)
-
+mage: level 14 after 75 min, 3 deaths, 107 kills, 16 quests, 19556 coins, 30 rides, off again for a fight 23 times; xp discovery 6740, kill 11215, objective 5991, quest 22885
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 9:58  13 at 36:31  14 at 66:18
+more than 3 min without news: 20:04-23:35 after Quietvoiced Cowl (rare head 13); 47:33-51:51 after Grumbald; 53:42-57:10 after The Men: She is writing you down. There is no column for it. (good); 57:4
+time: walk 57%, fight 15%, read 11%, rest 3%, work 7%, idle 7%, dead 0%; words 8% of it all, the rest of the reading is buttons and lessons (offers 5.0%, rewards 2.6%, buttons 2.2%, lessons 0.5%, clot
+min  walk fight read rest work  alone  where | new
+  0    16   16    2   18    8     3  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
+  1    11    0    0   15   34     0  The Long Hedges, Third Milestone | 
+  2    36    0   10    0   10     1  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest The Fourth One Was Stolen
+  3    43    0   17    0    0     0  The Long Hedges, Wethercross | person Perkin; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; person Do
+  4     1    0   10    0   49     0  Wethercross | quest Write Down What Floats; quest Up to High Fold
+  5     0    0    0    0   60     0  Wethercross | 
+  6     5    0    0    0   53     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); person Clemency Strake; person Abel Crouch
+  7    27    0   29    0    0     0  Wethercross, The Long Hedges | quest Digging the Wrong Way; quest The Keeper of Tolls; quest Once a Month, on Foot
+  8    20   30    3    6    1     0  The Long Hedges | foe Mag Harrow; gear Fustian Shawl of Hail (uncommon shoulders 12); gear Worldscorch Staff (epic twohand 12)
+  9    36    0   10   12    0     2  The Long Hedges, Wethercross | event She Followed Him Home; level level 12
+ 10    31    6   19    0    0     5  Wethercross | done The Keeper of Tolls; quest It Fits; skill Rime Lance 2; skill Frost Nova 3; person Ned Ostler; foe Down Wolf
+ 11    17   17    0   13   11     1   | foe Tor Ram; foe Downs Ghoul
+ 12    45    2   10    0    1     0  Gallows Rise | foe Osier Bogling; place Gallows Rise; person Josse Tully
+ 13    30    0    0    0    0     0  Gallows Rise | foe Gorged Ghoul; event Twenty; foe Mother Midden; event Twenty: By the books of the Host you have served for one day, with distinction. (good)
+ 14    60    0    0    0    0     3  Gallows Rise, Long Quern | foe Letter Crow; foe Hop Boar; foe Let-Go Hound; foe Provost's Man; place Long Quern
+ 15    54    0    0    0    1     0   | foe Bell Walker; foe Unclaimed Dead
+ 16    30   15    0   14    1     0   | 
+ 17    35   24    0    0    1     0   | foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain; foe Handprint Pike; foe Host Crossbow
+ 18    30   23    0    0    1     1   | event died
+ 19    21   36    2    0    2     0   | person Sander Quill; foe Ash Hound; gear Fustian Wraps of the Lantern (uncommon wrists 14)
+ 20    30   27    2    0    1     2   | gear Quietvoiced Cowl (rare head 13)
+ 21    23   13    0   12    2     0   | 
+ 22     0    0    0    0    0     0   | 
+ 23    17    4    0    0    1     0   | person Rikard Ashcombe; person Orrin Eastman; person Colm Slater; event pennygate falls after 8:02
+ 24    38    0   20    0    0     0  Wethercross | done Digging the Wrong Way
+ 25    58    0    2    0    0     0  Wethercross | quest Very Full, and Very Light
+ 26    58    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+ 27    38    0   10    0    0    17  Wethercross | done It Fits
+ 28    50    0    0    0    0    12  Wethercross, The Millrace | place The Millrace; foe Osier Croaker; event The Men; event The Men: She is writing you down. There is no column for it. (good)
+ 29    20    0   38    0    0    15  Nether Staithe | place Nether Staithe; person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Cat
+ 30    31    0   20    0    3     4  Nether Staithe | person Piers Lannock; quest Lamps on the Wrong Bank; quest The Second Book; person Sister Philippa; person Tibb Arkle
+ 31    50    5    0    0    3    13  Nether Staithe, The Osiers | place The Osiers; event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3
+ 32    18   31    0    0    3     0  The Osiers | event Rung Once for the Living: Wave 2 of 3; foe Drowned Pilgrim; event Rung Once for the Living: It has gone quiet. Sit down for a moment; event Rung
+ 33    47    0   12    0    0    27  The Osiers, Nether Staithe | done Rung Once for the Living; gear Copper Signet of the West Wind (uncommon finger 11); gear Copper Signet of the West Wind (uncommon
+ 34    46   13    0    0    1     0  Pennyfield | foe Penny Shade; place Pennyfield
+ 35    23   21    0    0   15     0  Pennyfield | 
+ 36    49    2    0    0    7     0  Pennyfield, The Sheepwalks | place The Sheepwalks; level level 13; foe Grey Nan
+ 37    57    0    0    0    0    19  The Sheepwalks, High Fold | event Four Dogs Short; place High Fold; person Barn Door; person Diggory Rudd; person Gaffer Noakes
+ 38    30    0   29    0    0    22  High Fold | done Up to High Fold; quest Shepherd of the Tor; person Rosamund Noakes
+ 39    40    0   19    0    0    37  High Fold | quest The Man With the Tape; quest Shorn in January; quest As If You Were Late; event Four Dogs Short: Rosamund looks at you for a while, and then she 
+ 40    40   18    0    0    2    11  High Fold, The Sheepwalks | 
+ 41    31   19    0    9    2     0  The Sheepwalks, The Barge Graves | foe Low Water Netter; foe Low Water Man; place The Barge Graves
+ 42    30   12    0   11    7     0  The Barge Graves | foe Jess Low-Water
+ 43    27   12    0    0    5     0  The Barge Graves | event The Other End
+ 44    27    5   18    0    0     0  The Barge Graves | event The Other End: Ninety paces, and a person. It will be in the book. (good); person Lucian Frye; done The Man With the Tape; quest The One W
+ 45    53    4    0    0    1     0  The White Ewe, The Barge Graves | place The White Ewe
+ 46    42   16    0    0    2     0  The Barge Graves, Wether Tor | place Wether Tor; foe Tor Ogre
+ 47    36   24    0    0    0     0  Wether Tor | foe Grumbald
+ 48    48    9    0    0    1     2  Wether Tor | 
+ 49    44    9    0    0    2     0  Wether Tor, Pennyfield | 
+ 50    48   11    0    0    1     0  Pennyfield, The Osiers | 
+ 51    36    5   18    0    1    16  The Osiers, Nether Staithe | done Lamps on the Wrong Bank; gear Fustian Cowl of the Quarry (uncommon head 11); gear Fustian Cowl of the Quarry (uncommon head 11)
+ 52    29    4   23    0    0    10  Nether Staithe, The Millrace | quest Forty Hundredweight; done Very Full, and Very Light; gear Fustian Gloves of the Kiln (uncommon hands 11); gear Fustian Gloves 
+ 53    27    8    0    0    9     0  The Millrace | event The Men: She is writing you down. There is no column for it. (good)
+ 54    55    0    0    0    3     0  The Millrace | 
+ 55    54    5    0    0    1     0  Gallows Rise | 
+ 56    49    5    0    0    4     0  Gallows Rise | 
+ 57    44    0   12    0    0     9  Gallows Rise, Nether Staithe | event Twenty: He is putting a hat on a bush. (good); done The Second Book
+ 58    27   30    0    0    2     0  Pennyfield | 
+ 59    28   20    0   10    2     2  Pennyfield | 
+ 60    35   23    0    0    1     1  Pennyfield | 
+ 61    35   21    0    0    2     0  Pennyfield | 
+ 62    37   13    0    8    2     0  Pennyfield, The Sheepwalks | 
+ 63    45   13    0    0    1     1  The Sheepwalks, The Barge Graves | 
+ 64    30   25    0    0    2    16  The Barge Graves, The Sheepwalks | 
+ 65    49   10    0    0    1    13  The Sheepwalks, High Fold | 
+ 66    48    0   11    0    0     9  High Fold | level level 14; done Shepherd of the Tor; gear Quickhand Vestment (rare chest 13); gear Quickhand Vestment (rare chest 13); person Hob Marrable
+ 67    32   21    0    0    1     0  Third Milestone | foe Drafted Ogre; foe Ganger; event died
+ 68    35   17    0    5    2     0  Third Milestone | 
+ 69     2   26   12    5    0     0  Third Milestone, High Fold | event died; event cold_shears falls after 3:17; quest Two Wagons, Nailed
+ 70    27    0   28    0    0    14  High Fold, Nether Staithe | done Shorn in January; gear Pyrewright's Vestment (epic chest 15); gear Pyrewright's Vestment (epic chest 15); done Forty Hundredweight
+ 71     6    0   48    0    0     0  Nether Staithe, Wethercross | done Paid in Full; quest Other People's Pennies; quest Where the River Was; quest Low Water
+ 72    40    0   20    0    0     0  Wethercross | done Two Wagons, Nailed; quest Six Foot Four, Timid; quest The Assessor of the Downs
+ 73    58    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+ 74    17    0   37    0    0     0  Wethercross | quest She Counts People Now; quest Four Dozen Candles; skill Hush 3; skill Ember Brand 2; skill Meteor 3
