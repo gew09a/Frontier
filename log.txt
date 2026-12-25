@@ -1,106 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 18ms
- ✓ packages/server/test/realmPieces.test.ts (29 tests) 86923ms
-   ✓ the fourth milestone (3)
-     ✓ is stopped, pushed to Ilse, defended once more, and pays 1822ms
-     ✓ waits until whoever has just got off the coach can see, and has given Ilse the list 356ms
-     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 635ms
-   ✓ four dogs short (2)
-     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 740ms
-     ✓ graze where they are when nobody drives them 447ms
-   ✓ the prisoner of Wethercross (2)
-     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 810ms
-     ✓ is let go when nobody runs 1015ms
-   ✓ the man with one boot (2)
-     ✓ gets to Wethercross when somebody gets between them and him 611ms
-     ✓ is taken back when nobody does, and nobody is hit for standing aside 716ms
-   ✓ since tuesday (3)
-     ✓ is over when he has run into the post often enough, past somebody who steps aside 370ms
-     ✓ does not get better for standing still, and nobody is hurt by it 513ms
-   ✓ those one meets on the ways of Hollowdown (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 3403ms
-     ✓ get to one wherever on the road one is 4647ms
-     ✓ leave alone whoever is not meant 2560ms
-   ✓ those one meets on the ways of the Elderwood (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 8583ms
-     ✓ get to one wherever on the road one is 11486ms
-     ✓ leave alone whoever is not meant 6013ms
-   ✓ those one meets on the ways of the Sallowfen (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 7115ms
-     ✓ get to one wherever on the road one is 7980ms
-     ✓ leave alone whoever is not meant 5192ms
-   ✓ over a real connection (5)
-     ✓ fourth is seen by whoever is there, and throws nobody out 10333ms
-     ✓ goose is seen by whoever is there, and throws nobody out 386ms
-     ✓ hue is seen by whoever is there, and throws nobody out 8273ms
-     ✓ drove is seen by whoever is there, and throws nobody out 2291ms
-     ✓ post is seen by whoever is there, and throws nobody out 372ms
-stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
-war: 0.0049 ms a tick, 168 columns
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 59164ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 54089ms
+     ✓ remembers who was killed, also while nobody is there 447ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3901ms
 
- ✓ packages/server/test/war.test.ts (12 tests) 8705ms
-   ✓ a hold (2)
-     ✓ stands there with soldiers in it, and falls when its captain and its fire do 1271ms
-   ✓ the Host (5)
-     ✓ comes back, and nobody has to be there for it 836ms
-     ✓ is seen marching, storms the place, and loses if somebody stands in the way 710ms
-     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1017ms
-     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 689ms
-     ✓ starves where its supply is cut, and recovers where it is not 325ms
-   ✓ what comes of it (5)
-     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1349ms
-     ✓ does not kill whoever comes back into the middle of it before they can see anything 446ms
-     ✓ is the same world after a restart, down to who is on the road 580ms
-     ✓ costs next to nothing with nobody near 410ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 213ms
- ✓ packages/server/test/living.test.ts (13 tests) 907ms
- ✓ packages/server/test/casting.test.ts (20 tests) 95ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 120ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4144ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1176ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4188ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1792ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1490ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 1704ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1141ms
- ✓ packages/server/test/siegeWire.test.ts (2 tests) 3337ms
-   ✓ a siege, played (1)
-     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3057ms
- ✓ packages/client/test/showers.test.ts (8 tests) 19ms
- ✓ packages/client/test/adaptive.test.ts (13 tests) 29ms
- ✓ packages/shared/test/town.test.ts (6 tests) 17385ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1106ms
-     ✓ holds its rules whatever the land is like (stage 4) 2206ms
-     ✓ holds its rules whatever the land is like (stage 5) 4432ms
-     ✓ holds its rules whatever the land is like (stage 6) 7266ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2200ms
- ✓ packages/server/test/pace.test.ts (9 tests) 21080ms
-   ✓ a change of speed at 0 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2761ms
-     ✓ is not felt when it is taken back before it was due 1502ms
-   ✓ a change of speed at 120 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3079ms
-     ✓ is not felt when it is taken back before it was due 2240ms
-   ✓ a change of speed at 200 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3357ms
-     ✓ is not felt when it is taken back before it was due 2656ms
-   ✓ a leap (1)
-     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2524ms
-   ✓ what cannot wait (2)
-     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1089ms
-     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1869ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 4ms
- ✓ packages/client/test/turns.test.ts (2 tests) 41ms
-
- Test Files  17 passed (17)
-      Tests  539 passed (539)
-   Start at  18:38:36
-   Duration  164.79s (tests 91%, import 5%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  18:40:23
+   Duration  62.97s (tests 94%, transform 5%, import 1%)
 
