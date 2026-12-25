@@ -1,122 +1,70 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 4 tests using 1 worker
 
-stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
-war: 0.0048 ms a tick, 169 columns
+(node:3224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    outlines (width x height of the difference): tier 0/tier 1 0% x 0.0%, tier 0/tier 2 0% x 0.0%, tier 0/tier 3 4% x 6.1%, tier 0/tier 4 26% x 10.6%, tier 1/tier 2 0% x 0.0%, tier 1/tier 3 4% x 6.1%, tier 1/tier 4 26% x 10.6%, tier 2/tier 3 4% x 6.1%, tier 2/tier 4 26% x 10.6%, tier 3/tier 4 26% x 9.7%
+  ✘  1 tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette (2.3m)
+(node:4409) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    outlines (width x height of the difference): level 1/level 2 28% x 9.9%, level 1/level 3 39% x 13.1%, level 1/none 14% x 8.3%, level 2/level 3 36% x 11.5%, level 2/none 33% x 11.7%, level 3/none 44% x 14.0%
+  ✓  2 tests/e2e/m4-places.spec.ts:48:1 › every stronghold level has its own silhouette (1.7m)
+  ✓  3 tests/e2e/m4-places.spec.ts:69:1 › the scenes put you where they say (59.5s)
+  ✓  4 tests/e2e/m4-places.spec.ts:99:1 › walls open up instead of pushing the camera into my back (34.7s)
 
- ✓ packages/server/test/war.test.ts (11 tests) 7988ms
-   ✓ a hold (2)
-     ✓ stands there with soldiers in it, and falls when its captain and its fire do 1440ms
-   ✓ the Host (4)
-     ✓ comes back, and nobody has to be there for it 922ms
-     ✓ is seen marching, storms the place, and loses if somebody stands in the way 771ms
-     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1133ms
-   ✓ what comes of it (5)
-     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 935ms
-     ✓ does not kill whoever comes back into the middle of it before they can see anything 437ms
-     ✓ is the same world after a restart, down to who is on the road 568ms
-     ✓ costs next to nothing with nobody near 416ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 19266ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 14785ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 4357ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 149ms
- ✓ packages/server/test/land.test.ts (12 tests) 10351ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1255ms
-     ✓ is the same land every time 597ms
-     ✓ holds its water: no lake or river stands above the land beside it 1127ms
-     ✓ has roads one can walk from end to end 786ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2908ms
-     ✓ has no pit one falls into and never leaves 2965ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 24573ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7093ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6040ms
-     ✓ a rush at the target lands where the server says (0 ms) 3954ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3298ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4437ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5277ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7267ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5984ms
-     ✓ a rush at the target lands where the server says (140 ms) 3581ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3074ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4007ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5661ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 20ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 64069ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 12673ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 813ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2159ms
-     ✓ is complete, reachable, readable and fair 1844ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 673ms
-     ✓ is complete, reachable, readable and fair 1561ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1556ms
-     ✓ is complete, reachable, readable and fair 1396ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 871ms
-     ✓ is complete, reachable, readable and fair 1219ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2400ms
-     ✓ is complete, reachable, readable and fair 2041ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2231ms
-     ✓ is complete, reachable, readable and fair 1611ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2664ms
-     ✓ is complete, reachable, readable and fair 1880ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2162ms
-     ✓ is complete, reachable, readable and fair 1715ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1401ms
-     ✓ is complete, reachable, readable and fair 1394ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2074ms
-     ✓ is complete, reachable, readable and fair 1641ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 858ms
-     ✓ is complete, reachable, readable and fair 1232ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 963ms
-     ✓ is complete, reachable, readable and fair 1119ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1776ms
-     ✓ is complete, reachable, readable and fair 1587ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1646ms
-     ✓ is complete, reachable, readable and fair 1233ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 877ms
-     ✓ is complete, reachable, readable and fair 1132ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1429ms
-     ✓ is complete, reachable, readable and fair 1435ms
- ✓ packages/server/test/siegeWire.test.ts (2 tests) 3348ms
-   ✓ a siege, played (1)
-     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3057ms
- ✓ packages/client/test/crop.test.ts (4 tests) 850ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 822ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 282ms
- ✓ packages/server/test/door.test.ts (2 tests) 2160ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2082ms
- ✓ packages/client/test/ways.test.ts (2 tests) 27ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 13ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 983ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 981ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 20ms
 
- Test Files  16 passed (16)
-      Tests  220 passed (220)
-   Start at  12:48:48
-   Duration  148.87s (tests 91%, import 6%, transform 3%)
+  1) tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ────────────────
 
+    Error: pairs that look alike from afar
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "tier 0/tier 1 0% x 0.0%",
+    +   "tier 0/tier 2 0% x 0.0%",
+    +   "tier 0/tier 3 4% x 6.1%",
+    +   "tier 1/tier 2 0% x 0.0%",
+    +   "tier 1/tier 3 4% x 6.1%",
+    +   "tier 2/tier 3 4% x 6.1%",
+    + ]
+
+      21 |   }
+      22 |   console.log(`    outlines (width x height of the difference): ${lines.join(', ')}`);
+    > 23 |   expect(alike, 'pairs that look alike from afar').toEqual([]);
+         |                                                    ^
+      24 | }
+      25 |
+      26 | test('every tier of a town has its own silhouette', async ({ page }) => {
+        at expectOwnOutlines (/home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:23:52)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:44:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/error-context.md
+
+  1 failed
+    tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ─────────────────
+  3 passed (6.1m)
