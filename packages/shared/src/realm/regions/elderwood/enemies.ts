@@ -41,9 +41,9 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   dusk_stalker: { name: 'Dusk Stalker', kind: 'swift', level: 19, body: 'gloam_stalker', scale: 0.9, abilities: ['e_pounce', 'e_rend'], school: 'shadow', carries: 'dusk' },
 
   // ── Those with a name ──
-  old_stagger: { name: 'Old Stagger', title: 'Across the Road Again', kind: 'brute', rank: 'champion', level: 15, body: 'treant', scale: 1.15, tint: ['#8d8a7c', 0.45], abilities: ['e_ground_slam', 'e_sweep_round', 'e_hurl_rock'], hide: 'stone', carries: 'chief' },
-  tobit_crane: { name: 'Tobit Crane', title: 'Dresser of Stumps', kind: 'fighter', rank: 'champion', level: 16, body: 'rusk', scale: 1.15, tint: [FERN, 0.45], abilities: ['e_sweeping_blade', 'e_heavy_blow', 'e_dirty_cut'], hide: 'leather', carries: 'chief' },
-  rafe_coyle: { name: 'Rafe Coyle', title: 'Who Takes It All Round', kind: 'fighter', rank: 'champion', level: 16, body: 'rusk', scale: 1.2, tint: [BARK, 0.5], abilities: ['e_sabre_rush', 'e_sweeping_blade', 'e_net'], hide: 'leather', carries: 'chief' },
+  old_stagger: { name: 'Old Stagger', title: 'Across the Road Again', kind: 'brute', rank: 'champion', level: 15, body: 'treant', scale: 1.15, tint: ['#8d8a7c', 0.45], abilities: ['e_ground_slam', 'e_sweep_round', 'e_hurl_rock', 'elderwood:call_brushwood'], hide: 'stone', carries: 'chief' },
+  tobit_crane: { name: 'Tobit Crane', title: 'Dresser of Stumps', kind: 'fighter', rank: 'champion', level: 16, body: 'rusk', scale: 1.15, tint: [FERN, 0.45], abilities: ['e_sweeping_blade', 'e_heavy_blow', 'e_dirty_cut', 'elderwood:call_sawyers'], hide: 'leather', carries: 'chief' },
+  rafe_coyle: { name: 'Rafe Coyle', title: 'Who Takes It All Round', kind: 'fighter', rank: 'champion', level: 16, body: 'rusk', scale: 1.2, tint: [BARK, 0.5], abilities: ['e_sabre_rush', 'e_sweeping_blade', 'e_net', 'elderwood:call_strippers'], hide: 'leather', carries: 'chief' },
   factor_prewett: { name: 'Factor Prewett', title: 'Yours Faithfully', kind: 'caster', rank: 'champion', level: 18, body: 'cultist', scale: 1.25, tint: [COAT, 0.6], abilities: ['e_firebolt', 'e_cinderfall', 'e_fire_breath', 'elderwood:call_staff'], school: 'fire', hide: 'mail', carries: 'chief' },
   sister_bodkin: { name: 'Sister Bodkin', title: 'Who Has Run Out of Wounds', kind: 'swift', rank: 'champion', level: 18, body: 'silkmother', scale: 0.85, tint: ['#b9a7a0', 0.45], abilities: ['e_pounce', 'e_venom_spray', 'e_web_shot', 'elderwood:call_orderlies'], school: 'nature', carries: 'chief' },
   bailiff: { name: 'The Bailiff', title: 'With Reluctance', kind: 'fighter', rank: 'champion', level: 18, body: 'osier', scale: 1.7, tint: [BARK, 0.45], abilities: ['e_thunderclap', 'e_hook', 'e_kings_ring', 'elderwood:call_witnesses'], hide: 'stone', carries: 'chief' },
@@ -62,12 +62,13 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   subtenant: { name: 'The Subtenant', title: 'What Moved In', kind: 'brute', rank: 'boss', level: 20, body: 'lantern_eater', scale: 1.5, tint: ['#2b2836', 0.5], abilities: ['e_ground_slam', 'e_dread', 'e_kings_ring', 'e_shadow_bolt'], school: 'shadow', hide: 'stone', carries: 'chief' },
 };
 
-const call = (name: string, enemy: string, count: number, belowHp = 0.55): AbilityDraft => ({
+const call = (name: string, enemy: string, count: number, belowHp = 0.55, minFoes = 1): AbilityDraft => ({
   name, school: 'physical', target: 'none', area: { k: 'single' }, range: 30, castMs: 1300, cooldownMs: 60_000, gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false,
-  effects: [{ t: 'summon', enemy: `elderwood:${enemy}`, count }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true },
+  effects: [{ t: 'summon', enemy: `elderwood:${enemy}`, count }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true, minFoes },
 });
 export const ABILITIES: Readonly<Record<string, AbilityDraft>> = {
-  // Those of the first strand call nobody: they are asked for at fifteen and sixteen, and one mostly comes alone.
+  // Those of the first strand call only when there are two against them: they are asked for at fifteen and sixteen, and one mostly comes alone.
+  call_brushwood: call('Get Up', 'windfall', 1, 0.55, 2), call_sawyers: call('Lads!', 'bark_stripper', 1, 0.55, 2), call_strippers: call('All Round Him', 'bark_stripper', 2, 0.55, 2),
   call_staff: call('Kindly Attend', 'tapper', 1), call_orderlies: call('Orderlies', 'bobbin', 4),
   call_witnesses: call('Before Witnesses', 'small_change', 4), call_drippings: call('Weep', 'quick_resin', 1), call_company: call('Not Alone', 'thin_shade', 1),
 };
