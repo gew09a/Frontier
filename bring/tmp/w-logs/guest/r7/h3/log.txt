@@ -1,0 +1,171 @@
+   9 the server is up
+  29 in the world
+  84 # 001-00.00-here.jpg L10 100% at -3247,42.3,1762 hollowdown:high_fold near 20 | 
+  84      quests: Two Wagons, Nailed See Ilse Garrod 310 m
+  84      prompt: F Talk to Gaffer Noakes
+  84      news: High Fold Discovered. +125 experience
+  92 # 002-00.00-level-10.jpg L10 100% at -3247,42.3,1762 hollowdown:high_fold near 20 | 
+  92      quests: Two Wagons, Nailed See Ilse Garrod 310 m
+  92      prompt: F Talk to Gaffer Noakes
+  92      news: High Fold Safe ground
+ 100 # 003-00.00-area-hollowdown_high_fold.jpg L10 100% at -3247,42.3,1762 hollowdown:high_fold near 20 | 
+ 100      quests: Two Wagons, Nailed See Ilse Garrod 310 m
+ 100      prompt: F Talk to Gaffer Noakes
+ 100      news: High Fold Safe ground
+ 109 # 004-00.00-new-work.jpg L10 100% at -3247,42.3,1762 hollowdown:high_fold near 18 | to Reeve Alda Marrin
+ 109      quests: Two Wagons, Nailed See Ilse Garrod 310 m
+ 109      prompt: F Talk to Gaffer Noakes
+ 109      news: High Fold Safe ground
+ 143 # 005-00.21-area-hollowdown_long_hedges.jpg L10 100% at -3176,34.1,1649 hollowdown:long_hedges near 5 | to Reeve Alda Marrin
+ 143      quests: Two Wagons, Nailed See Ilse Garrod 210 m
+ 184 # 006-00.52-on-the-way.jpg L10 100% at -3063,47.8,1531 hollowdown:long_hedges near 4 | to Reeve Alda Marrin
+ 184      quests: Two Wagons, Nailed See Ilse Garrod 200 m
+ 184      news: The Long Hedges Levels 8 to 9
+ 224 # 007-01.22-on-the-way.jpg L10 83% at -2938,52.5,1436 hollowdown:long_hedges near 4 | fighting Hedge Boar 95/499, my life 83%
+ 224      quests: Two Wagons, Nailed See Ilse Garrod 310 m
+ 224      news: The Long Hedges Levels 8 to 9 || Not enough Rage
+ 224      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "Not enough Rage"
+ 259 # 008-01.46-area-hollowdown_nine_aunts.jpg L10 100% at -2854,49.9,1345 hollowdown:nine_aunts near 6 | to Reeve Alda Marrin
+ 259      quests: Two Wagons, Nailed See Ilse Garrod 410 m
+ 300 # 009-02.16-on-the-way.jpg L10 100% at -2713,54.0,1215 hollowdown:nine_aunts near 7 | fighting Harpy Scold 548/548, my life 100%
+ 300      quests: Two Wagons, Nailed See Ilse Garrod 590 m
+ 300      news: The Nine Aunts Levels 10 to 11
+ 322 # 010-02.24-fight-hollowdown_harpy_scold.jpg L10 62% at -2718,54.0,1205 hollowdown:nine_aunts near 7 | fighting Harpy Scold 51/548, my life 62%
+ 322      quests: Two Wagons, Nailed See Ilse Garrod 590 m
+ 322      news: The Nine Aunts Levels 10 to 11
+ 336 # 011-02.25-loot.jpg L10 100% at -2717,54.3,1200 hollowdown:nine_aunts near 8 | to Reeve Alda Marrin
+ 336      quests: Two Wagons, Nailed See Ilse Garrod 590 m
+ 336      news: The Nine Aunts Levels 10 to 11
+ 336      window: Loot Harpy Feather Ringed Cuirass of the Cairn −2 Power, +1 Armor, +9 Health Wear
+ 358 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 377 # 012-02.54-on-the-way.jpg L10 96% at -2632,61.3,1094 hollowdown:nine_aunts near 4 | to Reeve Alda Marrin
+ 377      quests: Two Wagons, Nailed See Ilse Garrod 710 m
+ 377      news: The Nine Aunts Levels 10 to 11
+ 394 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 406 # 013-03.09-fight-hollowdown_down_wolf.jpg L10 46% at -2610,56.9,1061 hollowdown:nine_aunts near 5 | fighting Down Wolf 295/513, my life 46%
+ 406      quests: Two Wagons, Nailed See Ilse Garrod 750 m
+ 406      news: The Nine Aunts Levels 10 to 11
+ 450 # 014-03.39-on-the-way.jpg L10 100% at -2544,45.3,998  near 6 | to Reeve Alda Marrin
+ 450      quests: Two Wagons, Nailed See Ilse Garrod 840 m
+ 455 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 472 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 495 # 015-04.09-on-the-way.jpg L10 100% at -2399,46.4,864  near 8 | to Reeve Alda Marrin
+ 495      quests: Two Wagons, Nailed See Ilse Garrod 1040 m
+ 516 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 528 # 016-04.28-area-dawnreach_burnt_farms.jpg L10 100% at -2309,49.0,785 dawnreach:burnt_farms near 6 | to Reeve Alda Marrin
+ 528      quests: Two Wagons, Nailed See Ilse Garrod 1150 m
+ 545 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 555 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 573 # 017-04.58-on-the-way.jpg L10 58% at -2170,46.5,716 dawnreach:burnt_farms near 5 | fighting Forager 1242/1519, my life 58%
+ 573      quests: Two Wagons, Nailed See Ilse Garrod 1310 m
+ 573      news: The Burnt Farms Levels 18 to 19 || Not enough Rage
+ 573      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "Not enough Rage"
+ 584      HELPED: nearly dead, healed: Forager 18
+ 614 # 018-05.28-on-the-way.jpg L10 36% at -2170,46.5,716 dawnreach:burnt_farms near 4 | resting
+ 614      quests: Two Wagons, Nailed See Ilse Garrod 1310 m
+ 614      news: The Burnt Farms Levels 18 to 19
+ 638      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+ 655 # 019-05.56-died.jpg L10 0% at -2093,44.4,716 dawnreach:burnt_farms near 10 | dead
+ 655      quests: Two Wagons, Nailed See Ilse Garrod 1370 m
+ 655      news: The Burnt Farms Levels 18 to 19 || You are dead
+ 655      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "You are dead"
+ 667 # 020-05.56-new-work.jpg L10 100% at -2085,44.5,712 dawnreach:burnt_farms near 10 | fighting Forager Bowman 1368/1368, my life 100%
+ 667      prompt: F Talk to Elias Crome
+ 667      news: The Burnt Farms Levels 18 to 19
+ 693 # 021-06.05-died.jpg L10 0% at -2106,43.6,709 dawnreach:burnt_farms near 9 | dead
+ 693      news: The Burnt Farms Levels 18 to 19 || You are dead
+ 693      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "You are dead"
+ 714      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+ 728 # 022-06.25-fight-dawnreach_forager.jpg L10 36% at -2045,43.0,687 dawnreach:burnt_farms near 10 | fighting Forager 907/1519, my life 49%
+ 728      news: The Burnt Farms Levels 18 to 19 || Not enough Rage
+ 728      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "Not enough Rage"
+ 738 # 023-06.25-died.jpg L10 15% at -2045,43.0,687 dawnreach:burnt_farms near 10 | dead
+ 738      news: The Burnt Farms Levels 18 to 19
+ 758      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+ 773 # 024-06.47-died.jpg L10 0% at -2046,42.9,689 dawnreach:burnt_farms near 10 | dead
+ 773      news: The Burnt Farms Levels 18 to 19
+ 793      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+ 810 # 025-07.08-fight-dawnreach_forager.jpg L10 30% at -2044,42.9,689 dawnreach:burnt_farms near 10 | fighting Forager 892/1519, my life 30%
+ 810      news: The Burnt Farms Levels 18 to 19
+ 820 # 026-07.08-died.jpg L10 3% at -2044,42.9,689 dawnreach:burnt_farms near 10 | dead
+ 820      news: The Burnt Farms Levels 18 to 19
+ 848 # 027-07.20-died.jpg L10 0% at -2091,44.4,707 dawnreach:burnt_farms near 8 | dead
+ 848      news: The Burnt Farms Levels 18 to 19
+ 863      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+ 880 # 028-07.38-died.jpg L10 0% at -2099,44.1,715 dawnreach:burnt_farms near 8 | dead
+ 880      news: The Burnt Farms Levels 18 to 19 || You are dead
+ 880      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "You are dead"
+ 905 # 029-07.48-died.jpg L10 0% at -2101,43.9,707 dawnreach:burnt_farms near 8 | dead
+ 905      news: The Burnt Farms Levels 18 to 19
+ 919      HELPED: nearly dead, healed: Forager Bowman 18, Forager 18
+ 933 # 030-08.00-fight-dawnreach_forager_bow.jpg L10 61% at -2106,43.6,710 dawnreach:burnt_farms near 9 | fighting Forager Bowman 809/1368, my life 61%
+ 933      news: The Burnt Farms Levels 18 to 19
+ 941 # 031-08.00-died.jpg L10 1% at -2106,43.6,710 dawnreach:burnt_farms near 8 | dead
+ 941      news: The Burnt Farms Levels 18 to 19
+ 941      CUT OFF: ec__name: Heavy Blow
+ 968 # 032-08.11-died.jpg L10 0% at -2099,44.2,712 dawnreach:burnt_farms near 8 | dead
+ 968      news: The Burnt Farms Levels 18 to 19
+ 983      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+1002 # 033-08.30-died.jpg L10 0% at -2099,44.1,714 dawnreach:burnt_farms near 9 | dead
+1002      news: The Burnt Farms Levels 18 to 19
+1019      HELPED: nearly dead, healed: Forager Bowman 18, Forager 18
+1034 # 034-08.48-died.jpg L10 0% at -2099,44.1,708 dawnreach:burnt_farms near 7 | dead
+1034      news: The Burnt Farms Levels 18 to 19
+1059 # 035-08.57-died.jpg L10 0% at -2104,43.7,705 dawnreach:burnt_farms near 8 | dead
+1059      news: The Burnt Farms Levels 18 to 19 || You are dead
+1059      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "You are dead"
+1076      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+1092 # 036-09.17-died.jpg L10 0% at -2095,44.3,708 dawnreach:burnt_farms near 9 | dead
+1092      news: The Burnt Farms Levels 18 to 19
+1120 # 037-09.28-died.jpg L10 0% at -2101,44.1,712 dawnreach:burnt_farms near 8 | dead
+1120      news: The Burnt Farms Levels 18 to 19
+1140      HELPED: nearly dead, healed: Forager Bowman 18, Forager 18
+1154 # 038-09.49-died.jpg L10 0% at -2029,42.1,696 dawnreach:burnt_farms near 8 | dead
+1154      news: The Burnt Farms Levels 18 to 19
+1174      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+1188 # 039-10.11-died.jpg L10 0% at -2044,42.9,691 dawnreach:burnt_farms near 9 | dead
+1188      news: The Burnt Farms Levels 18 to 19
+1213 # 040-10.22-died.jpg L10 0% at -2103,43.9,711 dawnreach:burnt_farms near 8 | dead
+1213      news: The Burnt Farms Levels 18 to 19
+1228      HELPED: nearly dead, healed: Forager Bowman 18, Forager 18
+1244 # 041-10.38-died.jpg L10 0% at -2110,43.4,712 dawnreach:burnt_farms near 8 | dead
+1244      news: The Burnt Farms Levels 18 to 19
+1272 # 042-10.50-died.jpg L10 0% at -2093,44.4,708 dawnreach:burnt_farms near 9 | dead
+1272      news: The Burnt Farms Levels 18 to 19
+1289      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+1290 the end {"played":662016.6666666644,"deaths":20,"level":10,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:king","tale:book","tale:road","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:receipts","tale:rusk","tale:grole","tale:code","tale:crossed_out","tale:roll","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:short","tale:mudwallow","tale:well","tale:boglings","tale:greymaw","tale:pelts","tale:hens","tale:sacks","tale:wax","tale:nineteen","tale:hollowdown:arrivals","tale:hollowdown:tollgate","tale:hollowdown:tokens","tale:hollowdown:ninety_three","tale:hollowdown:to_the_fold","tale:hollowdown:headcount","tale:hollowdown:downriver","tale:hollowdown:face_up"],"log":[]}
