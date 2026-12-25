@@ -137,7 +137,8 @@ export function joinPlaces(o: Joining): Spot[][] {
     const laid = bridged(evenly(way, 4)); if (!laid) return false;
     const rng = mulberry32(hashString(`${id} approach ${Math.round(way[0]!.x)} ${Math.round(way[0]!.z)}`)), fifth = (v: number): number => Math.round(v * 5) / 5, { lane } = laid;
     o.spans.push(...laid.spans); o.ways.push(lane); trodden.push(lane);
-    for (const q of lane) { if (contRoadDistance(q.x, q.z) > 0.5 && (waterAt(q.x, q.z)?.depth ?? 0) <= TOO_DEEP) o.worn.push({ x: fifth(q.x + (rng() - 0.5) * 0.7), z: fifth(q.z + (rng() - 0.5) * 0.7), r: fifth(TREAD_M + rng() * 0.4) }); }
+    // Closer than they are wide, or it is a string of beads and no track.
+    for (const q of evenly(lane, 2.8)) { if (contRoadDistance(q.x, q.z) > 0.5 && (waterAt(q.x, q.z)?.depth ?? 0) <= TOO_DEEP) o.worn.push({ x: fifth(q.x + (rng() - 0.5) * 0.7), z: fifth(q.z + (rng() - 0.5) * 0.7), r: fifth(TREAD_M + rng() * 0.4) }); }
     for (let i = 0; i < lane.length; i += 2) o.clearings.push({ x: fifth(lane[i]!.x), z: fifth(lane[i]!.z), r: TREAD_M + 2 });
     for (let i = o.planted.length - 1; i >= 0; i--) { const t = o.planted[i]!; if (lane.some((q) => Math.abs(q.x - t.x) < 3 && Math.abs(q.z - t.z) < 3)) o.planted.splice(i, 1); }
     if (fromRoad && lane.length > 5) for (const k of [2, 3, 4]) { const p = lane[k]!, q = lane[k + 1]!, l = hypot(q.x - p.x, q.z - p.z) || 1, side = rng() < 0.5 ? 1 : -1, x = p.x - ((q.z - p.z) / l) * side * 2.7, z = p.z + ((q.x - p.x) / l) * side * 2.7; if (contRoadDistance(x, z) < 2.1 || waterAt(x, z) || o.tilled(x, z, 1)) continue; o.structures.push({ kind: 'signpost', x: fifth(x), z: fifth(z), yaw: Math.round(atan2(p.x - q.x, p.z - q.z) * 100) / 100, s: 1, seed: Math.floor(rng() * 240) }); break; }
