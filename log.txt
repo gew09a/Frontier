@@ -1,32 +1,11 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 7 tests using 1 worker
-
-(node:3743) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (58.9s)
-gate run: slowest half seconds 6.4, 6.4, 6.4, 6.4, 6.3, 6.2 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (31.7s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (1.1m)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (31.3s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (14.0s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (29.8s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (15.5s)
-
-  7 passed (4.7m)
+dungeons 139816 walks of 15 s: 35 corrections above 5 cm, worst 157 cm mode 0 g false on false: 12 | mode 0 g true on false: 23
+   drowned_abbey 35.5810, 15.6500 y -12.00000/-12.00000 -> -11.82472/-12.00000, moved 0.0000/0.0000 vy 0.000 g true->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
+   drowned_abbey 35.5810, 15.6500 y -11.82472/-12.00000 -> -11.65750/-12.00000, moved 0.0000/0.0000 vy 10.517 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
+   drowned_abbey 35.5810, 15.6500 y -11.65750/-12.00000 -> -11.49833/-12.00000, moved 0.0000/0.0000 vy 10.033 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
+   drowned_abbey 35.5810, 15.6500 y -12.00000/-12.00000 -> -11.82472/-12.00000, moved 0.0000/0.0000 vy 0.000 g true->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
+   drowned_abbey 35.5810, 15.6500 y -11.82472/-12.00000 -> -11.65750/-12.00000, moved 0.0000/0.0000 vy 10.517 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
+   drowned_abbey 35.5810, 15.6500 y -11.65750/-12.00000 -> -11.49833/-12.00000, moved 0.0000/0.0000 vy 10.033 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
+   drowned_abbey 35.5810, 15.6500 y -11.49833/-12.00000 -> -11.34722/-12.00000, moved 0.0000/0.0000 vy 9.550 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
+   drowned_abbey 35.5810, 15.6500 y -11.34722/-12.00000 -> -11.20417/-12.00000, moved 0.0000/0.0000 vy 9.067 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
+   drowned_abbey 35.5810, 15.6500 y -11.20417/-12.00000 -> -11.06917/-12.00000, moved 0.0000/0.0000 vy 8.583 g false->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
+   drowned_abbey 35.5810, 15.6500 y -12.00000/-12.00000 -> -11.82472/-12.00000, moved 0.0000/0.0000 vy 0.000 g true->false/true on false->false/false mode 0->0/0 ground -12.00000 water undefined
