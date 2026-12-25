@@ -1,12 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/realm.test.ts (11 tests) 507ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 474ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 10046ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 6949ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 413ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1770ms
 
  Test Files  1 passed (1)
-      Tests  11 passed (11)
-   Start at  14:21:44
-   Duration  3.19s (transform 68%, tests 16%, import 15%)
+      Tests  24 passed (24)
+   Start at  14:21:52
+   Duration  13.80s (tests 73%, transform 22%, import 5%)
 
