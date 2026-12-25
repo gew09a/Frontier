@@ -1,75 +1,38 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 26ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ❯ packages/server/test/settlementLayouts.test.ts (6 tests | 1 failed) 67974ms
+   ❯ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 8502ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 39689ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 4243ms
+     × shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 13021ms
+     ✓ is worked out in pieces that no tick feels 934ms
+     ✓ is the same every time, on both sides 958ms
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 785ms
-   ✓ a week of siege (3)
-     ✓ an empty server loses nothing asleep, an idle crowd does, and effort turns it 346ms
- ✓ packages/server/test/party.test.ts (17 tests) 1892ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 366ms
-     ✓ leave nothing behind 962ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 320ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 3375ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2516ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 788ms
- ✓ packages/client/test/adaptive.test.ts (17 tests) 60ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 63ms
- ✓ packages/server/test/control.test.ts (10 tests) 21ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
- ✓ packages/client/test/steering.test.ts (15 tests) 12ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
+ FAIL  packages/server/test/settlementLayouts.test.ts > settlements on the real land > shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too
+AssertionError: 1 mistakes: expected [ Array(1) ] to deeply equal []
 
- ✓ packages/server/test/refuge.test.ts (5 tests) 2845ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1392ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1214ms
- ✓ packages/server/test/login.test.ts (6 tests) 16ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 1277ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 679ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 17ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 495ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 1335ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1328ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 1459ms
- ✓ packages/client/test/flash.test.ts (4 tests) 6ms
+- Expected
++ Received
 
- Test Files  18 passed (18)
-      Tests  316 passed (316)
-   Start at  20:33:00
-   Duration  32.77s (tests 46%, import 30%, transform 24%)
+- []
++ [
++   "palewaste_founding_2 6: 0 minsters, 0 towers",
++ ]
 
-     Import  962 modules were evaluated 2246 times · 9.16s total, 30% of tracked time
-             ~5.24s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+ ❯ packages/server/test/settlementLayouts.test.ts:145:60
 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  20:32:35
+   Duration  71.27s (tests 95%, transform 4%, import 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/settlementLayouts.test.ts,title=packages/server/test/settlementLayouts.test.ts > settlements on the real land > shows whoever stands on its green what it has become%3A a belfry%2C a minster over the roofs%2C and then a great tower too,line=145,column=60::AssertionError: 1 mistakes: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "palewaste_founding_2 6: 0 minsters, 0 towers",%0A+ ]%0A%0A ❯ packages/server/test/settlementLayouts.test.ts:145:60%0A%0A
