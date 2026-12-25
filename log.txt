@@ -1,3 +1,107 @@
-mage: level 18 after 30 min, 2 deaths, 52 kills, 6 quests, 28168 coins; xp discovery 1000, kill 14835, quest 16785
-mage: level 18 after 30 min, 1 deaths, 57 kills, 5 quests, 27954 coins; xp discovery 1000, kill 16110, quest 15475
-mage: level 18 after 30 min, 1 deaths, 51 kills, 6 quests, 28255 coins; xp discovery 1000, kill 14372, quest 16785
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/realm.test.ts (51 tests | 1 failed) 151101ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5619ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1764ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1543ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11134ms
+     ✓ has something for the other two classes as well 1065ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6984ms
+     ✓ has something for the other two classes as well 1138ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6298ms
+     ✓ has something for the other two classes as well 868ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7275ms
+     ✓ has something for the other two classes as well 971ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7979ms
+     ✓ has something for the other two classes as well 1702ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6771ms
+     ✓ has something for the other two classes as well 1418ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8302ms
+     ✓ has something for the other two classes as well 1688ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11756ms
+     ✓ has something for the other two classes as well 1040ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5288ms
+     ✓ has something for the other two classes as well 1006ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7468ms
+     ✓ has something for the other two classes as well 1113ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5833ms
+     ✓ has something for the other two classes as well 1110ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4983ms
+     ✓ has something for the other two classes as well 988ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7195ms
+     ✓ has something for the other two classes as well 878ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5464ms
+     ✓ has something for the other two classes as well 925ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4636ms
+     ✓ has something for the other two classes as well 890ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6687ms
+     ✓ has something for the other two classes as well 1068ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2198ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 541ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 715ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 520ms
+   ❯ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 758ms
+     × to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 241ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 644ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 814ms
+     ✓ a wave has somebody for each of those who are there 545ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 655ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 519ms
+     ✓ gives nobody the quest of another class 473ms
+     ✓ keeps everything in the database and finds it there again, old rows as well 1ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 425ms
+     ✓ a stable takes one to every stone one has touched, its own included 558ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 483ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/realm.test.ts > a place to hold and somebody to walk with > to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt
+TypeError: Cannot read properties of undefined (reading 'hp')
+ ❯ playerStats packages/shared/src/combat.ts:31:26
+     29|   const worn = gearStats(gear ?? []), share = ratingsAt(worn, level), …
+     30|   return {
+     31|     maxHp: Math.round((c.hp.base + c.hp.perLevel * l + (worn.hp ?? 0))…
+       |                          ^
+     32|     power: (c.power.base + c.power.perLevel * l + (worn.power ?? 0)) *…
+     33|     armor: (c.armor.base + c.armor.perLevel * l + (worn.armor ?? 0)) *…
+ ❯ createPlayer packages/server/src/sim/entities.ts:249:17
+ ❯ spawnPlayer packages/server/src/sim/world.ts:190:13
+ ❯ play packages/server/test/realmPlay.ts:39:208
+ ❯ packages/server/test/realm.test.ts:175:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 50 passed (51)
+   Start at  17:47:26
+   Duration  154.60s (tests 98%, transform 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/combat.ts,title=packages/server/test/realm.test.ts > a place to hold and somebody to walk with > to somebody alone one of them comes%2C to two all who are written down%2C and nobody new comes while he is hurt,line=31,column=26::TypeError: Cannot read properties of undefined (reading 'hp')%0A ❯ playerStats packages/shared/src/combat.ts:31:26%0A ❯ createPlayer packages/server/src/sim/entities.ts:249:17%0A ❯ spawnPlayer packages/server/src/sim/world.ts:190:13%0A ❯ play packages/server/test/realmPlay.ts:39:208%0A ❯ packages/server/test/realm.test.ts:175:17%0A%0A
