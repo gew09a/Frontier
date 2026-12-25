@@ -157,7 +157,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       clouds.update(eye, air.cloud, air.under, air.mood.fog);
       skyline.update(dt, clouds.over, eye, air.cloud, air.under, air.mood.fog);
       // The lens moves on between two looks at the land, and a shore is where it matters.
-      sunk.update({ eye, water: pool || focus.y < 2 || eye.y < land.height(eye.x, eye.z) + 12 ? land.water(eye.x, eye.z) : null, day: air.hour.day, mood: air.mood, sun: air.sun, hemi: air.hemi, sky: air.sky });
+      sunk.update(dt, { eye, water: pool || focus.y < 2 || eye.y < land.height(eye.x, eye.z) + 12 ? land.water(eye.x, eye.z) : null, day: air.hour.day, mood: air.mood, sun: air.sun, hemi: air.hemi, sky: air.sky, ground: land });
       // In the middle of a cloud one sees one's own hand.
       if (clouds.within > 0 && !sunk.on) worldUniforms.uHaze.value.x += clouds.within * 0.035;
     },

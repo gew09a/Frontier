@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import type { WaterAt } from '@frontier/shared';
+import type { Beneath, WaterAt } from '@frontier/shared';
 import type { EnvironmentView } from '../../contracts.ts';
 import { worldUniforms } from '../materials/toon.ts';
+import { createSunkLife } from './sunkLife.ts';
 
 /**
  * Under water, for every country alike. While the lens is dry nothing of it is drawn and nothing is worked out. Below the
@@ -46,7 +47,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-export interface SunkInput { eye: THREE.Vector3; /** The water the lens may be in, or null. */ water: Pick<WaterAt, 'kind' | 'level'> | null; /** 0 at night, 1 by day. */ day: number; mood: EnvironmentView['mood']; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; sky: THREE.Object3D }
+export interface SunkInput { eye: THREE.Vector3; /** The water the lens may be in, or null. */ water: Pick<WaterAt, 'kind' | 'level'> | null; /** 0 at night, 1 by day. */ day: number; mood: EnvironmentView['mood']; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; sky: THREE.Object3D; ground: Beneath }
 export interface Sunk {
   readonly object: THREE.Group;
   /** The lens is under water. */
@@ -54,7 +55,7 @@ export interface Sunk {
   /** Metres of water over the lens. */
   readonly depth: number;
   /** After everything else has said what the air is like: under water none of it counts. */
-  update(i: SunkInput): void;
+  update(dt: number, i: SunkInput): void;
   dispose(): void;
 }
 
@@ -62,16 +63,17 @@ export function createSunk(): Sunk {
   const object = new THREE.Group(), uniforms = { uTime: worldUniforms.uTime, uThick: { value: 0.05 }, uDay: { value: 1 }, uWater: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) } };
   object.name = 'sunk'; object.visible = false;
   const roof = new THREE.Mesh(new THREE.CircleGeometry(REACH, 48).rotateX(Math.PI / 2), new THREE.ShaderMaterial({ name: 'sunk', vertexShader: VERT, fragmentShader: FRAG, uniforms, side: THREE.DoubleSide, fog: false }));
-  roof.frustumCulled = false; roof.name = 'sunk'; object.add(roof);
+  roof.frustumCulled = false; roof.name = 'sunk';
+  const life = createSunkLife(); object.add(roof, life.object);
   const colour = new THREE.Color();
   let on = false, depth = 0, hid = false;
   return {
     object,
     get on() { return on; }, get depth() { return depth; },
-    update({ eye, water: w, day, mood, sun, hemi, sky }) {
+    update(dt, { eye, water: w, day, mood, sun, hemi, sky, ground }) {
       on = w !== null && eye.y < w.level - 0.04;
       object.visible = on;
-      if (!on || !w) { if (hid) { hid = false; sky.visible = true; worldUniforms.uHaze.value.x = 0; } depth = 0; return; }
+      if (!on || !w) { if (hid) { hid = false; sky.visible = true; worldUniforms.uHaze.value.x = 0; worldUniforms.uSunk.value.set(0, 0, 0, 0); } depth = 0; return; }
       depth = w.level - eye.y;
       const k = KINDS[w.kind], down = Math.min(1, depth / DARK_M), light = (0.1 + 0.9 * day) * (1 - 0.45 * down);
       colour.copy(k.high).lerp(k.low, Math.sqrt(down)).multiplyScalar(light);
@@ -80,10 +82,12 @@ export function createSunk(): Sunk {
       roof.position.set(eye.x, w.level, eye.z);
       mood.fog.copy(colour); mood.sky.copy(colour); mood.fogNear = 0.05 / thick; mood.fogFar = 2.1 / thick;
       worldUniforms.uHaze.value.set(thick, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0;
+      worldUniforms.uSunk.value.set(day * (w.kind === 'swamp' ? 0.25 : 1), w.level, worldUniforms.uTime.value, k.thick * 1.7);
+      life.update(dt, worldUniforms.uTime.value, eye, w.level, w.kind, day, uniforms.uSunDir.value, colour, ground);
       // What comes down here is green, soft, and less with every metre.
       sun.intensity *= 1 - 0.62 * down; sun.color.lerp(k.high, 0.35 + 0.3 * down); hemi.intensity *= 1 - 0.3 * down; hemi.color.lerp(k.high, 0.5);
       sky.visible = false; hid = true;
     },
-    dispose() { object.removeFromParent(); roof.geometry.dispose(); roof.material.dispose(); if (hid) worldUniforms.uHaze.value.x = 0; },
+    dispose() { object.removeFromParent(); roof.geometry.dispose(); roof.material.dispose(); life.dispose(); if (hid) { worldUniforms.uHaze.value.x = 0; worldUniforms.uSunk.value.set(0, 0, 0, 0); } },
   };
 }

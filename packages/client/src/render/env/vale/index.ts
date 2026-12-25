@@ -177,7 +177,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       worldUniforms.uWind.value.z *= 1 + 0.5 * w.fall;
       // Down in the mine nothing falls but dust.
       eye.copy(camera ? camera.position : focus);
-      sunk.update({ eye, water: zone.under?.water(eye.x, eye.z) ?? null, day: 1 - hours.night, mood, sun: lights.sun, hemi: lights.hemi, sky });
+      sunk.update(dt, { eye, water: zone.under?.water(eye.x, eye.z) ?? null, day: 1 - hours.night, mood, sun: lights.sun, hemi: lights.hemi, sky, ground: zone.under! });
       rain.set(eye, 0.8 + 0.5 * w.fall, below || sunk.on ? 0 : 0.9 * w.fall, 0, 0, 0, hours.night);
       LAMPLIGHT.value = 0.45 + 0.8 * hours.gold + 4.2 * hours.night;
       air.update(x, z, weather.lamps, mood.fog, hours.night);
