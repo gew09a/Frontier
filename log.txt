@@ -1,13 +1,12 @@
-  20.6 in
-  30.2 picture bloom_road
-  38.6 picture bloom_near
-  41.9 strip bloom_strip
-  44.4 picture bloom_taken
-  50.7 picture nettle_road
-  56.9 picture nettle_near
-  61.2 strip nettle_strip
-  64.0 picture nettle_taken
-  70.5 picture lark_ash_road
-  76.0 picture lark_ash_near
-  80.2 strip lark_ash_strip
-  82.2 picture lark_ash_taken
+  25.4 in
+  38.6 picture first
+  49.7 picture work_hud
+  57.5 picture sent
+  65.4 picture anvil_near
+  71.6 picture anvil_window
+  78.3 strip anvil_strip
+  80.7 picture anvil_after
+  89.5 picture bench_near
+  95.0 picture bench_window
+ 101.5 strip bench_strip
+ 104.3 picture bench_after
