@@ -1,13 +1,15 @@
 import * as THREE from 'three';
-import { AREAS, FOOTPRINTS, LAKE, TOWN, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
+import { AREAS, BROOK, areaAt, brookAt, FOOTPRINTS, LAKE, TOWN, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeGround, valeHeight, valeRoadDistance, type AreaId } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
+import { hours } from './mood.ts';
 import { bird, butterfly, cat, cow, deer, dog, duck, fish, frog, goose, hen, rabbit, ripple, squirrel } from '../kit/vale/beasts.ts';
 import { propGeometry, type Prop } from '../kit/prop.ts';
 import { dist } from '../noise.ts';
 import { QuickBatch } from '../quickBatch.ts';
 import { COMPANY_SIZE, createCompany, type Species } from './company.ts';
 import { CROWS } from './dressing.ts';
+import { TROUT, createTrout } from './trout.ts';
 
 /**
  * Hens, dogs, rabbits, deer, birds and butterflies: here for the eye only. The server knows nothing
@@ -102,14 +104,14 @@ export function* lifeSteps(): Steps<Life> {
     // Fur and feathers are the colour of leaves and earth, which is what they are for. Here somebody has to see them.
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = min( vec3( 1.0 ), diffuseColor.rgb * 1.38 + 0.045 );');
   } });
-  const mesh = new QuickBatch(beasts.length + COMPANY_SIZE + FISH * 2, verts, idx, mat);
+  const mesh = new QuickBatch(beasts.length + COMPANY_SIZE + FISH * 2 + TROUT, verts, idx, mat);
   // A shadow material of its own: the one three.js lends to everybody is the people's, and would be made ready for the other kind twice in every frame.
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial();
   mesh.name = 'life'; mesh.castShadow = mesh.receiveShadow = true;
   for (const [k, g] of geos) { ids[k] = mesh.addGeometry(g); g.dispose(); }
   for (const b of beasts) { b.id = mesh.addInstance(ids[b.still]); mesh.setVisibleAt(b.id, false); b.y = valeHeight(b.x, b.z); }
 
-  const company = createCompany(mesh, ids, { height: valeHeight, who: whoLives, clear: (x, z, r) => clear(x, z, r) && valeRoadDistance(x, z) > 2.5 }), leaps = createLeaps(mesh, ids.fish, ids.ripple);
+  const company = createCompany(mesh, ids, { height: valeHeight, who: (x, z) => whoLives(x, z, hours.night), clear: (x, z, r) => dryFor(x, z, r) && valeRoadDistance(x, z) > 2.5 }), leaps = createLeaps(mesh, ids.fish, ids.ripple), trout = createTrout(mesh, ids.fish);
 
   // Decoration may roll its own dice: nobody else ever sees these animals.
   const dice = mulberry32(77), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -143,7 +145,7 @@ export function* lifeSteps(): Steps<Life> {
   return {
     mesh,
     update(dt, time, px, pz) {
-      company.update(dt, time, px, pz); leaps(dt, px, pz);
+      company.update(dt, time, px, pz); leaps(dt, px, pz); trout(dt, time, px, pz);
       for (let i = 0; i < beasts.length; i++) {
         const b = beasts[i]!, dx = b.x - px, dz = b.z - pz, near = dist(dx, dz), home = dist(b.hx - px, b.hz - pz);
         if (b.kind === 'butterfly') {
@@ -189,41 +191,59 @@ export function* lifeSteps(): Steps<Life> {
   };
 }
 
-/** Who might be met on this ground, the likeliest first. Not where it is burnt, nor right among the graves' mourners. */
-export function whoLives(x: number, z: number): readonly Species[] {
-  const g = valeGround(x, z), l = lakeAt(x, z);
+/** Room for somebody small, and no brook: a squirrel swims if it has to, but it does not sit there. */
+export const dryFor = (x: number, z: number, r: number): boolean => brookAt(x, z).d > 3.2 && clear(x, z, r);
+/** Who might be met on this ground, the likeliest first. Not where it is burnt, nor right among the graves' mourners. After dark whatever has feathers sits in a tree with its head under them. */
+export function whoLives(x: number, z: number, night = 0): readonly Species[] { const all = byDay(x, z); return night > 0.6 ? AWAKE.get(all) ?? NOBODY : all; }
+function byDay(x: number, z: number): readonly Species[] {
+  const g = valeGround(x, z), l = lakeAt(x, z), area = areaAt(x, z);
   if (l < 1.0) return NOBODY;
   if (l < 1.3) return SHORE;
   if (g.town > 0.4) return STREET;
   if (g.web > 0.5 || g.blight > 0.5 || g.grave > 0.4) return GRIM;
   if (g.stone > 0.5) return ROCK;
+  const own = area && OWN[area]; if (own) return own;
   if (g.farm > 0.35) return FIELD;
   return g.forest > 0.4 ? WOOD : MEADOW;
 }
 const NOBODY: readonly Species[] = [], SHORE: readonly Species[] = ['frog', 'gull', 'sparrow'], STREET: readonly Species[] = ['pigeon', 'sparrow'], GRIM: readonly Species[] = ['crow'], ROCK: readonly Species[] = ['crow', 'rabbit'];
 const FIELD: readonly Species[] = ['sparrow', 'crow', 'rabbit', 'hen'], WOOD: readonly Species[] = ['deer', 'jay', 'squirrel', 'rabbit', 'sparrow'], MEADOW: readonly Species[] = ['rabbit', 'sparrow', 'deer', 'jay'];
 
+/** Whoever belongs to a place, and not only to the ground it stands on. */
+const OWN: Readonly<Partial<Record<AreaId, readonly Species[]>>> = {
+  goldmeadow: ['sparrow', 'hen', 'goose', 'crow'], orchard: ['sparrow', 'jay', 'hen', 'squirrel'], hives: ['sparrow', 'rabbit'], dawnroad: ['sparrow', 'goose', 'rabbit'],
+  // Old oaks and no birdsong.
+  southwood: ['deer', 'squirrel', 'rabbit'], sowhollow: ['crow', 'rabbit', 'sparrow'], smoulder: ['squirrel', 'crow', 'rabbit'], farshore: ['gull', 'frog'],
+  tithepost: ['crow', 'rabbit'], northwatch: ['crow', 'rabbit'], lookout: ['crow', 'rabbit'], highfold: ['crow', 'rabbit'], wagonroad: ['crow'],
+};
+const FEATHERS: ReadonlySet<Species> = new Set(['sparrow', 'jay', 'crow', 'pigeon', 'gull', 'hen', 'goose'] as const);
+const AWAKE = new Map([SHORE, STREET, GRIM, ROCK, FIELD, WOOD, MEADOW, ...Object.values(OWN)].map((l) => [l, l.filter((s) => !FEATHERS.has(s))] as const));
+
 /** Fish that jump, each with a ring where it left the water and one where it comes back. */
 const FISH = 3, LEAP_S = 0.75, RING_S = 2.6;
 function createLeaps(mesh: THREE.BatchedMesh, fishId: number, ringId: number): (dt: number, px: number, pz: number) => void {
   const dice = mulberry32(5), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
-  const all = Array.from({ length: FISH }, (_, i) => { const body = mesh.addInstance(fishId), ring = mesh.addInstance(ringId); mesh.setVisibleAt(body, false); mesh.setVisibleAt(ring, false); return { body, ring, x: 0, z: 0, yaw: 0, t: -1 - i * 1.7 }; });
+  const all = Array.from({ length: FISH }, (_, i) => { const body = mesh.addInstance(fishId), ring = mesh.addInstance(ringId); mesh.setVisibleAt(body, false); mesh.setVisibleAt(ring, false); return { body, ring, x: 0, y: 0, z: 0, big: 1, yaw: 0, t: -1 - i * 1.7 }; });
   return (dt, px, pz) => {
     const close = dist(px - LAKE.x, pz - LAKE.z) < 130;
+    const brook = !close && brookAt(px, pz).d < 24;
     for (const f of all) {
       const was = f.t; f.t += dt;
       if (was < 0 && f.t >= 0) {
         let ok = false;
         if (close) for (let i = 0; i < 6 && !ok; i++) { const a = dice() * 6.283, d = 8 + dice() * 34; f.x = px + Math.sin(a) * d; f.z = pz + Math.cos(a) * d; ok = lakeAt(f.x, f.z) < 0.82; }
+        f.y = WATER_Y; f.big = 1;
+        // In the brook the small ones, and seldom: one has to have stood there for a while.
+        if (brook) for (let i = 0; i < 6 && !ok; i++) { const q = BROOK[Math.floor(dice() * BROOK.length)]!, d = dist(q.x - px, q.z - pz); if (d > 5 && d < 28) { f.x = q.x; f.z = q.z; f.y = q.y; f.big = 0.6; ok = true; } }
         if (!ok) { f.t = -1.5; continue; }
         f.yaw = dice() * 6.283; mesh.setVisibleAt(f.body, true); mesh.setVisibleAt(f.ring, true);
       }
       if (f.t < 0) continue;
       const u = f.t / LEAP_S, r = f.t / RING_S;
-      if (u < 1) mesh.setMatrixAt(f.body, M.compose(P.set(f.x + Math.sin(f.yaw) * u * 1.3, WATER_Y - 0.15 + Math.sin(Math.PI * u) * 0.85, f.z + Math.cos(f.yaw) * u * 1.3), Q.setFromEuler(E.set(-1.1 + 2.2 * u, f.yaw, 0)), S.setScalar(1.5)));
+      if (u < 1) mesh.setMatrixAt(f.body, M.compose(P.set(f.x + Math.sin(f.yaw) * u * 1.3 * f.big, f.y - 0.15 + Math.sin(Math.PI * u) * 0.85 * f.big, f.z + Math.cos(f.yaw) * u * 1.3 * f.big), Q.setFromEuler(E.set(-1.1 + 2.2 * u, f.yaw, 0)), S.setScalar(1.5 * f.big)));
       else if (was / LEAP_S < 1) mesh.setVisibleAt(f.body, false);
-      if (r < 1) mesh.setMatrixAt(f.ring, M.compose(P.set(f.x + (u < 1 ? 0 : Math.sin(f.yaw) * 1.3), WATER_Y + 0.03, f.z + (u < 1 ? 0 : Math.cos(f.yaw) * 1.3)), Q.identity(), S.setScalar(0.2 + (u < 1 ? f.t : f.t - LEAP_S) * 0.95)));
-      else { mesh.setVisibleAt(f.ring, false); f.t = -1.2 - dice() * 4; }
+      if (r < 1) mesh.setMatrixAt(f.ring, M.compose(P.set(f.x + (u < 1 ? 0 : Math.sin(f.yaw) * 1.3 * f.big), f.y + 0.03, f.z + (u < 1 ? 0 : Math.cos(f.yaw) * 1.3 * f.big)), Q.identity(), S.setScalar((0.2 + (u < 1 ? f.t : f.t - LEAP_S) * 0.95) * f.big)));
+      else { mesh.setVisibleAt(f.ring, false); f.t = f.big < 1 ? -7 - dice() * 16 : -1.2 - dice() * 4; }
     }
   };
 }
