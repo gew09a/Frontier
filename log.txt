@@ -1,12 +1,25 @@
-square    1 players: tick 12.11 ms (p95 16.76, p99 30, most 37.28), 21.51 kB/s each (most 21.51), 109.29 known (most 112)
-square   25 players: tick 14.6 ms (p95 19.5, p99 26, most 41.77), 26.26 kB/s each (most 26.41), 130.76 known (most 139)
-square   60 players: tick 18.12 ms (p95 23.19, p99 29.84, most 47.27), 31.42 kB/s each (most 31.55), 165.53 known (most 173)
-square  100 players: tick 20.4 ms (p95 26.77, p99 35.22, most 48.92), 39.11 kB/s each (most 39.41), 205.67 known (most 215)
-road      1 players: tick 12.31 ms (p95 17.45, p99 36.9, most 49.15), 20.07 kB/s each (most 20.07), 111.14 known (most 118)
-road     25 players: tick 14.68 ms (p95 19.72, p99 26.67, most 49.61), 30.73 kB/s each (most 30.82), 135.67 known (most 150)
-road     60 players: tick 18.11 ms (p95 24.34, p99 31.75, most 66.14), 46.92 kB/s each (most 47.97), 171.5 known (most 186)
-road    100 players: tick 20.3 ms (p95 27.31, p99 38.61, most 39.21), 62.17 kB/s each (most 64.13), 211.14 known (most 227)
-fight     1 players: tick 12.44 ms (p95 18.17, p99 47.83, most 49.6), 6.79 kB/s each (most 6.79), 83 known (most 83)
-fight    25 players: tick 14.29 ms (p95 19.69, p99 31.11, most 48.9), 17.61 kB/s each (most 17.98), 105.87 known (most 114)
-fight    60 players: tick 18.16 ms (p95 24.49, p99 29.89, most 52.96), 29.6 kB/s each (most 30.03), 142.54 known (most 152)
-fight   100 players: tick 19.5 ms (p95 28.39, p99 34.87, most 40.35), 36.41 kB/s each (most 37.02), 181.47 known (most 189)
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+(node:3293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (33.2s)
+
+  1 passed (1.1m)
