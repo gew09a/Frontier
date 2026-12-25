@@ -8,6 +8,7 @@ import { castOf, extrasOf, runningPieces, startPiece, tryPiece, type Run } from 
 import { installRealLand } from '../src/world/land.ts';
 import { REALM_PIECES } from '../src/world/realm/pieces/index.ts';
 import { ROADSIDE } from '../src/world/realm/pieces/roadside.ts';
+import { FENSIDE } from '../src/world/realm/pieces/fenside.ts';
 import { WOODSIDE } from '../src/world/realm/pieces/woodside.ts';
 import { postAt, ramOf } from '../src/world/realm/pieces/tuesday.ts';
 import { bootServer } from './helpers.ts';
@@ -187,11 +188,19 @@ const ELDERWOOD_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:letter': ['There was this in it. It\'d only go back.', 'I\'ll put that you\'ve moved!'], 'piece:linen': ['Put this on it, then. So that it doesn\'t smell of anything.', 'They\'ll find you! They\'re very good like that!'],
   'piece:tick': ['There is a small sum for taking part. Kindly do not mention it.', 'Not at all! Thank you!'], 'piece:arrears': ['Tk, tk, tk, tk.', 'Tk! Tk! Tk!'], 'piece:door': ['There. That\'s all I wanted. One does miss it.', 'I\'ll say you called!'],
   'piece:blink': ['He\'s nearer, isn\'t he. No. Don\'t tell me.', 'Not BOTH of us! Somebody has to look!'], 'piece:beech': ['Drink this, if it gets near. I\'d sooner it had time to root.', 'Birch, then! They never hold still, either!'],
+  'piece:spoon': ['You have this. I took it off somebody who won\'t want it back.', 'They can have my shoe, then! It\'s only the left!'], 'piece:hammer': ['You can have the nail that\'s over. It\'s lucky. Nobody\'s used it.', 'I\'ll put it on upside down, then! He won\'t mind!'],
+  'piece:barrel': ['What\'s the name? No, don\'t. I\'ll put Smith. We\'re all Smith.', 'It\'ll roll back by itself! That counts twice!'], 'piece:dull': ['There. It\'s gone up. You were very dull. I\'m obliged to you.', 'Don\'t SMILE, whatever you do! They can see teeth!'],
+};
+const SALLOWFEN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
+  'piece:name': ['Bootlace Cauldron. That\'s pretty, that is.', 'It\'ll have to be Puddle, then! That\'s YOUR fault!'], 'piece:chair': ['Here. The wife gave me that for Wednesday.', 'No, you\'re right! I\'d only have had to ask you for it back!'],
+  'piece:acre': ['Nobody ever has. Thank you. One almost believes it oneself.', 'Through the WALL! Well! One can have that moved!'], 'piece:boards': ['Rub that on your knees, when they start to go cold.', 'That\'s it! That\'s the way! As if you owed it money!'],
+  'piece:toes': ['There\'s mud on your knee. No, leave it. That\'s how they\'ll know you.', 'Not yet, then! I\'ll leave the line empty!'], 'piece:face': ['You have this. I shan\'t want it with that face.', 'Now you\'ve made me LAUGH! Now I can start again!'], 'piece:nearly': ['Which way is it? No, don\'t tell me. Point.', 'As late as THAT? Then she\'ll have eaten without me!'],
+  'piece:ears': ['That\'s eleven now who\'d know him if he came by. That\'s nearly a street.', 'He\'s taller than that! I ran out of paper!'],
 };
 /** What one has to have heard of already for some of them. */
 const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice'].map((x) => `tale:elderwood:${x}` as TaleId);
 
-describe.each([['Hollowdown', 'hollowdown', ROADSIDE, HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
+describe.each([['Hollowdown', 'hollowdown', ROADSIDE, HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 14, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
   function out(id: string, level: number = meantAt): { a: Arena; s: SimPlayer; at: { x: number; z: number }; said: () => string[]; end: () => Scene | undefined; run: () => Run | undefined } {
     const piece = SIDE.find((m) => m.id === id)!, a = createArena(CONTINENT, 5, { start: 'continent' }), s = a.join('warrior'), lines: string[] = [];
     s.p.god = true; s.p.level = level; s.p.tales = { active: [], done: [...heard] }; teleportPlayer(a.zone, s.p, piece.at.x, piece.at.z);
