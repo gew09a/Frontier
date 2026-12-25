@@ -1,70 +1,29 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+40.5,115.5,2.64 | 148,232
+10.7 buttons 
+19.3 in {"x":0,"y":8,"z":131,"level":1,"hp":142,"combat":false,"mount":null,"coins":0,"fps":2}
+20.4 goods {"horse_brown":1}
+46.2 net {"connected":true,"ping":31.699999999989814,"jitter":110.93333333333268,"tick":997,"tickRate":20,"reconError":{"last":0.0000010702514652294326,"avg":1.284301758275319e-7,"max":0.0000010702514652294326},"corrections":0,"correctionsPerSec":0,"commands":395,"pendingCommands":0,"interpDelay":361.5470539
+46.2 on foot, fps 2
+52.2 on foot 4.24 m/s 14 frames [6,-95.79,7.39,99.76,0]
+54.9 up true
+70.1 rode 6.30 m/s 32 frames [14.78,-146.67,13.53,70.88,0] still up true
+70.2 net {"connected":true,"ping":785.6999999999971,"jitter":382.91500000000525,"tick":1476,"tickRate":20,"reconError":{"last":0,"avg":0.0000019864463417971135,"max":0.000009813365878984652},"corrections":0,"correctionsPerSec":0,"commands":1162,"pendingCommands":15,"interpDelay":450,"bufferDepth":8,"bytesIn"
+93.0 up true
+98.3 fence: jumped true as high as 1.77 ends at [4.93,-197.08,5,166.99,0] pace 1.09 still up true
+100.7 up true
+105.8 without a jump he stands before it at [5.01,-187.63,5,168.04,0] still up true
+106.0 off by the same key true
+111.8 off by raising a hand false
+117.1 walked off while climbing, so on foot: true
+121.3 foe {"x":232.819,"z":-202.85,"n":"Barrow Skeleton","m":false,"d":25.96687045063382}
+123.8 up true {"x":234.1,"y":37,"z":-176.9,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","goods":{"horse_brown":1},"coins":13000,"fps":3}
+129.1 thrown true from 376 to 331 []
+129.9 picture thrown {"x":232.8,"y":37,"z":-201.8,"level":10,"hp":276,"combat":true,"mount":null,"coins":13030,"fps":4}
+130.6 in a fight nobody gets on: true []
+134.7 indoors nobody gets on: true []
+134.7 done
+  ############################################################
 
-Running 4 tests using 1 worker
-
-(node:3519) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    outlines (width x height of the difference): tier 0/tier 1 0% x 0.0%, tier 0/tier 2 0% x 0.0%, tier 0/tier 3 4% x 6.1%, tier 0/tier 4 26% x 10.6%, tier 1/tier 2 0% x 0.0%, tier 1/tier 3 4% x 6.1%, tier 1/tier 4 26% x 10.6%, tier 2/tier 3 4% x 6.1%, tier 2/tier 4 26% x 10.6%, tier 3/tier 4 26% x 9.7%
-  ✘  1 tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette (1.7m)
-(node:4423) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    outlines (width x height of the difference): level 1/level 2 31% x 9.1%, level 1/level 3 41% x 12.4%, level 1/none 25% x 7.4%, level 2/level 3 36% x 11.4%, level 2/none 38% x 10.9%, level 3/none 50% x 12.9%
-  ✓  2 tests/e2e/m4-places.spec.ts:48:1 › every stronghold level has its own silhouette (1.4m)
-  ✓  3 tests/e2e/m4-places.spec.ts:69:1 › the scenes put you where they say (47.0s)
-  ✓  4 tests/e2e/m4-places.spec.ts:99:1 › walls open up instead of pushing the camera into my back (25.4s)
-
-
-  1) tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ────────────────
-
-    Error: pairs that look alike from afar
-
-    expect(received).toEqual(expected) // deep equality
-
-    - Expected  - 1
-    + Received  + 8
-
-    - Array []
-    + Array [
-    +   "tier 0/tier 1 0% x 0.0%",
-    +   "tier 0/tier 2 0% x 0.0%",
-    +   "tier 0/tier 3 4% x 6.1%",
-    +   "tier 1/tier 2 0% x 0.0%",
-    +   "tier 1/tier 3 4% x 6.1%",
-    +   "tier 2/tier 3 4% x 6.1%",
-    + ]
-
-      21 |   }
-      22 |   console.log(`    outlines (width x height of the difference): ${lines.join(', ')}`);
-    > 23 |   expect(alike, 'pairs that look alike from afar').toEqual([]);
-         |                                                    ^
-      24 | }
-      25 |
-      26 | test('every tier of a town has its own silhouette', async ({ page }) => {
-        at expectOwnOutlines (/home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:23:52)
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:44:3
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/error-context.md
-
-  1 failed
-    tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ─────────────────
-  3 passed (4.7m)
+[server] listening on http://127.0.0.1:8943 (ws at /ws), dev commands on, saving nothing
+[server] Una joined as warrior
+[server] Una left
