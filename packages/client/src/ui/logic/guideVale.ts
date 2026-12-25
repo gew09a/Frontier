@@ -1,4 +1,4 @@
-import { PEOPLE, trainerOf, type ClassId } from '@frontier/shared';
+import { HORSES, PEOPLE, RIDE, STEEDS, trainerOf, type ClassId } from '@frontier/shared';
 
 /** The first quarter of an hour in Briarvale, one hint at a time. Like logic/guide.ts: whatever has been done, in whatever way, is behind us. */
 export type ValeStepId = 'walk' | 'talk' | 'accept' | 'follow' | 'fight' | 'loot' | 'handin' | 'trainer' | 'junk';
@@ -66,3 +66,11 @@ export const valeHint = (s: ValeStepId, c: ClassId): { title: string; text: stri
     case 'junk': return { title: 'Sell what you carry', text: 'Tusks and rags are worth coin. Talk to any merchant and ask to see their wares.' };
   }
 };
+
+/** Much later, and wherever one is by then: that somebody here sells horses, and how one gets on. Nothing else in the game says the key. */
+export type HorseStepId = 'sells' | 'ride';
+export interface HorseView { level: number; owns: boolean; /** Whoever sells them is within a stone's throw. */ sellerNear: boolean; /** Has sat on one before, whichever character it was. */ rode: boolean }
+export const nextHorseStep = (v: HorseView): HorseStepId | null => (!HORSES || v.rode || v.level < RIDE.level ? null : v.owns ? 'ride' : v.sellerNear ? 'sells' : null);
+export const horseHint = (s: HorseStepId, seller = ''): { title: string; text: string } => (s === 'sells'
+  ? { title: 'There are horses', text: `${seller} sells them, from ${STEEDS[0]!.price / 100} silver: {interact}, and ask to see the wares. On one you are ${Math.round((RIDE.pace - 1) * 100)}% faster than on foot.` }
+  : { title: 'You have a horse', text: `Press {ride} and stand still for a moment. The same key gets you off again. So do ${RIDE.hits} blows.` });

@@ -2,7 +2,7 @@ import { byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, room
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { isErrand, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
+import { goalAbout, isErrand, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
 import { aldermarkGround, valeGround } from './logic/route/grounds.ts';
 import { createGuide, type Guide, type Lead } from './logic/route/guide.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
@@ -49,6 +49,8 @@ export interface Tracking {
   update(): void;
   /** The way itself, as far as it is known. */
   way(task: Task): ReturnType<Guide['way']>;
+  /** Which of its goals that is: the card says what the arrow goes to, and not the first of four. */
+  at(task: Task): number | undefined;
   /** On the continent it can be a long way there. When a waystone spares me most of it, the arrow goes to the stone, and this is the one to ask it for. */
   by(task: Task): Site | null;
   /** This enemy counts for something I am doing. */
@@ -191,6 +193,11 @@ export function createTracking(ui: Ui): Tracking {
     get followed() { fresh(); return followed; },
     get quest() { fresh(); return followed?.kind === 'quest' ? followed.q : null; },
     aim,
+    at(task) {
+      if (task.kind !== 'tale' || task.ready) return undefined;
+      const g = goalNow(task) as Goal & { g?: number }, who = g === near ? state.entities.get(prey.get(task.id)?.id ?? -1) : undefined;
+      return who ? goalAbout(task.t, task.d, who.def) : g.g;
+    },
     by: (task) => way(goalNow(task))?.to ?? null,
     wants(e) { for (let i = 0; i < tasks.length; i++) if (counts(tasks[i]!, e)) return true; return false; },
     get pinned() { fresh(); return pinned; },

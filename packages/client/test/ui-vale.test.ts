@@ -2,17 +2,18 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   AREA_IDS, INVENTORY_SIZE, emptyGear, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
   type InventoryState, type PersonId, type ItemInstance, type TaleOffer, type VendorId, type WireTale,
+  RIDE,
 } from '@frontier/shared';
 import { createTracking } from '../src/ui/tracking.ts';
 import { failText } from '../src/ui/logic/errors.ts';
 import { bestGood, goodLine, useRefusal } from '../src/ui/logic/goods.ts';
-import { nextValeStep, valeHint, type ValeStepId, type ValeView } from '../src/ui/logic/guideVale.ts';
+import { horseHint, nextHorseStep, nextValeStep, valeHint, type ValeStepId, type ValeView } from '../src/ui/logic/guideVale.ts';
 import { gainsOf, lessonName, lessonRows, newLessons, nextRank, slotLesson } from '../src/ui/logic/lessons.ts';
 import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, takes, waresOf } from '../src/ui/logic/money.ts';
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { areaBand, countText, goalAbout, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, waitsForWord, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, handInWords, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
@@ -343,6 +344,28 @@ describe('first steps in Briarvale', () => {
     v.hunts = 1; v.foeNear = true; say(); v.kills = 1; say(); v.lootNear = true; say(); v.looted = true; v.lootNear = false; say();
     v.hunts = 0; v.ready = 1; say(); v.ready = 0; v.told = 2; say(); v.lessons = 1; say(); v.learned = true; v.lessons = 0; say(); v.junk = 6; say(); v.traded = true; say();
     expect(seen).toEqual(['walk', 'talk', 'accept', 'follow', null, 'fight', null, 'loot', null, 'handin', null, 'trainer', null, 'junk', null]);
+  });
+  it('tells whoever is old enough that there are horses, where they are sold, and with which key one gets on, until he has sat on one', () => {
+    const v = { level: RIDE.level, owns: false, sellerNear: false, rode: false };
+    expect(nextHorseStep(v)).toBeNull(); expect(nextHorseStep({ ...v, sellerNear: true })).toBe('sells'); expect(nextHorseStep({ ...v, sellerNear: true, level: RIDE.level - 1 })).toBeNull();
+    expect(nextHorseStep({ ...v, owns: true })).toBe('ride'); expect(nextHorseStep({ ...v, owns: true, rode: true })).toBeNull();
+    expect(horseHint('sells', PEOPLE.hettie.name).text).toMatch(/^Hettie Strang sells them, from 15 silver/); expect(horseHint('ride').text).toContain('{ride}');
+    // Somebody sends one there: Alda, once one has the level, and Hettie stands nearer than the coach.
+    const horse = TALES['tale:horse']!; expect(horse).toMatchObject({ giver: 'alda', ender: 'hettie', minLevel: RIDE.level }); expect(isErrand(horse)).toBe(true);
+    const far = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z); expect(far(PEOPLE.alda, PEOPLE.hettie)).toBeLessThan(far(PEOPLE.alda, PEOPLE.bram) / 3);
+  });
+  it('names on the card what the arrow goes to, and not the first of several', () => {
+    const boars = PEOPLE.dilys, tale = wire('windfalls', 'active', [1, 0]), def = TALES['tale:windfalls']!;
+    expect(openLine(tale, def).label).toBe(def.goals[0]!.label); expect(openLine(tale, def, 1)).toMatchObject({ label: def.goals[1]!.label, have: 0, of: 2 }); expect(openLine(wire('windfalls', 'active', [1, 2]), def, 1).label).toBe(def.goals[0]!.label);
+    expect(goalAbout(tale, def, 'orchard_goat')).toBe(1); expect(goalAbout(tale, def, 'boar')).toBe(0); expect(goalAbout(tale, def, 'wolf')).toBeUndefined();
+    const goat = { id: 7, kind: 'enemy', def: 'orchard_goat', level: 3, hostile: true, state: 'idle', x: boars.x + 6, z: boars.z, meta: {} };
+    const state = { quests: { log: [] }, tales: log([{ ...tale, goals: [{ x: boars.x + 30, z: boars.z, r: 8, g: 0 }, { x: boars.x + 60, z: boars.z, r: 8, g: 1 }] }], ['welcome', 'lesson', 'farm', 'boars', 'seed', 'bees']), zone: 'briarvale', me: { name: 'Una', level: 4, x: boars.x, z: boars.z }, entities: new Map() } as Record<string, unknown>;
+    const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]);
+    expect(t.at(t.followed!)).toBe(0); (state.entities as Map<number, unknown>).set(7, goat); expect(t.aim(t.followed!)).toMatchObject({ x: goat.x, z: goat.z }); expect(t.at(t.followed!)).toBe(1);
+  });
+  it('says that somebody who is to be walked home waits for a word', () => {
+    const walk = TALES['tale:wolves']!, sat = [4, 1, 1, 1, 0, 0];
+    expect(waitsForWord(wire('wolves', 'active', sat), walk)).toBe('Somebody\'s Dog'); expect(waitsForWord(wire('wolves', 'active', [2, 0, 0, 0, 0, 0]), walk)).toBeNull(); expect(waitsForWord(wire('wolves', 'ready', sat), walk)).toBeNull();
   });
   it('does not explain accepting to somebody who has', () => { expect(nextValeStep({ ...fresh(), walked: 9, tales: 1 }, new Set())).toBe('follow'); });
   it('only mentions keys it knows how to draw, and names people as they are called', () => {

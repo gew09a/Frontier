@@ -16,15 +16,22 @@ import { QUIET_M, TOWN_QUIET_M, fromTowns, furtherBack, standOff, standOffTown, 
  */
 const FAR_M = 66, CAMPS_M = 17, PEOPLE_M = 21, FLAT = 0.6;
 
-export function standBack(plan: Pick<RegionPlan, 'region' | 'spawns' | 'safe' | 'people' | 'wakes' | 'lanes' | 'places' | 'structures'>): readonly RealmSpawn[] {
-  const { lanes, region } = plan, groups = new Map<number, RealmSpawn[]>(), out = [...plan.spawns], index = new Map(out.map((s, i) => [s, i]));
-  for (const s of plan.spawns) { const l = groups.get(s.camp); if (l) l.push(s); else groups.set(s.camp, [s]); }
-  const middle = (l: readonly Spot[]): Spot => ({ x: l.reduce((a, s) => a + s.x, 0) / l.length, z: l.reduce((a, s) => a + s.z, 0) / l.length }), at = new Map([...groups].map(([k, l]) => [k, middle(l)]));
+/** Where in this country somebody may be put afterwards: not beside people, before towns or on the Host's ground; and neither into a wall nor beside a find that has company of its own. */
+export function footing(plan: Pick<RegionPlan, 'safe' | 'people' | 'wakes' | 'structures'>): { quiet(x: number, z: number): boolean; free(x: number, z: number): boolean } {
   const G = 32, walls = new Map<string, RegionPlan['structures'][number][]>();
   for (const s of plan.structures) { const k = `${Math.floor(s.x / G)},${Math.floor(s.z / G)}`, l = walls.get(k); if (l) l.push(s); else walls.set(k, [s]); }
   const inWall = (x: number, z: number): boolean => { for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const s of walls.get(`${Math.floor(x / G) + i},${Math.floor(z / G) + k}`) ?? []) if (Math.abs(s.x - x) < 20 && Math.abs(s.z - z) < 20 && beyondBox({ x: s.x, z: s.z, yaw: s.yaw, ...sizeOf(s.kind, s.s) }, x, z) < 0.7) return true; return false; };
   const people = [...plan.people.values(), ...plan.wakes];
   const quiet = (x: number, z: number): boolean => !plan.safe.some((s) => hypot(s.x - x, s.z - z) < s.r + (s.town ? 16 : 13)) && fromTowns(plan.safe, x, z) >= TOWN_QUIET_M && !people.some((q) => hypot(q.x - x, q.z - z) < PEOPLE_M) && !holdOn(x, z, 24);
+  const free = (x: number, z: number): boolean => !inWall(x, z) && findsNear(x, z, 26).every((f) => { const k = FIND_KINDS[f.kind], d = hypot(f.x - x, f.z - z); return d >= (k.calm || k.guards || f.kind === 'beast' ? 25 : 9); });
+  return { quiet, free };
+}
+
+export function standBack(plan: Pick<RegionPlan, 'region' | 'spawns' | 'safe' | 'people' | 'wakes' | 'lanes' | 'places' | 'structures'>): readonly RealmSpawn[] {
+  const { lanes, region } = plan, groups = new Map<number, RealmSpawn[]>(), out = [...plan.spawns], index = new Map(out.map((s, i) => [s, i]));
+  for (const s of plan.spawns) { const l = groups.get(s.camp); if (l) l.push(s); else groups.set(s.camp, [s]); }
+  const middle = (l: readonly Spot[]): Spot => ({ x: l.reduce((a, s) => a + s.x, 0) / l.length, z: l.reduce((a, s) => a + s.z, 0) / l.length }), at = new Map([...groups].map(([k, l]) => [k, middle(l)]));
+  const { quiet, free } = footing(plan);
   for (const [camp, list] of groups) {
     const angry = list.filter((s) => !s.mild); if (angry.length === 0) continue;
     const who = angry.map((s) => s.enemy), level = Math.max(...angry.map((s) => s.level));
@@ -34,7 +41,7 @@ export function standBack(plan: Pick<RegionPlan, 'region' | 'spawns' | 'safe' | 
     const area = list[0]!.area ? plan.places.get(list[0]!.area) : null, deep = area ? Math.max(1.05, reachIn(area.outline, c.x, c.z)) : 0;
     const others = [...at].filter(([k, o]) => k !== camp && hypot(o.x - c.x, o.z - c.z) < FAR_M + CAMPS_M).map(([, o]) => ({ x: o.x, z: o.z, r: Math.min(CAMPS_M, hypot(o.x - c.x, o.z - c.z) - 1) }));
     const good = (x: number, z: number): boolean => toRoad(lanes, x, z) >= need && fromTowns(plan.safe, x, z) >= off && dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) <= FLAT && (!area || reachIn(area.outline, x, z) <= deep) && !others.some((o) => hypot(o.x - x, o.z - z) < o.r) && quiet(x, z)
-      && !inWall(x, z) && list.every((s) => dry(x + s.x - c.x, z + s.z - c.z)) && findsNear(x, z, 26).every((f) => { const k = FIND_KINDS[f.kind], d = hypot(f.x - x, f.z - z); return d >= (k.calm || k.guards || f.kind === 'beast' ? 25 : 9); });
+      && free(x, z) && list.every((s) => dry(x + s.x - c.x, z + s.z - c.z));
     let to = furtherBack(c, FAR_M, good), still = false;
     // Then without going for walks.
     if (!to && roam > 1.5) { need = standOff(who, level, 1.5, wide); off = standOffTown(who, level, 1.5, wide); to = home >= need && gone >= off ? c : furtherBack(c, FAR_M, good); still = true; }
