@@ -1,70 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 545ms
- ✓ packages/server/test/living.test.ts (13 tests) 879ms
- ✓ packages/client/test/quick-batch.test.ts (8 tests) 188ms
- ✓ packages/server/test/party.test.ts (17 tests) 1424ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 770ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 148ms
- ✓ packages/server/test/bank.test.ts (6 tests) 239ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 76823ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 67089ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 9703ms
 
- ✓ packages/server/test/refuge.test.ts (5 tests) 1874ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 952ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 767ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1668ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 703ms
-     ✓ draws the whole of it as one well-formed picture 943ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 545ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 4926ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 2664ms
-     ✓ wear the colours of their country, walls and roof 1753ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 507ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 856ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 438ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 236ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
- ✓ packages/client/test/looks.test.ts (4 tests) 9ms
- ✓ packages/client/test/finds.test.ts (3 tests) 8ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 873ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 870ms
-
- Test Files  16 passed (16)
-      Tests  142 passed (142)
-   Start at  15:49:40
-   Duration  30.23s (tests 50%, import 30%, transform 20%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  15:48:52
+   Duration  81.73s (tests 94%, transform 4%, import 2%)
 
