@@ -1,0 +1,311 @@
+0:00  L16  level   level 16
+0:00  L16  place   The Goat Rigs
+0:00  L16  place   Gannet Haven
+0:00  L16  foe     Rope Goat
+0:00  L16  foe     Bonxie
+0:00  L16  person  Barnaby Quince
+0:01  L16          -> a golden mark: Barnaby Quince (3 m)
+0:10  L16  quest   Twelve in a Year
+        offered at level 16, meant for 16
+0:20  L16  quest   Sails, Sighted
+        offered at level 16, meant for 18
+0:22  L16          -> to Corwen Daw with Twelve in a Year (286 m)
+1:15  L16  person  Bet Halyard
+1:18  L16  person  Ffion Glass
+1:23  L16  person  Petra Locker
+1:24  L16  person  Una Cleat
+1:25  L16  person  Net Shed
+1:25  L16  person  Perran Skell
+1:25  L16  person  Corwen Daw
+1:38  L16  done    Twelve in a Year
+1:48  L16  quest   Something for the Stomach
+        offered at level 16, meant for 17
+1:50  L16          -> a golden mark: Net Shed (5 m)
+2:01  L16  quest   Not a Pet
+        offered at level 16, meant for 16
+2:03  L16          -> a golden mark: Perran Skell (8 m)
+2:15  L16  quest   Not the Brown
+        offered at level 16, meant for 16
+2:16  L16          -> a golden mark: Una Cleat (13 m)
+2:28  L16  quest   One for Each
+        offered at level 16, meant for 16
+2:29  L16          -> One for Each: Ropes hauled tight (0 m)
+2:36  L16  person  Nell Tarry
+2:42  L16  person  Morwen Oakum
+3:10  L16          -> to Una Cleat with One for Each (1 m)
+3:20  L16  done    One for Each
+3:30  L16  quest   She Looked Me in the Eye
+        offered at level 16, meant for 16
+3:32  L16          -> a golden mark: Net Shed (5 m)
+3:39  L16  quest   Fresh Tonight
+        offered at level 16, meant for 16
+3:41  L16          -> Fresh Tonight: Ropes hauled tight (2 m)
+3:56  L16  person  Hester Thwart
+4:05  L16          -> to Net Shed with Fresh Tonight (27 m)
+4:17  L16          -> a golden mark: Agnes Thole (34 m)
+4:20  L16  person  Agnes Thole
+4:34  L16  quest   A Respectable Weight
+        offered at level 16, meant for 17
+4:36  L16          -> a golden mark: Ffion Glass (24 m)
+4:50  L16  quest   That Isn't Weather
+        offered at level 16, meant for 18
+4:52  L16          -> a golden mark: Tib Ledger (163 m)
+5:03  L16  place   The Hard
+5:06  L16  person  Tib Ledger
+5:19  L16  quest   One for the Bird
+        offered at level 16, meant for 17
+5:21  L16          -> a golden mark: Isa Rowan (42 m)
+5:25  L16  person  Isa Rowan
+5:38  L16  quest   His Share
+        offered at level 16, meant for 16
+5:39  L16          -> a golden mark: Fish Scale (28 m)
+5:42  L16  person  Fish Scale
+5:50  L16  quest   Fewer Legs
+        offered at level 16, meant for 16
+5:52  L16          -> Fewer Legs: Crabs seen off (43 m)
+6:08  L16  place   The Wrack Line
+6:15  L16  foe     Rock Conger
+6:21  L16  foe     The Constant Heart
+6:47  L16  foe     Crabling
+   6:14 100% life 100% to spend, at -3738,-2606: nobody
+   6:16 100% life 100% to spend, at -3751,-2606: nobody
+   6:18 100% life 100% to spend, at -3764,-2605: nobody
+   6:20 100% life 100% to spend, at -3776,-2608: nobody
+   6:22 100% life 100% to spend, at -3786,-2617: nobody
+   6:24 100% life 100% to spend, at -3788,-2618: nobody
+   6:26 100% life 87% to spend, at -3795,-2624: skerrow:constant_heart17 15 m 95%
+   6:28 100% life 94% to spend, at -3795,-2623: skerrow:constant_heart17 3 m 94%
+   6:30 94% life 69% to spend, at -3795,-2623: skerrow:constant_heart17 3 m 87%
+   6:32 94% life 76% to spend, at -3795,-2620: skerrow:constant_heart17 5 m 87%
+   6:34 87% life 67% to spend, at -3795,-2620: skerrow:constant_heart17 3 m 78%
+   6:36 87% life 49% to spend, at -3795,-2617: skerrow:constant_heart17 6 m 69%
+   6:38 79% life 49% to spend, at -3795,-2617: skerrow:constant_heart17 3 m 66%
+   6:40 72% life 39% to spend, at -3795,-2617: skerrow:constant_heart17 3 m 59%
+   6:42 72% life 30% to spend, at -3794,-2615: skerrow:constant_heart17 5 m 56%
+   6:44 65% life 19% to spend, at -3794,-2614: skerrow:constant_heart17 3 m 46%
+   6:46 59% life 12% to spend, at -3794,-2614: skerrow:constant_heart17 3 m 40%
+   6:48 59% life 11% to spend, at -3794,-2614: skerrow:crabling16 1 m 100%, skerrow:crabling16 2 m 100%, skerrow:constant_heart17 3 m 37%, skerrow:crabling16 4 m 100%
+   6:50 71% life 12% to spend, at -3794,-2614: skerrow:crabling16 2 m 100%, skerrow:crabling16 2 m 100%, skerrow:crabling16 2 m 100%, skerrow:constant_heart17 3 m 33%
+   6:52 54% life 11% to spend, at -3794,-2610: skerrow:crabling16 2 m 100%, skerrow:crabling16 2 m 100%, skerrow:crabling16 2 m 100%, skerrow:constant_heart17 6 m 30%
+   6:54 36% life 12% to spend, at -3794,-2610: skerrow:crabling16 2 m 100%, skerrow:crabling16 2 m 100%, skerrow:crabling16 2 m 100%, skerrow:constant_heart17 3 m 26%
+   6:56 18% life 11% to spend, at -3794,-2608: skerrow:crabling16 1 m 100%, skerrow:crabling16 2 m 100%, skerrow:crabling16 2 m 100%, skerrow:constant_heart17 3 m 20%
+        began at 100%, 32 s, most at once 4, potions 10: The Constant Heart 17 after 0 s 16%, Crabling 16 after 22 s 100%, Crabling 16 after 22 s 100%, Crabling 16 after 22 s 100%
+6:57  fell at -3794, -2608, beside skerrow:constant_heart 17
+6:57  L16  event   died
+7:07  L16          -> Fewer Legs: Crabs seen off (52 m)
+8:50  L16  foe     Wrack Crab
+   8:30 100% life 100% to spend, at -3739,-2606: nobody
+   8:32 100% life 100% to spend, at -3752,-2606: nobody
+   8:34 100% life 100% to spend, at -3765,-2604: nobody
+   8:36 100% life 100% to spend, at -3778,-2601: nobody
+   8:38 100% life 100% to spend, at -3790,-2596: nobody
+   8:40 100% life 89% to spend, at -3797,-2588: nobody
+   8:42 100% life 97% to spend, at -3797,-2588: skerrow:crabling17 8 m 41%
+   8:44 90% life 61% to spend, at -3799,-2585: nobody
+   8:46 90% life 62% to spend, at -3799,-2585: skerrow:crabling17 10 m 58%
+   8:48 84% life 61% to spend, at -3799,-2585: nobody
+   8:50 84% life 35% to spend, at -3799,-2585: nobody
+   8:52 84% life 43% to spend, at -3789,-2578: nobody
+   8:54 84% life 50% to spend, at -3776,-2577: nobody
+   8:56 84% life 49% to spend, at -3772,-2575: skerrow:crabling17 10 m 100%, skerrow:wrack_crab17 11 m 100%, skerrow:crabling17 13 m 100% hidden at -3766.8,-2564.0
+   8:58 64% life 48% to spend, at -3772,-2576: skerrow:crabling17 2 m 100%, skerrow:crabling17 3 m 33%, skerrow:wrack_crab17 5 m 100%
+   9:00 60% life 31% to spend, at -3774,-2578: skerrow:crabling17 2 m 79%, skerrow:wrack_crab17 4 m 92%
+   9:02 45% life 30% to spend, at -3774,-2578: skerrow:crabling17 1 m 45%, skerrow:wrack_crab17 2 m 92%
+   9:04 67% life 21% to spend, at -3774,-2578: skerrow:wrack_crab17 2 m 92%
+   9:06 55% life 12% to spend, at -3774,-2578: skerrow:wrack_crab17 2 m 71%
+   9:08 44% life 11% to spend, at -3774,-2578: skerrow:wrack_crab17 2 m 61%
+   9:10 20% life 12% to spend, at -3772,-2577: skerrow:wrack_crab17 1 m 41%
+   9:12 8% life 11% to spend, at -3772,-2577: skerrow:wrack_crab17 2 m 30%
+        began at 84%, 23 s, most at once 3, potions 9: Crabling 17 after 5 s dead, Wrack Crab 17 after 5 s 30%, Crabling 17 after 5 s dead
+9:12  fell at -3772, -2577, beside skerrow:wrack_crab 17
+9:12  L16  event   died
+9:22  L16          -> Not the Brown: Green glass found (142 m)
+10:26  L16  foe     Twice-Fired
+10:26  L16  foe     Fire-Pot Boy
+10:56  L16          -> His Share: Kegs brought in (24 m)
+12:04  L16          -> One for the Bird: Eggs, one from each (121 m)
+12:25  L16  place   The Egg Ledges
+   12:08 100% life 100% to spend, at -3872,-2620: nobody
+   12:10 100% life 100% to spend, at -3881,-2611: nobody
+   12:12 100% life 100% to spend, at -3890,-2602: nobody
+   12:14 100% life 100% to spend, at -3900,-2592: nobody
+   12:16 100% life 100% to spend, at -3906,-2584: nobody
+   12:18 100% life 100% to spend, at -3906,-2578: nobody
+   12:20 100% life 100% to spend, at -3915,-2569: nobody
+   12:22 100% life 100% to spend, at -3924,-2560: nobody
+   12:24 100% life 100% to spend, at -3935,-2552: nobody
+   12:26 100% life 100% to spend, at -3945,-2544: nobody
+   12:28 100% life 100% to spend, at -3957,-2538: nobody
+   12:30 100% life 100% to spend, at -3970,-2534: nobody
+   12:32 100% life 100% to spend, at -3981,-2528: nobody
+   12:34 100% life 100% to spend, at -3992,-2520: nobody
+   12:36 100% life 86% to spend, at -4001,-2513: skerrow:bonxie18 14 m 100%, skerrow:bonxie18 15 m 100%
+   12:38 100% life 82% to spend, at -4001,-2506: skerrow:bonxie18 6 m 69%, skerrow:bonxie18 7 m 100%
+   12:40 92% life 83% to spend, at -4001,-2502: skerrow:bonxie18 2 m 100%, skerrow:bonxie18 5 m 67%
+   12:42 57% life 82% to spend, at -4001,-2502: skerrow:bonxie18 2 m 100%, skerrow:bonxie18 2 m 42%
+   12:44 46% life 73% to spend, at -4001,-2502: skerrow:bonxie18 2 m 100%, skerrow:bonxie18 2 m 8%
+   12:46 31% life 55% to spend, at -4001,-2502: skerrow:bonxie18 2 m 100%
+   12:48 17% life 46% to spend, at -4001,-2502: skerrow:bonxie18 2 m 77%
+   12:50 0% life 45% to spend, at -4001,-2502: skerrow:bonxie18 2 m 44%
+        began at 100%, 15 s, most at once 2, potions 7: Bonxie 18 after 0 s dead, Bonxie 18 after 0 s 31%
+12:51  fell at -4001, -2502, beside skerrow:bonxie 18
+12:51  L16  event   died
+12:57  L16  person  Joan Bilge
+12:57  L16  person  A Ship's Bottom
+12:57  L16  place   Wrackstead
+13:00  L16          -> a golden mark: Merrin Vane (37 m)
+13:04  L16  person  Merrin Vane
+13:16  L16  quest   Two Plates on a Tuesday
+        offered at level 16, meant for 18
+13:18  L16          -> One for the Bird: Eggs, one from each (70 m)
+13:31  L16  person  Tamsin Rudder
+13:49  stuck at -4094, -2540
+   13:40 100% life 100% to spend, at -4118,-2521: nobody
+   13:42 100% life 100% to spend, at -4115,-2524: nobody
+   13:44 100% life 100% to spend, at -4105,-2532: nobody
+   13:46 100% life 100% to spend, at -4094,-2540: nobody
+   13:48 100% life 100% to spend, at -4094,-2540: nobody
+   13:50 100% life 100% to spend, at -4100,-2543: nobody
+   13:52 100% life 100% to spend, at -4102,-2544: nobody
+   13:54 100% life 100% to spend, at -4097,-2544: nobody
+   13:56 100% life 100% to spend, at -4096,-2542: nobody
+   13:58 100% life 100% to spend, at -4092,-2541: nobody
+   14:00 100% life 100% to spend, at -4088,-2538: nobody
+   14:02 100% life 100% to spend, at -4081,-2532: nobody
+   14:04 100% life 100% to spend, at -4072,-2526: nobody
+   14:06 100% life 100% to spend, at -4070,-2523: nobody
+   14:08 100% life 87% to spend, at -4060,-2523: skerrow:bonxie18 14 m 77%, skerrow:bonxie18 16 m 100%
+   14:10 100% life 83% to spend, at -4060,-2516: skerrow:bonxie18 6 m 67%, skerrow:bonxie18 7 m 100%
+   14:12 92% life 84% to spend, at -4060,-2513: skerrow:bonxie18 2 m 100%, skerrow:bonxie18 5 m 51%
+   14:14 57% life 83% to spend, at -4060,-2513: skerrow:bonxie18 2 m 100%, skerrow:bonxie18 2 m 28%
+   14:16 62% life 74% to spend, at -4060,-2513: skerrow:bonxie18 2 m 100%
+   14:18 46% life 56% to spend, at -4060,-2513: skerrow:bonxie18 2 m 67%
+   14:20 32% life 55% to spend, at -4060,-2513: skerrow:bonxie18 2 m 53%
+   14:22 15% life 46% to spend, at -4060,-2513: skerrow:bonxie18 2 m 27%
+        began at 100%, 16 s, most at once 2, potions 6: Bonxie 18 after 0 s dead, Bonxie 18 after 0 s 14%
+14:23  fell at -4060, -2513, beside skerrow:bonxie 18
+14:23  L16  event   died
+14:32  L16          -> a golden mark: Hob Keelson (49 m)
+14:38  L16  person  Hob Keelson
+14:50  L16  quest   It Had a Dog on Monday
+        offered at level 16, meant for 18
+14:53  L16          -> Something for the Stomach: Bunches picked (165 m)
+16:25  L16          -> to Fish Scale with Fewer Legs (357 m)
+16:56  L16  foe     Host Crossbow
+16:58  L16  foe     Ash Levy
+17:48  L16          -> to Isa Rowan with His Share (21 m)
+17:59  L16  done    His Share
+18:01  L16          -> a golden mark: Fish Scale (24 m)
+18:15  L16  quest   Whoever's They Are
+        offered at level 16, meant for 17
+18:16  L16          -> to Perran Skell with Not the Brown (134 m)
+19:00  L16  done    Not the Brown
+19:01  L16          -> to Corwen Daw with Something for the Stomach (3 m)
+19:15  L16  done    Something for the Stomach
+19:17  L16          -> a golden mark: Florrie Skell (122 m)
+19:26  L16  person  Florrie Skell
+19:38  L16  quest   A Whale on the Lid
+        offered at level 16, meant for 18
+19:39  L16          -> Not a Pet: Rope goats untied for good (336 m)
+19:41  L16  person  Hild Stay
+20:10  L16  place   The Dimming
+   20:06 100% life 100% to spend, at -3360,-2492: nobody
+   20:08 100% life 100% to spend, at -3360,-2479: nobody
+   20:10 100% life 100% to spend, at -3359,-2466: nobody
+   20:12 100% life 90% to spend, at -3359,-2459: skerrow:sea_goat16 12 m 79%
+   20:14 100% life 86% to spend, at -3356,-2454: skerrow:sea_goat16 5 m 70%
+   20:16 89% life 95% to spend, at -3353,-2449: skerrow:sea_goat16 6 m 66%
+   20:18 78% life 86% to spend, at -3353,-2449: skerrow:sea_goat16 3 m 42%
+   20:20 67% life 77% to spend, at -3353,-2449: skerrow:sea_goat16 3 m 9%
+   20:22 67% life 60% to spend, at -3353,-2449: nobody
+   20:24 67% life 44% to spend, at -3353,-2449: nobody
+   20:26 67% life 43% to spend, at -3354,-2448: skerrow:sea_goat16 6 m 54%
+   20:28 71% life 32% to spend, at -3351,-2447: skerrow:sea_goat16 4 m 33%
+   20:30 71% life 40% to spend, at -3347,-2444: skerrow:sea_goat16 7 m 31%
+   20:32 71% life 22% to spend, at -3340,-2453: nobody
+   20:34 71% life 30% to spend, at -3334,-2464: nobody
+   20:36 75% life 35% to spend, at -3334,-2466: nobody
+   20:38 77% life 27% to spend, at -3334,-2466: skerrow:sea_goat16 14 m 66%
+   20:40 77% life 20% to spend, at -3334,-2465: skerrow:sea_goat16 3 m 33%
+   20:42 66% life 19% to spend, at -3334,-2465: skerrow:sea_goat16 2 m 21%
+   20:44 47% life 8% to spend, at -3334,-2465: skerrow:sea_goat16 2 m 1%, skerrow:bonxie16 3 m 93%
+   20:46 11% life 7% to spend, at -3335,-2468: skerrow:bonxie16 5 m 93%
+   20:48 2% life 17% to spend, at -3336,-2468: skerrow:bonxie16 2 m 89%
+        began at 71%, 19 s, most at once 2, potions 4: Rope Goat 16 after 6 s dead, Bonxie 16 after 12 s 73%
+20:49  fell at -3336, -2468, beside skerrow:bonxie 16
+20:49  L16  event   died
+20:58  L16          -> Whoever's They Are: Kegs brought in (297 m)
+23:02  L16          -> One for the Bird: Eggs, one from each (103 m)
+   24:48 70% life 82% to spend, at -3968,-2408: skerrow:bonxie16 2 m 93%, skerrow:bonxie16 2 m 9%
+   24:50 43% life 73% to spend, at -3968,-2408: skerrow:bonxie16 2 m 93%
+   24:52 67% life 56% to spend, at -3968,-2408: skerrow:bonxie16 2 m 33%
+   24:54 56% life 55% to spend, at -3968,-2408: skerrow:bonxie16 2 m 17%
+   24:56 42% life 46% to spend, at -3968,-2408: nobody
+   24:58 42% life 53% to spend, at -3968,-2408: nobody
+   25:00 42% life 61% to spend, at -3968,-2408: nobody
+   25:02 50% life 78% to spend, at -3968,-2408: nobody
+   25:04 62% life 100% to spend, at -3968,-2408: nobody
+   25:06 74% life 100% to spend, at -3968,-2408: nobody
+   25:08 86% life 100% to spend, at -3969,-2409: nobody
+   25:10 98% life 100% to spend, at -3975,-2419: nobody
+   25:12 100% life 100% to spend, at -3975,-2419: nobody
+   25:14 100% life 100% to spend, at -3977,-2407: nobody
+   25:16 100% life 100% to spend, at -3980,-2394: nobody
+   25:18 100% life 100% to spend, at -3987,-2383: nobody
+   25:20 100% life 91% to spend, at -3988,-2380: skerrow:bonxie17 11 m 75%, skerrow:bonxie17 12 m 100%
+   25:22 92% life 88% to spend, at -3983,-2371: skerrow:bonxie17 8 m 91%, skerrow:bonxie17 9 m 69%
+   25:24 92% life 87% to spend, at -3983,-2370: skerrow:bonxie17 4 m 78%, skerrow:bonxie17 5 m 69%
+   25:26 58% life 78% to spend, at -3983,-2370: skerrow:bonxie17 2 m 38%, skerrow:bonxie17 2 m 69%
+   25:28 20% life 77% to spend, at -3983,-2370: skerrow:bonxie17 2 m 14%, skerrow:bonxie17 2 m 69%
+   25:30 8% life 62% to spend, at -3983,-2370: skerrow:bonxie17 2 m 66%
+        began at 100%, 12 s, most at once 2, potions 2: Bonxie 17 after 0 s 42%, Bonxie 17 after 0 s dead
+25:30  fell at -3983, -2370, beside skerrow:bonxie 17, skerrow:bonxie 18
+25:30  L16  event   died
+25:40  L16          -> to Fish Scale with Whoever's They Are (426 m)
+25:40  L16          by waystone from Wrackstead to The Hard
+25:56  L16          -> Not a Pet: Rope goats untied for good (481 m)
+27:43  L16          -> She Looked Me in the Eye: Rope ends (155 m)
+27:59  L16          -> to Una Cleat with She Looked Me in the Eye (188 m)
+28:56  L16  done    She Looked Me in the Eye
+29:06  L16  quest   Forty Foot, Straight
+        offered at level 16, meant for 18
+29:07  L16          -> to Net Shed with Not a Pet (4 m)
+29:14  L16          -> something to drink from Petra Locker (16 m)
+29:22  L16          -> A Respectable Weight: Round stones (475 m)
+track -3620,-2261 -3621,-2262 -3621,-2262 -3621,-2262 -3621,-2262 -3616,-2278 -3611,-2311 -3603,-2342 -3602,-2375 -3602,-2408 -3595,-2439 -3594,-2472 -3592,-2505 -3571,-2529 -3548,-2554 -3526,-2578 -3498,-2587 -3466,-2593 -3453,-2602 -3453,-2602 -3453,-2602 -3453,-2602 -3453,-2602 -3452,-2600 -3452,-2600 -3455,-2605 -3455,-2605 -3455,-2605 -3453,-2594 -3453,-2594 -3453,-2594 -3445,-2600 -3432,-2599 -3416,-2601 -3419,-2613 -3440,-2618 -3429,-2616 -3447,-2594 -3451,-2593 -3451,-2593 -3451,-2593 -3451,-2593 -3451,-2593 -3452,-2596 -3452,-2596 -3450,-2595 -3437,-2599 -3422,-2600 -3418,-2608 -3419,-2613 -3445,-2597 -3450,-2597 -3466,-2589 -3475,-2576 -3475,-2576 -3475,-2576 -3497,-2576 -3497,-2576 -3497,-2576 -3509,-2587 -3534,-2605 -3552,-2633 -3565,-2653 -3565,-2653 -3565,-2653 -3589,-2655 -3604,-2663 -3604,-2663 -3604,-2663 -3628,-2656 -3628,-2656 -3644,-2645 -3659,-2629 -3688,-2612 -3712,-2608 -3745,-2606 -3776,-2608 -3793,-2621 -3795,-2623 -3795,-2620 -3795,-2617 -3794,-2614 -3794,-2614 -3794,-2608 -3794,-2608 -3618,-2649 -3629,-2660 -3648,-2676 -3671,-2680 -3684,-2692 -3698,-2703 -3716,-2705 -3734,-2705 -3724,-2698 -3709,-2688 -3696,-2676 -3677,-2663 -3677,-2665 -3664,-2646 -3662,-2634 -3683,-2615 -3707,-2610 -3739,-2606 -3772,-2603 -3797,-2588 -3799,-2585 -3799,-2585 -3772,-2575 -3774,-2578 -3774,-2578 -3772,-2577 -3772,-2577 -3620,-2641 -3635,-2629 -3653,-2602 -3665,-2596 -3685,-2574 -3694,-2545 -3702,-2524 -3727,-2539 -3743,-2548 -3776,-2553 -3798,-2573 -3818,-2565 -3835,-2557 -3851,-2536 -3874,-2529 -3880,-2541 -3884,-2574 -3896,-2604 -3901,-2624 -3909,-2636 -3923,-2631 -3919,-2630 -3919,-2630 -3932,-2632 -3906,-2631 -3875,-2640 -3861,-2637 -3852,-2637 -3853,-2637 -3853,-2637 -3853,-2637 -3853,-2637 -3852,-2636 -3858,-2635 -3881,-2611 -3904,-2587 -3915,-2569 -3940,-2548 -3970,-2534 -3997,-2516 -4001,-2502 -4001,-2502 -4001,-2502 -4001,-2502 -4190,-2558 -4161,-2559 -4155,-2562 -4155,-2562 -4151,-2556 -4157,-2555 -4149,-2532 -4134,-2522 -4118,-2521 -4100,-2537 -4100,-2543 -4096,-2542 -4088,-2538 -4072,-2526 -4060,-2516 -4060,-2513 -4060,-2513 -4060,-2513 -4190,-2558 -4205,-2552 -4230,-2533 -4230,-2533 -4230,-2533 -4217,-2534 -4184,-2534 -4152,-2531 -4130,-2506 -4112,-2479 -4102,-2450 -4113,-2435 -4116,-2402 -4120,-2370 -4120,-2351 -4121,-2318 -4116,-2304 -4094,-2281 -4074,-2283 -4047,-2285 -4045,-2298 -4023,-2318 -3998,-2339 -3990,-2345 -3973,-2369 -3952,-2395 -3943,-2425 -3930,-2454 -3906,-2477 -3882,-2500 -3860,-2524 -3842,-2552 -3818,-2573 -3789,-2589 -3759,-2601 -3726,-2606 -3693,-2603 -3667,-2620 -3645,-2644 -3632,-2654 -3620,-2658 -3608,-2663 -3608,-2663 -3628,-2656 -3628,-2656 -3628,-2656 -3617,-2639 -3595,-2615 -3569,-2595 -3537,-2591 -3504,-2587 -3472,-2591 -3457,-2604 -3457,-2604 -3457,-2604 -3453,-2602 -3453,-2602 -3453,-2602 -3441,-2597 -3413,-2590 -3398,-2578 -3398,-2578 -3398,-2579 -3375,-2597 -3342,-2591 -3344,-2560 -3359,-2531 -3360,-2499 -3359,-2466 -3353,-2449 -3353,-2449 -3353,-2449 -3347,-2444 -3334,-2466 -3334,-2465 -3334,-2465 -3336,-2468 -3336,-2468 -3477,-2589 -3510,-2586 -3543,-2586 -3576,-2583 -3609,-2580 -3641,-2578 -3674,-2581 -3698,-2567 -3722,-2543 -3744,-2522 -3740,-2519 -3742,-2520 -3747,-2541 -3755,-2550 -3755,-2550 -3755,-2550 -3755,-2550 -3755,-2550 -3763,-2563 -3761,-2549 -3744,-2522 -3759,-2535 -3782,-2559 -3806,-2582 -3825,-2589 -3832,-2572 -3851,-2545 -3869,-2517 -3886,-2489 -3907,-2465 -3911,-2433 -3910,-2413 -3890,-2390 -3884,-2379 -3884,-2379 -3884,-2379 -3884,-2379 -3884,-2379 -3884,-2379 -3886,-2384 -3875,-2377 -3886,-2386 -3910,-2408 -3928,-2409 -3960,-2414 -3968,-2408 -3968,-2408 -3968,-2408 -3968,-2408 -3968,-2408 -3975,-2419 -3977,-2400 -3988,-2380 -3983,-2370 -3983,-2370 -3983,-2370 -4190,-2558 -3621,-2641 -3629,-2654 -3629,-2654 -3627,-2631 -3618,-2611 -3620,-2601 -3627,-2592 -3617,-2560 -3614,-2528 -3605,-2505 -3604,-2506 -3602,-2505 -3578,-2483 -3564,-2468 -3563,-2472 -3560,-2465 -3555,-2462 -3549,-2456 -3541,-2443 -3519,-2419 -3509,-2390 -3503,-2358 -3499,-2353 -3499,-2353 -3510,-2348 -3509,-2348 -3509,-2348 -3509,-2352 -3510,-2385 -3509,-2417 -3507,-2450 -3507,-2483 -3512,-2516 -3521,-2547 -3523,-2580 -3495,-2586 -3463,-2589 -3455,-2593 -3455,-2593 -3455,-2593 -3455,-2593 -3453,-2596 -3454,-2596 -3470,-2600 -3477,-2590 -3509,-2586 -3527,-2567 -3523,-2535 -3509,-2505 -3507,-2472 -3507,-2439
+
+mage: level 16 after 30 min, 6 deaths, 30 kills, 6 quests, 23483 coins; xp discovery 2550, quest 16575, kill 5330
+levels: 16 at 0:00  16 at 0:00
+more than 3 min without news: 20:49-25:30 after died; 25:30-28:56 after died
+time: walk 55%, fight 15%, read 15%, rest 3%, work 5%, idle 5%, dead 2%; words 11% of it all, the rest of the reading is buttons and lessons (offers 7.6%, buttons 3.7%, rewards 3.2%, shops 0.2%); walking with nobody and nothing near 309 s
+min  walk fight read rest work  alone  where | new
+  0    38    0   18    0    0     0  The Goat Rigs | level level 16; place The Goat Rigs; place Gannet Haven; foe Rope Goat; foe Bonxie; person Barnaby Quince; quest Twelve in a Year; quest Sails, Sighted
+  1    28    0   30    0    0    13  Gannet Haven | person Bet Halyard; person Ffion Glass; person Petra Locker; person Una Cleat; person Net Shed; person Perran Skell; person Corwen Daw; done Twelve in a Year; quest Something for the Stomach
+  2    16    0   22    0   15     0  Gannet Haven | quest Not a Pet; quest Not the Brown; quest One for Each; person Nell Tarry; person Morwen Oakum
+  3    14    0   27    0   13     0  Gannet Haven | done One for Each; quest She Looked Me in the Eye; quest Fresh Tonight; person Hester Thwart
+  4    25    0   26    0    3     1  Gannet Haven | person Agnes Thole; quest A Respectable Weight; quest That Isn't Weather
+  5    27    0   27    0    0    10  Gannet Haven, The Hard | place The Hard; person Tib Ledger; quest One for the Bird; person Isa Rowan; quest His Share; person Fish Scale; quest Fewer Legs
+  6    26   32    0    0    0    15  The Hard, The Wrack Line | place The Wrack Line; foe Rock Conger; foe The Constant Heart; foe Crabling; event died
+  7    52    0    0    0    0    47  The Wrack Line, The Hard | 
+  8    45   15    0    0    0    31  The Hard, The Wrack Line | foe Wrack Crab
+  9    35   12    0    0    4    21  The Wrack Line, The Hard | event died
+ 10    46    1    0    0   10     0  The Wrack Line | foe Twice-Fired; foe Fire-Pot Boy
+ 11    17   22    0   11    9     0  The Wrack Line | 
+ 12    32   15    0    0    2     0  The Wrack Line, The Egg Ledges, Wrackstead | place The Egg Ledges; event died; person Joan Bilge; person A Ship's Bottom; place Wrackstead
+ 13    46    0   11    0    0    20  Wrackstead | person Merrin Vane; quest Two Plates on a Tuesday; person Tamsin Rudder
+ 14    22   16   11    0    0     2  Wrackstead, The Egg Ledges | event died; person Hob Keelson; quest It Had a Dog on Monday
+ 15    51    0    0    0    8     8  Wrackstead, The Egg Ledges | 
+ 16    52    0    0    0    6     0  The Egg Ledges, The Wrack Line | foe Host Crossbow; foe Ash Levy
+ 17    46    0   12    0    0    17  The Wrack Line, The Hard | done His Share
+ 18    35    0   22    0    0    15  The Hard, Gannet Haven | quest Whoever's They Are
+ 19    33    0   22    0    0    14  Gannet Haven | done Not the Brown; done Something for the Stomach; person Florrie Skell; quest A Whale on the Lid; person Hild Stay
+ 20    17   33    0    0    1     8  Gannet Haven, The Dimming | place The Dimming; event died
+ 21    48    9    0    0    3    28  Gannet Haven, The Hard, The Wrack Line | 
+ 22    28   13    0   13    6     0  The Wrack Line | 
+ 23    36   17    0    4    2     0  The Wrack Line, The Egg Ledges | 
+ 24    21   14    0   17    7     0  The Egg Ledges | 
+ 25    15   12    9    8    2     0  The Egg Ledges, Wrackstead, The Hard | event died
+ 26    39   20    0    0    1    32  The Hard | 
+ 27    21   33    0    0    2     0   | 
+ 28    46    0   14    0    0    15  Gannet Haven | done She Looked Me in the Eye
+ 29    41    0   14    0    0    15  Gannet Haven | quest Forty Foot, Straight
