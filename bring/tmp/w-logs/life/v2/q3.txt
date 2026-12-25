@@ -1,0 +1,40 @@
+  22.2 in
+  33.7 paid_by_the_foot 0 Other Ditcher chop v0.0, Ditcher chop v0.0, Stones idle v0.0
+  33.7        Ditcher: Deeper, he said.
+  33.7        Other Ditcher: He isn't the one standing in it.
+  33.7        Ditcher: We're paid by the foot.
+  41.2 paid_by_the_foot 1 Other Ditcher chop v0.0, Ditcher chop v0.0, Stones idle v0.0
+  41.2        Other Ditcher: Mind the edge. We don't know who's down there.
+  48.1 paid_by_the_foot 2 Other Ditcher watch v0.0, Ditcher watch v0.0, Stones idle v0.0
+  48.1        Other Ditcher: I've got one.
+  48.1        Ditcher: One what?
+  48.1        Other Ditcher: A foot.
+  55.3 paid_by_the_foot 3 Other Ditcher watch v0.0, Ditcher watch v0.0, Stones idle v0.0
+  55.3        Ditcher: Is there any more of him?
+  55.3        Other Ditcher: I'm not paid for more of him.
+  62.2 paid_by_the_foot 4 Other Ditcher watch v0.0, Ditcher chop v0.0, Stones idle v0.0
+  62.2        Ditcher: Put it back. The ditch can go round.
+  69.3 paid_by_the_foot 5 Other Ditcher chop v0.0, Ditcher chop v0.0, Stones idle v0.0
+  69.3        Other Ditcher: It went round the last one.
+  69.3        Ditcher: Then it's a long ditch. We're paid by the foot.
+  76.3 paid_by_the_foot 6 Other Ditcher chop v0.0, Ditcher chop v0.0, Stones idle v0.0
+  83.3 paid_by_the_foot 7 Other Ditcher chop v0.0, Ditcher chop v0.0, Stones idle v0.0
+  90.3 paid_by_the_foot 8 Other Ditcher chop v0.0, Ditcher chop v0.0, Stones idle v0.0
+  97.2 paid_by_the_foot 9 Other Ditcher chop v0.0, Ditcher chop v0.0, Stones idle v0.0
+ 107.0 far_to_dawnhold 0 Milestone, More or Less idle v0.0, Signwright sweep v0.0
+ 107.0        Signwright: Nine miles to Dawnhold, it says.
+ 114.5 far_to_dawnhold 1 Milestone, More or Less idle v0.0, Signwright watch v0.0
+ 114.5        Signwright: Nobody's come back from the ninth.
+ 114.5        Signwright: Careful, it's wet. It's mostly beetroot.
+ 121.8 far_to_dawnhold 2 Milestone, More or Less idle v0.0, Signwright sweep v0.0
+ 121.8        Signwright: Eight, then.
+ 121.8        Signwright: No. They'd only walk eight, and stand there.
+ 128.9 far_to_dawnhold 3 Milestone, More or Less idle v0.0, Signwright sweep v0.0
+ 128.9        Signwright: I'll put "far".
+ 136.2 far_to_dawnhold 4 Milestone, More or Less idle v0.0, Signwright talk v0.0
+ 136.2        Signwright: There. That's never been wrong yet.
+ 143.2 far_to_dawnhold 5 Milestone, More or Less idle v0.0, Signwright idle v1.2
+ 151.0 far_to_dawnhold 6 Milestone, More or Less idle v0.0, Signwright idle v2.0
+ 158.5 far_to_dawnhold 7 Milestone, More or Less idle v0.0, Signwright idle v1.8
+ 166.1 far_to_dawnhold 8 Milestone, More or Less idle v0.0, Signwright idle v0.3
+ 173.6 far_to_dawnhold 9 Milestone, More or Less idle v0.0, Signwright idle v1.8
