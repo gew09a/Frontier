@@ -1,23 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (37 tests) 34861ms
+ ✓ packages/server/test/pieces.test.ts (37 tests) 39858ms
    ✓ the moment an event begins (1)
-     ✓ waits until whoever is holding out against three waves has his hands free 7814ms
+     ✓ waits until whoever is holding out against three waves has his hands free 9867ms
    ✓ the stampede at Goldmeadow (5)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 442ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 450ms
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 536ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 575ms
+   ✓ lanterns on the lake (1)
+     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 333ms
    ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 429ms
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 551ms
    ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1392ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5353ms
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1791ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6920ms
    ✓ over a real connection (14)
-     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10305ms
+     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
 
  Test Files  1 passed (1)
       Tests  37 passed (37)
-   Start at  14:52:51
-   Duration  38.95s (tests 90%, transform 8%, import 2%)
+   Start at  14:52:49
+   Duration  44.84s (tests 89%, transform 9%, import 2%)
 
