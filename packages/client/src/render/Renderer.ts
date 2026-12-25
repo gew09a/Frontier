@@ -6,9 +6,11 @@ import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
 import { breathe } from '../steps.ts';
-import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms } from './materials/index.ts';
+import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
 
 const MAX_DPR = 2;
+/** The field of shadows is a square seen from the sun: on the ground it reaches this much further than half its side. */
+const SHADE_ROOM = 1.45;
 /** How far one sees where the scenery does not say otherwise. */
 const VIEW_FAR = 900, VIEW_NEAR = 0.1;
 /** Parts of a scenery that are not in the same place in the next picture, or are only painted on the sky. */
@@ -272,6 +274,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
         }
         builtFor = shadowed();
         mood(env);
+        // Bodies throw a shadow as far as the field of shadows goes, corner to corner; where that ends, and how, is for the light to say.
+        viewFocus.shade = env.sun.shadow.camera.right * SHADE_ROOM;
         background.copy(env.mood.sky);
         fog.color.copy(env.mood.fog);
         fog.near = env.mood.fogNear;

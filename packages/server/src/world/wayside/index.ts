@@ -66,7 +66,7 @@ function look(zone: Zone, b: Book, p: PlayerEntity): void {
   if (!spot || !def || !startWayside(zone, def, spot)) { b.due.set(p, zone.now + RETRY_MS); return; }
   b.seen.set(p, [...seen, def.id].slice(-Math.max(1, all.length - 1)));
   // Whoever is on the road with him has seen it as well.
-  for (const o of zone.players.values()) if (Math.hypot(o.move.x - spot.x, o.move.z - spot.z) < 110) b.due.set(o, zone.now + AGAIN_MS + zone.rng() * AGAIN_MORE_MS);
+  for (const o of zone.players.values()) if (o === p || Math.hypot(o.move.x - spot.x, o.move.z - spot.z) < OUT_OF_SIGHT_M) b.due.set(o, zone.now + AGAIN_MS + zone.rng() * AGAIN_MORE_MS);
 }
 
 const everyone = (h: Happening): number[] => [...h.folk, ...h.foes, ...(h.prop === null ? [] : [h.prop]), ...h.beasts];

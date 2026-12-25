@@ -20,7 +20,7 @@ const LIMIT = { own: 9, calls: 700, triangles: 3_000_000 };
 const dev = (page: Page, cmd: object): Promise<void> => page.evaluate((c) => window.__GAME_DEBUG__!.dev(c as never), cmd);
 async function inBriarvale(page: Page): Promise<void> {
   if (await read(page, (d) => d.zone) !== 'briarvale') await dev(page, { k: 'scene', id: 'briarvale' });
-  await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'briarvale' && window.__GAME_DEBUG__!.entities.length > 5, null, { timeout: 120_000 });
+  await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'briarvale' && window.__GAME_DEBUG__!.entities.length > 5 && !document.querySelector('.cover:not([hidden])'), null, { timeout: 180_000 });
   await dev(page, { k: 'god', on: true });
 }
 
@@ -130,7 +130,7 @@ test('nobody waits in front of the first picture of a country', async ({ page })
     console.log(`arrived in ${where}: ${f.frames} pictures, longest ${f.longest} ms (${f.hitchIn} ${f.hitchPart}), worst hundredth ${f.worst} ms; longest of each: ${Object.entries(f.peak).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     return { longest: f.longest, render: f.peak.render };
   };
-  await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'briarvale', null, { timeout: 120_000 });
+  await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'briarvale' && !document.querySelector('.cover:not([hidden])'), null, { timeout: 240_000 });
   const home = await look('Larkwell');
   await dev(page, { k: 'goto', to: 'wethercross' });
   await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'continent' && !document.querySelector('.cover:not([hidden])'), null, { timeout: 240_000 });

@@ -45,7 +45,7 @@ export const worldUniforms = {
 /** Where the player is, so characters can drop outline and shadow far away. The environment keeps it current. */
 export const viewFocus = {
   on: false, x: 0, z: 0,
-  /** So far from there bodies throw a shadow: the scenery says how far its field of shadows reaches, and lets them fade out before its edge. */
+  /** So far from there bodies throw a shadow: as far as the field of shadows reaches. The renderer keeps it current. */
   shade: 26,
 };
 /** So far off bodies have an ink line, metres: people, and whoever can be fought. It has grown thin to nothing there, so nobody sees it end. */
