@@ -68,11 +68,13 @@ export function meet(now: number, walkers: readonly Walker[]): void {
   }
 }
 
-/** One of the errands nobody else is on, the likelier the better the hour suits it; null: all of them are taken. */
+/** One of the errands nobody else is on, the likelier the better the hour suits it; null: all of them are taken, or none of them suits at all. */
 export function pickErrand(all: readonly Errand[], walkers: readonly Walker[], often: (q: Errand) => number, dice: () => number): Errand | null {
   const taken = new Set(walkers.map((o) => o.at)); let sum = 0;
   for (const q of all) if (!taken.has(q)) sum += often(q);
-  let roll = dice() * sum;
-  for (const q of all) if (!taken.has(q) && (roll -= often(q)) <= 0) return q;
-  return null;
+  // Not even the first of them: a place nobody knows the way to yet would be looked for on the spot, all over town.
+  if (sum <= 0) return null;
+  let roll = dice() * sum, last: Errand | null = null;
+  for (const q of all) { const k = taken.has(q) ? 0 : often(q); if (k > 0 && (roll -= k) <= 0) return q; if (k > 0) last = q; }
+  return last;
 }
