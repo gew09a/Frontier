@@ -1,108 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 8327ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2375ms
-   ✓ errands (3)
-     ✓ the elder always has one of each kind, and one is played through from offer to meter 318ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 2979ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1435ms
- ✓ packages/server/test/casting.test.ts (20 tests) 150ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 830ms
-   ✓ says the same to a server and to a browser that has every number off the wire 680ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 5097ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1461ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 38ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 77966ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 15793ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1008ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2141ms
-     ✓ is complete, reachable, readable and fair 2298ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 795ms
-     ✓ is complete, reachable, readable and fair 1982ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1724ms
-     ✓ is complete, reachable, readable and fair 1713ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1005ms
-     ✓ is complete, reachable, readable and fair 1562ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2827ms
-     ✓ is complete, reachable, readable and fair 2629ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2644ms
-     ✓ is complete, reachable, readable and fair 1960ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3103ms
-     ✓ is complete, reachable, readable and fair 2396ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2551ms
-     ✓ is complete, reachable, readable and fair 2193ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1667ms
-     ✓ is complete, reachable, readable and fair 1746ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2439ms
-     ✓ is complete, reachable, readable and fair 2135ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1013ms
-     ✓ is complete, reachable, readable and fair 1553ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1129ms
-     ✓ is complete, reachable, readable and fair 1496ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2102ms
-     ✓ is complete, reachable, readable and fair 2037ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1891ms
-     ✓ is complete, reachable, readable and fair 1608ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1014ms
-     ✓ is complete, reachable, readable and fair 1434ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1642ms
-     ✓ is complete, reachable, readable and fair 1788ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 69735ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 8123ms
-     ✓ never disagrees with the server about a town that grows around a running player 21449ms
-     ✓ slides out from under a house that goes up right where I stand 6481ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2188ms
-     ✓ never disagrees with the server about a town that grows around a running player 23329ms
-     ✓ slides out from under a house that goes up right where I stand 8163ms
- ✓ packages/client/test/showers.test.ts (8 tests) 27ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 819ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 728ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 679ms
- ✓ packages/server/test/validate.test.ts (7 tests) 84ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 339ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 18ms
- ✓ packages/client/test/turns.test.ts (2 tests) 45ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 24ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 6885ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2720ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2022ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2140ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 60ms
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 82608ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 72229ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 10344ms
 
- Test Files  17 passed (17)
-      Tests  426 passed (426)
-   Start at  19:19:43
-   Duration  189.32s (tests 91%, import 5%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  19:21:27
+   Duration  87.66s (tests 94%, transform 3%, import 2%)
 
