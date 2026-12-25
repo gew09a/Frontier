@@ -1,15 +1,78 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 46592ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 39890ms
-     ✓ remembers who was killed, also while nobody is there 644ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 5093ms
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  15:22:10
-   Duration  51.69s (tests 90%, transform 8%, import 2%)
+ ✓ packages/server/test/dm.test.ts (24 tests) 1001ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 407ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 418ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 343ms
+ ✓ packages/server/test/open.test.ts (52 tests) 20380ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 718ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 343ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 301ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 787ms
+     ✓ put nobody into a wall, a rock or a house 1684ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 596ms
+     ✓ leave the places of a much weaker neighbour in peace 9922ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 3677ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 3612ms
+ ✓ packages/shared/test/realm.test.ts (11 tests) 404ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 377ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 7ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 6ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 3353ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 2821ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 343ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 519ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 509ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 8088ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 4369ms
+     ✓ is not where anybody lives, sells, guards or wakes up 855ms
+     ✓ one gets through on the road 2029ms
+     ✓ a browser, which knows less, lays out the same 334ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 1890ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 360ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 550ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 692ms
+ ✓ packages/client/test/host.test.ts (4 tests) 541ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 519ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 9ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 184ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 7ms
+ ✓ packages/client/test/party.test.ts (4 tests) 14ms
+
+ Test Files  16 passed (16)
+      Tests  173 passed (173)
+   Start at  15:22:11
+   Duration  52.86s (tests 78%, import 12%, transform 10%)
 
