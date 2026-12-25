@@ -1,90 +1,81 @@
-68:54  L18  event   died
-69:13  L18  done    A Minute and a Bit of Clay
-69:13  L18  gear    Riveted Handguards of the Kiln (uncommon hands 17)
-69:14  L18  gear    Riveted Handguards of the Kiln (uncommon hands 17)
-69:24  L18  quest   The Right Side of the Bed
-        offered at level 18, meant for 18
-69:26  L18          -> Eye Level: Taps pulled (223 m)
-74:17  L18          -> Being From Away: The loudest of the stones (209 m)
-track -3519,-202 -3525,-185 -3513,-176 -3485,-181 -3453,-184 -3427,-202 -3407,-229 -3390,-257 -3368,-281 -3344,-304 -3315,-318 -3287,-336 -3258,-352 -3233,-373 -3217,-401 -3205,-432 -3195,-463 -3185,-495 -3179,-527 -3176,-549 -3176,-582 -3173,-581 -3173,-581 -3171,-580 -3171,-579 -3171,-579 -3170,-5
 
-warrior: level 18 after 75 min, 7 deaths, 166 kills, 10 quests, 47062 coins; xp discovery 6545, kill 27117, quest 20020, objective 2480
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 32:16
-more than 3 min without news: 8:00-11:29 after Lift a Corner; 15:38-19:02 after Oswin Pound; 28:50-32:16 after died; 41:56-46:44 after Factor Prewett; 54:18-63:42 after The Gardener; 69:24-75:00 after The Right Side of the Bed
-time: walk 49%, fight 31%, read 5%, rest 8%, work 4%, idle 2%, dead 1%; words 4% of it all, the rest of the reading is buttons and lessons (rewards 2.1%, offers 1.8%, buttons 1.0%, clothes 0.2%, lessons 0.2%, shops 0.1%); walking with nobody and nothing near 128 s
-min  walk fight read rest work  alone  where | new
-  0    58    0    0    0    0    17  Rootholm | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; foe Moss Bear; foe Mast Boar; foe Lamp Moth; foe Crowned Stag
-  1    41   15    0    2    1     0   | foe Deathwatch Beetle; foe Host Crossbow; foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain; foe Twice-Fired; person Garrick Lock; foe Handprint Pike; foe Ash Hound; foe Fern Wolf
-  2    23    6   22    8    0     0  The Silk Water | foe Small Change; person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out; foe Swaddler; foe Bobbin; place The Silk Water
-  3    23   30    0    0    6     0  The Silk Water | foe Stitcher
-  4    16   32    0   10    2     0  The Silk Water | foe Sister Bodkin
-  5    23   22    0    5    9     0  The Silk Water | 
-  6     6   18    0   27    8     0  The Silk Water | 
-  7    39    0   20    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out
-  8    34   20    0    0    4     0  The Silk Water | quest Lift a Corner
-  9    28   20    0    3    9     0  The Silk Water | 
- 10    37    9    0    0   11     0  The Silk Water | 
- 11    49   10    0    0    1     0  The Silk Water | foe Rain Toad
- 12    37   23    0    0    1     0  The Leaffall | place The Leaffall
- 13    32   28    0    0    0     0  The Leaffall | foe Stoker; foe Camp Sergeant; foe Sapper
- 14    32   21    0    0    1     2  The Leaffall, The Listening Stones | event died; foe Landlord; place The Listening Stones; foe Hollow-Tree Bats
- 15     5   41    0   12    2     0  The Leaffall | person Elspet Yarrow; person Oswin Pound
- 16    12   35    0   11    2     0  The Leaffall | 
- 17     9   28    0   21    2     1  The Leaffall | 
- 18    21   19    0    0    1    11  The Leaffall | 
- 19    47    9    0    0    1     1  The Leaffall | event rootpit falls after 8:13; foe Spoons
- 20    45    0   14    0    0     4  The Leaffall, Rootholm | person Ines of the Wet Alder; done I Saw Ground; gear Riveted Chausses of the Whetstone (uncommon legs 17); gear Riveted Chausses of the Whetstone (uncommon legs 17); event About a Beech; event About a Beech: He has crossed out the beech.
- 21    31   23    0    5    1    14  Rootholm, The Heart's Ground | foe Emptied Oak; foe Fairlight Cooper; place The Heart's Ground; foe Fairlight Tapper; foe Fairlight Marksman
- 22     8   27    0   10    0     0  The Heart's Ground, Rootholm | foe Fairlight Lampman; event died
- 23    35   11   10    0    0     6  Rootholm, The Heart's Ground | quest Ready to Go Home; person Ysmay of the Quiet Holly; person Marl of the Twice-Struck; person Yarrow of the Three Sisters; person Quennel Ashby-Low
- 24    30   13    0   16    1     0  The Heart's Ground, The Weeping Rows | place The Weeping Rows; foe Quick Resin
- 25     4   31   18    0    0     0  The Weeping Rows, The Rent Table | event died; foe Distrainer; person Wenna of the Bent Thorn; place The Rent Table; done Lift a Corner
- 26    36   18    3    0    1     0  The Rent Table, The Weeping Rows | quest A Minute and a Bit of Clay
- 27    21   37    0    0    1     0  The Weeping Rows | event died
- 28    13   29    0    0    1     0  The Weeping Rows, The Rent Table | event died
- 29    21   30    0    0    9     0  The Rent Table | 
- 30    16   34    0    5    4     0  The Rent Table | 
- 31    31   21    0    0    6     0  The Rent Table | 
- 32    39    9    0    0    5     0  The Rent Table, Moss Gate, The Named Wood | place Moss Gate; level level 18; foe Walking Windfall; place The Named Wood; foe Bark Stripper
- 33    29   30    0    0    1     0  Moss Gate, The Weeping Rows | foe Ringer
- 34    13   26    2   13    6     1  The Weeping Rows | gear Duelist's Warbelt (rare waist 18)
- 35    13   28    0    9    1     0  The Weeping Rows, The Rent Table | event died
- 36    26   22    0   11    1     2  The Weeping Rows | 
- 37    11   30    2   17    1     0  The Weeping Rows | gear Riveted Sabatons of the Kiln (uncommon feet 18)
- 38    10   30    0   18    2     0  The Weeping Rows | 
- 39    43    0   11    4    0    11  The Weeping Rows, Mossmouth | place Mossmouth; person Coll Tarrant; person Tide Board; person Wilmot Dace; person Odger Tull; person Petra Vell; done Till Your Eyes Water
- 40    34    0   23    0    0     8  Mossmouth | quest Oil From No Fish; quest Washing in the Pits
- 41    35   23    0    0    1     8  Mossmouth, The Spill | place The Spill; foe Factor Prewett
- 42     3   37    0   18    2     0  The Spill | 
- 43    13   22    0   24    1     0  The Spill | 
- 44    11   32    0   12    3     3  The Spill | 
- 45    14   25    0   12    8     0  The Spill | 
- 46    44    8    0    0    3     1  The Spill | foe Stump Light
- 47    24    0   31    0    0     5  The Spill, Mossmouth | done Oil From No Fish; quest Bungs
- 48    35   18    0    0    6    11  Mossmouth, The Weeping Rows | 
- 49    21   37    2    0    1     0  The Weeping Rows | gear Bronze Ring of the Long Road (uncommon finger 17)
- 50    18   19    0   15    6     0  The Weeping Rows | 
- 51    27   16    0   12    3     0  The Weeping Rows, The Deep Fern | place The Deep Fern
- 52    33   26    0    0    1     2  The Deep Fern | 
- 53    41    4   11    0    1     5  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
- 54    13   36    0    9    1     0  The Deep Fern | foe The Gardener
- 55    47   11    0    2    1     2  The Deep Fern | 
- 56    50    9    0    0    1     0  The Deep Fern | 
- 57    51    9    0    0    1     2  The Deep Fern | 
- 58    45   13    0    0    2     0  The Deep Fern | 
- 59    57    1    0    0    0     0  The Deep Fern | 
- 60    40   20    0    0    1     0  The Deep Fern | 
- 61    41   16    0    0    3     6  The Deep Fern | 
- 62    52    0    0    0    7     0  The Deep Fern | 
- 63    42    0   12    0    2     0  The Deep Fern | done A Very Large Hare
- 64    50   10    0    0    1     0  The Deep Fern | 
- 65    48    0   12    0    0     1  Rootholm | person Perrin of the Long Lime; person Tove of the Twice-Struck; done Within Talking Distance
- 66    25    3   29    0    0     6  Rootholm, The Heart's Ground | quest Eye Level; done Under the Chin; skill Grit Your Teeth 1; skill Shield Slam 4
- 67    26   20    2   11    1     0  The Heart's Ground, The Weeping Rows | gear Cutpurse's Shoulderplates (rare shoulders 19)
- 68    18   35    0    0    1     0  The Weeping Rows | event died
- 69    34    0   23    0    0     0  The Weeping Rows, The Rent Table, Moss Gate | done A Minute and a Bit of Clay; gear Riveted Handguards of the Kiln (uncommon hands 17); gear Riveted Handguards of the Kiln (uncommon hands 17); quest The Right Side of the Bed
- 70    49   10    0    0    1     0  Moss Gate, The Named Wood | 
- 71    53    7    0    0    0     0  The Named Wood | 
- 72     8   25    0   18    8     0  The Named Wood | 
- 73    16   24    0   10   10     0  The Named Wood | 
- 74    26   28    0    0    4     0  The Named Wood | 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/finds.test.ts (93 tests) 132771ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 638ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1974ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1568ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 446ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 676ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 962ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1085ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 749ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 587ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2099ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1360ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1987ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1484ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2323ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 896ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1804ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4011ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1375ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 784ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1938ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 690ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 775ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 600ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 574ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 409ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1448ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 657ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1391ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 406ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 549ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1197ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 523ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 948ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2988ms
+     ✓ finds and settles everything there is in hollowdown 8207ms
+     ✓ finds and settles everything there is in sallowfen 3691ms
+     ✓ finds and settles everything there is in elderwood 5206ms
+     ✓ finds and settles everything there is in skerrow 3889ms
+     ✓ finds and settles everything there is in dawnreach 7046ms
+     ✓ finds and settles everything there is in highmarch 6284ms
+     ✓ finds and settles everything there is in amberveldt 7368ms
+     ✓ finds and settles everything there is in jadewater 11340ms
+     ✓ finds and settles everything there is in sunscar 5551ms
+     ✓ finds and settles everything there is in frostmere 4830ms
+     ✓ finds and settles everything there is in gloamwood 4417ms
+     ✓ finds and settles everything there is in palewaste 3665ms
+     ✓ finds and settles everything there is in cinderlands 5193ms
+     ✓ finds and settles everything there is in stormcrown 3400ms
+     ✓ finds and settles everything there is in wyrmspine 2497ms
+     ✓ finds and settles everything there is in riven 3802ms
+     ✓ is told by whoever knew the name on a stone, once 836ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1094ms
+
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  15:03:53
+   Duration  137.81s (tests 96%, transform 3%, import 1%)
+
