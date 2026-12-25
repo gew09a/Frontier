@@ -41,7 +41,7 @@ export const WATCH_ROUNDS: readonly (readonly (readonly [x: number, z: number])[
 /** They see to the lamps outside the walls, one on the road to the lake and one on the road to the farms: out when it gets dark, up the road and down it again until morning. */
 export const LAMPLIGHTER = 'Lamplighter';
 export const LAMPLIGHTERS: readonly string[] = [
-  'Thirty-six lamps. I count them out, and I count them in.', 'That one there went out by itself. I don\'t like it when they go out by themselves.', 'Walk on the lit side. They\'re both the lit side, if I\'ve done it right.',
+  'Thirty-seven lamps. I count them out, and I count them in.', 'That one there went out by itself. I don\'t like it when they go out by themselves.', 'Walk on the lit side. They\'re both the lit side, if I\'ve done it right.',
   'Somebody blew one out once, up by the bend. We never found the breath.', 'Good evening. I say it first. That way I know who doesn\'t say it back.', 'It\'s not the dark I mind. It\'s when the dark\'s got a cough.',
 ];
 /** To whoever comes past, now and then. */

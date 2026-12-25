@@ -285,7 +285,7 @@ dice(763);
   // Supper on the square, whatever came out of the water; and above the path a row of cottages with their backs to the wood.
   h('tavern_table', -2.4, 6.6, 0.5); put('cottage', 155.4, 112, facing(155.4, 112, 157, 102)); put('garden', 147, 110, 0.1); put('lamp_post', 172.4, 100.6); gone(2); put('boat', 212, 91, 2.3); put('net_rack', 176.4, 100.4, 0.3); put('net_rack', 193.8, 105, 0.5); put('crates', 192, 98.6); put('bench', 191.4, 101.4, 1.3); plant('willow', 158.6, 82, 0.86);
   // One comes in between the halves of a boat, under a net with glass in it, and has the whole lake before him.
-  put('lake_gate', 153.8, 97.4, facing(153.8, 97.4, 149, 103)); put('lamp_post', 158.4, 98.6); gone(2);
+  put('lake_gate', 153.8, 97.4, facing(153.8, 97.4, 149, 103)); put('lamp_post', 158.4, 98.6); /* Where the road from Larkwell leaves the last garden, and there was no light for sixty paces. */ put('lamp_post', 110, 112.8); gone(2);
   // Boards along the water from one dock to the other: old women sit there with their feet in it, and children are told not to.
   for (const [x, z, y] of [[189.4, 63.2, 0], [189.6, 69.3, 0.03], [189.5, 75.4, -0.04]] as const) put('boardwalk', x, z, y);
   put1('drying_sail', 1, 180, 52.4, 0.9); put1('drying_sail', 2, 178.4, 31.4, 0.3);
