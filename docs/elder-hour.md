@@ -23,9 +23,26 @@ And one thing that the measure does not show: **nobody in Hollowdown ever said t
 
 ## Before and now
 
-Three runs for each class.
+Three runs for each class, one after the other in each field.
 
-@TABLE@
+| | warrior: before | now | mage: before | now | ranger: before | now |
+|---|---|---|---|---|---|---|
+| **deaths in 75 minutes** | 22, 17, 16 | **1, 2, 0** | 19, 22, 20 | **10, 9, 4** | 24, 19, 19 | **3, 1, 1** |
+| quests done | 8, 9, 10 | 16, 17, 16 | 5, 5, 5 | 15, 16, 16 | 8, 8, 10 | 16, 16, 16 |
+| quests offered | 15, 16, 17 | 30, 33, 32 | 8, 8, 8 | 29, 30, 30 | 14, 14, 17 | 31, 32, 32 |
+| - two levels or more below him | 0 | 0 | 0 | 0 | 0 | 0 |
+| - two levels or more above him | 3, 3, 2 | 2, 2, 2 | 3, 3, 3 | 2, 2, 2 | 2, 2, 3 | 1, 1, 1 |
+| kills | 102, 104, 96 | 113, 110, 106 | 81, 79, 82 | 110, 103, 101 | 95, 93, 82 | 104, 98, 109 |
+| kinds of work done | 4, 4, 5 | 6, 6, 6 | 4, 4, 4 | 5, 6, 6 | 4, 4, 5 | 6, 6, 6 |
+| different things that nobody ordered | 2, 2, 2 | 11, 11, 10 | 1, 1, 1 | 9, 10, 10 | 2, 2, 2 | 10, 10, 11 |
+| longest without one, minutes | 37, 49, 45 | 16, 16, 11 | 41, 33, 41 | 11, 8, 10 | 53, 35, 47 | 13, 9, 9 |
+| level 15 after | 18:02, 19:25, 24:32 | 24:25, 22:01, 23:55 | 52:29, 37:24, 42:50 | 28:00, 22:20, 23:41 | 20:49, 19:07, 17:51 | 23:11, 22:19, 21:27 |
+| level 16 after | 70:10, 61:35, 62:44 | 43:25, 43:11, 43:18 | not reached | 51:22, 48:31, 48:56 | 66:05, 71:20, 58:08 | 43:28, 41:11, 40:02 |
+| walking, % | 53, 49, 51 | 49, 49, 50 | 53, 54, 53 | 49, 45, 48 | 51, 53, 54 | 46, 50, 49 |
+| fighting, % | 21, 25, 22 | 22, 21, 22 | 21, 20, 20 | 20, 20, 18 | 22, 20, 20 | 19, 18, 19 |
+| reading, % | 8, 9, 9 | 14, 14, 14 | 6, 6, 6 | 13, 13, 13 | 8, 8, 9 | 14, 14, 14 |
+
+"Before" is 39ee199b. One seed says little about deaths: three rounds with small differences gave the mage 6, 3, 7 and 14, 5, 7 and 10, 9, 4. With a horse from the start (one run for each class) he walks 42, 41 and 45 % of the time.
 
 ## Who stands where, and what comes when
 
@@ -58,11 +75,12 @@ Seven short meetings (server world/realm/pieces/woodside.ts), told like those of
 
 They stand where the scripted player really passed. The postman stood at the milestone first and the levyman in the Deep Fern, and in nine runs neither met anybody.
 
-@KINDS@
-
 ## Still open
 
-- **The camps of the Host.** Of the deaths that are left @HOST@ fell in Stump Camp, which one is sent to at 15. It is a place for two or three.
+- **The camps of the Host.** Of the 31 deaths that are left ten happened there, all of the warrior's among them. One is sent to Stump Camp at 15, and it is a place for two or three.
+- **The mage** still dies twice as often as wanted in two runs out of three, mostly on the stool and in the open, when she goes into the next fight with half her health. A person rests first.
+- **It goes fast:** a level takes 20 to 28 minutes here, and 35 in Hollowdown, because he gets twice as much done as before.
 - **Scenes in the Sallowfen** (the low post, the hung bell) are written for two, two and three. The new order helps there too, but nobody has measured it.
 - From 17 on there are pairs, and that has not been measured either: the Weeping Rows, the Silk Water, the Stumps.
 - He reads 12 to 14 % of the time, a little more than wanted, because he gets twice as many quests done.
+- The straight line from the Ringed Acre to Rootholm goes through the Listening Stones and past Rootpit, where everything is 17. The road goes round by Five Nights; the arrow does not know that.
