@@ -22,7 +22,7 @@ import { evenly } from './ways.ts';
  * beans, holds or a camp. What is left without a track gets one, with boards where there is a brook, and a post with arms where
  * it leaves the road.
  */
-const G = 6, /** Shorter than this one sees where it goes on. */ LEAST_M = 13, TREAD_M = 1.7, /** Farther apart than this two places are no neighbours. */ NEXT_M = 750, /** From the wall of a hold: so far its guards notice who passes. */ SIGHT_M = 46;
+const G = 6, /** Shorter than this one sees where it goes on. */ LEAST_M = 13, TREAD_M = 1.7, /** Farther apart than this two places are no neighbours. */ NEXT_M = 750, /** More than this, in metres of road, nobody treads round a town to get from a gate to the next track. */ OUT_M = 2600, /** From the wall of a hold: so far its guards notice who passes. */ SIGHT_M = 46;
 const ROAD = 2, TRODDEN = 1, /** Rise a metre that one still walks, along the track; and how steep the hillside may be that it goes across. */ CLIMB = CONTINENT_CLIMB * 0.92, /** Where people live a child can walk it, unless there is no other way up. */ EASY = [CONTINENT_CLIMB * 0.72, CONTINENT_CLIMB * 0.84], CLIFF = 3.2, STEEP = 0.75;
 
 export interface Joining {
@@ -134,8 +134,30 @@ export function joinPlaces(o: Joining): Spot[][] {
     const next = ends.filter((o) => o !== g).sort((a, b) => hypot(a.x - g.x, a.z - g.z) - hypot(b.x - g.x, b.z - g.z))[0]; if (!next || hypot(next.x - g.x, next.z - g.z) > NEXT_M || told.has(`${next.id} ${g.id}`)) continue; told.add(`${g.id} ${next.id}`);
     search([g.i], next.i, 0.62); if (!there(next)) continue; const path = pathTo(next.i); if (path.filter((i) => !what[i]).length > path.length * 0.25) join(path, `${g.id} ${next.id}`);
   }
+  atGates();
   return trodden;
 
+  /**
+   * Every gate has a road before it, or nobody would have cut a hole into the wall there: the land's own, or else a track to whatever
+   * is trodden already, outside, round the town if need be. Last of all, so that it finds what everybody else has trodden.
+   */
+  function atGates(): void {
+    const paths = [...o.lanes, ...o.ways, ...trodden], along = (x: number, z: number, d: number): boolean => contRoadDistance(x, z) < d - 1.5 || paths.some((l) => l.some((p, i) => { const q = l[i + 1] ?? p; if (Math.min(p.x, q.x) - d > x || Math.max(p.x, q.x) + d < x || Math.min(p.z, q.z) - d > z || Math.max(p.z, q.z) + d < z) return false; const dx = q.x - p.x, dz = q.z - p.z, t = Math.max(0, Math.min(1, ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz || 1))); return hypot(x - p.x - dx * t, z - p.z - dz * t) < d; }));
+    for (const h of o.towns) {
+      const t = townOf(h); if (!t || !h.gates.length || regionAt(h.square.x, h.square.z) !== region) continue;
+      const lone = h.gates.filter((g) => [9, 16, 23].filter((d) => [-0.7, -0.35, 0, 0.35, 0.7].some((u) => along(g.x + sin(g.yaw + u) * d, g.z + cos(g.yaw + u) * d, 4))).length < 2); if (!lone.length) continue;
+      // How far the town goes, in every direction of the compass: inside of that nobody looks for a way out.
+      const far = new Float64Array(48), reach = (x: number, z: number): void => { const dx = x - h.square.x, dz = z - h.square.z, k = Math.round(((atan2(dx, dz) + Math.PI * 2) / (Math.PI * 2)) * 48), d = hypot(dx, dz); for (const e of [-1, 0, 1]) { const q = (k + e + 96) % 48; if (d > far[q]!) far[q] = d; } };
+      for (const p of t.plots) for (const q of p.quad) reach(q.x, q.z); for (const s of t.structures) if (/wall|palisade|gate|tower/.test(s.kind)) reach(s.x, s.z);
+      const within = (x: number, z: number): boolean => { const dx = x - h.square.x, dz = z - h.square.z; return hypot(dx, dz) < far[Math.round(((atan2(dx, dz) + Math.PI * 2) / (Math.PI * 2)) * 48) % 48]! + 1; };
+      for (let x = h.square.x - h.r - 6; x <= h.square.x + h.r + 6; x += G / 2) for (let z = h.square.z - h.r - 6; z <= h.square.z + h.r + 6; z += G / 2) { const i = of(x, z); if (i >= 0 && within(at(i).x, at(i).z)) shut(i); }
+      for (const g of lone) {
+        const door = { x: g.x + sin(g.yaw) * 1.5, z: g.z + cos(g.yaw) * 1.5 }, start = [8, 11, 14].map((d) => of(g.x + sin(g.yaw) * d, g.z + cos(g.yaw) * d)).find((i) => i >= 0 && !within(at(i).x, at(i).z)); if (start === undefined) continue;
+        search([start]); let best = -1; for (let i = 0; i < what.length; i++) { if (!what[i] || !(cost[i]! < (best < 0 ? OUT_M : cost[best]!))) continue; const p = at(i); if (hypot(p.x - g.x, p.z - g.z) > 15 && !within(p.x, p.z)) best = i; }
+        if (best < 0) continue; const path = pathTo(best), way = [door, ...path.map(at)].reverse(); if (!tread(way, what[best] === ROAD, `${h.square.x} gate ${Math.round(g.x)} ${Math.round(g.z)}`)) continue; for (const i of path) if (!what[i]) { what[i] = TRODDEN; again(i); }
+      }
+    }
+  }
   function tread(way: Spot[], fromRoad: boolean, id: string): boolean {
     way = smooth(way);
     const laid = bridged(evenly(way, 4)); if (!laid) return false;
