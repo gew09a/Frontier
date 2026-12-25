@@ -1,5 +1,5 @@
 import { mulberry32 } from '@frontier/shared';
-import { block, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
+import { block, cloth, clothRow, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { gableEnd, gableRoof, iron, lit, moved, plank, stone, timber, windowAt, type Detail } from '../carpentry.ts';
 import { peep } from '../eyes.ts';
 import { PAL } from '../palette.ts';
@@ -12,12 +12,19 @@ import { part, type Prop } from '../prop.ts';
 const RUBBLE: Paint = { ...stone(2.6, '#7f786a', '#686153'), surf: 'brick' }, DARK: Paint = { c: '#17130f', v: 0.02, surf: 'none' };
 /** What is on the ground floor, look by look: a workshop open to the street, steps up to a door, an arcade one walks under. */
 const BELOW = ['shop', 'steps', 'arcade', 'shop', 'door', 'shop', 'steps', 'arcade'] as const, STOREYS = [4, 3, 4, 3, 4, 4, 3, 4] as const;
-const W = 4.7, REAR = -4.2, FRONT = 4.2, GROUND = 3, UP = 2.42, OUT = 0.3;
+const W = 4.7, REAR = -4.2, FRONT = 4.2, GROUND = 3, UP = 2.42, STEP = 0.3;
 export const highOf = (v: number): number => GROUND + (STOREYS[v % 8]! - 1) * UP;
+/** Round the market of the largest towns they are five and six storeys high, with steps up the gable, an arcade or a shop below, and the colours of the house hanging down the front. */
+const MERCHANT = { storeys: [6, 5, 5, 6], below: ['arcade', 'shop', 'arcade', 'shop'], out: 0.2 } as const;
+export const merchantOf = (v: number): number => GROUND + (MERCHANT.storeys[v % 4]! - 1) * UP;
+export const merchantHouse = (v: number, d: Detail): Prop => highHouse(v, d, true);
+
+/** A window somewhere up there or round the back: a frame, a light, and nothing that anybody could count from below. */
+const pane = (w: number, h: number, p: V3, yaw: number, d: Detail): Prop => d ? [part(xf(block(w, h, 0.12, { bev: 0 }), { p, r: [0, yaw, 0] }), lit)] : [part(xf(join(block(w + 0.24, h + 0.24, 0.1, { bev: 0 }), xf(block(w + 0.34, 0.1, 0.24, { bev: 0 }), { p: [0, -h / 2 - 0.08, 0.02] })), { p, r: [0, yaw, 0] }), timber), part(xf(join(...[-1, 1].map((s) => xf(block(w * 0.46, h, 0.15, { bev: 0 }), { p: [s * w * 0.25, 0, 0] }))), { p, r: [0, yaw, 0] }), { ...lit, glow: 0.6 })];
 
 /** 4.8 by 8.6, and up to a metre more of it over the street. */
-export function highHouse(v: number, d: Detail): Prop {
-  const r = mulberry32(v * 53 + 11), n = STOREYS[v % 8]!, below = BELOW[v % 8]!, right = v % 2 ? 1 : -1, wall = highOf(v), back = below === 'arcade' ? 1.15 : below === 'steps' ? 0.75 : 0, zg = FRONT - back, lift = below === 'steps' ? 0.72 : 0.05;
+export function highHouse(v: number, d: Detail, rich = false): Prop {
+  const r = mulberry32(v * 53 + 11), n = rich ? MERCHANT.storeys[v % 4]! : STOREYS[v % 8]!, below = rich ? MERCHANT.below[v % 4]! : BELOW[v % 8]!, OUT = rich ? MERCHANT.out : STEP, right = v % 2 ? 1 : -1, wall = rich ? merchantOf(v) : highOf(v), back = below === 'arcade' ? 1.15 : below === 'steps' ? 0.75 : 0, zg = FRONT - back, lift = below === 'steps' ? 0.72 : 0.05;
   const plaster = ['#978c74', '#877a62', '#a0957d', '#7c725e', '#948567', '#a59a86', '#80745c', '#8f8069'][v % 8]!, shutter = [PAL.crimson, PAL.moss, PAL.leatherDark, null, PAL.teal, PAL.crimson, null, PAL.moss][v % 8]!, out: Prop = [], beams: Poly[] = [], worn = d ? {} : { bev: 0.03 };
   // ── Below: stone, because of the damp, the fire and the carts ──
   out.push(part(xf(block(W, GROUND + 0.9, zg - REAR, { y0: -0.9 }), { p: [0, 0, (zg + REAR) / 2] }), { ...RUBBLE, fade: [0, 1.8, 0.7] }));
@@ -48,20 +55,29 @@ export function highHouse(v: number, d: Detail): Prop {
     const y = GROUND + (k - 1) * UP, z = FRONT + OUT * k, m = (z + REAR) / 2, len = z - REAR;
     out.push(part(xf(block(W, UP, len, { y0: y }), { p: [0, 0, m] }), { c: plaster, v: 0.03, top: 0.05, fade: [y, y + 0.9, 0.84], surf: 'plaster' }));
     beams.push(xf(block(W + 0.12, 0.24, 0.24), { p: [0, y + 0.1, z - 0.02] }), xf(block(W + 0.1, 0.2, 0.2), { p: [0, y + 0.1, REAR + 0.02] }), ...[-1, 1].map((s) => xf(block(0.2, 0.2, len), { p: [s * W * 0.5, y + 0.1, m] })), ...[-1, 1].flatMap((s) => [z - 0.03, REAR + 0.03].map((q) => xf(block(0.26, UP, 0.26, { y0: y, ...worn }), { p: [s * (W / 2 - 0.02), 0, q] }))));
-    if (!d) {
+    if (!d && !(rich && k > 2)) {
       // The ends of the beams it rests on, and what keeps the corners square.
       beams.push(...[-1.75, -0.87, 0, 0.87, 1.75].map((x) => xf(block(0.16, 0.18, OUT + 0.3), { p: [x, y - 0.06, z - OUT / 2 - 0.02] })), ...[-1, 1].map((s) => xf(block(0.14, k % 2 ? 1.5 : 1.25, 0.15), { p: [s * (W / 2 - 0.42), y + (k % 2 ? 0.95 : 1.6), z], r: [0, 0, s * (k % 2 ? -0.5 : 0.62)] })), ...(k % 2 ? [-0.72, 0.72].map((x) => xf(block(0.13, UP, 0.14, { y0: y }), { p: [x, 0, z] })) : []));
     }
-    for (const x of k === n - 1 && v % 3 === 0 ? [-0.95, 0.95] : [-1.42, 0, 1.42]) out.push(...windowAt(k === 1 ? 0.78 : 0.66, k === 1 ? 1.02 : 0.84, [x, y + 1.32, z + 0.02], 0, d, k === 1 ? shutter : k % 2 ? null : shutter));
-    for (const x of [-1.1, 1.1]) out.push(...peep(0.62, 0.76, [x, y + 1.3, REAR - 0.03], Math.PI, d));
-    for (const s of [-1, 1]) for (const q of k === 1 ? [1.6] : [1.9, -1.5]) out.push(...peep(0.6, 0.74, [s * (W / 2 + 0.03), y + 1.3, q], (s * Math.PI) / 2, d));
+    // So high up nobody sees the bars.
+    if (rich && k > 2) for (const x of [-1.42, 0, 1.42]) out.push(...pane(0.66, 1.05, [x, y + 1.3, z + 0.02], 0, d));
+    else for (const x of k === n - 1 && v % 3 === 0 ? [-0.95, 0.95] : [-1.42, 0, 1.42]) out.push(...windowAt(k === 1 ? 0.78 : 0.66, k === 1 ? 1.02 : 0.84, [x, y + 1.32, z + 0.02], 0, d, k === 1 ? shutter : k % 2 ? null : shutter));
+    for (const x of [-1.1, 1.1]) out.push(...(rich ? pane(0.62, 0.76, [x, y + 1.3, REAR - 0.03], Math.PI, d) : peep(0.62, 0.76, [x, y + 1.3, REAR - 0.03], Math.PI, d)));
+    for (const s of [-1, 1]) for (const q of k === 1 ? [1.6] : [1.9, -1.5]) out.push(...(rich ? pane(0.6, 0.74, [s * (W / 2 + 0.03), y + 1.3, q], (s * Math.PI) / 2, d) : peep(0.6, 0.74, [s * (W / 2 + 0.03), y + 1.3, q], (s * Math.PI) / 2, d)));
   }
   // ── The gable, with the beam everything comes up by that is too heavy for the stairs ──
   const top = FRONT + OUT * (n - 1), len = top - REAR, rise = 3.1 + (v % 3) * 0.3, mid: V3 = [0, 0, (top + REAR) / 2], turn: V3 = [0, Math.PI / 2, 0];
-  out.push(...moved([part(gableEnd(len - 0.04, W, wall, rise), { c: plaster, v: 0.04, top: 0.05, surf: 'plaster' }), ...gableRoof({ len, span: W, eave: wall, rise, over: 0.26, ends: 0.42, kind: v % 3 === 1 ? 'shingle' : 'slate', color: ['#4f3a2e', '#4a4540', '#5a4030', '#463a33'][v % 4]! }, d)], { r: turn, p: mid }));
+  out.push(...moved([part(gableEnd(len - 0.04, W, wall, rise), { c: plaster, v: 0.04, top: 0.05, surf: 'plaster' }), ...gableRoof({ len, span: W, eave: wall, rise, over: 0.26, ends: rich ? 0.04 : 0.42, kind: v % 3 === 1 ? 'shingle' : 'slate', color: ['#4f3a2e', '#4a4540', '#5a4030', '#463a33'][v % 4]! }, d)], { r: turn, p: mid }));
   beams.push(xf(block(0.17, rise * 0.84, 0.16, { y0: wall }), { p: [0, 0, top + 0.02] }), xf(block(W * 0.52, 0.16, 0.16), { p: [0, wall + rise * 0.42, top + 0.02] }), xf(block(W + 0.1, 0.2, 0.2), { p: [0, wall - 0.04, top] }));
   out.push(...windowAt(0.6, 0.7, [0, wall + 0.72, top + 0.05], 0, d, null), ...peep(0.56, 0.66, [0, wall + 0.7, REAR - 0.05], Math.PI, d));
   if (!d && v % 2) { beams.push(xf(block(0.16, 0.18, 1.1), { p: [0, wall + rise - 0.62, top + 0.5] })); out.push(part(join(tube([[0, wall + rise - 0.7, top + 0.92], [0, wall + 0.3, top + 0.92]], [0.018, 0.018], 3), xf(loft([{ y: -0.1, r: 0.05 }, { y: 0.08, r: 0.09 }], { n: 6 }), { p: [0, wall + rise - 0.76, top + 0.92] })), iron)); }
+  if (rich) {
+    // Steps of stone up the gable: whoever builds them has paid for the fire wall and wants it seen.
+    const N = 5, tread = (W / 2 + 0.1) / N, stair: Poly[] = []; for (const s of [-1, 1]) for (let i = 0; i < N; i++) stair.push(xf(block(tread + 0.04, 1.25 + (i === 0 ? 0.5 : 0), 0.34, { y0: 0 }), { p: [s * (W / 2 + 0.16 - tread * (i + 0.5)), wall - (i === 0 ? 0.5 : 0) + (rise * i) / N, top + 0.12] }));
+    out.push(part(join(...stair, xf(block(0.62, 0.9, 0.3, { y0: 0 }), { p: [0, wall + rise - 0.1, top + 0.12] })), { ...stone(30, '#8a8272', '#6c6558'), fade: [-9, -8, 1] }));
+    // The colours of the house, from under the third floor down to over the second.
+    const c = v % 2 ? PAL.crimson : PAL.teal; for (const x of [-2.04, 2.04]) out.push(part(xf(cloth({ w0: 0.5, w1: 0.46, len: 4.1, cols: 2, rows: d ? 2 : 4, thick: 0.03, hem: (u) => 0.35 * (1 - Math.abs(u)) }), { p: [x, GROUND + UP * 3 - 0.2, top - OUT * Math.max(0, n - 4) + 0.24] }), { c: (f) => (clothRow(f.g, 2) === 0 ? PAL.brass : c), v: 0.06, sway: (_x, y) => (GROUND + UP * 3 - y) * 0.02, surf: 'cloth' }));
+  }
   // A sign or a lantern, so that one finds the door again.
   if (!d && v % 4 === 0) out.push(part(xf(loft([{ y: -0.14, r: 0.08 }, { y: 0.12, r: 0.11 }], { n: 6 }), { p: [right * 0.62, 2.35, zg + 0.36] }), { ...lit, glow: 0.9 }), part(join(xf(loft([{ y: 0.12, r: 0.15 }, { y: 0.26, r: 0.02 }], { n: 6 }), { p: [right * 0.62, 2.35, zg + 0.36] }), tube([[right * 0.62, 2.6, zg + 0.36], [right * 0.62, 2.66, zg]], [0.016, 0.016], 3)), iron));
   // The chimney goes up between two neighbours.
