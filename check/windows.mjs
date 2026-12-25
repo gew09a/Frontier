@@ -30,10 +30,23 @@ async function slam() {
   game.stdin.write('\r\n'); await sleep(8000);
 }
 
+/** Clicked once more because nothing seems to happen: the second window has to say so and leave the first one alone. */
+async function again2(says) {
+  let heard = '', gone = false;
+  const other = spawn('cmd.exe', ['/c', 'Play Frontier.bat'], { cwd: build, env: { ...process.env, FRONTIER_NO_BROWSER: '1' }, stdio: ['pipe', 'pipe', 'pipe'] });
+  for (const s of [other.stdout, other.stderr]) s.on('data', (d) => { heard += d; }); other.on('exit', () => { gone = true; });
+  for (let i = 0; i < 90 && !gone; i++) { await sleep(1000); if (says.test(heard)) other.stdin.write('\r\n'); }
+  if (!says.test(heard)) throw new Error(`The second window did not say that there is one already:\n${heard}`);
+  if (!gone) throw new Error(`The second window stayed open:\n${heard}`);
+}
+
 let browser = null;
 try {
   start();
+  await sleep(4000); await again2(/already starting/);
   const url = await up();
+  good('Clicked twice while it was starting: the second window left the first one alone');
+  await again2(/already running/);
   good(`The game is up at ${url} (first start)`);
   browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   // This machine has no graphics card, so the browser paints with the processor and would leave nothing of it to anybody else. A player's does not.

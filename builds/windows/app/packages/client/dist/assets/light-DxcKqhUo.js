@@ -1,1 +1,0 @@
-import{Ai as e,v as t}from"./index-JIIBc68R.js";var n={uSunDir:{value:t.clone()},uSunCol:{value:new e(`#ffe7c4`)},uSkyLow:{value:new e(`#9fb0b8`)},uSkyHigh:{value:new e(`#5c7f9c`)},uNight:{value:0},uShimmer:{value:0}};export{n as t};

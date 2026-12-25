@@ -1,0 +1,51 @@
+import{fa as e,io as t}from"./icons-D8LwfnR1.js";import{$i as n,Ai as r,Fi as i,Gi as a,Ji as o,Ki as s,Li as c,Si as l,Ta as u,Wi as d,bn as f,cr as p,gn as m,sr as h,tr as g}from"./index-CHTI9Dfl.js";var _=7,v=18,y=34,b=460,x=260,S=720,C=12,w=`
+attribute vec4 aPuff;
+attribute vec4 aLook;
+attribute vec4 aTint;
+varying vec2 vP;
+varying float vDeep;
+flat varying vec4 vLook;
+`,T=`
+vP = position.xy * 1.08;
+vLook = aLook;
+vec3 puffRight = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ), puffUp = vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] );
+transformed = aPuff.xyz + ( puffRight * position.x + puffUp * position.y ) * aPuff.w * 1.08;
+#include <project_vertex>
+vDeep = -mvPosition.z;
+`,E=`
+varying vec2 vP;
+varying float vDeep;
+flat varying vec4 vLook;
+uniform vec4 uSeeThrough;
+`,D=`
+{
+  // Six lobes: one in the middle, five round it, melted together so that a column reads as one
+  // rolling mass and not as a string of beads.
+  float turn = vLook.y + vLook.w, sum = 0.0;
+  vec3 n = vec3( 0.0 );
+  for ( int i = 0; i < 6; i ++ ) {
+    float k = float( i ), h = fract( sin( vLook.y * 12.9898 + k * 78.233 ) * 43758.5453 ), a = turn + k * 1.2566 + h * 0.5;
+    vec2 c = i == 5 ? vec2( 0.0 ) : vec2( cos( a ), sin( a ) ) * ( 0.34 + 0.16 * h );
+    float r = i == 5 ? 0.66 : 0.34 + 0.16 * h;
+    vec2 q = ( vP - c ) / r;
+    float d = length( q ), w = exp( ( 1.0 - d ) * r * 13.0 );
+    sum += w; n += w * vec3( q, sqrt( max( 0.0, 1.0 - d * d ) ) );
+  }
+  float cover = smoothstep( 0.02, 0.34, log( sum ) / 13.0 );
+  n = normalize( n );
+  vec3 sun = normalize( ( viewMatrix * vec4( -0.62, 0.72, 0.5, 0.0 ) ).xyz );
+  float t = dot( n, sun ), tone3 = mix( mix( 0.84, 0.97, smoothstep( -0.30, -0.02, t ) ), 1.10, smoothstep( 0.42, 0.66, t ) );
+  vec3 paint = diffuseColor.rgb * tone3;
+  // Close to the fire the undersides glow.
+  paint = mix( paint, vec3( 0.86, 0.23, 0.05 ), vLook.z * smoothstep( 0.05, 0.75, -n.y ) );
+  outgoingLight = mix( outgoingLight * tone3, paint, 0.72 );
+  // Nothing hangs in front of the lens or between the player and the eye.
+  float near = smoothstep( 1.5, 8.0, vDeep );
+  if ( uSeeThrough.w > 0.0 ) near = min( near, mix( 0.12, 1.0, smoothstep( 0.7, 1.35, vDeep / max( -uSeeThrough.z, 0.1 ) ) ) );
+  diffuseColor.a = cover * vLook.x * near;
+  if ( diffuseColor.a < 0.004 ) discard;
+}
+#include <opaque_fragment>`,O=new u;function k(){let e=new d,t=(e,t)=>new c(e,t);e.setAttribute(`position`,t([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3)),e.setAttribute(`normal`,t([0,1,0,0,1,0,0,1,0,0,1,0],3)),e.setAttribute(`color`,t(Array(12).fill(1),3)),e.setAttribute(`aFx`,t(Array(12).fill(0),3)),e.setIndex([0,1,2,0,2,3]);let s=new Float32Array(S*C),u=new a(s,C,1);u.setUsage(i);for(let[t,n]of[`aPuff`,`aLook`,`aTint`].entries())e.setAttribute(n,new o(u,4,t*4));let k=g({key:`smoke`,fogBase:.3,patch:e=>{e.uniforms.uSeeThrough=p.uSeeThrough,e.vertexShader=e.vertexShader.replace(`void main() {`,`${w}
+void main() {`).replace(`#include <project_vertex>`,T).replace(`#include <color_vertex>`,`#include <color_vertex>
+vColor.rgb *= aTint.rgb;`),e.fragmentShader=e.fragmentShader.replace(`void main() {`,`${E}
+void main() {`).replace(`#include <opaque_fragment>`,D)}});k.transparent=!0,k.depthWrite=!1;let A=new n(e,k);A.name=`puffs`,A.frustumCulled=!1,A.receiveShadow=!1,e.instanceCount=0,A.onBeforeRender=(e,t,n)=>{O.setFromMatrixPosition(n.matrixWorld)};let j=new Float32Array(S*4),M=new Float32Array(S*4),N=new Float32Array(S*3),P=new Float32Array(S*7),F=new Float32Array(S),I=new Uint16Array(S),L=new Uint8Array(S),R=0,z=0,B=-1,V=0,H=l(`#efe6da`),U=l(`#55495a`),W=l(`#c7a67c`),G=l(`#6f5f60`),K=new r,q=Array(y).fill(null),J=new Float32Array(y),Y=(e,t,n,r,i,a,o,s,c)=>{j[e*4]=t,j[e*4+1]=n,j[e*4+2]=r,j[e*4+3]=i,M[e*4]=a,M[e*4+1]=o,M[e*4+2]=s,M[e*4+3]=c,N[e*3]=K.r,N[e*3+1]=K.g,N[e*3+2]=K.b},X=(e,t)=>{let n=e*4,r=M[n+3],i=M[n],a=M[n+1],o=M[n+2],s=r>0;if(r===0)return!1;let c=s?(t+j[n+3])%i:t-j[n+3];if(c<0||c>=i)return!1;let l=c/i,u=r>1.5,d=j[n]*.731+j[n+2]*.317+j[n+3]*1.7,p=(d-Math.floor(d))*6.283,m=e*7,h,g,_,v,y;if(s){let e=c*c*.045*o,t=.12*l*a;h=.55*e+Math.sin(p+c)*t,g=.22*e+Math.cos(p*1.7+c)*t,_=c*o,v=(.5+.5*f(0,.14,l))*(u?1.15+2.5*l:1+1.7*l),y=f(0,.06,l)*(1-f(u?.42:.25,1,l))*(u?.8:.5)}else{let e=a*2.1*(1-Math.exp(-c*3.2));h=Math.cos(p)*e,g=Math.sin(p)*e,_=o*(1-Math.exp(-c*2.4)),v=l**.35*1.35,y=(1-f(.35,1,l))*.9}return P[m]=j[n]+h,P[m+1]=j[n+1]+_,P[m+2]=j[n+2]+g,P[m+3]=a*v,P[m+4]=y,P[m+5]=p,P[m+6]=u?.75*(1-f(.02,.2,l)):0,y>.004};return{mesh:A,assign(e,t,n,r=[]){let i=0;for(let a of[r,e])for(let e of a){if(!e.plume||e.quiet)continue;let r=m(e.x-t,e.z-n)/Math.max(1,e.plume.size*1.6);if(r>150||i===y&&r>=J[i-1])continue;let a=Math.min(i,33);for(;a>0&&J[a-1]>r;)q[a]=q[a-1],J[a]=J[a-1],a--;q[a]=e,J[a]=r,i<y&&i++}R=0;for(let e=0;e<i;e++){let t=q[e],n=t.plume,r=(n.tall??1)>1.5,i=Math.min(b-R,r?v:_),a=Math.cos(t.yaw),o=Math.sin(t.yaw),s=n.at[0]*t.sx,c=n.at[2]*t.sz,l=t.x+s*a+c*o,u=t.y+n.at[1]*t.sy,d=t.z-s*o+c*a,f=n.tall??1,p=(4.6+n.size*2.4)*(.6+.4*f);K.copy(H).lerp(U,n.soot);let m=Math.abs(t.x*7.3+t.z*3.1)%p;for(let e=0;e<i;e++)Y(R+e,l,u,d,e/i*p+m,p,n.size,(.62+n.size*.5)*(.4+.6*f),r?2:1);R+=i}q.fill(null);for(let e=R;e<b;e++)M[e*4+3]=0},dust(e,t,n,r,i){let a=h.uTime.value;K.copy(W).lerp(G,i),Y(b+z,e,t,n,a,1.1+r*.35,r,r*.9,-1),z=(z+1)%x,B=a+4},update(){let t=h.uTime.value,n=t<B?S:R,r=0,{x:i,y:a,z:o}=O,c=e=>{let t=e*7;F[e]=(P[t]-i)**2+(P[t+1]-a)**2+(P[t+2]-o)**2};for(let e=0;e<V;e++){let i=I[e];i<n&&X(i,t)&&(c(i),I[r++]=i,L[i]=1)}for(let e=0;e<n;e++)L[e]?L[e]=0:X(e,t)&&(c(e),I[r++]=e);V=r;for(let e=1;e<r;e++){let t=I[e],n=F[t],r=e-1;for(;r>=0&&F[I[r]]<n;)I[r+1]=I[r],r--;I[r+1]=t}for(let e=0;e<r;e++){let n=I[e],r=n*7,i=e*C,a=n*3;s[i]=P[r],s[i+1]=P[r+1],s[i+2]=P[r+2],s[i+3]=P[r+3],s[i+4]=P[r+4],s[i+5]=P[r+5],s[i+6]=P[r+6],s[i+7]=t*.12,s[i+8]=N[a],s[i+9]=N[a+1],s[i+10]=N[a+2]}e.instanceCount=r,r&&(u.clearUpdateRanges(),u.addUpdateRange(0,r*C),u.needsUpdate=!0)},dispose(){e.dispose(),k.dispose()}}}var A=6,j=Array.from({length:A},(e,t)=>Math.sin(t/A*Math.PI*2)),M=Array.from({length:A},(e,t)=>Math.cos(t/A*Math.PI*2)),N=new Float64Array(A);function P(e,t,n,r,i=1.3){let a=e(t,n),o=0,s=0,c=0;for(let i=0;i<A;i++){let a=N[i]=e(t+j[i]*r,n+M[i]*r);o+=j[i]*a,s+=M[i]*a,c+=a}o/=A/2*r,s/=A/2*r,c/=A;let l=Math.hypot(o,s),u=l>i?i/l:1,d=Math.min(a+.06,(a+c)/2)-(l-l*u)*r*.6,f=0;for(let e=0;e<A;e++){let t=d+(j[e]*o+M[e]*s)*u*r-N[e];t>f&&(f=t)}return{y:d-Math.min(.32*r,Math.max(0,f-.05*r)*.8),gx:o*u,gz:s*u}}var F=(e,n)=>Math.min(3.4,Math.max(.6,t(e).r*n*(t(e).h>5?2.3:1)));function I(e,t){let n=Math.hypot(e.gx,e.gz);if(!t||n<.62)return[0,0];let r=Math.min(.1,(n-.62)*.22)/n;return[e.gx*r,e.gz*r]}var L=new Set([`well`,`market`,`statue`,`fountain`,`banner`,`war_banner`,`lamp_post`,`signpost`,`notice_board`,`angel_statue`,`gibbet`,`scarecrow`,`dock`,`jetty`,`boardwalk`,`bridge`,`stone_bridge`,`plank_bridge`,`throne_ruin`]);function R(t,n,r,i,a){let o=e[n];if(L.has(n)||!o)return null;let s=o.k===`none`?.7:o.k===`circle`?o.r:o.k===`box`?Math.max(o.hx,o.hz):9,c=o.k===`none`?1:o.k===`gate`?9:o.h;return s*a>2.7||c*a>2.6?null:P(t,r,i,Math.max(.5,s*a),.36)}var z=5,B=13,V=2.4,H=.08,U=.24,W=e=>Math.min(B,Math.max(1,Math.round(e/z))),G=class{x=0;z=0;frame=0;planes=new Float64Array(24);right=new u;up=new u;ahead=new u;ex=0;ey=0;ez=0;open=!0;sights=new Map;look(e,t,n){this.x=e,this.z=t,this.frame++;let r=n;if(!(this.open=!r?.isPerspectiveCamera)){let{right:e,up:t,ahead:n,planes:i}=this,a=Math.tan(r.fov*Math.PI/360)/r.zoom,o=Math.atan(a*r.aspect),s=Math.atan(a);e.set(1,0,0).applyQuaternion(r.quaternion),t.set(0,1,0).applyQuaternion(r.quaternion),n.set(0,0,-1).applyQuaternion(r.quaternion),this.ex=r.position.x,this.ey=r.position.y,this.ez=r.position.z;let c=(e,t,r,a)=>{let o=r*Math.cos(a),s=Math.sin(a);i[e]=t.x*o+n.x*s,i[e+1]=t.y*o+n.y*s,i[e+2]=t.z*o+n.z*s,i[e+3]=Math.hypot(i[e],i[e+2])};for(let n=0;n<2;n++){let r=n?U:H,i=Math.min(o+r,1.5);c(n*12,e,1,i),c(n*12+4,e,-1,i),c(n*12+8,t,1,Math.min(s+r,1.5))}}return this}sees(e,t,n,r){if(this.open)return!0;let i=e-this.ex,a=t-this.ez,o=5+Math.hypot(i,a)*.5,s=this.planes;for(let e=r?12:0,t=e+12;e<t;e+=4)if(s[e]*i+s[e+2]*a-s[e+1]*2+s[e+3]*n+Math.abs(s[e+1])*o<0)return!1;return!0}squares(e,t,n){let r=e*1e3+t+Math.min(n,900)/1e3,i=W(e),a=this.sights.get(r);if(a||this.sights.set(r,a={seen:new Uint8Array(i*i),count:0,frame:-1}),a.frame===this.frame)return a;a.frame=this.frame,a.count=0;let o=e/i,s=o*.7072+V;for(let r=0;r<a.seen.length;r++){let c=(Math.floor(r/i)/i-.5)*e,l=(r%i/i-.5)*e,u=Math.floor((this.x-c)/e+.5),d=Math.floor((this.x-c-o)/e+.5),f=Math.floor((this.z-l)/e+.5),p=Math.floor((this.z-l-o)/e+.5),m=0;for(let r=d;r<=u&&m<2;r++)for(let i=p;i<=f&&m<2;i++){let a=c+o/2+r*e,u=l+o/2+i*e,d=Math.hypot(a-this.x,u-this.z);d-s-1>=n||d+s+1<=t||!this.sees(a,u,s,!0)||(m=d-s<n&&d+s>t&&this.sees(a,u,s,!1)?2:Math.max(m,1))}a.seen[r]=m,m===2&&a.count++}return a}};function K(e,t,n,r,a=0,o=1/0){let c=n.length/16,l=W(r),u=l*l,d=e=>Math.min(l-1,Math.max(0,Math.floor((e/r+.5)*l))),f=new Uint32Array(u+1),p=new Uint32Array(c),m=new Float32Array(n.length),h=new Uint32Array(c);for(let e=0;e<c;e++)p[e]=d(n[e*16+12])*l+d(n[e*16+14]),f[p[e]+1]++;for(let e=0;e<u;e++)f[e+1]+=f[e];let g=f.slice();for(let e=0;e<c;e++){let t=g[p[e]]++;h[t]=e,m.set(n.subarray(e*16,e*16+16),t*16),m[t*16+13]=(e+.5)/c}let _=new s(e,t,c),v=_.instanceMatrix.array;_.instanceMatrix.setUsage(i),_.frustumCulled=!1,_.receiveShadow=!0,_.matrixAutoUpdate=!1;let y=new Uint8Array(u),b=-1,x=0,S=(e,t)=>{let n=f[e],r=f[e+1];for(;n<r;){let e=n+r>>1;h[e]<t?n=e+1:r=e}return n-f[e]};return{mesh:_,show(e,t){if(_.visible=e>0,!e)return;let n=Math.max(1,c>>6),i=Math.min(c,Math.ceil(e/n)*n),s=t.squares(r,a,o),l=i===b&&s.count>x*.6;for(let e=0;e<u&&l;e++)l=s.seen[e]<2||y[e]===1;if(l)return;b=i,x=s.count;let d=0;for(let e=0;e<u;e++){if(y[e]=+!!s.seen[e],!y[e])continue;let t=S(e,i),n=f[e]*16;v.set(m.subarray(n,n+t*16),d*16),d+=t}d||=(v.set(m.subarray(0,16),0),1),_.count=d,_.instanceMatrix.clearUpdateRanges(),_.instanceMatrix.addUpdateRange(0,d*16),_.instanceMatrix.needsUpdate=!0}}}export{P as a,I as i,K as n,R as o,F as r,k as s,G as t};

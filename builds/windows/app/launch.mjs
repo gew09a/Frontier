@@ -3105,7 +3105,7 @@ var require_dist = __commonJS({
     function parse(stream, callback) {
       const parser = new parser_1.Parser();
       stream.on("data", (buffer) => parser.parse(buffer, callback));
-      return new Promise((resolve2) => stream.on("end", () => resolve2()));
+      return new Promise((resolve3) => stream.on("end", () => resolve3()));
     }
   }
 });
@@ -3874,12 +3874,12 @@ var require_client = __commonJS({
           this._connect(callback);
           return;
         }
-        return new this._Promise((resolve2, reject) => {
+        return new this._Promise((resolve3, reject) => {
           this._connect((error) => {
             if (error) {
               reject(error);
             } else {
-              resolve2(this);
+              resolve3(this);
             }
           });
         });
@@ -4261,8 +4261,8 @@ var require_client = __commonJS({
         } else {
           query = new Query2(config, values, callback);
           if (!query.callback) {
-            result = new this._Promise((resolve2, reject) => {
-              query.callback = (err, res) => err ? reject(err) : resolve2(res);
+            result = new this._Promise((resolve3, reject) => {
+              query.callback = (err, res) => err ? reject(err) : resolve3(res);
             }).catch((err) => {
               Error.captureStackTrace(err);
               throw err;
@@ -4362,8 +4362,8 @@ var require_client = __commonJS({
         if (cb) {
           this.connection.once("end", cb);
         } else {
-          return new this._Promise((resolve2) => {
-            this.connection.once("end", resolve2);
+          return new this._Promise((resolve3) => {
+            this.connection.once("end", resolve3);
           });
         }
       }
@@ -4412,8 +4412,8 @@ var require_pg_pool = __commonJS({
       const cb = function(err, client) {
         err ? rej(err) : res(client);
       };
-      const result = new Promise2(function(resolve2, reject) {
-        res = resolve2;
+      const result = new Promise2(function(resolve3, reject) {
+        res = resolve3;
         rej = reject;
       }).catch((err) => {
         Error.captureStackTrace(err);
@@ -4474,7 +4474,7 @@ var require_pg_pool = __commonJS({
         if (typeof Promise2.try === "function") {
           return Promise2.try(f);
         }
-        return new Promise2((resolve2) => resolve2(f()));
+        return new Promise2((resolve3) => resolve3(f()));
       }
       _isFull() {
         return this._clients.length >= this.options.max;
@@ -4869,8 +4869,8 @@ var require_query2 = __commonJS({
     NativeQuery.prototype._getPromise = function() {
       if (this._promise) return this._promise;
       this._promise = new Promise(
-        function(resolve2, reject) {
-          this._once("end", resolve2);
+        function(resolve3, reject) {
+          this._once("end", resolve3);
           this._once("error", reject);
         }.bind(this)
       );
@@ -5049,12 +5049,12 @@ var require_client2 = __commonJS({
         this._connect(callback);
         return;
       }
-      return new this._Promise((resolve2, reject) => {
+      return new this._Promise((resolve3, reject) => {
         this._connect((error) => {
           if (error) {
             reject(error);
           } else {
-            resolve2(this);
+            resolve3(this);
           }
         });
       });
@@ -5078,8 +5078,8 @@ var require_client2 = __commonJS({
         query = new NativeQuery(config, values, callback);
         if (!query.callback) {
           let resolveOut, rejectOut;
-          result = new this._Promise((resolve2, reject) => {
-            resolveOut = resolve2;
+          result = new this._Promise((resolve3, reject) => {
+            resolveOut = resolve3;
             rejectOut = reject;
           }).catch((err) => {
             Error.captureStackTrace(err);
@@ -5142,8 +5142,8 @@ var require_client2 = __commonJS({
       }
       let result;
       if (!cb) {
-        result = new this._Promise(function(resolve2, reject) {
-          cb = (err) => err ? reject(err) : resolve2();
+        result = new this._Promise(function(resolve3, reject) {
+          cb = (err) => err ? reject(err) : resolve3();
         });
       }
       const doEnd = function() {
@@ -5398,7 +5398,7 @@ import { spawn as spawn2 } from "node:child_process";
 import { closeSync, openSync } from "node:fs";
 import { mkdir as mkdir2, readFile as readFile2, writeFile as writeFile2 } from "node:fs/promises";
 import { arch, constants, cpus, homedir, release, setPriority, totalmem, version } from "node:os";
-import { dirname as dirname3, join as join3 } from "node:path";
+import { dirname as dirname3, join as join4 } from "node:path";
 
 // scripts/embedded-postgres.mjs
 import { spawn } from "node:child_process";
@@ -5412,14 +5412,14 @@ import { connect, createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 var root = fileURLToPath(new URL("..", new URL("scripts/run-lib.mjs", __APP__).href));
-var sleep = (ms) => new Promise((resolve2) => {
-  setTimeout(resolve2, ms);
+var sleep = (ms) => new Promise((resolve3) => {
+  setTimeout(resolve3, ms);
 });
-var answers = (port) => new Promise((resolve2) => {
+var answers = (port) => new Promise((resolve3) => {
   const socket = connect({ port, host: "127.0.0.1" });
   const done = (yes) => {
     socket.destroy();
-    resolve2(yes);
+    resolve3(yes);
   };
   socket.once("connect", () => done(true));
   socket.once("error", () => done(false));
@@ -5427,10 +5427,10 @@ var answers = (port) => new Promise((resolve2) => {
 });
 async function portState(port) {
   if (await answers(port)) return "busy";
-  return new Promise((resolve2) => {
+  return new Promise((resolve3) => {
     const probe = createServer();
-    probe.once("error", (err) => resolve2(err.code === "EACCES" ? "reserved" : "busy"));
-    probe.listen(port, "127.0.0.1", () => probe.close(() => resolve2("free")));
+    probe.once("error", (err) => resolve3(err.code === "EACCES" ? "reserved" : "busy"));
+    probe.listen(port, "127.0.0.1", () => probe.close(() => resolve3("free")));
   });
 }
 var isFree = async (port) => await portState(port) === "free";
@@ -5594,14 +5594,66 @@ async function stopEmbedded() {
   return true;
 }
 
-// scripts/pack/launch.mjs
+// scripts/pack/door.mjs
+import { createHash } from "node:crypto";
+import { rmSync } from "node:fs";
+import { connect as connect2, createServer as createServer2 } from "node:net";
+import { tmpdir } from "node:os";
+import { join as join3, resolve as resolve2 } from "node:path";
 var WINDOWS2 = process.platform === "win32";
+function doorOf(home3) {
+  const name = `frontier-${createHash("sha256").update(WINDOWS2 ? resolve2(home3).toLowerCase() : resolve2(home3)).digest("hex").slice(0, 16)}`;
+  return WINDOWS2 ? `\\\\.\\pipe\\${name}` : join3(tmpdir(), `${name}.sock`);
+}
+var take = (door, state) => new Promise((done) => {
+  const server2 = createServer2((c) => {
+    c.on("error", () => {
+    });
+    c.end(JSON.stringify(state()));
+  });
+  server2.on("error", (err) => done(err.code !== "EADDRINUSE"));
+  server2.listen(door, () => {
+    server2.unref();
+    done(true);
+  });
+});
+var knock = (door) => new Promise((done) => {
+  const c = connect2(door);
+  let text = "";
+  c.setEncoding("utf8").setTimeout(3e3, () => c.destroy());
+  c.on("data", (d) => {
+    text += d;
+  }).on("error", () => {
+  }).on("close", () => {
+    try {
+      done(JSON.parse(text));
+    } catch {
+      done(null);
+    }
+  });
+});
+async function otherWindow(home3, state, { patienceMs = 6e4, onWait = () => {
+} } = {}) {
+  const door = doorOf(home3);
+  for (let waited = 0, silent = 0; ; waited += 250) {
+    if (await take(door, state)) return null;
+    const other = await knock(door);
+    if (other && !other.stopping) return other;
+    if (!other && ++silent > 1 && !WINDOWS2) rmSync(door, { force: true });
+    if (waited >= patienceMs) return null;
+    if (waited === 0 && other) onWait();
+    await sleep(250);
+  }
+}
+
+// scripts/pack/launch.mjs
+var WINDOWS3 = process.platform === "win32";
 var GAME_PORT = 8790;
 var DATABASE_PORT = 54340;
 var PATIENCE_S = 180;
-var home2 = process.env.FRONTIER_DATA || (WINDOWS2 ? join3(process.env.LOCALAPPDATA || join3(homedir(), "AppData", "Local"), "Frontier") : join3(homedir(), ".frontier"));
-var running = join3(home2, "running.json");
-var log2 = join3(home2, "game.log");
+var home2 = process.env.FRONTIER_DATA || (WINDOWS3 ? join4(process.env.LOCALAPPDATA || join4(homedir(), "AppData", "Local"), "Frontier") : join4(homedir(), ".frontier"));
+var running = join4(home2, "running.json");
+var log2 = join4(home2, "game.log");
 var say = (line) => console.log(`  ${line}`);
 var address = (port) => `http://127.0.0.1:${port}/`;
 var alive = async (port) => {
@@ -5613,12 +5665,13 @@ var alive = async (port) => {
 };
 function openBrowser(url) {
   if (process.env.FRONTIER_NO_BROWSER) return;
-  const [file, args] = WINDOWS2 ? ["rundll32.exe", ["url.dll,FileProtocolHandler", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
+  const [file, args] = WINDOWS3 ? ["rundll32.exe", ["url.dll,FileProtocolHandler", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
   spawn2(file, args, { stdio: "ignore", detached: true }).on("error", () => {
   }).unref();
 }
 var server = null;
 var stopping = false;
+var open = null;
 async function stop(code) {
   if (stopping) return;
   stopping = true;
@@ -5650,7 +5703,7 @@ async function report(what) {
 
 ${what}
 
-Game: ${(await readFile2(join3(root, "version.txt"), "utf8").catch(() => "unknown")).trim()}
+Game: ${(await readFile2(join4(root, "version.txt"), "utf8").catch(() => "unknown")).trim()}
 System: ${version()} ${release()} ${arch()} (${process.env.PROCESSOR_ARCHITEW6432 || process.env.PROCESSOR_ARCHITECTURE || ""}), Node ${process.version}, ${Math.round(totalmem() / 2 ** 30)} GB, ${cpus()[0]?.model ?? ""}
 Folder: ${root}
 World: ${home2}
@@ -5659,11 +5712,11 @@ World: ${home2}
 ${await tail(log2)}
 
 --- postgres.log
-${await tail(join3(home2, "postgres.log"))}
+${await tail(join4(home2, "postgres.log"))}
 `;
   for (const dir of [dirname3(root.replace(/[\\/]$/, "")), home2]) {
-    const file = join3(dir, "problem.txt");
-    if (await writeFile2(file, text.replace(/\r?\n/g, WINDOWS2 ? "\r\n" : "\n")).then(() => true, () => false)) return file;
+    const file = join4(dir, "problem.txt");
+    if (await writeFile2(file, text.replace(/\r?\n/g, WINDOWS3 ? "\r\n" : "\n")).then(() => true, () => false)) return file;
   }
   return log2;
 }
@@ -5686,6 +5739,13 @@ async function trouble(what) {
 async function main() {
   console.log("\n  FRONTIER\n");
   await mkdir2(home2, { recursive: true });
+  const other = await otherWindow(home2, () => ({ port: open, stopping }), { onWait: () => say("The other window is still saving. One moment...") });
+  if (other) {
+    say(other.port ? "The game is already running in another window. Opening it in the browser." : "The game is already starting in another window. That one opens the browser as soon as it is ready.");
+    if (other.port) openBrowser(address(other.port));
+    await sleep(other.port ? 4e3 : 8e3);
+    return process.exit(0);
+  }
   const last = await readFile2(running, "utf8").then(JSON.parse).catch(() => ({}));
   if (last.port && await alive(last.port)) {
     say("The game is already running in another window. Opening it in the browser.");
@@ -5698,7 +5758,7 @@ async function main() {
   const dbPort = await isFree(DATABASE_PORT) ? DATABASE_PORT : await freePortAfter(DATABASE_PORT);
   if (!port || !dbPort) return trouble("no free port was found on this computer.");
   process.env.EMBEDDED_PG_DIR = home2;
-  process.env.EMBEDDED_PG_TOOL = join3(root, "postgres");
+  process.env.EMBEDDED_PG_TOOL = join4(root, "postgres");
   process.env.EMBEDDED_PG_PORT = String(dbPort);
   const db = await startEmbedded(say);
   const out = openSync(log2, "w");
@@ -5730,7 +5790,7 @@ async function main() {
     }
   });
   closeSync(out);
-  if (WINDOWS2) try {
+  if (WINDOWS3) try {
     setPriority(server.pid, constants.priority.PRIORITY_HIGH);
   } catch {
   }
@@ -5747,6 +5807,7 @@ async function main() {
     await sleep(300);
   }
   if (stopping) return;
+  open = port;
   await writeFile2(running, JSON.stringify({ port }));
   openBrowser(address(port));
   console.log(`
