@@ -1,3 +1,17 @@
-mage: level 30 after 30 min, 0 deaths, 48 kills, 5 quests, 45517 coins; xp discovery 6495, quest 36200, kill 14988
-mage: level 30 after 30 min, 1 deaths, 51 kills, 5 quests, 44526 coins; xp discovery 6495, quest 31935, kill 17019
-mage: level 30 after 30 min, 2 deaths, 50 kills, 5 quests, 44672 coins; xp discovery 6495, quest 31935, kill 16620
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/edges.test.ts (6 tests) 39057ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17931ms
+     ✓ ranger at 0 ms round trip 14373ms
+     ✓ mage at 120 ms round trip 19534ms
+     ✓ ranger at 120 ms round trip 15258ms
+     ✓ mage at 200 ms round trip 20638ms
+     ✓ ranger at 200 ms round trip 15472ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  19:14:32
+   Duration  43.35s (tests 90%, transform 8%, import 2%)
+
