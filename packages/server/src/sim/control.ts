@@ -1,3 +1,4 @@
+import { appendFileSync } from 'node:fs';
 import { MAX_BANKED_COMMANDS, COMMANDS_PER_TICK, INPUT_RATE, PLAYER_SPEED, createPace, type ClientMsg, type MoveCommand, type Pace, type WireCommand } from '@frontier/shared';
 
 /**
@@ -118,6 +119,9 @@ export function planCommands(c: PlayerControl, now: number, lateMs = 0): number 
   // Anything beyond the budget would sit in the queue as permanent input lag. Except in a tick that
   // runs late: these commands were sent in time that the next ticks are about to pay out.
   const coming = Math.floor(Math.min(MAX_GRACE, (lateMs * INPUT_RATE) / 1000));
+  (c as any).log ??= [];
+  (c as any).log.push(`${now.toFixed(0)} q${c.queue.length} bank${c.bank.toFixed(1)} grace${c.grace.toFixed(0)} late${lateMs.toFixed(0)} el${elapsed.toFixed(1)} lastcmd${(now - c.lastCommandAt).toFixed(0)}`); if ((c as any).log.length > 14) (c as any).log.shift();
+  if (c.queue.length - affordable - coming - CUSHION > 0) appendFileSync('/tmp/drops.txt', `DROP ${c.queue.length - affordable - coming - CUSHION}\n  ${(c as any).log.join('\n  ')}\n`);
   dropOldest(c, c.queue.length - affordable - coming - CUSHION);
 
   const backlog = c.queue.length - COMMANDS_PER_TICK - CUSHION;
