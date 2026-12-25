@@ -1,3 +1,4 @@
+import { structureFeed } from '../src/render/env/continent/feed.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { landUniforms } from '../src/render/env/continent/ground.ts';
 import { createWays, type Yard } from '../src/render/env/continent/ways.ts';
@@ -32,3 +33,11 @@ describe('the ground people have beaten', () => {
     ways.setYards([{ x: 0, z: 0, r: 10, grade: 1 }, { x: 50, z: 0, r: 10, grade: 1 }]); while (ways.work(0, true)); expect(beaten(50, 0)).toBe(255); ways.dispose();
   });
 });
+
+describe('what is trodden all over the land', () => {
+  it('is handed over however much of it there is', () => {
+    const one = { x: 0, z: 0, r: 1, grade: 0.3 }, many = Array.from({ length: 400_000 }, () => one), before = structureFeed.yards().length;
+    structureFeed.add({ id: 'test-many', structures: () => [], yards: () => many }); expect(structureFeed.yards()).toHaveLength(before + many.length); structureFeed.remove('test-many');
+  });
+});
+
