@@ -1,15 +1,52 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 26102ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 22341ms
-     ✓ remembers who was killed, also while nobody is there 324ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 2911ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 1911ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 584ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 333ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 19ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 4865ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 764ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 350ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 446ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 248ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 72ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 34ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 4167ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 4096ms
+ ✓ packages/server/test/control.test.ts (9 tests) 13ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1778ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 468ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1260ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 52ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 9361ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 4960ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1094ms
+     ✓ one gets through on the road 2346ms
+     ✓ a browser, which knows less, lays out the same 375ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 5886ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 3902ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1386ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1689ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1660ms
+ ✓ packages/client/test/stall.test.ts (1 test) 405ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 7ms
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  13:51:56
-   Duration  29.23s (tests 90%, transform 9%, import 2%)
+ Test Files  16 passed (16)
+      Tests  372 passed (372)
+   Start at  13:52:38
+   Duration  46.57s (tests 67%, import 21%, transform 12%)
 
