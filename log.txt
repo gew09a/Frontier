@@ -1,81 +1,75 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 127006ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 472ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1527ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1225ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 358ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 538ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 758ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 944ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 558ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 455ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1542ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1067ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1484ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1198ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1723ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 658ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1333ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3217ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1026ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 586ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1430ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 534ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 584ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 468ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 432ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 307ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1120ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 496ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1040ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 313ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 415ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 848ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 388ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 736ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2800ms
-     ✓ finds and settles everything there is in hollowdown 8375ms
-     ✓ finds and settles everything there is in sallowfen 3415ms
-     ✓ finds and settles everything there is in elderwood 5444ms
-     ✓ finds and settles everything there is in skerrow 3885ms
-     ✓ finds and settles everything there is in dawnreach 7480ms
-     ✓ finds and settles everything there is in highmarch 6728ms
-     ✓ finds and settles everything there is in amberveldt 7810ms
-     ✓ finds and settles everything there is in jadewater 11657ms
-     ✓ finds and settles everything there is in sunscar 5718ms
-     ✓ finds and settles everything there is in frostmere 6047ms
-     ✓ finds and settles everything there is in gloamwood 4594ms
-     ✓ finds and settles everything there is in palewaste 3705ms
-     ✓ finds and settles everything there is in cinderlands 5849ms
-     ✓ finds and settles everything there is in stormcrown 3564ms
-     ✓ finds and settles everything there is in wyrmspine 2345ms
-     ✓ finds and settles everything there is in riven 3738ms
-     ✓ is told by whoever knew the name on a stone, once 842ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1376ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 21ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  20:38:34
-   Duration  130.70s (tests 97%, transform 2%)
+ ✓ packages/server/test/sieges.test.ts (14 tests) 741ms
+   ✓ a week of siege (3)
+     ✓ an empty server loses nothing asleep, an idle crowd does, and effort turns it 301ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 27ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1821ms
+   ✓ private copies (10)
+     ✓ show whoever has left the party the door 301ms
+     ✓ leave nothing behind 974ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 279ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 3043ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2210ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 773ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 51ms
+ ✓ packages/server/test/control.test.ts (10 tests) 17ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 11ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 10ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2559ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1270ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1066ms
+ ✓ packages/server/test/login.test.ts (6 tests) 14ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1214ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 654ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 14ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 483ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1287ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1281ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 1122ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 5ms
+
+ Test Files  18 passed (18)
+      Tests  324 passed (324)
+   Start at  20:40:25
+   Duration  29.84s (tests 45%, import 32%, transform 22%)
+
+     Import  966 modules were evaluated 2781 times · 8.95s total, 32% of tracked time
+             ~5.84s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
