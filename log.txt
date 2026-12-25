@@ -16,17 +16,53 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 7 tests using 1 worker
+Running 6 tests using 1 worker
 
-(node:3140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (36.4s)
-gate run: slowest half seconds 6.4, 6.4, 6.2, 6.4, 6.4, 6.2 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (25.4s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (43.4s)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (20.7s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (9.2s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (18.2s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (11.6s)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (47.9s)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (21.6s)
+  ✘  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (52.6s)
+  -  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do
+  -  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted
+  -  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture
 
-  7 passed (3.4m)
+
+  1) tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('.win--talk')
+    Expected: visible
+    Received: hidden
+    Timeout:  30000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('.win--talk') with timeout 30000ms
+      - waiting for locator('.win--talk')
+        62 × locator resolved to <section hidden="" aria-label="Somebody" class="win win--talk is-waiting">…</section>
+           - unexpected value "hidden"
+
+
+      29 |     await expect(page.locator('.prompt')).toContainText(p.name);
+      30 |     await page.keyboard.press('KeyF');
+    > 31 |     await expect(page.locator('.win--talk')).toBeVisible();
+         |                                              ^
+      32 |     await expect(page.locator('.win--talk')).toContainText(p.name);
+      33 |   };
+      34 |
+        at speak (/home/runner/work/Frontier/Frontier/tests/e2e/m8-briarvale.spec.ts:31:46)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m8-briarvale.spec.ts:108:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/error-context.md
+
+    Error Context: test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/error-context.md
+
+  1 failed
+    tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar 
+  3 did not run
+  2 passed (2.8m)
