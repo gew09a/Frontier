@@ -1,74 +1,32 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 8 tests using 1 worker
 
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 304ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 10 begun, 6 caught, 4 got away
+(node:2995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m5-siege.spec.ts:59:3 › M5 a siege › breaks over a town that shows its wounds (1.2m)
+  ✓  2 tests/e2e/m5-siege.spec.ts:110:3 › M5 a siege › is pushed back by a kill (1.8s)
+  ✓  3 tests/e2e/m5-siege.spec.ts:117:3 › M5 a siege › is pushed back by burning engines and by a supply run (28.6s)
+  ✓  4 tests/e2e/m5-siege.spec.ts:159:3 › M5 a siege › cannot be won on day two: the meter stops at the ceiling of its stage (4.8s)
+  ✓  5 tests/e2e/m5-siege.spec.ts:174:3 › M5 a siege › moves on with the clock, and at the climax the boss comes (28.0s)
+  ✓  6 tests/e2e/m5-siege.spec.ts:201:3 › M5 a siege › survives a server that crashes in the middle of it (16.4s)
+  ✓  7 tests/e2e/m5-siege.spec.ts:218:3 › M5 a siege › won in the final push, by my own hands: a counter-offensive, and the stronghold behind it loses a level (26.1s)
+  ✓  8 tests/e2e/m5-siege.spec.ts:235:3 › M5 a siege › lost: the town drops a tier and I keep everything I own (17.8s)
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 15904ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 5931ms
-     ✓ wolves hunt, and now and then they really catch something 857ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 617ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2713ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 495ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 906ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 2046ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 111ms
- ✓ packages/server/test/casting.test.ts (20 tests) 135ms
- ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 5477ms
-   ✓ the bestiary (97)
-     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 341ms
- ✓ packages/client/test/vale-bodies.test.ts (230 tests) 5055ms
-   ✓ everybody in Briarvale has a body of their own (225)
-     ✓ stays inside the triangle budget 1441ms
- ✓ packages/client/test/account.test.ts (15 tests) 33ms
- ✓ packages/client/test/sense.test.ts (9 tests) 19949ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 19929ms
- ✓ packages/shared/test/hills.test.ts (12 tests) 2282ms
-   ✓ hills (7)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2246ms
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
-Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
-
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
-Bulwark lasts +37%
-
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
-a healer mends 18% of a warrior a second at 5, 36% at 50
-
-stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
-4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
-
- ✓ packages/server/test/talentPower.test.ts (5 tests) 4160ms
-   ✓ the power of a finished tree (4)
-     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 1648ms
-     ✓ grows with the points: little at 10, a good part at 30, never backwards 1435ms
-     ✓ makes a guard last a third to a half longer, and hit no softer 487ms
-   ✓ enemies answer above level 10 (1)
-     ✓ an everyday fight takes about five seconds at 8 and six from the teens on, at every level 426ms
- ✓ packages/server/test/login.test.ts (6 tests) 15ms
-stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
-way round: 1.20 ms at worst
-
- ✓ packages/server/test/wayRound.test.ts (5 tests) 6038ms
-   ✓ getting round what stands in the way (5)
-     ✓ the wolves Greymaw calls come round his log 5564ms
-     ✓ nobody in the Barrowfield is a prisoner in his own crypt 420ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 374ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 8ms
- ✓ packages/client/test/turns.test.ts (2 tests) 45ms
- ✓ packages/client/test/flash.test.ts (4 tests) 5ms
-
- Test Files  17 passed (17)
-      Tests  478 passed (478)
-   Start at  12:48:18
-   Duration  84.78s (tests 72%, import 19%, transform 9%)
-
+  8 passed (3.9m)
