@@ -1,27 +1,81 @@
-  36.0 in
-  59.5 picture tombs1 -37,-7.0,-7 people 0 foes 18
-  64.3 picture tombs2 -37,-7.0,-7 people 0 foes 18
-  69.2 picture tombs3 -37,-7.0,-7 people 0 foes 18
-  84.1 picture nave1 0,0.0,9 people 0 foes 27
-  91.8 picture nave2 9,0.0,12 people 0 foes 23
- 106.5 picture scri1 43,5.0,-1 people 0 foes 19
- 120.7 picture parl1 9,0.0,62 people 0 foes 13
- 120.8 | [server] Una left
 
-total 3240
-drwxr-xr-x 2 runner runner   4096 Dec 25 13:54 .
-drwxr-xr-x 3 runner runner   4096 Dec 25 13:52 ..
--rw-r--r-- 1 runner runner  77675 Dec 25 13:54 nave1.jpg
--rw-r--r-- 1 runner runner 405247 Dec 25 13:53 nave1.png
--rw-r--r-- 1 runner runner  75789 Dec 25 13:54 nave2.jpg
--rw-r--r-- 1 runner runner 410337 Dec 25 13:53 nave2.png
--rw-r--r-- 1 runner runner  89783 Dec 25 13:54 parl1.jpg
--rw-r--r-- 1 runner runner 479793 Dec 25 13:54 parl1.png
--rw-r--r-- 1 runner runner  75154 Dec 25 13:54 scri1.jpg
--rw-r--r-- 1 runner runner 319513 Dec 25 13:53 scri1.png
--rw-r--r-- 1 runner runner  81624 Dec 25 13:54 tombs1.jpg
--rw-r--r-- 1 runner runner 399088 Dec 25 13:53 tombs1.png
--rw-r--r-- 1 runner runner  68631 Dec 25 13:54 tombs2.jpg
--rw-r--r-- 1 runner runner 371415 Dec 25 13:53 tombs2.png
--rw-r--r-- 1 runner runner  68666 Dec 25 13:54 tombs3.jpg
--rw-r--r-- 1 runner runner 362109 Dec 25 13:53 tombs3.png
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realm.test.ts (47 tests) 164573ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5721ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1822ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1630ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11617ms
+     ✓ has something for the other two classes as well 1154ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7816ms
+     ✓ has something for the other two classes as well 1293ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7879ms
+     ✓ has something for the other two classes as well 986ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6978ms
+     ✓ has something for the other two classes as well 1023ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9057ms
+     ✓ has something for the other two classes as well 1970ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7504ms
+     ✓ has something for the other two classes as well 1486ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9147ms
+     ✓ has something for the other two classes as well 1974ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12792ms
+     ✓ has something for the other two classes as well 1328ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6108ms
+     ✓ has something for the other two classes as well 1105ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8364ms
+     ✓ has something for the other two classes as well 1271ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6656ms
+     ✓ has something for the other two classes as well 1080ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5206ms
+     ✓ has something for the other two classes as well 1298ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8341ms
+     ✓ has something for the other two classes as well 987ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6435ms
+     ✓ has something for the other two classes as well 983ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5230ms
+     ✓ has something for the other two classes as well 879ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7372ms
+     ✓ has something for the other two classes as well 1263ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2488ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 627ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 573ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 586ms
+   ✓ a place to hold and somebody to walk with (2)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 839ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 743ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 552ms
+     ✓ gives nobody the quest of another class 542ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 488ms
+     ✓ a stable takes one to every stone one has touched, its own included 660ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 542ms
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  13:51:36
+   Duration  168.49s (tests 98%, transform 2%)
+
