@@ -1,12 +1,20 @@
-holdA-0 {"calls":72,"triangles":1560788,"programs":44,"geometries":48,"createMs":4708,"updateMs":0.183}
-holdA-s {"calls":57,"triangles":1238206,"createMs":4708,"updateMs":0.172}
-holdA-g {"calls":57,"triangles":1238526,"createMs":4708,"updateMs":0.133}
-holdA-p {"calls":57,"triangles":1238134,"createMs":4708,"updateMs":0.132}
-campA-0 {"calls":59,"triangles":1217019,"createMs":4708,"updateMs":0.203}
-campA-s {"calls":59,"triangles":1216995,"createMs":4708,"updateMs":0.128}
-campA-g {"calls":59,"triangles":1217053,"createMs":4708,"updateMs":0.137}
-campA-p {"calls":59,"triangles":1217067,"createMs":4708,"updateMs":0.137}
-holdB-0 {"calls":50,"triangles":897968,"createMs":4708,"updateMs":0.122}
-holdB-s {"calls":50,"triangles":898684,"createMs":4708,"updateMs":0.162}
-holdB-g {"calls":50,"triangles":896892,"createMs":4708,"updateMs":0.108}
-holdB-p {"calls":50,"triangles":898322,"createMs":4708,"updateMs":0.103}
+[13s] ready
+(4096, 512, 4)
+A_warrior triangles 70184 corners 51497 pieces 75 16.8s
+[53s] baked
+A_warrior-9m {"calls":78,"triangles":1857351,"programs":37,"geometries":63,"createMs":7092,"updateMs":0.4}
+A_warrior-9mrun {"calls":64,"triangles":1355975,"createMs":7092,"updateMs":0.337}
+A_warrior-poses {"calls":64,"triangles":70184,"programs":9,"geometries":3}
+A_warrior-face {"calls":63,"triangles":1265149,"programs":37,"geometries":48,"createMs":6731,"updateMs":0.477}
+A_warrior-front {"calls":63,"triangles":1255430,"programs":37,"geometries":48,"createMs":6767,"updateMs":0.41}
+A_warrior-back {"calls":49,"triangles":751708,"createMs":6767,"updateMs":0.348}
+[184s] pictures
+total 680
+drwxr-xr-x 2 runner runner   4096 Dec 25 23:22 .
+drwxr-xr-x 4 runner runner   4096 Dec 25 23:19 ..
+-rw-r--r-- 1 runner runner 156448 Dec 25 23:21 A_warrior-9m.jpg
+-rw-r--r-- 1 runner runner 156429 Dec 25 23:21 A_warrior-9mrun.jpg
+-rw-r--r-- 1 runner runner  80159 Dec 25 23:22 A_warrior-back.jpg
+-rw-r--r-- 1 runner runner  71955 Dec 25 23:22 A_warrior-face.jpg
+-rw-r--r-- 1 runner runner  92526 Dec 25 23:22 A_warrior-front.jpg
+-rw-r--r-- 1 runner runner 115869 Dec 25 23:21 A_warrior-poses.jpg
