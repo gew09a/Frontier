@@ -1,12 +1,19 @@
-  25.4 in
-  38.6 picture first
-  49.7 picture work_hud
-  57.5 picture sent
-  65.4 picture anvil_near
-  71.6 picture anvil_window
-  78.3 strip anvil_strip
-  80.7 picture anvil_after
-  89.5 picture bench_near
-  95.0 picture bench_window
- 101.5 strip bench_strip
- 104.3 picture bench_after
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 65906ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 57337ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 8541ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:09:03
+   Duration  69.87s (tests 94%, transform 3%, import 2%)
+
