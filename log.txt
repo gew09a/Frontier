@@ -1,85 +1,50 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/realm.test.ts (51 tests) 208259ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 7134ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2270ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2161ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15456ms
-     ✓ has something for the other two classes as well 1290ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9865ms
-     ✓ has something for the other two classes as well 1700ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9039ms
-     ✓ has something for the other two classes as well 1190ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9442ms
-     ✓ has something for the other two classes as well 1345ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11798ms
-     ✓ has something for the other two classes as well 2011ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10060ms
-     ✓ has something for the other two classes as well 1382ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12020ms
-     ✓ has something for the other two classes as well 2149ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 16694ms
-     ✓ has something for the other two classes as well 1363ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7321ms
-     ✓ has something for the other two classes as well 1118ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10414ms
-     ✓ has something for the other two classes as well 1254ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8213ms
-     ✓ has something for the other two classes as well 1370ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7082ms
-     ✓ has something for the other two classes as well 1191ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10062ms
-     ✓ has something for the other two classes as well 1091ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7980ms
-     ✓ has something for the other two classes as well 1143ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5993ms
-     ✓ has something for the other two classes as well 994ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8697ms
-     ✓ has something for the other two classes as well 1462ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2846ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 651ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 624ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 648ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1015ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1698ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 896ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 1021ms
-     ✓ a wave has somebody for each of those who are there 671ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1283ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 615ms
-     ✓ gives nobody the quest of another class 574ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 517ms
-     ✓ a stable takes one to every stone one has touched, its own included 648ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 575ms
+(node:3229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/m12-towns.spec.ts:20:1 › all sixteen towns stand, one after the other in one page, and one that was founded (1.1s)
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  19:58:55
-   Duration  213.07s (tests 98%, transform 2%)
 
+  1) tests/e2e/m12-towns.spec.ts:20:1 › all sixteen towns stand, one after the other in one page, and one that was founded 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 16
+    Received length: 1
+    Received array:  [{"id": "hollowdown_town", "kind": "town", "r": 60, "region": "hollowdown", "x": -2200, "yaw": 0, "z": 1300}]
+
+      21 |   test.setTimeout(900_000);
+      22 |   const errors = watchErrors(page), seen: string[] = [];
+    > 23 |   expect(TOWNS).toHaveLength(16);
+         |                 ^
+      24 |   await join(page, { classId: 'mage', name: 'Wander', scene: 'briarvale' });
+      25 |   await page.evaluate(() => { const d = window.__GAME_DEBUG__!; d.dev({ k: 'level', level: 50 }); d.dev({ k: 'god', on: true }); d.dev({ k: 'goto', to: 'hollowdown' }); });
+      26 |   await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'continent' && !document.querySelector('.cover:not([hidden])'), null, { timeout: 200_000 });
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m12-towns.spec.ts:23:17
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m12-towns-all-sixteen-town-fab51-ge-and-one-that-was-founded/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m12-towns-all-sixteen-town-fab51-ge-and-one-that-was-founded/error-context.md
+
+  1 failed
+    tests/e2e/m12-towns.spec.ts:20:1 › all sixteen towns stand, one after the other in one page, and one that was founded 
