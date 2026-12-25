@@ -53,8 +53,8 @@ const WOLVES: WaysideDef['foes'] = { briarvale: [{ upto: 2, who: ['wolf', 'wolf'
 const HOST: WaysideDef['foes'] = { briarvale: [{ upto: 99, who: ['levyman', 'levy_bow'] }], hollowdown: [{ upto: 99, who: ['hollowdown:tollman', 'hollowdown:toll_archer'] as EnemyId[] }] };
 
 type Beat = readonly [by: number, say: string, ms: number, doing?: Doing | null, beasts?: Doing | null];
-/** One of the quiet ones. `upto`: not where it is more dangerous than this. */
-const quiet = (id: string, { upto = 99, ...d }: Pick<WaysideDef, 'folk' | 'beasts' | 'prop' | 'leaves'> & { upto?: number }, play: readonly Beat[], passer: readonly string[]): WaysideDef => ({
+/** One of the quiet ones. `upto`: not where it is more dangerous than this; nobody mends a cart among the Redsash. */
+const quiet = (id: string, { upto = 6, ...d }: Pick<WaysideDef, 'folk' | 'beasts' | 'prop' | 'leaves'> & { upto?: number }, play: readonly Beat[], passer: readonly string[]): WaysideDef => ({
   id, plot: 'quiet', ...d, foes: { briarvale: [{ upto, who: [] }] }, play: play.map(([by, say, ms, doing, beasts]) => ({ by, say, ms, ...(doing === undefined ? {} : { doing }), ...(beasts === undefined ? {} : { beasts }) })), passer, byDay: true,
   lasts: Math.round(play.reduce((t, b) => t + b[2], 0) / 1000), luck: 1, says: { on: [], helped: [], well: [], badly: [] }, xp: 0, coins: 0,
 });
@@ -145,7 +145,7 @@ export const WAYSIDES: readonly WaysideDef[] = [
   quiet('far_to_dawnhold', { folk: [{ body: 'folk_peddler', name: 'Signwright', n: 1, at: [-0.2, 1.1], doing: 'sweep' }], prop: { body: 'tally_post', name: 'Milestone, More or Less', dx: 0, dz: -0.3 }, leaves: 'on' }, [
     [0, 'Nine miles to Dawnhold, it says.', 4000], [0, 'Nobody\'s come back from the ninth.', 4600, 'watch'], [0, 'Eight, then.', 3600, 'sweep'], [0, 'No. They\'d only walk eight, and stand there.', 4800, 'watch'], [0, 'I\'ll put "far".', 4200, 'sweep'], [0, 'There. That\'s never been wrong yet.', 4200, 'talk'],
   ], ['Can you read? No? Then it\'s perfect.', 'Careful, it\'s wet. It\'s mostly beetroot.']),
-  quiet('one_too_many', { upto: 6, folk: [{ body: 'folk_farmwife', name: 'Goosewife', n: 1, at: [-2, 0.4], doing: 'talk' }], beasts: { body: 'goose', name: 'Goose', n: 4, at: [0.9, -0.4], doing: 'graze' }, leaves: 'on' }, [
+  quiet('one_too_many', { folk: [{ body: 'folk_farmwife', name: 'Goosewife', n: 1, at: [-2, 0.4], doing: 'talk' }], beasts: { body: 'goose', name: 'Goose', n: 4, at: [0.9, -0.4], doing: 'graze' }, leaves: 'on' }, [
     [0, 'One. Two. Three. Four.', 4400], [0, 'One, two, three, four.', 4000], [0, 'I left the house with three.', 4800, 'watch'], [0, 'Which of you isn\'t mine?', 5200], [0, 'Nobody? All right. We\'ll all go home, and we\'ll see who can lay.', 5400, 'talk'], [0, 'It had better be good at it.', 4000],
   ], ['You there. Do they all look like geese to you?', 'Walk past slowly. Don\'t look at the second one.']),
 ];
