@@ -1,120 +1,120 @@
- ✓ packages/client/test/talents-live.test.ts (12 tests) 28614ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 28274ms
    ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7351ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6233ms
-     ✓ a rush at the target lands where the server says (0 ms) 4118ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3513ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4757ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5657ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7391ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6236ms
-     ✓ a rush at the target lands where the server says (140 ms) 3985ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7612ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6631ms
+     ✓ a rush at the target lands where the server says (0 ms) 4366ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3653ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4912ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5818ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7381ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6302ms
+     ✓ a rush at the target lands where the server says (140 ms) 4016ms
      ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3034ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4003ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5655ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3988ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5678ms
       Tests  12 passed (12)
- ✓ packages/client/test/talents-live.test.ts (12 tests) 26659ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 27441ms
    ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7273ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6570ms
-     ✓ a rush at the target lands where the server says (0 ms) 4242ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7473ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6407ms
+     ✓ a rush at the target lands where the server says (0 ms) 4217ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 4002ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4739ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5584ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7477ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6347ms
+     ✓ a rush at the target lands where the server says (140 ms) 4041ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3067ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3988ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5674ms
+      Tests  12 passed (12)
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 27614ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7549ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6592ms
+     ✓ a rush at the target lands where the server says (0 ms) 4195ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3985ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4955ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5776ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7517ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6262ms
+     ✓ a rush at the target lands where the server says (140 ms) 4024ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3046ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4015ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5678ms
+      Tests  12 passed (12)
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 27635ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7253ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6432ms
+     ✓ a rush at the target lands where the server says (0 ms) 4221ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3999ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4967ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5588ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7336ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6182ms
+     ✓ a rush at the target lands where the server says (140 ms) 4005ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3046ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4019ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5677ms
+      Tests  12 passed (12)
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 27441ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7360ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6624ms
+     ✓ a rush at the target lands where the server says (0 ms) 4243ms
      ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3635ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4902ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5721ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7358ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6115ms
-     ✓ a rush at the target lands where the server says (140 ms) 3999ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3036ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4016ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4832ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5891ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7517ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6391ms
+     ✓ a rush at the target lands where the server says (140 ms) 3940ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3062ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3988ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5617ms
+      Tests  12 passed (12)
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 27648ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7610ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6488ms
+     ✓ a rush at the target lands where the server says (0 ms) 4229ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 4014ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4805ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5621ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7426ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6347ms
+     ✓ a rush at the target lands where the server says (140 ms) 4130ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3052ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4014ms
      ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5669ms
       Tests  12 passed (12)
- ✓ packages/client/test/talents-live.test.ts (12 tests) 27484ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 27104ms
    ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7466ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6508ms
-     ✓ a rush at the target lands where the server says (0 ms) 4043ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3375ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4846ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5698ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7578ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6219ms
-     ✓ a rush at the target lands where the server says (140 ms) 4029ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3071ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3996ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5703ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7358ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6382ms
+     ✓ a rush at the target lands where the server says (0 ms) 4274ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 4054ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4979ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5602ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7395ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6330ms
+     ✓ a rush at the target lands where the server says (140 ms) 3890ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3078ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4016ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5604ms
       Tests  12 passed (12)
- ✓ packages/client/test/talents-live.test.ts (12 tests) 26597ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 27411ms
    ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7202ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6295ms
-     ✓ a rush at the target lands where the server says (0 ms) 4129ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3908ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4857ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5580ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7231ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6110ms
-     ✓ a rush at the target lands where the server says (140 ms) 4057ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3056ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3987ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5672ms
-      Tests  12 passed (12)
- ✓ packages/client/test/talents-live.test.ts (12 tests) 26639ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7318ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6529ms
-     ✓ a rush at the target lands where the server says (0 ms) 4236ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3567ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4825ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5585ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7373ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6265ms
-     ✓ a rush at the target lands where the server says (140 ms) 3931ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3064ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4004ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5696ms
-      Tests  12 passed (12)
- ✓ packages/client/test/talents-live.test.ts (12 tests) 27640ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7421ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6461ms
-     ✓ a rush at the target lands where the server says (0 ms) 4227ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3658ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4975ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5717ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7369ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6282ms
-     ✓ a rush at the target lands where the server says (140 ms) 4004ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3042ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4011ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5628ms
-      Tests  12 passed (12)
- ✓ packages/client/test/talents-live.test.ts (12 tests) 27326ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7389ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6728ms
-     ✓ a rush at the target lands where the server says (0 ms) 4306ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3806ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4950ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5571ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7463ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6284ms
-     ✓ a rush at the target lands where the server says (140 ms) 3879ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3035ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3966ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5602ms
-      Tests  12 passed (12)
- ✓ packages/client/test/talents-live.test.ts (12 tests) 26864ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7572ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6652ms
-     ✓ a rush at the target lands where the server says (0 ms) 4349ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3769ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4983ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5769ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7316ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6217ms
-     ✓ a rush at the target lands where the server says (140 ms) 4021ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3085ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3993ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5671ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7586ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6510ms
+     ✓ a rush at the target lands where the server says (0 ms) 4326ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3723ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 5047ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5719ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7300ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6359ms
+     ✓ a rush at the target lands where the server says (140 ms) 4095ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3063ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4009ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5677ms
       Tests  12 passed (12)
