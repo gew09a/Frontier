@@ -1,9 +1,0 @@
-wallback {"calls":46,"triangles":73582,"programs":18,"geometries":34,"createMs":1154,"updateMs":0.02}
-wall2 {"calls":47,"triangles":86219,"createMs":1154,"updateMs":0.012}
-near2 {"calls":30,"triangles":85744,"createMs":1154,"updateMs":0.012}
-wall3 {"calls":28,"triangles":24365,"createMs":1154,"updateMs":0.008}
-wallup {"calls":53,"triangles":99292,"createMs":1154,"updateMs":0.003}
-walldown {"calls":32,"triangles":30315,"createMs":1154,"updateMs":0.005}
-stair {"calls":40,"triangles":113300,"createMs":1154,"updateMs":0.005}
-walk {"calls":45,"triangles":84954,"createMs":1154,"updateMs":0.005}
-exit 0
