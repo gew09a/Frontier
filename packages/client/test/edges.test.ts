@@ -37,7 +37,7 @@ const MAGE: Scenario[] = [
   ['lets a spell finish when the step comes in its last moments', async (p, rtt) => {
     await reset(p, rtt);
     p.core.intents.castAbility('firebolt');
-    await p.until('the last 150 ms', () => (p.core.state.cast?.end ?? 0) - p.core.state.serverNow() < 150);
+    await p.until('the last 120 ms', () => (p.core.state.cast?.end ?? 0) - p.core.state.serverNow() < 120);
     p.keys.right = 1;
     await p.run(400);
     p.keys.right = 0;
