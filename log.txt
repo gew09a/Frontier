@@ -1,38 +1,105 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/settlementLayouts.test.ts (6 tests | 1 failed) 63805ms
-   ❯ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 7948ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 37125ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 4083ms
-     × shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 12225ms
-     ✓ is worked out in pieces that no tick feels 881ms
-     ✓ is the same every time, on both sides 932ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 6749ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 983ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 464ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 616ms
+     ✓ is shared by everybody who looks the same, and thrown away in the end 308ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 689ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 571ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
 
- FAIL  packages/server/test/settlementLayouts.test.ts > settlements on the real land > shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too
-AssertionError: 1 mistakes: expected [ Array(1) ] to deeply equal []
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
 
-- Expected
-+ Received
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
 
-- []
-+ [
-+   "palewaste_founding_2 6: 0 minsters, 0 towers",
-+ ]
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
 
- ❯ packages/server/test/settlementLayouts.test.ts:145:60
+ ✓ packages/server/test/balance.test.ts (22 tests) 13292ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1123ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 7675ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 356ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 458ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 489ms
+     ✓ Morghul beats most who come alone, whatever they play 1142ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 2005ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1974ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 5288ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 5210ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 17793ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 17775ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2039ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 844ms
+     ✓ draws the whole of it as one well-formed picture 1170ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 15494ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 9151ms
+     ✓ whoever has to appear where a house stands appears in the street before it 5028ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 422ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 13565ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 947ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 633ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 730ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 542ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 909ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 851ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 921ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 827ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 756ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 651ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 595ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 646ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 916ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 624ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 408ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 505ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1264ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 5805ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 3238ms
+     ✓ wear the colours of their country, walls and roof 1940ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 625ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 11832ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 6238ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1278ms
+     ✓ one gets through on the road 2997ms
+     ✓ a browser, which knows less, lays out the same 495ms
+ ✓ packages/client/test/host.test.ts (4 tests) 784ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 751ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 8ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 10ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2179ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2091ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 324ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 6ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 6ms
 
+ Test Files  18 passed (18)
+      Tests  335 passed (335)
+   Start at  23:08:05
+   Duration  116.21s (tests 86%, import 8%, transform 7%)
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 5 passed (6)
-   Start at  23:08:45
-   Duration  67.06s (tests 95%, transform 4%, import 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/settlementLayouts.test.ts,title=packages/server/test/settlementLayouts.test.ts > settlements on the real land > shows whoever stands on its green what it has become%3A a belfry%2C a minster over the roofs%2C and then a great tower too,line=145,column=60::AssertionError: 1 mistakes: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "palewaste_founding_2 6: 0 minsters, 0 towers",%0A+ ]%0A%0A ❯ packages/server/test/settlementLayouts.test.ts:145:60%0A%0A
