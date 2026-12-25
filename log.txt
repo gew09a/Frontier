@@ -1,101 +1,69 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 34749ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 7746ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 344ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 343ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 351ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1071ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 4216ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 1513ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/server/test/talents.test.ts (116 tests) 310ms
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+ ✓ packages/server/test/settlements.test.ts (21 tests) 10504ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1346ms
+     ✓ is one where nobody hostile walks about between the houses 325ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 496ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 372ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 452ms
+     ✓ lets somebody run one place only 785ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 446ms
+     ✓ sends coaches between places that have stables 1490ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 583ms
+     ✓ leave something to mend when nobody holds them 311ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 516ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 10695ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 7595ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 422ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1772ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2173ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1010ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 502ms
+   ✓ says the same to a server and to a browser that has every number off the wire 407ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 50ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 2811ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2797ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 30ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 17ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 12062ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 7086ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4066ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 44 ns, height 93 ns, water 209 ns, one movement step 5.1 us, planting a cell 1.5 ms (worst 185.8), wild cell 0.23 ms
 
- ✓ packages/server/test/dm.test.ts (24 tests) 1257ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 498ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 28031ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 526ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 314ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 737ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 731ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2571ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 313ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 934ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 735ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 841ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 493ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 810ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 745ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 699ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 800ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 705ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 656ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1276ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 2258ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2143ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 891ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 314ms
-     ✓ stay away by themselves where nobody has watched them yet 828ms
-     ✓ leave somebody alone who stands about 394ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 16306ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 11802ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 4392ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 127ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1587ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1563ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 8ms
- ✓ packages/client/test/steering.test.ts (15 tests) 13ms
- ✓ packages/client/test/places.test.ts (5 tests) 1202ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1164ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 4005ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3349ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 409ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 14ms
- ✓ packages/server/test/roads.test.ts (3 tests) 6333ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 6300ms
- ✓ packages/client/test/crop.test.ts (3 tests) 618ms
+ ✓ packages/server/test/realGround.test.ts (2 tests) 9189ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1284ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6839ms
+ ✓ packages/client/test/crop.test.ts (3 tests) 629ms
    ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 609ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1663ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1633ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 244ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 620ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 9833ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9160ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 10ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5193ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 975ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 38ms
 
- Test Files  17 passed (17)
-      Tests  336 passed (336)
-   Start at  18:58:07
-   Duration  112.96s (tests 86%, import 9%, transform 4%)
+ Test Files  16 passed (16)
+      Tests  159 passed (159)
+   Start at  18:58:52
+   Duration  74.55s (tests 87%, import 8%, transform 5%)
 
