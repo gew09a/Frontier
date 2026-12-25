@@ -1,67 +1,91 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/pieces.test.ts (42 tests) 31834ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 6374ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 941ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 3681ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 1242ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5304ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10305ms
- ✓ packages/server/test/talents.test.ts (116 tests) 261ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 22799ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 410ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 625ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 574ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2028ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 740ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 576ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 594ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 375ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 677ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 617ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 583ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 647ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 586ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 590ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1061ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 1906ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 1727ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 534ms
-     ✓ stay away by themselves where nobody has watched them yet 637ms
-     ✓ leave somebody alone who stands about 345ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 28ms
- ✓ packages/server/test/control.test.ts (10 tests) 12ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1308ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1289ms
- ✓ packages/client/test/host.test.ts (4 tests) 501ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 478ms
- ✓ packages/server/test/roads.test.ts (3 tests) 4928ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 4915ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 4ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1343ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1320ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 185ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 191ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 6ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
- ✓ packages/client/test/party.test.ts (4 tests) 13ms
- ✓ packages/client/test/stall.test.ts (1 test) 404ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
- ✓ packages/server/test/filenames.test.ts (1 test) 6ms
-
- Test Files  17 passed (17)
-      Tests  280 passed (280)
-   Start at  18:01:33
-   Duration  79.79s (tests 81%, import 12%, transform 6%)
-
+levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 1:43  18 at 40:51  19 at 77:56  20 at 114:46
+ 60    19   30    0    1    8     0  The Spill | 
+ 61    37   16    0    0    5     0  The Spill, The Swallowed Tower | place The Swallowed Tower
+ 62    41    1   13    0    1     7  The Swallowed Tower, The Spill, Mossmouth | done Oil From No Fish
+ 63    29   10   17    0    1    12  Mossmouth, The Spill | quest Bungs
+ 64    29   20    3    0    7     0  The Spill | person Ambrose Finch; gear Worsted Cowl of the Whetstone (uncommon head 17); gear Worsted Cuffs of Hail (uncommon wrists 17)
+ 65    23   21    0    8    5     0  The Spill | 
+ 66    34   11   13    0    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
+ 67    35   14    0   10    1     0  The Spill, Mossmouth | 
+ 68    28    0   27    0    0     6  Mossmouth, The Spill | done Lost in Transit; quest Somebody Said Yes
+ 69    25   26    0    0    7     0  The Spill | 
+ 70    11   16    0   31    1     1  The Spill | 
+ 71    12   29    0   16    2     2  The Spill | 
+ 72    29    0   24    2    0     3  The Spill, Mossmouth | done Somebody Said Yes; quest An O That Doesn't Close
+ 73    47    0   11    0    0    16  Mossmouth, The Spill | person Sculley Dace; quest The Company Regrets
+ 74    20   30    2    5    1     0  The Spill | gear Siegemaster's Gloves (epic hands 20)
+ 75    30   11    7   11    1    17  The Spill, Mossmouth | 
+ 76    46    0   10    0    0     5  Mossmouth | done The Company Regrets; gear Marksman's Dagger (rare mainhand 19); gear Marksman's Dagger (rare mainhand 19)
+ 77    45    0   15    0    0    20  Rootholm | level level 19; done The Second Candle; gear Smoky Orb of the Kiln (uncommon offhand 18); gear Smoky Orb of the Kiln (uncommon offhand 18); skill Hush 4
+ 78     9    0   45    0    0     0  Rootholm | skill Ember Brand 3; skill Meteor 4; done Within Talking Distance; quest Eye Level; quest Paid in Teeth
+ 79    14    0   42    0    0     1  Rootholm | quest Ready to Go Home; quest Clay; done An O That Doesn't Close; done Leaning on the House
+ 80    49    1    7    0    0    13  Rootholm, The Heart's Ground | quest Through the House; foe Ganger
+ 81    38   15    0    0    0     7  Rootholm, The Heart's Ground | event died
+ 82    14   34    0    9    3     0   | foe Overseer
+ 83    18   17   13    0    0     2  Rootholm | event died; event long_saw_yard falls after 3:16; done Paid in Teeth; gear Worsted Leggings of Hail (uncommon legs 19)
+ 84    48    9    0    2    1     1  Rootholm | person Clemence Ashcombe
+ 85     5   31    0   22    2     0   | 
+ 86    13   28    0   16    3     1   | 
+ 87    10   16    0   34    0     1   | 
+ 88    11   29    0   18    2     2   | 
+ 89    28   17    0    7    0    12   | 
+ 90    12   27    0   20    1     2   | 
+ 91    20    7    0    0    0    11   | person Ysa Rush; person Lambert Quill; person Tilda Lock; event split_trunk falls after 8:02
+ 92    60    0    0    0    0     2  Rootholm | 
+ 93    33   14   11    0    1     5  Rootholm, The Heart's Ground | done Through the House
+ 94    31   19    0    8    2     2  The Heart's Ground, The Weeping Rows | 
+ 95    44   11    0    0    5     0  The Weeping Rows | 
+ 96    25   28    0    3    3     0  The Weeping Rows | 
+ 97    18   24    0   14    4     0  The Weeping Rows | 
+ 98    35   17    0    0    6     0  The Weeping Rows | 
+ 99    47   10    0    0    3     0  The Weeping Rows, Moss Gate, The Named Wood | event Four Names and a Nail Over: It is on upside down. (good)
+100    15   22    0   21    2     0  The Named Wood | 
+101    12   16    0   25    7     0  The Named Wood | 
+102    18   13    0   15   12     0  The Named Wood | 
+103    33   11    0   15    1     0  The Named Wood | 
+104    41    9    0   10    0     0  The Named Wood, The Stumps | 
+105     8   45    0    6    1     0  The Stumps | 
+106    30   19    0    8    1     0  The Stumps | 
+107    48   11    0    0    1     0  The Rent Table | 
+108    16   13   27    0    1     0  The Rent Table | gear Bronze Ember Core of the Whetstone (uncommon trinket 17); done The First Tap; gear Brandished Dagger (rare mainhand 20); gear Brandished Dagg
+109    48   11    0    0    1     0  The Rent Table, The Weeping Rows, The Heart's Ground | 
+110    13   31    0   15    2     0  The Heart's Ground | 
+111    28    0   21    9    0     8  The Heart's Ground, Rootholm | done Eye Level; quest You Only Get the One
+112    36    7   10    0    1     0  Rootholm | 
+113    42   17    0    0    1     0  Ivy Court | place Ivy Court
+114    31    5   24    0    0     0  Ivy Court | person Matthias Serle; level level 20; done One of Everything; quest The Respondent Grew Over It
+115    32   13    6    0    7     0  Ivy Court | quest The Trees Against the Host; foe The Bailiff
+116    48    0    0    0    9     0  Ivy Court | 
+117    13   30    6    9    1     0  Ivy Court | gear Duelist's Amulet (rare neck 20)
+118    28   14   15    0    1     0  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
+119    45   12    0    0    1     2  Ivy Court, The Listening Stones | 
+120    48    8    0    0    0     0  The Listening Stones | 
+121    57    3    0    0    0     0  The Listening Stones, Ivy Court | 
+122    12   30    3   13    2     0  Ivy Court | 
+123    33   15    9    0    1     0  Ivy Court | done Stones Are Admissible; foe Hop Boar; foe Let-Go Hound
+124    34   20    0    0    5     0  Ivy Court, The Silk Water | foe Letter Crow
+125    26   21    0    8    5     0  The Silk Water | 
+126    29   16    0   10    5     0  The Silk Water | 
+127    41    0   12    0    3     1  The Silk Water, The Last Sill, The Dim Edge | person Osk Threadgold; quest In Time With Me; place The Last Sill; person Shutter; person Jorun Hake; person Hild of 
+128    53    7    0    0    1     0  The Dim Edge | foe Dusk Stalker
+129    40   13    0    0    0     1  The Dim Edge, The Last Sill, The Silk Water | event died
+130    39   16    0    0    1     0  The Dim Edge | person Wim Cutler; person Tilda Osier; person Lambert Sallow; event died
+131    13    0   35    0    0     0  The Dim Edge, The Last Sill, The Silk Water, Rootholm | event axe_row falls after 3:32; done In Time With Me; gear Worsted Cowl of the West Wind (uncommon head 19)
+132    19    0   35    0    0     0  Rootholm, The Last Sill | done A Contested Service; gear Oldsoldier's Robe (rare chest 19); gear Oldsoldier's Robe (rare chest 19); quest The Other One of Everybod
+133    15    0   40    0    0     0  The Last Sill, The Silk Water | done The Other One of Everybody's; quest A Fly, Having a Lovely Day; quest The Good Intention; quest Where the Light Stops
+134    50   10    0    0    1     2  The Silk Water, The Moth Lofts | 
+135    31   15    0    9    5     0  The Moth Lofts | 
+136    36   14    0    0    8     0  The Moth Lofts | 
+137    32   15    0   11    1     6  The Moth Lofts, The Dim Edge | 
+138    25   17    0   10    7     0  The Dim Edge | 
+139    44    7    0    0    7     2  The Dim Edge | 
+140    41    5   14    0    1     1  The Dim Edge, The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; gear Bronze Band of the West Wind (uncommon finger 19)
+141    13    0   40    0    0     0  The Last Sill, The Silk Water | gear Bronze Band of the West Wind (uncommon finger 19); quest Up Late for the Fireworks; quest Only What's Fallen; done Where the L
+142    31   19    0    7    3     3  The Last Sill, The Silk Water, The Dim Edge | 
+143    24   18    0   14    2     0  The Dim Edge | 
+144    19   22    0   18    2     0  The Dim Edge | 
+145    30   16    0   13    1     0  The Dim Edge | 
+146    36   21    0    0    1     3  The Dim Edge | 
+147    25    0   30    0    0     4  The Dim Edge, The Silk Water, The Last Sill | done Up Late for the Fireworks; quest More at the Window
+148    27   15    6    8    2     6  The Silk Water, The Last Sill, The Dim Edge | quest Does Anybody Want Anything
+149    37   16    3    0    3     0  The Dim Edge, The Silk Water, The Last Sill | 
