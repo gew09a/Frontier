@@ -77,7 +77,7 @@ export interface Setting { input: TownInput; stage: number }
 export function furnish(g: Ground, p: Plot, { input: o }: Setting): void {
   const r = mulberry32(p.seed);
   if (p.state === 'works') { site(g, p, r); return; }
-  if (p.kind) { trade(g, p, o, r); if (p.state === 'harmed') scaffold(g, p); } else if (p.lot !== undefined) common(g, p, o, r); else if (o.most >= 5 && !o.homes?.length && (p.address !== 'lane' || p.w < 9.4)) burgage(g, p, o, r); else farmstead(g, p, o, r);
+  if (p.kind) { trade(g, p, o, r); if (p.state === 'harmed') scaffold(g, p); } else if (p.lot !== undefined) common(g, p, o, r); else if (o.most >= 5 && !o.homes?.length && (p.address !== 'lane' || p.w < 9.4) && !(o.lots && o.stage <= 4)) burgage(g, p, o, r); else farmstead(g, p, o, r);
 }
 type At = (u: number, v: number) => Pt;
 interface Yard { at: At; put(k: StructureKind, u: number, v: number, turn?: number, s?: number, gap?: number): boolean; /** Somewhere in there, where there is room. */ strew(k: StructureKind, box: readonly [u0: number, u1: number, v0: number, v1: number], turn?: number, s?: number): boolean; seed(): number }

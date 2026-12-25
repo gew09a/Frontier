@@ -46,7 +46,7 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   // Where a street comes out on the market place one has to get past.
   if (market) for (const s of here) for (const at of [0, s.line.length]) { const p = s.line.on(at); if (toRim(market.rim, p) < 3) g.keep(p.x, p.z, s.half + s.more + 0.4); }
   // What people live in: every plot somebody has moved into by now, and next to them the ones that are only used.
-  const now = o.stage < 3 ? [] : all.filter((p) => p.from <= o.stage), lived = o.most >= 5 && o.stage <= 4 ? undivided(now) : now, close = (p: Plot): boolean => lived.some((q) => far(p, q) < 46), used = o.stage < 3 ? [] : all.filter((p) => p.from > o.stage && net.streets[p.street] !== undefined && net.streets[p.street]!.from <= o.stage && close(p)), plots = [...lived, ...used];
+  const now = o.stage < 3 ? [] : all.filter((p) => p.from <= o.stage), farms = o.most >= 5 && o.stage <= 4 ? undivided(now) : now, /* In a village nobody lives on five paces of ground: what is too narrow for a farm is a garden until the town comes. */ thin = (p: Plot): boolean => base.places !== null && o.stage <= 4 && p.lot === undefined && p.kind === null && p.w < 8.6, lived = farms.filter((p) => !thin(p)), close = (p: Plot): boolean => lived.some((q) => far(p, q) < 46), used = o.stage < 3 ? [] : [...farms.filter(thin), ...all.filter((p) => p.from > o.stage && net.streets[p.street] !== undefined && net.streets[p.street]!.from <= o.stage && close(p))], plots = [...lived, ...used];
   for (const p of lived) { furnish(g, p, { input: o, stage: o.stage }); yield; }
   for (const p of used) { p.use = 'orchard'; green(g, p, o); }
   // The market comes last: whoever sells there has to leave the doors free.

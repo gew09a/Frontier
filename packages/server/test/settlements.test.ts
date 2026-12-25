@@ -69,7 +69,7 @@ describe('a place that nobody runs', () => {
     // The people have dug a well, everybody has heard of it, and the walls are walls.
     expect(isOpen(t.s, 'well')).toBe(true);
     expect(said(p, 'towns')).toContain('"stage":3');
-    const house = t.layout!.structures.find((q) => q.kind === 'cottage')!;
+    const house = t.layout!.structures.find((q) => q.kind === 'cottage' || q.kind === 'longhouse')!;
     expect(g.zone.collision.query(house.x, house.z, 1).length).toBeGreaterThan(0);
     expect(g.saves.some((s) => s.change.towns.some((q) => q.id === HOLLOW && q.stage === 3))).toBe(true);
     expect(g.saves.flatMap((s) => s.change.deeds).some((d) => d.characterId === p.characterId && d.total > 200)).toBe(true);

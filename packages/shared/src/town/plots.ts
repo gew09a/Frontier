@@ -75,7 +75,7 @@ export interface Cut { plots: Plot[]; missing: string[] }
 
 export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
   const { net, market } = ways, { land } = net, cloth = o.most <= 4 ? LAND : o.homes?.length ? AIRY : o.most >= 6 ? CITY : TOWN, { least: SHALLOW, narrow: NARROW } = cloth, lanes = net.streets.filter((q) => q.kind === 'lane'), across = net.streets.filter((q) => q.kind === 'side'), plots: Plot[] = [], missing: string[] = [], grid = new Grid<Plot>(16), mid: Pt = market ?? o;
-  const sides: Side[] = [];
+  const sides: Side[] = [], grows = o.lots !== undefined;
   if (market) for (const l of market.sides) sides.push({ line: new Line(evenly(l, 1)), turn: 1, address: 'market', street: null, from: 3, free: [], ok: [], slab: [] });
   // The outline may run either way round: outside is where the middle is not.
   for (const s of sides) { const m = s.line.on(s.line.length / 2), q = { x: m.x + m.uz, z: m.z - m.ux }; if (market && toRim(market.rim, q) < 0) s.turn = -1; }
@@ -100,7 +100,7 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
     // The far edge first: that is where most of them fail.
     for (let k = m; k >= 0; k--) for (let i = sides ? 1 : 0; i <= (sides ? n - 1 : n); i++) {
       const u = i / n, v = k / m, w00 = (1 - u) * (1 - v), w10 = u * (1 - v), w11 = u * v, w01 = (1 - u) * v; p.x = a.x * w00 + b.x * w10 + c0.x * w11 + d.x * w01; p.z = a.z * w00 + b.z * w10 + c0.z * w11 + d.z * w01;
-      if (net.edge(p) < -0.12 || inMarket(p) || land.wet(p.x, p.z) || land.taken?.(p.x, p.z)) return false;
+      if (net.edge(p) < -0.12 || inMarket(p) || land.wet(p.x, p.z) || land.taken?.(p.x, p.z) || (grows && net.onRoad(p))) return false;
     }
     // Neither folded nor so askew that no house would stand on it.
     if (far(q[3], q[2]) < far(q[0], q[1]) * 0.42) return false;
@@ -112,7 +112,7 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
   const blocked = (a: Pt, b: Pt): boolean => { const m = Math.max(2, Math.ceil(far(a, b) / 3)); for (let k = m; k >= 0; k--) { const v = k / m, p = { x: a.x * (1 - v) + b.x * v, z: a.z * (1 - v) + b.z * v }; if (net.edge(p) < -0.12 || inMarket(p) || land.wet(p.x, p.z) || land.taken?.(p.x, p.z)) return true; } return false; };
   /** The same for a plot that is there already and wants to be larger. */
   const alone = (p: Plot, q: Quad): boolean => {
-    for (let i = 0; i < 4; i++) for (const t of [0, 0.34, 0.67]) { const o = mix(q[i]!, q[(i + 1) % 4]!, t); if (net.edge(o) < -0.12 || land.wet(o.x, o.z) || land.taken?.(o.x, o.z) || inMarket(o)) return false; for (const u of grid.at(o.x, o.z)) if (u !== p && clash(u.quad, q, -0.14)) return false; }
+    for (let i = 0; i < 4; i++) for (const t of [0, 0.34, 0.67]) { const o = mix(q[i]!, q[(i + 1) % 4]!, t); if (net.edge(o) < -0.12 || land.wet(o.x, o.z) || land.taken?.(o.x, o.z) || inMarket(o) || (grows && net.onRoad(o))) return false; for (const u of grid.at(o.x, o.z)) if (u !== p && clash(u.quad, q, -0.14)) return false; }
     let lo = Infinity, hi = -Infinity; for (const c of q) { const h = land.height(c.x, c.z); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo < 8;
   };
   /** How deep a plot may go here: to the lane behind it, or half way to the next street; and short beside a side street. */

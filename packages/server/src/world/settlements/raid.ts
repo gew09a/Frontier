@@ -28,12 +28,11 @@ const defenders = (zone: Zone, t: Town): PlayerEntity[] => [...zone.players.valu
 /** A way in: along one of the roads that leave the place, from outside to the hearth. */
 function wayIn(t: Town, pick: number): { x: number; z: number }[] | null {
   const l = t.layout!, hearth = l.plan.greens.hearth, ways: { x: number; z: number }[][] = [];
-  for (const s of l.streets) {
-    if (lengthOf(s.points) < 30) continue;
-    const a = s.points[0]!, b = s.points.at(-1)!, da = Math.hypot(a.x - hearth.x, a.z - hearth.z), db = Math.hypot(b.x - hearth.x, b.z - hearth.z);
-    // Those that begin at the square and end where the houses do.
-    if (Math.min(da, db) > 26 || Math.max(da, db) < l.radius * 0.6) continue;
-    const line = da > db ? [...s.points] : [...s.points].reverse(), [p, q] = [line[0]!, line[Math.min(3, line.length - 1)]!], d = Math.hypot(p.x - q.x, p.z - q.z) || 1;
+  // The high street goes through the middle: it is a way in from either end. Others begin there and end where the houses do.
+  for (const s of l.streets) for (const turned of [false, true]) {
+    if (s.kind !== 'main') continue; const all = turned ? [...s.points].reverse() : [...s.points], near = all.reduce((m, p, i) => (Math.hypot(p.x - hearth.x, p.z - hearth.z) < Math.hypot(all[m]!.x - hearth.x, all[m]!.z - hearth.z) ? i : m), 0), line = all.slice(0, near + 1);
+    if (line.length < 4 || lengthOf(line) < 30 || Math.hypot(line[0]!.x - hearth.x, line[0]!.z - hearth.z) < l.radius * 0.5 || Math.hypot(line.at(-1)!.x - hearth.x, line.at(-1)!.z - hearth.z) > 40) continue;
+    const [p, q] = [line[0]!, line[3]!], d = Math.hypot(p.x - q.x, p.z - q.z) || 1;
     const far = { x: p.x + ((p.x - q.x) / d) * OUTSIDE_M, z: p.z + ((p.z - q.z) / d) * OUTSIDE_M };
     if (waterAt(far.x, far.z)) continue;
     ways.push([far, ...line.filter((_, i) => i % 3 === 0), { x: hearth.x, z: hearth.z }]);

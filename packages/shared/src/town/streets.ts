@@ -44,11 +44,11 @@ export class Net {
   readonly streets: Street[] = [];
   private readonly grid = new Grid<Piece>(COARSE);
   /** The land's own roads, a cart wide: mostly a street lies on them, and where none does nobody builds there either. */
-  private readonly roads = new Grid<readonly [Pt, Pt]>(COARSE);
+  private readonly roads = new Grid<readonly [Pt, Pt, number]>(COARSE);
   readonly land: TownLand; readonly most: TownStage;
   constructor(land: TownLand, most: TownStage, mid: Pt) {
     this.land = land; this.most = most;
-    for (const w of land.roads) if (w.points.some((p) => far(p, mid) < 260)) { const l = rounded(w.points, 1); for (let i = 1; i < l.length; i++) { const a = l[i - 1]!, b = l[i]!; if (far(a, mid) < 260) this.roads.add([a, b], Math.min(a.x, b.x) - 9, Math.min(a.z, b.z) - 9, Math.max(a.x, b.x) + 9, Math.max(a.z, b.z) + 9); } }
+    for (const w of land.roads) if (w.points.some((p) => far(p, mid) < 260)) { const l = rounded(w.points, 1); for (let i = 1; i < l.length; i++) { const a = l[i - 1]!, b = l[i]!; if (far(a, mid) < 260) this.roads.add([a, b, w.half], Math.min(a.x, b.x) - 9, Math.min(a.z, b.z) - 9, Math.max(a.x, b.x) + 9, Math.max(a.z, b.z) + 9); } }
   }
   add(kind: StreetKind, points: readonly Pt[], from: TownStage, out: [boolean, boolean] = [false, false]): Street {
     const [half, more] = WIDTH(kind, this.most), s: Street = { id: this.streets.length, kind, line: new Line(points), half, more, from, out };
@@ -71,6 +71,11 @@ export class Net {
   private nearby(i: number, k: number): Float64Array {
     const ci = Math.floor(i / 4), ck = Math.floor(k / 4), out = sifted(this.rough.get((ci + 32768) * 65536 + ck + 32768) ?? this.around(ci, ck), (i + 0.5) * FINE, (k + 0.5) * FINE, FINE * 0.7072);
     this.close.set((i + 32768) * 65536 + k + 32768, out); return out;
+  }
+  /** On one of the land's roads that has not become a street of ours: there it is still as wide as carts have made it. */
+  onRoad(p: Pt): boolean {
+    let on = false; const l = this.roads.at(p.x, p.z); for (let i = 0; i < l.length && !on; i++) { const [a, b, half] = l[i]!; on = offPiece(p.x, p.z, a, b) < half + 0.2; } if (!on) return false;
+    const m = this.grid.at(p.x, p.z); for (let i = 0; i < m.length; i++) if (offPiece(p.x, p.z, m[i]!.a, m[i]!.b) - m[i]!.half < 4.5) return false; return true;
   }
   /** Metres to where the nearest street ends: negative on it. More than nine is far enough. */
   edge(p: Pt, but?: Street): number {
