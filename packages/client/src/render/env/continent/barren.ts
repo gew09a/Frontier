@@ -10,7 +10,7 @@ import { landUniforms } from './ground.ts';
  */
 /** From here on the ground counts as worn through: g of the ways, and their r on a road. */
 const WORN = 175, ROAD = 226, STEP = 1.25;
-const NIGH = Math.ceil(((1.9 + FEET_IN) / (FEET_IN + FEET_OUT)) * 255);
+const near = (m: number): number => Math.ceil(((m + FEET_IN) / (FEET_IN + FEET_OUT)) * 255), WALL = near(1.8), TRUNK = near(3.3);
 const pixels = (t: unknown): { data: Uint8Array; n: number } | null => { const i = (t as THREE.DataTexture | null)?.image as { data?: unknown; width: number } | undefined; return i?.data instanceof Uint8Array ? { data: i.data, n: i.width } : null; };
 
 /** `half`: of a square round x, z. What it has once been asked is kept until one of the pictures is another. */
@@ -23,13 +23,16 @@ export function createBarren(): Barren {
     if (w.version !== ways || f.version !== feet || wa.x !== wx || fa.x !== fx) { known.clear(); ask.version++; ways = w.version; feet = f.version; wx = wa.x; fx = fa.x; }
     const key = Math.round((x + 6000) * 4) * 65536 + Math.round((z + 6000) * 4) + (half > 2.6 ? 0.5 : 0), had = known.get(key); if (had !== undefined) return had;
     const W = pixels(w), F = pixels(f); let bare = W !== null && F !== null;
-    // A tuft may be moved to a trunk, and the edge of a way frays by a metre.
-    const r = half + 2.4 + 1;
-    for (let dx = -r; bare && dx <= r; dx += STEP) for (let dz = -r; dz <= r; dz += STEP) {
+    // The edge of a way frays by a metre. Nobody moves to a trunk or a wall if there is none within his reach.
+    const r = half + 1;
+    // From edge to edge, both of them included.
+    const n = Math.ceil((2 * r) / STEP);
+    for (let p = 0; bare && p <= n; p++) for (let q = 0; q <= n; q++) {
+      const dx = -r + (2 * r * p) / n, dz = -r + (2 * r * q) / n;
       const a = Math.floor((x + dx - wa.x) * wa.w * W!.n), b = Math.floor((z + dz - wa.y) * wa.w * W!.n), c = Math.floor((x + dx - fa.x) * fa.z * F!.n), d = Math.floor((z + dz - fa.y) * fa.z * F!.n);
       if (a < 1 || b < 1 || a >= W!.n - 1 || b >= W!.n - 1 || c < 1 || d < 1 || c >= F!.n - 1 || d >= F!.n - 1) { bare = false; break; }
       const i = (b * W!.n + a) * 4, j = (d * F!.n + c) * 4;
-      if ((W!.data[i + 1]! < WORN && W!.data[i]! < ROAD) || F!.data[j]! < NIGH) { bare = false; break; }
+      if ((W!.data[i + 1]! < WORN && W!.data[i]! < ROAD) || (Math.abs(dx) <= half + 0.6 && Math.abs(dz) <= half + 0.6 && F!.data[j]! < (F!.data[j + 1]! > 76 ? TRUNK : WALL))) { bare = false; break; }
     }
     known.set(key, bare); return bare;
   }, { version: 0 });
