@@ -28,9 +28,9 @@ export function blowScale(players: number): number {
   return [0.46, 0.46, 0.74, 0.92, 1, 1][clampPlayers(players)]!;
 }
 
-/** Hazards and traps take a share of full health; a healer makes more of it bearable. */
-export function hazardScale(players: number): number {
-  return [0.7, 0.7, 0.85, 1, 1, 1][clampPlayers(players)]!;
+/** What a mistake costs: warned blows, hazards and traps are written for one, as a share of a life (docs/danger.md). A healer makes more of it bearable. */
+export function mistakeScale(players: number): number {
+  return [1, 1, 1.05, 1.1, 1.15, 1.2][clampPlayers(players)]!;
 }
 
 /** Read a PerPlayers: given for one, three and five, straight lines in between. */
