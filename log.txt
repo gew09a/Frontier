@@ -1,12 +1,14 @@
-nave-0 {"calls":56,"triangles":107120,"programs":21,"geometries":42,"createMs":896,"updateMs":0.013}
-nave-s {"calls":58,"triangles":107124,"createMs":896,"updateMs":0.017}
-nave-g {"calls":58,"triangles":107124,"createMs":896,"updateMs":0.007}
-nave-p {"calls":58,"triangles":107124,"createMs":896,"updateMs":0.003}
-crossing-0 {"calls":59,"triangles":112402,"createMs":896,"updateMs":0.017}
-crossing-s {"calls":61,"triangles":112406,"createMs":896,"updateMs":0.003}
-crossing-g {"calls":61,"triangles":112406,"createMs":896,"updateMs":0.005}
-crossing-p {"calls":61,"triangles":112406,"createMs":896,"updateMs":0.003}
-cloister-0 {"calls":51,"triangles":106885,"createMs":896,"updateMs":0.005}
-cloister-s {"calls":51,"triangles":100337,"createMs":896,"updateMs":0.003}
-cloister-g {"calls":51,"triangles":100337,"createMs":896,"updateMs":0.003}
-cloister-p {"calls":51,"triangles":100337,"createMs":896,"updateMs":0.003}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5468ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1242ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 989ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1294ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  23:21:05
+   Duration  9.75s (tests 57%, transform 36%, import 7%)
+
