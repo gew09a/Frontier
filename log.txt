@@ -1,12 +1,32 @@
-farmA-0 {"calls":75,"triangles":1590433,"programs":40,"geometries":49,"createMs":6622,"updateMs":0.25}
-farmA-s {"calls":60,"triangles":1286557,"createMs":6622,"updateMs":0.317}
-farmA-g {"calls":61,"triangles":1329867,"createMs":6622,"updateMs":0.262}
-farmA-p {"calls":61,"triangles":1325377,"createMs":6622,"updateMs":0.277}
-lakeA-0 {"calls":70,"triangles":1424158,"createMs":6622,"updateMs":0.223}
-lakeA-s {"calls":70,"triangles":1424354,"createMs":6622,"updateMs":0.198}
-lakeA-g {"calls":70,"triangles":1439615,"createMs":6622,"updateMs":0.277}
-lakeA-p {"calls":70,"triangles":1436315,"createMs":6622,"updateMs":0.192}
-lakeB-0 {"calls":77,"triangles":1483554,"createMs":6622,"updateMs":0.182}
-lakeB-s {"calls":77,"triangles":1483464,"createMs":6622,"updateMs":0.18}
-lakeB-g {"calls":78,"triangles":1495899,"createMs":6622,"updateMs":0.182}
-lakeB-p {"calls":78,"triangles":1494653,"createMs":6622,"updateMs":0.192}
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 7 tests using 1 worker
+
+(node:3005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (43.6s)
+gate run: slowest half seconds 6.6, 6.4, 6.2, 6.4, 6.4, 4.1 m/s
+  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (28.5s)
+  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (53.3s)
+  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (21.9s)
+  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (8.3s)
+  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (20.9s)
+  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (12.6s)
+
+  7 passed (3.7m)
