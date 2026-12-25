@@ -1,86 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/quick-batch.test.ts (8 tests) 169ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 121ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 9ms
- ✓ packages/server/test/open.test.ts (52 tests) 26816ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 885ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 333ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 360ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 379ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 306ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 312ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 327ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 303ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 331ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 361ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 356ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 354ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 996ms
-     ✓ put nobody into a wall, a rock or a house 2054ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 1895ms
-     ✓ leave the places of a much weaker neighbour in peace 12764ms
- ✓ packages/client/test/camera.test.ts (15 tests) 1692ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1581ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 22676ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7137ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5826ms
-     ✓ a rush at the target lands where the server says (0 ms) 3930ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3493ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4461ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5031ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 6952ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5953ms
-     ✓ a rush at the target lands where the server says (140 ms) 3525ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3067ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3997ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5676ms
- ✓ packages/server/test/robust.test.ts (5 tests) 23660ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 5842ms
-     ✓ one address cannot take all places, nor sit on many without joining 10284ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1170ms
-     ✓ so is an enemy, and another one takes its place 1107ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5256ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 6ms
- ✓ packages/client/test/actors.test.ts (2 tests) 11ms
- ✓ packages/server/test/frameLog.test.ts (3 tests) 67ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 2560ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 793ms
-     ✓ come out the same when they are worked out a second time 723ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 427ms
- ✓ packages/client/test/ways.test.ts (3 tests) 49ms
- ✓ packages/server/test/planter.test.ts (2 tests) 5887ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 3820ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1437ms
- ✓ packages/server/test/whence.test.ts (3 tests) 54ms
- ✓ packages/client/test/looks.test.ts (4 tests) 8ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 12ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
- ✓ packages/client/test/flash.test.ts (4 tests) 3ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 25140ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24566ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24792ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25007ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 25138ms
 
- Test Files  18 passed (18)
-      Tests  189 passed (189)
-   Start at  19:18:53
-   Duration  96.70s (tests 88%, import 7%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  19:20:15
+   Duration  28.46s (tests 89%, transform 9%, import 2%)
 
