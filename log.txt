@@ -1,7 +1,7 @@
 to do 16
-ready 14078
-done 105817
-jadewaterT     1.08 1.51 1.80 1.71 plants 336 OVER
-rivenT         1.73 1.58 1.87 2.00 plants 295 OVER
-hollowdown1    2.14 1.39 1.75 1.78 plants 370 OVER
-wyrmspine1     1.60 1.63 1.71 1.43 plants 390 OVER
+ready 33500
+done 223702
+sallowfenT     1.51 1.86 1.93 1.86 plants 334 OVER
+frostmereT     2.25 2.29 2.21 2.53 plants 385 OVER
+cinderlands1   1.57 1.25 1.55 1.33 plants 138 OVER
+palewaste1     1.42 1.39 1.98 1.77 plants 383 OVER
