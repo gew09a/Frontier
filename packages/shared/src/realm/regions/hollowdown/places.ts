@@ -161,7 +161,7 @@ export const NAMED: readonly NamedDraft[] = [
   { enemy: 'eldest_aunt', level: 11, area: 'nine_aunts', look: 'stones', at: by('nine_aunts') },
   { enemy: 'grumbald', level: 12, area: 'wether_tor', look: 'fold', at: by('wether_tor') },
   { enemy: 'mother_midden', level: 12, area: 'gallows_rise', look: 'warrens' },
-  { enemy: 'jess_low_water', level: 12, area: 'barge_graves', look: 'tents', guards: ['low_water_netter'], at: by('barge_graves', { want: 'shore' }) },
+  { enemy: 'jess_low_water', level: 12, area: 'barge_graves', look: 'tents', at: by('barge_graves', { want: 'shore' }) },
   { enemy: 'lady_marigold', level: 12, area: 'prize_field', look: 'fold' },
   { enemy: 'almoner', level: 13, area: 'pennyfield', look: 'barrow' },
   { enemy: 'old_ferryman', level: 14, area: 'abbey_water', look: 'jetty', at: by('abbey_water', { want: 'shore', within: 170 }) },
