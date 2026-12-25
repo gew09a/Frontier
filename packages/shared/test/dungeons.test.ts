@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DUNGEONS, DUNGEON_IDS, ENEMIES, PLAYER_SPEED, blowScale, countForPlayers, createMoveState, dungeonScale, forPlayers, groundOf, hazardScale, interruptibleCastScale, lineOfSightBlocked, mulberry32, poolLevel, startDash, stepMovement, WALL_M } from '../src/index.ts';
+import { DUNGEONS, DUNGEON_IDS, ENEMIES, PLAYER_SPEED, blowScale, countForPlayers, createMoveState, dungeonScale, forPlayers, groundOf, interruptibleCastScale, mistakeScale, paceScale, lineOfSightBlocked, mulberry32, poolLevel, startDash, stepMovement, WALL_M } from '../src/index.ts';
 import { checkDungeon, dungeonWorld, playThrough, startsOpen, walkingDistance } from '../src/dungeons/check.ts';
 
 for (const id of DUNGEON_IDS) describe(id, () => {
@@ -112,7 +112,10 @@ describe('scaling', () => {
     expect(interruptibleCastScale(5)).toBe(1);
     expect(blowScale(1)).toBeLessThan(blowScale(3));
     expect(blowScale(5)).toBe(1);
-    expect(hazardScale(1)).toBeLessThan(hazardScale(4));
+    expect(paceScale(1)).toBe(1);
+    expect(paceScale(5)).toBeLessThan(paceScale(3));
+    expect(mistakeScale(1)).toBe(1);
+    expect(mistakeScale(5)).toBeGreaterThan(mistakeScale(3));
   });
   it('reads numbers for one, three and five', () => {
     expect([1, 2, 3, 4, 5].map((n) => forPlayers([2, 4, 6], n))).toEqual([2, 3, 4, 5, 6]);

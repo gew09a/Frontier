@@ -20,6 +20,8 @@ export interface DamageSpec {
   kind: 'direct' | 'dot' | 'auto';
   /** Threat per point of damage, before class and aura multipliers. */
   threat?: number;
+  /** Costs what it says: no armour, no difference of levels and no luck comes into it. */
+  sure?: boolean;
 }
 
 /** Nothing gets through: evading enemies, respawn protection, god mode. */
@@ -62,13 +64,13 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
   const blocked = !!guard && spec.school === 'physical' && guard.block > 0 && zone.rng() < guard.block;
   const rolled = rollDamage({
     base: spec.base, coeff: spec.coeff, school: spec.school,
-    attacker: { power: by.power, crit: by.crit, level: by.level, doneMult: by.done * strikeMult(zone, by, dst) * sharpened(by, dst), critMult: by.critMult },
+    attacker: { power: by.power, crit: by.crit, level: spec.sure ? dst.level : by.level, doneMult: by.done * strikeMult(zone, by, dst) * sharpened(by, dst), critMult: by.critMult },
     defender: {
-      armor: dst.stats.armor, level: dst.level,
+      armor: spec.sure ? 0 : dst.stats.armor, level: dst.level,
       takenMult: ((dst.mods.taken * (1 - dst.stats.guard)) / crowdFactor(dst, 1)) * (spec.school === 'physical' ? dst.mods.takenPhysical : 1) * (dst.kind === 'player' ? hardened(dst, spec.school) : 1) * (blocked ? 1 - BLOCKED : 1),
     },
     // Periodic damage never crits: a DoT is a promise, not a gamble.
-  }, zone.rng, spec.kind !== 'dot');
+  }, zone.rng, spec.kind !== 'dot' && !spec.sure);
   const { crit } = rolled, amount = absorb(zone, dst, rolled.amount), absorbed = rolled.amount - amount;
   const wasWeak = dst.hp < dst.stats.maxHp * WEAK_BELOW;
   dst.hp -= amount;
