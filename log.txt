@@ -18,45 +18,172 @@
 
 Running 6 tests using 1 worker
 
-(node:3254) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2943) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-SAY before alda    {"t":61924,"toHer":5.6,"server":5.6,"x":0,"z":131,"f":null,"prompt":false,"open":[],"focus":"","ping":75.3}
-SAY travelled      {"t":62282,"toHer":5,"server":5,"x":1.61,"z":130.19,"f":224,"prompt":true,"open":[],"focus":"","ping":75.3}
-SAY walked         {"t":62939,"toHer":1.62,"server":1.62,"x":3.63,"z":132.9,"f":28,"prompt":true,"open":[],"focus":"","ping":75.3}
-SAY named          {"t":62956,"toHer":1.62,"server":1.62,"x":3.63,"z":132.9,"f":28,"prompt":true,"open":[],"focus":"","ping":75.3}
-SAY pressed        {"t":62964,"toHer":1.62,"server":1.62,"x":3.63,"z":132.9,"f":28,"prompt":true,"open":[],"focus":"","ping":75.3}
-SAY later          {"t":63669,"toHer":1.62,"server":1.62,"x":3.63,"z":132.9,"f":28,"prompt":false,"open":["win win--talk "],"focus":"","ping":75.3}
-SAY before hobb    {"t":95533,"toHer":24.3,"server":24.3,"x":3.63,"z":132.9,"f":28,"prompt":true,"open":[],"focus":"","ping":40.3}
-SAY travelled      {"t":96008,"toHer":5,"server":5,"x":4.88,"z":113.38,"f":215,"prompt":true,"open":[],"focus":"","ping":40.3}
-SAY walked         {"t":96766,"toHer":1.48,"server":1.48,"x":3.58,"z":110.07,"f":29,"prompt":true,"open":[],"focus":"","ping":32.7}
-SAY named          {"t":96780,"toHer":1.48,"server":1.48,"x":3.58,"z":110.07,"f":29,"prompt":true,"open":[],"focus":"","ping":32.7}
-SAY pressed        {"t":96785,"toHer":1.48,"server":1.48,"x":3.58,"z":110.07,"f":29,"prompt":true,"open":[],"focus":"","ping":32.7}
-SAY later          {"t":97492,"toHer":1.48,"server":1.48,"x":3.58,"z":110.07,"f":29,"prompt":false,"open":["win win--talk"],"focus":"","ping":32.7}
-  ✓  1 tests/e2e/zz-diag.spec.ts:50:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.3m)
-SAY before borin   {"t":97813,"toHer":11.05,"server":11.05,"x":3.58,"z":110.07,"f":29,"prompt":true,"open":[],"focus":"","ping":32.2}
-SAY travelled      {"t":98545,"toHer":4.96,"server":4.96,"x":10.64,"z":110.46,"f":215,"prompt":true,"open":[],"focus":"","ping":32.2}
-SAY walked         {"t":99040,"toHer":1.69,"server":1.69,"x":12.99,"z":108.17,"f":33,"prompt":true,"open":[],"focus":"","ping":32}
-SAY named          {"t":99050,"toHer":1.69,"server":1.69,"x":12.99,"z":108.17,"f":33,"prompt":true,"open":[],"focus":"","ping":32}
-SAY pressed        {"t":99067,"toHer":1.69,"server":1.69,"x":12.99,"z":108.17,"f":33,"prompt":true,"open":[],"focus":"","ping":32}
-SAY later          {"t":99772,"toHer":1.69,"server":1.69,"x":12.99,"z":108.17,"f":33,"prompt":false,"open":["win win--talk"],"focus":"","ping":30.8}
-  ✓  2 tests/e2e/zz-diag.spec.ts:70:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (33.7s)
-SAY before ysolde  {"t":131520,"toHer":27.04,"server":27.04,"x":12.99,"z":108.17,"f":33,"prompt":false,"open":[],"focus":"","ping":27.5}
-SAY travelled      {"t":132217,"toHer":5,"server":5,"x":34,"z":120.2,"f":null,"prompt":false,"open":[],"focus":"","ping":27.5}
-SAY walked         {"t":132862,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":25.3}
-SAY named          {"t":132876,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":25.3}
-SAY pressed        {"t":132888,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":25.3}
-SAY later          {"t":133597,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":false,"open":["win win--talk"],"focus":"","ping":25.3}
-SAY before ysolde  {"t":170546,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":false,"open":[],"focus":"","ping":25.9}
-SAY travelled      {"t":170856,"toHer":5,"server":5,"x":34,"z":120.2,"f":211,"prompt":true,"open":[],"focus":"","ping":25.9}
-SAY walked         {"t":171405,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":true,"open":[],"focus":"","ping":25.3}
-SAY named          {"t":171424,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":true,"open":[],"focus":"","ping":25.3}
-SAY pressed        {"t":171434,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":true,"open":[],"focus":"","ping":25.3}
-SAY later          {"t":172137,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":false,"open":["win win--talk"],"focus":"","ping":25.3}
-  ✓  3 tests/e2e/zz-diag.spec.ts:101:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (40.8s)
-  ✓  4 tests/e2e/zz-diag.spec.ts:121:3 › M8 Briarvale › the farm: found, on the map, and work to do (58.4s)
-  ✓  5 tests/e2e/zz-diag.spec.ts:142:3 › M8 Briarvale › a boar: fought, looted, counted (4.5s)
-  ✓  6 tests/e2e/zz-diag.spec.ts:156:3 › M8 Briarvale › places worth a picture (1.5m)
+REC 
+  ✓  1 tests/e2e/zz-diag.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (40.9s)
+REC 
+  ✓  2 tests/e2e/zz-diag.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (19.4s)
+REC 73375 her 27.0 server 27.0 f 33 prompt true open 
+REC 73376 DEV {"k":"level","level":4}
+REC 73378 DEV {"k":"teleport","x":34,"z":120.2}
+REC 73574 frame of 148 ms
+REC 73575 her 5.0 server 5.0 f null prompt false open 
+REC 73752 frame of 162 ms
+REC 73907 her 4.9 server 5.0 f 30 prompt true open 
+REC 73947 her 4.8 server 5.0 f 30 prompt true open 
+REC 73959 her 4.7 server 5.0 f 30 prompt true open 
+REC 73975 her 4.5 server 5.0 f 30 prompt true open 
+REC 74016 her 4.3 server 4.7 f 30 prompt true open 
+REC 74025 her 4.2 server 4.7 f 30 prompt true open 
+REC 74041 her 4.1 server 4.3 f 30 prompt true open 
+REC 74058 her 4.0 server 4.3 f 30 prompt true open 
+REC 74078 her 3.9 server 4.3 f 30 prompt true open 
+REC 74090 her 3.8 server 4.0 f 30 prompt true open 
+REC 74107 her 3.7 server 4.0 f 30 prompt true open 
+REC 74124 her 3.6 server 4.0 f 30 prompt true open 
+REC 74147 her 3.4 server 3.7 f 30 prompt true open 
+REC 74160 her 3.3 server 3.7 f 30 prompt true open 
+REC 74178 her 3.2 server 3.7 f 30 prompt true open 
+REC 74198 her 3.1 server 3.3 f 30 prompt true open 
+REC 74217 her 3.0 server 3.3 f 30 prompt true open 
+REC 74236 her 2.9 server 3.0 f 30 prompt true open 
+REC 74251 her 2.8 server 3.0 f 30 prompt true open 
+REC 74270 her 2.7 server 3.0 f 30 prompt true open 
+REC 74278 her 2.6 server 3.0 f 30 prompt true open 
+REC 74292 her 2.5 server 2.7 f 30 prompt true open 
+REC 74326 her 2.2 server 2.7 f 30 prompt true open 
+REC 74348 her 2.1 server 2.3 f 30 prompt true open 
+REC 74359 her 2.0 server 2.3 f 30 prompt true open 
+REC 74380 her 1.9 server 2.3 f 30 prompt true open 
+REC 74390 her 1.8 server 2.0 f 30 prompt true open 
+REC 74429 her 1.7 server 2.0 f 30 prompt true open 
+REC 74444 her 1.7 server 1.8 f 30 prompt true open 
+REC 74491 her 1.7 server 1.7 f 30 prompt true open 
+REC 74544 KEY KeyF
+REC 74590 her 1.7 server 1.7 f 30 prompt false open talk
+REC 74679 her 1.7 server 1.7 f 30 prompt false open talk is-waiting
+REC 74697 her 1.7 server 1.7 f 30 prompt false open trainer 
+REC 74857 frame of 135 ms
+REC 76140 frame of 1283 ms
+REC 77800 frame of 1633 ms
+REC 79915 frame of 2104 ms
+REC 86095 frame of 6169 ms
+REC 92371 frame of 6275 ms
+REC 92579 DEV {"k":"teleport","x":34,"z":120.2}
+REC 92808 frame of 241 ms
+REC 92808 her 5.0 server 5.0 f null prompt false open 
+REC 92897 her 4.8 server 5.0 f 30 prompt true open 
+REC 92920 her 4.7 server 5.0 f 30 prompt true open 
+REC 93013 her 4.0 server 4.7 f 30 prompt true open 
+REC 93059 her 3.7 server 4.2 f 30 prompt true open 
+REC 93074 her 3.6 server 4.2 f 30 prompt true open 
+REC 93108 her 3.3 server 3.8 f 30 prompt true open 
+REC 93123 her 3.2 server 3.8 f 30 prompt true open 
+REC 93160 her 3.0 server 3.3 f 30 prompt true open 
+REC 93175 her 2.9 server 3.3 f 30 prompt true open 
+REC 93192 her 2.8 server 3.0 f 30 prompt true open 
+REC 93209 her 2.7 server 3.0 f 30 prompt true open 
+REC 93229 her 2.6 server 3.0 f 30 prompt true open 
+REC 93246 her 2.5 server 2.7 f 30 prompt true open 
+REC 93270 her 2.3 server 2.7 f 30 prompt true open 
+REC 93285 her 2.2 server 2.3 f 30 prompt true open 
+REC 93299 her 2.1 server 2.3 f 30 prompt true open 
+REC 93313 her 2.0 server 2.3 f 30 prompt true open 
+REC 93327 her 1.9 server 2.3 f 30 prompt true open 
+REC 93343 her 1.8 server 2.0 f 30 prompt true open 
+REC 93357 her 1.7 server 2.0 f 30 prompt true open 
+REC 93394 her 1.6 server 1.7 f 30 prompt true open 
+REC 93440 her 1.6 server 1.6 f 30 prompt true open 
+REC 93493 KEY KeyF
+REC 93590 her 1.6 server 1.6 f 30 prompt false open talk
+REC 93623 her 1.6 server 1.6 f 30 prompt false open talk is-waiting
+REC 93743 her 1.6 server 1.6 f 30 prompt false open trainer 
+REC 93853 her 1.6 server 1.6 f 30 prompt true open 
+  ✓  3 tests/e2e/zz-diag.spec.ts:96:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (20.5s)
+REC 93872 DEV {"k":"tale","id":"tale:boars","state":"active"}
+REC 93874 DEV {"k":"tale","id":"tale:seed","state":"active"}
+REC 93876 DEV {"k":"teleport","x":-149,"z":156}
+REC 94027 frame of 134 ms
+REC 94027 her 185.6 server 185.6 f null prompt false open 
+REC 94930 frame of 394 ms
+REC 96286 frame of 1346 ms
+REC 98015 frame of 1634 ms
+REC 103081 frame of 5058 ms
+REC 108337 frame of 5256 ms
+REC 108426 her 185.6 server 185.6 f null prompt false open vale 
+REC 109552 frame of 1040 ms
+REC 111335 frame of 1723 ms
+REC 112964 frame of 1613 ms
+REC 117967 frame of 4994 ms
+REC 122913 frame of 4946 ms
+REC 122923 her 185.6 server 185.6 f null prompt false open 
+REC 122940 DEV {"k":"god","on":true}
+REC 122950 DEV {"k":"teleport","x":-170.70000000000002,"z":135.2}
+REC 123030 her 204.9 server 204.9 f 120 prompt true open 
+REC 123243 frame of 133 ms
+REC 123339 KEY KeyF
+REC 123370 her 204.9 server 204.9 f null prompt false open 
+REC 124857 her 204.9 server 204.9 f 120 prompt true open 
+REC 124888 her 204.9 server 204.9 f null prompt false open 
+REC 125031 frame of 143 ms
+  ✓  4 tests/e2e/zz-diag.spec.ts:128:3 › M8 Briarvale › the farm: found, on the map, and work to do (31.4s)
+REC 125244 DEV {"k":"teleport","x":-139.00376257392,"z":133.88500906084}
+REC 125293 her 173.2 server 173.2 f null prompt false open 
+REC 125584 frame of 162 ms
+REC 125600 DEV {"k":"level","level":8}
+REC 125604 KEY Tab
+REC 125613 KEY KeyT
+REC 125764 frame of 168 ms
+REC 125764 her 173.4 server 173.2 f null prompt false open 
+REC 125784 her 174.1 server 173.2 f null prompt false open 
+REC 125793 her 174.2 server 173.4 f null prompt false open 
+REC 125862 her 174.7 server 173.9 f null prompt false open 
+REC 125976 her 175.4 server 174.7 f null prompt false open 
+REC 126009 her 175.6 server 175.1 f null prompt false open 
+REC 126114 her 175.9 server 175.5 f null prompt false open 
+REC 126125 her 176.4 server 175.9 f null prompt false open 
+REC 126144 her 176.5 server 176.3 f null prompt false open 
+REC 126178 her 176.6 server 176.3 f null prompt false open 
+REC 126199 her 176.6 server 176.5 f null prompt false open 
+REC 126246 her 176.6 server 176.6 f null prompt false open 
+REC 126286 KEY Digit1
+REC 126508 frame of 179 ms
+REC 126776 frame of 121 ms
+REC 126981 KEY Digit1
+REC 127654 KEY Digit1
+REC 128321 KEY Digit1
+REC 128993 KEY Digit1
+REC 129668 KEY Digit1
+REC 130348 KEY Digit1
+  ✓  5 tests/e2e/zz-diag.spec.ts:149:3 › M8 Briarvale › a boar: fought, looted, counted (5.1s)
+REC 130368 DEV {"k":"teleport","x":156,"z":78}
+REC 130550 frame of 187 ms
+REC 130551 her 130.8 server 130.8 f null prompt false open 
+REC 130721 frame of 124 ms
+REC 130938 frame of 180 ms
+REC 133763 frame of 2156 ms
+REC 135801 frame of 2019 ms
+REC 139934 frame of 4127 ms
+REC 146025 frame of 6091 ms
+REC 146049 DEV {"k":"teleport","x":-176,"z":52}
+REC 146126 her 222.4 server 222.4 f null prompt false open 
+REC 148871 frame of 1684 ms
+REC 150533 frame of 1634 ms
+REC 155787 frame of 5249 ms
+REC 161023 frame of 5236 ms
+REC 161044 DEV {"k":"teleport","x":-34,"z":-184}
+REC 161187 frame of 143 ms
+REC 161187 her 316.6 server 316.6 f null prompt false open 
+REC 161350 frame of 122 ms
+REC 162347 frame of 128 ms
+REC 163938 frame of 1551 ms
+REC 165147 frame of 1209 ms
+REC 167644 frame of 2490 ms
+REC 168901 frame of 1257 ms
+REC 172704 frame of 3803 ms
+REC 172714 DEV {"k":"teleport","x":0,"z":130}
+REC 172772 her 34.3 server 34.3 f null prompt false open 
+  ✓  6 tests/e2e/zz-diag.spec.ts:163:3 › M8 Briarvale › places worth a picture (42.7s)
 
-  Slow test file: tests/e2e/zz-diag.spec.ts (5.0m)
-  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
-  6 passed (6.0m)
+  6 passed (3.3m)
