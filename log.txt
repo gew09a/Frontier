@@ -1,28 +1,11 @@
-  seed 1 at 2.2 min, after 65 s, began 86% hp 58% res at 45,41: gudgeon11[gudgeon] at 0s 4%, gudgeon_fry10[add] at 12s dead, gudgeon_fry10[add] at 12s dead, gudgeon_fry10[add] at 29s dead, gudgeon_fry10[add] at 29s dead, gudgeon_fry10[add] at 29s dead | e_undertow 42, blow 28, e_silt_spit 28, e_tail_sweep 21, e_belly_flop 8
-  seed 2 no fall
-  seed 3 no fall
-  seed 4 no fall
-  seed 5 at 5.3 min, after 41 s, began 87% hp 57% res at 12,26: drowned_cantor12[aisle_west] at 0s 52%, bell_thrall12[aisle_west] at 0s dead, drowned_brother12[aisle_east] at 3s 31%, drowned_novice12[aisle_east] at 3s dead, drowned_novice12[aisle_east] at 3s dead | e_low_chant 65, blow 38, e_cold_hands 17, e_sodden_swing 9
-  seed 6 no fall
-  seed 7 no fall
-  seed 8 no fall
-  seed 9 at 4.8 min, after 30 s, began 72% hp 81% res at -10,26: drowned_cantor12[aisle_west] at 0s 11%, bell_thrall12[aisle_west] at 0s dead, drowned_brother12[aisle_east] at 2s dead, drowned_novice12[aisle_east] at 2s dead, drowned_novice12[aisle_east] at 2s dead | e_low_chant 49, blow 36, e_cold_hands 15, e_drag_under 9
-  seed 10 no fall
-  seed 11 no fall
-  seed 12 no fall
-ranger L14 ordinary, falls in 12 runs by who was there: aisle_east+aisle_west 2, add+gudgeon 1
-  won, but against two groups at once: rest_walk+rest_west 3, aisle_east+aisle_west 3
-  seed 1 no fall
-  seed 2 no fall
-  seed 3 no fall
-  seed 4 no fall
-  seed 5 no fall
-  seed 6 no fall
-  seed 7 at 4.0 min, after 58 s, began 84% hp 49% res at 33,-1: scrivener12[scrivener] at 0s 2%, blotted_copy11[add] at 38s dead, blotted_copy11[add] at 38s dead | e_ink_rain 38, h_pages 33, e_read_name 30, e_margin_note 14, e_quill_cut 7, inked 7
-  seed 8 no fall
-  seed 9 at 5.3 min, after 29 s, began 73% hp 81% res at 1,15: drowned_cantor12[aisle_west] at 0s 15%, bell_thrall12[aisle_west] at 0s dead, drowned_brother12[aisle_east] at 6s 96%, drowned_novice12[aisle_east] at 6s dead, drowned_novice12[aisle_east] at 6s dead | e_low_chant 45, blow 33, e_cold_hands 16, e_drag_under 16
-  seed 10 at 8.9 min, after 59 s, began 100% hp 100% res at -30,-12: bell_thrall12[rest_walk] at 0s dead, bell_thrall12[rest_walk] at 0s dead, vigil_flame13[rest_west] at 2s 86%, drowned_brother13[rest_west] at 2s 8% | blow 63, e_wick_spit 61, e_cold_hands 18
-  seed 11 at 5.5 min, after 46 s, began 100% hp 100% res at -10,27: drowned_cantor12[aisle_west] at 0s 27%, bell_thrall12[aisle_west] at 0s dead, drowned_brother12[aisle_east] at 6s dead, drowned_novice12[aisle_east] at 6s dead, drowned_novice12[aisle_east] at 6s dead | e_low_chant 64, blow 39, e_cold_hands 17, e_drag_under 10, e_sodden_swing 9
-  seed 12 no fall
-ranger L13 ordinary, falls in 12 runs by who was there: aisle_east+aisle_west 2, add+scrivener 1, rest_walk+rest_west 1
-  won, but against two groups at once: rest_walk+rest_west 5, aisle_east+aisle_west 3
+gudgeon    warrior L13 ordinary: won 24 of 24, 49 s, low 71 %, potions 0.0 | hurt by, % of all health: blow:gudgeon 14, e_silt_spit 5, e_tail_sweep 4, e_undertow 3, blow:gudgeon_fry 2, blow:gone 1
+scrivener  warrior L13 ordinary: won 24 of 24, 68 s, low 31 %, potions 1.0 | hurt by, % of all health: h_pages 55, e_margin_note 15, blow:scrivener 9, e_ink_rain 4, e_read_name 3, e_quill_cut 2, blow:blotted_copy 1, inked 1, blow:gone 0
+precentor  warrior L13 ordinary: won 24 of 24, 79 s, low 39 %, potions 0.8 | hurt by, % of all health: e_sour_note 26, h_procession 22, blow:precentor 17, e_open_throat 7
+cellarer   warrior L13 ordinary: won 24 of 24, 49 s, low 69 %, potions 0.0 | hurt by, % of all health: blow:cellarer 19, e_stave_in 10, h_keg 3
+abbot      warrior L13 ordinary: won 24 of 24, 68 s, low 43 %, potions 0.5 | hurt by, % of all health: blow:abbot 17, h_toll 15, e_crozier 7, e_absolution 6, e_last_rites 5, e_high_water 4, blow:gone 3, e_cold_hands 3, blow:drowned_novice 2
+gudgeon    warrior L14 ordinary: won 24 of 24, 46 s, low 74 %, potions 0.0 | hurt by, % of all health: blow:gudgeon 11, e_undertow 4, e_silt_spit 4, e_tail_sweep 3, blow:gudgeon_fry 2, blow:gone 1
+scrivener  warrior L14 ordinary: won 23 of 24, 63 s, low 37 %, potions 0.8 | hurt by, % of all health: h_pages 56, e_margin_note 11, blow:scrivener 7, e_read_name 3, e_quill_cut 2, e_ink_rain 2, blow:blotted_copy 1, inked 1, blow:gone 0
+   seed 2: boss at 15 %, last: 42.8 blow:scrivener 1, 47.8 h_pages 12, 48.7 h_pages 11, 49.9 h_pages 10, 52.5 h_pages 11, 53.5 h_pages 11, 56.4 h_pages 11, 57.3 h_pages 11, 57.8 h_pages 11
+precentor  warrior L14 ordinary: won 24 of 24, 73 s, low 40 %, potions 0.8 | hurt by, % of all health: h_procession 28, e_sour_note 21, blow:precentor 14, e_open_throat 7
+cellarer   warrior L14 ordinary: won 24 of 24, 44 s, low 75 %, potions 0.0 | hurt by, % of all health: blow:cellarer 15, e_stave_in 8, h_keg 2
+abbot      warrior L14 ordinary: won 24 of 24, 63 s, low 48 %, potions 0.3 | hurt by, % of all health: h_toll 14, blow:abbot 13, e_absolution 6, e_high_water 5, e_crozier 5, e_last_rites 4, e_cold_hands 3, blow:gone 2, blow:drowned_novice 1
