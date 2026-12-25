@@ -1,2 +1,15 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 34:40  19 at 72:18  20 at 98:58  21 at 141:34
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 45:28  19 at 82:16  20 at 108:19  21 at 145:07
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 78187ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 71841ms
+     ✓ remembers who was killed, also while nobody is there 581ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4811ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  18:50:07
+   Duration  83.29s (tests 94%, transform 5%, import 1%)
+
