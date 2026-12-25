@@ -7,7 +7,7 @@ import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
-import { createCharacter } from '../render/characters/index.ts';
+import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
@@ -307,6 +307,7 @@ export function createGame(o: GameOptions) {
     if (me) {
       combat.update(state.serverNow());
       deathFlow.update(now);
+      hurryTailors(arriving > 0);
       actors.update(dt, arriving > 0);
       if (arriving === 0) larder.idle();
       spent('actors');
