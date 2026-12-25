@@ -16,17 +16,15 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+Running 6 tests using 1 worker
 
-(node:2960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2957) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-mage.spec.ts:15:3 › M2 mage › Firebolt: cast bar with the key press, damage at the end, mana spent (3.5s)
-  ✓  2 tests/e2e/m2-mage.spec.ts:36:3 › M2 mage › stepping cancels the cast and nothing flies (2.7s)
-  ✓  3 tests/e2e/m2-mage.spec.ts:54:3 › M2 mage › Arcane Blast and Frost Nova: instant damage, and a slow that shows (5.1s)
-  ✓  4 tests/e2e/m2-mage.spec.ts:70:3 › M2 mage › a Hearthkeeper's Arcane Mend heals me even with an enemy selected, and with Alt too (5.7s)
-  ✓  5 tests/e2e/m2-mage.spec.ts:94:3 › M2 mage › Blink is somewhere else within two frames, and the server agrees (1.8s)
-  ✓  6 tests/e2e/m2-mage.spec.ts:106:3 › M2 mage › Meteor comes down on the target and sets it on fire (4.7s)
-  ✓  7 tests/e2e/m2-mage.spec.ts:118:3 › M2 mage › picture: Meteor landing (9.1s)
-  ✓  8 tests/e2e/m2-mage.spec.ts:124:3 › M2 mage › picture: Firebolt landing (5.9s)
+  ✓  1 tests/e2e/m2-ranger.spec.ts:15:3 › M2 ranger › Quick Shot on the run builds focus (3.1s)
+  ✓  2 tests/e2e/m2-ranger.spec.ts:34:3 › M2 ranger › Aimed Shot takes its time and hits hard (2.6s)
+  ✓  3 tests/e2e/m2-ranger.spec.ts:44:3 › M2 ranger › Poison Arrow keeps ticking (6.1s)
+  ✓  4 tests/e2e/m2-ranger.spec.ts:53:3 › M2 ranger › Volley rains on a group (3.1s)
+  ✓  5 tests/e2e/m2-ranger.spec.ts:69:3 › M2 ranger › Disengage leaps about 9 m away from what I face (1.6s)
+  ✓  6 tests/e2e/m2-ranger.spec.ts:87:3 › M2 ranger › picture: Volley landing (8.1s)
 
-  8 passed (1.1m)
+  6 passed (51.1s)
