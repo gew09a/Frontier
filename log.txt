@@ -1,30 +1,25 @@
-  29.2 in
-  64.3 trow_far [-3301.44676,2236.26138]
-  77.1 picture trow_far -3301,38.8,2236 people 1 foes 7
-  78.6 trow_side [-3301.44676,2236.26138]
-  90.8 picture trow_side -3295,38.8,2248 people 1 foes 5
-  90.8 trowt undefined
-  97.0 trow0 [-3303.073650014532,2242.8638900200567]
- 104.9 picture trow0 -3303,38.6,2243 people 1 foes 6
- 120.6 picture trow1 -3303,38.6,2243 people 1 foes 6
- 135.5 picture trow_done -3303,38.6,2243 people 1 foes 5
- 136.3 tullyt undefined
- 142.6 tully0 [-2238.1,1256.8]
- 154.4 picture tully0 -2238,25.4,1257 people 1 foes 5
- 172.2 picture tully1 -2238,25.4,1257 people 1 foes 5
- 172.4 | [server] Una left
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-trow0.jpg
-trow0.png
-trow1.jpg
-trow1.png
-trow_done.jpg
-trow_done.png
-trow_far.jpg
-trow_far.png
-trow_side.jpg
-trow_side.png
-tully0.jpg
-tully0.png
-tully1.jpg
-tully1.png
+Running 1 test using 1 worker
+
+(node:3401) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (32.7s)
+
+  1 passed (1.1m)
