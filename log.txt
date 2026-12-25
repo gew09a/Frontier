@@ -1,87 +1,103 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 13584ms
+   ✓ a conversation (14)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 9526ms
+     ✓ leads somebody alone past a camp of the Host while there is other work, and there at once when he has company 3842ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 11593ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 10736ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 20ms
+ ✓ packages/server/test/server.test.ts (15 tests) 47745ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 5695ms
+     ✓ serves static files without ever leaving the folder 336ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4403ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3369ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20383ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4714ms
+     ✓ shows other players running, jumping and stopping 1291ms
+     ✓ bounds a client that sends commands 10x too fast 4317ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 542ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 593ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 427ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 486ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 430ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 369ms
+ ✓ packages/client/test/route.test.ts (11 tests) 7832ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2267ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 871ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3580ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 732ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 612ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 570ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1920ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1565ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 67ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 472ms
- ✓ packages/server/test/party.test.ts (17 tests) 1240ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 701ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10572ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4494ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1167ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 394ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4272ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 101ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8994ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5067ms
-     ✓ predicts Disengage to the centimetre 1870ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 1598ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1077ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 81ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
 
- ✓ packages/server/test/refuge.test.ts (5 tests) 1674ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 849ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 688ms
- ✓ packages/shared/test/town.test.ts (6 tests) 15152ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 983ms
-     ✓ holds its rules whatever the land is like (stage 4) 1915ms
-     ✓ holds its rules whatever the land is like (stage 5) 3881ms
-     ✓ holds its rules whatever the land is like (stage 6) 6216ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2010ms
- ✓ packages/server/test/login.test.ts (6 tests) 10ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 854ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 466ms
- ✓ packages/client/test/host.test.ts (4 tests) 625ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 602ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 36ms
- ✓ packages/client/test/crests.test.ts (1 test) 481ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 479ms
- ✓ packages/client/test/party.test.ts (4 tests) 16ms
- ✓ packages/server/test/env.test.ts (3 tests) 7ms
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 14150ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1143ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 8076ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 386ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 526ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 561ms
+     ✓ Morghul beats most who come alone, whatever they play 1259ms
+ ✓ packages/client/test/adaptive.test.ts (16 tests) 47ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 16638ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 9856ms
+     ✓ whoever has to appear where a house stands appears in the street before it 5404ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 448ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 859ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 844ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 58148ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 6813ms
+     ✓ see garrisons only where a hold stands on them 1032ms
+     ✓ are crossed by the Host, and not used by it 528ms
+     ✓ are walked from end to end, and nobody goes for the traveller 28655ms
+     ✓ are ridden as well, and nobody goes for the rider 20240ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2165ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2085ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 6ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5887ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5113ms
 
  Test Files  17 passed (17)
-      Tests  123 passed (123)
-   Start at  19:46:12
-   Duration  58.53s (tests 73%, import 17%, transform 10%)
+      Tests  255 passed (255)
+   Start at  19:43:54
+   Duration  198.91s (tests 92%, import 4%, transform 3%)
 
