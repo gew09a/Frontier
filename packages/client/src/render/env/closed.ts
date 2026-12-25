@@ -47,7 +47,7 @@ export const CANDLEPIT: Closed = {
 export const closedHall = (ceiling: (x: number, z: number) => number): Closed => ({
   air(world, x, z, thick, out) {
     let lo = -Infinity, hi = Infinity;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < (thick > 0.01 ? 9 : 1); i++) {
       const d = i === 0 ? 0 : i < 5 ? thick : thick * 0.7, px = x + (i === 1 || i === 5 || i === 6 ? d : i === 2 || i === 7 || i === 8 ? -d : 0), pz = z + (i === 3 || i === 5 || i === 7 ? d : i === 4 || i === 6 || i === 8 ? -d : 0);
       lo = Math.max(lo, world.height(px, pz)); hi = Math.min(hi, ceiling(px, pz));
     }

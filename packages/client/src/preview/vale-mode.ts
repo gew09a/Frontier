@@ -11,6 +11,7 @@ import { createMeshBuilder } from '../render/materials/geo/index.ts';
 import { setStyle, STYLES, toonBatchMaterial, type Look } from '../render/materials/index.ts';
 import { createLightRig } from '../render/env/lights.ts';
 import { createOrbitCamera } from '../render/camera.ts';
+import { createOrbitBefore } from '../../test/was/asBefore.ts';
 import { updateSeeThrough } from '../render/seeThrough.ts';
 import { createVfx } from '../render/vfx/index.ts';
 import { createFakeWorld } from '../render/vfx/preview/world.ts';
@@ -102,7 +103,7 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
     if (orbiting) {
       world ??= createCollisionWorld(BRIARVALE.bounds, valeColliders(), valeHeight);
-      const orbit = createOrbitCamera(camera, { shake: false, mouseSensitivity: 1 } as Parameters<typeof createOrbitCamera>[1]); camera.fov = num('fov', 58); camera.updateProjectionMatrix();
+      const orbit = (s.has('was') ? createOrbitBefore : createOrbitCamera)(camera, { shake: false, mouseSensitivity: 1 } as Parameters<typeof createOrbitCamera>[1]); camera.fov = num('fov', 58); camera.updateProjectionMatrix();
       orbit.setWorld(world); orbit.setClosed(env.closed ?? null); orbit.yaw = yaw; orbit.pitch = num('pitch', 0.24); if (s.has('back')) for (let i = 0; i < 40; i++) orbit.zoom(orbit.distance > num('back', 9) ? -0.4 : 0.4), orbit.update(0.2, x, y, z);
       for (let i = 0; i < 30; i++) { orbit.update(0.1, x, y, z); env.update(0.1, (clock += 0.1), focus, camera); }
       updateSeeThrough(camera, x, y, z, 1, orbit.blockers, orbit.closed, orbit.faded); smokeEye.copy(camera.position);

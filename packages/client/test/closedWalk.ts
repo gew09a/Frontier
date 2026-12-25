@@ -142,11 +142,11 @@ export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: 
     // ── What it looks like.
     c.pictures++;
     const e = cam.position, near = Math.tan((cam.fov * Math.PI) / 360) * cam.near;
-    let rock = solid(space, e.x, e.y, e.z, 0.05, x, z);
+    let rock = solid(space, e.x, e.y, e.z, 0, x, z);
     for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) { p.set(a * near * cam.aspect, b * near, -cam.near).applyMatrix4(cam.matrixWorld); rock ||= solid(space, p.x, p.y, p.z, 0, x, z); }
     if (rock) c.rock++;
     p.set(x, y + 1.25, z).project(cam);
-    const framed = Math.abs(p.x) < 0.98 && Math.abs(p.y) < 0.98 && p.z < 1; let clear = true; const parts = Math.ceil(Math.hypot(e.x - x, e.z - z, e.y - y - 1.25) / 0.1);
+    const framed = Math.abs(p.x) < 0.98 && Math.abs(p.y) < 0.98 && p.z < 1; let clear = true; const parts = Math.ceil(Math.hypot(e.x - x, e.z - z, e.y - y - 1.25) / 0.15);
     for (let i = 1; i < parts && clear; i++) { const t = i / parts; if (solid(space, x + (e.x - x) * t, y + 1.25 + (e.y - y - 1.25) * t, z + (e.z - z) * t, 0, x, z)) clear = false; }
     if (!framed) c.outside++; else if (!clear) c.hidden++; else if (orbit.distance < 0.75) c.near++; else c.seen++;
     const sy = Math.sin(yaw), cy = Math.cos(yaw), dx = e.x - x, dz = e.z - z, r = -cy * dx + sy * dz, b = -(sy * dx + cy * dz), u = e.y - y;
@@ -172,11 +172,3 @@ function solid(s: Space, x: number, y: number, z: number, air: number, px: numbe
   c.air(s.world, x, z, air, g);
   return y < g.lo || y > g.hi;
 }
-/** The camera of before, which asked for ceilings. */
-export const asBefore = (make: (camera: THREE.PerspectiveCamera, settings: ClientSettings) => Omit<Orbit, 'setClosed'> & { setIndoors(c: ((x: number, z: number) => number) | null): void }, world: () => CollisionWorld): Make => (camera, settings) => {
-  const o = make(camera, settings);
-  let px = 0, pz = 0;
-  const update = o.update.bind(o);
-  o.update = (dt, x, y, z) => { px = x; pz = z; update(dt, x, y, z); };
-  return Object.assign(o, { setClosed(ask: ((x: number, z: number) => Closed | null) | null) { o.setIndoors(ask && ((x, z) => { const c = ask(px, pz); if (!c) return Infinity; c.air(world(), x, z, 0, g); return g.lo > g.hi ? -Infinity : g.hi; })); } });
-};
