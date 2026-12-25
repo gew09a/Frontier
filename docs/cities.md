@@ -27,9 +27,9 @@ With dev commands on, in the chat (Enter), one after the other:
 | 1 Campfire, 2 Camp | 20, 90 | a fire that stays lit; tents, a crier, a notice board, a pedlar |
 | 3 Hamlet | 240 | about 8 houses, a waystone to wake up at, a well. Can be claimed |
 | 4 Village | 1 500 | about 24 houses, inn, guards at every way in |
-| 5 Town | 8 000 | streets paved, a palisade, harbour where there is water |
-| 6 City | 90 000 | stone wall outside the old palisade, towers, cobbles, two hundred metres across and more |
-| 7 Metropolis | 500 000 | the same in white and gold, a great spire if somebody builds one |
+| 5 Town | 8 000 | streets paved, a palisade, a hall with a belfry, harbour where there is water |
+| 6 City | 90 000 | stone wall outside the old palisade, towers, cobbles, a minster over the roofs, two hundred metres across and more |
+| 7 Metropolis | 500 000 | the same in white and gold, a great tower beside the minster, houses of five storeys round the market, great gates, a great spire if somebody builds one |
 
 One person alone has a hamlet within the hour, a village in a few evenings and a town in some weeks. Five make a town in three evenings. Fifty need a week and a half for a metropolis. (`packages/shared/test/settlements.test.ts` simulates exactly this.)
 

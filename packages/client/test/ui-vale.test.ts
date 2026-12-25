@@ -332,6 +332,8 @@ describe('a conversation', () => {
     expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'sacks', 'wolves'), 6)?.id).toBe('tale:lake'); expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'sacks', 'wolves'), 8)?.id).toBe('tale:quarry');
     const at = (id: string, x: number, ready = false) => ({ id, ready, goals: [{ x, z: 0, r: 10 }] });
     expect(nextAfter([at('far, and done', 300, true), at('next door', 60)], 0, 0)?.id).toBe('next door'); expect(nextAfter([at('a', 100), at('b', 110, true)], 0, 0)?.id).toBe('b'); expect(nextAfter([], 0, 0)).toBeNull();
+    // Behind the wall is next door only for a crow.
+    expect(nextAfter([at('over the wall', 60), at('down the road', 100)], 0, 0, (t) => (t.id === 'over the wall' ? 420 : null))?.id).toBe('down the road');
   });
   it('leads somebody alone past a camp of the Host while there is other work, and there at once when he has company', () => {
     const all = Object.values(TALES).filter((d) => d.region === 'elderwood'), camp = all.find((d) => d.goals.some((g) => g.t === 'hold') && !d.group)!, two = all.find((d) => d.group === 2)!, plain = all.find((d) => !d.hard && d.level === camp.level && d.giver !== camp.giver && !isErrand(d) && !d.classId)!, open = { ready: false };

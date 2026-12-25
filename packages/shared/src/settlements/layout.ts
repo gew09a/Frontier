@@ -90,7 +90,7 @@ export function townInput(s: LayoutState, plan: TownPlan): TownInput {
 
 /** Goes up and down with the ground, piece by piece; and what is long and low and lies along the slope. */
 const RUNS = /^(stone_wall|palisade|low_wall|wattle|hedge|fence|fruit_wall)$/, LIES: ReadonlySet<StructureKind> = new Set<StructureKind>(['veg_bed', 'flower_border', 'bean_row', 'wash_line', 'corn', 'herb_patch', 'garden', 'cold_frame']);
-const HOUSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'lodge', 'barn', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'gable_house', 'high_house', 'byre', 'tithe_barn', 'keep', 'grand_spire', 'windmill']);
+const HOUSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'lodge', 'barn', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'gable_house', 'high_house', 'merchant_house', 'minster', 'great_tower', 'byre', 'tithe_barn', 'keep', 'grand_spire', 'windmill']);
 /** Nobody knocks there. */
 const DOORLESS: ReadonlySet<StructureKind> = new Set<StructureKind>(['byre', 'windmill']);
 /** Whose door is open to everybody. In a village one knows one's neighbours, and nobody walks into their kitchen. */
