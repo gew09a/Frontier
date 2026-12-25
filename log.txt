@@ -1,17 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 36038ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 39097ms
    ✓ edges (6)
-     ✓ mage at 0 ms round trip 17898ms
-     ✓ ranger at 0 ms round trip 14341ms
-     ✓ mage at 120 ms round trip 19477ms
-     ✓ ranger at 120 ms round trip 15141ms
-     ✓ mage at 200 ms round trip 20515ms
-     ✓ ranger at 200 ms round trip 15465ms
+     ✓ mage at 0 ms round trip 17889ms
+     ✓ ranger at 0 ms round trip 14379ms
+     ✓ mage at 120 ms round trip 19740ms
+     ✓ ranger at 120 ms round trip 15240ms
+     ✓ mage at 200 ms round trip 20634ms
+     ✓ ranger at 200 ms round trip 15467ms
 
  Test Files  1 passed (1)
       Tests  6 passed (6)
-   Start at  18:53:09
-   Duration  39.20s (tests 92%, transform 6%, import 1%)
+   Start at  18:53:10
+   Duration  43.02s (tests 91%, transform 7%, import 2%)
 
