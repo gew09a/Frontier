@@ -1,5 +1,4 @@
-street-h {"calls":197,"triangles":4663742,"programs":49,"geometries":83,"createMs":8304,"updateMs":0.652}
-gate-h {"calls":86,"triangles":1775926,"createMs":8304,"updateMs":0.388}
-market-h {"calls":78,"triangles":1289624,"createMs":8304,"updateMs":0.438}
-farm-h {"calls":62,"triangles":1284183,"createMs":8304,"updateMs":0.295}
-farmhouse-h {"calls":58,"triangles":1238667,"createMs":8304,"updateMs":0.23}
+frost-p {"calls":617,"triangles":2960357,"programs":32,"geometries":483,"x":-550,"y":74,"z":-2360,"fetchMs":401,"createMs":10921,"helped":true,"settleMs":1386,"built":0,"updateMs":0.24,"slots":125,"kinds":336,"items":25999,"vertices":3214836,"near":44,"far":38,"cards":41641,"portraits":68,"home":"frostmere"}
+frostwood-p {"calls":530,"triangles":2065677,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":254,"things":342,"woods":79,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":5},"x":145,"y":153,"z":-2233,"fetchMs":401,"createMs":10921,"helped":true,"settleMs":1783,"built":36,"updateMs":0.178,"slots":161,"kinds":357,"items":23744,"vertices":3449290,"near":46,"far":40,"cards":39412,"portraits":93,"home":"frostmere"}
+elder-p {"calls":588,"triangles":2149684,"spent":{"land":1360,"rivers":100,"bridges":5,"foliage":256,"things":512,"woods":97,"air":1,"cloudsea":31,"smalls":2},"x":-3157,"y":57,"z":-690,"fetchMs":401,"createMs":10921,"helped":true,"settleMs":5104,"built":104,"updateMs":0.167,"slots":176,"kinds":485,"items":26207,"vertices":4901843,"near":43,"far":37,"cards":48685,"portraits":113,"home":"elderwood"}
+down-p {"calls":595,"triangles":2057914,"spent":{"land":1352,"rivers":100,"bridges":30,"foliage":255,"things":654,"woods":110,"air":1,"cloudsea":31,"streets":50,"smalls":5},"x":-1219,"y":51,"z":1927,"fetchMs":401,"createMs":10921,"helped":true,"settleMs":5221,"built":96,"updateMs":0.217,"slots":176,"kinds":593,"items":29777,"vertices":6163564,"near":44,"far":42,"cards":55090,"portraits":131,"home":"hollowdown"}
