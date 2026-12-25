@@ -1,19 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3708 m up, 1528 m swum, worst correction 251.945 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (7 tests) 40050ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 35834ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 4194ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  03:19:17
-   Duration  43.49s (tests 92%, transform 5%, import 3%)
-
+[9120 s] hates somebody who is gone: dole in briarvale, state combat/cast 
+seed 23: 887 minutes, 38582 joins, vale npcs 223 -> 223; zones 44
+   sandbox 9/2 frontier 206/30 briarvale 668/223 continent 422/146 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
+   sandbox 9/2 frontier 206/30 briarvale 680/232 continent 507/195 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
+   sandbox 9/2 frontier 207/30 briarvale 670/223 continent 402/195 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
