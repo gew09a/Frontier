@@ -1,8 +1,8 @@
 import type { ActionId } from '../../input/bindings.ts';
-import { AREAS, PEOPLE, TALES, trainerOf } from '@frontier/shared';
+import { AREAS, HORSES, HORSE_DEALERS, PEOPLE, STEEDS, TALES, isSteed, trainerOf } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, shownOf } from '../dom.ts';
 import { GUIDE, HINTS, nextStep, type GuideView, type StepId } from '../logic/guide.ts';
-import { nextValeStep, VALE_GUIDE, valeHint, type ValeStepId, type ValeView } from '../logic/guideVale.ts';
+import { horseHint, nextHorseStep, nextValeStep, VALE_GUIDE, valeHint, type HorseStepId, type ValeStepId, type ValeView } from '../logic/guideVale.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -15,6 +15,9 @@ const FOE_M = 24, LOOT_M = 14;
 const CALM_MS = 900;
 /** What can wait (a lesson, a counter) is said for so long, and then again when one is near the person. It used to stand in the corner for a quarter of an hour. */
 const SAID_MS = 16_000, NEAR_M = 45;
+/** The horse: its own note, long after the others. So long it stands there, and so near one has to be to whoever sells them. */
+const HORSE_KEY = 'frontier.guide.horse', HORSE_MS = 45_000, SELLER_M = 30;
+const SELLERS = HORSES ? Object.values(PEOPLE).filter((p) => p.id === 'hettie' || HORSE_DEALERS.has(p.id)) : [];
 const TRADERS = Object.values(PEOPLE).filter((p) => p.vendor && Object.hasOwn(AREAS, p.area));
 /** Windows that say more than a hint could, or stand where it would be. */
 const COVERS = ['offers', 'talk', 'shop', 'trainer', 'bank', 'map', 'vale', 'character', 'log'] as const;
@@ -53,12 +56,14 @@ export function createGuide(ui: Ui): Part {
   ui.on('learned', () => { if (state.trainer !== null) w.learned = true; });
   ui.on('local:shop', () => { if (state.shop) w.traded = true; });
   ui.on('local:zone', () => { v.kills = v.handedIn = 0; v.looted = false; });
-  close.addEventListener('click', () => { if (place === 'frontier') for (const s of GUIDE) war.add(s); else for (const s of VALE_GUIDE) vale.add(s); });
+  let horse: HorseStepId | null = null, horseAt = 0, rode = load(HORSE_KEY, ['ride'] as const).has('ride');
+  const horseUp = { sells: 0, ride: 0 }, hasRidden = (): void => { rode = true; save(HORSE_KEY, new Set(['ride'])); };
+  close.addEventListener('click', () => { if (horse) { hasRidden(); return; } if (place === 'frontier') for (const s of GUIDE) war.add(s); else for (const s of VALE_GUIDE) vale.add(s); });
 
   const keys: Readonly<Record<string, () => string[]>> = {
     walk: () => (['forward', 'strafeLeft', 'back', 'strafeRight'] as ActionId[]).map((a) => ui.key(a)),
     interact: () => [ui.key('interact')], targetNext: () => [ui.key('targetNext')],
-    slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => ['P'], talents: () => ['N'], map: () => ['M'], enter: () => ['Enter'],
+    ride: () => [ui.key('ride')], slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => ['P'], talents: () => ['N'], map: () => ['M'], enter: () => ['Enter'],
   };
   const write = (hint: { title: string; text: string }) => {
     title.textContent = hint.title;
@@ -85,8 +90,28 @@ export function createGuide(ui: Ui): Part {
     if (up.junk > SAID_MS && !TRADERS.some(near)) w.junk = 0;
   };
 
+  /** True while the note belongs to the horse. */
+  const aboutHorses = (now: number): boolean => {
+    const me = state.me, out = state.zone === 'continent';
+    if (!me || rode || (!out && state.zone !== 'briarvale')) return false;
+    if (now < horseAt) return horse !== null;
+    horseAt = now + 200;
+    if (isSteed(me.mount)) { hasRidden(); horse = null; shown(false); return false; }
+    const seller = SELLERS.find((p) => Object.hasOwn(AREAS, p.area) !== out && Math.hypot(p.x - me.x, p.z - me.z) < SELLER_M), owns = STEEDS.some((s) => state.inv?.goods[s.good]);
+    const next = nextHorseStep({ level: me.level, owns, sellerNear: seller !== undefined, rode }), want = next && horseUp[next] < HORSE_MS && !state.self?.combat && me.state !== 'dead' && !COVERS.some((id) => ui.windows.isOpen(id)) ? next : null;
+    if (want) horseUp[want] += 200;
+    if (want === horse) return horse !== null;
+    horse = want; step = null; changeAt = 0;
+    shown(horse !== null);
+    if (!horse) return false;
+    write(horseHint(horse, seller?.name));
+    animate(card, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '-24px 0' }, { opacity: 1, translate: '0 0' }], 260);
+    return true;
+  };
+
   return {
     update(_dt, now) {
+      if (aboutHorses(now)) return;
       const me = state.me, zone = state.zone;
       if (!me || (zone !== 'frontier' && zone !== 'briarvale') || me.level >= GROWN_UP[zone]) { shown(false); return; }
       if (zone !== place) { place = zone; step = null; changeAt = 0; shown(false); }
