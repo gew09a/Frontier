@@ -15,7 +15,7 @@ export { type Door, type HubPlan } from './hubs.ts';
 export { BESIDE, builtOver, layTown, liftAt, surfaceIn, tilledIn, townOf } from './builtTown.ts';
 export { edgeAt, farthest, heartOf, reachIn, type Outline as PlaceOutline } from './outline.ts';
 export { cellKey, cellOf, freshPlan, planOf, spotOf, type PlacedThing, type Place, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
-export { realmCell, wornIn, type RealmCell } from './cell.ts';
+export { realmCell, troddenOf, wornIn, type RealmCell } from './cell.ts';
 export { OPEN_CAMPS } from './open.ts';
 export { settleRealm, showStage } from './install.ts';
 export { homeOf, insideHouse, realmHomes, type Home } from './homes.ts';
