@@ -1,78 +1,118 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 79535ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 378ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1114ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 922ms
-   ✓ the finds of sallowfen (4)
-     ✓ stand free: one can get to the spot, and no tree grows through them 393ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 543ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 652ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 456ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 354ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1166ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 844ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1198ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 919ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1270ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 493ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1024ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 2528ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 806ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 438ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1097ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 406ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 455ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 355ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 326ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 823ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 365ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 823ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 305ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 659ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 304ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 581ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 1782ms
-     ✓ finds and settles everything there is in hollowdown 5119ms
-     ✓ finds and settles everything there is in sallowfen 2308ms
-     ✓ finds and settles everything there is in elderwood 3196ms
-     ✓ finds and settles everything there is in skerrow 2322ms
-     ✓ finds and settles everything there is in dawnreach 4128ms
-     ✓ finds and settles everything there is in highmarch 3932ms
-     ✓ finds and settles everything there is in amberveldt 4317ms
-     ✓ finds and settles everything there is in jadewater 6874ms
-     ✓ finds and settles everything there is in sunscar 3312ms
-     ✓ finds and settles everything there is in frostmere 2942ms
-     ✓ finds and settles everything there is in gloamwood 2733ms
-     ✓ finds and settles everything there is in palewaste 2204ms
-     ✓ finds and settles everything there is in cinderlands 3281ms
-     ✓ finds and settles everything there is in stormcrown 2024ms
-     ✓ finds and settles everything there is in wyrmspine 1488ms
-     ✓ finds and settles everything there is in riven 2162ms
-     ✓ is told by whoever knew the name on a stone, once 534ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 668ms
+ ✓ packages/server/test/pieces.test.ts (43 tests) 38292ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 8428ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 426ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 460ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 435ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1460ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5480ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 1963ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 354ms
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  20:18:12
-   Duration  82.99s (tests 96%, transform 3%, import 1%)
+ ✓ packages/server/test/dm.test.ts (24 tests) 1453ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 598ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 33082ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 651ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 401ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 907ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 849ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2773ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 356ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1097ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 837ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 803ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 532ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 992ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 928ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 899ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 991ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 318ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 929ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 881ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1661ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 2920ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2406ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 331ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 384ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 927ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 363ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 347ms
+     ✓ stay away by themselves where nobody has watched them yet 872ms
+     ✓ leave somebody alone who stands about 550ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 12ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 18ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 808ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 8ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 30598ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2048ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 344ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 422ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 527ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 27255ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 4566ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3817ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 486ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 7117ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7084ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1881ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1848ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 483ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 361ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 14ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 11ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 6ms
+
+ Test Files  17 passed (17)
+      Tests  316 passed (316)
+   Start at  20:17:25
+   Duration  136.28s (tests 88%, import 9%, transform 3%)
 
