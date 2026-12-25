@@ -1,0 +1,34 @@
+[error] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Material Name: toon-batch
+Material Type: MeshToonMaterial
+
+Program Info Log: Fragment shader is not compiled.
+
+FRAGMENT
+
+ERROR: 0:1290: 'near__' : identifiers containing two consecutive underscores (__) are reserved as possible future keywords
+ERROR: 0:1294: 'near__' : undeclared identifier
+ERROR: 0:1295: 'near__' : undeclared identifier
+
+  1285: 
+  1286: 
+  1287: #if defined( SETTLES ) && defined( SURFACED ) && ! defined( THRIFTY )
+  1288: if ( uRich.w > 0.0 && glowing < 0.3 && vTexN.w > 0.5 && vTexN.w < 23.5 && vViewPosition.z < 150.0 ) {
+  1289:   vec3 lookN = normalize( ( vec4( vNormal, 0.0 ) * viewMatrix ).xyz ), at_ = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
+> 1290:   float near__ = 1.0 - smoothstep( 80.0, 150.0, vViewPosition.z ), small_ = texture( uSurfTint, vec3( at_.xz / 1.9 + at_.y * 0.23, float( SURF_EARTH ) ) ).a, broad = texture( uSurfTint, vec3( at_.zx / 8.3 + at_.y * 0.07 + 0.4, float( SURF_STONE ) ) ).a;
+  1291:   vec3 around_ = uAround.w > 0.0 ? uAround.rgb : vec3( 0.10, 0.09, 0.06 ); float white = smoothstep( 0.30, 0.45, min( around_.r, min( around_.g, around_.b ) ) );
+  1292:   float top = smoothstep( 0.30, 0.80, lookN.y + ( small_ - 0.5 ) * 0.8 ) * mix( smoothstep( 0.44, 0.62, broad * 0.55 + small_ * 0.45 ), 1.0, white ) * uRich.w;
+  1293:   vec3 lies = mix( mix( around_ * 0.75, vec3( 0.080, 0.092, 0.034 ), 0.6 ), around_ * 1.05, white );
+  1294:   diffuseColor.rgb = mix(
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+shore-0 {"calls":94,"triangles":1837596,"programs":53,"geometries":66,"createMs":4627,"updateMs":0.153}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+shore-s {"calls":79,"triangles":1615627,"createMs":4627,"updateMs":0.172}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+shore-g {"calls":79,"triangles":1615665,"createMs":4627,"updateMs":0.152}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+shore-p {"calls":79,"triangles":1615559,"createMs":4627,"updateMs":0.168}
