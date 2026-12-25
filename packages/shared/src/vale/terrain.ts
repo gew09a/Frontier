@@ -250,7 +250,7 @@ export function lakeAt(x: number, z: number): number {
   const wobble = 1 + 0.07 * sin(a * 3 + 1.1) + 0.05 * sin(a * 5 - 0.6) + 0.03 * sin(a * 9 + 2) + wild * (0.17 * sin(a * 2 + 0.5) + 0.1 * sin(a * 4 + 2.4));
   return hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / inBay(a, wobble);
 }
-/** Beyond this it is too deep to wade. Closed off by colliders tagged 'deepwater', which show as nothing but water. */
+/** Further out than this one no longer wades. */
 export const DEEP = 0.76;
 
 // ── Shapes other parts of the vale are cut to ───────────────────────────────────

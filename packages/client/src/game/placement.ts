@@ -1,4 +1,4 @@
-import { FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING, isSteed } from '@frontier/shared';
+import { DIVING, FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING, SWIM_DEPTH, isSteed, type ZoneDef } from '@frontier/shared';
 import type { InterpolatedPose } from '../net/Interpolation.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import type { GameEntity, GameState } from './State.ts';
@@ -18,15 +18,17 @@ function placeSelf(e: GameEntity, local: LocalPlayer): void {
   const { mount } = e.meta; e.mount = e.mode === FLYING ? (typeof mount === 'string' && !isSteed(mount) ? mount : FLYING_MOUNT) : typeof mount === 'string' && isSteed(mount) ? mount : null;
 }
 
-function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: number, ground: (x: number, z: number) => number): void {
+/** So far below where a swimmer floats somebody has gone under. */
+const UNDER_M = 0.12;
+function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: number, zone: ZoneDef): void {
   e.track.sample(renderTime, latestSnap, pose);
   e.x = pose.x; e.z = pose.z; e.yaw = pose.yaw;
   // What flies or swims is not carried by the ground, and must not be drawn bobbing over every hollow in it.
-  const free = pose.alt === pose.alt, below = ground(pose.x, pose.z);
+  const free = pose.alt === pose.alt, water = free && zone.under ? zone.under.water(pose.x, pose.z) : null, down = water !== null && pose.alt < water.level - SWIM_DEPTH - UNDER_M, below = (down ? zone.under! : zone).height(pose.x, pose.z);
   e.y = free ? Math.max(pose.alt, below) : below + pose.h;
   e.mount = typeof e.meta.mount === 'string' ? e.meta.mount : null;
-  e.mode = !free ? ON_FOOT : e.mount && !isSteed(e.mount) ? FLYING : SWIMMING;
-  e.grounded = free ? e.mode === SWIMMING || e.y - below < 0.1 : pose.h < 0.03;
+  e.mode = !free ? ON_FOOT : e.mount && !isSteed(e.mount) ? FLYING : down ? DIVING : SWIMMING;
+  e.grounded = free ? e.mode !== FLYING || e.y - below < 0.1 : pose.h < 0.03;
   e.vy = pose.vh;
   const k = 1 - 0.5 ** (dt / SPEED_SMOOTH_S);
   e.vx += (pose.vx - e.vx) * k;
@@ -39,6 +41,6 @@ export function placeEntities(state: GameState, local: LocalPlayer, dt: number, 
   const zone = state.zoneDef;
   if (!zone) return;
   for (const e of state.entities.values()) {
-    if (e.isSelf) placeSelf(e, local); else placeRemote(e, dt, renderTime, latestSnap, zone.height);
+    if (e.isSelf) placeSelf(e, local); else placeRemote(e, dt, renderTime, latestSnap, zone);
   }
 }

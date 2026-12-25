@@ -7,11 +7,12 @@ import { pondAt, townYards, underRoof } from '../continent/realm.ts';
 import { growTown } from '../continent/streets.ts';
 import { bitOf } from '../kit/town/bits.ts';
 import { lanternsIn } from '../continent/lanterns.ts';
+import { hungIn } from '../continent/flags.ts';
 import type { Yard } from '../continent/ways.ts';
 
 interface Shown { cells: Map<string, Built[]>; clears: Map<string, { x: number; z: number; r: number }[]>; yards: Yard[] }
 /** A metropolis builds in white and gold what a city builds in grey. Same footprints. */
-const GILDED: Readonly<Record<string, KitId>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
+const GILDED: Readonly<Record<string, KitId>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel', town_hall: 'metro_town_hall', minster: 'metro_minster', great_tower: 'metro_great_tower', great_gate: 'metro_great_gate' };
 const at = (x: number, z: number): string => `${Math.floor(x / CELL_M)},${Math.floor(z / CELL_M)}`;
 const push = <T>(m: Map<string, T[]>, k: string, v: T): void => { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
 
@@ -31,6 +32,8 @@ export function scenery(l: TownLayout): Shown {
   for (const t of l.trees) push(cells, at(t.x, t.z), { kind: t.kind as unknown as StructureKind, x: t.x, z: t.z, yaw: t.yaw, s: t.s, seed: t.seed, y: Math.min(...[0, 1, 2, 3].map((i) => contHeight(t.x + Math.sin(i * 1.571) * 0.5, t.z + Math.cos(i * 1.571) * 0.5))) - 0.05 });
   // And light at the way, where no window throws any.
   if (l.town) for (const b of lanternsIn(l.town)) push(cells, at(b.x, b.z), b);
+  // From house to house, over everybody's head: flags on the high street, washing over the lanes.
+  if (l.town && l.stage >= 5) for (const b of hungIn(l.town, l.town.structures, l.culture.id)) push(cells, at(b.x, b.z), b);
   for (const c of townBuilt(l).clears) push(clears, at(c.x, c.z), c);
   // Under streets, yards and beds; and round the first fire, where people sit.
   if (l.town && l.stage > 0) yards.push(...townYards(l.town), { x: l.plan.greens.hearth.x, z: l.plan.greens.hearth.z, r: l.stage <= 1 ? 2.2 : 3.6, grade: l.stage >= 5 ? 0.72 : 0.34 });

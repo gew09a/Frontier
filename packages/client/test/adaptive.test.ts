@@ -47,6 +47,31 @@ describe('finding a resolution', () => {
     expect([a.scale, a.shadows]).toEqual([1, true]);
   });
 
+  /** What the owner's log said on Christmas Day: 60 pictures a second, 5.5 ms of the card, a second and more of standing still on every arrival. */
+  const arrive = (a: ReturnType<typeof createAdaptive>, card: number | null): void => { for (const ms of [900, 1700, 620, 480, 300, 700, 260, 410, 90, 380, 270, 330, 1200, 300, 280, 90, 60, 310]) { if (card !== null) a.gpu(card); a.frame(ms); } };
+  const smooth = (a: ReturnType<typeof createAdaptive>, seconds: number, card: number | null, ms = 16.7): void => { for (let t = 0, n = 0; t < seconds * 1000; t += ms) { if (card !== null && n++ % 12 === 0) a.gpu(card); a.frame(ms); } };
+
+  it('does not hold the loading of a country against a machine, and gives everything to a card with room', () => {
+    const a = createAdaptive(); a.excuse(14_000); arrive(a, 5.5);
+    expect([a.scale, a.finish, a.shadows, a.blades, a.rich]).toEqual([1, true, true, 1, false]);
+    smooth(a, 30, 5.5); expect(a.rich).toBe(true);
+    // Riding into the next country without anybody saying so: the card has said before that it is bored.
+    arrive(a, 5.5); expect([a.scale, a.finish, a.shadows, a.blades, a.rich]).toEqual([1, true, true, 1, true]);
+  });
+  it('takes the greatest detail back from a card that begins to labour, and does not go to and fro', () => {
+    const a = createAdaptive(false, { rich: true }); expect(a.rich).toBe(true);
+    smooth(a, 20, 10); expect(a.rich).toBe(true);
+    smooth(a, 20, 14); expect(a.rich).toBe(false); smooth(a, 60, 10); expect(a.rich).toBe(false);
+  });
+  it('what was lost while something else held the machine up comes back, and less often each time', () => {
+    const a = createAdaptive(); for (let i = 0; i < 90; i++) a.frame(240);
+    expect(a.shadows).toBe(false);
+    smooth(a, 260, null); expect([a.scale, a.finish, a.shadows, a.blades]).toEqual([1, true, true, 1]);
+    let turns = 0, was = a.shadows;
+    for (let i = 0; i < 1800; i++) { const slow = a.shadows; for (let t = 0; t < 1000; ) { const ms = slow ? 52 : 16.7; a.frame(ms); t += ms; } if (a.shadows !== was) { turns++; was = a.shadows; } }
+    expect(turns).toBeLessThan(8);
+  });
+
   it('takes nothing for good from a machine that is held to thirty pictures a second', () => {
     // A limit in the driver, a laptop on battery: whatever is left out, a picture takes a thirtieth of a second.
     for (const ms of [33.3, 25, 41]) {

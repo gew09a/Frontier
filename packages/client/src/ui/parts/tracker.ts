@@ -142,13 +142,12 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
           r.ready(task.ready && !(task.kind === 'tale' && isOnTheWay(task.d)));
           write(r, task, mine, fresh || r.at !== at);
         }
-        const g = tracking.aim(task), dx = g.x - me.x, dz = g.z - me.z, away = Math.hypot(dx, dz);
-        const here = away <= g.r;
+        const g = tracking.aim(task), here = Math.hypot(g.x - me.x, g.z - me.z) <= g.r, lead = here ? null : tracking.lead(task);
         r.here(here);
-        if (slow || fresh) r.far(here ? (g.r < 20 && !task.ready && (task.kind === 'tale' || task.q.def.objective.t === 'kill') ? 'Right here' : 'You are here') : metres(away));
+        if (slow || fresh) r.far(here ? (g.r < 20 && !task.ready && (task.kind === 'tale' || task.q.def.objective.t === 'kill') ? 'Right here' : 'You are here') : metres(lead!.away));
         // Two-degree steps: finer than anyone can see on a 22 px arrow.
-        const deg = Math.round(((bearing(dx, dz) - heading) * 90) / Math.PI) * 2;
-        if (!here && deg !== r.turn) { r.turn = deg; r.arrow.style.rotate = `${deg}deg`; }
+        const deg = lead ? Math.round(((bearing(lead.x - me.x, lead.z - me.z) - heading) * 90) / Math.PI) * 2 : r.turn;
+        if (lead && deg !== r.turn) { r.turn = deg; r.arrow.style.rotate = `${deg}deg`; }
       }
       // What waits in the other country comes last: its name and how far it is along, but no way to it.
       left += elsewhere.length;
