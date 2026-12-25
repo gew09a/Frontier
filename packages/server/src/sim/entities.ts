@@ -25,7 +25,7 @@ import type { SpawnSlot } from './zone.ts';
  * per-client diffing cheap enough to run for everyone every tick. The same goes for `inv` and
  * every item in it: a new `inv` is what makes the saver write it to the database.
  */
-export interface WireNews { tick: number; delta: Partial<EntityFull> | null; /** `delta` with the id as JSON, once somebody has asked for it. */ text: string | null }
+export interface WireNews { tick: number; delta: Partial<EntityFull> | null; /** `delta` with the id as JSON, once somebody has asked for it. */ text: string | null; /** The last ticks in which it moved, and in which something else changed that one sees from afar (its clothes counted apart: they are long). */ moved: number; looks: number; dressed: number }
 
 interface EntityBase {
   id: number;
@@ -285,7 +285,7 @@ export function createNpc(id: number, role: NpcEntity['role'], name: string, nod
 function freshCombatState() {
   return {
     state: 'idle' as EntityState, target: null, cast: null, auras: [], activeAuras: [], mods: NEUTRAL_MODS,
-    nextSwingAt: 0, lastCombatAt: -Infinity, spd: 0, cell: -1, awakeUntil: 0, news: { tick: -1, delta: null, text: null } as WireNews,
+    nextSwingAt: 0, lastCombatAt: -Infinity, spd: 0, cell: -1, awakeUntil: 0, news: { tick: -1, delta: null, text: null, moved: -1, looks: -1, dressed: -1 } as WireNews,
   };
 }
 
@@ -335,7 +335,9 @@ export function refreshWire(e: Entity, world: CollisionWorld, tick: number): voi
   if (w.lvl !== e.level) d.lvl = w.lvl = e.level;
   if (w.n !== e.name) d.n = w.n = e.name;
   if (w.meta !== meta) { w.meta = meta; if (meta) d.meta = meta; }
-  if (gear && w.gear !== gear) d.gear = w.gear = gear;
+  if (gear && w.gear !== gear) { d.gear = w.gear = gear; news.dressed = tick; }
+  if (d.x !== undefined || d.z !== undefined || d.yaw !== undefined || d.h !== undefined || d.alt !== undefined) news.moved = tick;
+  if (d.st !== undefined || d.meta !== undefined || d.lvl !== undefined || d.n !== undefined || d.alt !== undefined) news.looks = tick;
   news.tick = tick;
   news.delta = d;
   news.text = null;

@@ -1,11 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { REGION_IDS, contSites } from '@frontier/shared';
+import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { join, read, watchErrors } from './helpers.ts';
 
 /**
  * All the towns of the land in one page, one after the other, as somebody meets them who travels. Each for itself was all right once and
  * the sixteen of them together were not: whatever gathers on the way shows only to somebody who does not begin anew in every town.
  */
+installRealLand();
 const TOWNS = REGION_IDS.map((region) => contSites().find((s) => s.region === region && s.kind === 'town')!).filter((s) => s !== undefined);
 /** A town has far more than that round its middle; nothing but the land's own things stays below it. */
 const LEAST = 60, WITHIN_M = 90;

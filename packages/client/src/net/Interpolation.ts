@@ -5,6 +5,9 @@ const SAMPLES = 32;
 const MAX_EXTRAPOLATION_MS = 120;
 /** Anything that covers this much ground in one tick was moved, it did not walk. Those who fly get six metres far in one. */
 const TELEPORT_M = 5, TELEPORT_AIR_M = 45;
+/** Of whoever is far away one hears less often, and on a horse he has got further by then: this many metres more per ms between two words. */
+const TELEPORT_PER_MS = 0.03;
+const leapOf = (spanMs: number, high: boolean): number => (high ? TELEPORT_AIR_M : TELEPORT_M) + Math.max(0, spanMs - TICK_MS) * TELEPORT_PER_MS;
 const REJOIN_HALF_LIFE_MS = 70;
 
 export interface InterpolatedPose {
@@ -81,7 +84,7 @@ export class EntityTrack {
         const p = (k - 1) % SAMPLES;
         const span = ta - this.t[p]!;
         const dx = out.x - this.x[p]!, dz = out.z - this.z[p]!;
-        if (span > 0 && Math.hypot(dx, dz) < (out.alt === out.alt ? TELEPORT_AIR_M : TELEPORT_M)) {
+        if (span > 0 && Math.hypot(dx, dz) < leapOf(span, out.alt === out.alt)) {
           const ahead = Math.min(renderT - ta, MAX_EXTRAPOLATION_MS);
           out.vx = (dx / span) * 1000; out.vz = (dz / span) * 1000;
           out.x += (dx / span) * ahead; out.z += (dz / span) * ahead;
@@ -96,7 +99,7 @@ export class EntityTrack {
       const u = Math.max(0, Math.min(1, (renderT - ta) / span));
       const dx = this.x[b]! - this.x[a]!, dz = this.z[b]! - this.z[a]!, dh = this.h[b]! - this.h[a]!;
       const da = this.alt[b]! - this.alt[a]!, high = da === da;
-      if (Math.hypot(dx, dz) >= (high ? TELEPORT_AIR_M : TELEPORT_M)) {
+      if (Math.hypot(dx, dz) >= leapOf(span, high)) {
         // Hold, then appear: sliding across the map would be worse than a cut.
         out.x = this.x[a]!; out.z = this.z[a]!; out.h = this.h[a]!; out.alt = this.alt[a]!; out.yaw = this.yaw[a]!;
         out.vx = out.vz = out.vh = 0;

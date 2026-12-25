@@ -13,13 +13,13 @@ import { QuickBatch } from '../quickBatch.ts';
  * first of its kind comes near and given up when nobody has needed it for a while: the whole land
  * has far more kinds than would fit on a card at once, any one place has a dozen.
  */
-export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: QuickBatch | null; /** Which of the shares in detail.ts holds for it. */ readonly sort: Sort }
+export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: QuickBatch | null; /** Which of the shares in detail.ts holds for it. */ readonly sort: Sort; /** Since when its card is there to stand in for it (sight.ts). -Infinity: it has none. */ card: number }
 export interface Models {
   readonly object: THREE.Group;
   /** Whether a kind that stands somewhere has no model yet. */
   readonly waiting: boolean;
   /** Stand something somewhere. It is seen as soon as its model is there. */
-  add(kind: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number, shade?: number, lie?: Pick<Lie, 'gx' | 'gz'> | null, leans?: readonly [number, number], sort?: Sort): Thing;
+  add(kind: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number, shade?: number, lie?: Pick<Lie, 'gx' | 'gz'> | null, leans?: readonly [number, number], sort?: Sort, card?: number): Thing;
   remove(t: Thing): void;
   /** Temporary pose while something rises or falls: vertical stretch, spread, sinking, tilt. */
   pose(t: Thing, stretch: number, spread: number, sink: number, tilt: number): void;
@@ -66,7 +66,7 @@ export function createModels(): Models {
   const pick = (t: Thing): void => {
     if (!t.mesh) return;
     const k = shares[t.sort];
-    t.mesh.setRange(t.id, t.near, t.far, t.lod * k[0], t.hide * k[1], !quiet);
+    t.mesh.setRange(t.id, t.near, t.far, t.lod * k[0], t.hide * k[1], !quiet, t.card);
   };
   const pose: Models['pose'] = (t, stretch, spread, sink, tilt) => {
     if (!t.mesh) return;
@@ -112,10 +112,10 @@ export function createModels(): Models {
 
   return {
     object, items, pose, stats, get waiting() { return job !== null || queue.length > 0; },
-    add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1, lie, leans, sort = kind === 'home_rooms' ? 'room' : hide < SMALL ? 'built' : 'large') {
+    add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1, lie, leans, sort = kind === 'home_rooms' ? 'room' : hide < SMALL ? 'built' : 'large', card = -Infinity) {
       let b = batches.get(kind);
       if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0 }; batches.set(kind, b); queue.push(b); }
-      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, sort };
+      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, sort, card };
       b.items.add(t); items.add(t); stats.items = items.size;
       if (b.mesh) stand(b, t);
       return t;
