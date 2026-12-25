@@ -1,59 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 11 begun, 7 caught, 4 got away
+ ✓ packages/server/test/finds.test.ts (93 tests) 102066ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 551ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1565ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1220ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 350ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 534ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 722ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 887ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 566ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 473ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1552ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1114ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1501ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1250ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1771ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 652ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1367ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 3454ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1065ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 581ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1391ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 535ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 579ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 480ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 417ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 303ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1139ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 505ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1063ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 333ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 424ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 856ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 390ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 748ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2184ms
+     ✓ finds and settles everything there is in hollowdown 6345ms
+     ✓ finds and settles everything there is in sallowfen 2901ms
+     ✓ finds and settles everything there is in elderwood 4023ms
+     ✓ finds and settles everything there is in skerrow 2869ms
+     ✓ finds and settles everything there is in dawnreach 5300ms
+     ✓ finds and settles everything there is in highmarch 5055ms
+     ✓ finds and settles everything there is in amberveldt 5420ms
+     ✓ finds and settles everything there is in jadewater 9123ms
+     ✓ finds and settles everything there is in sunscar 4083ms
+     ✓ finds and settles everything there is in frostmere 3726ms
+     ✓ finds and settles everything there is in gloamwood 3366ms
+     ✓ finds and settles everything there is in palewaste 2796ms
+     ✓ finds and settles everything there is in cinderlands 3846ms
+     ✓ finds and settles everything there is in stormcrown 2707ms
+     ✓ finds and settles everything there is in wyrmspine 1884ms
+     ✓ finds and settles everything there is in riven 2798ms
+     ✓ is told by whoever knew the name on a stone, once 634ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 788ms
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 11627ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 5385ms
-     ✓ wolves hunt, and now and then they really catch something 541ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 399ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1480ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 337ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 613ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1168ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 78ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 2815ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 635ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1657ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 138ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 39ms
- ✓ packages/server/test/control.test.ts (10 tests) 14ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 245ms
- ✓ packages/client/test/host.test.ts (4 tests) 680ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 654ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 8376ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 980ms
-     ✓ keep out of towns and off waystones, and out of deep water 6689ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 6ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/client/test/crests.test.ts (1 test) 545ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 543ms
- ✓ packages/client/test/party.test.ts (4 tests) 19ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 831ms
- ✓ packages/server/test/loop.test.ts (1 test) 1204ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1203ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 858ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 855ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
-
- Test Files  17 passed (17)
-      Tests  136 passed (136)
-   Start at  18:48:48
-   Duration  46.72s (tests 62%, import 25%, transform 13%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  18:47:53
+   Duration  105.92s (tests 96%, transform 3%, import 1%)
 
