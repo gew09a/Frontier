@@ -66,11 +66,15 @@ const STAY = 0.9;
 const SOFT = 5.5;
 /** Seconds ahead that count, at the pace one walks and turns with. */
 const AHEAD = [0.14, 0.3, 0.5];
-/** So long there has to be room before it goes back, and so fast it does. */
-const REST_S = 0.35, BACK_SPEED = 3.4;
+/** So long there has to be room before it goes back, and so fast it does: at once and briskly from right behind one's neck, the lazier the further back it is. */
+const REST_S = [0.12, 0.85] as const, BACK_SPEED = [4.4, 2.2] as const, LAZY = [1.5, 3.2] as const;
 const STRIDE = 0.4;
+/** Under a low roof the line of sight begins so much lower at most. */
+const DUCK_M = 0.7;
 /** So long it may be without sight of the one it follows. */
 const LOST_S = 0.4;
+/** With one's back to the wall it goes over one's head instead: so many metres up, the nearer it is. */
+const OVER_M = 0.75, OVER = [0.35, 1.7] as const;
 /** Air it likes to have over and under itself besides its own thickness. */
 const EASE = 0.12;
 /** It goes nowhere where it would have less than so much to move up and down in: along the foot of a wall the roof comes down like a shutter. */
@@ -115,6 +119,8 @@ export interface ClosedLens {
   readonly a: number;
   /** Metres up for every metre back. */
   readonly s: number;
+  /** Whoever leans on a wall is nearer to it than the lens may be: this is where the line of sight begins then, a little off it and under the roof. Eased; the same object every time. */
+  anchor(room: Room, dt: number, x: number, y: number, z: number): { x: number; y: number; z: number };
   /** From the pose it has now, whoever put it there. */
   begin(h: number, a: number, s: number): void;
   /** How far one sees from here towards `yaw` + half a turn, metres level, up to `reach`. */
@@ -128,7 +134,8 @@ const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > 
 
 export function createClosedLens(): ClosedLens {
   const gap: Gap = { lo: 0, hi: 0 };
-  let h = 1, a = 0, s = 0, side = 0, rested = 0, lost = 0, lastX = NaN, lastZ = NaN, lastYaw = 0, vx = 0, vz = 0, turning = 0;
+  let h = 1, a = 0, s = 0, side = 0, offX = 0, offZ = 0, rested = 0, lost = 0, lastX = NaN, lastZ = NaN, lastYaw = 0, vx = 0, vz = 0, turning = 0;
+  const from = { x: 0, y: 0, z: 0 };
   /** How steep the line may be to get this far: set by `free`. */
   let least = -Infinity, most = Infinity;
   /** The same where the line is as long as it is now. */
@@ -161,7 +168,19 @@ export function createClosedLens(): ClosedLens {
   const self: ClosedLens = {
     get h() { return h; }, get a() { return a; }, get s() { return s; },
     sight: (room, x, y, z, yaw, reach) => (reach > 0 ? free(room, x, y, z, yaw, reach) : 0),
-    begin(back, beside, rise) { h = back; s = rise; a = beside; side = 0; rested = lost = 0; lastX = NaN; vx = vz = turning = 0; },
+    anchor(room, dt, x, y, z) {
+      const fits = (px: number, pz: number): boolean => { room(px, pz, gap); return gap.lo <= y && gap.hi >= y - DUCK_M && gap.lo < gap.hi; };
+      const k = damp(0.1, dt);
+      let tx = 0, tz = 0;
+      if (!fits(x, z)) search: for (let r = 0.1; r < 0.75; r += 0.1) for (let i = 0; i < 12; i++) { const u = Math.sin(i * 0.5236) * r, v = Math.cos(i * 0.5236) * r; if (fits(x + u, z + v)) { tx = u; tz = v; break search; } }
+      const nx = offX + (tx - offX) * k, nz = offZ + (tz - offZ) * k;
+      // On its way back it must not come too near again.
+      if (fits(x + nx, z + nz)) { offX = nx; offZ = nz; } else if (!fits(x + offX, z + offZ)) { offX = tx; offZ = tz; }
+      fits(x + offX, z + offZ);
+      from.x = x + offX; from.z = z + offZ; from.y = gap.lo < gap.hi ? Math.min(y, gap.hi) : y;
+      return from;
+    },
+    begin(back, beside, rise) { h = back; s = rise; a = beside; side = 0; offX = offZ = 0; rested = lost = 0; lastX = NaN; vx = vz = turning = 0; },
     step(room, dt, x, y, z, yaw, wish, rise) {
       if (dt <= 0) return;
       if (Number.isNaN(lastX)) { lastX = x; lastZ = z; lastYaw = yaw; }
@@ -197,7 +216,11 @@ export function createClosedLens(): ClosedLens {
       to = Math.max(0.05, to);
       let h1 = h;
       if (to < h) { h1 = h + (to - h) * damp(0.07, dt); rested = 0; }
-      else { rested = to > h + 0.05 ? rested + dt : Math.min(rested, REST_S * 0.5); if (rested > REST_S) h1 = h + Math.min(BACK_SPEED * dt, (to - h) * damp(0.3, dt)); }
+      else {
+        const lazy = clamp((h - LAZY[0]) / (LAZY[1] - LAZY[0]), 0, 1), rest = REST_S[0] + (REST_S[1] - REST_S[0]) * lazy;
+        rested = to > h + 0.05 ? rested + dt : Math.min(rested, rest * 0.5);
+        if (rested > rest) h1 = h + Math.min((BACK_SPEED[0] + (BACK_SPEED[1] - BACK_SPEED[0]) * lazy) * dt, (to - h) * damp(0.3, dt));
+      }
 
       // Never further than one sees: by coming nearer, or past the corner by a step to the side, whichever is shorter.
       let clear = free(room, x, y, z, yaw + a1, h1, TIGHT);
@@ -216,8 +239,9 @@ export function createClosedLens(): ClosedLens {
         }
         h1 = Math.min(h1, clear);
       }
+      const over = OVER_M * clamp((OVER[1] - h1) / (OVER[1] - OVER[0]), 0, 1), wants = Math.max(rise, over / Math.max(h1, 0.05));
       const spare = Math.min(EASE / Math.max(h1, 0.3), Math.max(0, (most - least) / 2));
-      let s1 = s + (clamp(Math.min(rise, up), least + spare, most - spare) - s) * damp(0.09, dt);
+      let s1 = s + (clamp(Math.min(wants, up), least + spare, most - spare) - s) * damp(0.09, dt);
       s1 = clamp(s1, least, most);
 
       // Its own way there, as one sees it over the shoulder. Carried along with whom it follows it may have come upon rock: then first of all out of that, by the shortest way.
