@@ -320,6 +320,7 @@ export function createGame(o: GameOptions) {
   return {
     state, bus, intents, caster, prediction, clock, interp, session, renderer, orbit, local, actors, director, impacts, input, bindings, context,
     get fps() { return 1000 / frameAvg; },
+    standsWithin: (x: number, z: number, r: number): number => env?.standsWithin?.(x, z, r) ?? 0,
     get frameMs() { return frameMs; },
     cpu, meter,
     /** Bodies inside the picture. */

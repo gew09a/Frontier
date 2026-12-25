@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { ClientSettings, EnvironmentView } from '../contracts.ts';
 import { createAdaptive } from './adaptive.ts';
-import { setBlades } from './env/blades.ts';
+import { wantBlades } from './env/blades.ts';
 import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms } from './materials/index.ts';
@@ -186,14 +186,14 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   const shadowed = (): boolean => opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
   /** What the shaders on the card were built for, and whether new ones are being built. */
   let builtFor: boolean | null = null, building = false;
-  const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' || !fit.shadows ? 0 : quality === 'high' || fit.rich ? 3 : fit.finish ? 2 : 1);
+  const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' ? 0 : quality === 'high' ? 3 : fit.slow ? 0 : fit.rich ? 3 : fit.finish ? 2 : 1);
   const mood = (e: EnvironmentView) => {
     const shadows = shadowed();
     backend.setShadows(shadows);
     e.sun.castShadow = shadows;
     backend.setFinish(opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'));
     // Asked for by name it is all there; found out by itself, as much as the machine bears, and never more than two thirds without the finish.
-    setBlades(quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1);
+    wantBlades(quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1);
     e.setDetail?.(detail());
   };
 

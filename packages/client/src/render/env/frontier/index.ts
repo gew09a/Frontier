@@ -5,6 +5,7 @@ import { createSiegeSky } from './siege.ts';
 import { viewFocus, worldUniforms } from '../../materials/index.ts';
 import { FRONTIER_KINDS, KIT } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
+import { lookFrom } from '../sight.ts';
 import { createSky } from '../sky.ts';
 import { footOf, leaning, lieOf } from '../lie.ts';
 import { createWorldBatch, kitSteps, WRECK_ROOM } from './batch.ts';
@@ -84,7 +85,8 @@ export function* frontierSteps(zone: ZoneDef): Steps<FrontierEnvironment> {
     kitStats: () => batch.stats(),
     setNodes(next) { for (const [id, n] of next) latest.set(id, n); nodes.setNodes(next); dirty = true; },
     setSieges(list) { if (siege.set(list)) dirty = true; },
-    update(dt, timeSec, focus) {
+    update(dt, timeSec, focus, camera) {
+      lookFrom(camera?.position ?? focus, dt);
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.75 + 0.45 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
       worldUniforms.uFogLift.value = 1;
@@ -92,7 +94,7 @@ export function* frontierSteps(zone: ZoneDef): Steps<FrontierEnvironment> {
       viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       if (dirty || dist(x - lastX, z - lastZ) > REFRESH_M) {
         lastX = x; lastZ = z;
-        batch.refresh(x, z);
+        batch.refresh();
         terrain.refresh(x, z);
         // Smoke is looked up again only when the set or the distance really changed.
         if (dirty || ++sincePlumes > 2) { sincePlumes = 0; puffs.assign(batch.items, x, z, siege.plumes); }
