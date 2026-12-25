@@ -1,0 +1,175 @@
+0:00  L36  level   level 36
+0:00  L36  place   Rimewatch
+0:00  L36  person  Crispin Tray
+0:00  L36  person  Wick
+0:00  L36  person  The Order of the Day
+0:00  L36  person  Mabyn Parsley
+0:01  L36          -> a golden mark: Crispin Tray (2 m)
+0:13  L36  quest   Are You Expected?
+        offered at level 36, meant for 36
+0:15  L36          -> a golden mark: The Order of the Day (8 m)
+0:15  L36  person  Tansy Backsoon
+0:24  L36  quest   Before Seven
+        offered at level 36, meant for 36
+0:33  L36  quest   Air the Frames
+        offered at level 36, meant for 36
+0:40  L36  quest   Not at the Front Door
+        offered at level 36, meant for 37
+0:42  L36          -> Before Seven: Table wolves turned away (213 m)
+0:45  L36  person  Linnet Shawl
+0:46  L36  person  Rufus Boots
+0:53  L36  person  Fenn Muffle
+1:00  L36  foe     Rime Hog
+1:06  L36  foe     Shore Wolf
+1:14  L36  foe     Gut Crow
+1:22  L36  foe     Rag Elk
+1:43  L36  foe     Table Wolf
+1:46  L36  place   The Kitchen Garden
+1:48  L36  foe     Shawl Ram
+3:02  L36  foe     Bald Skua
+3:09  L36  foe     Chandelier Moth
+3:37  something in the way at -1733.8, -4013.9 towards -1735.2, -4014.2
+3:53  L36          -> Air the Frames: Frames aired (39 m)
+4:40  L36          -> Not at the Front Door: Footmen stood down (297 m)
+5:32  L36  foe     Lake Bear
+5:57  L36  place   Outside the Walls
+5:58  L36  foe     Frozen Footman
+7:59  L36          -> Are You Expected?: The basket let down, and up (100 m)
+8:20  L36          -> to Crispin Tray with Are You Expected? (320 m)
+8:56  L36  foe     Hush
+9:35  L36  person  Orrin Airing
+9:50  L36  done    Are You Expected?
+9:50  L36  gear    Bannered Cloak of the Kiln (uncommon back 36)
+9:52  L36  gear    Bannered Cloak of the Kiln (uncommon back 36)
+10:01  L36  quest   It Has Five Legs
+        offered at level 36, meant for 36
+10:03  L36          -> to The Order of the Day with Before Seven (7 m)
+10:10  L36          -> to The Order of the Day with Air the Frames (2 m)
+10:16  L36          -> to The Order of the Day with Not at the Front Door (2 m)
+10:23  L36          -> to Wick with It Has Five Legs (7 m)
+10:37  L36  done    It Has Five Legs
+10:46  L36  quest   There Was a Big One Before Me
+        offered at level 36, meant for 38
+10:48  L36          -> a golden mark: Mabyn Parsley (15 m)
+11:01  L36  quest   Sow in March
+        offered at level 36, meant for 36
+11:04  L36          -> a golden mark: Linnet Shawl (34 m)
+11:20  L36  quest   Have You Got Your Ticket?
+        offered at level 36, meant for 37
+11:23  L36          -> a golden mark: Rufus Boots (12 m)
+11:36  L36  quest   Eleven Buckles
+        offered at level 36, meant for 37
+11:39  L36          -> a golden mark: Barnabas Grace (134 m)
+11:49  L36  person  Barnabas Grace
+11:53  L36  person  Averil Latch
+12:06  L36  quest   The Other Way About
+        offered at level 36, meant for 38
+12:08  L36          -> a golden mark: Averil Latch (8 m)
+12:23  L36  quest   Due at Eight
+        offered at level 36, meant for 37
+12:33  L36  quest   Nine Tenths of It
+        offered at level 36, meant for 37
+12:35  L36          -> a golden mark: Osmund Thaw (24 m)
+12:36  L36  person  Osmund Thaw
+12:48  L36  quest   It Ought to Melt
+        offered at level 36, meant for 38
+12:50  L36          -> Eleven Buckles: Silver, for a buckle (177 m)
+12:59  L36  person  Jory Sleighbell
+14:26  L36          -> Eleven Buckles: Something flat to wrap them in (326 m)
+15:09  L36  foe     Bone Buyer
+15:15  L36  foe     Bone Buyer's Boy
+15:34  L36  foe     Host Crossbow
+15:34  L36  foe     Court Archer
+15:35  L36  foe     Twice-Fired
+   15:26 69% life 53% to spend, at -1164,-3948: palewaste:table_wolf37 2 m 38%
+   15:28 65% life 50% to spend, at -1164,-3948: palewaste:table_wolf37 2 m 17%
+   15:30 70% life 84% to spend, at -1166,-3950: nobody
+   15:32 70% life 84% to spend, at -1176,-3959: nobody
+   15:34 70% life 84% to spend, at -1185,-3969: nobody
+   15:36 79% life 77% to spend, at -1193,-3979: nobody
+   15:38 91% life 69% to spend, at -1201,-3989: nobody
+   15:40 100% life 93% to spend, at -1205,-3996: palewaste:court_archer37 2 m 92%
+   15:42 97% life 82% to spend, at -1207,-4000: palewaste:footman37 2 m 91%, palewaste:court_archer37 3 m 73%
+   15:44 93% life 78% to spend, at -1205,-4000: palewaste:footman37 1 m 85%, palewaste:court_archer37 4 m 63%
+   15:46 77% life 88% to spend, at -1206,-4001: palewaste:footman37 2 m 79%, palewaste:court_archer37 3 m 45%, host:crossbow38 20 m 100%, host:veteran38 22 m 100%
+   15:48 64% life 89% to spend, at -1206,-4001: palewaste:footman37 2 m 67%, palewaste:court_archer37 3 m 24%, host:veteran38 12 m 100%, host:crossbow38 19 m 100%
+   15:50 47% life 100% to spend, at -1209,-4003: host:veteran38 2 m 100%, palewaste:footman37 2 m 67%, palewaste:court_archer37 2 m 2%, host:crossbow38 19 m 100%
+   15:52 67% life 82% to spend, at -1209,-4001: host:veteran38 2 m 85%, palewaste:footman37 3 m 55%, host:crossbow38 18 m 100%
+   15:54 55% life 47% to spend, at -1206,-4000: host:veteran38 2 m 64%, palewaste:footman37 3 m 39%, host:veteran38 13 m 100%, host:crossbow38 15 m 100%
+   15:56 38% life 93% to spend, at -1206,-4001: host:veteran38 2 m 55%, host:veteran38 2 m 100%, palewaste:footman37 2 m 20%, host:crossbow38 16 m 100%
+   15:58 23% life 80% to spend, at -1206,-3999: host:veteran38 1 m 100%, palewaste:footman37 3 m 2%, host:veteran38 4 m 39%, host:crossbow38 15 m 100%
+   16:00 20% life 82% to spend, at -1206,-3998: host:veteran38 2 m 85%, host:veteran38 2 m 20%, host:crossbow38 14 m 100%
+   16:02 21% life 62% to spend, at -1204,-3999: host:veteran38 2 m 70%, host:crossbow38 13 m 100%
+   16:04 10% life 68% to spend, at -1204,-3999: host:veteran38 2 m 51%, host:crossbow38 13 m 100%
+   16:06 2% life 97% to spend, at -1204,-3999: host:veteran38 2 m 26%, host:crossbow38 13 m 100%
+   16:08 5% life 59% to spend, at -1201,-4001: host:crossbow38 12 m 100%
+        began at 99%, 31 s, most at once 4, potions 8: Court Archer 37 after 1 s dead, Frozen Footman 37 after 2 s dead, Host Crossbow 38 after 7 s 91%, Twice-Fired 38 after 7 s dead, Twice-Fired 38 after 14 s dead
+16:09  fell at -1195, -3993, beside host:crossbow 38
+16:09  L36  event   died
+16:34  L36          -> Have You Got Your Ticket?: Cloakroom tickets (90 m)
+19:03  L36          -> Sow in March: Labels read (191 m)
+20:30  stuck at -1607, -4123
+21:29  something in the way at -1682.9, -3974.3 towards -1684.0, -3974.2
+21:59  L36          -> to Rufus Boots with Eleven Buckles (335 m)
+22:11  L36          by waystone from Stone southeast of the Ice Crypts to Rimewatch
+22:36  L36  done    Eleven Buckles
+22:39  L36          -> to Linnet Shawl with Have You Got Your Ticket? (7 m)
+22:53  L36  done    Have You Got Your Ticket?
+22:56  L36          -> to Mabyn Parsley with Sow in March (27 m)
+23:14  L36  done    Sow in March
+23:17  L36          -> a golden mark: Tansy Backsoon (9 m)
+23:29  L36  quest   To Finish
+        offered at level 36, meant for 37
+23:32  L36          -> To Finish: Glass apples, off the old tree (586 m)
+24:12  L36  foe     Toll Captain
+24:15  L36  person  Rikard Weir
+24:16  L36  foe     Ash Hound
+24:18  L36  place   The King's Road
+26:20  L36          -> to Up to the Sill with It Ought to Melt (356 m)
+27:11  L36  foe     Late Delivery
+27:16  L36  foe     Snow Bearer
+27:18  L36  place   The Long Silence
+27:37  L36  foe     Small Delivery
+27:44  L36  person  Up to the Sill
+27:57  L36  done    It Ought to Melt
+27:57  L36  gear    Bannered Cape of the West Wind (uncommon back 38)
+27:59  L36  gear    Bannered Cape of the West Wind (uncommon back 38)
+28:01  L36          -> to Old Tib with The Other Way About (618 m)
+28:48  L36  foe     Shelf Bear
+track -1272,-3801 -1272,-3801 -1272,-3801 -1272,-3801 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1283,-3781 -1305,-3756 -1334,-3741 -1363,-3753 -1392,-3769 -1416,-3791 -1443,-3811 -1467,-3833 -1490,-3856 -1513,-3880 -1541,-3897 -1573,-3902 -1602,-3916 -1625,-3916 -1625,-3916 -1629,-3913 -1629,-3913 -1636,-3907 -1651,-3891 -1651,-3891 -1651,-3891 -1651,-3891 -1655,-3886 -1655,-3886 -1647,-3896 -1627,-3919 -1627,-3919 -1625,-3923 -1622,-3953 -1637,-3982 -1659,-4006 -1688,-4019 -1720,-4014 -1731,-4012 -1731,-4012 -1741,-4010 -1751,-4000 -1751,-4000 -1745,-4006 -1722,-4027 -1710,-4015 -1689,-3993 -1687,-3976 -1684,-3972 -1684,-3972 -1678,-3970 -1646,-3964 -1639,-3961 -1616,-3977 -1592,-3999 -1566,-4020 -1555,-4036 -1555,-4036 -1545,-4046 -1522,-4069 -1503,-4080 -1503,-4080 -1503,-4080 -1503,-4080 -1480,-4103 -1457,-4126 -1434,-4149 -1409,-4170 -1378,-4175 -1357,-4183 -1357,-4183 -1356,-4181 -1354,-4164 -1354,-4164 -1347,-4171 -1325,-4196 -1310,-4210 -1310,-4208 -1310,-4208 -1308,-4207 -1308,-4208 -1297,-4185 -1297,-4185 -1296,-4182 -1302,-4167 -1302,-4167 -1301,-4168 -1301,-4168 -1301,-4168 -1304,-4141 -1305,-4132 -1305,-4132 -1305,-4133 -1296,-4164 -1280,-4192 -1277,-4224 -1276,-4228 -1277,-4202 -1287,-4171 -1289,-4138 -1290,-4106 -1290,-4073 -1290,-4046 -1290,-4013 -1288,-3992 -1295,-3959 -1302,-3927 -1302,-3894 -1306,-3862 -1298,-3832 -1280,-3816 -1265,-3815 -1272,-3802 -1272,-3802 -1272,-3802 -1272,-3802 -1272,-3802 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1266,-3793 -1266,-3793 -1266,-3793 -1266,-3793 -1266,-3793 -1273,-3796 -1278,-3796 -1278,-3796 -1278,-3796 -1290,-3766 -1290,-3766 -1290,-3766 -1298,-3762 -1299,-3761 -1299,-3761 -1297,-3763 -1272,-3785 -1242,-3796 -1230,-3796 -1229,-3792 -1229,-3792 -1226,-3789 -1223,-3790 -1223,-3790 -1223,-3790 -1223,-3790 -1223,-3790 -1218,-3768 -1218,-3768 -1218,-3768 -1206,-3789 -1198,-3812 -1169,-3816 -1143,-3797 -1120,-3773 -1105,-3763 -1105,-3763 -1096,-3748 -1073,-3724 -1052,-3706 -1045,-3704 -1047,-3704 -1045,-3702 -1044,-3702 -1044,-3702 -1044,-3702 -1051,-3704 -1051,-3704 -1051,-3704 -1060,-3728 -1082,-3752 -1088,-3784 -1105,-3812 -1108,-3845 -1110,-3877 -1114,-3889 -1114,-3889 -1124,-3901 -1147,-3925 -1164,-3948 -1164,-3948 -1166,-3950 -1189,-3974 -1205,-3996 -1206,-4001 -1209,-4003 -1206,-4001 -1206,-3998 -1204,-3999 -1195,-3993 -1195,-3993 -1268,-4039 -1244,-4016 -1214,-4002 -1209,-3997 -1232,-4005 -1233,-4006 -1234,-4012 -1233,-4044 -1229,-4049 -1229,-4049 -1240,-4059 -1245,-4068 -1245,-4068 -1261,-4061 -1266,-4063 -1266,-4063 -1267,-4075 -1269,-4101 -1267,-4100 -1267,-4100 -1266,-4104 -1267,-4103 -1267,-4103 -1267,-4103 -1264,-4125 -1262,-4127 -1262,-4134 -1257,-4145 -1257,-4145 -1258,-4167 -1269,-4197 -1270,-4203 -1270,-4203 -1279,-4201 -1293,-4185 -1293,-4185 -1295,-4185 -1327,-4183 -1354,-4182 -1354,-4183 -1357,-4183 -1381,-4163 -1407,-4146 -1439,-4141 -1471,-4135 -1504,-4134 -1537,-4134 -1570,-4134 -1601,-4127 -1607,-4123 -1607,-4123 -1599,-4099 -1625,-4102 -1626,-4110 -1624,-4085 -1605,-4059 -1596,-4029 -1594,-4025 -1598,-4011 -1621,-3987 -1636,-3969 -1661,-3969 -1682,-3975 -1682,-3975 -1682,-3975 -1684,-3983 -1690,-3980 -1704,-3952 -1705,-3955 -1686,-3981 -1671,-4010 -1256,-3799 -1275,-3783 -1299,-3762 -1299,-3762 -1299,-3762 -1296,-3762 -1292,-3764 -1292,-3764 -1292,-3764 -1280,-3786 -1279,-3795 -1279,-3795 -1279,-3795 -1279,-3788 -1279,-3788 -1279,-3788 -1262,-3791 -1232,-3803 -1201,-3816 -1169,-3823 -1138,-3835 -1110,-3851 -1084,-3871 -1060,-3894 -1035,-3915 -1009,-3935 -1005,-3939 -1005,-3936 -1002,-3939 -1003,-3937 -977,-3939 -944,-3939 -912,-3938 -879,-3937 -869,-3934 -869,-3934 -858,-3936 -825,-3936 -792,-3939 -759,-3939 -726,-3939 -711,-3939 -711,-3939 -711,-3939 -713,-3939 -701,-3931 -701,-3931 -701,-3931 -714,-3939 -714,-3939 -714,-3971 -717,-4004 -718,-4037 -719,-4070 -719,-4103 -718,-4136 -718,-4169 -718,-4202 -718,-4235 -718,-4268 -718,-4301 -717,-4334 -714,-4339 -714,-4339 -713,-4341 -713,-4374 -722,-4405 -725,-4412 -725,-4412 -725,-4412 -706,-4394 -682,-4371 -658,-4348 -636,-4325 -622,-4303 -629,-4323 -609,-4349 -590,-4369 -603,-4387 -607,-4417 -599,-4447 -586,-4478 -575,-4508 -574,-4541 -585,-4553 -588,-4556 -588,-4556 -578,-4570 -555,-4593 -531,-4616 -509,-4640 -503,-4654 -503,-4654
+
+warrior: level 36 after 30 min, 1 deaths, 51 kills, 6 quests, 64728 coins; xp discovery 9365, kill 24205, quest 39295
+levels: 36 at 0:00  36 at 0:00
+more than 3 min without news: 16:09-22:36 after died
+time: walk 49%, fight 28%, read 13%, rest 2%, work 4%, idle 3%, dead 0%; words 10% of it all, the rest of the reading is buttons and lessons (offers 6.3%, rewards 3.6%, buttons 2.9%, shops 0.5%, clothes 0.2%); walking with nobody and nothing near 43 s
+min  walk fight read rest work  alone  where | new
+  0    19    0   36    0    0     1  Rimewatch | level level 36; place Rimewatch; person Crispin Tray; person Wick; person The Order of the Day; person Mabyn Parsley; quest Are You Expected?; person Tansy Backsoon; quest Before Seven; quest Air the Frames; quest Not at the Front Door; person Linnet Shawl; person Rufus Boots; person Fenn Muffle
+  1    49   11    0    0    0     1  The Kitchen Garden | foe Rime Hog; foe Shore Wolf; foe Gut Crow; foe Rag Elk; foe Table Wolf; place The Kitchen Garden; foe Shawl Ram
+  2    11   36    0   11    2     1  The Kitchen Garden | 
+  3    38   18    0    0    1     2  The Kitchen Garden | foe Bald Skua; foe Chandelier Moth
+  4    34   13    0    0   10     0  The Kitchen Garden | 
+  5    35   24    0    0    1     0  Outside the Walls | foe Lake Bear; place Outside the Walls; foe Frozen Footman
+  6    14   43    0    0    2     2  Outside the Walls | 
+  7    10   36    0   11    2     0  Outside the Walls | 
+  8    55    0    0    0    3     1  Outside the Walls | foe Hush
+  9    38    0   22    0    0    18  Outside the Walls, Rimewatch | person Orrin Airing; done Are You Expected?; gear Bannered Cloak of the Kiln (uncommon back 36); gear Bannered Cloak of the Kiln (uncommon back 36)
+ 10     5    0   46    0    0     0  Rimewatch | quest It Has Five Legs; done It Has Five Legs; quest There Was a Big One Before Me
+ 11    23    0   32    0    0     0  Rimewatch | quest Sow in March; quest Have You Got Your Ticket?; quest Eleven Buckles; person Barnabas Grace; person Averil Latch
+ 12    17    0   38    0    0     1  Rimewatch | quest The Other Way About; quest Due at Eight; quest Nine Tenths of It; person Osmund Thaw; quest It Ought to Melt; person Jory Sleighbell
+ 13    31   24    0    0    4     5  Rimewatch | 
+ 14    32   16    0    0   11     0   | 
+ 15    21   38    0    0    1     0  Outside the Walls | foe Bone Buyer; foe Bone Buyer's Boy; foe Host Crossbow; foe Court Archer; foe Twice-Fired
+ 16    25   25    0    0    1     0  Outside the Walls | event died
+ 17    12   46    0    0    2     0  Outside the Walls | 
+ 18    15   29    0   13    2     0  Outside the Walls | 
+ 19    34   22    0    0    2     0  Outside the Walls | 
+ 20    56    1    0    0    2     0  The Kitchen Garden | 
+ 21    30   15    0    0   12     0  The Kitchen Garden | 
+ 22    25    0   29    0    0     0  The Kitchen Garden, Rimewatch | done Eleven Buckles; done Have You Got Your Ticket?
+ 23    30    0   26    0    0     6  Rimewatch | done Sow in March; quest To Finish
+ 24    40   18    0    0    2     0  The King's Road | foe Toll Captain; person Rikard Weir; foe Ash Hound; place The King's Road
+ 25    27   30    0    0    3     0  The King's Road | 
+ 26    42   11    0    0    5     2  The King's Road | 
+ 27    31   14   13    0    1     0  The King's Road, The Long Silence | foe Late Delivery; foe Snow Bearer; place The Long Silence; foe Small Delivery; person Up to the Sill; done It Ought to Melt; gear Bannered Cape of the West Wind (uncommon back 38); gear Bannered Cape of the West Wind (uncommon back 38)
+ 28    59    0    0    0    0     0  The Long Silence | foe Shelf Bear
+ 29    34   25    0    0    1     3  The Long Silence | 
