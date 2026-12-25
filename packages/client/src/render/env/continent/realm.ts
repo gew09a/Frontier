@@ -1,5 +1,5 @@
 import { BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townOf, townPieces, wonderFloors, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
-import { halfAt, madeOf, toRim } from '@frontier/shared/town';
+import { halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
 import { hungUp } from './flags.ts';
 import { FIGURE_MOST, landUniforms } from './ground.ts';
@@ -47,14 +47,17 @@ export function* underRoof(s: Structure, room: Room): Iterable<Yard> {
 }
 /** Under streets, yards and beds of a town out of the builder: nothing grows between the stones, and from afar one still sees where the streets run. */
 function* pavedYards(hub: HubPlan): Iterable<Yard> {
-  const t = townOf(hub)!, stage = t.input.stage;
+  yield* townYards(townOf(hub)!);
+  for (const s of hub.structures) { const h = homeOf(s); if (h) yield* underRoof(s, h.room); }
+}
+export function* townYards(t: Town): Iterable<Yard> {
+  const stage = t.input.stage;
   for (const s of t.streets) { const l = s.line; for (let d = 0; d <= l.length; d += 2) { const q = l.on(d); yield { x: q.x, z: q.z, r: halfAt(s, d) + (stage >= 5 ? 0.5 : 0.25), grade: madeOf(s.kind, stage) === 'stones' ? 0.7 : 0.34 }; } }
   if (t.market && !t.market.green) { const { rim, x, z, hx } = t.market; for (let u = -hx - 6; u <= hx + 6; u += 2.6) for (let v = -hx; v <= hx; v += 2.6) { const p = { x: x + u, z: z + v }; if (toRim(rim, p) < -0.4) yield { ...p, r: 2.2, grade: 0.7 }; } }
   for (const q of t.strips) if (q.crop !== 'hay') for (let i = 1; i < q.points.length; i++) { const a = q.points[i - 1]!, b = q.points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z); yield { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, r: l / 2 + q.half, box: { hx: q.half - 0.25, hz: l / 2 + 0.1, yaw: Math.atan2(b.x - a.x, b.z - a.z) }, grade: 0.34, sharp: true }; }
   for (const q of t.patches) if (q.of !== 'lawn') yield { x: q.x, z: q.z, r: Math.hypot(q.hx, q.hz), box: { hx: q.hx - 0.3, hz: q.hz - 0.3, yaw: q.yaw }, grade: 0.34, sharp: true };
   for (const s of t.small) if (s.kind === 'veg_bed' || s.kind === 'cold_frame') yield { x: s.x, z: s.z, r: 2, box: { hx: 1.7 * s.s, hz: 0.6, yaw: s.yaw }, grade: 0.3, sharp: true };
   for (const q of t.paths) for (let i = 1; i < q.points.length; i++) { const a = q.points[i - 1]!, b = q.points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z); yield { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, r: l / 2 + q.half, box: { hx: q.half, hz: l / 2, yaw: Math.atan2(b.x - a.x, b.z - a.z) }, grade: 0.34, sharp: true }; }
-  for (const s of hub.structures) { const h = homeOf(s); if (h) yield* underRoof(s, h.room); }
 }
 /** Beaten ground: the square and before every door. The streets are the land's roads. */
 export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
@@ -79,6 +82,8 @@ const SHUT: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'tow
 const LONG: ReadonlySet<StructureKind> = new Set<StructureKind>(['veg_bed', 'flower_border', 'bean_row', 'fruit_wall', 'wash_line', 'wattle', 'corn', 'herb_patch']);
 const sloped = (s: Structure): Pick<Built, 'y' | 'lean' | 'tilt'> => { const c = Math.cos(s.yaw), n = Math.sin(s.yaw), at = (u: number, v: number): number => contHeight(s.x + u * c + v * n, s.z - u * n + v * c); return { y: contHeight(s.x, s.z), lean: (at(1.4, 0) - at(-1.4, 0)) / 2.8, tilt: (at(0, 0.6) - at(0, -0.6)) / 1.2 }; };
 
+/** As high as its lowest bank lets the water stand. */
+export const pondAt = (s: Structure): number => Math.max(contHeight(s.x, s.z), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => contHeight(s.x + Math.sin(i * 0.785) * 3.6 * s.s, s.z + Math.cos(i * 0.785) * 3.2 * s.s) - 0.06));
 /** Planted for a maze, not for a field: one row of hedge is as high as a boy, two are as high as a man on tiptoe. */
 const MAZE = 2.1;
 function tall(s: Structure, style: StyleId): Built[] {
@@ -120,7 +125,7 @@ export function showRealm(): () => void {
     return [...hung.get(cellKey(cx, cz)) ?? [], ...[...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftAt(s.x, s.z) }];
       const bit = bitOf(s.kind, s.seed), up = liftAt(s.x, s.z), style = styleOf(region);
       // Everything small in one box of models; what stands on the stones stands as high as they are.
-      if (s.kind === 'pond') return [{ ...s, look: 'town_bits', seed: bit, y: Math.max(contHeight(s.x, s.z), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => contHeight(s.x + Math.sin(i * 0.785) * 3.6 * s.s, s.z + Math.cos(i * 0.785) * 3.2 * s.s) - 0.06)) }];
+      if (s.kind === 'pond') return [{ ...s, look: 'town_bits', seed: bit, y: pondAt(s) }];
       if (bit >= 0) return [{ ...s, look: 'town_bits', seed: bit, ...(up ? { lift: up } : {}), ...(LONG.has(s.kind) ? sloped(s) : {}) }];
       if (builder.has(s) && !homeOf(s) && SHUT.has(s.kind)) return shutHouse(s, style);
       const list = tall(s, style); return up > 0 ? list.map((b) => (b.home || b.y !== undefined ? b : { ...b, lift: up })) : list; })];

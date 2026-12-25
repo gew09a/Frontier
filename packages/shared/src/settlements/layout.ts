@@ -3,7 +3,7 @@ import type { Paving } from '../continent/collision.ts';
 import { FOOTPRINTS, structureColliders, type ScatterProp, type StructureKind } from '../frontier/layout.ts';
 import { halfAt } from '../town/streets.ts';
 import { doorAt } from '../town/furnish.ts';
-import { surfaceOf } from '../town/surface.ts';
+import { surfaceOf, type Surface } from '../town/surface.ts';
 import { townSteps } from '../town/town.ts';
 import type { Placed as Piece, Stands, Town, TownInput } from '../town/types.ts';
 import { roomOf } from '../vale/rooms.ts';
@@ -42,7 +42,7 @@ export interface TownLayout {
   /** How far from the middle the place reaches. */
   radius: number;
   /** As the town rules made it, for whoever draws its streets and fields. Nothing before the first fire. */
-  town: Town | null; paving: Paving | null;
+  town: Town | null; paving: Surface | null;
 }
 export type LayoutState = Pick<SettlementState, 'id' | 'x' | 'z' | 'yaw' | 'region' | 'stage' | 'built' | 'origin' | 'keeps'> & { works: readonly Pick<WorksState, 'kind' | 'lot'>[] };
 
@@ -105,7 +105,7 @@ function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
 
   // ── Everything gets its floor ──
   const base = plan.base.plots; let n = 0;
-  for (const p of [...town.structures, ...town.small]) { if (++n % 60 === 0) yield; settle(t, p, stage >= 5 ? paving.lift(p.x, p.z) : 0, HOUSE.has(p.kind) && PUBLIC.has(p.kind) && p.plot !== undefined && base[p.plot]?.lot !== undefined && opensHere(p.kind, culture.id, stage)); }
+  for (const p of [...town.structures, ...town.small]) { if (++n % 60 === 0) yield; settle(t, p, paving.lift(p.x, p.z), HOUSE.has(p.kind) && PUBLIC.has(p.kind) && p.plot !== undefined && base[p.plot]?.lot !== undefined && opensHere(p.kind, culture.id, stage)); }
   yield;
   if (stage >= 3) t.put('waystone', 'stone', g.waystone.x, g.waystone.z, g.waystone.yaw, 1, { y: contHeight(g.waystone.x, g.waystone.z) + paving.lift(g.waystone.x, g.waystone.z) });
   if (stage >= 2) t.put('banner', 'banner', g.waystone.x + 2.2, g.waystone.z + 1.2, 0.4);
@@ -130,7 +130,7 @@ function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
   if (s.works.some((w) => w.kind === 'palisade' || w.kind === 'bulwark')) town.gates.forEach((q, i) => { for (const side of [-1, 1]) t.put('scaffold', `w${i}:${side}`, q.x + Math.cos(q.yaw) * 6.4 * side, q.z - Math.sin(q.yaw) * 6.4 * side, q.yaw); });
   yield;
   const streets = stage < 3 ? [] : town.streets.map((st): StreetPiece => ({ points: st.line.points.map(({ x, z }) => ({ x, z })), half: halfAt(st, st.line.length / 2), kind: st.kind, paved: stage >= 6 ? (st.kind === 'lane' ? 1 : 2) : stage === 5 ? (st.kind === 'main' ? 2 : st.kind === 'side' ? 1 : 0) : 0 }));
-  return { plan, stage, culture, structures: t.out, trees: town.trees, streets, doors: t.doors, fronts, posts, decks, radius: stage < 3 ? plan.radius[stage]! : Math.max(...plan.radius.slice(0, stage + 1), ...town.gates.map((q) => Math.hypot(q.x - plan.centre.x, q.z - plan.centre.z))), town, paving: stage >= 5 ? paving : null };
+  return { plan, stage, culture, structures: t.out, trees: town.trees, streets, doors: t.doors, fronts, posts, decks, radius: Math.max(plan.radius[stage]!, ...(walled ? town.gates.map((q) => Math.hypot(q.x - plan.centre.x, q.z - plan.centre.z)) : [])), town, paving };
 }
 
 /** One piece of the town: on its floor, along the ground, or simply where it is. Its name says what it is and where, so it stays the same thing for as long as it stands there. */

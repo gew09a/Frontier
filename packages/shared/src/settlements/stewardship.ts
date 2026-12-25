@@ -133,6 +133,8 @@ export function peopleBuild(s: SettlementState): BuildingId[] {
 }
 /** After it has shrunk, or after a change of the plan: what has lost its ground moves to another lot, or closes when there is none. `near`: where a lot of an older plan lay, for whoever wants to come to live next to where he was. */
 export function fitBuildings(s: SettlementState, near?: (lot: string) => { x: number; z: number } | null): void {
+  // What still has a lot of the old plan waits until somebody has looked where that lay (`moveIn`).
+  if (!near && isFromBefore(s)) return;
   const all = lotsOf(s), lots = new Map(all.map((l) => [l.name, l])), taken = new Set([...s.built, ...s.works].filter((b) => lots.get(b.lot)?.kind === BUILDINGS[b.kind].lot).map((b) => b.lot)), moved = new Map<string, string>();
   const settle = <B extends { kind: BuildingId; lot: string }>(b: B): B => {
     const { lot: size } = BUILDINGS[b.kind];
@@ -141,7 +143,8 @@ export function fitBuildings(s: SettlementState, near?: (lot: string) => { x: nu
     const with_ = moved.get(`${b.kind}@${b.lot}`); if (with_) return { ...b, lot: with_ };
     const was = near?.(b.lot) ?? null, free = all.filter((l) => l.kind === size && l.from <= s.stage && !taken.has(l.name)), away = (l: (typeof all)[number]): number => ('x' in l && was ? Math.hypot((l as unknown as { x: number }).x - was.x, (l as unknown as { z: number }).z - was.z) : 0);
     const to = was ? free.reduce<(typeof all)[number] | undefined>((m, l) => (!m || away(l) < away(m) ? l : m), undefined) : free[0];
-    if (!to) return b;
+    // No ground left for it: it stays on the steward's list, shut, until there is some.
+    if (!to) return { ...b, lot: homeless(b.lot) };
     taken.add(to.name); moved.set(`${b.kind}@${b.lot}`, to.name);
     return { ...b, lot: to.name };
   };
@@ -153,6 +156,7 @@ export function fitBuildings(s: SettlementState, near?: (lot: string) => { x: nu
     return b.shut && s.owed < SHUT_DAYS ? open(b) : b;
   });
 }
+const homeless = (lot: string): string => (lot.startsWith('-') ? lot : `-${lot}`).slice(0, 12);
 /** Does anything of it stand on a lot of the plan there was before the towns grew by rule? */
 export const isFromBefore = (s: SettlementState): boolean => [...s.built, ...s.works].some((b) => !isLotName(b.lot));
 /** Such a place moves over once: the old plan is drawn a last time, in pieces, and every building goes to the nearest free lot of its size. True when that is done. What it costs, how long it still takes and who may do what there stays as it was. */

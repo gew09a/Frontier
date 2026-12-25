@@ -40,10 +40,11 @@ export interface TownPlan {
 
 /** Ground for the steward: as many of each size as there have always been, and from the same stage on. Every name begins in a way no older one did, so that a save tells what it was built by. */
 const mine = (size: TownLot, ...from: number[]): LotAsk[] => from.map((f, i) => ({ name: `${size}.${i + 1}`, size, from: f as LotAsk['from'] }));
-export const KEPT: readonly LotAsk[] = [...mine('m', 3, 3, 4, 4, 5, 5, 6, 6, 7), ...mine('s', 3, 4, 5), ...mine('l', 5, 6, 7)].sort((a, b) => a.from - b.from);
+/** Whoever needs most room chooses first, or in the mountains there would be none left for a keep. */
+export const KEPT: readonly LotAsk[] = [...mine('l', 5, 6, 7), ...mine('m', 3, 3, 4, 4, 5, 5, 6, 6, 7), ...mine('s', 3, 4, 5)];
 const QUAY = 'shore.1', KNOWN: ReadonlySet<string> = new Set([...KEPT.map((l) => l.name), QUAY, 'green', 'ring']);
 /** Is this the name of a lot in a plan like this one? If not, it comes out of an old save. */
-export const isLotName = (name: string): boolean => KNOWN.has(name);
+export const isLotName = (name: string): boolean => KNOWN.has(name) || /* waits for one */ name.startsWith('-');
 /** The same for whoever only wants to know what there might be, and does not want to wait for a plan. */
 export const lotsKept = (): readonly { name: string; kind: LotKind; from: number }[] => [...KEPT.map((l) => ({ name: l.name, kind: l.size, from: l.from })), { name: QUAY, kind: 'shore', from: 5 }];
 
@@ -80,7 +81,8 @@ function landOf(s: PlanSeat, quay: Rect | null, way: readonly Pt[] | null): Town
   const N = REACH * 2, x0 = Math.round(s.x) - REACH, z0 = Math.round(s.z) - REACH, wet = new Uint8Array(N * N), full = new Uint8Array(N * N);
   const others = [...contSites().filter((o) => o.id !== s.id && o.kind !== 'founding' && o.kind !== 'bridge').map((o) => ({ x: o.x, z: o.z, r: (o.kind === 'waystone' ? 5 : Math.min(o.r, 45)) + 6 })), ...(s.keeps ?? []).map((k) => ({ x: k.x, z: k.z, r: k.r + 2.5 }))].filter((o) => Math.abs(o.x - s.x) < REACH + o.r && Math.abs(o.z - s.z) < REACH + o.r);
   const ask = (sheet: Uint8Array, x: number, z: number, of: (i: number, k: number) => boolean): boolean => { const i = Math.round(x), k = Math.round(z), u = i - x0, v = k - z0; if (u < 0 || v < 0 || u >= N || v >= N) return of(i, k); const at = v * N + u; return (sheet[at] ||= of(i, k) ? 2 : 1) === 2; };
-  const near = contRoads().filter((r) => r.points.some((p) => Math.abs(p.x - s.x) < REACH + 60 && Math.abs(p.z - s.z) < REACH + 60));
+  // Roads run for miles; only what passes here counts.
+  const FAR = REACH + 90, near = contRoads().flatMap((r) => { const out: { half: number; paved: boolean; points: Pt[] }[] = []; let run: Pt[] = []; for (const p of r.points) { if (Math.abs(p.x - s.x) < FAR && Math.abs(p.z - s.z) < FAR) run.push(p); else { if (run.length > 1) out.push({ half: r.half, paved: r.paved, points: run }); run = []; } } if (run.length > 1) out.push({ half: r.half, paved: r.paved, points: run }); return out; });
   return {
     height: contHeight, roads: way ? [...near, { half: 1.7, paved: false, points: way }] : near, wet: (x, z) => ask(wet, x, z, (i, k) => depthAt(i, k) > 0.08),
     taken: (x, z) => ask(full, x, z, (i, k) => others.some((o) => (o.x - i) ** 2 + (o.z - k) ** 2 < o.r * o.r) || (quay !== null && inBox(quay, i, k))),
@@ -93,8 +95,8 @@ const planInput = (s: PlanSeat): TownInput => ({ id: s.id, x: s.x, z: s.z, yaw: 
 function* steps(s: PlanSeat): Generator<undefined, TownPlan> {
   const asked = planInput(s); yield; const plain = landOf(s, null, null), at = asked.here ? asked : rooted(asked, plain); yield;
   // ── Is there water that carries a boat? Then one street of the town leads down to it ──
-  let shore: ReturnType<typeof shoreNear> = null, wet = 0; for (let a = 0; a < 24; a++) for (let d = 30; d < 180; d += 12) if (depthAt(at.x + Math.sin(a * 0.2618) * d, at.z + Math.cos(a * 0.2618) * d) > 1.6) wet++;
-  if (wet > 2) { yield; const g = yield* readSteps(at.x, at.z, s.id, s.keeps); yield; shore = shoreNear(g, at); }
+  let shore: ReturnType<typeof shoreNear> = null, wet = 0; for (let a = 0; a < 40; a++) for (let d = 24; d < 190; d += 9) if (depthAt(at.x + Math.sin(a * 0.1571) * d, at.z + Math.cos(a * 0.1571) * d) > 1.5) wet++;
+  if (wet > 0) { yield; const g = yield* readSteps(at.x, at.z, s.id, s.keeps); yield; shore = shoreNear(g, at); }
   const mid = shore?.line[shore.line.length >> 1], out = shore ? Math.atan2(shore.ox, shore.oz) : 0, back = (d: number): Pt => ({ x: mid!.x - shore!.ox * d, z: mid!.z - shore!.oz * d });
   const bank: Rect | null = mid ? { ...back(9), yaw: out, hx: Math.min(34, shore!.line.length * 2 + 3), hz: 10 } : null, way: Pt[] | null = mid ? (() => { const a = { x: at.x, z: at.z }, b = back(3), l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.ceil(l / 6)); return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, z: a.z + ((b.z - a.z) * i) / n })); })() : null;
   yield; const land = landOf(s, bank, way), input: TownInput = { ...asked, x: at.x, z: at.z, here: true }, job = planSteps(input, land); let base: TownBase; for (;;) { const q = job.next(); if (q.done) { base = q.value; break; } yield; }

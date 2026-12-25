@@ -156,11 +156,13 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
     if (spare && !kept && sides.reduce((n, q) => n + q.free.reduce((m, [x, y]) => m + y - x, 0), 0) < cloth.front.main[1] * 7) continue;
     // It gets its place now, even if it comes later: nobody will move for it.
     const then = (since || o.stage) as TownStage; yield;
-    const plain = size ? { ...KEPT[size], near: KEPT[size].near + KEPT[size].step * (counts.get(size) ?? 0) } : needOf(kind!); if (!plain) continue; const need: Need = o.most <= 4 ? { ...plain, at: [...new Set([...plain.at, 'lane' as const])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
-    const name = size ?? kind!, nth = counts.get(name) ?? 0; counts.set(name, nth + 1); const mark = kind === high && nth === 0, seat: Need = mark ? { ...need, at: ['market', 'main', 'side', 'lane'], near: 26 } : need;
+    const plain = size ? { ...KEPT[size], near: KEPT[size].near + KEPT[size].step * (counts.get(size) ?? 0) } : needOf(kind!); if (!plain) continue; const wish: Need = o.most <= 4 ? { ...plain, at: [...new Set([...plain.at, 'lane' as const])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
+    const name = size ?? kind!, nth = counts.get(name) ?? 0; counts.set(name, nth + 1); const mark = kind === high && nth === 0, ideal: Need = mark ? { ...wish, at: ['market', 'main', 'side', 'lane'], near: 26 } : wish; let need = ideal;
     let best: { s: Side; a: number; q: Quad } | null = null, worst = Infinity;
+    // Ground that has been promised to somebody is found: if not the best, then a little less of it, out in a lane, or where a street comes only later.
+    for (const tight of size ? [1, 0.89, 0.8, 0.79] : [1]) { if (best) break; const seat: Need = tight === 1 ? ideal : { ...ideal, w: ideal.w * tight, d: ideal.d * tight, at: ['market', 'main', 'side', 'lane'] }; need = seat;
     for (const s of sides) {
-      const rank = seat.at.indexOf(s.address); if (rank < 0 || s.from > then) continue;
+      const rank = seat.at.indexOf(s.address); if (rank < 0 || (s.from > then && tight !== 0.79)) continue;
       for (const [x, y] of s.free) for (let a = x; a + need.w <= y + 0.01; a += Math.min(2.5, Math.max(0.5, y - x - need.w))) {
         const m = spot(s, a + need.w / 2, 0), d = far(m, mid), end = need.gate ? REACH[then]! - 8 - d : 0;
         // A corner is worth something to whoever sells, and the second smith goes where the first one is not.
@@ -169,10 +171,10 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
         if (score >= worst) continue;
         const q = fit(s, a, a + need.w, need.d - (o.most <= 4 ? 5 : 2), need.d + 3); if (!q) continue;
         // On the inside of a bend a plot gets narrower towards the back: it has to be wide enough where the back wall stands, or the house would reach into the neighbour's.
-        const house = size ? { hx: need.w / 2 - 1, hz: need.d / 2 - 2 } : boxOf(kind!), k = Math.min(1, (house.hz * 2 + 1.4) / Math.max(1, far(mix(q[0], q[1], 0.5), mix(q[2], q[3], 0.5)))); if (Math.min(far(q[0], q[1]), far(mix(q[0], q[3], k), mix(q[1], q[2], k))) < house.hx * 2 - 0.3) continue;
+        const house = size ? { hx: need.w / 2 - 0.7, hz: need.d / 2 - 1.4 } : boxOf(kind!), k = Math.min(1, (house.hz * 2 + 1.4) / Math.max(1, far(mix(q[0], q[1], 0.5), mix(q[2], q[3], 0.5)))); if (Math.min(far(q[0], q[1]), far(mix(q[0], q[3], k), mix(q[1], q[2], k))) < house.hx * 2 - 0.3) continue;
         best = { s, a, q }; worst = score;
       }
-    }
+    } }
     if (best) { const p = take(best.s, best.a, best.a + need.w, best.q, need.use ?? 'trade', kind); p.from = Math.max(p.from, since) as TownStage; if (kept) p.lot = kept; } else if (then <= o.stage && !spare) missing.push(kind!);
   }
 
