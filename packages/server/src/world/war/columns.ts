@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, ENEMIES, HOLDS, breathes, fedBy, hashString, holdDef, holdLayout, hostFor, levelsNear, isQuiet, mulberry32, partySize, planOf, regionAt, waterAt, wayBetween, waystoneAt, waystoneSites, type EnemyId, type HoldDef, type HoldId, type RegionId } from '@frontier/shared';
+import { BOOKS, CELL_M, ENEMIES, HOLDS, breathes, fedBy, hashString, holdDef, holdLayout, hostFor, levelsNear, isQuiet, mulberry32, partySize, planOf, regionAt, waterAt, wayBetween, waystoneAt, waystoneSites, type EnemyId, type HoldDef, type HoldId, type RegionId, OUT_OF_SIGHT_M } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../sim/zone.ts';
@@ -13,7 +13,7 @@ import { clockOf, ownerIn, repelled, settleUnseen, tellRegion, touch } from './w
  */
 const PACE = 2.4;
 /** They are there before one can see them, and stay until one cannot any more. */
-const APPEAR_M = 118, VANISH_M = 175;
+const APPEAR_M = OUT_OF_SIGHT_M, VANISH_M = OUT_OF_SIGHT_M + 40;
 /** So long there is nobody on a road whose patrol has been beaten. */
 const RELIEF_MS = 22 * 60_000;
 const REST_MS = 40_000;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BAR_ROW, BAR_SLOTS, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { BAR_ROW, BAR_SLOTS, ENEMIES, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
@@ -7,7 +7,7 @@ import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
-import { createCharacter } from '../render/characters/index.ts';
+import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
@@ -17,6 +17,7 @@ import { createActors } from './Actors.ts';
 import { createCombatActions } from './combat/CombatActions.ts';
 import { createDeathFlow } from './combat/deathFlow.ts';
 import { createCore } from './core.ts';
+import { createLarder } from './larder.ts';
 import type { LaunchParams } from './params.ts';
 import { createModuleHost } from './moduleHost.ts';
 import { createPicker } from './Picker.ts';
@@ -29,6 +30,11 @@ const FIRST_PERSON_M = 1.2;
 const GIANT_M = 26;
 /** Below this level nobody is rained on in Briarvale: the first hour is for the light over the fields. */
 const FAIR_UNTIL_LEVEL = 5;
+/**
+ * Behind the cover: so many pictures at least, the last one of them quick; ms a frame for sending what the card has not got yet; and
+ * however slow a machine is, after so long it may look.
+ */
+const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000, KINDS_MS = 40, KINDS_MOST_MS = 2500, DRESSED_MOST_MS = 3500, COVER_MOST_PICTURES = 14;
 /** What is seen of a town from where one is set down, and how long the picture may stand still for laying it out. */
 const ARRIVAL_M = 160, LAY_MS = 40;
 /** A picture of the scene behind a form that takes longer than this is followed by a rest of so many times its length. */
@@ -57,7 +63,7 @@ export interface GameOptions {
 /** Composition root: builds every system, wires them together and runs the frame loop. */
 export function createGame(o: GameOptions) {
   const { settings } = o;
-  const renderer = createRenderer(o.canvas, { quality: o.params.quality, settings });
+  const renderer = createRenderer(o.canvas, { quality: o.params.quality, settings, prime: o.params.prime });
   const { scene, camera } = renderer;
   allowWeather(() => settings.weather); spareWeather(() => (state.me?.level ?? 1) < FAIR_UNTIL_LEVEL);
   const orbit = createOrbitCamera(camera, settings);
@@ -87,7 +93,7 @@ export function createGame(o: GameOptions) {
       dressZone();
       orbit.setWorld(world);
       orbit.snap(yaw);
-      arriving = env ? 2 : 0;
+      cover(env !== null);
       mountModules();
     },
     onNodes: (nodes) => env?.setNodes?.(nodes),
@@ -97,7 +103,8 @@ export function createGame(o: GameOptions) {
       if (state.me) o.onTravel(ZONES[next], 0);
       return ensureLand().then(() => laid(at));
     },
-    onRemove: (e) => actors.remove(e),
+    onRemove: (e, softly) => actors.remove(e, softly),
+    onStepBack: (e) => { e.view?.setHighlight(false); if (highlighted === e.id) highlighted = null; },
     onStatus(status, attempt) {
       if (status !== 'open') input.releaseAll();
       o.onStatus(status, attempt);
@@ -157,7 +164,7 @@ export function createGame(o: GameOptions) {
     async prepare(next) {
       clearSmoke(next);
       const someone = createCharacter({ kind: 'player', def: 'warrior', seed: 1, scale: 1, level: 1 });
-      try { await renderer.prepare(next, [someone.object]); } finally { someone.dispose(); }
+      try { await renderer.prepare(next, [someone.object], () => (loader.hurrying ? 60 : 8)); } finally { someone.dispose(); }
     },
   });
   /** Tell a scenery that has just been put up what the world looks like now. */
@@ -172,7 +179,7 @@ export function createGame(o: GameOptions) {
       if (zone !== z || env) return;
       showZone(z);
       dressZone();
-      arriving = 2;
+      cover(true);
     }, (err: unknown) => { console.error(err); o.onRefused('Parts of the game could not be downloaded. Check your connection and try again.', 'download'); });
   };
 
@@ -200,8 +207,18 @@ export function createGame(o: GameOptions) {
     // Effects sit in the scene unseen until their first use, which is the worst moment to compile them.
     renderer.warm();
   };
-  /** Pictures left to draw before the loading screen may go: the first ones upload the whole world. */
-  let arriving = 0;
+  /** Pictures left to draw before the loading screen may go; since when it is there, and how many have been drawn behind it. */
+  let arriving = 0, coveredAt = 0, covered = 0;
+  const cover = (on: boolean): void => { if (on && arriving === 0) { coveredAt = performance.now(); covered = 0; } arriving = on ? COVERED_PICTURES : 0; };
+  const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind) => createCharacter({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1 }).dispose());
+  /** Not worth a picture yet: people are being dressed, or the card has not got everything. */
+  const unready = (): boolean => {
+    const since = performance.now() - coveredAt;
+    if (!renderer.ahead || since > COVER_MOST_MS) return false;
+    return renderer.building || (!larder.work(KINDS_MS) && since < KINDS_MOST_MS) || (!actors.complete && since < DRESSED_MOST_MS) || !renderer.prime(PRIME_MS);
+  };
+  /** The last picture was drawn behind the cover, so its length is nobody's business. */
+  let hidden = true;
   /** Counts requests to enter, so that one given up while loading does not go through later. */
   let entry = 0;
 
@@ -281,7 +298,8 @@ export function createGame(o: GameOptions) {
     const began = lap = performance.now();
     const { dt, elapsed } = core.frame(now);
     // Only what one sees of the world counts, not the forms before it.
-    if (state.me && arriving === 0) meter.frame(elapsed); else meter.forget();
+    if (state.me && !hidden) meter.frame(elapsed); else meter.forget();
+    hidden = arriving > 0;
     spent('sim');
     frameMs = elapsed;
     if (elapsed > 0) frameAvg += (elapsed - frameAvg) * 0.08;
@@ -289,7 +307,9 @@ export function createGame(o: GameOptions) {
     if (me) {
       combat.update(state.serverNow());
       deathFlow.update(now);
-      actors.update(dt);
+      hurryTailors(arriving > 0);
+      actors.update(dt, arriving > 0);
+      if (arriving === 0) larder.idle();
       spent('actors');
       focus.set(me.x, me.y, me.z);
       orbit.setGiant(giantNear(me));
@@ -308,11 +328,15 @@ export function createGame(o: GameOptions) {
     spent('env');
     modules.update(dt, now);
     spent('modules');
+    if (me && arriving > 0 && (env?.arrived ?? 1) >= 1 && unready()) return;
+    const drawing = performance.now();
     renderer.render(elapsed);
     if (!me && backdrop) painted = began;
     spent('render');
     // Set down at the other end of a big land: the same cover as for a new one, until there is ground to stand on.
-    if (me && (env?.arrived ?? 1) < 1) { o.onTravel(zone, env!.arrived!); arriving = 2; }
+    if (me && (env?.arrived ?? 1) < 1) { o.onTravel(zone, env!.arrived!); cover(true); coveredAt = performance.now(); }
+    // One picture that takes its time says that there was still something to send: then there will be another.
+    if (arriving === 1 && ++covered < COVER_MOST_PICTURES && renderer.ahead && performance.now() - drawing > QUICK_MS) return;
     if (arriving > 0 && state.me && --arriving === 0) { o.onEntered(); bus.emit({ e: 'local:arrived' }); }
     if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };

@@ -38,7 +38,7 @@ import { createSkyline } from './war/skyline.ts';
 import { createSmalls } from './smalls.ts';
 import { createStreets } from './streets.ts';
 import { probe } from '../probe.ts';
-import { lookFrom } from '../sight.ts';
+import { lookFrom, sight } from '../sight.ts';
 import { createWays } from './ways.ts';
 import { createWeather } from './weather.ts';
 import { createWoods, woodUniforms, type Woods } from './woods.ts';
@@ -106,7 +106,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const air = createAtmosphere(() => homes.inside), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
   air.shadows(true);
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
-  const cells = createCells(models, land, labour, trees, wanted, built.free), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, skyline = createSkyline(high);
+  const cells = createCells(models, land, labour, trees, wanted, built.free, (p) => woods.since(p)), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, skyline = createSkyline(high);
   const sunk = createSunk(), over = [air.sky, clouds.object, weather.object, skyline.object, puffs.mesh];
   object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, signs.object, skyline.object, sunk.object);
   if (streets) object.add(streets.object);
@@ -118,6 +118,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   for (const m of [terrain.water, toonStructureMaterial()]) samples.add(new THREE.Mesh(speck, m));
   object.add(samples);
   // Portraits need the renderer; the sky is drawn in every picture.
+  // Cards have come: trees that waited for them may go over into them.
+  woods.onReady = () => { anew = true; };
   air.sky.onBeforeRender = (gl) => { portraits.paint(gl, calm > 4); };
   const yards = (): void => { ways.setYards(structureFeed.yards()); };
   yards();
@@ -136,7 +138,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
    */
   const work = (until: number, waiting: boolean): boolean => {
     const ground = terrain.order(), near = cells.order(), wood = woods.order();
-    const here = ways.work(until, waiting) || patch.work(until) || (feet?.work(until) ?? false) || models.work(until) || built.work(until) || (streets?.work(until) ?? false) || bridges.work(until) || portraits.work(until) || skyline.work(until);
+    const here = ways.work(until, waiting) || patch.work(until) || (feet?.work(until) ?? false) || portraits.work(until) || models.work(until) || built.work(until) || (streets?.work(until) ?? false) || bridges.work(until) || skyline.work(until);
     return labour.work(until, waiting) || here || ground || near || wood;
   };
   const self: ContinentEnvironment = {
@@ -193,17 +195,17 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       probe.after?.('light');
     },
     *settle(focus, at, round = Infinity) {
-      eye.copy(at); stood.copy(focus); from(0); models.hush(true); calm = 0;
+      eye.copy(at); stood.copy(focus); from(0); models.hush(true); sight.covered = true; calm = 0;
       ways.update(focus.x, focus.z); terrain.look(eye); choose();
       if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z);
       let near = false;
       for (;;) {
-        const all = work(0, true), more = all && (round === Infinity || terrain.wants(round) || cells.waiting || woods.wants(round) || built.wants(round) || models.waiting || (streets?.wants() ?? false));
+        const all = work(0, true), more = all && (round === Infinity || terrain.wants(round) || cells.waiting || woods.wants(round) || built.wants(round) || models.waiting || portraits.making || (streets?.wants() ?? false));
         // The patch is copied from the ground around the player, so it waits for that.
         if (!more && !near) { near = true; patch.stale(); feet?.stale(); if (at.y - land.height(at.x, at.z) < 48) { patch.update(at.x, at.z); feet?.update(at.x, at.z); } } else if (!more) break;
         yield Math.min(0.99, terrain.ready);
       }
-      models.refresh(); models.hush(false);
+      models.refresh(); models.hush(false); sight.covered = false;
       cover.ripen();
     },
     dispose() {

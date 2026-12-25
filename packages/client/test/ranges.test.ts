@@ -5,15 +5,11 @@ import { NODES } from '../src/render/env/continent/grid.ts';
 import { PATCH_M } from '../src/render/env/continent/patch.ts';
 import { createSelection } from '../src/render/env/continent/select.ts';
 import { keepFor } from '../src/render/env/continent/terrain.ts';
-import { giveWay, goAway, GO_AWAY_GLSL } from '../src/render/env/sight.ts';
+import { giveWay, goAway } from '../src/render/env/sight.ts';
 
 /** The tallest trees are models up to here, at a share of 1 (cardFrom in planting.ts). */
 const TALLEST = 152;
 describe('how far things are seen', () => {
-  it('is the same reckoning for a model that goes and for the card that comes', () => {
-    const [, k, a, b] = GO_AWAY_GLSL('x').match(/clamp\( x \* ([\d.]+), ([\d.]+), ([\d.]+) \)/)!.map(Number);
-    for (let hide = 5; hide < 2000; hide += 7) expect(goAway(hide)).toBeCloseTo(Math.min(b!, Math.max(a!, hide * k!)), 6);
-  });
   it('never lets one change begin before the one before it is over', () => {
     for (const f of FINESSE) {
       // In full, plain, a card, a grove: each has some metres to itself.
