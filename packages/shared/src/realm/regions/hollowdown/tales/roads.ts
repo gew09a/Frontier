@@ -70,11 +70,11 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Speak with Joan Keel')],
   },
   wrong_way: {
-    level: 11, name: 'Digging the Wrong Way', giver: 'crouch', after: ['headcount'], minLevel: 11,
-    text: 'When a grave falls in I look where the soil\'s gone. It\'s gone sideways, toward Gallows Rise.\n\nAsk old Tully what\'s got fat. Then stand under the ropes, and come and tell me I\'m wrong.',
+    level: 11, name: 'Digging the Wrong Way', giver: 'crouch', ender: 'tully', after: ['headcount'], minLevel: 11,
+    text: 'When a grave falls in I look where the soil\'s gone. It\'s gone sideways, toward Gallows Rise.\n\nAsk old Tully what\'s got fat. Then stand under the ropes, and tell him I\'m wrong.',
     calls: 'I put my ear on the spade last night! There was chewing!',
     wait: 'I put my ear on the spade last night. There was chewing.',
-    done: 'Ghouls. My father had the word off his father, and he only said it in winter.\n\nThen we\'ve a use for the salt. You salt what you want them to leave alone.',
+    done: 'So that\'s where they went. Thirty years I put them down decent, and it was a larder.\n\nGhouls. Abel\'s father had the word, and he only said it in winter. Abel\'s sent a sack of salt up with you. He knew. He only wanted telling.',
     goals: [[ask('tully', 'Ask Josse Tully', 'What\'s got fat? Everything that ought to be thin. I\'ve been cutting them down thirty years, and burying them there at the foot, because nobody else would have them. Go up and look. There\'s nobody at the foot.')], [{ t: 'explore', area: 'gallows_rise', label: 'Stand under the gallows', r: 24 }]], pay: { gear: ['waist', 'wrists'] },
   },
   red_hands: {

@@ -400,6 +400,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
           while ((e.state as string) !== 'dead' && open() && p.state !== 'dead' && a.now - from < 480_000) {
             if (tool.when === 'weak' && e.hp < e.stats.maxHp * TOOL.weak) break;
             if (far(e) > (classId === 'warrior' ? 2.8 : REACH[classId])) { yield* approach(e, classId === 'warrior' ? 2.4 : REACH[classId] - 1); if (far(e) > REACH[classId] + 6) break; }
+            // A trunk or a bank between us: closer, until one sees him. He stood there with his bow drawn for eight minutes.
+            else if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, e.move.x, e.move.z)) { yield* approach(e, far(e) < 5 ? 0.9 : Math.max(3, far(e) - 4)); yield 'fight'; continue; }
             PLAY[classId](a, s, { target: () => e }, PERSON); yield 'fight';
           }
           if (tool.when === 'dead' ? e.state === 'dead' : e.hp < e.stats.maxHp * TOOL.weak) { yield* go(e.move, 2.4, 'walk', false); s.do({ t: 'tool', tale: t.id, target: e.id }); yield* wait(900, 'work'); listen(); }
