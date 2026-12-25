@@ -1,5 +1,7 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+mage+ranger+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,
-{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+mage+ranger+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":
-{"kind":"pack","name":"rest_walk","crew":"warrior+mage+mage+ranger+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":0,"fell":0.7
-{"kind":"pack","name":"rest_west","crew":"warrior+mage+mage+ranger+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,
-{"kind":"pack","name":"rest_guard","crew":"warrior+mage+mage+ranger+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0
+to do 16
+ready 24492
+done 165287
+highmarchT     1.58 1.67 1.97 2.15 plants 337 OVER
+stormcrownT    2.06 1.99 2.15 2.55 plants 372 OVER
+gloamwood1     2.24 1.88 2.15 2.65 plants 373 OVER
+stormcrown1    1.58 1.70 2.18 1.79 plants 386 OVER
