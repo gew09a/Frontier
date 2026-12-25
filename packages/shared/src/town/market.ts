@@ -2,7 +2,7 @@ import { cos, sin } from '../exact.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
 import type { Ground } from './furnish.ts';
-import { evenly, far, from, mix, toRim, type Pt } from './shape.ts';
+import { evenly, far, from, mix, toRim, within, type Pt } from './shape.ts';
 import { straightAhead } from './views.ts';
 import type { Door, Market, Street, TownInput } from './types.ts';
 
@@ -64,7 +64,8 @@ export function setMarket(g: Ground, m: Market, o: TownInput, wanted: readonly S
   // The hall at the wide end, with room for a wagon on every side of it.
   const hall = o.stage >= 5 ? first('tolbooth', [[0.8, 0.52], [0.76, 0.54], [0.84, 0.5], [0.72, 0.55], [0.86, 0.62], [0.8, 0.68], [0.7, 0.66], [0.86, 0.4], [0.78, 0.4]], 0, { gap: 0.4, large: true }) : null; if (hall) { door('tolbooth', hall, 4, 0); g.block({ ...hall, yaw, hx: 4.2, hz: 2.8 }); }
   // In a city the fountain is what one sees from the high street: it stands where most of that street leads straight to it. Whoever is cast in bronze has the next best place.
-  const seen = o.stage >= 6 && streets.length > 0, axis: readonly (readonly [number, number])[] = !seen ? [] : Array.from({ length: 65 }, (_, i) => [0.24 + (i % 13) * 0.05, 0.28 + Math.floor(i / 13) * 0.12] as const).map((q) => { const p = at(q[0], q[1]); return { q, v: straightAhead(streets, p) - Math.abs(q[0] - 0.55) * 8 }; }).sort((a, b) => b.v - a.v).map((c) => c.q);
+  const free = (p: Pt): boolean => (g.edge(p) < -0.2 || within(m.rim, p.x, p.z)) && !(hall && far(p, hall) < 3.4);
+  const seen = o.stage >= 6 && streets.length > 0, axis: readonly (readonly [number, number])[] = !seen ? [] : Array.from({ length: 65 }, (_, i) => [0.24 + (i % 13) * 0.05, 0.28 + Math.floor(i / 13) * 0.12] as const).map((q) => { const p = at(q[0], q[1]); return { q, v: straightAhead(streets, p, 110, free) + straightAhead(streets, p) * 0.2 - Math.abs(q[0] - 0.55) * 8 }; }).sort((a, b) => b.v - a.v).map((c) => c.q);
   const proud: StructureKind = seen && has('fountain') ? 'fountain' : has('statue') ? 'statue' : has('altar_stone') ? 'altar_stone' : has('fountain') ? 'fountain' : 'market_cross', cross = first(proud, [...axis, [0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 }); if (cross) { const wide = proud === 'fountain' ? 3.3 : 2.7; door(proud, cross, wide, 0); g.keep(cross.x, cross.z, wide); }
   for (const k of ['statue', 'altar_stone'] as const) if (seen && k !== proud && has(k)) { const c = first(k, axis, 0, { large: true, gap: 1.4 }); if (c) { door(k, c, 2.7, 0); g.keep(c.x, c.z, 2.7); } }
   if (proud !== 'market_cross') { const c = first('market_cross', [[0.36, 0.46], [0.4, 0.45]], 0, { gap: 0.2 }); if (c) g.keep(c.x, c.z, 2.6); }

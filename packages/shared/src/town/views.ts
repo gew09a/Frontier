@@ -7,15 +7,20 @@ import type { Street } from './types.ts';
  * What one sees from the street. A city shows itself from afar: whoever comes in by the high street sees something tall at the end of
  * it long before he is there, and whoever goes sees the gate.
  */
-/** Metres of the main streets on which somebody walking along has this spot straight before him; of all streets and both ways the longest. */
-export function straightAhead(streets: readonly Street[], p: Pt, most = 110): number {
+/**
+ * Metres of the main streets on which somebody walking along has this spot straight before him; of all streets and both ways the longest.
+ * `open` says where nothing stands in between (and how much of the way to it that is): then only those metres count from which he also sees it.
+ */
+export function straightAhead(streets: readonly Street[], p: Pt, most = 110, open?: (p: Pt, share: number) => boolean): number {
   let best = 0;
   for (const s of streets) if (s.kind === 'main') for (const way of [1, -1] as const) {
     let run = 0;
     for (let at = 3; at < s.line.length - 3; at += 3) {
       const q = s.line.on(at), l = far(p, q); if (l < 14 || l > most) continue; const d = s.line.dir(at, 6);
       // Seven degrees to either side: as far as nobody turns his head.
-      if (((p.x - q.x) * d.ux + (p.z - q.z) * d.uz) * way > l * 0.9925) run += 3;
+      if (((p.x - q.x) * d.ux + (p.z - q.z) * d.uz) * way <= l * (open ? 0.95 : 0.9925)) continue;
+      let free = true; if (open) for (let k = 4; k < l - 7 && free; k += 3) free = open({ x: q.x + ((p.x - q.x) * k) / l, z: q.z + ((p.z - q.z) * k) / l }, k / l);
+      if (free) run += 3;
     }
     best = Math.max(best, run);
   }

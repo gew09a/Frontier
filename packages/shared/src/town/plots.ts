@@ -168,7 +168,7 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
         const m = spot(s, a + need.w / 2, 0), d = far(m, mid), end = need.gate ? REACH[then]! - 8 - d : 0;
         // A corner is worth something to whoever sells, and the second smith goes where the first one is not.
         const other = plots.reduce((n, p) => (!size && p.kind === kind ? Math.min(n, far(p, m)) : n), 80), corner = Math.min(a - x, y - a - need.w) < 0.6 ? 2 : 0, left = Math.min(a - x || 9, y - a - need.w || 9), waste = size && left > 0.5 && left < 9 ? 9 : left < NARROW ? 4 : 0; // Beside ground that is kept there has to be room for a farm, or none at all.
-        const score = rank * 14 + (need.gate ? Math.abs(end) * 0.8 : Math.abs(d - seat.near) * 0.5) + (80 - other) * 0.4 - corner + waste + rng() * 3 - (mark ? Math.min(60, straightAhead(ways.net.streets, spot(s, a + need.w / 2, -need.d / 2))) * 1.4 : 0);
+        const score = rank * 14 + (need.gate ? Math.abs(end) * 0.8 : Math.abs(d - seat.near) * 0.5) + (80 - other) * 0.4 - corner + waste + rng() * 3 - (mark ? Math.min(60, straightAhead(ways.net.streets, spot(s, a + need.w / 2, need.d / 2), 110, (c) => net.edge(c) < -0.2 || inMarket(c))) * 1.4 : 0);
         if (score >= worst) continue;
         const q = fit(s, a, a + need.w, need.d - (o.most <= 4 ? 5 : 2), need.d + 3); if (!q) continue;
         // On the inside of a bend a plot gets narrower towards the back: it has to be wide enough where the back wall stands, or the house would reach into the neighbour's.
