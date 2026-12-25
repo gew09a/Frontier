@@ -69,7 +69,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   below.position.y = -34; rock.add(below);
   object.add(rock, things.mesh, gates.object, water.object, air.object, sky, rig.group, live.object);
 
-  const inside = closedHall((x, z) => roofOver(roofs, x, z)?.height(x, z) ?? g.roomAt(x, z)?.top ?? 30);
+  const inside = closedHall(g.inside, (x, z) => roofOver(roofs, x, z)?.height(x, z) ?? g.roomAt(x, z)?.top ?? 30);
   const first = styleOf(def.rooms[0]!.style), mood: EnvironmentView['mood'] = { sky: new THREE.Color(first.haze), fog: new THREE.Color(first.haze), fogNear: first.near, fogFar: first.far, exposure: 1 };
   const all: ReadonlySet<string> = new Set(def.rooms.map((r) => r.id)), haze = new THREE.Color(), eye = new THREE.Vector3(), bell = def.bosses.find((b) => b.last);
   let room = def.rooms[0]!.id, seen = all, lastX = Infinity, lastZ = Infinity, begun = false, state: WireDungeon | null = null, clock: () => number = () => 0, hasEye = false;

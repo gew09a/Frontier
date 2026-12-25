@@ -85,7 +85,7 @@ describe('orbit camera', () => {
   });
 
   it('puts away a cart right before the lens although it hides nobody, but no well, no barrel of the same yard further on, and nothing indoors', () => {
-    const hall = closedHall(() => 6), at = (tag: string, x: number, z: number, h = 1.5): Collider => ({ k: 'circle', x, z, r: 0.8, h, tag }), { orbit } = rig();
+    const hall = closedHall(() => true, () => 6), at = (tag: string, x: number, z: number, h = 1.5): Collider => ({ k: 'circle', x, z, r: 0.8, h, tag }), { orbit } = rig();
     orbit.setWorld(createCollisionWorld(SANDBOX.bounds, [at('cart', 1.7, 5.4), at('well', -1.6, 5.4), at('crates', 1.6, 1.2), at('bench', 0.4, 6.4, 0.6)], () => 0)); orbit.yaw = Math.PI;
     const gone = (): (readonly number[])[] => { for (let k = 0; k < 120; k++) orbit.update(1 / 60, 0, 0, 0); return orbit.blockers.filter((b) => b.w > 0.9).map((b) => [b.x, b.z]); };
     expect(gone()).toEqual([[1.7, 5.4]]); orbit.setClosed(() => null); expect(gone()).toEqual([[1.7, 5.4]]); orbit.setClosed(() => hall); expect(gone()).toEqual([]);

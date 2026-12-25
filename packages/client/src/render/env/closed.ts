@@ -25,12 +25,13 @@ export const CANDLEPIT: Closed = {
   },
 };
 
-/** A building as docs/party.md makes them: roofs over its rooms, walls and shut doors as one bumps into them. */
-export const closedHall = (ceiling: (x: number, z: number) => number): Closed => ({
+/** A building as docs/party.md makes them: roofs over its rooms, walls and shut doors as one bumps into them. `inside`: is there floor? Where there is none is no room, however thin the wall before it. */
+export const closedHall = (inside: (x: number, z: number) => boolean, ceiling: (x: number, z: number) => number): Closed => ({
   air(world, x, z, thick, out) {
     let lo = -Infinity, hi = Infinity;
     for (let i = 0; i < (thick > 0.01 ? 9 : 1); i++) {
       const d = i === 0 ? 0 : i < 5 ? thick : thick * 0.7, px = x + (i === 1 || i === 5 || i === 6 ? d : i === 2 || i === 7 || i === 8 ? -d : 0), pz = z + (i === 3 || i === 5 || i === 7 ? d : i === 4 || i === 6 || i === 8 ? -d : 0);
+      if (!inside(px, pz)) { no(out); return; }
       lo = Math.max(lo, world.height(px, pz)); hi = Math.min(hi, ceiling(px, pz));
     }
     if (hi > lo && inWall(world, x, z, thick)) no(out); else { out.lo = lo + thick; out.hi = hi - thick; }

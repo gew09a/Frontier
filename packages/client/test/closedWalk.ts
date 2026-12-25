@@ -76,7 +76,7 @@ export function abbey(): Space {
     const f = navField(nav, to!.x, to!.z, 900);
     for (let i = 0; i < 400; i++) { const p = wayPoint(f, at.x, at.z, 5); if (!p) break; at = { x: p.x, z: p.z }; way.push(at); }
   }
-  const inside = closedHall((x, z) => roofOver(roofs, x, z)?.height(x, z) ?? g.roomAt(x, z)?.top ?? 30);
+  const inside = closedHall(g.inside, (x, z) => roofOver(roofs, x, z)?.height(x, z) ?? g.roomAt(x, z)?.top ?? 30);
   return { name: 'abbey', world, closed: () => inside, way };
 }
 /** In at the door, round the room and out again, in one house of each kind. */
