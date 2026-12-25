@@ -485,7 +485,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         yield* reads('scenes', (t.goals[g.say ? way : i] as { says?: string }).says);
         return;
       }
-      case 'explore': { const to = at(); if (to) yield* go(to, Math.max(2, (to as unknown as { r: number }).r - 2)); yield* wait(500, 'walk'); return; }
+      // The arrow may be with the other thing one is here for. What is written on this line has a place of its own.
+      case 'explore': { const to = spotOfGoal(t, g) ?? at(); if (to) yield* go(to, Math.max(2, (to as unknown as { r: number }).r - 2)); yield* wait(500, 'walk'); return; }
       case 'kill': yield* hunt(g.enemies); return;
       case 'collect': yield* hunt(g.from); return;
       case 'use': yield* work(g.thing); return;
