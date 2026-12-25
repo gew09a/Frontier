@@ -4,6 +4,7 @@ const TRAPS: Readonly<Record<string, string>> = { jet: 'a jet of water', flame: 
 
 /** What a blow is called: an ability, something that moved across the room (h_…), or a trap (t_…). */
 export function blowName(abil: string, dungeon: WireDungeon | null): string | null {
+  if (abil === 'drowning') return 'the water';
   const known = ENEMY_ABILITIES[abil] ?? ABILITIES[abil];
   if (known) return known.name;
   if (!dungeon) return null;

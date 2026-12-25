@@ -9,7 +9,7 @@ import { createOrbitCamera as before } from './was/camera.ts';
  * Two promises. Outside the camera is what it was, to the last digit. And in closed spaces: never in the rock, one sees oneself, no jumps.
  */
 describe('the camera under the open sky', () => {
-  /** Both cameras along the same way, with the same hand on the mouse; whatever one of them does the other has to do. */
+  /** Both cameras along the same way, on foot, in the air and under water, with the same hand on the mouse; whatever one of them does the other has to do. */
   const both = (world: CollisionWorld, way: readonly (readonly [number, number])[], seconds: number): number => {
     const a = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 900), b = a.clone(), now = createOrbitCamera(a, { ...SETTINGS, shake: true }), was = before(b, { ...SETTINGS, shake: true });
     now.setWorld(world); was.setWorld(world); now.setClosed(() => null); was.setIndoors(() => Infinity);
@@ -22,11 +22,13 @@ describe('the camera under the open sky', () => {
       const to = way[next % way.length]!, dx = to[0] - me.x, dz = to[1] - me.z, d = Math.hypot(dx, dz) || 1; if (d < 1.5) next++;
       const flies = Math.floor(t / 23) % 4 === 3;
       if (flies) { me.x += (dx / d) * 0.4; me.z += (dz / d) * 0.4; me.y = world.height(me.x, me.z) + 14 + Math.sin(t) * 9; } else { me.mode = 0; for (let k = 0; k < Math.round(dt * 60); k++) stepMovement(me, { seq: i, mx: dx / d, mz: dz / d, yaw: now.yaw, jump: i % 211 === 0 }, 6.6, world); }
+      // For a while there is water over him, and he goes up and down in it.
+      const dives = Math.floor(t / 23) % 4 === 1, level = me.y + 3; if (dives) me.y += 1.2 + Math.sin(t * 0.8) * 1.6;
       const mx = (rnd() - 0.5) * 40 + Math.sin(t * 0.7) * 12, my = (rnd() - 0.48) * 14;
       for (const o of [now, was]) {
         o.look(mx, my);
         if (i % 60 === 0) o.zoom(Math.round((Math.sin(i) + Math.sin(i * 0.37)) * 2));
-        o.setGiant(i % 900 < 200 ? 7 : 0); o.setMourning(i % 1500 > 1420); o.setFlight(flies && me.mode !== FLYING, 30);
+        o.setGiant(i % 900 < 200 ? 7 : 0); o.setMourning(i % 1500 > 1420); o.setFlight(flies && me.mode !== FLYING, 30); o.setDiving(dives ? level : null);
         if (i % 400 === 0) o.shake(0.8);
         if (i % 2011 === 0) o.snap(me.yaw);
         o.keyTurn(i % 50 < 5 ? 1 : 0, 0, dt);

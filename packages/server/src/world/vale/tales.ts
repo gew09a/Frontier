@@ -295,8 +295,8 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
     if (!goalOpen(def, t.parts, i)) return;
     if (g.t === 'use' || g.t === 'defend') {
       if (gone.length === 0) for (const e of zone.npcs.values()) if (e.thing && e.state === 'dead') gone.push(e.move);
-      for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5 });
-    } else { const at = placeOfGoal(def, g); if (at) out.push(nowOf(zone, g) ?? nextOfThem(zone, p, def, g, at) ?? at); }
+      for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5, g: i });
+    } else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
   });
   return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES_MOST);
 }

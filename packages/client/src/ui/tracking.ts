@@ -1,8 +1,10 @@
-import { byStone, countryOf, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { isErrand, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
+import { goalAbout, isErrand, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
+import { aldermarkGround, valeGround } from './logic/route/grounds.ts';
+import { createGuide, type Guide, type Lead } from './logic/route/guide.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
 import type { Ui } from './ui.ts';
 
@@ -14,6 +16,8 @@ const TOO_STRONG = 4;
 const SURE_M = 24, LOOK_MS = 700;
 /** So long after joining the log is still coming in. */
 const BASELINE_MS = 4000;
+/** Of every frame, what goes into looking for the way there: milliseconds at the least and at the most, and as a share of it. A slow machine has fewer frames, and would wait for minutes. */
+const WORK_MS = [1.2, 30] as const, WORK_SHARE = 0.08;
 /** No arrow points at something that is not there: with no goal at all, one would lead to the middle of the world. */
 const NOWHERE: Goal = { x: 0, z: 0, r: Infinity };
 
@@ -39,6 +43,14 @@ export interface Tracking {
   readonly quest: WireQuest | null;
   /** Where the arrow for this task points: to its goal, but once there at the nearest enemy or thing that counts (for beginners: the nearest one without friends). */
   aim(task: Task): Goal;
+  /** Which way that is: at the next bend of the road or track there, round what is too steep, too deep or too strong for me, and how far it is by that way. For an arrow; `aim` is for a map. */
+  lead(task: Task): Lead;
+  /** Looks for ways nobody has found yet. Once a frame. */
+  update(): void;
+  /** The way itself, as far as it is known. */
+  way(task: Task): ReturnType<Guide['way']>;
+  /** Which of its goals that is: the card says what the arrow goes to, and not the first of four. */
+  at(task: Task): number | undefined;
   /** On the continent it can be a long way there. When a waystone spares me most of it, the arrow goes to the stone, and this is the one to ask it for. */
   by(task: Task): Site | null;
   /** This enemy counts for something I am doing. */
@@ -164,12 +176,28 @@ export function createTracking(ui: Ui): Tracking {
     return near;
   };
 
+  /** One for every country that has roads. Made when somebody wants to be led there. */
+  const guides = new Map<string, Guide>(), straight: Lead = { x: 0, z: 0, away: 0 }; let last = performance.now();
+  const guide = (): Guide | null => { let g = guides.get(zone ?? ''); if (!g && (zone === 'continent' || zone === 'briarvale')) guides.set(zone, g = createGuide(zone === 'continent' ? aldermarkGround() : valeGround())); return g ?? null; };
+  const lead = (task: Task): Lead => {
+    const g = aim(task), me = state.me, by = me && Number.isFinite(g.r) && g !== near && me.mode !== FLYING ? guide() : null; if (by) return by.lead(task.id, me!, me!.level, g, performance.now());
+    straight.x = g.x; straight.z = g.z; straight.away = me ? Math.hypot(g.x - me.x, g.z - me.z) : 0; return straight;
+  };
+
   return {
+    lead,
+    update() { const now = performance.now(), ms = Math.min(WORK_MS[1], Math.max(WORK_MS[0], (now - last) * WORK_SHARE)); last = now; guides.get(zone ?? '')?.work(ms, now); },
+    way: (task) => guides.get(zone ?? '')?.way(task.id) ?? null,
     get tasks() { fresh(); return tasks; },
     get elsewhere() { fresh(); return elsewhere; },
     get followed() { fresh(); return followed; },
     get quest() { fresh(); return followed?.kind === 'quest' ? followed.q : null; },
     aim,
+    at(task) {
+      if (task.kind !== 'tale' || task.ready) return undefined;
+      const g = goalNow(task) as Goal & { g?: number }, who = g === near ? state.entities.get(prey.get(task.id)?.id ?? -1) : undefined;
+      return who ? goalAbout(task.t, task.d, who.def) : g.g;
+    },
     by: (task) => way(goalNow(task))?.to ?? null,
     wants(e) { for (let i = 0; i < tasks.length; i++) if (counts(tasks[i]!, e)) return true; return false; },
     get pinned() { fresh(); return pinned; },

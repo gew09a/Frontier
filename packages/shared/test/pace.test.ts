@@ -26,13 +26,16 @@ describe('pace', () => {
     expect(p).toEqual({ spd: 0, next: null });
   });
 
-  it('takes a change back while the client can still hear it in time', () => {
+  it('takes a change back only while the client has as much notice as for any other', () => {
     const p = createPace(6);
     planPace(p, 3, 100, 12);
-    planPace(p, 6, 103, 12);
+    planPace(p, 6, 100, 12);
     expect(p.next).toBeNull();
     planPace(p, 3, 106, 12);
-    planPace(p, 2, 109, 12);
+    planPace(p, 2, 106, 12);
+    expect(p.next).toEqual([118, 2]);
+    // One tick later he may have walked those steps already.
+    planPace(p, 6, 109, 12);
     expect(p.next).toEqual([118, 2]);
   });
 

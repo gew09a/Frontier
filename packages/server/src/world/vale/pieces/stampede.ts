@@ -36,6 +36,8 @@ function send(zone: Zone, run: Run, id: 'boar' | 'old_sow', k: number, level: nu
 
 /** Agnes stands and looks round her for so long. Then she picks somebody. */
 const LOOKS_MS = 7000, SEES_M = 75;
+/** When nobody wants anything from her she goes home again, and the board with her: it stood there for a minute and a half, over somebody who was picking up seed. */
+const BORED_MS = 22_000, LEAVES_MS = 7000;
 const stands = new WeakMap<Run, number>();
 /** Whoever has laid a hand on one of hers. Nobody else has anything to fear from her. */
 const bold = new WeakMap<Run, Set<number>>();
@@ -100,6 +102,14 @@ export const STAMPEDE: Piece = {
       run.aim = { x: sow.move.x, z: sow.move.z };
       if (!running && sow.threat.entries.size === 0) run.text = sow.march ? 'And behind them comes Agnes' : 'Agnes is in the yard';
       if (!sow.march) { const since = stands.get(run) ?? zone.now; stands.set(run, since); if (sow.threat.entries.size > 0) stands.set(run, zone.now); else if (zone.now - since > LOOKS_MS) picks(zone, run, sow); }
+      if (!sow.march && sow.threat.entries.size === 0 && zone.now - (stands.get(run) ?? zone.now) > BORED_MS) {
+        sow.mild = true; sow.march = { path: [{ x: sow.move.x, z: sow.move.z }, ...WAY.slice(0, 5).reverse()], next: 1, aside: 0, arrived: false, siege: null, patrol: false, run: HOME, gate: 0, yard: null, prowlAt: 0 };
+        requestState(sow, 'march'); run.aim = null; next(zone, run, 'Agnes has seen enough. She is going home');
+      }
+    } else if (run.step === HERDS + 3) {
+      // Somebody has gone after her all the same: then it is not over.
+      const sow = all.find((e) => run.part.get(e.id) === 'agnes'), on = !!sow && sow.state !== 'dead' && sow.threat.entries.size > 0;
+      if (!on && (age > LEAVES_MS || !sow || sow.state === 'dead')) return run.done >= enough(run) ? 'good' : 'bad';
     }
     return zone.now - run.began > MOST_MS ? 'bad' : null;
   },
