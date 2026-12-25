@@ -1,5 +1,0 @@
-  21.0 in
-  47.3 picture farm-on -128,9.8,180 people 4 foes 5
-  64.1 picture farm-off -128,9.8,180 people 5 foes 4
-  64.3 | [server] Una left
-
