@@ -1,81 +1,12 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/realm.test.ts (47 tests) 161089ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 6318ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1936ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1731ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11930ms
-     ✓ has something for the other two classes as well 1234ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7784ms
-     ✓ has something for the other two classes as well 1306ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8047ms
-     ✓ has something for the other two classes as well 1025ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6765ms
-     ✓ has something for the other two classes as well 1042ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9024ms
-     ✓ has something for the other two classes as well 1978ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7455ms
-     ✓ has something for the other two classes as well 1503ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9105ms
-     ✓ has something for the other two classes as well 1935ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13473ms
-     ✓ has something for the other two classes as well 1166ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5504ms
-     ✓ has something for the other two classes as well 1021ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8047ms
-     ✓ has something for the other two classes as well 996ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5978ms
-     ✓ has something for the other two classes as well 984ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5054ms
-     ✓ has something for the other two classes as well 1111ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7475ms
-     ✓ has something for the other two classes as well 922ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6142ms
-     ✓ has something for the other two classes as well 1016ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4517ms
-     ✓ has something for the other two classes as well 861ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6791ms
-     ✓ has something for the other two classes as well 1169ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2499ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 631ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 563ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 562ms
-   ✓ a place to hold and somebody to walk with (2)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 831ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 725ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 548ms
-     ✓ gives nobody the quest of another class 505ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 491ms
-     ✓ a stable takes one to every stone one has touched, its own included 668ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 559ms
-
- Test Files  1 passed (1)
-      Tests  47 passed (47)
-   Start at  03:53:36
-   Duration  164.91s (tests 98%, transform 2%)
-
+server stood still for 1354 ms at tick 1
+44 s: ground ready
+49 s: everybody is there
+30 people on 10 km by 10 km, 4 of them flying, 0 to 200 ms, 5 min
+min 1: tick mean 9.2, p95 15.2, max 37 ms, cpu per tick 18.7 (p95 37.6) ms, skipped 0; heap 233, rss 951 MB; 30 players, 2848 enemies (412 awake), 615 cells, 1249 blocks; load 1.1
+min 2: tick mean 7.1, p95 11.4, max 33 ms, cpu per tick 13.2 (p95 23.1) ms, skipped 0; heap 238, rss 992 MB; 30 players, 2663 enemies (393 awake), 603 cells, 1075 blocks; load 0.8
+min 3: tick mean 6.6, p95 10.2, max 24 ms, cpu per tick 12.3 (p95 21.9) ms, skipped 0; heap 242, rss 1002 MB; 30 players, 2445 enemies (373 awake), 566 cells, 964 blocks; load 0.4
+min 4: tick mean 6.1, p95 9.1, max 44 ms, cpu per tick 10.9 (p95 16.8) ms, skipped 0; heap 245, rss 1007 MB; 30 players, 2522 enemies (427 awake), 529 cells, 838 blocks; load 0.1
+min 5: tick mean 7.0, p95 10.3, max 33 ms, cpu per tick 11.6 (p95 17.3) ms, skipped 0; heap 248, rss 911 MB; 30 players, 2410 enemies (374 awake), 514 cells, 877 blocks; load 0.4
+39.9 km on foot, 1.5 of them swimming, 52.9 km in the air
+180287 snapshots, 0 corrections above 5 cm, worst 0.1 cm; this process froze 2 times; 0 disconnected; traffic down 10.5 KB/s each
+heap from minute 2 to the end: +10.9 MB on 4 cores
