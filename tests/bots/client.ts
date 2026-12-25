@@ -4,7 +4,7 @@ import { createDungeonCollision, type DungeonCollision } from '../../packages/cl
 import { createDelayLine } from '../../packages/server/src/net/latency.ts';
 import {
   ABILITIES, FLYING, INPUT_DT, ON_FOOT, collisionForZone, copyMoveState, createMoveState, createPace, endFlight, frontierColliders, headingOf, initialNodeStates, isDungeon, paceAt, startDash, startFlight, stepMovement, unpackFeet, ZONES,
-  type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type GameEvent, type MoveCommand, type MoveState, type NodeId, type Pace, type NodeStates, type QuestOffer,
+  type ClassId, type ClientMsg, type CollisionWorld, type EntityAfar, type EntityFull, type GameEvent, type MoveCommand, type MoveState, type NodeId, type Pace, type NodeStates, type QuestOffer,
   type SelfMove, type SelfState, type ServerMsg, type SnapMsg, type WireCommand, type WireNode, type WireQuest, type ZoneDef,
 } from '@frontier/shared';
 
@@ -46,6 +46,8 @@ export type Forced = 'shoved' | 'rebuilt' | 'died' | 'frozen';
 export interface Bot {
   readonly id: number;
   readonly entities: ReadonlyMap<number, EntityFull>;
+  /** Those further off, of whom one is only told where they are and what they look like. `heard`: tick of the last word. */
+  readonly afar: ReadonlyMap<number, EntityAfar & { heard: number }>;
   readonly me: EntityFull;
   readonly self: SelfState;
   /** Predicted movement: what a player would see for their own character. */
@@ -116,7 +118,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   /** Why the next correction may be large. */
   let excuse: Forced | null = null, excusedUntil = 0;
   const remember = <T>(list: T[], ...more: T[]): void => { list.push(...more); if (opts.keep && list.length > opts.keep * 2) list.splice(0, list.length - opts.keep); };
-  const entities = new Map<number, EntityFull>();
+  const entities = new Map<number, EntityFull>(), afar = new Map<number, EntityAfar & { heard: number }>();
   const messages: ServerMsg[] = [];
   const events: GameEvent[] = [];
   const pending: MoveCommand[] = [];
@@ -263,16 +265,28 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   /** Tests stop on the spot. A long run counts, and goes on to see what else there is. */
   const broken = (what: string): void => { violations.push(what); if (!opts.keep) throw new Error(`protocol error: ${what}`); };
 
+  const onAfar = ({ afar: news, tick }: SnapMsg): void => {
+    if (!news) return;
+    const known = (id: number, what: string): (EntityAfar & { heard: number }) | undefined => { const e = afar.get(id); if (!e) broken(`${what} for ${id}, who is not in sight afar, in tick ${tick}`); else e.heard = tick; return e; };
+    for (const e of news.enter ?? []) { if (entities.has(e.id) || afar.has(e.id)) broken(`${e.id} comes into sight twice in tick ${tick}`); if ('hp' in e || 'tgt' in e || 'cast' in e || 'auras' in e) broken(`too much is said about ${e.id} from afar`); afar.set(e.id, { ...e, heard: tick }); }
+    for (const [id, x, z, yaw, h = 0, alt = null] of [...news.at ?? [], ...news.rare ?? []]) { const e = known(id, 'a place'); if (e) Object.assign(e, { x, z, yaw, h, alt }); }
+    for (const u of news.upd ?? []) { const e = known(u.id, 'news'); if (e) Object.assign(e, u); }
+    for (const id of news.leave ?? []) if (known(id, 'leave')) afar.delete(id);
+  };
+
   const onSnap = (snap: SnapMsg): void => {
-    for (const e of snap.enter ?? []) entities.set(e.id, e);
+    for (const e of snap.enter ?? []) { entities.set(e.id, e); afar.delete(e.id); }
     for (const d of snap.upd ?? []) {
       const e = entities.get(d.id);
       if (!e) { broken(`update for unknown entity ${d.id} in tick ${snap.tick}`); continue; }
       Object.assign(e, d);
     }
     for (const gone of snap.leave ?? []) {
+      const e = entities.get(gone);
       if (!entities.delete(gone)) broken(`leave for unknown entity ${gone} in tick ${snap.tick}`);
+      else if (snap.afar?.keep?.includes(gone)) { const { k, d, n, lvl, x, z, h, yaw, st, alt, gear, meta } = e!; afar.set(gone, { id: gone, k, d, n, lvl, x, z, h, yaw, st, heard: snap.tick, ...(alt === undefined ? {} : { alt }), ...(gear ? { gear } : {}), ...(meta ? { meta } : {}) }); }
     }
+    onAfar(snap);
     if (snap.self && self) Object.assign(self, snap.self);
     if (snap.ev) {
       remember(events, ...snap.ev);
@@ -319,7 +333,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
         break;
       }
       case 'zone':
-        entities.clear();
+        entities.clear(); afar.clear();
         load(zoneDef(msg.zone), msg.x, msg.z, msg.yaw);
         break;
     }
@@ -338,7 +352,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
 
   const bot: Bot = {
     get id() { return id; },
-    entities,
+    entities, afar,
     get me() { return me!; },
     get self() { return self!; },
     get predicted() { return state!; },

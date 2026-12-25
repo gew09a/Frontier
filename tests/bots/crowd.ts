@@ -1,7 +1,7 @@
 import { fork } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
-import { AREAS, CLASS_IDS, abilitiesForClass, mulberry32, type ClassId } from '@frontier/shared';
+import { AREAS, BRIARVALE, CLASS_IDS, CONTINENT, abilitiesForClass, mulberry32, type ClassId } from '@frontier/shared';
 import { createBot, type Bot } from './client.ts';
 
 /**
@@ -92,11 +92,13 @@ const tidy = (v: number): number => Math.round(v * 100) / 100;
 
 /** The server in a process of its own, so that what the bots cost is not counted. */
 export async function measureCrowd(place: CrowdPlace, players: number, seconds = 20): Promise<CrowdCost> {
-  const child = fork(fileURLToPath(import.meta.url), ['--serve'], { execArgv: ['--import', 'tsx'], stdio: ['ignore', 'inherit', 'inherit', 'ipc'], env: { ...process.env, NODE_ENV: '', DATABASE_URL: '', OPENAI_API_KEY: '' } });
+  const child = fork(fileURLToPath(import.meta.url), ['--serve', ...(STAGES[place].goto ? ['--continent'] : [])], { execArgv: ['--import', 'tsx'], stdio: ['ignore', 'inherit', 'inherit', 'ipc'], env: { ...process.env, NODE_ENV: '', DATABASE_URL: '', OPENAI_API_KEY: '' } });
   const answer = <T>(): Promise<T> => new Promise((ok, no) => { child.once('message', (m) => ok(m as T)); child.once('exit', () => no(new Error('the server is gone'))); });
   const { port } = await answer<{ port: number }>(), crowd = await gather(`ws://127.0.0.1:${port}/ws`, place, players);
   try {
     await wait(6000);
+    // For its first minutes a server lays out the towns of the continent in whatever is left of its ticks. That is not what is asked here.
+    for (let i = 0; STAGES[place].goto && i < 90; i++) { child.send('on'); await wait(3000); const t = answer<number[]>(); child.send('off'); const l = (await t).sort((a, b) => a - b); if (q(l, 0.5) < 4 + players * 0.1) break; }
     const before = crowd.bots.map((b) => b.bytes.in), t0 = performance.now(), known: number[] = [];
     child.send('on');
     const look = setInterval(() => { for (const b of crowd.bots) known.push(b.entities.size); }, 1000);
@@ -116,9 +118,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (name: string, or: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or;
   if (process.argv.includes('--serve')) {
     const { startServer } = await import('../../packages/server/src/server.ts');
+    const onLand = process.argv.includes('--continent');
     let cpu = process.threadCpuUsage(), on = false; const all: number[] = [];
     const s = await startServer({
-      ephemeral: true, devCommands: true, seed: 9, startZone: 'briarvale', maxSocketsPerAddress: 400, rateLimitScale: 1000, log: (l) => { if (/fail|error|broken/i.test(l)) console.error(l.slice(0, 400)); },
+      ephemeral: true, devCommands: true, seed: 9, startZone: 'briarvale', zones: onLand ? [BRIARVALE, CONTINENT] : [BRIARVALE], maxSocketsPerAddress: 400, rateLimitScale: 1000, log: (l) => { if (/fail|error|broken/i.test(l)) console.error(l.slice(0, 400)); },
       onTicked: () => { const c = process.threadCpuUsage(cpu); cpu = process.threadCpuUsage(); if (on) all.push((c.user + c.system) / 1000); },
     });
     process.on('message', (m) => { on = m === 'on'; if (m === 'off') process.send!(all.splice(0)); });

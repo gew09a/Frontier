@@ -97,7 +97,8 @@ export function createGame(o: GameOptions) {
       if (state.me) o.onTravel(ZONES[next], 0);
       return ensureLand().then(() => laid(at));
     },
-    onRemove: (e) => actors.remove(e),
+    onRemove: (e, softly) => actors.remove(e, softly),
+    onStepBack: (e) => { e.view?.setHighlight(false); if (highlighted === e.id) highlighted = null; },
     onStatus(status, attempt) {
       if (status !== 'open') input.releaseAll();
       o.onStatus(status, attempt);
@@ -289,7 +290,7 @@ export function createGame(o: GameOptions) {
     if (me) {
       combat.update(state.serverNow());
       deathFlow.update(now);
-      actors.update(dt);
+      actors.update(dt, arriving > 0);
       spent('actors');
       focus.set(me.x, me.y, me.z);
       orbit.setGiant(giantNear(me));

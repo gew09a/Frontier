@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PAINTED, styleUniforms } from './look.ts';
+import { GONE_FRAG, GONE_STEPS } from './toon.ts';
 
 /**
  * Inverted-hull ink line. Width is a fraction of screen height (so it looks the same at any
@@ -11,12 +12,14 @@ attribute vec3 aFx;
 attribute vec3 aSmooth;
 uniform vec4 uBodies;
 varying vec4 vInk;
+varying float vGone;
 `;
 
 const BODY = /* glsl */`
 {
   mat4 st = getBoneMatrix( 0.0 );
   float hl = st[3].z;
+  vGone = floor( st[2].w * 0.5 + 0.01 ) / ${GONE_STEPS}.0;
   vec3 n = normalize( normalMatrix * ( skinMatrix * vec4( aSmooth, 0.0 ) ).xyz );
   float depth = max( -mvPosition.z, 0.1 );
   float perScreen = depth / projectionMatrix[1][1];
@@ -41,7 +44,7 @@ function createOutlineMaterial(): THREE.MeshBasicMaterial {
       // MeshBasicMaterial already builds skinMatrix when USE_SKINNING is defined.
       .replace('#include <project_vertex>', `#include <project_vertex>\n${BODY}`);
     s.fragmentShader = s.fragmentShader
-      .replace('void main() {', 'varying vec4 vInk;\nvoid main() {')
+      .replace('void main() {', `varying vec4 vInk;\n${GONE_FRAG}\nvoid main() {\ncomeOrGo();`)
       // Ink is a very dark version of the paint underneath, not flat black.
       .replace('#include <color_fragment>', 'diffuseColor.rgb = mix( vInk.rgb + vColor.rgb * 0.10, vInk.rgb, vInk.a );');
   };
