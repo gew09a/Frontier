@@ -1,10 +1,11 @@
+import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import { contHeight, contRoads, contSites } from '../continent/index.ts';
 import { depthAt } from '../realm/ground.ts';
 import { hashString } from '../rng.ts';
 import { planSteps, type TownBase } from '../town/town.ts';
 import { rooted } from '../town/streets.ts';
 import type { LotAsk, LotSize as TownLot, TownInput, TownLand } from '../town/types.ts';
-import { readSteps, type Pt, type Rect } from './before/ground.ts';
+import { corner, groundUnder, isDry, readSteps, type Pt, type Rect } from './before/ground.ts';
 import { shoreNear, type Shore } from './before/shore.ts';
 import type { Stage } from './stages.ts';
 import type { Keep } from './types.ts';
@@ -84,28 +85,34 @@ function landOf(s: PlanSeat, quay: Rect | null, way: readonly Pt[] | null): Town
   // Roads run for miles; only what passes here counts.
   const FAR = REACH + 90, near = contRoads().flatMap((r) => { const out: { half: number; paved: boolean; points: Pt[] }[] = []; let run: Pt[] = []; for (const p of r.points) { if (Math.abs(p.x - s.x) < FAR && Math.abs(p.z - s.z) < FAR) run.push(p); else { if (run.length > 1) out.push({ half: r.half, paved: r.paved, points: run }); run = []; } } if (run.length > 1) out.push({ half: r.half, paved: r.paved, points: run }); return out; });
   return {
-    height: contHeight, roads: way ? [...near, { half: 1.7, paved: false, points: way }] : near, wet: (x, z) => ask(wet, x, z, (i, k) => depthAt(i, k) > 0.08),
-    taken: (x, z) => ask(full, x, z, (i, k) => others.some((o) => (o.x - i) ** 2 + (o.z - k) ** 2 < o.r * o.r) || (quay !== null && inBox(quay, i, k))),
+    height: contHeight, roads: way ? [...near, { half: 1.7, paved: false, points: way }] : near, /* Not even with one corner. */ wet: (x, z) => ask(wet, x, z, (i, k) => WET.some(([u, v]) => depthAt(i + u, k + v) > 0.01)),
+    taken: (x, z) => ask(full, x, z, (i, k) => others.some((o) => sq(o.x - i) + sq(o.z - k) < o.r * o.r) || (quay !== null && inBox(quay, i, k))),
   };
 }
-const inBox = (r: Rect, x: number, z: number): boolean => { const c = Math.cos(r.yaw), n = Math.sin(r.yaw), dx = x - r.x, dz = z - r.z; return Math.abs(dx * c - dz * n) < r.hx && Math.abs(dx * n + dz * c) < r.hz; };
+const WET = [[0, 0], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] as const;
+const inBox = (r: Rect, x: number, z: number): boolean => { const c = cos(r.yaw), n = sin(r.yaw), dx = x - r.x, dz = z - r.z; return Math.abs(dx * c - dz * n) < r.hx && Math.abs(dx * n + dz * c) < r.hz; };
 
 /** What is asked of the town rules on the day of the plan: for the largest it can become. */
 const planInput = (s: PlanSeat): TownInput => ({ id: s.id, x: s.x, z: s.z, yaw: s.yaw, stage: 7, most: 7, style: { front: 'low_wall', side: 'hedge' }, wanted: ['tithe_barn@4?', 'tree_ring*3@6'], wall: 'palisade', lots: KEPT, /* Whoever plants a charter means this spot; the land only means about here. */ ...(s.origin === 'charter' ? { here: true as const } : {}) });
 function* steps(s: PlanSeat): Generator<undefined, TownPlan> {
   const asked = planInput(s); yield; const plain = landOf(s, null, null), at = asked.here ? asked : rooted(asked, plain); yield;
   // ── Is there water that carries a boat? Then one street of the town leads down to it ──
-  let shore: ReturnType<typeof shoreNear> = null, wet = 0; for (let a = 0; a < 40; a++) for (let d = 24; d < 190; d += 9) if (depthAt(at.x + Math.sin(a * 0.1571) * d, at.z + Math.cos(a * 0.1571) * d) > 1.5) wet++;
+  let shore: ReturnType<typeof shoreNear> = null, wet = 0; for (let a = 0; a < 40; a++) for (let d = 24; d < 190; d += 9) if (depthAt(at.x + sin(a * 0.1571) * d, at.z + cos(a * 0.1571) * d) > 1.5) wet++;
   if (wet > 0) { yield; const g = yield* readSteps(at.x, at.z, s.id, s.keeps); yield; shore = shoreNear(g, at); }
-  const mid = shore?.line[shore.line.length >> 1], out = shore ? Math.atan2(shore.ox, shore.oz) : 0, back = (d: number): Pt => ({ x: mid!.x - shore!.ox * d, z: mid!.z - shore!.oz * d });
-  const bank: Rect | null = mid ? { ...back(9), yaw: out, hx: Math.min(34, shore!.line.length * 2 + 3), hz: 10 } : null, way: Pt[] | null = mid ? (() => { const a = { x: at.x, z: at.z }, b = back(3), l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.ceil(l / 6)); return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, z: a.z + ((b.z - a.z) * i) / n })); })() : null;
+  const mid = shore?.line[shore.line.length >> 1], out = shore ? atan2(shore.ox, shore.oz) : 0, back = (d: number): Pt => ({ x: mid!.x - shore!.ox * d, z: mid!.z - shore!.oz * d });
+  const bank: Rect | null = mid ? { ...back(9), yaw: out, hx: Math.min(34, shore!.line.length * 2 + 3), hz: 10 } : null, way: Pt[] | null = mid ? (() => { const a = { x: at.x, z: at.z }, b = back(3), l = hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.ceil(l / 6)); return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, z: a.z + ((b.z - a.z) * i) / n })); })() : null;
   yield; const land = landOf(s, bank, way), input: TownInput = { ...asked, x: at.x, z: at.z, here: true }, job = planSteps(input, land); let base: TownBase; for (;;) { const q = job.next(); if (q.done) { base = q.value; break; } yield; }
-  const p = base.places!, { market } = base.ways, centre: Pt = { x: p.hearth.x, z: p.hearth.z }, off = (q: Pt): number => Math.hypot(q.x - centre.x, q.z - centre.z);
+  const p = base.places!, { market } = base.ways, centre: Pt = { x: p.hearth.x, z: p.hearth.z }, off = (q: Pt): number => hypot(q.x - centre.x, q.z - centre.z);
   const lots: Lot[] = base.plots.filter((q) => q.lot !== undefined).map((q): Lot => { const c = { x: (q.quad[0].x + q.quad[1].x + q.quad[2].x + q.quad[3].x) / 4, z: (q.quad[0].z + q.quad[1].z + q.quad[2].z + q.quad[3].z) / 4 }; return { ...c, yaw: q.yaw, hx: q.w / 2, hz: q.d / 2, name: q.lot!, kind: q.lot!.split('.')[0] as TownLot, from: q.from }; });
-  if (mid) lots.push({ ...back(9.5), yaw: out, hx: 6.5, hz: 5.5, name: QUAY, kind: 'shore', from: 5 });
+  // Beside the way down to the water, on the side where the bank is more level, with its door to the quay.
+  if (mid) {
+    const beside = [10.5, -10.5, 17, -17, 23, -23].map((u): Rect => ({ x: back(9.5).x + cos(out) * u, z: back(9.5).z - sin(out) * u, yaw: out, hx: 6.5, hz: 5.5 }));
+    const rough = (q: Rect, i: number): number => { const g = groundUnder(q), full = [-1, 0, 1].some((u) => [-1, 0, 1].some((v) => { const c = corner(q, u * 1.15, v * 1.15); return plain.taken!(c.x, c.z); })); return g.hi - g.lo + i * 0.4 + (isDry(q) ? 0 : 20) + (full ? 20 : 0); };
+    lots.push({ ...beside.map((q, i) => ({ q, r: rough(q, i) })).reduce((m, o) => (o.r < m.r ? o : m)).q, name: QUAY, kind: 'shore', from: 5 });
+  }
   const radius = Array.from({ length: 8 }, (_, st) => (st < 3 ? (st ? 16 : 7) : Math.max(24, market ? market.hx : 0, ...base.plots.filter((q) => q.from <= st).map((q) => off(q) + 13))));
   return {
-    id: s.id, centre, square: { ...centre, rim: market?.rim ?? Array.from({ length: 16 }, (_, i) => ({ x: centre.x + Math.sin(i * 0.3927) * 12, z: centre.z + Math.cos(i * 0.3927) * 12 })) },
+    id: s.id, centre, square: { ...centre, rim: market?.rim ?? Array.from({ length: 16 }, (_, i) => ({ x: centre.x + sin(i * 0.3927) * 12, z: centre.z + cos(i * 0.3927) * 12 })) },
     greens: { hearth: p.hearth, waystone: p.stone, board: p.board, well: p.well, statue: p.statue, stalls: p.stalls, wake: p.wake, crier: p.crier, chest: p.chest }, lots, shore, radius, base, land, input,
   };
 }

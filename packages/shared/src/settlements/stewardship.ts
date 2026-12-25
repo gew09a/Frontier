@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import { BUILDINGS, type BuildingDef, type BuildingId } from './buildings.ts';
 import { DAY_MS, isOpen } from './growth.ts';
 import { FOUNDER_DAYS } from './founding.ts';
@@ -141,7 +142,7 @@ export function fitBuildings(s: SettlementState, near?: (lot: string) => { x: nu
     if (size === 'green' || size === 'ring' || lots.get(b.lot)?.kind === size) return b;
     // Whoever mends a building does it where the building has gone.
     const with_ = moved.get(`${b.kind}@${b.lot}`); if (with_) return { ...b, lot: with_ };
-    const was = near?.(b.lot) ?? null, free = all.filter((l) => l.kind === size && l.from <= s.stage && !taken.has(l.name)), away = (l: (typeof all)[number]): number => ('x' in l && was ? Math.hypot((l as unknown as { x: number }).x - was.x, (l as unknown as { z: number }).z - was.z) : 0);
+    const was = near?.(b.lot) ?? null, free = all.filter((l) => l.kind === size && l.from <= s.stage && !taken.has(l.name)), away = (l: (typeof all)[number]): number => ('x' in l && was ? hypot((l as unknown as { x: number }).x - was.x, (l as unknown as { z: number }).z - was.z) : 0);
     const to = was ? free.reduce<(typeof all)[number] | undefined>((m, l) => (!m || away(l) < away(m) ? l : m), undefined) : free[0];
     // No ground left for it: it stays on the steward's list, shut, until there is some.
     if (!to) return { ...b, lot: homeless(b.lot) };
@@ -159,11 +160,11 @@ export function fitBuildings(s: SettlementState, near?: (lot: string) => { x: nu
 const homeless = (lot: string): string => (lot.startsWith('-') ? lot : `-${lot}`).slice(0, 12);
 /** Does anything of it stand on a lot of the plan there was before the towns grew by rule? */
 export const isFromBefore = (s: SettlementState): boolean => [...s.built, ...s.works].some((b) => !isLotName(b.lot));
-/** Such a place moves over once: the old plan is drawn a last time, in pieces, and every building goes to the nearest free lot of its size. True when that is done. What it costs, how long it still takes and who may do what there stays as it was. */
-export function moveIn(s: SettlementState, more: () => boolean): boolean {
+/** Such a place moves over once: `known` says where its lots were, or the old plan is drawn a last time, in pieces; and every building goes to the nearest free lot of its size. True when that is done. What it costs, how long it still takes and who may do what there stays as it was. */
+export function moveIn(s: SettlementState, more: () => boolean, known: ReadonlyMap<string, { x: number; z: number }> | null = null): boolean {
   if (!isFromBefore(s)) return true; if (!isPlanned(s)) return false;
-  const old: OldPlan | null = whereWithin(s, more); if (!old) return false;
-  const lots = new Map(old.lots.map((l) => [l.name, l])); fitBuildings(s, (name) => lots.get(name) ?? null); return true;
+  let lots = known; if (!lots) { const old: OldPlan | null = whereWithin(s, more); if (!old) return false; lots = new Map(old.lots.map((l) => [l.name, l])); }
+  fitBuildings(s, (name) => lots.get(name) ?? null); return true;
 }
 
 // ── Policies ────────────────────────────────────────────────────────────────────

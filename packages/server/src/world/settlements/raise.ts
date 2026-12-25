@@ -4,6 +4,7 @@ import { holdOfSite } from '@frontier/shared';
 import { buildOn } from '../../sim/building.ts';
 import { stir } from '../../sim/regions.ts';
 import { setSafe, type SafeCircle } from '../../sim/safe.ts';
+import { oldLots } from './oldLots.ts';
 import { folkKey } from './people.ts';
 import { touch } from './towns.ts';
 import type { Town, Towns } from './types.ts';
@@ -41,7 +42,7 @@ export function raiseNow(w: Towns, t: Town): void { settled(w, t, () => true); f
 /** A town out of an old save finds its buildings a place in the new plan before anybody sees it. */
 function settled(w: Towns, t: Town, more: () => boolean): boolean {
   if (!isFromBefore(t.s)) return true;
-  if (!planWithin(t.s, more) || !moveIn(t.s, more)) return false;
+  if (!planWithin(t.s, more) || !moveIn(t.s, more, oldLots(t.s.id))) return false;
   touch(w, t); return true;
 }
 function raise(w: Towns, t: Town, layout: TownLayout): void {

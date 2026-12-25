@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../exact.ts';
 import { contHeight } from '../continent/index.ts';
 import type { Paving } from '../continent/collision.ts';
 import { FOOTPRINTS, structureColliders, type ScatterProp, type StructureKind } from '../frontier/layout.ts';
@@ -114,23 +115,23 @@ function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
   const door = (k: BuildingId, name: StructureKind = BUILDINGS[k].kind): void => { const d = town.doors.get(name); if (has(k) && d) fronts.set(k, { x: d.x, z: d.z, yaw: d.yaw }); };
   for (const b of Object.values(BUILDINGS)) if (b.lot === 's' || b.lot === 'm' || b.lot === 'l') door(b.id);
   if (has('well')) fronts.set('well', g.well); if (has('statue')) fronts.set('statue', g.statue); if (has('fountain')) fronts.set('fountain', g.crier);
-  if (has('market')) { const q = g.stalls[0]; if (q) fronts.set('market', { x: q.x + Math.sin(q.yaw) * 1.9, z: q.z + Math.cos(q.yaw) * 1.9, yaw: q.yaw }); }
+  if (has('market')) { const q = g.stalls[0]; if (q) fronts.set('market', { x: q.x + sin(q.yaw) * 1.9, z: q.z + cos(q.yaw) * 1.9, yaw: q.yaw }); }
 
   // ── By the water ──
   if (plan.shore && stage >= 4) {
     waterfront(t, plan.shore, stage, has('harbour'), decks);
     const l = plan.lots.find((q) => q.kind === 'shore'), built = s.built.find((b) => b.kind === 'harbour'), going = s.works.some((w) => w.kind === 'harbour');
-    if (l && built) { const p = t.house('harbour_house', l.name, l.x, l.z, l.yaw, true, { side: doorAt('harbour_house', 0, 1), ...(opensHere('harbour_house', culture.id, stage) ? { open: true as const } : {}) }); fronts.set('harbour', { ...p, yaw: l.yaw }); for (const [k, u, v] of [['crates', 5.4, 2], ['barrels', 5.6, -0.6], ['fish_rack', -5.4, 1.4]] as const) t.put(k, `${l.name}:${k}`, l.x + Math.cos(l.yaw) * u + Math.sin(l.yaw) * v, l.z - Math.sin(l.yaw) * u + Math.cos(l.yaw) * v, l.yaw); if (going || built.harmed) t.put('scaffold', `${l.name}:up`, l.x + Math.cos(l.yaw) * 4.6, l.z - Math.sin(l.yaw) * 4.6, l.yaw + Math.PI / 2); } else if (l && going) t.put('worksite', l.name, l.x, l.z, l.yaw);
+    if (l && built) { const p = t.house('harbour_house', l.name, l.x, l.z, l.yaw, true, { side: doorAt('harbour_house', 0, 1), ...(opensHere('harbour_house', culture.id, stage) ? { open: true as const } : {}) }); fronts.set('harbour', { ...p, yaw: l.yaw }); for (const [k, u, v] of [['crates', 5.4, 2], ['barrels', 5.6, -0.6], ['fish_rack', -5.4, 1.4]] as const) t.put(k, `${l.name}:${k}`, l.x + cos(l.yaw) * u + sin(l.yaw) * v, l.z - sin(l.yaw) * u + cos(l.yaw) * v, l.yaw); if (going || built.harmed) t.put('scaffold', `${l.name}:up`, l.x + cos(l.yaw) * 4.6, l.z - sin(l.yaw) * 4.6, l.yaw + Math.PI / 2); } else if (l && going) t.put('worksite', l.name, l.x, l.z, l.yaw);
   }
 
   // ── Who looks down every way in ──
   const walled = town.input.wall !== null, gate = FOOTPRINTS[town.input.wall === 'stone_wall' ? 'stone_gate' : 'palisade_gate'], off = walled && gate.k === 'gate' ? gate.open - 0.6 : 2.9;
-  for (const q of town.gates) for (const side of walled ? [-1, 1] : [1]) posts.push({ x: q.x + Math.cos(q.yaw) * off * side - Math.sin(q.yaw) * 2.6, z: q.z - Math.sin(q.yaw) * off * side - Math.cos(q.yaw) * 2.6, yaw: q.yaw });
+  for (const q of town.gates) for (const side of walled ? [-1, 1] : [1]) posts.push({ x: q.x + cos(q.yaw) * off * side - sin(q.yaw) * 2.6, z: q.z - sin(q.yaw) * off * side - cos(q.yaw) * 2.6, yaw: q.yaw });
   // A wall that is still being built: scaffolds where the gates will be.
-  if (s.works.some((w) => w.kind === 'palisade' || w.kind === 'bulwark')) town.gates.forEach((q, i) => { for (const side of [-1, 1]) t.put('scaffold', `w${i}:${side}`, q.x + Math.cos(q.yaw) * 6.4 * side, q.z - Math.sin(q.yaw) * 6.4 * side, q.yaw); });
+  if (s.works.some((w) => w.kind === 'palisade' || w.kind === 'bulwark')) town.gates.forEach((q, i) => { for (const side of [-1, 1]) t.put('scaffold', `w${i}:${side}`, q.x + cos(q.yaw) * 6.4 * side, q.z - sin(q.yaw) * 6.4 * side, q.yaw); });
   yield;
   const streets = stage < 3 ? [] : town.streets.map((st): StreetPiece => ({ points: st.line.points.map(({ x, z }) => ({ x, z })), half: halfAt(st, st.line.length / 2), kind: st.kind, paved: stage >= 6 ? (st.kind === 'lane' ? 1 : 2) : stage === 5 ? (st.kind === 'main' ? 2 : st.kind === 'side' ? 1 : 0) : 0 }));
-  return { plan, stage, culture, structures: t.out, trees: town.trees, streets, doors: t.doors, fronts, posts, decks, radius: Math.max(plan.radius[stage]!, ...(walled ? town.gates.map((q) => Math.hypot(q.x - plan.centre.x, q.z - plan.centre.z)) : [])), town, paving };
+  return { plan, stage, culture, structures: t.out, trees: town.trees, streets, doors: t.doors, fronts, posts, decks, radius: Math.max(plan.radius[stage]!, ...(walled ? town.gates.map((q) => hypot(q.x - plan.centre.x, q.z - plan.centre.z)) : [])), town, paving };
 }
 
 /** One piece of the town: on its floor, along the ground, or simply where it is. Its name says what it is and where, so it stays the same thing for as long as it stands there. */
@@ -138,7 +139,7 @@ function settle(t: Layer, p: Piece, up: number, open: boolean): void {
   const key = `${p.x.toFixed(1)},${p.z.toFixed(1)}`, { kind, x, z, yaw, s, seed } = p, f = FOOTPRINTS[kind];
   if (HOUSE.has(kind)) { t.house(kind, key, x, z, yaw, !DOORLESS.has(kind), { s, seed, side: open ? (roomOf({ kind, x, z, yaw, s, seed })?.door[0] ?? 0) : doorAt(kind, seed, s), ...(open ? { open: true as const } : {}), ...(p.plot === undefined ? {} : { plot: p.plot }) } as Partial<Placed>); return; }
   const more: Partial<Placed> = { seed, y: contHeight(x, z) + up, ...(up > 0 ? { up } : {}) };
-  if (f.k === 'gate') { const c = Math.cos(yaw), n = Math.sin(yaw), l = contHeight(x + c * f.hx, z - n * f.hx), r = contHeight(x - c * f.hx, z + n * f.hx); t.put(kind, key, x, z, yaw, s, { ...more, y: Math.min(contHeight(x, z), l + 0.6, r + 0.6) }); return; }
+  if (f.k === 'gate') { const c = cos(yaw), n = sin(yaw), l = contHeight(x + c * f.hx, z - n * f.hx), r = contHeight(x - c * f.hx, z + n * f.hx); t.put(kind, key, x, z, yaw, s, { ...more, y: Math.min(contHeight(x, z), l + 0.6, r + 0.6) }); return; }
   if (RUNS.test(kind) && f.k === 'box') { t.lay(kind, key, x, z, yaw, f.hx * s, 0, s, seed); return; }
   if (LIES.has(kind)) { t.lay(kind, key, x, z, yaw, 1.4, 0.6, s, seed); return; }
   if (kind === 'round_tower' || kind === 'watchtower') more.y = contHeight(x, z) - 0.25;
@@ -157,7 +158,7 @@ export function townBuilt(l: TownLayout): TownBuilt {
   if (stage > 0) for (const p of plan.square.rim) { room(p.x, p.z, 2 + wide * 0.6); room((p.x + plan.centre.x) / 2, (p.z + plan.centre.z) / 2, 7); }
   for (const s of l.structures) {
     const f = FOOTPRINTS[s.kind], tall = f.k !== 'none' && f.h > 3;
-    room(s.x, s.z, f.k === 'none' ? 2 : f.k === 'circle' ? f.r * s.s + (tall ? 3 : 1) : Math.hypot(f.hx * s.s, f.hz) + (tall ? wide : 1));
+    room(s.x, s.z, f.k === 'none' ? 2 : f.k === 'circle' ? f.r * s.s + (tall ? 3 : 1) : hypot(f.hx * s.s, f.hz) + (tall ? wide : 1));
   }
   for (const s of l.streets) for (const [i, p] of s.points.entries()) if (i % 2 === 0) room(p.x, p.z, s.half + 2 + wide * 0.4);
   // Where the plough goes nothing stands, and what is somebody's garden has been cleared long ago.

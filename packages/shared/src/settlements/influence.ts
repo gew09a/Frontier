@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import type { Neighbour } from './growth.ts';
 import { STAGE_DEFS, TOP_STAGE, stageDef, type Stage } from './stages.ts';
 import { COUNTRY_GRID as G, DISTANCE_GRID } from './travel.ts';
@@ -84,7 +85,7 @@ export function forgetCountry(): void { walks.clear(); fields.clear(); G.forget(
 /** Metres of easy going between two places. Beyond what matters: Infinity. */
 export function awayFrom(a: Pick<Seat, 'id' | 'x' | 'z'>, b: Pick<Seat, 'id' | 'x' | 'z'>): number {
   // No path is shorter than the straight line on a road all the way.
-  if (Math.hypot(a.x - b.x, a.z - b.z) * 0.65 > FARTHEST) return Infinity;
+  if (hypot(a.x - b.x, a.z - b.z) * 0.65 > FARTHEST) return Infinity;
   // Always from the same end, or the two sides would disagree by a cell.
   const [from, to] = a.id < b.id ? [a, b] : [b, a], key = `${from.x}|${from.z}`;
   let field = fields.get(key);
@@ -93,7 +94,7 @@ export function awayFrom(a: Pick<Seat, 'id' | 'x' | 'z'>, b: Pick<Seat, 'id' | '
     DISTANCE_GRID.walk(from.x, from.z, FARTHEST, (i, d) => { f[i] = d; });
     fields.set(key, f);
   }
-  return Math.max(field[DISTANCE_GRID.at(to.x, to.z)]!, Math.hypot(a.x - b.x, a.z - b.z) * 0.65);
+  return Math.max(field[DISTANCE_GRID.at(to.x, to.z)]!, hypot(a.x - b.x, a.z - b.z) * 0.65);
 }
 export const neighboursOf = (s: Seat, all: Iterable<Seat>): Neighbour[] => {
   const out: Neighbour[] = [];
