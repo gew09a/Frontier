@@ -1,20 +1,12 @@
-[13s] ready
-(4096, 512, 4)
-A_warrior triangles 70184 corners 51497 pieces 75 16.8s
-[53s] baked
-A_warrior-9m {"calls":78,"triangles":1857351,"programs":37,"geometries":63,"createMs":7092,"updateMs":0.4}
-A_warrior-9mrun {"calls":64,"triangles":1355975,"createMs":7092,"updateMs":0.337}
-A_warrior-poses {"calls":64,"triangles":70184,"programs":9,"geometries":3}
-A_warrior-face {"calls":63,"triangles":1265149,"programs":37,"geometries":48,"createMs":6731,"updateMs":0.477}
-A_warrior-front {"calls":63,"triangles":1255430,"programs":37,"geometries":48,"createMs":6767,"updateMs":0.41}
-A_warrior-back {"calls":49,"triangles":751708,"createMs":6767,"updateMs":0.348}
-[184s] pictures
-total 680
-drwxr-xr-x 2 runner runner   4096 Dec 25 23:22 .
-drwxr-xr-x 4 runner runner   4096 Dec 25 23:19 ..
--rw-r--r-- 1 runner runner 156448 Dec 25 23:21 A_warrior-9m.jpg
--rw-r--r-- 1 runner runner 156429 Dec 25 23:21 A_warrior-9mrun.jpg
--rw-r--r-- 1 runner runner  80159 Dec 25 23:22 A_warrior-back.jpg
--rw-r--r-- 1 runner runner  71955 Dec 25 23:22 A_warrior-face.jpg
--rw-r--r-- 1 runner runner  92526 Dec 25 23:22 A_warrior-front.jpg
--rw-r--r-- 1 runner runner 115869 Dec 25 23:21 A_warrior-poses.jpg
+streetA-0 {"calls":98,"triangles":2226585,"programs":47,"geometries":71,"createMs":4446,"updateMs":0.227}
+streetA-s {"calls":83,"triangles":1775314,"createMs":4446,"updateMs":0.235}
+streetA-g {"calls":84,"triangles":1788397,"createMs":4446,"updateMs":0.2}
+streetA-p {"calls":83,"triangles":1776154,"createMs":4446,"updateMs":0.192}
+streetB-0 {"calls":86,"triangles":1678106,"createMs":4446,"updateMs":0.202}
+streetB-s {"calls":86,"triangles":1678048,"createMs":4446,"updateMs":0.193}
+streetB-g {"calls":87,"triangles":1691756,"createMs":4446,"updateMs":0.2}
+streetB-p {"calls":86,"triangles":1678670,"createMs":4446,"updateMs":0.197}
+farmE-0 {"calls":62,"triangles":1368425,"createMs":4446,"updateMs":0.175}
+farmE-s {"calls":62,"triangles":1368103,"createMs":4446,"updateMs":0.135}
+farmE-g {"calls":62,"triangles":1368027,"createMs":4446,"updateMs":0.145}
+farmE-p {"calls":62,"triangles":1367195,"createMs":4446,"updateMs":0.135}
