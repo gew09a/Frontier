@@ -45,7 +45,7 @@ export * from './vale/brook.ts';
 export * from './vale/relief.ts';
 export * from './vale/ground.ts';
 export * from './vale/layout.ts';
-export { besideSmall, inToft, keptSpots, troddenAt, valeLanes, valeSmall, valeVillages, type Village } from './vale/dress.ts';
+export { BOAR_TRACK, besideSmall, inToft, keptSpots, troddenAt, valeLanes, valeSmall, valeVillages, type Village } from './vale/dress.ts';
 export * from './vale/views.ts';
 export * from './vale/collision.ts';
 export * from './sense/index.ts';
