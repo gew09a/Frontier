@@ -1,81 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 12941ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2244ms
-     ✓ is one where nobody hostile walks about between the houses 328ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 2998ms
-   ✓ running it (6)
-     ✓ lets somebody run one place only 626ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 437ms
-     ✓ sends coaches between places that have stables 733ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 611ms
-     ✓ leave something to mend when nobody holds them 422ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 553ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 18ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 11502ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 8188ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 486ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1776ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 5747ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 880ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 396ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 515ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 149ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46252ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 531ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9600ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 907ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 147ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 10ms
- ✓ packages/shared/test/dungeons.test.ts (11 tests) 1790ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1192ms
- ✓ packages/client/test/steering.test.ts (15 tests) 9ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 67827ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 6646ms
-     ✓ never disagrees with the server about a town that grows around a running player 21372ms
-     ✓ slides out from under a house that goes up right where I stand 6410ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2121ms
-     ✓ never disagrees with the server about a town that grows around a running player 23172ms
-     ✓ slides out from under a house that goes up right where I stand 8104ms
- ✓ packages/client/test/adaptive.test.ts (12 tests) 31ms
- ✓ packages/shared/test/town.test.ts (6 tests) 15764ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1313ms
-     ✓ holds its rules whatever the land is like (stage 4) 2251ms
-     ✓ holds its rules whatever the land is like (stage 5) 4566ms
-     ✓ holds its rules whatever the land is like (stage 6) 5760ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1702ms
- ✓ packages/server/test/openRoads.test.ts (4 tests) 30441ms
-   ✓ the roads of the continent (4)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5334ms
-     ✓ see garrisons only where a hold stands on them 890ms
-     ✓ are crossed by the Host, and not used by it 492ms
-     ✓ are walked from end to end, and nobody goes for the traveller 23001ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 13ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5288ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4501ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 23622ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 23022ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 23265ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 23404ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 23620ms
 
- Test Files  16 passed (16)
-      Tests  418 passed (418)
-   Start at  03:45:08
-   Duration  213.66s (tests 94%, import 3%, transform 3%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  03:48:23
+   Duration  26.13s (tests 91%, transform 8%, import 2%)
 
