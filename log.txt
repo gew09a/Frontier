@@ -1,15 +1,28 @@
-server stood still for 1438 ms at tick 1
-51 s: ground ready
-/home/runner/work/Frontier/Frontier/tests/bots/client.ts:400
-      reject(new Error(`closed before joining: ${code} ${closed.reason}`));
-             ^
 
-Error: closed before joining: 1008 join_timeout
-    at WebSocket.<anonymous> (/home/runner/work/Frontier/Frontier/tests/bots/client.ts:400:14)
-    at WebSocket.emit (node:events:519:28)
-    at WebSocket.emitClose (/home/runner/work/Frontier/Frontier/node_modules/ws/lib/websocket.js:300:10)
-    at Socket.socketOnClose (/home/runner/work/Frontier/Frontier/node_modules/ws/lib/websocket.js:1450:15)
-    at Socket.emit (node:events:519:28)
-    at TCP.<anonymous> (node:net:347:12)
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Node.js v22.23.5
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10564ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 4573ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1130ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 375ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4247ms
+ ✓ packages/client/test/camera.test.ts (12 tests) 65ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 14260ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 14244ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1000ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 956ms
+ ✓ packages/client/test/town-houses.test.ts (2 tests) 3939ms
+   ✓ the houses of a town (2)
+     ✓ turn no wall without a window to anybody 2385ms
+     ✓ wear the colours of their country, walls and roof 1552ms
+ ✓ packages/client/test/pastime-clips.test.ts (5 tests) 59ms
+
+ Test Files  6 passed (6)
+      Tests  44 passed (44)
+   Start at  03:26:50
+   Duration  40.60s (tests 74%, import 15%, transform 10%)
+
