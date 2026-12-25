@@ -1,0 +1,12 @@
+farmA-0 {"calls":75,"triangles":1590433,"programs":40,"geometries":49,"createMs":6622,"updateMs":0.25}
+farmA-s {"calls":60,"triangles":1286557,"createMs":6622,"updateMs":0.317}
+farmA-g {"calls":61,"triangles":1329867,"createMs":6622,"updateMs":0.262}
+farmA-p {"calls":61,"triangles":1325377,"createMs":6622,"updateMs":0.277}
+lakeA-0 {"calls":70,"triangles":1424158,"createMs":6622,"updateMs":0.223}
+lakeA-s {"calls":70,"triangles":1424354,"createMs":6622,"updateMs":0.198}
+lakeA-g {"calls":70,"triangles":1439615,"createMs":6622,"updateMs":0.277}
+lakeA-p {"calls":70,"triangles":1436315,"createMs":6622,"updateMs":0.192}
+lakeB-0 {"calls":77,"triangles":1483554,"createMs":6622,"updateMs":0.182}
+lakeB-s {"calls":77,"triangles":1483464,"createMs":6622,"updateMs":0.18}
+lakeB-g {"calls":78,"triangles":1495899,"createMs":6622,"updateMs":0.182}
+lakeB-p {"calls":78,"triangles":1494653,"createMs":6622,"updateMs":0.192}
