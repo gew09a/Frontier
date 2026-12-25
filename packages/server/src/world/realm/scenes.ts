@@ -24,6 +24,8 @@ export interface Scene {
   /** Waves that have come, and who is left of them. */
   waves: number; foes: Set<number>;
   nextAt: number;
+  /** Since when nobody of them has been left; and whether they have been told that they can sit down. */
+  quietAt: number | null; rests: boolean;
   /** Last time anybody of the crew was near and on their feet. */
   heldAt: number;
   walker: { npc: number; who: PersonId; /** Null while they are still thinking about the way. */ search: Search | null; path: readonly { x: number; z: number }[]; next: number; walked: number; length: number; stuckAt: number; /** Closest to the next step so far, and to which one. */ best: number; bestOf: number; /** Has only just been asked: gives whoever asked time to hear the answer. */ hears: { by: number; until: number } | null } | null;
@@ -44,8 +46,11 @@ const ANSWER_MS = 6500, LISTENS_M = 4.2;
 const WALK_MS = 3.7;
 /** Of every tick, while somebody looks for the way; and how deep they lie in the water when they have to swim. */
 const THINK_MS = 8, SWIM_M = 1.15;
-/** After the last one of a wave has fallen; and however it goes, the next one does not wait longer than this. */
-const BREATH_MS = 4000, WAVE_MS = 40_000;
+/**
+ * After the last one of a wave has fallen; longer when all who are there are hurt, so that one can sit down and eat something;
+ * and however it goes, the next one does not wait longer than this.
+ */
+const SECOND_MS = 12_000, BREATH_MS = 4000, REST_MS = 18_000, HURT = 0.75, WAVE_MS = 40_000;
 
 const near = (zone: Zone, s: Scene, r: number): PlayerEntity[] => [...s.crew].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p && p.state !== 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < r);
 const same = (p: PlayerEntity, s: Pick<Scene, 'tale' | 'i'>): boolean => openGoals(p, TALES[s.tale.id]!.goals[s.i]!.t).some((o) => o.tale.id === s.tale.id && o.i === s.i);
@@ -54,7 +59,7 @@ function tell(zone: Zone, s: Scene, text: string | null): void { s.text = text; 
 function tellOne(p: PlayerEntity, s: Scene): void { p.outbox.push({ t: 'scene', tale: s.tale.id, text: s.text, ...(s.text ? { at: { x: Math.round(s.at.x), z: Math.round(s.at.z), r: HOLD_M } } : {}) }); }
 /** Their client starts from nothing: whoever is still in the middle of it reads it again. */
 export function tellScenes(zone: Zone, p: PlayerEntity): void { for (const s of zone.realm?.scenes ?? []) if (s.text && s.crew.has(p.id)) tellOne(p, s); }
-const create = (zone: Zone, p: PlayerEntity, tale: TaleDef, i: number, goal: Defend | Escort, at: { x: number; z: number }): Scene => ({ tale, i, goal, crew: new Set([p.id]), at: { x: at.x, z: at.z }, waves: 0, foes: new Set(), nextAt: zone.now + 1800, heldAt: zone.now, walker: null, thing: null, text: null, goneAt: null });
+const create = (zone: Zone, p: PlayerEntity, tale: TaleDef, i: number, goal: Defend | Escort, at: { x: number; z: number }): Scene => ({ tale, i, goal, crew: new Set([p.id]), at: { x: at.x, z: at.z }, waves: 0, foes: new Set(), nextAt: zone.now + 1800, quietAt: null, rests: false, heldAt: zone.now, walker: null, thing: null, text: null, goneAt: null });
 
 /** The thing has been worked on: they are coming. */
 export function beginDefence(zone: Zone, p: PlayerEntity, tale: TaleDef, i: number, thing: NpcEntity): void {
@@ -86,14 +91,15 @@ export function beginEscort(zone: Zone, p: PlayerEntity, who: PersonId, answers 
 function sendWave(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): void {
   const wave = s.goal.waves[s.waves]!, from = zone.rng() * Math.PI * 2;
   s.waves++;
-  s.nextAt = zone.now + WAVE_MS;
+  s.nextAt = zone.now + WAVE_MS; s.quietAt = null; s.rests = false;
   wave.forEach((id: EnemyId, k) => {
     const def = ENEMIES[id], a = from + (k - (wave.length - 1) / 2) * 0.28, d = 17 + zone.rng() * 3, p = openAir(zone, s.at.x + Math.sin(a) * d, s.at.z + Math.cos(a) * d, def.radius);
     const e = createEnemy(zone.nextId(), def, s.goal.level, p.x, p.z, a + Math.PI, 0, null, zone.collision);
     // They came for whoever is here, and they do not go home.
     e.home.x = s.at.x; e.home.z = s.at.z;
     for (const c of crew) { addThreat(e.threat, c.id, 1 + zone.rng()); e.credit.add(c.id); }
-    e.ai.reactAt = zone.now + 300 + k * 200;
+    // To somebody alone they come one after the other: whoever is second stands there for a while and lets the first one try.
+    e.ai.reactAt = zone.now + 300 + k * (crew.length === 1 ? SECOND_MS : 200);
     requestState(e, 'alert');
     e.awakeUntil = zone.now + 5000;
     addEntity(zone, e);
@@ -123,8 +129,16 @@ function step(zone: Zone, s: Scene): boolean {
 
 function hold(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
   if (s.foes.size === 0 && s.waves === s.goal.waves.length) return succeed(zone, s);
-  if (s.foes.size === 0 && s.waves > 0 && s.nextAt > zone.now + BREATH_MS) s.nextAt = zone.now + BREATH_MS;
-  if (crew.length > 0 && zone.now >= s.nextAt && s.waves < s.goal.waves.length) { sendWave(zone, s, crew); tell(zone, s, s.goal.waves.length > 1 ? `Wave ${s.waves} of ${s.goal.waves.length}` : 'Hold your ground'); }
+  let due = s.nextAt;
+  if (s.foes.size > 0) s.quietAt = null;
+  else if (s.waves > 0) {
+    s.quietAt ??= zone.now;
+    // It stays quiet until one of them is on their feet again, and no longer than that takes with a piece of bread.
+    const hurt = crew.length > 0 && crew.every((p) => p.hp < p.stats.maxHp * HURT);
+    due = Math.min(due, s.quietAt + (hurt ? REST_MS : BREATH_MS));
+    if (hurt && !s.rests) { s.rests = true; tell(zone, s, 'It has gone quiet. Sit down for a moment'); }
+  }
+  if (crew.length > 0 && zone.now >= due && s.waves < s.goal.waves.length) { sendWave(zone, s, crew); tell(zone, s, s.goal.waves.length > 1 ? `Wave ${s.waves} of ${s.goal.waves.length}` : 'Hold your ground'); }
   return false;
 }
 

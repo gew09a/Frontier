@@ -1,4 +1,4 @@
-import { byStone, countryOf, leavesHome, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { byStone, countryOf, leavesHome, MAX_ACTIVE_TALES, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
@@ -75,7 +75,8 @@ export function createTracking(ui: Ui): Tracking {
   /** Who the arrow goes to when nobody has asked me for anything I could do: the next page, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
-    if (!me || (!vale && zone !== 'continent')) return null;
+    // Nobody is sent to people whose work he could not take on.
+    if (!me || (!vale && zone !== 'continent') || tales.log.length >= MAX_ACTIVE_TALES) return null;
     const page = vale ? openPage(tales, level) : null;
     if (page || mine.some((x) => x.kind === 'tale' && !isOverMyHead(x, level))) return page;
     return nextOffer(tales, level, c, vale ? null : regionAt(me.x, me.z), me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);

@@ -3,7 +3,10 @@ FRONTIER
 
 What you need
   Windows 10 or 11, a recent Chrome or Edge, a real graphics card, about 400 MB of space.
-  Nothing has to be installed.
+  Nothing has to be installed. Should your Windows lack a part from Microsoft (the
+  Visual C++ runtime), or not let the game write its files, the black window says so
+  and asks before it does anything about it. You do not need to start the game as
+  administrator.
 
 How to start
   1. Unpack the whole zip file: right click it, "Extract All".

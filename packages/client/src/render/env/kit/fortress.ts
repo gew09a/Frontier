@@ -22,6 +22,12 @@ export function palisade(v: number, d: Detail): Prop {
   return prop;
 }
 
+/** What hangs in the middle of a gateway at night, `y` metres up, from a chain so long: whoever comes home late sees where the opening is. */
+export const gateLamp = (y: number, z: number, chain: number, d: Detail): Prop => { const n = d ? 5 : 8, at: V3 = [0, y, z]; return [
+  part(xf(loft([{ y: -0.19, r: 0.15 }, { y: 0.19, r: 0.18 }], { n }), { p: at }), { c: '#ffb457', glow: 1, v: 0.02, surf: 'none' }),
+  part(xf(join(loft([{ y: 0.2, r: 0.27 }, { y: 0.44, r: 0.05 }], { n }), loft([{ y: -0.28, r: 0.13 }, { y: -0.2, r: 0.21 }], { n }), ...(d ? [] : [0, 1, 2, 3].map((i) => { const a = i * 1.571 + 0.785; return tube([[Math.sin(a) * 0.19, -0.21, Math.cos(a) * 0.19], [Math.sin(a) * 0.22, 0.21, Math.cos(a) * 0.22]], [0.022, 0.022], 4); })), tube([[0, 0.42, 0], [0, 0.42 + chain, 0]], [0.025, 0.025], 4)), { p: at }), iron),
+]; };
+
 /** Two log towers and a fighting deck over a 5.2 m opening. */
 export function palisadeGate(_v: number, d: Detail): Prop {
   const out: Prop = [], posts: Poly[] = [];
@@ -29,7 +35,7 @@ export function palisadeGate(_v: number, d: Detail): Prop {
   posts.push(xf(block(7.4, 0.34, 0.34), { p: [0, 3.75, 0.42] }), xf(block(7.4, 0.34, 0.34), { p: [0, 3.75, -0.42] }));
   out.push(part(join(...posts), { ...timber, c: PAL.wood }));
   out.push(part(xf(block(6.9, 0.2, 1.3), { p: [0, 4.0, 0] }), timber), part(join(...Array.from({ length: d ? 3 : 9 }, (_, i) => xf(loft([{ y: 0, r: 0.2 }, { y: 1.0, r: 0.17 }, { y: 1.3, r: 0.02 }], { n: 5, capBot: false, straight: true }), { p: [-2.4 + i * (4.8 / (d ? 2 : 8)), 4.05, 0.5] }))), plank));
-  out.push(...pennant([-3.1, 5.4, 0], 2.6, 1.5, PAL.teal, d), ...pennant([3.1, 5.4, 0], 2.6, 1.5, PAL.crimson, d));
+  out.push(...pennant([-3.1, 5.4, 0], 2.6, 1.5, PAL.teal, d), ...pennant([3.1, 5.4, 0], 2.6, 1.5, PAL.crimson, d), ...gateLamp(3.2, 0, 0.35, d));
   if (d) return out;
   // Doors stand open against the posts, well clear of the road.
   for (const s of [-1, 1]) out.push(part(xf(join(...[0, 1, 2, 3].map((i) => xf(block(0.13, 3.3, 0.55, { y0: 0 }), { p: [0, 0.1, i * 0.57 - 0.9] })), xf(block(0.2, 0.2, 2.2), { p: [s * -0.06, 0.8, -0.05] }), xf(block(0.2, 0.2, 2.2), { p: [s * -0.06, 2.6, -0.05] })), { p: [s * 2.82, 0, -1.55] }), { ...plank, c: '#503e30' }));
@@ -70,6 +76,7 @@ export function stoneGate(_v: number, d: Detail): Prop {
     out.push(part(xf(loft([{ y: 9.0, rx: 1.2, rz: 1.75, sq: 0.4 }, { y: 9.5, rx: 1.05, rz: 1.5, sq: 0.35 }, { y: 13.4, r: 0.05 }], { n }), { p: [x, 0, 0] }), { c: '#533235', v: 0.08, top: 0.16, surf: 'slate' }), ...pennant([x, 13, 0], 2, 1.4, PAL.teal, d));
     out.push(part(join(...[1.42, -1.42].map((z) => xf(block(0.32, 1, 0.14), { p: [x, 5.6, z] }))), lit));
   }
+  out.push(...gateLamp(4.1, -0.45, 0.75, d));
   // Gallery and a stepped arch under it. Clear height at the centre is 5 m.
   out.push(part(xf(block(6.4, 2.5, 2.1, { y0: 0 }), { p: [0, 5.2, 0] }), cityStone(12)), part(join(...[-1, 1].map((s) => extrArch(s))), cityStone(6)), part(xf(merlons(6.2, 7.7, 0.8, d, 0.7), {}), cityStone(30)));
   out.push(part(xf(dome([[-0.8, -1], [0.8, -1], [1.1, 0.5], [0, 1.2], [-1.1, 0.5]], [{ s: 1, z: 0 }, { s: 0.86, z: 0.18 }, { s: 0.8, z: 0.1 }], 0.04), { p: [0, 6.5, 1.08] }), { c: (f) => (f.g < 5 ? PAL.brass : f.g < 11 ? PAL.teal : PAL.wood), v: 0.05 }));
