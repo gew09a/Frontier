@@ -1,30 +1,14 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3237) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-warrior.spec.ts:17:3 › M2 warrior › Savage Strike: answers inside the key event, then hurts, bleeds and builds rage @smoke (3.8s)
-  ✓  2 tests/e2e/m2-warrior.spec.ts:37:3 › M2 warrior › Cleave hits everything in front @smoke (4.4s)
-  ✓  3 tests/e2e/m2-warrior.spec.ts:58:3 › M2 warrior › Shield Bash interrupts the Cultist and stuns it (2.4s)
-  ✓  4 tests/e2e/m2-warrior.spec.ts:84:3 › M2 warrior › Taunt pulls an enemy off a friend (6.0s)
-  ✓  5 tests/e2e/m2-warrior.spec.ts:112:3 › M2 warrior › Defensive Stance switches on and off (2.6s)
-  ✓  6 tests/e2e/m2-warrior.spec.ts:121:3 › M2 warrior › picture: the blow, the number and the flash share one frame (11.2s)
+ ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 47339ms
+   ✓ settlements on the real land (4)
+     ✓ there are some forty places the land suggests, and every one has room for a town 17470ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 28802ms
+     ✓ is the same every time, on both sides 310ms
 
-  6 passed (1.1m)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  02:55:12
+   Duration  50.36s (tests 94%, transform 5%, import 1%)
+
