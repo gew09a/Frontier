@@ -1,10 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/pastime-clips.test.ts (5 tests) 70ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 270ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  03:43:53
-   Duration  4.27s (transform 79%, import 19%, tests 2%)
+      Tests  6 passed (6)
+   Start at  03:44:04
+   Duration  6.28s (transform 49%, import 47%, tests 4%)
 
