@@ -1,28 +1,90 @@
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-4 processors,  AMD EPYC 9V74 80-Core Processor
-a              q=auto    30 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T14:53:43.039Z
-a              q=auto    67 s  first: painter 9020 ms of processor per picture, 2434 ms between two (7); 704x396: 86 calls 519k
-a              q=auto    84 s  second: painter 9310 ms of processor per picture, 2497 ms between two (7); 704x396: 103 calls 574k
-b              q=auto    54 s  first: painter 7261 ms of processor per picture, 1995 ms between two (8); 704x396: 80 calls 497k
-b              q=auto    70 s  second: painter 9648 ms of processor per picture, 2610 ms between two (6); 704x396: 93 calls 543k
-a              q=auto    52 s  first: painter 9163 ms of processor per picture, 2508 ms between two (6); 704x396: 81 calls 501k
-a              q=auto    70 s  second: painter 9239 ms of processor per picture, 2476 ms between two (7); 704x396: 95 calls 550k
-b              q=auto    54 s  first: painter 9490 ms of processor per picture, 2575 ms between two (6); 704x396: 81 calls 502k
-b              q=auto    69 s  second: painter 9665 ms of processor per picture, 2584 ms between two (6); 704x396: 95 calls 547k
-b:all          q=auto    54 s  first: painter 8807 ms of processor per picture, 2401 ms between two (7); 704x396: 82 calls 505k; 38 places changed
-b:all          q=auto    72 s  second: painter 9294 ms of processor per picture, 2487 ms between two (7); 704x396: 100 calls 564k; 38 places changed
-b:film         q=auto    53 s  first: painter 9078 ms of processor per picture, 2515 ms between two (6); 704x396: 81 calls 504k; 35 places changed
-b:film         q=auto    70 s  second: painter 9280 ms of processor per picture, 2486 ms between two (7); 704x396: 96 calls 553k; 35 places changed
-b:puddles      q=auto    53 s  first: painter 9547 ms of processor per picture, 2633 ms between two (6); 704x396: 81 calls 502k; 1 places changed
-b:puddles      q=auto    69 s  second: painter 9648 ms of processor per picture, 2592 ms between two (6); 704x396: 97 calls 553k; 1 places changed
-b:roof         q=auto    53 s  first: painter 9463 ms of processor per picture, 2560 ms between two (6); 704x396: 81 calls 502k; 2 places changed
-b:roof         q=auto    69 s  second: painter 9630 ms of processor per picture, 2583 ms between two (6); 704x396: 95 calls 547k; 2 places changed
-a              q=auto    54 s  first: painter 9100 ms of processor per picture, 2497 ms between two (7); 704x396: 82 calls 504k
-a              q=auto    69 s  second: painter 9307 ms of processor per picture, 2505 ms between two (6); 704x396: 100 calls 564k
-b              q=auto    54 s  first: painter 8229 ms of processor per picture, 2257 ms between two (7); 704x396: 81 calls 498k
-b              q=auto    70 s  second: painter 9603 ms of processor per picture, 2573 ms between two (6); 704x396: 95 calls 545k
+   74:32 42% life 100% to spend, at -2683,-439: elderwood:landlord18 16 m 32%
+   74:34 29% life 100% to spend, at -2683,-439: elderwood:landlord18 16 m 29%
+   74:36 29% life 100% to spend, at -2683,-439: elderwood:landlord18 16 m 27%
+   74:38 18% life 95% to spend, at -2683,-439: elderwood:landlord18 16 m 12%
+   74:40 6% life 70% to spend, at -2692,-435: elderwood:distrainer18 7 m 100%
+        began at 100%, 29 s, most at once 1, potions 0: Landlord 18 after 0 s dead
+74:41  fell at -2695, -433, beside elderwood:distrainer 18, elderwood:landlord 18
+74:41  L18  event   died
+track -3519,-202 -3535,-205 -3555,-211 -3576,-227 -3591,-235 -3616,-256 -3641,-267 -3639,-268 -3639,-268 -3639,-268 -3522,-225 -3539,-244 -3570,-251 -3585,-248 -3613,-264 -3641,-282 -3665,-304 -3680,-304 -3680,-304 -3680,-302 -3680,-302 -3681,-291 -3703,-287 -3728,-307 -3726,-303 -3726,-300 -3726,-3
+
+ranger: level 18 after 75 min, 35 deaths, 172 kills, 6 quests, 45386 coins; xp discovery 7050, kill 29683, objective 2480, quest 12940
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 33:17
+more than 3 min without news: 43:26-49:20 after Bungs; 66:01-70:01 after Lift a Corner
+time: walk 43%, fight 34%, read 4%, rest 7%, work 3%, idle 4%, dead 5%; words 3% of it all, the rest of the reading is buttons and lessons (offers 1.4%, rewards 1.3%, buttons 0.7%, shops 0.1%, clothes 0.1%); walking with nobody and nothing near 133 s
+min  walk fight read rest work  alone  where | new
+  0    37   11    0    0    0     8  Rootholm, The Heart's Ground | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; person Mari
+  1    33   25    0    0    1     7  Rootholm, The Heart's Ground | foe Quick Resin
+  2    35   15    0    0    0    15  The Heart's Ground, Rootholm, The Leaffall | event died; foe Small Change; foe Fern Wolf; foe Crowned Stag; foe Moss Bear; foe Lamp Moth; event About a Beech; place The Leaffall
+  3    48   12    0    0    0     0  The Leaffall | event About a Beech: He has crossed out the beech. (good); foe Host Crossbow; foe Handprint Pike
+  4    27   26    0    0    0     0  The Leaffall, The Listening Stones | foe Stoker; foe Camp Sergeant; foe Fire-Pot Boy; foe Ash Hound; foe Ash Levy; event died; foe Landlord; place The Listening Stones; foe Hollow-Tree Bats
+  5    22   37    0    0    1     0  The Listening Stones, The Leaffall | foe Sapper
+  6    36   14    0    0    0     0  The Leaffall, The Listening Stones | event died; event rootpit falls after 3:52
+  7    23   23    0   12    2     0  The Leaffall | 
+  8    45    0   14    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Boiled Leggings of the West Wind (uncommon legs 17)
+  9    60    0    0    0    0     0  The Leaffall | foe Mast Boar; foe Deathwatch Beetle
+ 10    17   34    0    0    0     0   | foe Toll Captain; foe Twice-Fired; person Garrick Lock; event died
+ 11    43   15    0    0    2     0  The Silk Water | foe Stitcher; place The Silk Water; foe Bobbin; foe Swaddler
+ 12    19   25    0   10    6     0  The Silk Water | 
+ 13    17   37    0    0    6     0  The Silk Water | 
+ 14    30   17    0    0    3     0  The Silk Water | event died; person Cade of the Hollow Beech
+ 15    60    0    0    0    0    17   | 
+ 16    49   11    0    0    0     0  The Heart's Ground | foe Emptied Oak; foe Stump Light
+ 17    16   25    0    0    0     0  The Heart's Ground, The Stumps | event died; place The Stumps; event died
+ 18    17   25    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
+ 19    10   30    0   18    2     0  The Stumps | 
+ 20    21   18    0   20    1     2  The Stumps | 
+ 21    41   15    0    0    1     1  The Stumps, The Speaking Stones | place The Speaking Stones; foe Distrainer
+ 22    32   18    0   10    1     0  The Speaking Stones, The Named Wood | place The Named Wood; foe Rain Toad
+ 23    27   22    0    4    5     0  The Named Wood | 
+ 24    11   36    0    0    0     0  The Named Wood, Moss Gate | event died; foe Bark Stripper; place Moss Gate; foe Ringer
+ 25    36   11    0   12    1     0  The Named Wood, Moss Gate, The Rent Table | place The Rent Table
+ 26    14   26    0   14    6     0  The Rent Table | 
+ 27    25   17    0    5   11     0  The Rent Table | 
+ 28    14   30    7    0    1     0  The Rent Table | event died; person Wenna of the Bent Thorn
+ 29    34   17    3    3    1     3  The Rent Table, The Weeping Rows | quest A Minute and a Bit of Clay; place The Weeping Rows
+ 30    12   38    0    0    1     0  The Weeping Rows, The Rent Table | event died
+ 31    32   14    0    0    5     2  The Weeping Rows, The Rent Table | event died
+ 32    26   17    0    0    0     0  The Weeping Rows, The Rent Table | event died
+ 33    19   25    2   13    2     0  The Weeping Rows | level level 18; gear Boiled Cap (common head 18)
+ 34    22   24    0   13    1     0  The Weeping Rows | 
+ 35    32   13    0   14    1     9  The Weeping Rows, Mossmouth | place Mossmouth
+ 36    21    0   34    0    0     2  Mossmouth | person Coll Tarrant; person Tide Board; person Wilmot Dace; person Odger Tull; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
+ 37    42   17    0    0    1    16  Mossmouth, The Spill | place The Spill
+ 38    11   33    0   13    2     0  The Spill | 
+ 39    29   25    0    0    4     3  The Spill | foe Factor Prewett; person Ambrose Finch
+ 40    11   31    0    0    7     1  The Spill | event died
+ 41    35   18    0    0    5     1  The Spill | 
+ 42    47    0   10    0    0     6  The Spill, Mossmouth | 
+ 43    31    0   21    0    2    11  Mossmouth, The Weeping Rows | done Oil From No Fish; quest Bungs
+ 44    12   31    0   16    1     0  The Weeping Rows | 
+ 45    25   15    0   11    8     0  The Weeping Rows | 
+ 46    19   25    0   10    4     0  The Weeping Rows | 
+ 47    23   24    0   11    2     0  The Weeping Rows | 
+ 48    23   36    0    0    2     0  The Weeping Rows | 
+ 49    28    8   21    0    1     0  The Weeping Rows, The Rent Table | done A Minute and a Bit of Clay; quest The Right Side of the Bed
+ 50    37   20    0    0    2     1  The Rent Table, The Stumps | 
+ 51    12   39    0    0    1     0  The Stumps | event died
+ 52    15   28    0    0    1     0  The Stumps, The Heart's Ground | event died; event died
+ 53     4   21    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
+ 54     9   26    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
+ 55    10   33    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
+ 56     4   35    0    2    1     0  The Heart's Ground, The Stumps | event died; event died; event died
+ 57    18   25    0    0    1     0  The Heart's Ground, The Stumps | event died
+ 58     7   29    0   16    1     0  The Stumps, The Heart's Ground | 
+ 59    16   31    0    4    1     0  The Heart's Ground, The Stumps | event died
+ 60    24   19    0   16    1     0  The Heart's Ground | 
+ 61    23   22    0   13    1     7  The Heart's Ground | foe Overseer; person Tilda Dray
+ 62    60    0    0    0    0    18   | 
+ 63    29   15    0    0    0     0  The Silk Water | event died
+ 64    27   24    0    0    7     0  The Silk Water | 
+ 65    23    8   19    9    1     0  The Silk Water | done Nobody Signs Them Out
+ 66    34   17    1    1    5     1  The Silk Water | quest Lift a Corner
+ 67    17   15    0   21    7     0  The Silk Water | 
+ 68    46    0    0    0   11     0  The Silk Water | 
+ 69    37   11    0   12    0     0  The Silk Water | 
+ 70    18   33    1    0    1     0  Ivy Court | place Ivy Court; event died; person Matthias Serle
+ 71     3   17   29    0    0     0  Ivy Court | done One of Everything; quest The Respondent Grew Over It; quest Served by Hand; event died
+ 72    16   21    0   16    7     0  Ivy Court | foe The Bailiff
+ 73    25   22    0    0    3     0  Ivy Court | event died
+ 74    22   30    0    0    1     0  Ivy Court | event died
