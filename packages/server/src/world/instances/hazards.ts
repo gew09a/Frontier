@@ -1,4 +1,4 @@
-import { forPlayers, hazardPose, hazardScale, hazardTouches, insideShape, pathOf, startDash, trapPhase, type HazardDef, type HazardPath, type HazardPose, type HazardRun, type TrapDef } from '@frontier/shared';
+import { forPlayers, hazardPose, hazardTouches, insideShape, pathOf, startDash, trapPhase, type HazardDef, type HazardPath, type HazardPose, type HazardRun, type TrapDef } from '@frontier/shared';
 import { applyAura } from '../../sim/combat/auras.ts';
 import { damage } from '../../sim/combat/damage.ts';
 import { nobody, type Attacker } from '../../sim/combat/model.ts';
@@ -57,7 +57,7 @@ export function runHazards(life: DungeonLife): void {
 
 function strike(life: DungeonLife, h: LiveHazard, p: PlayerEntity): void {
   const { zone } = life, { def } = h;
-  damage(zone, h.by, p, { base: p.stats.maxHp * def.hurt * hazardScale(life.size), coeff: 0, school: def.school, abil: `h_${def.id}`, kind: 'direct' });
+  damage(zone, h.by, p, { base: life.cost(p, def.hurt), coeff: 0, sure: true, school: def.school, abil: `h_${def.id}`, kind: 'direct' });
   if (p.state as string === 'dead' || p.mods.taken <= 0 || p.god) return;
   if (def.aura) applyAura(zone, p, def.aura, h.by, zone.now);
   if (!def.shove || p.move.dashT > 0) return;
@@ -77,6 +77,6 @@ function runTrap(life: DungeonLife, t: TrapDef): void {
     if (mine.get(t.id) === round) continue;
     mine.set(t.id, round);
     caught.set(p, mine);
-    damage(zone, nobody(p.level), p, { base: p.stats.maxHp * t.hurt * hazardScale(life.size), coeff: 0, school: t.kind === 'flame' ? 'fire' : t.kind === 'jet' ? 'frost' : 'physical', abil: `t_${t.kind}`, kind: 'direct' });
+    damage(zone, nobody(p.level), p, { base: life.cost(p, t.hurt), coeff: 0, sure: true, school: t.kind === 'flame' ? 'fire' : t.kind === 'jet' ? 'frost' : 'physical', abil: `t_${t.kind}`, kind: 'direct' });
   }
 }
