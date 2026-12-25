@@ -7,28 +7,28 @@ Program Info Log: Fragment shader is not compiled.
 
 FRAGMENT
 
-ERROR: 0:1290: 'near__' : identifiers containing two consecutive underscores (__) are reserved as possible future keywords
-ERROR: 0:1294: 'near__' : undeclared identifier
+ERROR: 0:1291: 'near__' : identifiers containing two consecutive underscores (__) are reserved as possible future keywords
 ERROR: 0:1295: 'near__' : undeclared identifier
+ERROR: 0:1296: 'near__' : undeclared identifier
 
-  1285: 
   1286: 
-  1287: #if defined( SETTLES ) && defined( SURFACED ) && ! defined( THRIFTY )
-  1288: if ( uRich.w > 0.0 && glowing < 0.3 && vTexN.w > 0.5 && vTexN.w < 23.5 && vViewPosition.z < 150.0 ) {
-  1289:   vec3 lookN = normalize( ( vec4( vNormal, 0.0 ) * viewMatrix ).xyz ), at_ = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
-> 1290:   float near__ = 1.0 - smoothstep( 80.0, 150.0, vViewPosition.z ), small_ = texture( uSurfTint, vec3( at_.xz / 1.9 + at_.y * 0.23, float( SURF_EARTH ) ) ).a, broad = texture( uSurfTint, vec3( at_.zx / 8.3 + at_.y * 0.07 + 0.4, float( SURF_STONE ) ) ).a;
-  1291:   vec3 around_ = uAround.w > 0.0 ? uAround.rgb : vec3( 0.10, 0.09, 0.06 ); float white = smoothstep( 0.30, 0.45, min( around_.r, min( around_.g, around_.b ) ) );
-  1292:   float top = smoothstep( 0.30, 0.80, lookN.y + ( small_ - 0.5 ) * 0.8 ) * mix( smoothstep( 0.44, 0.62, broad * 0.55 + small_ * 0.45 ), 1.0, white ) * uRich.w;
-  1293:   vec3 lies = mix( mix( around_ * 0.75, vec3( 0.080, 0.092, 0.034 ), 0.6 ), around_ * 1.05, white );
-  1294:   diffuseColor.rgb = mix(
+  1287: 
+  1288: #if defined( SETTLES ) && defined( SURFACED ) && ! defined( THRIFTY )
+  1289: if ( uRich.w > 0.0 && glowing < 0.3 && vTexN.w > 0.5 && vTexN.w < 23.5 && vViewPosition.z < 150.0 ) {
+  1290:   vec3 lookN = normalize( ( vec4( vNormal, 0.0 ) * viewMatrix ).xyz ), at_ = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
+> 1291:   float near__ = 1.0 - smoothstep( 80.0, 150.0, vViewPosition.z ), small_ = texture( uSurfTint, vec3( at_.xz / 1.9 + at_.y * 0.23, float( SURF_EARTH ) ) ).a, broad = texture( uSurfTint, vec3( at_.zx / 8.3 + at_.y * 0.07 + 0.4, float( SURF_STONE ) ) ).a;
+  1292:   vec3 around_ = uAround.w > 0.0 ? uAround.rgb : vec3( 0.10, 0.09, 0.06 ); float white = smoothstep( 0.30, 0.45, min( around_.r, min( around_.g, around_.b ) ) );
+  1293:   float top = smoothstep( 0.30, 0.80, lookN.y + ( small_ - 0.5 ) * 0.8 ) * mix( smoothstep( 0.44, 0.62, broad * 0.55 + small_ * 0.45 ), 1.0, white ) * uRich.w;
+  1294:   vec3 lies = mix( mix( around_ * 0.75, vec3( 0.080, 0.092, 0.034 ), 0.6 ), around_ * 1.05, white );
+  1295:   diffuseColor.rgb = mix(
 [warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-southwood-0 {"calls":75,"triangles":1755017,"programs":44,"geometries":48,"createMs":5395,"updateMs":0.22}
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-southwood-s {"calls":60,"triangles":1452600,"createMs":5395,"updateMs":0.207}
+frost-0 {"calls":279,"triangles":1408921,"programs":30,"geometries":427,"x":145,"y":153,"z":-2233,"fetchMs":363,"createMs":4714,"helped":true,"settleMs":4364,"built":0,"updateMs":0.202,"slots":121,"kinds":302,"items":24155,"vertices":1788401,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
 [warning] WebGL: INVALID_OPERATION: useProgram: program not valid
 [warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-southwood-g {"calls":60,"triangles":1479004,"createMs":5395,"updateMs":0.198}
+frost-s {"calls":567,"triangles":2438280,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":350,"things":300,"woods":101,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":3},"x":145,"y":153,"z":-2233,"fetchMs":363,"createMs":4714,"helped":true,"settleMs":1042,"built":0,"updateMs":0.195,"slots":121,"kinds":302,"items":24155,"vertices":1788401,"near":60,"far":52,"cards":50749,"portraits":85,"home":"frostmere"}
 [warning] WebGL: INVALID_OPERATION: useProgram: program not valid
 [warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-southwood-p {"calls":60,"triangles":1455084,"createMs":5395,"updateMs":0.168}
+frost-g {"calls":598,"triangles":2585414,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":350,"things":293,"woods":101,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":3},"x":145,"y":153,"z":-2233,"fetchMs":363,"createMs":4714,"helped":true,"settleMs":22,"built":0,"updateMs":0.168,"slots":121,"kinds":302,"items":24155,"vertices":1788401,"near":60,"far":52,"cards":50749,"portraits":85,"home":"frostmere"}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+frost-p {"calls":577,"triangles":2461338,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":350,"things":300,"woods":101,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":3},"x":145,"y":153,"z":-2233,"fetchMs":363,"createMs":4714,"helped":true,"settleMs":23,"built":0,"updateMs":0.198,"slots":121,"kinds":302,"items":24155,"vertices":1788401,"near":60,"far":52,"cards":50749,"portraits":85,"home":"frostmere"}
