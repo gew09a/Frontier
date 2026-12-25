@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { CELL_M, FOOTPRINTS, isLevel, leanAt, leanOf, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
+import { CELL_M, FOOTPRINTS, isGrowth, isLevel, leanAt, leanOf, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
 import { TOWN_FOOTPRINTS } from '@frontier/shared/town';
 import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
+import { levelsOf } from '../kit/biomes/kinds.ts';
 import { structureFeed, type Built } from './feed.ts';
 import { footingOf, styledId } from '../kit/city/index.ts';
 import { styleOf } from '../kit/city/culture.ts';
@@ -99,7 +100,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   const put = (b: Built): Thing => {
     const kind = (b.look ?? b.kind) as KitId, { h } = sizeOfBuilt(b);
     structureScale(b, scale);
-    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [HEAVY.has(b.kind) ? 44 : 70, h > 8 ? BIG_M : PLAIN_M];
+    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : isGrowth(b.kind) ? /* A tree in a yard is not nearer than the same tree outside the wall. */ [levelsOf(b.kind, b.s)[0], h > 8 ? BIG_M : PLAIN_M] : [HEAVY.has(b.kind) ? 44 : 70, h > 8 ? BIG_M : PLAIN_M];
     const own = homes?.put(b, lod, hide);
     if (own) { standing.add(own); version++; return own; }
     const seat = seatOfBuilt(b, height), t = models.add(kind, b.seed % KIT[kind].variants, b.x, seat.y, b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, seat.lie ?? null);

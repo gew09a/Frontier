@@ -29,6 +29,11 @@ class Sheet {
     this.pos.push(x - this.x0, y, z - this.z0); this.nor.push(n[0], n[1], n[2]); this.way.push(a, b, c, d); this.sort.push(sort); this.col.push(r, g, bl); return this.sort.length - 1;
   }
   tri(a: number, b: number, c: number): void { this.idx.push(a, b, c); }
+  /** The side of it that looks the way `a` looks, and only that one: nobody sees a stone from below. */
+  face(a: number, b: number, c: number): void {
+    const { pos: p, nor: n } = this, i = a * 3, j = b * 3, k = c * 3, ux = p[j]! - p[i]!, uy = p[j + 1]! - p[i + 1]!, uz = p[j + 2]! - p[i + 2]!, vx = p[k]! - p[i]!, vy = p[k + 1]! - p[i + 1]!, vz = p[k + 2]! - p[i + 2]!;
+    if ((uy * vz - uz * vy) * n[i]! + (uz * vx - ux * vz) * n[i + 1]! + (ux * vy - uy * vx) * n[i + 2]! >= 0) this.idx.push(a, b, c); else this.idx.push(a, c, b);
+  }
 }
 const UP = [0, 1, 0] as const;
 /** What is left of an outline where `f` is not above zero. */
@@ -45,21 +50,21 @@ function* build(t: Town, s: Surface, high: (x: number, z: number) => number = co
   const n = Math.ceil((s.reach * 2) / G), x0 = s.x - s.reach, z0 = s.z - s.reach, W = n + 1;
   const dice = (a: number, b: number): number => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
   // ── Strips: lanes, tracks and trodden paths; and paths of single slabs ──
-  const strip = (pts: readonly { x: number; z: number }[], half: number, sort: number, up: number): void => {
+  const strip = (pts: readonly { x: number; z: number }[], half: number, sort: number, up: number, cross: readonly number[] = [-1.25, -0.6, 0, 0.6, 1.25]): void => {
     let len = 0; const rows: number[][] = []; let g: Sheet | null = null;
     pts.forEach((p, i) => {
       const a = pts[Math.max(0, i - 1)]!, b = pts[Math.min(pts.length - 1, i + 1)]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l; if (i) len += Math.hypot(p.x - pts[i - 1]!.x, p.z - pts[i - 1]!.z); g ??= sheet(p.x, p.z);
-      rows.push([-1.25, -0.6, 0, 0.6, 1.25].map((k) => { const w = k * half, x = p.x + uz * w, z = p.z - ux * w, e = Math.abs(w) - half; return g!.v(x, high(x, z) + up, z, tilt(x, z), sort, e, len, 0, 0); }));
-      if (i) for (let k = 0; k < 4; k++) { const [q0, q1, q2, q3] = [rows[i - 1]![k]!, rows[i - 1]![k + 1]!, rows[i]![k + 1]!, rows[i]![k]!]; g!.tri(q0, q1, q2); g!.tri(q0, q2, q3); g!.tri(q0, q2, q1); g!.tri(q0, q3, q2); }
+      rows.push(cross.map((k) => { const w = k * half, x = p.x + uz * w, z = p.z - ux * w, e = Math.abs(w) - half; return g!.v(x, high(x, z) + up, z, tilt(x, z), sort, e, len, 0, 0); }));
+      if (i) for (let k = 0; k + 1 < cross.length; k++) { const [q0, q1, q2, q3] = [rows[i - 1]![k]!, rows[i - 1]![k + 1]!, rows[i]![k + 1]!, rows[i]![k]!]; g!.face(q0, q1, q2); g!.face(q0, q2, q3); }
       // Long ones change the piece they are drawn in.
-      if (i && i % 14 === 0) { g = sheet(p.x, p.z); rows[i] = [-1.25, -0.6, 0, 0.6, 1.25].map((k) => { const w = k * half, x = p.x + uz * w, z = p.z - ux * w; return g!.v(x, high(x, z) + up, z, tilt(x, z), sort, Math.abs(w) - half, len, 0, 0); }); }
+      if (i && i % 14 === 0) { g = sheet(p.x, p.z); rows[i] = cross.map((k) => { const w = k * half, x = p.x + uz * w, z = p.z - ux * w; return g!.v(x, high(x, z) + up, z, tilt(x, z), sort, Math.abs(w) - half, len, 0, 0); }); }
     });
   };
   /** A strip of ploughland is higher in its middle: every year the plough turns the earth that way. */
   const ridge = (pts: readonly { x: number; z: number }[], half: number, sort: number, up: number): void => {
     const cross = [-1, -0.93, -0.7, -0.35, 0, 0.35, 0.7, 0.93, 1]; let len = 0, last: number[] = [], g = sheet(pts[0]!.x, pts[0]!.z);
     const row = (i: number): number[] => { const p = pts[i]!, a = pts[Math.max(0, i - 1)]!, b = pts[Math.min(pts.length - 1, i + 1)]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, tip = Math.min(1, Math.min(i, pts.length - 1 - i) / 1.5); return cross.map((k) => { const w = k * half * (0.86 + 0.14 * tip), x = p.x + uz * w, z = p.z - ux * w, rise = up * Math.cos(k * 1.5) * (0.25 + 0.75 * tip); return g.v(x, high(x, z) + 0.02 + rise, z, tilt(x, z), sort, Math.max((Math.abs(k) - 1) * half, tip < 1 ? -0.1 - tip : -9), len, w, 0); }); };
-    for (let i = 0; i < pts.length; i++) { if (i) len += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z); const now = row(i); if (i) for (let k = 0; k + 1 < cross.length; k++) { g.tri(last[k]!, now[k + 1]!, last[k + 1]!); g.tri(last[k]!, now[k]!, now[k + 1]!); g.tri(last[k]!, last[k + 1]!, now[k + 1]!); g.tri(last[k]!, now[k + 1]!, now[k]!); } last = now; if (i && i % 10 === 0) { g = sheet(pts[i]!.x, pts[i]!.z); last = row(i); } }
+    for (let i = 0; i < pts.length; i++) { if (i) len += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z); const now = row(i); if (i) for (let k = 0; k + 1 < cross.length; k++) { g.face(last[k]!, now[k + 1]!, last[k + 1]!); g.face(last[k]!, now[k]!, now[k + 1]!); } last = now; if (i && i % 10 === 0) { g = sheet(pts[i]!.x, pts[i]!.z); last = row(i); } }
   };
   const step = (pts: readonly { x: number; z: number }[], d: number): { x: number; z: number }[] => { const out = [pts[0]!]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1]!, b = pts[i]!, m = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / d)); for (let k = 1; k <= m; k++) out.push({ x: a.x + ((b.x - a.x) * k) / m, z: a.z + ((b.z - a.z) * k) / m }); } return out; };
   // ── Earth worn in by everybody, and on it, in a town, the stones ──
@@ -77,7 +82,7 @@ function* build(t: Town, s: Surface, high: (x: number, z: number) => number = co
     } if (k % 10 === 9) yield 0.89; }
     // One gutter, in the middle, where everything runs together; it ends where it meets an older one.
     if (town) for (const q of t.streets) if (madeOf(q.kind, stage) === 'stones') {
-      let run: { x: number; z: number }[] = []; const flush = (): void => { if (run.length > 3) strip(run, 0.3, 11, STONES_UP + 0.012); run = []; };
+      let run: { x: number; z: number }[] = []; const flush = (): void => { if (run.length > 3) strip(run, 0.3, 11, STONES_UP + 0.012, [-1.25, 0, 1.25]); run = []; };
       for (let at = 0.8; at < q.line.length - 0.8; at += 1.2) { const p = q.line.on(at), { ux, uz } = q.line.dir(at, 5), off = 0.16 * Math.sin(at * 0.21 + q.id), c = { x: p.x + uz * off, z: p.z - ux * off }; if (t.streets.some((o) => o.id < q.id && o.line.near(c).d < halfAt(o, 0) * 0.9)) flush(); else run.push(c); } flush();
     }
   }
@@ -88,7 +93,7 @@ function* build(t: Town, s: Surface, high: (x: number, z: number) => number = co
   for (const p of t.paths) if (p.laid) for (let i = 1; i < p.points.length; i++) {
     const a = p.points[i - 1]!, b = p.points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, m = Math.max(1, Math.round(l / 0.62));
     for (let k = 0; k < m; k++) { const two = p.half > 0.75, parts = two ? 2 : 1; for (let h = 0; h < parts; h++) { const r = dice(a.x + k * 3.1 + h, a.z), at = (l * (k + 0.5)) / m, off = two ? (h ? 1 : -1) * p.half * 0.5 : (r - 0.5) * 0.1, cx = a.x + ux * at + uz * off, cz = a.z + uz * at - ux * off, hw = (two ? p.half * 0.5 : p.half) * (0.9 + r * 0.06), hl = (l / m / 2) * 0.93, w = (r - 0.5) * 0.08, c = Math.cos(w), q = Math.sin(w), g = sheet(cx, cz), sh = 0.235 + r * 0.05, y = high(cx, cz) + PATH_UP + 0.012 * r, co = [sh, sh * 0.93, sh * 0.79] as const;
-      const vs = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]) => { const pu = u * hw * c - v * hl * q, pv = u * hw * q + v * hl * c, x = cx + uz * pu + ux * pv, z = cz - ux * pu + uz * pv; return { x, z, y: y + (high(x, z) - high(cx, cz)) }; }), top = vs.map((v) => g.v(cx + (v.x - cx) * 0.95, v.y, cz + (v.z - cz) * 0.95, UP, 1, 0, 0, 0, 0, ...co)), low = vs.map((v) => g.v(v.x, v.y - 0.07, v.z, [(v.x - cx), 0.5, (v.z - cz)], 1, 0, 0, 0, 0, co[0] * 0.55, co[1] * 0.52, co[2] * 0.46)); g.tri(top[0]!, top[2]!, top[1]!); g.tri(top[0]!, top[3]!, top[2]!); g.tri(top[0]!, top[1]!, top[2]!); g.tri(top[0]!, top[2]!, top[3]!); for (let e = 0; e < 4; e++) { const f = (e + 1) % 4; g.tri(top[e]!, low[e]!, low[f]!); g.tri(top[e]!, low[f]!, top[f]!); g.tri(top[e]!, low[f]!, low[e]!); g.tri(top[e]!, top[f]!, low[f]!); } } }
+      const vs = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]) => { const pu = u * hw * c - v * hl * q, pv = u * hw * q + v * hl * c, x = cx + uz * pu + ux * pv, z = cz - ux * pu + uz * pv; return { x, z, y: y + (high(x, z) - high(cx, cz)) }; }), top = vs.map((v) => g.v(cx + (v.x - cx) * 0.95, v.y, cz + (v.z - cz) * 0.95, UP, 1, 0, 0, 0, 0, ...co)), low = vs.map((v) => g.v(v.x, v.y - 0.07, v.z, [(v.x - cx), 0.5, (v.z - cz)], 1, 0, 0, 0, 0, co[0] * 0.55, co[1] * 0.52, co[2] * 0.46)); g.face(top[0]!, top[1]!, top[2]!); g.face(top[0]!, top[2]!, top[3]!); for (let e = 0; e < 4; e++) { const f = (e + 1) % 4; g.face(low[e]!, top[e]!, low[f]!); g.face(low[f]!, top[e]!, top[f]!); } } }
   }
   yield 0.93;
   // ── Yards ──
