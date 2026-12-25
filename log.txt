@@ -1,89 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (41 tests) 3813ms
-   ✓ a conversation (11)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 3696ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 13994ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6048ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1472ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 551ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 5613ms
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 426ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 20034ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 8974ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 4186ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 5587ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 772ms
- ✓ packages/server/test/living.test.ts (13 tests) 667ms
- ✓ packages/server/test/party.test.ts (17 tests) 1005ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 538ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 21459ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 6924ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5728ms
-     ✓ a rush at the target lands where the server says (0 ms) 3781ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3479ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4268ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4964ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 6917ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5574ms
-     ✓ a rush at the target lands where the server says (140 ms) 3545ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3074ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4024ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5664ms
- ✓ packages/server/test/bank.test.ts (6 tests) 145ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 1409ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 710ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 582ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 436ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 6ms
- ✓ packages/client/test/places.test.ts (5 tests) 985ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 949ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 660ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 333ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 10ms
- ✓ packages/client/test/animator.test.ts (8 tests) 71ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 3ms
-
- Test Files  16 passed (16)
-      Tests  178 passed (178)
-   Start at  03:42:53
-   Duration  64.18s (tests 81%, import 10%, transform 9%)
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  03:43:35
+   Duration  22.86s (tests 61%, import 20%, transform 19%)
 
