@@ -5,6 +5,7 @@ import type { Rng } from '../rng.ts';
 import { sizeOf } from './boxes.ts';
 import type { Piece, Want } from './draft.ts';
 import { downsGrounds } from './grounds/downs.ts';
+import { fensGrounds } from './grounds/fens.ts';
 
 /**
  * Ground that belongs together: a yard with its fields, a lane between hedges, a burial ground with a gate, forty to a hundred
@@ -112,6 +113,7 @@ export const TOOLS = { E, W, N, S, j, any, one, line, round, some, graves, plot,
 export const GROUNDS = {
   // ── What belongs to one country ──
   ...downsGrounds(TOOLS),
+  ...fensGrounds(TOOLS),
   // ── Where people live, or did ──
   farm: { ...YARD, want: ['flat', 'open'], crew: [[0, 5], [1, 33]], pieces: (r, h) => yard(r, h, false) },
   burnt_farm: { ...YARD, want: ['flat', 'open'], crew: [[0, 5], [1, 33]], pieces: (r, h) => yard(r, h, true) },
