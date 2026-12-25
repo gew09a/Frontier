@@ -1,60 +1,98 @@
-   26:46 70% life 10% to spend, at 3642,-254: riven:spark48 2 m 23%
-   26:48 64% life 9% to spend, at 3648,-254: nobody
-   26:50 63% life 16% to spend, at 3661,-254: nobody
-   26:52 61% life 24% to spend, at 3673,-251: nobody
-   26:54 61% life 16% to spend, at 3684,-256: nobody
-   26:56 61% life 15% to spend, at 3684,-256: riven:line_cutter47 10 m 83%, riven:cutter_bow47 19 m 100%
-   26:58 34% life 15% to spend, at 3684,-256: riven:line_cutter47 2 m 63%, riven:cutter_bow47 20 m 100%
-   27:00 9% life 5% to spend, at 3684,-256: riven:line_cutter47 2 m 44%, riven:cutter_bow47 20 m 100%
-        began at 62%, 10 s, most at once 2, potions 3: Line-Cutter 47 after 3 s 24%, Line-Cutter Lookout 47 after 3 s 100%
-27:01  fell at 3684, -256, beside riven:line_cutter 47
-27:01  L47  event   died
-27:11  L47          -> What Was Left to Say: Show Goodwin the tag (105 m)
-27:42  L47          -> to Ivo Tarn with What Was Left to Say (68 m)
-28:15  L47  done    What Was Left to Say
-28:15  L47  gear    Moonsilver Lodestone of the West Wind (uncommon trinket 47)
-28:17  L47  gear    Moonsilver Lodestone of the West Wind (uncommon trinket 47)
-28:19  L47          -> a golden mark: The Loose Ends (42 m)
-28:44  L47  quest   Has Not Been Visited
-        offered at level 47, meant for 48
-28:46  L47          -> a golden mark: Dunstan Fell (9 m)
-29:12  L47  quest   Guests of the House
-        offered at level 47, meant for 48
-29:15  L47          -> Weight on the Line: Line vultures driven off (125 m)
-track 3319,-260 3318,-261 3318,-261 3318,-261 3318,-261 3318,-261 3337,-279 3358,-305 3369,-336 3384,-365 3404,-391 3423,-418 3452,-429 3481,-412 3513,-405 3545,-397 3551,-390 3551,-390 3551,-390 3551
 
-mage: level 47 after 30 min, 8 deaths, 33 kills, 6 quests, 74686 coins; xp discovery 5890, quest 36705, kill 21079
-levels: 47 at 0:00  47 at 0:00
-more than 3 min without news: none
-time: walk 42%, fight 18%, read 25%, rest 4%, work 4%, idle 4%, dead 3%; words 22% of it all, the rest of the reading is buttons and lessons (offers 15.0%, rewards 4.9%, buttons 2.7%, scenes 1.8%, sho
-min  walk fight read rest work  alone  where | new
-  0    34    0   22    0    0     2  First Knot, The Hawsers, Edge | level level 47; place Edge; place First Knot; person Perrin Shale; quest Mind the Step; place The Hawsers; foe Ledge Goat; foe Line
-  1    17    0   41    0    0     0  Edge | person Anselm Wray; person Tamsel; person Bec; person Hesper Loam; person The Loose Ends; person Os; person Dunstan Fell; person Berengaria Post; done Mind 
-  2    24    0   26    0    8     0  Edge | quest Included in the Price
-  3    28    0   21    0    8     0  Edge | done Included in the Price
-  4    24    0   19    0   13     0  Edge | quest Tonight: You; quest Weight on the Line
-  5    21    0   36    0    0     0  Edge | quest Rye, Cut in Two; person Ivo Tarn
-  6    25    0   34    0    0     4  Edge | quest Did Anybody Ask Them?; person Verity Sable
-  7    26   14   17    0    1     7  Edge, The Arches | quest One, Two, Three, Four; person Linnet Sharpe; foe Hauled-Up Dead; place The Arches
-  8    10   26    0   16    1     0  The Arches, Edge | foe Line Vulture; event died
-  9    38   16    0    2    1     9  Edge, The Arches | 
- 10    11   30    0    8    1     0  The Arches, Edge | event died
- 11    49   10    0    0    1    10  Edge, The Arches | 
- 12    43   14    0    0    1     0  The Arches | foe Midmost Sleeper
- 13    20   15    0   17    7     0  The Arches | 
- 14    21   26    0    0    4     2  The Arches, Edge | event died
- 15    35    8    0    0   13     5  Edge, The Arches | 
- 16    24   27    0    0    5     0  The Arches | event died
- 17     5    0   48    0    0     0  The Arches, Edge | done Hold This a Moment; quest One Stroke
- 18    26    0   31    0    0     0  Edge | done Rye, Cut in Two; quest Let Down Gently
- 19    32    0   25    0    0    13  Edge, The Arches | quest The Other Person's Lines
- 20    15   29    0   14    2     0  The Arches | 
- 21    24   26    0    0    0     8  The Arches, Edge | event died
- 22    37   14    0    0    0    10  The Arches, Edge | event died
- 23    21   24    0   11    2     0  The Arches | 
- 24    16   11   25    0    0     0  The Arches, Edge | event died; done Let Down Gently
- 25    26    0   31    0    0     1  Edge | quest What Was Left to Say; person Hild Garrow
- 26    27   26    4    1    1    12  Edge, The Last Fire | place The Last Fire; foe Stray Spark
- 27    33    2   14    0    0     0  The Last Fire, Edge | event died
- 28    14    0   42    0    0     0  Edge | done What Was Left to Say; gear Moonsilver Lodestone of the West Wind (uncommon trinket 47); gear Moonsilver Lodestone of the West Wind (uncommon trinket 47
- 29    34   10   14    0    0     8  Edge, The Arches | quest Guests of the House
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/pieces.test.ts (41 tests) 38126ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 9798ms
+   ✓ the stampede at Goldmeadow (5)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 460ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 475ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 471ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1473ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5734ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 435ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 20ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 36222ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 680ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 433ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1007ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 984ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3177ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 420ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1183ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 970ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 950ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 576ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1014ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 988ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 949ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 880ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 427ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 866ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 880ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1786ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3693ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2532ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 393ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 321ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 339ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 405ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 347ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 348ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 319ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 327ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 349ms
+     ✓ stay away by themselves where nobody has watched them yet 1167ms
+     ✓ leave somebody alone who stands about 605ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 14173ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6086ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1536ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 542ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 5715ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 9002ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5073ms
+     ✓ predicts Disengage to the centimetre 1871ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 107ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 2164ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2132ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 68531ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 7185ms
+     ✓ never disagrees with the server about a town that grows around a running player 21437ms
+     ✓ slides out from under a house that goes up right where I stand 6427ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2135ms
+     ✓ never disagrees with the server about a town that grows around a running player 23249ms
+     ✓ slides out from under a house that goes up right where I stand 8096ms
+ ✓ packages/client/test/adaptive.test.ts (13 tests) 36ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 661ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 614ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 8433ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 8395ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 6ms
+ ✓ packages/server/test/names.test.ts (4 tests) 162ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 337ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 944ms
+
+ Test Files  17 passed (17)
+      Tests  339 passed (339)
+   Start at  16:32:34
+   Duration  205.63s (tests 88%, import 8%, transform 4%)
+
