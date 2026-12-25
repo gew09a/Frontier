@@ -2,10 +2,10 @@ import { createSearch, type Ground, type Point, type Search } from './search.ts'
 
 /** Where the arrow points now, and how far it is by the way it leads. */
 export interface Lead { x: number; z: number; away: number }
-interface Way { readonly to: Point; /** Where I was when it was looked for. */ readonly from: Point; level: number; /** Null: nobody has found out yet; empty: there is none, straight on. */ line: Point[] | null; /** Metres from each of its points to the end. */ left: Float32Array; at: number; asked: number; used: number; stale: boolean; readonly lead: Lead; led: number }
+interface Way { /** Where a wall, a house or deep water is right beside it: there one keeps to the middle. */ tight: Uint8Array; readonly to: Point; /** Where I was when it was looked for. */ readonly from: Point; level: number; /** Null: nobody has found out yet; empty: there is none, straight on. */ line: Point[] | null; /** Metres from each of its points to the end. */ left: Float32Array; at: number; asked: number; used: number; stale: boolean; readonly lead: Lead; led: number }
 
-/** Closer than this one sees where one is going. */
-const SEEN_M = 28;
+/** Closer than this one sees where one is going; with a wall in between only when one stands before it. */
+const SEEN_M = 28, THERE_M = 6;
 /** Somebody who is so far beside his way has thought of another one. */
 const LOST_M = 42;
 /** Where nobody found a way, one looks again after so many metres. */
@@ -14,6 +14,8 @@ const ELSEWHERE_M = 80;
 const SAME_M = 12;
 /** The arrow points at the farthest spot of the way that one can walk straight to without leaving it by more than so much, and not beyond the farthest one. */
 const BESIDE_M = 6, AHEAD_M = 150, LEAST_M = 18;
+/** The same where it is tight: a gate is five metres wide, and whoever runs past the middle of it by three runs into its post. `TIGHT`: what costs as much as this beside the way (search.ts) is meant. */
+const TIGHT_M = 1.1, TIGHT = 50;
 /** Not more often than this is a way looked for again, a lead worked out again; and one that nobody asks for is forgotten. */
 const AGAIN_MS = 1500, LEAD_MS = 90, FORGET_MS = 8000;
 /** So long after somebody has asked for it a way is still wanted: longer than the longest frame of a slow machine. */
@@ -35,11 +37,15 @@ export function createGuide(ground: Ground): Guide {
     const l = w.line!, a = whole ? 0 : Math.max(0, w.at - 4), b = whole ? l.length : Math.min(l.length, w.at + 24); let best = Infinity;
     for (let i = a; i < b; i++) { const d = (l[i]!.x - me.x) ** 2 + (l[i]!.z - me.z) ** 2; if (d <= best) { best = d; w.at = i; } } return Math.sqrt(best);
   }
+  const tightAt = (p: Point): number => {
+    const i = Math.floor((p.x - ground.x) / ground.cell), k = Math.floor((p.z - ground.z) / ground.cell); if (ground.narrow[k * ground.w + i]) return 1;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const x = i + a, z = k + b; if (x >= 0 && z >= 0 && x < ground.w && z < ground.h && ground.price[z * ground.w + x]! >= TIGHT) return 1; } return 0;
+  };
   function point(w: Way, me: Point): void {
     const l = w.line!, o = w.lead; let to = w.at;
     for (let j = w.at + 1; j < l.length; j++) {
       const q = l[j]!, dx = q.x - me.x, dz = q.z - me.z, d = Math.hypot(dx, dz), gone = w.left[w.at]! - w.left[j]!; if (gone > AHEAD_M) break;
-      let clear = true; if (d > LEAST_M) for (let k = w.at + 1; k < j && clear; k++) { const p = l[k]!; clear = Math.abs((p.x - me.x) * dz - (p.z - me.z) * dx) <= BESIDE_M * d; } if (clear) to = j; else if (gone > LEAST_M) break;
+      let clear = true; if (d > LEAST_M || w.tight[j] || w.tight[j - 1]) for (let k = w.at + 1; k < j && clear; k++) { const p = l[k]!; clear = Math.abs((p.x - me.x) * dz - (p.z - me.z) * dx) <= (w.tight[k] ? TIGHT_M : BESIDE_M) * d; } if (clear && (j === w.at + 1 || ground.open(me.x, me.z, q.x, q.z))) to = j; else if (gone > LEAST_M) break;
     }
     o.x = l[to]!.x; o.z = l[to]!.z; o.away = Math.hypot(o.x - me.x, o.z - me.z) + w.left[to]!;
   }
@@ -47,9 +53,9 @@ export function createGuide(ground: Ground): Guide {
   return {
     lead(key, me, level, to, now) {
       let w = ways.get(key); const straight = Math.hypot(to.x - me.x, to.z - me.z);
-      if (!w || Math.hypot(w.to.x - to.x, w.to.z - to.z) > SAME_M) ways.set(key, w = { to: { x: to.x, z: to.z }, from: { x: me.x, z: me.z }, level, line: null, left: new Float32Array(0), at: 0, asked: -Infinity, used: now, stale: false, lead: { x: to.x, z: to.z, away: straight }, led: -Infinity });
+      if (!w || Math.hypot(w.to.x - to.x, w.to.z - to.z) > SAME_M) ways.set(key, w = { to: { x: to.x, z: to.z }, from: { x: me.x, z: me.z }, level, line: null, tight: new Uint8Array(0), left: new Float32Array(0), at: 0, asked: -Infinity, used: now, stale: false, lead: { x: to.x, z: to.z, away: straight }, led: -Infinity });
       const o = w.lead, { from, line } = w; w.used = now;
-      if (straight > SEEN_M && line) {
+      if (line && (straight > SEEN_M || (straight > THERE_M && w.at < line.length - 1 && w.tight.indexOf(1, w.at) >= 0))) {
         if (now - w.led < LEAD_MS) return o;
         if (line.length > 1) {
           let off = nearest(w, me, false); if (off > BESIDE_M) off = nearest(w, me, true); if (off > LOST_M || w.level !== level) w.stale = true;
@@ -68,7 +74,7 @@ export function createGuide(ground: Ground): Guide {
         if (!on) return; on.asked = now; search ??= createSearch(ground); search.begin(on.from, on.to, on.level);
       }
       const line = search!.step(ms); if (!line) return; const left = new Float32Array(line.length); for (let i = line.length - 2; i >= 0; i--) left[i] = left[i + 1]! + Math.hypot(line[i + 1]!.x - line[i]!.x, line[i + 1]!.z - line[i]!.z);
-      on.line = line; on.left = left; on.stale = false; on.at = 0; on.led = -Infinity; on = null;
+      on.line = line; on.tight = Uint8Array.from(line, tightAt); on.left = left; on.stale = false; on.at = 0; on.led = -Infinity; on = null;
     },
     way(key) { const w = ways.get(key); return w?.line && w.line.length > 1 ? { line: w.line, at: w.at } : null; },
   };

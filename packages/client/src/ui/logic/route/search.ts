@@ -7,6 +7,9 @@ export interface Ground {
   /** From the middle of a trodden square to where the track really runs, in sixteenths of a metre. */ readonly aside: Int8Array;
   /** The least level of the place it lies in; 0: nobody's. */ readonly level: Uint8Array;
   /** What a metre costs here, in eighths of a metre of road; SHUT: nobody gets through; 0: nobody has looked yet. */ readonly price: Uint8Array;
+  /** 1: a gate, an arch, a bridge. Here one keeps to the middle of the way. */ readonly narrow: Uint8Array;
+  /** 1: part of a house stands in it. Two streets with a row of houses between them can touch in squares of this size. */ readonly built: Uint8Array;
+  /** Nothing one would have to walk through stands between these two points. */ open(ax: number, az: number, bx: number, bz: number): boolean;
   /** Height above the sea in tenths of a metre. */ readonly high: Int16Array;
   /** Rise a metre that feet still go up. */ readonly climb: number;
   /** Baskets on a line: from this square one gets to that one. */ readonly rides: ReadonlyMap<number, number>;
@@ -36,7 +39,7 @@ export interface Search {
 
 /** The cheapest way over it, wherever that is along roads and wherever across a meadow (A*). In pieces: one of three kilometres takes longer than a frame. */
 export function createSearch(g: Ground): Search {
-  const n = g.w * g.h, { price, high, feet, level: levels } = g, rise = g.climb * 10, cost = new Float32Array(n), back = new Uint8Array(n), seen = new Uint8Array(n);
+  const n = g.w * g.h, { price, high, feet, built, level: levels } = g, rise = g.climb * 10, cost = new Float32Array(n), back = new Uint8Array(n), seen = new Uint8Array(n);
   let run = 0, goal = -1, start = -1, gx = 0, gz = 0, over = 99, looked = 0, size = 0, ends: readonly [Point, Point] = [{ x: 0, z: 0 }, { x: 0, z: 0 }], heapC = new Float32Array(4096), heapI = new Int32Array(4096);
   const of = (p: Point): number => { const i = Math.floor((p.x - g.x) / g.cell), k = Math.floor((p.z - g.z) / g.cell); return i < 0 || k < 0 || i >= g.w || k >= g.h ? -1 : k * g.w + i; };
   const push = (c: number, i: number): void => {
@@ -52,6 +55,8 @@ export function createSearch(g: Ground): Search {
   const point = (i: number): Point => ({ x: g.x + ((i % g.w) + 0.5) * g.cell + g.aside[i * 2]! / 16, z: g.z + (Math.floor(i / g.w) + 0.5) * g.cell + g.aside[i * 2 + 1]! / 16 });
   /** Between two posts of a wall that stands aslant there is no gap. */
   const walled = (i: number): boolean => (price[i]! || g.survey(i)) >= WORST;
+  /** From where the one track really runs to the other. */
+  const free = (i: number, k: number): boolean => { const a = point(i), b = point(k); return g.open(a.x, a.z, b.x, b.z); };
 
   /** One square, and what one gets to from it. */
   function visit(i: number): void {
@@ -62,6 +67,7 @@ export function createSearch(g: Ground): Search {
       const p = price[k]! || g.survey(k), across = (d & 1) === 1, long = across ? g.cell * 1.4142 : g.cell; if (p === SHUT) continue;
       // Along a road it goes up as steeply as it likes: there are steps.
       if (p >= WILD || here >= WILD) { if (Math.abs(high[k]! - y) > rise * long) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
+      if ((built[i] || built[k]) && i !== start && k !== goal && !free(i, k)) continue;
       const e = c + ((p + (levels[k]! >= over ? THERE[feet[k] as 0]! : 0)) / 8) * long; if (old && e >= cost[k]!) continue;
       seen[k] = run; cost[k] = e; back[k] = d; push(e + left(nx, nz), k);
     }
