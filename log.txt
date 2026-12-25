@@ -1,17 +1,106 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 35192ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17842ms
-     ✓ ranger at 0 ms round trip 14300ms
-     ✓ mage at 120 ms round trip 19400ms
-     ✓ ranger at 120 ms round trip 15100ms
-     ✓ mage at 200 ms round trip 20415ms
-     ✓ ranger at 200 ms round trip 15477ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  18:55:53
-   Duration  37.78s (tests 93%, transform 5%, import 1%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 4175ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1097ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 1678ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 622ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 12ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 144ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 2833ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1210ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1019ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 11109ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 11098ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 136ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 40027ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 8555ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 553ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1114ms
+     ✓ is complete, reachable, readable and fair 1201ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 406ms
+     ✓ is complete, reachable, readable and fair 955ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 885ms
+     ✓ is complete, reachable, readable and fair 901ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 513ms
+     ✓ is complete, reachable, readable and fair 797ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1500ms
+     ✓ is complete, reachable, readable and fair 1248ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1345ms
+     ✓ is complete, reachable, readable and fair 1025ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1607ms
+     ✓ is complete, reachable, readable and fair 1185ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1293ms
+     ✓ is complete, reachable, readable and fair 1129ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 846ms
+     ✓ is complete, reachable, readable and fair 853ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1248ms
+     ✓ is complete, reachable, readable and fair 1040ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 515ms
+     ✓ is complete, reachable, readable and fair 780ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 584ms
+     ✓ is complete, reachable, readable and fair 725ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1055ms
+     ✓ is complete, reachable, readable and fair 1006ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 947ms
+     ✓ is complete, reachable, readable and fair 778ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 509ms
+     ✓ is complete, reachable, readable and fair 711ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 835ms
+     ✓ is complete, reachable, readable and fair 872ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1233ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 537ms
+     ✓ draws the whole of it as one well-formed picture 682ms
+ ✓ packages/client/test/adaptive.test.ts (13 tests) 21ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 391ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 3583ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 1963ms
+     ✓ wear the colours of their country, walls and roof 1253ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 366ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 39ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 258ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 3ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 15ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 3006ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1195ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 899ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 910ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 30ms
+
+ Test Files  17 passed (17)
+      Tests  429 passed (429)
+   Start at  18:55:22
+   Duration  78.71s (tests 86%, import 7%, transform 6%)
 
