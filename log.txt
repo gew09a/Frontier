@@ -1,90 +1,90 @@
-72:38  L14          -> to Harl Beckett with Somebody at the Door (307 m)
-74:11  L14  done    Somebody at the Door
-74:14  L14          -> to Hedley Coram with Bread on the Step (32 m)
-74:31  L14  done    Bread on the Step
-74:33  L14          -> a golden mark: Church Door (22 m)
-74:44  L14  quest   Tomorrow's Bread
-        offered at level 14, meant for 13
-74:46  L14          -> Second Prize: Pens opened (266 m)
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3160,1440 -3164,1440 -3152,1440 -3161,1441 -3166,1440 -3173,1440 -3180,1440 -3186,1440 -3193,1441 -3199,1441 -3207,1442 -3213,1442 -3220,1
+68:45  L14          -> Somebody at the Door: Edie Beckett seen home (76 m)
+68:51  L14  person  Church Door
+69:00  L14  person  Edie Beckett
+69:03  L14  event   Somebody at the Door: Stay with Edie Beckett
+70:23  L14  event   Somebody at the Door: They have found Edie Beckett
+71:26  L14  gear    Ringed Vambraces of the Anvil (uncommon wrists 14)
+72:11  L14          -> Bread on the Step: Loaves put out (192 m)
+74:44  L14          -> Bread on the Step: Ghouls driven off (0 m)
+track -3248,1452 -3216,1449 -3183,1444 -3168,1440 -3168,1440 -3161,1440 -3165,1440 -3139,1439 -3139,1439 -3140,1440 -3168,1440 -3175,1440 -3182,1440 -3188,1440 -3195,1441 -3202,1441 -3208,1442 -3214,1
 
-ranger: level 14 after 75 min, 0 deaths, 121 kills, 19 quests, 26832 coins; xp discovery 6580, kill 15159, objective 4785, quest 24055
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:40  13 at 23:49  14 at 51:15
-more than 3 min without news: 59:38-63:57 after The Men: The men have arrived, and would like to know where the men are to sleep. (good); 66:52-74:11 after Somebody at the Door: They have found Edie B
-time: walk 61%, fight 17%, read 12%, rest 2%, work 4%, idle 4%, dead 0%; words 9% of it all, the rest of the reading is buttons and lessons (offers 5.4%, rewards 3.1%, buttons 2.2%, clothes 0.5%, less
+warrior: level 14 after 75 min, 0 deaths, 115 kills, 17 quests, 24537 coins; xp discovery 6580, kill 14866, objective 5130, quest 20365
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:44  13 at 25:20  14 at 54:42
+more than 3 min without news: 50:24-53:49 after Tethera; 63:07-66:37 after The Men: The men have arrived, and would like to know where the men are to sleep. (good); 71:26-75:00 after Ringed Vambraces 
+time: walk 60%, fight 18%, read 11%, rest 3%, work 4%, idle 4%, dead 0%; words 8% of it all, the rest of the reading is buttons and lessons (offers 5.3%, rewards 2.8%, buttons 2.1%, clothes 0.5%, less
 min  walk fight read rest work  alone  where | new
-  0    20   18    2    0   20     1  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    10    0   15    0   32     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12; done Nineteen Kitchens; gear Marksma
-  2    59    0    0    0    0     1  Third Milestone, The Long Hedges | 
-  3    57    0    3    0    0     0  The Long Hedges, Wethercross | person Perkin; event One Short; foe Ash Levy; foe Ash Hound; person Osric Penn; person Imogen Vetch; person Brandt Holloway; event O
-  4     9    0   45    0    0     0  Wethercross | done The Fourth One Was Stolen; quest Write Down What Floats; quest Up to High Fold; skill Mark the Prey 1; skill Poison Arrow 3; quest Four Dozen Ca
-  5    36    0   20    0    0     0  Wethercross | person Abel Crouch; quest Digging the Wrong Way; event At Large; quest Once a Month, on Foot
-  6    57    2    0    0    0    18  Wethercross | person Clemency Strake; person Ned Ostler; foe Down Wolf
-  7    23   24    0    0   11     0   | foe Tor Ram; foe Downs Ghoul
-  8    43    5   10    0    1     0  Gallows Rise | foe Osier Bogling; place Gallows Rise; person Josse Tully
-  9    16   20    0    0    2     0  Gallows Rise | foe Gorged Ghoul; event Twenty; foe Mother Midden; foe Host Crossbow
- 10    31    1   22    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good); done Digging the Wrong Way; gear Oxhide Strap of the K
- 11    14   33    0    9    4     3  Gallows Rise | 
- 12    21   11   22    0    3     8  Gallows Rise | done The Same Salt; gear Oxhide Hood of Hail (uncommon head 11); gear Oxhide Hood of Hail (uncommon head 11); quest Who Wastes Nothing
- 13    31   29    0    0    0     8  Gallows Rise | 
- 14    37    5   13    0    1    10  Gallows Rise | gear Galerider Warbow (rare mainhand 14); done Who Wastes Nothing; gear Redhanded Leggings (rare legs 13); gear Redhanded Leggings (rare legs 13)
- 15    45   15    0    0    1     7  Gallows Rise | 
- 16    33   11    0   11    2     6  Gallows Rise, The Home Farms | place The Home Farms
- 17    52    5    0    0    1    10  The Home Farms, The Millrace | foe Unclaimed Dead; foe Bell Walker; foe Osier Croaker; place The Millrace
- 18    49    9    0    0    1     0  The Millrace | 
- 19    48   11    0    0    1     0  The Millrace | 
- 20    27    0   31    0    0    18  The Millrace, Nether Staithe | place Nether Staithe; person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The On
- 21    17    0   37    0    0     5  Nether Staithe | quest Dear Hester; person Sister Philippa; done Four Dozen Candles; quest Paid in Full; person Piers Lannock; quest Lamps on the Wrong Bank
- 22    25   24    0    0    4     8  Nether Staithe, The Osiers | place The Osiers; event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for th
- 23    35    5   15    0    1    16  The Osiers, Nether Staithe | gear Quickhand Band (rare finger 11); level level 13; done Rung Once for the Living; gear Copper Ember Core of the West Wind (uncommon
- 24    51    0    7    0    0    10  Nether Staithe | quest Ask the Corn Lady
- 25    54    0    0    0    1    18  Nether Staithe | 
- 26    50    9    0    0    1    23  Nether Staithe, The Osiers | foe Penny Shade
- 27    18   31    0    8    3     0  The Osiers, Pennyfield | place Pennyfield
- 28    56    1    0    0    1    11  Pennyfield, Nether Staithe | event Move Along a Little
- 29    37    0   21    0    0    26  Nether Staithe | done Paid in Full; gear Oxhide Strap of the Quarry (uncommon waist 12); gear Oxhide Strap of the Quarry (uncommon waist 12); quest Where the River
- 30    60    0    0    0    0     9  Nether Staithe | person Tibb Arkle
- 31    31   13    0    0   13     0  The Old Bed | place The Old Bed
- 32    39   13    0    0    7     0  The Old Bed | 
- 33    25    6   25    0    3     0  The Old Bed | person Nan Withy; done Where the River Was; quest Read Them Their Names
- 34    23   24    7    0    4     2  The Old Bed | quest If You Don't Mean It
- 35    33    9   12    0    2     4  The Old Bed | done Read Them Their Names; gear Oxhide Armguards of the Kiln (uncommon wrists 13); gear Oxhide Armguards of the Kiln (uncommon wrists 13)
- 36    55    0    2    0    0     4  Nether Staithe, Third Milestone | 
- 37    60    0    0    0    0     4  Third Milestone, High Fold | person Wat Sparrow; place High Fold; person Hob Marrable; person Gaffer Noakes
- 38    36    0   19    0    0    12  High Fold | done Up to High Fold; quest Shepherd of the Tor
- 39    41    0   19    0    0    14  High Fold | person Rosamund Noakes; quest The Man With the Tape; quest As If You Were Late
- 40    59    0    0    0    0    15  High Fold, The Sheepwalks | event Four Dogs Short; place The Sheepwalks; event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you f
- 41    43   11    0    0    5     0  The Sheepwalks, The Barge Graves | foe Low Water Netter; foe Low Water Man; place The Barge Graves; foe Jess Low-Water
- 42    25   19    0    0   10     0  The Barge Graves | event The Other End; event The Other End: He has taken it in the other hand. (good)
- 43    34   18    5    0    2     0  The Barge Graves | person Lucian Frye
- 44    46    0   13    0    0     0  The White Ewe | done The Man With the Tape; quest The One Who Said Something; place The White Ewe
- 45    35   20    0    0    2     0  The White Ewe, The Barge Graves | 
- 46    37   10    0   11    2     1  The Barge Graves | 
- 47    10   13   35    0    1     0  The Barge Graves, The Sheepwalks | person Enoch Trow; done Lamps on the Wrong Bank; gear Oxhide Hood of the Kiln (uncommon head 11); gear Oxhide Hood of the Kiln (
- 48    38   19    0    0    3    14  The Barge Graves | foe Tethera
- 49    10   36    0   11    2     0  The Barge Graves | 
- 50    27   26    2    0    1     0  The Barge Graves | gear Copper Lodestone of Hail (uncommon trinket 14)
- 51    46    0   12    0    0     0  The Barge Graves, The Sheepwalks, Wether Tor | level level 14; done Low Water; gear Coalwalker's Recurve (rare mainhand 13); gear Coalwalker's Recurve (rare mainha
- 52    26   33    0    0    1     0  Wether Tor | foe Grumbald
- 53    36   19    2    0    1     0  Wether Tor | gear Oxhide Grips of Hail (uncommon hands 14); event Whatever Comes Down
- 54    49    8    0    0    1     0  Wether Tor, Pennyfield | event Whatever Comes Down: He has gone back to look at the puddle. (good); foe Handprint Pike
- 55    38   17    2    0    4     0  Pennyfield | foe Fire-Pot Boy; foe Camp Sergeant; gear Charburner's Ring (rare finger 10); person Colm Quill; person Bertha Kettle; person Nele Pound
- 56    55    5    0    0    1    15  Pennyfield, The Osiers, Nether Staithe | 
- 57    14    0   41    0    0     0  Nether Staithe | done Forty Hundredweight; quest More Names; quest Still on His Round; quest Further Than the Ferry
- 58    52    3    0    0    4    24  Nether Staithe, The Millrace | event The Men
- 59    27    5    0    0    7     0  The Millrace | event The Men: The men have arrived, and would like to know where the men are to sleep. (good)
- 60    48    8    0    0    2     0  The Millrace | 
- 61    36   20    0    0    4     0  The Millrace, The Old Bed | 
- 62    33   13    0    9    3     0  The Old Bed | 
- 63    60    0    0    0    0     4  The Old Bed, The Home Farms, Oxcombe | place Oxcombe
- 64    28    0   30    0    0     5  Oxcombe | person Jem Yarrow; person Hedley Coram; done Further Than the Ferry; quest Bread on the Step; quest Second Prize; person Harl Beckett
- 65    44    0   14    0    0     3  Oxcombe | quest Somebody at the Door; person Church Door; person Edie Beckett; event Somebody at the Door: Stay with Edie Beckett
- 66    52    8    0    0    0     0  Oxcombe, The Old Bed | event Somebody at the Door: They have found Edie Beckett
- 67    27   22    0   10    2     0  The Old Bed | 
- 68    30   17    0   10    1     0  The Old Bed | 
- 69    52    5    0    0    3     0  The Old Bed, The Home Farms | 
- 70    34   17    0    0    9     0  The Home Farms | 
- 71    21   22    0   11    3     0  The Home Farms | 
- 72    22   17    0   19    1     5  The Home Farms | 
- 73    57    2    0    0    1     7  The Home Farms, Oxcombe | 
- 74    28    0   27    0    0     5  Oxcombe | done Somebody at the Door; done Bread on the Step; quest Tomorrow's Bread
+  0    24   19    0    0   17     1  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
+  1    11    0   12    0   35     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12; done Nineteen Kitchens; gear Redhand
+  2    55    0    3    0    0     2  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen
+  3    60    0    0    0    0     0  The Long Hedges, Wethercross | person Perkin; event One Short; foe Ash Levy; foe Ash Hound; person Osric Penn; person Imogen Vetch; person Brandt Holloway; event O
+  4     8    0   48    0    0     0  Wethercross | done The Fourth One Was Stolen; quest Write Down What Floats; quest Up to High Fold; skill Split Plate 1; skill Shield Bash 3; quest Four Dozen Candl
+  5    37    0   20    0    0     0  Wethercross | quest Once a Month, on Foot; event At Large; person Abel Crouch; quest Digging the Wrong Way
+  6    60    0    0    0    0     0  Wethercross | 
+  7    58    0    0    0    0     9  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+  8    60    0    0    0    0    35  Wethercross | foe Down Wolf; foe Tor Ram; foe Downs Ghoul
+  9    27   20    0    0   11     1   | foe Osier Bogling
+ 10    46    0   10    0    0     0  Gallows Rise | place Gallows Rise; person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden
+ 11    19   12    2    0    1     0  Gallows Rise | gear Ringed Warbelt (common waist 12); event Twenty: By the books of the Host you have served for one day, with distinction. (good)
+ 12    21   13   22    0    2     0  Gallows Rise | done Digging the Wrong Way; gear Ringed Warbelt of the Whetstone (uncommon waist 11); gear Ringed Warbelt of the Whetstone (uncommon waist 11); ques
+ 13    22   17    0   15    4     0  Gallows Rise | 
+ 14    34    3   21    0    0     0  Gallows Rise | done The Same Salt; quest Who Wastes Nothing
+ 15    15   33    3    7    1     1  Gallows Rise | gear Copper Brazier Stone of Hail (uncommon trinket 14); gear Ringed Shoulderplates of the Cairn (uncommon shoulders 14)
+ 16    47    0   12    0    0     0  Gallows Rise | done Who Wastes Nothing; gear Duelist's Legguards (rare legs 13); gear Duelist's Legguards (rare legs 13)
+ 17    33   27    0    0    1     0  Gallows Rise | 
+ 18    45    9    0    0    1    11  The Home Farms | place The Home Farms; foe Unclaimed Dead; foe Bell Walker
+ 19    60    0    0    0    0     5  The Millrace | foe Osier Croaker; place The Millrace
+ 20    36   21    0    0    2     1  The Millrace | 
+ 21    43    0   17    0    0    17  The Millrace, Nether Staithe | place Nether Staithe; person Joan Keel; person Ferry Post; done Write Down What Floats
+ 22    11    0   44    0    0     0  Nether Staithe | quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl; person Goody Marsh; quest Dear Hester; person Sister Philippa; d
+ 23    29   13    8    0    3    13  Nether Staithe, The Osiers | quest Lamps on the Wrong Bank; place The Osiers; event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave
+ 24    27   23    0    0    2    10  The Osiers, Nether Staithe | event Rung Once for the Living: Wave 3 of 3
+ 25    35    0   21    0    0    15  Nether Staithe | level level 13; done Rung Once for the Living; gear Copper Ring of the Kiln (uncommon finger 11); gear Copper Ring of the Kiln (uncommon finger 11
+ 26    54    0    0    0    1     0   | 
+ 27    60    0    0    0    0    36  Nether Staithe, The Osiers | 
+ 28    32   25    0    0    3     0  The Osiers, Pennyfield | foe Penny Shade; place Pennyfield
+ 29    23   23    0   12    2     0  Pennyfield | 
+ 30    47   10    0    0    1    15  Pennyfield, Nether Staithe | event Move Along a Little
+ 31    39    0   20    0    0     6  Nether Staithe | done Paid in Full; quest Where the River Was; person Tibb Arkle
+ 32    51    8    0    0    1     0  The Old Bed | place The Old Bed
+ 33    40    6    0    0   12     0  The Old Bed | 
+ 34    27    7   21    0    3     0  The Old Bed | person Nan Withy; done Where the River Was; quest Read Them Their Names
+ 35    23   21   10    0    4     0  The Old Bed | quest If You Don't Mean It
+ 36    34   10    0   13    2     2  The Old Bed | 
+ 37    36    9   12    0    1     2  The Old Bed | done Read Them Their Names; gear Ringed Pauldrons of the Quarry (uncommon shoulders 13); gear Ringed Pauldrons of the Quarry (uncommon shoulders 13)
+ 38    55    0    2    0    0     4  Nether Staithe, Third Milestone | person Wat Sparrow
+ 39    47    0   13    0    0     2  High Fold | place High Fold; person Hob Marrable; person Gaffer Noakes; done Up to High Fold
+ 40    50    0    6    0    0    11  High Fold | quest Shepherd of the Tor
+ 41    39    0   19    0    0    23  High Fold | person Rosamund Noakes; quest The Man With the Tape; quest As If You Were Late; event Four Dogs Short
+ 42    60    0    0    0    0     7  High Fold, The Sheepwalks | place The Sheepwalks; event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turne
+ 43    34   20    0    0    6     0  The Sheepwalks, The Barge Graves | place The Barge Graves; foe Low Water Netter; foe Jess Low-Water
+ 44    25   20    0    0   10     0  The Barge Graves | event The Other End; event The Other End: He has taken it in the other hand. (good)
+ 45    27   13   18    0    1     0  The Barge Graves, The White Ewe | person Lucian Frye; done The Man With the Tape; quest The One Who Said Something; place The White Ewe
+ 46    55    2    0    0    0     0  The White Ewe, The Barge Graves | 
+ 47    31   26    0    0    2     0  The Barge Graves | 
+ 48    24    3   32    0    1     0  The Barge Graves, The Sheepwalks | person Enoch Trow; done Lamps on the Wrong Bank; quest Forty Hundredweight
+ 49    13   32    1   11    2     0  The Sheepwalks, The Barge Graves | quest Low Water
+ 50    27   30    0    0    2     0  The Barge Graves | foe Tethera
+ 51    23   23    0   12    2     0  The Barge Graves | 
+ 52    25   19    0   12    2     0  The Barge Graves | 
+ 53     9   38    2    9    1     0  The Barge Graves | gear Copper Ring of Hail (uncommon finger 14)
+ 54    32   12   12    0    1     0  The Barge Graves, The Sheepwalks | level level 14; done Low Water; gear Galerider Coif (rare head 13); gear Galerider Coif (rare head 13)
+ 55    44   16    0    0    1     0  The Sheepwalks, Wether Tor | place Wether Tor; foe Tor Ogre
+ 56    24   32    2    0    1     1  Wether Tor | foe Grumbald; gear Weathervane Claymore (rare twohand 14)
+ 57    32   28    0    0    1     0  Wether Tor | event Whatever Comes Down; event Whatever Comes Down: He has gone back to look at the puddle. (good); foe Handprint Pike; foe Host Crossbow
+ 58    47    8    2    0    1     0  Wether Tor, Pennyfield | gear Copper Signet of the West Wind (uncommon finger 13)
+ 59    53    7    0    0    1     0  Pennyfield | 
+ 60    43    0   16    0    0    16  Nether Staithe | done Forty Hundredweight; gear Ringed Vambraces of the Long Road (uncommon wrists 11)
+ 61    30    0   27    0    0    24  Nether Staithe | quest More Names; quest Still on His Round; quest Further Than the Ferry
+ 62    32    4    0    0    8     0  The Millrace | event The Men
+ 63    44    4    0    0    0     0  The Millrace | event The Men: The men have arrived, and would like to know where the men are to sleep. (good)
+ 64    46   12    0    0    2     0  The Millrace, The Old Bed | 
+ 65    22   20    0   13    5     0  The Old Bed | 
+ 66    45   13    0    0    1     4  The Old Bed | foe Wet Walter
+ 67    51    0    8    0    1     6  The Old Bed, The Home Farms, Oxcombe | place Oxcombe; person Jem Yarrow; person Hedley Coram
+ 68    22    0   34    0    0     3  Oxcombe | done Further Than the Ferry; quest Bread on the Step; quest Second Prize; person Harl Beckett; quest Somebody at the Door; person Church Door
+ 69    58    0    1    0    0     0  Oxcombe | person Edie Beckett; event Somebody at the Door: Stay with Edie Beckett
+ 70    37   12    0   10    1     0  The Old Bed | event Somebody at the Door: They have found Edie Beckett
+ 71    10   34    2   13    2     0  The Old Bed | gear Ringed Vambraces of the Anvil (uncommon wrists 14)
+ 72    49    9    0    0    1     0  The Old Bed, The Home Farms | 
+ 73    40   15    0    0    5     0  The Home Farms | 
+ 74    33   14    0    0   10     0  The Home Farms | 
