@@ -50,6 +50,10 @@ const table = <T extends { id: string }>(list: readonly T[]): Record<string, T> 
 
 const COINS: Readonly<Record<'none' | 'some' | 'more' | 'many', readonly [number, number]>> = { none: [0, 0], some: [2, 6], more: [3, 8], many: [60, 110] };
 
+const goesAfter = (g: { t: string; area?: string; enemies?: readonly string[]; from?: readonly string[] }, area: string, who: readonly string[]): boolean => g.area === area && (g.t === 'kill' || g.t === 'useOn' ? g.enemies! : g.t === 'collect' ? g.from! : []).some((e) => who.includes(e));
+/** Whether a quest sends somebody alone to this place after people of this kind. */
+export const sentAfter = (book: Pick<RegionContent, 'tales'>, area: string, who: readonly string[]): boolean => book.tales.some((t) => !t.hard && t.goals.some((g) => goesAfter(g, area, who)));
+
 /** Turns what an author wrote into what the game plays. */
 export function region(draft: RegionDraft): RegionContent {
   const { id } = draft;
@@ -60,13 +64,15 @@ export function region(draft: RegionDraft): RegionContent {
   const goods = (o: Readonly<Record<string, number>> | undefined) => o && Object.fromEntries(Object.entries(o).map(([g, n]) => [good(g), n]));
   const pack = (p: PackDraft): Pack => ({ ...p, who: p.who.map(foe), share: p.share ?? 1 });
 
-  // A camp of three and more is for two (archetypes.ts). Whoever is sent for something that lies only there, or for somebody who lives only there, is told so.
-  const crowd = (list: readonly string[] | undefined): boolean => fightsOf(list ?? [], (e) => draft.enemies[e]?.kind === 'swarm').length >= CROWD;
-  const camps = draft.camps ?? [], inCrowd = (g: GoalDraft): boolean => {
-    if (g.t === 'use' || g.t === 'defend') { const at = camps.filter((c) => c.things?.[g.thing]); return !draft.things[g.thing]?.n && at.length > 0 && at.every((c) => crowd(c.who)); }
-    if (g.t !== 'kill' && g.t !== 'collect' && g.t !== 'useOn') return false;
-    const wanted = g.t === 'collect' ? g.from : g.enemies, has = (list: readonly string[] | undefined): boolean => !!list?.some((e) => wanted.includes(e)), at = camps.filter((c) => c.area === g.area && has(c.who));
-    return at.length > 0 && at.every((c) => crowd(c.who)) && !draft.areas[g.area]?.packs?.some((p) => has(p.who)) && !(draft.named ?? []).some((n) => wanted.includes(n.enemy) || has(n.guards));
+  /**
+   * A camp of three and more is for two (archetypes.ts), and whoever is sent for something that lies only there is told so. If somebody is
+   * sent alone after the kind of people who live in it, it is no such camp: they stand one by one (`sentAfter`, alone.ts).
+   */
+  const small = (e: string): boolean => draft.enemies[e]?.kind === 'swarm', drafts = Object.values({ ...draft.tales, ...draft.tasks }), camps = draft.camps ?? [];
+  const inCrowd = (g: GoalDraft): boolean => {
+    if (g.t !== 'use' && g.t !== 'defend') return false;
+    const at = camps.filter((c) => c.things?.[g.thing]);
+    return !draft.things[g.thing]?.n && at.length > 0 && at.every((c) => fightsOf(c.who ?? [], small).length >= CROWD && !drafts.some((t) => !t.hard && t.goals.flat().some((o) => goesAfter(o, c.area, c.who!))));
   };
 
   const goal = (g: GoalDraft, stage: number): TaleGoal => {
