@@ -1,7 +1,13 @@
-to do 16
-ready 24492
-done 165287
-highmarchT     1.58 1.67 1.97 2.15 plants 337 OVER
-stormcrownT    2.06 1.99 2.15 2.55 plants 372 OVER
-gloamwood1     2.24 1.88 2.15 2.65 plants 373 OVER
-stormcrown1    1.58 1.70 2.18 1.79 plants 386 OVER
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4220ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 468ms
+     ✓ the first enemy forgives everything, an elite does not 1016ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  23:46:04
+   Duration  7.68s (tests 56%, transform 37%, import 8%)
+
