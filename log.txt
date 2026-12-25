@@ -1,90 +1,90 @@
-71:14  L14  foe     Lady Marigold
-71:15  L14  foe     Prize Sow
-71:51  L14          -> Second Prize: Prize animals seen to (0 m)
-72:17  something in the way at -1082.1, 1991.1 towards -1080.8, 1992.6
-72:46  L14          -> As If You Were Late: The den, looked into (227 m)
-73:44  L14          -> As If You Were Late: The wolf wires, past Oxcombe (167 m)
-74:11  L14          -> As If You Were Late: The wolf wires, past Oxcombe (120 m)
-74:20  L14          -> to Hedley Coram with Second Prize (535 m)
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3166,1441 -3162,1440 -3152,1440 -3161,1441 -3161,1441 -3168,1440 -3175,1440 -3182,1440 -3188,1441 -3195,1441 -3202,1441 -3208,1442 -3215,1
+69:05  something in the way at -2697.0, 4098.3 towards -2697.1, 4099.7
+69:07  something in the way at -2694.7, 4098.4 towards -2693.9, 4099.7
+69:49  L16          -> Go On, Laugh: Pieces of brass (8 m)
+71:07  L16          -> It Is Leaning Again: Standing water laid flat (126 m)
+71:40  L16  place   The Stopped Mouths
+72:15  L16  foe     Elder Hand
+72:59  L16  foe     The Nineteenth Hurdle
+73:43  L16  foe     Standing Water
+track -3248,1452 -3216,1449 -3183,1444 -3166,1440 -3162,1440 -3165,1440 -3140,1439 -3140,1439 -3152,1440 -3171,1440 -3178,1440 -3185,1440 -3192,1441 -3198,1441 -3205,1441 -3211,1442 -3218,1443 -3225,1
 
-ranger: level 14 after 75 min, 0 deaths, 127 kills, 19 quests, 26860 coins, 33 rides, off again for a fight 19 times; xp discovery 7545, kill 16497, objective 3450, quest 24055
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:44  13 at 22:49  14 at 49:24
-more than 3 min without news: 50:58-54:41 after Brandished Shoulders (rare shoulders 14); 56:43-60:58 after The Men: The men have arrived, and would like to know where the men are to sleep. (good); 63
-time: walk 59%, fight 18%, read 12%, rest 2%, work 4%, idle 4%, dead 0%; words 9% of it all, the rest of the reading is buttons and lessons (offers 5.4%, rewards 3.2%, buttons 2.3%, clothes 0.6%, less
+warrior: level 16 after 75 min, 3 deaths, 119 kills, 12 quests, 33917 coins; xp discovery 8775, kill 22949, objective 7591, quest 24190
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 26:49  16 at 46:50
+more than 3 min without news: 22:20-26:15 after Longreed; 39:18-42:24 after Weathervane Claymore (rare twohand 16); 58:17-63:23 after Dribble; 66:34-71:40 after The Millpool
+time: walk 55%, fight 24%, read 9%, rest 5%, work 4%, idle 3%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.0%, rewards 2.4%, buttons 1.9%, lessons 0.5%, cloth
 min  walk fight read rest work  alone  where | new
-  0    19   22    2    0   18     0  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    11    0   12    0   35     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12; done Nineteen Kitchens; gear Marksma
-  2    55    0    3    0    0     0  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen; person Perkin
-  3    33    0   27    0    0     0  The Long Hedges, Wethercross | person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; event At Large; person Tam Fletcher; person D
-  4    60    0    0    0    0     0  Wethercross | 
-  5    33    0   21    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); skill Mark the Prey 1; skill Poison Arrow 3; quest Four Dozen Candles
-  6    36    0   20    0    0    17  Wethercross | quest Once a Month, on Foot; person Abel Crouch; quest Digging the Wrong Way
-  7    50    5    0    0    3    13  Wethercross, Gallows Rise | foe Down Wolf; foe Tor Ram; foe Downs Ghoul; foe Osier Bogling; place Gallows Rise
-  8    33    5   10    0    1     0  Gallows Rise | person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden
-  9    19    0   22    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good); done Digging the Wrong Way; gear Oxhide Strap of the K
- 10    11   27    0   16    4     0  Gallows Rise | 
- 11    14    6   20   17    2     6  Gallows Rise | done The Same Salt; gear Oxhide Hood of Hail (uncommon head 11); gear Oxhide Hood of Hail (uncommon head 11)
- 12    25   30    3    0    0     0  Gallows Rise | quest Who Wastes Nothing
- 13    39    2   15    0    1     0  Gallows Rise | gear Copper Ember Core of the Whetstone (uncommon trinket 14); gear Stonebreaker's Spaulders (rare shoulders 14); done Who Wastes Nothing; gear Redh
- 14    34   24    0    0    2     3  Gallows Rise | 
- 15    47    6    0    0    1    16  The Home Farms | place The Home Farms; foe Unclaimed Dead; foe Bell Walker
- 16    55    5    0    0    1     0  The Millrace | foe Osier Croaker; place The Millrace
- 17    55    5    0    0    1     0  The Millrace | 
- 18    31    0   27    0    0    17  The Millrace, Nether Staithe | place Nether Staithe; person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The On
- 19    13    0   41    0    0     0  Nether Staithe | person Goody Marsh; quest Dear Hester; person Sister Philippa; done Four Dozen Candles; quest Paid in Full; person Piers Lannock; quest Lamps on t
- 20    24   27    0    0    4     9  Nether Staithe, The Osiers | place The Osiers; event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for th
- 21    35    8   12    0    2    16  The Osiers, Nether Staithe | gear Oxhide Gloves of the Quarry (uncommon hands 10); done Rung Once for the Living
- 22    38   20    0    0    2     9  Nether Staithe, Pennyfield | event Move Along a Little; foe Penny Shade; place Pennyfield; event Move Along a Little: It has moved up one, to make room for the nex
- 23    24   33    0    0    3     0  Pennyfield | 
- 24    38   20    0    0    2     5  Pennyfield | 
- 25    48   11    0    0    1     2  Pennyfield | foe Ash Hound; foe Ash Levy; foe Host Crossbow; foe The Almoner
- 26    42   15    0    0    1     1  Pennyfield | foe Tor Ogre
- 27    38   18    0    0    2     0  Pennyfield | foe Handprint Pike; foe Fire-Pot Boy; foe Camp Sergeant
- 28    50    9    0    0    1     0  Pennyfield, The Osiers | 
- 29    36    6   18    0    1    15  The Osiers, Nether Staithe | gear Oxhide Armguards of the Kiln (uncommon wrists 10); done Paid in Full; gear Oxhide Strap of the Quarry (uncommon waist 12); gear O
- 30    44    0   14    0    0     6  Nether Staithe | quest Where the River Was; quest Ask the Corn Lady
- 31    32   13    0    0    9     0  The Old Bed | place The Old Bed
- 32    31   15    0    0   12     0  The Old Bed | 
- 33    24   12   22    0    1     0  The Old Bed | person Nan Withy; done Where the River Was; quest Read Them Their Names
- 34    24   21   10    0    4     1  The Old Bed | quest If You Don't Mean It
- 35    29   15   10    0    3     8  The Old Bed | done Read Them Their Names
- 36    55    5    0    0    0     2  Nether Staithe | person Tibb Arkle
- 37    43    0   14    0    0     4  Nether Staithe, Third Milestone, High Fold | person Wat Sparrow; place High Fold; person Hob Marrable; person Gaffer Noakes; done Up to High Fold
- 38    48    0    7    0    0    17  High Fold | quest Shepherd of the Tor
- 39    39    0   19    0    0    11  High Fold, The Sheepwalks | person Rosamund Noakes; quest The Man With the Tape; quest As If You Were Late; event Four Dogs Short; place The Sheepwalks
- 40    37   17    0    0    6     0  The Sheepwalks, The Barge Graves | foe Low Water Netter; foe Low Water Man; place The Barge Graves; foe Jess Low-Water
- 41    29   17    0    0   10     0  The Barge Graves | event The Other End; event The Other End: He has taken it in the other hand. (good)
- 42    33    6   18    0    1     1  The Barge Graves, The White Ewe | person Lucian Frye; done The Man With the Tape; quest The One Who Said Something; place The White Ewe
- 43    41   12    0    0    2     0  The White Ewe, The Barge Graves | 
- 44    20   25    2   11    2     0  The Barge Graves | gear Copper Signet of the West Wind (uncommon finger 11)
- 45    28    0   32    0    0     0  The Barge Graves, The Sheepwalks | person Enoch Trow; done Lamps on the Wrong Bank; gear Oxhide Hood of the Kiln (uncommon head 11); gear Oxhide Hood of the Kiln (
- 46    14   27    2   11    2     1  The Sheepwalks, The Barge Graves | quest Low Water
- 47    28   29    0    0    3    14  The Barge Graves | 
- 48    23   29    3    0    1     4  The Barge Graves | gear Hornet-Sting Ring (rare finger 14); gear Copper Amulet of Hail (uncommon neck 14)
- 49    33    1   22    0    0     1  The Barge Graves, The Sheepwalks, Wether Tor | level level 14; done Low Water; gear Coalwalker's Recurve (rare mainhand 13); gear Coalwalker's Recurve (rare mainha
- 50    18   36    3    0    1     0  Wether Tor | gear Coldfingered Drape (rare back 12); foe Grumbald; gear Brandished Shoulders (rare shoulders 14)
- 51    32   26    0    0    1     2  Wether Tor, Pennyfield | 
- 52    44   15    0    0    2     0  Pennyfield | 
- 53    60    0    0    0    0    16  Pennyfield, Nether Staithe | 
- 54    35    0   21    0    0    21  Nether Staithe | done Forty Hundredweight; quest More Names
- 55    38    0   20    0    0    18  Nether Staithe, The Millrace | quest Still on His Round; quest Further Than the Ferry; event The Men
- 56    23    5    0    0    8     0  The Millrace | event The Men: The men have arrived, and would like to know where the men are to sleep. (good)
- 57    50    6    0    0    2     0  The Millrace | 
- 58    33   23    0    0    4     0  The Millrace, The Old Bed | 
- 59    26   20    0    9    3     0  The Old Bed | 
- 60    60    0    0    0    0     4  The Old Bed, The Home Farms, Oxcombe | place Oxcombe
- 61    28    0   30    0    0     5  Oxcombe | person Jem Yarrow; person Hedley Coram; done Further Than the Ferry; quest Bread on the Step; quest Second Prize; person Harl Beckett
- 62    44    0   13    0    0     2  Oxcombe | quest Somebody at the Door; person Church Door; person Edie Beckett; event Somebody at the Door: Stay with Edie Beckett
- 63    55    5    0    0    1     0  Oxcombe, The Old Bed | event Somebody at the Door: They have found Edie Beckett
- 64    21   30    0    8    1     0  The Old Bed | 
- 65    50    8    0    0    1     0  The Old Bed, The Home Farms | 
- 66    46    7    0    0    6     0  The Home Farms | 
- 67    34   16    0    0    8     0  The Home Farms | 
- 68    42   14    0    0    2     6  The Home Farms | 
- 69    49    0   10    0    0     8  The Home Farms, Oxcombe | done Somebody at the Door
- 70    39    0   17    0    0     7  Oxcombe, The Prize Field | done Bread on the Step; quest Tomorrow's Bread; foe Prize Cockerel; foe Prize Tup; place The Prize Field
- 71    30   14    0    0   13     0  The Prize Field | foe Lady Marigold; foe Prize Sow
- 72    21   24    0   12    1     0  The Prize Field | 
- 73    43   10    0    0    4     0  The Prize Field | 
- 74    44    8    0    0    2     1   | 
+  0    25   13    0    0   22     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; 
+  1    29    0    0    0   29     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
+  2    60    0    0    0    0    23  High Fold, The Sheepwalks | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd; place The Sheepwalks
+  3    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; foe Low Water Man
+  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Downs Ghoul; foe Unclaimed Dead; foe Tor Ogre; place Wether Tor; event Whatever Com
+  5    51    0    9    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern
+  6    16    0   39    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
+  7     7    0   46    0    0     0  Reedwick | person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door; quest Entered as Timber
+  8    21    0   35    0    0     6  Reedwick | quest The Wrong Window; person Jessamy Boot; person Hew Mast; quest An Agreement With the Mud; skill Shield Slam 3; skill Put Down 1; skill Headlong Rus
+  9    58    0    0    0    0    47  Reedwick | foe Driftjaw; event A Year and a Day; event A Year and a Day: He has picked it up again. It is nobody's chair, and he takes very good care of it. (good)
+ 10    58    0    0    0    0    58  Reedwick | 
+ 11    40   16    0    3    1    22  Reedwick, The Drift | foe Bull Bittern; place The Drift; foe Hurrier
+ 12    41   10    0    8    0     2  The Drift | foe Elver
+ 13    44   15    0    0    1     1  The Drift | 
+ 14    13   34    0   11    2     0  The Drift | event Never Stop
+ 15    51    4    0    0    1     0  The Drift, Hurry Bend | foe Handprint Pike; foe Ash Hound; event Never Stop: He is very pleased with you. (good); place Hurry Bend; foe Hurry Grappler
+ 16    38   16    0    0    6     0  Hurry Bend | 
+ 17    34   15    2    0    6     0  Hurry Bend | gear Ringed Vambraces (common wrists 14)
+ 18    30   16    0   11    1     0  Hurry Bend, Lantern Island | foe Bogling Deacon; foe Lantern Moth; place Lantern Island; foe Pew Bogling
+ 19    49    7    0    0    1     0  Lantern Island, The Reeve's Folly | foe Kettle Toad; foe Marsh Light; place The Reeve's Folly
+ 20    11   34    0   14    2     0  The Reeve's Folly | 
+ 21    35    7    0   17    1     0  The Reeve's Folly | event Not Yet Collected; event Not Yet Collected: She has left the line empty. (good)
+ 22    21   24    0   12    2     0  Longreed | place Longreed
+ 23    29   23    0    1    4     0  Longreed | 
+ 24    24    9    0   12   13     0  Longreed | 
+ 25    53    6    0    0    0     0  Longreed | 
+ 26    30    0   26    0    0    13  Reedwick | person Olwen Inkhorn; level level 15; done Helped to Rest
+ 27     9    0   44    0    0     0  Reedwick | quest It's Bound to Be Blackmail; done Entered as Timber; quest Item Forty; quest To Be Kept, in Case
+ 28    32    0   24    0    0     0  Reedwick | skill Savage Strike 4; quest One to Ten; quest One Out Since Thursday
+ 29    60    0    0    0    0    23  Reedwick, The Drift | 
+ 30    18   21    0   11    4     0  The Drift | event A Year and a Day: He is changing arms. (good); event An Agreement With the Mud: They are coming; event An Agreement With the Mud: Wave 1 of 3; ev
+ 31     7   45    0    0    1     0  The Drift | event An Agreement With the Mud: Wave 3 of 3; foe Item Forty
+ 32    54    2    2    0    1     8  The Drift, Reedwick | gear Riveted Helm of the Quarry (uncommon head 16); person Dob Saddle
+ 33    36    0   21    0    0     0  Reedwick | done An Agreement With the Mud; done Item Forty; gear Barrowman's Charm (rare trinket 15); gear Barrowman's Charm (rare trinket 15)
+ 34    60    0    0    0    0     8  Reedwick, The Drift, Hurry Bend | foe Host Crossbow; foe Toll Captain; foe Ash Levy; person Nele Pound; event Never Stop: He is very pleased with you. (good)
+ 35    33   17    2    0    7     0  Hurry Bend | gear Furnaceman's Amulet (rare neck 14)
+ 36    46   10    0    0    3     0  Hurry Bend | foe Peat Man
+ 37    35   16    2    0    2     0   | gear Duelist's Pauldrons (rare shoulders 14)
+ 38    43   16    0    0    1     3  The Posts | place The Posts; person Ansel Oar; foe Staked Man
+ 39    13   28    2   11    2     0  The Posts | gear Weathervane Claymore (rare twohand 16)
+ 40    54    6    0    0    1     4  The Drift | 
+ 41    53    6    0    0    1    15  The Drift, Reedwick | 
+ 42    28    0   28    0    0     0  Reedwick | done It's Bound to Be Blackmail; quest The Same Day; quest From Nobody in Particular
+ 43    60    0    0    0    0     8  Reedwick, Lantern Island | 
+ 44    33   27    0    0    0     0   | foe Fire-Pot Boy; foe Ganger; foe Stoker; event died
+ 45    37   16    0    0    0     0  Lantern Island | 
+ 46    16   14   16    0    0     0  Lantern Island, Reedwick | foe Sapper; foe Captain Tarn; event died; event fort_leech falls after 3:35; level level 16; done One to Ten; gear Stonebreaker's Hauber
+ 47    53    0    6    0    0     7  Reedwick, The Drift | skill Cleave 4
+ 48    60    0    0    0    0     0  The Drift, Hurry Bend | 
+ 49    30   28    0    0    1     1  Hurry Bend | foe Pike Hurry
+ 50    46    0   14    0    0     5  Hurry Bend, The Waiting | event He Says It to Cows; event He Says It to Cows: She has turned it over, with the face inwards. (good); place The Waiting; person The 
+ 51     7    0   46    0    0     0  The Waiting | quest Kept; quest Go On, Laugh; quest Looking, Per Head; quest Anybody Further On; quest It Is Leaning Again
+ 52    32   26    0    0    2     0  The Waiting, The Keeping | foe Settled Dead; place The Keeping; foe Fen Hag; foe Hurdle Man
+ 53    11   35    0   12    2     0  The Keeping | 
+ 54    39   10    7    0    1     0  The Keeping, The Waiting | 
+ 55    19    0   38    0    0     0  The Waiting | done Kept; quest A Bow With a Tuck; quest The Living Too; quest Fine as Flour; quest Matching Up
+ 56    40   19    0    0    1     0  The Keeping | person Prudence Halfdoor
+ 57    19   37    0    0    2     0  The Keeping | 
+ 58    34   17    0    0    0     0  The Keeping, The Reeve's Folly | event died; person Dribble
+ 59     5   39    0   14    2     0  The Keeping | 
+ 60    11   33    0   14    1     1  The Keeping | 
+ 61    29   22    0    0    6     0  The Keeping | 
+ 62    30   21    0    0    6     0  The Keeping | 
+ 63    15   44    0    0    1     0  The Keeping | foe Goody Lack
+ 64    28   18    0   12    1     0  The Keeping | 
+ 65    40    0   16    0    0     1  The Keeping, The Waiting | done The Living Too; gear Marksman's Pendant (rare neck 17); gear Marksman's Pendant (rare neck 17)
+ 66    39   19    0    0    2     0  The Millpool | foe Slub; foe Grist Man; place The Millpool
+ 67    24   26    0    0    9     0  The Millpool | 
+ 68    27   20    0    7    3     0  The Millpool | 
+ 69    23   27    0    3    4     0  The Millpool | 
+ 70    23   30    0    0    6     0  The Millpool | 
+ 71    34   21    0    0    3     0  The Millpool, The Stopped Mouths | place The Stopped Mouths
+ 72    12   33    0   14    1     0  The Stopped Mouths | foe Elder Hand; foe The Nineteenth Hurdle
+ 73     5   50    0    4    1     0  The Stopped Mouths | foe Standing Water
+ 74    10   36    0   12    2     0  The Stopped Mouths | 
