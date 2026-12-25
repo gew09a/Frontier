@@ -455,7 +455,7 @@ if ( uRained.x > 0.01 ) {
   vec3 overhead = hemisphereLights[ 0 ].skyColor * 0.30; overhead = mix( vec3( dot( overhead, vec3( 0.30, 0.56, 0.14 ) ) ), overhead, 0.42 );
   outgoingLight *= 1.0 - uRained.x * ( 0.08 + 0.15 * looksUp );
   outgoingLight += uRained.x * overhead * graze * ( 0.10 + 0.34 * looksUp ) * ( 0.35 + 0.65 * min( sGloss * 1.6, 1.0 ) );
-  outgoingLight = mix( outgoingLight * ( 1.0 - 0.52 * sPuddle ), overhead * vec3( 0.80, 0.84, 0.88 ), sPuddle * ( 0.05 + 0.74 * flat_ * flat_ * flat_ * flat_ ) );
+  outgoingLight = mix( outgoingLight * ( 1.0 - 0.40 * sPuddle ), overhead * vec3( 0.80, 0.84, 0.88 ), sPuddle * ( 0.17 + 0.64 * flat_ * flat_ * flat_ * flat_ ) );
   outgoingLight += overhead * sSplash * 0.42;
 }
 ` : ''}if ( sGloss * uWet > 0.01 ) {
