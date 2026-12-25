@@ -1,90 +1,57 @@
-74:15  L16  person  Edda Pound
-74:16  L16  foe     Drafted Ogre
-74:16  L16  person  Marten Yarrow
-74:31  L16  person  Dunstan Wainwright
-74:52  L16  gear    Worsted Sash of the Quarry (uncommon waist 16)
-74:54  L16  person  Bertha Tuck
-74:54  L16  person  Liss Mercer
-74:55  L16  person  Orrin Grist
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3161,1441 -3165,1440 -3151,1440 -3151,1440 -3168,1440 -3175,1440 -3182,1440 -3189,1441 -3195,1441 -3202,1441 -3209,1442 -3216,1443 -3222,1444 -3228,1
+  28.8 in
+  72.5 t undefined
+  80.6 stool1 [-3661.2,682.6]
+  97.0 picture stool1 -3661,26.1,683 people 0 foes 11
+ 119.6 picture stool2 -3661,26.1,683 people 0 foes 12
+ 132.1 picture stool3 -3661,26.1,683 people 0 foes 12
+ 153.8 picture stool4 -3661,26.1,683 people 0 foes 13
+ 159.3 spoon1 ["A Woman Who Wants Her Spoon",24]
+ 166.4 picture spoon1 -4064,33.4,-290 people 1 foes 9
+ 166.4 spoon2 ["A Woman Who Wants Her Spoon",2.4]
+ 178.5 picture spoon2 -4064,33.4,-290 people 1 foes 8
+ 178.5 spoon3 ["A Woman Who Wants Her Spoon",2.4]
+ 193.2 picture spoon3 -4064,33.4,-290 people 1 foes 8
+ 193.2 spoon4 ["A Woman Who Wants Her Spoon",2.4]
+ 208.1 picture spoon4 -4064,33.4,-290 people 0 foes 7
+ 208.1 spoon5 undefined
+ 223.2 picture spoon5 -4064,33.4,-290 people 0 foes 7
+ 236.1 hammer1 ["A Girl With a Hammer",2.4]
+ 245.6 picture hammer1 -4279,35.3,-107 people 1 foes 9
+ 245.6 hammer2 ["A Girl With a Hammer",2.4]
+ 254.6 picture hammer2 -4279,35.3,-107 people 1 foes 8
+ 254.6 hammer3 ["A Girl With a Hammer",2.4]
+ 263.8 picture hammer3 -4279,35.3,-107 people 0 foes 9
+ 263.8 hammer4 undefined
+ 273.3 picture hammer4 -4279,35.3,-107 people 0 foes 9
+ 273.3 hammer5 undefined
+ 282.6 picture hammer5 -4279,35.3,-107 people 0 foes 9
+ 291.6 | [server] Una left
 
-mage: level 16 after 75 min, 3 deaths, 119 kills, 14 quests, 29306 coins; xp discovery 7995, kill 20579, objective 8298, quest 27285
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 23:59  16 at 49:32
-more than 3 min without news: 11:03-15:52 after Kettle Toad; 18:20-22:41 after Hurrier; 46:04-49:32 after Walking Root; 53:47-59:10 after Bedside Gloves (rare hands 17)
-time: walk 59%, fight 21%, read 10%, rest 4%, work 3%, idle 3%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.0%, rewards 2.7%, buttons 2.0%, lessons 0.7%, clot
-min  walk fight read rest work  alone  where | new
-  0    23   12    0    0   26     2  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; 
-  1    31    0    0    0   27     1  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf; foe Tor Ram
-  2    60    0    0    0    0    23  High Fold, The Sheepwalks | place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd; place The Sheepwalks
-  3    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; foe Low Water Man
-  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Unclaimed Dead; foe Downs Ghoul; foe Tor Ogre; place Wether Tor; event Whatever Com
-  5    48    0   12    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern; done The Ones I Don't Catch
-  6    17    0   38    0    0     0  Reedwick | quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysbet Arkwright; person Marget C
-  7     9    0   44    0    0     0  Reedwick | person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door; quest Entered as Timber
-  8    29    0   29    0    0     0  Reedwick | quest The Wrong Window; person Olwen Inkhorn; quest A Little Lower; skill Hush 3; skill Ember Brand 2
-  9    41   11    6    0    0    32  Reedwick | skill Meteor 3; event It Has an Aspect; event It Has an Aspect: He has moved the wall. (good); foe Bull Bittern
- 10    26   28    2    0    4     6  Longreed | place Longreed; foe Elver; gear Fustian Mantle of the Whetstone (uncommon shoulders 13)
- 11    39   19    0    0    1     1  Longreed | foe Kettle Toad
- 12    37   17    0    0    3     1  Longreed | 
- 13    44    6    0    0    9     1  Longreed | 
- 14    44   11    0    0    3     4  Longreed | 
- 15    45    0   11    0    0    13  Longreed, Reedwick | person Jessamy Boot
- 16    55    5    0    0    0    50  Reedwick | event A Year and a Day; event A Year and a Day: He is changing arms. (good); foe Driftjaw
- 17    26   22    0   11    1     1  Reedwick, The Drift | place The Drift
- 18    17   19    0   23    1     0  The Drift | foe Hurrier
- 19    52    7    0    0    1     1  The Drift | 
- 20    29   19    0   12    1     2  The Drift | 
- 21    28   30    0    0    2     3  The Drift | 
- 22    51    7    0    0    1     2  The Drift, Hurry Bend | foe Marsh Light; place Hurry Bend; foe Hurry Grappler
- 23    45   10    0    0    4     0  Hurry Bend | level level 15
- 24    37   11    0    0    8     0  Hurry Bend | foe Bogling Deacon
- 25    42   16    0    0    2     0  Lantern Island | place Lantern Island; foe Lantern Moth; foe Pew Bogling
- 26    22   32    0    3    3     2  Lantern Island, The Reeve's Folly | place The Reeve's Folly
- 27    21   31    0    7    1     3  The Reeve's Folly | 
- 28    17   28    0   12    1     0  The Reeve's Folly | 
- 29    38    6    0    0   13     0  The Reeve's Folly, The Keeping | foe Hurdle Man; foe Settled Dead; place The Keeping; event Not Yet Collected
- 30    60    0    0    0    0     0  The Reeve's Folly, Lantern Island | foe Long Eel; foe Stoker; foe Handprint Pike; event Not Yet Collected: She has left the line empty. (good); foe Fire-Pot Boy
- 31    38    0   20    0    0    18  Lantern Island, Reedwick | done A Little Lower; skill Clear Mind 1; skill Firebolt 4
- 32    18    0   36    0    0     0  Reedwick | done Helped to Rest; quest It's Bound to Be Blackmail; done The Wrong Window
- 33    13    0   44    0    0     0  Reedwick | done Entered as Timber; quest Item Forty; quest To Be Kept, in Case; quest One to Ten; quest One Out Since Thursday
- 34    60    0    0    0    0    58  Reedwick | 
- 35    57    3    0    0    0    20  Reedwick, The Drift | event A Year and a Day: He is changing arms. (good)
- 36    20   37    0    0    1     0  The Drift | foe Item Forty
- 37    60    0    0    0    0    28  The Drift, Reedwick | person Dob Saddle
- 38    48    0   11    0    0     7  Reedwick | person Hew Mast; done Item Forty; gear Quickhand Ember Core (rare trinket 15); gear Quickhand Ember Core (rare trinket 15)
- 39    53    6    0    0    1     0  The Drift, Hurry Bend | foe Host Crossbow; foe Toll Captain; foe Ash Levy; event Never Stop; person Nele Pound; foe Ash Hound; event Never Stop: He is very pleased
- 40    37   13    0    0    9     0  Hurry Bend | 
- 41    42   14    0    0    3     0  Hurry Bend | foe Peat Man
- 42    48    6    0    0    1     0  The Posts | event A Tuesday One; event A Tuesday One: He is starting again, with the eyebrows. (good); place The Posts
- 43    40   20    0    0    0     0  The Posts | foe Staked Man; person Ansel Oar
- 44    21   22    0   12    2     0  The Posts | 
- 45    50    8    2    0    1     3  The Posts, The Drowned Oak | gear Bellringer's Signet (rare finger 14); place The Drowned Oak
- 46    31   15    0   11    1     0  The Drowned Oak | foe Walking Root
- 47    32   18    0    0    4     0  The Posts | 
- 48    38   18    0    0    2     0  The Posts | 
- 49     8   42    0    0    0     0  The Posts | level level 16; event died
- 50     4   19   30    0    0     0  The Posts | quest Three Cuts and a Turn; quest Eleven Posts; quest One Afternoon
- 51     7   26    2   25    1     0  The Posts | gear Quietvoiced Sash (rare waist 16)
- 52    18   26    0   15    1     2  The Posts | 
- 53    13   33    2   12    1     0  The Posts | foe The First Nay; gear Bedside Gloves (rare hands 17)
- 54    22   26    0   12    1     0  The Posts | 
- 55    50    9    0    0    1     5  The Posts | 
- 56    44   15    0    0    1     0  The Posts | 
- 57    10   32    0   17    1     0  The Posts | 
- 58    34   22    0    0    1     0  The Posts | 
- 59    22    5   31    0    1     0  The Posts | done Three Cuts and a Turn; quest Any Against; done Any Against; gear Cutpurse's Hood (rare head 16); gear Cutpurse's Hood (rare head 16)
- 60    49    7    0    0    1     1  The Posts, The Drowned Oak | 
- 61    60    0    0    0    0     0  The Drowned Oak, The Drift | 
- 62    60    0    0    0    0    22  The Drift, Reedwick | foe Auntie Under
- 63    58    0    0    0    0    45  Reedwick | event A Year and a Day: He is changing arms. (good)
- 64    32    0   26    0    0     9  Reedwick | done It's Bound to Be Blackmail; done To Be Kept, in Case; gear Fustian Wraps of Hail (uncommon wrists 14); gear Fustian Wraps of Hail (uncommon wrists 
- 65    27    0   27    0    0     1  Reedwick, Lantern Island | quest The Same Day; quest From Nobody in Particular; skill Glass Ward 2; skill Arcane Blast 4
- 66    33   18    0    7    2     0   | foe Ganger
- 67    23   30    0    0    0     3  The Reeve's Folly | foe Captain Tarn; event died; person Dribble
- 68    29   29    0    0    1     0  The Reeve's Folly | event Not Yet Collected: She has left the line empty. (good); event died
- 69    27    0   18    0    0     0  Lantern Island, Reedwick | event fort_leech falls after 3:28; done One to Ten; gear Furnaceman's Gown (rare chest 16); gear Furnaceman's Gown (rare chest 16)
- 70    38   19    0    0    2     0  Lantern Island | 
- 71    45   14    0    0    1     0  Lantern Island, The Reeve's Folly | 
- 72    30    0   27    0    1     2  Lantern Island, The Waiting | place The Waiting; person Josiah Pole; person Corporal Fenn; person Tilda Roan; person Ines Marchbanks; person The List; done From No
- 73    22    0   33    0    0     0  The Waiting | quest Go On, Laugh; quest Looking, Per Head; quest Anybody Further On; quest It Is Leaning Again
- 74    24   33    2    0    2     0   | foe Sapper; foe Overseer; person Colm Hedges; person Edda Pound; foe Drafted Ogre; person Marten Yarrow; person Dunstan Wainwright; gear Worsted Sash of the Qua
+hammer1.jpg
+hammer1.png
+hammer2.jpg
+hammer2.png
+hammer3.jpg
+hammer3.png
+hammer4.jpg
+hammer4.png
+hammer5.jpg
+hammer5.png
+spoon1.jpg
+spoon1.png
+spoon2.jpg
+spoon2.png
+spoon3.jpg
+spoon3.png
+spoon4.jpg
+spoon4.png
+spoon5.jpg
+spoon5.png
+stool1.jpg
+stool1.png
+stool2.jpg
+stool2.png
+stool3.jpg
+stool3.png
+stool4.jpg
+stool4.png
