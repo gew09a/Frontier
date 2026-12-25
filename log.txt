@@ -1,295 +1,222 @@
-   7 the server is up
-  29 in the world
-  50 # 001-00.00-level-7.jpg L7 100% at -172,16.9,60 candlepit near 8 | 
-  50      quests: Candles in the Dark See Foreman Dunn 5 m
-  50      prompt: F Talk to Foreman Dunn
-  50      news: Candlepit Quarry Discovered. +128 experience
-  56 # 002-00.00-area-candlepit.jpg L7 100% at -172,16.9,60 candlepit near 7 | 
-  56      quests: Candles in the Dark See Foreman Dunn 5 m
-  56      prompt: F Talk to Foreman Dunn
-  56      news: Candlepit Quarry Levels 6 to 7
-  62 # 003-00.00-new-work.jpg L7 100% at -172,16.9,60 candlepit near 7 | to Foreman Dunn
-  62      quests: Candles in the Dark See Foreman Dunn 5 m
-  62      prompt: F Talk to Foreman Dunn
-  62      news: Candlepit Quarry Levels 6 to 7
-  70 # 004-00.01-talk.jpg L7 100% at -174,16.9,58 candlepit near 7 | to Foreman Dunn
-  70      quests: Candles in the Dark See Foreman Dunn You are here
-  70      news: Candlepit Quarry Levels 6 to 7
-  70      window: Foreman Dunn Candlepit Quarry Good stone down there. Good men in it. 1 Candles in the Dark 2 A Short Fuse
-  76 # 005-00.01-talk.jpg L7 100% at -174,16.9,58 candlepit near 7 | to Foreman Dunn
-  76      quests: Candles in the Dark See Foreman Dunn You are here
-  76      news: Candlepit Quarry Levels 6 to 7
-  76      window: Foreman Dunn Candlepit Quarry Candles in the Dark Burrowkin. Up to your knee, and always one more than you counted. Their candles are tallow. I didn't ask what kind. Burrowkin slain Candlepit Quarry, levels 6 to 7 8 Reward +640 experience 1 64 One of these, when it is done AcceptEnter BackEsc
-  82 # 006-00.01-talk.jpg L7 100% at -174,16.9,58 candlepit near 7 | to Foreman Dunn
-  82      quests: Candles in the Dark See Foreman Dunn You are here
-  82      news: Candlepit Quarry Levels 6 to 7
-  82      window: Foreman Dunn Candlepit Quarry A Short Fuse They've got our powder. Six kegs, and a hundred candles burning round them. Take my flask and soak the lot. Kegs soaked Candlepit Quarry, levels 6 to 7 6 Reward +640 experience 1 64 One of these, when it is done 3 AcceptEnter BackEsc
-  89 # 007-00.01-new-work.jpg L7 100% at -174,16.9,58 candlepit near 7 | at work on Powder Keg
-  89      quests: Candles in the Dark 0/8 40 m || A Short Fuse Kegs soaked 0/6 35 m
-  89      prompt: F Talk to Foreman Dunn
-  89      news: Candlepit Quarry Levels 6 to 7
- 105 # 008-00.10-fight-burrowkin.jpg L7 84% at -213,7.5,42 candlepit near 15 | fighting Burrowkin Digger 228/391, my life 84%
- 105      quests: Candles in the Dark 0/8 Right here || A Short Fuse Kegs soaked 0/6 14 m
- 105      prompt: F Soak the powder
- 105      news: Candlepit Quarry Levels 6 to 7
- 144 # 009-00.40-on-the-way.jpg L7 100% at -210,7.0,31 candlepit near 10 | at work on Powder Keg
- 144      quests: Candles in the Dark 2/8 30 m || A Short Fuse Kegs soaked 1/6 9 m
- 144      news: Candlepit Quarry Levels 6 to 7 || A Short Fuse Kegs soaked 1/6
- 178 # 010-01.04-fight-fusetosser.jpg L7 63% at -217,8.7,79 candlepit near 14 | fighting Burrowkin Fusetosser 226/384, my life 63%
- 178      quests: Candles in the Dark 3/8 Right here || A Short Fuse Kegs soaked 3/6 20 m
- 178      news: Candlepit Quarry Levels 6 to 7 || Candles in the Dark Burrowkin slain 3/8
- 218 # 011-01.34-talk.jpg L7 100% at -178,16.7,57 candlepit near 7 | to Foreman Dunn
- 218      quests: Candles in the Dark 4/8 45 m || A Short Fuse Return to Foreman Dunn You are here
- 218      news: Candlepit Quarry Levels 6 to 7
- 218      window: Foreman Dunn Candlepit Quarry A Short Fuse And you're still the right number of pieces. Reward +640 experience 1 64 Choose one 1 2 3 3 On you Scrap Vambraces of the Anvil +1 Armor, −1 Haste, +1 Guard Hand it inEnter BackEsc
- 224 # 012-01.35-loot.jpg L7 100% at -178,16.7,57 candlepit near 7 | to Foreman Dunn
- 224      quests: Candles in the Dark 4/8 45 m || A Short Fuse Return to Foreman Dunn You are here
- 224      news: Candlepit Quarry Levels 6 to 7
- 224      window: Reward Scrap Vambraces of the Anvil +1 Armor, −1 Haste, +1 Guard Wear
- 231 # 013-01.35-on-the-way.jpg L7 100% at -178,16.7,57 candlepit near 7 | to Foreman Dunn
- 231      quests: Candles in the Dark Burrowkin slain 4/8 45 m
- 231      prompt: F Talk to Foreman Dunn
- 231      news: Candlepit Quarry Levels 6 to 7 || A Short Fuse Complete. +640 experience, 1s 64c, 3 × Healing Draught
- 237 # 014-01.35-new-work.jpg L7 100% at -178,16.7,57 candlepit near 8 | to Candles in the Dark
- 237      quests: Candles in the Dark Burrowkin slain 4/8 45 m
- 237      prompt: F Talk to Foreman Dunn
- 237      news: Candlepit Quarry Levels 6 to 7
- 275 # 015-02.04-fight-second_shift.jpg L7 38% at -135,19.4,5  near 13 | fighting Second Shift 830/1410, my life 38%
- 275      quests: Candles in the Dark Burrowkin slain 6/8 Right here
- 275      prompt: F Loot Burrowkin Digger
- 275      news: Not enough Rage
- 275      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "Not enough Rage"
- 275      CUT OFF: uf__title: Nobody Told Him to Stop
- 279      HELPED: nearly dead, healed: Burrowkin Digger 6, Second Shift 8
- 313 # 016-02.34-on-the-way.jpg L7 45% at -169,21.8,-10  near 9 | fighting Burrowkin Fusetosser 82/384, my life 45%
- 313      quests: Candles in the Dark Burrowkin slain 7/8 Right here
- 313      news: Not enough Rage
- 313      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "Not enough Rage"
- 334 # 017-02.46-talk.jpg L7 97% at -176,16.6,56 candlepit near 8 | to Foreman Dunn
- 334      quests: Candles in the Dark Return to Foreman Dunn You are here
- 334      news: Candlepit Quarry Levels 6 to 7
- 334      window: Foreman Dunn Candlepit Quarry Candles in the Dark Ten fewer lights. I count them every night, one for each of mine. Reward +640 experience 1 64 Choose one 1 2 3 On you Scrap Warboots of the Quarry +1 Armor, +3 Health, −1 Haste Hand it inEnter
- 340 # 018-02.47-talk.jpg L7 100% at -176,16.6,56 candlepit near 8 | to Foreman Dunn
- 340      quests: Candles in the Dark Return to Foreman Dunn You are here
- 340      news: Candlepit Quarry Levels 6 to 7
- 340      window: Foreman Dunn Candlepit Quarry Good stone down there. Good men in it. 1 What They Burn 2 Lord of Candles 3 Once Round: The Webwood
- 347 # 019-02.47-talk.jpg L7 100% at -176,16.6,56 candlepit near 8 | to Foreman Dunn
- 347      quests: Once Round: The Webwood See Foreman Dunn You are here
- 347      news: Candlepit Quarry Levels 6 to 7
- 347      window: Foreman Dunn Candlepit Quarry What They Burn The wicks are spider silk, and the Webwood's a long way on short legs. Ask Elsbeth. Has it been cut, or given? Hanks of silk The Webwood, levels 7 to 8 5 Reward +640 experience 1 64 One of these, when it is done AcceptEnter BackEsc
- 353 # 020-02.47-talk.jpg L7 100% at -176,16.6,56 candlepit near 7 | to Foreman Dunn
- 353      quests: Once Round: The Webwood See Foreman Dunn You are here
- 353      news: Candlepit Quarry Levels 6 to 7
- 353      window: Foreman Dunn Candlepit Quarry Good stone down there. Good men in it. 1 Lord of Candles 2 Once Round: The Webwood 3 What They Burn 0/5
- 359 # 021-02.47-talk.jpg L7 100% at -176,16.6,56 candlepit near 7 | to Foreman Dunn
- 359      quests: What They Burn Hanks of silk 0/5 180 m || The Webwood You are here
- 359      news: Candlepit Quarry Levels 6 to 7
- 359      window: Foreman Dunn Candlepit Quarry Lord of Candles They've crowned one. Tallowick. Candles on his head, lit, and the wax down over his eyes. He's stopped needing them. Tallowick slain Candlepit Quarry, levels 6 to 7 Better with a friend Reward +1025 experience 2 63 One of these, when it is done AcceptEnter BackEsc
- 365 # 022-02.47-talk.jpg L7 100% at -176,16.6,56 candlepit near 8 | to Foreman Dunn
- 365      quests: What They Burn Hanks of silk 0/5 180 m || The Webwood You are here
- 365      news: Candlepit Quarry Levels 6 to 7
- 365      window: Foreman Dunn Candlepit Quarry The book of the bounds, page 7 of 11 Once Round: The Webwood Elsbeth's next, up at the wood. Her last bird had a thread round its foot. I broke my pliers on it. Find Warden Elsbeth at the Webwood The Webwood, levels 7 to 8 Reward +510 experience 1 32 AcceptEnter BackEsc
- 371 # 023-02.47-new-work.jpg L7 100% at -176,16.6,56 candlepit near 7 | to Lord of Candles
- 371      quests: What They Burn 0/5 180 m || Lord of Candles Tallowick slain 75 m || The Webwood 110 m
- 371      prompt: F Talk to Foreman Dunn
- 371      news: Candlepit Quarry Levels 6 to 7
- 387 # 024-02.55-fight-burrowkin.jpg L7 84% at -211,7.8,41 candlepit near 14 | fighting Burrowkin Digger 234/391, my life 84%
- 387      quests: What They Burn 0/5 160 m || Lord of Candles Tallowick slain 35 m || The Webwood 100 m
- 387      news: Candlepit Quarry Levels 6 to 7
- 412      HELPED: nearly dead, healed: Tallowick 7
- 423 # 025-03.25-on-the-way.jpg L7 63% at -238,7.0,22 candlepit near 12 | fighting Tallowick 233/1724, my life 63%
- 423      quests: What They Burn 0/5 150 m || Lord of Candles Tallowick slain Right here || The Webwood 95 m
- 423      news: Candlepit Quarry Levels 6 to 7
- 458 # 026-03.51-talk.jpg L7 100% at -178,16.7,57 candlepit near 7 | to Foreman Dunn
- 458      quests: What They Burn 0/5 180 m || Lord of Candles Return to Foreman Dunn You are here || The Webwood 110 m
- 458      news: Candlepit Quarry Levels 6 to 7
- 458      window: Foreman Dunn Candlepit Quarry Lord of Candles I saw the light go out. That's eleven names for Borin. Reward +1025 experience 2 63 Choose one 1 2 3 On you Oxblood Claymore −1 Power, +10 Health Hand it inEnter BackEsc
- 464 # 027-03.52-loot.jpg L7 100% at -178,16.7,57 candlepit near 8 | to Foreman Dunn
- 464      quests: What They Burn 0/5 180 m || Lord of Candles Return to Foreman Dunn You are here || The Webwood 110 m
- 464      news: Candlepit Quarry Levels 6 to 7
- 464      window: Reward Oxblood Claymore −1 Power, +10 Health Wear
- 470 # 028-03.52-new-work.jpg L7 100% at -178,16.7,57 candlepit near 9 | to Warden Elsbeth
- 470      quests: What They Burn 0/5 180 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood 110 m
- 470      prompt: F Talk to Foreman Dunn
- 470      news: Candlepit Quarry Levels 6 to 7
- 482 # 029-03.55-on-the-way.jpg L7 100% at -181,17.6,37 candlepit near 8 | to Warden Elsbeth
- 482      quests: What They Burn 0/5 160 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood 90 m
- 482      news: Candlepit Quarry Levels 6 to 7
- 501 # 030-04.06-area-webwood.jpg L7 100% at -188,20.0,-37 webwood near 5 | to Warden Elsbeth
- 501      quests: What They Burn 0/5 45 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood 20 m
- 510 # 031-04.09-talk.jpg L7 100% at -179,17.8,-53 webwood near 7 | to Warden Elsbeth
- 510      quests: What They Burn 0/5 45 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood You are here
- 510      news: The Webwood Levels 7 to 8 Dark pines strung with silk, things hanging in it, and four houses that nobody lives in any more.
- 510      window: Warden Elsbeth Keeper of the Wood The book of the bounds, page 7 of 11 Once Round: The Webwood There, signed. I wrote six times. That's how many birds I had. Reward +510 experience 1 32 I came as askedEnter BackEsc
- 515 # 032-04.10-talk.jpg L7 100% at -179,17.8,-53 webwood near 7 | to Warden Elsbeth
- 515      quests: What They Burn 0/5 45 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood You are here
- 515      news: The Webwood Levels 7 to 8
- 515      window: Warden Elsbeth Keeper of the Wood I knew every tree in there. Something's hung things on them. 1 Moonpetal 2 Eight Legs Too Many 3 What They Burn 0/5
- 521 # 033-04.10-talk.jpg L7 100% at -179,17.8,-53 webwood near 7 | to Warden Elsbeth
- 521      quests: What They Burn Hanks of silk 0/5 45 m
- 521      news: The Webwood Levels 7 to 8 || Once Round: The Webwood Complete. +510 experience, 1s 32c
- 521      window: Warden Elsbeth Keeper of the Wood Moonpetal Sister Wren's got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight. Moonpetals gathered The Webwood, levels 7 to 8 8 Reward +825 experience 1 99 4 AcceptEnter BackEsc
- 526 # 034-04.10-talk.jpg L7 100% at -179,17.8,-53 webwood near 7 | to Warden Elsbeth
- 526      quests: What They Burn Hanks of silk 0/5 45 m
- 526      news: The Webwood Levels 7 to 8
- 526      window: Warden Elsbeth Keeper of the Wood Eight Legs Too Many I know every spider in this wood. I don't know these. They hung my forester up alive. Webwood Spinners slain The Webwood, levels 7 to 8 10 Reward +825 experience 1 99 One of these, when it is done AcceptEnter BackEsc
- 531 # 035-04.10-new-work.jpg L7 100% at -180,17.8,-54 webwood near 7 | to Eight Legs Too Many
- 531      quests: What They Burn 0/5 40 m || Moonpetal 0/8 40 m || Eight Legs Too Many Webwood Spinners slain 0/10 40 m
- 531      prompt: F Talk to Warden Elsbeth
- 531      news: The Webwood Levels 7 to 8
- 556 # 036-04.27-fight-spinner.jpg L7 56% at -231,16.1,-82 webwood near 12 | fighting Webwood Spinner 248/428, my life 56%
- 556      quests: What They Burn 0/5 Right here || Moonpetal 0/8 9 m || Eight Legs Too Many Webwood Spinners slain 1/10 Right here
- 556      news: The Webwood Levels 7 to 8 || Eight Legs Too Many Webwood Spinners slain 1/10
- 577      HELPED: nearly dead, healed: Webwood Spinner 7
- 592 # 037-04.56-fight-spinner.jpg L7 78% at -252,22.6,-144 webwood near 10 | fighting Webwood Spinner 215/428, my life 78%
- 592      quests: What They Burn 2/5 Right here || Moonpetal 0/8 30 m || Eight Legs Too Many Webwood Spinners slain 4/10 Right here
- 592      news: The Webwood Levels 7 to 8 || What They Burn Hanks of silk 2/5 || Eight Legs Too Many Webwood Spinners slain 4/10
- 627 # 038-05.26-on-the-way.jpg L7 38% at -282,24.5,-123 webwood near 4 | resting
- 627      quests: What They Burn 4/5 45 m || Moonpetal 0/8 35 m || Eight Legs Too Many Webwood Spinners slain 7/10 45 m
- 627      news: The Webwood Levels 7 to 8
- 650 # 039-05.41-fight-spinner.jpg L7 100% at -256,15.2,-80 webwood near 9 | fighting Webwood Spinner 223/428, my life 100%
- 650      quests: What They Burn 4/5 Right here || Moonpetal 0/8 5 m || Eight Legs Too Many Webwood Spinners slain 7/10 Right here
- 650      news: The Webwood Levels 7 to 8
- 688 # 040-06.11-on-the-way.jpg L7 72% at -195,12.1,-148 webwood near 14 | fighting Webwood Spinner 213/428, my life 72%
- 688      quests: What They Burn Done 95 m || Moonpetal 0/8 7 m || Eight Legs Too Many Webwood Spinners slain 9/10 Right here
- 688      news: A Long Night Somebody in a Web wants a word
- 694      HELPED: nearly dead, healed: Webwood Spinner 7
- 720 # 041-06.34-talk.jpg L7 100% at -180,17.7,-56 webwood near 9 | to Warden Elsbeth
- 720      quests: What They Burn Done You are here || Moonpetal 0/8 35 m || Eight Legs Too Many Return to Warden Elsbeth You are here
- 720      news: A Long Night He follows your steps. Elsbeth could cut him out
- 720      window: Warden Elsbeth Keeper of the Wood I knew every tree in there. Something's hung things on them. 1 What They Burn Done 2 Eight Legs Too Many Done 3 Moonpetal 0/8
- 731 # 042-06.34-talk.jpg L8 93% at -180,17.7,-56 webwood near 8 | to Warden Elsbeth
- 731      quests: What They Burn Done You are here || Moonpetal 0/8 35 m || Eight Legs Too Many Return to Warden Elsbeth You are here
- 731      news: A Long Night Elsbeth has a knife for that
- 731      window: Warden Elsbeth Keeper of the Wood What They Burn That's not been cut. So they know each other, his lot and mine. Reward +640 experience 1 64 Choose one 1 2 3 On you Copper Choker of the West Wind −1 Power, +7 Health Hand it inEnter BackEsc
- 738 # 043-06.35-talk.jpg L8 100% at -180,17.7,-56 webwood near 8 | to Warden Elsbeth
- 738      quests: What They Burn Done You are here || Moonpetal 0/8 35 m || Eight Legs Too Many Return to Warden Elsbeth You are here
- 738      window: Warden Elsbeth Keeper of the Wood Eight Legs Too Many I've cut the others down. This was on a peg in his hut. Reward +825 experience 1 99 Choose one 1 2 3 On you Ringed Gauntlets of the Quarry +2 Armor, +3 Health Hand it in and put it onEnter Hand it in BackEsc
- 744 # 044-06.35-talk.jpg L8 99% at -180,17.7,-56 webwood near 8 | to Warden Elsbeth
- 744      quests: Moonpetal 0/8 35 m || Eight Legs Too Many Return to Warden Elsbeth You are here
- 744      news: The Webwood Levels 7 to 8 || A Long Night She has cut him out. He would like to know who has been holding his hand.
- 744      window: Warden Elsbeth Keeper of the Wood I knew every tree in there. Something's hung things on them. 1 Once Round: Six Letters 2 Heart of the Webwood 3 Moonpetal 0/8
- 744      ON TOP OF EACH OTHER: quest.is-followed "Eight Legs Too Many Return" x moment.is-good "A Long Night She has cut h"
- 750 # 045-06.35-talk.jpg L8 100% at -180,17.7,-56 webwood near 7 | to Warden Elsbeth
- 750      quests: Moonpetal 0/8 35 m || Once Round: Six Letters See Warden Elsbeth You are here
- 750      news: The Webwood Levels 7 to 8 || What They Burn Complete. +640 experience, 1s 64c
- 750      window: Warden Elsbeth Keeper of the Wood The book of the bounds, page 8 of 11 Once Round: Six Letters Six letters I sent to Alda, and the thread brought down every one. She'll want her post. Letters found on the way to Larkwell The Old North Road, level 6 6 Reward +835 experience 2 14 One of these, when it is done AcceptEnter BackEsc
- 757 # 046-06.35-talk.jpg L8 100% at -180,17.7,-56 webwood near 9 | to Warden Elsbeth
- 757      quests: Moonpetal 0/8 35 m || Once Round: Six Letters See Warden Elsbeth You are here
- 757      news: The Webwood Levels 7 to 8
- 757      window: Warden Elsbeth Keeper of the Wood Heart of the Webwood So many of them need a mother. I've heard her. She hums. It's a tune my forester used to hum. The Silkmother slain The Webwood, levels 7 to 8 Better with a friend Reward +1400 experience 3 39 One of these, when it is done AcceptEnter BackEsc
- 764 # 047-06.35-level-8.jpg L8 100% at -180,17.7,-56 webwood near 9 | to Warden Elsbeth
- 764      quests: Moonpetal 0/8 35 m || Once Round: Six Letters Letters found on the way to Larkwell 0/6 30 m
- 764      news: The Webwood Levels 7 to 8
- 770 # 048-06.35-new-work.jpg L8 100% at -180,17.7,-56 webwood near 8 | to Heart of the Webwood
- 770      quests: Moonpetal 0/8 35 m || Six Letters 0/6 30 m || Heart of the Webwood The Silkmother slain 120 m
- 770      prompt: F Talk to Warden Elsbeth
- 770      news: The Webwood Levels 7 to 8
- 807 # 049-07.05-on-the-way.jpg L8 63% at -226,10.0,-174 webwood near 7 | fighting The Silkmother 1068/1922, my life 63%
- 807      quests: Moonpetal 0/8 20 m || Six Letters 0/6 160 m || Heart of the Webwood The Silkmother slain Right here
- 807      news: The Webwood Levels 7 to 8 || Not enough Rage
- 807      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "Not enough Rage"
- 807      CUT OFF: uf__title: Heart of the Webwood
- 818      HELPED: nearly dead, healed: Spiderling 6, Spiderling 6, Spiderling 6, The Silkmother 8
- 827 # 050-07.17-fight-spiderling.jpg L8 85% at -229,10.0,-182 webwood near 10 | fighting Spiderling 39/92, my life 85%
- 827      quests: Moonpetal 0/8 25 m || Six Letters 0/6 160 m || Heart of the Webwood Return to Warden Elsbeth 140 m
- 827      prompt: F Loot The Silkmother
- 827      news: The Webwood Levels 7 to 8 || Heart of the Webwood Done. Return to Warden Elsbeth
- 833 # 051-07.17-loot.jpg L8 94% at -229,10.0,-182 webwood near 9 | looting
- 833      quests: Moonpetal 0/8 25 m || Six Letters 0/6 160 m || Heart of the Webwood Return to Warden Elsbeth 140 m
- 833      prompt: F Loot The Silkmother
- 833      news: The Webwood Levels 7 to 8
- 833      window: Loot The Eighth Eye +1 Power, −3 Health, +1 Critical Wear Copper Band of the West Wind +4 Health, −1 Critical Wear
- 864 # 052-07.39-talk.jpg L8 100% at -180,17.7,-56 webwood near 8 | to Warden Elsbeth
- 864      quests: Moonpetal 0/8 35 m || Six Letters 0/6 30 m || Heart of the Webwood Return to Warden Elsbeth You are here
- 864      news: The Webwood Levels 7 to 8
- 864      window: Warden Elsbeth Keeper of the Wood Heart of the Webwood It's stopped. I only noticed the humming when it stopped. This was my mother's. Reward +1400 experience 3 39 Choose one 1 2 3 On you Redhanded Lodestone +4 Health, +1 Critical Hand it in and put it onEnter Hand it in BackEsc
- 870 # 053-07.39-loot.jpg L8 99% at -180,17.7,-56 webwood near 8 | to Warden Elsbeth
- 870      quests: Moonpetal 0/8 35 m || Six Letters 0/6 30 m || Heart of the Webwood Return to Warden Elsbeth You are here
- 870      news: The Webwood Levels 7 to 8
- 870      window: Reward Redhanded Lodestone You are wearing this Worn
- 875 # 054-07.40-settings.jpg L8 100% at -180,17.7,-56 webwood near 8 | at work on Small White Bundle
- 875      quests: Moonpetal 0/8 35 m || Once Round: Six Letters Letters found on the way to Larkwell 0/6 30 m
- 875      prompt: F Talk to Warden Elsbeth
- 875      news: The Webwood Levels 7 to 8 || Heart of the Webwood Complete. +1400 experience, 3s 39c
- 875      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
- 875      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "The Webwood Levels 7 to 8" x win.win--settings "Settings Sound Volume 80% "; moment.is-quest "Heart of the Webwood Compl" x win.win--settings "Settings Sound Volume 80% "; chat "God mode off. God mode on." x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Osric 381 381 0 Rage 8" x win.win--settings "Settings Sound Volume 80% "; hb "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9" x win.win--settings "Settings Sound Volume 80% "; xp "+1,400 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Warden Elsbeth" x win.win--settings "Settings Sound Volume 80% "
- 881 # 055-07.40-new-work.jpg L8 100% at -180,17.7,-56 webwood near 8 | at work on Small White Bundle
- 881      quests: Moonpetal 0/8 35 m || Once Round: Six Letters Letters found on the way to Larkwell 0/6 30 m
- 881      prompt: F Talk to Warden Elsbeth
- 881      news: The Webwood Levels 7 to 8
- 897 # 056-07.47-on-the-way.jpg L8 89% at -163,20.2,-34 webwood near 12 | fighting Burrowkin Digger 105/344, my life 89%
- 897      quests: Moonpetal 0/8 65 m || Once Round: Six Letters Letters found on the way to Larkwell 0/6 5 m
- 897      prompt: F Cut the thread
- 897      news: The Webwood Levels 7 to 8
- 919 # 057-08.00-area-tithepost.jpg L8 86% at -148,21.5,-28 tithepost near 10 | at work on Small White Bundle
- 919      quests: Moonpetal 0/8 75 m || Once Round: Six Letters Letters found on the way to Larkwell 1/6 25 m
- 919      news: Scrap Girdle −1 Armor, +1 Health, −1 Critical || 14
- 941 # 058-08.13-fight-levyman.jpg L8 89% at -134,21.6,-19 tithepost near 12 | fighting Host Levyman 178/374, my life 89%
- 941      quests: Moonpetal 0/8 85 m || Once Round: Six Letters Letters found on the way to Larkwell 2/6 7 m
- 941      news: The Tithe Post Levels 6 to 7
- 981 # 059-08.43-on-the-way.jpg L8 52% at -88,16.4,64  near 11 | at work on Small White Bundle
- 981      quests: Moonpetal 0/8 160 m || Once Round: Six Letters Letters found on the way to Larkwell 4/6 30 m
- 981      news: Once Round: Six Letters Letters found on the way to Larkwell 4/6
-1009 # 060-09.01-area-larkwell.jpg L8 100% at -59,9.9,83 larkwell near 10 | to Reeve Alda Marrin
-1009      quests: Moonpetal 0/8 190 m || Once Round: Six Letters Go and see Reeve Alda Marrin 75 m
-1009      news: Toll He has let you through. Out of sheer surprise he has paid you. || Once Round: Six Letters Done. Go and see Reeve Alda Marrin
-1033 # 061-09.15-talk.jpg L8 100% at 1,8.1,125 larkwell near 57 | to Reeve Alda Marrin
-1033      quests: Moonpetal 0/8 250 m || Once Round: Six Letters Go and see Reeve Alda Marrin You are here
-1033      news: Larkwell Safe ground
-1033      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 8 of 11 Once Round: Six Letters "Alda, something's hung a deer up." "Don't send anybody who's afraid of heights." Reward +835 experience 2 14 Choose one 1 2 3 On you Copper Signet of Hail −1 Power, +3 Health, +1 Critical Hand it inEnter BackEsc
-1040 # 062-09.15-loot.jpg L8 100% at 1,8.1,125 larkwell near 56 | to Reeve Alda Marrin
-1040      quests: Moonpetal 0/8 250 m || Once Round: Six Letters Go and see Reeve Alda Marrin You are here
-1040      news: Larkwell Safe ground
-1040      window: Reward Copper Signet of Hail −1 Power, +3 Health, +1 Critical Wear
-1046 # 063-09.15-new-work.jpg L8 100% at 1,8.1,125 larkwell near 56 | to Sergeant Hobb
-1046      quests: Moonpetal 0/8 250 m || Once Round: Northwatch See Sergeant Hobb 16 m
-1046      prompt: F Talk to Reeve Alda Marrin
-1046      news: Larkwell Safe ground
-1058 # 064-09.18-talk.jpg L8 100% at 3,8.1,111 larkwell near 56 | to Sergeant Hobb
-1058      quests: Moonpetal 0/8 240 m || Once Round: Northwatch See Sergeant Hobb You are here
-1058      news: Larkwell Safe ground
-1058      window: Sergeant Hobb Town Watch The book of the bounds, page 9 of 11 Once Round: Northwatch My corporal had three dozen men in autumn. It's two dozen now. I'm sending him the best I have, which is a letter and you. Report to Corporal Vane at Northwatch Northwatch Camp, safe ground Reward +825 experience 1 99 3 AcceptEnter
-1074 # 065-09.25-area-crossways.jpg L8 100% at -2,7.6,67 crossways near 12 | to Corporal Vane
-1074      quests: Moonpetal 0/8 200 m || Once Round: Northwatch Report to Corporal Vane at Northwatch 170 m
-1103 # 066-09.46-area-northwatch.jpg L8 100% at 12,19.8,-72 northwatch near 13 | to Corporal Vane
-1103      quests: Moonpetal 0/8 120 m || Once Round: Northwatch Report to Corporal Vane at Northwatch 30 m
-1113 # 067-09.50-talk.jpg L8 100% at 17,24.0,-98 northwatch near 13 | to Corporal Vane
-1113      quests: Moonpetal 0/8 120 m || Once Round: Northwatch Report to Corporal Vane at Northwatch You are here
-1113      news: Northwatch Camp Safe ground
-1113      window: Corporal Vane Northwatch The book of the bounds, page 9 of 11 Once Round: Northwatch Reinforcements! With a letter saying there are no reinforcements. Reward +825 experience 1 99 3 I came as askedEnter
-1119 # 068-09.51-talk.jpg L8 100% at 17,24.0,-98 northwatch near 13 | to Corporal Vane
-1119      quests: Moonpetal 0/8 120 m || Once Round: Northwatch Report to Corporal Vane at Northwatch You are here
-1119      news: Northwatch Camp Safe ground
-1119      window: Corporal Vane Northwatch Red Sashes They were ours once. They buried me, and one of them kept my shirt. Thin them out. Don't put a hole in the shirt. Redsash bandits slain Redsash Hold, levels 8 to 9 4 What comes after that, one will see then. Reward +825 experience 1 99 One of these, when it is done AcceptEnter
-1124 # 069-09.51-new-work.jpg L8 100% at 17,24.0,-98 northwatch near 13 | to Red Sashes
-1124      quests: Moonpetal 0/8 120 m || Red Sashes Redsash bandits slain 0/4 60 m
-1124      prompt: F Talk to Corporal Vane
-1124      news: Northwatch Camp Safe ground
-1137 # 070-09.57-area-redsash.jpg L8 100% at 40,26.6,-126 redsash near 10 | to Red Sashes
-1137      quests: Moonpetal 0/8 150 m || Red Sashes Redsash bandits slain 0/4 40 m
-1137      news: Corporal Vane When an archer draws a line on the ground, step off the line!
-1153 # 071-10.05-fight-cutthroat.jpg L8 81% at 20,30.9,-153 redsash near 2 | fighting Redsash Cutthroat 241/486, my life 81%
-1153      quests: Moonpetal 0/8 130 m || Red Sashes Redsash bandits slain 0/4 Right here
-1153      news: Redsash Hold Levels 8 to 9
-1176      HELPED: nearly dead, healed: Redsash Cutthroat 8
-1186 # 072-10.29-fight-cutthroat.jpg L8 81% at 43,32.0,-210 redsash near 12 | fighting Redsash Cutthroat 286/486, my life 81%
-1186      quests: Moonpetal 0/8 170 m || Red Sashes Redsash bandits slain 3/4 Right here
-1186      news: Redsash Hold Levels 8 to 9 || Red Sashes Redsash bandits slain 3/4
-1225 # 073-10.59-on-the-way.jpg L8 88% at 47,32.0,-189 redsash near 6 | to A Man in a Good Shirt
-1225      quests: Moonpetal 0/8 160 m || Red Sashes Find the man in the shirt 65 m
-1225      news: Redsash Hold Levels 8 to 9
-1244 # 074-11.09-talk.jpg L8 100% at 49,26.8,-126 redsash near 10 | to A Man in a Good Shirt
-1244      quests: Moonpetal 0/8 160 m || Red Sashes Send them home, or send him home, and finish it Right here
-1244      news: The Relief A man of the Host is running towards you, waving
-1244      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
-1251 # 075-11.10-talk.jpg L8 100% at 49,26.8,-126 redsash near 9 | to A Man in a Good Shirt
-1251      quests: Moonpetal 0/8 160 m || Red Sashes Send them home, or send him home, and finish it Right here
-1251      news: The Relief Host Sentry wants a word || Red Sashes Find the man in the shirt
-1251      window: A Man in a Good Shirt Not Fighting They won't listen until they're on their knees. Then hold it up. And say there's stew. Is there stew?
-1276 # 076-11.26-fight-cutthroat.jpg L8 64% at 95,22.9,-99 redsash near 11 | fighting Redsash Cutthroat 264/486, my life 64%
-1276      quests: Moonpetal 0/8 200 m || Red Sashes Shown the shirt 0/4 Right here
-1276      prompt: F Loot Redsash Cutthroat
-1276      news: The Relief You have the watch || Not enough Rage
-1276      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Not enough Rage"
-1290 the end {"played":698733.3333333231,"deaths":0,"level":8,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:short","tale:crossed_out","tale:roll","tale:code","tale:well","tale:mudwallow","tale:boglings","tale:powder","tale:burrowkin","tale:tallowick","tale:warden","tale:wicks","tale:spinners","tale:silkmother","tale:birds","tale:north"],"log":["tale:moonpetal active 0","tale:sashes active 4,1,1,0,0,0"]}
+  10 the server is up
+  39 in the world
+  60 # 001-00.00-level-8.jpg L8 100% at -176,17.6,-52 webwood near 7 | 
+  60      quests: Moonpetal See Warden Elsbeth You are here
+  60      prompt: F Talk to Warden Elsbeth
+  60      news: The Webwood Discovered. +146 experience
+  67 # 002-00.00-area-webwood.jpg L8 100% at -176,17.6,-52 webwood near 7 | 
+  67      quests: Moonpetal See Warden Elsbeth You are here
+  67      prompt: F Talk to Warden Elsbeth
+  67      news: The Webwood Levels 7 to 8
+  73 # 003-00.00-new-work.jpg L8 100% at -176,17.6,-52 webwood near 7 | to Warden Elsbeth
+  73      quests: Moonpetal See Warden Elsbeth You are here
+  73      prompt: F Talk to Warden Elsbeth
+  73      news: The Webwood Levels 7 to 8
+  82 # 004-00.00-talk.jpg L8 100% at -177,17.6,-53 webwood near 8 | to Warden Elsbeth
+  82      quests: Moonpetal See Warden Elsbeth You are here
+  82      news: The Webwood Levels 7 to 8
+  82      window: Warden Elsbeth Keeper of the Wood I knew every tree in there. Something's hung things on them. 1 Moonpetal 2 Eight Legs Too Many
+  89 # 005-00.01-talk.jpg L8 100% at -177,17.6,-53 webwood near 7 | to Warden Elsbeth
+  89      quests: Moonpetal See Warden Elsbeth You are here
+  89      news: The Webwood Levels 7 to 8
+  89      window: Warden Elsbeth Keeper of the Wood Moonpetal Sister Wren's got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight. Moonpetals gathered The Webwood, levels 7 to 8 8 Reward +825 experience 1 99 4 AcceptEnter BackEsc
+  95 # 006-00.01-talk.jpg L8 100% at -177,17.6,-53 webwood near 8 | to Warden Elsbeth
+  95      quests: Moonpetal See Warden Elsbeth You are here
+  95      news: The Webwood Levels 7 to 8
+  95      window: Warden Elsbeth Keeper of the Wood Eight Legs Too Many I know every spider in this wood. I don't know these. They hung my forester up alive. Webwood Spinners slain The Webwood, levels 7 to 8 10 Reward +825 experience 1 99 One of these, when it is done AcceptEnter BackEsc
+ 102 # 007-00.01-new-work.jpg L8 100% at -177,17.6,-53 webwood near 8 | to Eight Legs Too Many
+ 102      quests: Moonpetal 0/8 40 m || Eight Legs Too Many Webwood Spinners slain 0/10 45 m
+ 102      prompt: F Talk to Warden Elsbeth
+ 102      news: The Webwood Levels 7 to 8
+ 120 # 008-00.09-fight-spinner.jpg L8 100% at -217,16.7,-66 webwood near 10 | fighting Webwood Spinner 190/428, my life 100%
+ 120      quests: Moonpetal 0/8 20 m || Eight Legs Too Many Webwood Spinners slain 0/10 Right here
+ 120      news: The Webwood Levels 7 to 8
+ 156 # 009-00.36-fight-spinner.jpg L8 42% at -245,22.6,-127 webwood near 7 | fighting Webwood Spinner 249/428, my life 42%
+ 156      quests: Moonpetal 0/8 14 m || Eight Legs Too Many Webwood Spinners slain 3/10 Right here
+ 156      news: The Webwood Levels 7 to 8
+ 165      HELPED: nearly dead, healed: Webwood Spinner 7
+ 192 # 010-01.04-fight-spinner.jpg L8 41% at -259,22.9,-144 webwood near 7 | fighting Webwood Spinner 231/428, my life 41%
+ 192      quests: Moonpetal 0/8 35 m || Eight Legs Too Many Webwood Spinners slain 6/10 Right here
+ 192      news: The Webwood Levels 7 to 8
+ 213      HELPED: nearly dead, healed: Webwood Spinner 7
+ 229 # 011-01.31-fight-spinner.jpg L8 77% at -262,15.2,-186 webwood near 4 | fighting Webwood Spinner 252/428, my life 77%
+ 229      quests: Moonpetal 0/8 60 m || Eight Legs Too Many Webwood Spinners slain 9/10 Right here
+ 229      news: The Webwood Levels 7 to 8
+ 241 # 012-01.33-new-work.jpg L8 55% at -261,15.0,-187 webwood near 3 | at work on Moonpetal
+ 241      quests: Moonpetal Moonpetals gathered 0/8 60 m || Eight Legs Too Many Done 160 m
+ 241      news: The Webwood Levels 7 to 8 || Eight Legs Too Many Done. Return to Warden Elsbeth || Spider Silk
+ 278 # 013-02.01-on-the-way.jpg L8 66% at -174,24.3,-175 webwood near 15 | at work on Moonpetal
+ 278      quests: Moonpetal Moonpetals gathered 0/8 Right here || Eight Legs Too Many Done 120 m
+ 278      news: The Webwood Levels 7 to 8 || Venom Sac
+ 304 # 014-02.18-fight-spinner.jpg L8 87% at -197,11.3,-154 webwood near 10 | fighting Webwood Spinner 234/428, my life 87%
+ 304      quests: Moonpetal Moonpetals gathered 2/8 Right here || Eight Legs Too Many Done 100 m
+ 304      prompt: F Gather the moonpetal
+ 304      news: The Webwood Levels 7 to 8
+ 342 # 015-02.48-on-the-way.jpg L8 100% at -201,10.0,-162 webwood near 7 | at work on Moonpetal
+ 342      quests: Moonpetal Moonpetals gathered 3/8 9 m || Eight Legs Too Many Done 110 m
+ 342      news: The Webwood Levels 7 to 8 || Moonpetal Moonpetals gathered 3/8
+ 383 # 016-03.20-on-the-way.jpg L8 100% at -199,10.4,-154 webwood near 9 | at work on Moonpetal
+ 383      quests: Moonpetal Moonpetals gathered 7/8 16 m || Eight Legs Too Many Done 100 m
+ 383      news: The Webwood Levels 7 to 8 || Moonpetal Moonpetals gathered 7/8
+ 400 # 017-03.26-new-work.jpg L8 100% at -207,10.0,-167 webwood near 7 | to Warden Elsbeth
+ 400      quests: Moonpetal Done 380 m || Eight Legs Too Many Return to Warden Elsbeth 120 m
+ 400      news: The Webwood Levels 7 to 8 || Moonpetal Done. Go and see Sister Wren
+ 429 # 018-03.45-talk.jpg L8 100% at -180,17.7,-55 webwood near 9 | to Warden Elsbeth
+ 429      quests: Moonpetal Done 270 m || Eight Legs Too Many Return to Warden Elsbeth You are here
+ 429      news: A Long Night Elsbeth has a knife for that
+ 429      window: Warden Elsbeth Keeper of the Wood Eight Legs Too Many I've cut the others down. This was on a peg in his hut. Reward +825 experience 1 99 Choose one 1 2 3 On you Ringed Gauntlets of the Quarry +1 Armor, +2 Health Hand it in and put it onEnter Hand it in BackEsc
+ 436 # 019-03.45-talk.jpg L8 100% at -180,17.7,-55 webwood near 8 | to Warden Elsbeth
+ 436      quests: Moonpetal Done 270 m || Eight Legs Too Many Return to Warden Elsbeth You are here
+ 436      window: Warden Elsbeth Keeper of the Wood I knew every tree in there. Something's hung things on them. 1 Once Round: Six Letters 2 Heart of the Webwood 3 Moonpetal 8/8
+ 443 # 020-03.46-talk.jpg L8 100% at -180,17.7,-55 webwood near 8 | to Warden Elsbeth
+ 443      quests: Moonpetal Done 270 m || Once Round: Six Letters See Warden Elsbeth You are here
+ 443      news: The Webwood Levels 7 to 8
+ 443      window: Warden Elsbeth Keeper of the Wood The book of the bounds, page 8 of 11 Once Round: Six Letters Six letters I sent to Alda, and the thread brought down every one. She'll want her post. Letters found on the way to Larkwell The Old North Road, level 6 6 Reward +835 experience 2 14 One of these, when it is done AcceptEnter BackEsc
+ 450 # 021-03.46-talk.jpg L8 100% at -180,17.7,-55 webwood near 8 | to Warden Elsbeth
+ 450      quests: Moonpetal Done 270 m || Once Round: Six Letters See Warden Elsbeth You are here
+ 450      news: The Webwood Levels 7 to 8
+ 450      window: Warden Elsbeth Keeper of the Wood Heart of the Webwood So many of them need a mother. I've heard her. She hums. It's a tune my forester used to hum. The Silkmother slain The Webwood, levels 7 to 8 Better with a friend Reward +1400 experience 3 39 One of these, when it is done AcceptEnter BackEsc
+ 456 # 022-03.46-new-work.jpg L8 100% at -180,17.7,-55 webwood near 8 | at work on Small White Bundle
+ 456      quests: Moonpetal Done 270 m || Six Letters 0/6 30 m || Heart of the Webwood The Silkmother slain 120 m
+ 456      prompt: F Talk to Warden Elsbeth
+ 456      news: The Webwood Levels 7 to 8
+ 463 # 023-03.46-new-work.jpg L8 100% at -180,17.7,-55 webwood near 8 | to Heart of the Webwood
+ 463      quests: Moonpetal Done 270 m || Six Letters 0/6 30 m || Heart of the Webwood The Silkmother slain 120 m
+ 463      prompt: F Talk to Warden Elsbeth
+ 463      news: The Webwood Levels 7 to 8
+ 475 # 024-03.50-on-the-way.jpg L8 100% at -187,12.5,-81 webwood near 6 | to Heart of the Webwood
+ 475      quests: Moonpetal Done 300 m || Six Letters 0/6 55 m || Heart of the Webwood The Silkmother slain 95 m
+ 475      news: The Webwood Levels 7 to 8
+ 513 # 025-04.20-on-the-way.jpg L8 57% at -230,10.0,-174 webwood near 12 | fighting The Silkmother 968/1922, my life 57%
+ 513      quests: Moonpetal Done 400 m || Six Letters 0/6 160 m || Heart of the Webwood The Silkmother slain Right here
+ 513      news: The Webwood Levels 7 to 8
+ 513      CUT OFF: uf__title: Heart of the Webwood
+ 526      HELPED: nearly dead, healed: Spiderling 6, Spiderling 6, Spiderling 6, The Silkmother 8
+ 552 # 026-04.50-on-the-way.jpg L8 100% at -188,10.3,-98 webwood near 7 | to Warden Elsbeth
+ 552      quests: Moonpetal Done 310 m || Six Letters 0/6 70 m || Heart of the Webwood Return to Warden Elsbeth 45 m
+ 552      news: The Webwood Levels 7 to 8
+ 571 # 027-04.57-talk.jpg L8 100% at -180,17.7,-55 webwood near 8 | to Warden Elsbeth
+ 571      quests: Moonpetal Done 270 m || Six Letters 0/6 30 m || Heart of the Webwood Return to Warden Elsbeth You are here
+ 571      news: The Webwood Levels 7 to 8
+ 571      window: Warden Elsbeth Keeper of the Wood Heart of the Webwood It's stopped. I only noticed the humming when it stopped. This was my mother's. Reward +1400 experience 3 39 Choose one 1 2 3 On you Redhanded Lodestone +1 Health, +2 Critical Hand it in and put it onEnter Hand it in BackEsc
+ 579 # 028-04.58-loot.jpg L8 100% at -180,17.7,-55 webwood near 8 | to Warden Elsbeth
+ 579      quests: Moonpetal Done 270 m || Six Letters 0/6 30 m || Heart of the Webwood Return to Warden Elsbeth You are here
+ 579      news: The Webwood Levels 7 to 8
+ 579      window: Reward Redhanded Lodestone You are wearing this Worn
+ 587 # 029-04.58-settings.jpg L8 100% at -179,17.7,-55 webwood near 8 | at work on Small White Bundle
+ 587      quests: Moonpetal Done 270 m || Once Round: Six Letters Letters found on the way to Larkwell 0/6 30 m
+ 587      prompt: F Talk to Warden Elsbeth
+ 587      news: The Webwood Levels 7 to 8
+ 587      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
+ 587      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "The Webwood Levels 7 to 8" x win.win--settings "Settings Sound Volume 80% "; chat "God mode off. God mode on." x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Osric 435 435 0 Rage 8" x win.win--settings "Settings Sound Volume 80% "; hb "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9" x win.win--settings "Settings Sound Volume 80% "; xp "+1,400 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Warden Elsbeth" x win.win--settings "Settings Sound Volume 80% "
+ 595 # 030-04.58-new-work.jpg L8 100% at -179,17.7,-55 webwood near 8 | at work on Small White Bundle
+ 595      quests: Moonpetal Done 270 m || Once Round: Six Letters Letters found on the way to Larkwell 0/6 30 m
+ 595      prompt: F Talk to Warden Elsbeth
+ 595      news: The Webwood Levels 7 to 8
+ 624 # 031-05.15-fight-levyman.jpg L8 71% at -150,21.8,-26 webwood near 9 | fighting Host Levyman 180/374, my life 71%
+ 624      quests: Moonpetal Done 230 m || Once Round: Six Letters Letters found on the way to Larkwell 1/6 20 m
+ 624      news: The Webwood Levels 7 to 8 || Once Round: Six Letters Letters found on the way to Larkwell 1/6
+ 635 # 032-05.17-area-tithepost.jpg L8 65% at -143,21.8,-20 tithepost near 12 | at work on Small White Bundle
+ 635      quests: Moonpetal Done 220 m || Once Round: Six Letters Letters found on the way to Larkwell 1/6 14 m
+ 635      news: 14 Loaded Dice
+ 677 # 033-05.47-on-the-way.jpg L8 86% at -123,17.9,5 tithepost near 12 | fighting Webwood Spinner 251/428, my life 86%
+ 677      quests: Moonpetal Done 190 m || Once Round: Six Letters Letters found on the way to Larkwell 3/6 35 m
+ 677      news: The Tithe Post Levels 6 to 7
+ 708 # 034-06.07-fight-burrowkin.jpg L8 91% at -102,15.3,45  near 11 | fighting Burrowkin Digger 199/344, my life 91%
+ 708      quests: Moonpetal Done 150 m || Once Round: Six Letters Letters found on the way to Larkwell 4/6 20 m
+ 750 # 035-06.37-on-the-way.jpg L8 100% at -157,21.4,-34 webwood near 9 | at work on Small White Bundle
+ 750      quests: Moonpetal Done 240 m || Once Round: Six Letters Letters found on the way to Larkwell 5/6 Right here
+ 750      prompt: F Cut the thread
+ 750      news: The Webwood Levels 7 to 8 Dark pines strung with silk, things hanging in it, and four houses that nobody lives in any more.
+ 773 # 036-06.50-area-candlepit.jpg L8 98% at -164,17.6,1 candlepit near 7 | fighting Burrowkin Fusetosser 96/384, my life 98%
+ 773      quests: Moonpetal Done 230 m || Once Round: Six Letters Go and see Reeve Alda Marrin 210 m
+ 773      news: Not enough Rage
+ 773      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Not enough Rage"
+ 813 # 037-07.20-on-the-way.jpg L8 100% at -70,7.1,117  near 12 | to Reeve Alda Marrin
+ 813      quests: Moonpetal Done 90 m || Once Round: Six Letters Go and see Reeve Alda Marrin 75 m
+ 813      news: Toll Somebody Small wants a word
+ 825 # 038-07.22-area-larkwell.jpg L8 100% at -58,7.6,120 larkwell near 14 | to Reeve Alda Marrin
+ 825      quests: Moonpetal Done 75 m || Once Round: Six Letters Go and see Reeve Alda Marrin 60 m
+ 825      news: Toll You have stopped
+ 846 # 039-07.31-talk.jpg L8 100% at 1,8.1,124 larkwell near 57 | to Reeve Alda Marrin
+ 846      quests: Moonpetal Done 19 m || Once Round: Six Letters Go and see Reeve Alda Marrin You are here
+ 846      news: Larkwell Safe ground
+ 846      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 8 of 11 Once Round: Six Letters "Alda, something's hung a deer up." "Don't send anybody who's afraid of heights." Reward +835 experience 2 14 Choose one 1 2 3 On you Copper Signet of Hail Same as what you wear Hand it inEnter BackEsc
+ 853 # 040-07.32-loot.jpg L8 100% at 1,8.1,124 larkwell near 56 | to Reeve Alda Marrin
+ 853      quests: Moonpetal Done 19 m || Once Round: Six Letters Go and see Reeve Alda Marrin You are here
+ 853      news: Larkwell Safe ground
+ 853      window: Reward Copper Signet of Hail Same as what you wear Wear
+ 862 # 041-07.32-new-work.jpg L8 100% at 1,8.1,124 larkwell near 56 | to Sergeant Hobb
+ 862      quests: Moonpetal Done 19 m || Once Round: Northwatch See Sergeant Hobb 16 m
+ 862      prompt: F Talk to Reeve Alda Marrin
+ 862      news: Larkwell Safe ground
+ 875 # 042-07.34-talk.jpg L8 100% at 3,8.1,110 larkwell near 56 | to Sergeant Hobb
+ 875      quests: Moonpetal Done 30 m || Once Round: Northwatch See Sergeant Hobb You are here
+ 875      news: Larkwell Safe ground
+ 875      window: Sergeant Hobb Town Watch The book of the bounds, page 9 of 11 Once Round: Northwatch My corporal had three dozen men in autumn. It's two dozen now. I'm sending him the best I have, which is a letter and you. Report to Corporal Vane at Northwatch Northwatch Camp, safe ground Reward +825 experience 1 99 3 AcceptEnter
+ 882 # 043-07.35-new-work.jpg L8 100% at 3,8.1,110 larkwell near 56 | to Sister Wren
+ 882      quests: Moonpetal Go and see Sister Wren 30 m || Northwatch 210 m
+ 882      prompt: F Talk to Sergeant Hobb
+ 882      news: Larkwell Safe ground
+ 896 # 044-07.39-talk.jpg L8 100% at 18,8.0,133 larkwell near 47 | to Sister Wren
+ 896      quests: Moonpetal Go and see Sister Wren You are here || Northwatch 230 m
+ 896      prompt: F Talk to Sister Wren
+ 896      news: Larkwell Safe ground
+ 896      window: Sister Wren Herbalist Moonpetal Eight. That's two arms, a leg, and a boy who might see spring. Reward +825 experience 1 99 4 Hand it inEnter BackEsc
+ 904 # 045-07.39-new-work.jpg L8 100% at 18,8.0,133 larkwell near 47 | to Corporal Vane
+ 904      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch 230 m
+ 904      prompt: F Talk to Sister Wren
+ 904      news: Larkwell Safe ground
+ 927 # 046-07.50-area-crossways.jpg L8 100% at -2,7.6,68 crossways near 13 | to Corporal Vane
+ 927      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch 170 m
+ 957 # 047-08.12-area-northwatch.jpg L8 100% at 12,19.8,-72 northwatch near 13 | to Corporal Vane
+ 957      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch 30 m
+ 970 # 048-08.16-talk.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+ 970      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch You are here
+ 970      news: Northwatch Camp Safe ground
+ 970      window: Corporal Vane Northwatch The book of the bounds, page 9 of 11 Once Round: Northwatch Reinforcements! With a letter saying there are no reinforcements. Reward +825 experience 1 99 3 I came as askedEnter
+ 977 # 049-08.17-talk.jpg L9 94% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+ 977      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch You are here
+ 977      news: Northwatch Camp Safe ground
+ 977      window: Corporal Vane Northwatch Red Sashes They were ours once. They buried me, and one of them kept my shirt. Thin them out. Don't put a hole in the shirt. Redsash bandits slain Redsash Hold, levels 8 to 9 4 What comes after that, one will see then. Reward +825 experience 1 99 One of these, when it is done AcceptEnter
+ 983 # 050-08.17-level-9.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+ 983      quests: Red Sashes See Corporal Vane You are here
+ 989 # 051-08.17-new-work.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Red Sashes
+ 989      quests: Red Sashes Redsash bandits slain 0/4 60 m
+ 989      prompt: F Talk to Corporal Vane
+ 989      news: Northwatch Camp Safe ground
+1004 # 052-08.23-area-redsash.jpg L9 100% at 42,26.4,-125 redsash near 10 | to Red Sashes
+1004      quests: Red Sashes Redsash bandits slain 0/4 40 m
+1021 # 053-08.31-fight-cutthroat.jpg L9 85% at 21,30.8,-153 redsash near 5 | fighting Redsash Cutthroat 261/486, my life 88%
+1021      quests: Red Sashes Redsash bandits slain 0/4 Right here
+1021      news: Redsash Hold Levels 8 to 9
+1061 # 054-09.01-on-the-way.jpg L9 25% at 44,31.8,-209 redsash near 12 | fighting Redsash Cutthroat 313/486, my life 25%
+1061      quests: Red Sashes Redsash bandits slain 3/4 Right here
+1061      news: Redsash Hold Levels 8 to 9 || Red Sashes Redsash bandits slain 3/4
+1064      HELPED: nearly dead, healed: Redsash Cutthroat 8
+1097 # 055-09.29-talk.jpg L9 100% at 49,26.8,-126 redsash near 10 | to A Man in a Good Shirt
+1097      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1097      news: The Relief A man of the Host is running towards you, waving || Red Sashes Find the man in the shirt
+1097      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1105 # 056-09.29-talk.jpg L9 100% at 49,26.8,-126 redsash near 10 | to A Man in a Good Shirt
+1105      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1105      news: The Relief Host Sentry wants a word || Red Sashes Find the man in the shirt
+1105      window: A Man in a Good Shirt Not Fighting They won't listen until they're on their knees. Then hold it up. And say there's stew. Is there stew?
+1118 # 057-09.31-on-the-way.jpg L9 100% at 59,27.7,-124 redsash near 7 | fighting Redsash Cutthroat 486/486, my life 100%
+1118      quests: Red Sashes Shown the shirt 0/4 30 m
+1118      news: The Relief You have the watch
+1143 # 058-09.46-fight-cutthroat.jpg L9 74% at 95,22.8,-101 redsash near 9 | fighting Redsash Cutthroat 289/486, my life 74%
+1143      quests: Red Sashes Shown the shirt 0/4 Right here
+1143      news: Redsash Hold Levels 8 to 9
+1154      in the way: 98.2,-86.5 towards 93,-83
+1185 # 059-10.16-on-the-way.jpg L9 66% at 82,23.2,-60  near 8 | resting
+1185      quests: Red Sashes Shown the shirt 0/4 50 m
+1208 # 060-10.29-fight-cutthroat.jpg L9 86% at 113,23.2,-98  near 5 | fighting Redsash Cutthroat 243/486, my life 86%
+1208      quests: Red Sashes Shown the shirt 0/4 Right here
+1247 # 061-10.59-on-the-way.jpg L9 100% at 99,29.3,-133 redsash near 1 | to Red Sashes
+1247      quests: Red Sashes Shown the shirt 0/4 45 m
+1247      news: Redsash Hold Levels 8 to 9 Deserters in an old border fort, wearing what they took from the dead.
+1267 # 062-11.08-fight-cutthroat.jpg L9 76% at 79,32.0,-168 redsash near 5 | fighting Redsash Cutthroat 260/486, my life 79%
+1267      quests: Red Sashes Shown the shirt 0/4 Right here
+1267      news: Redsash Hold Levels 8 to 9
+1290 the end {"played":687816.6666666662,"deaths":0,"level":9,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:tallowick","tale:wicks","tale:crossed_out","tale:roll","tale:code","tale:short","tale:spinners","tale:silkmother","tale:birds","tale:moonpetal","tale:north"],"log":["tale:sashes active 4,1,1,0,0,0"]}
