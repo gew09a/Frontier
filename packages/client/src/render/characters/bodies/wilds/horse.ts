@@ -44,7 +44,7 @@ function horse(body: Body, c: Coat): void {
   const spots = c.dapple === undefined ? null : c.dapple, tone = (f: Facet): string => (f.ny > 0.5 ? c.back : f.ny < -0.5 ? c.belly : spots && f.z < 0.35 && (f.g * 7) % 5 < 2 ? spots : c.flank), fur: Paint = { v: 0.08, top: 0.18, c: tone };
   b.part('root', trunk(RIBS, 12), fur, hide);
   // Neck: a wedge with an arch to it, set on well back in the shoulder.
-  b.part('root', tube([[0, 1.32, 0.3], [0, 1.52, 0.52], [0, 1.76, 0.7], [0, 1.98, 0.86], [0, 2.12, 1.0]], [0.27, 0.235, 0.18, 0.14, 0.115], 10), { v: 0.08, top: 0.16, c: (f) => (f.ny > 0.75 ? c.back : c.flank) }, hideWeights(b, [['spine', 0.3], ['chest', 0.54], ['chest', 0.9], ['head', 1.04]]));
+  b.part('root', tube([[0, 1.32, 0.3], [0, 1.52, 0.52], [0, 1.76, 0.7], [0, 1.98, 0.86], [0, 2.12, 1.0]], [0.29, 0.27, 0.222, 0.178, 0.135], 10), { v: 0.08, top: 0.16, c: (f) => (f.ny > 0.75 ? c.back : c.flank) }, hideWeights(b, [['spine', 0.3], ['chest', 0.54], ['chest', 0.9], ['head', 1.04]]));
   // Head: long, square in the jaw, soft at the end.
   b.part('head', trunk([{ z: -0.13, y: 0.03, w: 0.08, h: 0.1 }, { z: -0.04, y: 0.02, w: 0.112, h: 0.135 }, { z: 0.08, y: -0.02, w: 0.108, h: 0.135 }, { z: 0.22, y: -0.085, w: 0.082, h: 0.098 }, { z: 0.36, y: -0.15, w: 0.066, h: 0.076, sq: 0.25 }, { z: 0.46, y: -0.195, w: 0.07, h: 0.074, sq: 0.35 }, { z: 0.52, y: -0.22, w: 0.052, h: 0.05, sq: 0.4 }], 10),
     { v: 0.06, top: 0.16, c: (f) => (f.z > 0.4 ? c.muzzle : c.blaze && f.ny > 0.62 && Math.abs(f.x) < 0.05 ? c.blaze : f.ny > 0.5 ? c.back : c.flank) });
@@ -55,8 +55,8 @@ function horse(body: Body, c: Coat): void {
     b.part('head', xf(block(0.05, 0.022, 0.07, { bev: 0.006 }), { p: [s * 0.092, 0.072, 0.075], r: [0.35, s * 0.25, -s * 0.35] }), { c: c.back, v: 0.05 });
     b.part('head', xf(block(0.014, 0.022, 0.03, { bev: 0.005 }), { p: [s * 0.058, -0.17, 0.485], r: [0.3, s * 0.3, 0] }), { c: '#2a1d1c', v: 0, line: 0 });
   }
-  // Mane: thrown over to the off side, as if it had slept on it.
-  const comb: [V3, V3, number][] = []; for (let i = 0; i < 9; i++) { const t = i / 8, y = 1.62 + t * 0.56, z = 0.3 + t * 0.62; comb.push([[0, y, z], [-0.1 - r() * 0.05, y + 0.02, z - 0.1], 0.06], [[-0.03, y, z + 0.02], [-0.17 - r() * 0.04, y - 0.17 - r() * 0.07, z - 0.02], 0.065]); }
+  // Mane: most of it thrown over to the off side, as if it had slept on it.
+  const comb: [V3, V3, number][] = []; for (let i = 0; i < 9; i++) { const t = i / 8, y = 1.62 + t * 0.56, z = 0.3 + t * 0.62; comb.push([[0, y, z], [-0.07 - r() * 0.04, y + 0.08, z - 0.13], 0.085], [[-0.03, y + 0.02, z + 0.02], [-0.22 - r() * 0.04, y - 0.22 - r() * 0.08, z - 0.02], 0.085], [[0.03, y + 0.02, z], [0.2 + r() * 0.03, y - 0.1 - r() * 0.05, z - 0.05], 0.07]); }
   b.part('root', tufts(comb), { c: c.mane, v: 0.12, top: 0.2 }, hideWeights(b, [['spine', 0.25], ['chest', 0.5], ['chest', 0.86], ['head', 1.02]]));
   for (const [n, len] of [['mane0', 0.34], ['mane1', 0.3]] as const) b.part(n, tufts([[[-0.1, 0.02, 0], [-0.17, -len, 0.02], 0.06], [[-0.1, 0.03, 0.1], [-0.16, -len * 0.86, 0.12], 0.055], [[-0.1, 0, -0.1], [-0.18, -len * 0.8, -0.1], 0.055]]), { c: c.mane, v: 0.12, top: 0.18 });
   b.part('fore0', tufts([[[0, 0, -0.02], [0.02, -0.16, 0.13], 0.045], [[0.03, 0, -0.02], [0.05, -0.12, 0.1], 0.035], [[-0.03, 0, -0.02], [-0.03, -0.13, 0.11], 0.035]]), { c: c.mane, v: 0.1 });
