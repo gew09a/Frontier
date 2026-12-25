@@ -1,5 +1,5 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.172,"low":0.8624549294971
-{"kind":"pack","name":"wheel_guard","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":19.632000000000005,"low":0
-{"kind":"pack","name":"rest_walk","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.41,"low":0.92426641164862
-{"kind":"pack","name":"rest_west","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.546,"low":0.8226486868481
-{"kind":"pack","name":"rest_guard","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":24.022000000000002,"low":0.
+{"kind":"boss","name":"gudgeon","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"secs":44.949999999999996,"low":0.508
+{"kind":"boss","name":"scrivener","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":23,"secs":67.73260869565217,"low":0.38
+{"kind":"boss","name":"precentor","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":17,"secs":75.54117647058824,"low":0.34
+{"kind":"boss","name":"cellarer","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":44.38999999999999,"low":0.524
+{"kind":"boss","name":"abbot","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":18,"secs":64.18611111111112,"low":0.275242
