@@ -49,7 +49,7 @@ export function settleDay(zone: Zone): ValeDay {
   const from = (x: number) => VALE_ROADS.find((r) => Math.hypot(r.points[0]!.x - TOWN.x - x, r.points[0]!.z - TOWN.z) < 3)?.points ?? [];
   const road = from(-12).slice(0, 26).reverse().concat(from(12).slice(0, 26)).filter((_, i) => i % 3 === 0).map((p) => [p.x, p.z] as const);
   walker('folk_carter', 'villager', road[0]![0], road[0]![1], { kind: 'round', pace: 1.9, round: road, i: 1 });
-  for (const { body, places } of housefolk()) { const [at] = places as [Errand]; walker(body, 'villager', at.x, at.z, { kind: 'home', own: places, at, door: at, until: rng() * 9000 }); walkers.at(-1)!.e.doing = at.doing; }
+  for (const { body, places } of housefolk()) { const [at] = places as [Errand]; walker(body, 'villager', at.x, at.z, { kind: 'home', own: places, at, door: places.find((q) => q.doing === 'seated') ?? at, until: rng() * 9000 }); walkers.at(-1)!.e.doing = at.doing; }
   for (const e of zone.npcs.values()) if (e.role === 'person' && e.person && TRADES[e.person.id as ValePersonId]) { e.doing = TRADES[e.person.id as ValePersonId]!; posts.push({ e, yaw: e.move.yaw }); }
   return { errands, walkers, posts, rng, ...newVoices() };
 }
@@ -81,8 +81,8 @@ function seat(zone: Zone, w: Walker): void {
   const d = w.door!; w.e.move.x = d.x; w.e.move.z = d.z; w.e.move.y = zone.collision.height(d.x, d.z); w.e.move.yaw = d.yaw; zone.grid.update(w.e);
   w.to = null; w.via = []; w.at = d; w.inside = true; settled(w, true);
 }
-/** At home in the evening one sits; at the inn one talks. */
-function settled(w: Walker, night: boolean): void { w.e.spd = 0; w.e.doing = night && w.at?.home ? 'sit' : w.at?.doing ?? null; }
+/** At home in the evening one sits, on a chair if there is one. Whoever sits stays seated for company. */
+function settled(w: Walker, night: boolean): void { w.e.spd = 0; w.e.doing = night && w.at?.home && w.at.doing !== 'seated' ? 'sit' : w.at?.doing ?? null; }
 
 function walk(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
   const { e } = w;
@@ -90,7 +90,7 @@ function walk(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
   if (talking(w, zone.now)) { w.bestAt = zone.now; return; }
   if (!w.to) {
     e.spd = 0;
-    const p = w.kind === 'child' || w.kind === 'dog' ? null : whoIsBy(zone, e, 2.6);
+    const p = w.kind === 'child' || w.kind === 'dog' || w.at?.doing === 'seated' ? null : whoIsBy(zone, e, 2.6);
     if (p) { turnTo(e, Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z), 0.12); e.doing = null; w.until = Math.max(w.until, zone.now + 1200); } else if (w.at && zone.now >= w.met) { turnTo(e, w.at.yaw, 0.12); settled(w, w.inside); }
     if (zone.now < w.until || w.inside) return;
     // Before choosing: the dog may choose to lie down right here.

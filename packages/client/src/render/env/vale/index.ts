@@ -49,6 +49,8 @@ export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : 
 const footing = (s: Structure): Stand => { const y = standsOn(s); return y === valeLand(s.x, s.z) ? leanOf(s, valeLand, spanOf(s.kind)) : { y, right: 0, front: 0 }; };
 /** What of the dressing lies on the ground, and does not hang on something. */
 const LAID: ReadonlySet<KitId> = new Set<KitId>(['fresh_grave', 'rails', 'mossstones', 'stones', 'driftwood', 'papyrus']);
+/** What hangs on a house and would hang in the air without it, and how far it stands out from the room behind the wall. */
+const HUNG: ReadonlySet<KitId> = new Set<KitId>(['shop_sign', 'ivy', 'boarded', 'hand_mark', 'shields']), HUNG_M = 1.8;
 /** The same for what only lies about: as wide as it is long. */
 const lying = (kind: string, x: number, z: number, yaw: number, s: number): Stand => { const r = (SPREAD[kind] ?? 0.8) * s * 0.7; return leanAt(x, z, yaw, -r, r, -r, r, 0.6, valeHeight); };
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
@@ -75,7 +77,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + valeSmall().length + trees.length + DRESSING.length + low.length + about.length, kinds));
   yield 0.95;
 
-  const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number }[] = [];
+  const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number; /** What hangs on its walls, and how far each of them is seen while the walls are there. */ hung: { it: Item; hide: number }[]; bare: boolean }[] = [];
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
   for (const s of valeStanding()) {
     structureScale(s, scale);
@@ -86,9 +88,9 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     if (s.kind === 'mage_tower') batch.add('mage_base', 0, s.x + BASE_ASIDE * Math.cos(s.yaw), y, s.z - BASE_ASIDE * Math.sin(s.yaw), s.yaw, 1, 1, 1, lod, hide);
     // The hall of Thornkeep has no roof to take off.
     if (room && s.kind === 'keep') batch.add('thorn_hall_in', 0, s.x - Math.cos(s.yaw) * ASIDE, y, s.z + Math.sin(s.yaw) * ASIDE, s.yaw, 1, 1, 1, 60, 130);
-    else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 15, ROOM_M), y });
+    else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 15, ROOM_M), y, hung: [], bare: false });
   }
-  DRESSING.forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front); });
+  DRESSING.forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front); if (HUNG.has(q.kind)) houses.find((h) => Math.abs(h.s.x - q.x) < 9 && Math.abs(h.s.z - q.z) < 9 && onFloor(h.s, h.room, q.x, q.z, HUNG_M))?.hung.push({ it, hide: it.hide }); });
   for (const q of about) { const seat = lying(q.kind, q.x, q.z, q.yaw, q.s); batch.lean(batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, seat.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78), seat.right, seat.front); }
   yield 0.96;
   for (const p of trees) {
@@ -140,6 +142,9 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
         const dx = h.s.x - x, dz = h.s.z - z; if (dx * dx + dz * dz > 900) continue;
         let between = false; if (h !== home) for (let i = 1; i <= 8 && !between; i++) { const t = i / 8; between = onFloor(h.s, h.room, x + (camera.position.x - x) * t, z + (camera.position.z - z) * t, 0.5); }
         if (between === (h.inner.hide === ROOM_M)) { h.inner.hide = between ? -1 : ROOM_M; lastX = Infinity; }
+        // With the wall goes what hangs on it.
+        const bare = between || h === home; if (bare === h.bare) continue;
+        h.bare = bare; for (const q of h.hung) { if (bare) q.hide = q.it.hide; q.it.hide = bare ? -1 : q.hide; } lastX = Infinity;
       }
       fader.update(dt);
       worldUniforms.uTime.value = timeSec;
