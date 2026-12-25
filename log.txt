@@ -1,6 +1,5 @@
-wood-p {"calls":160,"triangles":3305830,"programs":46,"geometries":74,"createMs":7895,"updateMs":0.332}
-lake-p {"calls":70,"triangles":1445195,"createMs":7895,"updateMs":0.283}
-hill-p {"calls":109,"triangles":1923482,"createMs":7895,"updateMs":0.315}
-hold-p {"calls":50,"triangles":913138,"createMs":7895,"updateMs":0.283}
-camp-p {"calls":67,"triangles":1349317,"createMs":7895,"updateMs":0.215}
-outwork-p {"calls":61,"triangles":1347026,"createMs":7895,"updateMs":0.21}
+wood-s {"calls":159,"triangles":3253221,"programs":46,"geometries":73,"createMs":8129,"updateMs":0.338}
+lake-s {"calls":70,"triangles":1426615,"createMs":8129,"updateMs":0.237}
+hill-s {"calls":109,"triangles":1898313,"createMs":8129,"updateMs":0.223}
+hold-s {"calls":50,"triangles":914428,"createMs":8129,"updateMs":0.23}
+outwork-s {"calls":61,"triangles":1332542,"createMs":8129,"updateMs":0.165}
