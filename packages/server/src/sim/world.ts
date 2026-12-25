@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, layTownsAt, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { LoadedCharacter } from '../db/state.ts';
 import { guardArrival } from './combat/arrival.ts';
 import { recalcStats } from './combat/progression.ts';
@@ -54,6 +54,8 @@ export interface WorldOptions {
 }
 
 const DAY_MS = 3_600_000;
+/** A town this near to somebody is the next to be laid out. */
+const SOON_M = 400;
 
 export function createWorld(defs: readonly ZoneDef[], seed: number, now: number, o: WorldOptions = {}): World {
   if (defs.length === 0) throw new Error('a world needs at least one zone');
@@ -77,7 +79,13 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
     surveyRealm();
     // Every town is laid out once. Better now, while nobody is there, than in the tick in which somebody comes over the hill.
     // A few milliseconds at a time: those who are there already have ticks to be kept.
-    const lay = townsToLay(), turn = (): void => { const stop = performance.now() + 5; do if (lay.next().done) return; while (performance.now() < stop); setTimeout(turn, 25).unref(); };
+    const lay = townsToLay(), turn = (): void => {
+      const stop = performance.now() + 5, late = (): boolean => performance.now() >= stop;
+      // Those first that somebody could walk into.
+      for (const p of land.players.values()) if (!layTownsAt(p.move.x, p.move.z, SOON_M, late)) break;
+      while (!late()) if (lay.next().done) return;
+      setTimeout(turn, 25).unref();
+    };
     setTimeout(turn, 40).unref();
     settleAldermark(land);
     moveIn(land);
@@ -101,10 +109,11 @@ export function tickWorld(world: World, now: number, lateMs = 0): void {
     if (isFrozen(world, zone)) { zone.tick++; zone.now = now; continue; }
     try { tickZone(zone, now, lateMs); } catch (err) { failed ??= err; }
   }
+  const stop = performance.now() + LAY_MS;
   for (const zone of [...world.zones.values()]) for (const d of zone.departures.splice(0)) {
     // Killed on the doorstep: the road is not a way out of that.
     if (d.player.state === 'dead') continue;
-    if (!isPrepared(world, d)) zone.departures.push(d);
+    if (!isPrepared(world, d, stop)) zone.departures.push(d);
     else if (movePlayer(world, d.player, d.to, d.at) && d.up && d.player.mount !== null) d.player.move.y += d.up;
   }
   for (const p of tendCopies(world)) leaveCopy(world, p);
@@ -114,13 +123,18 @@ export function tickWorld(world: World, now: number, lateMs = 0): void {
 
 /** Longest anybody is kept waiting at a waystone. Usual: well under half a second. */
 const PREPARE_MS = 4000;
+/** A little longer for a whole town: laid out in one go it would cost everybody else a third of a second. */
+const TOWN_MS = 8000;
+/** What can be seen from where one arrives, and how much of a tick goes into laying out the town that is there. */
+const ARRIVAL_M = 160, LAY_MS = 20;
 /** Where they are going, the trees may still have to be planted: better a moment here than everybody else standing still. */
-function isPrepared(world: World, d: Departure): boolean {
+function isPrepared(world: World, d: Departure, stop: number): boolean {
   // Out of a dungeon is wherever they came in from.
   const { to, at } = zoneOf(world, d.player)?.dungeon && isDungeon(d.to) ? wayOut(world, d.player) : d, land = world.zones.get(to)?.land;
   if (!land || !at) return true;
   d.since ??= world.now;
-  return land.warm(at.x, at.z, 0, 0) === 0 || world.now - d.since > PREPARE_MS;
+  const waited = world.now - d.since, trees = land.warm(at.x, at.z, 0, 0) === 0 || waited > PREPARE_MS;
+  return (layTownsAt(at.x, at.z, ARRIVAL_M, () => performance.now() >= stop) || waited > TOWN_MS) && trees;
 }
 
 export const zoneOf = (world: World, p: PlayerEntity): Zone => world.zones.get(p.zoneKey)!;
