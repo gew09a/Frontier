@@ -1,79 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 11063ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 10208ms
- ✓ packages/server/test/server.test.ts (15 tests) 49266ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 5597ms
-     ✓ serves static files without ever leaving the folder 376ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4474ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3428ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21431ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4778ms
-     ✓ shows other players running, jumping and stopping 1335ms
-     ✓ bounds a client that sends commands 10x too fast 4320ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 588ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 641ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 491ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 552ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 498ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 24ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 330ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4561ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1918ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1644ms
- ✓ packages/client/test/sense.test.ts (9 tests) 18459ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 18442ms
- ✓ packages/server/test/bank.test.ts (6 tests) 238ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1988ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 842ms
-     ✓ draws the whole of it as one well-formed picture 1122ms
- ✓ packages/server/test/homes.test.ts (6 tests) 15761ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 9304ms
-     ✓ whoever has to appear where a house stands appears in the street before it 5144ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 439ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 604ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 439ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 6399ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 3573ms
-     ✓ wear the colours of their country, walls and roof 2226ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 599ms
- ✓ packages/client/test/climb.test.ts (18 tests) 61ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 54297ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 6182ms
-     ✓ see garrisons only where a hold stands on them 944ms
-     ✓ are crossed by the Host, and not used by it 486ms
-     ✓ are walked from end to end, and nobody goes for the traveller 27027ms
-     ✓ are ridden as well, and nobody goes for the rider 18872ms
- ✓ packages/shared/test/hops.test.ts (1 test) 2067ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 2065ms
- ✓ packages/server/test/door.test.ts (2 tests) 2161ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2082ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5662ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4897ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 5ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
 
- Test Files  17 passed (17)
-      Tests  260 passed (260)
-   Start at  20:14:28
-   Duration  196.40s (tests 89%, import 7%, transform 4%)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 67402ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 58752ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 8622ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:16:41
+   Duration  71.65s (tests 94%, transform 4%, import 2%)
 
