@@ -1,5 +1,14 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":23,"fell":0.08,"secs":14.2543478260869
-{"kind":"pack","name":"wheel_guard","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":22.49199999999999
-{"kind":"pack","name":"rest_walk","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":22,"fell":0.12,"secs":17.175,"low":0.4
-{"kind":"pack","name":"rest_west","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":22,"fell":0.12,"secs":16.9795454545454
-{"kind":"pack","name":"rest_guard","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.04,"secs":23.602083333333
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 3575ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 828ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 633ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 885ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  23:44:09
+   Duration  6.64s (tests 55%, transform 38%, import 8%)
+
