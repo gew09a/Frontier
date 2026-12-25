@@ -7,7 +7,7 @@ import { createFarShade, pieceFor } from './farShade.ts';
 import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
-import { richByHand } from './rich.ts';
+import { createGrant, richByHand } from './rich.ts';
 import { breathe } from '../steps.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
 
@@ -212,7 +212,9 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   let builtFor: boolean | null = null, building = false;
   const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' ? 0 : quality === 'high' ? 3 : fit.slow ? 0 : fit.rich ? 3 : fit.finish ? 2 : 1);
   expected.level = detail();
-  const richly = (): boolean => opts.settings.light && detail() === 3 && shadowed() && (!backend.software || byHand);
+  const grant = createGrant();
+  let rich = false;
+  const richly = (): boolean => (rich = grant(detail() === 3 && shadowed() && (!backend.software || byHand), opts.settings.light));
   const mood = (e: EnvironmentView) => {
     const shadows = shadowed();
     backend.setShadows(shadows);
@@ -225,7 +227,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
 
   const self: Renderer = {
     scene, camera, onLost: null, software: backend.software, card: backend.card,
-    get bears() { return { quality, blades: quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1, shadows: shadowed(), finish: opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'), detail: detail(), wantsShadows: opts.settings.shadows, light: richly(), wantsLight: opts.settings.light }; },
+    get bears() { return { quality, blades: quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1, shadows: shadowed(), finish: opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'), detail: detail(), wantsShadows: opts.settings.shadows, light: rich, wantsLight: opts.settings.light }; },
     onGpuTime(fn) { told = fn; },
     get lost() { return lost; },
     stats: backend.stats,
