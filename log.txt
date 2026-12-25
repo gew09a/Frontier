@@ -1,36 +1,59 @@
-gudgeon    ranger L12 steady: won 23 of 24, 57 s, low 44 %, potions 0.5 | hurt by, % of all health: blow:gudgeon 26, e_undertow 17, e_silt_spit 8, e_belly_flop 7, e_tail_sweep 4, blow:gudgeon_fry 4, blow:gone 2
-   seed 16: boss at 28 %, last: 45.7 blow:gudgeon 2, 46.5 blow:gudgeon_fry 1, 47.2 blow:gudgeon_fry 1, 48.0 blow:gudgeon 2, 48.0 blow:gudgeon_fry 1, 48.7 blow:gudgeon_fry 1, 50.2 blow:gudgeon_fry 1, 50.3 blow:gudgeon 2, 55.0 e_undertow 19
-scrivener  ranger L12 steady: won 24 of 24, 75 s, low 33 %, potions 0.9 | hurt by, % of all health: e_margin_note 25, e_read_name 23, h_pages 14, e_ink_rain 12, e_quill_cut 5, inked 4, blow:scrivener 0
-precentor  ranger L12 steady: won 24 of 24, 73 s, low 43 %, potions 0.6 | hurt by, % of all health: e_sour_note 42, h_procession 18, e_open_throat 3, blow:precentor 0
-cellarer   ranger L12 steady: won 20 of 24, 59 s, low 36 %, potions 0.8 | hurt by, % of all health: blow:cellarer 40, e_stave_in 38, h_keg 6, e_last_orders 3
-   seed 9: boss at 35 %, last: 55.7 blow:cellarer 2, 58.2 blow:cellarer 2, 60.7 blow:cellarer 2, 64.4 e_stave_in 12, 64.9 blow:cellarer 2, 67.4 blow:cellarer 2, 69.9 blow:cellarer 2, 72.4 blow:cellarer 2, 76.1 e_stave_in 12
-   seed 13: boss at 19 %, last: 57.1 blow:cellarer 2, 59.6 blow:cellarer 2, 62.1 blow:cellarer 3, 65.6 e_stave_in 13, 66.1 blow:cellarer 2, 68.6 blow:cellarer 2, 71.1 blow:cellarer 3, 73.6 blow:cellarer 2, 77.3 e_stave_in 12
-   seed 20: boss at 33 %, last: 55.9 blow:cellarer 3, 58.4 blow:cellarer 3, 60.9 blow:cellarer 3, 64.6 e_stave_in 14, 65.1 blow:cellarer 2, 67.6 blow:cellarer 2, 70.1 blow:cellarer 2, 72.6 blow:cellarer 2, 73.5 h_keg 12
-   seed 24: boss at 1 %, last: 49.3 blow:cellarer 2, 51.8 blow:cellarer 3, 52.0 h_keg 12, 53.6 e_stave_in 16, 54.3 blow:cellarer 3, 56.8 blow:cellarer 3, 59.3 blow:cellarer 2, 61.8 blow:cellarer 2, 65.3 e_stave_in 13
-abbot      ranger L12 steady: won 11 of 24, 73 s, low 20 %, potions 1.0 | hurt by, % of all health: e_last_rites 30, h_toll 28, blow:abbot 24, e_high_water 13, e_absolution 11, e_crozier 6, blow:gone 5, e_answer_bell 5, e_cold_hands 4
-   seed 2: boss at 3 %, last: 41.4 blow:drowned_novice 1, 43.1 blow:abbot 2, 43.1 blow:drowned_novice 1, 46.8 h_toll 16, 47.8 e_last_rites 14, 48.0 blow:abbot 2, 48.3 h_toll 16, 52.9 blow:abbot 1, 59.9 e_high_water 18
-   seed 4: boss at 20 %, last: 58.9 blow:drowned_novice 1, 59.5 blow:drowned_novice 1, 60.3 blow:abbot 1, 60.6 blow:drowned_novice 1, 62.3 blow:drowned_novice 1, 64.6 e_last_rites 15, 64.9 blow:abbot 3, 67.3 blow:abbot 2, 67.3 h_toll 17
-   seed 5: boss at 25 %, last: 40.5 blow:abbot 2, 41.4 e_cold_hands 2, 41.5 blow:drowned_novice 1, 43.1 blow:drowned_novice 1, 45.9 e_last_rites 16, 46.1 blow:abbot 2, 48.5 h_toll 16, 49.6 e_crozier 10, 50.0 h_toll 15
-   seed 8: boss at 20 %, last: 37.3 blow:drowned_novice 1, 38.3 e_absolution 9, 39.0 blow:drowned_novice 1, 39.1 blow:abbot 2, 40.7 blow:drowned_novice 1, 42.7 blow:abbot 2, 44.1 h_toll 16, 47.0 h_toll 16, 49.0 e_last_rites 15
-gudgeon    ranger L13 steady: won 24 of 24, 54 s, low 52 %, potions 0.3 | hurt by, % of all health: blow:gudgeon 20, e_undertow 12, e_silt_spit 7, e_belly_flop 6, e_tail_sweep 6, blow:gudgeon_fry 3, blow:gone 1
-scrivener  ranger L13 steady: won 24 of 24, 70 s, low 41 %, potions 0.7 | hurt by, % of all health: e_margin_note 21, e_read_name 15, h_pages 15, e_ink_rain 11, e_quill_cut 4, inked 3, blow:scrivener 0
-precentor  ranger L13 steady: won 24 of 24, 66 s, low 50 %, potions 0.3 | hurt by, % of all health: e_sour_note 36, h_procession 14, e_open_throat 1, blow:precentor 0
-cellarer   ranger L13 steady: won 19 of 24, 57 s, low 45 %, potions 0.8 | hurt by, % of all health: e_stave_in 50, blow:cellarer 33, h_keg 6, e_last_orders 4
-   seed 3: boss at 6 %, last: 153.0 e_stave_in 11, 164.7 e_stave_in 14, 176.4 e_stave_in 10, 188.1 e_stave_in 10, 199.8 e_stave_in 15, 211.5 e_stave_in 11, 223.2 e_stave_in 11, 234.9 e_stave_in 15, 246.6 e_stave_in 11
-   seed 13: boss at 26 %, last: 59.4 blow:cellarer 2, 61.9 blow:cellarer 2, 64.5 h_keg 16, 65.6 e_stave_in 11, 66.1 blow:cellarer 2, 68.6 blow:cellarer 3, 71.1 blow:cellarer 2, 73.6 blow:cellarer 2, 77.3 e_stave_in 11
-   seed 17: boss at 20 %, last: 59.5 blow:cellarer 2, 62.0 blow:cellarer 2, 65.7 e_stave_in 13, 66.3 blow:cellarer 2, 68.8 blow:cellarer 2, 71.3 blow:cellarer 2, 73.8 blow:cellarer 2, 77.3 e_stave_in 12, 77.8 blow:cellarer 2
-   seed 20: boss at 21 %, last: 67.9 blow:cellarer 3, 70.4 blow:cellarer 2, 72.9 blow:cellarer 2, 76.6 e_stave_in 12, 77.1 blow:cellarer 2, 83.2 blow:cellarer 2, 85.7 blow:cellarer 2, 88.3 e_stave_in 15, 88.8 blow:cellarer 2
-abbot      ranger L13 steady: won 17 of 24, 72 s, low 26 %, potions 1.0 | hurt by, % of all health: e_last_rites 28, h_toll 24, blow:abbot 21, e_high_water 10, e_absolution 10, e_answer_bell 8, e_crozier 6, blow:gone 5, e_cold_hands 4
-   seed 1: boss at 19 %, last: 42.0 e_cold_hands 2, 42.1 blow:drowned_novice 1, 43.8 blow:drowned_novice 1, 43.8 h_toll 16, 44.0 blow:abbot 1, 45.3 h_toll 15, 48.6 e_last_rites 14, 49.0 blow:abbot 1, 55.1 e_high_water 16
-   seed 4: boss at 5 %, last: 51.5 blow:abbot 1, 56.5 blow:abbot 1, 58.9 blow:abbot 2, 61.3 blow:abbot 1, 64.1 h_toll 16, 64.5 blow:abbot 1, 67.5 blow:abbot 1, 69.8 blow:abbot 1, 75.7 e_last_rites 14
-   seed 5: boss at 5 %, last: 36.5 blow:abbot 1, 42.5 h_toll 16, 42.5 e_last_rites 14, 42.8 blow:abbot 1, 44.0 h_toll 15, 45.2 blow:abbot 1, 47.4 e_absolution 8, 47.8 blow:abbot 1, 53.9 e_high_water 17
-   seed 8: boss at 4 %, last: 44.2 e_last_rites 14, 44.7 blow:abbot 1, 48.0 blow:abbot 1, 55.5 blow:abbot 2, 58.5 blow:abbot 1, 61.6 blow:abbot 1, 63.1 h_toll 16, 64.0 blow:abbot 1, 66.4 blow:abbot 1
-gudgeon    ranger L14 steady: won 24 of 24, 49 s, low 57 %, potions 0.3 | hurt by, % of all health: blow:gudgeon 17, e_undertow 12, e_silt_spit 6, e_belly_flop 5, e_tail_sweep 4, blow:gudgeon_fry 2, blow:gone 1
-scrivener  ranger L14 steady: won 23 of 24, 65 s, low 50 %, potions 0.3 | hurt by, % of all health: e_margin_note 16, e_read_name 14, h_pages 11, e_ink_rain 9, e_quill_cut 3, inked 3, blow:scrivener 0
-   seed 19: boss at 7 %, last: 40.3 e_read_name 17, 43.5 e_margin_note 3, 50.0 h_pages 10, 50.9 h_pages 11, 51.8 h_pages 11, 52.7 h_pages 11, 53.6 h_pages 11, 57.5 h_pages 10, 58.4 h_pages 11
-precentor  ranger L14 steady: won 24 of 24, 61 s, low 58 %, potions 0.2 | hurt by, % of all health: e_sour_note 27, h_procession 12, e_open_throat 3, blow:precentor 0
-cellarer   ranger L14 steady: won 22 of 24, 52 s, low 52 %, potions 0.5 | hurt by, % of all health: blow:cellarer 27, e_stave_in 25, h_keg 7, e_last_orders 4
-   seed 9: boss at 17 %, last: 64.7 e_stave_in 10, 65.2 blow:cellarer 2, 67.7 blow:cellarer 2, 70.2 blow:cellarer 2, 72.7 blow:cellarer 2, 76.3 e_stave_in 10, 76.8 blow:cellarer 2, 79.3 blow:cellarer 2, 80.3 h_keg 11
-   seed 14: boss at 12 %, last: 77.3 blow:cellarer 1, 83.1 blow:cellarer 2, 85.6 blow:cellarer 2, 88.5 e_stave_in 13, 89.0 blow:cellarer 2, 91.5 blow:cellarer 2, 94.0 blow:cellarer 2, 96.5 blow:cellarer 2, 100.2 e_stave_in 16
-abbot      ranger L14 steady: won 23 of 24, 66 s, low 33 %, potions 0.9 | hurt by, % of all health: e_last_rites 22, h_toll 19, blow:abbot 16, e_absolution 8, e_high_water 7, e_answer_bell 6, e_crozier 5, blow:gone 4, e_cold_hands 3
-   seed 24: boss at 3 %, last: 36.9 blow:abbot 1, 38.9 h_toll 15, 40.4 h_toll 14, 42.5 e_last_rites 12, 42.8 blow:abbot 1, 46.5 e_absolution 8, 47.0 blow:abbot 1, 47.1 e_absolution 8, 51.5 e_high_water 16
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 4 tests using 1 worker
+
+(node:3263) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette (2.3m)
+(node:4400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    outlines (width x height of the difference): level 1/level 2 28% x 9.9%, level 1/level 3 39% x 13.1%, level 1/none 14% x 8.3%, level 2/level 3 36% x 11.5%, level 2/none 33% x 11.7%, level 3/none 44% x 14.0%
+  ✓  2 tests/e2e/m4-places.spec.ts:49:1 › every stronghold level has its own silhouette (1.7m)
+  ✓  3 tests/e2e/m4-places.spec.ts:70:1 › the scenes put you where they say (1.1m)
+  ✓  4 tests/e2e/m4-places.spec.ts:100:1 › walls open up instead of pushing the camera into my back (37.7s)
+
+
+  1) tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ────────────────
+
+    Error: tier 1
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0.1
+    Received:   0
+
+      12 | function expectOwnOutlines(shapes: ReadonlyMap<string, number[]>): void {
+      13 |   // A picture that is all sky or all land would make every comparison meaningless.
+    > 14 |   for (const [name, s] of shapes) { expect(Math.min(...s), name).toBeGreaterThan(0.1); /* three tents on a flat hill are nearly flat */ expect(Math.max(...s) - Math.min(...s), name).toBeGreaterThan(name === 'tier 0' ? -1 : 0.1); }
+         |                                                                                                                                                                                       ^
+      15 |   const lines: string[] = [], alike: string[] = [];
+      16 |   const names = [...shapes.keys()];
+      17 |   for (const [i, a] of names.entries()) for (const b of names.slice(i + 1)) {
+        at expectOwnOutlines (/home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:14:183)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:45:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/error-context.md
+
+  1 failed
+    tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ─────────────────
+  3 passed (6.2m)
