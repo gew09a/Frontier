@@ -1,90 +1,83 @@
-        offered at level 19, meant for 18
-71:25  L19          -> The Company Regrets: Factor Prewett slain (167 m)
-71:52  L19  foe     Factor Prewett
-72:37  L19          -> to Sculley Dace with The Company Regrets (137 m)
-73:43  L19  done    The Company Regrets
-73:43  L19  gear    Weathervane Recurve (rare mainhand 19)
-73:44  L19  gear    Weathervane Recurve (rare mainhand 19)
-73:46  L19          -> That's Full: Fort Splinter taken (275 m)
-track -3519,-202 -3528,-207 -3528,-207 -3528,-207 -3528,-192 -3529,-160 -3511,-134 -3479,-133 -3447,-130 -3414,-128 -3381,-127 -3348,-124 -3317,-117 -3314,-111 -3311,-110 -3311,-107 -3310,-106 -3310,-102 -3307,-102 -3307,-102 -3303,-108 -3295,-112 -3294,-118 -3294,-119 -3291,-120 -3266,-130 -3264,-1
 
-ranger: level 19 after 75 min, 3 deaths, 155 kills, 12 quests, 56826 coins; xp discovery 7085, kill 32276, objective 4007, quest 31295
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 26:58  19 at 61:25
-more than 3 min without news: 10:41-15:01 after Lift a Corner; 17:15-21:32 after Sapper; 39:51-45:06 after Courier's Ember Core (rare trinket 18); 65:53-70:21 after It Smells Lovely
-time: walk 50%, fight 30%, read 8%, rest 5%, work 4%, idle 3%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (rewards 2.9%, offers 2.8%, buttons 1.4%, clothes 0.3%, shops 0.1%); walking with nobody and nothing near 265 s
-min  walk fight read rest work  alone  where | new
-  0    45    0   11    0    0     7  Rootholm, The Leaffall | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; quest For My Lamp
-  1     5   41    0   12    2     0  The Leaffall | event About a Beech: He has crossed out the beech. (good)
-  2     5   40    0   13    2     1  The Leaffall | foe Handprint Pike; foe Fire-Pot Boy; foe Ash Levy
-  3    17   30    0    0    2     2  The Leaffall | event died; person Ines of the Wet Alder
-  4    53    0    6    0    0    15  The Leaffall, Rootholm | 
-  5    60    0    0    0    0     9  Rootholm | foe Deathwatch Beetle
-  6    30   16   13    0    1     0   | foe Host Crossbow; foe Toll Captain; foe Twice-Fired; person Garrick Lock; foe Ash Hound; person Cade of the Hollow Beech; done Eleven Stools
-  7    40    5    9    0    3     0  The Silk Water | quest Nobody Signs Them Out; foe Swaddler; foe Stitcher; place The Silk Water; foe Bobbin
-  8    24   27    0    0    8     0  The Silk Water | 
-  9    39   10    2    0    7     0  The Silk Water | gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
- 10    38    0   20    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out; quest Lift a Corner
- 11    34   17    0    0    9     0  The Silk Water | 
- 12    39   11    0    0    9     2  The Silk Water | 
- 13    45    9    0    0    4     0  The Silk Water | 
- 14    51    9    0    0    1     2  The Silk Water | 
- 15    46   14    0    0    0     0  The Leaffall | foe Landlord; foe Camp Sergeant; foe Stoker; person Elspet Yarrow
- 16    21   31    0    0    1     0  The Leaffall, The Listening Stones | event died; place The Listening Stones; foe Hollow-Tree Bats
- 17    28   31    0    0    2     1  The Leaffall | foe Sapper
- 18     6   30    0   20    4     0  The Leaffall | 
- 19     8   38    0   11    2     0  The Leaffall | 
- 20    17   18    0    0    1     8  The Leaffall | 
- 21    37   17    0    0    1     5  The Leaffall | event rootpit falls after 8:08
- 22    11   33    0   15    1     0  The Leaffall | foe Spoons
- 23    45    0   14    0    0     0  The Leaffall | done I Saw Ground; gear Boiled Leggings of the West Wind (uncommon legs 17); gear Boiled Leggings of the West Wind (uncommon legs 17); event About a Beech: He has crossed out the beech. (good)
- 24    36   15    0    8    1    16  Rootholm, The Heart's Ground | foe Fairlight Tapper; foe Quick Resin; place The Heart's Ground; foe Fairlight Cooper; foe Fairlight Lampman
- 25    43   12    2    2    1     2  The Heart's Ground, The Weeping Rows | foe Fairlight Marksman; gear Bronze Ember Core of the Kiln (uncommon trinket 19); place The Weeping Rows
- 26    21   25   12    0    2     0  The Weeping Rows, The Rent Table | foe Distrainer; place The Rent Table; person Wenna of the Bent Thorn; level level 18; done Lift a Corner
- 27    26   18    9    0    5     2  The Rent Table, The Weeping Rows | quest A Minute and a Bit of Clay
- 28    10   39    0    0    1     0  The Weeping Rows, The Rent Table | event died
- 29    33   17    2    0    8     1  The Weeping Rows | gear Bronze Ember Core of the Kiln (uncommon trinket 18)
- 30    44    0    8    0    5     3  The Weeping Rows, The Rent Table | 
- 31    21   15   13    0    8     0  The Rent Table | done A Minute and a Bit of Clay; quest The Right Side of the Bed
- 32    23   31    0    0    6     0  The Rent Table | 
- 33    28   11    0   14    3     1  The Rent Table, Moss Gate | foe Bark Stripper; place Moss Gate; foe Walking Windfall; event Four Names and a Nail Over
- 34    26    4    0    0    5     0  Moss Gate, The Named Wood | event Four Names and a Nail Over: You have read out four names, and somebody has knocked them in. (good); place The Named Wood
- 35    38   22    0    0    0     0  The Named Wood, The Rent Table | foe Rain Toad
- 36    26   23    0   11    1     1  The Stumps | place The Stumps; foe Stump Light
- 37    24   34    0    0    2     2  The Stumps | foe Emptied Oak; foe The Mother of the Rows
- 38    37   21    0    0    2     0  The Stumps | 
- 39    31   20    2    7    1     3  The Stumps | gear Courier's Ember Core (rare trinket 18)
- 40    43   16    0    0    1     0  The Stumps | 
- 41    29   29    0    0    2     5  The Stumps | 
- 42    23   27    0    9    1     1  The Stumps | 
- 43    23   34    0    1    1     1  The Stumps | 
- 44    11   46    0    0    2     0  The Stumps | 
- 45     6   36    0   12    4     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a moment; event Leaning on the House: Wave 2 of 3; event Leaning on the House: Wave 3 of 3
- 46    32   16    0    9    2     3  The Stumps | 
- 47    38   18    0    0    1     0  The Stumps, The Speaking Stones | place The Speaking Stones
- 48    46   14    0    0    1     0  The Named Wood, The Rent Table | 
- 49    38   19    2    0    1     0  The Rent Table | 
- 50    11    0   45    0    0     0  The Rent Table, The Weeping Rows | done The Right Side of the Bed; gear Boiled Leggings of the Kiln (uncommon legs 18); gear Boiled Leggings of the Kiln (uncommon legs 18); quest The First Tap; done The First Tap; gear Brandished Tunic (rare chest 20); gear Brand
- 51    31   28    0    0    1     1  The Weeping Rows | 
- 52    37   12    0   10    1    12  The Weeping Rows, Mossmouth | place Mossmouth; person Coll Tarrant; person Tide Board
- 53    22    0   33    0    0     0  Mossmouth | person Wilmot Dace; person Odger Tull; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
- 54    40   18    0    0    1    16  Mossmouth, The Spill | place The Spill
- 55    10   30    0   17    2     2  The Spill | event Paid by the Barrel
- 56    21   22    0   11    4    10  The Spill | 
- 57    23   31    0    0    6     0  The Spill | person Ambrose Finch
- 58    32   21    0    0    5     0  The Spill | 
- 59    43    9    3    0    1     6  The Swallowed Tower, The Spill, Mossmouth | place The Swallowed Tower
- 60    28    0   27    0    0    12  Mossmouth, The Spill | done Oil From No Fish; quest Bungs
- 61    26   28    0    0    6     0  The Spill | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good); level level 19
- 62    44    7    0    0    6     0  The Spill | 
- 63    23   21   13    0    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
- 64    37    0    5   16    0     0  The Spill, Mossmouth | 
- 65    12    0   42    0    0     1  Mossmouth | quest That's Full; done Lost in Transit; quest Somebody Said Yes; quest It Smells Lovely
- 66    35   17    0    0    6     5  Mossmouth, The Spill | 
- 67    14   33    0   11    2     0  The Spill | 
- 68    40   18    0    0    1    19  The Spill | 
- 69    57    0    0    0    1    17  The Spill, Mossmouth | 
- 70    36    0   23    0    0     8  Mossmouth | done Somebody Said Yes; gear Boiled Cap of the Quarry (uncommon head 17); gear Boiled Cap of the Quarry (uncommon head 17); quest An O That Doesn't Close
- 71    43    5   11    0    0    15  Mossmouth, The Spill | person Sculley Dace; quest The Company Regrets; foe Factor Prewett
- 72    18   31    0    8    1     0  The Spill | 
- 73    44    0   14    0    0    27  The Spill, Mossmouth | done The Company Regrets; gear Weathervane Recurve (rare mainhand 19); gear Weathervane Recurve (rare mainhand 19)
- 74    37   21    0    0    2    18  Mossmouth, The Swallowed Tower | 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realm.test.ts (49 tests) 211286ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 8145ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3227ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3221ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15141ms
+     ✓ has something for the other two classes as well 1436ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10001ms
+     ✓ has something for the other two classes as well 1525ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9761ms
+     ✓ has something for the other two classes as well 1232ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9066ms
+     ✓ has something for the other two classes as well 1314ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11725ms
+     ✓ has something for the other two classes as well 2404ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9847ms
+     ✓ has something for the other two classes as well 1835ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11262ms
+     ✓ has something for the other two classes as well 2349ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16155ms
+     ✓ has something for the other two classes as well 1380ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7681ms
+     ✓ has something for the other two classes as well 1347ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10651ms
+     ✓ has something for the other two classes as well 1327ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8318ms
+     ✓ has something for the other two classes as well 1247ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6519ms
+     ✓ has something for the other two classes as well 1330ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10377ms
+     ✓ has something for the other two classes as well 1183ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8164ms
+     ✓ has something for the other two classes as well 1215ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6578ms
+     ✓ has something for the other two classes as well 1042ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8953ms
+     ✓ has something for the other two classes as well 1386ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3134ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 787ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 713ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 723ms
+   ✓ a place to hold and somebody to walk with (4)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1361ms
+     ✓ to somebody alone they come one after the other, and nobody new comes while he is hurt 918ms
+     ✓ a wave has somebody for each of those who are there 766ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 958ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 686ms
+     ✓ gives nobody the quest of another class 626ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 622ms
+     ✓ a stable takes one to every stone one has touched, its own included 785ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 653ms
+
+ Test Files  1 passed (1)
+      Tests  49 passed (49)
+   Start at  15:51:03
+   Duration  216.12s (tests 98%, transform 2%)
+
