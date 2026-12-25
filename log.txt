@@ -1,414 +1,354 @@
-   9 the server is up
-  42 in the world
-  73 # 001-00.00-at-the-coach.jpg L10 100% at 292,15.8,146 dawnroad near 6 | 
-  73      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
-  73      prompt: F Talk to Carter Bram
-  73      news: The Dawnhold Road Discovered. +20 experience || Nineteen Kitchens Take the list to the milestone in Hollowdown
-  80 # 002-00.00-bram.jpg L10 100% at 292,15.8,146 dawnroad near 5 | 
-  80      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
-  80      prompt: F Talk to Carter Bram
-  80      news: The Dawnhold Road Safe ground
-  80      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
-  93 # 003-00.00-after-the-click.jpg L10 100% at 292,15.8,146 dawnroad near 6 | 
-  93      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
-  93      news: The Dawnhold Road Safe ground
-  93      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
- 106 # 004-00.00-arrival.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | 
- 106      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
- 106      prompt: F Talk to Ilse Garrod
- 106      news: The Fourth One They have the fourth milestone. Stop the cart || The Aldermark
- 114 # 005-00.00-level-10.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | 
- 114      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
- 114      prompt: F Talk to Ilse Garrod
- 114      news: The Fourth One They have the fourth milestone. Stop the cart
- 121 # 006-00.00-area-hollowdown_milestone.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | 
- 121      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
- 121      prompt: F Talk to Ilse Garrod
- 121      news: The Fourth One They have the fourth milestone. Stop the cart
- 129 # 007-00.00-new-work.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | to Ilse Garrod
- 129      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
- 129      prompt: F Talk to Ilse Garrod
- 129      news: The Fourth One They have the fourth milestone. Stop the cart
- 142 # 008-00.01-talk.jpg L10 100% at -3253,39.8,1450 hollowdown:milestone near 13 | to Ilse Garrod
- 142      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
- 142      news: The Fourth One They are putting up the toll
- 142      window: Ilse Garrod Keeper of the Milestone Nineteen Kitchens "Two wagons, nailed. Singing." I thought that it was drink. Reward +440 experience 2 79 Choose one 1 2 3 4 3 On you Redhanded Cloak +1 Armor, +1 Health, +2 Critical Hand it in and put it onEnter Hand it in BackEsc
- 151 # 009-00.01-talk.jpg L10 100% at -3253,39.8,1450 hollowdown:milestone near 13 | to Ilse Garrod
- 151      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
- 151      news: The Fourth One They are putting up the toll
- 151      window: Ilse Garrod Keeper of the Milestone The Fourth One Was Stolen There used to be a fourth milestone. Somebody stole it, which tells you what kind of a country this is. Ask for Maud Tansley, in Wethercross. She'll want to know how many sheep you saw. Speak with Maud Tansley Wethercross, safe ground Reward +410 experience 80 AcceptEnter
- 159 # 010-00.01-new-work.jpg L10 100% at -3253,39.8,1450 hollowdown:milestone near 13 | to Maud Tansley
- 159      quests: The Fourth One Was Stolen Speak with Maud Tansley 740 m
- 159      prompt: F Talk to Ilse Garrod
- 159      news: The Fourth One They are putting up the toll
- 183 # 011-00.14-area-hollowdown_long_hedges.jpg L10 100% at -3166,41.6,1454 hollowdown:long_hedges near 7 | to Maud Tansley
- 183      quests: The Fourth One Was Stolen Speak with Maud Tansley 650 m
- 183      news: The Fourth One They are putting up the toll
- 224 # 012-00.44-on-the-way.jpg L10 100% at -2970,54.7,1464 hollowdown:long_hedges near 9 | to Maud Tansley
- 224      quests: The Fourth One Was Stolen Speak with Maud Tansley 460 m
- 224      news: The Long Hedges Levels 8 to 9
- 253 # 013-01.02-fight-hollowdown_tollman.jpg L10 90% at -2892,54.3,1442 hollowdown:long_hedges near 6 | fighting Tollman 277/482, my life 90%
- 253      quests: The Fourth One Was Stolen Speak with Maud Tansley 380 m
- 253      news: The Long Hedges Levels 8 to 9 || Out of range
- 253      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "Out of range"
- 286      in the way: -2721.6,1461.3 towards -2515,1485
- 295 # 014-01.32-on-the-way.jpg L10 100% at -2710,36.9,1459 hollowdown:long_hedges near 5 | to Maud Tansley
- 295      quests: The Fourth One Was Stolen Speak with Maud Tansley 200 m
- 295      news: The Long Hedges Levels 8 to 9
- 326 # 015-01.49-area-hollowdown_wethercross.jpg L10 100% at -2626,34.7,1475 hollowdown:wethercross near 5 | to Maud Tansley
- 326      quests: The Fourth One Was Stolen Speak with Maud Tansley 110 m
- 326      news: One Short 4 of 10 They have him. Knock their hands away
- 336      in the way: -2610.9,1477.1 towards -2515,1485
- 338      in the way: -2611.1,1481.2 towards -2515,1485
- 340      in the way: -2611.0,1477.7 towards -2515,1485
- 342      in the way: -2611.1,1482.0 towards -2515,1485
- 344      in the way: -2611.0,1478.6 towards -2515,1485
- 347      in the way: -2611.1,1482.5 towards -2515,1485
- 349      in the way: -2611.0,1478.8 towards -2515,1485
- 351      in the way: -2611.1,1482.7 towards -2515,1485
- 353      in the way: -2611.0,1479.2 towards -2515,1485
- 355      in the way: -2611.1,1482.9 towards -2515,1485
- 358      in the way: -2611.0,1479.2 towards -2515,1485
- 360      in the way: -2611.1,1482.9 towards -2515,1485
- 370 # 016-02.19-on-the-way.jpg L10 100% at -2611,34.9,1479 hollowdown:wethercross near 4 | to Maud Tansley
- 370      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 370      news: Wethercross Safe ground
- 378      in the way: -2611.0,1479.2 towards -2515,1485
- 380      in the way: -2611.1,1483.0 towards -2515,1485
- 382      in the way: -2611.0,1479.2 towards -2515,1485
- 384      in the way: -2611.1,1483.1 towards -2515,1485
- 386      in the way: -2611.0,1479.2 towards -2515,1485
- 388      in the way: -2611.1,1482.9 towards -2515,1485
- 391      in the way: -2611.0,1479.2 towards -2515,1485
- 393      in the way: -2611.1,1483.0 towards -2515,1485
- 395      in the way: -2611.0,1479.2 towards -2515,1485
- 397      in the way: -2611.1,1482.9 towards -2515,1485
- 399      in the way: -2611.0,1479.2 towards -2515,1485
- 401      in the way: -2611.1,1483.3 towards -2515,1485
- 403      in the way: -2611.0,1479.7 towards -2515,1485
- 405      in the way: -2611.1,1483.5 towards -2515,1485
- 414 # 017-02.49-on-the-way.jpg L10 100% at -2611,34.9,1480 hollowdown:wethercross near 4 | to Maud Tansley
- 414      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 414      news: Wethercross Safe ground
- 422      in the way: -2611.0,1479.8 towards -2515,1485
- 424      in the way: -2611.1,1483.6 towards -2515,1485
- 426      in the way: -2611.0,1479.8 towards -2515,1485
- 429      in the way: -2611.1,1483.5 towards -2515,1485
- 431      in the way: -2611.0,1479.2 towards -2515,1485
- 433      in the way: -2611.1,1483.0 towards -2515,1485
- 435      in the way: -2611.0,1479.2 towards -2515,1485
- 437      in the way: -2611.1,1483.1 towards -2515,1485
- 439      in the way: -2611.0,1479.2 towards -2515,1485
- 441      in the way: -2611.1,1482.9 towards -2515,1485
- 444      in the way: -2611.0,1479.2 towards -2515,1485
- 445      in the way: -2611.1,1482.9 towards -2515,1485
- 448      in the way: -2611.0,1479.2 towards -2515,1485
- 450      in the way: -2611.1,1483.2 towards -2515,1485
- 459 # 018-03.20-on-the-way.jpg L10 100% at -2611,34.9,1479 hollowdown:wethercross near 7 | to Maud Tansley
- 459      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 459      news: Wethercross Safe ground
- 467      in the way: -2611.0,1479.2 towards -2515,1485
- 469      in the way: -2611.1,1483.0 towards -2515,1485
- 471      in the way: -2611.0,1479.2 towards -2515,1485
- 473      in the way: -2611.1,1483.3 towards -2515,1485
- 475      in the way: -2611.0,1479.2 towards -2515,1485
- 477      in the way: -2611.1,1483.0 towards -2515,1485
- 480      in the way: -2611.0,1479.2 towards -2515,1485
- 482      in the way: -2611.1,1483.0 towards -2515,1485
- 484      in the way: -2611.0,1479.2 towards -2515,1485
- 486      in the way: -2611.1,1483.0 towards -2515,1485
- 488      in the way: -2611.0,1479.2 towards -2515,1485
- 490      in the way: -2611.1,1483.0 towards -2515,1485
- 492      in the way: -2611.0,1479.2 towards -2515,1485
- 494      in the way: -2611.1,1483.0 towards -2515,1485
- 504 # 019-03.50-on-the-way.jpg L10 100% at -2611,34.9,1479 hollowdown:wethercross near 6 | to Maud Tansley
- 504      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 504      news: Wethercross Safe ground
- 511      in the way: -2611.0,1479.2 towards -2515,1485
- 514      in the way: -2611.1,1483.0 towards -2515,1485
- 516      in the way: -2611.0,1479.2 towards -2515,1485
- 518      in the way: -2611.1,1483.0 towards -2515,1485
- 520      in the way: -2611.0,1479.2 towards -2515,1485
- 522      in the way: -2611.1,1483.0 towards -2515,1485
- 524      in the way: -2611.0,1479.2 towards -2515,1485
- 526      in the way: -2611.1,1482.9 towards -2515,1485
- 529      in the way: -2611.0,1479.2 towards -2515,1485
- 531      in the way: -2611.1,1482.9 towards -2515,1485
- 533      in the way: -2611.0,1479.2 towards -2515,1485
- 535      in the way: -2611.1,1483.3 towards -2515,1485
- 537      in the way: -2611.0,1479.2 towards -2515,1485
- 539      in the way: -2611.1,1482.9 towards -2515,1485
- 548 # 020-04.20-on-the-way.jpg L10 100% at -2611,34.9,1479 hollowdown:wethercross near 6 | to Maud Tansley
- 548      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 548      news: Wethercross Safe ground
- 556      in the way: -2611.0,1479.2 towards -2515,1485
- 558      in the way: -2611.1,1482.9 towards -2515,1485
- 560      in the way: -2611.0,1479.2 towards -2515,1485
- 562      in the way: -2611.1,1482.9 towards -2515,1485
- 564      in the way: -2611.0,1479.2 towards -2515,1485
- 567      in the way: -2611.1,1483.1 towards -2515,1485
- 569      in the way: -2611.0,1479.2 towards -2515,1485
- 571      in the way: -2611.1,1482.9 towards -2515,1485
- 573      in the way: -2611.0,1479.2 towards -2515,1485
- 575      in the way: -2611.1,1483.0 towards -2515,1485
- 577      in the way: -2611.0,1479.2 towards -2515,1485
- 579      in the way: -2611.1,1483.0 towards -2515,1485
- 582      in the way: -2611.0,1479.2 towards -2515,1485
- 584      in the way: -2611.1,1482.9 towards -2515,1485
- 593 # 021-04.50-on-the-way.jpg L10 100% at -2611,34.9,1479 hollowdown:wethercross near 9 | to Maud Tansley
- 593      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 593      news: Wethercross Safe ground
- 601      in the way: -2611.0,1479.2 towards -2515,1485
- 603      in the way: -2611.1,1483.1 towards -2515,1485
- 605      in the way: -2611.0,1479.2 towards -2515,1485
- 607      in the way: -2611.1,1483.0 towards -2515,1485
- 609      in the way: -2611.0,1479.2 towards -2515,1485
- 611      in the way: -2611.1,1483.0 towards -2515,1485
- 613      in the way: -2611.0,1479.2 towards -2515,1485
- 616      in the way: -2611.1,1483.0 towards -2515,1485
- 618      in the way: -2611.0,1479.2 towards -2515,1485
- 620      in the way: -2611.1,1482.9 towards -2515,1485
- 622      in the way: -2611.0,1479.2 towards -2515,1485
- 624      in the way: -2611.1,1483.2 towards -2515,1485
- 627      in the way: -2611.0,1479.2 towards -2515,1485
- 628      in the way: -2611.1,1482.9 towards -2515,1485
- 637 # 022-05.20-on-the-way.jpg L10 100% at -2611,36.7,1481 hollowdown:wethercross near 4 | to Maud Tansley
- 637      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 637      news: Wethercross Safe ground
- 645      in the way: -2611.0,1478.6 towards -2515,1485
- 647      in the way: -2611.1,1482.6 towards -2515,1485
- 649      in the way: -2611.0,1479.0 towards -2515,1485
- 651      in the way: -2611.1,1482.8 towards -2515,1485
- 653      in the way: -2611.0,1479.2 towards -2515,1485
- 655      in the way: -2611.1,1482.9 towards -2515,1485
- 658      in the way: -2611.0,1479.2 towards -2515,1485
- 660      in the way: -2611.1,1482.9 towards -2515,1485
- 662      in the way: -2611.0,1479.1 towards -2515,1485
- 664      in the way: -2611.1,1483.1 towards -2515,1485
- 666      in the way: -2611.0,1479.2 towards -2515,1485
- 668      in the way: -2611.1,1483.1 towards -2515,1485
- 671      in the way: -2611.0,1479.2 towards -2515,1485
- 673      in the way: -2611.1,1482.9 towards -2515,1485
- 681 # 023-05.50-on-the-way.jpg L10 100% at -2611,35.9,1483 hollowdown:wethercross near 4 | to Maud Tansley
- 681      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 681      news: Wethercross Safe ground
- 690      in the way: -2611.0,1479.2 towards -2515,1485
- 692      in the way: -2611.1,1482.9 towards -2515,1485
- 694      in the way: -2611.0,1479.2 towards -2515,1485
- 696      in the way: -2611.1,1482.9 towards -2515,1485
- 699      in the way: -2611.0,1479.1 towards -2515,1485
- 701      in the way: -2611.1,1482.9 towards -2515,1485
- 703      in the way: -2611.0,1479.2 towards -2515,1485
- 705      in the way: -2611.1,1482.9 towards -2515,1485
- 707      in the way: -2611.0,1479.2 towards -2515,1485
- 709      in the way: -2611.1,1482.9 towards -2515,1485
- 711      in the way: -2611.0,1479.2 towards -2515,1485
- 713      in the way: -2611.1,1482.9 towards -2515,1485
- 716      in the way: -2611.0,1478.9 towards -2515,1485
- 718      in the way: -2611.1,1482.7 towards -2515,1485
- 728 # 024-06.20-on-the-way.jpg L10 100% at -2611,35.9,1482 hollowdown:wethercross near 6 | to Maud Tansley
- 728      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 728      news: Wethercross Safe ground
- 738      in the way: -2611.0,1478.7 towards -2515,1485
- 740      in the way: -2611.1,1482.6 towards -2515,1485
- 741      in the way: -2611.0,1479.2 towards -2515,1485
- 744      in the way: -2611.1,1482.9 towards -2515,1485
- 746      in the way: -2611.0,1479.2 towards -2515,1485
- 748      in the way: -2611.1,1482.9 towards -2515,1485
- 750      in the way: -2611.0,1479.2 towards -2515,1485
- 752      in the way: -2611.1,1483.0 towards -2515,1485
- 754      in the way: -2611.0,1479.2 towards -2515,1485
- 756      in the way: -2611.1,1483.2 towards -2515,1485
- 759      in the way: -2611.0,1479.2 towards -2515,1485
- 761      in the way: -2611.1,1482.9 towards -2515,1485
- 763      in the way: -2611.0,1479.2 towards -2515,1485
- 765      in the way: -2611.1,1483.2 towards -2515,1485
- 775 # 025-06.50-on-the-way.jpg L10 100% at -2611,36.5,1482 hollowdown:wethercross near 5 | to Maud Tansley
- 775      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 775      news: Wethercross Safe ground
- 785      in the way: -2611.0,1478.9 towards -2515,1485
- 787      in the way: -2611.1,1482.8 towards -2515,1485
- 789      in the way: -2611.0,1479.2 towards -2515,1485
- 791      in the way: -2611.1,1483.2 towards -2515,1485
- 793      in the way: -2611.0,1479.8 towards -2515,1485
- 796      in the way: -2611.1,1483.6 towards -2515,1485
- 798      in the way: -2611.0,1479.2 towards -2515,1485
- 800      in the way: -2611.1,1482.9 towards -2515,1485
- 802      in the way: -2611.0,1479.2 towards -2515,1485
- 804      in the way: -2611.1,1482.9 towards -2515,1485
- 807      in the way: -2611.0,1479.2 towards -2515,1485
- 809      in the way: -2611.1,1483.1 towards -2515,1485
- 811      in the way: -2611.0,1479.2 towards -2515,1485
- 822 # 026-07.20-on-the-way.jpg L10 100% at -2611,34.8,1483 hollowdown:wethercross near 5 | to Maud Tansley
- 822      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 822      news: Wethercross Safe ground
- 831      in the way: -2611.1,1483.0 towards -2515,1485
- 834      in the way: -2611.0,1479.2 towards -2515,1485
- 836      in the way: -2611.1,1483.0 towards -2515,1485
- 838      in the way: -2611.0,1479.2 towards -2515,1485
- 840      in the way: -2611.1,1483.0 towards -2515,1485
- 842      in the way: -2611.0,1479.2 towards -2515,1485
- 844      in the way: -2611.1,1483.0 towards -2515,1485
- 846      in the way: -2611.0,1479.2 towards -2515,1485
- 848      in the way: -2611.1,1482.9 towards -2515,1485
- 851      in the way: -2611.0,1479.2 towards -2515,1485
- 853      in the way: -2611.1,1482.9 towards -2515,1485
- 855      in the way: -2611.0,1479.2 towards -2515,1485
- 857      in the way: -2611.1,1482.9 towards -2515,1485
- 859      in the way: -2611.0,1479.2 towards -2515,1485
- 869 # 027-07.50-on-the-way.jpg L10 100% at -2611,36.2,1482 hollowdown:wethercross near 5 | to Maud Tansley
- 869      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 869      news: Wethercross Safe ground
- 878      in the way: -2611.1,1483.3 towards -2515,1485
- 880      in the way: -2611.0,1479.8 towards -2515,1485
- 882      in the way: -2611.1,1483.7 towards -2515,1485
- 884      in the way: -2611.0,1480.0 towards -2515,1485
- 886      in the way: -2611.1,1483.7 towards -2515,1485
- 889      in the way: -2611.0,1480.1 towards -2515,1485
- 891      in the way: -2611.2,1483.8 towards -2515,1485
- 893      in the way: -2611.0,1480.1 towards -2515,1485
- 895      in the way: -2611.2,1484.0 towards -2515,1485
- 897      in the way: -2611.0,1479.9 towards -2515,1485
- 900      in the way: -2611.1,1483.6 towards -2515,1485
- 902      in the way: -2611.0,1480.0 towards -2515,1485
- 904      in the way: -2611.1,1483.7 towards -2515,1485
- 906      in the way: -2611.0,1479.9 towards -2515,1485
- 916 # 028-08.20-on-the-way.jpg L10 100% at -2611,36.7,1482 hollowdown:wethercross near 6 | to Maud Tansley
- 916      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 916      news: Wethercross Safe ground
- 925      in the way: -2611.2,1484.3 towards -2515,1485
- 927      in the way: -2611.0,1480.2 towards -2515,1485
- 929      in the way: -2611.2,1483.9 towards -2515,1485
- 931      in the way: -2611.0,1480.2 towards -2515,1485
- 933      in the way: -2611.2,1483.9 towards -2515,1485
- 935      in the way: -2611.0,1480.4 towards -2515,1485
- 938      in the way: -2611.2,1484.1 towards -2515,1485
- 940      in the way: -2611.0,1480.3 towards -2515,1485
- 942      in the way: -2611.2,1484.0 towards -2515,1485
- 944      in the way: -2611.0,1480.2 towards -2515,1485
- 946      in the way: -2611.2,1483.8 towards -2515,1485
- 948      in the way: -2611.0,1480.1 towards -2515,1485
- 950      in the way: -2611.2,1483.8 towards -2515,1485
- 952      in the way: -2611.0,1480.3 towards -2515,1485
- 963 # 029-08.50-on-the-way.jpg L10 100% at -2611,34.8,1484 hollowdown:wethercross near 7 | to Maud Tansley
- 963      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
- 963      news: Wethercross Safe ground
- 971      in the way: -2611.2,1483.9 towards -2515,1485
- 973      in the way: -2611.0,1480.4 towards -2515,1485
- 976      in the way: -2611.2,1484.2 towards -2515,1485
- 978      in the way: -2611.0,1480.6 towards -2515,1485
- 980      in the way: -2611.2,1484.2 towards -2515,1485
- 982      in the way: -2611.0,1480.3 towards -2515,1485
- 984      in the way: -2611.2,1484.1 towards -2515,1485
- 986      in the way: -2611.0,1480.5 towards -2515,1485
- 988      in the way: -2611.2,1484.2 towards -2515,1485
- 991      in the way: -2611.0,1480.5 towards -2515,1485
- 993      in the way: -2611.2,1484.2 towards -2515,1485
- 995      in the way: -2611.1,1480.7 towards -2515,1485
- 997      in the way: -2611.2,1484.3 towards -2515,1485
- 999      in the way: -2611.1,1480.6 towards -2515,1485
-1009 # 030-09.20-on-the-way.jpg L10 100% at -2611,34.8,1484 hollowdown:wethercross near 5 | to Maud Tansley
-1009      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
-1009      news: Wethercross Safe ground
-1018      in the way: -2611.2,1484.2 towards -2515,1485
-1020      in the way: -2611.1,1480.6 towards -2515,1485
-1022      in the way: -2611.2,1484.4 towards -2515,1485
-1024      in the way: -2611.1,1480.8 towards -2515,1485
-1027      in the way: -2611.2,1484.4 towards -2515,1485
-1029      in the way: -2611.1,1480.7 towards -2515,1485
-1031      in the way: -2611.2,1484.2 towards -2515,1485
-1033      in the way: -2611.0,1480.3 towards -2515,1485
-1035      in the way: -2611.2,1483.9 towards -2515,1485
-1037      in the way: -2611.0,1480.0 towards -2515,1485
-1039      in the way: -2611.1,1483.7 towards -2515,1485
-1042      in the way: -2611.0,1480.1 towards -2515,1485
-1044      in the way: -2611.2,1484.1 towards -2515,1485
-1046      in the way: -2611.0,1479.8 towards -2515,1485
-1056 # 031-09.50-on-the-way.jpg L10 100% at -2611,36.5,1482 hollowdown:wethercross near 5 | to Maud Tansley
-1056      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
-1056      news: One Short Somebody is running this way
-1065      in the way: -2611.2,1484.1 towards -2515,1485
-1067      in the way: -2611.0,1480.3 towards -2515,1485
-1069      in the way: -2611.2,1484.3 towards -2515,1485
-1071      in the way: -2611.0,1480.5 towards -2515,1485
-1073      in the way: -2611.2,1484.2 towards -2515,1485
-1076      in the way: -2611.1,1480.7 towards -2515,1485
-1078      in the way: -2611.2,1484.3 towards -2515,1485
-1080      in the way: -2611.0,1480.4 towards -2515,1485
-1082      in the way: -2611.2,1484.1 towards -2515,1485
-1084      in the way: -2611.0,1480.4 towards -2515,1485
-1086      in the way: -2611.2,1484.2 towards -2515,1485
-1089      in the way: -2611.0,1480.3 towards -2515,1485
-1091      in the way: -2611.2,1484.0 towards -2515,1485
-1093      in the way: -2611.0,1480.4 towards -2515,1485
-1103 # 032-10.20-on-the-way.jpg L10 100% at -2611,36.9,1482 hollowdown:wethercross near 5 | to Maud Tansley
-1103      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
-1103      news: Wethercross Safe ground
-1112      in the way: -2611.2,1484.3 towards -2515,1485
-1114      in the way: -2611.0,1480.6 towards -2515,1485
-1116      in the way: -2611.2,1484.2 towards -2515,1485
-1119      in the way: -2611.0,1480.6 towards -2515,1485
-1121      in the way: -2611.2,1484.2 towards -2515,1485
-1123      in the way: -2611.1,1480.7 towards -2515,1485
-1125      in the way: -2611.2,1484.4 towards -2515,1485
-1127      in the way: -2611.0,1480.5 towards -2515,1485
-1129      in the way: -2611.2,1484.1 towards -2515,1485
-1131      in the way: -2611.1,1480.6 towards -2515,1485
-1134      in the way: -2611.2,1484.3 towards -2515,1485
-1136      in the way: -2611.0,1480.1 towards -2515,1485
-1139      in the way: -2611.2,1483.8 towards -2515,1485
-1150 # 033-10.50-on-the-way.jpg L10 100% at -2611,34.9,1480 hollowdown:wethercross near 7 | to Maud Tansley
-1150      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
-1150      news: Wethercross Safe ground
-1159      in the way: -2611.0,1480.4 towards -2515,1485
-1161      in the way: -2611.2,1484.1 towards -2515,1485
-1163      in the way: -2611.0,1480.5 towards -2515,1485
-1165      in the way: -2611.2,1484.2 towards -2515,1485
-1167      in the way: -2611.0,1480.3 towards -2515,1485
-1169      in the way: -2611.2,1484.0 towards -2515,1485
-1171      in the way: -2611.0,1480.5 towards -2515,1485
-1174      in the way: -2611.2,1484.2 towards -2515,1485
-1176      in the way: -2611.0,1480.5 towards -2515,1485
-1178      in the way: -2611.2,1484.1 towards -2515,1485
-1180      in the way: -2611.0,1480.5 towards -2515,1485
-1182      in the way: -2611.2,1484.1 towards -2515,1485
-1184      in the way: -2611.0,1480.5 towards -2515,1485
-1187      in the way: -2611.2,1484.2 towards -2515,1485
-1197 # 034-11.20-on-the-way.jpg L10 100% at -2611,35.6,1481 hollowdown:wethercross near 5 | to Maud Tansley
-1197      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
-1197      news: Wethercross Safe ground
-1205      in the way: -2611.0,1480.2 towards -2515,1485
-1207      in the way: -2611.2,1484.0 towards -2515,1485
-1210      in the way: -2611.0,1480.1 towards -2515,1485
-1212      in the way: -2611.2,1483.8 towards -2515,1485
-1214      in the way: -2611.0,1480.2 towards -2515,1485
-1216      in the way: -2611.2,1483.9 towards -2515,1485
-1218      in the way: -2611.0,1480.4 towards -2515,1485
-1220      in the way: -2611.2,1484.0 towards -2515,1485
-1223      in the way: -2611.0,1480.4 towards -2515,1485
-1225      in the way: -2611.2,1484.1 towards -2515,1485
-1227      in the way: -2611.0,1480.1 towards -2515,1485
-1229      in the way: -2611.2,1484.1 towards -2515,1485
-1231      in the way: -2611.0,1480.2 towards -2515,1485
-1233      in the way: -2611.2,1484.0 towards -2515,1485
-1243 # 035-11.50-on-the-way.jpg L10 100% at -2611,35.9,1481 hollowdown:wethercross near 6 | to Maud Tansley
-1243      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
-1243      news: Wethercross Safe ground
-1252      in the way: -2611.0,1479.8 towards -2515,1485
-1254      in the way: -2611.1,1483.6 towards -2515,1485
-1256      in the way: -2611.0,1479.9 towards -2515,1485
-1258      in the way: -2611.2,1484.0 towards -2515,1485
-1261      in the way: -2611.0,1480.3 towards -2515,1485
-1263      in the way: -2611.2,1484.0 towards -2515,1485
-1265      in the way: -2611.0,1480.3 towards -2515,1485
-1267      in the way: -2611.2,1484.0 towards -2515,1485
-1269      in the way: -2611.0,1480.3 towards -2515,1485
-1271      in the way: -2611.2,1483.9 towards -2515,1485
-1273      in the way: -2611.0,1480.2 towards -2515,1485
-1275      in the way: -2611.2,1484.2 towards -2515,1485
-1278      in the way: -2611.1,1480.6 towards -2515,1485
-1280      in the way: -2611.2,1484.2 towards -2515,1485
-1290 # 036-12.20-on-the-way.jpg L10 100% at -2611,34.9,1480 hollowdown:wethercross near 6 | to Maud Tansley
-1290      quests: The Fourth One Was Stolen Speak with Maud Tansley 95 m
-1290      news: Wethercross Safe ground
-1290 the end {"played":740683.3333333168,"deaths":0,"level":10,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:king","tale:book","tale:road","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:receipts","tale:rusk","tale:grole","tale:code","tale:crossed_out","tale:roll","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:short","tale:mudwallow","tale:well","tale:boglings","tale:greymaw","tale:pelts","tale:hens","tale:sacks","tale:wax","tale:nineteen"],"log":["tale:hollowdown:arrivals ready 0"]}
+   6 the server is up
+  17 # 001-00.00-login.jpg  near 0 | 
+  17      window: Log in Username Password Show Log in New here?Create an account
+  20 # 002-00.00-account.jpg  near 0 | 
+  20      window: Create an account Username Password Show At least 8 characters Create account Already have one?Log in instead
+  23 # 003-00.00-new-character.jpg  near 0 | 
+  23      window: New character new.c02ea0b8 Log out Choose a class Warrior Melee / Tank Open them up and wade through the rest. Later, if you care to, stand between them and your friends. Mage Magic DPS Fire from afar, frost up close, and a step through nothing when neither was enough. Ranger Ranged Physical DPS Build focus on the move, then plant your feet for the shot that matters. Name 2 to 16 letters Create
+  26 # 004-00.00-class-and-name.jpg  near 0 | 
+  26      window: New character new.c02ea0b8 Log out Choose a class Warrior Melee / Tank Open them up and wade through the rest. Later, if you care to, stand between them and your friends. Mage Magic DPS Fire from afar, frost up close, and a step through nothing when neither was enough. Ranger Ranged Physical DPS Build focus on the move, then plant your feet for the shot that matters. Name 2 to 16 letters Create
+  28 # 005-00.00-my-characters.jpg  near 0 | 
+  28      window: Your characters new.c02ea0b8 Log out Isolde Level 1 Mage New New character Delete Isolde 1 of 6 places used
+  38 # 006-00.00-on-the-way-in.jpg L1 100% at 0,8.1,131  near 51 | 
+  38      window: Your characters new.c02ea0b8 Log out Entering the world… Isolde Level 1 Mage New New character Delete Isolde 1 of 6 places used
+  38 in the world
+  46 # 007-00.00-first-sight.jpg L1 100% at 0,8.1,131 larkwell near 54 | 
+  46      quests: A New Name in the Ledger See Reeve Alda Marrin 7 m
+  46      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
+  46      news: Larkwell Safe ground
+  50 # 008-00.00-area-larkwell.jpg L1 100% at 0,8.1,131 larkwell near 54 | 
+  50      quests: A New Name in the Ledger See Reeve Alda Marrin 7 m
+  50      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
+  50      news: Larkwell Safe ground
+  57 # 009-00.00-new-work.jpg L1 100% at 0,8.1,131 larkwell near 52 | to Reeve Alda Marrin
+  57      quests: A New Name in the Ledger See Reeve Alda Marrin 7 m
+  57      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
+  57      news: Larkwell Safe ground
+  64 # 010-00.00-talk.jpg L1 100% at 2,8.1,126 larkwell near 54 | to Reeve Alda Marrin
+  64      quests: A New Name in the Ledger See Reeve Alda Marrin You are here
+  64      news: Larkwell Safe ground
+  64      window: Reeve Alda Marrin Reeve of Larkwell A New Name in the Ledger Put your name there, under the others. The ones with a line through them won't be needing theirs. Then go and see Sergeant Hobb. Speak with Sergeant Hobb Larkwell, safe ground Reward +55 experience 5 AcceptEnter
+  74 # 011-00.03-talk.jpg L1 100% at 3,8.1,111 larkwell near 56 | to Sergeant Hobb
+  74      quests: A New Name in the Ledger Speak with Sergeant Hobb You are here
+  74      news: Larkwell Safe ground || A New Name in the Ledger Speak with Sergeant Hobb || Reeve Alda Marrin Up by the fountain! He needs somebody with both boots!
+  74      window: Sergeant Hobb Town Watch A New Name in the Ledger So Alda's still writing names. I'd begun to think we'd run out of ink before we ran out of trouble. Reward +55 experience 5 I came as askedEnter
+  81 # 012-00.04-talk.jpg L1 100% at 3,8.1,111 larkwell near 56 | to Sergeant Hobb
+  81      quests: A New Name in the Ledger Speak with Sergeant Hobb You are here
+  81      news: Larkwell Safe ground || Reeve Alda Marrin When you've learnt something, come back to me!
+  81      window: Sergeant Hobb Town Watch Ask Somebody Who Knows The last three I sent out had courage. We found two of them. So you'll see your trainer first. Speak with Magister Quillon Larkwell, safe ground Reward +70 experience 6 2 4 AcceptEnter
+  87 # 013-00.04-new-work.jpg L1 100% at 3,8.1,111 larkwell near 58 | to Magister Quillon
+  87      quests: Ask Somebody Who Knows Speak with Magister Quillon 35 m
+  87      prompt: F Talk to Sergeant Hobb
+  87      news: Larkwell Safe ground
+  99 # 014-00.10-talk.jpg L1 100% at -17,8.0,139 larkwell near 45 | to Magister Quillon
+  99      quests: Ask Somebody Who Knows Speak with Magister Quillon You are here
+  99      news: Larkwell Safe ground
+  99      window: Magister Quillon Mage Trainer Ask Somebody Who Knows You know two things and do both of them badly. That's more than most bring. Reward +70 experience 6 2 4 I came as askedEnter BackEsc
+ 104 # 015-00.10-talk.jpg L1 100% at -17,8.0,139 larkwell near 45 | to Magister Quillon
+ 104      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
+ 104      news: Larkwell Safe ground
+ 104      window: Magister Quillon Mage Trainer He Has Never Complained The first one's free. It's the second that people regret. There's a straw man by the door. He's been on fire eleven times, and he has never once complained. Set about the straw man Larkwell, safe ground Reward +80 experience 8 One of these, when it is done AcceptEnter BackEsc
+ 111 # 016-00.11-new-work.jpg L1 100% at -16,8.0,138 larkwell near 46 | fighting Straw Man 96/96, my life 100%
+ 111      quests: He Has Never Complained Set about the straw man Right here || Once Round: Goldmeadow 25 m
+ 111      prompt: F Talk to Magister Quillon
+ 111      news: Larkwell Safe ground || New ability Arcane Blast Instantly rupture the target for 36–40 damage. That is the one.
+ 111      CUT OFF: quest__name: Once Round: Goldmeadow; uf__title: Does Not Hit Back
+ 116 # 017-00.11-fight-straw_man.jpg L1 100% at -16,8.0,138 larkwell near 46 | fighting Straw Man 41/96, my life 100%
+ 116      quests: He Has Never Complained Set about the straw man Right here || Once Round: Goldmeadow 25 m
+ 116      hint: × Fight A golden sign on a name means it counts. Tab picks an enemy, 12 are your attacks. Step out of red ground.
+ 116      prompt: F Talk to Magister Quillon
+ 116      news: Larkwell Safe ground || He Has Never Complained Set about the straw man
+ 116      CUT OFF: quest__name: Once Round: Goldmeadow; uf__title: Does Not Hit Back
+ 134 # 018-00.22-talk.jpg L1 100% at -17,8.0,139 larkwell near 41 | to Magister Quillon
+ 134      quests: He Has Never Complained Return to Magister Quillon You are here || Once Round: Goldmeadow 25 m
+ 134      news: Larkwell Safe ground
+ 134      window: Magister Quillon Mage Trainer He Has Never Complained Hm. He's lost the hat. That was a good hat. Take this, it belonged to somebody with ambitions. Reward +80 experience 8 Choose one 1 2 3 On you Crooked Crook of the Whetstone +2 Power, +7 Health, +3 Critical Hand it in and put it onEnter Hand it in BackEsc
+ 134      CUT OFF: quest__name: Once Round: Goldmeadow
+ 138 # 019-00.22-loot.jpg L2 100% at -17,8.0,139 larkwell near 40 | to Magister Quillon
+ 138      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
+ 138      hint: × Collect what you are owed The work is done. Follow the arrow back.
+ 138      prompt: F Talk to Magister Quillon
+ 138      news: Larkwell Safe ground
+ 138      window: Reward Crooked Crook of the Whetstone You are wearing this Worn
+ 143 # 020-00.22-settings.jpg L2 100% at -17,8.0,139 larkwell near 40 | to Magister Quillon
+ 143      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
+ 143      prompt: F Talk to Magister Quillon
+ 143      news: Larkwell Safe ground || Level 2 +16 Health +3 Power +2 Armor Blink Press 5
+ 143      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
+ 143      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "Larkwell Safe ground" x win.win--settings "Settings Sound Volume 80% "; lvup.feat "Level 2 +16 Health +3 Powe" x win.win--settings "Settings Sound Volume 80% "; chat "God mode on. God mode off." x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Isolde 121 121 120 Mana 2" x win.win--settings "Settings Sound Volume 80% "; hb "T 1 2 3 4 5 6 2 7 4 8 9 0 " x win.win--settings "Settings Sound Volume 80% "; xp "+80 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Magister Quillon" x win.win--settings "Settings Sound Volume 80% "
+ 147 # 021-00.22-level-2.jpg L2 100% at -17,8.0,139 larkwell near 40 | to Magister Quillon
+ 147      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
+ 147      prompt: F Talk to Magister Quillon
+ 147      news: Larkwell Safe ground || He Has Never Complained Complete. +80 experience, 8c
+ 153 # 022-00.22-new-work.jpg L2 100% at -17,8.0,139 larkwell near 41 | to Reeve Alda Marrin
+ 153      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
+ 153      prompt: F Talk to Magister Quillon
+ 153      news: Larkwell Safe ground
+ 163 # 023-00.26-talk.jpg L2 100% at 1,8.1,126 larkwell near 53 | to Reeve Alda Marrin
+ 163      quests: Once Round: Goldmeadow See Reeve Alda Marrin You are here
+ 163      news: Larkwell Safe ground
+ 163      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 1 of 11 Once Round: Goldmeadow Everybody new walks the bounds: once round the vale, and at every door you ask who needs help. It's how we start heroes. The ones who started with a dragon are on another page. Odo first, at Goldmeadow. Ask at Goldmeadow who needs help Goldmeadow Farms, levels 1 to 2 Reward +90 experience 9 AcceptEnter
+ 185 # 024-00.41-area-goldmeadow.jpg L2 100% at -93,6.3,121 goldmeadow near 10 | to Odo Brannock
+ 185      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help 80 m
+ 204 # 025-00.53-talk.jpg L2 100% at -147,4.8,181 goldmeadow near 12 | to Odo Brannock
+ 204      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help You are here
+ 204      news: Goldmeadow Farms Levels 1 to 2
+ 204      window: Odo Brannock Farmer The book of the bounds, page 1 of 11 Once Round: Goldmeadow Walking the bounds, are you? Just the one of you. No, I'm not complaining. Reward +90 experience 9 I came as askedEnter
+ 208 # 026-00.54-talk.jpg L2 100% at -147,4.8,181 goldmeadow near 12 | to Odo Brannock
+ 208      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help You are here
+ 208      news: Goldmeadow Farms Levels 1 to 2
+ 208      window: Odo Brannock Farmer Rooting Out Trouble They were in the family plot first. My father, my brother, turned up like turnips. They sleep down in Sowhollow. Briar Boars slain Sowhollow, levels 2 to 3 6 Reward +340 experience 37 Homespun Vestment +1 Power, +1 Armor AcceptEnter
+ 214 # 027-00.55-new-work.jpg L2 100% at -146,4.8,182 goldmeadow near 12 | fighting Briar Boar 107/107, my life 100%
+ 214      quests: Rooting Out Trouble Briar Boars slain 0/6 18 m
+ 214      prompt: F Talk to Odo Brannock
+ 214      news: Goldmeadow Farms Levels 1 to 2
+ 237 # 028-01.11-on-the-way.jpg L2 100% at -154,5.0,176 goldmeadow near 12 | fighting Briar Boar 107/107, my life 100%
+ 237      quests: Rooting Out Trouble Briar Boars slain 1/6 19 m
+ 237      hint: × Search the dead A beam of light marks what is yours. Stand close and press F.
+ 237      news: Goldmeadow Farms Levels 1 to 2 || Something is in the way
+ 237      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Something is in the way"
+ 254 # 029-01.21-fight-boar.jpg L2 94% at -151,5.2,205 goldmeadow near 14 | fighting Briar Boar 22/107, my life 94%
+ 254      quests: Rooting Out Trouble Briar Boars slain 2/6 19 m
+ 254      news: Goldmeadow Farms Levels 1 to 2 || Coarse Bristles
+ 285 # 030-01.46-fight-boar.jpg L2 100% at -145,5.0,232 goldmeadow near 11 | fighting Briar Boar 51/107, my life 100%
+ 285      quests: Rooting Out Trouble Briar Boars slain 5/6 17 m
+ 285      news: Goldmeadow Farms Levels 1 to 2 || Something is in the way
+ 285      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "Something is in the way"
+ 300 # 031-01.57-talk.jpg L2 100% at -147,4.8,185 goldmeadow near 10 | to Odo Brannock
+ 300      quests: Rooting Out Trouble Return to Odo Brannock You are here
+ 300      news: Goldmeadow Farms Levels 1 to 2
+ 300      window: Odo Brannock Farmer Rooting Out Trouble Take this, it was my brother's. I'd sooner see it on somebody breathing. Reward +340 experience 37 On you Homespun Vestment +1 Power, +1 Armor Hand it in and put it onEnter Hand it in
+ 305 # 032-01.57-loot.jpg L3 88% at -147,4.8,185 goldmeadow near 10 | to Odo Brannock
+ 305      quests: Rooting Out Trouble Return to Odo Brannock You are here
+ 305      news: Goldmeadow Farms Levels 1 to 2
+ 305      window: Reward Homespun Vestment You are wearing this Worn
+ 310 # 033-01.57-level-3.jpg L3 100% at -147,4.8,185 goldmeadow near 10 | to Odo Brannock
+ 310      quests: Next Year's Bread See Marta Brannock 13 m
+ 310      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
+ 310      prompt: F Talk to Odo Brannock
+ 310      news: Out of Sowhollow Get to the track
+ 315 # 034-01.57-new-work.jpg L3 100% at -147,4.8,185 goldmeadow near 10 | to Marta Brannock
+ 315      quests: Next Year's Bread See Marta Brannock 13 m
+ 315      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
+ 315      prompt: F Talk to Odo Brannock
+ 315      news: Out of Sowhollow 0 of 12 One blow turns a boar round || Rooting Out Trouble Complete. +340 experience, 37c
+ 323 # 035-01.59-talk.jpg L3 100% at -155,5.0,193 goldmeadow near 14 | to Marta Brannock
+ 323      quests: Next Year's Bread See Marta Brannock You are here
+ 323      news: Out of Sowhollow 0 of 12 One blow turns a boar round
+ 323      window: Marta Brannock Farmer Next Year's Bread Odo ran when they came. I don't blame him for running, I blame him for dropping the seed. That's next year, lying out there. Seed sacks recovered Goldmeadow Farms, levels 1 to 2 6 Reward +340 experience 37 5 Homespun Handwraps +1 Armor, +3 Health AcceptEnter
+ 359 # 036-02.27-on-the-way.jpg L3 87% at -74,7.6,210 goldmeadow near 10 | at work on Seed Sack
+ 359      quests: Next Year's Bread Seed sacks recovered 2/6 20 m
+ 359      hint: × Sell what you carry Tusks and rags are worth coin. Talk to any merchant and ask to see their wares.
+ 359      news: Out of Sowhollow 0 of 12 Agnes is in the yard || 8
+ 397 # 037-02.58-on-the-way.jpg L3 100% at -115,6.0,201 goldmeadow near 9 | at work on Seed Sack
+ 397      quests: Next Year's Bread Seed sacks recovered 5/6 65 m
+ 397      news: Out of Sowhollow 0 of 12 Agnes is in the yard || Next Year's Bread Seed sacks recovered 5/6
+ 434 # 038-03.28-on-the-way.jpg L3 100% at -100,6.8,169 goldmeadow near 6 | to Marta Brannock
+ 434      quests: Next Year's Bread Return to Marta Brannock 60 m
+ 434      news: Out of Sowhollow 0 of 12 Agnes is in the yard
+ 450 # 039-03.38-talk.jpg L3 100% at -155,5.0,193 goldmeadow near 12 | to Marta Brannock
+ 450      quests: Next Year's Bread Return to Marta Brannock You are here
+ 450      news: Out of Sowhollow 0 of 12 Agnes is in the yard
+ 450      window: Marta Brannock Farmer Next Year's Bread Six. Two of them wet through, but we'll dry them on the stove and say nothing to anybody. Reward +340 experience 37 5 On you Homespun Handwraps +1 Armor, +3 Health Hand it in and put it onEnter Hand it in
+ 455 # 040-03.39-talk.jpg L3 98% at -155,5.0,193 goldmeadow near 12 | to Marta Brannock
+ 455      quests: Next Year's Bread Return to Marta Brannock You are here
+ 455      news: Out of Sowhollow 0 of 12 Agnes is in the yard
+ 455      window: Marta Brannock Farmer Sixteen Sacks Shut the door. I told the grey men twenty-four sacks. It was forty. The rest are in Sowhollow, under the brambles. Are they dry? Sacks found dry Sowhollow, levels 2 to 3 5 Reward +410 experience 56 One of these, when it is done AcceptEnter
+ 460 # 041-03.39-new-work.jpg L3 100% at -155,5.0,193 goldmeadow near 11 | to Sixteen Sacks
+ 460      quests: Sixteen Sacks Sacks found dry 0/5 65 m || Once Round: The Orchard 12 m
+ 460      prompt: F Talk to Marta Brannock
+ 460      news: Goldmeadow Farms Levels 1 to 2 The last wheat in the vale, a mill, and a lane of cottages. Boars have been at the graves behind the barn.
+ 460      CUT OFF: quest__name: Once Round: The Orchard
+ 484 # 042-03.57-area-sowhollow.jpg L3 100% at -203,6.4,240 sowhollow near 18 | at work on Sack Under Brambles
+ 484      quests: Sixteen Sacks Sacks found dry 1/5 30 m || Once Round: The Orchard 80 m
+ 484      news: Sixteen Sacks Sacks found dry 1/5
+ 484      CUT OFF: quest__name: Once Round: The Orchard
+ 508 # 043-04.14-fight-boar.jpg L3 100% at -245,7.5,227 sowhollow near 16 | fighting Briar Boar 72/138, my life 100%
+ 508      quests: Sixteen Sacks Sacks found dry 3/5 13 m || Once Round: The Orchard 110 m
+ 508      news: Sowhollow Levels 2 to 3 || Sixteen Sacks Sacks found dry 3/5
+ 508      CUT OFF: quest__name: Once Round: The Orchard
+ 544 # 044-04.44-on-the-way.jpg L3 100% at -186,6.3,228 goldmeadow near 13 | to Marta Brannock
+ 544      quests: Sixteen Sacks Return to Marta Brannock 45 m || Once Round: The Orchard 60 m
+ 544      news: Goldmeadow Farms Levels 1 to 2 The last wheat in the vale, a mill, and a lane of cottages. Boars have been at the graves behind the barn.
+ 544      CUT OFF: quest__name: Once Round: The Orchard
+ 559 # 045-04.53-talk.jpg L3 100% at -154,5.1,196 goldmeadow near 14 | to Marta Brannock
+ 559      quests: Sixteen Sacks Return to Marta Brannock You are here || Once Round: The Orchard 15 m
+ 559      news: Goldmeadow Farms Levels 1 to 2
+ 559      window: Marta Brannock Farmer Sixteen Sacks Dry. They hanged a man at Barrow Cross for nine. Reward +410 experience 56 Choose one 1 2 3 On you Homespun Sash of the Kiln +1 Power, +1 Armor Hand it in and put it onEnter Hand it in
+ 559      CUT OFF: quest__name: Once Round: The Orchard
+ 564 # 046-04.53-loot.jpg L4 90% at -154,5.1,196 goldmeadow near 15 | to Marta Brannock
+ 564      quests: Sixteen Sacks Return to Marta Brannock You are here || Once Round: The Orchard 15 m
+ 564      news: Goldmeadow Farms Levels 1 to 2
+ 564      window: Reward Homespun Sash of the Kiln You are wearing this Worn
+ 564      CUT OFF: quest__name: Once Round: The Orchard
+ 569 # 047-04.53-level-4.jpg L4 100% at -154,5.1,196 goldmeadow near 15 | to Marta Brannock
+ 569      quests: Once Round: The Orchard See Odo Brannock 15 m
+ 569      prompt: F Talk to Marta Brannock
+ 569      news: Goldmeadow Farms Levels 1 to 2
+ 576 # 048-04.53-new-work.jpg L4 100% at -154,5.1,196 goldmeadow near 15 | to Odo Brannock
+ 576      quests: Once Round: The Orchard See Odo Brannock 15 m
+ 576      prompt: F Talk to Marta Brannock
+ 576      news: Goldmeadow Farms Levels 1 to 2 || Sixteen Sacks Complete. +410 experience, 56c
+ 585 # 049-04.56-talk.jpg L4 100% at -148,4.8,185 goldmeadow near 17 | to Odo Brannock
+ 585      quests: Once Round: The Orchard See Odo Brannock You are here
+ 585      news: Goldmeadow Farms Levels 1 to 2
+ 585      window: Odo Brannock Farmer The book of the bounds, page 2 of 11 Once Round: The Orchard Dilys Cobb's next in the book. Apples, and five husbands, all of them under the trees. She wants bees. Go round by Ambrose Fell, and carry her some. Ask Ambrose Fell for a swarm Fell's Hives, level 3 Carry the basket to Dilys Cobb Cobb's Orchard, level 3 Reward +410 experience 56 2 Threadbare Drape +1 Armor, +4 Health AcceptEnter
+ 607 # 050-05.11-area-hives.jpg L4 91% at -227,9.9,162 hives near 8 | to Ambrose Fell
+ 607      quests: Once Round: The Orchard Ask Ambrose Fell for a swarm 35 m
+ 617 # 051-05.16-talk.jpg L4 100% at -255,14.0,149 hives near 12 | to Ambrose Fell
+ 617      quests: Once Round: The Orchard Carry the basket to Dilys Cobb Right here
+ 617      news: Fell's Hives Level 3
+ 617      window: Ambrose Fell Keeps Bees For Dilys? For Harold? Yes. That's wax, and that's my thumb. Take the basket. If it starts to sound like a kettle, stand still, and tell them something nice. 1 They Have Been at the Wax
+ 622 # 052-05.18-talk.jpg L4 100% at -255,14.0,149 hives near 12 | to Ambrose Fell
+ 622      quests: Once Round: The Orchard Carry the basket to Dilys Cobb 270 m
+ 622      news: Fell's Hives Level 3 || Once Round: The Orchard Carry the basket to Dilys Cobb
+ 622      window: Ambrose Fell Keeps Bees They Have Been at the Wax Lower, please. Somebody took the wax, and left the honey on the step, like washing. Small feet all round it, and a candle end. Lumps of beeswax Fell's Hives, level 3 5 Reward +410 experience 56 2 AcceptEnter
+ 627 # 053-05.19-new-work.jpg L4 100% at -255,14.0,149 hives near 12 | fighting Burrowkin Digger 203/203, my life 100%
+ 627      quests: Once Round: The Orchard 270 m || They Have Been at the Wax Lumps of beeswax 0/5 20 m
+ 627      prompt: F Talk to Ambrose Fell
+ 627      news: Fell's Hives Level 3
+ 627      CUT OFF: quest__name: Once Round: The Orchard
+ 631 # 054-05.19-fight-burrowkin.jpg L4 92% at -255,14.0,149 hives near 12 | fighting Burrowkin Digger 106/203, my life 92%
+ 631      quests: Once Round: The Orchard 270 m || They Have Been at the Wax Lumps of beeswax 0/5 Right here
+ 631      prompt: F Talk to Ambrose Fell
+ 631      news: Fell's Hives Level 3 || They Have Been at the Wax Lumps of beeswax
+ 631      CUT OFF: quest__name: Once Round: The Orchard
+ 668 # 055-05.49-on-the-way.jpg L4 100% at -253,15.5,163 hives near 8 | fighting Burrowkin Digger 203/203, my life 100%
+ 668      quests: Once Round: The Orchard 260 m || They Have Been at the Wax Lumps of beeswax 1/5 15 m
+ 668      news: Fell's Hives Level 3 || Something is in the way
+ 668      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Something is in the way"
+ 668      CUT OFF: quest__name: Once Round: The Orchard
+ 706 # 056-06.19-on-the-way.jpg L4 80% at -256,17.0,176 hives near 11 | fighting Burrowkin Digger 194/203, my life 82%
+ 706      quests: Once Round: The Orchard 260 m || They Have Been at the Wax Lumps of beeswax 1/5 17 m
+ 706      news: Fell's Hives Level 3
+ 706      CUT OFF: quest__name: Once Round: The Orchard
+ 721 # 057-06.29-fight-burrowkin.jpg L4 73% at -266,18.5,188 hives near 12 | fighting Burrowkin Digger 113/203, my life 73%
+ 721      quests: Once Round: The Orchard 260 m || They Have Been at the Wax Lumps of beeswax 1/5 20 m
+ 721      news: Fell's Hives Level 3
+ 721      CUT OFF: quest__name: Once Round: The Orchard
+ 757 # 058-06.59-on-the-way.jpg L4 65% at -248,14.0,142 hives near 8 | fighting Burrowkin Digger 203/203, my life 65%
+ 757      quests: Once Round: The Orchard 260 m || They Have Been at the Wax Lumps of beeswax 4/5 25 m
+ 757      news: Fell's Hives Level 3
+ 757      CUT OFF: quest__name: Once Round: The Orchard
+ 793 # 059-07.29-on-the-way.jpg L4 68% at -257,14.0,146 hives near 6 | to Ambrose Fell
+ 793      quests: Once Round: The Orchard 270 m || They Have Been at the Wax Return to Ambrose Fell You are here
+ 793      prompt: F Talk to Ambrose Fell
+ 793      news: Fell's Hives Level 3
+ 793      CUT OFF: quest__name: Once Round: The Orchard
+ 803 # 060-07.32-talk.jpg L4 100% at -257,14.0,146 hives near 6 | to Ambrose Fell
+ 803      quests: Once Round: The Orchard 270 m || They Have Been at the Wax Return to Ambrose Fell You are here
+ 803      news: Fell's Hives Level 3
+ 803      window: Ambrose Fell Keeps Bees They Have Been at the Wax Put your hand there. They won't mind it now. Reward +410 experience 56 2 Hand it inEnter
+ 803      CUT OFF: quest__name: Once Round: The Orchard
+ 808 # 061-07.32-new-work.jpg L4 100% at -257,14.0,146 hives near 6 | to Dilys Cobb
+ 808      quests: Once Round: The Orchard Carry the basket to Dilys Cobb 270 m
+ 808      prompt: F Talk to Ambrose Fell
+ 808      news: Fell's Hives Level 3
+ 841 # 062-07.59-on-the-way.jpg L4 100% at -94,6.3,174 goldmeadow near 8 | to Dilys Cobb
+ 841      quests: Once Round: The Orchard Carry the basket to Dilys Cobb 120 m
+ 841      news: Goldmeadow Farms Levels 1 to 2
+ 857 # 063-08.09-area-orchard.jpg L4 100% at -51,8.4,221 orchard near 7 | to Dilys Cobb
+ 857      quests: Once Round: The Orchard Carry the basket to Dilys Cobb 50 m
+ 872 # 064-08.16-talk.jpg L4 100% at -11,11.9,252 orchard near 9 | to Dilys Cobb
+ 872      quests: Once Round: The Orchard Carry the basket to Dilys Cobb You are here
+ 872      news: Cobb's Orchard Level 3
+ 872      window: Dilys Cobb Cider, and Widowed The book of the bounds, page 2 of 11 Once Round: The Orchard Harold, you've got visitors. There, dear. I've signed for all six of us. Reward +410 experience 56 2 On you Threadbare Drape +1 Armor, +4 Health Hand it in and put it onEnter Hand it in
+ 877 # 065-08.17-talk.jpg L4 98% at -11,11.9,252 orchard near 9 | to Dilys Cobb
+ 877      quests: Once Round: The Orchard Carry the basket to Dilys Cobb You are here
+ 877      news: Cobb's Orchard Level 3
+ 877      window: Dilys Cobb Cider, and Widowed Windfalls They've been at the windfalls, and they're drunk, dear. They've been through Edwin twice. Edwin never could stand singing. Boars, none of them sober Cobb's Orchard, level 3 4 Reward +410 experience 56 One of these, when it is done AcceptEnter
+ 883 # 066-08.17-new-work.jpg L4 100% at -11,11.9,252 orchard near 10 | fighting Briar Boar 102/169, my life 100%
+ 883      quests: Windfalls Boars, none of them sober 0/4 19 m
+ 883      prompt: F Talk to Dilys Cobb
+ 883      news: Cobb's Orchard Level 3
+ 887 # 067-08.17-fight-boar.jpg L4 100% at -11,11.9,252 orchard near 10 | fighting Briar Boar 63/169, my life 100%
+ 887      quests: Windfalls Boars, none of them sober 0/4 Right here
+ 887      prompt: F Talk to Dilys Cobb
+ 887      news: Cobb's Orchard Level 3 || Windfalls Boars, none of them sober
+ 914 # 068-08.37-fight-boar.jpg L4 84% at -18,11.9,229 orchard near 9 | fighting Briar Boar 86/169, my life 84%
+ 914      quests: Windfalls Boars, none of them sober 3/4 18 m
+ 914      news: Cobb's Orchard Level 3 || Windfalls Boars, none of them sober 3/4 || Stand still to cast
+ 914      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Stand still to cast"; toast "Windfalls Boars, none of t" x err "Stand still to cast"
+ 927 # 069-08.44-talk.jpg L4 74% at -10,11.9,251 orchard near 7 | to Dilys Cobb
+ 927      quests: Windfalls Return to Dilys Cobb You are here
+ 927      news: Cobb's Orchard Level 3 || 2 2 || Tin Signet of the Kiln +3 Health
+ 927      window: Dilys Cobb Cider, and Widowed Windfalls Have his hat, dear. He's not wearing it. There's a tree in the way. Reward +410 experience 56 Choose one 1 2 3 On you Homespun Hood of the Whetstone +1 Power, +1 Armor, +2 Health Hand it in and put it onEnter Hand it in
+ 931 # 070-08.45-talk.jpg L4 100% at -10,11.9,251 orchard near 6 | to Dilys Cobb
+ 931      quests: Once Round: The Southwood See Dilys Cobb You are here
+ 931      news: Cobb's Orchard Level 3
+ 931      window: Dilys Cobb Cider, and Widowed The book of the bounds, page 3 of 11 Once Round: The Southwood Jory Wick's next, dear. He's missed two weddings, but he's never missed his cider, and it's been nine days. Take him a jug, and the book. Find Jory Wick in the Southwood The Southwood, levels 4 to 5 Reward +255 experience 47 AcceptEnter
+ 937 # 071-08.47-new-work.jpg L4 100% at -8,12.0,251 orchard near 6 | to Jory Wick
+ 937      quests: Once Round: The Southwood Find Jory Wick in the Southwood 140 m
+ 937      prompt: F Talk to Dilys Cobb
+ 937      news: Cobb's Orchard Level 3 || Windfalls Complete. +410 experience, 56c
+ 952 # 072-08.57-area-southwood.jpg L5 100% at 55,13.0,251 southwood near 8 | to Jory Wick
+ 952      quests: Once Round: The Southwood Find Jory Wick in the Southwood 90 m
+ 952      news: Dilys Cobb Along the cart track, and into the trees! If you don't find him, drink it yourself!
+ 957 # 073-08.57-level-5.jpg L5 100% at 55,13.0,251 southwood near 8 | to Jory Wick
+ 957      quests: Once Round: The Southwood Find Jory Wick in the Southwood 90 m
+ 957      news: The Southwood Levels 4 to 5 Old oaks and no birdsong, and one tree older than the vale. Wolves hunt under them, bears further in. || Level 5 +16 Health +3 Power +2 Armor +1 Talent point 2 new lessons Meteor, Firebolt II. See your trainer Your first talent point Press N to decide what becomes of you
+ 984 # 074-09.18-talk.jpg L5 79% at 118,13.2,188 southwood near 9 | to Jory Wick
+ 984      quests: Once Round: The Southwood Find Jory Wick in the Southwood You are here
+ 984      news: The Southwood Levels 4 to 5
+ 984      window: Jory Wick Trapper The book of the bounds, page 3 of 11 Once Round: The Southwood Nine days, and it's Dilys who sends somebody. Where do I sign? That's blood. It'll dry. Reward +255 experience 47 I came as askedEnter
+ 989 # 075-09.18-talk.jpg L5 100% at 118,13.2,188 southwood near 8 | to Jory Wick
+ 989      quests: Once Round: The Southwood Find Jory Wick in the Southwood You are here
+ 989      news: The Southwood Levels 4 to 5
+ 989      window: Jory Wick Trapper Quiet. Hear that? No. Not a bird, not since the new moon. 1 What the Snares Caught 2 Measured Twice
+ 994 # 076-09.18-talk.jpg L5 100% at 118,13.2,188 southwood near 6 | to Jory Wick
+ 994      quests: What the Snares Caught See Jory Wick You are here
+ 994      news: The Southwood Levels 4 to 5 || Once Round: The Southwood Complete. +255 experience, 47c
+ 994      window: Jory Wick Trapper What the Snares Caught Six of my snares have gone off with nothing in them. Something's been springing them with a stick, to see how they work. Snares reset The Southwood, levels 4 to 5 6 Reward +430 experience 79 One of these, when it is done 4 AcceptEnter BackEsc
+ 999 # 077-09.18-talk.jpg L5 100% at 118,13.2,188 southwood near 6 | to Jory Wick
+ 999      quests: What the Snares Caught Snares reset 0/6 55 m
+ 999      news: The Southwood Levels 4 to 5
+ 999      window: Jory Wick Trapper Measured Twice Greta Ashhand wants wolf. Six hides, and the necks whole. I asked who it was for, and she went on measuring something very small. Wolf hides The Southwood, levels 4 to 5 6 Reward +430 experience 79 One of these, when it is done AcceptEnter BackEsc
+1005 # 078-09.19-new-work.jpg L5 100% at 118,13.2,188 southwood near 6 | fighting Southwood Wolf 206/206, my life 100%
+1005      quests: What the Snares Caught 0/6 55 m || Measured Twice Wolf hides 0/6 30 m
+1005      prompt: F Talk to Jory Wick
+1005      news: The Southwood Levels 4 to 5 || What the Snares Caught Snares reset
+1005      CUT OFF: quest__name: What the Snares Caught
+1019 # 079-09.27-on-the-way.jpg L5 81% at 105,13.4,192 southwood near 6 | fighting Southwood Wolf 206/206, my life 81%
+1019      quests: What the Snares Caught 0/6 45 m || Measured Twice Wolf hides 0/6 25 m
+1019      news: The Southwood Levels 4 to 5
+1019      CUT OFF: quest__name: What the Snares Caught
+1055 # 080-09.57-on-the-way.jpg L5 61% at 145,16.7,222 southwood near 8 | fighting Southwood Wolf 206/206, my life 61%
+1055      quests: What the Snares Caught 0/6 25 m || Measured Twice Wolf hides 1/6 Right here
+1055      news: The Southwood Levels 4 to 5
+1055      CUT OFF: quest__name: What the Snares Caught
+1089 # 081-10.27-on-the-way.jpg L5 75% at 130,16.2,244 southwood near 5 | fighting Southwood Wolf 25/206, my life 75%
+1089      quests: What the Snares Caught 0/6 15 m || Measured Twice Wolf hides 2/6 Right here
+1089      news: The Southwood Levels 4 to 5
+1089      CUT OFF: quest__name: What the Snares Caught
+1124 # 082-10.57-on-the-way.jpg L5 100% at 137,16.7,240 southwood near 4 | to Measured Twice
+1124      quests: What the Snares Caught 0/6 13 m || Measured Twice Wolf hides 4/6 40 m
+1124      news: The Southwood Levels 4 to 5
+1124      CUT OFF: quest__name: What the Snares Caught
+1160 # 083-11.27-on-the-way.jpg L5 100% at 136,16.5,238 southwood near 4 | there, and nothing to be seen
+1160      quests: What the Snares Caught 0/6 16 m || Measured Twice Wolf hides 4/6 40 m
+1160      news: The Southwood Levels 4 to 5
+1160      CUT OFF: quest__name: What the Snares Caught
+1194 # 084-11.57-on-the-way.jpg L5 100% at 134,16.5,235 southwood near 4 | there, and nothing to be seen
+1194      quests: What the Snares Caught 0/6 19 m || Measured Twice Wolf hides 4/6 40 m
+1194      news: The Southwood Levels 4 to 5
+1194      CUT OFF: quest__name: What the Snares Caught
+1229 # 085-12.26-fight-wolf.jpg L5 100% at 124,14.5,215 southwood near 4 | fighting Southwood Wolf 117/206, my life 100%
+1229      quests: What the Snares Caught 0/6 40 m || Measured Twice Wolf hides 4/6 17 m
+1229      news: The Southwood Levels 4 to 5
+1229      CUT OFF: quest__name: What the Snares Caught
+1251      in the way: 151.8,243.1 towards 22,115
+1266 # 086-12.56-on-the-way.jpg L5 100% at 117,13.5,193 southwood near 6 | to Greta Ashhand
+1266      quests: What the Snares Caught 0/6 55 m || Measured Twice Go and see Greta Ashhand 120 m
+1266      news: The Southwood Levels 4 to 5
+1266      CUT OFF: quest__name: What the Snares Caught
+1295 # 087-13.18-talk.jpg L5 100% at 25,8.0,114 larkwell near 44 | to Greta Ashhand
+1295      quests: What the Snares Caught 0/6 75 m || Measured Twice Go and see Greta Ashhand You are here
+1295      news: Larkwell Safe ground A walled town holding out. Trainers, merchants, an inn, and fresh graves by the gate.
+1295      window: Greta Ashhand Armourer Measured Twice I'm making them small. The big ones have all got something by now. Reward +430 experience 79 Choose one 1 2 3 On you Homespun Vestment of the Bell Rope +1 Armor, +2 Haste, +2 Spirit Hand it in and put it onEnter Hand it in BackEsc
+1295      CUT OFF: quest__name: What the Snares Caught
+1300 # 088-13.18-loot.jpg L5 100% at 25,8.0,114 larkwell near 47 | to Greta Ashhand
+1300      quests: What the Snares Caught 0/6 75 m || Measured Twice Go and see Greta Ashhand You are here
+1300      news: Larkwell Safe ground
+1300      window: Reward Homespun Vestment of the Bell Rope You are wearing this Worn
+1300      CUT OFF: quest__name: What the Snares Caught
+1301 the end {"played":798999.9999999984,"deaths":0,"level":5,"done":["tale:welcome","tale:lesson","tale:drill_mage","tale:farm","tale:boars","tale:seed","tale:sacks","tale:wax","tale:bees","tale:windfalls","tale:trapper","tale:pelts"],"log":["tale:snares active 0"]}
