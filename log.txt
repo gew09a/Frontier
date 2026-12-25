@@ -1,11 +1,13 @@
-server stood still for 1079 ms at tick 1
-4 s: ground ready
-14 s: everybody is there
-60 people on 10 km by 10 km, 9 of them flying, 0 to 200 ms, 4 min
-min 1: tick mean 15.8, p95 28.5, max 56 ms, cpu per tick 31.8 (p95 92.5) ms, skipped 0; heap 280, rss 1085 MB; 60 players, 5780 enemies (704 awake), 1212 cells, 2274 blocks; load 1.1
-min 2: tick mean 11.7, p95 16.6, max 43 ms, cpu per tick 19.6 (p95 30.4) ms, skipped 0; heap 279, rss 972 MB; 60 players, 4763 enemies (722 awake), 1036 cells, 1710 blocks; load 1.1
-min 3: tick mean 10.2, p95 14.9, max 32 ms, cpu per tick 16.4 (p95 24.8) ms, skipped 0; heap 284, rss 1037 MB; 60 players, 5047 enemies (817 awake), 1070 cells, 1630 blocks; load 1.0
-min 4: tick mean 10.5, p95 15.6, max 33 ms, cpu per tick 17.0 (p95 26.2) ms, skipped 0; heap 291, rss 1006 MB; 60 players, 4687 enemies (627 awake), 1032 cells, 1536 blocks; load 0.7
-62.5 km on foot, 1.8 of them swimming, 102.9 km in the air
-288814 snapshots, 0 corrections above 5 cm, worst 2.3 cm; this process froze 2 times; 0 disconnected; traffic down 10.1 KB/s each
-heap from minute 2 to the end: +11.9 MB on 4 cores
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 3500ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 455ms
+     ✓ the first enemy forgives everything, an elite does not 879ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  05:37:09
+   Duration  6.77s (tests 52%, transform 39%, import 8%)
+
