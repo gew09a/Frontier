@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import type { Goods } from '../data/goods.ts';
 import { valeDecks } from './decks.ts';
@@ -44,7 +45,7 @@ export const NOOKS: readonly Nook[] = [
 type Way = { x: number; z: number; r: number; nook: Nook; inside(x: number, z: number): boolean };
 let ways: Way[] | null = null;
 const all = (): readonly Way[] => (ways ??= NOOKS.flatMap((nook): Way[] => {
-  if (nook.at) { const { x, z, r } = nook.at; return [{ x, z, r, nook, inside: (a, b) => Math.hypot(a - x, b - z) < r }]; }
+  if (nook.at) { const { x, z, r } = nook.at; return [{ x, z, r, nook, inside: (a, b) => hypot(a - x, b - z) < r }]; }
   return VALE_STRUCTURES.filter((s) => nook.kinds!.includes(s.kind)).flatMap((s): Way[] => {
     if (nook.up !== undefined) { const d = valeDecks().find((o) => o.x === s.x && o.z === s.z); return d ? [{ x: s.x, z: s.z, r: d.reach + 1, nook, inside: (x, z) => (d.over(x, z) ?? 0) >= nook.up! }] : []; }
     const room = roomOf(s);
