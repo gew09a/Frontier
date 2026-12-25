@@ -14,7 +14,7 @@ import type { Zone } from '../../packages/server/src/sim/zone.ts';
 export interface SimPlayer {
   readonly p: PlayerEntity;
   /** Held movement input, one command per 1/60 s. */
-  readonly input: { mx: number; mz: number; yaw: number; jump: boolean };
+  readonly input: { mx: number; mz: number; yaw: number; jump: boolean; /** In deep water: up and down. */ my?: number };
   /** Every message sent to this player. */
   readonly messages: ServerMsg[];
   do(msg: ActionIntent): void;
@@ -65,7 +65,7 @@ export function createArena(zoneDef: ZoneDef, seed = 1, options: WorldOptions = 
       p.move.x = x; p.move.z = z; p.move.y = zone.collision.height(x, z);
       zone.grid.update(p);
     }
-    const input = { mx: 0, mz: 0, yaw: p.move.yaw, jump: false };
+    const input: SimPlayer['input'] = { mx: 0, mz: 0, yaw: p.move.yaw, jump: false };
     const messages: ServerMsg[] = [];
     let req = 0;
     const sim: SimPlayer = {
@@ -91,7 +91,7 @@ export function createArena(zoneDef: ZoneDef, seed = 1, options: WorldOptions = 
         input.mx = dx / d; input.mz = dz / d;
         return d;
       },
-      halt() { input.mx = 0; input.mz = 0; },
+      halt() { input.mx = 0; input.mz = 0; input.my = 0; },
     };
     players.push(sim);
     return sim;
@@ -114,7 +114,7 @@ export function createArena(zoneDef: ZoneDef, seed = 1, options: WorldOptions = 
         for (const { p, input } of players) {
           if (!zone.players.has(p.id)) continue;
           for (let k = 1; k <= 3; k++) {
-            const cmd: WireCommand = [p.control.receivedSeq + 1, input.mx, input.mz, input.yaw, input.jump ? 1 : 0];
+            const cmd: WireCommand = [p.control.receivedSeq + 1, input.mx, input.mz, input.yaw, input.jump ? 1 : 0, input.my || undefined];
             enqueueCommands(p.control, [cmd], world.now + k * stepMs);
             input.jump = false;
           }
