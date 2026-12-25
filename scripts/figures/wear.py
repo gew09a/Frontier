@@ -179,7 +179,8 @@ def drape(v, f, pins, colliders, frames=50, grow=0., stiff=8., bend=.6, mass=.35
     for i, (cv, cf) in enumerate(colliders):
         k = bl(f'col{i}', cv, cf); k.modifiers.new('x', 'COLLISION'); k.collision.thickness_outer = gap * .6; k.collision.thickness_inner = .03; k.collision.cloth_friction = 12; k.collision.damping = .6
     m.point_cache.frame_start = 1; m.point_cache.frame_end = frames; sc.frame_start = 1; sc.frame_end = frames
-    for t in range(1, frames + 1): sc.frame_set(t)
+    import os
+    for t in range(1, (3 if os.environ.get('FAST') else frames) + 1): sc.frame_set(t)
     out, _ = back(o)
     return relax(out, f, smooth) if smooth else out
 def relax(v, f, n=1, k=.5, keep=None):

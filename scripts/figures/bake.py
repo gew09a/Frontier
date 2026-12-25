@@ -7,7 +7,8 @@ from wear import *
 from face import value_noise
 def sphere(n):
     i = np.arange(n) + .5; a = np.arccos(1 - i / n); b = np.pi * (1 + 5 ** .5) * i; return np.c_[np.cos(b) * np.sin(a), np.sin(b) * np.sin(a), np.cos(a)]
-RAYS = sphere(40)
+import os
+RAYS = sphere(6 if os.environ.get('FAST') else 40)
 def corners(p):
     """splits what has an edge: -> v, tris, normals, weights, colours, uv"""
     v, w, c = p.v, p.w, p.c; T = np.array([(q[0], q[i], q[i + 1]) for q in p.f for i in range(1, len(q) - 1)]); 

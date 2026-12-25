@@ -4,7 +4,7 @@ from armour import *; import face, bake
 from human import *
 from cloth import *
 from PIL import Image
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../packages/client/src/preview/people')
+OUT = os.environ.get("FIG_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../packages/client/src/preview/people")
 
 def hand_frame(P): i = BI['handR']; return P.F[i], P.at[i]
 def sword(T, long=.98, wide=.052, blade='#a9adb0', hilt='#8d7a52', grip='#3a2620', guard=.21, taper=.55, fuller=True):
@@ -79,6 +79,41 @@ def A_warrior(helm=False):
     if helm: helmet(T, st, br)
     else: hair(T, '#3c2b20', 'short')
     beard(T, '#3f2d21', length=.026, n=220)
-    finish(T, 'A_warrior' + ('_helm' if helm else ''), hair='#3c2b20', skin='#bd8f70', stubble=.8, years=.3, scars=[(-.052, .035, -.030, -.012, .0011)])
+    finish(T, 'A_warrior' + ('_helm' if helm else ''), hair='#3c2b20', skin='#bd8f70', look=[.32, .3, .8, 1.02], look2=[1., .9, 1.05, 0], stubble=.8, years=.3, scars=[(-.052, .035, -.030, -.012, .0011)])
+def by(T, *names): return [p for p in T.pieces if p.name in names]
+@cast
+def B_warrior(helm=False):
+    """A soldier of forty: mail over quilted linen, a wool surcoat gone brown, little plate, boots that have walked."""
+    P = Person(tall=1.88, heads=7.7, muscle=.68, weight=.52, height=.5, ideal=.55, age=.68, more={'head/head-square': .4, 'nose/nose-hump-incr': .6, 'nose/nose-scale-horiz-incr': .3, 'eyes/%-eye-bag-incr': .4}); T = Tailor(P); h = P.at[BI['hips']][1]; st = '#7f8386'
+    shirt(T, '#8a7a5e', sleeve=.97, pad=.010, grow=.10, tris=2400); trousers(T, '#4b4336', end=.26, tris=1700, grow=.12)
+    m = shirt(T, '#74777a', sleeve=.47, pad=.018, grow=.03, layer='mail', gloss=.5, tris=1700, name='mail'); m.metal = .85
+    m = skirt(T, '#74777a', h + .10, .74, flare=1.10, pleats=8, amp=.004, layer='mail', gloss=.5, tris=1000, pad=.022, name='mailskirt', mass=.8); m.metal = .85
+    shirt(T, '#6a3a2c', sleeve=.13, pad=.028, grow=.07, layer='wool', tris=1700, name='surcoat', open_=.06)
+    skirt(T, '#6a3a2c', h + .11, .60, flare=1.22, pleats=10, amp=.014, tris=2000, pad=.034, more=by(T, 'mailskirt'), trim='#543024', trimw=.02)
+    T.add(T.belt('#33251b', h + .10, w=.042, pad=.046, tail=.22)); T.add(T.gorget(st, None, pad=.014, lames=2, rim=.004, gloss=.5)); T.add(T.pauldron(st, None, lames=3, pad=.036, spread=1.45, rim=.005, end=.40, flare=.006, size=.9, gloss=.5))
+    T.add(T.tube_plate('fore', .20, .88, lambda g: T.fore_w(g), '#4a3425', None, .016, 0, layer='leather', gloss=.35, metal=0., name='bracer')); T.add(T.glove('#4b3829'))
+    T.add(T.tube_plate('knee', .26, .76, {'legL': .5, 'shinL': .5}, st, None, .020, .005, u=(-1.2, 1.5), nu=14, nt=7, gloss=.5, extra=lambda u, t, p, q: .012 * np.exp(-(u / .5) ** 2) * np.sin(q * np.pi), name='poleyn'))
+    T.add(T.shoe('#3d2d21', pad=.008), T.shaft('#3d2d21', top=.14, cuff=.09, cuffpaint='#4d3a2a'))
+    P0 = P.F[BI['hips']]; T.add(T.pouch([-.150, h + .02, .125], (.09, .10, .04), np.c_[unit(np.array([.8, 0, .6])), [0, 1, 0], unit(np.array([-.6, 0, .8]))], only({'hips': .8, 'legR': .2}), '#5a422d'))
+    cape(T, '#4d4a3f', length=1.05, more=by(T, 'surcoat', 'pauldron'), tris=1700, width=.58)
+    sword(T, blade='#9a9d9f', hilt='#6d6a62', grip='#3f3024', long=.90); shield(T, face_c='#6a4030', rim_c='#5f5e5a', boss='#77766f', w=.48, h=.62)
+    if helm: helmet(T, st, None, kind='kettle', coif='#74777a', comb=.008)
+    else: hair(T, '#5b4a38', 'short'); 
+    beard(T, '#5a4836', length=.034, n=230)
+    finish(T, 'B_warrior' + ('_helm' if helm else ''), hair='#55442f', skin='#b98a6b', eye='#5a6a5e', stubble=.9, years=.7, look=[0., 0., 1., .92], look2=[1., 1., .95, 0], grime=.38, mud=.75)
+@cast
+def C_warrior(helm=False):
+    """Long, lean and used up: blackened plate with rust in it, rags, a face with nothing to spare."""
+    P = Person(tall=1.98, heads=8.2, muscle=.62, weight=.14, height=.6, ideal=.7, age=.70, more={'cheek/%-cheek-volume-decr': 1., 'cheek/%-cheek-bones-incr': .8, 'cheek/%-cheek-inner-decr': .6, 'chin/chin-height-incr': .5, 'head/head-fat-decr': .8, 'eyes/%-eye-push1-in': .6, 'nose/nose-hump-incr': .5, 'nose/nose-scale-vert-incr': .3}); T = Tailor(P); h = P.at[BI['hips']][1]; st, br, rag = '#54534f', '#4c3a2b', '#2f2a29'
+    shirt(T, '#2b2624', sleeve=.98, pad=.008, grow=.08, tris=1800); trousers(T, '#29251f', end=.18, tris=1400)
+    T.add(T.cuirass(st, br, neck=.96, pad=.018, keel=.030, waist=.006, flutes=9, rim=.008), T.gorget(st, br, high=.85, lames=3, pad=.012, flare=.030, rim=.006), T.pauldron(st, br, lames=5, pad=.026, spread=1.75, ridge=.022, end=.62, flare=.020, rim=.005, crest=.030), T.arms(st, br, wing=.045, rim=.005), T.gauntlet(st, br, cuff=.050), T.fauld(st, br, lames=4, a=.02, b=.60, pad=.012, rim=.005, dip=.09, flare=.018), T.tassets(st, br, t0=.05, t1=.46, u=(-.5, 1.1), point=.10, ridge=.016, rim=.005), T.legs(st, br, keel=.013, wing=.040, rim=.005), T.shoe(st, layer='steel', metal=1., gloss=.4, lames=5, point=.035))
+    for p in T.pieces:
+        if p.layer == 'steel': p.gloss = .42; r = np.clip(face.value_noise(p.v, 26, 4) * .8 + face.value_noise(p.v, 90, 6) * .5 - .05, 0, 1)[:, None]; p.c = p.c * (1 - r * .75) + rgb('#6a3d22') * r * .75
+    T.add(T.belt('#2a1f18', h + .09, w=.04, pad=.030, metal='#5a4c38', tilt=-.02)); skirt(T, rag, h + .08, .22, flare=1.25, pleats=9, amp=.012, tris=2000, pad=.030, ragged=.26, more=by(T, 'cuisse'), u=(1.25, 2 * np.pi - 1.25), nu=80); skirt(T, '#4a2320', h + .08, .40, u=(-.34, .34), flare=1.0, amp=.005, nu=26, tris=600, pad=.055, ragged=.14, more=by(T, 'fauld', 'tasset'))
+    cape(T, rag, length=1.42, ragged=.34, more=by(T, 'back', 'pauldron'), tris=2200, width=.60)
+    sword(T, blade='#77787a', hilt='#4b4238', grip='#241a16', long=1.04, wide=.046, guard=.25); shield(T, face_c='#3a2422', rim_c='#4b4a47', boss='#54524e', w=.44, h=.78)
+    if helm: helmet(T, st, br, kind='barbute', comb=.024, rim=.005, gloss=.42)
+    else: hair(T, '#241d1b', 'long')
+    finish(T, 'C_warrior' + ('_helm' if helm else ''), hair='#241d1b', skin='#a98975', eye='#7d8c92', stubble=.75, years=.75, look=[.5, .12, 1.1, .72], look2=[1.12, 1.2, .8, 0], grime=.62, mud=.8, red=.6, lips=.6, scars=[(.012, .050, .034, -.034, .0013)], dust=(.20, .15, .11))
 if __name__ == '__main__':
     for n in sys.argv[1:]: CAST[n.replace('_helm', '')](**({'helm': True} if n.endswith('_helm') else {}))

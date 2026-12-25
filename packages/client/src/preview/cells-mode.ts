@@ -6,21 +6,22 @@ import { simulate, spawnUnit } from './simulate.ts';
 /**
  * Contact sheets: many small pictures in one, each its own unit, moment and eye.
  *   ?mode=cells&cols=4&cells=unit~anim~t~yaw~pitch~size~label;…   what is left out comes from the cell before
+ *   an eighth number says what height to look at, as a share of the body's: 0.92 is a face
  *   &sil=1 silhouettes   &game=9 as the player's camera sees it from so many metres away
  *   &unit=wyrm&anim=slam&from=0&to=1&n=8&yaw=60     a motion strip, without writing the cells out
  * `size` is half the height of the picture in metres; in the air (fly, hover, …) the camera goes along.
  */
-interface Cell { unit: string; anim: string; t: number; yaw: number; pitch: number; size: number; label: string }
+interface Cell { unit: string; anim: string; t: number; yaw: number; pitch: number; size: number; label: string; /** Height one looks at, as a share of the body's own; 0: its middle. */ up: number }
 const AIR = new Set(['hover', 'fly', 'cruise', 'climb', 'dive', 'bankL', 'bankR', 'sink']);
 const flat = new THREE.MeshBasicMaterial({ color: '#15121c' });
 
 export function cellScene(q: URLSearchParams, renderer: THREE.WebGLRenderer): void {
   const num = (k: string, d: number) => { const v = q.get(k); return v === null ? d : Number(v); };
-  let prev: Cell = { unit: q.get('unit') ?? 'warrior', anim: q.get('anim') ?? 'ready', t: num('t', 0), yaw: num('yaw', 35), pitch: num('pitch', 10), size: num('size', 0), label: '' };
+  let prev: Cell = { unit: q.get('unit') ?? 'warrior', anim: q.get('anim') ?? 'ready', t: num('t', 0), yaw: num('yaw', 35), pitch: num('pitch', 10), size: num('size', 0), label: '', up: 0 };
   const list: Cell[] = [];
   if (q.has('cells')) for (const c of q.get('cells')!.split(';')) {
-    const [unit, anim, t, yaw, pitch, size, label] = c.split('~');
-    prev = { unit: unit || prev.unit, anim: anim || prev.anim, t: t ? Number(t) : prev.t, yaw: yaw ? Number(yaw) : prev.yaw, pitch: pitch ? Number(pitch) : prev.pitch, size: size ? Number(size) : prev.size, label: label ?? '' };
+    const [unit, anim, t, yaw, pitch, size, label, up] = c.split('~');
+    prev = { unit: unit || prev.unit, anim: anim || prev.anim, t: t ? Number(t) : prev.t, yaw: yaw ? Number(yaw) : prev.yaw, pitch: pitch ? Number(pitch) : prev.pitch, size: size ? Number(size) : prev.size, label: label ?? '', up: up ? Number(up) : prev.up };
     list.push(prev);
   } else { const n = num('n', 8), a = num('from', 0), b = num('to', 1); for (let i = 0; i < n; i++) { const t = a + ((b - a) * i) / Math.max(1, n - 1); list.push({ ...prev, t, label: `${Math.round(t * 1000)} ms` }); } }
 
@@ -44,7 +45,7 @@ export function cellScene(q: URLSearchParams, renderer: THREE.WebGLRenderer): vo
     most = Math.max(most, v.triangles);
     if (sil) v.object.traverse((o) => { if (o instanceof THREE.Mesh) o.material = flat; });
     // A corpse is looked at where it lies, a flyer where it flies.
-    const size = c.size || v.height * 0.72, at = new THREE.Vector3(0, lift + (c.anim === 'takeoff' || c.anim === 'land' ? size * 0.62 : Math.min(size * 0.8, v.height * 0.5)), 0), ya = c.yaw * Math.PI / 180, pi = c.pitch * Math.PI / 180, dist = game || size / Math.tan((camera.fov * Math.PI) / 360);
+    const size = c.size || v.height * 0.72, at = new THREE.Vector3(0, lift + (c.anim === 'takeoff' || c.anim === 'land' ? size * 0.62 : c.up ? v.height * c.up : Math.min(size * 0.8, v.height * 0.5)), 0), ya = c.yaw * Math.PI / 180, pi = c.pitch * Math.PI / 180, dist = game || size / Math.tan((camera.fov * Math.PI) / 360);
     rig.follow(at);
     camera.position.set(Math.sin(ya) * Math.cos(pi), Math.sin(pi), Math.cos(ya) * Math.cos(pi)).multiplyScalar(dist).add(at); camera.lookAt(at); camera.updateMatrixWorld();
     if (sil) renderer.render(scene, camera); else finish.render(scene, camera);
