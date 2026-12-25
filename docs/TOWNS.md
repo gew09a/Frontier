@@ -91,6 +91,9 @@ The same rules where ground is dearest of all, so that even the air over the str
 - **Places that people found grow this way** (`docs/cities.md`). Their plan is made on the first day for the largest size (`planSteps`), and `growing.ts` gives
   everything in the middle its place for good: the fire of the first evening burns where the fountain will stand, the pond lies where the hall will be, the
   tents stand on the green. The ground the steward will want is kept for him (`TownInput.lots`); until he builds there somebody makes hay on it.
+- A hamlet has about eight farms, a village about twenty-four (`FARMS`). Of the narrow plots the town will want, two or three together make one farm until
+  then. Beside ground kept for the steward there is either room for a farm or nothing is left over; and where the first road has no room for six families,
+  they live along the second one, too.
 - The nearest to the middle comes first. Ground nobody lives on yet, next to somebody's house, is an orchard or a piece of corn.
 
 ## Round houses that stand already
