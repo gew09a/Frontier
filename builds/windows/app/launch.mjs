@@ -5455,8 +5455,9 @@ var RUNTIME = "https://aka.ms/vs/17/release/vc_redist.x64.exe";
 var lacksRuntime = (code) => WINDOWS && [3221225781, -1073741515, 3221225785, -1073741511].includes(code);
 var isRefused = (text) => /\bE(PERM|ACCES)\b|access is denied|permission denied|0xC0000022|3221225506|-1073741790/i.test(String(text));
 function run(file, args, env = {}) {
+  const mine = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== "psmodulepath"));
   return new Promise((done) => {
-    const child = spawn(file, args, { windowsHide: true, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(file, args, { windowsHide: true, env: { ...mine, ...env }, stdio: ["ignore", "pipe", "pipe"] });
     let output = "";
     for (const s of [child.stdout, child.stderr]) s.on("data", (d) => {
       output += d;
