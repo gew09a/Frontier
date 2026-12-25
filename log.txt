@@ -1,25 +1,91 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 1 test using 1 worker
-
-(node:3293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (33.2s)
-
-  1 passed (1.1m)
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 25:11  19 at 64:16  20 at 100:31  21 at 141:08
+ 60    12   24    0   22    2     1  The Spill | 
+ 61    37   19    0    0    2    18  The Spill, Mossmouth | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good)
+ 62    37    0   21    0    0    14  Mossmouth | done Somebody Said Yes; quest An O That Doesn't Close
+ 63    34   12   11    0    0    12  Mossmouth, The Spill | person Sculley Dace; quest The Company Regrets; foe Factor Prewett
+ 64    27   27    3    0    1     6  The Spill | level level 19; gear Drover's Amulet (rare neck 20); gear Oldsoldier's Keepsake (rare trinket 20)
+ 65    30    0   26    0    0    12  The Spill, Mossmouth | done The Company Regrets; gear Stonebreaker's Quiver (rare offhand 19); gear Stonebreaker's Quiver (rare offhand 19); quest That's Full
+ 66    32   14   11    0    1    14  Mossmouth, The Swallowed Tower | quest It Smells Lovely
+ 67    46    9    0    0    1     0  The Swallowed Tower, The Deep Fern | foe Handprint Pike; foe Fire-Pot Boy; foe Sapper; place The Deep Fern
+ 68    40    0   11    0    5     2  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
+ 69    39   11    0    0    8     0  The Deep Fern | 
+ 70    22   34    0    0    3     2  The Deep Fern | 
+ 71    38    6   12    0    1     0  The Deep Fern | done A Very Large Hare
+ 72    53    6    0    0    1     2  The Deep Fern | 
+ 73    60    0    0    0    0     1  Rootholm | 
+ 74    15    0   39    0    0     0  Rootholm | done What No Sounds Like; skill Jaw Trap 2; skill Rattling Shot 3; quest Paid in Teeth; person Oda of the Split Ash
+ 75    21    0   33    0    0     3  Rootholm, The Heart's Ground | done An O That Doesn't Close; person Garn of the Hollow Beech; person Tansy of the Split Ash; done You've Missed One; gear Boiled St
+ 76    20   23    0   16    1     0  The Heart's Ground | 
+ 77    24   23    2   10    1     0  The Heart's Ground | gear Bronze Signet of the Kiln (uncommon finger 20)
+ 78    25   19    2   13    1     0  The Heart's Ground, The Stumps | gear Ditchfighter's Bracers (rare wrists 20)
+ 79    12   40    0    0    0     0  The Stumps | event died
+ 80    12   28    0   12    4     2  The Stumps | 
+ 81    41   15    2    0    1     2  The Stumps | gear Boiled Hood of the West Wind (uncommon head 19)
+ 82    43   17    0    0    0     0  The Stumps, The Speaking Stones | place The Speaking Stones
+ 83    13   25    0   16    1     1  The Speaking Stones | 
+ 84    37   22    0    0    1     2  The Speaking Stones, The Named Wood | 
+ 85    24   21    0    6    7     0  The Named Wood | 
+ 86    15   23    0   16    7     0  The Named Wood | 
+ 87    26   14    0    0    9     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3; event You Only Get the One: It has gone quiet. Sit down for 
+ 88    32   19    0    0    2     0  The Named Wood | event You Only Get the One: Wave 2 of 3; event You Only Get the One: Wave 3 of 3
+ 89    36   11    0   12    1     0  The Named Wood, The Stumps | 
+ 90    34   24    0    0    2     2  The Stumps | 
+ 91    54    6    0    0    0     3  The Stumps | 
+ 92    32   27    0    0    1     0  The Stumps | 
+ 93    13   31    0   15    1     2  The Stumps | 
+ 94    27   20    0   12    2     0  The Stumps | 
+ 95    42   15    0    0    1     2  The Stumps | 
+ 96    45   14    0    0    1     0  The Stumps, The Heart's Ground, The Rent Table | 
+ 97    37    0   22    0    0     0  The Rent Table, The Weeping Rows | event Third From the End: She is going home on one shoe. (good); done You Only Get the One; done The Right Side of the Bed
+ 98    35   24    0    0    1     1  The Weeping Rows | 
+ 99    41   15    2    0    1    11  The Weeping Rows, Mossmouth | 
+100    19    0   33    0    0     2  Mossmouth, Rootholm | level level 20; done Leaning on the House; done Being From Away
+101    41   11    6    0    0     1  Rootholm | skill Quick Shot 5; foe Ash Hound; foe Twice-Fired; foe Toll Captain
+102    10   36    0   12    2     0   | person Clemence Ashcombe
+103    22   34    0    2    2    10   | 
+104    19    0    0    0    1     0   | 
+105     0    0    0    0    0     0   | 
+106     0    0    0    0    0     0   | 
+107     0    0    0    0    0     0   | 
+108     0    0    0    0    0     0   | 
+109    46    0    0    0    0     3  Rootholm | event split_trunk falls after 8:02
+110    48    0   11    0    0     2  Rootholm | done Through the House
+111    20   32    0    0    1     0  The Deep Fern | foe Ganger; event died
+112    49   10    0    0    1     0  The Deep Fern | foe Stoker; foe Drafted Ogre; foe Sour Mag
+113     9   39    0    0    2     0  The Deep Fern | person Sander Farrow; event died; event sawpit_fort falls after 3:45
+114    56    3    0    0    0     0  The Deep Fern | foe Fired Man
+115    13   35    0    9    4     0  The Swallowed Tower | 
+116    27   26    0    0    0    19  Mossmouth, The Swallowed Tower | event died
+117    24   27    0    0    2     9  The Swallowed Tower, Mossmouth | event died
+118    38   11    0    8    2     2  Mossmouth, The Weeping Rows, The Swallowed Tower | event fort_splinter falls after 4:38
+119    39    0   17    0    0    22  The Swallowed Tower, Mossmouth | done It Smells Lovely; gear Marksman's Tunic (rare chest 19); gear Marksman's Tunic (rare chest 19)
+120    42    0   14    0    0     9  Mossmouth, Rootholm, The Leaffall | done That's Full; gear Brandished Warbow (rare mainhand 19); gear Brandished Warbow (rare mainhand 19)
+121    30   28    0    0    2     0  The Leaffall | foe Camp Sergeant
+122     6   31    0   20    3     0  The Leaffall | 
+123    21   26    0   10    3     7  The Leaffall | 
+124    10    6    0    0    1     0  The Leaffall | person Elspet Yarrow; person Oswin Pound
+125     0    0    0    0    0     0  The Leaffall | 
+126     2    5    0    0    0     0  The Leaffall | 
+127    11   36    0   10    3     1  The Leaffall | 
+128    42   13    0    0    1    18  The Leaffall | event rootpit falls after 8:08
+129    40    6   12    0    1     0  The Leaffall | foe Spoons; done I Saw Ground
+130    54    5    0    0    1     0  The Leaffall, Ivy Court | event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good); place Ivy Court
+131    31   28    0    0    2     0  Ivy Court | 
+132    16   33    0   11    1     1  Ivy Court | foe The Bailiff
+133    18    9   20   10    1     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It
+134    37    9    0    0   13     0  Ivy Court | 
+135    23   16    8    0   11     0  Ivy Court | 
+136    31   14   13    0    1     6  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
+137    43   15    0    0    1     3  Ivy Court, The Listening Stones | place The Listening Stones
+138    40   16    0    0    1     0  The Listening Stones | 
+139    53    5    0    0    1     2  The Listening Stones, Ivy Court | 
+140    27   30    2    0    1     0  Ivy Court | 
+141    44    1   10    0    3     0  Ivy Court, The Silk Water | level level 21; done Stones Are Admissible; foe Hop Boar; foe Let-Go Hound; foe Letter Crow; foe Stitcher; place The Silk Water; foe Sw
+142    30   17    0    0   12     3  The Silk Water | 
+143    43   10    0    0    5     0  The Silk Water | 
+144    16    0   40    0    0     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
+145    47    7    4    0    0     1  The Silk Water, The Moth Lofts | quest Where the Light Stops; place The Moth Lofts
+146    33   22    0    0    4     0  The Moth Lofts | 
+147    33   14    0    0   10     0  The Moth Lofts | 
+148    41   16    0    0    1     3  The Moth Lofts, The Dim Edge | foe Thin Shade; place The Dim Edge; foe Dusk Stalker
+149    15   23    0   12    9     0  The Dim Edge | 
