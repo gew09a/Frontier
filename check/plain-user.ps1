@@ -12,7 +12,7 @@ if ($Own) { Get-ChildItem C:\Games\Frontier -Recurse -Include vcruntime140*.dll,
 $word = "Aa1!$([guid]::NewGuid().ToString('N').Substring(0, 12))"; $secret = ConvertTo-SecureString $word -AsPlainText -Force
 New-LocalUser friend -Password $secret -AccountNeverExpires | Out-Null; Add-LocalGroupMember -Group Users -Member friend
 icacls C:\Games /grant 'friend:(OI)(CI)M' /T /Q | Out-Null
-Set-Content C:\Games\go.cmd "@echo off`r`nset FRONTIER_NO_BROWSER=1`r`nset FRONTIER_ANSWER=y`r`nwhoami /groups | findstr /i `"S-1-16`" > C:\Games\who.txt`r`ncd /d C:\Games\Frontier`r`ncall `"Play Frontier.bat`" < nul > C:\Games\said.txt 2>&1`r`necho ended with %errorlevel% >> C:\Games\said.txt`r`n"
+Set-Content C:\Games\go.cmd "@echo off`r`nset FRONTIER_NO_BROWSER=1`r`nset FRONTIER_ANSWER=y`r`nset USERPROFILE=C:\Users\friend`r`nset LOCALAPPDATA=C:\Users\friend\AppData\Local`r`nset APPDATA=C:\Users\friend\AppData\Roaming`r`nset TEMP=C:\Users\friend\AppData\Local\Temp`r`nset TMP=C:\Users\friend\AppData\Local\Temp`r`nwhoami /groups | findstr /i `"S-1-16`" > C:\Games\who.txt`r`ncd /d C:\Games\Frontier`r`ncall `"Play Frontier.bat`" < nul > C:\Games\said.txt 2>&1`r`necho ended with %errorlevel% >> C:\Games\said.txt`r`n"
 $cred = New-Object System.Management.Automation.PSCredential("$env:COMPUTERNAME\friend", $secret)
 Start-Process -Credential $cred -LoadUserProfile -WorkingDirectory C:\Games -FilePath cmd.exe -ArgumentList '/c C:\Games\go.cmd' -WindowStyle Hidden
 $up = $false
