@@ -319,6 +319,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   const sells = (e: NpcEntity): boolean => !!e.person?.vendor && VENDORS[e.person.vendor].goods.includes('potion');
   function* visit(e: NpcEntity): Step {
     yield* go(e.move, 2.4);
+    // Whoever has come through a brook does not stop to talk in the middle of it.
+    if ((zone.collision.water?.(p.move.x, p.move.z)?.depth ?? 0) > 0.3) yield* go(e.move, 1);
     if (p.state === 'dead') return;
     if (far(e) > 4) { missed.set(e.person!.id, (missed.get(e.person!.id) ?? 0) + 1); s.input.yaw = zone.rng() * 6.28; const from = a.now; while (a.now - from < 1500) { s.walkTo(p.move.x + Math.sin(s.input.yaw) * 4, p.move.z + Math.cos(s.input.yaw) * 4); yield 'walk'; } s.halt(); return; }
     s.do({ t: 'interact', id: e.id }); yield* stands(CLICK_MS, 'buttons');
