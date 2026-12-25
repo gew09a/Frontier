@@ -43293,9 +43293,17 @@ function valeSpawns() {
   offTheRoads(out3);
   ownGround(out3);
   goats(out3);
+  hauntsForGrown(out3);
   offTheCliff(out3);
   callersBehind(out3);
   return spawns = out3;
+}
+function hauntsForGrown(out3) {
+  out3.forEach((o, i) => {
+    if (!o.haunts || o.mild) return;
+    const haunts = o.haunts.filter((h) => !beyondBeginners(h.x, h.z, o.level ?? 1, 1)), at4 = haunts[0];
+    if (at4 && haunts.length < o.haunts.length) out3[i] = { ...o, haunts, ...haunts.some((h) => h.x === o.x && h.z === o.z) ? {} : { x: at4.x, z: at4.z } };
+  });
 }
 var SHINGLE_M = 3;
 function offTheCliff(out3) {
@@ -48073,6 +48081,20 @@ tale("road", 10, "The Dawnhold Road", "alda", {
   cheers: "I drive back as well! I've not had much call for it!",
   goals: [{ t: "talk", label: "Find Carter Bram on the Dawnhold Road" }],
   pay: { goods: { stew: 4, potion: 2 } }
+});
+if (HORSES) tale("horse", RIDE.level, "Four More Legs", "alda", {
+  weight: 0.3,
+  minLevel: RIDE.level,
+  after: ["barrows"],
+  ender: "hettie",
+  text: "You've been round this vale so often, I can hear which boot leaks.\n\nHettie Strang has horses, by the east wall. She had eleven. Go and see whether one of the three will have you.",
+  calls: "Don't ask her about the other eight!",
+  wait: "East side, by the wall. Go where the sighing is.",
+  done: `Alda sends me everybody who limps.
+
+Porridge is ${STEEDS[0].price / 100} silver. He's brown, he sighs, and he comes when he's called. The other two come when they feel like it, and cost more.`,
+  cheers: "It isn't you! He sighs at everybody!",
+  goals: [{ t: "talk", label: "See Hettie Strang about a horse" }]
 });
 tale("nineteen", 10, "Nineteen Kitchens", "dunn", {
   minLevel: 9,
