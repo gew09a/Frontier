@@ -1,3 +1,19 @@
-mage: level 20 after 30 min, 0 deaths, 38 kills, 4 quests, 30550 coins; xp discovery 2025, quest 16690, kill 13018
-mage: level 20 after 30 min, 1 deaths, 39 kills, 4 quests, 30886 coins; xp discovery 1415, quest 16690, kill 14111
-mage: level 20 after 30 min, 3 deaths, 40 kills, 4 quests, 30915 coins; xp discovery 1415, quest 16690, kill 13568
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 57514ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 50195ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 7294ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  19:36:40
+   Duration  61.08s (tests 94%, transform 3%, import 2%)
+
