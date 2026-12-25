@@ -64,6 +64,10 @@ describe('the Aldermark', () => {
     expect(gone).toBeLessThan(first * 1.02 + 20); expect(strong).toBeLessThan(17); expect(turns, 'how often it swings about').toBeLessThan(6);
   });
 
+  it('finds it as well where there is a picture every two seconds', () => {
+    const g = createGuide(ground), me = spot('elderwood', 'ringed_acre'), to = spot('elderwood', 'rootholm'); let now = 1000; for (let i = 0; i < 200 && !g.way('t'); i++, now += 2000) { g.work(30, now); g.lead('t', me, 15, to, now + 40); }
+    expect(g.way('t')?.line.length).toBeGreaterThan(20);
+  });
   it('goes over a chasm in a basket where feet cannot', () => {
     const rope = SPOTS.wyrmspine!.filter((q) => q[0] === 'rope'), a = rope[0]!, b = rope.find((q) => q[1] === a[6])!; const way = find(search, { x: a[2] - Math.sin(a[4]) * 4, z: a[3] - Math.cos(a[4]) * 4 }, { x: b[2], z: b[3] });
     expect(ground.rides.size).toBeGreaterThan(10); expect(way.length).toBeGreaterThan(0); expect(long(way)).toBeLessThan(Math.hypot(a[2] - b[2], a[3] - b[3]) + 60);

@@ -16,6 +16,8 @@ const SAME_M = 12;
 const BESIDE_M = 6, AHEAD_M = 150, LEAST_M = 18;
 /** Not more often than this is a way looked for again, a lead worked out again; and one that nobody asks for is forgotten. */
 const AGAIN_MS = 1500, LEAD_MS = 90, FORGET_MS = 8000;
+/** So long after somebody has asked for it a way is still wanted: longer than the longest frame of a slow machine. */
+const WANTED_MS = 4000;
 
 export interface Guide {
   /** From here to there, for somebody of this level. `key`: whose way it is. The answer is used again for the next question of the same key. */
@@ -62,7 +64,7 @@ export function createGuide(ground: Ground): Guide {
     work(ms, now) {
       if (!on) {
         for (const [key, w] of ways) if (now - w.used > FORGET_MS) ways.delete(key);
-        for (const w of ways.values()) if ((w.line === null || w.stale) && now - w.asked >= AGAIN_MS && now - w.used < 500) { on = w; break; }
+        for (const w of ways.values()) if ((w.line === null || w.stale) && now - w.asked >= AGAIN_MS && now - w.used < WANTED_MS) { on = w; break; }
         if (!on) return; on.asked = now; search ??= createSearch(ground); search.begin(on.from, on.to, on.level);
       }
       const line = search!.step(ms); if (!line) return; const left = new Float32Array(line.length); for (let i = line.length - 2; i >= 0; i--) left[i] = left[i + 1]! + Math.hypot(line[i + 1]!.x - line[i]!.x, line[i + 1]!.z - line[i]!.z);
