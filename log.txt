@@ -16,35 +16,37 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+Running 1 test using 1 worker
 
-(node:2974) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3023) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (38.9s)
-(node:3532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  2 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (36.7s)
-(node:4028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  3 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (34.9s)
-(node:4523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  4 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (35.6s)
-(node:4995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  5 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (34.3s)
-(node:5493) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  6 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (35.2s)
+  ✘  1 tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette (2.0m)
 
-  6 passed (4.7m)
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+  1) tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ────────────────
 
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 20ms
+    Error: tier 0
 
- Test Files  1 passed (1)
-      Tests  31 passed (31)
-   Start at  12:55:11
-   Duration  2.88s (transform 82%, import 17%, tests 1%)
+    expect(received).toBeGreaterThan(expected)
 
+    Expected: > 0.1
+    Received:   0
+
+      12 | function expectOwnOutlines(shapes: ReadonlyMap<string, number[]>): void {
+      13 |   // A picture that is all sky or all land would make every comparison meaningless.
+    > 14 |   for (const [name, s] of shapes) { expect(Math.min(...s), name).toBeGreaterThan(0.1); expect(Math.max(...s) - Math.min(...s), name).toBeGreaterThan(0.1); }
+         |                                                                                                                                      ^
+      15 |   const lines: string[] = [], alike: string[] = [];
+      16 |   const names = [...shapes.keys()];
+      17 |   for (const [i, a] of names.entries()) for (const b of names.slice(i + 1)) {
+        at expectOwnOutlines (/home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:14:134)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:45:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/error-context.md
+
+  1 failed
+    tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ─────────────────
