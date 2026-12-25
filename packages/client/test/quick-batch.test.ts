@@ -135,12 +135,12 @@ describe('a batch that knows where its things are', () => {
     const from = (d: number): void => { Object.assign(sight, { x: d, y: 0, z: 0 }); };
     eye.position.set(0, 4, 20); eye.lookAt(0, 1, 0); eye.updateMatrixWorld(true);
 
-    it('is in full close by, plain further off and gone in the end, and never with a hole or twice in between', () => {
+    it('is in full close by, plain further off and gone in the end, and in between one of the two is always whole', () => {
       eye.position.set(0, 4, 20); eye.lookAt(0, 1, 0); eye.updateMatrixWorld(true); const b = one(); let mixed = 0, going = 0;
       for (let d = 0; d < 120; d += 0.5) {
         from(d); const { full, plain } = parts(b);
         if (d < LOD - giveWay(LOD)) { expect(full).toEqual([0, 1]); expect(plain).toBeNull(); }
-        else if (d < LOD && full && plain) { mixed++; expect(full[0]).toBe(0); expect(plain).toEqual([full[1], 1]); }
+        else if (d < LOD && full && plain) { mixed++; expect(Math.max(full[1], plain[1])).toBe(1); expect(full[1] + plain[1]).toBeGreaterThan(1); }
         else if (d >= LOD && d <= HIDE - goAway(HIDE)) { expect(full).toBeNull(); expect(plain).toEqual([0, 1]); }
         else if (d > HIDE - goAway(HIDE) && d < HIDE && plain) { going++; expect(full).toBeNull(); expect(plain[1]).toBeCloseTo((HIDE - d) / goAway(HIDE), 1); }
         else if (d >= HIDE) { expect(full).toBeNull(); expect(plain).toBeNull(); }
@@ -149,7 +149,7 @@ describe('a batch that knows where its things are', () => {
     });
     it('never changes much in one step of a horse, whichever way it goes', () => {
       const b = one(), share = (p: [number, number] | null): number => (p ? p[1] - p[0] : 0); let was: number[] | null = null;
-      for (let d = 0; d < 120; d += 0.18) { from(d); const p = parts(b), now = [share(p.full), share(p.plain)]; if (was) for (const k of [0, 1]) expect(Math.abs(now[k]! - was[k]!), `${d} m`).toBeLessThan(0.05); was = now; }
+      for (let d = 0; d < 120; d += 0.18) { from(d); const p = parts(b), now = [share(p.full), share(p.plain)]; if (was) for (const k of [0, 1]) expect(Math.abs(now[k]! - was[k]!), `${d} m`).toBeLessThan(0.08); was = now; }
     });
     it('comes up if it comes late, and is there at once if nobody was looking', () => {
       from(10); expect(parts(one()).full).toEqual([0, 1]);

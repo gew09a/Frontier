@@ -30,6 +30,8 @@ export interface StructureSource {
    * is in the list before and after stays untouched, what is new rises, what is gone sinks.
    */
   structures(cx: number, cz: number): readonly Built[];
+  /** Work out what `structures` will need, for as long as `late` says no: a whole town at once would stop the picture. False if there is more to do. */
+  prepare?(cx: number, cz: number, late: () => boolean): boolean;
   /** Circles in which trees have to make way, for things that were built while the game runs. What cellGround() has cleared already need not be here. */
   clears?(cx: number, cz: number): readonly { x: number; z: number; r: number }[];
   /** Beaten or paved ground, all there is. */
@@ -44,6 +46,7 @@ export const structureFeed = {
   /** Adding a source with a known id replaces it. */
   add(s: StructureSource): void { sources.set(s.id, s); for (const w of watching) w(null); },
   remove(id: string): void { if (sources.delete(id)) for (const w of watching) w(null); },
+  prepare(cx: number, cz: number, late: () => boolean): boolean { for (const s of sources.values()) if (s.prepare && !s.prepare(cx, cz, late)) return false; return true; },
   /** Something in this cell is different now. Cheap: call it once per cell that changed. Without a cell: everything may be. */
   invalidate(cx?: number, cz?: number): void { const c = cx === undefined || cz === undefined ? null : { cx, cz }; for (const w of watching) w(c); },
   /** The same, for a place in metres and everything within r. */

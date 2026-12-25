@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { codeOf } from '../materials/share.ts';
 import { viewFocus } from '../materials/toon.ts';
 import { sendRows, type Card } from '../straight.ts';
-import { COMES_S, giveWay, goAway, modelShare, sight } from './sight.ts';
+import { COMES_S, giveWay, goAway, modelShare, partOf, sight } from './sight.ts';
 
 /**
  * A batch that knows where its things are. three.js works out the world sphere of every single instance anew in every pass, from a
@@ -16,7 +16,7 @@ import { COMES_S, giveWay, goAway, modelShare, sight } from './sight.ts';
  *
  * A thing may have two shapes, one in full and a plain one for further off, and a distance beyond which it is not seen at all (setRange).
  * Which of them it shows is asked anew for every picture, from the eye in sight.ts, and nothing swaps: over some metres both shapes stand in
- * the list, each with its share of the pixels (materials/share.ts), and what goes away goes pixel by pixel.
+ * the list (partOf in sight.ts), the one that is on its way with a share of its pixels (materials/share.ts), and what goes away goes pixel by pixel.
  *
  * What is drawn, and in which order, is the same as before (test/quick-batch.test.ts holds the two against each other). Not for
  * sorted or see-through batches: nobody has any.
@@ -194,12 +194,12 @@ export class QuickBatch extends THREE.BatchedMesh {
       let shape = things[i]!.geometryIndex;
       if (full >= 0) {
         const plain = ranges[q + 1]!, lod = ranges[q + 2]!, hide = ranges[q + 3]!, go = goAway(hide), way = giveWay(lod); d = Math.sqrt(d);
-        const card = ranges[q + 5]!, here = Math.min(1, card === -Infinity ? (hide - d) / go : modelShare(d, hide, card === Infinity ? -1 : now - card), (now - ranges[q + 4]!) / COMES_S);
+        const card = ranges[q + 5]!, here = Math.min(1, card === -Infinity ? (hide - d) / go : partOf(modelShare(d, hide, card === Infinity ? -1 : now - card)), (now - ranges[q + 4]!) / COMES_S);
         // How much of it is the full shape: by distance, and for a shadow sooner.
         let part = lod >= hide ? 1 : Math.min(1, Math.max(0, (Math.min(lod, hide - go) - d) / way));
         if (shadow && part > 0) { const dx = x - viewFocus.x, dz = z - viewFocus.z; part = Math.min(part, Math.max(0, (ROUGH_M + Math.min(r, BROAD_M) - Math.sqrt(dx * dx + dz * dz)) / ROUGH_BAND)); }
         if (here < 0.996) { if (here > 0.004) put(part > 0.5 ? full : plain, i, codeOf(here, false)); }
-        else if (part > 0.996) put(full, i, 0); else if (part < 0.004) put(plain, i, 0); else { put(full, i, codeOf(part, false)); put(plain, i, codeOf(part, true)); }
+        else { const a = partOf(part), b = partOf(1 - part); if (a > 0.004) put(full, i, a > 0.996 ? 0 : codeOf(a, false)); if (b > 0.004) put(plain, i, b > 0.996 ? 0 : codeOf(b, false)); }
         continue;
       }
       if (v.use === 'shadow' && viewFocus.on) { const plain = this.rougher.get(shape), dx = x - viewFocus.x, dz = z - viewFocus.z; if (plain !== undefined && dx * dx + dz * dz > (ROUGH_M + Math.min(r, BROAD_M)) ** 2) shape = plain; }

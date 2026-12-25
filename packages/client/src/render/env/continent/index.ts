@@ -12,7 +12,7 @@ import { createBuiltView } from './built.ts';
 import { createHomes } from './homes.ts';
 import { createCells } from './cells.ts';
 import { createCloudSea } from './cloudsea.ts';
-import { FINESSE, type Finesse, type FinesseLevel } from './detail.ts';
+import { expected, FINESSE, type Finesse, type FinesseLevel } from './detail.ts';
 import { structureFeed } from './feed.ts';
 import { ensureLand } from '../../../net/land.ts';
 import { feelGround } from '../../materials/contact.ts';
@@ -20,6 +20,7 @@ import { createGroundCover } from './cover.ts';
 import { landUniforms } from './ground.ts';
 import { loadGrounds } from './groundPictures.ts';
 import { createPortraits, type Portraits } from './impostor.ts';
+import { createFoundry, type Foundry } from './foundry.ts';
 import { createLabour, type Labour } from './labour.ts';
 import { landLabour } from './shared-labour.ts';
 import { createLamps } from './lamps.ts';
@@ -77,15 +78,15 @@ const ROUND_M = 420;
 const HASTE_MS = 26, HASTE_MOST = 400;
 
 /** The land that is drawn, and what grows on it. Left out: the one that is installed, with a worker's help. */
-export interface ContinentSource { land: Land; trees(cx: number, cz: number): readonly ScatterProp[]; /** Who does the heavy work. Left out: this side does all of it. */ labour?: Labour }
-const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, labour: landLabour() });
+export interface ContinentSource { land: Land; trees(cx: number, cz: number): readonly ScatterProp[]; /** Who does the heavy work. Left out: this side does all of it. */ labour?: Labour; /** Who casts the models. Left out: this side. */ foundry?: Foundry }
+const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, labour: landLabour(), foundry: createFoundry() });
 
 export function* continentSteps(zone: ZoneDef, source: ContinentSource = installed()): Steps<ContinentEnvironment> {
   const object = new THREE.Group(), { land } = source, last = new THREE.Vector3(1e9, 0, 0);
   /** What holds now; where it comes from and goes to. The renderer changes its mind in the middle of a ride, and then nothing may jump. */
   /** Seconds since one has arrived. */
   let calm = 0;
-  let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2, was: Finesse = fine, way = 1, held = 0, anew = false;
+  let level: FinesseLevel = expected.level, fine: Finesse = FINESSE[level]!, was: Finesse = fine, way = 1, held = 0, anew = false;
   /** What has to be fetched: as much as either of them wants. */
   const wanted = (): Pick<Finesse, 'dress' | 'trees' | 'strewn'> => { const to = FINESSE[level]!; return { dress: to.dress, trees: [1, Math.max(fine.trees[1], to.trees[1])], strewn: Math.max(fine.strewn, to.strewn) }; };
   const finely = (dt: number): void => {
@@ -93,8 +94,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     // First everything is fetched, or a card would go before its tree is there.
     if (dt < GLIDE_S && held < PATIENT_S && cells.waiting) { held += dt; return; }
     way = Math.min(1, way + dt / GLIDE_S); const to = FINESSE[level]!, on = (a: number, b: number): number => a + (b - a) * way;
-    fine = way === 1 ? to : { reach: on(was.reach, to.reach), cover: on(was.cover, to.cover), dress: to.dress, green: on(was.green, to.green), edge: on(was.edge, to.edge), trees: [on(was.trees[0], to.trees[0]), on(was.trees[1], to.trees[1])], strewn: on(was.strewn, to.strewn), cards: on(was.cards, to.cards), groves: on(was.groves, to.groves), things: [on(was.things[0], to.things[0]), on(was.things[1], to.things[1])] };
-    landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); woodUniforms.uWoodFrom.value = fine.trees[1]; models.finesse(fine);
+    fine = way === 1 ? to : { reach: on(was.reach, to.reach), cover: on(was.cover, to.cover), dress: to.dress, green: on(was.green, to.green), edge: on(was.edge, to.edge), trees: [on(was.trees[0], to.trees[0]), on(was.trees[1], to.trees[1])], strewn: on(was.strewn, to.strewn), cards: on(was.cards, to.cards), groves: on(was.groves, to.groves), things: [on(was.things[0], to.things[0]), on(was.things[1], to.things[1])], large: on(was.large, to.large) };
+    landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); woodUniforms.uWoodFrom.value = fine.trees[1]; models.finesse(fine); anew = true;
   };
   object.name = `env:${zone.id}`;
   paintSoil(PAINTED);
@@ -103,8 +104,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   yield 0.02;
   const ways = createWays(land.roads);
   yield 0.05;
-  const air = createAtmosphere(() => homes.inside), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
-  air.shadows(true);
+  const air = createAtmosphere(() => homes.inside), foundry = source.foundry ?? createFoundry(null), models = createModels(foundry), portraits = createPortraits(CARD_LAYER - 0.5, foundry), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
+  air.shadows(level > 1); landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); woodUniforms.uWoodFrom.value = fine.trees[1]; models.finesse(fine);
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
   const cells = createCells(models, land, labour, trees, wanted, built.free, (p) => woods.since(p)), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, skyline = createSkyline(high);
   const sunk = createSunk(), over = [air.sky, clouds.object, weather.object, skyline.object, puffs.mesh];
@@ -131,14 +132,14 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
   /** Models and cards go by the same eye, in every picture: a tree is the one in so far as it is not the other. */
   const from = (dt: number): void => { lookFrom(eye, dt); woodUniforms.uWoodEye.value.copy(eye); };
-  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); streets?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye, Math.max(fine.large, FINESSE[level]!.large)); bridges.look(eye); streets?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye, Math.max(fine.cards, FINESSE[level]!.cards), Math.max(fine.groves, FINESSE[level]!.groves)); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
    */
   const work = (until: number, waiting: boolean): boolean => {
     const ground = terrain.order(), near = cells.order(), wood = woods.order();
-    const here = ways.work(until, waiting) || patch.work(until) || (feet?.work(until) ?? false) || portraits.work(until) || models.work(until) || built.work(until) || (streets?.work(until) ?? false) || bridges.work(until) || skyline.work(until);
+    const here = ways.work(until, waiting) || patch.work(until) || (feet?.work(until) ?? false) || portraits.work(until, waiting) || models.work(until, waiting) || built.work(until) || (streets?.work(until) ?? false) || bridges.work(until) || skyline.work(until);
     return labour.work(until, waiting) || here || ground || near || wood;
   };
   const self: ContinentEnvironment = {
@@ -160,7 +161,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       finely(dt); from(dt); calm += dt; probe.after?.('things');
       terrain.look(eye); ways.update(focus.x, focus.z); probe.after?.('land');
       rested += dt;
-      if ((rested > STIR_S && (anew || eye.distanceToSquared(last) > STIR_M * STIR_M)) || smoke !== built.version) { rested = 0; anew = false; choose(); } else signs.look(eye);
+      // Also when something has been put up. While a country is loading that is in every picture, and nobody needs his lamps counted so often.
+      if (rested > STIR_S && (anew || smoke !== built.version || eye.distanceToSquared(last) > STIR_M * STIR_M)) { rested = 0; anew = false; choose(); } else signs.look(eye);
       probe.after?.('smoke');
       // Grass is only worth it for somebody who is close to it.
       const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
@@ -200,7 +202,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z);
       let near = false;
       for (;;) {
-        const all = work(0, true), more = all && (round === Infinity || terrain.wants(round) || cells.waiting || woods.wants(round) || built.wants(round) || models.waiting || portraits.making || (streets?.wants() ?? false));
+        const all = work(0, true) || models.waiting || portraits.making, more = all && (round === Infinity || terrain.wants(round) || cells.waiting || woods.wants(round) || built.wants(round) || models.waiting || portraits.making || (streets?.wants() ?? false));
         // The patch is copied from the ground around the player, so it waits for that.
         if (!more && !near) { near = true; patch.stale(); feet?.stale(); if (at.y - land.height(at.x, at.z) < 48) { patch.update(at.x, at.z); feet?.update(at.x, at.z); } } else if (!more) break;
         yield Math.min(0.99, terrain.ready);
@@ -214,7 +216,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       object.removeFromParent();
       if (!source.labour) labour.dispose();
       coming = null; self.setDetail!(2); finely(GLIDE_S);
-      dropRealm?.(); dropFinds?.(); smalls.dispose(); signs.dispose(); speck.dispose(); cover.dispose(); patch.dispose(); feet?.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); skyline.dispose(); rivers.dispose(); bridges.dispose(); homes.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+      dropRealm?.(); dropFinds?.(); smalls.dispose(); signs.dispose(); speck.dispose(); cover.dispose(); patch.dispose(); feet?.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); skyline.dispose(); rivers.dispose(); bridges.dispose(); homes.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); foundry.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
   const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4), ROUND_M);

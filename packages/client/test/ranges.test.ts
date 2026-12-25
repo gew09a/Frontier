@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NEAR_M } from '../src/render/env/continent/planting.ts';
+import { NEAR_M, UNDER_N } from '../src/render/env/continent/planting.ts';
 import { FINESSE } from '../src/render/env/continent/detail.ts';
 import { NODES } from '../src/render/env/continent/grid.ts';
 import { PATCH_M } from '../src/render/env/continent/patch.ts';
@@ -16,12 +16,12 @@ describe('how far things are seen', () => {
       const model = TALLEST * f.trees[1], leaves = 62 * f.trees[0];
       expect(leaves - giveWay(leaves)).toBeGreaterThan(8); expect(model - goAway(model)).toBeGreaterThan(leaves);
       expect(f.cards * 0.9 - 40).toBeGreaterThan(model); expect(f.groves * 0.92 - 200).toBeGreaterThan(f.cards * 1.04);
-      // The shade under the trees goes round every eight squares: nobody may look so far that he sees it twice.
-      expect(f.cards * 1.05 + 90).toBeLessThan(4 * NEAR_M + NEAR_M / 2);
+      // The shade under the trees goes round every sixteen squares: nobody may look so far that he sees it twice.
+      expect(f.cards * 1.05 + 90).toBeLessThan((UNDER_N / 2) * NEAR_M);
     }
   });
   it('gives a better machine no less of anything', () => {
-    const all = (f: (typeof FINESSE)[number]): number[] => [f.reach, f.green, f.edge, f.cards, f.groves, f.strewn, ...f.trees, ...f.things];
+    const all = (f: (typeof FINESSE)[number]): number[] => [f.reach, f.green, f.edge, f.cards, f.groves, f.strewn, f.large, ...f.trees, ...f.things];
     for (let i = 1; i < FINESSE.length; i++) all(FINESSE[i]!).forEach((v, k) => expect(v, `${i}: ${k}`).toBeGreaterThanOrEqual(all(FINESSE[i - 1]!)[k]!));
   });
   it('keeps as many chunks of ground as a view needs, from wherever one looks', () => {
