@@ -1,3 +1,3 @@
-warrior: level 40 after 30 min, 1 deaths, 53 kills, 4 quests, 57155 coins; xp discovery 10690, quest 18375, kill 20328
-warrior: level 40 after 30 min, 1 deaths, 50 kills, 4 quests, 56097 coins; xp discovery 10690, quest 18375, kill 22421
-warrior: level 40 after 30 min, 2 deaths, 56 kills, 3 quests, 53116 coins; xp discovery 11855, quest 12900, kill 22187
+warrior: level 20 after 30 min, 1 deaths, 50 kills, 4 quests, 31267 coins; xp discovery 2025, quest 16690, kill 16492
+warrior: level 20 after 30 min, 5 deaths, 61 kills, 3 quests, 28898 coins; xp discovery 1415, quest 10280, kill 19263
+warrior: level 20 after 30 min, 5 deaths, 46 kills, 5 quests, 30917 coins; xp discovery 2635, quest 19840, kill 14778
