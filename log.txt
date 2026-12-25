@@ -1,14 +1,60 @@
+24:51  something in the way at -360.5, 502.5 towards -362.0, 503.8
+24:55  something in the way at -366.9, 494.6 towards -368.4, 495.8
+24:58  something in the way at -373.4, 486.6 towards -374.8, 487.8
+24:58  nobody gets at Let-Go Hound at -348, 547
+25:00  L20          nothing to do, looking for a fight
+25:29  L20          nothing to do, looking for a fight
+25:29  L20  foe     Hop Boar
+25:44  L20          nothing to do, looking for a fight
+25:55  L20  foe     Chase Stag
+26:00  L20          nothing to do, looking for a fight
+26:20  L20          nothing to do, looking for a fight
+26:47  L20          nothing to do, looking for a fight
+26:49  L20  foe     Letter Crow
+27:02  L20          nothing to do, looking for a fight
+27:33  L20          nothing to do, looking for a fight
+27:50  L20          -> to The Boasting Post with Said: "I Could Take Eight" (118 m)
+28:28  L20          nothing to do, looking for a fight
+28:56  nobody gets at Let-Go Hound at -309, 513
+28:58  L20          nothing to do, looking for a fight
+29:23  nobody gets at Let-Go Hound at -313, 510
+29:25  L20          nothing to do, looking for a fight
+29:50  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (13 m)
+29:50  no way to -402, 604
+track -395,594 -395,594 -395,594 -397,598 -401,597 -401,597 -399,602 -399,602 -397,596 -407,591 -407,591 -407,591 -407,591 -407,591 -407,588 -410,573 -410,573 -409,583 -403,613 -383,637 -359,658 -347,
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/hubDay.test.ts (7 tests) 6184ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1411ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 1015ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1476ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  16:39:14
-   Duration  10.71s (tests 58%, transform 35%, import 7%)
-
+mage: level 20 after 30 min, 9 deaths, 48 kills, 0 quests, 24880 coins; xp discovery 2010, kill 14050, quest 4125
+levels: 20 at 0:00  20 at 0:00
+more than 3 min without news: 16:14-20:15 after died; 26:49-30:00 after Letter Crow
+time: walk 43%, fight 29%, read 5%, rest 13%, work 1%, idle 6%, dead 3%; words 4% of it all, the rest of the reading is buttons and lessons (scenes 2.6%, offers 1.2%, buttons 0.8%, rewards 0.3%, shops
+min  walk fight read rest work  alone  where | new
+  0     8    0   42    0    0     0  Stanmoor | level level 20; place Stanmoor; person Morrit Varrick; person Hedda Brask; person Stig Half-Ear; person Perrock; person The Boasting Post; quest Sit! Ar
+  1    42    0   13    0    0    28  Stanmoor | 
+  2    25   28    0    0    1     0  The Home Grass | foe Scree Wolf; foe Tolm Raider; foe Shaggy Bull; place The Home Grass; foe March Ram; event died
+  3    31   15    0    0    0     0  The Home Grass | foe Old Argument; foe Tolm Slinger; event died
+  4     9   25    0   24    2     1  The Home Grass | 
+  5    19   25    0   14    1     7  The Home Grass | foe Host Crossbow; foe Twice-Fired; foe Handprint Pike
+  6    23   23    0    2    2     0  The Home Grass | event died
+  7    15   16    0   26    1     0  The Home Grass | foe Old Draught
+  8    48    0    5    6    0    22  The Home Grass, Stanmoor | person Ketta Brask; person Ottild Crane-Foot
+  9    50    0    0    0    0    50  Stanmoor | 
+ 10    52    8    0    0    1    16  Stanmoor, The Broken Broch | foe Roof Crow; place The Broken Broch
+ 11    46    9    0    4    1     0  The Broken Broch | foe Sung Dead
+ 12    27   25    0    6    0     0  The Broken Broch, The Seven Cairns | place The Seven Cairns; foe Nobody in Particular; foe Sung Archer; foe Kell the Bold; event died
+ 13    11   31    0    0    2     0  The Seven Cairns, The Broken Broch | person Tobber
+ 14    23   23    0   13    1     0  The Broken Broch | 
+ 15     4   29    0   13    1     0  The Broken Broch | event died
+ 16     8   21    0   17    2     0  The Broken Broch | event died
+ 17    12   29    0   12    2     3  The Broken Broch | 
+ 18     7   25    0   21    1     0  The Broken Broch | 
+ 19     9   13    0   35    1     0  The Broken Broch | 
+ 20    33   17    0    0    1     0  The Broken Broch | event died
+ 21    37   23    0    0    1     0  The Broken Broch, The Home Grass | foe Royal Stag
+ 22    24   17    0    0    0     2  The Home Grass, Stanmoor | event died; event died
+ 23    40    0   14    0    0    16  Stanmoor | 
+ 24    50    1    3    0    0     8  Stanmoor | foe Let-Go Hound
+ 25    11   30    0   12    2     2   | foe Hop Boar; foe Chase Stag
+ 26    11   33    0   11    1     1   | foe Letter Crow
+ 27    13   28    0   13    1     0   | 
+ 28    49    2    5    0    0    15  Stanmoor | 
+ 29    30   22    4    0    0    12  Stanmoor | 
