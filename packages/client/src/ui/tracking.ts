@@ -16,8 +16,8 @@ const TOO_STRONG = 4;
 const SURE_M = 24, LOOK_MS = 700;
 /** So long after joining the log is still coming in. */
 const BASELINE_MS = 4000;
-/** Milliseconds of a frame that go into looking for the way there. */
-const WORK_MS = 1.2;
+/** Of every frame, what goes into looking for the way there: milliseconds at the least and at the most, and as a share of it. A slow machine has fewer frames, and would wait for minutes. */
+const WORK_MS = [1.2, 30] as const, WORK_SHARE = 0.08;
 /** No arrow points at something that is not there: with no goal at all, one would lead to the middle of the world. */
 const NOWHERE: Goal = { x: 0, z: 0, r: Infinity };
 
@@ -162,7 +162,7 @@ export function createTracking(ui: Ui): Tracking {
   };
 
   /** One for every country that has roads. Made when somebody wants to be led there. */
-  const guides = new Map<string, Guide>(), straight: Lead = { x: 0, z: 0, away: 0 };
+  const guides = new Map<string, Guide>(), straight: Lead = { x: 0, z: 0, away: 0 }; let last = performance.now();
   const guide = (): Guide | null => { let g = guides.get(zone ?? ''); if (!g && (zone === 'continent' || zone === 'briarvale')) guides.set(zone, g = createGuide(zone === 'continent' ? aldermarkGround() : valeGround())); return g ?? null; };
   const lead = (task: Task): Lead => {
     const g = aim(task), me = state.me, by = me && Number.isFinite(g.r) && g !== near && me.mode !== FLYING ? guide() : null; if (by) return by.lead(task.id, me!, me!.level, g, performance.now());
@@ -171,7 +171,7 @@ export function createTracking(ui: Ui): Tracking {
 
   return {
     lead,
-    update() { guides.get(zone ?? '')?.work(WORK_MS, performance.now()); },
+    update() { const now = performance.now(), ms = Math.min(WORK_MS[1], Math.max(WORK_MS[0], (now - last) * WORK_SHARE)); last = now; guides.get(zone ?? '')?.work(ms, now); },
     way: (task) => guides.get(zone ?? '')?.way(task.id) ?? null,
     get tasks() { fresh(); return tasks; },
     get elsewhere() { fresh(); return elsewhere; },
