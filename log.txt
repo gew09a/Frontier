@@ -1,4 +1,10 @@
-seed 34: 245 minutes, 10721 joins, vale npcs 223 -> 223; zones 37
-   sandbox 9/2 frontier 206/30 briarvale 670/225 continent 1579/374 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
-   sandbox 9/2 frontier 206/30 briarvale 675/223 continent 1469/466 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 70/15
-   sandbox 9/2 frontier 206/30 briarvale 669/223 continent 2476/540 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 70/15
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/pastime-clips.test.ts (5 tests) 106ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  03:13:41
+   Duration  5.38s (transform 79%, import 19%, tests 2%)
+
