@@ -1,0 +1,7 @@
+  19.0 in
+  56.8 picture town-on 0,8.1,92 people 41 foes 1
+  81.9 picture town-off 0,8.1,92 people 44 foes 1
+ 108.5 picture hill-off 0,8.1,186 people 3 foes 5
+ 148.7 picture hill-on 0,8.1,186 people 4 foes 5
+ 148.9 | [server] Una left
+
