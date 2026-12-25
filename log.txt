@@ -1,80 +1,48 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 17 tests using 1 worker
 
- ✓ packages/server/test/vale.test.ts (27 tests) 8510ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 7866ms
- ✓ packages/shared/test/items.test.ts (36 tests) 2211ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 702ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 340ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 388ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+(node:2999) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    ping 135 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 130 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (18.4s)
+    moved locally after 43 ms, server confirmed after 390 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (3.8s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (8.9s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (23.1s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.8s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (5.2s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.5s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (4.0s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.3s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.8s)
+    roaming: {"moved":7,"frames":661,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (17.0s)
+    remote sprint: {"moved":1,"frames":274,"reversals":0,"tooFast":0}, drawn at 6.59 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.6s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (3.1s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (3.1s)
+  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (17.9s)
 
- ✓ packages/client/test/continent.test.ts (19 tests) 25295ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10359ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 5864ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 7307ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1054ms
- ✓ packages/server/test/server.test.ts (15 tests) 46491ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4744ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4336ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3365ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20344ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4705ms
-     ✓ shows other players running, jumping and stopping 1255ms
-     ✓ bounds a client that sends commands 10x too fast 4318ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 516ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 564ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 403ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 474ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 425ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 288ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 147ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 71ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46218ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 511ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9589ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 905ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 12ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 46256ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5330ms
-     ✓ see garrisons only where a hold stands on them 865ms
-     ✓ are crossed by the Host, and not used by it 451ms
-     ✓ are walked from end to end, and nobody goes for the traveller 22763ms
-     ✓ are ridden as well, and nobody goes for the rider 16216ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 14ms
- ✓ packages/client/test/stones.test.ts (4 tests) 751ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 69ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 500ms
-   ✓ telegraph geometry (3)
-     ✓ covers every enemy telegraph with its ground patch 370ms
- ✓ packages/client/test/animator.test.ts (8 tests) 92ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5053ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4310ms
-
- Test Files  16 passed (16)
-      Tests  239 passed (239)
-   Start at  14:58:15
-   Duration  198.37s (tests 92%, import 4%, transform 3%)
-
+  17 passed (3.0m)
