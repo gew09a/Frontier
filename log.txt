@@ -1,78 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ✓ packages/client/test/edges.test.ts (6 tests) 40066ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17860ms
+     ✓ ranger at 0 ms round trip 14383ms
+     ✓ mage at 120 ms round trip 19616ms
+     ✓ ranger at 120 ms round trip 15154ms
+     ✓ mage at 200 ms round trip 20743ms
+     ✓ ranger at 200 ms round trip 15434ms
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 465ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 202ms
- ✓ packages/server/test/casting.test.ts (20 tests) 79ms
- ✓ packages/server/test/party.test.ts (17 tests) 1253ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 711ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1486ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1232ms
- ✓ packages/client/test/camera.test.ts (15 tests) 1655ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1545ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 120ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3476ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1007ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 3505ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1506ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1214ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 1729ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 885ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 706ms
- ✓ packages/client/test/showers.test.ts (8 tests) 17ms
- ✓ packages/server/test/login.test.ts (6 tests) 11ms
- ✓ packages/client/test/actors.test.ts (2 tests) 10ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 1352ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 973ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 208ms
- ✓ packages/client/test/turns.test.ts (2 tests) 38ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 757ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 755ms
-
- Test Files  17 passed (17)
-      Tests  497 passed (497)
-   Start at  18:01:44
-   Duration  32.26s (tests 53%, import 29%, transform 18%)
-
-     Import  1193 modules were evaluated 1985 times · 8.86s total, 29% of tracked time
-             ~3.53s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  18:01:35
+   Duration  44.02s (tests 91%, transform 7%, import 2%)
 
