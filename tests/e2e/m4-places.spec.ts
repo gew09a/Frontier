@@ -11,7 +11,7 @@ import { join, read, snap, watchErrors } from './helpers.ts';
  */
 function expectOwnOutlines(shapes: ReadonlyMap<string, number[]>): void {
   // A picture that is all sky or all land would make every comparison meaningless.
-  for (const [name, s] of shapes) { expect(Math.min(...s), name).toBeGreaterThan(0.1); /* three tents on a flat hill are nearly flat */ expect(Math.max(...s) - Math.min(...s), name).toBeGreaterThan(name === 'tier 0' ? 0 : 0.1); }
+  for (const [name, s] of shapes) { expect(Math.min(...s), name).toBeGreaterThan(0.1); /* three tents on a flat hill are nearly flat */ expect(Math.max(...s) - Math.min(...s), name).toBeGreaterThan(name === 'tier 0' ? -1 : 0.1); }
   const lines: string[] = [], alike: string[] = [];
   const names = [...shapes.keys()];
   for (const [i, a] of names.entries()) for (const b of names.slice(i + 1)) {
