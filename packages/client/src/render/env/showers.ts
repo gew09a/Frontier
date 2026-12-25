@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FOOTPRINTS, weatherAt, type Structure, type WeatherKind, type WeatherPlace } from '@frontier/shared';
 import type { Room } from '@frontier/shared';
+import { wallNow } from '../../wallClock.ts';
 import { PAINTED, surfaceUniforms } from '../materials/index.ts';
 
 /**
@@ -22,7 +23,7 @@ export function holdWeather(v: readonly [sky: number, fall: number, wet: number]
 const towards = (a: number, b: number, step: number): number => (a < b ? Math.min(b, a + step) : Math.max(b, a - step));
 /** Call every frame, before the light. `inside`: he stands under a roof. */
 export function weatherOver(dt: number, place: WeatherPlace | null, inside: boolean): typeof over {
-  const now = held || !place || !allowed() ? null : weatherAt(place, Date.now());
+  const now = held || !place || !allowed() ? null : weatherAt(place, wallNow());
   let sky = now?.sky ?? 0, fall = now?.fall ?? 0, wet = now?.wet ?? 0;
   if (held) [sky, fall, wet] = held; else if (allowed() && wish === 'rain') sky = fall = wet = 1; else if (wish === 'clear') sky = fall = wet = 0;
   // Sand does not turn into rain in the middle of falling.
