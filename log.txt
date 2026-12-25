@@ -16,15 +16,10 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+Running 1 test using 1 worker
 
-(node:3018) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3010) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-ranger.spec.ts:15:3 › M2 ranger › Quick Shot on the run builds focus (2.8s)
-  ✓  2 tests/e2e/m2-ranger.spec.ts:34:3 › M2 ranger › Aimed Shot takes its time and hits hard (2.4s)
-  ✓  3 tests/e2e/m2-ranger.spec.ts:44:3 › M2 ranger › Poison Arrow keeps ticking (6.1s)
-  ✓  4 tests/e2e/m2-ranger.spec.ts:53:3 › M2 ranger › Volley rains on a group (2.9s)
-  ✓  5 tests/e2e/m2-ranger.spec.ts:69:3 › M2 ranger › Disengage leaps about 9 m away from what I face (1.7s)
-  ✓  6 tests/e2e/m2-ranger.spec.ts:87:3 › M2 ranger › picture: Volley landing (9.3s)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (28.2s)
 
-  6 passed (54.9s)
+  1 passed (57.9s)
