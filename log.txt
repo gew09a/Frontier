@@ -1,90 +1,10 @@
-63:42  L14          nothing to do, looking for a fight
-63:44  L14          nothing to do, looking for a fight
-63:52  L14          by waystone from Wethercross to Third Milestone
-65:35  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
-65:37  L14          -> She Counts People Now: Laid down in Pennyfield (758 m)
-65:38  L14          by waystone from Third Milestone to Wethercross
-70:28  L14  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
-73:40  L14          -> She Counts People Now: Laid down in Pennyfield (120 m)
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3170,1441 -3161,1440 -3152,1440 -3156,1440 -3160,1440 -3171,1440 -3178,1440 -3185,1440 -3191,1441 -3198,1441 -3205,1441 -3212,1442 -3218,1443 -3224,1444 -3231,1446 -3238,1447 -3248,1450 -3250,1451 -3250,1451 -3267,1439 -3291,1416 -3318,1398 -3343,13
-
-ranger: level 14 after 75 min, 2 deaths, 23 kills, 1 quests, 25190 coins; xp discovery 680, kill 975, objective 3539, quest 685
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00
-more than 3 min without news: 10:27-24:55 after Abel Crouch; 28:38-40:06 after The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); 40:06-46:57 after At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); 46:57-55:17 after The Fourth One: Ilse has ch
-time: walk 13%, fight 2%, read 2%, rest 0%, work 5%, idle 78%, dead 0%; words 1% of it all, the rest of the reading is buttons and lessons (offers 0.9%, buttons 0.6%, lessons 0.3%, rewards 0.2%, clothes 0.0%, shops 0.0%); walking with nobody and nothing near 8 s
-min  walk fight read rest work  alone  where | new
-  0    23   13    0    0   23     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; foe Tollman; foe Toll Archer; place The Long Hedges
-  1    17    0   10    0   29     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest Two Wagons, Nailed
-  2    48   12    0    0    0     0   | foe Down Wolf; foe Handprint Pike; foe Ash Levy; foe Host Crossbow; foe Ash Hound; foe Drafted Ogre; foe Fire-Pot Boy
-  3    44    8    0    0    1     0  Third Milestone | foe Ganger; event died
-  4    18   29    0    0    2     0  Third Milestone | foe Stoker; event died; event cold_shears falls after 3:04
-  5    60    0    0    0    0     1  Third Milestone, The Long Hedges | event She Followed Him Home
-  6    60    0    0    0    0     0  The Long Hedges, Wethercross | event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good); person Perkin; place Wethercross; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher;
-  7    14    0   44    0    0     0  Wethercross | done Two Wagons, Nailed; quest Six Foot Four, Timid; quest The Assessor of the Downs; event At Large; skill Volley 3; skill Jaw Trap 1; skill Rattling Shot 2
-  8    60    0    0    0    0     0  Wethercross | 
-  9    45    0   12    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); quest She Counts People Now
- 10    18    0   11    0    0     0  Wethercross | quest Four Dozen Candles; person Abel Crouch
- 11     0    0    0    0    0     0  Wethercross | 
- 12     0    0    0    0    0     0  Wethercross | 
- 13     0    0    0    0    0     0  Wethercross | 
- 14     0    0    0    0    0     0  Wethercross | 
- 15     0    0    0    0    0     0  Wethercross | 
- 16     0    0    0    0    0     0  Wethercross | 
- 17     0    0    0    0    0     0  Wethercross | 
- 18     0    0    0    0    0     0  Wethercross | 
- 19     0    0    0    0    0     0  Wethercross | 
- 20     0    0    0    0    0     0  Wethercross | 
- 21     0    0    0    0    0     0  Wethercross | 
- 22     0    0    0    0    0     0  Wethercross | 
- 23     0    0    0    0    0     0  Wethercross | 
- 24     0    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
- 25     0    0    0    0    0     0  Wethercross | 
- 26    11    0    2    0    0     0  Wethercross, Third Milestone | 
- 27    19   18    2    0   22     1  Third Milestone, The Long Hedges | gear Copper Lodestone of Hail (uncommon trinket 9)
- 28    19    0    2    0   30     0  Third Milestone, Wethercross | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
- 29     0    0    0    0    0     0  Wethercross | 
- 30     0    0    0    0    0     0  Wethercross | 
- 31     0    0    0    0    0     0  Wethercross | 
- 32     0    0    0    0    0     0  Wethercross | 
- 33     0    0    0    0    0     0  Wethercross | 
- 34     0    0    0    0    0     0  Wethercross | 
- 35     0    0    0    0    0     0  Wethercross | 
- 36     0    0    0    0    0     0  Wethercross | 
- 37     0    0    0    0    0     0  Wethercross | 
- 38     0    0    0    0    0     0  Wethercross | 
- 39     0    0    0    0    0     0  Wethercross | 
- 40     0    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
- 41     0    0    0    0    0     0  Wethercross | 
- 42     0    0    0    0    0     0  Wethercross | 
- 43     0    0    0    0    0     0  Wethercross | 
- 44     0    0    0    0    0     0  Wethercross | 
- 45    29   11    2    0    8     1  Wethercross, Third Milestone, The Long Hedges | 
- 46    14    0    0    0   44     0  The Long Hedges, Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
- 47    10    0    2    0    0     0  Third Milestone, Wethercross | 
- 48     0    0    0    0    0     0  Wethercross | 
- 49     0    0    0    0    0     0  Wethercross | 
- 50     0    0    0    0    0     0  Wethercross | 
- 51     0    0    0    0    0     0  Wethercross | 
- 52     0    0    0    0    0     0  Wethercross | 
- 53     0    0    0    0    0     0  Wethercross | 
- 54     0    0    0    0    0     0  Wethercross | 
- 55    18    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
- 56     0    0    0    0    0     0  Wethercross | 
- 57     0    0    0    0    0     0  Wethercross | 
- 58     0    0    0    0    0     0  Wethercross | 
- 59     0    0    0    0    0     0  Wethercross | 
- 60     0    0    0    0    0     0  Wethercross | 
- 61     0    0    0    0    0     0  Wethercross | 
- 62     0    0    0    0    0     0  Wethercross | 
- 63    11    0    2    0    0     0  Wethercross, Third Milestone | 
- 64    18   18    0    0   24     1  Third Milestone, The Long Hedges | 
- 65    18    0    2    0   28     1  Third Milestone, Wethercross | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
- 66     0    0    0    0    0     0  Wethercross | 
- 67     0    0    0    0    0     0  Wethercross | 
- 68     0    0    0    0    0     0  Wethercross | 
- 69     0    0    0    0    0     0  Wethercross | 
- 70     0    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
- 71     0    0    0    0    0     0  Wethercross | 
- 72     0    0    0    0    0     0  Wethercross | 
- 73     0    0    0    0    0     0  Wethercross | 
- 74     0    0    0    0    0     0  Wethercross | 
+gudgeon    warrior+ranger L13 ordinary: won 16 of 16, 72 s, low 51 %, potions 0.1 | hurt by, % of all health: blow:gudgeon 27, e_silt_spit 15, e_undertow 7, e_tail_sweep 7, blow:gudgeon_fry 5, blow:gone 3
+scrivener  warrior+ranger L13 ordinary: won 16 of 16, 87 s, low 24 %, potions 1.0 | hurt by, % of all health: h_pages 72, blow:scrivener 23, e_margin_note 23, e_ink_rain 14, e_quill_cut 5, inked 4, e_read_name 2, blow:gone 1, blow:blotted_copy 1
+precentor  warrior+ranger L13 ordinary: won 16 of 16, 117 s, low 24 %, potions 1.6 | hurt by, % of all health: h_procession 64, blow:precentor 35, e_sour_note 32, e_open_throat 19
+cellarer   warrior+ranger L13 ordinary: won 16 of 16, 71 s, low 54 %, potions 0.0 | hurt by, % of all health: blow:cellarer 32, e_stave_in 10, h_keg 8
+abbot      warrior+ranger L13 ordinary: won 16 of 16, 97 s, low 34 %, potions 1.0 | hurt by, % of all health: h_toll 33, blow:abbot 31, e_absolution 17, blow:gone 13, e_high_water 11, e_crozier 6, blow:drowned_novice 5, e_cold_hands 3, e_last_rites 2
+gudgeon    warrior+ranger L14 ordinary: won 16 of 16, 68 s, low 59 %, potions 0.0 | hurt by, % of all health: blow:gudgeon 22, e_silt_spit 10, e_tail_sweep 6, e_undertow 6, blow:gudgeon_fry 4, blow:gone 2
+scrivener  warrior+ranger L14 ordinary: won 16 of 16, 80 s, low 32 %, potions 1.0 | hurt by, % of all health: h_pages 60, e_margin_note 18, blow:scrivener 18, e_ink_rain 11, inked 4, e_quill_cut 2, e_read_name 1, blow:blotted_copy 0, blow:gone 0
+precentor  warrior+ranger L14 ordinary: won 16 of 16, 103 s, low 35 %, potions 1.2 | hurt by, % of all health: h_procession 49, blow:precentor 28, e_sour_note 26, e_open_throat 14
+cellarer   warrior+ranger L14 ordinary: won 16 of 16, 64 s, low 62 %, potions 0.0 | hurt by, % of all health: blow:cellarer 25, e_stave_in 10, h_keg 6, e_last_orders 0
+abbot      warrior+ranger L14 ordinary: won 16 of 16, 90 s, low 35 %, potions 0.9 | hurt by, % of all health: h_toll 30, blow:abbot 24, e_absolution 17, e_high_water 12, blow:gone 10, e_crozier 7, blow:drowned_novice 4, e_cold_hands 3, e_answer_bell 3
