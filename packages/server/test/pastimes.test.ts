@@ -151,7 +151,7 @@ describe('the rare ones', () => {
   it('stand on dry ground at one of their haunts, and whoever comes near notices something first', () => {
     const rares = valeSpawns().filter((q) => isValeRare(q.enemy));
     expect(rares.length).toBe(8);
-    for (const r of rares) { expect(r.haunts!.length).toBe(4); for (const h of r.haunts!) { expect(lakeAt(h.x, h.z), `${r.enemy} ${h.x.toFixed(0)}, ${h.z.toFixed(0)}`).toBeGreaterThan(1.05); expect(valeSlope(h.x, h.z), r.enemy).toBeLessThan(0.45); } }
+    for (const r of rares) { expect(r.haunts!.length, r.enemy).toBe(r.enemy === 'second_shift' ? 2 : 4); for (const h of r.haunts!) { expect(lakeAt(h.x, h.z), `${r.enemy} ${h.x.toFixed(0)}, ${h.z.toFixed(0)}`).toBeGreaterThan(1.05); expect(valeSlope(h.x, h.z), r.enemy).toBeLessThan(0.45); } }
     const e = [...zone.enemies.values()].find((q) => q.def.id === 'pudding')!, haunts = rares.find((r) => r.enemy === 'pudding')!.haunts!;
     expect(Math.min(...haunts.map((h) => Math.hypot(h.x - e.home.x, h.z - e.home.z)))).toBeLessThan(2);
     expect(e.wire.meta?.mild).toBe(true);

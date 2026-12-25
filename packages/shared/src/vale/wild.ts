@@ -311,9 +311,21 @@ export function valeSpawns(): readonly ValeSpawn[] {
   offTheRoads(out);
   ownGround(out);
   goats(out);
+  hauntsForGrown(out);
   offTheCliff(out);
   callersBehind(out);
   return spawns = out;
+}
+/**
+ * Who goes from haunt to haunt stays away from the beginners, too: Second Shift, of level eight, stood beside the beehives and on the farm,
+ * among the diggers and the boars somebody of three has been sent to. Those who start nothing may lie wherever they like.
+ */
+function hauntsForGrown(out: ValeSpawn[]): void {
+  out.forEach((o, i) => {
+    if (!o.haunts || o.mild) return;
+    const haunts = o.haunts.filter((h) => !beyondBeginners(h.x, h.z, o.level ?? 1, 1)), at = haunts[0];
+    if (at && haunts.length < o.haunts.length) out[i] = { ...o, haunts, ...(haunts.some((h) => h.x === o.x && h.z === o.z) ? {} : { x: at.x, z: at.z }) };
+  });
 }
 /**
  * The far shore is a strip under a cliff, and by its distance from the water the top of the cliff belongs to it as well: one of them stood
