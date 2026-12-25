@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { asked, light, LIGHTS, type LightId } from './lightSet.ts';
 
 /**
  * Two builds of the same world, so that they can be held against each other at any time: `classic`, and the one without grain, in
@@ -67,10 +68,26 @@ export function chooseLook(v: Look): boolean { try { localStorage.setItem(KEY, v
 /** The mood of the moment, for shaders and for whoever mixes light and air. */
 export const style: Style = { ...STYLES[LOOK === 'classic' ? 'a' : LOOK] };
 export const styleUniforms = { uPaint: { value: new THREE.Vector4() }, uLeaf: { value: new THREE.Vector2() }, uGrass: { value: new THREE.Vector4() }, uBodies: { value: new THREE.Vector4() }, /** How much of a line leaves and grass get where the picture is drawn in ink; kept in its alpha, which nobody else needs. */ uInkless: { value: 0 } };
+let worn: Look = LOOK;
+/** What a set of light takes over from the look: everything that is light, air or the finished picture. What things are made of stays. */
+function relit(): void {
+  const s = light.set, { paint, leaf, bodies } = style;
+  Object.assign(style, {
+    paint: [paint[0], paint[1] * s.paint[0], paint[2] * s.paint[1], paint[3]], leaf: [leaf[0], leaf[1] * s.paint[1]], bodies: [bodies[0] * s.paint[2], 0, bodies[2] * 0.4, Math.min(bodies[3], s.folk[2])],
+    air: s.air, light: [s.sun[0], s.sun[1], s.sun[2], s.sky[0], s.sky[1], s.sky[2]], grade: s.grade, shadows: s.darks, lights: s.lights, frame: s.frame, shade: s.corners, bloom: s.bloom, gloom: Math.max(style.gloom, s.gloom), brush: 0, ink: 0, wash: 0,
+  } satisfies Partial<Style>);
+}
+/** Another light on the same world, at once; null: as the look has it. `on` false: it is chosen, but not drawn just now. */
+export function setLight(id: LightId | null, on = id !== null): void {
+  if (light.id === id && light.on === on) return;
+  light.id = id; light.on = on && PAINTED; if (id) light.set = LIGHTS[id];
+  setStyle(worn);
+}
 /** At once, without a new page. Does nothing in the classic world. */
 export function setStyle(v: Look): void {
   if (!PAINTED || v === 'classic') return;
-  Object.assign(style, STYLES[v]);
+  Object.assign(style, STYLES[v]); worn = v; if (light.on) relit();
   styleUniforms.uPaint.value.set(...style.paint); styleUniforms.uLeaf.value.set(...style.leaf); styleUniforms.uGrass.value.set(...style.grass); styleUniforms.uBodies.value.set(...style.bodies); styleUniforms.uInkless.value = style.ink;
 }
 setStyle(LOOK);
+{ const v = asked(); if (v !== null && v !== 'off') setLight(v); }

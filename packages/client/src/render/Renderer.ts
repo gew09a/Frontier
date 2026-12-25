@@ -7,6 +7,9 @@ import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
 import { richByHand } from './rich.ts';
+import { beforePicture } from './richLight.ts';
+import { light } from './materials/lightSet.ts';
+import { setLight } from './materials/look.ts';
 import { breathe } from '../steps.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
 
@@ -170,8 +173,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(58, 1, VIEW_NEAR, VIEW_FAR);
 
-  const far = createFarShade(Math.min(8192, backend.largest));
-  scene.add(far.object);
+  const shade = createFarShade(Math.min(8192, backend.largest));
+  scene.add(shade.object);
   let env: EnvironmentView | null = null;
   let width = 1, height = 1;
   let ratio = 1;
@@ -238,7 +241,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     setEnvironment(next) {
       if (env === next) return;
       if (env) scene.remove(env.object);
-      env = next; fit.excuse(ARRIVING_MS); far.forget();
+      env = next; fit.excuse(ARRIVING_MS); shade.forget();
       if (next) scene.add(next.object);
     },
     async prepare(next, extras, sliceMs = () => 40) {
@@ -284,12 +287,13 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
         mood(env);
         // Bodies throw a shadow as far as the field of shadows goes, corner to corner; where that ends, and how, is for the light to say.
         viewFocus.shade = env.sun.shadow.camera.right * SHADE_ROOM;
-        far.update(env.sun, env.open === true && richly(), frameMs / 1000);
+        shade.update(env.sun, env.open === true && richly(), frameMs / 1000);
         background.copy(env.mood.sky);
         fog.color.copy(env.mood.fog);
         fog.near = env.mood.fogNear;
         fog.far = env.mood.fogFar;
-        backend.setExposure(env.mood.exposure);
+        if (light.id) setLight(light.id, richly());
+        backend.setExposure(beforePicture({ sun: env.sun, open: env.open === true, fog, exposure: env.mood.exposure, time: performance.now() / 1000 }));
         const far = env.mood.viewFar ?? VIEW_FAR, near = env.mood.viewNear ?? VIEW_NEAR;
         if (camera.far !== far || camera.near !== near) { camera.far = far; camera.near = near; camera.updateProjectionMatrix(); }
       }
@@ -299,7 +303,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
       window.removeEventListener('resize', applySize);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
-      far.dispose(); backend.dispose();
+      shade.dispose(); backend.dispose();
     },
   };
   return self;
