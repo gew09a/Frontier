@@ -1,30 +1,114 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3033) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-ranger.spec.ts:15:3 › M2 ranger › Quick Shot on the run builds focus (2.4s)
-  ✓  2 tests/e2e/m2-ranger.spec.ts:34:3 › M2 ranger › Aimed Shot takes its time and hits hard (2.1s)
-  ✓  3 tests/e2e/m2-ranger.spec.ts:44:3 › M2 ranger › Poison Arrow keeps ticking (5.6s)
-  ✓  4 tests/e2e/m2-ranger.spec.ts:53:3 › M2 ranger › Volley rains on a group (2.9s)
-  ✓  5 tests/e2e/m2-ranger.spec.ts:69:3 › M2 ranger › Disengage leaps about 9 m away from what I face (1.6s)
-  ✓  6 tests/e2e/m2-ranger.spec.ts:87:3 › M2 ranger › picture: Volley landing (9.1s)
+ ✓ packages/server/test/vale.test.ts (28 tests) 9574ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 8806ms
+ ✓ packages/server/test/server.test.ts (15 tests) 46986ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4901ms
+     ✓ serves static files without ever leaving the folder 319ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4367ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3376ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20376ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4724ms
+     ✓ shows other players running, jumping and stopping 1289ms
+     ✓ bounds a client that sends commands 10x too fast 4327ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 548ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 592ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 445ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 510ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 456ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
 
-  6 passed (1.0m)
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 12324ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1056ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 7099ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 322ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 405ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 446ms
+     ✓ Morghul beats most who come alone, whatever they play 1081ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 16043ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 16027ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1713ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 729ms
+     ✓ draws the whole of it as one well-formed picture 963ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 13923ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 8161ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4580ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 389ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1885ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 479ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1354ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 523ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 371ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 5484ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 3097ms
+     ✓ wear the colours of their country, walls and roof 1875ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 511ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 58396ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5451ms
+     ✓ see garrisons only where a hold stands on them 856ms
+     ✓ are crossed by the Host, and not used by it 456ms
+     ✓ are walked from end to end, and nobody goes for the traveller 29964ms
+     ✓ are ridden as well, and nobody goes for the rider 20960ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1824ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1822ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 2282ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 487ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 450ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 347ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 962ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 548ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 512ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2139ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2071ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5058ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4312ms
+ ✓ packages/client/test/crests.test.ts (1 test) 553ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 551ms
+
+ Test Files  17 passed (17)
+      Tests  132 passed (132)
+   Start at  19:37:34
+   Duration  196.11s (tests 92%, import 5%, transform 3%)
+
