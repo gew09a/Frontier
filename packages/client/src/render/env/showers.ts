@@ -65,9 +65,9 @@ export function underRoof(s: Structure, room: Room, y: number, up = 1): void {
   roofUniforms.uRoofAt.value.set(co, si, y - 1, y + room.top * up + 3);
 }
 
-/** A gate so deep that one stands in it: gatehouses, archways, the toll house. What is shallower keeps nobody dry. */
+/** A gate so deep that one stands in it: gatehouses, archways, the toll house. What is shallower keeps nobody dry; and a tree, which comes along with the houses of a town that grows, has no footprint at all. */
 const DEEP_M = 1.3, OPEN_ABOVE: ReadonlySet<string> = new Set(['thorn_arch', 'shear_legs']);
-export const passageOf = (s: Structure): { hx: number; hz: number; h: number } | null => { const f = FOOTPRINTS[s.kind]; return f.k === 'gate' && f.hz * s.s >= DEEP_M && !OPEN_ABOVE.has(s.kind) ? { hx: f.open * s.s, hz: f.hz * s.s, h: f.h * s.s } : s.kind === 'hay_cover' && f.k === 'box' ? { hx: f.hx * s.s, hz: f.hz * s.s, h: f.h * s.s } : null; };
+export const passageOf = (s: Structure): { hx: number; hz: number; h: number } | null => { const f = (FOOTPRINTS as Readonly<Partial<typeof FOOTPRINTS>>)[s.kind]; return !f ? null : f.k === 'gate' && f.hz * s.s >= DEEP_M && !OPEN_ABOVE.has(s.kind) ? { hx: f.open * s.s, hz: f.hz * s.s, h: f.h * s.s } : s.kind === 'hay_cover' && f.k === 'box' ? { hx: f.hx * s.s, hz: f.hz * s.s, h: f.h * s.s } : null; };
 /** Is he in one of these? Then its roof is over him. Not for whoever is in a house already. `y`: the ground there. */
 export function underGate(list: readonly Structure[], x: number, z: number, y: number): boolean {
   for (const s of list) {

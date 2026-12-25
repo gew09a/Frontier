@@ -118,6 +118,15 @@ Checked on GitHub's machines: all 2,779 tests green on bdb83e5b; after it only t
 
 Checked on GitHub's machines, on the state itself (55d93270): all 2,793 tests green; in the browser Briarvale, accounts, commands and the first milestones 36 of 37, the one tried to change armour in a fight, which the game rightly refuses, and waits for the end of it now. Known: two together lose to the Abbot more often than one alone (mage and ranger win 75 of 100 at level 14); a picture on `auto` may cost more since this morning where there is no graphics card, being measured.
 
+**Towns that people found grow by the rules for towns; a way to every place of the continent (M12, round six, eighth part), 2026-12-25, morning.**
+- **A founded town is one town from the first fire to the metropolis** (`shared/src/town`, `settlements/layout.ts`): one plan for good from the first day. The fire burns where the fountain will run, the green becomes the market, strips of a farm become plots, a wall comes when it came before. Nothing in it is placed by hand: the same rules make every town of the continent. Saves of older versions keep every building, work, claim, tax and treasury, each on the nearest free lot of its size (`tests/integration/oldTowns.test.ts`). The numbers of the game are untouched; the safe circle follows the plan (wider for hamlets to towns, 35 to 48 metres narrower for cities).
+- **A trodden track from the next road to every place in all sixteen countries**, with something at its side every forty paces, and a post where it leaves the road. Sixty new grounds in the five countries one comes to first. Hollowdown's fourteen places went from 6.5 to 7.5 on our own scale.
+- **Briarvale, second round of the newcomer's list:** the arrow follows somebody one walks home, the way from the hives to the orchard, goats in the orchard besides boars.
+- **The mage in the Elderwood:** 3 to 6 deaths in 75 scripted minutes, in six runs (before 4 to 10, and 19 to 22 this morning).
+- Nobody has bad luck for ever: what a quest collects comes at the latest a third over the average.
+
+Checked on GitHub's machines, on the state itself (12843f1f): all 2,803 tests green, in the browser Briarvale, commands, the journey and the siege 22 of 22; accounts and world on the state before (b5511099) 16 of 16. Known: a city and a metropolis look alike from the market; 25 to 40 % more triangles than before in the middle of a founded town (0.9 to 1.45 million).
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).

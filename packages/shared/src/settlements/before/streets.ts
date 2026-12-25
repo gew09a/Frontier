@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../../exact.ts';
 import type { Rng } from '../../rng.ts';
 import { Heap } from '../travel.ts';
 import { Buckets, HALF, STEP, Wet, type Ground, type Pt } from './ground.ts';
@@ -45,8 +46,8 @@ export class Net {
     this.g = g;
     this.near = new Float32Array(size).fill(1e3); this.along = new Float32Array(size).fill(1e3); this.block = new Uint8Array(size);
     this.best = new Float32Array(size); this.back = new Int32Array(size); this.seen = new Int32Array(size); this.whim = new Float32Array(size);
-    const waves = Array.from({ length: 7 }, () => { const a = rng() * 6.283, l = 26 + rng() * 50; return { x: Math.sin(a) / l * 6.283, z: Math.cos(a) / l * 6.283, p: rng() * 6.283 }; });
-    for (let i = 0; i < size; i++) { let v = 0; for (const w of waves) v += Math.sin(g.x(i) * w.x + g.z(i) * w.z + w.p); this.whim[i] = Math.max(0.55, 1 + v * 0.17); }
+    const waves = Array.from({ length: 7 }, () => { const a = rng() * 6.283, l = 26 + rng() * 50; return { x: sin(a) / l * 6.283, z: cos(a) / l * 6.283, p: rng() * 6.283 }; });
+    for (let i = 0; i < size; i++) { let v = 0; for (const w of waves) v += sin(g.x(i) * w.x + g.z(i) * w.z + w.p); this.whim[i] = Math.max(0.55, 1 + v * 0.17); }
   }
   private reach(i: number): number { return this.seen[i] === this.walk ? this.best[i]! : Infinity; }
   private set(i: number, cost: number, from: number): void { this.seen[i] = this.walk; this.best[i] = cost; this.back[i] = from; }
@@ -55,7 +56,7 @@ export class Net {
     this.streets.push(s);
     let at = s.start;
     for (let i = 1; i < s.points.length; i++) {
-      const a = s.points[i - 1]!, b = s.points[i]!, len = Math.hypot(b.x - a.x, b.z - a.z);
+      const a = s.points[i - 1]!, b = s.points[i]!, len = hypot(b.x - a.x, b.z - a.z);
       this.pieces.add({ ax: a.x, az: a.z, bx: b.x, bz: b.z, half: s.half, street: s }, (a.x + b.x) / 2, (a.z + b.z) / 2, len / 2 + 22);
       for (let k = 0, n = Math.max(1, Math.ceil(len / 4)); k <= n; k++) this.stamp(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n, at + (len * k) / n);
       at += len;
@@ -73,7 +74,7 @@ export class Net {
     const { g } = this, out = new Float32Array(g.n * g.n).fill(1e3), w = Math.ceil(reach / STEP);
     for (const p of evenly(line, 6)) {
       const c = Math.round((p.x - g.cx + HALF) / STEP), r = Math.round((p.z - g.cz + HALF) / STEP);
-      for (let dr = -w; dr <= w; dr++) for (let dc = -w; dc <= w; dc++) { if (c + dc < 0 || r + dr < 0 || c + dc >= g.n || r + dr >= g.n) continue; const i = (r + dr) * g.n + c + dc, d = Math.hypot(g.x(i) - p.x, g.z(i) - p.z); if (d < out[i]!) out[i] = d; }
+      for (let dr = -w; dr <= w; dr++) for (let dc = -w; dc <= w; dc++) { if (c + dc < 0 || r + dr < 0 || c + dc >= g.n || r + dr >= g.n) continue; const i = (r + dr) * g.n + c + dc, d = hypot(g.x(i) - p.x, g.z(i) - p.z); if (d < out[i]!) out[i] = d; }
     }
     return out;
   }
@@ -82,7 +83,7 @@ export class Net {
     let best = 20;
     for (const p of this.pieces.near(x, z)) {
       const dx = p.bx - p.ax, dz = p.bz - p.az, t = Math.max(0, Math.min(1, ((x - p.ax) * dx + (z - p.az) * dz) / (dx * dx + dz * dz || 1)));
-      best = Math.min(best, Math.hypot(x - p.ax - dx * t, z - p.az - dz * t) - p.half);
+      best = Math.min(best, hypot(x - p.ax - dx * t, z - p.az - dz * t) - p.half);
     }
     return best;
   }
@@ -138,7 +139,7 @@ export class Net {
       const c = i % n, r = (i - c) / n;
       for (const [dc, dr, len] of MOVES) {
         const nc = c + dc, nr = r + dr, k = nr * n + nc;
-        if (nc < 1 || nr < 1 || nc >= n - 1 || nr >= n - 1 || Math.hypot(g.x(k) - from.x, g.z(k) - from.z) > radius) continue;
+        if (nc < 1 || nr < 1 || nc >= n - 1 || nr >= n - 1 || hypot(g.x(k) - from.x, g.z(k) - from.z) > radius) continue;
         // The green itself is no obstacle to somebody who stands on it.
         const inside = this.block[k]; this.block[k] = 0;
         const to = d + this.price(i, k, len * STEP);
@@ -165,7 +166,7 @@ export class Net {
   onNet(p: Pt): Pt {
     let best = Infinity, out = p;
     for (const q of this.pieces.near(p.x, p.z)) {
-      const dx = q.bx - q.ax, dz = q.bz - q.az, t = Math.max(0, Math.min(1, ((p.x - q.ax) * dx + (p.z - q.az) * dz) / (dx * dx + dz * dz || 1))), x = q.ax + dx * t, z = q.az + dz * t, d = Math.hypot(p.x - x, p.z - z);
+      const dx = q.bx - q.ax, dz = q.bz - q.az, t = Math.max(0, Math.min(1, ((p.x - q.ax) * dx + (p.z - q.az) * dz) / (dx * dx + dz * dz || 1))), x = q.ax + dx * t, z = q.az + dz * t, d = hypot(p.x - x, p.z - z);
       if (d < best) { best = d; out = { x, z }; }
     }
     return out;
@@ -193,18 +194,18 @@ export function softened(raw: readonly Pt[]): Pt[] {
 }
 export function simplify(pts: readonly Pt[], tolerance: number): Pt[] {
   if (pts.length < 3) return [...pts];
-  const a = pts[0]!, b = pts[pts.length - 1]!, dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz) || 1;
+  const a = pts[0]!, b = pts[pts.length - 1]!, dx = b.x - a.x, dz = b.z - a.z, len = hypot(dx, dz) || 1;
   let far = 0, at = 0;
   for (let i = 1; i < pts.length - 1; i++) { const d = Math.abs((pts[i]!.x - a.x) * dz - (pts[i]!.z - a.z) * dx) / len; if (d > far) { far = d; at = i; } }
   if (far <= tolerance) return [a, b];
   return [...simplify(pts.slice(0, at + 1), tolerance).slice(0, -1), ...simplify(pts.slice(at), tolerance)];
 }
-export const lengthOf = (pts: readonly Pt[]): number => { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z); return l; };
+export const lengthOf = (pts: readonly Pt[]): number => { let l = 0; for (let i = 1; i < pts.length; i++) l += hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z); return l; };
 /** A point `at` metres along, and the direction there. */
 export function pointOn(pts: readonly Pt[], at: number): Pt & { dx: number; dz: number } {
   let left = at;
   for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1]!, b = pts[i]!, len = Math.hypot(b.x - a.x, b.z - a.z);
+    const a = pts[i - 1]!, b = pts[i]!, len = hypot(b.x - a.x, b.z - a.z);
     if (len > 1e-6 && (left <= len || i === pts.length - 1)) { const t = Math.max(0, Math.min(1, left / len)); return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, dx: (b.x - a.x) / len, dz: (b.z - a.z) / len }; }
     left -= len;
   }

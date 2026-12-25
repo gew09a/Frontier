@@ -77,7 +77,7 @@ function figuresOf(t: Town): readonly Figure[] {
   const posts = l.posts.slice(0, isOpen(s, 'watch') ? 16 : 6);
   posts.forEach((p, i) => { if (s.stage >= 4 || i === 0) put('guard', `post${i}`, p.x, p.z, p.yaw); });
   // A place known for its arms has some that walk the streets as well.
-  if ((s.policy.war ?? 0) >= 2) l.streets.filter((r) => r.kind === 'main' || r.kind === 'road').slice(0, 4).forEach((r, i) => { const line = r.points.filter((_, k) => k % 2 === 0); if (line.length > 3) put('guard', `walk${i}`, line[0]!.x, line[0]!.z, 0, line); });
+  if ((s.policy.war ?? 0) >= 2) l.streets.filter((r) => r.kind === 'main').slice(0, 4).forEach((r, i) => { const line = r.points.filter((_, k) => k % 2 === 0); if (line.length > 3) put('guard', `walk${i}`, line[0]!.x, line[0]!.z, 0, line); });
   // Everybody else. Streets are what they walk on, up and down.
   const beats = l.streets.filter((r) => r.points.length > 6), crowd = [0, 1, 3, 6, 10, 18, 28, 40][s.stage]!;
   for (let i = 0; i < crowd; i++) {

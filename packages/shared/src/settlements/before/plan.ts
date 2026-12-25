@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../../exact.ts';
 import { waterAt } from '../../continent/index.ts';
 import { hashString, mulberry32 } from '../../rng.ts';
 import type { Stage } from '../stages.ts';
@@ -11,6 +12,9 @@ import { openWays, pickCentre, squareAt, within, type Square } from './square.ts
 import { Net, evenly, lengthOf, pointOn, type Street } from './streets.ts';
 
 /**
+ * How a founded place was laid out before it grew by the rules of the towns (town/). Nothing is built after it any more. It is asked one
+ * last time when a settlement comes out of an old save: where did that inn stand? (See `moveIn` in stewardship.ts.)
+ *
  * The plan of a place: everything it could ever become, worked out once from its name and the ground, with the
  * stage at which each part appears. A settlement at some stage is a part of its plan, so it always grows and
  * never moves: a lot that is a field today is a cottage next month and two town houses a year later.
@@ -105,7 +109,7 @@ function* planSteps(s: PlanSeat): Generator<undefined, TownPlan> {
       const had = net.streets.length;
       shore = findShore(net, centre);
       if (net.streets.length > had) lots.front(net.streets[net.streets.length - 1]!);
-      if (shore) { const mid = shore.line[shore.line.length >> 1]!, quay = lots.reserve('m', 5, { far: 400, at: { x: mid.x - shore.ox * 9, z: mid.z - shore.oz * 9 } }); if (quay && Math.hypot(quay.x - mid.x, quay.z - mid.z) < 60) { quay.kind = 'shore'; quay.name = 'shore1'; } }
+      if (shore) { const mid = shore.line[shore.line.length >> 1]!, quay = lots.reserve('m', 5, { far: 400, at: { x: mid.x - shore.ox * 9, z: mid.z - shore.oz * 9 } }); if (quay && hypot(quay.x - mid.x, quay.z - mid.z) < 60) { quay.kind = 'shore'; quay.name = 'shore1'; } }
     }
     let far = FAR[phase]!;
     for (let k = 0; k < EARLY[phase]!; k++) { openLane(net, lots, phase, far, rng); yield; }
@@ -124,7 +128,7 @@ function* planSteps(s: PlanSeat): Generator<undefined, TownPlan> {
   }
   // Nobody moves in where the wall runs past the front door.
   const walls = rings.map((r) => ({ from: r.from, points: [...r.runs.flatMap((w) => evenly(w, 2).map((q) => ({ ...q, r: 3.2 }))), ...r.towers.map((t) => ({ x: t.x, z: t.z, r: 4.6 }))] }));
-  const shutIn = (l: Lot): boolean => { const f = inFront(l); return walls.some((w) => w.from <= l.from && w.points.some((q) => Math.hypot(q.x - f.x, q.z - f.z) < q.r)); };
+  const shutIn = (l: Lot): boolean => { const f = inFront(l); return walls.some((w) => w.from <= l.from && w.points.some((q) => hypot(q.x - f.x, q.z - f.z) < q.r)); };
   const list = lots.list.filter((l) => (l.kind !== 'house' && l.kind !== 'wide' && l.kind !== 'long') || !shutIn(l));
   const all = lengths(net.streets, list);
   // A lane on which nobody ever came to live was never more than an idea.
@@ -137,22 +141,22 @@ function* planSteps(s: PlanSeat): Generator<undefined, TownPlan> {
   const busy = (r: Rect): number => {
     let until = 9;
     for (const l of list) if (l.from < until && overlaps(l, r, 1.5)) until = l.from;
-    for (const p of later.near(r.x, r.z)) if (p.from < until) { const c = Math.cos(r.yaw), sn = Math.sin(r.yaw), dx = p.x - r.x, dz = p.z - r.z; if (Math.abs(dx * c - dz * sn) < r.hx + p.half + 0.8 && Math.abs(dx * sn + dz * c) < r.hz + p.half + 0.8) until = p.from; }
-    for (const ring of rings) if (ring.from < until && ring.line.some((p) => Math.hypot(p.x - r.x, p.z - r.z) < Math.hypot(r.hx, r.hz) + 3)) until = ring.from;
+    for (const p of later.near(r.x, r.z)) if (p.from < until) { const c = cos(r.yaw), sn = sin(r.yaw), dx = p.x - r.x, dz = p.z - r.z; if (Math.abs(dx * c - dz * sn) < r.hx + p.half + 0.8 && Math.abs(dx * sn + dz * c) < r.hz + p.half + 0.8) until = p.from; }
+    for (const ring of rings) if (ring.from < until && ring.line.some((p) => hypot(p.x - r.x, p.z - r.z) < hypot(r.hx, r.hz) + 3)) until = ring.from;
     return until;
   };
   const wild = mulberry32(hashString(`${s.id}:fields`)), noise: number[] = [];
   const fields = patches(g, centre, (k) => { while (noise.length <= k) noise.push(wild()); return noise[k]!; }, busy);
-  const radius = [0, 0, 0, 0, 0, 0, 0, 0].map((_, st) => Math.max(st > 0 ? 16 : 0, ...list.filter((l) => l.from <= st).map((l) => Math.hypot(l.x - centre.x, l.z - centre.z) + Math.hypot(l.hx, l.hz))));
+  const radius = [0, 0, 0, 0, 0, 0, 0, 0].map((_, st) => Math.max(st > 0 ? 16 : 0, ...list.filter((l) => l.from <= st).map((l) => hypot(l.x - centre.x, l.z - centre.z) + hypot(l.hx, l.hz))));
   return { id: s.id, centre, square, greens, streets, lots: list, rings, shore, patches: fields, radius, shown };
 }
 
 /** A step outside the door. */
-const inFront = (l: Rect): Pt => ({ x: l.x + Math.sin(l.yaw) * (l.hz + 1), z: l.z + Math.cos(l.yaw) * (l.hz + 1) });
+const inFront = (l: Rect): Pt => ({ x: l.x + sin(l.yaw) * (l.hz + 1), z: l.z + cos(l.yaw) * (l.hz + 1) });
 
 function cutsLot(lots: Lots, points: readonly Pt[], half: number): boolean {
   const line = evenly(points, 1.5);
-  return lots.list.some((l) => line.some((p) => { const sn = Math.sin(l.yaw), c = Math.cos(l.yaw), dx = p.x - l.x, dz = p.z - l.z; return Math.abs(dx * c - dz * sn) < l.hx + half - 0.6 && Math.abs(dx * sn + dz * c) < l.hz + half - 0.6; }));
+  return lots.list.some((l) => line.some((p) => { const sn = sin(l.yaw), c = cos(l.yaw), dx = p.x - l.x, dz = p.z - l.z; return Math.abs(dx * c - dz * sn) < l.hx + half - 0.6 && Math.abs(dx * sn + dz * c) < l.hz + half - 0.6; }));
 }
 
 /** Is there room for a house or two around this spot? */
@@ -169,7 +173,7 @@ function openLane(net: Net, lots: Lots, phase: number, far: number, rng: () => n
   for (let r = mid - w; r < mid + w; r++) for (let c = mid - w; c < mid + w; c++) {
     const i = r * g.n + c;
     if (near[i]! < 19 || block[i] || g.taken[i] || g.wet[i] || g.grade[i]! > 0.36) continue;
-    const d = Math.hypot(g.x(i) - g.cx, g.z(i) - g.cz);
+    const d = hypot(g.x(i) - g.cx, g.z(i) - g.cz);
     if (d > far + 6 || d > 226) continue;
     const score = Math.min(34, near[i]!) - d * 0.3 - g.grade[i]! * 20 + ((i * 7919) % 97) * 0.05;
     if (score > bestScore) { if (roomy(net, i)) { bestScore = score; best = i; } else near[i] = 18.5; }
@@ -182,7 +186,7 @@ function openLane(net: Net, lots: Lots, phase: number, far: number, rng: () => n
   const second = net.wayTo(p, { shun: net.around(way.points, 26), most: way.cost * 3 + 160 });
   net.add(first); lots.front(first);
   // Rounded off, it may cut the corner of a yard. Then the lane simply ends where it ends.
-  if (second && second.points.length > 1 && !cutsLot(lots, second.points, 1.5) && Math.hypot(second.points[0]!.x - way.points[0]!.x, second.points[0]!.z - way.points[0]!.z) > 22 && rng() < 0.85) {
+  if (second && second.points.length > 1 && !cutsLot(lots, second.points, 1.5) && hypot(second.points[0]!.x - way.points[0]!.x, second.points[0]!.z - way.points[0]!.z) > 22 && rng() < 0.85) {
     const lane: Street = { kind: 'lane', half: 1.5, points: second.points, start: second.start, from: phase, bridges: [], twin: first };
     first.twin = lane;
     net.add(lane); lots.front(lane);
@@ -221,13 +225,13 @@ function lengths(streets: readonly Street[], lots: readonly Lot[]): Map<Street, 
 }
 function toPiece(a: Pt, b: Pt, p: Pt): { d: number; t: number } {
   const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
-  return { d: Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t), t };
+  return { d: hypot(p.x - a.x - dx * t, p.z - a.z - dz * t), t };
 }
 /** Where on a line a point lies that is supposed to be on it. */
 function alongLine(pts: readonly Pt[], p: Pt): number | null {
   let at = 0, best = 2.5, out: number | null = null;
   for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1]!, b = pts[i]!, len = Math.hypot(b.x - a.x, b.z - a.z), { d, t } = toPiece(a, b, p);
+    const a = pts[i - 1]!, b = pts[i]!, len = hypot(b.x - a.x, b.z - a.z), { d, t } = toPiece(a, b, p);
     if (d < best) { best = d; out = at + len * t; }
     at += len;
   }

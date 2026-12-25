@@ -1,3 +1,4 @@
+import { cos, pow, sin } from '../exact.ts';
 import { contRoadDistance, waterAt } from '../continent/index.ts';
 import { REGIONS } from '../continent/regions.ts';
 import { hashString, mulberry32 } from '../rng.ts';
@@ -39,7 +40,7 @@ export const tasksOnBoard = (s: SettlementState): number => (s.stage < 2 ? 0 : s
 export const payFactor = (s: SettlementState, kind: TaskKind): number => (1 + 0.05 * Math.max(0, s.stage - 2)) * (isOpen(s, 'guildhall') ? 1.2 : 1) * (kind === 'deliver' && isOpen(s, 'warehouse') ? 1.25 : 1);
 
 /** Copper for an errand of a quarter of an hour, by level: what the same time would have brought in the field, and a little more. */
-const wage = (level: number): number => Math.round(40 + 14 * level + 1.6 * level ** 1.6);
+const wage = (level: number): number => Math.round(40 + 14 * level + 1.6 * pow(level, 1.6));
 
 type Notices = readonly (readonly [title: string, text: string])[];
 const CULL: Notices = [
@@ -71,7 +72,7 @@ const dry = (x: number, z: number): boolean => waterAt(x, z) === null;
 function spotsAround(s: Pick<SettlementState, 'x' | 'z'>, rng: () => number, n: number, far: number): { x: number; z: number }[] {
   const out: { x: number; z: number }[] = [], a0 = rng() * 6.283;
   for (let i = 0; i < n; i++) for (let t = 0; t < 12; t++) {
-    const a = a0 + (i / n) * 6.283 + (rng() - 0.5) * 1.4, d = far * (0.7 + rng() * 0.6), x = Math.round(s.x + Math.sin(a) * d), z = Math.round(s.z + Math.cos(a) * d);
+    const a = a0 + (i / n) * 6.283 + (rng() - 0.5) * 1.4, d = far * (0.7 + rng() * 0.6), x = Math.round(s.x + sin(a) * d), z = Math.round(s.z + cos(a) * d);
     if (dry(x, z)) { out.push({ x, z }); break; }
   }
   return out.length ? out : [{ x: Math.round(s.x + 60), z: Math.round(s.z) }];
@@ -81,7 +82,7 @@ function roundOf(s: Pick<SettlementState, 'x' | 'z'>, rng: () => number, n: numb
   const out: { x: number; z: number }[] = [], a0 = rng() * 6.283, way = rng() < 0.5 ? 1 : -1;
   for (let i = 0; i < n; i++) {
     let best: { x: number; z: number } | null = null, score = Infinity;
-    for (let t = 0; t < 14; t++) { const a = a0 + way * (i / n) * 6.283 + (rng() - 0.5) * 0.9, d = far * (0.75 + rng() * 0.5), x = Math.round(s.x + Math.sin(a) * d), z = Math.round(s.z + Math.cos(a) * d), road = contRoadDistance(x, z); if (dry(x, z) && road < score) { score = road; best = { x, z }; } }
+    for (let t = 0; t < 14; t++) { const a = a0 + way * (i / n) * 6.283 + (rng() - 0.5) * 0.9, d = far * (0.75 + rng() * 0.5), x = Math.round(s.x + sin(a) * d), z = Math.round(s.z + cos(a) * d), road = contRoadDistance(x, z); if (dry(x, z) && road < score) { score = road; best = { x, z }; } }
     if (best) out.push(best);
   }
   return out.length ? out : [{ x: Math.round(s.x + 60), z: Math.round(s.z) }];

@@ -33,7 +33,7 @@ export interface Cells {
 const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 
 /** `trees`: what stands in a cell that is known already. `fine`: how much of it all to draw now. */
-export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleGrid'>, labour: Labour, trees: (cx: number, cz: number) => readonly ScatterProp[], fine: () => Finesse): Cells {
+export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleGrid'>, labour: Labour, trees: (cx: number, cz: number) => readonly ScatterProp[], fine: () => Finesse, /** Has nobody built there since? No fern comes up between the stones of a market place. */ free: (x: number, z: number, r: number) => boolean = () => true): Cells {
   const cells = new Map<number, Cell>(), queue: { c: Cell; dress: boolean; d: number }[] = [], eye = new THREE.Vector3(1e9, 0, 0);
   let under = 0;
   const ground = (x: number, z: number): number => heightFor(land, x, z);
@@ -91,7 +91,7 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
           if (a.ground) offerCell(c.cx, c.cz, a.ground);
           if (c.gone) return;
           if (!c.trees) plant(c);
-          if (a.dress && !c.dress) strew(c, a.dress);
+          if (a.dress && !c.dress) strew(c, a.dress.filter((p) => free(p.x, p.z, 0.3)));
         });
       }
       return queue.length > 0 || under > 0;
