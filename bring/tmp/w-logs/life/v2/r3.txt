@@ -1,0 +1,33 @@
+  29.5 in
+  57.0 two_of_the_watch 0 Town Guard drill v0.0, Town Guard drill v0.0
+  57.0        Town Guard: Stay behind me! No, the other behind me!
+  57.0        Town Guard: Three of them! I counted twice!
+  57.0        Town Guard: Stay behind me! No, the other behind me!
+  73.2 two_of_the_watch 1 Town Guard drill v0.0, Town Guard drill v0.0
+  73.2        Town Guard: They said a quiet road!
+  96.0 two_of_the_watch 2 Town Guard talk v0.0, Town Guard talk v0.0
+  96.0        Host Levyman: That one's not on the list!
+  96.0        Host Levyman: Only two of you?
+  96.0        Town Guard: Good timing, Una. Bad for my nerves, but good.
+  96.0        loot: 
+ 112.6 two_of_the_watch 3 Town Guard idle v1.5, Town Guard idle v1.5
+ 127.1 two_of_the_watch 4 Town Guard idle v1.1, Town Guard idle v1.1
+ 140.4 two_of_the_watch 5 Town Guard idle v2.2, Town Guard idle v2.2
+ 154.0 two_of_the_watch 6 Town Guard idle v1.2, Town Guard idle v1.2
+ 168.0 two_of_the_watch 7 Town Guard watch v0.0, Town Guard watch v0.0
+ 195.3 the_ram_will_not 0 Cart idle v0.0, Carter talk v0.0, Ram watch v0.0
+ 195.3        Carter: Go on. Go ON. What do you mean, no?
+ 195.3        Carter: I had an ox once. An ox goes.
+ 218.7 the_ram_will_not 1 Cart idle v0.0, Carter talk v0.0, Ram watch v0.0
+ 218.7        Carter: Nice wolves. He's all gristle, you know.
+ 218.7        Carter: There's something in the grass. He knows. That's why he stands here.
+ 218.7        Carter: I had an ox once. An ox goes.
+ 260.1 the_ram_will_not 2 Cart idle v0.0, Carter talk v0.0, Ram watch v0.0
+ 260.1        Carter: Nice wolves. He's all gristle, you know.
+ 260.1        Carter: Take this, Una. I'd give you the ram, but you've been kind to me.
+ 260.1        loot: 
+ 280.4 the_ram_will_not 3 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 300.1 the_ram_will_not 4 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 320.0 the_ram_will_not 5 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 340.0 the_ram_will_not 6 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
+ 360.3 the_ram_will_not 7 Cart idle v0.0, Ram watch v0.0, Carter watch v0.0
