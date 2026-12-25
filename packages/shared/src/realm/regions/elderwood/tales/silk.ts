@@ -21,12 +21,20 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
     goals: [use('bundle', 5, 'Bundles cut down', 'silk_water')], pay: { gear: ['chest', 'back'] },
   },
   dressings: {
-    level: 17, name: 'Lift a Corner', giver: 'cade', ender: 'wenna', after: ['bundles'],
-    text: 'It isn\'t us they came for. Look at the trees along the lake, done up to the crown.\n\nLift a corner. Do seven, so you\'re sure. Then go and tell Wenna, by the Rows.',
+    level: 17, name: 'Lift a Corner', giver: 'cade', after: ['eleven_short'],
+    text: 'It isn\'t us they came for. Look at the trees along the lake, done up to the crown.\n\nLift a corner. Do seven, so you\'re sure.',
     calls: 'Tuck it in again after! They do it like a bed!',
     wait: 'Tuck it in again after. They do it like a bed.',
-    done: 'Tap holes, packed, and it\'s closing underneath.\n\nI\'ve been burning those webs. Three years. I went along behind the spiders with a torch, and I was proud of my damned self. Right. Right! How do you ask a spider for bandage?',
+    done: 'Tap holes, packed, and it\'s closing underneath. Every one?\n\nI\'d a birch hung up beside me, the whole five weeks. I used to say to it, never mind, they\'ll have you first. It was in for its dressings.',
     goals: [use('dressing', 7, 'Dressings looked under', 'silk_water')], pay: { gear: ['wrists', 'feet'] },
+  },
+  with_a_torch: {
+    level: 17, name: 'Behind the Spiders', giver: 'cade', ender: 'wenna', after: ['dressings'],
+    text: 'Somebody should tell Wenna, out by the Rows. She goes along behind the spiders with a torch, and burns the webs off. Three years, now.\n\nI can\'t. She\'d want a look at my leg.',
+    calls: 'See that she\'s put the torch down first!',
+    wait: 'See that she\'s put the torch down first.',
+    done: 'Bandage. That\'s bandage?\n\nI\'ve been burning those webs. Three years. I went along behind the spiders with a torch, and I was proud of my damned self. Right. Right! How do you ask a spider for bandage?',
+    goals: [see('Tell Wenna what the webs are')],
   },
   bodkin: {
     level: 18, name: 'Three Scars', giver: 'cade', after: ['dressings'], hard: true, weight: 1.6,

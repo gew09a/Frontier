@@ -103,7 +103,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   stumps: {
     name: 'The Stumps', blurb: 'There is a great deal of sky here. Nobody from Rootholm will walk under it.', levels: [18, 19], at: by('ruin#4', { want: 'flat', within: 60 }), r: 200, every: 38,
-    packs: [{ who: ['stump_light'], share: 4 }, { who: ['emptied'], share: 1 }, { who: ['lampman'], share: 1 }, { who: ['tapper'], share: 1 }],
+    packs: [{ who: ['stump_light'], share: 4 }, { who: ['emptied'], share: 4 }, { who: ['lampman'], share: 1 }, { who: ['tapper'], share: 1 }],
     grounds: ['wood_yard*3', 'windfall*2', 'charcoal*2', 'saw_pit', 'burnt_hamlet'],
   },
   sea_stones: {
