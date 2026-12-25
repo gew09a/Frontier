@@ -213,7 +213,7 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
       const xs = q.map((c) => c.x), zs = q.map((c) => c.z); grid.add(p, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); void k;
     }
   }
-  settle(plots, mid, cloth, grows);
+  settle(plots, mid, cloth, grows ? net.streets : null);
   return { plots, missing };
 }
 const rank = (s: Street): number => (s.kind === 'main' ? 0 : s.kind === 'side' ? 1 : 2);
@@ -221,16 +221,20 @@ const rank = (s: Street): number => (s.kind === 'main' ? 0 : s.kind === 'side' ?
 /** So many houses stand at each stage; the nearest to the market came first. Of narrow plots that will be a town, two or three make one farm (`undivided`). */
 const HOUSES: readonly number[] = [0, 0, 0, 6, 17, 96, 210, 480];
 /** What is narrower than this feeds no family: in a village it is somebody's garden, until a town house stands on it. */
-export const THIN = 6.9;
+export const THIN = 6.4;
 /** So many farms make a hamlet, and so many a village, where a place grows (settlements/stages.ts counts on them). */
 const FARMS: Readonly<Record<3 | 4, number>> = { 3: 8, 4: 24 };
-function settle(plots: Plot[], mid: Pt, cloth: Cloth, grows: boolean): void {
+function settle(plots: Plot[], mid: Pt, cloth: Cloth, grows: readonly Street[] | null): void {
   const way = (p: Plot): number => far(p, mid) + { market: 0, main: 4, side: 12, lane: 16 }[p.address] + (p.seed % 9);
   let stage = 3 as TownStage, n = 0; const list = plots.filter((q) => q.kind === null && q.lot === undefined).sort((a, b) => way(a) - way(b)), farms = new Set<Plot>();
   // Strips are counted as the farms they make for now: until there are enough, the next strip belongs to the village, too.
-  if (grows) for (const at of [3, 4] as const) for (const p of list) {
-    if (farms.has(p) || p.from > at) continue; if (way(p) > REACH[at]! + (at === 3 ? 44 : 34) || undivided([...farms]).filter((q) => q.w >= THIN).length >= FARMS[at]) break;
-    farms.add(p); p.from = at; n++;
+  if (grows) {
+    const many = (): number => undivided([...farms]).filter((q) => q.w >= THIN).length, early = new Set<number>();
+    const join = (at: 3 | 4): void => { for (const p of list) { if (farms.has(p) || (p.from > at && !early.has(p.street))) continue; if (way(p) > REACH[at]! + (at === 3 ? 44 : 34) || many() >= FARMS[at]) break; farms.add(p); p.from = at; n++; } };
+    join(3);
+    // Where one road has no room for six families, the first of them live along the other one already.
+    if (many() < 6) { for (const s of grows) if (s.kind === 'main' && s.from === 4) { s.from = 3; early.add(s.id); } join(3); early.clear(); }
+    join(4);
   }
   if (grows) stage = 5;
   for (const p of list) {
