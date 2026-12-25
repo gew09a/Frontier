@@ -1,7 +1,8 @@
 import { performance } from 'node:perf_hooks';
 import { fitBuildings, isFromBefore, isLaidOut, isPlanned, layoutKey, layoutWithin, moveIn, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
 import { holdOfSite } from '@frontier/shared';
-import { buildOn } from '../../sim/building.ts';
+import { putUp, stepOut, type Round } from '../../sim/building.ts';
+import type { Zone } from '../../sim/zone.ts';
 import { stir } from '../../sim/regions.ts';
 import { setSafe, type SafeCircle } from '../../sim/safe.ts';
 import { oldLots } from './oldLots.ts';
@@ -15,14 +16,16 @@ import type { Town, Towns } from './types.ts';
  * and nobody can tell.
  */
 /** Milliseconds of a tick: with time on one's hands, when somebody can see where it will be, and when somebody stands there already. */
-const IDLE_MS = 3, SLICE_MS = 5, HURRY_MS = 20;
+const IDLE_MS = 3, SLICE_MS = 5, HURRY_MS = 12;
+/** Walls went up in the last tick: whoever stood there steps aside in this one. */
+const crowded = new WeakMap<Zone, Round>();
 /** Begin when somebody comes this near; closer than that it is late. */
 const SEEN_M = 900, LATE_M = 210;
 /** Whoever comes from further away finds it thought out. */
 const AHEAD_M = 2500;
 
 export function raiseTowns(w: Towns): void {
-  const { zone } = w;
+  const { zone } = w, round = crowded.get(zone); if (round) { crowded.delete(zone); stepOut(zone, round); return; }
   let next: Town | null = null, best = Infinity, ahead: Town | null = null, bestAhead = Infinity;
   for (const t of w.all.values()) {
     // Nobody puts up a post where the Host has a camp, or has just had one.
@@ -38,7 +41,7 @@ export function raiseTowns(w: Towns): void {
   if (next) { const ready = isLaidOut(next.s), layout = layoutWithin(next.s, more); if (layout && ready) raise(w, next, layout); } else if (ahead) planWithin(ahead.s, more);
 }
 /** Now, whatever it takes: for tests and dev commands. */
-export function raiseNow(w: Towns, t: Town): void { settled(w, t, () => true); for (let i = 0; i < 3 && t.builtKey !== layoutKey(t.s); i++) raise(w, t, layoutWithin(t.s, () => true)!); }
+export function raiseNow(w: Towns, t: Town): void { settled(w, t, () => true); for (let i = 0; i < 3 && t.builtKey !== layoutKey(t.s); i++) raise(w, t, layoutWithin(t.s, () => true)!); const round = crowded.get(w.zone); if (round) { crowded.delete(w.zone); stepOut(w.zone, round); } }
 
 /** A town out of an old save finds its buildings a place in the new plan before anybody sees it. */
 function settled(w: Towns, t: Town, more: () => boolean): boolean {
@@ -61,6 +64,6 @@ function raise(w: Towns, t: Town, layout: TownLayout): void {
   t.folkKey = folkKey(t);
   const old = t.safe, r = s.stage < 2 ? 9 : Math.max(16, layout.radius + 6), safe: SafeCircle | null = s.stage < 1 ? null : { node: null, x: layout.plan.centre.x, z: layout.plan.centre.z, r, town: s.stage >= 3 };
   if (old?.r !== safe?.r || old?.town !== safe?.town) { setSafe(zone, old, safe); t.safe = safe; }
-  // Walls and people in one go; whoever stood in the way steps aside.
-  if (zone.land) buildOn(zone, `town:${s.id}`, t.layout ? townBuilt(layout) : null);
+  // Walls now, and whoever stands in the way steps aside in the next tick.
+  const round = zone.land ? putUp(zone, `town:${s.id}`, t.layout ? townBuilt(layout) : null) : null; if (round) crowded.set(zone, round);
 }
