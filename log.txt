@@ -1,1 +1,1 @@
-briarvale /home/claude/frontier 106860 walks of 10 s: 82 corrections above 5 cm, worst 108 cm | hedge 23, stump 13, boulder 8, log 6, low_wall 5, barrels 4, gravestone 4, fold_wall 3, cut_stones 2
+continent /home/claude/frontier 97836 walks of 10 s: 59 corrections above 5 cm, worst 223 cm | boulder 14, hedge 9, low_wall 6, fence 6, stump 5, gravestone 4, snowrock 3, host_slag 3, haystack 3
