@@ -1,75 +1,112 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 18 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3266) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    ping 142 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 147 ms
-  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (19.4s)
-    moved locally after 166 ms, server confirmed after 417 ms
-  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (5.4s)
-  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (6.2s)
-  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (30.0s)
-  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (3.4s)
-  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (5.9s)
-  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (8.4s)
-  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (4.0s)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.8s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (8.0s)
-  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (4.5s)
-    roaming: {"moved":6,"frames":561,"reversals":0,"tooFast":0}
-  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (17.6s)
-    remote sprint: {"moved":1,"frames":225,"reversals":0,"tooFast":0}, drawn at 6.59 m/s
-  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (10.4s)
-  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (3.4s)
-  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (4.2s)
-  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (23.3s)
-  ✘  18 tests/e2e/m12-towns.spec.ts:20:1 › all sixteen towns stand, one after the other in one page, and one that was founded (530ms)
+ ✓ packages/shared/test/items.test.ts (36 tests) 3349ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 1050ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 495ms
+   ✓ merchants (2)
+     ✓ sell each class what was made for it, plain things first, and never at a loss 440ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 585ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 15531ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1923ms
+     ✓ counts the quests of the regions, and the work from their boards 368ms
+     ✓ only counts what happens in its own country 391ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 370ms
+     ✓ is one where nobody hostile walks about between the houses 500ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 389ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 377ms
+     ✓ plants a camp there, in one go with the coins it took 810ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 571ms
+     ✓ is for the steward, a little for helpers, and for nobody else 384ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 616ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 362ms
+     ✓ lets somebody run one place only 1090ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 364ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 643ms
+     ✓ counts what is hostile in its country for a notice 362ms
+     ✓ is where one wakes up, once one has moved in 405ms
+     ✓ sends coaches between places that have stables 2120ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 960ms
+     ✓ leave something to mend when nobody holds them 470ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 813ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 15519ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 11548ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 698ms
+   ✓ lie down again (3)
+     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 302ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1788ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2994ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 414ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 836ms
+     ✓ abbot kills whoever just stands there 362ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 716ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 673ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 4336ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4314ms
+ ✓ packages/server/test/land.test.ts (12 tests) 11999ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1456ms
+     ✓ is the same land every time 584ms
+     ✓ holds its water: no lake or river stands above the land beside it 1311ms
+     ✓ has roads one can walk from end to end 915ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3402ms
+     ✓ has no pit one falls into and never leaves 3475ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 20397ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 20377ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 259ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 69604ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 8006ms
+     ✓ never disagrees with the server about a town that grows around a running player 21466ms
+     ✓ slides out from under a house that goes up right where I stand 6499ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2192ms
+     ✓ never disagrees with the server about a town that grows around a running player 23271ms
+     ✓ slides out from under a house that goes up right where I stand 8167ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2292ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 965ms
+     ✓ draws the whole of it as one well-formed picture 1295ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 6830ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 3788ms
+     ✓ wear the colours of their country, walls and roof 2358ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 681ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 711ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 663ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 60 ns, height 154 ns, water 305 ns, one movement step 8.8 us, planting a cell 2.2 ms (worst 296.5), wild cell 0.33 ms
 
+ ✓ packages/server/test/realGround.test.ts (2 tests) 13712ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 2016ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 10088ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 14464ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13380ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 318ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
 
-  1) tests/e2e/m12-towns.spec.ts:20:1 › all sixteen towns stand, one after the other in one page, and one that was founded 
+ Test Files  17 passed (17)
+      Tests  181 passed (181)
+   Start at  20:01:20
+   Duration  205.63s (tests 90%, import 6%, transform 4%)
 
-    Error: expect(received).toHaveLength(expected)
-
-    Expected length: 16
-    Received length: 1
-    Received array:  [{"id": "hollowdown_town", "kind": "town", "r": 60, "region": "hollowdown", "x": -2200, "yaw": 0, "z": 1300}]
-
-      21 |   test.setTimeout(900_000);
-      22 |   const errors = watchErrors(page), seen: string[] = [];
-    > 23 |   expect(TOWNS).toHaveLength(16);
-         |                 ^
-      24 |   await join(page, { classId: 'mage', name: 'Wander', scene: 'briarvale' });
-      25 |   await page.evaluate(() => { const d = window.__GAME_DEBUG__!; d.dev({ k: 'level', level: 50 }); d.dev({ k: 'god', on: true }); d.dev({ k: 'goto', to: 'hollowdown' }); });
-      26 |   await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'continent' && !document.querySelector('.cover:not([hidden])'), null, { timeout: 200_000 });
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m12-towns.spec.ts:23:17
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m12-towns-all-sixteen-town-fab51-ge-and-one-that-was-founded/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m12-towns-all-sixteen-town-fab51-ge-and-one-that-was-founded/error-context.md
-
-  1 failed
-    tests/e2e/m12-towns.spec.ts:20:1 › all sixteen towns stand, one after the other in one page, and one that was founded 
-  17 passed (3.4m)
