@@ -72,6 +72,12 @@ describe('things by the wayside', () => {
       expect(h.how).toBe('well'); expect(words().filter((t) => all.includes(t))).toEqual(all); expect(words().filter((t) => def.passer!.includes(t)), 'one word to whoever stands beside them').toHaveLength(1);
       const stood = folkOf(a.zone, h).map((e) => ({ x: e.move.x, z: e.move.z })); a.run(20_000);
       folkOf(a.zone, h).forEach((e, i) => { const went = Math.hypot(e.move.x - stood[i]!.x, e.move.z - stood[i]!.z); if (def.leaves === 'stay') expect(went, e.name).toBeLessThan(1); else expect(went, e.name).toBeGreaterThan(9); });
+      // Home, or as far as one sees them go: off the road, out of everybody's yard, and not all on one spot.
+      if (def.leaves !== 'stay') {
+        for (let i = 0; i < 14; i++) { const e = folkOf(a.zone, h)[0]!; teleportPlayer(a.zone, s.p, e.move.x + 9, e.move.z + 9); s.halt(); a.run(10_000); }
+        const all = everything(h).filter((id) => id !== h.prop).map((id) => a.zone.entities.get(id)).filter((e) => e !== undefined && (e as { spd: number }).spd === 0);
+        for (const [i, e] of all.entries()) { expect(valeRoadDistance(e!.move.x, e!.move.z), `${def.id}: ${e!.name} at ${e!.move.x.toFixed(0)}, ${e!.move.z.toFixed(0)}`).toBeGreaterThan(0); for (const q of a.zone.npcs.values()) if (q.person) expect(Math.hypot(q.move.x - e!.move.x, q.move.z - e!.move.z), `${def.id} by ${q.person.id}`).toBeGreaterThan(8); for (const o of all.slice(i + 1)) expect(Math.hypot(o!.move.x - e!.move.x, o!.move.z - e!.move.z), `${e!.name} and ${o!.name}`).toBeGreaterThan(0.3); }
+      }
       if (def.leaves === 'apart') { const [p, q] = folkOf(a.zone, h); expect(Math.hypot(p!.move.x - q!.move.x, p!.move.z - q!.move.z)).toBeGreaterThan(30); }
       if (def.prop?.goes) { const c = a.zone.npcs.get(h.prop!)!; expect(Math.hypot(c.move.x - spot.x, c.move.z - spot.z), 'the cart comes along').toBeGreaterThan(8); }
       leave(a, s, spot); a.run(9000); expect(happenings(a.zone)).toHaveLength(0);

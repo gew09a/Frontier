@@ -135,11 +135,14 @@ export function ahead(w: Way, metres: number): { x: number; z: number }[] {
 const YARD_M = 17;
 export function homeward(zone: Zone, way: { x: number; z: number }[]): { x: number; z: number }[] {
   const i = way.findIndex((p, k) => k > 1 && zone.grid.query(p.x, p.z, YARD_M, about).some((o) => o.kind === 'npc' && o.person !== null && Math.hypot(o.move.x - p.x, o.move.z - p.z) < YARD_M));
-  const to = i < 0 ? way : way.slice(0, i), a = to.at(-2), b = to.at(-1); if (!a || !b) return to;
-  // And there they stand beside the road, cart and all, not on the edge of it.
-  const l = Math.hypot(b.x - a.x, b.z - a.z) || 1, off = (q: { x: number; z: number }): number => (zone.vale ? valeRoadDistance(q.x, q.z) : 0);
-  const aside = [5, 3.5, -5, -3.5].map((m) => ({ x: b.x + ((b.z - a.z) / l) * m, z: b.z - ((b.x - a.x) / l) * m })).filter((q) => off(q) > off(b) + 1 && isClear(zone.collision, q.x, q.z, 1.8) && openWay(zone, b.x, b.z, q.x, q.z)).sort((q, r) => off(r) - off(q))[0];
-  return aside ? [...to, aside] : to;
+  const to = i < 0 ? way : way.slice(0, i), off = (q: { x: number; z: number }): number => (zone.vale ? valeRoadDistance(q.x, q.z) : 0);
+  // And there they stand beside the road, cart and all. Where the lake or a wall leaves no room for that, they have stopped before it.
+  for (let n = to.length; n > Math.max(2, to.length - 12); n--) {
+    const a = to[n - 2]!, b = to[n - 1]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const aside = [6, 4.5, -6, -4.5].map((m) => ({ x: b.x + ((b.z - a.z) / l) * m, z: b.z - ((b.x - a.x) / l) * m })).filter((q) => (!zone.vale || off(q) > 3.2) && isClear(zone.collision, q.x, q.z, 2) && openWay(zone, b.x, b.z, q.x, q.z)).sort((q, r) => off(r) - off(q))[0];
+    if (aside) return [...to.slice(0, n), aside];
+  }
+  return to;
 }
 /** Whether this enemy may stand there at that level: nobody is ever weaker than his kind. */
 export const levelFor = (id: string, level: number): number => Math.max(level, ENEMIES[id as keyof typeof ENEMIES].level);

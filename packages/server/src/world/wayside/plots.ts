@@ -71,7 +71,9 @@ function goOn(zone: Zone, h: Happening, e: NpcEntity, pace: number, way = h.way)
   // At the end of it he looks back.
   if (!to) { e.spd = 0; e.doing = 'watch'; return false; }
   e.doing = null;
-  if (stepTo(zone, e, to, pace)) h.next.set(e.id, i + 1);
+  // They all want to the same place, and nobody stands on anybody's feet there.
+  const last = i === way.length - 1, at = last ? { x: to.x + ((e.id % 3) - 1) * 1.4, z: to.z + (e.id % 2 ? 0.8 : -0.8) } : to;
+  if (stepTo(zone, e, at, pace)) h.next.set(e.id, i + 1);
   return true;
 }
 /** Two of them at a time, never all: whoever helps has somebody beside him. */
