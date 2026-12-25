@@ -16,35 +16,19 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+Running 10 tests using 1 worker
 
-(node:3229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2966) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 tests/e2e/m12-towns.spec.ts:20:1 › all sixteen towns stand, one after the other in one page, and one that was founded (1.1s)
+  ✓   1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (25.2s)
+  ✓   2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (3.3s)
+  ✓   3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (2.6s)
+  ✓   4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (2.7s)
+  ✓   5 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (2.6s)
+  ✓   6 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (3.3s)
+  ✓   7 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (3.1s)
+  ✓   8 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (2.4s)
+  ✓   9 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (2.6s)
+  ✓  10 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (27.3s)
 
-
-  1) tests/e2e/m12-towns.spec.ts:20:1 › all sixteen towns stand, one after the other in one page, and one that was founded 
-
-    Error: expect(received).toHaveLength(expected)
-
-    Expected length: 16
-    Received length: 1
-    Received array:  [{"id": "hollowdown_town", "kind": "town", "r": 60, "region": "hollowdown", "x": -2200, "yaw": 0, "z": 1300}]
-
-      21 |   test.setTimeout(900_000);
-      22 |   const errors = watchErrors(page), seen: string[] = [];
-    > 23 |   expect(TOWNS).toHaveLength(16);
-         |                 ^
-      24 |   await join(page, { classId: 'mage', name: 'Wander', scene: 'briarvale' });
-      25 |   await page.evaluate(() => { const d = window.__GAME_DEBUG__!; d.dev({ k: 'level', level: 50 }); d.dev({ k: 'god', on: true }); d.dev({ k: 'goto', to: 'hollowdown' }); });
-      26 |   await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'continent' && !document.querySelector('.cover:not([hidden])'), null, { timeout: 200_000 });
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m12-towns.spec.ts:23:17
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m12-towns-all-sixteen-town-fab51-ge-and-one-that-was-founded/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m12-towns-all-sixteen-town-fab51-ge-and-one-that-was-founded/error-context.md
-
-  1 failed
-    tests/e2e/m12-towns.spec.ts:20:1 › all sixteen towns stand, one after the other in one page, and one that was founded 
+  10 passed (1.6m)
