@@ -142,7 +142,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     return labour.work(until, waiting) || here || ground || near || wood;
   };
   const self: ContinentEnvironment = {
-    object, terrain, air, models, woods, portraits, labour, sun: air.sun, mood: air.mood,
+    object, terrain, air, models, woods, portraits, labour, sun: air.sun, mood: air.mood, open: true,
     get arrived() { return arrived; },
     ceiling: homes.ceiling,
     standsWithin(x, z, r) { let n = 0; for (const t of models.items) if ((t.sort === 'built' || t.sort === 'large') && t.mesh !== null && Math.hypot(t.x - x, t.z - z) < r) n++; return n; },

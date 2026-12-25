@@ -7,7 +7,7 @@ import { lightUniforms } from './light.ts';
 import { clouded, createMoodMix, type MoodMix } from './moods.ts';
 import { noWeather, weatherOver } from '../showers.ts';
 import { createContinentSky } from './sky.ts';
-import { shadowField, WIDE_M, WIDE_SIZE } from '../lights.ts';
+import { shadowField, sunNow, WIDE_M, WIDE_SIZE } from '../lights.ts';
 import { smoothstep } from '../noise.ts';
 
 /**
@@ -58,6 +58,7 @@ export function createAtmosphere(inside: () => boolean = () => false): Atmospher
   /** Whole texels of the shadow map, or its edges crawl as the player walks. */
   const follow = (f: THREE.Vector3): void => {
     const d = hour.light, texel = (home.half * 2) / home.size;
+    sunNow.copy(d);
     right.crossVectors(UP, d).normalize(); up.crossVectors(d, right);
     const a = Math.round(f.dot(right) / texel) * texel, b = Math.round(f.dot(up) / texel) * texel, w = f.dot(d);
     sun.target.position.set(0, 0, 0).addScaledVector(right, a).addScaledVector(up, b).addScaledVector(d, w);

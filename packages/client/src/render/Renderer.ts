@@ -2,9 +2,14 @@ import * as THREE from 'three';
 import type { ClientSettings, EnvironmentView } from '../contracts.ts';
 import { createAdaptive } from './adaptive.ts';
 import { wantBlades } from './env/blades.ts';
+import { createFarShade } from './farShade.ts';
 import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
+import { richByHand } from './rich.ts';
+import { beforePicture } from './richLight.ts';
+import { light } from './materials/lightSet.ts';
+import { setLight } from './materials/look.ts';
 import { breathe } from '../steps.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
 
@@ -40,6 +45,8 @@ export interface GraphicsBackend {
   readonly stats: RenderStats;
   /** No graphics card: a program paints the picture on the processor. */
   readonly software: boolean;
+  /** Points along the side of the largest texture. */
+  readonly largest: number;
   /** What it calls itself. */
   readonly card: string;
   /** Null where the browser does not say how long the card takes. */
@@ -87,7 +94,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       gl.getDrawingBufferSize(px);
       finish?.setSize(px.x, px.y);
     },
-    software: about !== null && PAINTERS.test(card),
+    software: about !== null && PAINTERS.test(card), largest: gl.capabilities.maxTextureSize,
     setShadows(on) { gl.shadowMap.enabled = on; },
     setExposure(v) { gl.toneMappingExposure = v; },
     setFinish(on) { finished = on; },
@@ -142,7 +149,7 @@ export interface Renderer {
   readonly software: boolean;
   readonly card: string;
   /** What the machine has been found to bear, and what was asked for. */
-  readonly bears: { quality: RenderQuality; blades: number; shadows: boolean; finish: boolean; detail: 0 | 1 | 2 | 3; wantsShadows: boolean };
+  readonly bears: { quality: RenderQuality; blades: number; shadows: boolean; finish: boolean; detail: 0 | 1 | 2 | 3; wantsShadows: boolean; light: boolean; wantsLight: boolean };
   /** Hear how long the graphics card takes for a picture now and then. */
   onGpuTime(fn: ((ms: number) => void) | null): void;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
@@ -153,7 +160,8 @@ export interface Renderer {
 export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions): Renderer {
   let quality = opts.quality;
   const backend = createWebGLBackend(canvas, quality !== 'low');
-  if (backend.software) bePainted();
+  const byHand = richByHand();
+  if (backend.software && !byHand) bePainted();
   // To the graphics card at once, not in the middle of the first step into the world.
   void loadSurfaces().then((ok) => { if (ok && !lost) backend.upload([surfaceUniforms.uSurfTint.value, surfaceUniforms.uSurfBump.value, surfaceUniforms.uCards.value]); });
   const scene = new THREE.Scene();
@@ -165,6 +173,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(58, 1, VIEW_NEAR, VIEW_FAR);
 
+  const shade = createFarShade(Math.min(8192, backend.largest));
+  scene.add(shade.object);
   let env: EnvironmentView | null = null;
   let width = 1, height = 1;
   let ratio = 1;
@@ -203,6 +213,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   /** What the shaders on the card were built for, and whether new ones are being built. */
   let builtFor: boolean | null = null, building = false;
   const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' ? 0 : quality === 'high' ? 3 : fit.slow ? 0 : fit.rich ? 3 : fit.finish ? 2 : 1);
+  const richly = (): boolean => opts.settings.light && detail() === 3 && shadowed() && (!backend.software || byHand);
   const mood = (e: EnvironmentView) => {
     const shadows = shadowed();
     backend.setShadows(shadows);
@@ -215,7 +226,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
 
   const self: Renderer = {
     scene, camera, onLost: null, software: backend.software, card: backend.card,
-    get bears() { return { quality, blades: quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1, shadows: shadowed(), finish: opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'), detail: detail(), wantsShadows: opts.settings.shadows }; },
+    get bears() { return { quality, blades: quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1, shadows: shadowed(), finish: opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'), detail: detail(), wantsShadows: opts.settings.shadows, light: richly(), wantsLight: opts.settings.light }; },
     onGpuTime(fn) { told = fn; },
     get lost() { return lost; },
     stats: backend.stats,
@@ -230,7 +241,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     setEnvironment(next) {
       if (env === next) return;
       if (env) scene.remove(env.object);
-      env = next; fit.excuse(ARRIVING_MS);
+      env = next; fit.excuse(ARRIVING_MS); shade.forget();
       if (next) scene.add(next.object);
     },
     async prepare(next, extras, sliceMs = () => 40) {
@@ -276,11 +287,13 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
         mood(env);
         // Bodies throw a shadow as far as the field of shadows goes, corner to corner; where that ends, and how, is for the light to say.
         viewFocus.shade = env.sun.shadow.camera.right * SHADE_ROOM;
+        shade.update(env.sun, env.open === true && richly(), frameMs / 1000);
         background.copy(env.mood.sky);
         fog.color.copy(env.mood.fog);
         fog.near = env.mood.fogNear;
         fog.far = env.mood.fogFar;
-        backend.setExposure(env.mood.exposure);
+        if (light.id) setLight(light.id, richly());
+        backend.setExposure(beforePicture({ sun: env.sun, open: env.open === true, fog, exposure: env.mood.exposure, time: performance.now() / 1000 }));
         const far = env.mood.viewFar ?? VIEW_FAR, near = env.mood.viewNear ?? VIEW_NEAR;
         if (camera.far !== far || camera.near !== near) { camera.far = far; camera.near = near; camera.updateProjectionMatrix(); }
       }
@@ -290,7 +303,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
       window.removeEventListener('resize', applySize);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
-      backend.dispose();
+      shade.dispose(); backend.dispose();
     },
   };
   return self;

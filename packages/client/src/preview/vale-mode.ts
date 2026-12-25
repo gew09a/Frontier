@@ -16,7 +16,7 @@ import { createVfx } from '../render/vfx/index.ts';
 import { createFakeWorld } from '../render/vfx/preview/world.ts';
 import type { EnvModeContext } from './env-mode.ts';
 import { holdWeather } from '../render/env/showers.ts';
-import { simulate, spawnUnit } from './simulate.ts';
+import { litBy, simulate, spawnUnit } from './simulate.ts';
 
 /**
  * Briarvale previews, seen as in the game: somebody stands there, the camera hangs behind.
@@ -69,7 +69,8 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
   };
 
   const look = (s: URLSearchParams): object => {
-    // Another mood of the same page, without building anything again.
+    // Another mood of the same page, without building anything again; &poor=1: without rich light.
+    (window as { __poor?: boolean }).__poor = s.has('poor'); litBy(s);
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     // &blades=0.35: as much of the grass as a slow machine draws.
     setBlades(Number(s.get('blades') ?? 1));

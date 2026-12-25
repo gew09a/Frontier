@@ -15,7 +15,7 @@ import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
 import { aroundUniforms } from '../render/materials/contact.ts';
 import { holdWeather } from '../render/env/showers.ts';
-import { simulate, spawnUnit } from './simulate.ts';
+import { litBy, simulate, spawnUnit } from './simulate.ts';
 
 /**
  * The continent, seen as in the game or from the air.
@@ -48,6 +48,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     return { x: Number(s.get('x') ?? site?.x ?? r?.[0] ?? -2200), z: Number(s.get('z') ?? site?.z ?? r?.[1] ?? 1300), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
   }
   const look = async (s: URLSearchParams): Promise<object> => {
+    (window as { __poor?: boolean }).__poor = s.has('poor'); litBy(s);
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     hold = placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }

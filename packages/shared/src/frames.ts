@@ -14,6 +14,8 @@ export interface FrameReport {
   quality: string; blades: number; shadows: boolean; finish: boolean;
   /** How far and how finely the land is drawn, 0 to 3, and whether shadows are wanted in the settings at all. */
   detail: number; wantsShadows: boolean;
+  /** Whether rich light was drawn, and whether it is wanted. */
+  light: boolean; wantsLight: boolean;
   seconds: number; frames: number;
   /** Milliseconds from one picture to the next: the middle one, the mean of the slowest hundredth, the longest of all. */
   median: number; worst: number; longest: number;

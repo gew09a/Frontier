@@ -3,6 +3,9 @@ import type { CharacterAction } from '../contracts.ts';
 import { mountUp } from '../render/characters/mounted.ts';
 import { CLASSIC } from '../render/characters/outfits/dress.ts';
 import { createCharacter, type FrontierCharacter } from '../render/characters/index.ts';
+import { airNow } from '../render/airPass.ts';
+import { LIGHTS, type LightId } from '../render/materials/lightSet.ts';
+import { setLight } from '../render/materials/look.ts';
 
 /** Deterministic pose driver: builds a unit and plays a named animation up to time `t`. */
 
@@ -98,3 +101,6 @@ export function simulate(v: FrontierCharacter, unit: string, anim: string, t: nu
   } else if (name.endsWith('2') && name !== 'attack2') { const a = name.slice(0, -1) as CharacterAction; v.play(a, dur); run(1.2); v.play(a, dur); run(t); }
   else { v.play(name as CharacterAction, dur); run(t); }
 }
+
+/** `&light=sober|grim|painterly|off` in any view: another light on the same page. */
+export function litBy(s: URLSearchParams): void { const v = s.get('light'); airNow.level = NaN; if (v !== null) setLight(v in LIGHTS ? (v as LightId) : null); }

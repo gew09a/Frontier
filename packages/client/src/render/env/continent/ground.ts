@@ -253,7 +253,7 @@ const FRAG = /* glsl */`
   // Under trees less of the sky gets through. Beyond the player's surroundings this is all the shadow there is.
   if ( dist < uUnderEnd ) {
     vec2 sq = floor( wp / ${NEAR_M.toFixed(1)} );
-    col *= 1.0 - 0.56 * texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq, mod( sq.x, 8.0 ) + 8.0 * mod( sq.y, 8.0 ) ) ).r * smoothstep( 8.0, 60.0, dist ) * ( 1.0 - smoothstep( uUnderEnd * 0.75, uUnderEnd, dist ) );
+    col *= 1.0 - 0.56 * texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq, mod( sq.x, 8.0 ) + 8.0 * mod( sq.y, 8.0 ) ) ).r * smoothstep( 8.0, 60.0, dist ) * mix( 0.3, 1.0, pastFar( dist ) ) * ( 1.0 - smoothstep( uUnderEnd * 0.75, uUnderEnd, dist ) );
   }
   // Lamps and fires: by day one hardly sees what they throw on the ground, at night it is all there is.
   col += ( col + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * way.a * way.a * ( 0.7 + 3.4 * uNight );
@@ -284,6 +284,22 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
     },
   });
   m.vertexColors = false;
+  // A hill throws the shadow of the side that lies in the dark already: so no slope shades itself in stripes.
+  m.shadowSide = THREE.BackSide;
+  return m;
+}
+/** The same shape for the sun, without the paint. */
+export function createLandDepth(): THREE.MeshDepthMaterial {
+  const m = new THREE.MeshDepthMaterial();
+  m.name = 'land-depth';
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uEye = landUniforms.uEye; s.uniforms.uReach = landUniforms.uReach;
+    s.vertexShader = s.vertexShader.replace('void main() {', `attribute vec2 aH;\n${SLIDE}\nvoid main() {`)
+      .replace('#include <begin_vertex>', `float cell = abs( position.y );
+vec3 w = vec3( modelMatrix[3][0] + position.x, aH.x, modelMatrix[3][2] + position.z );
+vec3 transformed = vec3( position.x, mix( aH.x, aH.y, slide( w, cell ) ) - step( position.y, 0.0 ) * ( cell * 1.6 + 0.6 ), position.z );`);
+  };
+  m.customProgramCacheKey = () => 'frontier-land-depth';
   return m;
 }
 /** Metres of the smallest square, for whoever has to stand on it. */

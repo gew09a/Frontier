@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { createAirPass } from './airPass.ts';
+import { light } from './materials/lightSet.ts';
 import { PAINTED, style } from './materials/look.ts';
 
 /**
@@ -29,6 +31,8 @@ uniform highp sampler2D tDepth;
 uniform mat4 uInverse;
 uniform vec2 uTexel;
 uniform float uScale;
+/** Metres to the furthest thing that keeps light away. */
+uniform float uReach;
 vec3 at( vec2 uv ) { vec4 p = uInverse * vec4( vec3( uv, texture2D( tDepth, uv ).r ) * 2.0 - 1.0, 1.0 ); return p.xyz / p.w; }
 void main() {
   vec3 p = at( vUv );
@@ -39,7 +43,7 @@ void main() {
   vec3 n = normalize( cross( abs( l.z ) < abs( r.z ) ? l : r, abs( d.z ) < abs( u.z ) ? d : u ) );
   float turn = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) * 6.2832, sum = 0.0;
   for ( int i = 0; i < 12; i ++ ) {
-    float k = ( float( i ) + 0.5 ) / 12.0, a = turn + float( i ) * 2.39996, reach = mix( 0.12, 1.5, k * k );
+    float k = ( float( i ) + 0.5 ) / 12.0, a = turn + float( i ) * 2.39996, reach = mix( 0.12, uReach, k * k );
     vec2 o = vec2( cos( a ), sin( a ) ) * min( reach * uScale / far, 0.16 );
     vec3 v = at( vUv + o * vec2( uTexel.x / uTexel.y, 1.0 ) ) - p;
     float vv = dot( v, v ), near = max( 1.0 - vv / ( reach * reach * 2.2 + 0.02 ), 0.0 );
@@ -110,7 +114,7 @@ uniform highp sampler2D tDepth;
 uniform sampler2D tScene;
 uniform vec2 uTexel, uNearFar;
 /** Fullness, contrast, lifted darks; ink, wash. */
-uniform vec3 uGrade; uniform vec2 uInk; uniform vec3 uShadows, uLights;
+uniform vec3 uGrade; uniform float uRichly; uniform sampler2D tAir; uniform vec2 uHalf; uniform vec2 uInk; uniform vec3 uShadows, uLights;
 float farAt( vec2 uv ) { return uNearFar.x * uNearFar.y / ( uNearFar.y - texture2D( tDepth, uv ).r * ( uNearFar.y - uNearFar.x ) ); }
 float hash2( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 float soft2( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hash2( i ), hash2( i + vec2( 1, 0 ) ), f.x ), mix( hash2( i + vec2( 0, 1 ) ), hash2( i + vec2( 1, 1 ) ), f.x ), f.y ); }
@@ -122,12 +126,31 @@ float inkAt( vec2 uv, float wide ) {
   return smoothstep( 0.012 + d * 0.0010, 0.075 + d * 0.0045, bend ) * ( 1.0 - smoothstep( 45.0, 150.0, d ) );
 }
 ` : ''}
+${PAINTED ? `
+/** Leaves and grass are cut out of cards, and nothing smooths what is cut out: along an edge the picture is mixed with itself, and nowhere else. */
+vec3 calmed( vec3 m ) {
+  const vec3 L = vec3( 0.30, 0.56, 0.14 ); vec2 e = uHalf * 0.5;
+  float a = dot( texture2D( tMap, vUv - e * 0.75 ).rgb, L ), b = dot( texture2D( tMap, vUv + e * vec2( 0.75, -0.75 ) ).rgb, L ), c = dot( texture2D( tMap, vUv + e * vec2( -0.75, 0.75 ) ).rgb, L ), d = dot( texture2D( tMap, vUv + e * 0.75 ).rgb, L ), h = dot( m, L );
+  float least = min( h, min( min( a, b ), min( c, d ) ) ), most = max( h, max( max( a, b ), max( c, d ) ) );
+  if ( most - least < max( 0.035, most * 0.10 ) ) return m;
+  vec2 dir = vec2( ( c + d ) - ( a + b ), ( a + c ) - ( b + d ) ); dir = clamp( dir / ( min( abs( dir.x ), abs( dir.y ) ) + max( ( a + b + c + d ) * 0.03, 0.008 ) ), -6.0, 6.0 ) * e;
+  vec3 near = 0.5 * ( texture2D( tMap, vUv - dir * 0.1667 ).rgb + texture2D( tMap, vUv + dir * 0.1667 ).rgb ), wide = near * 0.5 + 0.25 * ( texture2D( tMap, vUv - dir * 0.5 ).rgb + texture2D( tMap, vUv + dir * 0.5 ).rgb );
+  float w = dot( wide, L ); return mix( m, w < least || w > most ? near : wide, 0.8 );
+}
+/** The air was drawn at half the size: from the four nearest points those count that are as far off as this one. */
+vec4 airAt( float far ) {
+  vec2 at = vUv / uHalf - 0.5, f = fract( at ), o = ( floor( at ) + 0.5 ) * uHalf; float d = clamp( far / 80.0, 0.0, 1.0 ), sum = 0.0; vec4 all = vec4( 0.0 );
+  for ( int i = 0; i < 4; i ++ ) { vec2 q = vec2( float( i & 1 ), float( i >> 1 ) ), uv = o + q * uHalf; float k = mix( 1.0 - f.x, f.x, q.x ) * mix( 1.0 - f.y, f.y, q.y ) * exp( - abs( texture2D( tShade, uv ).g - d ) * 90.0 / ( 0.05 + d ) ) + 0.0005; all += texture2D( tAir, uv ) * k; sum += k; }
+  return all / sum;
+}` : ''}
 void main() {
   vec3 c = texture2D( tMap, vUv ).rgb;
+  ${PAINTED ? 'if ( uRichly > 0.5 ) c = calmed( c );' : ''}
   float light = max( c.r, max( c.g, c.b ) );
   // Shade is where little light gets in; what shines by itself does not care.
   float shade = mix( 1.0, texture2D( tShade, vUv ).r, uLook.x * ( 1.0 - smoothstep( 0.82, 1.0, light ) ) );
   c *= mix( vec3( shade ), vec3( 1.0 ), vec3( 0.0, 0.03, 0.10 ) * ( 1.0 - shade ) );
+  ${PAINTED ? 'if ( uRichly > 0.5 ) { vec4 a = airAt( farAt( vUv ) ); c = c * a.a + a.rgb * ( 1.0 - 0.45 * c ); }' : ''}
   c += texture2D( tBloom, vUv ).rgb * uLook.y * ( 1.0 - c * 0.55 );
   float lum = dot( c, vec3( 0.30, 0.56, 0.14 ) );
 ${PAINTED ? `
@@ -135,7 +158,9 @@ ${PAINTED ? `
   vec3 g = mix( vec3( lum ), c, mix( uGrade.x, max( uGrade.x, 1.0 ), smoothstep( 0.45, 0.8, lum ) * clamp( ( c.r - c.b ) * 2.2, 0.0, 1.0 ) ) );
   g *= mix( vec3( 0.90, 0.97, 1.08 ) * uShadows, vec3( 1.03, 1.00, 0.955 ) * uLights, smoothstep( 0.05, 0.75, lum ) );
   vec3 s = clamp( g, 0.0, 1.0 );
-  g = mix( g, s * s * ( 3.0 - 2.0 * s ), uGrade.y );
+  // The darks go down and what is light stays where it is: contrast without a brighter sky.
+  if ( uRichly > 0.5 ) { float v = dot( s, vec3( 0.30, 0.56, 0.14 ) ), k = v * v * ( 3.0 - 2.0 * v ); g = mix( g, g * ( mix( k, max( k, v ), 0.55 ) + 0.004 ) / ( v + 0.004 ), uGrade.y ); g = mix( vec3( dot( g, vec3( 0.30, 0.56, 0.14 ) ) ), g, 1.0 - 0.35 * smoothstep( 0.30, 0.0, v ) * uGrade.y ); }
+  else g = mix( g, s * s * ( 3.0 - 2.0 * s ), uGrade.y );
   g = uGrade.z + g * ( 1.0 - uGrade.z );
   if ( uInk.y > 0.0 ) {
     // Colour thinned with water: tones run together in three or four steps, pigment gathers where they end, and what is light is paper.
@@ -202,12 +227,14 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
   // three.js writes display colours only to the screen, and to a headset's screens. This is one, for its purposes.
   (picture as THREE.WebGLRenderTarget & { isXRRenderTarget?: boolean }).isXRRenderTarget = true;
 
+  // Made when it is first wanted.
+  let air: ReturnType<typeof createAirPass> | null = null;
   const stroke = PAINTED ? new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }) : null;
   const shade = [small(), small()], down = Array.from({ length: LEVELS }, () => small(THREE.HalfFloatType)), up = Array.from({ length: LEVELS - 1 }, () => small(THREE.HalfFloatType));
   const pass = (fragmentShader: string, uniforms: Record<string, unknown>): THREE.ShaderMaterial => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])), depthTest: false, depthWrite: false, toneMapped: false });
-  const mShade = pass(SHADE, { tDepth: picture.depthTexture, uInverse: new THREE.Matrix4(), uTexel: new THREE.Vector2(), uScale: 1 }), mSmooth = pass(SMOOTH, { tShade: null, uStep: new THREE.Vector2() });
+  const mShade = pass(SHADE, { tDepth: picture.depthTexture, uInverse: new THREE.Matrix4(), uTexel: new THREE.Vector2(), uScale: 1, uReach: 1.5 }), mSmooth = pass(SMOOTH, { tShade: null, uStep: new THREE.Vector2() });
   const mBright = pass(BRIGHT, { tMap: picture.texture, uTexel: new THREE.Vector2() }), mDown = pass(DOWN, { tMap: null, uTexel: new THREE.Vector2() }), mUp = pass(UP, { tMap: null, tOver: null, uTexel: new THREE.Vector2() });
-  const mCompose = pass(COMPOSE, { tMap: picture.texture, tShade: shade[0]!.texture, tBloom: up[0]!.texture, uLook: new THREE.Vector4(), uAspect: 1, uGrain: 0, ...(PAINTED ? { tDepth: picture.depthTexture, tScene: picture.texture, uTexel: new THREE.Vector2(), uNearFar: new THREE.Vector2(), uGrade: new THREE.Vector3(), uInk: new THREE.Vector2(), uShadows: new THREE.Color(), uLights: new THREE.Color() } : {}) });
+  const mCompose = pass(COMPOSE, { tMap: picture.texture, tShade: shade[0]!.texture, tBloom: up[0]!.texture, uLook: new THREE.Vector4(), uAspect: 1, uGrain: 0, ...(PAINTED ? { tDepth: picture.depthTexture, tScene: picture.texture, uTexel: new THREE.Vector2(), uNearFar: new THREE.Vector2(), uGrade: new THREE.Vector3(), uRichly: 0, tAir: null, uHalf: new THREE.Vector2(), uInk: new THREE.Vector2(), uShadows: new THREE.Color(), uLights: new THREE.Color() } : {}) });
   const mBrush = stroke ? pass(BRUSH, { tMap: picture.texture, tDepth: picture.depthTexture, uTexel: new THREE.Vector2(), uSize: 1, uNearFar: new THREE.Vector2() }) : null;
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mCompose), stage = new THREE.Scene(), eye = new THREE.Camera();
   sheet.frustumCulled = false;
@@ -221,6 +248,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
     setSize(w, h) {
       picture.setSize(w, h); stroke?.setSize(w, h);
       for (const t of shade) t.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
+      air?.setSize(shade[0]!.width, shade[0]!.height);
       down.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1))));
       up.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1))));
       mCompose.uniforms.uAspect!.value = w / h;
@@ -235,7 +263,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
         (mShade.uniforms.uInverse!.value as THREE.Matrix4).copy(camera.projectionMatrixInverse);
         (mShade.uniforms.uTexel!.value as THREE.Vector2).set(1 / w, 1 / h);
         // Metres at one metre's distance → share of the picture's height.
-        mShade.uniforms.uScale!.value = camera.projectionMatrix.elements[5]! / 2;
+        mShade.uniforms.uScale!.value = camera.projectionMatrix.elements[5]! / 2; mShade.uniforms.uReach!.value = light.on ? 2.8 : 1.5;
         draw(mShade, shade[0]!);
         for (const [from, to, x, y] of [[0, 1, 1 / w, 0], [1, 0, 0, 1 / h]] as const) {
           mSmooth.uniforms.tShade!.value = shade[from]!.texture;
@@ -249,6 +277,12 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
         for (let i = 1; i < LEVELS; i++) { mDown.uniforms.tMap!.value = down[i - 1]!.texture; (mDown.uniforms.uTexel!.value as THREE.Vector2).set(1 / down[i - 1]!.width, 1 / down[i - 1]!.height); draw(mDown, down[i]!); }
         for (let i = LEVELS - 2; i >= 0; i--) { const from = i === LEVELS - 2 ? down[LEVELS - 1]! : up[i + 1]!; mUp.uniforms.tMap!.value = from.texture; mUp.uniforms.tOver!.value = down[i]!.texture; (mUp.uniforms.uTexel!.value as THREE.Vector2).set(1 / from.width, 1 / from.height); draw(mUp, up[i]!); }
       }
+      const richly = PAINTED && light.on;
+      if (richly) {
+        if (!air) { air = createAirPass(picture.depthTexture!, shade[0]!.texture); air.setSize(w, h); }
+        air.draw(draw, camera); mCompose.uniforms.tAir!.value = air.texture; (mCompose.uniforms.uHalf!.value as THREE.Vector2).set(1 / w, 1 / h);
+      }
+      if (PAINTED) mCompose.uniforms.uRichly!.value = richly ? 1 : 0;
       (mCompose.uniforms.uLook!.value as THREE.Vector4).set(look.shade, look.bloom / LEVELS, look.grade, look.edges);
       if (stroke && mBrush) {
         const u = mCompose.uniforms, H = picture.height, c = camera as THREE.PerspectiveCamera;
@@ -266,7 +300,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
     dispose() {
       picture.depthTexture?.dispose();
       for (const t of [picture, ...shade, ...down, ...up]) t.dispose();
-      stroke?.dispose(); mBrush?.dispose();
+      stroke?.dispose(); mBrush?.dispose(); air?.dispose();
       for (const m of [mShade, mSmooth, mBright, mDown, mUp, mCompose]) m.dispose();
       sheet.geometry.dispose();
     },

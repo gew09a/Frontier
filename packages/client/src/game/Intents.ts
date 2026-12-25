@@ -13,6 +13,9 @@ import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import { LOOKS, switchLook } from './looks.ts';
 import { wishWeather } from '../render/env/showers.ts';
+import { keepLight } from '../render/materials/lightSet.ts';
+import { setLight } from '../render/materials/look.ts';
+import { wishRich } from '../render/rich.ts';
 import { readSlash } from './slash.ts';
 import type { GameEntity, GameState } from './State.ts';
 import { toolFor, usedToolOn } from './tools.ts';
@@ -289,6 +292,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       if (!s) return;
       if (!slash) return send({ t: 'chat', text: s });
       if (slash.t === 'look') { if (switchLook(slash.to, true)) bus.emit({ e: 'local:chat', from: '', text: `Look: ${LOOKS.find((l) => l.id === slash.to)!.name}`, ch: 'system' }); }
+      else if (slash.t === 'light') { if (slash.set !== undefined) { keepLight(slash.set); setLight(slash.set); } bus.emit({ e: 'local:chat', from: '', text: wishRich(slash.on) ? 'Rich light, if this graphics card has room for it.' : 'The light as it was before.', ch: 'system' }); }
       else if (slash.t === 'weather') { wishWeather(slash.to); bus.emit({ e: 'local:chat', from: '', text: { rain: 'It draws in. Whatever falls in this country falls in a few seconds.', clear: 'It clears.', auto: 'The weather does what it likes again.' }[slash.to], ch: 'system' }); }
       else if (!state.dev) bus.emit({ e: 'local:notice', text: 'This server takes no commands', kind: 'error' });
       else if (slash.t === 'fly') intents.fly(slash.on ?? undefined);

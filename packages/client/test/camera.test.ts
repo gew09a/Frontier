@@ -6,7 +6,7 @@ import { createOrbitCamera } from '../src/render/camera.ts';
 import { pickBody, type PickBody } from '../src/render/targeting.ts';
 import { world } from './helpers.ts';
 
-const settings: ClientSettings = { master: 1, sfx: 1, shake: true, reduceFlashing: false, shadows: true, effects: true, weather: false, mouseSensitivity: 1 };
+const settings: ClientSettings = { master: 1, sfx: 1, shake: true, reduceFlashing: false, shadows: true, effects: true, light: true, weather: false, mouseSensitivity: 1 };
 const rig = () => {
   const cam = new THREE.PerspectiveCamera(58, 16 / 9);
   const orbit = createOrbitCamera(cam, settings);

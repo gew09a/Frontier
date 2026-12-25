@@ -5,6 +5,7 @@ import { block, join, xf, type Paint, type Poly } from '../../materials/geo/inde
 import { toonStructureMaterial } from '../../materials/index.ts';
 import { part, propGeometrySliced, type Prop } from '../kit/prop.ts';
 import { PAL } from '../kit/palette.ts';
+import { throwsFar } from '../../materials/sunShade.ts';
 
 /**
  * Bridges over the strip of ground the land raises under a road: walls of masonry on both sides with
@@ -70,7 +71,7 @@ export function createBridges(sites: readonly Site[], roads: readonly RoadLine[]
     for (let i = 0; i <= n * 2; i++) { const t = i - n, mid = Math.max(-3, Math.min(3, height(s.x + sn * t, s.z + cs * t) - y)); for (let k = 0; k < row; k++) { const u = (k - W) / 2, there = height(s.x + sn * t + cs * u, s.z + cs * t - sn * u) - y; rise[i * row + k] = Math.max(mid, Math.min(mid + 0.9, there)); } yield 0.05; }
     for (let i = 0; i < at.count; i++) { const t = Math.max(0, Math.min(n * 2 - 0.001, at.getZ(i) + n)), u = Math.max(0, Math.min(row - 1.001, at.getX(i) * 2 + W)), a = Math.floor(t), b = Math.floor(u), f = t - a, g = u - b, o = a * row + b; at.setY(i, at.getY(i) + (rise[o]! * (1 - g) + rise[o + 1]! * g) * (1 - f) + (rise[o + row]! * (1 - g) + rise[o + row + 1]! * g) * f); }
     const m = new THREE.Mesh(geo, toonStructureMaterial());
-    m.position.set(s.x, y, s.z); m.rotation.y = s.yaw; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'bridge';
+    m.position.set(s.x, y, s.z); m.rotation.y = s.yaw; m.castShadow = m.receiveShadow = true; throwsFar(m); m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'bridge';
     b.mesh = m; object.add(m);
   }
   return {
