@@ -1,0 +1,250 @@
+0:00  L30  level   level 30
+0:00  L30  place   Hearthmere
+0:00  L30  person  Ansgar Thole
+0:01  L30          -> a golden mark: Ansgar Thole (3 m)
+0:17  L30  quest   Halt, Who Goes There
+        offered at level 30, meant for 30
+0:19  L30          -> to Cordula Frane with Halt, Who Goes There (67 m)
+0:20  L30  person  Ingram Stout
+0:29  L30  person  Peg Thaw
+0:31  L30  person  Cordula Frane
+0:31  L30  person  Town Notices
+0:32  L30  person  Emmot Lathe
+0:33  L30  person  Odile Crumm
+0:48  L30  done    Halt, Who Goes There
+1:07  L30  quest   By the Stove
+        offered at level 30, meant for 30
+1:09  L30          -> a golden mark: Town Notices (6 m)
+1:10  L30  person  Sool's Second
+1:20  L30  quest   Not Indoors, Please
+        offered at level 30, meant for 30
+1:22  L30          -> a golden mark: Emmot Lathe (6 m)
+1:44  L30  quest   Which Side the Hinge Was
+        offered at level 30, meant for 30
+1:45  L30          -> a golden mark: Sool's Second (9 m)
+1:46  L30  person  Aurel Stint
+2:10  L30  quest   What a Guest Is
+        offered at level 30, meant for 32
+2:13  L30          -> a golden mark: Aurel Stint (13 m)
+2:40  L30  quest   An Item of Stock
+        offered at level 30, meant for 31
+2:42  L30          -> a golden mark: Odile Crumm (17 m)
+3:07  L30  quest   A Thicker Quilt
+        offered at level 30, meant for 30
+3:10  L30          -> a golden mark: Sibbet Marrow (45 m)
+3:15  L30  person  Sibbet Marrow
+3:15  L30  person  Harrow Nill
+3:37  L30  quest   I Can Read a Nine
+        offered at level 30, meant for 31
+3:40  L30          -> An Item of Stock: Blocks covered (174 m)
+3:43  L30  person  Jobst Amsel
+3:59  L30  foe     Rime Hog
+4:02  L30  foe     Shore Wolf
+4:14  L30  foe     Gut Crow
+4:16  L30  place   The Stacks
+4:28  L30  foe     Shiver
+4:32  L30  foe     Old Cold
+4:32  L30  place   The Ice Sheds
+5:00  L30  foe     Walking Block
+5:07  L30  foe     Number Nineteen
+6:25  L30  gear    Ditchfighter's Vestment (rare chest 32)
+6:33  L30          -> An Item of Stock: Shivers broken up (15 m)
+7:38  L30          -> to Aurel Stint with An Item of Stock (213 m)
+8:44  L30  person  Wilmot Dray
+8:59  L30  done    An Item of Stock
+9:01  L30          -> a golden mark: Town Notices (18 m)
+9:11  L30  quest   Blankets for Cold Persons
+        offered at level 30, meant for 31
+9:13  L30          -> By the Stove: Shore wolves slain (268 m)
+9:44  L30  place   The Draughts
+11:55  L30          -> A Thicker Quilt: Bundles of bristle (66 m)
+   13:06 67% life 47% to spend, at -561,-2081: nobody
+   13:08 67% life 54% to spend, at -571,-2078: nobody
+   13:10 67% life 53% to spend, at -574,-2078: nobody
+   13:12 67% life 52% to spend, at -574,-2078: frostmere:rime_hog31 12 m 81%
+   13:14 42% life 10% to spend, at -574,-2078: frostmere:rime_hog31 3 m 60%
+   13:16 42% life 11% to spend, at -573,-2074: frostmere:rime_hog31 7 m 41%
+   13:18 42% life 10% to spend, at -573,-2074: frostmere:rime_hog31 4 m 31%
+   13:20 55% life 11% to spend, at -573,-2074: frostmere:rime_hog31 3 m 13%
+   13:22 44% life 10% to spend, at -573,-2074: frostmere:rime_hog31 3 m 3%
+   13:24 32% life 9% to spend, at -573,-2074: nobody
+   13:26 32% life 17% to spend, at -573,-2074: nobody
+   13:28 32% life 24% to spend, at -573,-2074: nobody
+   13:30 44% life 47% to spend, at -573,-2074: nobody
+   13:32 56% life 71% to spend, at -573,-2074: nobody
+   13:34 68% life 94% to spend, at -573,-2074: nobody
+   13:36 80% life 100% to spend, at -573,-2074: nobody
+   13:38 92% life 100% to spend, at -568,-2069: nobody
+   13:40 100% life 100% to spend, at -559,-2060: nobody
+   13:42 89% life 90% to spend, at -556,-2057: frostmere:shore_wolf31 6 m 79%, frostmere:shore_wolf31 16 m 100%
+   13:44 64% life 63% to spend, at -555,-2057: frostmere:shore_wolf31 2 m 52%, frostmere:shore_wolf31 5 m 70%
+   13:46 32% life 63% to spend, at -555,-2057: frostmere:shore_wolf31 2 m 68%, frostmere:shore_wolf31 2 m 35%
+   13:48 16% life 54% to spend, at -555,-2057: frostmere:shore_wolf31 2 m 67%, frostmere:shore_wolf31 2 m 5%
+        began at 100%, 9 s, most at once 2, potions 7: Shore Wolf 31 after 0 s dead, Shore Wolf 31 after 0 s 65%
+13:49  fell at -555, -2057, beside frostmere:shore_wolf 31
+13:49  L30  event   died
+13:59  L30          -> A Thicker Quilt: Bundles of bristle (55 m)
+17:04  L30  foe     Somebody's Snowman
+18:36  L30          -> By the Stove: Hearths lit (55 m)
+   19:40 57% life 63% to spend, at -558,-2056: frostmere:shore_wolf31 4 m 74%, frostmere:shore_wolf31 5 m 50%
+   19:42 42% life 63% to spend, at -558,-2056: frostmere:shore_wolf31 2 m 33%, frostmere:shore_wolf31 2 m 73%
+   19:44 63% life 54% to spend, at -558,-2056: frostmere:shore_wolf31 2 m 4%, frostmere:shore_wolf31 2 m 71%
+   19:46 40% life 53% to spend, at -558,-2056: frostmere:shore_wolf31 2 m 68%
+   19:48 26% life 36% to spend, at -558,-2056: frostmere:shore_wolf31 2 m 36%
+   19:50 18% life 27% to spend, at -558,-2056: frostmere:shore_wolf31 2 m 11%
+   19:52 10% life 26% to spend, at -558,-2056: nobody
+   19:54 10% life 33% to spend, at -558,-2056: nobody
+   19:56 10% life 41% to spend, at -558,-2056: nobody
+   19:58 22% life 64% to spend, at -558,-2056: nobody
+   20:00 34% life 87% to spend, at -558,-2056: nobody
+   20:02 46% life 100% to spend, at -558,-2056: nobody
+   20:04 58% life 100% to spend, at -558,-2056: nobody
+   20:06 70% life 100% to spend, at -558,-2056: nobody
+   20:08 82% life 100% to spend, at -558,-2056: nobody
+   20:10 94% life 100% to spend, at -565,-2049: nobody
+   20:12 100% life 100% to spend, at -574,-2039: nobody
+   20:14 100% life 100% to spend, at -584,-2031: nobody
+   20:16 100% life 87% to spend, at -590,-2023: frostmere:shore_wolf31 13 m 78%, frostmere:shore_wolf31 20 m 100%
+   20:18 90% life 94% to spend, at -591,-2023: frostmere:shore_wolf31 2 m 78%, frostmere:shore_wolf31 3 m 100%
+   20:20 50% life 69% to spend, at -591,-2023: frostmere:shore_wolf31 2 m 72%, frostmere:shore_wolf31 2 m 53%
+   20:22 19% life 59% to spend, at -591,-2023: frostmere:shore_wolf31 2 m 32%, frostmere:shore_wolf31 2 m 50%
+        began at 100%, 7 s, most at once 2, potions 4: Shore Wolf 31 after 0 s 50%, Shore Wolf 31 after 0 s 32%
+20:22  fell at -591, -2023, beside frostmere:shore_wolf 31, frostmere:shore_wolf 31, frostmere:shore_wolf 31
+20:22  L30  event   died
+20:32  L30          -> By the Stove: Hearths lit (56 m)
+20:47  L30          -> Which Side the Hinge Was: Frames measured (9 m)
+   21:26 100% life 88% to spend, at -593,-2020: frostmere:shore_wolf31 10 m 77%, frostmere:shore_wolf31 15 m 100%
+   21:28 57% life 60% to spend, at -593,-2020: frostmere:shore_wolf31 2 m 94%, frostmere:shore_wolf31 2 m 71%
+   21:30 49% life 61% to spend, at -590,-2021: frostmere:shore_wolf31 2 m 48%, frostmere:shore_wolf31 2 m 72%
+   21:32 70% life 60% to spend, at -590,-2021: frostmere:shore_wolf31 2 m 71%, frostmere:shore_wolf31 2 m 20%
+   21:34 47% life 51% to spend, at -590,-2021: frostmere:shore_wolf31 2 m 69%
+   21:36 39% life 33% to spend, at -590,-2021: frostmere:shore_wolf31 2 m 33%
+   21:38 24% life 33% to spend, at -590,-2021: frostmere:shore_wolf31 2 m 20%
+   21:40 16% life 23% to spend, at -590,-2021: nobody
+   21:42 16% life 31% to spend, at -590,-2021: nobody
+   21:44 16% life 38% to spend, at -590,-2021: nobody
+   21:46 24% life 56% to spend, at -590,-2021: nobody
+   21:48 36% life 80% to spend, at -590,-2021: nobody
+   21:50 48% life 100% to spend, at -590,-2021: nobody
+   21:52 60% life 100% to spend, at -590,-2021: nobody
+   21:54 72% life 100% to spend, at -590,-2021: nobody
+   21:56 84% life 100% to spend, at -590,-2021: nobody
+   21:58 96% life 100% to spend, at -599,-2014: nobody
+   22:00 100% life 100% to spend, at -609,-2005: nobody
+   22:02 100% life 100% to spend, at -619,-1996: nobody
+   22:04 91% life 89% to spend, at -623,-1992: frostmere:shore_wolf30 3 m 75%, frostmere:shore_wolf30 11 m 100%
+   22:06 45% life 62% to spend, at -623,-1994: frostmere:shore_wolf30 3 m 90%, frostmere:shore_wolf30 3 m 69%
+   22:08 15% life 63% to spend, at -623,-1994: frostmere:shore_wolf30 2 m 68%, frostmere:shore_wolf30 2 m 29%
+        began at 100%, 7 s, most at once 2, potions 3: Shore Wolf 30 after 0 s 13%, Shore Wolf 30 after 0 s 66%
+22:10  fell at -623, -1994, beside frostmere:shore_wolf 30, frostmere:shore_wolf 30
+22:10  L30  event   died
+22:19  L30          -> Which Side the Hinge Was: Frames measured (58 m)
+23:41  L30          -> to Odile Crumm with A Thicker Quilt (303 m)
+   23:18 56% life 68% to spend, at -620,-1995: nobody
+   23:20 68% life 91% to spend, at -620,-1995: nobody
+   23:22 80% life 100% to spend, at -620,-1995: nobody
+   23:24 92% life 100% to spend, at -625,-1990: nobody
+   23:26 100% life 100% to spend, at -628,-1987: nobody
+   23:28 100% life 100% to spend, at -624,-1984: nobody
+   23:30 100% life 100% to spend, at -617,-1977: nobody
+   23:32 100% life 100% to spend, at -613,-1975: nobody
+   23:34 100% life 100% to spend, at -610,-1962: nobody
+   23:36 100% life 100% to spend, at -609,-1956: nobody
+   23:38 100% life 100% to spend, at -609,-1950: nobody
+   23:40 100% life 100% to spend, at -609,-1950: nobody
+   23:42 100% life 100% to spend, at -608,-1951: nobody
+   23:44 100% life 100% to spend, at -600,-1961: nobody
+   23:46 100% life 100% to spend, at -591,-1971: nobody
+   23:48 100% life 100% to spend, at -583,-1981: nobody
+   23:50 100% life 89% to spend, at -579,-1985: frostmere:shore_wolf31 4 m 79%, frostmere:shore_wolf31 17 m 100%
+   23:52 65% life 62% to spend, at -581,-1988: frostmere:shore_wolf31 4 m 70%, frostmere:shore_wolf31 4 m 38%
+   23:54 41% life 63% to spend, at -581,-1988: frostmere:shore_wolf31 2 m 68%, frostmere:shore_wolf31 2 m 19%
+   23:56 30% life 54% to spend, at -581,-1988: frostmere:shore_wolf31 2 m 67%, frostmere:shore_wolf31 2 m 4%
+   23:58 23% life 53% to spend, at -581,-1988: frostmere:shore_wolf31 2 m 50%
+   24:00 15% life 35% to spend, at -581,-1988: frostmere:shore_wolf31 2 m 17%
+        began at 100%, 13 s, most at once 2, potions 2: Shore Wolf 31 after 0 s dead, Shore Wolf 31 after 0 s 5%
+24:01  fell at -581, -1988, beside frostmere:shore_wolf 31
+24:01  L30  event   died
+24:18  L30          -> to Odile Crumm with A Thicker Quilt (152 m)
+25:12  L30  done    A Thicker Quilt
+25:32  L30  quest   A Barrel a Week
+        offered at level 30, meant for 31
+25:36  L30          -> to Cordula Frane with By the Stove (7 m)
+25:53  L30  done    By the Stove
+26:14  L30  quest   The Party Is Still Present
+        offered at level 30, meant for 32
+26:15  L30          -> to Town Notices with Not Indoors, Please (5 m)
+26:24  L30          -> a golden mark: Town Notices (2 m)
+26:35  L30  quest   Smoke From a Chimney
+        offered at level 30, meant for 30
+26:37  L30          -> to Emmot Lathe with Which Side the Hinge Was (5 m)
+26:54  L30  done    Which Side the Hinge Was
+26:54  L30  gear    Brocade Cord of the Whetstone (uncommon waist 30)
+26:55  L30  gear    Brocade Cord of the Whetstone (uncommon waist 30)
+26:57  L30          -> a golden mark: Cordula Frane (11 m)
+27:14  L30  quest   Nine Words
+        offered at level 30, meant for 31
+27:16  L30          -> Smoke From a Chimney: Hearths lit (262 m)
+   28:48 52% life 52% to spend, at -553,-2056: frostmere:shore_wolf31 6 m 51%, frostmere:shore_wolf31 8 m 80%
+   28:50 52% life 53% to spend, at -553,-2056: frostmere:shore_wolf31 2 m 78%, frostmere:shore_wolf31 2 m 34%
+   28:52 64% life 52% to spend, at -553,-2056: frostmere:shore_wolf31 2 m 77%, frostmere:shore_wolf31 2 m 7%
+   28:54 33% life 43% to spend, at -553,-2056: frostmere:shore_wolf31 2 m 61%
+   28:56 19% life 42% to spend, at -553,-2056: frostmere:shore_wolf31 2 m 39%
+   28:58 10% life 17% to spend, at -553,-2056: nobody
+   29:00 10% life 24% to spend, at -553,-2056: nobody
+   29:02 10% life 32% to spend, at -553,-2056: nobody
+   29:04 20% life 51% to spend, at -553,-2056: nobody
+   29:06 32% life 75% to spend, at -553,-2056: nobody
+   29:08 44% life 98% to spend, at -553,-2056: nobody
+   29:10 56% life 100% to spend, at -553,-2056: nobody
+   29:12 68% life 100% to spend, at -553,-2056: nobody
+   29:14 80% life 100% to spend, at -553,-2056: nobody
+   29:16 92% life 100% to spend, at -559,-2054: nobody
+   29:18 100% life 100% to spend, at -569,-2045: nobody
+   29:20 100% life 100% to spend, at -578,-2036: nobody
+   29:22 100% life 100% to spend, at -588,-2026: nobody
+   29:24 100% life 88% to spend, at -593,-2020: frostmere:shore_wolf31 13 m 79%, frostmere:shore_wolf31 14 m 100%
+   29:26 63% life 60% to spend, at -592,-2021: frostmere:shore_wolf31 3 m 94%, frostmere:shore_wolf31 3 m 73%
+   29:28 25% life 61% to spend, at -591,-2023: frostmere:shore_wolf31 2 m 25%, frostmere:shore_wolf31 2 m 74%
+   29:30 9% life 60% to spend, at -591,-2023: frostmere:shore_wolf31 2 m 9%, frostmere:shore_wolf31 2 m 72%
+        began at 100%, 7 s, most at once 2, potions 4: Shore Wolf 31 after 0 s 9%, Shore Wolf 31 after 0 s 72%
+29:30  fell at -591, -2023, beside frostmere:shore_wolf 31, frostmere:shore_wolf 31, frostmere:shore_wolf 31
+29:30  L30  event   died
+29:39  L30          -> Smoke From a Chimney: Hearths lit (56 m)
+track -635,-2338 -635,-2338 -635,-2338 -635,-2338 -634,-2339 -603,-2349 -571,-2354 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -549,-2353 -547,-2356 -547,-2356 -546,-2360 -546,-2360 -546,-2360 -546,-2360 -546,-2360 -540,-2361 -540,-2361 -540,-2361 -540,-2361 -540,-2361 -532,-2362 -528,-2361 -528,-2361 -528,-2361 -528,-2361 -528,-2361 -536,-2350 -537,-2349 -537,-2349 -537,-2349 -537,-2349 -537,-2349 -521,-2371 -507,-2380 -507,-2380 -507,-2380 -507,-2380 -507,-2380 -478,-2388 -445,-2390 -420,-2370 -395,-2348 -369,-2328 -337,-2324 -307,-2339 -278,-2355 -252,-2374 -239,-2400 -235,-2433 -231,-2450 -231,-2447 -231,-2448 -231,-2449 -215,-2478 -240,-2495 -266,-2515 -275,-2526 -278,-2555 -278,-2555 -277,-2558 -269,-2566 -280,-2589 -293,-2599 -300,-2600 -300,-2600 -312,-2606 -312,-2607 -333,-2613 -336,-2616 -336,-2616 -340,-2626 -340,-2631 -345,-2621 -347,-2614 -345,-2605 -345,-2605 -345,-2605 -345,-2605 -359,-2604 -380,-2603 -380,-2603 -378,-2602 -378,-2602 -378,-2602 -378,-2602 -382,-2596 -401,-2569 -422,-2544 -426,-2540 -429,-2531 -441,-2504 -441,-2504 -441,-2503 -444,-2474 -459,-2445 -461,-2412 -477,-2387 -508,-2375 -522,-2373 -528,-2361 -528,-2361 -528,-2361 -544,-2358 -544,-2358 -533,-2360 -532,-2333 -539,-2301 -539,-2273 -541,-2253 -558,-2247 -563,-2215 -565,-2203 -565,-2203 -565,-2203 -562,-2204 -558,-2205 -558,-2205 -558,-2205 -572,-2198 -572,-2198 -572,-2198 -572,-2198 -587,-2198 -596,-2197 -592,-2197 -592,-2197 -602,-2187 -608,-2178 -608,-2178 -608,-2178 -608,-2179 -594,-2198 -594,-2198 -576,-2174 -560,-2154 -560,-2157 -560,-2157 -586,-2147 -594,-2142 -587,-2142 -573,-2129 -569,-2125 -569,-2121 -569,-2121 -569,-2121 -569,-2121 -569,-2121 -569,-2101 -558,-2087 -558,-2085 -561,-2081 -574,-2078 -574,-2078 -573,-2074 -573,-2074 -573,-2074 -573,-2074 -559,-2060 -555,-2057 -555,-2057 -555,-2057 -577,-2147 -582,-2122 -573,-2116 -569,-2088 -576,-2056 -579,-2051 -579,-2051 -579,-2051 -579,-2044 -581,-2012 -588,-1993 -585,-1975 -585,-1951 -583,-1952 -583,-1952 -583,-1952 -583,-1952 -583,-1952 -583,-1952 -585,-1919 -598,-1890 -605,-1886 -601,-1885 -617,-1883 -616,-1883 -612,-1882 -612,-1882 -612,-1882 -612,-1882 -613,-1885 -613,-1884 -613,-1884 -613,-1884 -607,-1891 -584,-1914 -560,-1938 -535,-1958 -510,-1979 -509,-2003 -509,-2003 -507,-2005 -507,-2005 -501,-2010 -503,-2027 -498,-2024 -501,-2027 -501,-2027 -500,-2030 -500,-2030 -500,-2030 -504,-2030 -498,-2030 -497,-2028 -497,-2028 -497,-2028 -497,-2028 -514,-2046 -536,-2069 -550,-2070 -579,-2083 -591,-2083 -590,-2079 -590,-2079 -590,-2079 -588,-2088 -561,-2085 -537,-2073 -552,-2060 -558,-2056 -558,-2056 -558,-2056 -558,-2056 -558,-2056 -558,-2056 -565,-2049 -588,-2026 -591,-2023 -591,-2023 -576,-2148 -586,-2132 -589,-2111 -588,-2092 -598,-2093 -575,-2093 -546,-2081 -538,-2071 -538,-2071 -544,-2067 -569,-2045 -592,-2022 -590,-2021 -590,-2021 -590,-2021 -590,-2021 -590,-2021 -590,-2021 -609,-2005 -623,-1992 -623,-1994 -623,-1994 -578,-2145 -593,-2117 -601,-2094 -577,-2093 -547,-2081 -546,-2071 -569,-2047 -591,-2023 -615,-2000 -620,-1995 -620,-1995 -620,-1995 -620,-1995 -628,-1987 -617,-1977 -609,-1956 -609,-1950 -596,-1966 -579,-1985 -581,-1988 -581,-1988 -581,-1988 -576,-2148 -576,-2148 -573,-2157 -571,-2189 -564,-2222 -558,-2253 -545,-2282 -539,-2309 -540,-2332 -526,-2336 -536,-2353 -537,-2349 -537,-2349 -537,-2349 -537,-2349 -537,-2349 -537,-2349 -537,-2349 -544,-2349 -544,-2349 -544,-2349 -544,-2349 -544,-2349 -544,-2349 -544,-2349 -544,-2349 -545,-2355 -545,-2355 -545,-2355 -545,-2355 -545,-2360 -545,-2360 -545,-2360 -545,-2360 -545,-2351 -545,-2351 -545,-2351 -545,-2351 -559,-2348 -585,-2354 -610,-2340 -604,-2307 -602,-2282 -591,-2281 -587,-2264 -588,-2231 -590,-2199 -590,-2166 -593,-2133 -587,-2103 -584,-2090 -552,-2085 -536,-2072 -533,-2070 -533,-2071 -553,-2052 -553,-2056 -553,-2056 -553,-2056 -553,-2056 -553,-2056 -553,-2056 -578,-2036 -593,-2020 -591,-2023 -591,-2023 -577,-2147 -592,-2120 -584,-2093 -598,-2094
+
+mage: level 30 after 30 min, 5 deaths, 52 kills, 5 quests, 44312 coins; xp discovery 3965, quest 19515, kill 17727
+levels: 30 at 0:00  30 at 0:00
+more than 3 min without news: 9:44-13:49 after The Draughts; 13:49-17:04 after died; 17:04-20:22 after Somebody's Snowman
+time: walk 35%, fight 23%, read 18%, rest 15%, work 4%, idle 4%, dead 2%; words 15% of it all, the rest of the reading is buttons and lessons (offers 11.4%, rewards 3.4%, buttons 2.3%, shops 0.3%, clothes 0.2%); walking with nobody and nothing near 108 s
+min  walk fight read rest work  alone  where | new
+  0    14    0   42    0    0     3  Hearthmere | level level 30; place Hearthmere; person Ansgar Thole; quest Halt, Who Goes There; person Ingram Stout; person Peg Thaw; person Cordula Frane; person Town Notices; person Emmot Lathe; person Odile Crumm; done Halt, Who Goes There
+  1     3    0   52    0    0     0  Hearthmere | quest By the Stove; person Sool's Second; quest Not Indoors, Please; quest Which Side the Hinge Was; person Aurel Stint
+  2     4    0   52    0    0     0  Hearthmere | quest What a Guest Is; quest An Item of Stock
+  3    27    0   30    0    0    10  Hearthmere | quest A Thicker Quilt; person Sibbet Marrow; person Harrow Nill; quest I Can Read a Nine; person Jobst Amsel; foe Rime Hog
+  4    43    7    0    8    2     0  The Stacks, The Ice Sheds | foe Shore Wolf; foe Gut Crow; place The Stacks; foe Shiver; foe Old Cold; place The Ice Sheds
+  5    36   18    0    0    6     0  The Ice Sheds | foe Walking Block; foe Number Nineteen
+  6    13   23    2    8   11     0  The Ice Sheds | gear Ditchfighter's Vestment (rare chest 32)
+  7    19   25    0   12    2     0  The Ice Sheds | 
+  8    37   10   12    0    0    11  The Ice Sheds, Hearthmere | person Wilmot Dray; done An Item of Stock
+  9    36    7    7    6    0    23  Hearthmere, The Draughts | quest Blankets for Cold Persons; place The Draughts
+ 10     7   21    0   31    1     1  The Draughts | 
+ 11    21   22    0   13    2    10  The Draughts | 
+ 12    12   29    0   19    0     1  The Draughts | 
+ 13     6   29    0   13    1     0  The Draughts | event died
+ 14    40    8    0   11    1     3  The Draughts | 
+ 15    14   27    0   18    1     0  The Draughts | 
+ 16    17   18    0   25    1     0  The Draughts | 
+ 17    14   32    0   12    2     0  The Draughts | foe Somebody's Snowman
+ 18    18   17    0   20    3     0  The Draughts | 
+ 19    16   19    0   18    6     0  The Draughts | 
+ 20    28    7    0    9    5     0  The Draughts | event died
+ 21    17   24    0   15    4     0  The Draughts | 
+ 22    38    7    0    0    5     0  The Draughts | event died
+ 23    21   21    0   11    5     0  The Draughts | 
+ 24    41    2    0    0    0    18  The Draughts, Hearthmere | event died
+ 25     2    0   56    0    0     0  Hearthmere | done A Thicker Quilt; quest A Barrel a Week; done By the Stove
+ 26     3    0   50    0    0     0  Hearthmere | quest The Party Is Still Present; quest Smoke From a Chimney; done Which Side the Hinge Was; gear Brocade Cord of the Whetstone (uncommon waist 30); gear Brocade Cord of the Whetstone (uncommon waist 30)
+ 27    44    0   15    0    0    27  Hearthmere, The Draughts | quest Nine Words
+ 28    30   22    0    2    6     0  The Draughts | 
+ 29    19   17    0   15    0     0  The Draughts | event died
