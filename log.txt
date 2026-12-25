@@ -1,82 +1,90 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 5 tests using 1 worker
 
- ✓ packages/server/test/vale.test.ts (28 tests) 9107ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 8422ms
- ✓ packages/server/test/server.test.ts (15 tests) 46652ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4746ms
-     ✓ serves static files without ever leaving the folder 309ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4346ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3391ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20360ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4726ms
-     ✓ shows other players running, jumping and stopping 1271ms
-     ✓ bounds a client that sends commands 10x too fast 4315ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 529ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 576ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 420ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 479ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 427ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2321ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 302ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 661ms
-     ✓ abbot kills whoever just stands there 313ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3924ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1095ms
- ✓ packages/server/test/land.test.ts (12 tests) 9020ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1081ms
-     ✓ is the same land every time 447ms
-     ✓ holds its water: no lake or river stands above the land beside it 1025ms
-     ✓ has roads one can walk from end to end 714ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2546ms
-     ✓ has no pit one falls into and never leaves 2590ms
- ✓ packages/server/test/bank.test.ts (6 tests) 203ms
- ✓ packages/client/test/showers.test.ts (8 tests) 19ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 465ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 334ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 57339ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5518ms
-     ✓ see garrisons only where a hold stands on them 815ms
-     ✓ are crossed by the Host, and not used by it 450ms
-     ✓ are walked from end to end, and nobody goes for the traveller 29135ms
-     ✓ are ridden as well, and nobody goes for the rider 20715ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1631ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1629ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2668ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 480ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 443ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 348ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 920ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 314ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 10ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 11ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4887ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4187ms
- ✓ packages/client/test/party.test.ts (4 tests) 18ms
- ✓ packages/client/test/turns.test.ts (2 tests) 39ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 43ms
+(node:2965) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+crowd square 60: own 12.8 ms a picture, 7.0 without them (sim 0.6, actors 2.4, env 1.6, modules 0.7, render 7.6), median 16.7 worst 86.68 longest 99.9 ms (outside), 404 calls, 3327k triangles, 11.3 MB/s garbage, 28 kB/s; 61 players, 124 near, 204 bodies, 111 on screen, 47 names, 0 fighting
+  ✘  1 tests/e2e/crowd.spec.ts:47:57 › 60 players, square: a picture stays cheap (1.5m)
+(node:3762) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+crowd fight 60: own 9.8 ms a picture, 4.3 without them (sim 0.5, actors 1.7, env 0.4, modules 1.1, render 6.0), median 16.7 worst 106.68 longest 116.7 ms (outside), 231 calls, 2096k triangles, 10.2 MB/s garbage, 28 kB/s; 61 players, 81 near, 170 bodies, 68 on screen, 7 names, 43 fighting
+  ✓  2 tests/e2e/crowd.spec.ts:47:57 › 60 players, fight: a picture stays cheap (1.4m)
+148 m in 395 pictures; came into sight on the way: levyman 149 m, drawn from 149 m, 11 pixels high, 1.1 at once; bear 229 m, drawn from 229 m, 9 pixels high, 0.0 at once; wolf 149 m, drawn from 149 m, 10 pixels high, 0.0 at once; guard 145 m, drawn from 145 m, 8 pixels high, 0.5 at once; guard 144 m, drawn from 144 m, 8 pixels high, 0.2 at once; guard 144 m, drawn from 144 m, 9 pixels high, 0.2 at once; road_wolf 148 m, drawn from 148 m, 8 pixels high, 0.2 at once; poacher 149 m, drawn from 149 m, 10 pixels high, 0.3 at once; folk_peddler 145 m, drawn from 145 m, 8 pixels high, 0.8 at once; guard 149 m, drawn from 149 m, 8 pixels high, 0.8 at once; guard 149 m, drawn from 149 m, 8 pixels high, 0.8 at once; folk_smith 149 m, drawn from 149 m, 8 pixels high, 0.8 at once; road_wolf 147 m, drawn from 147 m, 7 pixels high, 0.7 at once; road_wolf 145 m, drawn from 145 m, 8 pixels high, 0.8 at once; levyman 149 m, drawn from 149 m, 18 pixels high, 0.0 at once; levy_bow 145 m, drawn from 145 m, 10 pixels high, 1.1 at once; levy_bow 149 m, drawn from 149 m, 9 pixels high, 0.9 at once; folk_carter 145 m, drawn from 145 m, 9 pixels high, 2.1 at once; long_tom 181 m, drawn from 181 m, 21 pixels high, 0.0 at once; wolf 149 m, drawn from 149 m, 14 pixels high, 0.0 at once; folk_corporal 143 m, drawn from 143 m, 8 pixels high, 1.8 at once; burrowkin 149 m, drawn from 149 m, 22 pixels high, 0.0 at once; levyman 148 m, drawn from 148 m, 14 pixels high, 0.0 at once; boar 147 m, drawn from 146 m, 9 pixels high, 0.2 at once; levyman 147 m, drawn from 147 m, 9 pixels high, 2.0 at once; levy_bow 145 m, drawn from 145 m, 11 pixels high, 2.5 at once; poacher 148 m, drawn from 148 m, 11 pixels high, 2.5 at once; guard 147 m, drawn from 147 m, 9 pixels high, 1.8 at once; guard 146 m, drawn from 146 m, 8 pixels high, 1.7 at once; road_wolf 149 m, drawn from 149 m, 8 pixels high, 1.6 at once; levyman 147 m, drawn from 147 m, 14 pixels high, 0.0 at once; levy_bow 149 m, drawn from 149 m, 14 pixels high, 0.0 at once; levyman 148 m, drawn from 148 m, 19 pixels high, 0.0 at once; skeleton 148 m, drawn from 147 m, 9 pixels high, 1.8 at once; skeleton 145 m, drawn from 145 m, 9 pixels high, 1.8 at once; levyman 148 m, drawn from 148 m, 10 pixels high, 2.0 at once; rusk 221 m, drawn from 221 m, 9 pixels high, 1.5 at once; road_wolf 142 m, drawn from 142 m, 8 pixels high, 1.5 at once; cutthroat 145 m, drawn from 145 m, 12 pixels high, 2.1 at once; folk_trapper 144 m, drawn from 144 m, 9 pixels high, 0.9 at once; levyman 146 m, drawn from 146 m, 14 pixels high, 0.0 at once; levyman 145 m, drawn from 145 m, 14 pixels high, 0.0 at once; levy_bow 142 m, drawn from 142 m, 15 pixels high, 0.0 at once; cutthroat 140 m, drawn from 140 m, 11 pixels high, 1.1 at once; boar 146 m, drawn from 146 m, 12 pixels high, 0.0 at once; wolf 146 m, drawn from 146 m, 17 pixels high, 0.0 at once; levyman 150 m, drawn from 150 m, 45 pixels high, 0.0 at once; spinner 144 m, drawn from 144 m, 7 pixels high, 0.5 at once; cutthroat 147 m, drawn from 147 m, 14 pixels high, 0.0 at once; nailed_captain 148 m, drawn from 148 m, 12 pixels high, 1.2 at once; bear 227 m, drawn from 226 m, 9 pixels high, 0.6 at once; cutthroat 148 m, drawn from 148 m, 9 pixels high, 0.8 at once; skeleton 147 m, drawn from 147 m, 11 pixels high, 1.1 at once; spinner 149 m, drawn from 149 m, 9 pixels high, 0.0 at once; spinner 146 m, drawn from 146 m, 9 pixels high, 0.0 at once; tithe_roll 102 m, drawn from 102 m, 20 pixels high, 0.0 at once; magistrate 58 m, drawn from 58 m, 0 pixels high, 0.0 at once; levy_bow 148 m, drawn from 148 m, 21 pixels high, 0.0 at once; skeleton 148 m, drawn from 148 m, 9 pixels high, 0.9 at once; barrow_guard 227 m, drawn from 227 m, 9 pixels high, 0.7 at once; spinner 147 m, drawn from 147 m, 7 pixels high, 0.0 at once; wolf 148 m, drawn from 148 m, 8 pixels high, 0.8 at once; grole 228 m, drawn from 228 m, 19 pixels high, 0.0 at once; levyman 150 m, drawn from 150 m, 37 pixels high, 0.0 at once; levyman 149 m, drawn from 149 m, 24 pixels high, 0.0 at once; nailed_captain 148 m, drawn from 148 m, 13 pixels high, 1.1 at once; barrow_guard 229 m, drawn from 229 m, 9 pixels high, 0.7 at once; cutthroat 148 m, drawn from 148 m, 10 pixels high, 0.9 at once; poacher 147 m, drawn from 147 m, 10 pixels high, 1.0 at once; spinner 146 m, drawn from 146 m, 7 pixels high, 0.2 at once; hollow_king 225 m, drawn from 225 m, 13 pixels high, 1.0 at once; cutthroat 148 m, drawn from 148 m, 10 pixels high, 0.8 at once; poacher 145 m, drawn from 145 m, 9 pixels high, 0.8 at once; nailed_captain 147 m, drawn from 147 m, 14 pixels high, 1.2 at once; skeleton 147 m, drawn from 147 m, 9 pixels high, 0.7 at once; skeleton 146 m, drawn from 146 m, 9 pixels high, 0.7 at once; spinner 146 m, drawn from 146 m, 9 pixels high, 0.0 at once; bear 228 m, drawn from 228 m, 20 pixels high, 0.0 at once; skeleton 147 m, drawn from 147 m, 9 pixels high, 0.7 at once; cutthroat 144 m, drawn from 144 m, 9 pixels high, 0.7 at once; cutthroat 145 m, drawn from 145 m, 9 pixels high, 0.7 at once; poacher 146 m, drawn from 146 m, 10 pixels high, 0.8 at once; nailed_captain 146 m, drawn from 146 m, 11 pixels high, 0.8 at once; cutthroat 144 m, drawn from 144 m, 9 pixels high, 0.5 at once; spinner 148 m, drawn from 148 m, 7 pixels high, 0.0 at once; dole 230 m, drawn from 230 m, 9 pixels high, 0.1 at once
+  ✘  3 tests/e2e/crowd.spec.ts:94:1 › whoever stands in the meadow was there before one could see him (25.9s)
+(node:4732) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+arrived in Larkwell after 5.8 s, with everything: 195 pictures, longest 233.3 ms (outside 3.7), worst hundredth 216.65 ms; longest of each: sim 9.3, actors 15.5, env 8.7, modules 11.4, render 108.6; new for the card since: 0 programs of 75, 0 geometries of 268, 11 textures of 190
+arrived in Wethercross after 3.9 s, with everything: 364 pictures, longest 650 ms (outside 13.3), worst hundredth 283.35 ms; longest of each: sim 2.3, actors 3.6, env 61.7, modules 4, render 68; new for the card since: 0 programs of 97, 10 geometries of 1188, 5 textures of 1776
+  ✓  4 tests/e2e/crowd.spec.ts:139:1 › nobody waits in front of the first picture of a country (1.8m)
+crowd: 25 players, 31 enemies, 41 fighting, 334 hits in 8 s; js 3.8 ms (sim 0.5, actors 1.2, env 0.2, ui+fx 1.9), render 2.1 ms, 139 draws, 664k tris, 28 kB/s
+crowd: 2.2 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+  ✓  5 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (44.8s)
 
- Test Files  17 passed (17)
-      Tests  362 passed (362)
-   Start at  20:35:05
-   Duration  155.67s (tests 90%, import 6%, transform 4%)
 
+  1) tests/e2e/crowd.spec.ts:47:57 › 60 players, square: a picture stays cheap ─────────────────────
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 2800000
+    Received:   3326577
+
+      88 |     await snap(page, `crowd-${place}-${count}`);
+      89 |     expect(s.players).toBeGreaterThan(Math.min(count, 40));
+    > 90 |     if (count === 60) { expect(own - alone).toBeLessThan(LIMIT.more); expect(s.calls).toBeLessThan(LIMIT.calls); expect(s.tris).toBeLessThan(LIMIT.triangles); }
+         |                                                                                                                                 ^
+      91 |   } finally { await crowd.stop(); }
+      92 | });
+      93 |
+        at /home/runner/work/Frontier/Frontier/tests/e2e/crowd.spec.ts:90:129
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/crowd-60-players-square-a-picture-stays-cheap/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/crowd-60-players-square-a-picture-stays-cheap/error-context.md
+
+  2) tests/e2e/crowd.spec.ts:94:1 › whoever stands in the meadow was there before one could see him 
+
+    Error: magistrate
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 75
+    Received:   57.53689545850321
+
+      130 |   for (const s of drawn) {
+      131 |     // Told of at the edge of sight, and drawn long before one has to do with it: also at four times the pace, 26 m in the second a body is built in.
+    > 132 |     expect(s.known, s.def).toBeGreaterThan(AFAR_SMALL_M - 30); expect(s.drawn, s.def).toBeGreaterThan(AOI_ENTER + 5);
+          |                            ^
+      133 |     // Nobody is suddenly there: a sixth of a man's height at that distance is nothing one could point at.
+      134 |     expect(s.jump, s.def).toBeLessThan(6);
+      135 |   }
+        at /home/runner/work/Frontier/Frontier/tests/e2e/crowd.spec.ts:132:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/crowd-whoever-stands-in-th-79065-re-before-one-could-see-him/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/crowd-whoever-stands-in-th-79065-re-before-one-could-see-him/error-context.md
+
+  2 failed
+    tests/e2e/crowd.spec.ts:47:57 › 60 players, square: a picture stays cheap ──────────────────────
+    tests/e2e/crowd.spec.ts:94:1 › whoever stands in the meadow was there before one could see him ─
+  3 passed (6.2m)
