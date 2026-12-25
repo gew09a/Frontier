@@ -47,3 +47,26 @@ describe('the camera under the open sky', () => {
     expect(both(collisionForZone(CONTINENT), [[s.x, s.z + 60], [s.x, s.z], [s.x + 80, s.z - 20], [s.x + 40, s.z - 140], [s.x - 120, s.z - 60]], 120)).toBeGreaterThan(6000);
   }, 120_000);
 });
+
+describe('the camera where there is rock round one', () => {
+  const total = (spaces: readonly Space[]): { all: Count; each: string } => {
+    const all: Count = { pictures: 0, rock: 0, seen: 0, outside: 0, hidden: 0, near: 0, fast: 0, top: 0, pumps: 0, back: 0, ms: 0 }, lines: string[] = [];
+    for (const s of spaces) for (const who of ['runs', 'looks', 'fights'] as Walker[]) {
+      const c = walk(s, createOrbitCamera, who);
+      for (const k of ['pictures', 'rock', 'seen', 'outside', 'hidden', 'near', 'fast'] as const) all[k] += c[k];
+      lines.push(`${s.name}, ${who}: ${c.pictures} pictures, ${c.rock} in rock, ${((c.seen / c.pictures) * 100).toFixed(1)} % seen, ${c.fast} too fast`);
+    }
+    return { all, each: lines.join('\n') };
+  };
+  const holds = (spaces: readonly Space[], seen: number, fast: number): void => {
+    const { all, each } = total(spaces);
+    // Never: neither the lens nor one of the four corners of what it sees through.
+    expect(all.rock, each).toBe(0);
+    expect(all.seen / all.pictures, each).toBeGreaterThan(seen);
+    // Nine metres a second, and five more for every radian per second one turns. What is faster is a cut, and cuts are rare.
+    expect(all.fast / all.pictures, each).toBeLessThan(fast);
+  };
+  it('stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery', () => holds(CAVES, 0.95, 0.008), 240_000);
+  it('and in every kind of house in Briarvale, and in its mine', () => holds(houses(), 0.93, 0.008), 240_000);
+  it('and all through the abbey', () => { const a = abbey(); holds([{ ...a, way: a.way.slice(0, 90) }], 0.95, 0.008); }, 240_000);
+});

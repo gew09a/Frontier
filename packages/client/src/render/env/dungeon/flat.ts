@@ -43,4 +43,11 @@ export const boxOf = (s: Shape): Box => ({ x0: Math.min(...s.map((p) => p[0])), 
 export const middle = (s: Shape): Pt => [s.reduce((v, p) => v + p[0], 0) / s.length, s.reduce((v, p) => v + p[1], 0) / s.length];
 /** Four corners, square to the axes. */
 export const isRect = (s: Shape): boolean => { const b = boxOf(s); return s.length === 4 && Math.abs(Math.abs(area(s)) - (b.x1 - b.x0) * (b.z1 - b.z0)) < 0.01; };
-export const holds = (s: Shape, x: number, z: number): boolean => sides(s).every((e) => (x - e.px) * e.nx + (z - e.pz) * e.nz <= 1e-6);
+/** The camera asks a hundred times a picture whose roof this is: sides and box of a shape are worked out once. */
+const known = new WeakMap<Shape, { box: Box; sides: ReturnType<typeof sides> }>();
+export function holds(s: Shape, x: number, z: number): boolean {
+  let k = known.get(s); if (!k) known.set(s, k = { box: boxOf(s), sides: sides(s) });
+  const b = k.box; if (x < b.x0 - 1e-6 || x > b.x1 + 1e-6 || z < b.z0 - 1e-6 || z > b.z1 + 1e-6) return false;
+  for (let i = 0; i < k.sides.length; i++) { const e = k.sides[i]!; if ((x - e.px) * e.nx + (z - e.pz) * e.nz > 1e-6) return false; }
+  return true;
+}

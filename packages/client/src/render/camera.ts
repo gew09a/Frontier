@@ -59,7 +59,7 @@ const NOD = 0.55, NOD_MOST = 0.38;
 /** One's own chest stays within so many radians of the middle, sideways and up and down, whatever the lens is up to; it is so far under the pivot. */
 const KEEP_SIDE = 0.45, KEEP_UP = 0.36, CHEST_M = 0.4;
 /** Room the lens needs around it: the picture begins this much in front of it, and in the corners further. */
-const lensOf = (near: number): number => 0.12 + near * 1.8;
+const lensOf = (near: number): number => 0.16 + near * 1.8;
 
 const TRUNKS: ReadonlySet<string> = new Set(['tree', 'pine', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', 'deadtree']);
 /** Low and broad: the small opening around the character is enough for those. */
