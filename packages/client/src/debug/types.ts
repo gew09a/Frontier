@@ -77,7 +77,7 @@ export interface GameDebug {
   /** Where on screen the top of an entity's head is, also beyond the edges (0..1 is inside); null behind the camera. */
   headOnScreen(id: number): { x: number; y: number } | null;
   readonly camera: { yaw: number; pitch: number; distance: number; blocked: number };
-  /** Everybody who has a body, also those too far away to be among `entities`. */
+  /** Everybody the client knows of, also those too far away to be among `entities`. `there` is 0 as long as nothing is drawn of them. */
   readonly bodies: DebugBody[];
   /** How the pictures went since this was last asked (or since the last report, see debug/frameLog.ts). */
   frames(): Pick<FrameReport, 'seconds' | 'frames' | 'median' | 'worst' | 'longest' | 'hitchIn' | 'hitchPart' | 'own' | 'peak' | 'gpu'> | null;

@@ -11,13 +11,14 @@ import { createBot, type Bot } from './client.ts';
  *
  *   node --import tsx tests/bots/crowd.ts --place=square --players=60 [--seconds=20] [--json]
  */
-export type CrowdPlace = 'square' | 'road' | 'fight' | 'steppe' | 'town' | 'spread';
+/** `row`: they only stand there, at 30, 62, 90, 120 and 150 metres down the north road and so on, to see how large somebody is. */
+export type CrowdPlace = 'row' | 'square' | 'road' | 'fight' | 'steppe' | 'town' | 'spread';
 export const CROWD_PLACES: readonly CrowdPlace[] = ['square', 'road', 'fight', 'steppe', 'town', 'spread'];
 interface Stage { /** Continent only. */ goto?: string; x: number; z: number; /** How far apart they stand. */ r: number }
 /** `spread`: over all of Briarvale, which is what a server sees that is simply well visited. */
 const STAGES: Readonly<Record<CrowdPlace, Stage>> = {
-  square: { x: AREAS.larkwell.x, z: AREAS.larkwell.z + 4, r: 20 }, road: { x: 2, z: 52, r: 0 }, fight: { x: -174, z: -106, r: 24 },
-  steppe: { goto: 'the_lie', x: 0, z: 0, r: 26 }, town: { goto: 'wethercross', x: 0, z: 0, r: 22 }, spread: { x: 0, z: 0, r: 260 },
+  square: { x: AREAS.larkwell.x + 4, z: AREAS.larkwell.z - 9, r: 17 }, road: { x: -6, z: 8, r: 0 }, fight: { x: -174, z: -106, r: 24 },
+  row: { x: -6, z: 55, r: 0 }, steppe: { goto: 'the_lie', x: 0, z: 0, r: 26 }, town: { goto: 'wethercross', x: 0, z: 0, r: 22 }, spread: { x: 0, z: 0, r: 260 },
 };
 export interface Crowd { bots: Bot[]; /** Where the middle of it is. */ x: number; z: number; stop(): Promise<void> }
 const letters = (i: number): string => String.fromCharCode(65 + (i % 26)) + String.fromCharCode(97 + Math.floor(i / 26) % 26, 97 + ((i * 7) % 26));
@@ -40,7 +41,8 @@ export async function gather(url: string, place: CrowdPlace, players: number, o:
     if (s.goto) bot.send({ t: 'dev', cmd: { k: 'goto', to: s.goto } });
     await wait(40);
   }
-  for (const b of bots) await b.waitFor(want, () => there.get(b) === want, 60_000);
+  // The first to come to a country wait until its ground is planted.
+  for (const b of bots) await b.waitFor(`${want}, ${bots.filter((o) => there.get(o) !== want).length} of ${players} are not there, ${b.messages.filter((m) => m.t === 'notice').map((m) => (m as { text: string }).text).slice(-3).join(' / ')}`, () => there.get(b) === want, 150_000);
   if (s.goto) {
     for (const b of bots) b.send({ t: 'dev', cmd: { k: 'fly', on: false } });
     await wait(1500);
@@ -48,7 +50,7 @@ export async function gather(url: string, place: CrowdPlace, players: number, o:
   }
   // A sunflower: nobody inside anybody, and the same every time.
   for (let i = 0; i < players; i++) {
-    const r = s.r * Math.sqrt((i + 0.5) / Math.max(players, 12)), home = place === 'road' ? { x: mx + (i % 3 - 1) * 1.3, z: mz + Math.floor(i / 3) * 2.1 } : { x: mx + Math.sin(i * roomy) * r, z: mz + Math.cos(i * roomy) * r };
+    const r = s.r * Math.sqrt((i + 0.5) / Math.max(players, 12)), home = place === 'row' ? { x: mx + (i % 6 - 2.5) * 1.6, z: mz - [30, 62, 90, 120, 148, 175][Math.floor(i / 6) % 6]! } : place === 'road' ? { x: mx + (i % 3 - 1) * 1.3, z: mz + Math.floor(i / 3) * 2.1 } : { x: mx + Math.sin(i * roomy) * r, z: mz + Math.cos(i * roomy) * r };
     homes.push(home);
     bots[i]!.send({ t: 'dev', cmd: { k: 'teleport', x: home.x, z: home.z } });
   }
@@ -61,7 +63,8 @@ export async function gather(url: string, place: CrowdPlace, players: number, o:
     for (const [i, b] of bots.entries()) {
       if (b.closed) continue;
       const home = homes[i]!, p = b.predicted;
-      if (place === 'road') { const leg = Math.floor(now / 14_000) % 2; b.input.yaw = leg ? 0 : Math.PI; b.input.mx = 0; b.input.mz = leg ? 1 : -1; continue; }
+      if (place === 'row') { b.stop(); continue; }
+      if (place === 'road') { const leg = Math.floor(now / 5000) % 2; b.input.yaw = leg ? 0 : Math.PI; b.input.mx = 0; b.input.mz = leg ? 1 : -1; continue; }
       if (fighting) {
         let foe = null, near = 34;
         for (const e of b.entities.values()) { const d = Math.hypot(e.x - p.x, e.z - p.z); if (e.k === 'enemy' && e.st !== 'dead' && e.st !== 'evade' && d < near) { foe = e; near = d; } }
