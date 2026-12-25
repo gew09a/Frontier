@@ -1,86 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 12478ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 11556ms
- ✓ packages/shared/test/items.test.ts (36 tests) 3055ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 1007ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 469ms
-   ✓ merchants (2)
-     ✓ sell each class what was made for it, plain things first, and never at a loss 365ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 538ms
- ✓ packages/server/test/server.test.ts (15 tests) 49270ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 6254ms
-     ✓ serves static files without ever leaving the folder 448ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4513ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3473ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20464ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4798ms
-     ✓ shows other players running, jumping and stopping 1354ms
-     ✓ bounds a client that sends commands 10x too fast 4323ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 614ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 666ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 508ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 576ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 520ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 372ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 15ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 103ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 51ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 26614ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7165ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6114ms
-     ✓ a rush at the target lands where the server says (0 ms) 3909ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3244ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4556ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5484ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7667ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6443ms
-     ✓ a rush at the target lands where the server says (140 ms) 4074ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3480ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4000ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5686ms
- ✓ packages/server/test/homes.test.ts (6 tests) 17404ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 10179ms
-     ✓ whoever has to appear where a house stands appears in the street before it 5794ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 479ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 58516ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7208ms
-     ✓ see garrisons only where a hold stands on them 1098ms
-     ✓ are crossed by the Host, and not used by it 521ms
-     ✓ are walked from end to end, and nobody goes for the traveller 28670ms
-     ✓ are ridden as well, and nobody goes for the rider 20156ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 10ms
- ✓ packages/client/test/ways.test.ts (3 tests) 67ms
- ✓ packages/server/test/door.test.ts (2 tests) 2162ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2083ms
- ✓ packages/client/test/finds.test.ts (3 tests) 10ms
- ✓ packages/server/test/ready.test.ts (5 tests) 6541ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5626ms
-     ✓ makes a mage of 5, 20 and 50 357ms
-     ✓ makes a ranger of 5, 20 and 50 350ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 1259ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1253ms
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 49403ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 45130ms
+     ✓ remembers who was killed, also while nobody is there 370ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3314ms
 
- Test Files  16 passed (16)
-      Tests  203 passed (203)
-   Start at  18:54:46
-   Duration  196.29s (tests 92%, import 5%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  18:57:14
+   Duration  52.74s (tests 94%, transform 5%, import 1%)
 
