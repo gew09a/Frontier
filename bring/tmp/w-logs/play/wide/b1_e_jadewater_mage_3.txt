@@ -1,0 +1,184 @@
+0:00  L26  level   level 26
+0:00  L26  place   Verdance
+0:00  L26  place   Low Palms
+0:00  L26  person  Marjory off the Lark
+0:00  L26  person  The Keel
+0:00  L26  person  Zilla off the Goodwife
+0:01  L26          -> a golden mark: Marjory off the Lark (3 m)
+0:20  L26  quest   Off What?
+        offered at level 26, meant for 26
+0:22  L26          -> Off What?: Have your notch cut (77 m)
+0:32  L26  person  Benno off the Patience
+0:45  L26          -> a golden mark: Ignace Poll (191 m)
+0:53  L26  foe     Barking Frog
+0:54  L26  place   The Knuckles
+1:03  L26  person  Ignace Poll
+1:28  L26  quest   Only Tidying Up
+        offered at level 26, meant for 28
+1:30  L26          -> Off What?: Crab claws (437 m)
+2:31  stuck at -656, 4079
+2:44  L26  place   The Drowned Gardens
+2:45  L26  foe     Mirejaw
+2:49  L26  foe     Plank Spider
+3:04  L26  foe     Root Leech
+3:04  L26  foe     Blood Midges
+3:06  L26  place   The Stilt Roots
+3:23  L26  foe     Stilt Crab
+8:27  L26  foe     Uncle Barnacle
+9:44  L26          -> Off What?: Crab claws (0 m)
+10:57  L26          -> to Marjory off the Lark with Off What? (271 m)
+   10:50 78% life 74% to spend, at -562,4314: jadewater:stilt_crab26 2 m 51%
+   10:52 78% life 64% to spend, at -568,4312: jadewater:stilt_crab26 7 m 31%
+   10:54 67% life 54% to spend, at -568,4312: jadewater:stilt_crab26 3 m 8%
+   10:56 67% life 37% to spend, at -568,4312: nobody
+   10:58 67% life 44% to spend, at -571,4307: nobody
+   11:00 67% life 52% to spend, at -573,4294: nobody
+   11:02 79% life 75% to spend, at -576,4281: nobody
+   11:04 91% life 98% to spend, at -585,4271: nobody
+   11:06 97% life 88% to spend, at -587,4264: jadewater:leech26 11 m 37%, jadewater:leech26 17 m 100% hidden at -570.3,4263.2, jadewater:leech26 18 m 100%
+   11:08 86% life 61% to spend, at -589,4265: jadewater:leech26 3 m 21%, jadewater:leech26 7 m 85%, jadewater:leech26 7 m 84%
+   11:10 85% life 62% to spend, at -590,4266: jadewater:leech26 4 m 27%
+   11:12 66% life 61% to spend, at -591,4262: nobody
+   11:14 62% life 68% to spend, at -593,4249: nobody
+   11:16 60% life 76% to spend, at -600,4238: nobody
+   11:18 57% life 83% to spend, at -608,4228: nobody
+   11:20 57% life 91% to spend, at -614,4216: nobody
+   11:22 62% life 100% to spend, at -616,4203: nobody
+   11:24 74% life 100% to spend, at -617,4190: jadewater:plank_spider27 14 m 100%, jadewater:plank_spider27 20 m 100%
+   11:26 55% life 92% to spend, at -617,4190: jadewater:plank_spider27 2 m 77%, jadewater:plank_spider27 9 m 100%
+   11:28 45% life 67% to spend, at -618,4193: jadewater:plank_spider27 2 m 74%, jadewater:plank_spider27 3 m 35%
+   11:30 39% life 57% to spend, at -618,4193: jadewater:plank_spider27 2 m 72%, jadewater:plank_spider27 2 m 7%
+   11:32 17% life 57% to spend, at -618,4193: jadewater:plank_spider27 2 m 69%
+        began at 74%, 10 s, most at once 2, potions 5: Plank Spider 27 after 0 s dead, Plank Spider 27 after 0 s 20%
+11:33  fell at -618, 4193, beside jadewater:plank_spider 27, jadewater:barker 26
+11:33  L26  event   died
+11:57  L26  done    Off What?
+12:20  L26  quest   Imported Goods
+        offered at level 26, meant for 27
+12:22  L26          -> a golden mark: The Keel (8 m)
+12:30  L26  quest   Next One's Supper
+        offered at level 26, meant for 27
+12:32  L26          -> a golden mark: Kesh Eight-Fathom (14 m)
+12:32  L26  person  Kesh Eight-Fathom
+13:00  L26  quest   A Fair Price for Rain
+        offered at level 26, meant for 27
+13:04  L26          -> a golden mark: Zilla off the Goodwife (25 m)
+13:32  L26  quest   Fish on the Step
+        offered at level 26, meant for 28
+13:35  L26          -> a golden mark: Benno off the Patience (130 m)
+14:10  L26  quest   That's How You Know It's Working
+        offered at level 26, meant for 27
+14:35  L26  quest   What's Behind You, Benno?
+        offered at level 26, meant for 28
+14:37  L26          -> That's How You Know It's Working: The beacon kept burning (180 m)
+15:17  L26  event   That's How You Know It's Working: They are coming
+15:19  L26  event   That's How You Know It's Working: Wave 1 of 3
+15:19  L26  foe     Tide Salvor
+15:43  L26  event   That's How You Know It's Working: It has gone quiet. Sit down for a moment
+15:54  L26  event   That's How You Know It's Working: Wave 2 of 3
+15:54  L26  foe     Tide Gunner
+16:29  L26  event   That's How You Know It's Working: Wave 3 of 3
+17:17  L26          -> to Benno off the Patience with That's How You Know It's Working (133 m)
+17:52  stuck at -728, 3903
+18:23  L26  done    That's How You Know It's Working
+18:24  L26          -> Next One's Supper: Crab claws (333 m)
+   20:42 100% life 91% to spend, at -616,4355: jadewater:leech28 9 m 52%, jadewater:leech28 13 m 100%, jadewater:leech28 14 m 100%
+   20:44 91% life 65% to spend, at -613,4353: jadewater:leech28 6 m 42%, jadewater:leech28 7 m 11%
+   20:46 81% life 64% to spend, at -613,4353: jadewater:leech28 2 m 39%
+   20:48 73% life 55% to spend, at -614,4353: nobody
+   20:50 69% life 62% to spend, at -623,4362: nobody
+   20:52 68% life 70% to spend, at -636,4364: nobody
+   20:54 68% life 62% to spend, at -646,4366: jadewater:stilt_crab28 8 m 74%
+   20:56 68% life 62% to spend, at -646,4366: jadewater:stilt_crab28 6 m 72%
+   20:58 58% life 49% to spend, at -641,4366: jadewater:stilt_crab28 7 m 41%
+   21:00 58% life 50% to spend, at -639,4366: jadewater:stilt_crab28 8 m 31%
+   21:02 47% life 49% to spend, at -639,4366: jadewater:stilt_crab28 3 m 22%
+   21:04 70% life 23% to spend, at -636,4369: nobody
+   21:06 70% life 31% to spend, at -631,4381: nobody
+   21:08 70% life 38% to spend, at -624,4392: nobody
+   21:10 81% life 60% to spend, at -619,4396: nobody
+   21:12 88% life 45% to spend, at -619,4396: jadewater:stilt_crab28 16 m 75%
+   21:14 76% life 30% to spend, at -619,4396: jadewater:stilt_crab28 12 m 40%
+   21:16 76% life 29% to spend, at -619,4396: jadewater:stilt_crab28 4 m 29%
+   21:18 52% life 18% to spend, at -621,4395: jadewater:stilt_crab28 3 m 11%, jadewater:barker28 4 m 96%
+   21:20 40% life 17% to spend, at -618,4399: jadewater:barker28 5 m 96%
+   21:22 20% life 18% to spend, at -616,4402: jadewater:barker28 2 m 92%
+   21:24 11% life 17% to spend, at -616,4402: jadewater:barker28 2 m 72%
+        began at 70%, 19 s, most at once 2, potions 2: Stilt Crab 28 after 5 s dead, Barking Frog 28 after 10 s 45%
+21:25  fell at -616, 4402, beside jadewater:barker 28
+21:25  L26  event   died
+21:32  L26  person  Ferdy Sallis
+21:32  L26  place   The Leaning House
+21:34  L26          -> a golden mark: Ferdy Sallis (2 m)
+21:59  L26  quest   Nine to One
+        offered at level 26, meant for 27
+22:01  L26          -> Nine to One: Stones looked at (15 m)
+22:01  L26  foe     One Who Stayed
+23:17  L26          -> Nine to One: The back of it cleared (15 m)
+26:12  L26          -> to Ferdy Sallis with Nine to One (90 m)
+27:09  L26  done    Nine to One
+27:11  L26          -> A Fair Price for Rain: Jars stopped with wax (169 m)
+   26:56 98% life 100% to spend, at -460,4616: nobody
+   26:58 100% life 100% to spend, at -460,4616: nobody
+   27:00 100% life 100% to spend, at -460,4616: nobody
+   27:02 100% life 100% to spend, at -460,4616: nobody
+   27:04 100% life 100% to spend, at -460,4616: nobody
+   27:06 100% life 100% to spend, at -460,4616: nobody
+   27:08 100% life 100% to spend, at -460,4616: nobody
+   27:10 100% life 100% to spend, at -460,4616: nobody
+   27:12 100% life 100% to spend, at -465,4611: nobody
+   27:14 100% life 100% to spend, at -474,4601: nobody
+   27:16 100% life 100% to spend, at -483,4592: nobody
+   27:18 100% life 89% to spend, at -487,4588: jadewater:midges28 9 m 51%, jadewater:midges28 13 m 100%, jadewater:midges28 16 m 100% hidden at -476.3,4575.8
+   27:20 81% life 62% to spend, at -487,4588: jadewater:midges28 2 m 38%, jadewater:midges28 2 m 88%, jadewater:midges28 5 m 88%
+   27:22 73% life 63% to spend, at -488,4591: jadewater:midges28 3 m 39%
+   27:24 60% life 62% to spend, at -488,4591: jadewater:midges28 2 m 7%
+   27:26 51% life 61% to spend, at -494,4585: nobody
+   27:28 45% life 53% to spend, at -498,4578: jadewater:midges27 12 m 41%, jadewater:midges27 17 m 100%, jadewater:midges27 20 m 100% hidden at -517.0,4584.1
+   27:30 59% life 53% to spend, at -498,4578: jadewater:midges27 1 m 10%, jadewater:midges27 4 m 100%, jadewater:midges27 7 m 100%
+   27:32 34% life 43% to spend, at -498,4578: jadewater:midges27 1 m 100%, jadewater:midges27 2 m 67%
+   27:34 17% life 43% to spend, at -498,4578: jadewater:midges27 2 m 100%, jadewater:midges27 2 m 34%
+   27:36 7% life 32% to spend, at -498,4578: jadewater:midges27 2 m 81%
+   27:38 2% life 14% to spend, at -498,4578: nobody
+        began at 49%, 12 s, most at once 3, potions 0: Blood Midges 27 after 0 s dead, Blood Midges 27 after 0 s dead, Blood Midges 27 after 0 s dead
+27:38  fell at -498, 4578, beside 
+27:38  L26  event   died
+27:48  L26          -> A Fair Price for Rain: Jars stopped with wax (170 m)
+29:24  L26          -> to Kesh Eight-Fathom with A Fair Price for Rain (288 m)
+track -686,3973 -686,3972 -686,3972 -686,3972 -686,3972 -674,3962 -660,3932 -647,3903 -647,3903 -647,3903 -638,3876 -623,3846 -606,3818 -600,3786 -599,3783 -599,3783 -599,3783 -599,3783 -599,3783 -600,3810 -614,3840 -630,3869 -642,3899 -658,3928 -669,3959 -661,3987 -648,4017 -645,4037 -644,4060 -646,4074 -654,4077 -641,4064 -640,4069 -630,4099 -611,4125 -601,4155 -585,4183 -584,4216 -579,4244 -581,4243 -575,4270 -562,4299 -561,4301 -561,4298 -542,4297 -544,4295 -544,4295 -544,4295 -544,4295 -564,4309 -589,4331 -608,4341 -617,4348 -628,4357 -645,4365 -637,4364 -636,4364 -636,4364 -636,4364 -636,4364 -617,4384 -615,4402 -620,4396 -620,4393 -602,4400 -597,4405 -604,4404 -602,4404 -602,4404 -598,4409 -598,4406 -598,4406 -598,4406 -598,4404 -615,4376 -634,4351 -639,4340 -638,4316 -638,4315 -638,4319 -636,4292 -634,4282 -638,4283 -641,4284 -641,4284 -641,4284 -658,4309 -678,4333 -686,4357 -698,4371 -707,4387 -711,4404 -711,4422 -711,4440 -711,4458 -711,4477 -711,4491 -698,4479 -685,4466 -673,4453 -660,4440 -647,4427 -629,4409 -600,4397 -568,4391 -568,4391 -570,4388 -570,4388 -570,4388 -561,4389 -562,4388 -571,4394 -571,4394 -568,4393 -568,4393 -568,4393 -568,4393 -569,4393 -594,4405 -591,4406 -590,4400 -585,4371 -585,4371 -585,4371 -585,4371 -585,4371 -585,4371 -585,4370 -583,4337 -563,4314 -562,4314 -568,4312 -573,4294 -587,4265 -590,4266 -596,4243 -614,4216 -617,4190 -618,4193 -618,4193 -677,3965 -686,3970 -686,3970 -686,3970 -686,3970 -686,3970 -686,3970 -686,3970 -686,3970 -686,3976 -686,3976 -696,3982 -696,3982 -696,3982 -696,3982 -696,3982 -696,3982 -691,3979 -682,3962 -682,3962 -682,3962 -682,3962 -682,3962 -682,3962 -665,3942 -652,3912 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -658,3894 -685,3876 -693,3881 -697,3888 -710,3890 -736,3871 -765,3857 -795,3847 -802,3842 -802,3842 -802,3839 -787,3831 -785,3831 -794,3833 -812,3839 -793,3833 -792,3836 -794,3836 -812,3839 -812,3839 -806,3836 -818,3838 -818,3838 -813,3831 -814,3833 -814,3833 -817,3836 -819,3834 -819,3836 -817,3847 -817,3850 -817,3850 -800,3855 -775,3876 -744,3884 -713,3887 -706,3895 -718,3898 -724,3902 -719,3890 -694,3868 -668,3882 -646,3900 -646,3900 -646,3900 -646,3900 -659,3931 -670,3962 -659,3990 -647,4020 -637,4038 -633,4049 -634,4079 -642,4111 -641,4144 -644,4175 -644,4174 -637,4177 -619,4204 -604,4232 -589,4261 -591,4262 -573,4288 -567,4295 -567,4292 -567,4292 -567,4292 -557,4293 -541,4293 -543,4292 -565,4310 -588,4334 -614,4353 -613,4353 -623,4362 -646,4366 -639,4366 -634,4375 -619,4396 -619,4396 -618,4399 -616,4402 -616,4402 -458,4615 -458,4615 -458,4615 -458,4615 -458,4615 -458,4615 -442,4598 -430,4585 -453,4597 -477,4619 -507,4627 -518,4644 -514,4654 -527,4647 -549,4636 -560,4631 -573,4639 -590,4665 -598,4669 -594,4668 -594,4668 -594,4670 -591,4667 -591,4667 -591,4667 -591,4667 -591,4691 -590,4684 -590,4684 -590,4684 -590,4684 -590,4683 -591,4677 -599,4680 -607,4684 -607,4687 -607,4687 -607,4687 -613,4673 -615,4671 -614,4673 -586,4675 -584,4675 -584,4675 -584,4675 -584,4675 -584,4675 -559,4687 -550,4687 -552,4690 -552,4693 -553,4694 -552,4691 -552,4691 -552,4691 -552,4691 -537,4679 -532,4680 -532,4682 -509,4662 -497,4650 -497,4650 -478,4634 -460,4616 -460,4616 -460,4616 -460,4616 -460,4616 -478,4597 -487,4588 -490,4590 -498,4578 -498,4578 -498,4578 -458,4615 -464,4606 -486,4582 -504,4554 -526,4530 -543,4503 -555,4490 -581,4470 -605,4448 -621,4452 -605,4436 -591,4424 -568,4400 -568,4388 -582,4373 -582,4373 -582,4373 -582,4373 -582,4373 -596,4358 -601,4353 -604,4327 -603,4335 -603,4335 -605,4322 -611,4296 -611,4296
+
+mage: level 26 after 30 min, 3 deaths, 74 kills, 3 quests, 34034 coins; xp discovery 3630, kill 16472, quest 10425
+levels: 26 at 0:00  26 at 0:00
+more than 3 min without news: 3:23-8:27 after Stilt Crab; 8:27-11:33 after Uncle Barnacle; 18:23-21:25 after That's How You Know It's Working; 22:01-27:09 after One Who Stayed
+time: walk 41%, fight 26%, read 14%, rest 12%, work 3%, idle 3%, dead 1%; words 13% of it all, the rest of the reading is buttons and lessons (offers 9.9%, rewards 2.3%, buttons 1.5%, scenes 0.4%, shops 0.2%); walking with nobody and nothing near 235 s
+min  walk fight read rest work  alone  where | new
+  0    27    0   28    0    0     8  Low Palms, The Knuckles | level level 26; place Verdance; place Low Palms; person Marjory off the Lark; person The Keel; person Zilla off the Goodwife; quest Off What?; person Benno off the Patience; foe Barking Frog; place The Knuckles
+  1    35    0   24    0    0     9  The Knuckles, Low Palms | person Ignace Poll; quest Only Tidying Up
+  2    60    0    0    0    0    41  Low Palms, The Drowned Gardens | place The Drowned Gardens; foe Mirejaw; foe Plank Spider
+  3    22   24    0   13    1     0  The Drowned Gardens, The Stilt Roots | foe Root Leech; foe Blood Midges; place The Stilt Roots; foe Stilt Crab
+  4    25   19    0   15    1     3  The Stilt Roots | 
+  5     8   33    0   18    1     0  The Stilt Roots | 
+  6    23   26    0   11    1     0  The Stilt Roots | 
+  7    55    0    0    5    0    44  The Stilt Roots | 
+  8    40   10    0   10    1    19  The Stilt Roots | foe Uncle Barnacle
+  9     8   33    0   15    1     1  The Stilt Roots | 
+ 10    18   22    0   19    0     3  The Stilt Roots | 
+ 11    19   16   18    0    0     0  The Stilt Roots, Low Palms | event died; done Off What?
+ 12     3    0   54    0    0     0  Low Palms | quest Imported Goods; quest Next One's Supper; person Kesh Eight-Fathom
+ 13    15    0   41    0    0     4  Low Palms | quest A Fair Price for Rain; quest Fish on the Step
+ 14    22    0   36    0    0    19  Low Palms | quest That's How You Know It's Working; quest What's Behind You, Benno?
+ 15    26   29    0    0    3     8  Low Palms | event That's How You Know It's Working: They are coming; event That's How You Know It's Working: Wave 1 of 3; foe Tide Salvor; event That's How You Know It's Working: It has gone quiet. Sit down for a moment; event That's How You Know It's Working: Wave 2 of 3; foe Tide Gunner
+ 16    10   42    0    0    1     0   | event That's How You Know It's Working: Wave 3 of 3
+ 17    46    1    0    9    2    34  Low Palms | 
+ 18    45    0   14    0    0    32  Low Palms | done That's How You Know It's Working
+ 19    37   22    0    0    1     3  Low Palms, The Drowned Gardens, The Stilt Roots | 
+ 20    25   22    0   12    1     2  The Stilt Roots | 
+ 21     5   20   25    0    0     0  The Stilt Roots, The Leaning House | event died; person Ferdy Sallis; place The Leaning House; quest Nine to One
+ 22    47    0    0    0   11     0  The Leaning House | foe One Who Stayed
+ 23     5   25    0   18    9     0  The Leaning House | 
+ 24    12   29    0   17    2     1  The Leaning House | 
+ 25     7   31    0   21    1     0  The Leaning House | 
+ 26    18   18   11   10    1     2  The Leaning House | 
+ 27    20   17    9    2    0     3  The Leaning House | done Nine to One; event died
+ 28    43    7    0    0   10     0  The Leaning House, The Stilt Roots | 
+ 29    15   22    0   20    2     0  The Stilt Roots | 
