@@ -105,3 +105,25 @@ test('whoever stands in the meadow was there before one could see him', async ({
   for (const s of seen) expect(s.at, s.def).toBeGreaterThan(AOI_ENTER + 20);
   expect(Math.min(...seen.map((s) => s.at))).toBeLessThan(AFAR_M + 90);
 });
+
+test('nobody waits in front of the first picture of a country', async ({ page }) => {
+  test.setTimeout(400_000);
+  // Without this the painter of this machine is spared the work, and there is nothing to see.
+  await join(page, { classId: 'mage', name: 'Newcomer', quality: 'high', prime: true, scene: 'briarvale' });
+  const look = async (where: string): Promise<{ longest: number; render: number }> => {
+    await read(page, (d) => { d.frames(); });
+    // Once round, and a few steps: whatever is behind one has to be there as well.
+    for (let i = 0; i < 12; i++) { await page.evaluate((a) => { window.__GAME_DEBUG__!.look(a, 0.15); window.__GAME_DEBUG__!.setMove(Math.sin(a), Math.cos(a)); }, (i / 12) * Math.PI * 2); await page.waitForTimeout(700); }
+    await page.evaluate(() => window.__GAME_DEBUG__!.setMove(0, 0));
+    const f = (await read(page, (d) => d.frames()))!;
+    console.log(`arrived in ${where}: ${f.frames} pictures, longest ${f.longest} ms (${f.hitchIn} ${f.hitchPart}), worst hundredth ${f.worst} ms; longest of each: ${Object.entries(f.peak).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    return { longest: f.longest, render: f.peak.render };
+  };
+  await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'briarvale', null, { timeout: 120_000 });
+  const home = await look('Larkwell');
+  await dev(page, { k: 'goto', to: 'wethercross' });
+  await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'continent' && !document.querySelector('.cover:not([hidden])'), null, { timeout: 240_000 });
+  const abroad = await look('Wethercross');
+  // A fifth of a second on a painter without a card; on the owner's first evening it was 1.2 and 1.7 s on a real one.
+  expect(home.render).toBeLessThan(200); expect(abroad.render).toBeLessThan(200);
+});

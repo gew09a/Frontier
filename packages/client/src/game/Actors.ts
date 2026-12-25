@@ -10,6 +10,8 @@ import type { GameEntity, GameState } from './State.ts';
 
 /** Building a character takes a few ms; spread a crowd over several frames. */
 const VIEWS_PER_FRAME = 2;
+/** Behind a cover there is no picture to be late for: ms of building people in each. */
+const COVERED_MS = 40;
 /** Seconds to come into sight: out of a door, out of the air, and at the edge of what one can see; and to go again. */
 const COMES_S = 0.45, COMES_AFAR_S = 1.4, GOES_S = 0.5;
 const FOOTSTEP_RANGE = 24;
@@ -31,6 +33,8 @@ export interface Actors {
   clear(): void;
   /** Bodies inside the picture, in the last one. */
   readonly seen: number;
+  /** Everybody near has a body, and his clothes on. */
+  readonly complete: boolean;
 }
 
 export interface ActorsDeps {
@@ -217,21 +221,22 @@ export function createActors(d: ActorsDeps): Actors {
 
   return {
     get seen() { return seen; },
+    get complete() { for (const e of state.entities.values()) if (e.view ? e.view.dressing : !e.viewFailed) return false; return true; },
     update(dt, covered = false) {
       let budget = VIEWS_PER_FRAME;
-      const serverNow = state.serverNow();
+      const until = covered ? performance.now() + COVERED_MS : 0, serverNow = state.serverNow();
       const meX = state.me?.x ?? 0, meZ = state.me?.z ?? 0;
       frameNo++;
       frameS += (dt - frameS) * 0.05;
       frustum.setFromProjectionMatrix(toClip.multiplyMatrices(d.camera.projectionMatrix, d.camera.matrixWorldInverse));
       for (const e of state.entities.values()) {
-        if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0)) e.view = build(e);
+        if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0 || (covered && performance.now() < until))) e.view = build(e);
         show(e, dt, serverNow, meX, meZ, covered);
       }
       // Those far off when everybody near has a body: one at a time, nobody is waiting for them.
-      let spare = budget >= VIEWS_PER_FRAME || covered;
+      let spare = covered ? performance.now() < until : budget >= VIEWS_PER_FRAME;
       for (const e of state.afar.values()) {
-        if (!e.view && !e.viewFailed && spare) { e.view = build(e); spare = covered && --budget > 0; }
+        if (!e.view && !e.viewFailed && spare) { e.view = build(e); spare = covered && performance.now() < until; }
         show(e, dt, serverNow, meX, meZ, covered);
       }
       letGo(dt);

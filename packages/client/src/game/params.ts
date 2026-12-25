@@ -14,6 +14,8 @@ export interface LaunchParams {
   quality: Quality;
   /** Dev server only: talk to the second, artificially slow game server. */
   lag: boolean;
+  /** Send everything to the card before it is seen even where a program paints the picture: for the test of that. */
+  prime: boolean;
 }
 
 export function readParams(search: string): LaunchParams {
@@ -27,5 +29,6 @@ export function readParams(search: string): LaunchParams {
     scene: SCENES.find((s) => s === scene) ?? null,
     quality: q.get('q') === 'low' ? 'low' : q.get('q') === 'high' ? 'high' : 'auto',
     lag: q.get('lag') === '1',
+    prime: q.get('prime') === '1',
   };
 }

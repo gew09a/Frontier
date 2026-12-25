@@ -80,7 +80,7 @@ export interface GameDebug {
   /** Everybody who has a body, also those too far away to be among `entities`. */
   readonly bodies: DebugBody[];
   /** How the pictures went since this was last asked (or since the last report, see debug/frameLog.ts). */
-  frames(): Pick<FrameReport, 'seconds' | 'frames' | 'median' | 'worst' | 'longest' | 'hitchIn' | 'hitchPart' | 'own' | 'gpu'> | null;
+  frames(): Pick<FrameReport, 'seconds' | 'frames' | 'median' | 'worst' | 'longest' | 'hitchIn' | 'hitchPart' | 'own' | 'peak' | 'gpu'> | null;
   readonly fps: number;
   readonly frameMs: number;
   readonly cpu: DebugCpu;
