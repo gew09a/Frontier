@@ -1,41 +1,106 @@
-  38.9 in
- 126.3 picture 0 50.2 s, z 70 
- 126.3 picture 1 51.5 s, z 66 787 levyman 147 m there 0.36 11 px | 87 guard 147 m there 0.36 8 px
- 126.3 picture 2 53.9 s, z 63 787 levyman 145 m there 0.83 11 px | 87 guard 145 m there 0.83 8 px | 237 guard 148 m there 0.12 8 px | 238 guard 148 m there 0.12 8 px
- 126.3 picture 3 54.7 s, z 59 787 levyman 143 m there 1.00 12 px | 87 guard 141 m there 1.00 9 px | 237 guard 147 m there 0.69 9 px | 238 guard 147 m there 0.69 8 px | 740 road_wolf 148 m there 0.38 7 px
- 126.3 picture 4 56.5 s, z 56 787 levyman 140 m there 1.00 12 px | 87 guard 138 m there 1.00 9 px | 237 guard 144 m there 1.00 9 px | 238 guard 145 m there 1.00 8 px | 740 road_wolf 145 m there 0.74 8 px | 791 levy_bow 147 m there 0.24 10 px | 872 poacher 147 m there 0.24 11 px | 50 folk_peddler 148 m there 0.20 8 px
- 126.3 picture 5 60.5 s, z 54 787 levyman 138 m there 1.00 12 px | 87 guard 135 m there 1.00 9 px | 237 guard 144 m there 1.00 9 px | 238 guard 145 m there 1.00 8 px | 740 road_wolf 143 m there 1.00 8 px | 791 levy_bow 145 m there 0.67 10 px | 872 poacher 145 m there 0.67 11 px | 50 folk_peddler 145 m there 0.63 8 px
- 126.3 picture 6 61.5 s, z 50 787 levyman 135 m there 1.00 13 px | 87 guard 131 m there 1.00 9 px | 237 guard 143 m there 1.00 9 px | 238 guard 143 m there 1.00 9 px | 740 road_wolf 139 m there 1.00 8 px | 791 levy_bow 142 m there 1.00 11 px | 872 poacher 142 m there 1.00 11 px | 50 folk_peddler 141 m there 1.00 9 px
- 126.3 picture 7 62.9 s, z 45 787 levyman 132 m there 1.00 14 px | 87 guard 126 m there 1.00 10 px | 237 guard 140 m there 1.00 9 px | 238 guard 140 m there 1.00 9 px | 740 road_wolf 135 m there 1.00 9 px | 791 levy_bow 138 m there 1.00 11 px | 872 poacher 138 m there 1.00 12 px | 50 folk_peddler 137 m there 1.00 9 px
- 126.3 picture 8 69.7 s, z 42 787 levyman 130 m there 1.00 14 px | 87 guard 123 m there 1.00 10 px | 237 guard 139 m there 1.00 9 px | 238 guard 139 m there 1.00 9 px | 740 road_wolf 132 m there 1.00 9 px | 791 levy_bow 135 m there 1.00 11 px | 872 poacher 135 m there 1.00 12 px | 50 folk_peddler 133 m there 1.00 9 px
- 126.3 picture 9 71.2 s, z 41 787 levyman 129 m there 1.00 14 px | 87 guard 123 m there 1.00 10 px | 237 guard 142 m there 1.00 9 px | 238 guard 145 m there 1.00 8 px | 740 road_wolf 132 m there 1.00 9 px | 791 levy_bow 135 m there 1.00 11 px | 872 poacher 135 m there 1.00 12 px | 50 folk_peddler 133 m there 1.00 9 px
- 126.3 picture 10 72.7 s, z 38 87 guard 119 m there 1.00 10 px | 237 guard 140 m there 1.00 9 px | 238 guard 143 m there 1.00 9 px | 740 road_wolf 129 m there 1.00 9 px | 791 levy_bow 132 m there 1.00 12 px | 872 poacher 132 m there 1.00 13 px | 50 folk_peddler 129 m there 1.00 9 px | 739 road_wolf 132 m there 1.00 9 px
- 126.3 picture 11 74.9 s, z 36 87 guard 118 m there 1.00 10 px | 237 guard 140 m there 1.00 9 px | 238 guard 143 m there 1.00 9 px | 740 road_wolf 127 m there 1.00 9 px | 791 levy_bow 130 m there 1.00 12 px | 872 poacher 131 m there 1.00 13 px | 50 folk_peddler 128 m there 1.00 9 px | 739 road_wolf 130 m there 1.00 9 px
- 126.3 picture 12 75.9 s, z 33 87 guard 115 m there 1.00 10 px | 237 guard 138 m there 1.00 9 px | 238 guard 142 m there 1.00 9 px | 740 road_wolf 125 m there 1.00 9 px | 791 levy_bow 128 m there 1.00 12 px | 872 poacher 129 m there 1.00 13 px | 50 folk_peddler 125 m there 1.00 10 px | 739 road_wolf 128 m there 1.00 9 px
- 126.3 picture 13 76.5 s, z 29 87 guard 111 m there 1.00 11 px | 237 guard 135 m there 1.00 9 px | 238 guard 139 m there 1.00 9 px | 740 road_wolf 121 m there 1.00 9 px | 791 levy_bow 125 m there 1.00 13 px | 872 poacher 126 m there 1.00 14 px | 50 folk_peddler 121 m there 1.00 10 px | 739 road_wolf 125 m there 1.00 9 px
- 126.3 picture 14 83.4 s, z 26 87 guard 108 m there 1.00 11 px | 237 guard 133 m there 1.00 9 px | 238 guard 137 m there 1.00 9 px | 740 road_wolf 119 m there 1.00 10 px | 791 levy_bow 122 m there 1.00 13 px | 872 poacher 124 m there 1.00 14 px | 50 folk_peddler 118 m there 1.00 10 px | 739 road_wolf 122 m there 1.00 10 px
- 126.3 picture 15 84.4 s, z 26 87 guard 107 m there 1.00 11 px | 237 guard 136 m there 1.00 9 px | 238 guard 132 m there 1.00 9 px | 740 road_wolf 118 m there 1.00 10 px | 791 levy_bow 122 m there 1.00 13 px | 872 poacher 123 m there 1.00 14 px | 50 folk_peddler 117 m there 1.00 10 px | 739 road_wolf 121 m there 1.00 10 px
- 126.3 picture 16 85.7 s, z 21 87 guard 103 m there 1.00 11 px | 237 guard 132 m there 1.00 9 px | 238 guard 126 m there 1.00 10 px | 740 road_wolf 115 m there 1.00 10 px | 791 levy_bow 118 m there 1.00 14 px | 872 poacher 120 m there 1.00 15 px | 50 folk_peddler 113 m there 1.00 11 px | 739 road_wolf 118 m there 1.00 10 px
- 126.3 picture 17 87.4 s, z 20 87 guard 102 m there 1.00 12 px | 237 guard 131 m there 1.00 10 px | 238 guard 123 m there 1.00 10 px | 740 road_wolf 114 m there 1.00 10 px | 791 levy_bow 118 m there 1.00 14 px | 872 poacher 120 m there 1.00 15 px | 50 folk_peddler 112 m there 1.00 11 px | 739 road_wolf 117 m there 1.00 10 px
- 126.3 picture 18 91.1 s, z 20 87 guard 101 m there 1.00 12 px | 237 guard 129 m there 1.00 10 px | 238 guard 120 m there 1.00 10 px | 740 road_wolf 113 m there 1.00 10 px | 791 levy_bow 117 m there 1.00 14 px | 872 poacher 119 m there 1.00 15 px | 50 folk_peddler 111 m there 1.00 11 px | 739 road_wolf 116 m there 1.00 10 px
- 126.3 picture 19 92.0 s, z 18 87 guard 99 m there 1.00 12 px | 237 guard 122 m there 1.00 10 px | 238 guard 114 m there 1.00 11 px | 740 road_wolf 112 m there 1.00 11 px | 791 levy_bow 116 m there 1.00 14 px | 872 poacher 118 m there 1.00 15 px | 50 folk_peddler 109 m there 1.00 11 px | 739 road_wolf 115 m there 1.00 10 px
- 126.3 picture 20 95.5 s, z 17 87 guard 98 m there 1.00 12 px | 237 guard 120 m there 1.00 10 px | 238 guard 112 m there 1.00 11 px | 740 road_wolf 111 m there 1.00 11 px | 791 levy_bow 115 m there 1.00 14 px | 872 poacher 117 m there 1.00 16 px | 50 folk_peddler 108 m there 1.00 11 px | 739 road_wolf 114 m there 1.00 11 px
- 126.3 picture 21 98.1 s, z 16 87 guard 97 m there 1.00 12 px | 237 guard 114 m there 1.00 11 px | 238 guard 111 m there 1.00 11 px | 740 road_wolf 110 m there 1.00 11 px | 791 levy_bow 114 m there 1.00 14 px | 872 poacher 116 m there 1.00 16 px | 50 folk_peddler 107 m there 1.00 11 px | 739 road_wolf 113 m there 1.00 11 px
- 126.3 picture 22 100.3 s, z 15 87 guard 97 m there 1.00 12 px | 237 guard 111 m there 1.00 11 px | 238 guard 108 m there 1.00 11 px | 740 road_wolf 109 m there 1.00 11 px | 791 levy_bow 114 m there 1.00 15 px | 872 poacher 116 m there 1.00 16 px | 50 folk_peddler 107 m there 1.00 11 px | 739 road_wolf 113 m there 1.00 11 px
- 126.3 picture 23 102.2 s, z 15 87 guard 96 m there 1.00 12 px | 237 guard 110 m there 1.00 11 px | 238 guard 105 m there 1.00 11 px | 740 road_wolf 109 m there 1.00 11 px | 791 levy_bow 113 m there 1.00 15 px | 872 poacher 115 m there 1.00 16 px | 50 folk_peddler 106 m there 1.00 11 px | 739 road_wolf 112 m there 1.00 11 px
- 126.3 picture 24 102.7 s, z 14 87 guard 96 m there 1.00 12 px | 237 guard 109 m there 1.00 11 px | 238 guard 103 m there 1.00 12 px | 740 road_wolf 109 m there 1.00 11 px | 791 levy_bow 113 m there 1.00 15 px | 872 poacher 115 m there 1.00 16 px | 50 folk_peddler 106 m there 1.00 11 px | 739 road_wolf 112 m there 1.00 11 px
- 126.3 picture 25 105.8 s, z 11 87 guard 93 m there 1.00 13 px | 237 guard 106 m there 1.00 12 px | 238 guard 100 m there 1.00 12 px | 740 road_wolf 106 m there 1.00 11 px | 791 levy_bow 111 m there 1.00 15 px | 50 folk_peddler 103 m there 1.00 12 px | 739 road_wolf 110 m there 1.00 11 px | 729 road_wolf 107 m there 1.00 10 px
- 126.3 picture 26 107.9 s, z 11 87 guard 93 m there 1.00 13 px | 237 guard 103 m there 1.00 12 px | 238 guard 97 m there 1.00 12 px | 740 road_wolf 106 m there 1.00 11 px | 791 levy_bow 111 m there 1.00 15 px | 50 folk_peddler 103 m there 1.00 12 px | 739 road_wolf 109 m there 1.00 11 px | 729 road_wolf 107 m there 1.00 10 px
- 126.3 picture 27 110.0 s, z 11 87 guard 92 m there 1.00 13 px | 237 guard 100 m there 1.00 12 px | 238 guard 98 m there 1.00 12 px | 740 road_wolf 106 m there 1.00 11 px | 791 levy_bow 110 m there 1.00 15 px | 50 folk_peddler 102 m there 1.00 12 px | 739 road_wolf 109 m there 1.00 11 px | 729 road_wolf 106 m there 1.00 10 px
- 126.3 picture 28 112.0 s, z 8 237 guard 96 m there 1.00 13 px | 238 guard 98 m there 1.00 12 px | 740 road_wolf 104 m there 1.00 12 px | 791 levy_bow 109 m there 1.00 16 px | 50 folk_peddler 100 m there 1.00 12 px | 739 road_wolf 107 m there 1.00 11 px | 729 road_wolf 104 m there 1.00 10 px | 235 guard 106 m there 1.00 12 px
- 126.3 picture 29 113.7 s, z 6 237 guard 93 m there 1.00 13 px | 238 guard 99 m there 1.00 12 px | 740 road_wolf 102 m there 1.00 12 px | 791 levy_bow 107 m there 1.00 16 px | 50 folk_peddler 98 m there 1.00 12 px | 739 road_wolf 106 m there 1.00 12 px | 729 road_wolf 102 m there 1.00 10 px | 235 guard 104 m there 1.00 12 px
- 126.3 picture 30 115.1 s, z 3 238 guard 96 m there 1.00 13 px | 740 road_wolf 99 m there 1.00 12 px | 791 levy_bow 105 m there 1.00 17 px | 50 folk_peddler 94 m there 1.00 13 px | 739 road_wolf 103 m there 1.00 12 px | 729 road_wolf 99 m there 1.00 10 px | 235 guard 102 m there 1.00 12 px | 236 guard 102 m there 1.00 12 px
- 126.3 picture 31 115.5 s, z -1 238 guard 93 m there 1.00 13 px | 740 road_wolf 97 m there 1.00 13 px | 791 levy_bow 102 m there 1.00 17 px | 50 folk_peddler 91 m there 1.00 13 px | 739 road_wolf 100 m there 1.00 13 px | 729 road_wolf 95 m there 1.00 11 px | 235 guard 100 m there 1.00 13 px | 236 guard 99 m there 1.00 13 px
- 126.3 picture 32 116.8 s, z -4 238 guard 91 m there 1.00 13 px | 740 road_wolf 94 m there 1.00 13 px | 739 road_wolf 98 m there 1.00 13 px | 729 road_wolf 93 m there 1.00 11 px | 235 guard 96 m there 1.00 13 px | 236 guard 96 m there 1.00 13 px | 253 folk_smith 94 m there 1.00 14 px | 794 levy_bow 98 m there 1.00 15 px
- 126.3 picture 33 117.2 s, z -6 238 guard 91 m there 1.00 13 px | 740 road_wolf 93 m there 1.00 14 px | 739 road_wolf 96 m there 1.00 13 px | 729 road_wolf 91 m there 1.00 11 px | 235 guard 93 m there 1.00 14 px | 236 guard 93 m there 1.00 13 px | 253 folk_smith 92 m there 1.00 14 px | 794 levy_bow 96 m there 1.00 16 px
- 126.3 picture 34 117.6 s, z -8 740 road_wolf 91 m there 1.00 14 px | 739 road_wolf 94 m there 1.00 14 px | 235 guard 91 m there 1.00 14 px | 236 guard 90 m there 1.00 14 px | 794 levy_bow 94 m there 1.00 16 px | 254 folk_carter 94 m there 1.00 14 px | 49 folk_corporal 94 m there 1.00 13 px | 778 levyman 105 m there 1.00 14 px
- 126.3 picture 35 118.4 s, z -11 739 road_wolf 93 m there 1.00 14 px | 794 levy_bow 92 m there 1.00 17 px | 254 folk_carter 92 m there 1.00 15 px | 49 folk_corporal 91 m there 1.00 13 px | 778 levyman 103 m there 1.00 15 px | 89 guard 102 m there 1.00 12 px | 88 guard 106 m there 1.00 12 px | 731 road_wolf 111 m there 1.00 11 px
- 126.3 picture 36 120.4 s, z -12 739 road_wolf 92 m there 1.00 15 px | 794 levy_bow 91 m there 1.00 17 px | 254 folk_carter 91 m there 1.00 15 px | 49 folk_corporal 90 m there 1.00 13 px | 778 levyman 102 m there 1.00 15 px | 89 guard 101 m there 1.00 12 px | 88 guard 105 m there 1.00 12 px | 731 road_wolf 111 m there 1.00 11 px
- 126.3 picture 37 121.7 s, z -15 778 levyman 99 m there 1.00 15 px | 89 guard 98 m there 1.00 12 px | 88 guard 102 m there 1.00 13 px | 731 road_wolf 108 m there 1.00 12 px | 601 skeleton 109 m there 1.00 12 px | 600 skeleton 112 m there 1.00 12 px | 784 levyman 118 m there 1.00 15 px | 578 rusk 197 m there 1.00 10 px
- 126.3 picture 38 123.5 s, z -18 778 levyman 97 m there 1.00 16 px | 89 guard 95 m there 1.00 13 px | 88 guard 99 m there 1.00 13 px | 731 road_wolf 106 m there 1.00 12 px | 601 skeleton 107 m there 1.00 13 px | 600 skeleton 110 m there 1.00 13 px | 784 levyman 116 m there 1.00 15 px | 578 rusk 194 m there 1.00 10 px
- 126.3 picture 39 126.3 s, z -19 778 levyman 96 m there 1.00 16 px | 89 guard 94 m there 1.00 13 px | 88 guard 99 m there 1.00 13 px | 731 road_wolf 105 m there 1.00 12 px | 601 skeleton 106 m there 1.00 13 px | 600 skeleton 109 m there 1.00 13 px | 784 levyman 116 m there 1.00 15 px | 578 rusk 194 m there 1.00 10 px
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/outfits.test.ts (201 tests) 3987ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 590ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 391ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 415ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 346ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 13739ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 10149ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 3505ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 8190ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 691ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 4657ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 301ms
+     ✓ Morghul beats most who come alone, whatever they play 718ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1226ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1206ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 3349ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 3283ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 11334ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 11321ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1412ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 585ms
+     ✓ draws the whole of it as one well-formed picture 810ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 11341ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 6801ms
+     ✓ whoever has to appear where a house stands appears in the street before it 3587ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 307ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 9292ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 642ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 442ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 499ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 352ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 617ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 595ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 622ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 535ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 497ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 434ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 414ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 424ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 622ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 414ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 344ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 963ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 3826ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 2165ms
+     ✓ wear the colours of their country, walls and roof 1280ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 381ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 7708ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 3973ms
+     ✓ is not where anybody lives, sells, guards or wakes up 909ms
+     ✓ one gets through on the road 1980ms
+     ✓ a browser, which knows less, lays out the same 317ms
+ ✓ packages/client/test/host.test.ts (4 tests) 441ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 419ms
+ ✓ packages/client/test/crop.test.ts (3 tests) 538ms
+   ✓ what is planted round the player (3)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 530ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2112ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2059ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 194ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 4ms
+
+ Test Files  18 passed (18)
+      Tests  341 passed (341)
+   Start at  20:31:36
+   Duration  91.69s (tests 87%, import 7%, transform 6%)
+
