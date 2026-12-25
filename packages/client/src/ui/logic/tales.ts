@@ -85,6 +85,10 @@ export function nextAfter<T extends { readonly ready: boolean; readonly goals: r
 const hasOrHad = (me: Pick<TaleLog, 'done' | 'log'>) => (id: string): boolean => me.done.has(id) || me.log.some((t) => t.id === id);
 /** Work that is still over my head: it can wait in the log, and no arrow goes there by itself. What has been done is only to be handed in. */
 export const isOverMyHead = (t: { readonly d: Pick<TaleDef, 'level'>; readonly ready: boolean }, level: number): boolean => !t.ready && t.d.level >= level + 2;
+/** So many levels above it somebody alone can do what is meant for two and more; and a camp of the Host, with ten men and a captain in it. */
+const ABOVE = 2, ABOVE_HOST = 4;
+/** Better with a friend, and I am alone: it waits in the log like what is over my head. Whoever wants to go all the same says so, and the arrow goes with him. */
+export const waitsForFriends = (t: { readonly d: Pick<TaleDef, 'level' | 'goals' | 'group'>; readonly ready: boolean }, level: number, alone: boolean): boolean => alone && !t.ready && level < t.d.level + (t.d.goals.some((g) => g.t === 'hold') ? ABOVE_HOST : (t.d.group ?? 1) > 1 ? ABOVE : -Infinity);
 /** The page of the bounds that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
 export function openPage(me: TaleLog, level: number): TaleDef | null {
   // Whoever began before there was a book has some of it behind him already: on from the furthest, to a place where there still is work for somebody like him if there is one, and only then what he has left out.
@@ -95,14 +99,14 @@ export function openPage(me: TaleLog, level: number): TaleDef | null {
 /**
  * With nothing left in my log that is for me: who in this country has something, the nearest of those whose work suits my level.
  * The boards have work that never ends and are no reason to cross a country. `country`: null is Briarvale.
- * `within`: only work to be done, and only from somebody no further away than this.
+ * `within`: only work to be done, and only from somebody no further away than this. `alone`: what is meant for two comes last.
  */
-export function nextOffer(me: TaleLog, level: number, c: ClassId, country: RegionId | null, x: number, z: number, within = Infinity): TaleDef | null {
+export function nextOffer(me: TaleLog, level: number, c: ClassId, country: RegionId | null, x: number, z: number, within = Infinity, alone = false): TaleDef | null {
   const done = (id: string): boolean => me.done.has(id), has = hasOrHad(me); let best: TaleDef | null = null, least = Infinity;
   for (const d of byCountry(country)) {
     if (d.page || d.repeat || (d.classId && d.classId !== c) || d.minLevel > level || has(d.id) || isPast(d, level, has) || PEOPLE[d.giver].seen || !isNext(d, done, level, has) || closedDungeon(d)) continue;
-    const who = PEOPLE[d.giver], off = isErrand(d) ? 0 : Math.abs(d.level - level), far = Math.hypot(who.x - x, who.z - z) + (off <= 1 ? 0 : off * 400);
-    if (within < Infinity && (isErrand(d) || off > 1 || Math.hypot(who.x - x, who.z - z) > within)) continue;
+    const who = PEOPLE[d.giver], off = isErrand(d) ? 0 : Math.abs(d.level - level), waits = waitsForFriends({ d, ready: false }, level, alone), far = Math.hypot(who.x - x, who.z - z) + (off <= 1 ? 0 : off * 400) + (waits ? 1e5 : 0);
+    if (within < Infinity && (waits || isErrand(d) || off > 1 || Math.hypot(who.x - x, who.z - z) > within)) continue;
     if (far < least) { least = far; best = d; }
   }
   return best;

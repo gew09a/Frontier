@@ -31,7 +31,7 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('lamp_moth', 6, 'Wings looked at for soot', 'greenfall', 0.6)], pay: { gear: ['ring', 'back'] },
   },
   one_of_each: {
-    level: 16, name: 'One of Everything', giver: 'linnet', ender: 'serle', after: ['notice'],
+    level: 16, name: 'One of Everything', giver: 'linnet', ender: 'serle', after: ['notice'], weight: 1.4,
     text: 'One boot. One glove. One hinge. It isn\'t spite, it\'s distraint! One takes goods against a debt.\n\nIt\'s laid out at the Rent Table, west. Read six of the lots, and take the figures to Counsel.',
     calls: 'Ivy Court, to the east! He\'s been on the case for some time!',
     wait: 'A notch on the peg is a ring. Please don\'t tidy anything. They\'ll have a reason.',
@@ -39,7 +39,7 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('laid_out', 6, 'Lots read', 'rent_table')], pay: { gear: ['legs', 'offhand'] },
   },
   clauses: {
-    level: 17, name: 'The Respondent Grew Over It', giver: 'serle', after: ['one_of_each'],
+    level: 17, name: 'The Respondent Grew Over It', giver: 'serle', after: ['notice'],
     text: 'Everybody knows there is a lease, and nobody has it. On Monday I leaned on this court, and the wall had letters on!\n\nDraw back the ivy in five places, and copy what is there.',
     calls: 'Gently! And do try not to be served!',
     wait: 'If a leaf should fall on your head, an objection has been noted.',
@@ -47,7 +47,7 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('clause', 5, 'Clauses copied', 'ivy_court')], pay: { gear: ['chest', 'head'] },
   },
   witnesses: {
-    level: 17, name: 'Stones Are Admissible', giver: 'serle', after: ['clauses'], minLevel: 16,
+    level: 17, name: 'Stones Are Admissible', giver: 'serle', after: ['clauses'], minLevel: 16, weight: 1.2,
     text: 'The trees can\'t be witnesses, they are a party. But a stone is admissible. I looked it up.\n\nGo south to the Listening Stones, put your ear to three of them, and write down what they say.',
     calls: 'The one lying down mumbles! You will have to kneel!',
     wait: 'The one lying down mumbles. You will have to kneel.',
