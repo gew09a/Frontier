@@ -371,6 +371,8 @@ function settle(book: RegionContent): RegionPlan {
   if (spreads(book)) all.push(...between({ region, places, towns, standing: [...all, ...laid.others], own: laid.own, planted, clearings, worn, lanes, ways, bare, spawns, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
   // A foot is no more exact than twenty centimetres, and that is a third less to write down.
   const fifth = (v: number): number => Math.round(v * 5) / 5; worn.forEach((q, i) => { worn[i] = { x: fifth(q.x), z: fifth(q.z), r: fifth(q.r) }; });
+  // Nor is the room a tree leaves; but what lies round a building follows from the building, and is not written down at all (bake.ts).
+  const built = new Set(all.map((q) => `${Math.round(q.x * 1000)} ${Math.round(q.z * 1000)}`)); clearings.forEach((q, i) => { if (!built.has(`${Math.round(q.x * 1000)} ${Math.round(q.z * 1000)}`)) clearings[i] = { x: fifth(q.x), z: fifth(q.z), r: fifth(q.r + 0.05) }; });
   return { region, book, places, structures: all, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints };
 
 }
