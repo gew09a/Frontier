@@ -1,90 +1,90 @@
-73:18  L16          -> Eleven Posts: Blackspade Cuttings shut down (386 m)
-74:17  L16  foe     Sapper
-74:17  L16  foe     Overseer
-74:19  L16  foe     Drafted Ogre
-74:34  L16  person  Liss Mercer
-74:37  L16  person  Dunstan Wainwright
-74:43  L16  person  Orrin Grist
-74:44  L16  person  Bertha Tuck
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3162,1441 -3163,1440 -3151,1440 -3151,1440 -3167,1440 -3173,1440 -3180,1440 -3187,1440 -3193,1441 -3200,1441 -3207,1442 -3214,1442 -3221,1443 -3226,1
+   73:24 70% life 36% to spend, at -2948,-713: elderwood:bobbin17 1 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:swaddler17 15 m 12%
+   73:26 44% life 36% to spend, at -2948,-713: elderwood:bobbin17 1 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:swaddler17 15 m 9%
+   73:28 28% life 35% to spend, at -2948,-713: elderwood:bobbin17 1 m 60%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%
+   73:30 14% life 34% to spend, at -2948,-713: elderwood:bobbin17 1 m 21%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%
+        began at 100%, 17 s, most at once 5, potions 0: Bobbin 17 after 0 s dead, Swaddler 17 after 0 s dead, Bobbin 17 after 0 s dead, Bobbin 17 after 5 s 100%, Bobbin 17 after 5 s dead, Bobbin 17 after 5 s 100%, Bobbin 17 after 5 s 100%
+73:31  fell at -2948, -713, beside elderwood:bobbin 17, elderwood:bobbin 17, elderwood:bobbin 17
+73:31  L18  event   died
+73:41  L18          -> Lift a Corner: Dressings looked under (150 m)
+track -3519,-202 -3529,-184 -3553,-173 -3553,-173 -3553,-173 -3551,-191 -3561,-213 -3580,-229 -3580,-229 -3580,-229 -3574,-239 -3544,-247 -3527,-263 -3527,-263 -3527,-263 -3544,-272 -3577,-276 -3608,-281 -3641,-282 -3650,-278 -3652,-276 -3655,-274 -3654,-272 -3522,-225 -3527,-221 -3556,-221 -3583,-2
 
-mage: level 16 after 75 min, 7 deaths, 118 kills, 12 quests, 30044 coins; xp discovery 6985, kill 20210, objective 4375, quest 24130
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 25:15  16 at 55:30
-more than 3 min without news: 11:11-14:36 after Kettle Toad; 26:47-31:14 after Hurry Grappler; 34:26-37:35 after The Reeve's Folly; 69:49-73:09 after Walking Root
-time: walk 59%, fight 21%, read 8%, rest 5%, work 4%, idle 2%, dead 1%; words 5% of it all, the rest of the reading is buttons and lessons (offers 3.0%, rewards 2.3%, buttons 1.5%, lessons 0.5%, cloth
+mage: level 18 after 75 min, 14 deaths, 171 kills, 10 quests, 44628 coins; xp discovery 6725, kill 25174, quest 23405, objective 7065
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 36:59
+more than 3 min without news: 5:19-12:40 after Small Change; 20:01-24:36 after Ambrose Finch; 55:35-59:33 after Deathwatch Beetle; 63:27-68:54 after A Man With a Splinter
+time: walk 42%, fight 31%, read 6%, rest 10%, work 3%, idle 6%, dead 2%; words 4% of it all, the rest of the reading is buttons and lessons (offers 2.4%, rewards 2.1%, buttons 1.2%, lessons 0.2%, shops 0.1%, clothes 0.1%); walking with nobody and nothing near 181 s
 min  walk fight read rest work  alone  where | new
-  0    23   13    0    0   25     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; 
-  1    30    0    0    0   28     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
-  2    60    0    0    0    0    23  High Fold, The Sheepwalks | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd; place The Sheepwalks
-  3    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; foe Low Water Man; foe Low Water Netter
-  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Unclaimed Dead; foe Downs Ghoul; foe Tor Ogre; place Wether Tor
-  5    49    0   11    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern; done The Ones I Don't Catch
-  6    17    0   38    0    0     0  Reedwick | quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysbet Arkwright; person Marget C
-  7     8    0   45    0    0     0  Reedwick | person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door; quest Entered as Timber
-  8    30    0   28    0    0     0  Reedwick | quest The Wrong Window; person Olwen Inkhorn; quest A Little Lower; skill Hush 3; skill Ember Brand 2
-  9    42    8    7    0    1    33  Reedwick | skill Meteor 3; foe Bull Bittern
- 10    22   32    0    0    4     4  Longreed | place Longreed; foe Elver
- 11    41    7    0    0   11     0  Longreed | foe Kettle Toad
- 12    27   15    0   12    4     0  Longreed | 
- 13    60    0    0    0    0    36  Longreed, Reedwick | 
- 14    45    0   11    0    0    19  Reedwick | person Jessamy Boot
- 15    44   14    0    0    1    21  Reedwick | foe Driftjaw
- 16    23   19    0   17    1     1  The Drift | place The Drift; foe Hurrier
- 17    49   10    0    0    1     2  The Drift | 
- 18    48    9    0    0    1     4  The Drift | 
- 19    49    0   11    0    0     9  The Drift, Reedwick | person Dob Saddle; person Hew Mast; done Entered as Timber
- 20    22    0   35    0    0     7  Reedwick | quest Item Forty; quest To Be Kept, in Case; quest One to Ten; quest One Out Since Thursday
- 21    60    0    0    0    0    60  Reedwick | 
- 22    47   13    0    0    1     1  Reedwick, The Drift | foe Item Forty
- 23    22   25    2   10    1     0  The Drift | gear Oxblood Sash (rare waist 16)
- 24    60    0    0    0    0    27  The Drift, Reedwick | 
- 25    36    0   21    0    0    12  Reedwick | level level 15; done Item Forty; gear Quickhand Ember Core (rare trinket 15); gear Quickhand Ember Core (rare trinket 15); skill Clear Mind 1; skill Fir
- 26    60    0    0    0    0     8  Reedwick, The Drift, Hurry Bend | foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Ash Levy; person Nele Pound; foe Ash Hound; place Hurry Bend; foe Hu
- 27    60    0    0    0    0     0  Hurry Bend | 
- 28    31   14    0   14    1     0  Hurry Bend | 
- 29    47   12    0    0    1     0  Hurry Bend | 
- 30    60    0    0    0    0     0  Hurry Bend | 
- 31    34   12    0   13    1     0  Hurry Bend | foe Pike Hurry
- 32    36   12    0    0    9     0  Hurry Bend | 
- 33    39   15    2    0    3     0  Hurry Bend, Lantern Island | foe Bogling Deacon; foe Pew Bogling; foe Lantern Moth; place Lantern Island; gear Fustian Shawl of the West Wind (uncommon shoulders 1
- 34    37   22    0    0    1     0  Lantern Island, The Reeve's Folly | foe Marsh Light; place The Reeve's Folly
- 35    12   34    0   12    2     0  The Reeve's Folly | 
- 36    28   16    0    8    4     3  The Reeve's Folly | 
- 37    34   14    0    0   10     1  The Reeve's Folly, The Keeping | foe Fen Hag; foe Hurdle Man; foe Settled Dead; place The Keeping
- 38    51    8    0    0    1     0  The Reeve's Folly | foe Long Eel; foe Stoker; foe Fire-Pot Boy; foe Ganger
- 39    40   12    0    0    1     6  The Reeve's Folly | event died; person Dribble
- 40    12   36    2    9    1     0   | gear Woollen Cloak of the Kiln (uncommon back 15)
- 41    43    9    0    0    1     0  The Reeve's Folly | foe Captain Tarn; event died
- 42    55    0    0    0    1     8  Lantern Island | event fort_leech falls after 4:15
- 43    47    0   12    0    0    19  Lantern Island, Reedwick | done A Little Lower
- 44    21    0   34    0    0     0  Reedwick | done Helped to Rest; quest It's Bound to Be Blackmail; done The Wrong Window
- 45    45    0   13    0    0     7  Reedwick | done One to Ten; gear Furnaceman's Gown (rare chest 16); gear Furnaceman's Gown (rare chest 16)
- 46    55    5    0    0    0     1  The Drift, Hurry Bend | 
- 47    22   18    2    5    3     0  Hurry Bend | event died; gear Lamplighter's Cuffs (rare wrists 14)
- 48    39    6    0    5    0     1  Hurry Bend | event died
- 49    44   15    0    0    1     0  Hurry Bend | 
- 50    40   14    0    0    1     0  Hurry Bend | foe Peat Man
- 51    43   16    0    0    1     0  The Posts | place The Posts
- 52    21   24    0   14    1     0  The Posts | foe Staked Man
- 53    39   14    0    0    2     0  The Posts | 
- 54    23   18    9    7    1     0  The Posts | person Ansel Oar; quest A Good Likeness
- 55    18   31    0    4    7     0  The Posts | level level 16
- 56    16   19    0   13   11     0  The Posts | 
- 57    26    0   30    0    3     0  The Posts | done A Good Likeness; quest Three Cuts and a Turn
- 58    19   29    9    0    1     0  The Posts | quest Eleven Posts; quest One Afternoon
- 59    14   33    2   10    2     2  The Posts | gear Bronze Ring of the Long Road (uncommon finger 16)
- 60    10   35    2   12    1     0  The Posts | gear Worsted Leggings of the Whetstone (uncommon legs 16)
- 61     6   31    2   13    1     0  The Posts | gear Worsted Handwraps of the Quarry (uncommon hands 16); event died
- 62    39   17    0    0    1     7  The Posts | 
- 63     7   39    2   11    1     0  The Posts | gear Worsted Wraps of the Kiln (uncommon wrists 16)
- 64    20   25    0   12    1     0  The Posts | 
- 65    30    8   19    0    0     0  The Posts | done Three Cuts and a Turn; quest Any Against
- 66    22   21    0   15    2     0  The Posts | foe The First Nay
- 67     2   35   13    0    0     0  The Posts | event died; done Any Against; gear Cutpurse's Hood (rare head 16); gear Cutpurse's Hood (rare head 16)
- 68    26   26    0    7    1     0  The Posts | 
- 69    41   13    0    0    2     6  The Posts, The Drowned Oak | place The Drowned Oak; foe Walking Root
- 70    51    9    0    0    0     4  The Drowned Oak, The Posts | 
- 71    31   18    0   10    1     0  The Posts | 
- 72    54    6    0    0    0     3  Hurry Bend | 
- 73    44    8    0    0    0     0  Hurry Bend | event died
- 74    24   35    0    0    1     0   | foe Sapper; foe Overseer; foe Drafted Ogre; person Liss Mercer; person Dunstan Wainwright; person Orrin Grist; person Bertha Tuck
+  0    32    0   22    0    0     3  Rootholm | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; person Marl of the Twice-Struck
+  1    22   17   10    0    0     9  Rootholm, The Heart's Ground | quest You've Missed One; place The Heart's Ground; foe Fairlight Cooper; foe Fairlight Lampman; foe Fairlight Marksman; foe Fairlight Tapper; event died
+  2    23   27    2    7    1     3  Rootholm, The Heart's Ground | foe Emptied Oak; gear Candleblessed Band (rare finger 19)
+  3    23   17    0   20    1     0  The Heart's Ground | 
+  4    33   11    0   15    1     0  The Heart's Ground, The Rent Table | foe Quick Resin; foe Moss Bear; place The Rent Table; foe Landlord; foe Distrainer
+  5    27   28    2    0    4     0  The Rent Table | gear Bronze Band of the Quarry (uncommon finger 17); foe Small Change
+  6    28   30    0    0    2     0  The Rent Table | 
+  7    43   14    0    0    3     1  The Rent Table | 
+  8    41   18    0    0    1     1  The Rent Table | 
+  9    43   13    0    0    2     8  The Rent Table | 
+ 10    25   28    0    0    6     0  The Rent Table | 
+ 11    13   27    0   13    6     0  The Rent Table | 
+ 12    31   14    0    0   10     0  The Rent Table, Moss Gate, The Named Wood | foe Fern Wolf; place Moss Gate; foe Walking Windfall; place The Named Wood; foe Crowned Stag
+ 13    23   27    0    5    2     1  The Named Wood, Moss Gate | 
+ 14    29   17    0   13    1     0  Moss Gate | 
+ 15    54    3    3    0    0    16  Moss Gate, Mossmouth | place Mossmouth; person Sculley Dace; person Odger Tull; person Tide Board; person Coll Tarrant; person Wilmot Dace; person Petra Vell
+ 16    24    0   30    0    0     0  Mossmouth | done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
+ 17    31   27    0    0    1    16  Mossmouth, The Spill | place The Spill
+ 18     8   38    0   12    2     0  The Spill | 
+ 19    17   22    2   14    4     2  The Spill | gear Worsted Leggings of the Kiln (uncommon legs 17); foe Factor Prewett
+ 20    16   25    0   15    3     0  The Spill | person Ambrose Finch
+ 21    14   40    0    0    6     0  The Spill | 
+ 22     5   55    0    0    0     0  The Spill | 
+ 23     5   55    0    0    0     0  The Spill | 
+ 24     7   31    0   12    0     0  The Spill | event died
+ 25    25   25    0    0    1    15  The Spill, Mossmouth | event died; foe Rain Toad
+ 26    43    0   10    0    0    31  Mossmouth | 
+ 27    60    0    0    0    0    23  Mossmouth, The Weeping Rows | place The Weeping Rows
+ 28    60    0    0    0    0     0  The Weeping Rows, The Deep Fern | place The Deep Fern
+ 29    46    0   13    0    0     1  Rootholm | foe Lamp Moth; foe Mast Boar; person Perrin of the Long Lime; person Tove of the Twice-Struck; done The Second Candle
+ 30    38    0   20    0    0     9  Rootholm, The Leaffall | done Within Talking Distance; quest Eye Level; event About a Beech; place The Leaffall
+ 31    54    6    0    0    0     0  The Leaffall | event About a Beech: He has crossed out the beech. (good); foe Stoker; foe Handprint Pike; foe Camp Sergeant; foe Fire-Pot Boy
+ 32    22   30    0    0    1     0  The Leaffall, The Listening Stones | foe Ash Hound; foe Ash Levy; foe Host Crossbow; foe Sapper; event died; place The Listening Stones; foe Hollow-Tree Bats
+ 33    19   28    0   11    1     2  The Leaffall | 
+ 34    34   13    0    0    2     0  The Leaffall, The Listening Stones | event died; event rootpit falls after 4:06
+ 35    28   30    0    0    2     0  The Leaffall | 
+ 36    38   10   12    0    1     0  The Leaffall | foe Spoons; person Ines of the Wet Alder; level level 18
+ 37    58    0    0    0    0     0  The Leaffall | done I Saw Ground; event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
+ 38    36   24    0    0    1     0  The Listening Stones, Ivy Court | place Ivy Court
+ 39     5   26   22    0    1     0  Ivy Court | event died; person Matthias Serle; done One of Everything; quest The Respondent Grew Over It
+ 40    13   17    8   17    3     0  Ivy Court | quest Served by Hand
+ 41    16   20    0   17    7     0  Ivy Court | foe The Bailiff
+ 42    30    0   12   10    6     0  Ivy Court | done The Respondent Grew Over It
+ 43    23   20    8    0    0     0  Ivy Court | quest Stones Are Admissible; event died
+ 44    19   27    0   12    1     0  Ivy Court | 
+ 45    28   31    0    0    1     0  Ivy Court | foe Beacon Keeper
+ 46     3   21   23    0    1     0  Ivy Court | event died; event high_stand falls after 3:02; done Served by Hand; quest He May Stand
+ 47    15   31    0    0    1     0  Ivy Court | event died; event died
+ 48    56    0    0    0    0     0  Ivy Court, The Silk Water | foe Hop Boar; foe Let-Go Hound; foe Letter Crow; foe Stitcher; place The Silk Water; foe Swaddler
+ 49    18   17    0   19    6     0  The Silk Water | foe Bobbin
+ 50    10   16    6    5    3     0  The Silk Water, The Last Sill | event died; person Hild of the Last Window; person Jorun Hake; person Shutter; place The Last Sill
+ 51    28    8   20    0    0     0  The Last Sill, The Silk Water | quest Quiet on the Wrong Side; person Osk Threadgold; quest In Time With Me; foe Twice-Fired
+ 52    26   20    0    6    2     0  The Last Sill, The Silk Water | foe Drafted Ogre; foe Overseer; event died
+ 53    11   38    0    8    2     0   | 
+ 54     0   37    0   20    2     0   | 
+ 55    20   28    0   11    2     0   | person Fenn Hedges; person Kester Fuller; person Dunstan Pike; person Tilda Lock; foe Deathwatch Beetle
+ 56     8    7    0   12    1     6   | 
+ 57     0    0    0    0    0     0   | 
+ 58     3    2    0    0    0     0   | 
+ 59    41   13    0    0    1     3  The Silk Water, The Last Sill | event barkstrip falls after 8:04
+ 60    40    0   15    0    0    14  The Last Sill, Rootholm | done Quiet on the Wrong Side; gear Worsted Mantle of Hail (uncommon shoulders 18); gear Worsted Mantle of Hail (uncommon shoulders 18)
+ 61    47    7    0    0    1     1   | 
+ 62    57    0    3    0    0     0   | foe Toll Captain; person Garrick Lock; person Cade of the Hollow Beech
+ 63    20   11   28    0    0     2   | done Nobody Signs Them Out; quest Lift a Corner; quest A Man With a Splinter
+ 64     8   36    0   15    2     0   | 
+ 65     9   38    0   11    2     2   | 
+ 66     6   20    0   34    1     2   | 
+ 67     9   26    0   24    1     2   | 
+ 68    16   30    0    6    2     2   | event died
+ 69    12   27    0   19    1     0   | 
+ 70     4   21    0   33    2     0   | 
+ 71    29   15    0   12    2     3   | event bracken_bar falls after 8:13
+ 72    26    8   11   11    2     0  The Silk Water | done A Man With a Splinter
+ 73    30   17    0    0    3     0  The Silk Water | event died
+ 74    42    5    0    0   12     0  The Silk Water | 
