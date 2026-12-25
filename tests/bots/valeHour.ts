@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -16,6 +16,7 @@ import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { freeHold } from '../../packages/server/src/world/war/war.ts';
 import { isThereFor, talesAt } from '../../packages/server/src/world/vale/tales.ts';
 import { refreshBuild, taughtTo } from '../../packages/server/src/world/talents.ts';
+import { nextOffer } from '../../packages/client/src/ui/logic/tales.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { PLAY, type Skill } from './rotations.ts';
 
@@ -47,7 +48,7 @@ const dist = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.z - b.z);
 // ── The way ─────────────────────────────────────────────────────────────────────
 
 /** Where the hour is played: the vale from its first minute, or a country of the continent from the level at which one comes to it. */
-export interface Country { zone: ZoneDef; start: 'briarvale' | 'continent'; bounds: Bounds; cell: number; road(x: number, z: number): number; /** Who has got here. */ level: number; from?: Spot; /** Quests behind him already. */ done?: readonly TaleId[]; /** Somebody who has played an evening somewhere else, just as he was at the end of it. */ as?: Saved }
+export interface Country { /** Which of the sixteen; none is the vale. */ id?: RegionId; zone: ZoneDef; start: 'briarvale' | 'continent'; bounds: Bounds; cell: number; road(x: number, z: number): number; /** Who has got here. */ level: number; from?: Spot; /** Quests behind him already. */ done?: readonly TaleId[]; /** Somebody who has played an evening somewhere else, just as he was at the end of it. */ as?: Saved }
 /** What one takes along from one country into the next. */
 export interface Saved { level: number; xp: number; tales: PlayerEntity['tales']; inv: PlayerEntity['inv']; skills: PlayerEntity['skills']; finds: PlayerEntity['finds'] }
 const VALE: Country = { zone: BRIARVALE, start: 'briarvale', bounds: VALE_BOUNDS, cell: 1.6, road: valeRoadDistance, level: 1 };
@@ -55,7 +56,7 @@ export function countryOf(id: RegionId, level: number): Country {
   // Without it everything stands on the stand-in land of the tests, in other places than in the game.
   installRealLand();
   const book = bookOf(id)!, at = [...Object.keys(book.places).map((k) => PLACES[k as PlaceId]), ...Object.values(PEOPLE).filter((o) => o.id.startsWith(`${id}:`))], leads = (o: TaleDef): number => (o.after.length === 0 ? book.tales.filter((q) => q.after.includes(o.id)).length : -1), first = [...book.tales].sort((x, y) => leads(y) - leads(x))[0]!, who = PEOPLE[first.giver], m = 220;
-  return { zone: CONTINENT, start: 'continent', cell: 1.6, road: contRoadDistance, level, from: { x: who.x + 2.2, z: who.z + 2.2 }, bounds: { minX: Math.min(...at.map((o) => o.x)) - m, maxX: Math.max(...at.map((o) => o.x)) + m, minZ: Math.min(...at.map((o) => o.z)) - m, maxZ: Math.max(...at.map((o) => o.z)) + m } };
+  return { id, zone: CONTINENT, start: 'continent', cell: 1.6, road: contRoadDistance, level, from: { x: who.x + 2.2, z: who.z + 2.2 }, bounds: { minX: Math.min(...at.map((o) => o.x)) - m, maxX: Math.max(...at.map((o) => o.x)) + m, minZ: Math.min(...at.map((o) => o.z)) - m, maxZ: Math.max(...at.map((o) => o.z)) + m } };
 }
 /** Roads are what one follows when one can see them; in Briarvale nobody lies in wait beside them. */
 const ROAD = 0.6;
@@ -517,7 +518,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x + (foe.march ? Math.sin(foe.move.yaw) * 3 : 0), foe.move.z + (foe.march ? Math.cos(foe.move.yaw) * 3 : 0)); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; }
     }
   }
-  const inLand = (o: Spot): boolean => land.start !== 'continent' || (o.x > land.bounds.minX && o.x < land.bounds.maxX && o.z > land.bounds.minZ && o.z < land.bounds.maxZ);
+  /** Where the arrow has sent him, and there was nothing. */
+  const sent = new Set<string>();
+  const inLand = (o: Spot): boolean => !land.id || regionAt(o.x, o.z) === land.id;
   function* live(): Step {
     for (;;) {
       listen();
@@ -544,6 +547,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       // Nothing left to drink, and money in the purse: on the way past, or when it is not far.
       if ((p.inv.goods.potion ?? 0) === 0 && p.level >= 4 && p.inv.coins > itemlessPrice * 5) { const shop = [...zone.npcs.values()].filter(sells).sort((x, y) => far(x) - far(y))[0]; if (shop) plans.push({ at: shop.move, d: d(shop.move) * 0.8, what: `something to drink from ${shop.person!.name}`, run: () => visit(shop) }); }
       const best = plans.filter((o) => !o.at || inLand(o.at)).sort((x, y) => x.d - y.d)[0];
+      // Nothing in the log and no mark in sight: the arrow knows somebody in this country who has something for him.
+      const next = best || !land.id || !tales ? null : nextOffer({ log: tales.log, done: new Set([...p.tales.done, ...sent]) }, p.level, classId, land.id, p.move.x, p.move.z);
+      if (next) { log(`${clock(now())}  L${p.level}          the arrow: ${PEOPLE[next.giver].name} (${Math.round(d(PEOPLE[next.giver]))} m) has ${next.name}`); const had = tales!.log.length + p.tales.done.length; yield* call(next.giver); listen(); if (tales!.log.length + p.tales.done.length === had) sent.add(next.id); continue; }
       if (!best) { const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.level <= p.level + 1 && e.def.rank === 'normal').sort((x, y) => far(x) - far(y))[0]; log(`${clock(now())}  L${p.level}          nothing to do, looking for a fight`); if (++bored > 12) { bored = 0; hopeless.clear(); beaten.clear(); missed.clear(); if (land.from) yield* go(land.from, 6); } else if (foe) yield* fight(foe); else yield* wait(3000, 'idle'); continue; }
       log(`${clock(now())}  L${p.level}          -> ${best.what} (${Math.round(best.d)} m)`);
       yield* best.run();
