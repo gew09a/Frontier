@@ -13190,7 +13190,7 @@ function region3(draft) {
     return typeof p.gear === "string" ? { gear: one2(p.gear) } : { choice: p.gear.map(one2) };
   };
   const tale2 = (name, t3, repeat) => {
-    const goalList = stages(t3.goals), pay = goods2(t3.pay?.goods);
+    const goalList = stages(t3.goals), pay = goods2(t3.pay?.goods), hold3 = goalList.some((g2) => g2.t === "hold");
     return {
       id: realmTaleId(id, name),
       kind: "tale",
@@ -13199,7 +13199,7 @@ function region3(draft) {
       giver: who(t3.giver),
       ender: who(t3.ender ?? t3.giver),
       level: t3.level,
-      minLevel: t3.minLevel ?? Math.max(1, t3.level - 2),
+      minLevel: Math.max(t3.minLevel ?? Math.max(1, t3.level - 2), hold3 ? t3.level : 0),
       after: (t3.after ?? []).map((a) => realmTaleId(id, a)),
       text: t3.text,
       wait: t3.wait,
@@ -13208,7 +13208,7 @@ function region3(draft) {
       ...t3.cheers ? { cheers: t3.cheers } : {},
       goals: goalList,
       rewards: { xp: taleXp(t3.level, t3.weight), coins: taleCoins(t3.level, t3.weight), ...gearOf(t3.pay, t3.level, !!t3.hard), ...pay ? { goods: pay } : {} },
-      ...t3.hard ? { hard: true } : {},
+      ...t3.hard || hold3 ? { hard: true } : {},
       ...t3.group ? { group: t3.group } : {},
       ...t3.classId ? { classId: t3.classId } : {},
       ...repeat ? { repeat } : {}
@@ -19135,9 +19135,9 @@ var ENEMIES4 = {
   thin_shade: { name: "Thin Shade", kind: "caster", level: 19, body: "shade", scale: 0.95, abilities: ["e_shadow_bolt", "e_dread"], school: "shadow", hide: "bare", carries: "dusk" },
   dusk_stalker: { name: "Dusk Stalker", kind: "swift", level: 19, body: "gloam_stalker", scale: 0.9, abilities: ["e_pounce", "e_rend"], school: "shadow", carries: "dusk" },
   // ── Those with a name ──
-  old_stagger: { name: "Old Stagger", title: "Across the Road Again", kind: "brute", rank: "champion", level: 15, body: "treant", scale: 1.15, tint: ["#8d8a7c", 0.45], abilities: ["e_ground_slam", "e_sweep_round", "e_hurl_rock"], hide: "stone", carries: "chief" },
-  tobit_crane: { name: "Tobit Crane", title: "Dresser of Stumps", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.15, tint: [FERN, 0.45], abilities: ["e_sweeping_blade", "e_heavy_blow", "e_dirty_cut"], hide: "leather", carries: "chief" },
-  rafe_coyle: { name: "Rafe Coyle", title: "Who Takes It All Round", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.2, tint: [BARK, 0.5], abilities: ["e_sabre_rush", "e_sweeping_blade", "e_net"], hide: "leather", carries: "chief" },
+  old_stagger: { name: "Old Stagger", title: "Across the Road Again", kind: "brute", rank: "champion", level: 15, body: "treant", scale: 1.15, tint: ["#8d8a7c", 0.45], abilities: ["e_ground_slam", "e_sweep_round", "e_hurl_rock", "elderwood:call_brushwood"], hide: "stone", carries: "chief" },
+  tobit_crane: { name: "Tobit Crane", title: "Dresser of Stumps", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.15, tint: [FERN, 0.45], abilities: ["e_sweeping_blade", "e_heavy_blow", "e_dirty_cut", "elderwood:call_sawyers"], hide: "leather", carries: "chief" },
+  rafe_coyle: { name: "Rafe Coyle", title: "Who Takes It All Round", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.2, tint: [BARK, 0.5], abilities: ["e_sabre_rush", "e_sweeping_blade", "e_net", "elderwood:call_strippers"], hide: "leather", carries: "chief" },
   factor_prewett: { name: "Factor Prewett", title: "Yours Faithfully", kind: "caster", rank: "champion", level: 18, body: "cultist", scale: 1.25, tint: [COAT, 0.6], abilities: ["e_firebolt", "e_cinderfall", "e_fire_breath", "elderwood:call_staff"], school: "fire", hide: "mail", carries: "chief" },
   sister_bodkin: { name: "Sister Bodkin", title: "Who Has Run Out of Wounds", kind: "swift", rank: "champion", level: 18, body: "silkmother", scale: 0.85, tint: ["#b9a7a0", 0.45], abilities: ["e_pounce", "e_venom_spray", "e_web_shot", "elderwood:call_orderlies"], school: "nature", carries: "chief" },
   bailiff: { name: "The Bailiff", title: "With Reluctance", kind: "fighter", rank: "champion", level: 18, body: "osier", scale: 1.7, tint: [BARK, 0.45], abilities: ["e_thunderclap", "e_hook", "e_kings_ring", "elderwood:call_witnesses"], hide: "stone", carries: "chief" },
@@ -19169,10 +19169,12 @@ var call4 = (name, enemy3, count, belowHp = 0.55) => ({
   interruptible: false,
   effects: [{ t: "summon", enemy: `elderwood:${enemy3}`, count }],
   fx: { cast: "shout", tier: "large" },
-  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true }
+  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true, minFoes: 2 }
 });
 var ABILITIES4 = {
-  // Those of the first strand call nobody: they are asked for at fifteen and sixteen, and one mostly comes alone.
+  call_brushwood: call4("Get Up", "windfall", 1),
+  call_sawyers: call4("Lads!", "bark_stripper", 1),
+  call_strippers: call4("All Round Him", "bark_stripper", 2),
   call_staff: call4("Kindly Attend", "tapper", 1),
   call_orderlies: call4("Orderlies", "bobbin", 4),
   call_witnesses: call4("Before Witnesses", "small_change", 4),
@@ -19437,7 +19439,7 @@ var AREAS5 = {
     at: by("ruin#1"),
     r: 155,
     every: 38,
-    packs: [{ who: ["distrainer"], share: 3 }, { who: ["landlord", "distrainer"], share: 3 }, { who: ["small_change", "small_change", "small_change", "small_change"], share: 1 }],
+    packs: [{ who: ["distrainer"], share: 4 }, { who: ["landlord"], share: 3 }, { who: ["small_change", "small_change", "small_change"], share: 1 }],
     grounds: ["ivy_hall*2", "broch", "grove", "small_court", "burial"]
   },
   weeping_rows: {
@@ -19447,7 +19449,7 @@ var AREAS5 = {
     at: by("camp#1"),
     r: 195,
     every: 37,
-    packs: [{ who: ["tapper", "company_shot"], share: 3 }, { who: ["tapper", "lampman"], share: 3 }, { who: ["cooper"], share: 2 }, { who: ["quick_resin"], share: 3 }],
+    packs: [{ who: ["tapper"], share: 3 }, { who: ["company_shot"], share: 1 }, { who: ["lampman"], share: 2 }, { who: ["cooper"], share: 2 }, { who: ["quick_resin"], share: 3 }],
     grounds: ["tapped_rows*4", "wood_yard", "root_cellars", "timber_haul", "robbers"]
   },
   speaking_stones: {
@@ -19457,7 +19459,7 @@ var AREAS5 = {
     at: by("ivy_court", "s", 410, { want: "flat", within: 70 }),
     r: 165,
     every: 42,
-    packs: [{ who: ["crowned_stag", "crowned_stag"], share: 2 }, { who: ["landlord", "landlord"], share: 2 }, { who: ["hollow_bats"], share: 2, levels: [18, 18] }, { who: ["moss_bear"], share: 2 }],
+    packs: [{ who: ["crowned_stag"], share: 2 }, { who: ["landlord"], share: 2 }, { who: ["hollow_bats"], share: 2, levels: [18, 18] }, { who: ["moss_bear"], share: 2 }],
     grounds: ["stone_row*3", "moot_ring", "cairns", "small_court"]
   },
   silk_water: {
@@ -19467,7 +19469,7 @@ var AREAS5 = {
     at: by("silkfall"),
     r: 190,
     every: 37,
-    packs: [{ who: ["swaddler", "bobbin", "bobbin"], share: 3 }, { who: ["stitcher"], share: 3 }, { who: ["bobbin", "bobbin", "bobbin", "bobbin"], share: 2 }, { who: ["stitcher", "swaddler"], share: 2, levels: [18, 18] }],
+    packs: [{ who: ["swaddler"], share: 3 }, { who: ["stitcher"], share: 3 }, { who: ["bobbin", "bobbin", "bobbin"], share: 2 }],
     grounds: ["silk_sheets*3", "boats", "dead_wood*2", "burnt_hamlet", "withies"]
   },
   moth_lofts: {
@@ -19477,7 +19479,7 @@ var AREAS5 = {
     at: by("silkfall", "w", 430, { want: "high", within: 90 }),
     r: 205,
     every: 42,
-    packs: [{ who: ["hollow_bats"], share: 3 }, { who: ["lamp_moth", "lamp_moth"], share: 3 }, { who: ["moss_bear"], share: 1 }, { who: ["crowned_stag", "crowned_stag"], share: 2 }],
+    packs: [{ who: ["hollow_bats"], share: 3 }, { who: ["lamp_moth"], share: 4 }, { who: ["moss_bear"], share: 1 }, { who: ["crowned_stag"], share: 2 }],
     grounds: ["silk_sheets", "grove*2", "honey_trees", "hamlet", "giants_bole", "mushroom_logs"]
   },
   stumps: {
@@ -19487,7 +19489,7 @@ var AREAS5 = {
     at: by("ruin#4", { want: "flat", within: 60 }),
     r: 200,
     every: 38,
-    packs: [{ who: ["stump_light"], share: 3 }, { who: ["stump_light", "stump_light"], share: 1 }, { who: ["emptied"], share: 2 }, { who: ["lampman", "tapper"], share: 2 }],
+    packs: [{ who: ["stump_light"], share: 4 }, { who: ["emptied"], share: 1 }, { who: ["lampman"], share: 1 }, { who: ["tapper"], share: 1 }],
     grounds: ["wood_yard*3", "windfall*2", "charcoal*2", "saw_pit", "burnt_hamlet"]
   },
   sea_stones: {
@@ -19497,7 +19499,7 @@ var AREAS5 = {
     at: by("landmark#2", { want: "flat", within: 60 }),
     r: 175,
     every: 42,
-    packs: [{ who: ["hollow_bats"], share: 3 }, { who: ["crowned_stag", "crowned_stag"], share: 3 }, { who: ["stump_light"], share: 2 }, { who: ["landlord", "landlord", "distrainer"], share: 1 }],
+    packs: [{ who: ["hollow_bats"], share: 3 }, { who: ["crowned_stag"], share: 3 }, { who: ["stump_light"], share: 2 }, { who: ["landlord"], share: 1 }],
     grounds: ["stone_row*3", "cairns*2", "wreck_line", "pannage"]
   },
   swallowed_tower: {
@@ -19507,7 +19509,7 @@ var AREAS5 = {
     at: by("ruin#2"),
     r: 185,
     every: 40,
-    packs: [{ who: ["hollow_bats"], share: 3 }, { who: ["emptied"], share: 2 }, { who: ["stump_light"], share: 2 }, { who: ["deathwatch", "deathwatch", "deathwatch"], share: 2 }],
+    packs: [{ who: ["hollow_bats"], share: 3 }, { who: ["emptied"], share: 2 }, { who: ["stump_light"], share: 3 }, { who: ["deathwatch"], share: 1 }],
     grounds: ["broch", "ivy_hall*2", "giants_bole", "burnt_hamlet", "windfall"]
   },
   heart_ground: {
@@ -19517,7 +19519,7 @@ var AREAS5 = {
     at: by("hollow_heart"),
     r: 195,
     every: 38,
-    packs: [{ who: ["company_shot", "lampman"], share: 3 }, { who: ["cooper", "tapper"], share: 3 }, { who: ["quick_resin"], share: 2 }, { who: ["emptied"], share: 1 }],
+    packs: [{ who: ["company_shot"], share: 1 }, { who: ["lampman"], share: 2 }, { who: ["cooper"], share: 1 }, { who: ["tapper"], share: 2 }, { who: ["quick_resin"], share: 3 }],
     grounds: ["grove*3", "moot_ring", "giants_bole", "small_court", "stone_row", "den"]
   },
   dim_edge: {
@@ -19527,7 +19529,7 @@ var AREAS5 = {
     at: by("last_sill", "nw", 270, { want: "flat", within: 80 }),
     r: 210,
     every: 40,
-    packs: [{ who: ["thin_shade"], share: 4 }, { who: ["dusk_stalker"], share: 3 }, { who: ["thin_shade", "dusk_stalker"], share: 2 }, { who: ["emptied"], share: 1 }],
+    packs: [{ who: ["thin_shade"], share: 5 }, { who: ["dusk_stalker"], share: 2 }, { who: ["emptied"], share: 1 }],
     grounds: ["dead_wood*3", "silk_sheets", "burnt_hamlet*2", "windfall", "battle"]
   }
 };
@@ -19550,7 +19552,7 @@ var WILD4 = {
 var CAMPS4 = [
   { area: "windfalls", look: [["log_pile", 0, 0], ["log_pile", 2.6, 1.8, 0.8], ["log_pile", -2.2, 2.4, 2.2], ["cart", 4.8, -2.6, 0.4]], n: 4, who: ["windfall"], things: { fallen_bough: 1 }, at: by("windfalls", { want: "road" }) },
   { area: "moss_gate", look: [["castle_gate", 0, 0], ["ruin_wall", 9.5, 0.4], ["rubble", -7.6, 1.2]], n: 1, at: by("ruin#3", { want: "flat" }) },
-  { area: "moss_gate", look: "bandits", n: 2, who: ["bark_stripper", "ringer"] },
+  { area: "moss_gate", look: "bandits", n: 2, who: ["ringer"] },
   { area: "burning_ground", look: [["log_pile", -3, 0], ["log_pile", 3, 0.6, 1.2], ["candle_cluster", 0, 0], ["cart", 0.6, 4.4, 1.4]], n: 5, who: ["deathwatch"], levels: [14, 14], things: { cord_wood: 2 }, apart: 60 },
   { area: "ringed_acre", look: "bandits", n: 4, who: ["ringer"], things: { ringed_tree: 1 } },
   { area: "ringed_acre", look: [["pelt_rack", 0, 0], ["pelt_rack", 2.8, 1.4, 0.5], ["log_pile", -2.4, 1.8]], n: 3, who: ["bark_stripper"], things: { ringed_tree: 1 } },
@@ -19558,29 +19560,29 @@ var CAMPS4 = [
   { area: "deep_fern", look: "stones", n: 1 },
   { area: "greenfall", look: "shrine", n: 1 },
   { area: "greenfall", look: [["crates", 0, 0], ["barrels", 2.2, 1], ["candle_cluster", -1.6, 1.4]], n: 4, who: ["lamp_moth"] },
-  { area: "spill", look: [["barrels", 0, 0], ["barrels", 2, 0.6], ["barrels", 0.8, 2.2], ["crates", -2.4, 1.2], ["cart", -4.6, -1.8, 0.9]], n: 6, who: ["tapper", "cooper"], levels: [17, 17], things: { oil_barrel: 1 }, at: by("spill", { want: "shore" }) },
-  { area: "spill", look: "tents", n: 2, who: ["tapper", "company_shot"], things: { strongbox: 2 } },
-  { area: "named_wood", look: [["gravestone", 0, 0, 0, 0.7], ["flower_bed", 1.6, 0.8], ["gravestone", 3.4, -0.4, 0.3, 0.6], ["gravestone", -3, 0.6, -0.2, 0.7]], n: 5, who: ["tapper", "tapper"], things: { family_tap: 1 } },
-  { area: "rent_table", look: [["statue", 0, 0, 0, 0.6], ["crates", 3.4, 1.2], ["barrels", -3.2, 1.8], ["weapon_rack", 0.4, -3.6]], n: 3, who: ["landlord", "distrainer"], levels: [17, 17], things: { laid_out: 2 } },
-  { area: "ivy_court", look: "ruin", n: 3, who: ["distrainer", "landlord"], things: { clause: 1 } },
-  { area: "weeping_rows", look: [["barrels", 0, 0], ["barrels", 2.4, 0.4], ["scaffold", -3.4, -1.4], ["ore_cart", 1, 3.2, 1.1]], n: 6, who: ["tapper", "lampman"], things: { tap_hole: 1 } },
-  { area: "weeping_rows", look: "watch", n: 1, who: ["company_shot", "cooper"] },
+  { area: "spill", look: [["barrels", 0, 0], ["barrels", 2, 0.6], ["barrels", 0.8, 2.2], ["crates", -2.4, 1.2], ["cart", -4.6, -1.8, 0.9]], n: 6, who: ["cooper"], levels: [17, 17], things: { oil_barrel: 1 }, at: by("spill", { want: "shore" }) },
+  { area: "spill", look: "tents", n: 2, who: ["company_shot"], things: { strongbox: 2 } },
+  { area: "named_wood", look: [["gravestone", 0, 0, 0, 0.7], ["flower_bed", 1.6, 0.8], ["gravestone", 3.4, -0.4, 0.3, 0.6], ["gravestone", -3, 0.6, -0.2, 0.7]], n: 5, who: ["tapper"], things: { family_tap: 1 } },
+  { area: "rent_table", look: [["statue", 0, 0, 0, 0.6], ["crates", 3.4, 1.2], ["barrels", -3.2, 1.8], ["weapon_rack", 0.4, -3.6]], n: 3, who: ["distrainer"], levels: [17, 17], things: { laid_out: 2 } },
+  { area: "ivy_court", look: "ruin", n: 3, who: ["landlord"], things: { clause: 1 } },
+  { area: "weeping_rows", look: [["barrels", 0, 0], ["barrels", 2.4, 0.4], ["scaffold", -3.4, -1.4], ["ore_cart", 1, 3.2, 1.1]], n: 6, who: ["lampman"], things: { tap_hole: 1 } },
+  { area: "weeping_rows", look: "watch", n: 1, who: ["company_shot"] },
   { area: "speaking_stones", look: "stones", n: 2 },
   { area: "sea_stones", look: "stones", n: 3 },
-  { area: "silk_water", look: [["cocoon", 0, 0], ["cocoon", 2, 0.6], ["web_wall", -2.6, -1.4, 0.5], ["web_wall", 3.6, -2.2, -0.4], ["cocoon", -1.8, 1.8]], n: 6, who: ["stitcher", "bobbin", "bobbin"], things: { bundle: 1 } },
-  { area: "moth_lofts", look: [["web_wall", 0, -2], ["cocoon", 2.4, 0.4], ["cocoon", -2, 0.8], ["log_pile", 0.4, 3]], n: 3, who: ["lamp_moth", "hollow_bats"] },
-  { area: "stumps", look: [["log_pile", 0, 0], ["log_pile", 3, 0.4, 0.2], ["cart", -3.8, 0.8, 0.6], ["weapon_rack", 1.2, 3.4]], n: 4, who: ["tapper", "lampman"] },
+  { area: "silk_water", look: [["cocoon", 0, 0], ["cocoon", 2, 0.6], ["web_wall", -2.6, -1.4, 0.5], ["web_wall", 3.6, -2.2, -0.4], ["cocoon", -1.8, 1.8]], n: 6, who: ["stitcher"], things: { bundle: 1 } },
+  { area: "moth_lofts", look: [["web_wall", 0, -2], ["cocoon", 2.4, 0.4], ["cocoon", -2, 0.8], ["log_pile", 0.4, 3]], n: 3, who: ["hollow_bats"] },
+  { area: "stumps", look: [["log_pile", 0, 0], ["log_pile", 3, 0.4, 0.2], ["cart", -3.8, 0.8, 0.6], ["weapon_rack", 1.2, 3.4]], n: 4, who: ["tapper"] },
   { area: "swallowed_tower", look: [["broken_tower", 0, 0], ["rubble", 6.4, 1.6], ["ruin_wall", -6.8, 3, 0.7]], n: 1, at: by("ruin#2", { want: "flat" }) },
-  { area: "swallowed_tower", look: "ruin", n: 3, who: ["stump_light", "hollow_bats"] },
+  { area: "swallowed_tower", look: "ruin", n: 3, who: ["stump_light"] },
   { area: "heart_ground", look: [["mine_entrance", 0, -7], ["barrels", 3.4, -1], ["barrels", 4.6, 1.2], ["scaffold", -5.4, -3.4, 0.6], ["ore_cart", -2.4, 1.8, 0.8]], n: 1, who: ["cooper", "tapper", "lampman"], at: by("heart_ground", { want: "flat" }) },
-  { area: "heart_ground", look: "tents", n: 4, who: ["company_shot", "tapper", "lampman"] },
-  { area: "dim_edge", look: [["ruin_house", 0, 0], ["lamp_post", 4, 2], ["fence", -3, 4, 0.1], ["log_pile", 3.6, -2.6]], n: 4, who: ["thin_shade", "thin_shade"] }
+  { area: "heart_ground", look: "tents", n: 4, who: ["tapper"] },
+  { area: "dim_edge", look: [["ruin_house", 0, 0], ["lamp_post", 4, 2], ["fence", -3, 4, 0.1], ["log_pile", 3.6, -2.6]], n: 4, who: ["thin_shade"] }
 ];
 var NAMED4 = [
   { enemy: "old_stagger", level: 15, area: "windfalls", look: [["log_pile", 5, 0], ["log_pile", -4.6, 1.4, 1.3]], at: by("windfalls", { want: "road" }) },
   { enemy: "tobit_crane", level: 16, area: "burning_ground", look: "tents" },
   { enemy: "rafe_coyle", level: 16, area: "ringed_acre", look: "bandits" },
-  { enemy: "factor_prewett", level: 18, area: "spill", look: [["war_tent", 0, -4], ["crates", 3, -1], ["banner", -3, -1.4], ["campfire", 0.4, 2]], guards: ["cooper"] },
+  { enemy: "factor_prewett", level: 18, area: "spill", look: [["war_tent", 0, -4], ["crates", 3, -1], ["banner", -3, -1.4], ["campfire", 0.4, 2]] },
   { enemy: "sister_bodkin", level: 18, area: "silk_water", look: [["web_wall", -3, -3, 0.5], ["web_wall", 3, -3, -0.5], ["cocoon", 0, -4], ["cocoon", 2.2, -4.4], ["cocoon", -2.2, -4.2]] },
   { enemy: "bailiff", level: 18, area: "ivy_court", look: "stones", at: by("ivy_court", { want: "flat" }) },
   { enemy: "mother_of_rows", level: 19, area: "stumps", look: [["barrels", 4.4, 1], ["scaffold", -5, 0.4, 0.9], ["ore_cart", 3, -3.8]], at: by("stumps") },
@@ -19591,10 +19593,10 @@ var NAMED4 = [
 ];
 var PATROLS4 = [
   { who: ["bark_stripper"], level: 15, from: "ringed_acre", to: "greenfall" },
-  { who: ["tapper", "company_shot"], level: 17, from: "spill", to: "moss_gate" },
-  { who: ["cooper", "lampman"], level: 18, from: "weeping_rows", to: "stumps" },
-  { who: ["distrainer", "landlord"], level: 17, from: "rent_table", to: "named_wood" },
-  { who: ["tapper", "lampman", "cooper"], level: 19, from: "heart_ground", to: "stumps" }
+  { who: ["tapper"], level: 17, from: "spill", to: "moss_gate" },
+  { who: ["lampman"], level: 18, from: "weeping_rows", to: "stumps" },
+  { who: ["distrainer"], level: 17, from: "rent_table", to: "named_wood" },
+  { who: ["cooper"], level: 19, from: "heart_ground", to: "stumps" }
 ];
 
 // packages/shared/src/realm/regions/elderwood/tales/court.ts
@@ -20342,7 +20344,7 @@ var PLANTED2 = {
     calls: "Don't say what you want! He'll know what! It's whether, that's the question!",
     wait: "Don't say what you want. He'll know what. It's whether, that's the question.",
     done: "An acorn. Take what falls.\n\nBut there's no mast on any oak from here to the sea. So he's had that one put by. And it's warm, feel. I'd call that being spoken to. I'll find it a pot.",
-    goals: [defend("grandfather_root", [["tapper"], ["company_shot"], ["tapper", "tapper"]], 17, "Stood there till he answered", "named_wood")],
+    goals: [defend("grandfather_root", [["tapper"], ["company_shot"], ["tapper"]], 17, "Stood there till he answered", "named_wood")],
     pay: { gear: ["trinket", "ring"] }
   },
   good_evening: {
@@ -20579,7 +20581,7 @@ var WALKERS = {
     calls: "Thirty foot of oak, and you'll carry it by yourself! That's what bothers me!",
     wait: "You'll manage it by yourself. That's what bothers me. Thirty foot of oak, and you'll manage it.",
     done: "It came last night. I'd no roof, so I had a good view. It put its hand on the wall, and gave it a sort of a pat.\n\nI told the wife. She said, so that's who's been keeping the wind off us.",
-    goals: [defend("its_stump", [["stump_light", "stump_light"], ["lampman", "tapper"], ["stump_light", "emptied"]], 18, "The beam given back", "stumps")],
+    goals: [defend("its_stump", [["stump_light"], ["lampman"], ["stump_light"]], 18, "The beam given back", "stumps")],
     pay: { gear: ["shoulders", "waist"] }
   },
   home_soil: {
@@ -25816,7 +25818,7 @@ var call8 = (name, enemy3, count, belowHp = 0.55) => ({
   interruptible: false,
   effects: [{ t: "summon", enemy: `hollowdown:${enemy3}`, count }],
   fx: { cast: "shout", tier: "large" },
-  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true }
+  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true, minFoes: 2 }
 });
 var ABILITIES8 = {
   call_daughters: call8("Four Daughters", "down_wolf", 2),
@@ -25860,7 +25862,7 @@ var PEOPLE8 = {
   joan: { name: "Joan Keel", title: "Ferrywoman", look: "folk_fisher", at: "staithe", by: "dock", lines: ["A penny over, a penny back. Some come only the one way now, and they don't pay.", "My father had this boat. He'd say the river's a road that's in a hurry."], after: { ferryman: ["I kept his pole. It's too long for me. I'll get used to it."] } },
   philippa: { name: "Sister Philippa", title: "Last of Saint Orla's", look: "folk_priestess", at: "staithe", by: "cottage", lines: ["I was in Wethercross, buying candles. That is all there is to it. I came back with four dozen candles.", "Orla walked out to the drowned and carried them in. The water never wet her shoes. The rest of us had to manage with boats."], after: { bell: ["I sleep. It is very odd. I lie there and nobody needs me to count."] } },
   anstey: { name: "Anstey Marl", title: "Nets and Baskets", look: "folk_farmwife", at: "staithe", by: "store", vendor: "net_loft", lines: ["I make them to hold fish. I've started making them stronger.", "If a basket floats past with a lid on, leave the lid on."] },
-  lannock: { name: "Piers Lannock", title: "Water Bailiff", look: "folk_warden", at: "staithe", by: "storehouse", lines: ["Everything that floats is mine to write down. I've asked for a second book.", "A wreck is an accident. Eleven on one bend is a trade."], after: { jess: ["First barge in a month got through last night. The bargeman was so surprised he hit the dock."] } },
+  lannock: { name: "Piers Lannock", title: "Water Bailiff", look: "folk_warden", at: "staithe", by: "storehouse", lines: ["Everything that floats is mine to write down. I've asked for a second book.", "A wreck is an accident. Eleven on one bend is a trade."], after: { false_lamps: [`I've filled in the form. "Number of men required." I've put "none now", and your name, so they'll know who to be embarrassed at.`], jess: ["First barge in a month got through last night. The bargeman was so surprised he hit the dock."] } },
   tibb: { name: "Tibb Arkle", title: "Stables", look: "folk_carter", at: "staithe", by: "gate", stable: true, lines: ["They don't like the river, the horses. I tell them they needn't drink it."] },
   marsh: { name: "Goody Marsh", title: "Innkeeper", look: "folk_innkeeper", at: "staithe", by: "inn", vendor: "bellwethers", inn: true, lines: ["Sleep on the side away from the water. I've moved the beds, but people roll."] },
   staithe_board: { name: "Ferry Post", title: "Work at Nether Staithe", look: "quest_board", at: "staithe", by: "notice_board", board: true, lines: ["Half of it is for people who have been found since. Nobody likes to take those down."] },
@@ -25874,6 +25876,7 @@ var PEOPLE8 = {
   // ── Out in the country ──
   perkin: { name: "Perkin", title: "Drover's Boy", look: "folk_child", at: "long_hedges", spot: between("long_hedges", "wethercross", 0.3, { want: ["road", "flat"] }), camp: "cart", lines: ["I had ninety-three when I sat down. I've got the dog.", "They said it was a penny a leg. I said, that's not a toll, that's butchery."] },
   tully: { name: "Josse Tully", title: "Hangman, Retired", look: "folk_corporal", at: "gallows_rise", spot: between("wethercross", "gallows_rise", 0.62, { want: "road" }), camp: "watch", lines: ["Thirty years, and never a complaint. That's a joke. You're allowed.", "I always cut them down decent. It's not much, but it's the whole of the trade."], after: { midden: ["Went up last night and sat with the empty ropes. Peaceful. You'd be surprised."] } },
+  trow: { name: "Enoch Trow", title: "The Eleventh Barge", look: "folk_carter", at: "barge_graves", spot: by("barge_graves", "e", 125, { want: "flat", within: 40 }), camp: "wreck", lines: ["Eleven on the one bend. I was the eleventh. You'd think I'd have counted.", "That's her there, with the mast up. I could move into town. I don't like to leave her with that lot."], after: { false_lamps: ["It's dark out there now. I lie and look at it. You've no idea how nice dark is."], jess: ["First barge in a month came by last night, and I called out the depth to him. He was so surprised that he thanked me."] } },
   arthur: { name: "Little Arthur", title: "Quarryman, From Briarvale", look: "folk_miner", at: "wether_tor", spot: by("hollowdown_founding", "ne", 330, { want: ["flat", "offroad"], within: 120 }), camp: "fire", lines: ["I'm bending down. Is that better? I'm used to a low roof.", "I keep looking for the edge. There's always an edge, at home. This just goes on."], after: { tallow: ["Wilf's been showing everybody his beard. There's eleven hairs. I counted them for him."] } },
   withy: { name: "Nan Withy", title: "Eel Catcher", look: "folk_trapper", at: "old_bed", spot: between("staithe", "old_bed", 0.6, { want: "low" }), camp: "jetty", lines: ["Eels don't mind what they eat. I've stopped selling them, if you were wondering. I've stopped eating them too.", "The river got up one night and lay down over there. I heard it go. Like somebody dragging a table."] },
   martin: { name: "Martin Slype", title: "A Novice, Once", look: "folk_monk", at: "abbey_water", spot: between("old_bed", "abbey_water", 0.55, { want: "flat" }), camp: "shrine", lines: ["It was at the third step when I left. I told them it was at the third step.", "I hear my place in the row. There's a gap where I should be, and they leave the time for it."], after: { third_step: ["I've seen it now. It isn't better. But I know how many steps there are."] } }
@@ -26032,8 +26035,8 @@ var AREAS9 = {
     levels: [12, 13],
     at: by("hollowdown_ruin_2", "n", 170, { want: "low" }),
     r: 180,
-    packs: [{ who: ["unclaimed", "unclaimed"], share: 3 }, { who: ["bell_walker"], share: 3 }, { who: ["unclaimed", "drowned_pilgrim"], share: 3 }],
-    every: 38,
+    packs: [{ who: ["unclaimed"], share: 4 }, { who: ["bell_walker"], share: 3 }, { who: ["drowned_pilgrim"], share: 2 }],
+    every: 34,
     heart: "dry_quay",
     growth: { about: [["snag", 34, "low"], ["log", 22, "low"], ["willow", 14]] },
     grounds: ["wreck_line*3", "boats", "withies*2", "breakers", "lynchets", "burnt_farm"]
@@ -26044,8 +26047,8 @@ var AREAS9 = {
     levels: [13, 14],
     at: by("drowned_abbey"),
     r: 210,
-    packs: [{ who: ["bell_walker", "bell_walker"], share: 3 }, { who: ["lay_brother"], share: 3 }, { who: ["bell_walker", "sister_of_the_hook"], share: 3 }],
-    every: 39,
+    packs: [{ who: ["bell_walker"], share: 4 }, { who: ["lay_brother"], share: 3 }, { who: ["sister_of_the_hook"], share: 2 }],
+    every: 35,
     heart: "great_abbey",
     growth: { along: "beech", about: [["willow", 24, "shore"], ["oak", 14]] },
     grounds: ["chapel_ruin*2", "burial", "fish_ponds", "physic_garden*2", "grange", "boats", "burnt_hamlet", "fields"]
@@ -26056,8 +26059,8 @@ var AREAS9 = {
     levels: [12, 13],
     at: by("oxcombe", "n", 420, { want: ["open", "flat"] }),
     r: 200,
-    packs: [{ who: ["unclaimed"], share: 3 }, { who: ["bell_walker"], share: 2 }, { who: ["ghoul", "ghoul"], share: 3 }, { who: ["gorged_ghoul"], share: 1 }],
-    every: 42,
+    packs: [{ who: ["unclaimed"], share: 3 }, { who: ["bell_walker"], share: 2 }, { who: ["ghoul"], share: 3 }, { who: ["gorged_ghoul"], share: 1 }],
+    every: 36,
     heart: "great_farm",
     growth: { along: "poplar", about: [["appletree", 40], ["chestnut", 10]] },
     grounds: ["farm*2", "grange*2", "rick_yard*2", "burnt_farm", "fields*4", "hedge_lane*2", "hamlet", "mill", "bee_garth"]
@@ -26068,8 +26071,8 @@ var AREAS9 = {
     levels: [11, 12],
     at: by("hollowdown_camp_2", { want: ["flat", "open"], within: 140 }),
     r: 160,
-    packs: [{ who: ["prize_sow"], share: 3 }, { who: ["prize_tup", "prize_tup"], share: 2 }, { who: ["prize_cockerel", "prize_cockerel"], share: 3 }, { who: ["prize_sow", "prize_cockerel"], share: 1 }],
-    every: 40,
+    packs: [{ who: ["prize_sow"], share: 3 }, { who: ["prize_tup"], share: 3 }, { who: ["prize_cockerel", "prize_cockerel"], share: 1 }, { who: ["prize_cockerel"], share: 2 }],
+    every: 35,
     heart: "show_ring",
     growth: { along: "chestnut", about: [["chestnut", 14], ["appletree", 16]] },
     grounds: ["travellers*2", "cattle_lines*2", "ale_tents*2", "sheepfold", "fields*2", "farm", "pinfold"]
@@ -26092,13 +26095,13 @@ var CAMPS8 = [
   { area: "wether_tor", look: "fold", n: 3, who: ["tor_ogre"], things: { sheep_bell: 3 }, apart: 70 },
   { area: "millrace", look: [["mine_entrance", 0, -3], ["log_pile", -3.6, 1, 0.6], ["crates", 3.4, 0.4]], n: 3, who: ["osier_bogling", "osier_croaker"], things: { mill_grate: 2 }, at: by("millrace", { want: "shore" }) },
   { area: "gallows_rise", look: "gallows", n: 4, who: ["ghoul", "ghoul"] },
-  { area: "barge_graves", look: "wreck", n: 5, who: ["low_water_man", "low_water_netter"], things: { false_lamp: 1 }, at: by("barge_graves", { want: "shore" }) },
+  { area: "barge_graves", look: "wreck", n: 5, who: ["low_water_man"], things: { false_lamp: 1 }, at: by("barge_graves", { want: "shore" }) },
   { area: "pennyfield", look: "graves", n: 5, who: ["penny_shade"], things: { pauper_grave: 2 }, apart: 56 },
-  { area: "old_bed", look: "wreck", n: 4, who: ["unclaimed", "drowned_pilgrim"] },
-  { area: "abbey_water", look: "ruin", n: 4, who: ["lay_brother", "sister_of_the_hook"], things: { chapel_candle: 1 } },
-  { area: "abbey_water", look: "graves", n: 2, who: ["bell_walker", "bell_walker"] },
-  { area: "prize_field", look: "fold", n: 4, who: ["prize_sow", "prize_sow"], things: { show_pen: 1 }, apart: 70 },
-  { area: "home_farms", look: "farm", n: 4, who: ["unclaimed", "bell_walker"], things: { shut_door: 2 }, apart: 90 }
+  { area: "old_bed", look: "wreck", n: 4, who: ["drowned_pilgrim"] },
+  { area: "abbey_water", look: "ruin", n: 4, who: ["sister_of_the_hook"], things: { chapel_candle: 1 } },
+  { area: "abbey_water", look: "graves", n: 2, who: ["bell_walker"] },
+  { area: "prize_field", look: "fold", n: 4, who: ["prize_sow"], things: { show_pen: 1 }, apart: 70 },
+  { area: "home_farms", look: "farm", n: 4, who: ["unclaimed"], things: { shut_door: 2 }, apart: 90 }
 ];
 var NAMED8 = [
   { enemy: "grey_nan", level: 10, area: "sheepwalks", look: "nest" },
@@ -26106,7 +26109,7 @@ var NAMED8 = [
   { enemy: "eldest_aunt", level: 11, area: "nine_aunts", look: "stones", at: by("nine_aunts") },
   { enemy: "grumbald", level: 12, area: "wether_tor", look: "fold", at: by("wether_tor") },
   { enemy: "mother_midden", level: 12, area: "gallows_rise", look: "warrens" },
-  { enemy: "jess_low_water", level: 12, area: "barge_graves", look: "tents", guards: ["low_water_netter"], at: by("barge_graves", { want: "shore" }) },
+  { enemy: "jess_low_water", level: 12, area: "barge_graves", look: "tents", at: by("barge_graves", { want: "shore" }) },
   { enemy: "lady_marigold", level: 12, area: "prize_field", look: "fold" },
   { enemy: "almoner", level: 13, area: "pennyfield", look: "barrow" },
   { enemy: "old_ferryman", level: 14, area: "abbey_water", look: "jetty", at: by("abbey_water", { want: "shore", within: 170 }) },
@@ -26116,9 +26119,9 @@ var NAMED8 = [
 ];
 var PATROLS8 = [
   { who: ["tollman", "tollman"], level: 9, from: "long_hedges", to: "sheepwalks" },
-  { who: ["low_water_man", "low_water_netter"], level: 11, from: "barge_graves", to: "osiers" },
-  { who: ["ghoul", "ghoul", "ghoul"], level: 12, from: "home_farms", to: "old_bed" },
-  { who: ["bell_walker", "bell_walker"], level: 13, from: "abbey_water", to: "old_bed" }
+  { who: ["low_water_man"], level: 11, from: "barge_graves", to: "osiers" },
+  { who: ["ghoul"], level: 12, from: "home_farms", to: "old_bed" },
+  { who: ["bell_walker"], level: 13, from: "abbey_water", to: "old_bed" }
 ];
 
 // packages/shared/src/realm/regions/hollowdown/tales/count.ts
@@ -26205,7 +26208,7 @@ Try north of Sodden Row, between the tor and the water. And listen. They sing wh
     name: "The Assessor of the Downs",
     giver: "clemency",
     after: ["moved_on", "his_hand"],
-    minLevel: 12,
+    minLevel: 14,
     weight: 2.2,
     hard: true,
     group: 3,
@@ -26347,7 +26350,7 @@ The ticket's over the door there. The horses can't read, but I think they've got
     name: "It Fits",
     giver: "penn",
     after: ["mag"],
-    minLevel: 12,
+    minLevel: 13,
     weight: 1.3,
     text: "Mag's key was for a gate that isn't there. Well, there is one now. Pennygate. They found her old lock, and built their own gate round it.\n\nIt fits. I'd like to open it in the daytime.",
     calls: "There's a captain! He'll tell you that it isn't personal! That's how you'll know him!",
@@ -26361,7 +26364,7 @@ The ticket's over the door there. The horses can't read, but I think they've got
     name: "Shorn in January",
     giver: "rosamund",
     after: ["lambing", "vats"],
-    minLevel: 12,
+    minLevel: 14,
     weight: 2,
     hard: true,
     group: 3,
@@ -26421,7 +26424,8 @@ var DEAD = {
     level: 12,
     name: "Paid in Full",
     giver: "philippa",
-    after: ["pennyfield"],
+    after: ["pennies"],
+    minLevel: 11,
     text: `There are lights in Pennyfield. It's what is left of them, looking for two pennies. Each had a slip from our Almoner, "paid in full".
 
 Get me six. And tell them it's been noticed.`,
@@ -26435,7 +26439,7 @@ Get me six. And tell them it's been noticed.`,
     level: 13,
     name: "Other People's Pennies",
     giver: "philippa",
-    after: ["paid_in_full"],
+    after: ["paid_in_full", "pennyfield"],
     hard: true,
     weight: 1.7,
     text: "He taught me to write. He was kind to anybody who was in front of him. The dead aren't in front of you for long.\n\nHe's in Pennyfield, sitting on the one real grave there is. Lay him down.",
@@ -26450,7 +26454,7 @@ Get me six. And tell them it's been noticed.`,
     name: "Where the River Was",
     giver: "philippa",
     ender: "withy",
-    after: ["forty_hundredweight"],
+    after: ["paid_in_full"],
     text: "A flood goes down again. The Wend got up out of its bed, and lay down further west, with one arm in at our door.\n\nThere are stakes down the old bed, with the high water cut in them. Read me six.",
     calls: "Then find Nan Withy! She traps eels there! She heard it go!",
     wait: "It's dry. You'll keep expecting it not to be.",
@@ -26481,7 +26485,7 @@ I've known people buried with six horses who never had it said to them so nicely
     calls: "If I stop, don't say anything. Only don't stop as well.",
     wait: "If I stop, don't say anything. Only don't stop as well.",
     done: "The low part, and then a rest. That's my rest. That's where I come in.\n\nTwo years, every night, they've waited there, and gone on without me. I thought they'd be angry.",
-    goals: [escort("martin", "abbey_water", [["bell_walker"], ["bell_walker", "bell_walker"], ["lay_brother"]], 13, "Martin taken to the water", "Fourteen steps. I always thought it was twelve. You can see them all from here, going down.")],
+    goals: [escort("martin", "abbey_water", [["bell_walker"], ["bell_walker"], ["lay_brother"]], 13, "Martin taken to the water", "Fourteen steps. I always thought it was twelve. You can see them all from here, going down.")],
     pay: { gear: ["head", "back"] }
   },
   wayside: {
@@ -26549,7 +26553,7 @@ I've known people buried with six horses who never had it said to them so nicely
     calls: "Go slow! She had a bad hip!",
     wait: "Go slow. She had a bad hip.",
     done: "I heard her stop at the gate, and shut it after her. It never shuts, that gate, you have to lift it.\n\nShe lifted it.",
-    goals: [escort("edie", "old_bed", [["ghoul", "ghoul"], ["ghoul", "gorged_ghoul"], ["ghoul", "ghoul", "ghoul"]], 13, "Edie Beckett seen home", "She has stopped. She is looking at the boats, all of them moored, as if somebody had tidied. She pats your sleeve, twice, and then once.")],
+    goals: [escort("edie", "old_bed", [["ghoul"], ["gorged_ghoul"], ["ghoul"]], 13, "Edie Beckett seen home", "She has stopped. She is looking at the boats, all of them moored, as if somebody had tidied. She pats your sleeve, twice, and then once.")],
     pay: { gear: ["ring", "chest", "waist"] }
   },
   bread: {
@@ -26586,7 +26590,7 @@ I've known people buried with six horses who never had it said to them so nicely
     calls: "Both places! I don't want it said we only did the near one!",
     wait: "Both places. I don't want it said we only did the near one.",
     done: "Eighteen doors. Nobody shouted. An old man asked me if the stone was at least a nice one.\n\nI've started a new book. I'll know what to call it when I see how thick it gets.",
-    goals: [kill("unclaimed", 6, "Laid down in Pennyfield", "pennyfield"), kill("unclaimed", 6, "Laid down in the Osiers", "osiers"), ask("crouch", "Tell the Sexton", "Twelve? I'll want the shovel, then, and the other shovel. No, I'll do it. I'd like to do some properly.")],
+    goals: [[kill("unclaimed", 6, "Laid down in Pennyfield", "pennyfield"), kill("unclaimed", 6, "Laid down in the Osiers", "osiers")], [ask("crouch", "Tell the Sexton", "Twelve? I'll want the shovel, then, and the other shovel. No, I'll do it. I'd like to do some properly.")]],
     pay: { gear: ["wrists", "ring"] }
   }
 };
@@ -26845,7 +26849,7 @@ Would you? And ask the drover. They see things.`,
     pay: { gear: ["head", "legs", "wrists"] }
   },
   floats: {
-    level: 11,
+    level: 10,
     name: "The Second Book",
     giver: "lannock",
     after: ["face_up"],
@@ -26863,11 +26867,11 @@ The Host reads this. "One log. Of no value." There. I believe that's the first l
     pay: { gear: ["hands", "offhand", "neck"] }
   },
   coughs: {
-    level: 11,
+    level: 13,
     name: "Ask the Corn Lady",
     giver: "philippa",
     after: ["chandler"],
-    minLevel: 9,
+    minLevel: 13,
     weight: 1.4,
     text: `Sister Agnes's book says, for coughs, "Tansy from the far slope. Cure-all from the southern willows." And then, "Ask the Corn Lady."
 
@@ -26913,11 +26917,11 @@ The bowman's grave, the dew pond, the big nest, the crab trees.`,
     pay: { gear: ["shoulders", "legs", "offhand"] }
   },
   hats: {
-    level: 12,
+    level: 13,
     name: "Left Over Right",
     giver: "tully",
-    after: ["wrong_way"],
-    minLevel: 10,
+    after: ["midden"],
+    minLevel: 13,
     weight: 1.6,
     text: "Three of the Host's clerks lie by the road, each with his hat laid over his face. That's manners. I only ever showed one person that.\n\nGo and see how the hands are folded.",
     calls: "It wants to be left over right! And put the hat back after!",
@@ -27032,25 +27036,24 @@ var RIVER = {
     level: 11,
     name: "Lamps on the Wrong Bank",
     giver: "lannock",
+    ender: "trow",
     after: ["face_up"],
-    text: "Eleven barges in a year, all on the one bend. There's a row of lamps there, and no water under them.\n\nI asked Dawnhold for men, and Dawnhold sent a form. Put out five.",
+    text: "Eleven barges in a year, all on the one bend. There's a row of lamps, and no water under them.\n\nI asked Dawnhold for men, and Dawnhold sent a form. Put out five, and tell Enoch Trow. He's sat by what's left of his.",
     calls: "And as many of the people who light them as feel strongly about it!",
     wait: "South, past the Osiers, where the bank turns to sand. Count the masts sticking up, and that's the place.",
-    done: `Black as a boot out there tonight.
-
-I've filled in the form. "Number of men required." I've put "none now", and your name, so they'll know who to be embarrassed at.`,
+    done: "Black as a boot out there. That's how it ought to look.\n\nTwenty years I steered by the one lamp, and there was always water under it. Then one night they'd moved it forty yards, and I'd said good evening to it before I knew.",
     goals: [use("false_lamp", 5, "Lamps put out", "barge_graves"), kill(["low_water_man", "low_water_netter"], 6, "Low Water men slain", "barge_graves")],
     pay: { gear: ["head", "legs"] }
   },
   forty_hundredweight: {
     level: 11,
     name: "Forty Hundredweight",
-    giver: "lannock",
+    giver: "trow",
     ender: "philippa",
     after: ["false_lamps", "pennies"],
-    text: `A wrecker takes wine. These left the brandy and took the captain's papers.
+    text: `Wreckers take wine. These left the brandy and took my papers.
 
-Get me five of the bills. Then show the Sister, because one word keeps coming up on them, and it's "Orla".`,
+Get five of the bills off them. Not for me, I know what I was carrying. Show the Sister at the staithe, because one word keeps coming up on them, and it's "Orla".`,
     calls: "Folded small! Try the hats!",
     wait: "Folded small. Try the hats.",
     done: "Lead. Forty hundredweight, to the Abbey. And we never had a roof mended in my time.\n\nIt weighs as much as not burying people. He had them sewn up with it. And he kept the pennies.",
@@ -27073,11 +27076,11 @@ Get me five of the bills. Then show the Sister, because one word keeps coming up
   jess: {
     level: 12,
     name: "Low Water",
-    giver: "lannock",
-    after: ["forty_hundredweight"],
+    giver: "trow",
+    after: ["false_lamps"],
     hard: true,
     weight: 1.7,
-    text: "Jess Low-Water never scratched a boat in twenty years. Then the abbey asked her to lose one for them. After that I suppose it's only arithmetic.\n\nShe's on the sand, with her crew. Stop her.",
+    text: "Jess Low-Water piloted this bend for twenty years and never scratched a boat. Then somebody asked her to lose one for them. After that I suppose it's only arithmetic.\n\nShe's on the sand, with her crew. Stop her.",
     calls: "She'll throw a net first! Don't be where it lands!",
     wait: "She'll be the one not looking at the water. The rest of them can't help it.",
     done: "She'd a chart on her. Twenty years of soundings, the best there is of this river.\n\nIt stops at the abbey. She's drawn the bank up to the wall, and then she's put the pen down.",
@@ -27089,7 +27092,8 @@ Get me five of the bills. Then show the Sister, because one word keeps coming up
     name: "Four Dozen Candles",
     giver: "gaunt",
     ender: "philippa",
-    after: ["downriver"],
+    after: ["arrivals"],
+    minLevel: 9,
     weight: 0.6,
     text: "A nun from Nether Staithe paid me for four dozen candles, and left them on the counter. She'd heard the bell.\n\nTake them down to her. And ask Joan Keel first if she's eating.",
     calls: "If she isn't, I'll put a ham in!",
@@ -27215,12 +27219,13 @@ Go and ask Joan Keel what the word is.`,
     level: 11,
     name: "Digging the Wrong Way",
     giver: "crouch",
+    ender: "tully",
     after: ["headcount"],
     minLevel: 11,
-    text: "When a grave falls in I look where the soil's gone. It's gone sideways, toward Gallows Rise.\n\nAsk old Tully what's got fat. Then stand under the ropes, and come and tell me I'm wrong.",
+    text: "When a grave falls in I look where the soil's gone. It's gone sideways, toward Gallows Rise.\n\nAsk old Tully what's got fat. Then stand under the ropes, and tell him I'm wrong.",
     calls: "I put my ear on the spade last night! There was chewing!",
     wait: "I put my ear on the spade last night. There was chewing.",
-    done: "Ghouls. My father had the word off his father, and he only said it in winter.\n\nThen we've a use for the salt. You salt what you want them to leave alone.",
+    done: "So that's where they went. Thirty years I put them down decent, and it was a larder.\n\nGhouls. Abel's father had the word, and he only said it in winter. Abel's sent a sack of salt up with you. He knew. He only wanted telling.",
     goals: [[ask("tully", "Ask Josse Tully", "What's got fat? Everything that ought to be thin. I've been cutting them down thirty years, and burying them there at the foot, because nobody else would have them. Go up and look. There's nobody at the foot.")], [{ t: "explore", area: "gallows_rise", label: "Stand under the gallows", r: 24 }]],
     pay: { gear: ["waist", "wrists"] }
   },
@@ -32643,7 +32648,7 @@ var call12 = (name, enemy3, count, belowHp = 0.55) => ({
   cooldownMs: 6e4,
   effects: [{ t: "summon", enemy: `sallowfen:${enemy3}`, count }],
   fx: { cast: "shout", tier: "large" },
-  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true }
+  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true, minFoes: 2 }
 });
 var ABILITIES12 = {
   /** The bell inside it. Close to the toad one hardly hears it. */
@@ -32784,8 +32789,8 @@ var AREAS13 = {
     levels: [12, 14],
     at: by("reedwick", "w", 380),
     r: 185,
-    packs: [{ who: ["bittern"], share: 3 }, { who: ["bittern", "bittern"], share: 2 }, { who: ["elver", "elver", "elver", "elver"], share: 2 }, { who: ["kettle_toad"], share: 2, levels: [13, 14] }],
-    every: 42,
+    packs: [{ who: ["bittern"], share: 5 }, { who: ["elver", "elver", "elver"], share: 2 }, { who: ["kettle_toad"], share: 2, levels: [13, 14] }],
+    every: 38,
     heart: "bull_ring",
     growth: { about: [["willow", 34, "low"], ["bogcypress", 8, "low"]] },
     grounds: ["reed_harvest*3", "withies", "decoy", "causeway", "stilts"]
@@ -32796,8 +32801,8 @@ var AREAS13 = {
     levels: [12, 13],
     at: by("sallowfen_ruin_2"),
     r: 160,
-    packs: [{ who: ["pew_bogling", "pew_bogling"], share: 3 }, { who: ["pew_bogling", "bogling_deacon"], share: 3 }, { who: ["lantern_moth"], share: 2 }],
-    every: 38,
+    packs: [{ who: ["pew_bogling"], share: 4 }, { who: ["bogling_deacon"], share: 3 }, { who: ["lantern_moth"], share: 2 }],
+    every: 34,
     heart: "congregation",
     growth: { along: "bogcypress", about: [["bogcypress", 26], ["willow", 10]] },
     grounds: ["drowned_pews*2", "posts", "chapel_ruin", "burial", "causeway"]
@@ -32808,8 +32813,8 @@ var AREAS13 = {
     levels: [13, 14],
     at: by("peat_landing", "e", 200),
     r: 160,
-    packs: [{ who: ["peat_man"], share: 4 }, { who: ["peat_man", "marsh_light"], share: 2, levels: [14, 14] }, { who: ["bittern"], share: 1 }],
-    every: 38,
+    packs: [{ who: ["peat_man"], share: 4 }, { who: ["marsh_light"], share: 2, levels: [14, 14] }, { who: ["bittern"], share: 1 }],
+    every: 36,
     heart: "black_steps",
     growth: { about: [["stump", 26], ["deadtree", 14]] },
     grounds: ["peat_cut*3", "peat_ricks*3", "causeway", "dead_wood"]
@@ -32832,8 +32837,8 @@ var AREAS13 = {
     levels: [13, 14],
     at: by("sallowfen_camp_1", "n", 140),
     r: 155,
-    packs: [{ who: ["long_eel"], share: 3 }, { who: ["pew_bogling", "bogling_deacon"], share: 3 }, { who: ["elver", "elver", "elver"], share: 1 }, { who: ["kettle_toad"], share: 2 }],
-    every: 39,
+    packs: [{ who: ["long_eel"], share: 2 }, { who: ["pew_bogling"], share: 2 }, { who: ["bogling_deacon"], share: 2 }, { who: ["elver", "elver", "elver"], share: 1 }, { who: ["kettle_toad"], share: 2 }],
+    every: 36,
     heart: "bell_pool",
     growth: { about: [["willow", 30, "shore"], ["bogcypress", 14, "low"]] },
     grounds: ["eel_weir*2", "smokehouses", "burnt_hamlet", "drowned_pews", "boats"]
@@ -32844,8 +32849,8 @@ var AREAS13 = {
     levels: [13, 14],
     at: by("waystone_59", "w", 170, { want: ["shore", "flat"] }),
     r: 165,
-    packs: [{ who: ["hurrier"], share: 3 }, { who: ["hurrier", "grappler"], share: 3 }, { who: ["grappler"], share: 1 }, { who: ["driftjaw"], share: 1 }],
-    every: 38,
+    packs: [{ who: ["hurrier"], share: 5 }, { who: ["grappler"], share: 3 }, { who: ["driftjaw"], share: 1 }],
+    every: 36,
     heart: "rope_yard",
     growth: { about: [["willow", 22, "shore"], ["deadtree", 12]] },
     grounds: ["hull_row*2", "toll", "robbers", "tar_yard", "wreck_line", "burnt_hamlet"]
@@ -32868,8 +32873,8 @@ var AREAS13 = {
     levels: [14, 15],
     at: by("sallowfen_ruin_1", "sw", 230),
     r: 190,
-    packs: [{ who: ["peat_man"], share: 3 }, { who: ["marsh_light"], share: 2 }, { who: ["marsh_light", "peat_man"], share: 2 }, { who: ["staked_man"], share: 2, levels: [15, 15] }],
-    every: 42,
+    packs: [{ who: ["peat_man"], share: 4 }, { who: ["marsh_light"], share: 4 }, { who: ["staked_man"], share: 1, levels: [15, 15] }],
+    every: 38,
     heart: "shell_of_faces",
     growth: { about: [["willow", 12], ["birch", 24]] },
     grounds: ["posts*4", "burial", "paupers*2", "peat_cut", "causeway"]
@@ -32880,8 +32885,8 @@ var AREAS13 = {
     levels: [14, 16],
     at: by("stilts", "e", 290, { want: ["shore", "low"] }),
     r: 175,
-    packs: [{ who: ["driftjaw"], share: 3 }, { who: ["driftjaw", "driftjaw"], share: 1 }, { who: ["oak_root"], share: 3, levels: [15, 16] }, { who: ["lantern_moth"], share: 2 }],
-    every: 43,
+    packs: [{ who: ["driftjaw"], share: 4 }, { who: ["oak_root"], share: 2, levels: [15, 16] }, { who: ["lantern_moth"], share: 3 }],
+    every: 41,
     heart: "salt_nave",
     growth: { along: "snag", about: [["snag", 60], ["saltpillar", 16]] },
     grounds: ["dead_wood*5", "den*2", "salt_pans", "stilts"]
@@ -32893,8 +32898,8 @@ var AREAS13 = {
     levels: [14, 16],
     at: by("sallowfen_landmark_3"),
     r: 170,
-    packs: [{ who: ["driftjaw"], share: 3 }, { who: ["lantern_moth", "lantern_moth"], share: 2 }, { who: ["bittern"], share: 2 }, { who: ["oak_root"], share: 3, levels: [15, 16] }],
-    every: 43,
+    packs: [{ who: ["driftjaw"], share: 3 }, { who: ["lantern_moth"], share: 2 }, { who: ["bittern"], share: 2 }, { who: ["oak_root"], share: 2, levels: [15, 16] }],
+    every: 41,
     heart: "one_afternoon",
     growth: { about: [["oak", 16], ["snag", 22, "low"], ["log", 14, "shore"]] },
     grounds: ["dead_wood*2", "decoy", "eel_weir", "den", "dyke"]
@@ -32905,8 +32910,8 @@ var AREAS13 = {
     levels: [14, 16],
     at: by("mudhaven_harbour", "n", 200, { want: ["flat", "open"], within: 90 }),
     r: 160,
-    packs: [{ who: ["leveller"], share: 3, levels: [15, 16] }, { who: ["leveller", "sapper"], share: 3, levels: [15, 16] }, { who: ["cockle_crab"], share: 2, want: "shore" }],
-    every: 39,
+    packs: [{ who: ["leveller"], share: 5, levels: [15, 16] }, { who: ["sapper"], share: 2, levels: [15, 16] }, { who: ["cockle_crab"], share: 2, want: "shore" }],
+    every: 37,
     heart: "string_town",
     growth: { about: [["willow", 8]] },
     grounds: ["salt_pans*2", "dyke", "cockle_rows", "boats", "tar_yard"]
@@ -32917,8 +32922,8 @@ var AREAS13 = {
     levels: [15, 17],
     at: by("sallowfen_camp_3"),
     r: 160,
-    packs: [{ who: ["settled", "settled"], share: 3 }, { who: ["settled", "late_passenger"], share: 3 }, { who: ["late_passenger"], share: 1, levels: [16, 17] }, { who: ["cockle_crab"], share: 1 }],
-    every: 40,
+    packs: [{ who: ["settled"], share: 5 }, { who: ["late_passenger"], share: 2, levels: [16, 17] }, { who: ["cockle_crab"], share: 1 }],
+    every: 36,
     heart: "upstairs",
     growth: { about: [["willow", 20, "shore"], ["snag", 20, "low"]] },
     grounds: ["patched_houses*3", "stilts*2", "ditch_gardens", "paupers"]
@@ -32929,8 +32934,8 @@ var AREAS13 = {
     levels: [15, 17],
     at: by("hagmother_mound"),
     r: 205,
-    packs: [{ who: ["fen_hag"], share: 3 }, { who: ["hurdle_man"], share: 3 }, { who: ["hurdle_man", "fen_hag"], share: 2, levels: [16, 17] }, { who: ["settled"], share: 2 }],
-    every: 42,
+    packs: [{ who: ["fen_hag"], share: 3 }, { who: ["hurdle_man"], share: 3 }, { who: ["settled"], share: 3 }],
+    every: 38,
     heart: "shelves",
     growth: { along: "willow", about: [["bogcypress", 30, "low"], ["willow", 16]] },
     grounds: ["sorted_goods*3", "posts", "stilts", "withies*2", "burial", "ditch_gardens"]
@@ -32941,8 +32946,8 @@ var AREAS13 = {
     levels: [15, 17],
     at: by("sunken_mill"),
     r: 185,
-    packs: [{ who: ["settled"], share: 2 }, { who: ["grist_man"], share: 3, levels: [16, 17] }, { who: ["settled", "grist_man"], share: 2, levels: [16, 17] }, { who: ["slub"], share: 2 }],
-    every: 41,
+    packs: [{ who: ["settled"], share: 3 }, { who: ["grist_man"], share: 4, levels: [16, 17] }, { who: ["slub"], share: 2 }],
+    every: 37,
     heart: "above_the_wheel",
     growth: { along: "poplar", about: [["willow", 20, "shore"], ["poplar", 12]] },
     grounds: ["mill*2", "patched_houses", "reed_harvest", "burnt_farm", "smokehouses", "dyke"]
@@ -32953,8 +32958,8 @@ var AREAS13 = {
     levels: [16, 17],
     at: by("sallowfen_landmark_1", "nw", 200),
     r: 185,
-    packs: [{ who: ["driftjaw"], share: 3 }, { who: ["late_passenger", "settled"], share: 3 }, { who: ["settled", "settled"], share: 1 }, { who: ["cockle_crab", "cockle_crab"], share: 2, want: "shore" }],
-    every: 41,
+    packs: [{ who: ["driftjaw"], share: 3 }, { who: ["late_passenger"], share: 2 }, { who: ["settled"], share: 3 }, { who: ["cockle_crab"], share: 3, want: "shore" }],
+    every: 37,
     heart: "ninety_stones",
     grounds: ["wreck_line*2", "hull_row", "boats", "sorted_goods", "dead_wood"]
   },
@@ -32964,8 +32969,8 @@ var AREAS13 = {
     levels: [16, 18],
     at: by("sallowfen_founding_2", "ne", 270),
     r: 195,
-    packs: [{ who: ["hurdle_man", "hurdle_man"], share: 3 }, { who: ["fen_hag", "hurdle_man"], share: 3 }, { who: ["standing_water"], share: 3, levels: [17, 18] }, { who: ["elder_hand"], share: 1, levels: [17, 18] }],
-    every: 41,
+    packs: [{ who: ["hurdle_man"], share: 4 }, { who: ["fen_hag"], share: 2 }, { who: ["standing_water"], share: 3, levels: [17, 18] }, { who: ["elder_hand"], share: 1, levels: [17, 18] }],
+    every: 37,
     heart: "nineteen_hurdles",
     growth: { about: [["snag", 26, "low"], ["mangrove", 18, "shore"]] },
     grounds: ["hurdles*4", "dyke*2", "eel_weir", "withies", "dead_wood"]
@@ -32976,8 +32981,8 @@ var AREAS13 = {
     levels: [17, 18],
     at: by("sallowfen_gate_1", "n", 150),
     r: 170,
-    packs: [{ who: ["standing_water"], share: 3 }, { who: ["oak_root"], share: 2 }, { who: ["slub", "slub"], share: 2 }],
-    every: 41,
+    packs: [{ who: ["standing_water"], share: 4 }, { who: ["oak_root"], share: 1 }, { who: ["slub"], share: 3 }],
+    every: 38,
     heart: "way_down",
     growth: { about: [["snag", 30, "low"], ["deadtree", 16]] },
     grounds: ["dead_wood*3", "hurdles*2", "salt_pans", "den"]
@@ -32998,50 +33003,50 @@ var chairs = (n2, d) => Array.from({ length: n2 }, (_, i) => {
 var doors2 = Array.from({ length: 6 }, (_, i) => ["ruin_wall", -10 + i * 4, i % 2, 0.05 * i, 0.5]);
 var CAMPS12 = [
   { area: "drift", look: "wreck", n: 4, things: { driftwood: 2 }, at: by("drift", { want: "shore" }) },
-  { area: "drift", look: "jetty", n: 2, who: ["hurrier", "hurrier"], levels: [13, 13] },
+  { area: "drift", look: "jetty", n: 2, who: ["hurrier"], levels: [13, 13] },
   // Somebody has set out what came down in a ring, and sat in it. Nobody tells.
   { area: "drift", look: [...chairs(9, 5), ["campfire", 0, 0]] },
   { area: "longreed", look: [["log_pile", 0, 0], ["log_pile", 2.8, 0.6, 0.3], ["haystack", -3, -1], ["haystack", -1, -3.4]], n: 4, things: { reed_bundle: 2 } },
   { area: "longreed", look: "shrine" },
-  { area: "lantern_island", look: [["lamp_post", 0, -5], ["log_pile", -3, 0], ["log_pile", 0, 0], ["log_pile", 3, 0], ["log_pile", -3, 2.6], ["log_pile", 0, 2.6], ["log_pile", 3, 2.6]], n: 5, who: ["pew_bogling", "pew_bogling", "bogling_deacon"], things: { empty_place: 1 } },
-  { area: "lantern_island", look: [["lamp_post", 0, 0], ["lamp_post", 4, 1], ["lamp_post", -3, 3], ["ember_brazier", 0, 3]], n: 2, who: ["lantern_moth", "lantern_moth"] },
+  { area: "lantern_island", look: [["lamp_post", 0, -5], ["log_pile", -3, 0], ["log_pile", 0, 0], ["log_pile", 3, 0], ["log_pile", -3, 2.6], ["log_pile", 0, 2.6], ["log_pile", 3, 2.6]], n: 5, who: ["bogling_deacon"], things: { empty_place: 1 } },
+  { area: "lantern_island", look: [["lamp_post", 0, 0], ["lamp_post", 4, 1], ["lamp_post", -3, 3], ["ember_brazier", 0, 3]], n: 2, who: ["lantern_moth"] },
   { area: "cuttings", look: [["log_pile", -5, -4, 0.4], ["log_pile", 5, -4, 0.2], ["ore_cart", 3, 1, 0.6], ["scaffold", -4, 2, 0.9], ["cart", 6, 3, 1.2]], n: 5, who: ["peat_man"], things: { peat_face: 2 } },
-  { area: "folly", look: [["broken_tower", 0, -5], ["rubble", 5, -1], ["rubble", -5, 1], ["ruin_wall", 6, 4, 0.8]], who: ["marsh_light", "marsh_light"], levels: [14, 14], at: by("sallowfen_ruin_3") },
+  { area: "folly", look: [["broken_tower", 0, -5], ["rubble", 5, -1], ["rubble", -5, 1], ["ruin_wall", 6, 4, 0.8]], who: ["marsh_light"], levels: [14, 14], at: by("sallowfen_ruin_3") },
   { area: "folly", look: "ruin", n: 3, things: { folly_page: 2 } },
-  { area: "bellwater", look: "jetty", n: 3, who: ["long_eel", "long_eel"], at: by("bellwater", { want: "shore" }) },
-  { area: "bellwater", look: [["log_pile", -3, 0], ["log_pile", 0, 0], ["log_pile", 3, 0], ["barrels", 0, -3.4]], n: 3, who: ["pew_bogling", "bogling_beadle"], levels: [14, 14] },
-  { area: "hurry_bend", look: "bandits", n: 4, who: ["hurrier", "hurrier", "grappler"], things: { hurry_chest: 1 } },
+  { area: "bellwater", look: "jetty", n: 3, who: ["long_eel"], at: by("bellwater", { want: "shore" }) },
+  { area: "bellwater", look: [["log_pile", -3, 0], ["log_pile", 0, 0], ["log_pile", 3, 0], ["barrels", 0, -3.4]], n: 3, who: ["bogling_beadle"], levels: [14, 14] },
+  { area: "hurry_bend", look: "bandits", n: 4, who: ["hurrier"], things: { hurry_chest: 1 } },
   { area: "hurry_bend", look: [["scaffold", 0, 0], ["barrels", 2.4, 1], ["rowboat", -3, 1.6, 0.8]], n: 4, who: ["grappler"], things: { grapple: 2 }, at: by("hurry_bend", { want: "shore" }) },
-  { area: "give", look: "wreck", n: 4, who: ["cockle_crab", "cockle_crab"] },
+  { area: "give", look: "wreck", n: 4, who: ["cockle_crab"] },
   { area: "give", look: [["signpost", 0, 0, 0.3], ["barrels", 1.6, 0.6]], n: 3 },
-  { area: "posts", look: "graves", n: 5, who: ["peat_man", "marsh_light"], things: { face_post: 2 } },
+  { area: "posts", look: "graves", n: 5, who: ["peat_man"], things: { face_post: 2 } },
   { area: "posts", look: [["barricade", -2, 0, 0.1], ["barricade", 2, 0, -0.1], ["barricade", 0, 2.4, 0.1], ["bone_pile", 0, 1]], n: 4, who: ["staked_man"], levels: [15, 15] },
-  { area: "standing_wood", look: "nest", n: 4, who: ["driftjaw", "driftjaw"], apart: 60 },
+  { area: "standing_wood", look: "nest", n: 4, who: ["driftjaw"], apart: 60 },
   { area: "standing_wood", look: [["log_pile", 0, 0, 0.3], ["log_pile", 3, 1, 1.2], ["bone_pile", -2, 2]], n: 3, who: ["oak_root"], levels: [15, 16], apart: 70 },
   { area: "oak", look: "gallows" },
-  { area: "oak", look: "nest", n: 3, who: ["driftjaw", "driftjaw"] },
+  { area: "oak", look: "nest", n: 3, who: ["driftjaw"] },
   { area: "posts", look: [["chapel", 0, -7, 0.1], ["angel_statue", -6, 1], ["gravestone", 5, 2, 0.3], ["gravestone", 6.6, 4, -0.3], ["scaffold", 5, -5, 1.4]], at: by("sallowfen_ruin_1") },
-  { area: "stringtown", look: [["fountain", 0, 0], ["signpost", 4, 4], ["signpost", -4, 4], ["signpost", 4, -4], ["signpost", -4, -4], ["scaffold", 7, 0, 1.4], ["log_pile", -7, 1, 0.2]], who: ["leveller", "leveller", "sapper"], levels: [16, 16], at: by("stringtown", { want: "flat" }) },
-  { area: "stringtown", look: "watch", n: 3, who: ["leveller", "leveller", "sapper"], levels: [15, 16], things: { line_stake: 2 } },
-  { area: "old_reedwick", look: "ruin", n: 6, who: ["settled", "settled"], things: { sunk_shelf: 1 } },
-  { area: "old_reedwick", look: [["ruin_house", -5, 0, 0.3], ["ruin_house", 5, -1, -0.3], ["well", 0, 3], ["ruin_wall", 0, -6]], n: 2, who: ["late_passenger", "settled"], things: { sunk_shelf: 1 } },
-  { area: "keeping", look: [["barrels", -4, 0], ["barrels", -2, 0], ["crates", 0, 0], ["crates", 2, 0], ["cart", 5, 0, 1.5], ["lamp_post", 0, -3]], n: 5, who: ["fen_hag", "hurdle_man"], things: { wicker_coop: 1 } },
+  { area: "stringtown", look: [["fountain", 0, 0], ["signpost", 4, 4], ["signpost", -4, 4], ["signpost", 4, -4], ["signpost", -4, -4], ["scaffold", 7, 0, 1.4], ["log_pile", -7, 1, 0.2]], who: ["leveller"], levels: [16, 16], at: by("stringtown", { want: "flat" }) },
+  { area: "stringtown", look: "watch", n: 3, who: ["sapper"], levels: [15, 16], things: { line_stake: 2 } },
+  { area: "old_reedwick", look: "ruin", n: 6, who: ["settled"], things: { sunk_shelf: 1 } },
+  { area: "old_reedwick", look: [["ruin_house", -5, 0, 0.3], ["ruin_house", 5, -1, -0.3], ["well", 0, 3], ["ruin_wall", 0, -6]], n: 2, who: ["late_passenger"], things: { sunk_shelf: 1 } },
+  { area: "keeping", look: [["barrels", -4, 0], ["barrels", -2, 0], ["crates", 0, 0], ["crates", 2, 0], ["cart", 5, 0, 1.5], ["lamp_post", 0, -3]], n: 5, who: ["hurdle_man"], things: { wicker_coop: 1 } },
   // Nine places laid, and a jug. Nobody has ever sat down at it.
   { area: "keeping", look: [["market", 0, 0], ["market", 3.7, 0], ...chairs(9, 5.4), ["lamp_post", 0, 7]] },
-  { area: "millpool", look: [["windmill", 0, -5, 0, 0.8], ["crates", 4, 1], ["ore_cart", -4, 1, 0.7]], n: 3, who: ["grist_man", "grist_man"], levels: [16, 17], things: { silt_sack: 1 }, apart: 70 },
-  { area: "millpool", look: "wreck", n: 3, who: ["settled", "settled"] },
-  { area: "the_bar", look: "wreck", n: 3, who: ["late_passenger", "settled", "settled"] },
-  { area: "hundred_mouths", look: [["barricade", -4, 0, 0.1], ["barricade", 0, 0], ["barricade", 4, 0, -0.1], ["log_pile", 0, -3], ["lamp_post", 5.6, 2]], n: 7, who: ["hurdle_man", "fen_hag"], things: { hurdle_rope: 1 }, at: by("hundred_mouths", { want: "low" }) },
+  { area: "millpool", look: [["windmill", 0, -5, 0, 0.8], ["crates", 4, 1], ["ore_cart", -4, 1, 0.7]], n: 3, who: ["grist_man"], levels: [16, 17], things: { silt_sack: 1 }, apart: 70 },
+  { area: "millpool", look: "wreck", n: 3, who: ["settled"] },
+  { area: "the_bar", look: "wreck", n: 3, who: ["late_passenger"] },
+  { area: "hundred_mouths", look: [["barricade", -4, 0, 0.1], ["barricade", 0, 0], ["barricade", 4, 0, -0.1], ["log_pile", 0, -3], ["lamp_post", 5.6, 2]], n: 7, who: ["fen_hag"], things: { hurdle_rope: 1 }, at: by("hundred_mouths", { want: "low" }) },
   { area: "hundred_mouths", look: doors2 },
-  { area: "swallow", look: [["bone_pile", 0, 0], ["cart", 4, 2, 0.4], ["barrels", -3, 2]], n: 3, who: ["standing_water", "standing_water"], levels: [17, 18] }
+  { area: "swallow", look: [["bone_pile", 0, 0], ["cart", 4, 2, 0.4], ["barrels", -3, 2]], n: 3, who: ["standing_water"], levels: [17, 18] }
 ];
 var NAMED12 = [
-  { enemy: "pike_hurry", level: 14, area: "hurry_bend", look: "watch", guards: ["hurrier"], at: by("hurry_bend") },
+  { enemy: "pike_hurry", level: 14, area: "hurry_bend", look: "watch", at: by("hurry_bend") },
   { enemy: "item_forty", level: 14, area: "drift", look: [["log_pile", -3, 0], ["log_pile", -3, 2.4], ["log_pile", 2, -3, 0.4]], at: by("drift", { want: "shore", within: 150 }) },
   { enemy: "old_compline", level: 14, area: "bellwater", look: [["log_pile", -5, 4], ["log_pile", 0, 5.4], ["log_pile", 5, 4], ["crates", 3, -3], ["barrels", -3, -3]], at: by("bellwater", { want: "low" }) },
   { enemy: "first_nay", level: 15, area: "posts", look: "stones", at: by("posts") },
-  { enemy: "goody_lack", level: 16, area: "keeping", look: [["cage", -4, -2], ["cage", 4, -2], ["cage", 0, -5], ["campfire", 0, 1], ["burrow_hut", -6, 3, 0.8]], guards: ["hurdle_man"] },
-  { enemy: "captain_flatt", level: 16, area: "stringtown", look: "tents", guards: ["sapper"] },
+  { enemy: "goody_lack", level: 16, area: "keeping", look: [["cage", -4, -2], ["cage", 4, -2], ["cage", 0, -5], ["campfire", 0, 1], ["burrow_hut", -6, 3, 0.8]] },
+  { enemy: "captain_flatt", level: 16, area: "stringtown", look: "tents" },
   { enemy: "reeve_tobias", level: 17, area: "old_reedwick", look: [["ruin_house", -5, -4, 0.5], ["guildhall", 7, -7, -0.6], ["lamp_post", 0, 3]], at: by("old_reedwick") },
   { enemy: "nineteenth_hurdle", level: 17, area: "hundred_mouths", look: [["barricade", -5, 0, 0.1, 1.4], ["barricade", 5, 0, -0.1, 1.4], ["log_pile", 0, -4]], at: by("hundred_mouths") },
   { enemy: "undertow", level: 18, area: "swallow", at: by("swallow", { want: "low" }) },
@@ -33050,11 +33055,11 @@ var NAMED12 = [
   { enemy: "good_intent", level: 17, area: "the_bar", places: 3 }
 ];
 var PATROLS12 = [
-  { who: ["hurrier", "grappler"], level: 13, from: "hurry_bend", to: "folly" },
-  { who: ["pew_bogling", "pew_bogling", "bogling_deacon"], level: 13, from: "lantern_island", to: "bellwater" },
-  { who: ["leveller", "leveller"], level: 15, from: "stringtown", to: "give" },
-  { who: ["settled", "settled", "late_passenger"], level: 16, from: "old_reedwick", to: "folly" },
-  { who: ["fen_hag", "hurdle_man"], level: 17, from: "keeping", to: "the_bar" }
+  { who: ["hurrier"], level: 13, from: "hurry_bend", to: "folly" },
+  { who: ["bogling_deacon"], level: 13, from: "lantern_island", to: "bellwater" },
+  { who: ["leveller"], level: 15, from: "stringtown", to: "give" },
+  { who: ["settled"], level: 16, from: "old_reedwick", to: "folly" },
+  { who: ["hurdle_man"], level: 17, from: "keeping", to: "the_bar" }
 ];
 
 // packages/shared/src/realm/regions/sallowfen/tales/burning.ts
@@ -33095,7 +33100,7 @@ They've a fort on stilts, out north-west. My father told them how it's done. And
     name: "One to Ten",
     giver: "nib",
     after: ["arrivals"],
-    minLevel: 13,
+    minLevel: 15,
     weight: 1.5,
     hard: true,
     text: "You were number eleven. Nobody's ever asked about one to ten.\n\nThey went over before breakfast, in a row, to Fort Leech, along the west dyke. They never came back. Fetch them home.",
@@ -33389,7 +33394,7 @@ This was in him. You take it. I'm just going to stand next to Bernard for a bit.
     calls: "Heels! You're up on your toes, I can see it from here!",
     wait: "You're up on your toes. I can see it from the tower. Heels.",
     done: "Above the knee? Then you've met it. I was in up to the belt once, nine hours, with my brother on my shoulders.\n\nHe says it was six. Everybody asks him about his back.",
-    goals: [defend("low_post", [["hurrier", "hurrier"], ["hurrier", "grappler"], ["hurrier", "hurrier", "hurrier"]], 14, "The post held", "drift")],
+    goals: [defend("low_post", [["hurrier"], ["grappler"], ["hurrier"]], 14, "The post held", "drift")],
     pay: { gear: ["weapon", "feet"], ilvl: 16 }
   },
   lower_voice: {
@@ -33726,7 +33731,7 @@ No. He's used it up.`,
     calls: "If I stop, push. Not hard. I am soft at the back.",
     wait: "If I stop, push. Not hard. I am soft at the back.",
     done: "It was a toad. I sat eleven weeks for a toad.\n\nIt ate a thing that is not food, and it cried, and we brought it supper. I think I will go on sitting. But I will sit where I can see.",
-    goals: [escort("dribble", "bellwater", [["pew_bogling", "pew_bogling"], ["pew_bogling", "bogling_deacon"]], 13, "Dribble walked to the voice", "There. That is the voice. It has a mouth. It has a rope hanging out of the mouth. Oh, it is very fat, and it does not look well at all.")],
+    goals: [escort("dribble", "bellwater", [["pew_bogling"], ["bogling_deacon"]], 13, "Dribble walked to the voice", "There. That is the voice. It has a mouth. It has a rope hanging out of the mouth. Oh, it is very fat, and it does not look well at all.")],
     pay: { gear: ["ring", "neck"] }
   },
   compline: {
@@ -33756,7 +33761,7 @@ It's hung on the bank there. Somebody's got to ring it the first time.`,
     calls: "He says there's not much round here that'd stay away from a bell!",
     wait: "It's on the bank a little way up from the tents. Once is enough.",
     done: "That's a proper sound. With the pan your heart would stop, and it'd be soup.\n\nYour boglings have come. They're on the bank, in rows, sixty or so. One's brought a dish. I think I'll send it back with something in it.",
-    goals: [defend("hung_bell", [["pew_bogling", "pew_bogling"], ["settled", "settled"], ["settled", "late_passenger", "pew_bogling"]], 15, "The bell rung", "hurry_bend")],
+    goals: [defend("hung_bell", [["pew_bogling"], ["settled"], ["late_passenger"]], 15, "The bell rung", "hurry_bend")],
     pay: { gear: ["hands", "shoulders"] }
   }
 };
@@ -33808,7 +33813,7 @@ var STILTS = {
     calls: "I've made sandwiches! If I say it's not so bad, you're to agree with me!",
     wait: "Stay on the outside. I bump into people when I'm thinking.",
     done: "It's not so bad. No, don't. I know.\n\nThat's withy work, though. It's good for ten years, and it's been up for ninety. There's nothing holding that but them. It isn't a wall with some women behind it. It's just the women.",
-    goals: [escort("wenna", "hundred_mouths", [["hurdle_man"], ["hurdle_man", "fen_hag"], ["standing_water"]], 17, "Wenna walked to the Mouths", "Oh. It's enormous. It's all weaving, look, it just goes on. And the lashings are rotten. Who's been doing these lashings?")],
+    goals: [escort("wenna", "hundred_mouths", [["hurdle_man"], ["fen_hag"], ["standing_water"]], 17, "Wenna walked to the Mouths", "Oh. It's enormous. It's all weaving, look, it just goes on. And the lashings are rotten. Who's been doing these lashings?")],
     pay: { gear: ["legs", "head"] }
   },
   whose_wood: {
@@ -43288,7 +43293,35 @@ function valeSpawns() {
   offTheRoads(out3);
   ownGround(out3);
   goats(out3);
+  offTheCliff(out3);
+  callersBehind(out3);
   return spawns = out3;
+}
+var SHINGLE_M = 3;
+function offTheCliff(out3) {
+  const all5 = out3.filter((o) => o.area === "farshore");
+  for (const o of all5) {
+    if (valeHeight(o.x, o.z) <= SHINGLE_M + 1) continue;
+    let best = null, room3 = 0;
+    for (let x = 250; x < 300; x++) for (let z = 0; z < 90; z++) {
+      if (!beyondWater(x, z) || valeHeight(x, z) > SHINGLE_M || !peaceful(x, z) || !collisionOf().free(x, z, 1.4)) continue;
+      const next = Math.min(...all5.map((q) => q === o ? Infinity : hypot(q.x - x, q.z - z)));
+      if (next > room3) {
+        room3 = next;
+        best = { x, z };
+      }
+    }
+    if (best) {
+      o.x = best.x;
+      o.z = best.z;
+    }
+  }
+}
+var CALLERS_APART_M = 20;
+function callersBehind(out3) {
+  const all5 = out3.filter((o) => o.area === "farshore" && (o.enemy === "bogling" || o.enemy === "bogling_caller")), back3 = [], n2 = all5.filter((o) => o.enemy === "bogling_caller").length;
+  for (const o of [...all5].sort((a, b2) => lakeAt(b2.x, b2.z) - lakeAt(a.x, a.z))) if (back3.length < n2 && back3.every((q) => hypot(q.x - o.x, q.z - o.z) > CALLERS_APART_M)) back3.push(o);
+  if (back3.length === n2) for (const o of all5) o.enemy = back3.includes(o) ? "bogling_caller" : "bogling";
 }
 function goats(out3) {
   let n2 = 0;
@@ -47591,7 +47624,7 @@ tale("boglings", 5, "What the Lake Dragged In", "moll", {
   calls: "They jump! Don't stand where you stood!",
   wait: "All along here. If you hear laughing, that's them, or it's me.",
   done: "There's the shore again. Take the fish, he sent far too much of it.",
-  goals: [{ t: "kill", enemies: ["bogling", "bogling_caller"], count: 8, label: "Boglings slain", area: "farshore" }],
+  goals: [{ t: "kill", enemies: ["bogling", "bogling_caller"], count: 6, label: "Boglings slain", area: "farshore" }],
   pay: { goods: { trout: 6 }, gear: { slot: "waist", ilvl: 6, rarity: "uncommon" } }
 });
 tale("nets", 5, "Cut Loose", "hesk", {

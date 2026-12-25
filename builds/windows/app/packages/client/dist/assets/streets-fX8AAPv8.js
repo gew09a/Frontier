@@ -1,4 +1,4 @@
-import{Ai as e,Ao as t,Ct as n,Ii as r,Mi as i,Ni as a,Qr as o,Ri as s,Tt as c,Xa as l,ji as u,st as d,wt as f,xt as p}from"./icons-B2r83FkU.js";import{Dr as m,Ir as h,Ln as g,Xn as _,Xr as v,di as y,ir as b,mr as x,pr as S,qn as C,r as w,rn as T,rr as E,ui as D,vr as O,yr as k,zr as ee}from"./index-DmiCtqxh.js";import{a as te,c as ne,n as A,o as re,r as j,s as ie}from"./feet-CuNDMJxW.js";import{l as M}from"./planting-D2_7WSGA.js";var N=352,P=.5,F=N*P,I=26,L={uFeet:{value:null},uFeetAt:{value:new y(1e6,1e6,1/F,0)}},R=`
+import{$r as e,Et as t,Li as n,Mi as r,Ni as i,Pi as a,St as o,Tt as s,Za as c,ct as l,ji as u,jo as d,wt as f,zi as p}from"./icons-B4u__QMi.js";import{$n as m,Er as h,Kr as g,Pr as _,Tr as v,Un as y,Ur as b,_i as x,br as S,dr as C,ln as w,nr as T,r as E,ri as D,ur as O,vi as k,xr as ee}from"./index-Cr2G2D3v.js";import{a as te,c as ne,n as A,o as re,r as j,s as ie}from"./feet-BdS0bQ3v.js";import{l as M}from"./planting-C-M95i_U.js";var N=352,P=.5,F=N*P,I=26,L={uFeet:{value:null},uFeetAt:{value:new k(1e6,1e6,1/F,0)}},R=`
 uniform sampler2D uFeet;
 uniform vec4 uFeetAt;
 vec3 feetAt( vec2 p ) {
@@ -6,13 +6,13 @@ vec3 feetAt( vec2 p ) {
   if ( min( q.x, q.y ) < 0.004 || max( q.x, q.y ) > 0.996 ) return vec3( ${j.toFixed(1)}, 0.0, 0.0 );
   vec3 f = textureLod( uFeet, q, 0.0 ).rgb; return vec3( f.r * ${(A+j).toFixed(1)} - ${A.toFixed(1)}, f.g, f.b );
 }
-`;function ae(e){let t=new Uint8Array(N*N*4),n=new Uint8Array(t.length),r=new k(n,N,N,v),i=L.uFeetAt.value;r.minFilter=r.magFilter=h,r.needsUpdate=!0,L.uFeet.value=r,i.set(1e6,1e6,1/F,0);let a=null,o=!0,s=0,c=0,l=(e,n,r)=>{let i=(e.round?e.hx:Math.hypot(e.hx,e.hz))+j,a=Math.cos(e.yaw),o=Math.sin(e.yaw),s=e.wild*255,c=Math.max(0,Math.floor((e.x-i-n)/P)),l=Math.min(351,Math.ceil((e.x+i-n)/P)),u=Math.max(0,Math.floor((e.z-i-r)/P)),d=Math.min(351,Math.ceil((e.z+i-r)/P));for(let i=u;i<=d;i++)for(let u=c;u<=l;u++){let c=n+(u+.5)*P,l=r+(i+.5)*P,d=(i*N+u)*4,f=Math.max(0,Math.min(255,Math.round((te(e,c,l)+A)/(A+j)*255)));if(f<t[d]&&(t[d]=f,t[d+1]=s),e.bare&&te(e,c,l)<e.bare&&(t[d+2]=255),e.door){let n=c-e.x,r=l-e.z,i=n*o+r*a-e.hz,s=Math.abs(n*a-r*o);i>-.6&&i<2.4&&s<e.door+.4&&(t[d+2]=Math.max(t[d+2],255*Math.min(1,(e.door+.4-s)/.4)))}}};function*u(n,r){let i=Math.round((n-F/2)/P)*P,a=Math.round((r-F/2)/P)*P,o=Math.floor((i-4)/64),s=Math.floor((i+F+4)/64),c=Math.floor((a-4)/64),u=Math.floor((a+F+4)/64);for(let e=0;e<t.length;e+=4)t[e]=255,t[e+1]=t[e+2]=0,t[e+3]=255;yield 0;let d=0;for(let t=c;t<=u;t++)for(let n=o;n<=s;n++){for(let r of e(n,t))l(ie(r),i,a),++d%24==0&&(yield .4);for(let e of w.all())for(let r of e.structures(n,t)){for(let e of re(r))l(e,i,a);++d%12==0&&(yield .7)}}return{x0:i,z0:a}}let d={update(e,t){s=e,c=t,!a&&(o||Math.abs(i.x+F/2-e)>I||Math.abs(i.y+F/2-t)>I)&&(o=!1,a=u(e,t))},work(e){for(;a;){let o=a.next();if(o.done&&(n.set(t),r.needsUpdate=!0,i.set(o.value.x0,o.value.z0,1/F,0),a=null,d.update(s,c)),performance.now()>e)return!0}return!1},stale(){o=!0},dispose(){r.dispose(),L.uFeet.value=null}};return d}var z={turf:[2.2,.05,.95,.1],litter:[2.8,.05,.95,.15],sand:[4.6,.075,1,.06],snow:[7.5,.16,.9,.12],gravel:[4.2,.17,.8,.32],crust:[5.2,.2,.95,.4],cracked:[4.4,.09,.85,.12],ice:[9,.1,1,1.1]},B=e=>M.map(t=>z[t][e].toFixed(4)).join(`, `),oe=M.map(e=>(z[e][1]*(E?.5:1)*512*.35/z[e][0]).toFixed(4)).join(`, `),V=M.length,H={uGrounds:{value:U(128,128,128,128)},uGroundsBump:{value:U(128,128,255,255)}};function U(e,t,n,r){let i=new O(new Uint8Array(Array.from({length:V},()=>[e,t,n,r]).flat()),1,1,V);return i.needsUpdate=!0,i}var se=null;function ce(){return se??=(E?_(new URL(`/assets/colour-BSAIkZBL.webp`,``+import.meta.url).href,new URL(`/assets/height-Dh-bVKWO.webp`,``+import.meta.url).href,V):_(new URL(`/assets/colour-Cj7JtHJT.webp`,``+import.meta.url).href,new URL(`/assets/height-BrUau_1w.webp`,``+import.meta.url).href,V)).then(({tint:e,bump:t})=>(H.uGrounds.value.dispose(),H.uGroundsBump.value.dispose(),H.uGrounds.value=e,H.uGroundsBump.value=t,!0),e=>(console.warn(`ground textures are missing, the land will look plain`,e),!1))}var W=`
+`;function ae(e){let t=new Uint8Array(N*N*4),n=new Uint8Array(t.length),r=new h(n,N,N,D),i=L.uFeetAt.value;r.minFilter=r.magFilter=b,r.needsUpdate=!0,L.uFeet.value=r,i.set(1e6,1e6,1/F,0);let a=null,o=!0,s=0,c=0,l=(e,n,r)=>{let i=(e.round?e.hx:Math.hypot(e.hx,e.hz))+j,a=Math.cos(e.yaw),o=Math.sin(e.yaw),s=e.wild*255,c=Math.max(0,Math.floor((e.x-i-n)/P)),l=Math.min(351,Math.ceil((e.x+i-n)/P)),u=Math.max(0,Math.floor((e.z-i-r)/P)),d=Math.min(351,Math.ceil((e.z+i-r)/P));for(let i=u;i<=d;i++)for(let u=c;u<=l;u++){let c=n+(u+.5)*P,l=r+(i+.5)*P,d=(i*N+u)*4,f=Math.max(0,Math.min(255,Math.round((te(e,c,l)+A)/(A+j)*255)));if(f<t[d]&&(t[d]=f,t[d+1]=s),e.bare&&te(e,c,l)<e.bare&&(t[d+2]=255),e.door){let n=c-e.x,r=l-e.z,i=n*o+r*a-e.hz,s=Math.abs(n*a-r*o);i>-.6&&i<2.4&&s<e.door+.4&&(t[d+2]=Math.max(t[d+2],255*Math.min(1,(e.door+.4-s)/.4)))}}};function*u(n,r){let i=Math.round((n-F/2)/P)*P,a=Math.round((r-F/2)/P)*P,o=Math.floor((i-4)/64),s=Math.floor((i+F+4)/64),c=Math.floor((a-4)/64),u=Math.floor((a+F+4)/64);for(let e=0;e<t.length;e+=4)t[e]=255,t[e+1]=t[e+2]=0,t[e+3]=255;yield 0;let d=0;for(let t=c;t<=u;t++)for(let n=o;n<=s;n++){for(let r of e(n,t))l(ie(r),i,a),++d%24==0&&(yield .4);for(let e of E.all())for(let r of e.structures(n,t)){for(let e of re(r))l(e,i,a);++d%12==0&&(yield .7)}}return{x0:i,z0:a}}let d={update(e,t){s=e,c=t,!a&&(o||Math.abs(i.x+F/2-e)>I||Math.abs(i.y+F/2-t)>I)&&(o=!1,a=u(e,t))},work(e){for(;a;){let o=a.next();if(o.done&&(n.set(t),r.needsUpdate=!0,i.set(o.value.x0,o.value.z0,1/F,0),a=null,d.update(s,c)),performance.now()>e)return!0}return!1},stale(){o=!0},dispose(){r.dispose(),L.uFeet.value=null}};return d}var z={turf:[2.2,.05,.95,.1],litter:[2.8,.05,.95,.15],sand:[4.6,.075,1,.06],snow:[7.5,.16,.9,.12],gravel:[4.2,.17,.8,.32],crust:[5.2,.2,.95,.4],cracked:[4.4,.09,.85,.12],ice:[9,.1,1,1.1]},oe=e=>M.map(t=>z[t][e].toFixed(4)).join(`, `),se=M.map(e=>(z[e][1]*(O?.5:1)*512*.35/z[e][0]).toFixed(4)).join(`, `),B=M.length,V={uGrounds:{value:H(128,128,128,128)},uGroundsBump:{value:H(128,128,255,255)}};function H(e,t,n,r){let i=new v(new Uint8Array(Array.from({length:B},()=>[e,t,n,r]).flat()),1,1,B);return i.needsUpdate=!0,i}var ce=null;function le(){return ce??=(O?T(new URL(`/assets/colour-BSAIkZBL.webp`,``+import.meta.url).href,new URL(`/assets/height-Dh-bVKWO.webp`,``+import.meta.url).href,B):T(new URL(`/assets/colour-Cj7JtHJT.webp`,``+import.meta.url).href,new URL(`/assets/height-BrUau_1w.webp`,``+import.meta.url).href,B)).then(({tint:e,bump:t})=>(V.uGrounds.value.dispose(),V.uGroundsBump.value.dispose(),V.uGrounds.value=e,V.uGroundsBump.value=t,!0),e=>(console.warn(`ground textures are missing, the land will look plain`,e),!1))}var U=`
 uniform sampler2DArray uGrounds;
 uniform sampler2DArray uGroundsBump;
-const float GR_TILE[${V}] = float[]( ${B(0)} );
-const float GR_STEEP[${V}] = float[]( ${oe} );
-const float GR_COLOUR[${V}] = float[]( ${B(2)} );
-const float GR_GLOSS[${V}] = float[]( ${M.map(e=>(z[e][3]*(E?.35:1)).toFixed(4)).join(`, `)} );
+const float GR_TILE[${B}] = float[]( ${oe(0)} );
+const float GR_STEEP[${B}] = float[]( ${se} );
+const float GR_COLOUR[${B}] = float[]( ${oe(2)} );
+const float GR_GLOSS[${B}] = float[]( ${M.map(e=>(z[e][3]*(O?.35:1)).toFixed(4)).join(`, `)} );
 ${M.map((e,t)=>`#define GR_${e.toUpperCase()} ${t}`).join(`
 `)}
 Surf groundFlat( int l, vec2 p ) {
@@ -24,18 +24,25 @@ Surf groundFlat( int l, vec2 p ) {
 /** The same down a bank: laid on from whichever sides the ground faces, or grass and gravel would run down it like paint. */
 Surf groundRound( int l, vec3 p, vec3 n ) {
   vec3 w = abs( n ); w *= w; w *= w; w /= max( w.x + w.y + w.z, 1e-6 );
-  vec3 q = p / GR_TILE[ l ], dx = dFdx( q ), dy = dFdy( q ), s = vec3( 0.0 ); vec4 c = vec4( 0.0 ), b = vec4( 0.0 ); float f = float( l ), sum = 0.0;
+  vec3 q = p / GR_TILE[ l ], dx = dFdx( q ), dy = dFdy( q );
+#ifdef THRIFTY
+  bool top = w.y >= max( w.x, w.z ), side = w.x > w.z; vec2 at = top ? q.xz : side ? q.zy : q.xy, ax = top ? dx.xz : side ? dx.zy : dx.xy, ay = top ? dy.xz : side ? dy.zy : dy.xy;
+  vec4 c = textureGrad( uGrounds, vec3( at, float( l ) ), ax, ay ), b = textureGrad( uGroundsBump, vec3( at, float( l ) ), ax, ay ); vec2 d = b.rg - 0.50196;
+  vec3 s = top ? vec3( d.x, 0.0, d.y ) : side ? vec3( 0.0, d.y, d.x ) : vec3( d.x, d.y, 0.0 );
+#else
+  vec3 s = vec3( 0.0 ); vec4 c = vec4( 0.0 ), b = vec4( 0.0 ); float f = float( l ), sum = 0.0;
   if ( w.x > 0.03 ) { vec4 t = textureGrad( uGroundsBump, vec3( q.zy, f ), dx.zy, dy.zy ); c += w.x * textureGrad( uGrounds, vec3( q.zy, f ), dx.zy, dy.zy ); b += w.x * t; vec2 d = t.rg - 0.50196; s += w.x * vec3( 0.0, d.y, d.x ); sum += w.x; }
   if ( w.z > 0.03 ) { vec4 t = textureGrad( uGroundsBump, vec3( q.xy, f ), dx.xy, dy.xy ); c += w.z * textureGrad( uGrounds, vec3( q.xy, f ), dx.xy, dy.xy ); b += w.z * t; vec2 d = t.rg - 0.50196; s += w.z * vec3( d.x, d.y, 0.0 ); sum += w.z; }
   if ( w.y > 0.03 ) { vec4 t = textureGrad( uGroundsBump, vec3( q.xz, f ), dx.xz, dy.xz ); c += w.y * textureGrad( uGrounds, vec3( q.xz, f ), dx.xz, dy.xz ); b += w.y * t; vec2 d = t.rg - 0.50196; s += w.y * vec3( d.x, 0.0, d.y ); sum += w.y; }
   c /= sum; b /= sum; s /= sum;
+#endif
   return Surf( pow( max( c.rgb * 2.0, vec3( 0.02 ) ), vec3( GR_COLOUR[ l ] * 1.25 ) ), c.a, b.b, s * 2.0 * GR_STEEP[ l ] );
 }
-`,G={uEye:{value:new D},uReach:{value:88},uNear:{value:null},uNearAt:{value:new y(0,0,640,1/640)},uFar:{value:null},uUnder:{value:null},uUnderEnd:{value:700},uFigure:{value:Array.from({length:72},()=>new y)},uFigureN:{value:0},uFigureBox:{value:new y(1e6,1e6,1,1)},uHeat:{value:1}},K=`
+`,W={uEye:{value:new x},uReach:{value:88},uNear:{value:null},uNearAt:{value:new k(0,0,640,1/640)},uFar:{value:null},uUnder:{value:null},uUnderEnd:{value:700},uFigure:{value:Array.from({length:72},()=>new k)},uFigureN:{value:0},uFigureBox:{value:new k(1e6,1e6,1,1)},uHeat:{value:1}},G=`
 uniform vec3 uEye;
 uniform float uReach;
 float slide( vec3 w, float cell ) { float end = cell * uReach; return smoothstep( end * 0.70, end * 0.96, distance( w, uEye ) ); }
-`,le=`
+`,ue=`
 attribute vec2 aH;
 attribute vec4 aN;
 attribute vec4 aTone, aRock, aShareA, aShareB, aCrown, aMore;
@@ -46,9 +53,9 @@ varying vec4 vA, vB;
 varying vec4 vMore; // snow, heat, wet, beds
 varying float vWood, vTorn;
 const vec3 aFx = vec3( 0.0 );
-${K}
+${G}
 vec3 landN;
-`,ue=`
+`,de=`
 {
   float cell = abs( position.y );
   vec3 w = vec3( modelMatrix[3][0] + position.x, aH.x, modelMatrix[3][2] + position.z );
@@ -62,7 +69,7 @@ vec3 landN;
 }
 vTone = aTone.rgb * aTone.rgb; vRock = aRock.rgb * aRock.rgb; vCrown = aCrown.rgb * aCrown.rgb; vWood = aCrown.a; vTorn = aMore.z;
 vA = aShareA; vB = aShareB; vMore = vec4( aMore.xy, aTone.a, aRock.a );
-`,de=`
+`,et=`
 varying vec3 vWorld;
 varying vec3 vUp;
 varying vec3 vTone, vRock, vCrown;
@@ -84,7 +91,7 @@ vec4 wayAt( vec2 p ) {
   float in_ = 1.0 - smoothstep( 0.46, 0.495, max( e.x, e.y ) );
   return in_ > 0.0 ? mix( far, texture2D( uNear, q ), in_ ) : far;
 }
-`,et=`
+`,tt=`
 #include <color_fragment>
 {
   vec2 wp = vWorld.xz;
@@ -96,7 +103,7 @@ vec4 wayAt( vec2 p ) {
   // The two pictures that count most here, one laid over the other by the height of their own stones.
   // From which side it is seen: near by, the triangle says so. The rounded normal of a narrow cliff looks somewhere else, and its picture would be drawn out into hair.
   vec3 side = normalize( cross( dFdx( vWorld ), dFdy( vWorld ) ) ); side = normalize( mix( side.y < 0.0 ? - side : side, vUp, smoothstep( 120.0, 320.0, dist ) ) );
-  bool bank = min( vUp.y, side.y ) < ${b(`0.76`,`0.86`)} && dist < 320.0;
+  bool bank = min( vUp.y, side.y ) < ${C(`0.76`,`0.86`)} && dist < 320.0;
   float w[ 8 ];
   w[ 0 ] = vA.x; w[ 1 ] = vA.y; w[ 2 ] = vA.z; w[ 3 ] = vA.w; w[ 4 ] = vB.x; w[ 5 ] = vB.y; w[ 6 ] = vB.z; w[ 7 ] = vB.w;
   int p0 = 0, p1 = 1; float w0 = -1.0, w1 = -1.0;
@@ -110,14 +117,14 @@ vec4 wayAt( vec2 p ) {
     s = surfOver( s, o, t, 0.16 ); gloss = mix( gloss, GR_GLOSS[ p1 ], e );
     turfy = mix( turfy, p1 == GR_TURF ? 1.0 : 0.0, e ); crusty = mix( crusty, p1 == GR_CRUST ? 1.0 : 0.0, e );
   }
-  ${E?`// Cracked earth lies open only here and there; in between dust has filled the joints.
+  ${O?`// Cracked earth lies open only here and there; in between dust has filled the joints.
   float dust = ( p0 == GR_CRACKED ? 1.0 : p1 == GR_CRACKED ? 0.6 : 0.0 ) * mix( 0.30, 1.0, smoothstep( 0.42, 0.66, n * 0.62 + wide * 0.46 ) );
   s.slope *= 1.0 - 0.78 * dust; s.tint = mix( s.tint, vec3( 1.0 ), 0.72 * dust ); s.open = mix( s.open, 1.0, 0.85 * dust );`:``}
   vec3 col = vTone * ( 0.70 + 0.42 * wide + 0.20 * vast );
-  ${E?`// Snow, by its colour: light, and of no colour. In the sun it stays below white, or nothing on it could be read.
+  ${O?`// Snow, by its colour: light, and of no colour. In the sun it stays below white, or nothing on it could be read.
   float snowy_ = smoothstep( 0.34, 0.55, dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) ) * smoothstep( 0.70, 0.84, min( vTone.r, min( vTone.g, vTone.b ) ) / max( vTone.r, max( vTone.g, max( vTone.b, 0.01 ) ) ) );
   col *= 1.0 - 0.11 * snowy_;`:``}
-  ${E?`{
+  ${O?`{
     float a = smoothstep( 0.40, 0.60, n * 0.62 + drift.g * 0.38 ), b = smoothstep( 0.52, 0.70, texture( uSurfTint, vec3( wp / 13.0 + 0.61, float( SURF_EARTH ) ) ).a * 0.6 + wide * 0.4 ), live = turfy * mid_;
     col = mix( col, mix( col * vec3( 0.80, 0.88, 0.86 ), col * vec3( 1.13, 1.07, 0.93 ), a ), live * 0.85 );
     col = mix( col, col * vec3( 1.20, 1.08, 0.82 ), b * live * 0.45 );
@@ -175,8 +182,8 @@ vec4 wayAt( vec2 p ) {
 
   // ── Where people walk ──
   vec4 way = wayAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 2.0 * near_ );
-  float road = ( 1.0 - way.r ) * 8.0, settled = smoothstep( ${b(`0.12, 0.78`,`0.22, 0.72`)}, way.g ), grade = way.b, worn = max( ${b(`wayShare( road, n )`,`1.0 - smoothstep( 1.75, 3.15, road )`)}, settled );
-  ${E?`{
+  float road = ( 1.0 - way.r ) * 8.0, settled = smoothstep( ${C(`0.12, 0.78`,`0.22, 0.72`)}, way.g ), grade = way.b, worn = max( ${C(`wayShare( road, n )`,`1.0 - smoothstep( 1.75, 3.15, road )`)}, settled );
+  ${O?`{
     float tired = ( smoothstep( 4.6, 2.2, road + ( n - 0.5 ) * 2.0 ) + smoothstep( 0.02, 0.45, way.g ) ) * 0.5 * near_ * ( 1.0 - 0.8 * vMore.x );
     col = mix( col, col * vec3( 1.12, 1.03, 0.86 ), tired * 0.6 );
   }`:``}
@@ -185,25 +192,25 @@ vec4 wayAt( vec2 p ) {
     // Trodden earth has the colour of the country, darker, and a brown of its own.
     vec3 dirt = mix( vTone * vec3( 0.80, 0.70, 0.60 ), mix( vec3( 0.150, 0.108, 0.074 ), vec3( 0.262, 0.196, 0.138 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) ), 0.62 * ( 1.0 - vMore.x * 0.7 ) );
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 60.0, dist ) );
-    ${E?`// Dust of the country, as light as its own soil: pale on the downs, black in the Gloam.
+    ${O?`// Dust of the country, as light as its own soil: pale on the downs, black in the Gloam.
     float day = clamp( dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) * 5.2, 0.26, 1.15 );
     dirt = mix( vTone * vec3( 1.22, 0.98, 0.78 ), mix( vec3( 0.250, 0.182, 0.114 ), vec3( 0.440, 0.338, 0.220 ), clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ) ) * day, 0.58 * ( 1.0 - vMore.x * 0.7 ) );
     // Where the soil is all but black, a way is the paler for the feet on it, or nobody would find it.
     dirt *= 1.0 + 0.7 * ( 1.0 - smoothstep( 0.035, 0.12, day / 5.2 ) );
     // Over snow a road is trodden snow, grey, and only in the ruts a little of what lies below.
     dirt = mix( dirt, vTone * mix( vec3( 0.50, 0.53, 0.59 ), vec3( 0.42, 0.38, 0.34 ), rut * 0.6 + 0.35 * n ), snowy_ );`:``}
-    dirt *= 1.0 - ${b(`0.20`,`0.34`)} * rut;
-    float t = surfEdge( s, soil, worn, ${b(`0.34`,`0.22`)} ), wet = 0.5 + 0.3 * rut;
+    dirt *= 1.0 - ${C(`0.20`,`0.34`)} * rut;
+    float t = surfEdge( s, soil, worn, ${C(`0.34`,`0.22`)} ), wet = 0.5 + 0.3 * rut;
     Surf under = soil;
-    if ( grade > ${b(`0.36`,`0.45`)} ) {
-      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? ${b(`1.25`,`1.7`)} : 1.0 );
+    if ( grade > ${C(`0.36`,`0.45`)} ) {
+      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? ${C(`1.25`,`1.7`)} : 1.0 );
       vec3 st = mix( vec3( 0.178, 0.160, 0.136 ), vec3( 0.262, 0.238, 0.203 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.84 + 0.32 * wide );
-      float laid = smoothstep( ${b(`0.40, 0.64`,`0.45, 0.6`)}, grade + ${b(`( n - 0.5 ) * 0.16`,`0.0`)} ) * ( 1.0 - ${b(`0.5`,`0.8`)} * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, ${b(`0.06 + 0.86`,`0.30 + 0.62`)} * laid, ${b(`0.36`,`0.10`)} );
-      dirt = mix( dirt * ${b(`mix( 1.0, 0.86, smoothstep( 0.36, 0.60, grade ) )`,`0.8`)}, st, up ); under = surfOver( soil, stones, ${b(`0.06 + 0.86`,`0.30 + 0.62`)} * laid, ${b(`0.36`,`0.10`)} ); wet = mix( wet, 0.5, up );
+      float laid = smoothstep( ${C(`0.40, 0.64`,`0.45, 0.6`)}, grade + ${C(`( n - 0.5 ) * 0.16`,`0.0`)} ) * ( 1.0 - ${C(`0.5`,`0.8`)} * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, ${C(`0.06 + 0.86`,`0.30 + 0.62`)} * laid, ${C(`0.36`,`0.10`)} );
+      dirt = mix( dirt * ${C(`mix( 1.0, 0.86, smoothstep( 0.36, 0.60, grade ) )`,`0.8`)}, st, up ); under = surfOver( soil, stones, ${C(`0.06 + 0.86`,`0.30 + 0.62`)} * laid, ${C(`0.36`,`0.10`)} ); wet = mix( wet, 0.5, up );
     }
-    col = mix( col, dirt, t ); s = surfOver( s, under, worn, ${b(`0.34`,`0.22`)} ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
+    col = mix( col, dirt, t ); s = surfOver( s, under, worn, ${C(`0.34`,`0.22`)} ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
   }
-  ${E?`
+  ${O?`
   if ( dist < 90.0 ) {
     vec3 foot = feetAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 0.5 ); float off = max( foot.x, 0.0 );
     if ( off < 3.4 ) {
@@ -230,8 +237,10 @@ vec4 wayAt( vec2 p ) {
   // The shore: dark and shining where water has just been.
   float damp_ = smoothstep( 0.15, 0.8, vMore.z + ( n - 0.5 ) * 0.25 );
   col *= 1.0 - 0.46 * damp_; gloss = mix( gloss, 1.0, damp_ * 0.8 );
-  ${E?`// Rain stands in the hollows of ways and yards, and here and there in the grass, and only where it is flat.
-  if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( worn, crusty * 0.5 ), vUp.y, dist ) * ( 1.0 - snowy_ );`:``}
+  ${O?`// Rain stands in the hollows of ways and yards, and here and there in the grass, and only where it is flat.
+  #ifndef THRIFTY
+  if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( worn, crusty * 0.5 ), vUp.y, dist ) * ( 1.0 - snowy_ );
+  #endif`:``}
   // Under trees less of the sky gets through. Beyond the player's surroundings this is all the shadow there is.
   if ( dist < uUnderEnd ) {
     vec2 sq = floor( wp / ${256 .toFixed(1)} );
@@ -248,19 +257,19 @@ vec4 wayAt( vec2 p ) {
   diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, 0.30 + 0.70 * near_ );
   sPos = vWorld; sSlope = s.slope * near_; sGloss = gloss;
 }
-`;function tt(){let e=g({key:`continent-ground`,surfaced:!1,patch:e=>{Object.assign(e.uniforms,G,H,E?L:{},{uNight:T.uNight,uShimmer:T.uShimmer,uSkyLow:T.uSkyLow}),e.vertexShader=e.vertexShader.replace(`attribute vec3 aFx;`,le).replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/,`vec3 transformed;
-${ue}
-vec3 objectNormal = landN;`).replace(`#include <defaultnormal_vertex>`,`vec3 transformedNormal = ( viewMatrix * vec4( landN, 0.0 ) ).xyz;`).replace(`#include <begin_vertex>`,``),e.fragmentShader=e.fragmentShader.replace(`void main() {`,`${W}
+`;function nt(){let e=y({key:`continent-ground`,surfaced:!1,patch:e=>{Object.assign(e.uniforms,W,V,O?L:{},{uNight:w.uNight,uShimmer:w.uShimmer,uSkyLow:w.uSkyLow}),e.vertexShader=e.vertexShader.replace(`attribute vec3 aFx;`,ue).replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/,`vec3 transformed;
 ${de}
-${E?C+ne+R:``}
-void main() {`).replace(`#include <color_fragment>`,et).replace(`#include <opaque_fragment>`,`outgoingLight = mix( outgoingLight + landGlow, uSkyLow * 0.96, mirror * 0.8 );
-#include <opaque_fragment>`)}});return e.vertexColors=!1,e}var nt=`
+vec3 objectNormal = landN;`).replace(`#include <defaultnormal_vertex>`,`vec3 transformedNormal = ( viewMatrix * vec4( landN, 0.0 ) ).xyz;`).replace(`#include <begin_vertex>`,``),e.fragmentShader=e.fragmentShader.replace(`void main() {`,`${U}
+${et}
+${O?m+ne+R:``}
+void main() {`).replace(`#include <color_fragment>`,tt).replace(`#include <opaque_fragment>`,`outgoingLight = mix( outgoingLight + landGlow, uSkyLow * 0.96, mirror * 0.8 );
+#include <opaque_fragment>`)}});return e.vertexColors=!1,e}var rt=`
 attribute vec4 aWay;
 attribute float aSort;
 varying vec4 vWay;
 varying float vSort;
 varying vec3 vGround;
-`,rt=`
+`,it=`
 varying vec4 vWay;
 varying float vSort;
 varying vec3 vGround;
@@ -294,7 +303,7 @@ vec3 face( Stone s, vec3 c, float w, float fine, float vary ) {
   c = mix( c, c * vec3( 1.05, 1.0, 0.92 ), step( 0.72, s.id ) * 0.7 );
   return c * mix( 0.93, mix( 0.62, 1.0, in_ ), fine );
 }
-`,it=`
+`,at=`
 #include <color_fragment>
 {
   vec2 wp = vGround.xz; float dist = vViewPosition.z, near_ = 1.0 - smoothstep( 26.0, 95.0, dist ), fine = 1.0 - smoothstep( 9.0, 42.0, dist );
@@ -351,8 +360,8 @@ vec3 face( Stone s, vec3 c, float w, float fine, float vary ) {
   diffuseColor.rgb = c;
   sPos = vGround; sSlope = pTilt * near_; sGloss = gloss * 0.7;
 }
-`;function q(){let e=g({key:`town-paving`,surfaced:!1,patch:e=>{Object.assign(e.uniforms,{uNear:G.uNear,uNearAt:G.uNearAt,uNight:T.uNight}),e.vertexShader=e.vertexShader.replace(`void main() {`,`${nt}
+`;function K(){let e=y({key:`town-paving`,surfaced:!1,patch:e=>{Object.assign(e.uniforms,{uNear:W.uNear,uNearAt:W.uNearAt,uNight:w.uNight}),e.vertexShader=e.vertexShader.replace(`void main() {`,`${rt}
 void main() {`).replace(`#include <project_vertex>`,`vWay = aWay; vSort = aSort; vGround = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
 transformed.y += 0.42 * smoothstep( 90.0, 340.0, distance( vGround, cameraPosition ) );
-#include <project_vertex>`),e.fragmentShader=e.fragmentShader.replace(`void main() {`,`${rt}
-void main() {`).replace(`#include <color_fragment>`,it)}});return e.polygonOffset=!0,e.polygonOffsetFactor=-1.5,e.polygonOffsetUnits=-4,e}var at=330,ot=560,st=2300,J=90,Y=.85,X=48,ct={desert:[1.3,1.06,.76],ash:[.8,.74,.72],north:[.98,1.03,1.1],jungle:[.92,1,.84],gloom:[.9,.9,.98]},lt=class{pos=[];nor=[];way=[];sort=[];col=[];idx=[];x0;z0;tone;constructor(e,t,n){this.x0=e,this.z0=t,this.tone=n}v(e,t,n,r,i,a=0,o=0,s=0,c=0,l=this.tone[0],u=this.tone[1],d=this.tone[2]){return this.pos.push(e-this.x0,t,n-this.z0),this.nor.push(r[0],r[1],r[2]),this.way.push(a,o,s,c),this.sort.push(i),this.col.push(l,u,d),this.sort.length-1}tri(e,t,n){this.idx.push(e,t,n)}},ut=[0,1,0];function dt(e,t){let n=[];for(let r=0;r<e.length;r++){let i=e[r],a=e[(r+1)%e.length],o=t(i),s=t(a);if(o<=0&&n.push(i),o<=0!=s<=0){let e=o/(o-s);n.push({x:i.x+(a.x-i.x)*e,z:i.z+(a.z-i.z)*e,e:i.e+(a.e-i.e)*e,o:i.o+(a.o-i.o)*e})}}return n}function*Z(n,a,o=l){let[d=``]=n.input.id.split(`:`),f=t.includes(d)&&ct[c(d).id]||[1,1,1],p=new m,h=new Map,g=(e,t)=>{let n=Math.floor(e/X),r=Math.floor(t/X),i=`${n},${r}`,a=h.get(i);return a||h.set(i,a=new lt((n+.5)*X,(r+.5)*X,f)),a},{stage:_}=n.input,v=(e,t)=>{let n=o(e+.8,t)-o(e-.8,t),r=o(e,t+.8)-o(e,t-.8),i=Math.hypot(n,r,1.6);return[-n/i,1.6/i,-r/i]},y=Math.ceil(a.reach*2/Y),b=a.x-a.reach,C=a.z-a.reach,w=y+1,T=(e,t)=>{let n=Math.sin(e*12.9898+t*78.233)*43758.5453;return n-Math.floor(n)},E=(e,t,n,r)=>{let i=0,a=[],s=null;e.forEach((c,l)=>{let u=e[Math.max(0,l-1)],d=e[Math.min(e.length-1,l+1)],f=Math.hypot(d.x-u.x,d.z-u.z)||1,p=(d.x-u.x)/f,m=(d.z-u.z)/f;if(l&&(i+=Math.hypot(c.x-e[l-1].x,c.z-e[l-1].z)),s??=g(c.x,c.z),a.push([-1.25,-.6,0,.6,1.25].map(e=>{let a=e*t,l=c.x+m*a,u=c.z-p*a,d=Math.abs(a)-t;return s.v(l,o(l,u)+r,u,v(l,u),n,d,i,0,0)})),l)for(let e=0;e<4;e++){let[t,n,r,i]=[a[l-1][e],a[l-1][e+1],a[l][e+1],a[l][e]];s.tri(t,n,r),s.tri(t,r,i),s.tri(t,r,n),s.tri(t,i,r)}l&&l%14==0&&(s=g(c.x,c.z),a[l]=[-1.25,-.6,0,.6,1.25].map(e=>{let a=e*t,l=c.x+m*a,u=c.z-p*a;return s.v(l,o(l,u)+r,u,v(l,u),n,Math.abs(a)-t,i,0,0)}))})},D=(e,t,n,r)=>{let i=[-1,-.93,-.7,-.35,0,.35,.7,.93,1],a=0,s=[],c=g(e[0].x,e[0].z),l=s=>{let l=e[s],u=e[Math.max(0,s-1)],d=e[Math.min(e.length-1,s+1)],f=Math.hypot(d.x-u.x,d.z-u.z)||1,p=(d.x-u.x)/f,m=(d.z-u.z)/f,h=Math.min(1,Math.min(s,e.length-1-s)/1.5);return i.map(e=>{let i=e*t*(.86+.14*h),s=l.x+m*i,u=l.z-p*i,d=r*Math.cos(e*1.5)*(.25+.75*h);return c.v(s,o(s,u)+.02+d,u,v(s,u),n,Math.max((Math.abs(e)-1)*t,h<1?-.1-h:-9),a,i,0)})};for(let t=0;t<e.length;t++){t&&(a+=Math.hypot(e[t].x-e[t-1].x,e[t].z-e[t-1].z));let n=l(t);if(t)for(let e=0;e+1<i.length;e++)c.tri(s[e],n[e+1],s[e+1]),c.tri(s[e],n[e],n[e+1]),c.tri(s[e],s[e+1],n[e+1]),c.tri(s[e],n[e+1],n[e]);s=n,t&&t%10==0&&(c=g(e[t].x,e[t].z),s=l(t))}},O=(e,t)=>{let n=[e[0]];for(let r=1;r<e.length;r++){let i=e[r-1],a=e[r],o=Math.max(1,Math.round(Math.hypot(a.x-i.x,a.z-i.z)/t));for(let e=1;e<=o;e++)n.push({x:i.x+(a.x-i.x)*e/o,z:i.z+(a.z-i.z)*e/o})}return n};{let e=new Float32Array(w*w),t=new Float32Array(w*w),s=new Float32Array(w*w),c=_>=5;for(let n=0;n<=y;n++){for(let r=0;r<=y;r++){let i=b+r*Y,o=C+n*Y,l=n*w+r;e[l]=a.worn(i,o),t[l]=c&&e[l]<6?a.stones(i,o):9,s[l]=e[l]<2?a.middle(i,o):9}n%12==11&&(yield .88)}let l=c?.95:.7,d=(e,t,n,r)=>{let i=dt(e,e=>e.e-t);if(i.length<3)return;let a=g(i[0].x,i[0].z),s=i.map(e=>a.v(e.x,o(e.x,e.z)+r(e.e),e.z,v(e.x,e.z),n,e.e-(n===9?l:0),e.o,0,0));for(let e=1;e+1<s.length;e++)a.tri(s[0],s[e+1],s[e])};for(let n=0;n<y;n++){for(let r=0;r<y;r++){let i=n*w+r,a=e=>{let t=b+r*Y,a=C+n*Y;return[{x:t,z:a,e:e[i],o:s[i]},{x:t+Y,z:a,e:e[i+1],o:s[i+1]},{x:t+Y,z:a+Y,e:e[i+w+1],o:s[i+w+1]},{x:t,z:a+Y,e:e[i+w],o:s[i+w]}]},o=e=>Math.min(e[i],e[i+1],e[i+w],e[i+w+1]);o(e)<l&&!(c&&(e=>Math.max(e[i],e[i+1],e[i+w],e[i+w+1]))(t)<-1.1)&&d(a(e),l,9,()=>.03),o(t)<.3&&d(a(t),.3,10,e=>.034+(u-.034)*Math.min(1,Math.max(0,-e/.5)))}n%10==9&&(yield .89)}if(c){for(let e of n.streets)if(i(e.kind,_)===`stones`){let t=[],i=()=>{t.length>3&&E(t,.3,11,u+.012),t=[]};for(let a=.8;a<e.line.length-.8;a+=1.2){let o=e.line.on(a),{ux:s,uz:c}=e.line.dir(a,5),l=.16*Math.sin(a*.21+e.id),u={x:o.x+c*l,z:o.z-s*l};n.streets.some(t=>t.id<e.id&&t.line.near(u).d<r(t,0)*.9)?i():t.push(u)}i()}}}for(let e of n.strips)D(O(e.points,2.4),e.half,e.crop===`stubble`||e.crop===`corn`?13:e.crop===`hay`||e.crop===`green`?14:12,e.crop===`hay`?.05:.15),yield .9;for(let e of n.paths)e.laid||E(O(e.points,1.1),e.half+.12,4,_>=5?.05:.04);yield .9;for(let t of n.paths)if(t.laid)for(let n=1;n<t.points.length;n++){let r=t.points[n-1],i=t.points[n],a=Math.hypot(i.x-r.x,i.z-r.z),s=(i.x-r.x)/a,c=(i.z-r.z)/a,l=Math.max(1,Math.round(a/.62));for(let n=0;n<l;n++){let i=t.half>.75,u=i?2:1;for(let d=0;d<u;d++){let u=T(r.x+n*3.1+d,r.z),f=a*(n+.5)/l,p=i?(d?1:-1)*t.half*.5:(u-.5)*.1,m=r.x+s*f+c*p,h=r.z+c*f-s*p,_=(i?t.half*.5:t.half)*(.9+u*.06),v=a/l/2*.93,y=(u-.5)*.08,b=Math.cos(y),x=Math.sin(y),S=g(m,h),C=.235+u*.05,w=o(m,h)+e+.012*u,E=[C,C*.93,C*.79],D=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([e,t])=>{let n=e*_*b-t*v*x,r=e*_*x+t*v*b,i=m+c*n+s*r,a=h-s*n+c*r;return{x:i,z:a,y:w+(o(i,a)-o(m,h))}}),O=D.map(e=>S.v(m+(e.x-m)*.95,e.y,h+(e.z-h)*.95,ut,1,0,0,0,0,...E)),k=D.map(e=>S.v(e.x,e.y-.07,e.z,[e.x-m,.5,e.z-h],1,0,0,0,0,E[0]*.55,E[1]*.52,E[2]*.46));S.tri(O[0],O[2],O[1]),S.tri(O[0],O[3],O[2]),S.tri(O[0],O[1],O[2]),S.tri(O[0],O[2],O[3]);for(let e=0;e<4;e++){let t=(e+1)%4;S.tri(O[e],k[e],k[t]),S.tri(O[e],k[t],O[t]),S.tri(O[e],k[t],k[e]),S.tri(O[e],O[t],k[t])}}}}yield .93;for(let e of n.patches){if(e.of===`lawn`)continue;let t=e.of===`yard`?7:e.of===`mud`?9:e.of===`gravel`?5:6,n=Math.max(2,Math.ceil(e.hx/.55)),r=Math.max(2,Math.ceil(e.hz/.55)),i=g(e.x,e.z),a=[];for(let c=0;c<=r;c++){a.push([]);for(let l=0;l<=n;l++){let u=(-1+2*l/n)*(e.hx+.2),d=(-1+2*c/r)*(e.hz+.2),f=s(e,u,d);if(a[c].push(i.v(f.x,o(f.x,f.z)+.025,f.z,v(f.x,f.z),t,Math.max(Math.abs(u)-e.hx,Math.abs(d)-e.hz),t===9?9:0,0,0)),l&&c){let[e,t,n,r]=[a[c-1][l-1],a[c-1][l],a[c][l],a[c][l-1]];i.tri(e,n,t),i.tri(e,r,n)}}}}yield .95;for(let e of n.structures)if(_>=5&&[`statue`,`fountain`,`well`].includes(e.kind)&&e.plot===void 0){let t=u,n=e.kind===`fountain`?4.3:e.kind===`statue`?3.3:2.5,r=g(e.x,e.z),i=[];for(let a=0;a<=7;a++)i.push(Array.from({length:41},(i,s)=>{let c=s/40*Math.PI*2,l=n*a/7,u=e.x+Math.sin(c)*l,d=e.z+Math.cos(c)*l;return r.v(u,o(u,d)+t+.035,d,ut,8,l,c*2.4,0,0)}));for(let e=0;e<7;e++)for(let t=0;t<40;t++){let[n,a,o,s]=[i[e][t],i[e][t+1],i[e+1][t+1],i[e+1][t]];r.tri(n,o,a),r.tri(n,s,o)}for(let i=0;i<40;i++){let a=[i/40*Math.PI*2,(i+1)/40*Math.PI*2].flatMap(i=>[t+.035,t-.06].map(t=>{let a=e.x+Math.sin(i)*n,s=e.z+Math.cos(i)*n;return r.v(a,o(a,s)+t,s,[Math.sin(i),.2,Math.cos(i)],1,0,0,0,0,.24,.222,.186)}));r.tri(a[0],a[1],a[3]),r.tri(a[0],a[3],a[2])}}for(let e of h.values()){if(!e.idx.length)continue;let t=new x,n=(e,t)=>new S(new Float32Array(e),t);t.setAttribute(`position`,n(e.pos,3)),t.setAttribute(`normal`,n(e.nor,3)),t.setAttribute(`aWay`,n(e.way,4)),t.setAttribute(`aSort`,n(e.sort,1)),t.setAttribute(`color`,n(e.col,3)),t.setIndex(e.sort.length>65535?new S(new Uint32Array(e.idx),1):new S(new Uint16Array(e.idx),1)),t.computeBoundingSphere();let r=new ee(t);r.position.set(e.x0,0,e.z0),r.receiveShadow=!0,r.matrixAutoUpdate=!1,r.updateMatrix(),p.add(r),yield .97}return p}function*en(e,t){let n=new m,r=q();n.name=`village ground`;for(let[i,o]of e.entries()){let s=Z(o,a(o),t),c;for(;;){let t=s.next();if(t.done){c=t.value;break}yield(i+t.value)/e.length}for(let e of c.children)e.material=r;n.add(c)}return{object:n,dispose(){for(let e of n.children)for(let t of e.children)t.geometry.dispose();r.dispose()}}}var Q=new Map,$=new Set;function tn(e,t,n){t&&n&&t.streets.length>0?Q.set(e,{town:t,surface:n}):Q.delete(e);for(let t of $)t(e)}function nn(){let e=new m,t=[],r=q(),i=null,a=null;e.name=`streets`;for(let e of o)for(let n of d(e.id)?.places.values()??[])n.hub?.town&&t.push({hub:n.hub,x:n.hub.square.x,z:n.hub.square.z,r:n.hub.far??n.hub.r,made:null});let s=new D(1e9,0,0),c=e=>Math.hypot(e.x-s.x,e.z-s.z)-e.r,l=e=>{e.made?.removeFromParent();for(let t of e.made?.children??[])t.geometry.dispose();e.made=null},u=e=>{let n=t.findIndex(t=>t.id===e),r=t[n],a=Q.get(e);i&&r&&i.of===r&&(i=null),r&&(l(r),t.splice(n,1)),a&&t.push({id:e,x:a.town.x,z:a.town.z,r:a.town.out,made:null,laid:!0})};for(let e of Q.keys())u(e);return $.add(u),{object:e,look(e){s.copy(e);for(let e of t)e.made&&c(e)>ot&&l(e)},work(o){do{let o=!i&&t.some(e=>!e.made&&c(e)<J);if(!i&&!a&&!o){let e=t.filter(e=>!e.laid&&c(e)<st).sort((e,t)=>c(e)-c(t))[0];if(e?.hub){e.laid=!0;let t=p(e.hub);t&&(a={hub:e.hub,steps:t})}}if(a&&!i&&!o){a.steps.next().done&&(a=null);continue}if(!i){if(!t.length)return!1;let e=t.filter(e=>!e.made&&c(e)<at).sort((e,t)=>c(e)-c(t))[0];if(!e)return!1;let r=e.id===void 0?null:Q.get(e.id);i={of:e,steps:r?Z(r.town,r.surface):Z(f(e.hub),n(e.hub))}}let s=i.steps.next();if(s.done){for(let e of s.value.children)e.material=r;i.of.made=s.value,e.add(s.value),i=null}}while(performance.now()<o);return!0},wants:()=>t.some(e=>!e.made&&c(e)<J),dispose(){$.delete(u);for(let e of t)l(e);r.dispose()}}}export{tt as a,H as c,ae as d,L as f,K as i,ce as l,tn as n,G as o,en as r,W as s,nn as t,R as u};
+#include <project_vertex>`),e.fragmentShader=e.fragmentShader.replace(`void main() {`,`${it}
+void main() {`).replace(`#include <color_fragment>`,at)}});return e.polygonOffset=!0,e.polygonOffsetFactor=-1.5,e.polygonOffsetUnits=-4,e}var ot=330,st=560,ct=2300,q=90,J=.85,Y=48,lt={desert:[1.3,1.06,.76],ash:[.8,.74,.72],north:[.98,1.03,1.1],jungle:[.92,1,.84],gloom:[.9,.9,.98]},ut=class{pos=[];nor=[];way=[];sort=[];col=[];idx=[];x0;z0;tone;constructor(e,t,n){this.x0=e,this.z0=t,this.tone=n}v(e,t,n,r,i,a=0,o=0,s=0,c=0,l=this.tone[0],u=this.tone[1],d=this.tone[2]){return this.pos.push(e-this.x0,t,n-this.z0),this.nor.push(r[0],r[1],r[2]),this.way.push(a,o,s,c),this.sort.push(i),this.col.push(l,u,d),this.sort.length-1}tri(e,t,n){this.idx.push(e,t,n)}},X=[0,1,0];function dt(e,t){let n=[];for(let r=0;r<e.length;r++){let i=e[r],a=e[(r+1)%e.length],o=t(i),s=t(a);if(o<=0&&n.push(i),o<=0!=s<=0){let e=o/(o-s);n.push({x:i.x+(a.x-i.x)*e,z:i.z+(a.z-i.z)*e,e:i.e+(a.e-i.e)*e,o:i.o+(a.o-i.o)*e})}}return n}function*Z(e,a,o=c){let[s=``]=e.input.id.split(`:`),l=d.includes(s)&&lt[t(s).id]||[1,1,1],f=new _,m=new Map,h=(e,t)=>{let n=Math.floor(e/Y),r=Math.floor(t/Y),i=`${n},${r}`,a=m.get(i);return a||m.set(i,a=new ut((n+.5)*Y,(r+.5)*Y,l)),a},{stage:v}=e.input,y=(e,t)=>{let n=o(e+.8,t)-o(e-.8,t),r=o(e,t+.8)-o(e,t-.8),i=Math.hypot(n,r,1.6);return[-n/i,1.6/i,-r/i]},b=Math.ceil(a.reach*2/J),x=a.x-a.reach,C=a.z-a.reach,w=b+1,T=(e,t)=>{let n=Math.sin(e*12.9898+t*78.233)*43758.5453;return n-Math.floor(n)},E=(e,t,n,r)=>{let i=0,a=[],s=null;e.forEach((c,l)=>{let u=e[Math.max(0,l-1)],d=e[Math.min(e.length-1,l+1)],f=Math.hypot(d.x-u.x,d.z-u.z)||1,p=(d.x-u.x)/f,m=(d.z-u.z)/f;if(l&&(i+=Math.hypot(c.x-e[l-1].x,c.z-e[l-1].z)),s??=h(c.x,c.z),a.push([-1.25,-.6,0,.6,1.25].map(e=>{let a=e*t,l=c.x+m*a,u=c.z-p*a,d=Math.abs(a)-t;return s.v(l,o(l,u)+r,u,y(l,u),n,d,i,0,0)})),l)for(let e=0;e<4;e++){let[t,n,r,i]=[a[l-1][e],a[l-1][e+1],a[l][e+1],a[l][e]];s.tri(t,n,r),s.tri(t,r,i),s.tri(t,r,n),s.tri(t,i,r)}l&&l%14==0&&(s=h(c.x,c.z),a[l]=[-1.25,-.6,0,.6,1.25].map(e=>{let a=e*t,l=c.x+m*a,u=c.z-p*a;return s.v(l,o(l,u)+r,u,y(l,u),n,Math.abs(a)-t,i,0,0)}))})},D=(e,t,n,r)=>{let i=[-1,-.93,-.7,-.35,0,.35,.7,.93,1],a=0,s=[],c=h(e[0].x,e[0].z),l=s=>{let l=e[s],u=e[Math.max(0,s-1)],d=e[Math.min(e.length-1,s+1)],f=Math.hypot(d.x-u.x,d.z-u.z)||1,p=(d.x-u.x)/f,m=(d.z-u.z)/f,h=Math.min(1,Math.min(s,e.length-1-s)/1.5);return i.map(e=>{let i=e*t*(.86+.14*h),s=l.x+m*i,u=l.z-p*i,d=r*Math.cos(e*1.5)*(.25+.75*h);return c.v(s,o(s,u)+.02+d,u,y(s,u),n,Math.max((Math.abs(e)-1)*t,h<1?-.1-h:-9),a,i,0)})};for(let t=0;t<e.length;t++){t&&(a+=Math.hypot(e[t].x-e[t-1].x,e[t].z-e[t-1].z));let n=l(t);if(t)for(let e=0;e+1<i.length;e++)c.tri(s[e],n[e+1],s[e+1]),c.tri(s[e],n[e],n[e+1]),c.tri(s[e],s[e+1],n[e+1]),c.tri(s[e],n[e+1],n[e]);s=n,t&&t%10==0&&(c=h(e[t].x,e[t].z),s=l(t))}},O=(e,t)=>{let n=[e[0]];for(let r=1;r<e.length;r++){let i=e[r-1],a=e[r],o=Math.max(1,Math.round(Math.hypot(a.x-i.x,a.z-i.z)/t));for(let e=1;e<=o;e++)n.push({x:i.x+(a.x-i.x)*e/o,z:i.z+(a.z-i.z)*e/o})}return n};{let t=new Float32Array(w*w),s=new Float32Array(w*w),c=new Float32Array(w*w),l=v>=5;for(let e=0;e<=b;e++){for(let n=0;n<=b;n++){let r=x+n*J,i=C+e*J,o=e*w+n;t[o]=a.worn(r,i),s[o]=l&&t[o]<6?a.stones(r,i):9,c[o]=t[o]<2?a.middle(r,i):9}e%12==11&&(yield .88)}let u=l?.95:.7,d=(e,t,n,r)=>{let i=dt(e,e=>e.e-t);if(i.length<3)return;let a=h(i[0].x,i[0].z),s=i.map(e=>a.v(e.x,o(e.x,e.z)+r(e.e),e.z,y(e.x,e.z),n,e.e-(n===9?u:0),e.o,0,0));for(let e=1;e+1<s.length;e++)a.tri(s[0],s[e+1],s[e])};for(let e=0;e<b;e++){for(let n=0;n<b;n++){let i=e*w+n,a=t=>{let r=x+n*J,a=C+e*J;return[{x:r,z:a,e:t[i],o:c[i]},{x:r+J,z:a,e:t[i+1],o:c[i+1]},{x:r+J,z:a+J,e:t[i+w+1],o:c[i+w+1]},{x:r,z:a+J,e:t[i+w],o:c[i+w]}]},o=e=>Math.min(e[i],e[i+1],e[i+w],e[i+w+1]);o(t)<u&&!(l&&(e=>Math.max(e[i],e[i+1],e[i+w],e[i+w+1]))(s)<-1.1)&&d(a(t),u,9,()=>.03),o(s)<.3&&d(a(s),.3,10,e=>.034+(r-.034)*Math.min(1,Math.max(0,-e/.5)))}e%10==9&&(yield .89)}if(l){for(let t of e.streets)if(i(t.kind,v)===`stones`){let i=[],a=()=>{i.length>3&&E(i,.3,11,r+.012),i=[]};for(let r=.8;r<t.line.length-.8;r+=1.2){let o=t.line.on(r),{ux:s,uz:c}=t.line.dir(r,5),l=.16*Math.sin(r*.21+t.id),u={x:o.x+c*l,z:o.z-s*l};e.streets.some(e=>e.id<t.id&&e.line.near(u).d<n(e,0)*.9)?a():i.push(u)}a()}}}for(let t of e.strips)D(O(t.points,2.4),t.half,t.crop===`stubble`||t.crop===`corn`?13:t.crop===`hay`||t.crop===`green`?14:12,t.crop===`hay`?.05:.15),yield .9;for(let t of e.paths)t.laid||E(O(t.points,1.1),t.half+.12,4,v>=5?.05:.04);yield .9;for(let t of e.paths)if(t.laid)for(let e=1;e<t.points.length;e++){let n=t.points[e-1],r=t.points[e],i=Math.hypot(r.x-n.x,r.z-n.z),a=(r.x-n.x)/i,s=(r.z-n.z)/i,c=Math.max(1,Math.round(i/.62));for(let e=0;e<c;e++){let r=t.half>.75,l=r?2:1;for(let d=0;d<l;d++){let l=T(n.x+e*3.1+d,n.z),f=i*(e+.5)/c,p=r?(d?1:-1)*t.half*.5:(l-.5)*.1,m=n.x+a*f+s*p,g=n.z+s*f-a*p,_=(r?t.half*.5:t.half)*(.9+l*.06),v=i/c/2*.93,y=(l-.5)*.08,b=Math.cos(y),x=Math.sin(y),S=h(m,g),C=.235+l*.05,w=o(m,g)+u+.012*l,E=[C,C*.93,C*.79],D=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([e,t])=>{let n=e*_*b-t*v*x,r=e*_*x+t*v*b,i=m+s*n+a*r,c=g-a*n+s*r;return{x:i,z:c,y:w+(o(i,c)-o(m,g))}}),O=D.map(e=>S.v(m+(e.x-m)*.95,e.y,g+(e.z-g)*.95,X,1,0,0,0,0,...E)),k=D.map(e=>S.v(e.x,e.y-.07,e.z,[e.x-m,.5,e.z-g],1,0,0,0,0,E[0]*.55,E[1]*.52,E[2]*.46));S.tri(O[0],O[2],O[1]),S.tri(O[0],O[3],O[2]),S.tri(O[0],O[1],O[2]),S.tri(O[0],O[2],O[3]);for(let e=0;e<4;e++){let t=(e+1)%4;S.tri(O[e],k[e],k[t]),S.tri(O[e],k[t],O[t]),S.tri(O[e],k[t],k[e]),S.tri(O[e],O[t],k[t])}}}}yield .93;for(let t of e.patches){if(t.of===`lawn`)continue;let e=t.of===`yard`?7:t.of===`mud`?9:t.of===`gravel`?5:6,n=Math.max(2,Math.ceil(t.hx/.55)),r=Math.max(2,Math.ceil(t.hz/.55)),i=h(t.x,t.z),a=[];for(let s=0;s<=r;s++){a.push([]);for(let c=0;c<=n;c++){let l=(-1+2*c/n)*(t.hx+.2),u=(-1+2*s/r)*(t.hz+.2),d=p(t,l,u);if(a[s].push(i.v(d.x,o(d.x,d.z)+.025,d.z,y(d.x,d.z),e,Math.max(Math.abs(l)-t.hx,Math.abs(u)-t.hz),e===9?9:0,0,0)),c&&s){let[e,t,n,r]=[a[s-1][c-1],a[s-1][c],a[s][c],a[s][c-1]];i.tri(e,n,t),i.tri(e,r,n)}}}}yield .95;for(let t of e.structures)if(v>=5&&[`statue`,`fountain`,`well`].includes(t.kind)&&t.plot===void 0){let e=r,n=t.kind===`fountain`?4.3:t.kind===`statue`?3.3:2.5,i=h(t.x,t.z),a=[];for(let r=0;r<=7;r++)a.push(Array.from({length:41},(a,s)=>{let c=s/40*Math.PI*2,l=n*r/7,u=t.x+Math.sin(c)*l,d=t.z+Math.cos(c)*l;return i.v(u,o(u,d)+e+.035,d,X,8,l,c*2.4,0,0)}));for(let e=0;e<7;e++)for(let t=0;t<40;t++){let[n,r,o,s]=[a[e][t],a[e][t+1],a[e+1][t+1],a[e+1][t]];i.tri(n,o,r),i.tri(n,s,o)}for(let r=0;r<40;r++){let a=[r/40*Math.PI*2,(r+1)/40*Math.PI*2].flatMap(r=>[e+.035,e-.06].map(e=>{let a=t.x+Math.sin(r)*n,s=t.z+Math.cos(r)*n;return i.v(a,o(a,s)+e,s,[Math.sin(r),.2,Math.cos(r)],1,0,0,0,0,.24,.222,.186)}));i.tri(a[0],a[1],a[3]),i.tri(a[0],a[3],a[2])}}for(let e of m.values()){if(!e.idx.length)continue;let t=new ee,n=(e,t)=>new S(new Float32Array(e),t);t.setAttribute(`position`,n(e.pos,3)),t.setAttribute(`normal`,n(e.nor,3)),t.setAttribute(`aWay`,n(e.way,4)),t.setAttribute(`aSort`,n(e.sort,1)),t.setAttribute(`color`,n(e.col,3)),t.setIndex(e.sort.length>65535?new S(new Uint32Array(e.idx),1):new S(new Uint16Array(e.idx),1)),t.computeBoundingSphere();let r=new g(t);r.position.set(e.x0,0,e.z0),r.receiveShadow=!0,r.matrixAutoUpdate=!1,r.updateMatrix(),f.add(r),yield .97}return f}function*en(e,t){let n=new _,r=K();n.name=`village ground`;for(let[i,o]of e.entries()){let s=Z(o,a(o),t),c;for(;;){let t=s.next();if(t.done){c=t.value;break}yield(i+t.value)/e.length}for(let e of c.children)e.material=r;n.add(c)}return{object:n,dispose(){for(let e of n.children)for(let t of e.children)t.geometry.dispose();r.dispose()}}}var Q=new Map,$=new Set;function tn(e,t,n){t&&n&&t.streets.length>0?Q.set(e,{town:t,surface:n}):Q.delete(e);for(let t of $)t(e)}function nn(){let t=new _,n=[],r=K(),i=null,a=null;t.name=`streets`;for(let t of e)for(let e of l(t.id)?.places.values()??[])e.hub?.town&&n.push({hub:e.hub,x:e.hub.square.x,z:e.hub.square.z,r:e.hub.far??e.hub.r,made:null});let c=new x(1e9,0,0),u=e=>Math.hypot(e.x-c.x,e.z-c.z)-e.r,d=e=>{e.made?.removeFromParent();for(let t of e.made?.children??[])t.geometry.dispose();e.made=null},p=e=>{let t=n.findIndex(t=>t.id===e),r=n[t],a=Q.get(e);i&&r&&i.of===r&&(i=null),r&&(d(r),n.splice(t,1)),a&&n.push({id:e,x:a.town.x,z:a.town.z,r:a.town.out,made:null,laid:!0})};for(let e of Q.keys())p(e);return $.add(p),{object:t,look(e){c.copy(e);for(let e of n)e.made&&u(e)>st&&d(e)},work(e){do{let e=!i&&n.some(e=>!e.made&&u(e)<q);if(!i&&!a&&!e){let e=n.filter(e=>!e.laid&&u(e)<ct).sort((e,t)=>u(e)-u(t))[0];if(e?.hub){e.laid=!0;let t=o(e.hub);t&&(a={hub:e.hub,steps:t})}}if(a&&!i&&!e){a.steps.next().done&&(a=null);continue}if(!i){if(!n.length)return!1;let e=n.filter(e=>!e.made&&u(e)<ot).sort((e,t)=>u(e)-u(t))[0];if(!e)return!1;let t=e.id===void 0?null:Q.get(e.id);i={of:e,steps:t?Z(t.town,t.surface):Z(s(e.hub),f(e.hub))}}let c=i.steps.next();if(c.done){for(let e of c.value.children)e.material=r;i.of.made=c.value,t.add(c.value),i=null}}while(performance.now()<e);return!0},wants:()=>n.some(e=>!e.made&&u(e)<q),dispose(){$.delete(p);for(let e of n)d(e);r.dispose()}}}export{nt as a,V as c,ae as d,L as f,G as i,le as l,tn as n,W as o,en as r,U as s,nn as t,R as u};
