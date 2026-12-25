@@ -14,12 +14,15 @@ export const HALL: Readonly<Record<TownStage, StructureKind | null>> = { 1: null
 /** The smallest corner a tower with thick walls fits on. */
 const TOWER = { w: 9.6, d: 7.8 } as const;
 
+/** So far to the side of the middle of its plot a great church may stand: in the middle if it can, and otherwise wherever the ground is wide enough, for a plot between two old lanes is seldom a square. */
+export const ASIDE: readonly number[] = [0, -1.2, 1.2, -2.4, 2.4, -3.6, 3.6, -4.8, 4.8];
+
 export interface Sign { kind: StructureKind; state?: 'works' }
-/** What stands by now on ground that had something else on it before, plot by plot. `level`: whether the ground of a plot, so wide and so deep from its front, would carry it. */
-export function signsOf(plots: readonly Plot[], mid: Pt, stage: TownStage, level: (p: Plot, w: number, d: number) => boolean): ReadonlyMap<number, Sign> {
+/** What stands by now on ground that had something else on it before, plot by plot. `fits`: whether a thing so wide and so deep finds level, dry and free ground on a plot. */
+export function signsOf(plots: readonly Plot[], mid: Pt, stage: TownStage, fits: (p: Plot, w: number, d: number) => boolean): ReadonlyMap<number, Sign> {
   const out = new Map<number, Sign>(); if (stage < 6) return out;
-  const barn = plots.find((p) => p.kind === 'tithe_barn' && level(p, 11.4, 21.6)); if (barn) out.set(barn.id, { kind: 'minster' });
-  // On the edge of a cliff nobody builds a church. There the tower has to do, and a city has it already.
+  const barn = plots.find((p) => p.kind === 'tithe_barn' && fits(p, 10.8, 19.4)); if (barn) out.set(barn.id, { kind: 'minster' });
+  // On the edge of a cliff, or where the lanes leave no room, nobody builds a church. There the tower has to do, and a city has it already.
   const corner = plots.filter((p) => p.kind === 'tree_ring' && p.w >= TOWER.w && p.d >= TOWER.d).sort((a, b) => far(a, mid) - far(b, mid))[0]; if (corner) out.set(corner.id, stage >= 7 || !barn ? { kind: 'great_tower' } : { kind: 'great_tower', state: 'works' });
   return out;
 }
