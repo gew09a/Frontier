@@ -4,7 +4,7 @@ import type { ClientEvent, PredictedCast, TownsView, WarView } from '../contract
 // Types only, so the end-to-end tests can use them without pulling in the client.
 
 export interface DebugEntity {
-  id: number; kind: EntityKind; def: string; name: string;
+  id: number; kind: EntityKind; def: string; name: string; level: number;
   x: number; y: number; z: number; yaw: number; speed: number;
   hp: number; maxHp: number; state: EntityState; target: number | null; cast: WireCast | null;
   hostile: boolean; hasView: boolean; lootable: boolean;

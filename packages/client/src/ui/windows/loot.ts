@@ -8,6 +8,8 @@ import { whereIs, type Whereabouts } from '../logic/loot.ts';
 import { diffLine, itemTip, verdictFor } from './items.ts';
 
 const WINDOW_MS = 9000;
+/** Everything in it is on me already: there is nothing left to decide, and it gets out of the way. */
+const WORN_MS = 1100;
 /** Small change found within this time is added up on one card. As long as a toast stays. */
 const PURSE_MS = 5000;
 
@@ -23,7 +25,7 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
   spoils.hidden = true;
   const list = div('loot', win.body);
   /** The window outlives a click in the bag, so every row follows the inventory. */
-  const rows: { el: HTMLElement; refresh(): void }[] = [];
+  const rows: { el: HTMLElement; refresh(): void; worn(): boolean }[] = [];
   /** Items announced by a loot event; anything else that turns up in the bag gets a toast. */
   const told = new Set<string>();
   let known: Set<string> | null = null;
@@ -88,7 +90,7 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
       diff.textContent = at === 'worn' ? 'You are wearing this' : at === 'gone' ? 'No longer in your bag' : diffLine(ui, item) || 'Same as what you wear';
     };
     refresh();
-    rows.push({ el, refresh });
+    rows.push({ el, refresh, worn: () => was === 'worn' });
     ui.tips.attach(cell, (into) => { itemTip(into, ui, item, false, ''); return true; }, 'left');
   };
 
@@ -109,6 +111,7 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
     if (small) pocket(ev.coins ?? 0, ev.goods ?? {}, true);
     for (const i of ev.items) row(i);
     while (rows.length > 6) rows.shift()!.el.remove();
+    win.setTitle(ev.from === 'quest' ? 'Reward' : 'Loot');
     ui.windows.toggle('loot', true);
     closeAt = performance.now() + WINDOW_MS;
   });
@@ -118,6 +121,7 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
     const inv = state.inv;
     if (!inv) return;
     for (const r of rows) r.refresh();
+    if (win.open && spoils.hidden && rows.length > 0 && rows.every((r) => r.worn())) closeAt = Math.min(closeAt, performance.now() + WORN_MS);
     const now = new Set(inv.bag.map((i) => i.uid));
     for (const g of Object.values(inv.gear)) if (g) now.add(g.uid);
     // The bag as it was when I logged in is not news. Neither is taking something off.

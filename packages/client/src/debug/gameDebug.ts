@@ -43,7 +43,7 @@ export function installGameDebug(game: Game): GameDebug {
     if (!e) return null;
     const me = state.me;
     return {
-      id: e.id, kind: e.kind, def: e.def, name: e.name, x: e.x, y: e.y, z: e.z, yaw: e.yaw, speed: e.speed,
+      id: e.id, kind: e.kind, def: e.def, name: e.name, level: e.level, x: e.x, y: e.y, z: e.z, yaw: e.yaw, speed: e.speed,
       hp: e.hp, maxHp: e.maxHp, state: e.state, target: e.target, cast: e.cast, hostile: e.hostile, hasView: e.view !== null,
       lootable: e.lootable, auras: e.auras.map((a) => a.id), meta: e.meta,
       distance: me ? Math.hypot(e.x - me.x, e.z - me.z) : 0,

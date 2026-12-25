@@ -24,7 +24,7 @@ export function createEventSign(ui: Ui, parent: HTMLElement, stack: TopStack, yi
     const me = state.me, dx = at && me ? at.x - me.x : 0, dz = at && me ? at.z - me.z : 0, here = !at || !me || Math.hypot(dx, dz) <= Math.max(2.5, at.r * 0.8);
     const deg = here ? Infinity : Math.round(((bearing(dx, dz) - headingOf(ui.g.camera.matrixWorld.elements)) * 90) / Math.PI) * 2;
     if (deg === turn) return;
-    if (here !== (turn === Infinity)) art.className = `sign__art ${iconClass('mk', here ? 'goal' : 'arrow')}`;
+    if (here !== (turn === Infinity)) art.className = `sign__art ${iconClass('mk', here ? 'goal' : 'way')}`;
     turn = deg; art.style.rotate = here ? '' : `${deg}deg`;
   };
   const text = div('sign__text', board), head = div('sign__head', text), name = textOf(div('sign__name', head)), count = textOf(div('sign__count', head));

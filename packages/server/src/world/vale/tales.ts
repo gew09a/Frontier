@@ -1,5 +1,5 @@
 import {
-  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
+  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -62,9 +62,9 @@ const luck = new WeakMap<PlayerEntity, Map<string, { row: number; tries: number 
 /** Called for everybody with a share in the kill, their party included. */
 export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
   if (isNamed(e.def.id)) { const all = slain.get(p) ?? new Set<EnemyId>(); slain.set(p, all.add(e.def.id)); }
-  for (const { tale, i, goal } of openGoals(p, 'kill')) if (goal.enemies.includes(e.def.id)) advance(p, tale.id, i);
+  for (const { tale, i, goal } of openGoals(p, 'kill')) if (goal.enemies.includes(e.def.id) && isMeant(tale, e.def.id, e.level)) advance(p, tale.id, i);
   for (const { tale, i, goal } of openGoals(p, 'collect')) {
-    if (!goal.from.includes(e.def.id)) continue;
+    if (!goal.from.includes(e.def.id) || !isMeant(tale, e.def.id, e.level)) continue;
     const all = luck.get(p) ?? new Map<string, { row: number; tries: number }>(), key = `${tale.id} ${i}`, had = all.get(key), have = findTale(p, tale.id)!.parts[i]!;
     // Nothing found yet, and yet something was once: that was another time.
     const l = had && (have > 0 || had.tries === had.row) ? had : { row: 0, tries: 0 }, found = l.row >= PATIENCE || atMost(goal.count, goal.chance) - l.tries <= goal.count - have || zone.rng() < goal.chance;
