@@ -26,3 +26,14 @@ jobs:
           path: |
             ${{ runner.temp }}/pictures
             ${{ runner.temp }}/My Games/Frontier/problem.txt
+  plain:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        own: ['', '-Own']
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: check/plain-user.ps1 builds/windows ${{ matrix.own }}
