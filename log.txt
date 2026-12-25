@@ -18,43 +18,43 @@
 
 Running 6 tests using 1 worker
 
-(node:2950) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2945) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-SAY before alda    {"t":35033,"toHer":5.6,"server":5.6,"x":0,"z":131,"f":204,"prompt":true,"open":[],"focus":"","ping":39.9}
-SAY travelled      {"t":35385,"toHer":5,"server":5,"x":1.61,"z":130.19,"f":null,"prompt":false,"open":[],"focus":"","ping":39.9}
-SAY walked         {"t":36036,"toHer":1.73,"server":1.73,"x":3.57,"z":132.82,"f":28,"prompt":true,"open":[],"focus":"","ping":39.9}
-SAY named          {"t":36052,"toHer":1.73,"server":1.73,"x":3.57,"z":132.82,"f":28,"prompt":true,"open":[],"focus":"","ping":39.9}
-SAY pressed        {"t":36070,"toHer":1.73,"server":1.73,"x":3.57,"z":132.82,"f":28,"prompt":true,"open":[],"focus":"","ping":39.9}
-SAY later          {"t":36784,"toHer":1.73,"server":1.73,"x":3.57,"z":132.82,"f":28,"prompt":false,"open":["win win--talk "],"focus":"","ping":39.9}
-SAY before hobb    {"t":51772,"toHer":24.22,"server":24.22,"x":3.57,"z":132.82,"f":28,"prompt":true,"open":[],"focus":"","ping":32.5}
-SAY travelled      {"t":52229,"toHer":5,"server":5,"x":4.88,"z":113.38,"f":202,"prompt":true,"open":[],"focus":"","ping":32.5}
-SAY walked         {"t":52913,"toHer":1.72,"server":1.72,"x":3.63,"z":110.3,"f":29,"prompt":true,"open":[],"focus":"","ping":29.6}
-SAY named          {"t":52919,"toHer":1.72,"server":1.72,"x":3.63,"z":110.3,"f":29,"prompt":true,"open":[],"focus":"","ping":29.6}
-SAY pressed        {"t":52924,"toHer":1.72,"server":1.72,"x":3.63,"z":110.3,"f":29,"prompt":true,"open":[],"focus":"","ping":29.6}
-SAY later          {"t":53629,"toHer":1.72,"server":1.72,"x":3.63,"z":110.3,"f":29,"prompt":false,"open":["win win--talk"],"focus":"","ping":27.7}
-  ✓  1 tests/e2e/zz-diag.spec.ts:50:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (40.3s)
-SAY before borin   {"t":53856,"toHer":11.08,"server":11.08,"x":3.63,"z":110.3,"f":29,"prompt":false,"open":[],"focus":"","ping":27.7}
-SAY travelled      {"t":54423,"toHer":4.96,"server":4.96,"x":10.64,"z":110.46,"f":202,"prompt":true,"open":[],"focus":"","ping":27.7}
-SAY walked         {"t":55062,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":true,"open":[],"focus":"","ping":21.6}
-SAY named          {"t":55075,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":true,"open":[],"focus":"","ping":21.6}
-SAY pressed        {"t":55078,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":true,"open":[],"focus":"","ping":21.6}
-SAY later          {"t":55783,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":false,"open":["win win--talk"],"focus":"","ping":21}
-  ✓  2 tests/e2e/zz-diag.spec.ts:70:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (19.9s)
-SAY before ysolde  {"t":73720,"toHer":27.05,"server":27.05,"x":12.91,"z":108.25,"f":33,"prompt":false,"open":[],"focus":"","ping":17.8}
-SAY travelled      {"t":74408,"toHer":5,"server":5,"x":34,"z":120.2,"f":null,"prompt":false,"open":[],"focus":"","ping":17.8}
-SAY walked         {"t":75080,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":17.8}
-SAY named          {"t":75091,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":17.8}
-SAY pressed        {"t":75095,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":17.8}
-SAY later          {"t":75800,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":false,"open":["win win--talk"],"focus":"","ping":17.4}
-SAY before ysolde  {"t":92874,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":false,"open":[],"focus":"","ping":17.3}
-SAY travelled      {"t":93181,"toHer":5,"server":5,"x":34,"z":120.2,"f":205,"prompt":true,"open":[],"focus":"","ping":17.3}
-SAY walked         {"t":93829,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":true,"open":[],"focus":"","ping":17.3}
-SAY named          {"t":93837,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":true,"open":[],"focus":"","ping":17.3}
-SAY pressed        {"t":93847,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":true,"open":[],"focus":"","ping":17.3}
-SAY later          {"t":94555,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":false,"open":["win win--talk"],"focus":"","ping":17.3}
-  ✓  3 tests/e2e/zz-diag.spec.ts:101:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (21.0s)
-  ✓  4 tests/e2e/zz-diag.spec.ts:121:3 › M8 Briarvale › the farm: found, on the map, and work to do (30.3s)
+SAY before alda    {"t":39457,"toHer":5.6,"server":5.6,"x":0,"z":131,"f":null,"prompt":false,"open":[],"focus":"","ping":50.7}
+SAY travelled      {"t":39800,"toHer":5,"server":5,"x":1.61,"z":130.19,"f":null,"prompt":false,"open":[],"focus":"","ping":62.8}
+SAY walked         {"t":40503,"toHer":1.51,"server":1.51,"x":3.7,"z":132.99,"f":28,"prompt":true,"open":[],"focus":"","ping":50.7}
+SAY named          {"t":40514,"toHer":1.51,"server":1.51,"x":3.7,"z":132.99,"f":28,"prompt":true,"open":[],"focus":"","ping":50.7}
+SAY pressed        {"t":40519,"toHer":1.51,"server":1.51,"x":3.7,"z":132.99,"f":28,"prompt":true,"open":[],"focus":"","ping":50.7}
+SAY later          {"t":41226,"toHer":1.51,"server":1.51,"x":3.7,"z":132.99,"f":28,"prompt":false,"open":["win win--talk "],"focus":"","ping":50.7}
+SAY before hobb    {"t":56996,"toHer":24.39,"server":24.39,"x":3.7,"z":132.99,"f":28,"prompt":true,"open":[],"focus":"","ping":46.5}
+SAY travelled      {"t":57370,"toHer":5,"server":5,"x":4.88,"z":113.38,"f":208,"prompt":true,"open":[],"focus":"","ping":46.5}
+SAY walked         {"t":58099,"toHer":1.61,"server":1.61,"x":3.61,"z":110.2,"f":29,"prompt":true,"open":[],"focus":"","ping":36.7}
+SAY named          {"t":58112,"toHer":1.61,"server":1.61,"x":3.61,"z":110.2,"f":29,"prompt":true,"open":[],"focus":"","ping":36.7}
+SAY pressed        {"t":58116,"toHer":1.61,"server":1.61,"x":3.61,"z":110.2,"f":29,"prompt":true,"open":[],"focus":"","ping":36.7}
+SAY later          {"t":58819,"toHer":1.61,"server":1.61,"x":3.61,"z":110.19,"f":29,"prompt":false,"open":["win win--talk"],"focus":"","ping":36.7}
+  ✓  1 tests/e2e/zz-diag.spec.ts:50:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (45.0s)
+SAY before borin   {"t":59047,"toHer":11.06,"server":11.06,"x":3.61,"z":110.19,"f":29,"prompt":false,"open":[],"focus":"","ping":36.3}
+SAY travelled      {"t":59511,"toHer":4.96,"server":4.96,"x":10.64,"z":110.46,"f":202,"prompt":true,"open":[],"focus":"","ping":36.3}
+SAY walked         {"t":60096,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":true,"open":[],"focus":"","ping":31.3}
+SAY named          {"t":60104,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":true,"open":[],"focus":"","ping":31.3}
+SAY pressed        {"t":60128,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":true,"open":[],"focus":"","ping":31.3}
+SAY later          {"t":60832,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":false,"open":["win win--talk"],"focus":"","ping":31.3}
+  ✓  2 tests/e2e/zz-diag.spec.ts:70:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (22.0s)
+SAY before ysolde  {"t":81079,"toHer":27.05,"server":27.05,"x":12.91,"z":108.25,"f":33,"prompt":false,"open":[],"focus":"","ping":23.6}
+SAY travelled      {"t":81601,"toHer":5,"server":5,"x":34,"z":120.2,"f":null,"prompt":false,"open":[],"focus":"","ping":23.6}
+SAY walked         {"t":82256,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":23.6}
+SAY named          {"t":82262,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":23.6}
+SAY pressed        {"t":82266,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":23.6}
+SAY later          {"t":82974,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":false,"open":["win win--talk"],"focus":"","ping":23.6}
+SAY before ysolde  {"t":103432,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":24.7}
+SAY travelled      {"t":103740,"toHer":5,"server":5,"x":34,"z":120.2,"f":null,"prompt":false,"open":[],"focus":"","ping":24.7}
+SAY walked         {"t":104355,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":23.9}
+SAY named          {"t":104361,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":23.9}
+SAY pressed        {"t":104364,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":23.9}
+SAY later          {"t":105069,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":false,"open":["win win--talk"],"focus":"","ping":23.9}
+  ✓  3 tests/e2e/zz-diag.spec.ts:101:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (24.2s)
+  ✓  4 tests/e2e/zz-diag.spec.ts:121:3 › M8 Briarvale › the farm: found, on the map, and work to do (35.3s)
   ✓  5 tests/e2e/zz-diag.spec.ts:142:3 › M8 Briarvale › a boar: fought, looted, counted (5.0s)
-  ✓  6 tests/e2e/zz-diag.spec.ts:156:3 › M8 Briarvale › places worth a picture (39.9s)
+  ✓  6 tests/e2e/zz-diag.spec.ts:156:3 › M8 Briarvale › places worth a picture (41.8s)
 
-  6 passed (3.1m)
+  6 passed (3.4m)
