@@ -1,67 +1,56 @@
+30 players in the world after 11 s, round trips 0 to 200 ms, playing for 6 min on database frontier_load_2772
+5.5 min left: 30 online, 0 quests, 64 kills, 0 deaths, 4 reconnects, 0 desyncs, tick p95 3.7 ms, heap 170 MB
+5.0 min left: 30 online, 25 quests, 92 kills, 1 deaths, 8 reconnects, 0 desyncs, tick p95 3.5 ms, heap 184 MB
+4.5 min left: 30 online, 36 quests, 152 kills, 4 deaths, 12 reconnects, 0 desyncs, tick p95 3.1 ms, heap 184 MB
+4.0 min left: 29 online, 46 quests, 199 kills, 5 deaths, 17 reconnects, 0 desyncs, tick p95 3.0 ms, heap 184 MB
+3.5 min left: 30 online, 56 quests, 269 kills, 10 deaths, 21 reconnects, 0 desyncs, tick p95 3.1 ms, heap 185 MB
+3.0 min left: 30 online, 67 quests, 314 kills, 12 deaths, 25 reconnects, 0 desyncs, tick p95 3.0 ms, heap 185 MB
+2.5 min left: 29 online, 76 quests, 350 kills, 18 deaths, 30 reconnects, 0 desyncs, tick p95 2.8 ms, heap 185 MB
+2.0 min left: 30 online, 87 quests, 398 kills, 22 deaths, 34 reconnects, 0 desyncs, tick p95 2.6 ms, heap 185 MB
+1.5 min left: 30 online, 94 quests, 494 kills, 23 deaths, 38 reconnects, 0 desyncs, tick p95 2.6 ms, heap 186 MB
+1.0 min left: 30 online, 105 quests, 552 kills, 24 deaths, 42 reconnects, 0 desyncs, tick p95 2.5 ms, heap 186 MB
+0.5 min left: 29 online, 114 quests, 604 kills, 26 deaths, 47 reconnects, 0 desyncs, tick p95 2.4 ms, heap 186 MB
+-0.0 min left: 30 online, 120 quests, 633 kills, 30 deaths, 49 reconnects, 0 desyncs, tick p95 2.1 ms, heap 186 MB
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+played: 46.9 km walked, 2174 abilities, 633 kill credits, 120 quests, 30 deaths, 30 respawns, 0 heals on others, 31 interrupts, 303 dodges, 447 times loot, 34 things stored
+traffic per client: down 14.0 KB/s (most 15.6), up 2.2 KB/s
+corrections nobody can predict: 3 x rebuilt (up to 1.60 m), 3 x died (up to 0.67 m)
+refusals bots were shown: 19 x "Only weapons can be changed in a fight."
+    8 s: mean 1.6, p95 3.7, max 14 ms, cpu 61.4 ms, skipped 0, heap 170.3 MB, rss 462 MB
+    30 s: mean 2.0, p95 3.5, max 16 ms, cpu 13.5 ms, skipped 0, heap 183.6 MB, rss 601 MB
+    30 s: mean 2.0, p95 3.1, max 16 ms, cpu 5.0 ms, skipped 0, heap 184.2 MB, rss 601 MB
+    30 s: mean 2.2, p95 3.0, max 8 ms, cpu 5.6 ms, skipped 0, heap 184.5 MB, rss 601 MB
+    30 s: mean 2.4, p95 3.1, max 13 ms, cpu 5.5 ms, skipped 0, heap 184.8 MB, rss 601 MB
+    30 s: mean 2.3, p95 3.0, max 13 ms, cpu 5.0 ms, skipped 0, heap 185.1 MB, rss 601 MB
+    30 s: mean 1.9, p95 2.8, max 9 ms, cpu 4.0 ms, skipped 0, heap 185.2 MB, rss 601 MB
+    30 s: mean 1.6, p95 2.6, max 7 ms, cpu 4.1 ms, skipped 0, heap 185.3 MB, rss 602 MB
+    30 s: mean 1.5, p95 2.6, max 7 ms, cpu 3.9 ms, skipped 0, heap 185.6 MB, rss 602 MB
+    30 s: mean 1.5, p95 2.5, max 12 ms, cpu 4.0 ms, skipped 0, heap 185.9 MB, rss 602 MB
+    30 s: mean 1.4, p95 2.4, max 12 ms, cpu 3.5 ms, skipped 0, heap 185.9 MB, rss 602 MB
+    30 s: mean 1.3, p95 2.1, max 5 ms, cpu 3.7 ms, skipped 0, heap 185.9 MB, rss 603 MB
+    30 s: mean 1.6, p95 2.5, max 8 ms, cpu 4.3 ms, skipped 0, heap 186.0 MB, rss 603 MB
+    0 s: mean 1.6, p95 2.5, max 8 ms, cpu 12.4 ms, skipped 0, heap 185.9 MB, rss 603 MB
+machine: load 0.2 on 4 cores at the end. Above one per core, times and corrections also measure whatever else is running here.
 
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+PASS  server stayed up                 yes
+PASS  server log without errors        0 of 174 lines
+PASS  unexpected disconnects           0, 30 of 30 players online at the end, 49 deliberate reconnects
+PASS  protocol errors                  0
+PASS  prediction                       worst correction 0.06 cm, 0 of 213517 snapshots above 5 cm
+PASS  mirror equals server             0 differences in 58522 entities, 1757 views
+PASS  every bot moved                  least 767 m
+PASS  every bot fought                 least 24 abilities
+PASS  bots with a finished quest       30 of 30, at least 24 wanted
+PASS  tick interval mean               49.91 ms over 7362 ticks
+PASS  tick p95                         worst minute 3.7 ms, mean 1.8 ms
+PASS  memory                           heap 170.3 -> 185.9 MB, rss 462 -> 603 MB
+PASS  graceful stop, everything saved  exit code 0, 0 characters unsaved
+FAIL  database equals memory           30 differences in 30 characters, 221 items, 128 quests
+    Bot aa: items differ
+    Bot ac: items differ
+    Bot af: items differ
+    Bot ag: items differ
+    Bot ak: items differ
+    ... and 25 more
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 276 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 4372ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1150ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 1639ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 740ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 14ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 4736ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 748ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 351ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 426ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2175ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1006ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1057ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 109ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 9ms
- ✓ packages/client/test/steering.test.ts (15 tests) 7ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 66722ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 5973ms
-     ✓ never disagrees with the server about a town that grows around a running player 21338ms
-     ✓ slides out from under a house that goes up right where I stand 6315ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2016ms
-     ✓ never disagrees with the server about a town that grows around a running player 23152ms
-     ✓ slides out from under a house that goes up right where I stand 7926ms
- ✓ packages/server/test/homes.test.ts (6 tests) 10853ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 6347ms
-     ✓ whoever has to appear where a house stands appears in the street before it 3664ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 309ms
- ✓ packages/client/test/adaptive.test.ts (12 tests) 26ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 191ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 43 ns, height 89 ns, water 180 ns, one movement step 4.8 us, planting a cell 1.3 ms (worst 182.4), wild cell 0.19 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 8357ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1167ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6263ms
- ✓ packages/server/test/validate.test.ts (7 tests) 46ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 8530ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 7927ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 380ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 717ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 715ms
-
- Test Files  16 passed (16)
-      Tests  389 passed (389)
-   Start at  03:30:25
-   Duration  119.53s (tests 91%, import 6%, transform 4%)
-
+failed: 30 players for 6 min, 13 checks PASS, 1 FAIL
