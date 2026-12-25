@@ -1,81 +1,12 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/finds.test.ts (93 tests) 98852ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 408ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1482ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1215ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 343ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 539ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 754ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 868ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 558ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 456ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1527ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1074ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1453ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1186ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1671ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 661ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1389ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3227ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1010ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 575ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1405ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 536ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 586ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 467ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 417ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 302ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1061ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 502ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1031ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 309ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 405ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 846ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 389ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 831ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2250ms
-     ✓ finds and settles everything there is in hollowdown 6258ms
-     ✓ finds and settles everything there is in sallowfen 2759ms
-     ✓ finds and settles everything there is in elderwood 3971ms
-     ✓ finds and settles everything there is in skerrow 2864ms
-     ✓ finds and settles everything there is in dawnreach 5138ms
-     ✓ finds and settles everything there is in highmarch 4683ms
-     ✓ finds and settles everything there is in amberveldt 5312ms
-     ✓ finds and settles everything there is in jadewater 8550ms
-     ✓ finds and settles everything there is in sunscar 3921ms
-     ✓ finds and settles everything there is in frostmere 3633ms
-     ✓ finds and settles everything there is in gloamwood 3238ms
-     ✓ finds and settles everything there is in palewaste 2627ms
-     ✓ finds and settles everything there is in cinderlands 3704ms
-     ✓ finds and settles everything there is in stormcrown 2408ms
-     ✓ finds and settles everything there is in wyrmspine 2002ms
-     ✓ finds and settles everything there is in riven 2696ms
-     ✓ is told by whoever knew the name on a stone, once 629ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 819ms
-
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  14:33:42
-   Duration  102.33s (tests 97%, transform 3%, import 1%)
-
+d            q=auto    10.7 s  the form is there
+d            q=auto    17.1 s  login: 183 ms between two pictures (35: 149 231 152 48 13 12 203 13); processor per picture: painter 322, game 223; 30k triangles, 1 calls; new: 6 programs, 97.2 MB
+d            q=auto    24.8 s  login, later: 3775 ms between two pictures (2: 3515 4034); processor per picture: painter 7630, game 4680; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
+d            q=auto    44.8 s  login, much later: 2053 ms between two pictures (6: 1 10 2782 2616 2347 4564); processor per picture: painter 7183, game 87; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
+d            q=auto    47.1 s  a class chosen
+d            q=auto    47.2 s  typed
+d            q=auto    56.0 s  in the world
+d            q=auto    65.3 s  world, at once: 4601 ms between two pictures (2: 96 9107); processor per picture: painter 9150, game 4825; 458k triangles, 67 calls; new: 0 programs, 0.6 MB
+d            q=auto    83.8 s  world, 15 s later: 2644 ms between two pictures (4: 810 3227 3236 3304); processor per picture: painter 9738, game 205; 489k triangles, 77 calls; new: 0 programs, 0.4 MB
+d            q=auto   107.0 s  world, 35 s later: 2637 ms between two pictures (5: 76 3279 3216 3328 3285); processor per picture: painter 9816, game 152; 516k triangles, 84 calls; new: 0 programs, 0.8 MB
+[server] Wilmot joined as mage
+[server] Wilmot left
