@@ -1,36 +1,15 @@
-  24.2 in
-  76.8 chair1 ["A Man With a Chair",8.8]
-  87.7 picture chair1 -2804,3.5,3090 people 2 foes 5
-  87.7 chair2 ["A Man With a Chair",2.4]
-  94.8 picture chair2 -2804,3.5,3090 people 2 foes 5
-  94.8 chair3 ["A Man With a Chair",2.4]
- 101.9 picture chair3 -2804,3.5,3090 people 2 foes 5
- 101.9 chair4 ["A Man With a Chair",2.4]
- 110.3 picture chair4 -2804,3.5,3090 people 0 foes 5
- 121.2 acre1 ["A Gentleman With a Mallet",9.9]
- 128.7 picture acre1 -3099,2.3,3079 people 1 foes 1
- 135.2 q undefined
- 139.1 door1 ["A Woman Carrying a Door",10]
- 147.8 picture door1 -3430,57.0,366 people 2 foes 12
- 147.8 door3 ["A Woman Carrying a Door",2.9]
- 159.2 picture door3 -3430,57.0,366 people 2 foes 11
- 159.2 door4 ["A Woman Carrying a Door",2.9]
- 170.4 picture door4 -3430,57.0,366 people 0 foes 12
- 170.6 | [server] Una left
 
-acre1.jpg
-acre1.png
-chair1.jpg
-chair1.png
-chair2.jpg
-chair2.png
-chair3.jpg
-chair3.png
-chair4.jpg
-chair4.png
-door1.jpg
-door1.png
-door3.jpg
-door3.png
-door4.jpg
-door4.png
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 74208ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 67973ms
+     ✓ remembers who was killed, also while nobody is there 543ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4799ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  16:17:46
+   Duration  79.11s (tests 94%, transform 5%, import 1%)
+
