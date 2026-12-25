@@ -1,10 +1,42 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/animator.test.ts (8 tests) 96ms
+ ❯ packages/server/test/aldermark.test.ts (12 tests | 1 failed) 40807ms
+   ❯ life on the continent (5)
+     × is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 37266ms
+     ✓ remembers who was killed, also while nobody is there 381ms
+     ✓ follows what its sources say, and lets nobody vanish out of a fight 92ms
+     ✓ a source with a mistake in it costs only itself 38ms
+     ✓ nobody stands in a wall that has just gone up 33ms
+   ✓ getting about (4)
+     ✓ waystones know whoever has been there, take them to the others, and wake them up when they die 69ms
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 2602ms
+     ✓ goto finds regions and places by id, by name and by part of it 69ms
+     ✓ whoever travels waits until the ground there is planted, though not for ever, and only once 44ms
+   ✓ riding (3)
+     ✓ takes off, is seen by others, and is left alone up there 76ms
+     ✓ racing over the land wakes nothing, and stopping does 95ms
+     ✓ water is swum in, and the dead are carried out of it 39ms
 
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  19:24:47
-   Duration  4.53s (transform 79%, import 18%, tests 2%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/aldermark.test.ts > life on the continent > is only where somebody is: it comes, stays a while, and goes, and the same is there the next time
+AssertionError: expected 38 to be less than 26
+ ❯ packages/server/test/aldermark.test.ts:48:94
+     46|     teleportPlayer(zone, p, WILD.x, WILD.z); step(60);
+     47|     const there = near(zone, WILD.x, WILD.z, 90).map((e) => `${e.def.i…
+     48|     expect(there.length).toBeGreaterThan(5); expect(cells).toBeGreater…
+       |                                                                                              ^
+     49|     // Within sight nothing is missing that the land has to offer.
+     50|     const cx = Math.floor(WILD.x / CELL_M), cz = Math.floor(WILD.z / C…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  19:24:09
+   Duration  43.67s (tests 94%, transform 5%, import 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/aldermark.test.ts,title=packages/server/test/aldermark.test.ts > life on the continent > is only where somebody is%3A it comes%2C stays a while%2C and goes%2C and the same is there the next time,line=48,column=94::AssertionError: expected 38 to be less than 26%0A ❯ packages/server/test/aldermark.test.ts:48:94%0A%0A
