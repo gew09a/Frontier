@@ -1,2 +1,15 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 24:00  19 at 66:03  20 at 99:17  21 at 136:55
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 21:08  19 at 60:05  20 at 90:11  21 at 124:41
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5275ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 610ms
+     ✓ mage against one of its own level: wins, and notices 327ms
+     ✓ the first enemy forgives everything, an elite does not 1248ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 310ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  19:52:29
+   Duration  9.77s (tests 55%, transform 38%, import 7%)
+
