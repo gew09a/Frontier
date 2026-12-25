@@ -16,15 +16,13 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+Running 2 tests using 1 worker
 
-(node:2947) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2959) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-warrior.spec.ts:17:3 › M2 warrior › Savage Strike: answers inside the key event, then hurts, bleeds and builds rage @smoke (2.9s)
-  ✓  2 tests/e2e/m2-warrior.spec.ts:37:3 › M2 warrior › Cleave hits everything in front @smoke (3.9s)
-  ✓  3 tests/e2e/m2-warrior.spec.ts:58:3 › M2 warrior › Shield Bash interrupts the Cultist and stuns it (2.5s)
-  ✓  4 tests/e2e/m2-warrior.spec.ts:84:3 › M2 warrior › Taunt pulls an enemy off a friend (5.8s)
-  ✓  5 tests/e2e/m2-warrior.spec.ts:112:3 › M2 warrior › Defensive Stance switches on and off (2.5s)
-  ✓  6 tests/e2e/m2-warrior.spec.ts:121:3 › M2 warrior › picture: the blow, the number and the flash share one frame (7.3s)
+    ping 146 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 144 ms
+  ✓  1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (16.0s)
+    moved locally after 64 ms, server confirmed after 314 ms
+  ✓  2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (4.7s)
 
-  6 passed (49.3s)
+  2 passed (42.5s)
