@@ -1,4 +1,14 @@
- 130.6 wethercross {"metres":2839,"corrections":18,"worst":"0.58","jerks":1}
- 251.0 saltgate {"metres":282,"corrections":175,"worst":"2.35","jerks":0}
- 376.8 dawnhold {"metres":113,"corrections":30,"worst":"0.65","jerks":0}
- 376.8 errors 0
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6270ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1396ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 992ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1593ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  12:45:47
+   Duration  11.38s (tests 56%, transform 37%, import 7%)
+
