@@ -8,11 +8,13 @@ This is the rule since 25 December. The Drowned Abbey follows it, and every late
 
 A scripted player of the level and in the clothes the place is meant for (`PERSON` in `tests/bots/dungeon.ts`) does what every fight asks for: steps out, goes round, jumps, interrupts, drinks. He needs 0.3 to 0.5 seconds to see a thing, and one in five he misses or gets wrong.
 
+**The measure is common clothes at the level the quest gives** (for the Abbey 14). Rare ones are looked at beside it: they may make it easier, down to about 40 of 100, and whoever has gone to the trouble has earned that. `/ready 14` gives rare ones.
+
 1. **A boss** beats him in 50 to 60 of 100 attempts. Each class for itself, alone where the place can be played alone.
-2. **A pack** beats him in about 10 to 15 of 100. The first ones behind the door are kinder, those before the last boss are not.
+2. **A pack** beats him in about 10 to 15 of 100. The first room behind the door is kinder, those before the last boss are not.
 3. **Whoever makes no mistakes gets through.** The same player without the one in five (`FLAWLESS`) dies in fewer than 10 of 100, boss or pack. What he loses is what nobody could have helped.
 4. **The harm is in what one can see coming.** Everything that takes more than a tenth of a life is warned of: a shape on the ground, a cast one can break, water that rises. Plain blows only keep one from standing still.
-5. **No single mistake is the end.** The worst thing there is takes six tenths of a life from somebody alone, and never nine from anybody in a party. It is the second mistake before one has got one's breath back that kills.
+5. **No single mistake is the end.** The worst thing there is takes six tenths of a life from somebody alone, and never nine from anybody in a party. It is the second mistake before one has got one's breath back that kills. So of one volley only one circle counts, however many overlap where somebody stands.
 6. **No fight gets longer for it.** Danger, not endurance: a boss alone lasts 45 to 80 seconds.
 
 ## How it is made
@@ -34,33 +36,33 @@ What a mistake costs in the Abbey, in hundredths of a life: ordinary dead 30 to 
 
 ## The Drowned Abbey
 
-A hundred attempts for each number, on 25 December. "Before" is the morning of that day, played by the same scripted player.
+A hundred attempts for each number, on 25 and 26 December. "Before" is the morning of the 25th, played by the same scripted player.
 
 **Bosses, somebody alone, level 14: how many of a hundred die.** Before, now in common clothes, now in rare ones (as `/ready 14` gives them), and without mistakes.
 
 | | warrior: before | now | rare | no mistakes | mage: before | now | rare | no mistakes | ranger: before | now | rare | no mistakes | seconds, before and now |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Mother Gudgeon | 0 | **46** | 34 | 1 | 0 | **66** | 44 | 0 | 0 | **68** | 56 | 5 | 46/50/50, 46/49/50 |
-| The Scrivener | 0 | **53** | 44 | 0 | 0 | **61** | 50 | 5 | 0 | **51** | 37 | 3 | 68/67/64, 69/67/64 |
-| The Precentor | 0 | **70** | 52 | 3 | 0 | **55** | 51 | 3 | 0 | **54** | 37 | 4 | 75/68/55, 80/70/59 |
-| The Cellarer | 0 | **46** | 39 | 6 | 0 | **47** | 36 | 4 | 0 | **68** | 40 | 4 | 45/44/61, 44/46/48 |
-| The Abbot | 0 | **59** | 33 | 0 | 0 | **58** | 57 | 0 | 1 | **69** | 50 | 4 | 64/67/66, 62/68/64 |
-| all | 0 | **55** | 40 | 2.0 | 0 | **57** | 48 | 2.4 | 0 | **62** | 44 | 4.0 | |
+| Mother Gudgeon | 0 | **53** | 34 | 1 | 0 | **60** | 42 | 0 | 0 | **60** | 53 | 5 | 46/50/50, 45/49/52 |
+| The Scrivener | 0 | **56** | 40 | 0 | 0 | **51** | 47 | 5 | 0 | **50** | 33 | 3 | 68/67/64, 68/67/65 |
+| The Precentor | 0 | **57** | 60 | 3 | 0 | **60** | 57 | 3 | 0 | **54** | 40 | 4 | 75/68/55, 78/69/58 |
+| The Cellarer | 0 | **51** | 44 | 6 | 0 | **53** | 38 | 4 | 0 | **61** | 50 | 4 | 45/44/61, 44/48/47 |
+| The Abbot | 0 | **58** | 35 | 1 | 0 | **59** | 49 | 0 | 1 | **64** | 47 | 2 | 64/67/66, 63/68/65 |
+| all | 0 | **55** | 43 | 2.2 | 0 | **57** | 47 | 2.4 | 0 | **58** | 45 | 3.6 | |
 
 **Packs, the same way,** by the rooms one comes through.
 
 | | warrior: before | now | rare | mage: before | now | rare | ranger: before | now | rare | seconds, before and now |
 |---|---|---|---|---|---|---|---|---|---|---|
-| The parlour | 0 | **3** | 2 | 0 | **4** | 2 | 0 | **6** | 2 | 6/6/7, 8/11/11 |
-| The cloister | 0 | **7** | 4 | 0 | **12** | 5 | 0 | **12** | 6 | 8/8/8, 10/14/15 |
-| Refectory and cellar | 0 | **6** | 4 | 0 | **9** | 4 | 0 | **18** | 8 | 11/12/12, 13/17/19 |
-| Day stair and scriptorium | 0 | **4** | 3 | 0 | **9** | 5 | 0 | **16** | 9 | 9/8/10, 13/16/18 |
-| The church | 0 | **9** | 7 | 0 | **13** | 7 | 0 | **18** | 10 | 13/12/14, 17/19/22 |
-| The ossuary | 0 | **6** | 4 | 0 | **21** | 10 | 0 | **20** | 10 | 14/13/14, 17/23/22 |
-| The tombs | 0 | **18** | 9 | 0 | **18** | 11 | 0 | **22** | 12 | 15/14/16, 20/22/23 |
-| all | 0 | **8** | 5 | 0 | **13** | 7 | 0 | **17** | 9 | |
+| The parlour | 0 | **2** | 2 | 0 | **5** | 2 | 0 | **10** | 4 | 6/6/7, 9/13/14 |
+| The cloister | 0 | **5** | 3 | 0 | **8** | 5 | 0 | **11** | 6 | 8/8/8, 10/14/15 |
+| Refectory and cellar | 0 | **7** | 4 | 0 | **8** | 3 | 0 | **11** | 6 | 11/12/12, 13/17/18 |
+| Day stair and scriptorium | 0 | **4** | 3 | 0 | **8** | 4 | 0 | **17** | 12 | 9/8/10, 13/16/18 |
+| The church | 0 | **9** | 7 | 0 | **10** | 6 | 0 | **14** | 7 | 13/12/14, 17/19/22 |
+| The ossuary | 0 | **5** | 3 | 0 | **13** | 9 | 0 | **17** | 8 | 14/13/14, 16/22/22 |
+| The tombs | 0 | **16** | 10 | 0 | **17** | 11 | 0 | **18** | 10 | 15/14/16, 21/22/23 |
+| all | 0 | **7** | 5 | 0 | **10** | 6 | 0 | **14** | 8 | |
 
-Without mistakes: warrior 0.0, mage 0.1, ranger 0.3 of a hundred packs; the worst of all, bosses included, is the warrior at the Cellarer with 6.
+Without mistakes: warrior 0.0, mage 0.0, ranger 0.3 of a hundred packs; the worst of all, bosses included, is the warrior at the Cellarer with 6.
 
 **Parties,** level 14, common clothes. First how often all of them are beaten, then how many of a hundred heads fall.
 
@@ -71,7 +73,9 @@ Without mistakes: warrior 0.0, mage 0.1, ranger 0.3 of a hundred packs; the wors
 
 Before, three of them were beaten by 0 of 200 bosses.
 
-**What it shows.** Common clothes lie at the upper end of the 50 to 60, rare ones a little below it, and between the two is where people come in. The classes are not quite even yet: to packs a ranger falls twice as often as a warrior, and Gudgeon is kinder to a warrior than to the other two.
+The numbers of the bosses are from the morning of the 26th, since when one volley counts once. Parties, level 12 below and the columns without mistakes are from before that, and can only have become a little kinder.
+
+**What it shows.** In common clothes every class falls to every boss in 50 to 64 of 100, in rare ones in 33 to 60. To packs a ranger still falls twice as often as a warrior.
 
 **What was changed for it**
 - What is warned of takes 30 to 60 hundredths of a life where it took 5 to 18. Plain blows are as they were, or less.
