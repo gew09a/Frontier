@@ -1,119 +1,85 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 54207ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 12158ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 710ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 390ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 909ms
-     ✓ lets Agnes go home when nobody wants anything from her, and is off the board then 393ms
-   ✓ the count at the table (2)
-     ✓ comes out wrong when nobody does, and is over all the same 318ms
-   ✓ lanterns on the lake (1)
-     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 374ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 703ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 3060ms
-     ✓ let whoever walks on walk on, and have an answer to it 397ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 10483ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 4817ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5308ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
- ✓ packages/server/test/talents.test.ts (116 tests) 573ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 65585ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 1156ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 742ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1786ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 1583ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 4367ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 838ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 2335ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 2067ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 797ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1962ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 1234ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1943ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1941ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 2449ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 2627ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 775ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1401ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1415ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 3702ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 7229ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 6001ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 681ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 606ms
-     ✓ leave the road to whoever travels, and him alone: taken_along 508ms
-     ✓ leave the road to whoever travels, and him alone: carried_home 506ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 569ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 634ms
-     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 552ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 594ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 677ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 581ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 598ms
-     ✓ stay away by themselves where nobody has watched them yet 1956ms
-     ✓ leave somebody alone who stands about 1170ms
- ✓ packages/server/test/caves.test.ts (10 tests) 10971ms
-   ✓ the Underfold (7)
-     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 2993ms
-     ✓ has everybody in it who should be there, on the floor, and nobody else, before one is inside 415ms
-     ✓ lets a fight go through its mouth: they come out after one, and go home again 597ms
-     ✓ shows those on one side to those on the other, both ways, and to nobody through the hill 372ms
-     ✓ leads everybody out: from every place in it there is a way to the mouth, and through the crawl as well 316ms
-     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 545ms
-     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 963ms
-   ✓ its two quests (3)
-     ✓ can be told from the notes to the scythe by a warrior 3124ms
-     ✓ can be told from the notes to the scythe by a mage 725ms
-     ✓ can be told from the notes to the scythe by a ranger 698ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 830ms
-   ✓ says the same to a server and to a browser that has every number off the wire 677ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46268ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 551ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9594ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 908ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 52ms
- ✓ packages/client/test/sense.test.ts (9 tests) 20129ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 20108ms
- ✓ packages/shared/test/dungeonSpoils.test.ts (4 tests) 14997ms
-   ✓ what a dungeon gives, by how many have earned it (4)
-     ✓ rolled ten thousand times it comes to the same 14953ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 13ms
- ✓ packages/client/test/stones.test.ts (5 tests) 1113ms
- ✓ packages/client/test/lanterns.test.ts (2 tests) 47425ms
-   ✓ lanterns (2)
-     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 44999ms
-     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 2424ms
- ✓ packages/client/test/climb.test.ts (18 tests) 84ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 17ms
- ✓ packages/server/test/roads.test.ts (3 tests) 10860ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 10834ms
- ✓ packages/server/test/door.test.ts (2 tests) 2182ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2093ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 2539ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 2512ms
- ✓ packages/client/test/party.test.ts (5 tests) 30ms
- ✓ packages/client/test/finds.test.ts (3 tests) 11ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 66ms
+ ✓ packages/server/test/realm.test.ts (51 tests) 273340ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 9558ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 4222ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 4377ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19642ms
+     ✓ has something for the other two classes as well 1525ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13785ms
+     ✓ has something for the other two classes as well 2087ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11472ms
+     ✓ has something for the other two classes as well 1300ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13362ms
+     ✓ has something for the other two classes as well 1584ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14781ms
+     ✓ has something for the other two classes as well 2499ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12793ms
+     ✓ has something for the other two classes as well 1651ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15150ms
+     ✓ has something for the other two classes as well 2499ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 20506ms
+     ✓ has something for the other two classes as well 1604ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9619ms
+     ✓ has something for the other two classes as well 1310ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14425ms
+     ✓ has something for the other two classes as well 1463ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10708ms
+     ✓ has something for the other two classes as well 1290ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10020ms
+     ✓ has something for the other two classes as well 1381ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14567ms
+     ✓ has something for the other two classes as well 1288ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9970ms
+     ✓ has something for the other two classes as well 1353ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9631ms
+     ✓ has something for the other two classes as well 1119ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11842ms
+     ✓ has something for the other two classes as well 2077ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3303ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 762ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 734ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 729ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1211ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2036ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1117ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1397ms
+     ✓ a wave has somebody for each of those who are there 780ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1176ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 711ms
+     ✓ gives nobody the quest of another class 639ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 616ms
+     ✓ a stable takes one to every stone one has touched, its own included 768ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 669ms
 
- Test Files  20 passed (20)
-      Tests  330 passed (330)
-   Start at  22:02:10
-   Duration  312.17s (tests 90%, import 7%, transform 3%)
+ Test Files  1 passed (1)
+      Tests  51 passed (51)
+   Start at  22:02:56
+   Duration  278.76s (tests 98%, transform 2%)
 
