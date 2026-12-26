@@ -24,6 +24,8 @@ export interface ChunkArrays {
   readonly crown: Uint8Array;
   /** Snow, heat, how torn it is, and one to spare. */
   readonly more: Uint8Array;
+  /** How near it lies to lava and to running water, 1 at the brink and 0 so many metres further out (BANKS_M); and two to spare. */
+  readonly bank: Uint8Array;
   /** Water: level here and on the coarser grid. */
   readonly level: Float32Array;
   /** Which way it runs (x, z, in eighths of 8 m/s), what it is (WATERS), how white it runs. */
@@ -38,7 +40,7 @@ export interface ChunkArrays {
 export const WATERS = ['sea', 'lake', 'river', 'swamp', 'lava'] as const satisfies readonly WaterAt['kind'][];
 
 export const newArrays = (): ChunkArrays => ({
-  h: new Float32Array(VERTS * 2), n: new Int16Array(VERTS * 4), tone: new Uint8Array(VERTS * 4), rock: new Uint8Array(VERTS * 4), a: new Uint8Array(VERTS * 4), b: new Uint8Array(VERTS * 4), crown: new Uint8Array(VERTS * 4), more: new Uint8Array(VERTS * 4),
+  h: new Float32Array(VERTS * 2), n: new Int16Array(VERTS * 4), tone: new Uint8Array(VERTS * 4), rock: new Uint8Array(VERTS * 4), a: new Uint8Array(VERTS * 4), b: new Uint8Array(VERTS * 4), crown: new Uint8Array(VERTS * 4), more: new Uint8Array(VERTS * 4), bank: new Uint8Array(VERTS * 4),
   level: new Float32Array(VERTS * 2), flow: new Int8Array(VERTS * 4), pools: new Uint16Array(QUADS * QUADS * 6), wet: 0, sunk: false, lo: 0, hi: 0,
 });
 
@@ -54,6 +56,8 @@ const DEEP_M = 14;
 
 /** Where nobody has been: the sea goes on. */
 const EDGE = 5120, outside = (v: number): boolean => v < -EDGE || v > EDGE;
+/** So far from the brink the ground still knows of lava, and of a river. */
+export const BANKS_M = { lava: 44, river: 18 } as const;
 /** From this level on squares are too wide for a river: it gets a ribbon of its own (rivers.ts), and the ground a trench for it. */
 export const RIBBON_LEVEL = 2;
 
@@ -92,6 +96,21 @@ export function createBuilder(land: BuildLand): Builder {
         if (ex * ex + ez * ez > w * w) continue;
         const o = jj * WIDE + ii, y = Math.min(p.la, p.lb) - 0.7 - cell * 0.03;
         if (H[o]! > y) H[o] = y;
+      }
+    }
+  }
+  /** How near every vertex lies to the brink of what runs there. */
+  function brinks(out: ChunkArrays, x0: number, z0: number, cell: number): void {
+    const size = QUADS * cell, seen = new Set<Piece>(), { bank } = out, most = Math.max(BANKS_M.lava, BANKS_M.river) + 24;
+    bank.fill(0);
+    for (let j = Math.floor((z0 - most) / PIECE_M); j <= Math.floor((z0 + size + most) / PIECE_M); j++) for (let i = Math.floor((x0 - most) / PIECE_M); i <= Math.floor((x0 + size + most) / PIECE_M); i++) for (const p of pieces.get(i * 4096 + j) ?? []) {
+      if (seen.has(p)) continue;
+      seen.add(p);
+      const far = p.lava ? BANKS_M.lava : BANKS_M.river, at = p.lava ? 0 : 1, wide = Math.max(p.ha, p.hb) + far, dx = p.bx - p.ax, dz = p.bz - p.az, len = dx * dx + dz * dz || 1;
+      const i0 = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - wide - x0) / cell)), i1 = Math.min(QUADS, Math.floor((Math.max(p.ax, p.bx) + wide - x0) / cell)), j0 = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - wide - z0) / cell)), j1 = Math.min(QUADS, Math.floor((Math.max(p.az, p.bz) + wide - z0) / cell));
+      for (let jj = j0; jj <= j1; jj++) for (let ii = i0; ii <= i1; ii++) {
+        const x = x0 + ii * cell - p.ax, z = z0 + jj * cell - p.az, t = Math.max(0, Math.min(1, (x * dx + z * dz) / len)), ex = x - dx * t, ez = z - dz * t, near = 255 * (1 - (Math.sqrt(ex * ex + ez * ez) - p.ha - (p.hb - p.ha) * t) / far), o = (jj * SIDE + ii) * 4 + at;
+        if (near > bank[o]!) bank[o] = near > 255 ? 255 : near;
       }
     }
   }
@@ -148,12 +167,18 @@ export function createBuilder(land: BuildLand): Builder {
       yield* soak(x0, z0, SKIP * cell);
       let any = false, all = true;
       for (let o = 0; o < T.length; o++) {
-        // From afar what runs has a ribbon; only standing water lies on the grid.
-        const wet = K[o]! > 0 && !(far && (V[o * 2] !== 0 || V[o * 2 + 1] !== 0));
-        T[o] = wet ? 1 : 0;
+        // From afar what runs has a ribbon, and lava always has (lava.ts); only standing water lies on the grid.
+        const wet = K[o]! > 0 && !((far || (ribbons && K[o] === 5)) && (V[o * 2] !== 0 || V[o * 2 + 1] !== 0));
+        // A stream of lava keeps what stands beside it out of its bed: there its own ribbon goes on.
+        T[o] = wet ? 1 : ribbons && K[o] === 5 ? 99 : 0;
         if (wet) any = true;
         const x = x0 + ((o % POND) - SPREAD) * SKIP * cell, z = z0 + (Math.floor(o / POND) - SPREAD) * SKIP * cell;
         if (!wet || K[o] === 5 || (!outside(x) && !outside(z) && L[o]! - ponds.height[o]! < DEEP_M)) all = false;
+      }
+      // Where a stream leaves a lake of lava over its rim the lake ends at the rim, or a sheet of it would stand out into the air over the fall.
+      if (any && ribbons) for (let j = 2; j < POND - 2; j++) for (let i = 2; i < POND - 2; i++) {
+        const o = j * POND + i; if (T[o] !== 1 || K[o] !== 5) continue;
+        for (let q = -2; q <= 2 && T[o] === 1; q++) for (let p = -2; p <= 2; p++) { const u = o + q * POND + p; if (T[u] === 99 && L[u]! < L[o]! - 1.5) { T[o] = 98; break; } }
       }
       out.sunk = all;
       if (any) for (let pass = 2; pass < 2 + SPREAD; pass++) for (let j = 0; j < POND; j++) for (let i = 0; i < POND; i++) {
@@ -165,7 +190,9 @@ export function createBuilder(land: BuildLand): Builder {
           if (ii < 0 || jj < 0 || ii >= POND || jj >= POND || !T[u] || T[u]! >= pass) continue;
           sum++; y += L[u]!; x += V[u * 2]!; z += V[u * 2 + 1]!; k = K[u]!;
         }
-        if (sum) { L[o] = y / sum; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
+        // Where the ground drops away behind a bank it does not go on through the air, but lays itself down on it.
+        // (Lava ends there instead: what goes on down is a stream's, and those have their own ribbon.)
+        if (sum && !(K[o] === 0 && k === 5 && ponds.height[o]! < y / sum - 1.2)) { L[o] = K[o] === 0 && k === 5 ? Math.min(y / sum, ponds.height[o]! + 0.25) : y / sum; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
       }
       out.wet = any ? pool(out, cell) : 0;
       if (out.wet) for (let v = 0; v < FLAT; v++) if (out.level[v * 2]! > hi && out.flow[v * 4 + 3]! >= 0) hi = Math.max(hi, out.level[v * 2]!);
@@ -194,11 +221,13 @@ export function createBuilder(land: BuildLand): Builder {
         if (j % 8 === 7) yield share(j, 0.92, 0.99, SIDE);
       }
 
+      if (ribbons) brinks(out, x0, z0, cell); else out.bank.fill(0);
+
       // ── The skirt: the border once more. The shader lets it hang. ──
       for (let k = 0; k < RIM; k++) {
         const from = RIMS[k]!, to = FLAT + k;
         h[to * 2] = h[from * 2]!; h[to * 2 + 1] = h[from * 2 + 1]!;
-        for (const a of [n, out.tone, out.rock, out.a, out.b, out.crown, out.more]) for (let c = 0; c < 4; c++) a[to * 4 + c] = a[from * 4 + c]!;
+        for (const a of [n, out.tone, out.rock, out.a, out.b, out.crown, out.more, out.bank]) for (let c = 0; c < 4; c++) a[to * 4 + c] = a[from * 4 + c]!;
       }
       out.lo = lo; out.hi = hi;
       return out;
@@ -211,11 +240,11 @@ export function createBuilder(land: BuildLand): Builder {
     for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) {
       const v = j * SIDE + i, i0 = (i >> 1) + SPREAD, j0 = (j >> 1) + SPREAD, i1 = i0 + (i & 1), j1 = j0 + (j & 1);
       let sum = 0, y = 0, x = 0, z = 0, k = 0, best = 9, top = -Infinity, low = Infinity;
-      for (let c = 0; c < 4; c++) { const o = (c & 2 ? j1 : j0) * POND + (c & 1 ? i1 : i0); if (!T[o]) continue; sum++; y += L[o]!; x += V[o * 2]!; z += V[o * 2 + 1]!; if (T[o]! < best) { best = T[o]!; k = K[o]! - 1; } }
+      for (let c = 0; c < 4; c++) { const o = (c & 2 ? j1 : j0) * POND + (c & 1 ? i1 : i0); if (!T[o] || T[o]! > 90) continue; sum++; y += L[o]!; x += V[o * 2]!; z += V[o * 2 + 1]!; if (T[o]! < best) { best = T[o]!; k = K[o]! - 1; } }
       if (!sum) { flow[v * 4 + 3] = -1; level[v * 2] = level[v * 2 + 1] = h[v * 2]! - 4; flow[v * 4] = flow[v * 4 + 1] = flow[v * 4 + 2] = 0; continue; }
       y /= sum;
       // How much it falls over the next few metres: that is where it runs white.
-      for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const o = (j0 + q) * POND + i0 + p; if (T[o]) { top = Math.max(top, L[o]!); low = Math.min(low, L[o]!); } }
+      for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const o = (j0 + q) * POND + i0 + p; if (T[o] && T[o]! < 90) { top = Math.max(top, L[o]!); low = Math.min(low, L[o]!); } }
       const white = K[j0 * POND + i0] === 1 ? 0 : smoothstep(0.05, 0.3, (top - low) / (cell * SKIP * 2));
       level[v * 2] = level[v * 2 + 1] = y;
       flow[v * 4] = Math.max(-127, Math.min(127, (x / sum / 8) * 127)); flow[v * 4 + 1] = Math.max(-127, Math.min(127, (z / sum / 8) * 127)); flow[v * 4 + 2] = k * 20;
@@ -239,13 +268,13 @@ export function createBuilder(land: BuildLand): Builder {
   }
 }
 
-interface Piece { ax: number; az: number; bx: number; bz: number; la: number; lb: number; ha: number; hb: number }
+interface Piece { lava: boolean; ax: number; az: number; bx: number; bz: number; la: number; lb: number; ha: number; hb: number }
 const PIECE_M = 256;
 /** Stretches of river by the square they run through. */
 function riverPieces(rivers: readonly RiverLine[]): Map<number, Piece[]> {
   const out = new Map<number, Piece[]>();
   for (const r of rivers) for (let i = 0; i + 1 < r.points.length; i++) {
-    const a = r.points[i]!, b = r.points[i + 1]!, p: Piece = { ax: a.x, az: a.z, bx: b.x, bz: b.z, la: a.level, lb: b.level, ha: a.half, hb: b.half }, w = Math.max(a.half, b.half) + 4;
+    const a = r.points[i]!, b = r.points[i + 1]!, p: Piece = { lava: r.kind === 'lava', ax: a.x, az: a.z, bx: b.x, bz: b.z, la: a.level, lb: b.level, ha: a.half, hb: b.half }, w = Math.max(a.half, b.half) + 4;
     for (let j = Math.floor((Math.min(a.z, b.z) - w) / PIECE_M); j <= Math.floor((Math.max(a.z, b.z) + w) / PIECE_M); j++) for (let k = Math.floor((Math.min(a.x, b.x) - w) / PIECE_M); k <= Math.floor((Math.max(a.x, b.x) + w) / PIECE_M); k++) { const key = k * 4096 + j, l = out.get(key); if (l) l.push(p); else out.set(key, [p]); }
   }
   return out;
