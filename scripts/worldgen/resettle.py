@@ -114,7 +114,7 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say):
     extra = extra + 5.0 * np.clip(0.35 + 1.6 * fbm(xs, zs, SEED + 780, 140, 3), 0, 1)
     lake = np.full(h.shape, 1e3, np.float32)
     lake[w.win] = lakeside
-    extra[(a10 < 0) | (ten(coast) < 14) | (ten(lake) < 14)] = 1e7
+    extra[(a10 < 0) | (ten(coast) < 14) | (ten(lake) < 30)] = 1e7
     extra[in10 < -14] = 1e7
     at = {s['id']: s for s in sites if s['kind'] in ('town', 'village')}
     links = [(a, b, c) for a, b, c in P.LINKS if a in at and b in at]
