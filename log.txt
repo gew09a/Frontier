@@ -1,85 +1,78 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (51 tests) 189423ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 5886ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2599ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2208ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13631ms
-     ✓ has something for the other two classes as well 1156ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9398ms
-     ✓ has something for the other two classes as well 1581ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8068ms
-     ✓ has something for the other two classes as well 1017ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7592ms
-     ✓ has something for the other two classes as well 1274ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10408ms
-     ✓ has something for the other two classes as well 1780ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9284ms
-     ✓ has something for the other two classes as well 1284ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10459ms
-     ✓ has something for the other two classes as well 1860ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14583ms
-     ✓ has something for the other two classes as well 1453ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6651ms
-     ✓ has something for the other two classes as well 991ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9780ms
-     ✓ has something for the other two classes as well 1034ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7638ms
-     ✓ has something for the other two classes as well 1089ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6847ms
-     ✓ has something for the other two classes as well 1098ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9894ms
-     ✓ has something for the other two classes as well 1056ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6972ms
-     ✓ has something for the other two classes as well 1054ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5830ms
-     ✓ has something for the other two classes as well 940ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8076ms
-     ✓ has something for the other two classes as well 1337ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2463ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 590ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 578ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 584ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 944ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1564ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1120ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 968ms
-     ✓ a wave has somebody for each of those who are there 660ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 960ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 595ms
-     ✓ gives nobody the quest of another class 512ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 472ms
-     ✓ a stable takes one to every stone one has touched, its own included 606ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 819ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 462ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 380ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 8ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 1562ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1437ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 33ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 102ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 67ms
+ ✓ packages/server/test/control.test.ts (10 tests) 12ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 3687ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 3619ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 30831ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 6656ms
+     ✓ whoever has to appear where a house stands appears in the street before it 23190ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 310ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 480ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 1431ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 533ms
+     ✓ wear the colours of their country, walls and roof 444ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 453ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 13354ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 932ms
+     ✓ holds its rules whatever the land is like (stage 4) 1733ms
+     ✓ holds its rules whatever the land is like (stage 5) 3377ms
+     ✓ holds its rules whatever the land is like (stage 6) 5472ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1703ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 9106ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 634ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 426ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 473ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 347ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 665ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 550ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 591ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 516ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 475ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 406ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 383ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 405ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 603ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 405ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 333ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1034ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 8185ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 4191ms
+     ✓ is not where anybody lives, sells, guards or wakes up 895ms
+     ✓ one gets through on the road 2184ms
+     ✓ a browser, which knows less, lays out the same 357ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 4ms
+ ✓ packages/client/test/crests.test.ts (1 test) 248ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 732ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 728ms
+ ✓ packages/client/test/slices.test.ts (4 tests) 4ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 3ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 675ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 673ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 4760ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 974ms
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  22:27:18
-   Duration  193.37s (tests 98%, transform 2%)
+ Test Files  21 passed (21)
+      Tests  170 passed (170)
+   Start at  22:29:25
+   Duration  89.11s (tests 87%, import 8%, transform 5%)
 
