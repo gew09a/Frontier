@@ -1,110 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+ ✓ packages/client/test/edges.test.ts (6 tests) 36047ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17625ms
+     ✓ ranger at 0 ms round trip 14233ms
+     ✓ mage at 120 ms round trip 19559ms
+     ✓ ranger at 120 ms round trip 15197ms
+     ✓ mage at 200 ms round trip 20452ms
+     ✓ ranger at 200 ms round trip 15464ms
 
- ✓ packages/server/test/dm.test.ts (24 tests) 1627ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 634ms
-     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 313ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 11 begun, 7 caught, 4 got away
-
- ✓ packages/server/test/pastimes.test.ts (15 tests) 14858ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 6739ms
-     ✓ wolves hunt, and now and then they really catch something 929ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 493ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2058ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 458ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 726ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1509ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 94ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 12ms
- ✓ packages/client/test/camera.test.ts (17 tests) 2336ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2138ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3355ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 760ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1942ms
- ✓ packages/client/test/route.test.ts (11 tests) 7368ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2132ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 856ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3373ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 650ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 139ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 2035ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1366ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 25357ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7138ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6161ms
-     ✓ a rush at the target lands where the server says (0 ms) 3962ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3277ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4553ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5490ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7209ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6021ms
-     ✓ a rush at the target lands where the server says (140 ms) 3903ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3048ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4028ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5672ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 2307ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 597ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1682ms
- ✓ packages/client/test/actors.test.ts (3 tests) 15ms
- ✓ packages/shared/test/town.test.ts (6 tests) 19966ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1322ms
-     ✓ holds its rules whatever the land is like (stage 4) 2542ms
-     ✓ holds its rules whatever the land is like (stage 5) 4975ms
-     ✓ holds its rules whatever the land is like (stage 6) 8395ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2536ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 5065ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4288ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 476ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 611ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 569ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 9567ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1141ms
-     ✓ keep out of towns and off waystones, and out of deep water 7598ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 10ms
- ✓ packages/client/test/ways.test.ts (3 tests) 62ms
- ✓ packages/server/test/loop.test.ts (1 test) 1203ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
-
- Test Files  19 passed (19)
-      Tests  184 passed (184)
-   Start at  01:27:00
-   Duration  116.20s (tests 84%, import 11%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:28:18
+   Duration  39.12s (tests 92%, transform 6%, import 1%)
 
