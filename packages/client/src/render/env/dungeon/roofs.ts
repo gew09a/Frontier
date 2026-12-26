@@ -55,9 +55,14 @@ function roofOf(def: DungeonDef, room: RoomDef, shape: Shape): Roof {
     return { ...own, hang: 0, kind: rise ? 'gable' : 'flat', spring: top - 0.1, xs: alongZ ? [] : bays, zs: alongZ ? bays : [], height: (x, z) => top + rise * (1 - Math.min(1, Math.abs((alongZ ? x : z) - mid) / (span / 2))) };
   }
   if (room.roof === 'barrel' && bears.length === 0) {
-    // One vault for the whole room, along its longest piece: each piece for itself would turn by a quarter where it is short, and stand open at the ends.
-    const longest = def.floors.filter((f) => f.room === room.id && !f.steps && isRect(f.shape)).map((f) => boxOf(f.shape)).reduce((m, q) => (Math.max(q.x1 - q.x0, q.z1 - q.z0) > Math.max(m.x1 - m.x0, m.z1 - m.z0) ? q : m), b);
-    const alongZ = longest.z1 - longest.z0 >= longest.x1 - longest.x0, half = (alongZ ? w : d) / 2, rise = Math.min(half, (top - floor) * 0.42), mid = alongZ ? (b.x0 + b.x1) / 2 : (b.z0 + b.z1) / 2, bays = lines(alongZ ? b.z0 : b.x0, alongZ ? b.z1 : b.x1, [], 4.2);
+    // The largest piece of a room runs its own way, a smaller one through the side by which it joins a larger: across it, it would stand open there.
+    const size = (q: Box): number => (q.x1 - q.x0) * (q.z1 - q.z0), shared = (a0: number, a1: number, b0: number, b1: number): boolean => Math.min(a1, b1) - Math.max(a0, b0) > 0.5, meets = (u: number, v: number): boolean => Math.abs(u - v) < 0.2;
+    let joins = b, through: 'x' | 'z' | null = null;
+    for (const f of def.floors) if (f.room === room.id && !f.steps && f.shape !== shape) {
+      const q = boxOf(f.shape), side = (meets(q.x1, b.x0) || meets(q.x0, b.x1)) && shared(q.z0, q.z1, b.z0, b.z1) ? 'x' : (meets(q.z1, b.z0) || meets(q.z0, b.z1)) && shared(q.x0, q.x1, b.x0, b.x1) ? 'z' : null;
+      if (side && size(q) > size(joins)) { joins = q; through = side; }
+    }
+    const alongZ = through ? through === 'z' : d >= w, half = (alongZ ? w : d) / 2, rise = Math.min(half, (top - floor) * 0.42), mid = alongZ ? (b.x0 + b.x1) / 2 : (b.z0 + b.z1) / 2, bays = lines(alongZ ? b.z0 : b.x0, alongZ ? b.z1 : b.x1, [], 4.2);
     return { ...own, hang: 0.2, kind: 'barrel', spring: top - rise, xs: alongZ ? [] : bays, zs: alongZ ? bays : [], height: (x, z) => top - rise * (1 - arch(((alongZ ? x : z) - mid) / half, 1)) };
   }
   const xs = lines(b.x0, b.x1, bears.map((q) => q.x), room.roof === 'broken' ? 99 : 7), zs = lines(b.z0, b.z1, bears.map((q) => q.z), room.roof === 'broken' ? 99 : 7);
