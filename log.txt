@@ -1,10 +1,10 @@
-ready 31163
-amberveldtT: off 241 calls 1.44 M | on 257 calls 1.74 M | worst with a piece +59 calls +0.57 M | pieces [[34,167],[43,143],[41,197],[37,201],[31,205],[41,196],[37,233],[40,275]]
-wyrmspineT: off 284 calls 1.98 M | on 313 calls 2.21 M | worst with a piece +77 calls +0.52 M | pieces [[35,169],[29,138],[48,203],[39,216],[46,270],[37,257],[47,275],[40,288]]
-highmarch1: off 302 calls 2.52 M | on 322 calls 2.85 M | worst with a piece +69 calls +0.82 M | pieces [[38,245],[29,202],[25,188],[32,218],[49,468],[38,332],[30,376],[43,482]]
-sunscar1: off 298 calls 1.91 M | on 305 calls 1.99 M | worst with a piece +51 calls +0.31 M | pieces [[22,108],[18,96],[25,118],[27,112],[34,216],[30,206],[32,231],[44,220]]
-jadewaterT: off 287 calls 2.45 M | on 297 calls 2.53 M | worst with a piece +71 calls +0.44 M | pieces [[39,151],[44,157],[32,164],[49,186],[39,265],[49,313],[42,356],[61,357]]
-rivenT: off 327 calls 2.07 M | on 338 calls 2.12 M | worst with a piece +72 calls +0.36 M | pieces [[41,183],[48,179],[38,159],[41,151],[53,286],[49,296],[50,275],[61,303]]
-hollowdown1: off 382 calls 2.56 M | on 392 calls 2.62 M | worst with a piece +54 calls +0.30 M | pieces [[31,105],[25,104],[22,110],[25,102],[38,203],[38,238],[44,229],[39,245]]
-wyrmspine1: off 306 calls 2.34 M | on 312 calls 2.42 M | worst with a piece +60 calls +0.39 M | pieces [[25,136],[38,153],[28,121],[20,110],[35,242],[54,311],[39,244],[32,198]]
-done 348797
+ready 30544
+dawnreachT: off 318 calls 1.79 M | on 338 calls 2.10 M | worst with a piece +69 calls +0.63 M | pieces [[44,202],[45,186],[49,230],[37,220],[40,260],[46,254],[47,319],[43,313]]
+cinderlandsT: off 262 calls 1.62 M | on 288 calls 1.73 M | worst with a piece +72 calls +0.41 M | pieces [[40,193],[29,172],[46,231],[41,210],[41,284],[32,256],[43,303],[40,267]]
+frostmere1: off 305 calls 2.08 M | on 329 calls 2.23 M | worst with a piece +68 calls +0.52 M | pieces [[23,149],[28,152],[22,143],[33,179],[34,280],[38,294],[38,318],[44,365]]
+skerrow1: off 255 calls 2.24 M | on 261 calls 2.30 M | worst with a piece +65 calls +0.50 M | pieces [[22,149],[28,142],[28,130],[26,163],[38,351],[45,349],[45,324],[59,441]]
+highmarchT: off 350 calls 3.15 M | on 359 calls 3.25 M | worst with a piece +68 calls +0.58 M | pieces [[46,250],[57,278],[59,241],[52,258],[44,427],[57,463],[55,472],[49,467]]
+stormcrownT: off 375 calls 2.57 M | on 390 calls 2.67 M | worst with a piece +74 calls +0.54 M | pieces [[54,258],[56,211],[55,254],[47,200],[52,369],[59,304],[59,429],[53,332]]
+gloamwood1: off 362 calls 2.70 M | on 370 calls 2.78 M | worst with a piece +64 calls +0.49 M | pieces [[29,200],[24,190],[21,214],[26,187],[38,341],[56,400],[42,380],[42,352]]
+stormcrown1: off 300 calls 2.10 M | on 311 calls 2.20 M | worst with a piece +85 calls +0.54 M | pieces [[41,171],[26,154],[27,150],[36,181],[74,435],[38,268],[38,300],[47,271]]
+done 249719
