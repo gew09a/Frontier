@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAIN } from '../../graphics.ts';
 import { BUILDS, createWorldMaterial, LAND_GLSL, PAINTED } from '../../materials/index.ts';
 import { BUILT, OTHER } from '../../materials/way.ts';
 import { DIRT_GLSL, landUniforms } from './ground.ts';
@@ -147,7 +148,38 @@ const FRAG = /* glsl */`
   sPos = vGround; sSlope = pTilt * near_; sGloss = gloss * 0.7;
 }
 `;
+/** The same streets for very weak machines: every sort in its own colour with one picture of cobbles or earth on it, and the same edges, a little less torn. */
+const PLAIN_FRAG = /* glsl */`
+#include <color_fragment>
+{
+  vec2 wp = vGround.xz; float sort = floor( vSort + 0.5 );
+  bool soft = ( sort > 8.5 && sort < 9.5 ) || sort > 11.5 || ( sort > 1.5 && sort < 6.5 && abs( sort - 5.0 ) > 0.5 );
+  Surf s = surfFlat( soft ? SURF_EARTH : SURF_COBBLE, wp, sort < 1.5 ? 0.8 : 1.0 ); float rag = s.h, n = texture( uSurfTint, vec3( wp / 29.0, float( SURF_EARTH ) ) ).a;
+  vec3 c = vColor.rgb, land_ = wayLand( vColor.rgb );
+  #ifdef LAND_DUST
+  vec3 earth = landDirt( land_, n, landSnow( land_ ), landSnow( land_ ), 0.3 );
+  #else
+  vec3 earth = mix( vec3( 0.148, 0.112, 0.076 ), vec3( 0.206, 0.160, 0.112 ), n );
+  #endif
+  if ( sort > 11.5 ) { if ( vWay.x > - 0.34 * rag ) discard; float f = 0.5 + 0.5 * sin( vWay.z * 11.4 ); c = sort < 12.5 ? vec3( 0.115, 0.083, 0.055 ) * ( 0.8 + 0.3 * f ) : sort < 13.5 ? vec3( 0.284, 0.225, 0.121 ) * ( 0.85 + 0.25 * f ) : vec3( 0.170, 0.180, 0.075 ); }
+  else if ( sort > 10.5 ) { if ( vWay.x > 0.02 - 0.10 * rag ) discard; c = vec3( 0.110, 0.101, 0.086 ); }
+  else if ( sort > 9.5 ) { if ( - vWay.x < 0.35 * rag - 0.1 ) discard; c = mix( vec3( 0.168, 0.150, 0.124 ), vec3( 0.224, 0.203, 0.170 ), n ); }
+  else if ( sort > 8.5 ) { if ( - vWay.x < 0.75 * rag - 0.12 ) discard; c = earth * ( 1.0 - 0.26 * ( 1.0 - smoothstep( 0.10, 0.34, abs( vWay.y - 0.74 ) ) ) * step( vWay.y, 4.0 ) ); }
+  else if ( sort > 7.5 ) c = mix( vec3( 0.246, 0.226, 0.190 ), vec3( 0.300, 0.278, 0.236 ), n );
+  else if ( sort > 1.5 ) { if ( vWay.x > - 0.62 * rag + 0.10 ) discard; c = sort > 6.5 ? mix( earth, vec3( 0.206, 0.186, 0.154 ), 0.7 ) : sort > 5.5 ? vec3( 0.080, 0.059, 0.040 ) : sort > 4.5 ? mix( earth, vec3( 0.232, 0.208, 0.170 ), 0.6 ) : earth; }
+  #ifdef LAND_DUST
+  if ( sort > 9.5 || ( sort > 7.5 && sort < 8.5 ) ) c *= vColor.rgb * vec3( 1.13, 1.09, 1.03 );
+  #else
+  if ( sort > 1.5 ) c *= vColor.rgb;
+  c *= vec3( 1.13, 1.09, 1.03 );
+  #endif
+  c *= s.tint;
+  vec2 q = ( wp - uNearAt.xy ) * uNearAt.w; if ( max( abs( q.x - 0.5 ), abs( q.y - 0.5 ) ) < 0.49 ) { float a = texture2D( uNear, q ).a; c += ( c + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * a * a * ( 0.7 + 3.4 * uNight ); }
+  diffuseColor.rgb = c;
+}
+`;
 /** Where the lamplight stands written, if not in the continent's own ground: a square sheet with one number a pixel, its corner and its size in metres, and how dark it is. */
+const DRAWN = PLAIN ? PLAIN_FRAG : FRAG;
 export interface LitBy { sheet: { value: THREE.Texture }; at: { value: THREE.Vector4 }; night: { value: number } }
 export function createPavingMaterial(lit?: LitBy): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
@@ -157,7 +189,7 @@ export function createPavingMaterial(lit?: LitBy): THREE.MeshToonMaterial {
       s.vertexShader = s.vertexShader.replace('void main() {', `${VERT}\nvoid main() {`)
         // From far off the land is drawn in larger squares: a street lies a little higher there, or a hill would come up through it.
         .replace('#include <project_vertex>', 'vWay = aWay; vSort = aSort; vGround = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\ntransformed.y += 0.42 * smoothstep( 90.0, 340.0, distance( vGround, cameraPosition ) );\n#include <project_vertex>');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${lit || !PAINTED ? '' : '#define LAND_DUST\n'}${PARS}\nvoid main() {`).replace('#include <color_fragment>', lit ? FRAG.replace('texture2D( uNear, q ).a', 'texture2D( uNear, q ).r') : FRAG);
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${lit || !PAINTED ? '' : '#define LAND_DUST\n'}${PARS}\nvoid main() {`).replace('#include <color_fragment>', lit ? DRAWN.replace('texture2D( uNear, q ).a', 'texture2D( uNear, q ).r') : DRAWN);
     },
   });
   m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -4;

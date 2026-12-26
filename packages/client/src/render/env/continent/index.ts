@@ -28,6 +28,7 @@ import { createLamps } from './lamps.ts';
 import { createModels, type Models } from './models.ts';
 import { createPatch } from './patch.ts';
 import { PAINTED } from '../../materials/look.ts';
+import { PLAIN } from '../../graphics.ts';
 import { createFeetNear } from './feetNear.ts';
 import { createWearNear } from './wearNear.ts';
 import { paintSoil } from './grounds.ts';
@@ -76,7 +77,7 @@ const STIR_S = 0.14;
 /** Nobody walks or flies this far between two pictures. Whoever does was put there. */
 const LEAP_M = 320;
 /** Whoever arrives may look round when this much is there, metres. What comes up further out than that is as high as a finger's nail is broad. */
-const ROUND_M = 700;
+const ROUND_M = PLAIN ? 260 : 700;
 /** What one sees with one's head under water, by what kind it is. */
 /** What one frame may spend while a cover hides the picture: ms, or half of what a picture takes anyway where that is more. */
 const HASTE_MS = 26, HASTE_MOST = 400;
@@ -111,16 +112,18 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const caves = createCaves(land.height), air = createAtmosphere(() => homes.inside || caves.inside), foundry = source.foundry ?? createFoundry(null), models = createModels(foundry), portraits = createPortraits(CARD_LAYER - 0.5, foundry), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
   air.shadows(level > 1); landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); woodUniforms.uWoodFrom.value = fine.trees[1]; models.finesse(fine);
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
-  const cells = createCells(models, land, labour, trees, wanted, built.free, (p) => woods.since(p)), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain, trees), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees, land.roads) : null, wear = PAINTED ? createWearNear(labour) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, surveyor = land === theLand() ? createSurveyor(labour) : null, skyline = createSkyline(high);
+  const cells = createCells(models, land, labour, trees, wanted, built.free, (p) => woods.since(p)), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain, trees), cover = createGroundCover(patch), feet = PAINTED && !PLAIN ? createFeetNear(trees, land.roads) : null, wear = PAINTED && !PLAIN ? createWearNear(labour) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, surveyor = land === theLand() ? createSurveyor(labour) : null, skyline = createSkyline(high);
   const steam = [...lava.vents, ...rivers.mists], sunk = createSunk(), over = [air.sky, clouds.object, weather.object, skyline.object, puffs.mesh];
   // All that is up there, to be left out by whoever is in a cave and sees no mouth. The light is not part of it.
   const above = new THREE.Group(); above.name = 'above';
   object.add(above, air.object, caves.object, sunk.object);
   above.add(terrain.object, rivers.object, falls.object, lava.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, weather.object, clouds.object, lamps.object, signs.object, skyline.object);
+  // Drifting smoke, falling rain, clouds one looks down on and what stands on the horizon: nobody on a very weak machine sees any of it.
+  if (PLAIN) for (const o of [puffs.mesh, weather.object, clouds.object, skyline.object]) above.remove(o);
   if (streets) above.add(streets.object);
   if (surveyor) surveyor.onLaid = () => built.complete();
   const smalls = createSmalls(land, trees, built.free);
-  above.add(smalls.mesh);
+  if (!PLAIN) above.add(smalls.mesh);
   // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.
   const samples = new THREE.Group(), speck = new THREE.BufferGeometry();
   speck.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); samples.visible = false; samples.name = 'samples';
@@ -178,13 +181,13 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       if (rested > STIR_S && (anew || smoke !== built.version || eye.distanceToSquared(last) > STIR_M * STIR_M)) { rested = 0; anew = false; choose(); } else signs.look(eye);
       probe.after?.('smoke');
       // Grass is only worth it for somebody who is close to it.
-      const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
+      const up = eye.y - land.height(eye.x, eye.z), low = PLAIN ? 0 : 1 - Math.min(1, Math.max(0, (up - 26) / 22)); air.mood.viewHigh = up;
       if (low > 0) { patch.update(eye.x, eye.z); feet?.update(eye.x, eye.z); wear?.update(eye.x, eye.z); }
       // From a griffon nobody sees a rabbit.
       smalls.mesh.visible = low > 0;
       if (low > 0) smalls.update(dt, timeSec, focus.x, focus.z);
       probe.after?.('animals');
-      cover.update(eye.x, eye.z, low * fine.cover, fine.green, camera ?? null, fine.edge);
+      if (!PLAIN) cover.update(eye.x, eye.z, low * fine.cover, fine.green, camera ?? null, fine.edge);
       probe.after?.('grass');
       if (PAINTED) feelGround(focus.x, focus.z, dt);
       if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
@@ -196,13 +199,13 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
         arrived = Math.min(0.99, s.value);
       }
       probe.after?.('arrivals');
-      built.update(dt); homes.update(dt, focus, camera ? camera.position : null); puffs.update();
+      built.update(dt); homes.update(dt, focus, camera ? camera.position : null); if (!PLAIN) puffs.update();
       probe.after?.('houses');
       const ground = Math.max(0, land.height(focus.x, focus.z));
       air.update(dt, focus, eye, ground);
-      weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
-      clouds.update(eye, air.cloud, air.under, air.mood.fog);
-      skyline.update(dt, clouds.over, eye, air.cloud, air.under, air.mood.fog);
+      if (!PLAIN) weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
+      if (!PLAIN) clouds.update(eye, air.cloud, air.under, air.mood.fog);
+      if (!PLAIN) skyline.update(dt, clouds.over, eye, air.cloud, air.under, air.mood.fog);
       // The lens moves on between two looks at the land, and a shore is where it matters.
       sunk.update(dt, { eye, water: caves.sheet > 0 ? null : pool || focus.y < 2 || eye.y < land.height(eye.x, eye.z) + 12 ? land.water(eye.x, eye.z) : null, day: air.hour.day, mood: air.mood, sun: air.sun, hemi: air.hemi, over, ground: land, who: focus });
       caves.update(dt, timeSec, focus, eye, air.hour.day, air);
@@ -214,16 +217,16 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     *settle(focus, at, round = Infinity) {
       eye.copy(at); stood.copy(focus); from(0); models.hush(true); sight.covered = true; calm = 0;
       ways.update(focus.x, focus.z); terrain.look(eye); choose();
-      if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z);
+      if (!PLAIN && at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z);
       let near = false;
       for (;;) {
         const all = work(0, true) || models.waiting || portraits.making, more = all && (round === Infinity || terrain.wants(round) || cells.waiting || woods.wants(round) || built.wants(round) || models.waiting || portraits.making || (streets?.wants() ?? false) || caves.wants(focus.x, focus.z));
         // The patch is copied from the ground around the player, so it waits for that.
-        if (!more && !near) { near = true; patch.stale(); feet?.stale(); if (at.y - land.height(at.x, at.z) < 48) { patch.update(at.x, at.z); feet?.update(at.x, at.z); wear?.stale(); wear?.order(at.x, at.z); } } else if (!more && !wear?.waiting) break;
+        if (!more && !near) { near = true; patch.stale(); feet?.stale(); if (!PLAIN && at.y - land.height(at.x, at.z) < 48) { patch.update(at.x, at.z); feet?.update(at.x, at.z); wear?.stale(); wear?.order(at.x, at.z); } } else if (!more && !wear?.waiting) break;
         yield Math.min(0.99, terrain.ready);
       }
       models.refresh(); models.hush(false); sight.covered = false;
-      cover.ripen();
+      if (!PLAIN) cover.ripen();
     },
     dispose() {
       viewFocus.on = false; sunk.dispose(); caves.dispose();

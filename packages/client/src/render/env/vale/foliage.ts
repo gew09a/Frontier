@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { mulberry32 } from '@frontier/shared';
 import { card, join, loft, tube, xf, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { PAL } from '../../materials/index.ts';
@@ -333,3 +334,5 @@ export function createValeFoliage(cover: ValeCover): ValeFoliage {
     },
   };
 }
+/** A country where nothing grows underfoot (render/graphics.ts). */
+export const NO_FOLIAGE: ValeFoliage = { object: new THREE.Group(), share() {}, update() {}, beyond() {}, span() {}, survey() {}, sparse() {}, dispose() {} };

@@ -10,6 +10,9 @@ import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
+import { graphicsNow, PLAIN, rules } from '../render/graphics.ts';
+import { createRescue, isSpent } from '../render/rescue.ts';
+import { offeredBefore } from './graphicsChoice.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import { clearLens, closeSeeThrough, updateSeeThrough } from '../render/seeThrough.ts';
 import { createTargetRing, ringColor } from '../render/targeting.ts';
@@ -38,7 +41,9 @@ const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000,
 /** What is seen of a town from where one is set down, and how long the picture may stand still for laying it out. */
 const ARRIVAL_M = 160, LAY_MS = 40;
 /** A picture of the scene behind a form that takes longer than this is followed by a rest of so many times its length. */
-const SLOW_SCENE_MS = 120, SCENE_RESTS = 4, ASLEEP_MS = 6000;
+const SLOW_SCENE_MS = PLAIN ? 30 : 120, SCENE_RESTS = 4, ASLEEP_MS = 6000;
+/** With so many pictures a second at most, is it too early for the next? A screen's own beat is never exact, so a few ms before the time count as on time. */
+export const tooSoon = (now: number, last: number, fps: number): boolean => fps > 0 && now - last < 1000 / fps - 4 && now >= last;
 /** All at once it takes a third of a second: too long for a picture that has not said yet that one is on the road. */
 async function laid(at: { x: number; z: number }): Promise<void> {
   for (;;) { const stop = performance.now() + LAY_MS; if (layTownsAt(at.x, at.z, ARRIVAL_M, () => performance.now() >= stop)) return; await breathe(); }
@@ -60,6 +65,8 @@ export interface GameOptions {
   /** See GameContext.tellDeveloper. */
   onFeedback(note: FeedbackNote): Promise<string | null>;
   onToggleDebug(): void;
+  /** Everything that can be left out has been, and the picture is still far too slow. Once. */
+  onStruggling?(): void;
 }
 
 /** Composition root: builds every system, wires them together and runs the frame loop. */
@@ -67,7 +74,7 @@ export function createGame(o: GameOptions) {
   const { settings } = o;
   const renderer = createRenderer(o.canvas, { quality: o.params.quality, settings, prime: o.params.prime });
   const { scene, camera } = renderer;
-  allowWeather(() => settings.weather); spareWeather(() => (state.me?.level ?? 1) < FAIR_UNTIL_LEVEL);
+  allowWeather(() => settings.weather && rules().air); spareWeather(() => (state.me?.level ?? 1) < FAIR_UNTIL_LEVEL);
   const orbit = createOrbitCamera(camera, settings);
   // A war standard or a raider behind my back must not fill the screen.
   clearLens(toonCharacterMaterial());
@@ -175,7 +182,7 @@ export function createGame(o: GameOptions) {
   const showZone = (z: ZoneDef) => {
     zone = z;
     env = loader.environment(z);
-    if (env) { clearSmoke(env); renderer.setEnvironment(env); return; }
+    if (env) { clearSmoke(env); renderer.setEnvironment(env); loader.settled(z.id); return; }
     renderer.setEnvironment(null);
     // The server has moved us already, and wherever it puts people is a safe place to wait.
     loader.ready(z.id, (share) => { if (zone === z) o.onTravel(z, share); }).then(() => {
@@ -215,11 +222,13 @@ export function createGame(o: GameOptions) {
   let arriving = 0, coveredAt = 0, covered = 0;
   const cover = (on: boolean): void => { if (on && arriving === 0) { coveredAt = performance.now(); covered = 0; } arriving = on ? COVERED_PICTURES : 0; };
   const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind) => createCharacter({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1 }).dispose());
+  /** Bodies of whoever lives here are made beforehand, except where there is no room to keep any that may never be met. */
+  const stocked = (ms: number): boolean => PLAIN || larder.work(ms);
   /** Not worth a picture yet: people are being dressed, or the card has not got everything. */
   const unready = (): boolean => {
     const since = performance.now() - coveredAt;
     if (!renderer.ahead || since > COVER_MOST_MS) return false;
-    return renderer.building || (!larder.work(KINDS_MS) && since < KINDS_MOST_MS) || (!actors.complete && since < DRESSED_MOST_MS) || !renderer.prime(PRIME_MS);
+    return renderer.building || (!stocked(KINDS_MS) && since < KINDS_MOST_MS) || (!actors.complete && since < DRESSED_MOST_MS) || !renderer.prime(PRIME_MS);
   };
   /** The last picture was drawn behind the cover, so its length is nobody's business. */
   let hidden = true;
@@ -271,7 +280,7 @@ export function createGame(o: GameOptions) {
   /** Where the frame goes, for the overlay: exponential averages in ms. */
   const cpu = { sim: 0, actors: 0, env: 0, modules: 0, render: 0 };
   let lap = 0;
-  const meter = createFrameMeter();
+  const meter = createFrameMeter(), rescue = createRescue(offeredBefore()); let struggling = false;
   const spent = (on: keyof typeof cpu) => { const t = performance.now(); meter.lap(on, t - lap); cpu[on] += (Math.min(100, t - lap) - cpu[on]) * 0.05; lap = t; };
 
   /** Debugging: hold the picture, so a single frame of a fight can be looked at. The world goes on. */
@@ -286,8 +295,13 @@ export function createGame(o: GameOptions) {
   const poke = (): void => { rests = 0; };
   window.addEventListener('click', poke, true);
 
+  /** When the last picture was begun, by the browser's own clock. */
+  let drawnAt = 0;
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
+    // A steady thirty is better to play with than anything between twenty and fifty. Keys do not wait for it: they are heard when they are pressed (input/).
+    if (tooSoon(now, drawnAt, rules().fps)) return;
+    drawnAt = now;
     if (frozen) { renderer.render(0); return; }
     if (painted > 0) {
       const at = performance.now(), took = at - painted; painted = 0;
@@ -302,7 +316,9 @@ export function createGame(o: GameOptions) {
     const began = lap = performance.now();
     const { dt, elapsed } = core.frame(now);
     // Only what one sees of the world counts, not the forms before it.
-    if (state.me && !hidden) meter.frame(elapsed); else meter.forget();
+    if (state.me && !hidden) { meter.frame(elapsed); if (rescue.frame(elapsed, isSpent(graphicsNow(), o.params.quality, renderer.bears.shadows))) struggling = true; } else meter.forget();
+    // Not in the middle of a fight.
+    if (struggling && state.me && !state.self?.combat && state.me.state !== 'dead') { struggling = false; o.onStruggling?.(); }
     hidden = arriving > 0;
     spent('sim');
     frameMs = elapsed;
@@ -313,7 +329,7 @@ export function createGame(o: GameOptions) {
       deathFlow.update(now);
       hurryTailors(arriving > 0);
       actors.update(dt, arriving > 0);
-      if (arriving === 0) larder.idle();
+      if (arriving === 0 && !PLAIN) larder.idle();
       spent('actors');
       focus.set(me.x, me.y, me.z);
       orbit.setGiant(giantNear(me));
