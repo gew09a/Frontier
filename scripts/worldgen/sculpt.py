@@ -135,10 +135,12 @@ def massif(w, nature, floor, inland, hang, still):
             chiefs.append((a, b))
             if len(chiefs) == 6:
                 break
+    peak = np.zeros(w.shape, np.float32)
     for k, (a, b) in enumerate(chiefs):
         u, v = (w.xs - a) * np.cos(turn) + (w.zs - b) * np.sin(turn), (w.zs - b) * np.cos(turn) - (w.xs - a) * np.sin(turn)
         r = np.hypot(u / 0.85, v / 1.8) * (1 + 0.9 * w.noise(38, 150, 4))
-        old = old + (92 - 11 * k) * np.exp(-(r / 165) ** 1.6)
+        peak = peak + (92 - 11 * k) * np.exp(-(r / 165) ** 1.6)
+    old = old + peak
     # Beds of rock, tilted to the east: a ledge, a cliff, a ledge.
     storey = 25 * (1 + 0.35 * w.noise(39, 380, 2))
     lean = 0.07 * w.xs - 0.03 * w.zs + 8 * w.noise(45, 170, 3)
@@ -148,7 +150,14 @@ def massif(w, nature, floor, inland, hang, still):
     old = old + (beds - old) * (0.55 + 0.45 * smooth(-0.15, 0.15, w.noise(46, 150, 3)))
     # The foot: buttresses and clefts, nowhere a sheet.
     out = np.maximum(inland * (1 + 0.9 * w.noise(47, 48, 3) + 0.35 * w.noise(48, 19, 2)) + 5 * w.noise(49, 30, 2), 0.5 * inland)
-    h = np.minimum(floor + 2 + out * 1.35 * hang, old).astype(np.float32)
+    roof = 2 + out * 1.35 * hang
+    # A range keeps its height over several places: what a broad block could carry alone is cut down to a shoulder, and the ridge runs on.
+    # Without this every block between four basins ends in a point, and they stand side by side like teeth.
+    share = np.where(inland > 12, roof, 0).astype(np.float32) ** 3
+    line = blur(roof * share, 75, CELL) / (blur(share, 75, CELL) + 1e-3)
+    broken = 26 * (fbm(x, z, SEED + 795, 140, 4, 0.55, mode='ridged') - 0.5) + 34 * w.noise(59, 300, 2) + 0.35 * np.clip(nature - even, -40, 40)
+    crest = floor + np.maximum(0.50 * line + broken, 26) + peak
+    h = np.minimum(floor + roof, -smax(-old, -crest, 12)).astype(np.float32)
     # Rain has run down it for a long time: gullies that gather and deepen, ribs that stay between them.
     shut = (still | (inland <= 0)).astype(np.uint8)
     h = np.where(shut > 0, floor, h).astype(np.float32)
@@ -598,6 +607,9 @@ def anew(done, say):
         if r['kind'] == 'lava' and mine.mean() > 0.3:
             continue
         lines.append(r)
+    # Nobody else's river may get lost or come twice.
+    abroad = lambda ls: sorted((round(float(r['x'][0])), round(float(r['z'][0])), len(r['x'])) for r in ls if r['kind'] == 'river' and not np.any(w.at(w.inside, r['x'], r['z']) > 0))
+    assert abroad(lines) == abroad(q['rivers']) and len({(float(r['x'][0]), float(r['z'][0])) for r in lines}) == len(lines), 'rivers lost or doubled'
     lines += sc['lines']
     lakes, under, pool = [dict(l) for l in q['lakes']], q['under'].copy(), q['pool'].copy()
     if sc['info']:
@@ -624,19 +636,25 @@ def anew(done, say):
         i = int(round((s['z'] + HALF) / 5)), int(round((s['x'] + HALF) / 5))
         if dw[i] < s['r'] + 60 and h[i] > lw[i] - 12:
             s['least'] = float(lw[i] + 1.0)
+    # Nobody levels the shore of a stream of lava away.
+    spared, before = smooth(6, 30, far), h.copy()
     for s in settled:
         T.level(h, s, 5.0)
+    h = before + (h - before) * spared
     roads, gates = R.cut_off(p['roads'], w)
     laid, bridges = R.lay(h, w, gates, mine, sc['away'], sc['edge'], sc['lakeside'], lines, coast, say)
     d, (level, half) = H.paint(lines, h.shape, 5.0)
     cut = R.dig(h, laid, d, half)
     # A road cuts into the hill, but not into the bed of a stream.
     h = np.where(far > 3, cut, h)
+    before = h.copy()
     for s in mine:
         if s not in settled:
             if s['kind'] == 'harbour':
                 s['least'] = 1.2
             T.level(h, s, 5.0)
+    h = (before + (h - before) * spared).astype(np.float32)
+    lines = Y.settled(w, h[w.win], lines, say)
     roads = roads + laid
     dr, _ = H.paint(roads, h.shape, 5.0, ('level', 'half'))
     road10 = W10(dr - _[1])

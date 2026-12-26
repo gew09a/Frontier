@@ -206,16 +206,41 @@ def routes(w, floor, coast, info):
         out = off * side * np.sin(np.pi * t) ** 0.62 * (1 + 0.5 * fbm(t * 300, np.full(len(t), j * 3.3), SEED + 769, 110, 2))
         ax, az = H.ease(x + dz / l * out, 2), H.ease(z - dx / l * out, 2)
         ax[0], az[0], ax[-1], az[-1] = x[0], z[0], x[-1], z[-1]
+        # It leaves the stream at once and comes back to it at once: the two touch at one point at either end.
+        own = np.hypot(ax - x, az - z) > 3.2
+        own[[0, -1]] = True
+        ax, az, lv, t, crust = ax[own], az[own], lv[own], t[own], o['crust'][m][own]
         s = H.along(ax, az)
-        beds.append(dict(id='arm', x=ax, z=az, level=lv, half=B.widths(lv, s, half, 120 + j), crust=np.clip(o['crust'][m] + 0.15, 0, 0.95), k=t, head='fork', mouth='stream', cut=[], seed=120 + j, of=o, m=m))
+        beds.append(dict(id='arm', x=ax, z=az, level=lv, half=B.widths(lv, s, half, 120 + j), crust=np.clip(crust + 0.15, 0, 0.95), k=t, head='fork', mouth='stream', cut=[], seed=120 + j, of=o, m=m))
     for j, (of, k0, (ox, oz), _side, half) in enumerate(LOBES):
         o = parents[of]
-        i0 = int(np.argmin(np.abs(o['k'] - k0)))
-        a, b = o['x'][i0], o['z'][i0]
-        x, z = B.way([(a, b), (a + ox * 0.45 + oz * 0.18, b + oz * 0.45 - ox * 0.18), (a + ox, b + oz)], 140 + j, 9)
+        # It leaves where the stream runs level for a while, never beside a fall, and it stays on land.
+        so = H.along(o['x'], o['z'])
+        after = np.interp(np.minimum(so + 150, so[-1]), so, o['level'])
+        before = np.interp(np.maximum(so - 25, 0), so, o['level'])
+        x = z = None
+        for i0 in np.argsort(before - after + 45 * np.abs(o['k'] - k0), kind='stable'):
+            if abs(o['k'][i0] - k0) > 0.16 or before[i0] - after[i0] > 9:
+                continue
+            a, b = o['x'][i0], o['z'][i0]
+            # Away from the stream, not along with it.
+            lo, hi = max(i0 - 4, 0), min(i0 + 4, len(o['x']) - 1)
+            dx, dz = o['x'][hi] - o['x'][lo], o['z'][hi] - o['z'][lo]
+            dx, dz, far = dx / np.hypot(dx, dz), dz / np.hypot(dx, dz), np.hypot(ox, oz)
+            side = 1 if ox * dz - oz * dx >= 0 else -1
+            px, pz = far * (0.42 * dx + 0.9 * side * dz), far * (0.42 * dz - 0.9 * side * dx)
+            x, z = B.way([(a, b), (a + 0.12 * far * (dx * 0.5 + side * dz), b + 0.12 * far * (dz * 0.5 - side * dx)), (a + px * 0.5 + pz * 0.1, b + pz * 0.5 - px * 0.1), (a + px, b + pz)], 140 + j, 9)
+            if w.at(coast, x, z).min() > 45:
+                break
+            x = None
+        if x is None:
+            print('  no room for a lobe of', of, k0)
+            continue
         s = H.along(x, z)
         t = s / s[-1]
-        lv = np.minimum.accumulate(np.minimum(o['level'][i0] - 0.02 * s, H.ease(w.at(floor, x, z).astype(float), 3) - 0.4))
+        lv = np.minimum(o['level'][i0] - 0.02 * s, H.ease(w.at(floor, x, z).astype(float), 3) - 0.4)
+        # Lava builds itself up: it goes over a hollow and does not drop into it.
+        lv = np.minimum.accumulate(np.maximum(lv, o['level'][i0] - 0.11 * s))
         lv[0] = o['level'][i0]
         beds.append(dict(id='lobe', x=x, z=z, level=lv, half=half * (0.8 + 0.9 * t), crust=np.clip(0.45 + 0.6 * t, 0, 1), k=t, head='fork', mouth='crust', cut=[], seed=140 + j))
     return beds
@@ -265,6 +290,7 @@ def dig(w, floor, edge, beds):
         cv2.fillPoly(within, [ring], 1)
         room = np.where(within > 0, np.minimum(full, full2) + 5 * n1, 0)
         floor += (3 + 5 * np.clip(room / 40, 0, 1)) * smooth(1, 6, room)
+    shores = []
     for b in sorted(beds, key=lambda b: ('toe', 'lobe', 'arm').index(b['id']) if b['id'] in ('toe', 'lobe', 'arm') else 3):
         win, d, (lv, half, bl, br, bank, deep, shore), side = w.path(b['x'], b['z'], [b[k] for k in ('level', 'half', 'bedL', 'bedR', 'bank', 'deep', 'shore')], 60, True)
         bed = np.where(side > 0, bl, br)
@@ -287,7 +313,15 @@ def dig(w, floor, edge, beds):
         keep = away[win] < 0
         floor[win] = np.where(keep, np.minimum(old, new), new)
         away[win] = np.minimum(away[win], np.where(e < 0, e, np.maximum(d - bed, 0.01)))
+        # Beside a fall the dam is as high as the stream above it.
+        top = np.array([b['level'][max(0, i - 2):i + 1].max() if b['level'][i] > 6 else b['level'][i] for i in range(len(b['x']))])
+        _w, _d, (above,) = w.path(b['x'], b['z'], [top], 60)
+        shores.append((win, e, above, sea))
         shell[win] = np.maximum(shell[win], 1 - smooth(4, 46, d - bed + 14 * n1[win]))
+    # What stands higher than the ground beside it needs a dam: young rock, a few metres broad, and steep on the outside.
+    for win, e, lv, sea in shores:
+        dam = lv + 0.5 - 1.5 * np.maximum(e - 7, 0)
+        floor[win] = np.where((e >= 0) & (e < 45) & (away[win] >= 0) & (sea > 0.5) & (lv > 6), np.maximum(floor[win], dam), floor[win])
     return floor, edge, away, shell
 
 
@@ -383,6 +417,31 @@ def ribs(w, floor, edge, target, away, coast, sites, roads):
 def roll_(a, b):
     from sculpt import roll
     return roll(a * 131 + 7, b * 17 + 3, 11)
+
+
+def settled(w, h, lines, say):
+    """Every line of lava lies on the ground there is in the end: its depth is what one measures, and where it would hang in the air it ends."""
+    out = []
+    for r in lines:
+        if not r.get('shaped') or r['kind'] != 'lava':
+            out.append(r)
+            continue
+        next_ = np.r_[r['level'][1:], r['level'][-1]]
+        under = np.minimum(r['level'], next_) - w.at(h, r['x'], r['z'])
+        hangs = np.flatnonzero(under > r['deep'] + np.where((np.arange(len(under)) < 5) & (r['head'] == 'fork'), 7.0, 2.4))
+        n = len(r['x'])
+        if len(hangs):
+            say(f"  hangs: {r['head']} > {r['mouth']} at {r['x'][hangs[0]]:.0f}, {r['z'][hangs[0]]:.0f}, {under[hangs].max():.0f} m, point {hangs[0]} of {n}")
+            if r['head'] == 'fork' and r['mouth'] == 'crust':
+                n = hangs[0]
+        if n < 5:
+            continue
+        cut = {k: (v[:n] if isinstance(v, np.ndarray) else v) for k, v in r.items()}
+        # Where an arm parts from its stream it still lies in the deeper bed of that one.
+        room = np.where((np.arange(n) < 5) & (r['head'] == 'fork'), 7.0, 2.4)
+        cut['deep'] = np.clip(np.maximum(cut['deep'], under[:n]), 0.4, cut['deep'] + room)
+        out.append(cut)
+    return out
 
 
 def written(beds):
