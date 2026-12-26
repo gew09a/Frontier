@@ -1,13 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/danger.test.ts (3 tests) 89598ms
-   ✓ the danger of a dungeon (3)
-     ✓ beats a person about every other time, and nobody who makes no mistakes 45412ms
-     ✓ beats two, three, four and five as often as one 44180ms
-
- Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  21:38:27
-   Duration  94.48s (tests 95%, transform 4%, import 1%)
-
+{"kind":"boss","name":"gudgeon","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":74.7533
+{"kind":"boss","name":"scrivener","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":90.88
+{"kind":"boss","name":"precentor","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":114.9
+{"kind":"boss","name":"cellarer","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.0222222222222
+{"kind":"boss","name":"abbot","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":101.75333
