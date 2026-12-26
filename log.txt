@@ -1,79 +1,37 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.1s of the 3.1s build (69%).
+[WebServer] 
+[WebServer]   total  %build  calls  avg  max  callback
+[WebServer]       -       -     18    -    -  plugin vite:asset · load
+[WebServer]       -       -      3    -    -  plugin vite:worker-import-meta-url · transform
+[WebServer]       -       -      2    -    -  plugin vite:build-html · transform
+[WebServer] 
+[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
+[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+[WebServer] 
+[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[WebServer] 
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 10227ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1480ms
-     ✓ is one where nobody hostile walks about between the houses 311ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 676ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 339ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 410ms
-     ✓ lets somebody run one place only 742ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 448ms
-     ✓ sends coaches between places that have stables 1531ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 585ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 429ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 195ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 11656ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 8288ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 473ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1775ms
- ✓ packages/client/test/caves.test.ts (13 tests) 23410ms
-   ✓ the cave underfold (13)
-     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 17424ms
-     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 508ms
-     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 2721ms
-     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 428ms
-     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2151ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 330ms
- ✓ packages/shared/test/walls.test.ts (12 tests) 2772ms
-   ✓ ground one may walk on (2)
-     ✓ on the ground of Briarvale too, wherever nothing near is a wall 2046ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 47ms
- ✓ packages/server/test/control.test.ts (10 tests) 13ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1585ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1560ms
- ✓ packages/client/test/far-towns.test.ts (4 tests) 2632ms
-   ✓ towns seen from afar (4)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 818ms
-     ✓ end up the same whether one has come from afar or was there from the start 916ms
- ✓ packages/client/test/showers.test.ts (8 tests) 16ms
- ✓ packages/client/test/lanterns.test.ts (2 tests) 31463ms
-   ✓ lanterns (2)
-     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 29882ms
-     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1580ms
- ✓ packages/client/test/waiting.test.ts (4 tests) 19ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 82 ns, height 100 ns, water 220 ns, one movement step 7.1 us, planting a cell 1.5 ms (worst 198.2), wild cell 0.23 ms
+(node:3261) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (31.5s)
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 9790ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1444ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 7104ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 10124ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9346ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 6ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
- ✓ packages/client/test/party.test.ts (4 tests) 16ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 4272ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1674ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1280ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1316ms
-
- Test Files  20 passed (20)
-      Tests  187 passed (187)
-   Start at  15:53:54
-   Duration  124.35s (tests 89%, import 7%, transform 4%)
-
+  1 passed (1.0m)
