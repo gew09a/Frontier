@@ -1,15 +1,106 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 26980ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26421ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26602ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26785ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26977ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 2148ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 684ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 335ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 374ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  00:47:25
-   Duration  31.00s (tests 87%, transform 10%, import 2%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 6216ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1673ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2433ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 962ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 17ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 221ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 153ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11064ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 4463ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 997ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 489ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4847ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 78ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 126ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3161ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3145ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 95ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 58599ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 11979ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 817ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1624ms
+     ✓ is complete, reachable, readable and fair 1750ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 594ms
+     ✓ is complete, reachable, readable and fair 1434ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1341ms
+     ✓ is complete, reachable, readable and fair 1319ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 755ms
+     ✓ is complete, reachable, readable and fair 1193ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2114ms
+     ✓ is complete, reachable, readable and fair 1928ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1986ms
+     ✓ is complete, reachable, readable and fair 1492ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2325ms
+     ✓ is complete, reachable, readable and fair 1757ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1894ms
+     ✓ is complete, reachable, readable and fair 1707ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1245ms
+     ✓ is complete, reachable, readable and fair 1289ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1824ms
+     ✓ is complete, reachable, readable and fair 1585ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 752ms
+     ✓ is complete, reachable, readable and fair 1167ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 851ms
+     ✓ is complete, reachable, readable and fair 1071ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1569ms
+     ✓ is complete, reachable, readable and fair 1514ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1389ms
+     ✓ is complete, reachable, readable and fair 1215ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 744ms
+     ✓ is complete, reachable, readable and fair 1072ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1247ms
+     ✓ is complete, reachable, readable and fair 1346ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1127ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1087ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 58ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 242ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 7ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 44ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 21ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 36ms
+
+ Test Files  18 passed (18)
+      Tests  315 passed (315)
+   Start at  00:46:19
+   Duration  102.27s (tests 83%, import 11%, transform 6%)
 
