@@ -1,89 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 1500ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 472ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 418ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
 
- ✓ packages/client/test/continent.test.ts (19 tests) 26972ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9159ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 6133ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 10377ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 729ms
- ✓ packages/server/test/party.test.ts (17 tests) 1051ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 523ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 56ms
- ✓ packages/client/test/vale-bodies.test.ts (232 tests) 2868ms
-   ✓ everybody in Briarvale has a body of their own (227)
-     ✓ stays inside the triangle budget 819ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 32ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13717ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9511ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2951ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 902ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 352ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 61112ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 53035ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7591ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 462ms
 
- ✓ packages/server/test/refuge.test.ts (5 tests) 1380ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 688ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 576ms
- ✓ packages/client/test/actors.test.ts (3 tests) 10ms
- ✓ packages/server/test/login.test.ts (6 tests) 8ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 731ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 413ms
- ✓ packages/server/test/diving.test.ts (4 tests) 2837ms
-   ✓ under water (4)
-     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 2540ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 82ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 31ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 666ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 662ms
- ✓ packages/client/test/body-follows.test.ts (2 tests) 77ms
- ✓ packages/client/test/turns.test.ts (2 tests) 34ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 35ms
- ✓ packages/server/test/filenames.test.ts (1 test) 6ms
-
- Test Files  20 passed (20)
-      Tests  400 passed (400)
-   Start at  20:54:31
-   Duration  66.91s (tests 80%, import 11%, transform 9%)
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  20:54:40
+   Duration  64.78s (tests 94%, transform 3%, import 2%)
 
