@@ -1,148 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+(node:3190) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (24.7s)
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 5703ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1387ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 2510ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 848ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 15ms
- ❯ packages/server/test/crafts.test.ts (17 tests | 1 failed) 9516ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 3336ms
-     ✓ has grown again after a while, by the clock on the wall, and not by coming back 45ms
-     ✓ gives nothing from afar, on the move, dead, or twice for one bar 48ms
-     ✓ is not taken from across the road, nor through the palisade it grows along 44ms
-     ✓ a blow in between, and the work is for nothing 14ms
-     ✓ can be reached: somebody can stand beside every one of them 10ms
-   ❯ a hide (3)
-     × is not offered to whoever has never asked for one: then a body goes as it always went 5168ms
-     ✓ comes after the loot, one for everybody who fought, and the body waits for it 103ms
-     ✓ is not there on what has none, for strangers, or from afar 50ms
-   ✓ at the anvil (6)
-     ✓ makes what the window has shown, with the maker's name on it, for its price and once 33ms
-     ✓ takes nothing and makes nothing for whoever goes away, falls, or is hit in the middle of it 115ms
-     ✓ asks again when the hammer has come down: what has gone meanwhile is not there 38ms
-     ✓ a second wish while the first is on the anvil changes nothing 18ms
-     ✓ has rules, and says which 114ms
-     ✓ teaches whoever asks there, two trades at most 11ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 368ms
-   ✓ nothing of all this stands on the training ground, and every material is somewhere 1ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 46ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 483ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 451ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3036ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3021ms
- ✓ packages/client/test/far-towns.test.ts (4 tests) 2757ms
-   ✓ towns seen from afar (4)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 895ms
-     ✓ end up the same whether one has come from afar or was there from the start 956ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 56013ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 11920ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 855ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1566ms
-     ✓ is complete, reachable, readable and fair 1562ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 567ms
-     ✓ is complete, reachable, readable and fair 1319ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1277ms
-     ✓ is complete, reachable, readable and fair 1225ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 749ms
-     ✓ is complete, reachable, readable and fair 1065ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2091ms
-     ✓ is complete, reachable, readable and fair 1774ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1957ms
-     ✓ is complete, reachable, readable and fair 1321ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2326ms
-     ✓ is complete, reachable, readable and fair 1640ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1856ms
-     ✓ is complete, reachable, readable and fair 1495ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1186ms
-     ✓ is complete, reachable, readable and fair 1196ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1766ms
-     ✓ is complete, reachable, readable and fair 1433ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 738ms
-     ✓ is complete, reachable, readable and fair 1069ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 839ms
-     ✓ is complete, reachable, readable and fair 983ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1521ms
-     ✓ is complete, reachable, readable and fair 1338ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1372ms
-     ✓ is complete, reachable, readable and fair 1068ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 747ms
-     ✓ is complete, reachable, readable and fair 1012ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1240ms
-     ✓ is complete, reachable, readable and fair 1231ms
- ✓ packages/client/test/showers.test.ts (8 tests) 17ms
- ✓ packages/shared/test/host.test.ts (3 tests) 814ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 802ms
- ✓ packages/client/test/lanterns.test.ts (2 tests) 31943ms
-   ✓ lanterns (2)
-     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 30323ms
-     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1618ms
- ✓ packages/client/test/waiting.test.ts (4 tests) 20ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
- ✓ packages/server/test/validate.test.ts (7 tests) 53ms
- ✓ packages/client/test/animator.test.ts (8 tests) 91ms
- ✓ packages/client/test/party.test.ts (4 tests) 17ms
- ✓ packages/server/test/env.test.ts (3 tests) 7ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 16ms
- ✓ packages/server/test/lists.test.ts (8 tests) 32ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/crafts.test.ts > a hide > is not offered to whoever has never asked for one: then a body goes as it always went
-AssertionError: expected true to be false // Object.is equality
-
-- Expected
-+ Received
-
-- false
-+ true
-
- ❯ packages/server/test/crafts.test.ts:105:82
-    103|     const { a, s } = setup(); const e = slay(a, s, 'boar');
-    104|     expect(e.hides).toBeNull(); s.do({ t: 'skin', id: e.id }); a.run(G…
-    105|     s.do({ t: 'loot', id: e.id }); a.run(4600); expect(a.zone.enemies.…
-       |                                                                                  ^
-    106|   });
-    107|   it('comes after the loot, one for everybody who fought, and the body…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 18 passed (19)
-      Tests  1 failed | 249 passed (250)
-   Start at  14:50:10
-   Duration  126.36s (tests 89%, import 6%, transform 5%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/crafts.test.ts,title=packages/server/test/crafts.test.ts > a hide > is not offered to whoever has never asked for one%3A then a body goes as it always went,line=105,column=82::AssertionError: expected true to be false // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- false%0A+ true%0A%0A ❯ packages/server/test/crafts.test.ts:105:82%0A%0A
+  1 passed (57.5s)
