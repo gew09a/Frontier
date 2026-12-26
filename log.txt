@@ -1,127 +1,52 @@
-   0.0 building
-  31.0 in after 8.6 s; downloaded 5.23 MB
-  61.0 {"place":"town","frames":262,"rafs":438,"median":33.3,"worst":865.93,"script":12.49,"layout":0.65,"task":16.42,"ours":20.18,"own":{"sim":2.15,"actors":5.32,"env":1.39,"modules":2.89,"render":8.43},"calls":101,"ktris":387,"ratio":0.5,"passes":0,"upKB":4,"texMB":10,"bufMB":124,"msMB":0,"heapMB":285,"dom":4612,"people":64,"foes":5,"at":[-7,8,128]}
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-=== pprof-a-town.cpuprofile: busy 7.4 s of 9.1
--- self
- 26.2%   1933 ms  (program) :0
-  4.7%    344 ms  projectObject index-dsarqBfu.js:36925
-  1.8%    131 ms  toRim icons-Bz0p1fNn.js:20469
-  1.7%    124 ms  updateMatrixWorld index-dsarqBfu.js:10970
-  1.5%    113 ms  copy index-dsarqBfu.js:14187
-  1.4%    106 ms  stand index-dsarqBfu.js:307447
-  1.4%    103 ms  sock.onmessage index-dsarqBfu.js:304355
-  1.4%    103 ms  poseStep index-dsarqBfu.js:307220
-  1.3%     99 ms  update index-dsarqBfu.js:26781
-  1.3%     99 ms  bindVertexArray :0
-  1.3%     95 ms  setProgram index-dsarqBfu.js:37184
-  1.3%     94 ms  multiplyMatrices index-dsarqBfu.js:9153
-  1.2%     88 ms  sample index-dsarqBfu.js:307915
-  1.2%     87 ms  update index-dsarqBfu.js:182817
-  1.2%     85 ms  needsUpdate index-dsarqBfu.js:28195
-  1.1%     83 ms  update index-dsarqBfu.js:214816
-  1.1%     79 ms  placeRemote index-dsarqBfu.js:311447
-  1.1%     78 ms  show index-dsarqBfu.js:307460
-  0.9%     68 ms  (anon) icons-Bz0p1fNn.js:191398
-  0.9%     65 ms  frame index-dsarqBfu.js:314684
-  0.9%     63 ms  send :0
-  0.8%     61 ms  solvePose index-dsarqBfu.js:178146
-  0.8%     60 ms  get winding index-dsarqBfu.js:214715
-  0.8%     57 ms  update modules-DMMg8i8R.js:41936
-  0.8%     57 ms  WebGLRenderer.renderBufferDirect index-dsarqBfu.js:36633
-  0.8%     56 ms  texSubImage2D :0
-  0.7%     54 ms  commit index-dsarqBfu.js:46300
-  0.7%     52 ms  updateSecondary index-dsarqBfu.js:182382
-  0.7%     49 ms  bindTexture :0
-  0.6%     47 ms  update index-dsarqBfu.js:307729
-  0.6%     43 ms  settleLag index-dsarqBfu.js:311438
-  0.6%     43 ms  applyState index-dsarqBfu.js:307345
-  0.6%     42 ms  renderObjects index-dsarqBfu.js:37046
-  0.6%     42 ms  getBindingState index-dsarqBfu.js:28149
-  0.6%     42 ms  valeHeight icons-Bz0p1fNn.js:30263
-  0.6%     41 ms  setFromEuler index-dsarqBfu.js:4540
-  0.5%     40 ms  update modules-DMMg8i8R.js:49916
-  0.5%     40 ms  arraysEqual index-dsarqBfu.js:29740
-  0.5%     39 ms  createBufferSource :0
-  0.5%     37 ms  requestAnimationFrame :0
-  0.5%     34 ms  applyGait index-dsarqBfu.js:177742
-  0.4%     33 ms  renderObject index-dsarqBfu.js:37056
-  0.4%     33 ms  update index-dsarqBfu.js:29416
-  0.4%     32 ms  uniformMatrix4fv :0
-  0.4%     31 ms  joined icons-Bz0p1fNn.js:24630
--- total
- 69.8%   5149 ms  frame index-dsarqBfu.js:314684
- 28.8%   2128 ms  render index-dsarqBfu.js:306462
- 28.7%   2119 ms  render index-dsarqBfu.js:306210
- 28.4%   2100 ms  WebGLRenderer.render index-dsarqBfu.js:36843
- 26.2%   1933 ms  (program) :0
- 16.1%   1188 ms  update index-dsarqBfu.js:307506
- 15.7%   1156 ms  show index-dsarqBfu.js:307460
- 15.0%   1105 ms  renderScene index-dsarqBfu.js:36971
- 14.9%   1100 ms  renderObjects index-dsarqBfu.js:37046
- 14.3%   1058 ms  renderObject index-dsarqBfu.js:37056
- 12.0%    884 ms  WebGLRenderer.renderBufferDirect index-dsarqBfu.js:36633
-  9.8%    722 ms  update index-dsarqBfu.js:312586
-  9.7%    718 ms  attempt index-dsarqBfu.js:312567
-  8.8%    646 ms  projectObject index-dsarqBfu.js:36925
-  8.1%    595 ms  update index-dsarqBfu.js:214816
-  7.1%    527 ms  frame index-dsarqBfu.js:312484
-  7.1%    522 ms  setProgram index-dsarqBfu.js:37184
-  7.0%    520 ms  update modules-DMMg8i8R.js:49916
-  6.2%    456 ms  update index-dsarqBfu.js:182817
-  4.2%    311 ms  placeEntities index-dsarqBfu.js:311468
-  4.1%    304 ms  placeRemote index-dsarqBfu.js:311447
-  3.6%    262 ms  setup index-dsarqBfu.js:28124
-  3.1%    232 ms  updateMatrixWorld index-dsarqBfu.js:10970
-  3.1%    229 ms  update modules-DMMg8i8R.js:41936
-  3.1%    228 ms  valeHeight icons-Bz0p1fNn.js:30263
-  3.0%    225 ms  sock.onmessage index-dsarqBfu.js:304355
-  3.0%    219 ms  setValue index-dsarqBfu.js:30258
-  2.8%    206 ms  update index-dsarqBfu.js:305047
-  2.5%    186 ms  lift icons-Bz0p1fNn.js:24683
-  2.5%    184 ms  solve index-dsarqBfu.js:178290
-  2.5%    183 ms  footsteps index-dsarqBfu.js:307400
-  2.5%    183 ms  solvePose index-dsarqBfu.js:178146
-  2.2%    163 ms  gl.<computed> :11
-  2.1%    157 ms  update index-dsarqBfu.js:29416
-  2.0%    145 ms  update index-dsarqBfu.js:310803
-  1.9%    140 ms  upload index-dsarqBfu.js:30266
-  1.9%    140 ms  emit index-dsarqBfu.js:308678
-  1.8%    136 ms  call index-dsarqBfu.js:308663
-  1.8%    131 ms  toRim icons-Bz0p1fNn.js:20469
-  1.7%    128 ms  update index-dsarqBfu.js:26781
-  1.7%    127 ms  update vale-Cbh0BFp6.js:2572
-  1.7%    124 ms  poseStep index-dsarqBfu.js:307220
-  1.7%    123 ms  update index-dsarqBfu.js:29179
-  1.7%    123 ms  update index-dsarqBfu.js:307729
-  1.6%    121 ms  onMessage index-dsarqBfu.js:311978
-  1.6%    121 ms  receive index-dsarqBfu.js:312259
-  1.6%    121 ms  play modules-DMMg8i8R.js:12736
-  1.6%    119 ms  watchBlockers index-dsarqBfu.js:304939
-  1.6%    117 ms  onSnap index-dsarqBfu.js:311932
-  1.5%    113 ms  copy index-dsarqBfu.js:14187
-  1.5%    111 ms  send index-dsarqBfu.js:214580
-  1.5%    110 ms  object.updateMatrixWorld index-dsarqBfu.js:214572
-  1.5%    110 ms  stand index-dsarqBfu.js:307447
-  1.5%    108 ms  setValueM4 index-dsarqBfu.js:29843
-  1.4%    101 ms  bindVertexArrayObject index-dsarqBfu.js:28143
-  1.3%     99 ms  bindVertexArray :0
-  1.3%     95 ms  sample index-dsarqBfu.js:307915
-  1.3%     94 ms  multiplyMatrices index-dsarqBfu.js:9153
-  1.3%     94 ms  update modules-DMMg8i8R.js:31646
-  1.2%     91 ms  setValueT1 index-dsarqBfu.js:29967
-  1.2%     91 ms  sendRows index-dsarqBfu.js:46126
-  1.2%     86 ms  height icons-Bz0p1fNn.js:125029
-  1.2%     85 ms  needsUpdate index-dsarqBfu.js:28195
-  1.1%     81 ms  bindTexture index-dsarqBfu.js:32716
-  1.1%     80 ms  flush index-dsarqBfu.js:312438
-  1.1%     78 ms  send index-dsarqBfu.js:304391
-  1.1%     78 ms  send index-dsarqBfu.js:311795
-  1.1%     78 ms  flushInput index-dsarqBfu.js:312326
-  1.0%     76 ms  get winding index-dsarqBfu.js:214715
-  1.0%     71 ms  sound modules-DMMg8i8R.js:12217
-  0.9%     68 ms  (anon) icons-Bz0p1fNn.js:191398
-  0.9%     68 ms  setTexture2D index-dsarqBfu.js:33252
-  0.9%     65 ms  (anon) modules-DMMg8i8R.js:12236
-  0.9%     63 ms  (anon) modules-DMMg8i8R.js:13958
-  0.9%     63 ms  send :0
+Running 1 test using 1 worker
+
+(node:3493) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke (46.6s)
+
+
+  1) tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke › a fight: blows, numbers, and the circle one has to leave 
+
+    TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.
+
+       at helpers.ts:226
+
+      224 |   await act();
+      225 |   try {
+    > 226 |     await page.waitForFunction(() => window.__GAME_DEBUG__!.frozen, null, { timeout: 30_000 });
+          |                ^
+      227 |     await snap(page, name);
+      228 |   } finally { await page.evaluate(() => window.__GAME_DEBUG__!.freezeOn(null)); }
+      229 | }
+        at photograph (/home/runner/work/Frontier/Frontier/tests/e2e/helpers.ts:226:16)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m15-potato.spec.ts:77:5
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m15-potato.spec.ts:72:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m15-potato-a-very-weak-mac-eb1b2-arning-in-it-and-back-again/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m15-potato-a-very-weak-mac-eb1b2-arning-in-it-and-back-again/error-context.md
+
+    Error Context: test-results/m15-potato-a-very-weak-mac-eb1b2-arning-in-it-and-back-again/error-context.md
+
+  1 failed
+    tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke 
