@@ -1,5 +1,0 @@
-o-door {"calls":63,"triangles":2089651,"programs":40,"geometries":49,"createMs":5625,"updateMs":0.14}
-o-camp {"calls":46,"triangles":1732267,"createMs":5625,"updateMs":0.128}
-o-ruin {"calls":38,"triangles":1420875,"createMs":5625,"updateMs":0.113}
-o-wood {"calls":48,"triangles":1915512,"createMs":5625,"updateMs":0.133}
-o-graves {"calls":42,"triangles":1638359,"createMs":5625,"updateMs":0.105}
