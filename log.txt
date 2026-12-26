@@ -1,90 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 13206ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 12191ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 450ms
- ✓ packages/server/test/server.test.ts (15 tests) 50447ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 6335ms
-     ✓ serves static files without ever leaving the folder 422ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4498ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3463ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21479ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4833ms
-     ✓ shows other players running, jumping and stopping 1371ms
-     ✓ bounds a client that sends commands 10x too fast 4327ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 655ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 678ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 520ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 584ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 523ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5706ms
-   ✓ the bestiary (106)
-     ✓ mount_wyvern: a parent before every child, weights that add up, and a skin that is closed over its bones 317ms
-     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 324ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 55ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 9000ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5068ms
-     ✓ predicts Disengage to the centimetre 1873ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
- ✓ packages/server/test/land.test.ts (12 tests) 11885ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1437ms
-     ✓ is the same land every time 569ms
-     ✓ holds its water: no lake or river stands above the land beside it 1307ms
-     ✓ has roads one can walk from end to end 927ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 3383ms
-     ✓ has no pit one falls into and never leaves 3402ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 2398ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2363ms
- ✓ packages/client/test/account.test.ts (15 tests) 34ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 837ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 75367ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7510ms
-     ✓ see garrisons only where a hold stands on them 1152ms
-     ✓ are crossed by the Host, and not used by it 599ms
-     ✓ are walked from end to end, and nobody goes for the traveller 37939ms
-     ✓ are ridden as well, and nobody goes for the rider 27260ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 3703ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 651ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 645ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 472ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1264ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 443ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 7ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 363ms
- ✓ packages/client/test/standing.test.ts (3 tests) 7ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 8ms
- ✓ packages/server/test/ready.test.ts (5 tests) 6800ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5844ms
-     ✓ makes a mage of 5, 20 and 50 374ms
-     ✓ makes a ranger of 5, 20 and 50 368ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
- ✓ packages/client/test/crests.test.ts (1 test) 438ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 437ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 8ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4289ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 526ms
+     ✓ the first enemy forgives everything, an elite does not 1029ms
 
- Test Files  20 passed (20)
-      Tests  275 passed (275)
-   Start at  13:07:05
-   Duration  204.27s (tests 90%, import 6%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  13:10:44
+   Duration  7.87s (tests 55%, transform 37%, import 8%)
 
