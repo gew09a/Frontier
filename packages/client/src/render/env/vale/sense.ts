@@ -1,6 +1,7 @@
 import { BRIARVALE, areaAt, BROOK, BROOK_HALF, FOOTPRINTS, LAKE, VALE_BOUNDS as B, VALE_ROADS, VALE_STRUCTURES, WATER_Y, brookAt, courses, doorsToRoads, gatesInWalls, inRoads, isHouse, clips, lonePieces, valeStanding, throughFloors, lakeAt, onGround, onWater, valeHeight, valeLand, valeRoadDistance, type Drawn, type Ground, type Model, type StructureKind, type Trouble } from '@frontier/shared';
 import { finish } from '../../../steps.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
+import { DEEP_M, hasBase } from '../kit/base.ts';
 import { propGeometry } from '../kit/prop.ts';
 import { valeSteps } from './index.ts';
 
@@ -13,7 +14,7 @@ export function modelOf(key: string): Model {
   const i = key.lastIndexOf(':'), g = propGeometry(KIT[key.slice(0, i) as KitId].build(Number(key.slice(i + 1)), 0));
   // Earth that has gathered round a trunk is ground, not a thing (Paint.foot above 1); and up to the hip a tree is roots, which go round and under whatever is there.
   const kind = key.slice(0, i), tree = TREE.test(kind), all = g.index!.array, fx = g.getAttribute('aFx'), at = g.getAttribute('position'), f: number[] = [];
-  for (let t = 0; t < all.length; t += 3) { const v = [all[t]!, all[t + 1]!, all[t + 2]!]; if (v.every((q) => fx.getZ(q) > 1.001) || (tree && v.every((q) => at.getY(q) < 1))) continue; f.push(...v); }
+  for (let t = 0; t < all.length; t += 3) { const v = [all[t]!, all[t + 1]!, all[t + 2]!]; /* Its base is for a hillside, under the ground. */ if (v.some((q) => at.getY(q) < 0.02 - DEEP_M && at.getY(q) > - DEEP_M - 0.02) && hasBase(kind)) continue; if (v.every((q) => fx.getZ(q) > 1.001) || (tree && v.every((q) => at.getY(q) < 1))) continue; f.push(...v); }
   const used = new Set(f), from = at.array, p: number[] = [], to = new Map<number, number>(); for (const i of used) { to.set(i, p.length / 3); p.push(from[i * 3]!, from[i * 3 + 1]!, from[i * 3 + 2]!); }
   models.set(key, m = { p, f: f.map((i) => to.get(i)!) }); return m;
 }
@@ -21,7 +22,7 @@ export function modelOf(key: string): Model {
 export function valeDrawn(): Drawn[] {
   return [...finish(valeSteps(BRIARVALE)).standing].map((it) => {
     const kind = it.key.slice(0, it.key.lastIndexOf(':')), own = kind.replace(/_open$/, '') as StructureKind, f = isHouse(kind) && own in FOOTPRINTS ? FOOTPRINTS[own] : null;
-    return { kind, x: it.x, y: it.y, z: it.z, yaw: it.yaw, right: it.right ?? 0, front: it.front ?? 0, stiff: it.stiff === true, sx: it.sx, sy: it.sy, sz: it.sz, model: modelOf(it.key), ...(f?.k === 'box' ? { solid: [f.hx * it.sx, f.hz * it.sz, Math.min(f.h, 2.6)] as const } : {}) };
+    return { kind, x: it.x, y: it.y, z: it.z, yaw: it.yaw, right: it.right ?? 0, front: it.front ?? 0, stiff: it.stiff === true, based: hasBase(kind), sx: it.sx, sy: it.sy, sz: it.sz, model: modelOf(it.key), ...(f?.k === 'box' ? { solid: [f.hx * it.sx, f.hz * it.sz, Math.min(f.h, 2.6)] as const } : {}) };
   });
 }
 export const valeGroundSense: Ground = {

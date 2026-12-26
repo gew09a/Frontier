@@ -24,12 +24,12 @@ const ROW = /wall|fence|hedge|palisade|barricade|stakes|_rail|hurdle|wattle|red_
 export function leanOf(s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>, land: (x: number, z: number) => number, reach: readonly [number, number, number, number] = reachOf(s.kind)): Stand {
   const how = STANDS[s.kind]; if (how === 'level') return { y: isHouse(s.kind) ? land(s.x, s.z) : PIERS.has(s.kind) ? gateSeat(s.kind, s.x, s.z, s.yaw, land).y : levelSeat(s, land).y, right: 0, front: 0 };
   if (how === 'grown') return { y: land(s.x, s.z), right: 0, front: 0 };
-  const f = FOOTPRINTS[s.kind]?.k, k = f === 'box' ? 1 : s.s, u0 = reach[0] * s.s * 0.85, u1 = reach[1] * s.s * 0.85, v0 = reach[2] * k * 0.85, v1 = reach[3] * k * 0.85, l = leanAt(s.x, s.z, s.yaw, u0, u1, v0, v1, how === 'lies' ? SLIDES : ROW.test(s.kind) ? ROWS_MOST : FLAT_MOST, land, how === 'lies' ? 0.5 : 0.28);
+  const f = FOOTPRINTS[s.kind]?.k, k = f === 'box' ? 1 : s.s, u0 = reach[0] * s.s * 0.85, u1 = reach[1] * s.s * 0.85, v0 = reach[2] * k * 0.85, v1 = reach[3] * k * 0.85, l = leanAt(s.x, s.z, s.yaw, u0, u1, v0, v1, how === 'lies' ? SLIDES : ROW.test(s.kind) ? ROWS_MOST : FLAT_MOST, land, how === 'lies' ? 0.29 : 0.28);
   return how === 'lies' ? { ...l, stiff: true } : l;
 }
 /** So much of a base one sees on the lower side. What is left of the hill goes in on the upper one. */
 export const SHOWS_M = 0.4;
-/** Wider than this it is a building: it goes by the lowest ground, and is dug in. */
+/** Wider than this it is a building: it goes by the ground at its middle, and may show more of its base. One steps over the threshold of a gate, not over its base. */
 const WIDE_M = 7;
 /** The floor of what stands level, and how far its base reaches down from there. */
 export function levelSeat(s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>, land: (x: number, z: number) => number): { y: number; foot: number; /** From the highest ground under it to the lowest. */ fall: number } {
@@ -41,7 +41,7 @@ export function levelSeat(s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>, 
     let u = i / nx, v = k / nz; const r = hypot(u, v); if (ROUND.has(s.kind) && r > 1) { u /= r; v /= r; } u = cx + u * hx; v = cz + v * hz;
     const y = land(s.x + u * c + v * n, s.z - u * n + v * c); if (y < low) low = y; if (y > high) high = y;
   }
-  const y = Math.max(hx, hz) * 2 > WIDE_M ? Math.min(low + 0.13, Math.max(low, mid - 0.25)) : Math.min(high, low + SHOWS_M) + 0.01;
+  const y = Math.max(hx, hz) * 2 > WIDE_M ? Math.min(high, low + 0.85, Math.max(low + 0.13, mid - 0.25)) : Math.min(f === 'gate' ? mid : high, low + SHOWS_M) + 0.01;
   return { y, foot: y - low, fall: high - low };
 }
 /** By how much the floor of it is higher than the ground at its middle: for feet, which count from there. */
