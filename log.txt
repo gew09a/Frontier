@@ -1,106 +1,110 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 12094ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 11121ms
- ✓ packages/shared/test/vale.test.ts (27 tests) 3099ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 411ms
-   ✓ who and what is where (12)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1764ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 530ms
- ✓ packages/server/test/server.test.ts (15 tests) 49139ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 5946ms
-     ✓ serves static files without ever leaving the folder 348ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4397ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3391ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21388ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 753ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4731ms
-     ✓ shows other players running, jumping and stopping 1294ms
-     ✓ bounds a client that sends commands 10x too fast 4326ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 543ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 601ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 448ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 505ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 462ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 68ms
- ✓ packages/server/test/land.test.ts (13 tests) 10960ms
-   ✓ the real Aldermark (13)
-     ✓ keeps what every land has to keep 1317ms
-     ✓ is the same land every time 576ms
-     ✓ holds its water: no lake or river stands above the land beside it 1157ms
-     ✓ has roads one can walk from end to end 814ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 3037ms
-     ✓ has no pit one falls into and never leaves 3087ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8998ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5071ms
-     ✓ predicts Disengage to the centimetre 1867ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 25363ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7306ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6035ms
-     ✓ a rush at the target lands where the server says (0 ms) 3861ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3218ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4435ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5594ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7543ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6280ms
-     ✓ a rush at the target lands where the server says (140 ms) 3978ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3230ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4031ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5667ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 596ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 423ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 733ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 3432ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1266ms
-     ✓ keeps its distance across the borders of cells 1911ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 80420ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7010ms
-     ✓ see garrisons only where a hold stands on them 1183ms
-     ✓ are crossed by the Host, and not used by it 696ms
-     ✓ are walked from end to end, and nobody goes for the traveller 41078ms
-     ✓ are ridden as well, and nobody goes for the rider 29541ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 3481ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 590ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 625ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 421ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1232ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 405ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 89ms
- ✓ packages/client/test/waiting.test.ts (4 tests) 27ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 8ms
- ✓ packages/server/test/ready.test.ts (5 tests) 6100ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5295ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 10ms
- ✓ packages/client/test/sight.test.ts (2 tests) 18ms
- ✓ packages/client/test/flash.test.ts (4 tests) 5ms
- ✓ packages/client/test/larder.test.ts (1 test) 3896ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 3894ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 4831ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 762ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 357ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 463ms
+ ✓ packages/server/test/caves.test.ts (10 tests) 6956ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 1875ms
+     ✓ lets a fight go through its mouth: they come out after one, and go home again 372ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 359ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 592ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 1971ms
+     ✓ can be told from the notes to the scythe by a mage 465ms
+     ✓ can be told from the notes to the scythe by a ranger 440ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 16973ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 12062ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 4799ms
+ ✓ packages/server/test/open.test.ts (52 tests) 27591ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 898ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 355ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 369ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 380ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 307ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 313ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 331ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 315ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 338ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 372ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 364ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 343ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1116ms
+     ✓ put nobody into a wall, a rock or a house 2140ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2016ms
+     ✓ leave the places of a much weaker neighbour in peace 13058ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 98ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 24287ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 6238ms
+     ✓ one address cannot take all places, nor sit on many without joining 10518ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1169ms
+     ✓ so is an enemy, and another one takes its place 1104ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5257ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 28072ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 365ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 4972ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 22006ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 13982ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 13967ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 8ms
+ ✓ packages/client/test/far-towns.test.ts (4 tests) 2606ms
+   ✓ towns seen from afar (4)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 822ms
+     ✓ end up the same whether one has come from afar or was there from the start 892ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 752ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 14935ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1001ms
+     ✓ holds its rules whatever the land is like (stage 4) 1877ms
+     ✓ holds its rules whatever the land is like (stage 5) 3836ms
+     ✓ holds its rules whatever the land is like (stage 6) 6158ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1915ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 10ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 10ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 2747ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 851ms
+     ✓ come out the same when they are worked out a second time 819ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 420ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 6388ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4073ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1663ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2126ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2065ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 58ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 753ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 751ms
+ ✓ packages/client/test/chat-log.test.ts (1 test) 2ms
 
  Test Files  20 passed (20)
-      Tests  181 passed (181)
-   Start at  20:58:23
-   Duration  237.81s (tests 89%, import 8%, transform 3%)
+      Tests  368 passed (368)
+   Start at  20:59:32
+   Duration  169.06s (tests 92%, import 5%, transform 4%)
 
