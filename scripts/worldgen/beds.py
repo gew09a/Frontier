@@ -86,6 +86,12 @@ def shape(r, seed):
     return dict(r, level=lv, half=half, bedL=half + left, bedR=half + right, deep=0.35 + 0.14 * half + 1.1 * pool, bank=bank, crust=np.zeros(n), shaped=1, seed=seed)
 
 
+def worth(w, lines, sites):
+    """All but the brooks that begin between houses and are gone after two hundred metres: those were never more than a stroke."""
+    stroke = lambda r: r['kind'] == 'river' and len(r['x']) * 8 < 260 and any(np.hypot(r['x'][0] - q['x'], r['z'][0] - q['z']) < q['r'] + 40 for q in sites) and w.x0 < r['x'][0] < w.xs[0, -1] and w.z0 < r['z'][0] < w.zs[-1, 0]
+    return [r for r in lines if not stroke(r)]
+
+
 def rivers(w, lines, floor, edge, sea, sites):
     """Rivers of the chosen countries: those that run mostly here get beds, the others only ground that fits them. Every head that lies here gets a rock face to come out of."""
     out, faces, side_ = [], [], np.full(w.shape, 1e3, np.float32)
@@ -98,6 +104,10 @@ def rivers(w, lines, floor, edge, sea, sites):
         if r['kind'] != 'river' or not mine.any():
             out.append(r)
             continue
+        others = [o for o in lines if o is not r]
+        out.append(r)
+        meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)
+        fresh = r
         others = [o for o in lines if o is not r]
         out.append(r)
         meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)

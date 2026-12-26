@@ -131,6 +131,14 @@ def main():
         spots = sorted(places(flat, on[win]), key=lambda s: not here[s[0], s[1]])
         ours = sum(bool(here[s[0], s[1]]) for s in spots)
         best, ways = links(on[win], spots, h[win])
+        # Two level spots a few steps from each other are one place: the wider one stands for both.
+        gone = set()
+        for a in range(1, len(spots) + 1):
+            gone |= {j for j in range(a + 1, len(spots) + 1) if a not in gone and best.get((a, j), 1e9) / PACE < 7}
+        if gone:
+            spots = [q for a, q in enumerate(spots) if a + 1 not in gone]
+            ours = sum(bool(here[q[0], q[1]]) for q in spots)
+            best, ways = links(on[win], spots, h[win])
         height = lambda p: float(h[win][spots[p - 1][0], spots[p - 1][1]])
         real = {k: v for k, v in best.items() if not any(max(best.get((min(k[0], o), max(k[0], o)), 1e9), best.get((min(k[1], o), max(k[1], o)), 1e9)) < v * 0.95 for o in range(1, len(spots) + 1) if o not in k)}
         real = {k: v for k, v in real.items() if min(k) <= ours}

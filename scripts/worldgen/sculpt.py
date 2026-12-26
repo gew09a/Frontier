@@ -222,7 +222,7 @@ def net(w, pts, a, b, d1, border, cost, closed, need):
             if any(l is c for c in chosen):
                 continue
             few = min(len(ways[l['i']]), len(ways[l['j']])) < need_
-            if few and not (crowd(l['i'], l) or crowd(l['j'], l)) and (need_ == 2 or (l['len'] < 290 and far(l['i'], l['j']) > 2.2 * l['len'])):
+            if few and not (crowd(l['i'], l) or crowd(l['j'], l)) and (need_ == 2 or (l['len'] < 330 and far(l['i'], l['j']) > 1.9 * l['len'])):
                 take(l)
     # What still hangs on a single thread gets a second one, even if it is dear.
     for l in links:
@@ -316,7 +316,7 @@ def floors(w, ground, coast, bulk, sites, gates, lines, special):
             edge = np.minimum(edge, np.hypot(w.xs - x, w.zs - z) * lobes - r - 12)
     rough = np.maximum(blur(ground, 25, CELL) - blur(ground, 180, CELL), 0)
     rooms = edge.copy()
-    links, ways = net(w, pts, a, b, d1, border, 2.2 * rough + 500 * bulk, (~land) | special['shut'], set())
+    links, ways = net(w, pts, a, b, d1, border, 2.2 * rough + 500 * bulk + 260 * (1 - w.w), (~land) | (w.w < 0.6) | special['shut'], set())
     ragged = 14 * w.noise(4, 80, 3) + 6 * w.noise(5, 26, 2)
     edge = edge + ragged
     g0, g1 = w.style('gap', 0), w.style('gap', 1)
@@ -369,7 +369,9 @@ def sculpt(done, say, on=None):
     held = np.zeros(w.shape, bool)
     floor = blur(middle(ground, w.style('grade') * 0.9), 18, CELL)
     # From every river the floors rise as gently as from everywhere else: nobody stands on a meadow over a gorge and cannot get down.
-    for r in q['rivers']:
+    sites = [dict(s) for s in p['sites'] if s['region'] in on and s['kind'] not in ('bridge', 'waystone')]
+    brooks = B.worth(w, q['rivers'], sites)
+    for r in brooks:
         near = (r['x'] > w.x0) & (r['x'] < w.xs[0, -1]) & (r['z'] > w.z0) & (r['z'] < w.zs[-1, 0])
         if r['kind'] == 'river' and near.sum() > 3 and w.at(w.inside, r['x'][near], r['z'][near]).max() > 0:
             k = np.flatnonzero(near)
@@ -394,10 +396,9 @@ def sculpt(done, say, on=None):
     bulk = np.zeros(w.shape, np.float32)
     for _n, x, z, _t, rim, *_ in Y.CONES if 'cinderlands' in on else []:
         bulk = np.maximum(bulk, 1 - smooth(rim * 1.7, rim * 2.1 + 40, np.hypot(w.xs - x, w.zs - z)))
-    sites = [dict(s) for s in p['sites'] if s['region'] in on and s['kind'] not in ('bridge', 'waystone')]
     pts, links, _ways, edge, rooms = floors(w, ground, coast, bulk, sites, [], [], dict(shut=np.zeros(w.shape, bool)))
     edge = hand_over(w, old, edge)
-    streams, floor, edge, streamside = B.rivers(w, q['rivers'], floor, edge, sea, sites)
+    streams, floor, edge, streamside = B.rivers(w, brooks, floor, edge, sea, sites)
     say(len(pts), 'places', len(links), 'passes')
     landing = np.zeros(w.shape, bool)
     beds, away, shell, crust = [], np.full(w.shape, 1e9, np.float32), np.zeros(w.shape, np.float32), np.zeros(w.shape, np.float32)
