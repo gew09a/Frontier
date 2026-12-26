@@ -1,17 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 37143ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17825ms
-     ✓ ranger at 0 ms round trip 14289ms
-     ✓ mage at 120 ms round trip 19582ms
-     ✓ ranger at 120 ms round trip 15232ms
-     ✓ mage at 200 ms round trip 20609ms
-     ✓ ranger at 200 ms round trip 15427ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 4886ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1068ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 851ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1159ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  22:40:25
-   Duration  40.44s (tests 92%, transform 7%, import 1%)
+      Tests  7 passed (7)
+   Start at  22:41:08
+   Duration  8.46s (tests 58%, transform 35%, import 7%)
 
