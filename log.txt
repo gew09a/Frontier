@@ -1,2 +1,2 @@
-c-elderwood {"calls":292,"triangles":1297582,"programs":29,"geometries":367,"x":-3797,"y":23,"z":792,"fetchMs":257,"crea
-x-cinderlands {"calls":213,"triangles":746632,"spent":{"land":1250,"rivers":13,"lava":45,"bridges":5,"foliage":129,"thin
+c-amberveldt {"calls":195,"triangles":872933,"programs":25,"geometries":292,"x":2994,"y":107,"z":1599,"fetchMs":342,"cre
+x-palewaste {"calls":190,"triangles":975548,"spent":{"land":1199,"rivers":21,"falls":1,"lava":10,"bridges":5,"foliage":2
