@@ -1,40 +1,25 @@
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 1.71s
-[build] the server: 6.8 MB in packages/server/dist
-  ok  somebody plays in a browser
-  ok  same client: the new server answers "waiting" while the old one plays
-  ok  the one on foot has just earned something
-  ok  same client: the old one ends by itself, with everything saved
-      the world was away for 0.8 s: the old one ended after 0.2 s
-  ok  same client: the player reads "The world is being renewed, back in a moment"
-  ok  same client: nobody took anything away from anybody
-  ok  the browser is back in the same world, without a new page and without a login
-  ok  the other one has what it earned in the last moment
-  ok  and stands where it was in the last picture from the old server
-      port 8963 has ended with 1, so the platform starts it again
-      port 8963 has ended with 1, so the platform starts it again
-      port 8963 has ended with 1, so the platform starts it again
-  ok  a version whose migration fails is never well, and says what is wrong
-  ok  nothing of it is in the database
-  ok  and nobody has noticed: the same server, the same connections
-  ok  the page says which client it is
-  ok  newer client: the new server answers "waiting" while the old one plays
-  ok  newer client: the old one ends by itself, with everything saved
-      the world was away for 0.9 s: the old one ended after 0.2 s
-  ok  newer client: the player reads "The world is being renewed, back in a moment"
-  ok  newer client: nobody took anything away from anybody
-  ok  the migration is there, and what was there before is as well
-  ok  the browser has fetched the newer client, once, and is back by itself
-  ok  where it was
-      port 8965 has ended with 1, so the platform starts it again
-      port 8965 has ended with 1, so the platform starts it again
-      port 8965 has ended with 1, so the platform starts it again
-  ok  a version from before the migration refuses to start, and disturbs nobody
-      killed; the world was away for 15.2 s (22.0 s with the start)
-  ok  after a crash the next one has the world within half a minute
-  ok  the browser comes back by itself after a crash too
-  ok  and where an old page keeps coming, it is fetched once and not for ever
-  ok  the page has no complaints
-  ok  and the last one stops cleanly
-Renewal: 26 checks passed
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+(node:3794) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m14-friends.spec.ts:39:1 › two players become friends, see each other come and go, and whisper @smoke (2.4m)
+
+  1 passed (3.0m)
