@@ -10,11 +10,13 @@ import { makeFoe } from './foes.ts';
 import { dropHazards } from './hazards.ts';
 import type { DungeonLife } from './life.ts';
 import { happen, perform } from './script.ts';
+import { COMPANY_M, beginFight, noFight, type Fight } from './share.ts';
 import { calmWaters } from './waters.ts';
 
 /** Phases, seals, patience: a boss is an ordinary enemy with a script in its hand. */
 export interface BossRun {
   def: BossDef;
+  fight: Fight;
   state: BossState;
   entity: number | null;
   /** Counts its fights. Whatever a fight has set in motion looks at this. */
@@ -38,7 +40,7 @@ const SEAL_AFTER_MS = 5000;
 
 export function createBosses(life: DungeonLife): void {
   for (const def of life.def.bosses) {
-    const run: BossRun = { def, state: 'up', entity: null, attempt: 0, phase: 0, again: [], adds: new Set(), arena: new Set(def.arena ?? [def.room]), startedAt: 0, sealed: null, enraged: false, going: null, charging: false };
+    const run: BossRun = { def, fight: noFight(), state: 'up', entity: null, attempt: 0, phase: 0, again: [], adds: new Set(), arena: new Set(def.arena ?? [def.room]), startedAt: 0, sealed: null, enraged: false, going: null, charging: false };
     life.bosses.set(def.id, run);
     if (!def.waits) placeBoss(life, run);
   }
@@ -62,6 +64,8 @@ export function startBoss(life: DungeonLife, run: BossRun): void {
   run.startedAt = life.zone.now;
   run.enraged = false;
   run.charging = false;
+  const e = entityOf(life, run);
+  if (e) beginFight(life, run.fight, e.home, run.arena, [e]);
   life.version++;
   happen(life, `boss:${run.def.id}:start`, run);
 }
@@ -125,10 +129,10 @@ function fight(life: DungeonLife, run: BossRun, e: EnemyEntity): void {
   def.phases[run.phase]!.every?.forEach((x, i) => {
     // Never two things of this size on top of each other: he finishes what he is about.
     if (now < run.again[i]! || run.going !== null) return;
-    run.again[i] = now + forPlayers(x.ms, life.size);
+    run.again[i] = now + forPlayers(x.ms, run.fight.size);
     perform(life, x.do, run);
   });
-  if (!run.enraged && now - run.startedAt > forPlayers(def.enrageMs, life.size)) {
+  if (!run.enraged && now - run.startedAt > forPlayers(def.enrageMs, run.fight.size)) {
     run.enraged = true;
     applyAura(zone, e, 'overdue', snapshotAttacker(e), now);
   }
@@ -144,9 +148,6 @@ function crash(life: DungeonLife, run: BossRun, e: EnemyEntity, c: NonNullable<B
   applyAura(life.zone, e, c.aura, snapshotAttacker(e), life.zone.now);
   if (c.say) emitAt(life.zone, { e: 'say', id: e.id, text: c.say }, e.move.x, e.move.z);
 }
-
-/** Whoever is this near when the doors shut belongs to the fight, struck or not: a healer on the stairs is no use to anybody. */
-const COMPANY_M = 60;
 
 const isInside = (run: BossRun, life: DungeonLife, who: PlayerEntity | EnemyEntity): boolean => run.arena.has(groundOf(life.def.id).roomAt(who.move.x, who.move.z)?.id ?? '');
 

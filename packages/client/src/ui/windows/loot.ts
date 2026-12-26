@@ -111,7 +111,7 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
     if (small) pocket(ev.coins ?? 0, ev.goods ?? {}, true);
     for (const i of ev.items) row(i);
     while (rows.length > 6) rows.shift()!.el.remove();
-    win.setTitle(ev.from === 'quest' ? 'Reward' : 'Loot');
+    win.setTitle(ev.from === 'quest' ? 'Reward' : ev.from === 'barter' ? 'From the trade' : 'Loot');
     ui.windows.toggle('loot', true);
     closeAt = performance.now() + WINDOW_MS;
   });

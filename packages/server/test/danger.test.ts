@@ -7,13 +7,16 @@ const CLASSES: readonly ClassId[] = ['warrior', 'mage', 'ranger'];
 /** The room one comes from. */
 const FROM: Readonly<Record<string, string>> = { gudgeon: 'cloister', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' };
 
-const attempts = (who: Player, seeds: readonly number[]): number => {
+/** For each size, whoever is likely to go together. */
+const PARTIES: readonly (readonly ClassId[])[] = [['warrior', 'ranger'], ['warrior', 'mage', 'ranger'], ['warrior', 'mage', 'mage', 'ranger'], ['warrior', 'mage', 'mage', 'ranger', 'ranger']];
+
+const attempts = (who: Player, seeds: readonly number[], crews: readonly (readonly ClassId[])[] = CLASSES.map((c) => [c])): number => {
   let fell = 0;
-  for (const c of CLASSES) for (const boss of Object.keys(FROM)) for (const seed of seeds) {
-    const r = runDungeonBots('drowned_abbey', { classes: [c], level: 14, rarity: 'uncommon' }, who, { seed, only: [...(boss === 'abbot' ? ['use:wheel_bell'] : []), `boss:${boss}`], from: FROM[boss]!, quiet: true, once: true, maxMinutes: 12 });
+  for (const classes of crews) for (const boss of Object.keys(FROM)) for (const seed of seeds) {
+    const r = runDungeonBots('drowned_abbey', { classes, level: 14, rarity: 'uncommon' }, who, { seed, only: [...(boss === 'abbot' ? ['use:wheel_bell'] : []), `boss:${boss}`], from: FROM[boss]!, quiet: true, once: true, maxMinutes: 12 });
     if (!r.finished || r.legs.at(-1)!.tries > 1) fell++;
   }
-  return fell / (CLASSES.length * Object.keys(FROM).length * seeds.length);
+  return fell / (crews.length * Object.keys(FROM).length * seeds.length);
 };
 
 describe('the danger of a dungeon', () => {
@@ -34,5 +37,9 @@ describe('the danger of a dungeon', () => {
     const person = attempts(PERSON, [1, 2, 3, 4]), flawless = attempts(FLAWLESS, [1, 2]);
     expect(person).toBeGreaterThan(0.33); expect(person).toBeLessThan(0.72);
     expect(flawless).toBeLessThan(0.1);
+  }, 600_000);
+  it('beats two, three, four and five as often as one', () => {
+    const party = attempts(PERSON, [1, 2], PARTIES);
+    expect(party).toBeGreaterThan(0.3); expect(party).toBeLessThan(0.75);
   }, 600_000);
 });

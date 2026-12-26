@@ -4,6 +4,7 @@ import {
   TALES, UNIQUES, UNIQUE_IDS, VENDORS, bandOf, canEquip, compare, describeLook, emptyGear, equip, familiesOf, fullSet, gearStats, itemChoices, itemFor, itemPrice, itemWorth, levelNeeded, madeFor, makeUnique, moveInBag, mulberry32, placesOf, playerStats, ratingShare, regionStock, rollItem, rollReward, rollTable,
   sortBag, starterGear, statPoints, swapFor, swapPlaces, unequip, usableBy, vendorGear, visibleGear, wearProblem,
   type ClassId, type GearSlot, type ItemInstance, type ItemStats, type Rarity, type VendorId,
+  DUNGEONS, rollLoot, spoilsTable,
 } from '../src/index.ts';
 
 const seeds = (n: number): number[] => Array.from({ length: n }, (_, i) => i * 7919 + 13);
@@ -181,9 +182,9 @@ describe('what enemies drop', () => {
       expect(got.filter((i) => i.unique).length, id).toBe(new Set(got.flatMap((i) => (i.unique ? [i.unique] : []))).size);
     }
     // And nothing made by hand is out of reach: somebody has every table with names in it, or it waits for a dungeon.
-    const used = new Set(Object.values(ENEMIES).map((e) => e.loot)), later = /^(abbey|sunscar|gloam|palewaste|cinder|wyrm)_/;
+    const used = new Set(Object.values(ENEMIES).map((e) => e.loot)), later = /^(sunscar|gloam|palewaste|cinder|wyrm)_/;
     for (const [id, t] of Object.entries(LOOT_TABLES)) if (t.some((r) => r.named)) expect(used.has(id) || later.test(id), id).toBe(true);
-    const reachable = new Set([...Object.values(LOOT_TABLES).flatMap((t) => t.flatMap((r) => r.named ?? [])), ...Object.values(TALES).flatMap((t) => Object.values(t.rewards.named ?? {}))]);
+    const reachable = new Set([...Object.values(LOOT_TABLES).flatMap((t) => t.flatMap((r) => r.named ?? [])), ...Object.values(TALES).flatMap((t) => Object.values(t.rewards.named ?? {})), ...Object.values(DUNGEONS).flatMap((d) => Object.values(d.loot).flatMap((l) => l.named ?? []))]);
     for (const id of UNIQUE_IDS) expect(reachable.has(id), id).toBe(true);
     expect(() => roll('nothing_like_that', 'mage', 1)).toThrow(/unknown loot table/);
     expect(() => roll('constructor', 'mage', 1)).toThrow(/unknown loot table/);
@@ -199,10 +200,11 @@ describe('what enemies drop', () => {
     }
   });
   it('whoever has a name drops only what the one who beat them can wear', () => {
-    for (const id of ['champion', 'boss', 'greymaw', 'mudwallow', 'tallowick', 'silkmother', 'rusk', 'hoard', 'abbey_boss_1', 'abbey_boss_2', 'abbey_boss_3', 'abbey_last', 'wyrm_boss']) for (const c of CLASS_IDS) for (const s of seeds(25)) for (const i of roll(id, c, s).filter((x) => !['elite'].includes(x.base))) if (i.unique || ['champion', 'boss', 'hoard'].includes(id)) expect(canEquip(i, c), `${id} ${c}: ${i.name}`).toBe(true);
+    for (const id of ['champion', 'boss', 'greymaw', 'mudwallow', 'tallowick', 'silkmother', 'rusk', 'hoard', 'wyrm_boss']) for (const c of CLASS_IDS) for (const s of seeds(25)) for (const i of roll(id, c, s).filter((x) => !['elite'].includes(x.base))) if (i.unique || ['champion', 'boss', 'hoard'].includes(id)) expect(canEquip(i, c), `${id} ${c}: ${i.name}`).toBe(true);
   });
   it('a warrior is given the mail and not the choir robe', () => {
-    for (const s of seeds(60)) for (const i of roll('abbey_last', 'warrior', s)) if (i.unique && ITEM_BASES[i.base]!.armor) expect(ITEM_BASES[i.base]!.armor).toBe('mail');
+    const last = spoilsTable(DUNGEONS.drowned_abbey.loot.abbot!, 5);
+    for (const s of seeds(60)) for (const i of rollLoot(last, { level: 14, classId: 'warrior', rng: mulberry32(s), uid: () => 'u' })) if (i.unique && ITEM_BASES[i.base]!.armor) expect(ITEM_BASES[i.base]!.armor).toBe('mail');
   });
   it('a bonus helps, and an empty place on the body is filled sooner', () => {
     const rank = (bonus: number): number => mean(seeds(1500).flatMap((s) => rollTable('champion', { level: 9, classId: 'mage', rng: mulberry32(s), uid: () => 'u', bonus })).map((i) => RARITIES.indexOf(i.rarity)));

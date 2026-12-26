@@ -1,4 +1,4 @@
-import { GOODS, THINGS, WATER_Y, abilitiesForClass, brookAt, lakeAt, type Rarity, type ThingId } from '@frontier/shared';
+import { GOODS, THINGS, WATER_Y, abilitiesForClass, brookAt, lakeAt, type Rarity, type ThingId, type WireBarter } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
 import { surfaceAt } from '../render/vfx/surface.ts';
 import { createAmbience } from './ambience.ts';
@@ -30,6 +30,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
   const ambience = createAmbience(ctx, mix), hall = createHall(ctx, mix), wearing = createGearAudio(ctx, mix);
   /** Things a tale asks for, whole or used up, as last seen. */
   const whole = new Map<number, boolean>();
+  let table: WireBarter | null = null;
   let beat = 0, lastError = -1e9, nextStep = 0;
   const cooling = new Map<string, number>();
   /** What burns or hums on the ground, by its id. */
@@ -79,6 +80,13 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       // Money last: it is what the ear waits for.
       if (ev.goods && ev.from !== 'quest') mix.play('goods_take', { delay: ev.items.length ? 0.12 : 0 });
       if ((ev.coins ?? 0) > 0) mix.play('coin_clink', { delay: ev.from === 'quest' ? 0.5 : ev.items.length || ev.goods ? 0.14 : 0 });
+    }),
+    // Across the table: what is laid down, and the word that it stays so. What comes of it in the end is a 'loot'.
+    bus.on('local:barter', () => {
+      const was = table, now = table = state.barter;
+      if (!now) return;
+      if (!was || now.rev !== was.rev) mix.play(was && (now.theirs.coins !== was.theirs.coins || now.mine.coins !== was.mine.coins) ? 'coin_clink' : 'goods_take', { gain: 0.8 });
+      else if ((now.theirs.locked && !was.theirs.locked) || (now.theirs.accepted && !was.theirs.accepted)) mix.play('ui_ready');
     }),
     // Every blow where it lands; my own a little louder than those of others.
     bus.on('local:beat', (ev) => {

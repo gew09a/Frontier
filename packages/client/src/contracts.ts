@@ -6,7 +6,7 @@ import type { CraftState, TradeId } from '@frontier/shared/crafts';
 import type * as THREE from 'three';
 import type { Graphics } from './render/graphics.ts';
 import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
-  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
+  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
 } from '@frontier/shared';
 import type { InviteView, PartyView } from './game/party/partyState.ts';
@@ -149,6 +149,10 @@ export interface ClientState {
   readonly party: PartyView | null;
   /** Somebody wants me in theirs. */
   readonly invite: InviteView | null;
+  /** Somebody would like to trade with me. */
+  readonly barterAsk: InviteView | null;
+  /** What lies on the table between me and another player. A new object after every change. */
+  readonly barter: WireBarter | null;
   /** null until the server has said. */
   readonly friends: FriendsView | null;
   /** Who else is playing; null while I am not looking. */
@@ -222,6 +226,8 @@ export interface Intents {
   party(cmd: PartyCommand): void;
   /** Answers: 'local:friendWord', state.friends, state.around. */
   friend(cmd: FriendCommand): void;
+  /** Trading with another player. Answers: state.barter, state.barterAsk. */
+  barter(cmd: BarterCommand): void;
   /** `to` null: the text begins with the name. */
   whisper(to: string | null, text: string): void;
   /** Me is 0, the others follow as state.party lists them. Somebody out of sight cannot be targeted. */
@@ -279,6 +285,10 @@ export type ClientEvent =
   | { e: 'local:party' }
   /** state.invite has been replaced. */
   | { e: 'local:invite' }
+  /** state.barterAsk has been replaced. */
+  | { e: 'local:barterAsk' }
+  /** state.barter has been replaced. */
+  | { e: 'local:barter' }
   /** state.friends has been replaced. */
   | { e: 'local:friends' }
   /** state.around has been replaced. */

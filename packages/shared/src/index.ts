@@ -71,6 +71,8 @@ export * from './dungeons/index.ts';
 export * from './dungeons/doors.ts';
 export * from './protocol/party.ts';
 export * from './protocol/friends.ts';
+export type * from './protocol/barter.ts';
+export * from './barter.ts';
 export * from './finds/index.ts';
 export * from './war/index.ts';
 export * from './protocol/war.ts';

@@ -1,4 +1,4 @@
-import { DUNGEONS, DUNGEON_IDS, dungeonZone, type ClassId, type WireDungeon, type ZoneId } from '@frontier/shared';
+import { DUNGEONS, DUNGEON_IDS, dungeonZone, mulberry32, rollItem, shown, type ClassId, type ItemInstance, type Offer, type WireBarter, type WireDungeon, type ZoneId } from '@frontier/shared';
 import type { PartyMemberView } from '../../game/party/partyState.ts';
 import type { Fake } from './fake.ts';
 import { LAND_SCENES } from './landScenes.ts';
@@ -32,6 +32,26 @@ function company(f: Fake): void {
   f.state.around = [{ name: 'Isolde', classId: 'mage', level: 12, at: 'The Drowned Abbey', is: 'friend' }, { name: 'Marlo', classId: 'ranger', level: 4, at: 'Briarvale', is: null }, { name: 'Odalind of Rook', classId: 'warrior', level: 17, at: 'Hollowdown', is: null }, { name: 'Thanasimos', classId: 'warrior', level: 14, at: 'Briarvale', is: 'friend' }, { name: 'Una Mae', classId: 'ranger', level: 3, at: 'Briarvale', is: 'asked' }, { name: 'Wren', classId: 'mage', level: 9, at: 'Hollowdown', is: 'asks' }];
   f.bus.emit({ e: 'local:friends' }); f.bus.emit({ e: 'local:around' });
 }
+/** Two at a table: what I offer comes back as if a server had looked at it. */
+function deal(f: Fake, o: { swap?: boolean; locked?: boolean; full?: boolean } = {}): (over: Partial<WireBarter>) => void {
+  const roll = (base: string, ilvl: number, rarity: ItemInstance['rarity'], seed: number): ItemInstance => rollItem(base, ilvl, rarity, mulberry32(seed), `d${seed}`);
+  const bag = [roll('sword', 14, 'rare', 1), roll('mail_head', 12, 'uncommon', 2), roll('ring', 13, 'epic', 3), roll('charm', 9, 'common', 4), { ...roll('axe', 11, 'rare', 5), bound: true }, roll('staff', 16, 'rare', 6)];
+  f.state.inv = { ...f.state.inv, bag, coins: 48_312, goods: { potion: 7, bread: 12, thin_hide: 44, bloom: 18, horse_brown: 1 } };
+  f.bus.emit({ e: 'local:inventory' });
+  const things = [{ item: roll('bow', 13, 'epic', 11) }, { item: roll('staff', 24, 'rare', 12) }, { item: roll('cloak', 12, 'uncommon', 13) }, { good: 'might', n: 4 }, ...(o.full ? [21, 22, 23, 24].map((s) => ({ item: roll('ring', 10 + (s % 9), 'rare', s) })) : [])];
+  let b: WireBarter = { name: 'Thanasimos', classId: 'ranger', level: 14, rev: 1, openAt: 0, n: 0, mine: { things: [], coins: 0, locked: false, accepted: false }, theirs: { things, coins: 12_050, locked: o.locked ?? false, accepted: false } };
+  const tell = (over: Partial<WireBarter>): void => { b = { ...b, ...over }; f.state.barter = b; f.bus.emit({ e: 'local:barter' }); };
+  f.intents.barter = (cmd) => {
+    if (cmd.k === 'offer') { const next: Offer = { things: cmd.things, coins: cmd.coins }; setTimeout(() => tell({ n: cmd.n, rev: b.rev + 1, openAt: f.state.serverNow() + 1500, mine: { things: shown(f.state.inv!, next), coins: next.coins, locked: false, accepted: false } }), 40); }
+    if (cmd.k === 'lock') tell({ mine: { ...b.mine, locked: cmd.on, accepted: false } });
+    if (cmd.k === 'accept') tell({ mine: { ...b.mine, accepted: true } });
+  };
+  tell({});
+  return tell;
+}
+const pick = (...uids: string[]): void => { for (const u of uids) document.querySelector<HTMLElement>(`.win--bag [data-uid="${u}"]`)?.click(); };
+const pickGood = (id: string, times: number): void => { for (let i = 0; i < times; i++) document.querySelector<HTMLElement>(`.win--bag [data-good="${id}"]`)?.click(); };
+
 /** Inside, at a place, with this much behind one. */
 function inside(f: Fake, x: number, z: number, o: Partial<WireDungeon> = {}): void {
   const { state } = f as unknown as { state: Record<string, unknown> };
@@ -51,6 +71,18 @@ export const PARTY_SCENES: Record<string, Scene> = {
   hallboss: { ash: 2, freeze: 1100, run(f) { f.player('warrior', 12); inside(f, 0, 14, { bosses: { gudgeon: 'down', scrivener: 'down', precentor: 'fight', cellarer: 'up', abbot: 'up' } }); crew(f); const b = f.enemy('precentor', 1, -5); b.state = 'combat'; b.target = f.state.me.id; b.hp = Math.round(b.maxHp * 0.62); f.target(b); f.aura(b, 'harmony', 0, 0, b.id); f.cast(b, 'e_hymn', 0.4); } },
   hallmap: { freeze: 1200, run(f, at, open) { f.player('warrior', 12); inside(f, 4, -20, { bosses: { gudgeon: 'down', scrivener: 'down', precentor: 'up', cellarer: 'down', abbot: 'up' } }); crew(f); at(150, () => open('KeyM')); } },
   halldone: { freeze: 1500, run(f, at) { f.player('warrior', 13); inside(f, 0, -16); crew(f); at(200, () => { const was = f.state.dungeon!; f.state.dungeon = { ...was, endedAt: f.state.serverNow(), bosses: Object.fromEntries(Object.keys(was.bosses).map((b) => [b, 'down'])) } as WireDungeon; f.bus.emit({ e: 'local:dungeon', was }); }); } },
+  deal: { freeze: 2600, run(f, at) { f.player('warrior', 12); at(100, () => deal(f, { full: true })); at(500, () => { pick('d1', 'd3'); pickGood('potion', 3); pickGood('thin_hide', 2); }); } },
+  dealswap: { freeze: 1900, run(f, at) {
+    f.player('warrior', 12);
+    at(100, () => {
+      const tell = deal(f, { locked: true });
+      at(400, () => pick('d1', 'd3'));
+      at(900, () => tell({ mine: { ...f.state.barter!.mine, locked: true } }));
+      at(1500, () => { const t = f.state.barter!.theirs, [first, second, ...rest] = t.things; void second; tell({ rev: 90, openAt: f.state.serverNow() + 1500, theirs: { ...t, things: [first!, { item: rollItem('charm', 3, 'common', mulberry32(40), 'other') }, ...rest], coins: 120 } }); });
+    });
+  } },
+  dealdone: { freeze: 2600, run(f, at) { f.player('mage', 12); at(100, () => { const tell = deal(f, { locked: true }); at(300, () => pick('d1', 'd3', 'd6')); at(500, () => tell({ mine: { ...f.state.barter!.mine, locked: true, accepted: true }, theirs: { things: [], coins: 0, locked: true, accepted: false } })); }); } },
+  dealask: { freeze: 900, run(f, at) { f.player('warrior', 12); at(100, () => { f.state.barterAsk = { from: 'Thanasimos', until: f.state.serverNow() + 24_000 }; f.bus.emit({ e: 'local:barterAsk' }); f.state.invite = { from: 'Isolde', until: f.state.serverNow() + 40_000 }; f.bus.emit({ e: 'local:invite' }); }); } },
   friends: { freeze: 1500, run(f, at, open) { f.player('warrior', 12); at(100, () => company(f)); at(250, () => open('KeyY')); at(400, () => { f.bus.emit({ e: 'local:whisper', name: 'Thanasimos', text: 'are you coming to the abbey?', out: false }); f.bus.emit({ e: 'local:whisper', name: 'Thanasimos', text: 'give me two minutes', out: true }); f.bus.emit({ e: 'local:chat', from: '', text: 'Isolde has come on.', ch: 'system' }); }); } },
   world: { freeze: 1500, run(f, at, open) { f.player('warrior', 12); at(100, () => company(f)); at(250, () => open('KeyY')); at(500, () => document.querySelectorAll<HTMLElement>('.win--friends .town__tab')[1]!.click()); } },
   /** My party on the maps: ?zoom= for the big land. The round map is seen on the last. */

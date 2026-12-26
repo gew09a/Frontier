@@ -79,11 +79,11 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
       return true;
     }
     case 'pack': placePack(life, def.packs.find((p) => p.id === act.id)!); return true;
-    case 'summon': if (by && boss) callUp(life, by, boss, act.enemy, countForPlayers(act.count, life.size), act.at, act.idle === true); return true;
+    case 'summon': if (by && boss) callUp(life, by, boss, act.enemy, countForPlayers(act.count, by.fight.size), act.at, act.idle === true); return true;
     case 'cast': return !boss || (boss.casting === null && !boss.mods.stunned && forceCast(life, boss, ENEMY_ABILITIES[act.abil]!));
     case 'warn': {
       if (!boss || !by) return true;
-      const abil = ENEMY_ABILITIES[act.abil]!, all = act.at === 'players' ? fighters(life, by).map((p) => p.move) : act.at.map((m) => def.marks[m]!), n = act.count === undefined ? all.length : countForPlayers(act.count, life.size);
+      const abil = ENEMY_ABILITIES[act.abil]!, all = act.at === 'players' ? fighters(life, by).map((p) => p.move) : act.at.map((m) => def.marks[m]!), n = act.count === undefined ? all.length : countForPlayers(act.count, by.fight.size);
       for (const at of all.slice(0, n)) warnAt(zone, boss, abil, at.x, at.z);
       return true;
     }

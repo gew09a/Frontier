@@ -63,7 +63,7 @@ export function tryAbility(zone: Zone, e: EnemyEntity, foe: PlayerEntity): 'cast
     return null;
   }
   // Alone one has nobody who covers for a missed interrupt: such casts take longer then.
-  const start = zone.now, end = zone.now + def.castMs * (def.interruptible ? zone.dungeon?.castScale ?? 1 : 1);
+  const start = zone.now, end = zone.now + def.castMs * (def.interruptible ? zone.dungeon?.castScale(e) ?? 1 : 1);
   e.casting = { def, target, start, end, leapt: false };
   e.cast = { abil: def.id, start: round2(start), end: round2(end), target, interruptible: def.interruptible };
   emitAt(zone, { e: 'castStart', src: e.id, abil: def.id, target, start: e.cast.start, end: e.cast.end }, e.move.x, e.move.z);
@@ -72,7 +72,7 @@ export function tryAbility(zone: Zone, e: EnemyEntity, foe: PlayerEntity): 'cast
 }
 
 function finish(e: EnemyEntity, def: EnemyAbilityDef, zone: Zone): void {
-  const [min, max] = e.def.abilityGapMs, pace = zone.dungeon?.pace ?? 1;
+  const [min, max] = e.def.abilityGapMs, pace = zone.dungeon?.pace(e) ?? 1;
   if (def.cooldownMs > 0) e.cooldowns.set(def.id, zone.now + def.cooldownMs * pace);
   if (def.ai.oncePerFight) e.spent.add(def.id);
   e.nextAbilityAt = zone.now + (min + zone.rng() * (max - min)) * pace;
