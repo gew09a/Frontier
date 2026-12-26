@@ -1,58 +1,12 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 1 test using 1 worker
-
-(node:3283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke (1.8m)
-
-
-  1) tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke 
-
-    Error: expect(locator).toBeVisible() failed
-
-    Locator: getByText('The game was updated')
-    Expected: visible
-    Timeout: 60000ms
-    Error: element(s) not found
-
-    Call log:
-      - Expect "toBeVisible" getByText('The game was updated') with timeout 60000ms
-      - waiting for getByText('The game was updated')
-
-
-      44 |   updated = true;
-      45 |   await game.stopServer(); await game.startServer();
-    > 46 |   await expect(page.getByText('The game was updated')).toBeVisible({ timeout: 60_000 });
-         |                                                        ^
-      47 |   await expect.poll(() => loads, { timeout: 60_000 }).toBe(2);
-      48 |   // No click, no password: straight back.
-      49 |   await inWorld(page);
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-renewal.spec.ts:46:56
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-renewal-a-page-that-was-1693d-layer-stands-where-he-stood/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-renewal-a-page-that-was-1693d-layer-stands-where-he-stood/error-context.md
-
-    Error Context: test-results/m7-renewal-a-page-that-was-1693d-layer-stands-where-he-stood/error-context.md
-
-  1 failed
-    tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke 
+{"crew":"warrior+mage+mage+ranger","seed":1,"minutes":45,"deaths":75,"finished":true,"tries":[1,2,1,4,8],"item
+{"crew":"warrior+mage+mage+ranger","seed":2,"minutes":44.2,"deaths":71,"finished":true,"tries":[2,1,3,1,9],"it
+{"crew":"warrior+mage+mage+ranger","seed":3,"minutes":45.3,"deaths":76,"finished":true,"tries":[4,1,1,2,8],"it
+{"crew":"warrior+mage+mage+ranger","seed":4,"minutes":30.4,"deaths":37,"finished":true,"tries":[3,1,2,1,1],"it
+{"crew":"warrior+mage+mage+ranger","seed":5,"minutes":33.2,"deaths":43,"finished":true,"tries":[2,1,1,2,3],"it
+{"crew":"warrior+mage+mage+ranger","seed":6,"minutes":42.3,"deaths":64,"finished":true,"tries":[5,3,1,3,2],"it
+{"crew":"warrior+mage+mage+ranger","seed":7,"minutes":57.8,"deaths":94,"finished":true,"tries":[1,2,5,6,6],"it
+{"crew":"warrior+mage+mage+ranger","seed":8,"minutes":44.6,"deaths":72,"finished":true,"tries":[1,2,3,4,9],"it
+{"crew":"warrior+mage+mage+ranger","seed":9,"minutes":36.9,"deaths":44,"finished":true,"tries":[3,1,1,6,1],"it
+{"crew":"warrior+mage+mage+ranger","seed":10,"minutes":240,"deaths":23,"finished":false,"tries":[5],"items":12
+{"crew":"warrior+mage+mage+ranger","seed":11,"minutes":26.5,"deaths":22,"finished":true,"tries":[2,1,1,1,1],"i
+{"crew":"warrior+mage+mage+ranger","seed":12,"minutes":61.6,"deaths":86,"finished":true,"tries":[9,1,1,3,6],"i
