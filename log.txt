@@ -1,9 +1,2 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-smith {"frames":2,"avgMs":0,"maxMs":0,"nodes":3221}
-leather {"frames":2,"avgMs":0,"maxMs":0,"nodes":3202}
-new {"frames":2,"avgMs":0,"maxMs":0,"nodes":3117}
-order {"frames":53,"avgMs":0.8541666666696983,"maxMs":2.900000000023283,"nodes":3202}
-stores {"frames":3,"avgMs":0,"maxMs":0,"nodes":3272}
-bagst {"frames":2,"avgMs":0,"maxMs":0,"nodes":3104}
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-smith_low {"frames":2,"avgMs":0,"maxMs":0,"nodes":3221}
+briarvale bloom 17, lark_ash 17, nettle 22, candle_iron 18, ridge_fir 15, heath_flax 16 from 4286 spots
+hollowdown candle_iron 22, ridge_fir 16, heath_flax 20, ewe_iron 44, hedge_elm 38, down_wool 44 from 11914 spots
