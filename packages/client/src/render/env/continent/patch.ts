@@ -67,52 +67,49 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
   at.set(1e6, 1e6, PATCH_M, 1 / PATCH_M);
   let job: Steps<{ x0: number; z0: number }> | null = null, px = 1e7, pz = 1e7, version = 0, old = false;
 
-  function* draw(cx: number, cz: number): Steps<{ x0: number; z0: number }> {
-    const x0 = Math.round((cx - PATCH_M / 2) / 4) * 4, z0 = Math.round((cz - PATCH_M / 2) / 4) * 4, big = sizeOf(0), page = COARSE * COARSE * 4;
-    // Heights and colours lie ready in the finest chunks, if those are there.
-    for (let r = 0; r < FINE; r++) {
-      for (let q = 0; q < FINE; q++) {
-        const x = x0 + q * CELL, z = z0 + r * CELL, ci = Math.floor((x - ORIGIN) / big), cj = Math.floor((z - ORIGIN) / big), a = terrain.arrays(nodeId(0, ci, cj)), o = r * FINE + q;
-        if (a) {
-          const v = ((z - ORIGIN) / CELL - cj * QUADS) * SIDE + (x - ORIGIN) / CELL - ci * QUADS, nx = a.n[v * 4]! / 32767, nz = a.n[v * 4 + 1]! / 32767, up = Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz));
-          H[o] = a.h[v * 2]!;
-          for (let i = 0; i < 3; i++) C[o * 4 + i] = a.tone[v * 4 + i]!;
-          if (OTHER) { landTone(own_.setRGB((C[o * 4]! / 255) ** 2, (C[o * 4 + 1]! / 255) ** 2, (C[o * 4 + 2]! / 255) ** 2)); C[o * 4] = 255 * Math.sqrt(own_.r); C[o * 4 + 1] = 255 * Math.sqrt(own_.g); C[o * 4 + 2] = 255 * Math.sqrt(own_.b); }
-          // Nothing holds on to rock, and little shows through snow.
-          C[o * 4 + 3] = 255 * smoothstep(0.70, 0.82, up) * (1 - 0.92 * (a.more[v * 4]! / 255));
-        } else { H[o] = land.height(x, z); C[o * 4] = C[o * 4 + 1] = C[o * 4 + 2] = 90; C[o * 4 + 3] = 255; }
-      }
-      if (r % 8 === 7) yield 0.2;
+  /** One row each, as functions of their own: inside a generator every single number would be made anew for the garbage. */
+  const lie = (r: number, x0: number, z0: number): void => {
+    const big = sizeOf(0);
+    for (let q = 0; q < FINE; q++) {
+      const x = x0 + q * CELL, z = z0 + r * CELL, ci = Math.floor((x - ORIGIN) / big), cj = Math.floor((z - ORIGIN) / big), a = terrain.arrays(nodeId(0, ci, cj)), o = r * FINE + q;
+      if (a) {
+        const v = ((z - ORIGIN) / CELL - cj * QUADS) * SIDE + (x - ORIGIN) / CELL - ci * QUADS, nx = a.n[v * 4]! / 32767, nz = a.n[v * 4 + 1]! / 32767, up = Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz));
+        H[o] = a.h[v * 2]!;
+        for (let i = 0; i < 3; i++) C[o * 4 + i] = a.tone[v * 4 + i]!;
+        if (OTHER) { landTone(own_.setRGB((C[o * 4]! / 255) ** 2, (C[o * 4 + 1]! / 255) ** 2, (C[o * 4 + 2]! / 255) ** 2)); C[o * 4] = 255 * Math.sqrt(own_.r); C[o * 4 + 1] = 255 * Math.sqrt(own_.g); C[o * 4 + 2] = 255 * Math.sqrt(own_.b); }
+        // Nothing holds on to rock, and little shows through snow.
+        C[o * 4 + 3] = 255 * smoothstep(0.70, 0.82, up) * (1 - 0.92 * (a.more[v * 4]! / 255));
+      } else { H[o] = land.height(x, z); C[o * 4] = C[o * 4 + 1] = C[o * 4 + 2] = 90; C[o * 4 + 3] = 255; }
     }
-    K.fill(0); seen.fill(0); wet.fill(-9);
-    yield 0.25;
-    for (let r = 0; r < COARSE; r++) {
-      for (let q = 0; q < COARSE; q++) {
-        const x = x0 + q * 4, z = z0 + r * 4, o = (r * COARSE + q) * 4, w = land.water(x, z), deep = w ? (w.kind === 'lava' ? 4 : w.depth) : -1;
-        land.biomes(x, z, mix);
-        const home = PAINTED ? regionAt(x, z) : null, own = home ? PETALS.get(home) : undefined;
-        for (let m = 0; m < 3; m++) {
-          const weight = m === 0 ? mix.wa : m === 1 ? mix.wb : mix.wc, biome = m === 0 ? mix.a : m === 1 ? mix.b : mix.c;
-          if (weight < 0.02) continue;
-          for (const p of PARTS.get(biome)!) {
-            const clump = patches(x, z, p.patchM, p.salt), thick = p.share * weight * smoothstep(p.patch * 0.62 - 0.14, p.patch * 0.62 + 0.14, clump + (1 - p.patch) * 0.3);
-            const l = p.slot * PER * page + o, l2 = l + page, l3 = l2 + page, had = K[l + 3]! / 255, sum = had + thick, part = sum > 0 ? thick / sum : 1;
-            // Two countries that share a plant give it a colour between theirs.
-            blend(K, l, p.dark, part); K[l + 3] = Math.min(255, sum * 255);
-            blend(K, l2, p.light, part); K[l2 + 3] = K[l2 + 3]! + (p.ground * 255 - K[l2 + 3]!) * part;
-            // Petals of one colour stand together.
-            const blooms = own && p.slot === FLOWERS ? own : p.bloom;
-            if (part >= 0.5) blend(K, l3, blooms[Math.floor(patches(x, z, 9, p.salt + 3) * 1.6 * blooms.length) % blooms.length]!, 1);
-            seen[p.slot] = Math.max(seen[p.slot]!, thick);
-          }
+  };
+  const page = COARSE * COARSE * 4;
+  const grow = (r: number, x0: number, z0: number): void => {
+    for (let q = 0; q < COARSE; q++) {
+      const x = x0 + q * 4, z = z0 + r * 4, o = (r * COARSE + q) * 4, w = land.water(x, z), deep = w ? (w.kind === 'lava' ? 4 : w.depth) : -1;
+      land.biomes(x, z, mix);
+      const home = PAINTED ? regionAt(x, z) : null, own = home ? PETALS.get(home) : undefined;
+      for (let m = 0; m < 3; m++) {
+        const weight = m === 0 ? mix.wa : m === 1 ? mix.wb : mix.wc, biome = m === 0 ? mix.a : m === 1 ? mix.b : mix.c;
+        if (weight < 0.02) continue;
+        for (const p of PARTS.get(biome)!) {
+          const clump = patches(x, z, p.patchM, p.salt), thick = p.share * weight * smoothstep(p.patch * 0.62 - 0.14, p.patch * 0.62 + 0.14, clump + (1 - p.patch) * 0.3);
+          const l = p.slot * PER * page + o, l2 = l + page, l3 = l2 + page, had = K[l + 3]! / 255, sum = had + thick, part = sum > 0 ? thick / sum : 1;
+          // Two countries that share a plant give it a colour between theirs.
+          blend(K, l, p.dark, part); K[l + 3] = Math.min(255, sum * 255);
+          blend(K, l2, p.light, part); K[l2 + 3] = K[l2 + 3]! + (p.ground * 255 - K[l2 + 3]!) * part;
+          // Petals of one colour stand together.
+          const blooms = own && p.slot === FLOWERS ? own : p.bloom;
+          if (part >= 0.5) blend(K, l3, blooms[Math.floor(patches(x, z, 9, p.salt + 3) * 1.6 * blooms.length) % blooms.length]!, 1);
+          seen[p.slot] = Math.max(seen[p.slot]!, thick);
         }
-        if (PAINTED && w && (w.kind === 'sea' || w.kind === 'lake' || w.kind === 'river')) { wet[r * COARSE + q] = deep; fresh[r * COARSE + q] = w.kind === 'sea' ? 0 : 1; }
-        // Depth of water, two metres either way; for all kinds, whether they grow here or not.
-        const d = Math.max(0, Math.min(255, 128 + deep * 64));
-        for (let i = 0; i < COVERS.length; i++) K[(i * PER + 2) * page + o + 3] = d;
       }
-      yield 0.3 + (0.7 * r) / COARSE;
+      if (PAINTED && w && (w.kind === 'sea' || w.kind === 'lake' || w.kind === 'river')) { wet[r * COARSE + q] = deep; fresh[r * COARSE + q] = w.kind === 'sea' ? 0 : 1; }
+      // Depth of water, two metres either way; for all kinds, whether they grow here or not.
+      const d = Math.max(0, Math.min(255, 128 + deep * 64));
+      for (let i = 0; i < COVERS.length; i++) K[(i * PER + 2) * page + o + 3] = d;
     }
+  };
+  const bank = (x0: number, z0: number): void => {
     // Where land and water meet, whatever else grows in the country.
     if (PAINTED) for (let r = 1; r < COARSE - 1; r++) for (let q = 1; q < COARSE - 1; q++) {
       const i = r * COARSE + q; let dry = wet[i]! < 0, near = dry ? -1 : i;
@@ -125,6 +122,16 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
       put(SHORE.stones, 0.5 + 0.5 * patches(x, z, 11, 71));
       if (fresh[near] && home && MILD.has(home)) put(SHORE.rushes, 0.7 * smoothstep(0.50, 0.70, patches(x, z, 17, 72)));
     }
+  };
+
+  function* draw(cx: number, cz: number): Steps<{ x0: number; z0: number }> {
+    const x0 = Math.round((cx - PATCH_M / 2) / 4) * 4, z0 = Math.round((cz - PATCH_M / 2) / 4) * 4;
+    // Heights and colours lie ready in the finest chunks, if those are there.
+    for (let r = 0; r < FINE; r++) { lie(r, x0, z0); if (r % 8 === 7) yield 0.2; }
+    K.fill(0); seen.fill(0); wet.fill(-9);
+    yield 0.25;
+    for (let r = 0; r < COARSE; r++) { grow(r, x0, z0); yield 0.3 + (0.7 * r) / COARSE; }
+    bank(x0, z0);
     return { x0, z0 };
   }
 

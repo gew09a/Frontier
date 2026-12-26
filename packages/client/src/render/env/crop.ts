@@ -6,9 +6,13 @@ import * as THREE from 'three';
  * blades where they were: which ones there are, and how many, is not decided here.
  */
 export interface Crop {
-  readonly mesh: THREE.InstancedMesh;
+  readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry>;
+  /** What is drawn now: see `spotted`. */
+  readonly places: THREE.InstancedBufferAttribute;
   /** Draw so many of the list, counted from its beginning, as far as they are in sight. */
   show(count: number, view: View): void;
+  /** The shape itself belongs to whoever has brought it. */
+  dispose(): void;
 }
 /** Side of a square, m, and the most of them along one side of a tile. What a tuft may be off its place: it moves up to a trunk, and it is broad itself. */
 const SQUARE = 5, MOST = 13, OFF = 2.4;
@@ -72,26 +76,37 @@ export class View {
 }
 
 /**
- * `spots`: one matrix after the other, their places within a tile of side `tile` round the middle. How early each comes in the list,
- * 0..1, is written where its height would be: the ground knows that better. `from`, `to`: nobody stands nearer or further off, m.
+ * Four numbers a tuft: where it stands on its tile (x, z), how early it comes in the list, 0..1, and its turn and size in one. A matrix would say the
+ * same with sixteen, and all that is in sight has to be sent whenever somebody looks round.
  */
-export function createCrop(geometry: THREE.BufferGeometry, material: THREE.Material, spots: Float32Array, tile: number, from = 0, to = Infinity): Crop {
-  const n = spots.length / 16, side = sideOf(tile), cells = side * side;
+const TURNS = 100, LARGEST = 8;
+const packed = (turn: number, size: number): number => Math.floor((((turn % 6.2832) + 6.2832) % 6.2832) * TURNS) + Math.min(size / LARGEST, 0.9995);
+/** For the vertex shader of whatever is planted: out of the four numbers comes the matrix everybody else has. */
+export const spotted = (vertexShader: string): string => vertexShader.replace('void main() {', `attribute vec4 aSpot;
+#define USE_INSTANCING
+void main() {
+float spotS = fract( aSpot.w ) * ${LARGEST.toFixed(1)}, spotA = floor( aSpot.w ) / ${TURNS.toFixed(1)}, spotC = cos( spotA ) * spotS, spotN = sin( spotA ) * spotS;
+mat4 instanceMatrix = mat4( spotC, 0.0, - spotN, 0.0, 0.0, spotS, 0.0, 0.0, spotN, 0.0, spotC, 0.0, aSpot.x, aSpot.z, aSpot.y, 1.0 );`);
+
+/** `spots`: place within a tile of side `tile` round the middle, turn and size, four numbers each: x, z, radians, metres. `from`, `to`: nobody stands nearer or further off, m. The material has to be `spotted`. */
+export function createCrop(shape: THREE.BufferGeometry, material: THREE.Material, spots: Float32Array, tile: number, from = 0, to = Infinity): Crop {
+  const n = spots.length / 4, side = sideOf(tile), cells = side * side;
   const home = (v: number): number => Math.min(side - 1, Math.max(0, Math.floor((v / tile + 0.5) * side)));
   // Sorted by square and, within one, as in the list.
   const first = new Uint32Array(cells + 1), where = new Uint32Array(n), all = new Float32Array(spots.length), order = new Uint32Array(n);
-  for (let i = 0; i < n; i++) { where[i] = home(spots[i * 16 + 12]!) * side + home(spots[i * 16 + 14]!); first[where[i]! + 1]!++; }
+  for (let i = 0; i < n; i++) { where[i] = home(spots[i * 4]!) * side + home(spots[i * 4 + 1]!); first[where[i]! + 1]!++; }
   for (let c = 0; c < cells; c++) first[c + 1]! += first[c]!;
   const next = first.slice();
-  for (let i = 0; i < n; i++) { const k = next[where[i]!]!++; order[k] = i; all.set(spots.subarray(i * 16, i * 16 + 16), k * 16); all[k * 16 + 13] = (i + 0.5) / n; }
+  for (let i = 0; i < n; i++) { const k = next[where[i]!]!++, o = i * 4; order[k] = i; all[k * 4] = spots[o]!; all[k * 4 + 1] = spots[o + 1]!; all[k * 4 + 2] = (i + 0.5) / n; all[k * 4 + 3] = packed(spots[o + 2]!, spots[o + 3]!); }
 
-  const mesh = new THREE.InstancedMesh(geometry, material, n), list = mesh.instanceMatrix.array as Float32Array;
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+  const geometry = new THREE.InstancedBufferGeometry(), list = new Float32Array(n * 4), places = new THREE.InstancedBufferAttribute(list, 4), mesh = new THREE.Mesh(geometry, material);
+  geometry.setIndex(shape.index); for (const [k, a] of Object.entries(shape.attributes)) geometry.setAttribute(k, a); geometry.setAttribute('aSpot', places); geometry.instanceCount = 0;
+  places.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
   const have = new Uint8Array(cells); let had = -1, wrote = 0;
   const upTo = (c: number, count: number): number => { let a = first[c]!, b = first[c + 1]!; while (a < b) { const m = (a + b) >> 1; if (order[m]! < count) a = m + 1; else b = m; } return a - first[c]!; };
 
   return {
-    mesh,
+    mesh, places,
     show(count, view) {
       mesh.visible = count > 0; if (!count) return;
       // In steps: while a number glides nobody writes the list anew in every frame.
@@ -99,10 +114,11 @@ export function createCrop(geometry: THREE.BufferGeometry, material: THREE.Mater
       let same = many === had && s.count > wrote * 0.6; for (let c = 0; c < cells && same; c++) same = s.seen[c]! < 2 || have[c] === 1;
       if (same) return;
       had = many; wrote = s.count; let at = 0;
-      for (let c = 0; c < cells; c++) { have[c] = s.seen[c] ? 1 : 0; if (!have[c]) continue; const k = upTo(c, many), a = first[c]! * 16; list.set(all.subarray(a, a + k * 16), at * 16); at += k; }
+      for (let c = 0; c < cells; c++) { have[c] = s.seen[c] ? 1 : 0; if (!have[c]) continue; for (let i = first[c]! * 4, end = i + upTo(c, many) * 4; i < end; i++) list[at++] = all[i]!; }
       // One is always drawn, or its shader would be made at the moment somebody turns round.
-      if (!at) { list.set(all.subarray(0, 16), 0); at = 1; }
-      mesh.count = at; mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, at * 16); mesh.instanceMatrix.needsUpdate = true;
+      if (!at) { for (; at < 4; at++) list[at] = all[at]!; }
+      geometry.instanceCount = at / 4; places.clearUpdateRanges(); places.addUpdateRange(0, at); places.needsUpdate = true;
     },
+    dispose() { mesh.removeFromParent(); geometry.dispose(); },
   };
 }

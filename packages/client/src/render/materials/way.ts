@@ -67,6 +67,8 @@ export function drifted(c: THREE.Color, surf: string): THREE.Color {
 const LAND: Readonly<Record<Exclude<Way, 'today'>, Drift>> = { light: ['#75704f', 0.16, 0.8, 0.94], sober: ['#74724c', 0.24, 0.8, 0.97], harsh: ['#66614c', 0.38, 0.56, 0.9], paint: ['#5c6a34', 0.10, 1.06, 0.96] };
 export function landTone(c: THREE.Color): THREE.Color {
   if (!OTHER) return c;
+  // Snow stays snow (as in LAND_GLSL).
+  if (c.r * 0.3 + c.g * 0.56 + c.b * 0.14 > 0.36 && Math.min(c.r, c.g, c.b) > 0.74 * Math.max(c.r, c.g, c.b)) return c;
   const [hex, much, full, light] = LAND[GROWN === 'today' ? (WAY as Exclude<Way, 'today'>) : GROWN];
   c.getHSL(hsl, THREE.SRGBColorSpace);
   return c.setHSL(hsl.h, hsl.s * full, hsl.l * light, THREE.SRGBColorSpace).lerp(to.set(hex), much);
