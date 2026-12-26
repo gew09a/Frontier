@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BIOME_GROWTH, GROWTH, GROWTH_KINDS, STUB_LAND, growCell, type BiomeId, type GrowthKind, type GrowthLand } from '@frontier/shared';
 import { propGeometry } from '../src/render/env/kit/prop.ts';
 import { FRONTIER_KINDS, KIT } from '../src/render/env/kit/structures.ts';
-import { BIOME_COVER, BIOME_DRESS, DRESS_KIT, DRESS_WET, GROWTH_KIT, HOME_FAR, coverProp, dressCell, type DressKind, type Level } from '../src/render/env/kit/biomes/index.ts';
+import { BIOME_COVER, BIOME_DRESS, DRESS_KIT, DRESS_WET, GROWTH_KIT, HOME_FAR, WARM_KIT, coverProp, dressCell, type DressKind, type Level } from '../src/render/env/kit/biomes/index.ts';
 
 const LEVELS: readonly Level[] = [0, 1, 2], made = new Map<string, THREE.BufferGeometry>();
 const of = (k: GrowthKind | DressKind, v: number, l: Level): THREE.BufferGeometry => {
@@ -78,11 +78,19 @@ describe('what grows on the continent', () => {
   });
 });
 
+describe('what is still hot beside lava', () => {
+  it('is the same tree and the same rock as further off, but for the coals on its twigs', () => {
+    for (const [hot, cold] of [['hotrock', 'lavarock'], ['hottree', 'burnttree'], ['hotspire', 'lavaspire']] as const) for (let v = 0; v < 3; v++) for (const l of LEVELS) {
+      const a = propGeometry(WARM_KIT[hot].build(v, l)), b = of(cold, v, l);
+      expect(height(a), `${hot}:${v}`).toBeCloseTo(height(b), 1); expect(Math.abs(tris(a) - tris(b)), `${hot}:${v}:${l}`).toBeLessThan(200);
+    }
+  });
+});
+
 describe('what lies about', () => {
   it('builds, and is small', () => {
     const bad: string[] = [];
-    // Rocks and trees that still glow beside lava are growth, as large as their cold twins, and measured with those.
-    for (const [k, e] of (Object.entries(DRESS_KIT) as [DressKind, (typeof DRESS_KIT)[DressKind]][]).filter(([n]) => !n.startsWith('hot'))) for (let v = 0; v < e.variants; v++) {
+    for (const [k, e] of Object.entries(DRESS_KIT) as [DressKind, (typeof DRESS_KIT)[DressKind]][]) for (let v = 0; v < e.variants; v++) {
       const [near, far, out] = LEVELS.map((l) => tris(of(k, v, l))) as [number, number, number], y = height(of(k, v, 0));
       if (near > 900 || far > 280 || out > 100) bad.push(`${k}:${v} ${near}/${far}/${out}`);
       // No higher than a chest, apart from what grows in water and one flower of the desert.

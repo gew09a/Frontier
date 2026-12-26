@@ -19,9 +19,9 @@ export type DressKind =
   // Fire
   | 'firecrack' | 'crustplates' | 'levee' | 'ropes'
   // Under roads
-  | 'drystone' | 'highwall'
-  // The same as growth has it, but beside living lava: still hot under its skin (continent/banks.ts)
-  | 'hotrock' | 'hottree' | 'hotspire';
+  | 'drystone' | 'highwall';
+/** Growth that stands beside living lava and is still hot under its skin. As large as its cold twin, and only the client knows of the difference (continent/banks.ts). */
+export type WarmKind = 'hotrock' | 'hottree' | 'hotspire';
 
 /** What covers the ground by the thousand, round the player. White: the country gives it its colour. */
 export type CoverId = 'lawn' | 'grass' | 'turfgrass' | 'tallgrass' | 'plumes' | 'flowers' | 'bells' | 'spires' | 'fern' | 'heather' | 'reeds' | 'moss' | 'clover' | 'litter' | 'pebbles' | 'thornweed' | 'cinderweed' | 'seagrass' | 'glowcaps';
@@ -32,5 +32,5 @@ export interface WildEntry {
   build(variant: number, level: Level): Prop;
 }
 /** Everything the continent is planted with, old kinds and new. */
-export type WildKind = ScatterKind | DressKind;
+export type WildKind = ScatterKind | DressKind | WarmKind;
 export type { GrowthKind };
