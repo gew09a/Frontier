@@ -1,8 +1,45 @@
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-r1-edge {"calls":225,"triangles":956658,"programs":31,"geometries":283,"x":4392,"y":59,"z":-274,"fetchMs":55036,"createMs":6241,"helped":false,"settleMs":562,"built":0,"updateMs":0.14,"slots":113,"kinds":165,"items":3744,"vertices":898369,"near":47,"far":25,"cards":13713,"portraits":63,"home":"riven"}
-r2-bottom {"calls":229,"triangles":934847,"spent":{"land":1318,"rivers":16,"lava":10,"foliage":272,"things":125,"woods":15,"drift":12,"cloudsea":31,"streets":24,"air":1},"drawn":{"land":60,"woods":2,"streets":5,"things":81,"foliage":17,"air":1,"rivers":4,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":3454,"y":34,"z":-862,"fetchMs":55036,"createMs":6241,"helped":false,"settleMs":2253,"built":72,"updateMs":0.128,"slots":176,"kinds":216,"items":8224,"vertices":1276698,"near":50,"far":32,"cards":21169,"portraits":90,"home":"riven"}
-r3-long {"calls":176,"triangles":568049,"spent":{"land":1149,"rivers":21,"lava":10,"things":130,"woods":12,"drift":12,"cloudsea":31,"streets":64,"air":1},"drawn":{"land":47,"woods":2,"streets":10,"things":78,"air":1,"rivers":1,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":3150,"y":66,"z":-250,"fetchMs":55036,"createMs":6241,"helped":false,"settleMs":1904,"built":48,"updateMs":0.058,"slots":176,"kinds":262,"items":8654,"vertices":1662583,"near":52,"far":33,"cards":22414,"portraits":100,"home":"riven"}
-r4-plate {"calls":202,"triangles":849906,"spent":{"land":1332,"rivers":13,"lava":10,"foliage":264,"things":112,"woods":15,"drift":12,"cloudsea":8,"smalls":2,"air":1},"drawn":{"land":67,"woods":2,"smalls":1,"things":64,"foliage":22,"rest":1,"air":1,"rivers":7,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":4315,"y":82,"z":-405,"fetchMs":55036,"createMs":6241,"helped":false,"settleMs":285,"built":52,"updateMs":0.123,"slots":176,"kinds":263,"items":3741,"vertices":1669786,"near":46,"far":30,"cards":18203,"portraits":100,"home":"riven"}
-r5-town {"calls":212,"triangles":877568,"spent":{"land":1159,"rivers":16,"lava":10,"foliage":254,"things":115,"woods":24,"drift":12,"cloudsea":31,"streets":64,"smalls":9,"air":1},"drawn":{"land":55,"lava":17,"woods":2,"streets":1,"things":50,"foliage":18,"air":1,"rivers":7,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":3460,"y":138,"z":-480,"fetchMs":55036,"createMs":6241,"helped":true,"settleMs":1213,"built":24,"updateMs":0.117,"slots":176,"kinds":197,"items":8489,"vertices":1282165,"near":54,"far":33,"cards":22642,"portraits":100,"home":"riven"}
-r6-pool {"calls":183,"triangles":831719,"spent":{"land":1167,"rivers":16,"lava":10,"foliage":238,"things":125,"woods":25,"drift":12,"cloudsea":31,"streets":88,"smalls":3,"air":1},"drawn":{"land":51,"lava":14,"woods":2,"things":37,"foliage":22,"air":1,"rivers":9,"puffs":1,"cloudsea":2,"finds":1,"drift":3},"x":3540,"y":67,"z":-610,"fetchMs":55036,"createMs":6241,"helped":true,"settleMs":314,"built":8,"updateMs":0.1,"slots":176,"kinds":207,"items":9097,"vertices":1329002,"near":54,"far":33,"cards":22672,"portraits":100,"home":"riven"}
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.1s of the 3.2s build (66%).
+[WebServer] 
+[WebServer]   total  %build  calls  avg  max  callback
+[WebServer]       -       -     26    -    -  plugin vite:css · transform
+[WebServer]       -       -     18    -    -  plugin vite:asset · load
+[WebServer]       -       -      3    -    -  plugin vite:worker-import-meta-url · transform
+[WebServer]   … and 1 more callback without a time
+[WebServer] 
+[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
+[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+[WebServer] 
+[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[WebServer] 
+
+Running 7 tests using 1 worker
+
+(node:3367) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (56.1s)
+gate run: slowest half seconds 6.4, 6.6, 6.4, 6.2, 6.4, 6.2 m/s
+  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (31.6s)
+  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (49.5s)
+  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (29.6s)
+  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (12.3s)
+  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (22.5s)
+  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (14.5s)
+
+  7 passed (4.4m)
