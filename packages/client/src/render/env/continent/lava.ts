@@ -93,10 +93,13 @@ function rowsOf(f: Flow, land: Pick<Land, 'height' | 'water'>): { rows: Row[]; l
     for (let k = 1; k < m; k++) {
       const t = k / m, on = (q: 'x' | 'z' | 'dx' | 'dz' | 'left' | 'right' | 'run' | 'at' | 'to' | 'crust'): number => a[q] + (b[q] - a[q]) * t, x = on('x'), z = on('z'), ground = land.height(x, z), u = t * t, w = u * t;
       const smooth = a.y * (2 * w - 3 * u + 1) + (b.y - o.y) * 0.5 * (w - 2 * u + t) + b.y * (3 * u - 2 * w) + (c.y - a.y) * 0.5 * (w - u), y = drop > 2 ? Math.max(ground + 0.45, Math.min(ground + 1.7, smooth)) : smooth;
-      more.push({ x, z, dx: on('dx'), dz: on('dz'), y: Math.max(b.y, Math.min(more[more.length - 1]?.y ?? a.y, y)), left: on('left'), right: on('right'), run: on('run'), at: on('at'), to: on('to'), crust: on('crust'), fall: 0, loose: 0, ...(drop > 2 ? { cling: true as const, left: Math.max(1.4, on('left') * (1 - 0.45 * Math.sin(t * Math.PI))), right: Math.max(1.4, on('right') * (1 - 0.45 * Math.sin(t * Math.PI))) } : {}) });
+      more.push({ x, z, dx: on('dx'), dz: on('dz'), y: Math.max(b.y, Math.min(more[more.length - 1]?.y ?? a.y, y)), left: on('left'), right: on('right'), run: on('run'), at: on('at'), to: on('to'), crust: on('crust'), fall: 0, loose: 0 });
     }
     out.splice(i + 1, 0, ...more); if (i < lip) lip += more.length; i += more.length;
   }
+  // On a face of rock it lies on the rock itself, all across, and is narrower than on the flat: from its brow to its foot in one, whatever points the line has in between.
+  const hangs = out.map((r, i) => [i - 1, i].some((k) => { const a = out[k], b = out[k + 1]; return a !== undefined && b !== undefined && a.y - b.y > 0.85 * Math.hypot(b.x - a.x, b.z - a.z) && a.y - b.y > 0.25; }) ? 1 : 0);
+  out.forEach((r, i) => { let sum = 0; for (let k = -4; k <= 4; k++) sum += hangs[Math.max(0, Math.min(out.length - 1, i + k))]!; if (hangs[i] && sum > 4) r.cling = true; const slim = 1 - (0.42 * sum) / 9; r.left = Math.max(1.4, r.left * slim); r.right = Math.max(1.4, r.right * slim); });
   for (let i = 0; i < out.length; i++) { const a = out[Math.max(0, i - 1)]!, b = out[Math.min(out.length - 1, i + 1)]!; out[i]!.fall = Math.max(0, a.y - b.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1); }
   // Both ends go into something: back into the rock it comes from, on over the shore it has made.
   const a = out[0]!, b = out[out.length - 1]!, w = (b.left + b.right) / 2;
