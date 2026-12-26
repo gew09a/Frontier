@@ -1,6 +1,34 @@
-market-p {"calls":129,"triangles":2346572,"programs":53,"geometries":88,"createMs":6899,"updateMs":0.38}
-gate-p {"calls":88,"triangles":2417759,"createMs":6899,"updateMs":0.372}
-objects-p {"calls":85,"triangles":2233766,"createMs":6899,"updateMs":0.265}
-door-p {"calls":73,"triangles":2206555,"createMs":6899,"updateMs":0.218}
-streetnight-p {"calls":73,"triangles":2254949,"createMs":6899,"updateMs":0.355}
-gatenight-p {"calls":80,"triangles":2375317,"createMs":6899,"updateMs":0.38}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1462ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 333ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1113ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 66711ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 5910ms
+     ✓ never disagrees with the server about a town that grows around a running player 21271ms
+     ✓ slides out from under a house that goes up right where I stand 6336ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2092ms
+     ✓ never disagrees with the server about a town that grows around a running player 23143ms
+     ✓ slides out from under a house that goes up right where I stand 7957ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1263ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 536ms
+     ✓ draws the whole of it as one well-formed picture 713ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 14ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 50ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 9ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
+ ✓ packages/client/test/stairs.test.ts (4 tests) 7ms
+ ✓ packages/client/test/larder.test.ts (1 test) 2269ms
+   ✓ bodies made ahead of time (1)
+     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 2268ms
+
+ Test Files  9 passed (9)
+      Tests  51 passed (51)
+   Start at  01:57:40
+   Duration  78.64s (tests 92%, transform 4%, import 4%)
+
