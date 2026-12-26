@@ -240,6 +240,12 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), in the browser 
 
 Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, accounts, the dungeon master, Briarvale, the commands, the first hour's journey, the sixteen towns, feedback, friends and the shaders; the production build with its smoke test. Known: somebody who is blocked is still read in the general chat.
 
+**One's party on every map, and a page that renews itself (M12, round six, twenty-third part), 2026-12-26, late afternoon.**
+- **Party members on the big maps** (Briarvale, the Aldermark, the old Frontier, the dungeon), however far away: the emblem of the class on a light disc with a blue ring, and the name; the same mark on the round map in the corner. Whoever is in Briarvale or in a dungeon stands at the way in on the map of the land; whoever a map cannot show is named in its corner. The dead are grey. The first piece of players' feedback (Thanasimos), built on the owner's yes.
+- **After an update the open page loads itself anew, once,** as soon as nobody is fighting or writing in it, and the player is back where he stood (`game/renewal.ts`). Before, a page that was open during an update stayed the old game until F5.
+
+Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, accounts, breaks of the line, the renewal of the page, friends, Briarvale and the commands. The marks were looked at in the preview of the interface, not yet with two real players.
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.

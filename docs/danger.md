@@ -21,7 +21,7 @@ A scripted player of the level and in the clothes the place is meant for (`PERSO
 
 - **A mistake costs a share of a life**, not a number: `life` in the damage of an ability, `hurt` of a hazard or a trap. The share is of the life somebody of that class and level has in common clothes (`dressedLife`), so a mage pays for the same mistake what a warrior pays, and better clothes than that are worth having. Armour, luck and levels do not come into it; wards, stances and talents do. It counts only inside a dungeon: outside, the same ability hits by its `base` and `coeff` as before.
 - **How often there is something to look out for** is `abilityGapMs` and the cooldowns. That is the better screw of the two: more to do is more fun than harder blows.
-- **A party** shares the warnings among its heads, so enemies rest less between two of them (`paceScale`) and a mistake costs a little more (`mistakeScale`). Health grows as before (`dungeonScale`).
+- **A party** shares the warnings among its heads, so enemies rest less between two of them and a mistake costs more. All of that is one table by size, `SCALING` in `shared/src/dungeons/scaling.ts`. One boss can rest longer or shorter against a party than the others (`pace` in `BossDef`), and what is called up or rolls through the room is written for one, three and five, or for each size (`PerPlayers`).
 - **Teach first.** Whatever a boss does, somebody ordinary has done before, for less.
 
 What a mistake costs in the Abbey, in hundredths of a life: ordinary dead 30 to 60, the bosses 33 to 60, barrels, pages, tolls and the procession 36 to 47, the jets 25.
@@ -64,16 +64,22 @@ A hundred attempts for each number, on 25 and 26 December. "Before" is the morni
 
 Without mistakes: warrior 0.0, mage 0.0, ranger 0.3 of a hundred packs; the worst of all, bosses included, is the warrior at the Cellarer with 6.
 
-**Parties,** level 14, common clothes. First how often all of them are beaten, then how many of a hundred heads fall.
+**Parties,** level 14, common clothes, on the afternoon of the 26th. How many of a hundred times all of them are beaten, and after the stroke how many of a hundred heads fall. Two go as each of them would go alone; from three on the warrior takes the blows and the first mage mends.
 
-| | Mother Gudgeon | The Scrivener | The Precentor | The Cellarer | The Abbot | all packs | no mistakes: bosses, packs |
-|---|---|---|---|---|---|---|---|
-| three: warrior, mage, ranger | 44 / 55 | 30 / 41 | 35 / 53 | 64 / 75 | 31 / 42 | 1 / 8 | 0 / 1, 0 / 0 |
-| five: warrior, two mages, two rangers | 57 / 72 | 39 / 53 | 28 / 49 | 69 / 80 | 68 / 78 | 3 / 15 | 1 / 3, 0 / 0 |
+| | Mother Gudgeon | The Scrivener | The Precentor | The Cellarer | The Abbot | all bosses |
+|---|---|---|---|---|---|---|
+| two: warrior, mage | 50 / 61 | 54 / 61 | 79 / 83 | 32 / 48 | 51 / 62 | **53** / 63 |
+| two: warrior, ranger | 37 / 52 | 47 / 58 | 60 / 70 | 28 / 40 | 54 / 66 | **45** / 57 |
+| two: mage, ranger | 65 / 72 | 54 / 66 | 62 / 74 | 56 / 66 | 62 / 72 | **60** / 70 |
+| three: warrior, mage, ranger | 47 / 57 | 47 / 55 | 63 / 73 | 74 / 81 | 39 / 50 | **54** / 63 |
+| four: warrior, two mages, ranger | 57 / 70 | 46 / 58 | 57 / 70 | 61 / 73 | 62 / 71 | **57** / 68 |
+| four: warrior, mage, two rangers | 58 / 70 | 39 / 51 | 50 / 65 | 56 / 71 | 65 / 74 | **54** / 66 |
+| five: warrior, two mages, two rangers | 52 / 68 | 38 / 55 | 52 / 71 | 53 / 68 | 55 / 69 | **50** / 66 |
+| (two who guard and mend) | 2 / 5 | 1 / 5 | 23 / 27 | 3 / 6 | 6 / 7 | **7** / 10 |
 
-Before, three of them were beaten by 0 of 200 bosses.
+Without mistakes they fall to 0 to 1 of 100 bosses. As a whole they fall to 0.5 to 3 of 100 packs; the two groups with a second warden, in the choir and before the Great Sluice, are the worst for four and five (13 to 29).
 
-The numbers of the bosses are from the morning of the 26th, since when one volley counts once. Parties, level 12 below and the columns without mistakes are from before that, and can only have become a little kinder.
+**Two are the size that says least.** A warrior and a mage who have both learnt nothing but guarding and mending are beaten by 7 of 100 bosses, two who have learnt to strike by 45 to 60. No number is right for both. This one is made for the latter, because that is how people get to 14.
 
 **What it shows.** In common clothes every class falls to every boss in 50 to 64 of 100, in rare ones in 33 to 60. To packs a ranger still falls twice as often as a warrior.
 
@@ -85,4 +91,4 @@ The numbers of the bosses are from the morning of the 26th, since when one volle
 
 **Two levels too early,** at 12, in common clothes: a boss beats warrior, mage and ranger in 69, 80 and 74 of 100, a pack in 18, 24 and 28; without mistakes 2 to 5 of 100 bosses do. The fights last longer there, a mistake costs the same.
 
-**What is not measured:** levels 10, 11 and 13, parties of two and four, and people.
+**What is not measured:** levels 10, 11 and 13, parties without anybody who guards or mends, and people.

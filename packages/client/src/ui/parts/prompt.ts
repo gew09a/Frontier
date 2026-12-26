@@ -1,6 +1,8 @@
 import { div, shownOf, textOf } from '../dom.ts';
 import { openTools } from '../../game/tools.ts';
+import { spoilsWords } from '@frontier/shared';
 import { promptText } from '../logic/quests.ts';
+import { doorOf, goingIn } from '../logic/dungeonDoor.ts';
 import type { Part, Ui } from '../ui.ts';
 import { createFlightHint } from './flight.ts';
 
@@ -13,7 +15,8 @@ export function createPrompt(ui: Ui): Part {
   const el = div('prompt', ui.layers.dock);
   const shown = shownOf(el);
   shown(false);
-  const key = textOf(div('keycap', el)), text = textOf(div('prompt__text', el));
+  const key = textOf(div('keycap', el)), words = div('prompt__words', el), text = textOf(div('prompt__text', words)), subEl = div('prompt__sub', words), sub = textOf(subEl), subShown = shownOf(subEl);
+  subShown(false);
   return {
     update(dt, now, srv) {
       flight.update(dt, now, srv);
@@ -25,6 +28,9 @@ export function createPrompt(ui: Ui): Part {
       key(ui.key('interact'));
       const tool = e.kind === 'enemy' && !e.lootable && !e.hide ? openTools(state.tales).find((t) => (t.goal.enemies as readonly string[]).includes(e.def)) : undefined;
       text(tool ? tool.goal.doing : promptText(e));
+      const door = doorOf(e.def);
+      subShown(door !== null);
+      if (door) sub(spoilsWords(goingIn(state.party, door, e)));
     },
   };
 }

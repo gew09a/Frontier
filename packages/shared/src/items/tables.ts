@@ -75,18 +75,8 @@ const list: Readonly<Record<string, LootTable>> = {
   /** The last chest of the starting zone. */
   hoard: [named(1, [...suitOf('barrow'), 'nobodys_oath', 'the_lid', 'kings_regret', 'barrow_yew', 'unnamed_ring', 'gravecloth', 'pallbearer', 'mourner_mantle']), roll(1, { uncommon: 0.4, rare: 0.5, epic: 0.1 }, 2, { times: 2, ...ALL_MINE })],
 
-  // ── The Drowned Abbey, levels 10 to 14. `abbey_trash` for whatever stands about, one table for each boss, `abbey_last` for the end, and what is locked away. ──
-  abbey_trash: [roll(0.3, { common: 0.3, uncommon: 0.58, rare: 0.12 }, 1), named(0.015, ['gull_ring', 'verger_key', 'cold_votive'])],
-  abbey_boss_1: [named(0.7, ['bilge_axe', 'penitent_drape', 'gull_ring', 'reed_quiver', 'cantor_wand', ...piecesOf(['hands', 'waist', 'feet'])]), roll(1, { uncommon: 0.35, rare: 0.65 }, 2, ALL_MINE)],
-  abbey_boss_2: [named(0.7, ['sexton_spade', 'verger_key', 'drowned_rosary', 'cold_votive', ...piecesOf(['legs', 'waist', 'hands'])]), roll(1, { uncommon: 0.35, rare: 0.65 }, 2, ALL_MINE)],
-  abbey_boss_3: [named(0.8, ['wet_psalter', 'compline', 'tidewrack', 'drowned_rosary', ...piecesOf(['head', 'feet', 'legs'])]), roll(1, { uncommon: 0.25, rare: 0.7, epic: 0.05 }, 2, ALL_MINE)],
-  abbey_last: [named(1, ['compline', 'drowned_shepherd', 'tidewrack', 'sanctuary_door', 'wet_psalter', ...piecesOf(['head', 'chest', 'shoulders'])]), named(0.35, piecesOf(['chest', 'shoulders'])), roll(1, { rare: 0.8, epic: 0.2 }, 3, ALL_MINE)],
-
-  /** The one nobody has to fight. */
-  abbey_cellar: [named(1, ['bung_hammer', 'stave_bow', 'tapsters_staff', 'cellar_key', 'bilge_axe', 'penitent_drape']), roll(1, { uncommon: 0.2, rare: 0.7, epic: 0.1 }, 2, ALL_MINE)],
-  abbey_chest: [roll(1, { uncommon: 0.7, rare: 0.3 }, 1, ALL_MINE)],
-  abbey_hoard: [roll(1, { uncommon: 0.4, rare: 0.55, epic: 0.05 }, 1, ALL_MINE), named(0.3, ['orla_shoes', 'inkwell', 'cold_votive', 'gull_ring'])],
-  abbey_reliquary: [named(1, ['orla_token'])],
+  /** Whoever stands about in the Drowned Abbey, should he ever stand somewhere else. Inside, and for its bosses and chests, what there is goes by how many have come: dungeons/spoils.ts. */
+  abbey_trash: [roll(0.3, { common: 0.3, uncommon: 0.58, rare: 0.12 }, 1)],
 
   // ── Bosses of far countries, until each has a dungeon with lists of its own ──
   sunscar_boss: [named(0.8, [...suitOf('sandveil', 'dunestrider', 'sunforged'), 'kingsun', 'the_sting']), roll(1, { rare: 0.75, epic: 0.25 }, 3, { times: 2, ...ALL_MINE })],
@@ -95,9 +85,6 @@ const list: Readonly<Record<string, LootTable>> = {
   cinder_boss: [named(0.8, suitOf('emberweave', 'drakescale', 'cinderplate')), named(0.02, ['furnace', 'wyrmgut']), roll(1, { rare: 0.65, epic: 0.35 }, 3, { times: 2, ...ALL_MINE })],
   wyrm_boss: [named(1, suitOf('wyrmspeaker', 'wyrmstalker', 'wyrmbane')), named(0.03, ['furnace', 'daybreak', 'unstruck', 'wyrmgut', 'wyrmhead', 'saints_lamp']), roll(1, { rare: 0.5, epic: 0.5 }, 4, { times: 2, ...ALL_MINE })],
 };
-function piecesOf(places: readonly ItemSlot[]): string[] {
-  return ['abbey_choir', 'abbey_eel', 'abbey_warden'].flatMap((s) => places.map((p) => `${s}_${p}`));
-}
 export const LOOT_TABLES: Readonly<Record<string, LootTable>> = list;
 
 const one = <T>(from: readonly T[], rng: Rng): T => from[Math.min(from.length - 1, Math.floor(rng() * from.length))]!;
@@ -136,11 +123,17 @@ function rarityOf(table: Readonly<Partial<Record<Rarity, number>>>, c: LootConte
   return got;
 }
 
+/** Which of these come into question for somebody. */
+export function namedPool(ids: readonly string[], classId: ClassId): readonly string[] {
+  const mine = ids.filter((id) => usableBy(ITEM_BASES[UNIQUES[id]!.base]!, classId));
+  // The best armour class a list has for somebody: a warrior does not want the choir's robe while there is mail.
+  const best = mine.filter((id) => { const a = ITEM_BASES[UNIQUES[id]!.base]!.armor; return !a || basesFor(classId).some((b) => b.armor === a); });
+  return best.length > 0 ? best : mine.length > 0 ? mine : ids;
+}
+
 /** One of these, and rather one the looter can use. Nothing twice in one go. */
 function pickNamed(ids: readonly string[], c: LootContext, had: ReadonlySet<string>): string | null {
-  const left = ids.filter((id) => !had.has(id)), mine = left.filter((id) => usableBy(ITEM_BASES[UNIQUES[id]!.base]!, c.classId));
-  // The best armour class a list has for somebody: a warrior does not want the choir's robe while there is mail.
-  const best = mine.filter((id) => { const a = ITEM_BASES[UNIQUES[id]!.base]!.armor; return !a || basesFor(c.classId).some((b) => b.armor === a); }), pool = best.length > 0 ? best : mine.length > 0 ? mine : left;
+  const pool = namedPool(ids.filter((id) => !had.has(id)), c.classId);
   if (pool.length === 0) return null;
   // What they already wear is no news.
   const worn = c.gear ? new Set(Object.values(c.gear).map((i) => i?.unique)) : null, fresh = worn ? pool.filter((id) => !worn.has(id)) : pool;
@@ -151,6 +144,10 @@ function pickNamed(ids: readonly string[], c: LootContext, had: ReadonlySet<stri
 export function rollTable(tableId: string, c: LootContext): ItemInstance[] {
   const table = Object.hasOwn(LOOT_TABLES, tableId) ? LOOT_TABLES[tableId]! : undefined;
   if (!table) throw new Error(`unknown loot table ${tableId}`);
+  return rollLoot(table, c);
+}
+/** The same out of a table that has no name. */
+export function rollLoot(table: LootTable, c: LootContext): ItemInstance[] {
   const out: ItemInstance[] = [], had = new Set<string>();
   for (const r of table) for (let n = 0; n < (r.times ?? 1); n++) {
     if (c.rng() >= r.chance) continue;

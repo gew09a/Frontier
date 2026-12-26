@@ -21,7 +21,7 @@ import { ROUTES } from './routes.ts';
  * pack, step out of what is drawn on the ground, get out of the water, jump over the toll, rest and go on.
  * Run: npx tsx tests/bots/dungeon.ts solo|three|five|bosses [runs] [level] [steady|ordinary|clumsy|blind] [crew,crew]; [--ordinary] [--optional] for whole runs
  */
-export interface Crew { classes: readonly ClassId[]; level: number; rarity?: 'common' | 'uncommon' | 'rare' }
+export interface Crew { classes: readonly ClassId[]; level: number; rarity?: 'common' | 'uncommon' | 'rare'; /** What they made of themselves, where it is not what treeFor says. */ trees?: readonly TreeId[] }
 export interface Player extends Skill { /** Share of the big things that catch them all the same: nobody is perfect. */ slips: number }
 /** Whom a dungeon is made for (docs/danger.md): has played such things before and does what each fight asks for, answers after 0.3 to 0.5 seconds, and gets every fifth one wrong. */
 export const PERSON: Player = { dodge: true, interrupt: true, reactionMs: 300, waverMs: 200, slips: 0.2 };
@@ -35,9 +35,9 @@ export const BLIND: Player = { dodge: false, interrupt: false, reactionMs: 600, 
 
 /** So long before it moves something that rolls or turns is to be seen (script.ts of the abbey). */
 const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, procession: 2200, keg: 1300, toll: 1700 };
-/** What each of them made of themselves. Whoever goes first in a crew takes the blows, and its mage mends. */
+/** What each of them made of themselves. Two go as each of them would go alone. From three on whoever goes first takes the blows, and the mage after him mends. */
 const SOLO_TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
-const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew === 1 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
+const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew <= 2 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
 
 /** Gear of that level in every place, all lessons, all points. */
 export function dress(a: Arena, s: SimPlayer, level: number, rarity: 'common' | 'uncommon' | 'rare', seed: number, tree: TreeId = SOLO_TREE[s.p.classId]): void {
@@ -58,7 +58,7 @@ export interface Run { legs: Leg[]; minutes: number; deaths: number; finished: b
 
 export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses, and the packs in `only`. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
   const seed = o.seed ?? 1, a = createArena({ ...SANDBOX, spawns: [] }, seed), rng = mulberry32(seed * 77 + 5), def = DUNGEONS[id], ground = groundOf(id);
-  const team = crew.classes.map((c, i) => { const s = a.join(c); dress(a, s, crew.level, crew.rarity ?? 'uncommon', seed * 10 + i, treeFor(c, i, crew.classes.length)); return s; });
+  const team = crew.classes.map((c, i) => { const s = a.join(c); dress(a, s, crew.level, crew.rarity ?? 'uncommon', seed * 10 + i, crew.trees?.[i] ?? treeFor(c, i, crew.classes.length)); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
   a.enter(id);
   const life = a.zone.dungeon!, leader = team[0]!;
@@ -176,7 +176,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       // Whoever can mend others can mend themselves, given a moment.
       if (team.length === 1 && p.classId === 'mage' && p.hp < p.stats.maxHp * 0.55 && !p.casting && !p.queued && p.self.gcdEnd <= a.now + 300 && (p.skills?.arcane_mend ?? 0) > 0 && p.self.res >= ABILITIES.arcane_mend!.cost) { s.halt(); s.cast('arcane_mend', p.id); return; }
       const careful = { ...skill, led: true, misses: (what: string) => slips(p.id, what) };
-      PLAY[p.classId](a, s, { target: () => target, ...(team.length > 1 ? { friends: () => team, tank: i === 0 } : {}) }, careful);
+      PLAY[p.classId](a, s, { target: () => target, ...(team.length > 1 ? { friends: () => team, tank: i === 0 && (team.length > 2 || crew.trees?.[0] === 'bulwark') } : {}) }, careful);
       // Straight at somebody behind a pew one gets nowhere: round it.
       const { mx, mz } = s.input;
       if (far > 3 && (mx * (target.move.x - p.move.x) + mz * (target.move.z - p.move.z)) / far > 0.99) toward(s, target.move.x, target.move.z, 0.8);

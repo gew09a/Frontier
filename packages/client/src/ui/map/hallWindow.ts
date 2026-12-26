@@ -1,8 +1,9 @@
-import { CLASSES, DUNGEONS, groundOf } from '@frontier/shared';
-import { div, placeOf, shownOf } from '../dom.ts';
+import { DUNGEONS, groundOf } from '@frontier/shared';
+import { div, placeOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { Part, Ui } from '../ui.ts';
 import { hallSheet } from './hallPaper.ts';
+import { createMates } from './mates.ts';
 
 /** M in a dungeon: the plan, with a veil over every room nobody of us has been in. */
 export function createHallMap(ui: Ui, mount: HTMLElement): Part {
@@ -12,7 +13,7 @@ export function createHallMap(ui: Ui, mount: HTMLElement): Part {
   mount.appendChild(win.el);
   const sheet = div('hallmap', win.body), svgAt = div('hallmap__pins', sheet), pins = div('hallmap__pins', sheet), matesAt = div('hallmap__pins', sheet);
   const mine = div('map__me', sheet), arrow = div(`map__arrow ${iconClass('mk', 'arrow')}`, mine), place = placeOf(mine);
-  const mates = Array.from({ length: 4 }, () => { const e = div('hallmap__mate', matesAt); e.hidden = true; return { e, at: placeOf(e), shown: shownOf(e) }; });
+  const mates = createMates(state, matesAt, div('', sheet));
   const side = div('hallmap__side', win.body);
   for (const [tone, text] of [['#e6d6ab', 'One floor up'], ['#cdbd93', 'Ground floor'], ['#9fa79b', 'Below']] as const) { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = tone; s.append(i, text); side.append(s); }
 
@@ -60,8 +61,7 @@ export function createHallMap(ui: Ui, mount: HTMLElement): Part {
       place(at.x * k, at.y * k);
       const deg = Math.round(((Math.PI - me.yaw) * 60) / Math.PI) * 3;
       if (deg !== turn) { turn = deg; arrow.style.rotate = `${deg}deg`; }
-      const others = state.party?.members.filter((m) => !m.isMe && m.here && m.id !== null) ?? [];
-      mates.forEach((x, i) => { const m = others[i]; x.shown(!!m); if (!m) return; const e = state.entities.get(m.id!), p = s.to(e?.x ?? m.x, e?.z ?? m.z); x.at(p.x * k, p.y * k); x.e.style.setProperty('--class', CLASSES[m.classId].color); });
+      mates.update(d.id, (x, z) => { const p = s.to(x, z); return { x: p.x * k, y: p.y * k }; });
     },
   };
 }

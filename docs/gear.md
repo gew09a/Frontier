@@ -33,7 +33,7 @@ Crit, haste, guard and spirit are ratings on the item and shares on the characte
 
 ## How to
 - **An enemy's drops**: `EnemyDef.loot` names a table. `scant`, `common`, `elite`, `champion`, `boss` work at any level.
-- **A dungeon boss**: a table in `tables.ts`, for example `[named(0.7, [ids]), roll(1, { uncommon: 0.35, rare: 0.65 }, 2, ALL_MINE)]`. There for the Drowned Abbey: `abbey_trash`, `abbey_boss_1`, `_2`, `_3`, `abbey_last`. For later countries, until they have lists of their own: `sunscar_boss`, `gloam_boss`, `palewaste_boss`, `cinder_boss`, `wyrm_boss`.
+- **A dungeon boss**: what it has of its own stands with the dungeon (`LOOT` in `dungeons/<name>/script.ts`), how much of it somebody finds goes by how many have earned it (`dungeons/spoils.ts`, docs/party.md). For later countries, tables like `[named(0.7, [ids]), roll(1, { uncommon: 0.35, rare: 0.65 }, 2, ALL_MINE)]`, until they have lists of their own: `sunscar_boss`, `gloam_boss`, `palewaste_boss`, `cinder_boss`, `wyrm_boss`.
 - **A thing with a name**: a line in `uniques/<country>.ts` (`unique(...)`, `suit(...)`) and, for a new file, a line in `uniques.ts`. Ids are saved with the item: never rename or remove one.
 - **A quest reward**: `itemFor(slot, ilvl, rarity, classId, seed)` or `itemChoices(...)` for up to three. The choice comes back as `rewardChoice` in the `quest` message. Give the real item an uid of its own.
 - **A merchant**: `regionStock('arms' | 'armor' | 'sundries', from, to)` for a country's levels.
