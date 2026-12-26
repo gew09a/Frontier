@@ -11,12 +11,13 @@ import { changePurse } from '../purse.ts';
 import type { DungeonLife } from './life.ts';
 import { chestOf } from './loot.ts';
 import { happen, tellAll } from './script.ts';
+import { shareOfChest } from './share.ts';
 
 /** Levers, wheels, chests, pages and ways out. */
 
 const RADIUS: Readonly<Partial<Record<FixtureDef['kind'], number>>> = { chest: 0.7, wheel: 0.9, exit: 1.2, bell: 0.4 };
 /** Most a chest can hold. */
-const CHEST_ROOM = 3;
+const CHEST_ROOM = 4;
 
 export function placeFixtures(life: DungeonLife): void { for (const f of life.def.fixtures) if (!f.waits) placeFixture(life, f); }
 export function placeFixture(life: DungeonLife, f: FixtureDef): void {
@@ -38,6 +39,7 @@ export function useFixture(life: DungeonLife, p: PlayerEntity, e: NpcEntity, at:
   if (!f || spent(life, p, f)) return;
   if (!ready(life, f)) return refuse(p, f.else ?? 'Nothing happens.');
   if (f.kind === 'exit' && p.self.combat) return refuse(p, 'Not with that on your heels.');
+  if (f.kind === 'chest' && shareOfChest(life, f, p) === null) return refuse(p, 'This belongs to those who fought for it.');
   if (f.kind === 'chest' && INVENTORY_SIZE - p.inv.bag.length < CHEST_ROOM) return refuse(p, `Make room in your bag first: ${CHEST_ROOM} places.`);
   if (f.ms === 0) { act(life, p, f); return; }
   if (p.casting || p.mods.stunned) return;
@@ -58,7 +60,9 @@ function act(life: DungeonLife, p: PlayerEntity, f: FixtureDef): void {
   const { zone } = life;
   if (f.kind === 'exit') { setOut(zone, { player: p, to: life.def.id, at: null }); return; }
   if (f.kind === 'chest') {
-    const me = whoIs(p), mine = life.emptied.get(me) ?? new Set<string>(), { items, coins, goods } = chestOf(life, f.loot!, p);
+    const me = whoIs(p), mine = life.emptied.get(me) ?? new Set<string>(), found = chestOf(life, f, p);
+    if (!found) return;
+    const { items, coins, goods } = found;
     life.emptied.set(me, mine.add(f.id));
     p.inv = changePurse({ ...p.inv, bag: [...p.inv.bag, ...items] }, coins, goods);
     emitAt(zone, { e: 'loot', items, coins, ...(Object.keys(goods).length > 0 ? { goods } : {}), from: 'corpse' }, p.move.x, p.move.z, p.id);
