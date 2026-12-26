@@ -1,3 +1,4 @@
+import { joined, trueDx } from './caves/under.ts';
 import { INPUT_DT } from './constants.ts';
 import { DIVING, ON_FOOT, PUSH, PUSH_MAX, SKIN, SWIMMING, SWIM_DEPTH, SWIM_PACE, type MoveCommand, type MoveMode, type MoveState } from './movement.ts';
 import { resolveCollisions, type Beneath, type CollisionWorld } from './world.ts';
@@ -40,7 +41,9 @@ const HOP_M = 0.45;
 export interface Placed { readonly x: number; readonly y: number; readonly z: number; readonly mode?: MoveMode }
 /** From one middle to the other: as the map has it, over hill and dale; but straight through the water as soon as one of the two is down there. */
 export function apart(a: Placed, b: Placed): number {
-  const dx = b.x - a.x, dz = b.z - a.z;
+  // On both sides of the mouth of a cave: as far as it truly is. With rock between them: no distance at all.
+  if (!joined(a.x, a.z, b.x, b.z)) return Infinity;
+  const dx = trueDx(a.x, b.x), dz = b.z - a.z;
   if (a.mode !== DIVING && b.mode !== DIVING) return Math.hypot(dx, dz);
   return Math.hypot(dx, b.y - a.y, dz);
 }
@@ -66,7 +69,7 @@ export function goesUnder(s: MoveState, cmd: MoveCommand, speed: number, world: 
 /** Too steep to glide up, or no room between the bed and the boards. */
 function shut(s: MoveState, world: CollisionWorld, u: Beneath, x: number, z: number): boolean {
   const bed = u.height(x, z);
-  if (bed > s.y + (world.climb ?? CLIMB) * Math.hypot(x - s.x, z - s.z) + 1e-4) return true;
+  if (bed > s.y + Math.min(world.climb ?? CLIMB, CLIMB) * Math.hypot(x - s.x, z - s.z) + 1e-4) return true;
   const w = u.water(x, z);
   if (w === null) return false;
   const top = ceiling(world, x, z, w.level);

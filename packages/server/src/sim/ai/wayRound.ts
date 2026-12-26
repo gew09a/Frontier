@@ -1,6 +1,7 @@
+import { getsUp, isUnder, type CollisionWorld } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../entities.ts';
 import { inTown } from '../safe.ts';
-import { girth, type Zone } from '../zone.ts';
+import { girth, terrain, type Zone } from '../zone.ts';
 import { isClear } from './steering.ts';
 
 /**
@@ -10,7 +11,7 @@ import { isClear } from './steering.ts';
  * small grid, and then along the corners it found.
  */
 interface Spot { x: number; z: number }
-interface Thought { best: number; bestAt: number; seenAt: number; /** Where the prey stood when it last thought about it. */ foe: Spot; way: Spot[]; next: number; /** The next search makes do with less room. */ tight: boolean; patient: boolean }
+interface Thought { best: number; bestAt: number; seenAt: number; /** Where the prey stood when it last thought about it. */ foe: Spot; way: Spot[]; next: number; /** The next search makes do with less room. */ tight: boolean; patient: boolean; /** The last search has found no way there. */ none: boolean }
 
 /** Not a step closer for this long, and it looks for another way. */
 const PUZZLED_MS = 800;
@@ -26,14 +27,15 @@ const thoughts = new WeakMap<EnemyEntity, Thought>(), searched = new WeakMap<Zon
 const side = Math.ceil(FAR / CELL) * 2 + 1, mid = (side - 1) / 2;
 const cost = new Float32Array(side * side), from = new Int32Array(side * side), free = new Int8Array(side * side);
 
-function walkable(zone: Zone, a: Spot, b: Spot, r: number): boolean {
+function walkable(zone: Zone, land: CollisionWorld, a: Spot, b: Spot, r: number): boolean {
   const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.35);
   for (let i = 1; i <= n; i++) if (!isClear(zone.collision, a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, r)) return false;
-  return true;
+  // The land as well: a wall is one, whether somebody has built it or not.
+  return getsUp(land, a.x, a.z, b.x, b.z);
 }
 
 /** The corners on the way to somewhere from which it can reach `to`, or null. Exported for its test. */
-export function wayRound(zone: Zone, at: Spot, to: Spot, r: number, reach: number): Spot[] | null {
+export function wayRound(zone: Zone, at: Spot, to: Spot, r: number, reach: number, land: CollisionWorld = zone.scramble): Spot[] | null {
   cost.fill(Infinity); free.fill(0);
   const x = (i: number): number => at.x + ((i % side) - mid) * CELL, z = (i: number): number => at.z + (Math.floor(i / side) - mid) * CELL;
   const start = mid * side + mid, open: { i: number; f: number }[] = [{ i: start, f: 0 }];
@@ -51,6 +53,7 @@ export function wayRound(zone: Zone, at: Spot, to: Spot, r: number, reach: numbe
       const j = nz * side + nx, g = c + (dx && dz ? 1.41 : 1);
       if (free[j] === 2 || free[j] === -1 || g >= cost[j]!) continue;
       if (free[j] === 0) { if (!isClear(zone.collision, x(j), z(j), r)) { free[j] = -1; continue; } free[j] = 1; }
+      if (!getsUp(land, x(i), z(i), x(j), z(j))) continue;
       cost[j] = g; from[j] = i;
       const f = g + (Math.hypot(x(j) - to.x, z(j) - to.z) / CELL) * 1.1;
       let lo = 0, hi = open.length;
@@ -63,20 +66,24 @@ export function wayRound(zone: Zone, at: Spot, to: Spot, r: number, reach: numbe
   for (let i = end; i !== -1; i = from[i]!) all.unshift({ x: x(i), z: z(i) });
   // Only the corners: from each one straight to the farthest that can be seen from it.
   const way: Spot[] = [];
-  for (let i = 0; i < all.length - 1;) { let j = all.length - 1; while (j > i + 1 && !walkable(zone, all[i]!, all[j]!, r)) j--; way.push(all[j]!); i = j; }
+  for (let i = 0; i < all.length - 1;) { let j = all.length - 1; while (j > i + 1 && !walkable(zone, land, all[i]!, all[j]!, r)) j--; way.push(all[j]!); i = j; }
   return way;
 }
 
+/** It has looked for a way to its prey a moment ago and found none: up there somebody stands on a rock. */
+export const atWallsEnd = (zone: Zone, e: EnemyEntity): boolean => { const t = thoughts.get(e); return t !== undefined && t.none && zone.now - t.seenAt < 1000; };
+
 /** Where to walk next to get at somebody it cannot get at straight, or null: as the crow flies. */
 export function roundabout(zone: Zone, e: EnemyEntity, foe: PlayerEntity): Spot | null {
-  if (zone.dungeon || inTown(zone, foe.move.x, foe.move.z)) return null;
+  // In a cave there is a sheet of ways (caveWay.ts).
+  if (zone.dungeon || isUnder(e.move.x) || isUnder(foe.move.x) || inTown(zone, foe.move.x, foe.move.z)) return null;
   const d = Math.hypot(foe.move.x - e.move.x, foe.move.z - e.move.z);
   let t = thoughts.get(e);
   // A new hunt, or the prey is somewhere else by now.
-  if (!t || zone.now - t.seenAt > 400) thoughts.set(e, (t = { best: d, bestAt: zone.now, seenAt: zone.now, foe: { x: foe.move.x, z: foe.move.z }, way: [], next: 0, tight: false, patient: false }));
+  if (!t || zone.now - t.seenAt > 400) thoughts.set(e, (t = { best: d, bestAt: zone.now, seenAt: zone.now, foe: { x: foe.move.x, z: foe.move.z }, way: [], next: 0, tight: false, patient: false, none: false }));
   t.seenAt = zone.now;
   const moved = Math.hypot(foe.move.x - t.foe.x, foe.move.z - t.foe.z) > 2;
-  if (d < t.best - 0.2 || (moved && !t.way.length)) { t.best = d; t.bestAt = zone.now; t.foe = { x: foe.move.x, z: foe.move.z }; if (!t.way.length) return null; }
+  if (d < t.best - 0.2 || (moved && !t.way.length)) { t.best = d; t.bestAt = zone.now; t.foe = { x: foe.move.x, z: foe.move.z }; if (t.none && moved && walkable(zone, terrain(zone, e), e.move, foe.move, girth(zone, e))) t.none = false; if (!t.way.length) return null; }
   while (t.way[0] && Math.hypot(t.way[0].x - e.move.x, t.way[0].z - e.move.z) < 0.45) t.way.shift();
   if (t.way.length && !moved) return t.way[0]!;
   const puzzled = zone.now - t.bestAt > PUZZLED_MS || t.way.length > 0;
@@ -85,11 +92,11 @@ export function roundabout(zone: Zone, e: EnemyEntity, foe: PlayerEntity): Spot 
   t.foe = { x: foe.move.x, z: foe.move.z }; t.best = d; t.bestAt = zone.now;
   t.way = [];
   // Nothing in the way: then it is not the way that keeps it from coming.
-  const g = girth(zone, e);
-  if (walkable(zone, e.move, foe.move, g + SPARE)) { t.next = zone.now + AGAIN_MS; return null; }
-  const way = wayRound(zone, e.move, foe.move, t.tight ? g * SHOULDER : g + SPARE, Math.max(1.1, Math.min(2.2, e.def.preferredRange)));
+  const g = girth(zone, e), land = terrain(zone, e);
+  if (walkable(zone, land, e.move, foe.move, g + SPARE)) { t.next = zone.now + AGAIN_MS; t.none = false; return null; }
+  const way = wayRound(zone, e.move, foe.move, t.tight ? g * SHOULDER : g + SPARE, Math.max(1.1, Math.min(2.2, e.def.preferredRange)), land);
   // With room to spare first, and in the next breath with none.
-  t.next = zone.now + (way ? AGAIN_MS : t.tight ? NO_WAY_MS : 0); t.tight = !way && !t.tight;
+  t.next = zone.now + (way ? AGAIN_MS : t.tight ? NO_WAY_MS : 0); t.none = !way; t.tight = !way && !t.tight;
   if (!way) { if (t.tight) t.bestAt = zone.now - PUZZLED_MS - 1; return null; }
   // Going round is getting somewhere, but only once: whoever has been led about all the same gives up like everybody else.
   if (!t.patient) { t.patient = true; e.ai.usefulAt = zone.now; }

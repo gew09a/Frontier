@@ -1,5 +1,6 @@
 import { DUNGEONS, groundOf, poolLevel, trapPhase, type WireDungeon } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
+import { outOfDoors } from './ambience.ts';
 import type { SoundName } from './bank.ts';
 import type { Mixer, Playing } from './mixer.ts';
 
@@ -17,6 +18,8 @@ const ROOMS: Readonly<Record<string, Room>> = {
   paper: { beds: { hall_air: 0.7, rain_in: 0.16 }, calls: ['whisper', 'creak', 'whisper'] }, hall: { beds: { hall_air: 1.1, rain_in: 0.4 }, calls: ['drip', 'whisper', 'far_bell', 'creak'] }, bell: { beds: { hall_air: 1.2, water_in: 0.8 }, calls: ['far_bell', 'drip'] },
   chapel: { beds: { hall_air: 0.35 }, calls: ['far_bell'] }, crypt: { beds: { hall_air: 1.1 }, calls: ['drip', 'whisper', 'drip', 'creak'] },
 };
+/** Below the land there is nobody to creak or toll: water, and not much of it. Heard from so far in on. */
+const CAVE: Room = { beds: { hall_air: 0.9 }, calls: ['drip', 'drip', 'drip', 'whisper'] }, CAVE_FROM_M = 9;
 const CALL_S = [5, 15] as const, TRAP_M = 22;
 
 export function createHall(ctx: GameContext, mix: Mixer, random: () => number = Math.random): Hall {
@@ -67,7 +70,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
     },
     update(dt) {
       const d = state.dungeon, me = state.me;
-      const room = d && me ? ROOMS[groundOf(d.id).roomAt(me.x, me.z)?.sound ?? 'drip'] ?? ROOMS.drip! : null, fight = d !== null && Object.values(d.bosses).includes('fight');
+      const room = d && me ? ROOMS[groundOf(d.id).roomAt(me.x, me.z)?.sound ?? 'drip'] ?? ROOMS.drip! : me?.sheet && outOfDoors(me.x, me.z) > CAVE_FROM_M ? CAVE : null, fight = d !== null && Object.values(d.bosses).includes('fight');
       for (const n of BEDS) {
         const want = !room ? 0 : n === 'dread' ? (fight ? 1 : 0) : (room.beds[n] ?? 0) * (fight ? 0.6 : 1);
         level[n] += (want - level[n]) * Math.min(1, dt * (n === 'dread' && fight ? 1.6 : 0.8));
@@ -75,9 +78,9 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
         if (level[n] < 0.02) { if (v) { v.stop(1.2); playing[n] = null; } continue; }
         if (!v || v.done) playing[n] = mix.play(n, { start: level[n] }); else v.set(level[n], 1);
       }
-      if (!d || !me || !room) return;
-      traps(d, me.x, me.z);
-      for (const w of Object.values(d.pools)) if (w.alarm && !alarmed.has(w.alarm[1])) { alarmed.add(w.alarm[1]); mix.play('water_rush', { gain: 0.9, prio: 5 }); }
+      if (!me || !room) return;
+      if (d) traps(d, me.x, me.z);
+      if (d) for (const w of Object.values(d.pools)) if (w.alarm && !alarmed.has(w.alarm[1])) { alarmed.add(w.alarm[1]); mix.play('water_rush', { gain: 0.9, prio: 5 }); }
       wait -= fight ? 0 : dt;
       if (wait > 0) return;
       wait = CALL_S[0] + (CALL_S[1] - CALL_S[0]) * random();

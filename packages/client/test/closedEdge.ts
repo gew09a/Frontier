@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { DUNGEONS, ZONES, dungeonZone, galleryDistance, groundOf, type CollisionWorld, type DungeonId, type WireDungeon } from '@frontier/shared';
+import { CAVES, CONTINENT, buildNav, navField, wayLength, wayPoint, DUNGEONS, UNDER_M, ZONES, before, behind, caveFloor, caveRoof, collisionForZone, contHeight, theMouths, underlandOf, dungeonZone, galleryDistance, groundOf, type CollisionWorld, type DungeonGround, type DungeonId, type WireDungeon } from '@frontier/shared';
 import type { Closed } from '../src/contracts.ts';
 import { createDungeonCollision } from '../src/game/party/dungeonCollision.ts';
 import { createOrbitCamera } from '../src/render/camera.ts';
 import { SOLID_INSIDE, touches } from '../src/render/closed.ts';
+import { createCaves } from '../src/render/env/caves/index.ts';
 import { createDungeon } from '../src/render/env/dungeon/index.ts';
 import { roofsOf } from '../src/render/env/dungeon/roofs.ts';
 import { SETTINGS, type Space } from './closedWalk.ts';
@@ -66,7 +67,7 @@ export function drawn(meshes: readonly THREE.Mesh[], /** Leave out this triangle
   };
 }
 
-export interface Hall { id: DungeonId; world: CollisionWorld; closed: () => Closed | null; stone: Drawn }
+export interface Hall { /** Is there floor, and from where to where at all? */ ground: Pick<DungeonGround, 'inside' | 'bounds'>; /** Can somebody stand there? */ stands?(x: number, z: number): boolean; world: CollisionWorld; closed: () => Closed | null; stone: Drawn }
 /** A dungeon as it is drawn and as one bumps into it, with every gate shut or every gate open. */
 export function hallOf(id: DungeonId, open: boolean): Hall {
   const def = DUNGEONS[id], env = createDungeon(dungeonZone(def)), walls = createDungeonCollision(ZONES[id]);
@@ -79,11 +80,48 @@ export function hallOf(id: DungeonId, open: boolean): Hall {
   const middle = def.checkpoints[0]!, timber = roofsOf(def).filter((r) => r.kind === 'gable' || r.kind === 'flat');
   // Beams hang free in the room, and the lens may be on either side of one. Of a timbered roof only its boards count.
   const beam = (name: string, c: readonly number[]): boolean => { const roof = timber.filter((r) => name === `roof:${r.room.id}`); return roof.length > 0 && ![0, 3, 6].every((i) => c[i + 1]! >= roof[0]!.room.top - 0.01 && roof.some((r) => Math.abs(c[i + 1]! - r.height(c[i]!, c[i + 2]!)) < 0.03)); };
-  return { id, world: walls.world, closed: () => env.closed!(middle.x, middle.z), stone: drawn(list, beam) };
+  return { ground: groundOf(id), world: walls.world, closed: () => env.closed!(middle.x, middle.z), stone: drawn(list, beam) };
 }
+/**
+ * A cave as it is drawn, and the bank it goes into. The skin of the land is not among the stone: before the mouth there is no floor of a cave, and
+ * whoever's lens is out there is in the open.
+ */
+export function caveOf(id: string): Hall {
+  const under = underlandOf('continent', contHeight)!, cave = under.caves.find((c) => c.def.id === id)!, land = collisionForZone(CONTINENT), off = cave.def.sheet * UNDER_M, view = createCaves(contHeight), m = cave.mouths.find((q) => q.from === 0)!, { sheet: c } = cave;
+  view.look(m.x, m.z); while (view.work(Infinity)); view.sheet = cave.def.sheet;
+  const list: THREE.Mesh[] = []; view.object.traverse((o) => { if (o instanceof THREE.Mesh && o.name === 'cave:rock') list.push(o); });
+  const world = { bounds: land.bounds, height: (x: number, z: number) => land.height(x + off, z), query: (x: number, z: number, r: number) => land.query(x + off, z, r).map((q) => ({ ...q, x: q.x - off })), rock: (x: number, z: number) => land.rock!(x + off, z), wall: (x: number, z: number) => land.wall!(x + off, z), ...(land.climb === undefined ? {} : { climb: land.climb }) } as CollisionWorld;
+  return {
+    world, closed: () => view.closed(m.x + Math.sin(m.yaw) * 6, m.z + Math.cos(m.yaw) * 6), stone: drawn(list, (_n, p) => [0, 3, 6].every((i) => p[i + 1]! > contHeight(p[i]!, p[i + 2]!) || (before(m, p[i]!, p[i + 2]!) && behind(m, p[i]!, p[i + 2]!) < -0.5))),
+    ground: { bounds: { minX: c.minX, minZ: c.minZ, maxX: c.minX + (c.cols - 1) / 2, maxZ: c.minZ + (c.rows - 1) / 2 }, inside: (x: number, z: number) => before(m, x, z) || caveRoof(c, x, z) - caveFloor(c, x, z) > 0.05 },
+    stands: (x, z) => !land.rock!(x + off, z),
+  };
+}
+/** Through a cave from place to place, the nearest next, for the measuring walk (closedWalk.ts). */
+export function throughCave(id: string): Space {
+  const h = caveOf(id), def = CAVES.find((c) => c.id === id)!, m = def.plan(contHeight).mouths[0]!, nav = buildNav({ ...h.world, bounds: h.ground.bounds }, (x, z) => h.stands!(x, z)), way: { x: number; z: number }[] = [];
+  let at = { x: m.x + Math.sin(m.yaw) * 5, z: m.z + Math.cos(m.yaw) * 5 }; way.push(at);
+  const left = [...def.life?.spawns ?? [], ...def.life?.people ?? [], ...def.life?.things ?? []].map(({ x, z }) => ({ x, z }));
+  while (left.length) {
+    const from = navField(nav, at.x, at.z, 600); left.sort((a, b) => wayLength(from, a.x, a.z) - wayLength(from, b.x, b.z)); const f = navField(nav, left[0]!.x, left[0]!.z, 600); left.shift();
+    for (let i = 0; i < 400; i++) { const p = wayPoint(f, at.x, at.z, 4); if (!p) break; at = { x: p.x, z: p.z }; way.push(at); }
+  }
+  return { name: `cave: ${id}`, world: h.world, closed: () => h.closed(), way };
+}
+/** Everywhere in a cave where somebody can stand within a step of its rock. */
+export function alongRock(h: Hall, step: number): { x: number; z: number; out: number }[] {
+  const { minX, maxX, minZ, maxZ } = h.ground.bounds, m = theMouths(), list: { x: number; z: number; out: number }[] = [], stands = (x: number, z: number): boolean => h.ground.inside(x, z) && h.stands!(x, z) && !blocked(h, x, z);
+  for (let x = minX; x <= maxX; x += step) for (let z = minZ; z <= maxZ; z += step) {
+    if (m.some((q) => before(q, x, z) || Math.hypot(q.x - x, q.z - z) < 1) || !stands(x, z)) continue;
+    let sx = 0, sz = 0; for (let i = 0; i < 16; i++) { const u = Math.sin((i * Math.PI) / 8), v = Math.cos((i * Math.PI) / 8); if (!stands(x + u * 0.8, z + v * 0.8)) { sx += u; sz += v; } }
+    if (sx !== 0 || sz !== 0) list.push({ x, z, out: Math.atan2(-sx, -sz) });
+  }
+  return list;
+}
+const blocked = (h: Hall, x: number, z: number): boolean => h.world.query(x, z, 0.4).some((c) => touches(c, x, z, 0.4));
 /** Everywhere along the walls where somebody can stand: the place, and the way out of the wall. */
 export function alongWalls(h: Hall, step: number): { x: number; z: number; out: number }[] {
-  const g = groundOf(h.id), { minX, maxX, minZ, maxZ } = g.bounds, list: { x: number; z: number; out: number }[] = [], R = 0.45;
+  const g = h.ground, { minX, maxX, minZ, maxZ } = g.bounds, list: { x: number; z: number; out: number }[] = [], R = 0.45;
   for (let x = minX; x <= maxX; x += step) for (let z = minZ; z <= maxZ; z += step) {
     if (!g.inside(x, z)) continue;
     let shut = false, sx = 0, sz = 0;
@@ -109,7 +147,7 @@ export interface Edge {
  * He backs into the wall, turns right round as fast as a hand can throw the mouse, back again the other way, and looks up and down meanwhile.
  */
 export function edge(h: Hall, places: readonly { x: number; z: number; out: number }[], fps = 60, aspect = 16 / 9, turns: readonly number[] = [16, -16, 7]): Edge {
-  const cam = new THREE.PerspectiveCamera(58, aspect, 0.1, 900), orbit = createOrbitCamera(cam, SETTINGS), dt = 1 / fps, r: Edge = { places: places.length, pictures: 0, outside: 0, backs: 0, faded: 0, where: [] }, d = new THREE.Vector3(), g = groundOf(h.id);
+  const cam = new THREE.PerspectiveCamera(58, aspect, 0.1, 900), orbit = createOrbitCamera(cam, SETTINGS), dt = 1 / fps, r: Edge = { places: places.length, pictures: 0, outside: 0, backs: 0, faded: 0, where: [] }, d = new THREE.Vector3(), g = h.ground;
   orbit.setWorld(h.world); orbit.setClosed(h.closed);
   const between = (ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean => { const x = bx - ax, y = by - ay, z = bz - az, l = Math.hypot(x, y, z); return l > 1e-3 && h.stone.hit(ax, ay, az, x / l, y / l, z / l, 0, l) !== 0; };
   const look = (x: number, y: number, z: number, what: string): void => {
@@ -140,8 +178,8 @@ export function edge(h: Hall, places: readonly { x: number; z: number; out: numb
   return r;
 }
 function walks(h: Hall, p: { x: number; z: number }, x: number, z: number): boolean {
-  const g = groundOf(h.id), n = Math.ceil(Math.hypot(x - p.x, z - p.z) / 0.3);
-  for (let i = 0; i <= n; i++) { const u = p.x + ((x - p.x) * i) / Math.max(1, n), v = p.z + ((z - p.z) * i) / Math.max(1, n); if (!g.inside(u, v)) return false; for (const c of h.world.query(u, v, 0.4)) if (touches(c, u, v, 0.4)) return false; }
+  const g = h.ground, n = Math.ceil(Math.hypot(x - p.x, z - p.z) / 0.3);
+  for (let i = 0; i <= n; i++) { const u = p.x + ((x - p.x) * i) / Math.max(1, n), v = p.z + ((z - p.z) * i) / Math.max(1, n); if (!g.inside(u, v) || (h.stands && !h.stands(u, v))) return false; for (const c of h.world.query(u, v, 0.4)) if (touches(c, u, v, 0.4)) return false; }
   return true;
 }
 

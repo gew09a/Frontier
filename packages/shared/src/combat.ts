@@ -1,3 +1,4 @@
+import { trueDx } from './caves/under.ts';
 import { apart, type Placed } from './diving.ts';
 import { DIVING } from './movement.ts';
 import { MAX_LEVEL } from './constants.ts';
@@ -135,7 +136,7 @@ const CHARGE_GAP_M = 0.6;
  * distance. THE rule: the server and the client's prediction both ask here, or one would pull the other back.
  */
 export function chargeAt(from: Placed, to: Placed, bodies: number, f: { distance: number; seconds: number }): { dx: number; dz: number; distance: number; seconds: number; /** Metres up, for whoever charges through water. */ rise: number } {
-  const x = to.x - from.x, z = to.z - from.z, flat = Math.hypot(x, z) || 1, far = apart(from, to) || 1, distance = Math.max(0.2, Math.min(f.distance, far - bodies - CHARGE_GAP_M)), deep = from.mode === DIVING || to.mode === DIVING, k = distance / far;
+  const x = trueDx(from.x, to.x), z = to.z - from.z, flat = Math.hypot(x, z) || 1, far = apart(from, to) || 1, distance = Math.max(0.2, Math.min(f.distance, far - bodies - CHARGE_GAP_M)), deep = from.mode === DIVING || to.mode === DIVING, k = distance / far;
   return { dx: x / flat, dz: z / flat, distance: deep ? Math.hypot(x, z) * k : distance, seconds: Math.max(0.1, (f.seconds * distance) / f.distance), rise: deep ? (to.y - from.y) * k : 0 };
 }
 

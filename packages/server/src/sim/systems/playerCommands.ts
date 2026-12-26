@@ -1,4 +1,4 @@
-import { DIVING, FLYING, INPUT_DT, headingOf, paceAt, paceNotice, planPace, settlePace, stepMovement } from '@frontier/shared';
+import { trueDx, DIVING, FLYING, INPUT_DT, headingOf, paceAt, paceNotice, planPace, settlePace, stepMovement } from '@frontier/shared';
 import { runAction } from '../actions.ts';
 import { noteCommand } from '../activity.ts';
 import { endGuard } from '../combat/arrival.ts';
@@ -43,7 +43,7 @@ function runCommands(zone: Zone, p: PlayerEntity): void {
   }
   consumeCommands(c, n);
   // Real displacement, so a player running into a rock is not animated at full sprint.
-  if (n > 0) p.spd = Math.min(p.move.dashT > 0 || p.move.mode === FLYING ? Infinity : c.pace.spd * 1.05, Math.hypot(p.move.x - x0, p.move.z - z0) / (n * INPUT_DT));
+  if (n > 0) p.spd = Math.min(p.move.dashT > 0 || p.move.mode === FLYING ? Infinity : c.pace.spd * 1.05, Math.hypot(trueDx(x0, p.move.x), p.move.z - z0) / (n * INPUT_DT));
   else if (c.dryTicks >= DRY_TICKS_TO_STOP) p.spd = 0;
 }
 

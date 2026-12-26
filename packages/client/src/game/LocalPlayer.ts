@@ -71,7 +71,7 @@ export interface LocalPlayerDeps {
 
 export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
   const { prediction, input, camera, state, bus } = d;
-  const pose: PredictedPose = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, grounded: true };
+  const pose: PredictedPose = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, grounded: true, sheet: 0 };
   const dir: Vec2 = { x: 0, z: 0 };
   const course = createCourse(camera);
   const facingIn: FacingInput = {

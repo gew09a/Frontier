@@ -18,9 +18,9 @@ function heap(seed: number, l: Level, paint: Paint, o: { n: number; size: number
 }
 const stones = (v: number, l: Level): Prop => heap(12_000 + v, l, { c: (f) => (f.ny > 0.7 ? '#8f8c82' : '#74726c'), surf: 'stone' }, { n: 7, size: 0.42, kind: v === 1 ? 'round' : 'slab', spread: 0.75 });
 const mossstones = (v: number, l: Level): Prop => heap(12_010 + v, l, { c: (f) => (f.ny > 0.35 ? (f.g % 3 ? '#5f7c34' : '#7f9444') : '#5c5a50'), surf: v === 1 ? 'stone' : 'moss' }, { n: 6, size: 0.55, kind: 'rough', spread: 0.85 });
-const redstones = (v: number, l: Level): Prop => heap(12_020 + v, l, { c: (f) => (f.ny > 0.7 ? '#c48058' : f.g % 4 === 1 ? '#8f4a32' : '#a85c3c'), surf: 'redrock' }, { n: 7, size: 0.4, kind: v === 1 ? 'rough' : 'slab', spread: 0.75 });
+const redstones = (v: number, l: Level): Prop => heap(12_020 + v, l, { c: (f) => (f.ny > 0.7 ? '#a0735a' : f.g % 4 === 1 ? '#71412f' : '#85503d'), surf: 'redrock' }, { n: 7, size: 0.4, kind: v === 1 ? 'rough' : 'slab', spread: 0.75 });
 const blackstones = (v: number, l: Level): Prop => heap(12_030 + v, l, { c: (f) => (f.ny > 0.7 ? '#5e5858' : '#3a3536'), surf: 'stone' }, { n: 7, size: 0.42, kind: 'rough', spread: 0.75 });
-const emberstones = (v: number, l: Level): Prop => heap(12_040 + v, l, { c: (f) => (f.ny > 0.6 ? '#4a4242' : '#322c2d'), surf: 'lava', glow: 0.2 }, { n: 5, size: 0.5, kind: 'rough', spread: 0.8 });
+const emberstones = (v: number, l: Level): Prop => heap(12_040 + v, l, { c: (f) => (f.ny > 0.6 ? '#4a4242' : '#322c2d'), surf: 'lava', glow: 0.07 }, { n: 5, size: 0.5, kind: 'rough', spread: 0.8 });
 const icechips = (v: number, l: Level): Prop => heap(12_050 + v, l, { c: (f) => (f.ny > 0.6 ? '#d8ecf6' : '#8cc6e0'), surf: 'ice', glow: 0.13 }, { n: 7, size: 0.4, kind: 'slab', spread: 0.75 });
 function saltplates(v: number, l: Level): Prop {
   const r = mulberry32(12_060 + v), out: Poly[] = [];
@@ -117,11 +117,11 @@ function shells(v: number, l: Level): Prop {
   if (!l && v !== 1) for (let k = 0; k < 5; k++) { const a = k * 1.2566 + v; star.push(tube([[0.42, 0.03, 0.2], add([0.42, 0.045, 0.2], polar(a, 0.1)), add([0.42, 0.015, 0.2], polar(a, 0.2))], [0.045, 0.034, 0.006], 4, 0.55)); }
   return [part(join(...whorl), { c: (f) => (f.g % 3 === 0 ? '#e8d4c0' : f.g % 3 === 1 ? '#d8a890' : '#f0e8dc'), v: 0.08, surf: 'none' }), ...(star.length ? [part(join(...star), { c: v ? '#8a5a9c' : '#d8683c', v: 0.1, surf: 'none' as const })] : [])];
 }
-/** A crack with light in it, and a lick of flame. */
+/** A crack with light in it, and at most one lick of flame: a row of them would be candles. */
 function firecrack(v: number, l: Level): Prop {
   const r = mulberry32(12_200 + v), n = l ? 3 : 7, L = 1.5 + v * 0.3, lips: Poly[] = [], glow: Poly = { p: [], f: [], g: [] }, tongues: Poly[] = [], mid: V3[] = Array.from({ length: n + 1 }, (_, i) => [(i / n - 0.5) * L * 2, 0.035, (r() - 0.5) * 0.4]);
-  mid.forEach((p, i) => { const w = 0.16 * Math.sin((i / n) * Math.PI) + 0.01; glow.p.push(p[0], p[1], p[2] - w, p[0], p[1], p[2] + w); if (i < n) { glow.f.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2); glow.g.push(i, i); } if (!l && i && i < n) for (const s of [-1, 1]) lips.push(stone(r, [p[0], 0.02, p[2] + s * (w + 0.12)], [0.24, 0.12 + r() * 0.08, 0.13], { detail: 0 })); if (!l && i % 2 === 1) tongues.push(xf(loft([{ y: 0, r: 0.07 }, { y: 0.16, r: 0.085 }, { y: 0.38, r: 0.045 }, { y: 0.62 + r() * 0.3, r: 0.004 }], { n: 5, capBot: false }), { p })); });
-  return [part(glow, { c: (f) => (f.g % 2 ? '#ff9a3a' : '#ff6a1c'), glow: 0.95, v: 0.05, surf: 'none', flatUp: true }), ...(lips.length ? [part(join(...lips), { c: '#332c2c', v: 0.1, top: 0.14, surf: 'stone' as const })] : []), ...(tongues.length ? [part(join(...tongues), { c: (f) => (f.y > 0.3 ? '#ff8a2a' : '#ffc860'), glow: 0.9, v: 0.05, surf: 'none' as const, sway: (_x: number, y: number) => 10 + Math.max(0, y) * 0.11 })] : [])];
+  mid.forEach((p, i) => { const w = 0.16 * Math.sin((i / n) * Math.PI) + 0.01; glow.p.push(p[0], p[1], p[2] - w, p[0], p[1], p[2] + w); if (i < n) { glow.f.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2); glow.g.push(i, i); } if (!l && i && i < n) for (const s of [-1, 1]) lips.push(stone(r, [p[0], 0.02, p[2] + s * (w + 0.12)], [0.24, 0.12 + r() * 0.08, 0.13], { detail: 0 })); if (!l && i === 3 && v !== 1) tongues.push(xf(loft([{ y: 0, r: 0.07 }, { y: 0.16, r: 0.085 }, { y: 0.38, r: 0.045 }, { y: 0.62 + r() * 0.3, r: 0.004 }], { n: 5, capBot: false }), { p })); });
+  return [part(glow, { c: (f) => (f.g % 2 ? '#e8702a' : '#c8451a'), glow: 0.8, v: 0.05, surf: 'none', flatUp: true }), ...(lips.length ? [part(join(...lips), { c: '#332c2c', v: 0.1, top: 0.14, surf: 'stone' as const })] : []), ...(tongues.length ? [part(join(...tongues), { c: (f) => (f.y > 0.3 ? '#ff8a2a' : '#ffc860'), glow: 0.9, v: 0.05, surf: 'none' as const, sway: (_x: number, y: number) => 10 + Math.max(0, y) * 0.11 })] : [])];
 }
 export const SMALL = {
   stones: three(stones), mossstones: three(mossstones), redstones: three(redstones), blackstones: three(blackstones), emberstones: three(emberstones), icechips: three(icechips), saltplates: three(saltplates), crystalbuds: three(crystalbuds),

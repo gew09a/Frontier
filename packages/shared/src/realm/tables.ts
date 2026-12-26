@@ -7,6 +7,7 @@ import type { ClassId } from '../data/types.ts';
 import { VALE_PEOPLE, type PersonDef, type PersonId } from '../vale/people.ts';
 import { AREAS, AREA_IDS, areaAt, areaReach, type AreaId } from '../vale/terrain.ts';
 import { ZONES, type ZoneId } from '../zones.ts';
+import { doorBelow } from '../caves/list.ts';
 import { BOOKS, bookOf } from './books.ts';
 import { placeIn } from './cell.ts';
 import { regionOf } from './ids.ts';
@@ -20,7 +21,7 @@ import { isOutgrown, type PlaceId, type TaleDef } from './tale.ts';
 
 /** Where somebody of a region stands is worked out from the land when it is first asked for. */
 function standing(region: RegionId, row: Omit<PersonDef, 'x' | 'z' | 'yaw'>): PersonDef {
-  const at = () => planOf(region)?.people.get(row.id);
+  const at = () => planOf(region)?.people.get(row.id) ?? doorBelow(row.id);
   return Object.defineProperties({ ...row } as PersonDef, { x: { get: () => at()?.x ?? 0, enumerable: true }, z: { get: () => at()?.z ?? 0, enumerable: true }, yaw: { get: () => at()?.yaw ?? 0, enumerable: true } });
 }
 export const PEOPLE: Readonly<Record<PersonId, PersonDef>> = { ...VALE_PEOPLE, ...Object.fromEntries(BOOKS.flatMap((b) => Object.values(b.people).map(({ draft: _draft, ...row }) => [row.id, standing(b.id, row)]))) } as Record<PersonId, PersonDef>;

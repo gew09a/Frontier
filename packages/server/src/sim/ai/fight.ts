@@ -1,4 +1,5 @@
-import { ENEMY_ABILITIES, TICK_MS } from '@frontier/shared';
+import { ENEMY_ABILITIES, TICK_MS, xFor } from '@frontier/shared';
+import { caveWay } from './caveWay.ts';
 import { enemySwing } from '../combat/autoAttack.ts';
 import { canSee, distance } from '../combat/rules.ts';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
@@ -8,7 +9,7 @@ import { continueCast, tryAbility } from './abilities.ts';
 import { losesNerve, noticed } from './nerve.ts';
 import { currentFoe } from './senses.ts';
 import { steerToward } from './steering.ts';
-import { roundabout } from './wayRound.ts';
+import { atWallsEnd, roundabout } from './wayRound.ts';
 import { stopMoving, type AiState, type AiStateId } from './types.ts';
 
 /** Distances beyond this make an enemy a ranged fighter. */
@@ -25,7 +26,7 @@ const RETREAT_MS = 1100;
 const RETREAT_EVERY_MS = 7000;
 
 const isRanged = (e: EnemyEntity): boolean => e.def.preferredRange > RANGED_FROM;
-const yawTo = (e: Entity, t: Entity): number => Math.atan2(t.move.x - e.move.x, t.move.z - e.move.z);
+const yawTo = (e: Entity, t: Entity): number => Math.atan2(xFor(e.move.x, t.move.x) - e.move.x, t.move.z - e.move.z);
 
 /** Farthest a ranged enemy stands from its target and still reaches it with its main spell. */
 function castReach(e: EnemyEntity): number {
@@ -62,9 +63,9 @@ function ringBearing(zone: Zone, e: EnemyEntity, foe: PlayerEntity, ring: number
 }
 
 function walkTo(zone: Zone, e: EnemyEntity, x: number, z: number, pace: number): void {
-  const { ai, move } = e, way = zone.dungeon?.way(e, x, z);
-  // Indoors: round the corner first.
-  if (way) { x = way.x; z = way.z; }
+  const { ai, move } = e, way = zone.dungeon ? zone.dungeon.way(e, x, z) : caveWay(zone, move.x, move.z, x, z);
+  // Indoors: round the corner first. In a cave as well, and through its mouth.
+  if (way) { x = way.x; z = way.z; } else x = xFor(move.x, x);
   // The safe circle is not an obstacle here: they run up to its edge and stand there, glaring.
   const dir = steerToward(zone.collision, move.x, move.z, x, z, girth(zone, e), ai.side);
   ai.side = dir.side;
@@ -99,12 +100,13 @@ export const alertState: AiState = {
 
 /**
  * Being kited is normal, being stuck is not: running after a moving target counts as getting
- * somewhere, and so does closing in on a standing one. Pacing in front of it does not.
+ * somewhere, and so does closing in on a standing one. Pacing in front of it does not, nor
+ * at the foot of a rock on which somebody dances and shoots.
  */
 function noteProgress(zone: Zone, e: EnemyEntity, foe: PlayerEntity): void {
   const { ai } = e;
   const d = distance(e, foe);
-  const kited = foe.spd > 1 && e.spd > 1;
+  const kited = foe.spd > 1 && e.spd > 1 && !atWallsEnd(zone, e);
   if (!kited && d > ai.bestDist - 0.1) return;
   ai.bestDist = d;
   ai.usefulAt = zone.now;
@@ -208,7 +210,7 @@ function reposition(zone: Zone, e: EnemyEntity, foe: PlayerEntity): void {
   const { ai, move } = e;
   if (zone.now < ai.until) {
     const d = distance(e, foe) || 1;
-    walkTo(zone, e, move.x + ((move.x - foe.move.x) / d) * 3, move.z + ((move.z - foe.move.z) / d) * 3, 0.9);
+    walkTo(zone, e, move.x + ((move.x - xFor(move.x, foe.move.x)) / d) * 3, move.z + ((move.z - foe.move.z) / d) * 3, 0.9);
     return;
   }
   stopMoving(ai);

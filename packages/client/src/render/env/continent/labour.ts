@@ -18,7 +18,7 @@ export type Task =
   | { k: 'near'; i: number; j: number; out: Planted }
   | { k: 'far'; i: number; j: number; out: Planted }
   | { k: 'chart'; o: ChartOrder };
-export interface CellAnswer { ground: CellGround | null; dress: DressProp[] | null }
+export interface CellAnswer { ground: CellGround | null; dress: DressProp[] | null; /** Seeds of the trees and rocks that are still hot from the lava beside them. */ hot?: readonly number[] }
 export interface Answers { chunk: ChunkArrays; cell: CellAnswer; town: Town; near: Planted; far: Planted; chart: Chart }
 type Answer = ChunkArrays | CellAnswer | Town | Planted | Chart;
 

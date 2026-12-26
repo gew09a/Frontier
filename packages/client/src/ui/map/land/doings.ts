@@ -1,4 +1,4 @@
-import { contSites, CONTINENT_BOUNDS as B, edgeAt, PEOPLE, placeAt, PLACE_IDS, PLACES, planOf, type PersonId, type PlaceId, type RegionId } from '@frontier/shared';
+import { trueX, contSites, CONTINENT_BOUNDS as B, edgeAt, PEOPLE, placeAt, PLACE_IDS, PLACES, planOf, type PersonId, type PlaceId, type RegionId } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../../dom.ts';
 import { iconClass } from '../../icons/index.ts';
 import { consider } from '../../logic/levels.ts';
@@ -83,7 +83,7 @@ export function createDoings(ui: Ui, tracking: Tracking, sheet: HTMLElement, bef
       const people = folk().filter(worthAMark), towns = new Map<PlaceId, 'ready' | 'offer'>();
       for (const p of people) {
         const d = PEOPLE[p.id], urgent = p.mark === 'ready' || p.mark === 'offer', [f, i] = markClass(p);
-        const el = pin(d.x, d.z, `who-pin is-${f} ${iconClass(f, i)}`, urgent ? SINGLY : TRADES);
+        const el = pin(trueX(d.x), d.z, `who-pin is-${f} ${iconClass(f, i)}`, urgent ? SINGLY : TRADES);
         el.title = d.name;
         if (urgent && towns.get(d.area) !== 'ready') towns.set(d.area, p.mark as 'ready' | 'offer');
       }
