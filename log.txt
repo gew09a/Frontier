@@ -1,7 +1,7 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 24ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 14ms
 stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
 0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
 1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
@@ -25,67 +25,66 @@ stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server
 25 idle, intensity 3      defeat on day 6, lowest -100, end -100
 25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 691ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 26ms
- ✓ packages/server/test/party.test.ts (17 tests) 1910ms
+ ✓ packages/server/test/sieges.test.ts (14 tests) 497ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 18ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1204ms
    ✓ private copies (10)
-     ✓ show whoever has left the party the door 430ms
-     ✓ leave nothing behind 891ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 699ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 647ms
- ✓ packages/client/test/vale-bodies.test.ts (232 tests) 5155ms
+     ✓ leave nothing behind 594ms
+ ✓ packages/shared/test/caves.test.ts (8 tests) 428ms
+ ✓ packages/client/test/vale-bodies.test.ts (232 tests) 3555ms
    ✓ everybody in Briarvale has a body of their own (227)
-     ✓ stays inside the triangle budget 1422ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 5427ms
+     ✓ stays inside the triangle budget 1088ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 3407ms
    ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2204ms
+     ✓ stays inside the triangle budget and says its true size 1501ms
    ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1990ms
- ✓ packages/client/test/director.test.ts (13 tests) 11ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13827ms
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1156ms
+ ✓ packages/client/test/director.test.ts (13 tests) 7ms
+ ✓ packages/server/test/afar.test.ts (4 tests) 13877ms
    ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9516ms
+     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9566ms
      ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1004ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 2347ms
+     ✓ comes near with everything there is to know, in the very snapshot in which he does 1003ms
+     ✓ is not given away while he hides in the ground; and big ones are seen from further off 354ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1534ms
    ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 590ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1725ms
+     ✓ knows which rooms see each other: neighbours always, never one way only 362ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1152ms
 stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
 millbrook, -50: first blood in the street after 19 s
 
 stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
 stonewake, -80: first blood in the street after 26 s
 
- ✓ packages/server/test/refuge.test.ts (5 tests) 3006ms
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1624ms
    ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1483ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1266ms
- ✓ packages/server/test/login.test.ts (6 tests) 15ms
- ✓ packages/shared/test/host.test.ts (3 tests) 1240ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 1223ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 1235ms
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 808ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 672ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 455ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 324ms
+ ✓ packages/server/test/login.test.ts (6 tests) 10ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 2016ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 2014ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 786ms
    ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 661ms
- ✓ packages/server/test/diving.test.ts (4 tests) 5493ms
+     ✓ have names of their own, that belong to nobody else and to no other place 413ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 3352ms
    ✓ under water (4)
-     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 4867ms
-     ✓ whoever stays down dies, and no sooner than that takes 305ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 662ms
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 3020ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 443ms
    ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 655ms
- ✓ packages/client/test/animator.test.ts (8 tests) 122ms
- ✓ packages/client/test/stall.test.ts (1 test) 407ms
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 438ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 217ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/client/test/stall.test.ts (1 test) 405ms
    ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 405ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 59ms
- ✓ packages/server/test/filenames.test.ts (1 test) 10ms
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 7ms
 
- Test Files  20 passed (20)
-      Tests  516 passed (516)
-   Start at  22:05:50
-   Duration  65.93s (tests 66%, import 21%, transform 13%)
+ Test Files  21 passed (21)
+      Tests  508 passed (508)
+   Start at  22:06:22
+   Duration  51.76s (tests 68%, import 19%, transform 13%)
 
