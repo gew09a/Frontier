@@ -49,20 +49,30 @@ const written = (): string => { const h = createHash('sha1'); for (const f of [P
 
 if (shapedNow().join() !== SHAPED.join()) console.log(`The rule for walls now holds in: ${shapedNow().join(', ')}`);
 if (args.includes('--afresh')) { console.log(`Holds, finds and veins as they lay in ${since}`); for (const f of [HOLDS_FILE, FINDS_FILE, VEINS_FILE]) writeFileSync(`${ROOT}${f}`, textAt(f, since)); }
-let steady = false; const lost = new Set<string>();
-for (let round = 1; round <= 6 && !steady; round++) {
-  const was = written(); console.log(`Round ${round}`);
-  // Pins first: every place lies by one of them, and they by each other.
-  for (let i = 0; i < 5; i++) if ((await step('stand-ins and places', 'settle/pins.ts', args.includes('--walls') ? [...which, '--walls'] : which, (l) => !l.startsWith('Pins'))).includes('nothing has moved')) break;
-  await bake();
-  // All of them, here and with the finds: the ground changes a little way beyond the border as well. What stands well stays.
-  const holds = await step('holds of the Host', 'settle/holds.ts', []); await bake();
-  const finds = await step('finds', 'finds/lay.ts', ['--keep', ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], (l) => /moved|drifted|nowhere|no room|no water|made way|there is none/.test(l)); await bake();
-  const veins = which.filter((r) => r in NODE_SPOTS); if (veins.length) await step('veins', 'crafts/lay.ts', veins);
-  left.length = 0; left.push(...holds.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5)));
-  // A find that is gone does not come back in the next round, and is not asked for again: so these are kept.
-  for (const l of finds.split('\n')) if (/nowhere to go|there is none|no water for/.test(l)) lost.add(l.trim());
-  steady = written() === was;
+const lost = new Set<string>(), said = (out: string): void => { for (const l of out.split('\n')) if (/nowhere to go|there is none|no water for/.test(l)) lost.add(l.trim()); }, tells = (l: string): boolean => /moved|drifted|nowhere|no room|no water|made way|there is none/.test(l);
+/** In turns until a round changes nothing. */
+async function turns(): Promise<boolean> {
+  for (let round = 1; round <= 6; round++) {
+    const was = written(); console.log(`Round ${round}`);
+    // Pins first: every place lies by one of them, and they by each other.
+    for (let i = 0; i < 5; i++) if ((await step('stand-ins and places', 'settle/pins.ts', args.includes('--walls') ? [...which, '--walls'] : which, (l) => !l.startsWith('Pins'))).includes('nothing has moved')) break;
+    await bake();
+    // All of them, here and with the finds: the ground changes a little way beyond the border as well. What stands well stays.
+    const holds = await step('holds of the Host', 'settle/holds.ts', []); await bake();
+    // A find that is gone does not come back in the next round, and is not asked for again: so these are kept.
+    said(await step('finds', 'finds/lay.ts', ['--keep', ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], tells)); await bake();
+    const veins = which.filter((r) => r in NODE_SPOTS); if (veins.length) await step('veins', 'crafts/lay.ts', veins);
+    left.length = 0; left.push(...holds.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5)));
+    if (written() === was) return true;
+  }
+  return false;
+}
+let steady = await turns(), verdict = '';
+// Then real feet go to everything. A find they do not get to, or only by a long way round, lies elsewhere the next time.
+for (let i = 0; ; i++) {
+  console.log(`  feet and the arrow on the map (${clock()})`); verdict = (await run('settle/judge.ts', ...which)).out;
+  const hard = [...verdict.matchAll(/^ {2}(\w+): find (\w+) (\d+) at/gm)].map((m) => `${m[1]}:${m[2]}_${m[3]}`); if (!hard.length || i === 3) break;
+  said(await step('finds that feet hardly get to', 'finds/lay.ts', ['--keep', ...new Set(hard.map((h) => h.split(':')[0]!)), '--away', hard.join()], tells)); steady = await turns();
 }
 left.push(...lost);
 if (!steady) left.push('six rounds, and something still moves: somebody pushes somebody else to and fro');
@@ -70,7 +80,7 @@ if (!args.includes('--no-ways')) await step('ways of the Host', 'war/ways.ts', [
 
 console.log(`Looking at it (${clock()})`);
 for (const r of which) for (const c of complaints.get(r) ?? []) if (/nobody knows|no fit ground|leads back|no way on foot|nothing could be built/.test(c)) left.push(`${r}: ${c}`); else console.log(`    ${r}: ${c}`);
-{ const r = await run('settle/judge.ts', ...which); show(r.out); left.push(...r.out.split('\n').filter((l) => l.startsWith('  ')).map((l) => l.trim())); }
+show(verdict); left.push(...verdict.split('\n').filter((l) => l.startsWith('  ')).map((l) => l.trim()));
 { const r = await run('settle/who.ts', ...which); show(r.out); left.push(...r.out.split('\n').filter((l) => l.startsWith('  ')).map((l) => `out of reach: ${l.trim()}`)); }
 for (const r of which) { const c = await run('realm/check.ts', r); left.push(...c.out.split('\n').filter((l) => /^\s+ERROR/.test(l)).map((l) => `${r}: ${l.trim().slice(6)}`)); }
 { const c = await run('realm/ways.ts', ...which); left.push(...c.out.split('\n').filter((l) => l.startsWith('NO WAY')).map((l) => `nobody can be walked there: ${l.slice(7)}`)); }

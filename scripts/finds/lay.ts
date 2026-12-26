@@ -12,7 +12,7 @@ import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { afoot, counts, faultOf, reachOf, thereAlready, type Round } from './ground.ts';
 
 installRealLand();
-const args = process.argv.slice(2), fresh = args.includes('--fresh'), keep = args.includes('--keep'), look = new Set(keep && args.includes('--look') ? args[args.indexOf('--look') + 1]!.split(',') : []), named = args.filter((a, i) => !a.startsWith('-') && args[i - 1] !== '--look') as RegionId[], todo = named.length || look.size ? [...named, ...look] as RegionId[] : REGION_IDS;
+const args = process.argv.slice(2), fresh = args.includes('--fresh'), keep = args.includes('--keep'), look = new Set(keep && args.includes('--look') ? args[args.indexOf('--look') + 1]!.split(',') : []), away = new Set(args.includes('--away') ? args[args.indexOf('--away') + 1]!.split(',') : []), named = args.filter((a, i) => !a.startsWith('-') && args[i - 1] !== '--look' && args[i - 1] !== '--away') as RegionId[], todo = named.length || look.size ? [...named, ...look] as RegionId[] : REGION_IDS;
 /** Metres between two points that want a reason, between two spots that are tried, and how far a reason reaches. ASK is fine because the best spot is chosen by it: with 30 m the winners were those that caught many points, not much ground, and a country was three hundredths emptier than it said. */
 const ASK = 16, TRY = 17, REACH = 100;
 /** Enough of the country, and what a further find has to be worth, in points of ASK squared: half a hectare. */
@@ -65,7 +65,9 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const parts = (k: FindKindId): number | undefined => LORE[region]?.sets.find((s) => s.kind === k)?.parts.length;
   const target = new Map(FIND_KIND_IDS.map((k) => [k, parts(k) ?? most(FIND_KINDS[k])])), least = (k: FindKindId): number => parts(k) ?? FIND_KINDS[k].least;
   const old = fresh ? [] : SPOTS[region] ?? [], next = new Map<FindKindId, number>(fresh ? [] : (Object.entries(NUMBERED[region] ?? {}) as [FindKindId, number][])), shut = keepOut(region), rows: SpotRow[] = [];
-  const far = (x: number, z: number, d: number, k?: FindKindId): boolean => rows.every((r) => (k !== undefined && r[0] !== k) || (r[2] - x) ** 2 + (r[3] - z) ** 2 > d * d);
+  /** Where feet were sent and did not get to well (scripts/settle/judge.ts): nothing lies there any more. */
+  const hard = SPOTS[region]?.filter((r) => away.has(`${region}:${r[0]}_${r[1]}`)) ?? [];
+  const far = (x: number, z: number, d: number, k?: FindKindId): boolean => hard.every((r) => (r[2] - x) ** 2 + (r[3] - z) ** 2 > 1600) && rows.every((r) => (k !== undefined && r[0] !== k) || (r[2] - x) ** 2 + (r[3] - z) ** 2 > d * d);
   const count = (k: FindKindId): number => rows.reduce((n, r) => n + (r[0] === k ? 1 : 0), 0);
   for (const r of old) if (r[0] !== 'heart') next.set(r[0], Math.max(next.get(r[0]) ?? 0, r[1]));
   /** Does it stand on the ground there, with all its corners? */
@@ -74,7 +76,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const hung = old.filter((r) => r[0] === 'rope' && (keep || (!shut(r[2], r[3]) && sits('rope', r[1], r[2], r[3], r[4])))), whole = hung.filter((r) => hung.some((o) => o[1] === r[6])), tied = new Map<number, number>(whole.map((r) => [r[1], r[6]!]));
   const feet = (keep ? afoot : reachOf)(region, whole), reach = feet.any, before0 = new Map<string, FindDef>(findsOf(region).map((f) => [`${f.kind}_${f.n}`, f] as const)), why = new Map<string, string>();
   /** Nothing is wrong with it, as the test sees it. */
-  const stood = reachOf(region, whole).any, sound = (k: FindKindId, n: number): boolean => { const f = before0.get(`${k}_${n}`), bad = f ? faultOf(f, stood) : 'unknown'; if (bad) why.set(`${k}_${n}`, bad); return !bad; };
+  const stood = reachOf(region, whole).any, sound = (k: FindKindId, n: number): boolean => { const f = before0.get(`${k}_${n}`), bad = away.has(`${region}:${k}_${n}`) ? 'feet hardly get there' : f ? faultOf(f, stood) : 'unknown'; if (bad) why.set(`${k}_${n}`, bad); return !bad; };
   const wantedBy = errands();
   /** What the next of a kind will be called. Pages and carved stones are parts of a set: a number that has become free is missing there. */
   const numberFor = (k: FindKindId): number => { if (k !== 'page' && k !== 'stone') return (next.get(k) ?? 0) + 1; for (let n = 1; ; n++) if (!rows.some((r) => r[0] === k && r[1] === n)) return n; };

@@ -51,10 +51,16 @@ for (const b of BOOKS) {
     if (good && share(p.x, p.z, a.r) >= 0.38 && (!had || [...feetFrom.keys()].every((h) => Math.hypot(h.x - p.x, h.z - p.z) > 1010 || short(p.x, p.z)(h)))) continue;
     // First where the way on foot is short from everywhere. If there is no such ground, one stays where one is and the end of the command says so; only what lies nowhere yet asks the arrow.
     // Where that finds no good way it finds none twenty metres on either: it takes its time.
-    const homes = [...feetFrom.keys()], sure = (least: number) => (x: number, z: number): boolean => ok(least)(x, z) && homes.every((h) => Math.hypot(h.x - x, h.z - z) > 1010 || short(x, z)(h));
+    const homes = [...feetFrom.keys()], far = (h: Spot, x: number, z: number): number => Math.hypot(h.x - x, h.z - z), never: Spot[] = [];
+    const sure = (least: number) => (x: number, z: number): boolean => {
+      if (never.some((l) => far(l, x, z) < 20) || !ok(least)(x, z) || !homes.every((h) => far(h, x, z) > 1010 || short(x, z)(h))) return false;
+      // Feet get through where the arrow, which looks at squares of four metres, does not dare to.
+      if (homes.every((h) => far(h, x, z) > 1010 || arrow.metres(h, { x, z }) <= Math.max(760, 1.55 * far(h, x, z)))) return true;
+      never.push({ x, z }); return false;
+    };
     const lost: Spot[] = [], maybe = (least: number) => (x: number, z: number): boolean => { if (lost.some((l) => Math.hypot(l.x - x, l.z - z) < 20) || !ok(least)(x, z)) return false; if (arrow.wrong({ x, z }, 0.8, short(x, z)) === null) return true; lost.push({ x, z }); return false; };
     const stays = had && ok(0.36)(had[0], had[1]) ? { x: had[0], z: had[1] } : null;
-    const to = stays && found(stays.x, stays.z) ? stays : near(p, sure(0.5), 220) ?? near(p, sure(0.4), 400) ?? near(p, sure(0.36), 600) ?? stays ?? (good ? near(p, maybe(0.4), 400) : near(p, maybe(0.4), 400) ?? near(p, maybe(0.25), 500) ?? near(p, maybe(0), 900));
+    const to = stays && found(stays.x, stays.z) ? stays : near(p, sure(0.5), 220) ?? near(p, sure(0.4), 400) ?? near(p, sure(0.36), 900) ?? stays ?? (good ? near(p, maybe(0.4), 400) : near(p, maybe(0.4), 400) ?? near(p, maybe(0.25), 500) ?? near(p, maybe(0), 900));
     if (!to && good) continue;
     if (!to) { console.log(`${id}: nobody gets to ${name}, and there is nothing near ${Math.round(p.x)}, ${Math.round(p.z)}`); continue; }
     now.places[name] = [to.x, to.z]; lies.set(name, { ...to, r: a.r });

@@ -300,7 +300,7 @@ function settle(book: RegionContent): RegionPlan {
   let camp = 1;
   const stand = (who: readonly EnemyId[], at: Spot, level: number, area: PlaceId | null, rng: Rng, more: Partial<RealmSpawn> = {}): void => {
     const turn = rng() * Math.PI * 2;
-    who.forEach((enemy, k) => { const a = turn + (k / who.length) * Math.PI * 2, full = who.length === 1 ? 0 : 1.6 + who.length * 0.35, /* Not over a bank that falls away into a tarn. */ d = [full, full * 0.5].find((r) => depthAt(at.x + sin(a) * r, at.z + cos(a) * r) <= WADE) ?? 0; spawns.push({ enemy, x: at.x + sin(a) * d, z: at.z + cos(a) * d, level, roam: 2.5, camp, area, ...more }); });
+    who.forEach((enemy, k) => { const a = turn + (k / who.length) * Math.PI * 2, full = who.length === 1 ? 0 : 1.6 + who.length * 0.35, /* Not over a bank that falls away into a tarn, nor up on a rock. */ d = [full, full * 0.5].find((r) => depthAt(at.x + sin(a) * r, at.z + cos(a) * r) <= WADE && onFoot(at.x + sin(a) * r, at.z + cos(a) * r)) ?? 0; spawns.push({ enemy, x: at.x + sin(a) * d, z: at.z + cos(a) * d, level, roam: 2.5, camp, area, ...more }); });
   };
   const levelIn = (area: string, o: readonly [number, number] | undefined, rng: Rng): number => { const [lo, hi] = o ?? place(area).row.levels ?? book.def.levels; return lo + Math.floor(rng() * (hi - lo + 1)); };
   for (const n of book.named) {
