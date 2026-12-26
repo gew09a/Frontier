@@ -97,7 +97,8 @@ describe('from the porch to the bell', () => {
     let ms = 0;
     for (; ms < 150_000 && p.state !== 'dead'; ms += 50) { p.self.auto = false; run(50); }
     expect(p.state).toBe('dead');
-    expect(ms).toBeGreaterThan(8000);
+    // Bare as he is, two mistakes are the end of him. One is not (docs/danger.md).
+    expect(ms).toBeGreaterThan(4000);
   }, 30_000);
 
   it('shuts the doors behind a fight, and opens them when it is lost', () => {

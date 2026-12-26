@@ -187,9 +187,16 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), and in the brow
 
 Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns.
 
+**The Abbey bites, roads reach the gates, and arriving without the long stalls (M12, round six, sixteenth part), 2026-12-25, evening.**
+- **Towns are laid by the helper thread now.** Working out a town's streets, gardens and small things took half a second each, in the middle of a picture, and with twice the range more towns are in reach. In the Elderwood's first 25 seconds nine pictures took over 200 ms; now none does (longest 474 to 140 ms on the slow machine that measures). On horseback the longest is 35 ms instead of 163, on the wyvern 58 instead of 669. Hollowdown is ready after 14 s instead of 24. All of it counted without a graphics card.
+- **The Drowned Abbey is dangerous.** A scripted player who answers after 0.3 to 0.5 s and gets one in five wrong dies in 46 to 70 of 100 attempts at each boss, alone, at 14 (before: never), 55 to 62 over all bosses; one who makes no mistakes in 0 to 6 of 100; the packs before them beat him in 8 to 17 of 100. What hurts is what one can see coming: it is drawn on the ground and takes 30 to 60 hundredths of a life. The Cellarer throws bottles, the Precentor pulls people under. **In dungeons only; no number of the open country has changed.** The rule for every later dungeon is `docs/danger.md`.
+- **A road before every gate:** 53 of 163 gates of the realm opened on a meadow, now 5. Boards over the brooks in which lanes ended, slabs of stone over lava, steps where a street climbs more than 30 percent.
+
+Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns.
+
 Known gaps in it:
-- Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
-- Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).
+- The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
+- The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.
 - Quests that lead into dungeons that are not built are hidden. In most countries that's a handful.
 - Perrock's walk home in Stormcrown is a talk instead of an escort: no way on foot was found for him after the land's last change.
 - In the air the prompt "Talk to ..." can still show for somebody far below.

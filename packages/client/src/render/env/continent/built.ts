@@ -32,12 +32,14 @@ const BIG_M = 1650, PLAIN_M = 1000, SMALL_M = 210, TINY_M = 115;
  * it again. What shines at night is there from the first, for a light is seen further than its lamp.
  */
 const CLOSE_M = 520, AGAIN_M = 160;
+/** At night the lamp of a street is seen from so far (lamps.ts). */
+const LIGHTS_M = 1500;
 /** Cells from the middle of the land to beyond its shores. Further out nobody builds, and a cell's number would be that of another. */
 const EDGE = 90;
 const onlyNear = (b: Built): boolean => (TINY.has(b.kind) || SMALL.has(b.kind)) && !FLAGS.has(b.kind) && !shines(b.look ?? b.kind);
 
 interface Standing { b: Built; t: Thing }
-interface Cell { cx: number; cz: number; things: Map<string, Standing>; /** The small things, too. */ whole: boolean }
+interface Cell { cx: number; cz: number; things: Map<string, Standing>; /** The small things, too. */ whole: boolean; /** Put up from the plan alone; there is more to it (feed.ts). */ rough: boolean }
 interface Anim { t: Thing; k: number; dur: number; up: boolean; dusted: boolean; w: number; h: number; tilt: number }
 
 export interface BuiltView {
@@ -51,6 +53,8 @@ export interface BuiltView {
   update(dt: number): void;
   /** What smokes, and what shines at night. */
   readonly standing: ReadonlySet<Thing>;
+  /** Those of them that shine or smoke: one in ten. */
+  readonly bright: ReadonlySet<Thing>;
   /** Changes whenever something was put up or taken away. */
   readonly version: number;
   onDust: ((x: number, y: number, z: number, size: number) => void) | null;
@@ -59,6 +63,8 @@ export interface BuiltView {
   /** The ground people have beaten has changed. */
   onYards: (() => void) | null;
   /** May something grow here, for all anybody has built since we came? */
+  /** Another town has been laid out: whatever stands of it only from the plan gets the rest. */
+  complete(): void;
   free(x: number, z: number, r: number): boolean;
   dispose(): void;
 }
@@ -104,31 +110,34 @@ export function seatOfBuilt(b: Built, height: (x: number, z: number) => number):
 }
 
 export function createBuiltView(models: Models, height: (x: number, z: number) => number, homes: HomesView | null = null): BuiltView {
-  const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
+  const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), bright = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
   /** What a house on a slope stands on. */
   const feet = new Map<Thing, Thing>(), off = (t: Thing): void => { const f = feet.get(t); if (f) { models.remove(f); feet.delete(t); } };
+  /** Cells that were put up from the plan alone. */
+  const owing = new Set<Cell>(), due: Cell[] = []; let again = false;
   let version = 0, trodden = structureFeed.trodden, reach = 0;
   const near = (c: Cell): number => Math.hypot((c.cx + 0.5) * CELL_M - at.x, (c.cz + 0.5) * CELL_M - at.z);
 
+  const stand = (t: Thing): void => { standing.add(t); if (t.plume || shines(t.kind)) bright.add(t); version++; }, fall = (t: Thing): void => { standing.delete(t); bright.delete(t); version++; };
   const put = (b: Built): Thing => {
     const kind = (b.look ?? b.kind) as KitId, { h } = sizeOfBuilt(b);
     structureScale(b, scale);
     const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [IN_ROWS.get(b.kind) ?? (HEAVY.has(b.kind) ? 44 : 70), h > 8 ? BIG_M : PLAIN_M];
     const own = homes?.put(b, lod, hide);
-    if (own) { standing.add(own); version++; return own; }
+    if (own) { stand(own); return own; }
     const seat = seatOfBuilt(b, height), t = models.add(kind, b.seed % KIT[kind].variants, b.x, seat.y, b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, seat.lie ?? null);
     if (!seat.lie && (seat.right || seat.front)) { t.lean = seat.right; t.tilt = seat.front; models.pose(t, 1, 1, 0, 0); }
     if (seat.foot > FOOT_M) feet.set(t, models.add(styledId('footing', b.style ?? styleOf(regionAt(b.x, b.z) ?? 'hollowdown')) as KitId, footingOf(b.kind as StructureKind), b.x, seat.y - 0.02, b.z, b.yaw, scale.x, 1, 1, lod, hide));
-    standing.add(t); version++;
+    stand(t);
     return t;
   };
-  const list = (c: Cell): Map<string, Built> => { const out = new Map<string, Built>(); for (const s of structureFeed.all()) for (const b of s.structures(c.cx, c.cz)) if (c.whole || !onlyNear(b)) out.set(nameOf(b), b); return out; };
+  const list = (c: Cell): Map<string, Built> => { const out = new Map<string, Built>(); for (const s of structureFeed.all()) for (const b of s.structures(c.cx, c.cz, true)) if (c.whole || !onlyNear(b)) out.set(nameOf(b), b); return out; };
 
   const refill = (c: Cell, seen: boolean): void => {
     const want = list(c);
     for (const [k, s] of c.things) {
       if (want.has(k)) continue;
-      c.things.delete(k); standing.delete(s.t); version++;
+      c.things.delete(k); fall(s.t);
       const i = anims.findIndex((a) => a.t === s.t);
       if (i >= 0) anims.splice(i, 1);
       homes?.drop(s.t); off(s.t);
@@ -138,7 +147,12 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       anims.push({ t: s.t, k: -((s.b.seed % 100) / 160), dur: 0.8 + Math.min(1.5, h * 0.05), up: false, dusted: false, w, h, tilt: ((s.b.seed % 7) - 3) * 0.06 });
     }
     for (const [k, b] of want) {
-      if (c.things.has(k)) continue;
+      const had = c.things.get(k);
+      if (had) {
+        // Nobody knew the height of the street before its door when it was put up. It stands a hand higher now, and that is no reason to blink.
+        if (had.b.y !== b.y || (had.b.lift ?? 0) !== (b.lift ?? 0)) { const quiet = models.hush(true); fall(had.t); homes?.drop(had.t); off(had.t); models.remove(had.t); c.things.set(k, { b, t: put(b) }); models.hush(quiet); }
+        continue;
+      }
       const t = put(b), { w, h } = sizeOfBuilt(b);
       c.things.set(k, { b, t });
       if (!seen) continue;
@@ -147,7 +161,10 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       anims.push({ t, k: -(0.2 + (b.seed % 100) / 90), dur: 0.6 + Math.min(1.4, h * 0.05), up: true, dusted: false, w, h, tilt: 0 });
     }
   };
-  const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); version++; };
+  const drop = (c: Cell): void => { for (const s of c.things.values()) { fall(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); owing.delete(c); version++; };
+
+  /** Put up everything of a cell that is known now. */
+  const set = (c: Cell): void => { c.whole ||= near(c) < CLOSE_M; c.rough = structureFeed.rough(c.cx, c.cz); if (c.rough) owing.add(c); else owing.delete(c); refill(c, false); };
 
   const stop = structureFeed.watch((change) => {
     if (!change) { for (const c of cells.values()) refill(c, false); self.onYards?.(); return; }
@@ -158,13 +175,14 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   });
 
   const self: BuiltView = {
-    standing, onDust: null, onClear: null, onYards: null,
+    standing, bright, onDust: null, onClear: null, onYards: null,
     get version() { return version; },
     free(x, z, r) {
       const cx = Math.floor(x / CELL_M), cz = Math.floor(z / CELL_M);
       for (const s of structureFeed.all()) if (s.clears) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const c of s.clears(cx + i, cz + j)) if ((c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + r) ** 2) return false;
       return true;
     },
+    complete() { again = true; },
     look(eye, wide = 1) {
       if (wide === reach && (eye.x - at.x) ** 2 + (eye.z - at.z) ** 2 < (CELL_M / 2) ** 2) return;
       at.copy(eye); reach = wide;
@@ -174,18 +192,19 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r && Math.abs(cx + i) < EDGE && Math.abs(cz + j) < EDGE) { const k = keyOf(cx + i, cz + j), c = cells.get(k); if (!c || (!c.whole && near(c) < CLOSE_M)) queue.push(k); }
       for (const c of cells.values()) if (c.whole && near(c) > CLOSE_M + AGAIN_M) { c.whole = false; refill(c, false); }
       queue.sort((a, b) => far(b, cx, cz) - far(a, cx, cz));
+      again = owing.size > 0;
     },
     // The nearest is asked for first, and stands last in the queue.
-    wants(within) { const k = queue[queue.length - 1]; return k !== undefined && Math.sqrt(far(k, Math.floor(at.x / CELL_M), Math.floor(at.z / CELL_M))) * CELL_M < within; },
+    wants(within) { const k = queue[queue.length - 1]; if (k !== undefined && Math.sqrt(far(k, Math.floor(at.x / CELL_M), Math.floor(at.z / CELL_M))) * CELL_M < within) return true; for (const c of owing) if (near(c) < within) return true; return false; },
     work(until) {
+      const late = (): boolean => performance.now() > until;
       while (queue.length) {
-        const k = queue[queue.length - 1]!;
-        if (!structureFeed.prepare(Math.floor(k / 256) - 128, (k % 256) - 128, () => performance.now() > until)) return true;
-        queue.pop();
-        const c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false };
-        c.whole ||= near(c) < CLOSE_M; cells.set(k, c); refill(c, false);
-        if (performance.now() > until) return queue.length > 0;
+        const k = queue.pop()!, c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false, rough: false };
+        cells.set(k, c); set(c); if (late()) return queue.length > 0;
       }
+      // Whatever stood from the plan alone gets the rest as soon as its town is there, what is nearest first; by night one sees lamps from far off.
+      if (again) { again = false; due.length = 0; for (const c of owing) if (near(c) < LIGHTS_M && !structureFeed.rough(c.cx, c.cz)) due.push(c); due.sort((a, b) => near(b) - near(a)); }
+      while (due.length) { const c = due.pop()!; if (!owing.has(c)) continue; set(c); if (late()) return true; }
       if (trodden !== structureFeed.trodden) { trodden = structureFeed.trodden; self.onYards?.(); }
       return false;
     },
