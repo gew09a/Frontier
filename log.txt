@@ -1,6 +1,15 @@
-ready 20040
-valeTown: off 95 calls 1.71 M | on 78 calls 1.60 M | worst with a piece +18 calls +0.30 M | pieces [[21,261],[16,195],[23,250],[20,199],[26,317],[17,197],[35,410],[23,296]]
-valeFarm: off 68 calls 2.13 M | on 52 calls 2.08 M | worst with a piece +22 calls +0.44 M | pieces [[20,194],[17,186],[27,284],[24,287],[24,221],[17,174],[38,496],[26,365]]
-valeWood: off 60 calls 2.06 M | on 47 calls 2.00 M | worst with a piece +26 calls +0.45 M | pieces [[13,117],[19,197],[21,246],[28,301],[13,112],[23,196],[22,347],[39,501]]
-valeKeep: off 54 calls 1.48 M | on 39 calls 1.39 M | worst with a piece +17 calls +0.34 M | pieces [[16,185],[18,189],[13,162],[13,144],[32,431],[27,326],[16,200],[14,154]]
-done 141546
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4924ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 587ms
+     ✓ mage against one of its own level: wins, and notices 313ms
+     ✓ ranger against one of its own level: wins, and notices 305ms
+     ✓ the first enemy forgives everything, an elite does not 1206ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  01:50:50
+   Duration  8.62s (tests 58%, transform 35%, import 7%)
+
