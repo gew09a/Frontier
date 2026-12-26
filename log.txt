@@ -1,3 +1,3 @@
-r-jadewater {"calls":232,"triangles":1016980,"programs":27,"geometries":293,"x":-630,"y":16,"z":3869,"fetchMs":461,"crea
-c-amberveldt {"calls":194,"triangles":860089,"spent":{"land":1132,"rivers":16,"lava":10,"foliage":292,"things":191,"wood
-w-elderwood {"calls":229,"triangles":1007016,"spent":{"land":1141,"rivers":32,"lava":10,"bridges":29,"foliage":280,"thin
+r-stormcrown {"calls":280,"triangles":1132470,"programs":28,"geometries":407,"x":505,"y":119,"z":-142,"fetchMs":464,"cre
+x-hollowdown {"calls":222,"triangles":908128,"spent":{"land":1158,"rivers":38,"lava":10,"bridges":34,"foliage":278,"thin
+o-wood {"calls":255,"triangles":1044673,"spent":{"land":1426,"rivers":43,"lava":10,"bridges":35,"foliage":282,"things":3
