@@ -2,6 +2,7 @@ import { cos, hypot, sin } from '../exact.ts';
 import { contHeight } from '../continent/index.ts';
 import type { Paving } from '../continent/collision.ts';
 import { FOOTPRINTS, structureColliders, type ScatterProp, type StructureKind } from '../frontier/layout.ts';
+import { gateSeat } from '../sense/lean.ts';
 import { halfAt } from '../town/streets.ts';
 import { doorAt } from '../town/furnish.ts';
 import { within } from '../town/shape.ts';
@@ -89,6 +90,8 @@ export function townInput(s: LayoutState, plan: TownPlan): TownInput {
 }
 
 /** Goes up and down with the ground, piece by piece; and what is long and low and lies along the slope. */
+/** Whatever one walks through and that is too heavy to lean. */
+const PIERS: ReadonlySet<StructureKind> = new Set<StructureKind>(['stone_gate', 'palisade_gate', 'great_gate', 'tolbooth']);
 const RUNS = /^(stone_wall|palisade|low_wall|wattle|hedge|fence|fruit_wall)$/, LIES: ReadonlySet<StructureKind> = new Set<StructureKind>(['veg_bed', 'flower_border', 'bean_row', 'wash_line', 'corn', 'herb_patch', 'garden', 'cold_frame']);
 const HOUSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'lodge', 'barn', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'gable_house', 'high_house', 'merchant_house', 'minster', 'great_tower', 'byre', 'tithe_barn', 'keep', 'grand_spire', 'windmill']);
 /** Nobody knocks there. */
@@ -146,6 +149,7 @@ function settle(t: Layer, p: Piece, up: number, open: boolean): void {
   const key = `${p.x.toFixed(1)},${p.z.toFixed(1)}`, { kind, x, z, yaw, s, seed } = p, f = FOOTPRINTS[kind];
   if (HOUSE.has(kind)) { t.house(kind, key, x, z, yaw, !DOORLESS.has(kind), { s, seed, side: open ? (roomOf({ kind, x, z, yaw, s, seed })?.door[0] ?? 0) : doorAt(kind, seed, s), ...(open ? { open: true as const } : {}), ...(p.plot === undefined ? {} : { plot: p.plot }) } as Partial<Placed>); return; }
   const more: Partial<Placed> = { seed, y: contHeight(x, z) + up, ...(up > 0 ? { up } : {}) };
+  if (PIERS.has(kind)) { const g = gateSeat(kind, x, z, yaw, contHeight); t.put(kind, key, x, z, yaw, s, { ...more, y: g.y, foot: g.foot }); return; }
   if (f.k === 'gate') { const c = cos(yaw), n = sin(yaw), l = contHeight(x + c * f.hx, z - n * f.hx), r = contHeight(x - c * f.hx, z + n * f.hx); t.put(kind, key, x, z, yaw, s, { ...more, y: Math.min(contHeight(x, z), l + 0.6, r + 0.6) }); return; }
   if (RUNS.test(kind) && f.k === 'box') { t.lay(kind, key, x, z, yaw, f.hx * s, 0, s, seed); return; }
   if (LIES.has(kind)) { t.lay(kind, key, x, z, yaw, 1.4, 0.6, s, seed); return; }

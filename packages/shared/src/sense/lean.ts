@@ -29,3 +29,15 @@ export function leanAt(x: number, z: number, yaw: number, u0: number, u1: number
   let low = 0; for (const u of [u0, 0, u1]) for (const v of [v0, 0, v1]) low = Math.min(low, at(u, v) - y - u * right - v * front);
   return { y: y + Math.max(low, -0.28), right, front };
 }
+/** So deep the piers under a gate go. */
+const PIER_M = 3.9;
+/**
+ * A gate across a slope: nobody can hang doors in an opening that leans, so it is level, on two piers, and the hill rises beside it.
+ * As high as the way is in the middle, and a little lower where the doors would hang in the air on one side.
+ */
+export function gateSeat(kind: Structure['kind'], x: number, z: number, yaw: number, land: (x: number, z: number) => number): { y: number; foot: number } {
+  const f = FOOTPRINTS[kind]; if (f.k !== 'gate') return { y: land(x, z), foot: 0 };
+  const c = cos(yaw), n = sin(yaw), at = (u: number, v: number): number => land(x + u * c + v * n, z - u * n + v * c), mid = at(0, 0), door = Math.min(at(f.open, 0), at(-f.open, 0));
+  let low = mid; for (const u of [f.open, f.hx]) for (const v of [-f.hz, f.hz]) low = Math.min(low, at(u, v), at(-u, v));
+  const y = Math.min(low + PIER_M, mid - Math.min(0.5, Math.max(0, mid - door) * 0.4)); return { y, foot: y - low };
+}

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CELL_M, FOOTPRINTS, isLevel, leanAt, leanOf, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
+import { CELL_M, FOOTPRINTS, gateSeat, isLevel, leanAt, leanOf, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
 import { TOWN_FOOTPRINTS } from '@frontier/shared/town';
 import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
@@ -82,6 +82,7 @@ export function seatOfBuilt(b: Built, height: (x: number, z: number) => number):
   if (up !== undefined) { const r = reachOf(kind); let level = -Infinity; for (const v of [0, r[3] * 0.8, r[2] * 0.8]) { const w = waterAt(b.x + Math.sin(b.yaw) * v, b.z + Math.cos(b.yaw) * v); if (w) level = Math.max(level, w.level); } if (level > height(b.x, b.z) - 1.2 && level > -Infinity) return { y: level + up + lift, right: 0, front: 0, foot: 0 }; }
   const small = lift || kind === 'field' || ALONG.test(kind) ? null : lieOfThing(height, kind, b.x, b.z, b.s);
   if (small) { const c = Math.cos(b.yaw), n = Math.sin(b.yaw); const lie = SINKS.has(kind) ? { ...small, y: small.y - SINK_M } : small; return { y: lie.y, right: small.gx * c - small.gz * n, front: small.gx * n + small.gz * c, foot: 0, lie }; }
+  if (FOOTPRINTS[kind]?.k === 'gate' && footingOf(kind) >= 0) { const g = gateSeat(kind, b.x, b.z, b.yaw, height); return { y: g.y + lift, right: 0, front: 0, foot: g.foot }; }
   if (!isLevel(kind)) { const l = kind === 'field' ? leanAt(b.x, b.z, b.yaw, -4 * b.s, 4 * b.s, -3.4 * b.s, 3.4 * b.s, 0.55, height) : leanOf(b, height); return { ...l, y: l.y + lift, foot: 0 }; }
   const c = Math.cos(b.yaw), n = Math.sin(b.yaw), box = FOOTPRINTS[kind]?.k === 'box' ? 1 : b.s, r = reachOf(kind), u0 = r[0] * b.s * 0.88, u1 = r[1] * b.s * 0.88, v0 = r[2] * box * 0.88, v1 = r[3] * box * 0.88, at = (u: number, v: number): number => height(b.x + u * c + v * n, b.z - u * n + v * c);
   if (CLOTH.test(kind)) { const l = leanAt(b.x, b.z, b.yaw, u0, u1, v0, v1, CLOTH_MOST, height); return { ...l, y: l.y + lift, foot: 0 }; }
