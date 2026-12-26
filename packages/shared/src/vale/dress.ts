@@ -4,7 +4,7 @@ import { hashString, mulberry32 } from '../rng.ts';
 import { lonePieces } from '../sense/clear.ts';
 import { belongTogether, isSoft } from '../sense/clips.ts';
 import { doorsOf, hasDoor } from '../sense/doors.ts';
-import { isLevel, leanOf } from '../sense/lean.ts';
+import { isRow, leanAt } from '../sense/lean.ts';
 import { VERGE } from '../sense/roads.ts';
 import { Ground, doorAt, fence, halvesOf, homestead, overgrown, townYard } from '../town/furnish.ts';
 import { Grid, Line, clash, cornersOf, evenly, far, from, mix, rounded, seenFrom, toRim, within, type Pt, type Quad } from '../town/shape.ts';
@@ -98,6 +98,8 @@ function claims(p: Place): Claim[] {
 function strayed(points: readonly Pt[], r: () => number): Pt[] { const line = new Line(points), a = r() * 6.28; return points.map((q, i) => { const s = line.at[i]!, d = line.dir(s, 4), k = 0.75 * sin(s * 0.13 + a) * Math.min(1, s / 8, (line.length - s) / 8); return { x: q.x + d.uz * k, z: q.z - d.ux * k }; }); }
 
 /** What it fills as it is drawn, and as one bumps into it. */
+/** One goes in at their door, however small it is: the yard before it has to be as level as the floor. */
+const FLOORED = /house|hut|tent/;
 const drawnBox = (s: Structure): Quad => { const b = spanOf(s.kind), k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s, c = from(s, ((b[0] + b[1]) / 2) * s.s, ((b[2] + b[3]) / 2) * k); return cornersOf({ ...c, yaw: s.yaw, hx: ((b[1] - b[0]) / 2) * s.s, hz: ((b[3] - b[2]) / 2) * k }); };
 const highOf = (s: Structure): number => { const f = FOOTPRINTS[s.kind]; return f.k === 'none' ? 0.8 : f.h * (f.k === 'circle' ? s.s : 1); };
 /** Under the eaves there is room for a barrel. */
@@ -118,8 +120,8 @@ function lookRound(here: readonly Structure[], mine: readonly Placed[], trees: r
     if (isSoft(s.kind)) return about.some((o) => highOf(o) > EAVES && clash(box, foot(o), -TOLD)) ? null : s;
     for (let i = 0; i < 4; i++) for (const t of [0, 0.5]) { const q = mix(box[i]!, box[(i + 1) % 4]!, t); if (valeRoadDistance(q.x, q.z) < VERGE) return null; }
     if (about.some((o) => !isSoft(o.kind) && !belongTogether(s.kind, o.kind) && clash(box, tall || highOf(o) <= EAVES || /* its thatch comes down to one's knees */ o.kind === 'byre' ? drawnBox(o) : foot(o), -TOUCH))) return null;
-    // As it will lie on this ground: does one end of it hang in the air?
-    const seat = leanOf(s, valeLand, spanOf(s.kind)), hs = [...box, mix(box[0], box[1], 0.5), mix(box[2], box[3], 0.5)].map((q) => { const [u, v] = seenFrom(s, q); return seat.y + (isLevel(s.kind) ? 0 : u * seat.right + v * seat.front) - valeLand(q.x, q.z); });
+    // How uneven is the ground under it, against the plane that fits it best? What is level by itself takes up the fall with its base.
+    const [u0, u1, v0, v1] = spanOf(s.kind), w = s.s * 0.85, d = FOOTPRINTS[s.kind].k === 'box' ? 0.85 : w, seat = leanAt(s.x, s.z, s.yaw, u0 * w, u1 * w, v0 * d, v1 * d, isRow(s.kind) ? 0.9 : FLOORED.test(s.kind) ? 0 : 0.4, valeLand, FLOORED.test(s.kind) ? 0 : 0.28), hs = [...box, mix(box[0], box[1], 0.5), mix(box[2], box[3], 0.5)].map((q) => { const [u, v] = seenFrom(s, q); return seat.y + u * seat.right + v * seat.front - valeLand(q.x, q.z); });
     return Math.max(...hs) > 0.13 ? null : s;
   };
   for (const s of mine) { const t = fits(s); if (t) { kept.push(t); file(t); } }
@@ -132,7 +134,7 @@ function lookRound(here: readonly Structure[], mine: readonly Placed[], trees: r
 export interface Village { readonly town: Town; /** What was laid by hand and has made way. */ readonly gone: readonly Structure[] }
 function dress(p: Place): Village {
   const input: TownInput = { id: `vale:${p.id}`, x: p.x, z: p.z, yaw: 0, stage: p.stage, most: p.stage, style: { front: 'low_wall', side: 'wattle' }, wanted: [], wall: null };
-  const edge = wayTo(p), g = new Ground(LAND, edge), all = claims(p), quads = all.map(quadOf), here = VALE_STRUCTURES.filter((s) => far(s, p) < p.r + 40), gone = here.filter((s) => YIELDS.has(s.kind) && quads.some((q, i) => all[i]!.home && toRim(q, s) < 0.8));
+  const edge = wayTo(p), g = new Ground(LAND, edge, false), all = claims(p), quads = all.map(quadOf), here = VALE_STRUCTURES.filter((s) => far(s, p) < p.r + 40), gone = here.filter((s) => YIELDS.has(s.kind) && quads.some((q, i) => all[i]!.home && toRim(q, s) < 0.8));
   for (const s of here) if (!gone.includes(s)) g.block({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) });
   for (const t of VALE_PLANTED) if (far(t, p) < p.r + 40) { const h = isSoft(t.kind) ? 1.5 : 0.6; g.block({ x: t.x, z: t.z, yaw: 0, hx: h, hz: h }); }
   for (const k of [...keptSpots(), ...GRAVES]) if (far(k, p) < p.r + 40) g.keep(k.x, k.z, k.r);
@@ -205,7 +207,7 @@ function dress(p: Place): Village {
   // Its people plough outside the wall, near enough to be back before the gate is shut; the villages have fields of their own.
   const strips: Strip[] = [], corn: Placed[] = [];
   if (p.stage >= 5) {
-    const others = PLACES.filter((o) => o !== p), out = new Ground({ ...LAND, roads: VALE_ROADS.map((w) => ({ half: w.half, paved: false, points: w.points })), taken: (x, z) => /* nobody ploughs beyond the brook, in the wood */ z < p.z || townDistance(x, z) < 7 || VALE_OPEN.some((o) => far(o, { x, z }) < o.r) || others.some((o) => far(o, { x, z }) < o.r * 0.8) || Math.max(...[[3, 0], [-3, 0], [0, 3], [0, -3]].map(([i, k]) => Math.abs(valeLand(x + i!, z + k!) - valeLand(x, z)))) > 1.1 }, () => 9);
+    const others = PLACES.filter((o) => o !== p), out = new Ground({ ...LAND, roads: VALE_ROADS.map((w) => ({ half: w.half, paved: false, points: w.points })), taken: (x, z) => /* nobody ploughs beyond the brook, in the wood */ z < p.z || townDistance(x, z) < 7 || VALE_OPEN.some((o) => far(o, { x, z }) < o.r) || others.some((o) => far(o, { x, z }) < o.r * 0.8) || Math.max(...[[3, 0], [-3, 0], [0, 3], [0, -3]].map(([i, k]) => Math.abs(valeLand(x + i!, z + k!) - valeLand(x, z)))) > 1.1 }, () => 9, false);
     for (const s of VALE_STRUCTURES) if (far(s, p) < 230 && far(s, p) > 30) out.block({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) });
     for (const k of keptSpots()) if (far(k, p) < 230) out.keep(k.x, k.z, k.r + 1.5);
     for (const [, half, ...pts] of p.ways ?? []) for (const q of lineOf(pts)) out.keep(q.x, q.z, half + 0.9);
