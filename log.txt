@@ -1,31 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/caves.test.ts (13 tests) 34816ms
-   ✓ the cave underfold (13)
-     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 26201ms
-     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 758ms
-     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 3964ms
-     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 708ms
-     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2900ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 3146ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2207ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 787ms
- ✓ packages/client/test/account.test.ts (15 tests) 32ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2211ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 928ms
-     ✓ draws the whole of it as one well-formed picture 1256ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 650ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 469ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 82ms
- ✓ packages/client/test/standing.test.ts (3 tests) 7ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 36357ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17720ms
+     ✓ ranger at 0 ms round trip 14277ms
+     ✓ mage at 120 ms round trip 19510ms
+     ✓ ranger at 120 ms round trip 15135ms
+     ✓ mage at 200 ms round trip 20391ms
+     ✓ ranger at 200 ms round trip 15456ms
 
- Test Files  8 passed (8)
-      Tests  67 passed (67)
-   Start at  20:15:35
-   Duration  51.17s (tests 81%, transform 10%, import 8%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  20:15:49
+   Duration  39.32s (tests 93%, transform 6%, import 1%)
 
