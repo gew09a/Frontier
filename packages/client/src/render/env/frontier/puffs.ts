@@ -148,16 +148,19 @@ export function createPuffs(): Puffs {
     mesh,
     assign(items, x, z, extra = []) {
       let n = 0;
-      for (const list of [extra, items]) for (const it of list) {
-        if (!it.plume || it.quiet) continue;
+      const take = (it: Item): void => {
+        if (!it.plume || it.quiet) return;
         // Big columns count as closer: a burning citadel matters more than the next chimney.
         const d = dist(it.x - x, it.z - z) / Math.max(1, it.plume.size * 1.6);
-        if (d > REACH_M || (n === LIST && d >= bestD[n - 1]!)) continue;
+        if (d > REACH_M || (n === LIST && d >= bestD[n - 1]!)) return;
         let i = Math.min(n, LIST - 1);
         while (i > 0 && bestD[i - 1]! > d) { best[i] = best[i - 1]!; bestD[i] = bestD[i - 1]!; i--; }
         best[i] = it; bestD[i] = d;
         if (n < LIST) n++;
-      }
+      };
+      // Two loops, not one over both lists: a loop that meets lists of several sorts makes a new object for everybody it passes.
+      for (const it of extra) take(it);
+      for (const it of items) take(it);
       loops = 0;
       const end = n === LIST ? bestD[--n]! : REACH_M;
       for (let i = 0; i < n; i++) {

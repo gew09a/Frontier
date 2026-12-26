@@ -61,6 +61,8 @@ export interface ContinentEnvironment extends EnvironmentView {
 const SLICE_MS = 1.8;
 /** Where a picture takes long anyway, a twentieth of it: with two milliseconds out of a hundred one would walk into a town that is not there yet. Milliseconds per second of the last picture. */
 const SLICE_SHARE = 50, SLICE_MOST = 16;
+/** So many times further out the grass at one's feet gets coarser where there is a card for it. */
+const spanOf = (l: FinesseLevel): number => (l > 2 ? 1.6 : 1);
 /** So many seconds it takes from one step of detail to another. */
 const GLIDE_S = 3;
 /** But not before what it needs has been fetched, unless that takes longer than this. */
@@ -121,6 +123,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   // Portraits need the renderer; the sky is drawn in every picture.
   // Cards have come: trees that waited for them may go over into them.
   woods.onReady = () => { anew = true; };
+  cover.span(spanOf(level));
   air.sky.onBeforeRender = (gl) => { portraits.paint(gl, calm > 4); };
   const yards = (): void => { ways.setYards(structureFeed.yards()); };
   yards();
@@ -149,7 +152,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     standsWithin(x, z, r) { let n = 0; for (const t of models.items) if ((t.sort === 'built' || t.sort === 'large') && t.mesh !== null && Math.hypot(t.x - x, t.z - z) < r) n++; return n; },
     setDetail(l) {
       if (l === level) return;
-      level = l; was = fine; way = 0; held = 0; air.shadows(l > 1);
+      level = l; was = fine; way = 0; held = 0; air.shadows(l > 1); cover.span(spanOf(l));
       // Nobody has seen anything yet, or a cover hides it.
       if (last.x === 1e9 || coming) finely(GLIDE_S);
       last.set(1e9, 0, 0);

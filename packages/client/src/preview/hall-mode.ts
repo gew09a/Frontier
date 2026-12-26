@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { DUNGEONS, collisionForZone, dungeonZone, groundOf, type CollisionWorld, type DungeonId } from '@frontier/shared';
+import { DUNGEONS, dungeonZone, groundOf, type CollisionWorld, type DungeonId } from '@frontier/shared';
+import { createDungeonCollision } from '../game/party/dungeonCollision.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createOrbitBefore } from '../../test/was/asBefore.ts';
 import { createDungeon } from '../render/env/dungeon/index.ts';
@@ -48,7 +49,8 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.fog; renderer.toneMappingExposure = env.mood.exposure;
     // &orbit: through the game's own camera, after a few steps on the spot. &was: through the one of before. `pitch` in radians then.
     if (s.has('orbit')) {
-      world ??= collisionForZone(dungeonZone(def));
+      // The game's own walls, its shut doors among them.
+      if (!world) { const walls = createDungeonCollision(dungeonZone(def)); walls.apply({ id, size: 1, startedAt: 0, endedAt: null, open: def.gates.filter((d) => d.open).map((d) => d.id), used: [], bosses: {}, checkpoint: def.checkpoints[0]!.id, pools: {} }); world = walls.world; }
       const orbit = (s.has('was') ? createOrbitBefore : createOrbitCamera)(camera, { shake: false, mouseSensitivity: 1 } as Parameters<typeof createOrbitCamera>[1]);
       orbit.setWorld(world); orbit.setClosed(env.closed ?? null); orbit.yaw = yaw; orbit.pitch = num('pitch', 0.24);
       for (let i = 0; i < 40; i++) { if (s.has('back')) orbit.zoom(Math.sign(num('back', 9) - 9)); orbit.update(0.05, x, y, z); }
