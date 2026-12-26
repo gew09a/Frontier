@@ -4,7 +4,8 @@ import { PAINTED } from '../../materials/look.ts';
 import { WAY_NAME } from '../../materials/way.ts';
 import type { Steps } from '../../../steps.ts';
 import { propGeometrySliced } from '../kit/prop.ts';
-import { KIT, type KitId } from '../kit/structures.ts';
+import { drawn } from '../kit/plain.ts';
+import type { KitId } from '../kit/structures.ts';
 
 /**
  * Where the shapes of houses, trees and benches are cast: some hundreds of kinds in every country, and each takes a good part of a picture. A
@@ -27,7 +28,7 @@ const SLICE = 160;
 const AHEAD = 6;
 
 export function* shape(kind: KitId, v: number, d: 0 | 1): Steps<THREE.BufferGeometry> {
-  const prop = KIT[kind].build(v, d);
+  const prop = drawn(kind, v, d);
   yield 0;
   const slice = propGeometrySliced(prop, SLICE);
   for (let g = slice(); ; g = slice()) { if (g) return g; yield 0; }
