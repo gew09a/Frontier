@@ -26,7 +26,7 @@ async function main(): Promise<void> {
     // All over the continent, near a road each, and strong enough to live for a while.
     for (let i = 0; i < Number(many); i++) {
       const { token } = await api.register(`memory.${i}`), hero = await api.create(token, `Walker${'abcdefghijklmnopqrstuvwxyz'[i % 26]}${'abcdefghijklmnopqrstuvwxyz'[Math.floor(i / 26)]}`, 'warrior'), a = (i / Number(many)) * 2 * Math.PI;
-      await db.client.query(`update characters set zone = 'continent', level = 60, x = $2, z = $3, yaw = 0, last_played_at = now() where id = $1`, [hero.id, Math.sin(a) * 2400, Math.cos(a) * 2400]);
+      await db.client.query(`update characters set zone = 'continent', level = 50, x = $2, z = $3, yaw = 0, last_played_at = now() where id = $1`, [hero.id, Math.sin(a) * 2400, Math.cos(a) * 2400]);
       const b = await createBot({ url: `${http.replace('http', 'ws')}/ws`, token, characterId: hero.id, joinTimeoutMs: 60_000 });
       b.input.mz = -1; b.input.yaw = a + 1.2; bots.push(b);
     }
