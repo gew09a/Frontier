@@ -199,7 +199,7 @@ const ROWS: readonly Row[] = [
   hold('wyrmspine', 'toll', 'jawgate', 'The Jawgate', 1453, -2794, 2.23, 20, 48, 'fort_vertebra'),
   hold('wyrmspine', 'stronghold', 'scalebreak', 'Scalebreak', 2098, -1913, 1.7, 62, 50, 'kiln'),
   hold('wyrmspine', 'fort', 'fort_vertebra', 'Fort Vertebra', 2101, -2381, -2.69, 40, 50, 'scalebreak'),
-  hold('wyrmspine', 'watch', 'quiet_beacon', 'Quiet Beacon', 2103, -2583, -1.75, 16, 48, 'fort_vertebra'),
+  hold('wyrmspine', 'watch', 'quiet_beacon', 'Quiet Beacon', 2027, -2832, -1.75, 16, 48, 'fort_vertebra'),
   hold('wyrmspine', 'watch', 'singed_beacon', 'Singed Beacon', 2188, -2920, -1.46, 16, 48, 'fort_vertebra'),
   // riven
   hold('riven', 'camp', 'four_winds_camp', 'Four Winds Camp', 3160, -1500, 0.59, 26, 49, 'splint', { site: 'riven_founding_2' }),

@@ -26,7 +26,7 @@ describe('the ways of the Host (baked by scripts/war/ways.ts)', () => {
     const past = new Set<string>(), pastIt = (p: { x: number; z: number }): boolean => { const h = built.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r); return h !== undefined && h.plots.every((q) => toRim(q.quad, p) > 18); };
     const towns = [...waystoneSites().map((s) => ({ ...waystoneAt(s), r: 11 })), ...BOOKS.flatMap((b) => planOf(b.id)!.safe.filter((s) => s.town))], bad: string[] = [];
     for (const h of HOLDS) { const w = supplyWay(h.id); if (!w) continue; for (let s = 0; s < w.length; s += 6) { const p = pointAt(w, s), t = towns.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r - 1 && !(pastIt(p) && past.add(h.id))); if (t) { bad.push(`${h.id} at ${Math.round(p.x)}, ${Math.round(p.z)}`); break; } const q = waterAt(p.x, p.z); if (q && q.depth > 1.3 && contRoadDistance(p.x, p.z) > 2) { bad.push(`${h.id} is under water at ${Math.round(p.x)}, ${Math.round(p.z)}`); break; } } }
-    expect(bad, 'run scripts/war/ways.ts').toEqual([]); expect([...past].sort(), 'only where there is no other way').toEqual(['first_step_beacon', 'rodhouse']);
+    expect(bad, 'run scripts/war/ways.ts').toEqual([]); expect([...past].sort(), 'only where there is no other way').toEqual(['first_step_beacon']);
   });
   it('can be put together, and one finds oneself on them again', () => {
     const w = marchWay('tallow_keep', 'wool_gate')!, a = supplyWay('palisade_nine')!, b = supplyWay('wool_gate')!;
