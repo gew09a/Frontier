@@ -1,7 +1,7 @@
 to do 16
-ready 30719
-done 211454
-jadewaterT     1.20 1.79 2.19 2.22 plants 878 OVER
-rivenT         1.98 1.82 2.12 2.26 plants 568 OVER
-hollowdown1    2.63 1.87 2.23 2.24 plants 852 OVER
-wyrmspine1     2.36 2.39 2.44 2.22 plants 1165 OVER
+ready 25618
+done 206709
+hollowdownT    1.68 2.25 2.34 2.21 plants 915 OVER
+sunscarT       1.52 1.53 1.91 1.76 plants 378 OVER
+amberveldt1    1.88 2.10 1.93 1.77 plants 728 OVER
+jadewater1     2.57 2.51 2.74 2.54 plants 985 OVER
