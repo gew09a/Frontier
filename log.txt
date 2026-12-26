@@ -1,5 +1,3 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":24,"fell":0.04,"secs":13.043750000000003,"
-{"kind":"pack","name":"wheel_guard","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":23.289130434782606
-{"kind":"pack","name":"rest_walk","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":22,"fell":0.12,"secs":16.24772727272727,"l
-{"kind":"pack","name":"rest_west","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":22,"fell":0.12,"secs":15.172727272727268,"
-{"kind":"pack","name":"rest_guard","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":26.39565217391304,"
+warrior: level 35 after 30 min, 0 deaths, 53 kills, 4 quests, 51231 coins; xp discovery 4070, kill 23982, quest 23420
+warrior: level 35 after 30 min, 1 deaths, 43 kills, 3 quests, 46707 coins; xp discovery 2065, kill 19849, quest 14345
+warrior: level 35 after 30 min, 0 deaths, 54 kills, 4 quests, 52389 coins; xp discovery 4070, kill 24375, quest 23420
