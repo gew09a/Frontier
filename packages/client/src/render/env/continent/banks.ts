@@ -1,4 +1,4 @@
-import { CELL_M, roll, type BiomeId, type Land, type RiverLine, type RoadLine } from '@frontier/shared';
+import { CELL_M, regionAt, roll, type BiomeId, type Land, type RiverLine, type RoadLine } from '@frontier/shared';
 import type { DressKind, DressProp } from '../kit/biomes/index.ts';
 import { flowOf, type Flow } from './flows.ts';
 
@@ -25,7 +25,9 @@ function shore(land: Ground, x: number, z: number, ox: number, oz: number, level
 
 /** Stones as each country has them; the first are for the water's edge, the second for under trees and beside bogs. */
 const DARK: ReadonlySet<BiomeId> = new Set<BiomeId>(['gloam', 'blight', 'ashland', 'lavafield', 'stormrock', 'rift']), RED: ReadonlySet<BiomeId> = new Set<BiomeId>(['mesa', 'badlands', 'dunes', 'oasis', 'savanna', 'scrub']), GREEN: ReadonlySet<BiomeId> = new Set<BiomeId>(['broadleaf', 'oldgrowth', 'marsh', 'mangrove', 'jungle', 'conifer', 'meadow']);
-const stoneOf = (b: BiomeId, dice: number): DressKind => (DARK.has(b) ? 'blackstones' : RED.has(b) ? 'redstones' : b === 'glacier' ? (dice < 0.5 ? 'icechips' : 'stones') : GREEN.has(b) && dice < 0.22 ? 'mossstones' : 'stones');
+/** Countries whose rock is red wherever it shows, whatever grows on it. */
+const redLand = (x: number, z: number): boolean => { const r = regionAt(x, z); return r === 'wyrmspine' || r === 'sunscar'; };
+const stoneOf = (b: BiomeId, dice: number, red = false): DressKind => (DARK.has(b) ? 'blackstones' : RED.has(b) || red ? 'redstones' : b === 'glacier' ? (dice < 0.5 ? 'icechips' : 'stones') : GREEN.has(b) && dice < 0.22 ? 'mossstones' : 'stones');
 
 export function bankCell(land: Ground, cx: number, cz: number): DressProp[] {
   const out: DressProp[] = [], { flows, cells } = rowsBy(land), rows = cells.get(keyOf(cx, cz));
@@ -44,7 +46,7 @@ export function bankCell(land: Ground, cx: number, cz: number): DressProp[] {
     }
     if (i > 0 || (f.line.head !== 'spring' && f.line.head !== 'glacier' && f.line.kind !== 'lava')) continue;
     // Where it comes out of the ground there is a rampart: of what lava has thrown up, or of the rocks a spring has washed bare. Open to the side it leaves by.
-    const lava = f.line.kind === 'lava', rocks = lava ? null : stoneOf(land.biome(f.x[0]!, f.z[0]!), 0.2);
+    const lava = f.line.kind === 'lava', rocks = lava ? null : stoneOf(land.biome(f.x[0]!, f.z[0]!), 0.2, redLand(f.x[0]!, f.z[0]!));
     for (let k = 0; k < 16; k++) {
       const a = ((k + dice(60 + k)) / 16 - 0.5) * 4.4 + Math.PI, ox = Math.cos(a) * f.dx[0]! - Math.sin(a) * f.dz[0]!, oz = Math.cos(a) * f.dz[0]! + Math.sin(a) * f.dx[0]!, d = shore(land, f.x[0]!, f.z[0]!, ox, oz, f.level[0]!, lava ? 1.5 : 0.5, w + 9); if (d === null) continue;
       for (const [o, kind, size] of [[lava ? 0.2 : -0.2, rocks ?? 'crustplates', lava ? 1.35 : 1.7], [lava ? 1.7 : 1.2, rocks ?? (k % 3 ? 'crustplates' : 'levee'), lava ? 1.5 : 2.2]] as const) {
@@ -68,7 +70,7 @@ const besideLava: Side = (_land, f, i, s, d, dice, t, put) => {
   if (dice(t + 30) < 0.3) put('blackstones', s, dice(t + 31) * 4 - 2, d + 3 + dice(t + 32) * 14, 0.6 + 1.1 * dice(t + 33), t + 34, 3.1);
 };
 const besideWater: Side = (land, f, i, s, d, dice, t, put) => {
-  const biome = land.biome(f.x[i]!, f.z[i]!), kind = stoneOf(biome, dice(t)), quick = Math.min(1, f.fall[i]! / 0.25);
+  const biome = land.biome(f.x[i]!, f.z[i]!), kind = stoneOf(biome, dice(t), redLand(f.x[i]!, f.z[i]!)), quick = Math.min(1, f.fall[i]! / 0.25);
   // They lie in companies, as the water has sorted them, and nowhere evenly.
   const here = 0.5 + 0.5 * Math.sin(f.at[i]! * 0.043 + s * 1.9 + f.at[i]! * 0.0117), much = Math.max(quick, here * here);
   for (const k of [0, 1]) if (dice(t + 1 + k) < 0.12 + 0.66 * much) put(kind, s, k * 2 - 1.4 + dice(t + 3 + k) * 1.6, d - 0.5 + dice(t + 5 + k) * 1.3, 0.45 + (0.55 + 0.6 * quick) * dice(t + 7 + k), t + 9 + k * 2, 3.1);
@@ -91,7 +93,7 @@ export function footCell(land: Ground & Pick<Land, 'sampleGrid' | 'water'>, cx: 
     for (let k = 0; k < 3; k++) {
       if (roll(ix, iz, 160 + k) > (near ? 0.5 : 0.3) * much) continue;
       const x = x0 + (i + roll(ix, iz, 163 + k)) * GRID, z = z0 + (j + roll(ix, iz, 166 + k)) * GRID, big = near && k === 0; if (land.road(x, z) < 2 || land.water(x, z)) continue;
-      out.push({ kind: stoneOf(land.biome(x, z), roll(ix, iz, 169 + k)), x, z, yaw: roll(ix, iz, 172 + k) * 6.283, s: (big ? 1.1 : 0.5) + (big ? 1.5 : 0.7) * roll(ix, iz, 175 + k) ** 2, seed: Math.floor(roll(ix, iz, 178 + k) * 1e9) });
+      out.push({ kind: stoneOf(land.biome(x, z), roll(ix, iz, 169 + k), redLand(x, z)), x, z, yaw: roll(ix, iz, 172 + k) * 6.283, s: (big ? 1.1 : 0.5) + (big ? 1.5 : 0.7) * roll(ix, iz, 175 + k) ** 2, seed: Math.floor(roll(ix, iz, 178 + k) * 1e9) });
     }
   }
   return out;
@@ -109,8 +111,8 @@ function stretchesBy(roads: readonly RoadLine[]): Map<number, number[]> {
 /** Metres of one piece of wall, and how far beside the road the hill has to begin to fall for it to be the road's own. */
 const PIECE = 2.6, SHELF = 5;
 /** Where the hill falls away beside a road it is held up by a wall without mortar; where it only leans, by a few stones. Along the rest lies what wheels have thrown aside. */
-export function roadsideCell(land: Ground & Pick<Land, 'roads' | 'water'>, cx: number, cz: number): DressProp[] {
-  const out: DressProp[] = [];
+export function roadsideCell(land: Ground & Pick<Land, 'roads' | 'water' | 'sites'>, cx: number, cz: number): DressProp[] {
+  const out: DressProp[] = [], spans = land.sites.filter((s) => s.kind === 'bridge' && Math.abs(s.x - (cx + 0.5) * CELL_M) < 90 && Math.abs(s.z - (cz + 0.5) * CELL_M) < 90);
   for (const code of stretchesBy(land.roads).get(keyOf(cx, cz)) ?? []) {
     const q = code >> 16, i = code & 65535, r = land.roads[q]!, a = r.points[i]!, b = r.points[i + 1]!, len = Math.hypot(b.x - a.x, b.z - a.z) || 1, dx = (b.x - a.x) / len, dz = (b.z - a.z) / len, n = Math.max(1, Math.round(len / PIECE));
     for (let k = 0; k < n; k++) for (const s of [-1, 1]) {
@@ -118,11 +120,11 @@ export function roadsideCell(land: Ground & Pick<Land, 'roads' | 'water'>, cx: n
       if (Math.floor(x0 / CELL_M) !== cx || Math.floor(z0 / CELL_M) !== cz) continue;
       // The brink: where beside the road the ground begins to go down.
       let falls = 0, e = r.half + 0.75; for (let d = r.half + 0.6, y = land.height(x0, z0); d < r.half + SHELF; d += 1.3) { const [u, v] = at(d + 1.3), below = land.height(u, v), slope = (y - below) / 1.3; if (slope > falls) { falls = slope; e = d + 0.1; if (slope > 0.62) break; } y = below; }
-      const [x, z] = at(e), biome = land.biome(x, z), along = Math.atan2(-dz, dx) + (s > 0 ? 0 : Math.PI); if (land.road(x, z) < 0.3) continue;
+      const [x, z] = at(e), biome = land.biome(x, z), along = Math.atan2(-dz, dx) + (s > 0 ? 0 : Math.PI); if (land.road(x, z) < 0.3 || spans.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < (b.r + 7) ** 2)) continue;
       // Not all of it still stands.
-      if (falls > 0.62 && Math.sin(i * 0.37 + q * 2.1 + s) > -0.75 && dice(0) < 0.93) { if (!land.water(x, z)) out.push({ kind: 'drystone', x, z, yaw: along + (dice(1) - 0.5) * 0.08, s: (len / n / PIECE) * (1 + dice(2) * 0.08), seed: (DARK.has(biome) ? 2 : RED.has(biome) ? 1 : 0) + (dice(3) < 0.5 ? 3 : 0) }); continue; }
+      if (falls > 0.62 && Math.sin(i * 0.37 + q * 2.1 + s) > -0.75 && dice(0) < 0.93) { if (!land.water(x, z)) out.push({ kind: 'drystone', x, z, yaw: along + (dice(1) - 0.5) * 0.08, s: (len / n / PIECE) * (1 + dice(2) * 0.08), seed: (DARK.has(biome) ? 2 : RED.has(biome) || redLand(x, z) ? 1 : 0) + (dice(3) < 0.5 ? 3 : 0) }); continue; }
       if (dice(4) > (falls > 0.3 ? 0.42 : 0.07)) continue;
-      const off = dice(5) * 0.8; out.push({ kind: stoneOf(biome, dice(6)), x: x - dz * s * off, z: z + dx * s * off, yaw: dice(7) * 6.283, s: (falls > 0.3 ? 0.55 : 0.3) + 0.45 * dice(8), seed: Math.floor(dice(9) * 1e9) });
+      const off = dice(5) * 0.8; out.push({ kind: stoneOf(biome, dice(6), redLand(x, z)), x: x - dz * s * off, z: z + dx * s * off, yaw: dice(7) * 6.283, s: (falls > 0.3 ? 0.55 : 0.3) + 0.45 * dice(8), seed: Math.floor(dice(9) * 1e9) });
     }
   }
   return out;
