@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAIN } from '../../graphics.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { BUILDS } from '../../materials/way.ts';
 import { surfaceArrays } from '../../materials/surfaces.ts';
@@ -21,6 +22,8 @@ function flat(r: number, gr: number, b: number, a: number): THREE.DataArrayTextu
 let loading: Promise<boolean> | null = null;
 /** Once per page. Never throws: without them the land is drawn plain. */
 export function loadGrounds(): Promise<boolean> {
+  // The short ground of weak machines is painted by its own corners (ground.ts).
+  if (PLAIN) return Promise.resolve(false);
   return (loading ??= (BUILDS ? surfaceArrays(new URL('./grounds/true/colour.webp', import.meta.url).href, new URL('./grounds/true/height.webp', import.meta.url).href, N) : PAINTED ? surfaceArrays(new URL('./grounds/painted/colour.webp', import.meta.url).href, new URL('./grounds/painted/height.webp', import.meta.url).href, N) : surfaceArrays(new URL('./grounds/colour.webp', import.meta.url).href, new URL('./grounds/height.webp', import.meta.url).href, N)).then(({ tint, bump }) => {
     groundUniforms.uGrounds.value.dispose(); groundUniforms.uGroundsBump.value.dispose();
     groundUniforms.uGrounds.value = tint; groundUniforms.uGroundsBump.value = bump;
