@@ -69,7 +69,7 @@ export function createFeedbackWindow(ui: Ui, tracking: Tracking): Part & { dispo
       sending = false; say(why ?? ''); paint();
       if (why !== null) return;
       // Whatever has been added since is something new.
-      if (mine.text === words) { mine.text = ''; text.value = ''; paint(); }
+      if (mine.text === words) { mine.text = ''; mine.kind = 'broken'; text.value = ''; paint(); }
       if (!win.open) return;
       form.hidden = true; thanks.hidden = false;
       // It is said, and the keys are the game's again.
