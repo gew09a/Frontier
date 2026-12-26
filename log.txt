@@ -3,9 +3,10 @@
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  35.7 in
- 107.7 picture elder 249 645 0.5 -3157 57 -690
- 179.2 picture air 114 396 0.5 752 591 -1893
- 202.8 picture pass 292 666 0.5 1158 326 -2467
- 249.6 picture cinder 212 690 0.5 2791 178 -3774
- 269.2 picture dawnhold 120 552 0.5 -1276 33 -124
+  35.9 in
+  67.4 picture town 151 708 0.5 -7 8 128
+  93.0 picture street 115 729 0.5 0 8 92
+ 150.2 no telegraph
+ 160.2 picture fight 88 439 0.5 83 31 -150
+ 181.5 picture vwood 74 404 0.5 149 17 240
+ 213.0 picture slam 30 186 0.5 2 0 6
