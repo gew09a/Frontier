@@ -1,106 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/outfits.test.ts (201 tests) 5135ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 818ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 382ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 494ms
- ✓ packages/server/test/quests.test.ts (8 tests) 532ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 447ms
- ✓ packages/client/test/camera.test.ts (17 tests) 1735ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1592ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+ ✓ packages/server/test/finds.test.ts (93 tests) 167515ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 693ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2005ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1646ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 460ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 716ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 977ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1286ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 779ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 635ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2072ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1513ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1990ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1567ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2304ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 918ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1818ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4109ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1375ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 804ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1865ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 719ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 764ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 616ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 542ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 448ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1436ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 696ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1425ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 431ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 548ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 309ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1291ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 555ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 944ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3679ms
+     ✓ finds and settles everything there is in hollowdown 11592ms
+     ✓ finds and settles everything there is in sallowfen 4573ms
+     ✓ finds and settles everything there is in elderwood 7185ms
+     ✓ finds and settles everything there is in skerrow 5101ms
+     ✓ finds and settles everything there is in dawnreach 9961ms
+     ✓ finds and settles everything there is in highmarch 8487ms
+     ✓ finds and settles everything there is in amberveldt 10354ms
+     ✓ finds and settles everything there is in jadewater 15149ms
+     ✓ finds and settles everything there is in sunscar 7375ms
+     ✓ finds and settles everything there is in frostmere 7735ms
+     ✓ finds and settles everything there is in gloamwood 5791ms
+     ✓ finds and settles everything there is in palewaste 4951ms
+     ✓ finds and settles everything there is in cinderlands 7714ms
+     ✓ finds and settles everything there is in stormcrown 4648ms
+     ✓ finds and settles everything there is in wyrmspine 2975ms
+     ✓ finds and settles everything there is in riven 4941ms
+     ✓ is told by whoever knew the name on a stone, once 1039ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1736ms
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 10400ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 855ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 5981ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 380ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 391ms
-     ✓ Morghul beats most who come alone, whatever they play 918ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1673ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1650ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4238ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4166ms
- ✓ packages/client/test/sense.test.ts (9 tests) 13532ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 13517ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1599ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 676ms
-     ✓ draws the whole of it as one well-formed picture 904ms
- ✓ packages/server/test/homes.test.ts (6 tests) 12505ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 7424ms
-     ✓ whoever has to appear where a house stands appears in the street before it 4052ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 302ms
- ✓ packages/client/test/actors.test.ts (3 tests) 12ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 11027ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 761ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 513ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 600ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 433ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 748ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 698ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 765ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 654ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 612ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 531ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 494ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 533ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 747ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 507ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 341ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 412ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1026ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 1530ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 589ms
-     ✓ wear the colours of their country, walls and roof 470ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 469ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 9303ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 4799ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1084ms
-     ✓ one gets through on the road 2326ms
-     ✓ a browser, which knows less, lays out the same 433ms
- ✓ packages/client/test/host.test.ts (4 tests) 623ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 595ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 8ms
- ✓ packages/server/test/door.test.ts (2 tests) 2131ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2066ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 239ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 3ms
-
- Test Files  19 passed (19)
-      Tests  347 passed (347)
-   Start at  00:47:29
-   Duration  92.18s (tests 84%, import 9%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  00:46:28
+   Duration  172.67s (tests 97%, transform 2%)
 
