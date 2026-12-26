@@ -1,85 +1,86 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (51 tests) 159350ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 5039ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1999ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1955ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11134ms
-     ✓ has something for the other two classes as well 986ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7364ms
-     ✓ has something for the other two classes as well 1321ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6469ms
-     ✓ has something for the other two classes as well 790ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7225ms
-     ✓ has something for the other two classes as well 1060ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8419ms
-     ✓ has something for the other two classes as well 1439ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7283ms
-     ✓ has something for the other two classes as well 1054ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9132ms
-     ✓ has something for the other two classes as well 1586ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12411ms
-     ✓ has something for the other two classes as well 1024ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5564ms
-     ✓ has something for the other two classes as well 905ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8254ms
-     ✓ has something for the other two classes as well 1001ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6966ms
-     ✓ has something for the other two classes as well 943ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5720ms
-     ✓ has something for the other two classes as well 979ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8493ms
-     ✓ has something for the other two classes as well 938ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5979ms
-     ✓ has something for the other two classes as well 1024ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5080ms
-     ✓ has something for the other two classes as well 768ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6741ms
-     ✓ has something for the other two classes as well 1208ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2125ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 518ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 502ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 474ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 719ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1328ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 659ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 822ms
-     ✓ a wave has somebody for each of those who are there 515ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 760ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 462ms
-     ✓ gives nobody the quest of another class 430ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 374ms
-     ✓ a stable takes one to every stone one has touched, its own included 827ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 441ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 6187ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 5624ms
+ ✓ packages/server/test/server.test.ts (15 tests) 45668ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 3647ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4285ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3266ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21271ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 751ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4638ms
+     ✓ shows other players running, jumping and stopping 1198ms
+     ✓ bounds a client that sends commands 10x too fast 4316ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 449ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 505ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 347ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 403ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 347ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 3950ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 577ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 307ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 361ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8990ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5062ms
+     ✓ predicts Disengage to the centimetre 1873ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1702ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 351ms
+ ✓ packages/server/test/land.test.ts (12 tests) 6256ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 756ms
+     ✓ is the same land every time 316ms
+     ✓ holds its water: no lake or river stands above the land beside it 691ms
+     ✓ has roads one can walk from end to end 487ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 1747ms
+     ✓ has no pit one falls into and never leaves 1803ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 240ms
+ ✓ packages/client/test/director.test.ts (13 tests) 6ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 8ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 10387ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 10375ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 598ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 405ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 5ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 39728ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 3786ms
+     ✓ see garrisons only where a hold stands on them 538ms
+     ✓ are crossed by the Host, and not used by it 411ms
+     ✓ are walked from end to end, and nobody goes for the traveller 20309ms
+     ✓ are ridden as well, and nobody goes for the rider 14203ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2011ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 336ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 344ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 711ms
+ ✓ packages/client/test/host.test.ts (4 tests) 511ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 491ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 175ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 335ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 10ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 3713ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3206ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 3ms
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  13:55:20
-   Duration  168.95s (tests 94%, import 4%, transform 2%)
+ Test Files  20 passed (20)
+      Tests  364 passed (364)
+   Start at  13:55:19
+   Duration  176.61s (tests 74%, import 23%, transform 3%)
 
