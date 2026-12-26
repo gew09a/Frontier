@@ -1,4 +1,4 @@
-import { BOOKS, ENEMIES, HOLDS, SHAPED, SPOTS, WALL, contSites, holdLayout, onFoot, planOf } from '@frontier/shared';
+import { BOOKS, ENEMIES, HOLDS, SPOTS, WALL, contSites, holdLayout, onFoot, planOf, ruled } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 
 
@@ -6,7 +6,7 @@ import { installRealLand } from '../../packages/server/src/world/land.ts';
 installRealLand();
 const named = process.argv.slice(2).filter((a) => !a.startsWith('-')), short = (id: string): string => id.split(':').slice(1).join(':');
 for (const b of BOOKS) {
-  if (named.length ? !named.includes(b.id) : !SHAPED.includes(b.id)) continue;
+  if (named.length ? !named.includes(b.id) : !ruled(b.id)) continue;
   const t0 = performance.now(), f = onFoot(b.id), p = planOf(b.id)!, bad: string[] = []; let n = 0;
   const ask = (what: string, x: number, z: number, within: number): void => { n++; if (!f.reach(x, z, within)) bad.push(`${what} at ${Math.round(x)}, ${Math.round(z)}`); };
   for (const r of SPOTS[b.id] ?? []) if (r[0] === 'rope' && f.reach(r[2], r[3], 4)) { const o = SPOTS[b.id]!.find((q) => q[0] === 'rope' && q[1] === r[6]); if (o) f.open(o[2], o[3]); }

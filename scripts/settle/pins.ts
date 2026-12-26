@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BOOKS, PINS, contSites, contSlope, createLocator, dry, holdOn, onFoot, regionAt, sitesOf, type Pins, type RegionId } from '@frontier/shared';
+import { BOOKS, PINS, SHAPED, contSites, contSlope, createLocator, dry, holdOn, onFoot, regionAt, sitesOf, type Pins, type RegionId } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { shapedNow } from './ground.ts';
 
@@ -9,7 +9,8 @@ import { shapedNow } from './ground.ts';
  * those that stand where nobody gets to on foot to the nearest spot where one does. Writes packages/shared/src/realm/pins.ts.
  */
 type Spot = { x: number; z: number };
-const FILE = fileURLToPath(new URL('../../packages/shared/src/realm/pins.ts', import.meta.url)), shaped = shapedNow(), named = process.argv.slice(2);
+const FILE = fileURLToPath(new URL('../../packages/shared/src/realm/pins.ts', import.meta.url)), named = process.argv.slice(2).filter((a) => !a.startsWith('-')), walls = process.argv.includes('--walls'),
+  shaped = BOOKS.map((b) => b.id).filter((id) => SHAPED.includes(id) || shapedNow().includes(id) || (walls && named.includes(id)));
 installRealLand();
 const near = (at: Spot, ok: (x: number, z: number) => boolean, most: number): Spot | null => { for (let d = 0; d <= most; d += d < 120 ? 6 : 12) for (let i = 0, n = Math.max(1, Math.round((d * Math.PI * 2) / (d < 120 ? 9 : 18))); i < n; i++) { const a = (i / n) * Math.PI * 2, x = Math.round(at.x + Math.sin(a) * d), z = Math.round(at.z + Math.cos(a) * d); if (ok(x, z)) return { x, z }; } return null; };
 const out: Record<string, { sites: Record<string, readonly [number, number]>; places: Record<string, readonly [number, number]> }> = {};

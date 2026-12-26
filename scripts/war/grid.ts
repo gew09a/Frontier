@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { CONTINENT_BOUNDS, CONTINENT_CLIMB, SHAPED, contHeight, contRoadDistance, onFoot, regionAt, surveyOf, theLand, waterAt } from '@frontier/shared';
+import { BOOKS, CONTINENT_BOUNDS, CONTINENT_CLIMB, contHeight, contRoadDistance, onFoot, regionAt, ruled, surveyOf, theLand, waterAt } from '@frontier/shared';
 
 /**
  * Where an army can walk, on a grid of 10 m over the whole continent, and the cheapest way from one place to all
@@ -9,13 +9,13 @@ export const STEP = 10;
 const B = CONTINENT_BOUNDS, N = Math.round((B.maxX - B.minX) / STEP);
 export interface Grid { cost: Float32Array; at(x: number, z: number): number; x(i: number): number; z(i: number): number }
 /** Half a minute the first time; the second time it comes from /tmp, as long as the land is the same. */
-export function layGrid(cache = `/tmp/w-logs/war/grid-${theLand().hash ?? 'stub'}-${SHAPED.join('-')}.raw`): Grid {
+export function layGrid(cache = `/tmp/w-logs/war/grid-${theLand().hash ?? 'stub'}-${BOOKS.map((b) => b.id).filter(ruled).join('-')}.raw`): Grid {
   const high = new Float32Array(N * N), cost = new Float32Array(N * N), X = (i: number): number => B.minX + (i % N + 0.5) * STEP, Z = (i: number): number => B.minZ + (Math.floor(i / N) + 0.5) * STEP;
   const out: Grid = { cost, at: (x, z) => Math.max(0, Math.min(N - 1, Math.floor((z - B.minZ) / STEP))) * N + Math.max(0, Math.min(N - 1, Math.floor((x - B.minX) / STEP))), x: X, z: Z };
   if (existsSync(cache)) { const b = readFileSync(cache); cost.set(new Float32Array(b.buffer, b.byteOffset, N * N)); return out; }
   for (let i = 0; i < N * N; i++) high[i] = contHeight(X(i), Z(i));
   // Where the land has its new shape the Host goes where people go: round every wall (shared/realm/foot.ts).
-  const feet = SHAPED.map((r) => ({ r, s: surveyOf(r)!, f: onFoot(r) })), shut = (x: number, z: number): boolean => feet.some(({ r, s, f }) => x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ && regionAt(x, z) === r && !f.reach(x, z, 3));
+  const feet = BOOKS.map((b) => b.id).filter(ruled).map((r) => ({ r, s: surveyOf(r)!, f: onFoot(r) })), shut = (x: number, z: number): boolean => feet.some(({ r, s, f }) => x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ && regionAt(x, z) === r && !f.reach(x, z, 3));
   for (let i = 0; i < N * N; i++) {
     const cx = i % N, cz = Math.floor(i / N);
     if (cx < 3 || cz < 3 || cx >= N - 3 || cz >= N - 3) { cost[i] = Infinity; continue; }

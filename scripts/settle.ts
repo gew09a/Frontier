@@ -8,11 +8,12 @@ import { FINDS_FILE, HOLDS_FILE, PINS_FILE, PLAN, ROOT, VEINS_FILE, WAYS_FILE, t
 
 /**
  * After every change of the land: everything that lies on it goes along. docs/BIG_WORLD.md, "When the land changes", says what moves how.
- *   npx tsx scripts/settle.ts <country ...|all> [--since <commit>] [--afresh] [--list <file>] [--jobs <n>] [--no-ways]
+ *   npx tsx scripts/settle.ts <country ...|all> [--since <commit>] [--afresh] [--walls] [--list <file>] [--jobs <n>] [--no-ways]
  * Its steps depend on each other (nothing is built beside a find, no find lies beside a building), so they take turns until a round changes
  * nothing. What stands well stays to the millimetre; what does not goes to the nearest spot that suits it. `--since`: what the list at the
  * end is held against; the last commit if left out. `--afresh`: holds, finds and veins begin where they lay in that commit: for the second
- * attempt at a piece of land, or everything would carry the first one's detours with it. A second run changes nothing. Briarvale has its own land and is not touched.
+ * attempt at a piece of land, or everything would carry the first one's detours with it. `--walls`: the named countries get the rule for walls
+ * although their land is the old one. A second run changes nothing. Briarvale has its own land and is not touched.
  */
 const args = process.argv.slice(2), after = (name: string): string | undefined => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1]; };
 const since = after('--since') ?? 'HEAD', listTo = after('--list'), jobs = Number(after('--jobs') ?? 1), values = new Set([after('--since'), after('--list'), after('--jobs')]);
@@ -52,7 +53,7 @@ let steady = false; const lost = new Set<string>();
 for (let round = 1; round <= 6 && !steady; round++) {
   const was = written(); console.log(`Round ${round}`);
   // Pins first: every place lies by one of them, and they by each other.
-  for (let i = 0; i < 5; i++) if ((await step('stand-ins and places', 'settle/pins.ts', which, (l) => !l.startsWith('Pins'))).includes('nothing has moved')) break;
+  for (let i = 0; i < 5; i++) if ((await step('stand-ins and places', 'settle/pins.ts', args.includes('--walls') ? [...which, '--walls'] : which, (l) => !l.startsWith('Pins'))).includes('nothing has moved')) break;
   await bake();
   // All of them, here and with the finds: the ground changes a little way beyond the border as well. What stands well stays.
   const holds = await step('holds of the Host', 'settle/holds.ts', []); await bake();
@@ -69,8 +70,7 @@ if (!args.includes('--no-ways')) await step('ways of the Host', 'war/ways.ts', [
 
 console.log(`Looking at it (${clock()})`);
 for (const r of which) for (const c of complaints.get(r) ?? []) if (/nobody knows|no fit ground|leads back|no way on foot|nothing could be built/.test(c)) left.push(`${r}: ${c}`); else console.log(`    ${r}: ${c}`);
-const strict = which.filter((r) => shapedNow().includes(r));
-if (strict.length) { const r = await run('settle/who.ts', ...strict); show(r.out); left.push(...r.out.split('\n').filter((l) => l.startsWith('  ')).map((l) => `out of reach: ${l.trim()}`)); }
+{ const r = await run('settle/who.ts', ...which); show(r.out); left.push(...r.out.split('\n').filter((l) => l.startsWith('  ')).map((l) => `out of reach: ${l.trim()}`)); }
 for (const r of which) { const c = await run('realm/check.ts', r); left.push(...c.out.split('\n').filter((l) => /^\s+ERROR/.test(l)).map((l) => `${r}: ${l.trim().slice(6)}`)); }
 { const c = await run('realm/ways.ts', ...which); left.push(...c.out.split('\n').filter((l) => l.startsWith('NO WAY')).map((l) => `nobody can be walked there: ${l.slice(7)}`)); }
 { const c = await run('settle/towns.ts', ...which); left.push(...c.out.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5))); }

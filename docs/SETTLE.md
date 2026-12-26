@@ -1,6 +1,6 @@
 # When the land changes: everything on it goes along
 
-    npx tsx scripts/settle.ts <country ...|all> [--since <commit>] [--afresh] [--list <file>] [--jobs <n>] [--no-ways]
+    npx tsx scripts/settle.ts <country ...|all> [--since <commit>] [--afresh] [--walls] [--list <file>] [--jobs <n>] [--no-ways]
 
 One command after every change of `packages/shared/assets/continent`. Name the countries whose land has changed, or say `all`. What stands well
 stays to the millimetre; what does not goes to the nearest spot that suits it, with its name, its number, its story and its level. A second run
@@ -31,7 +31,8 @@ Encounters, the wild layers of enemies, small things and planting are worked out
 for walls the plan also says where the wild ones would stand on tops nobody gets up to (`realm/aloft.ts`), and there nobody stands.
 
 ## The rule for walls
-A country gets it with its new shape: the list `ON` in `scripts/worldgen/sculpt.py`; the first step brings it over into `SHAPED` in `pins.ts`. There
+A country gets it with its new shape: the list `ON` in `scripts/worldgen/sculpt.py`; the first step brings it over into `SHAPED` in `pins.ts`. A country
+that keeps its old land gets it with `--walls`. There
 nothing is laid where one does not get on foot from the town over ground under 0.84 and back again (`shared/src/realm/foot.ts`; asked of the land
 itself, two metres by two; lava and deep sea are shut, roads and bridges open, a river can be swum). The Host marches by the same rule. Everywhere else the old
 questions are asked, so that nothing moves there before its time.

@@ -1,5 +1,7 @@
+import { hypot } from '../exact.ts';
 import { contHeight, contRoadDistance, theLand, WATER_KINDS } from '../continent/index.ts';
 import type { RegionId } from '../continent/api.ts';
+import { WALLED } from '../continent/walls.ts';
 import { siteNamed, surveyOf, type Spot } from './ground.ts';
 import { WALL } from '../world.ts';
 import { SHAPED } from './pins.ts';
@@ -22,7 +24,7 @@ export function onFoot(region: RegionId, from?: Spot): Foot {
   const height = new Float32Array(n * n), waterLevel = new Float32Array(n * n), waterKind = new Uint8Array(n * n), seen = new Uint8Array(n * n);
   theLand().sampleGrid!(x0, z0, CELL, n, { height, waterLevel, waterKind });
   const mid = (i: number): number => (height[i]! + height[i + 1]! + height[i + n]! + height[i + n + 1]!) / 4;
-  const slope = (i: number): number => Math.hypot(height[i + 1]! + height[i + n + 1]! - height[i]! - height[i + n]!, height[i + n]! + height[i + n + 1]! - height[i]! - height[i + 1]!) / (2 * CELL);
+  const slope = (i: number): number => hypot(height[i + 1]! + height[i + n + 1]! - height[i]! - height[i + n]!, height[i + n]! + height[i + n + 1]! - height[i]! - height[i + 1]!) / (2 * CELL);
   /** How high one goes there, NaN where nobody can. A road counts as level ground: over water it is a bridge. */
   const foot = (i: number): number => {
     const c = i % n, r = Math.floor(i / n); if (c < 1 || r < 1 || c >= n - 2 || r >= n - 2) return NaN;
@@ -43,9 +45,13 @@ export function onFoot(region: RegionId, from?: Spot): Foot {
   const out: Foot = {
     open,
     reach: (x, z, within) => { for (let dx = -within; dx <= within; dx += CELL / 2) for (let dz = -within; dz <= within; dz += CELL / 2) if (dx * dx + dz * dz <= within * within && seen[at(x + dx, z + dz)]) return true; return false; },
-    steep: (x, z) => Math.hypot(contHeight(x + 0.5, z) - contHeight(x - 0.5, z), contHeight(x, z + 0.5) - contHeight(x, z - 0.5)),
+    steep: (x, z) => hypot(contHeight(x + 0.5, z) - contHeight(x - 0.5, z), contHeight(x, z + 0.5) - contHeight(x, z - 0.5)),
   };
+  // Tens of megabytes each: whoever goes through all countries keeps the last few.
+  if (known.size > 4) known.delete(known.keys().next().value!);
   known.set(key, out); return out;
 }
 /** Where the land has its new shape, only what can be reached that way is ground for anything; elsewhere nobody asks yet. */
+/** Is the country laid out by the rule for walls, or are feet held to it there already? */
+export const ruled = (region: RegionId): boolean => (SHAPED.includes(region) || WALLED[region] !== undefined) && theLand().sampleGrid !== undefined;
 export const afootIn = (region: RegionId): ((x: number, z: number) => boolean) => { if (!SHAPED.includes(region) || !theLand().sampleGrid) return () => true; const f = onFoot(region); return (x, z) => f.reach(x, z, 1.5); };

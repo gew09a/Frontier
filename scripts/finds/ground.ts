@@ -1,4 +1,4 @@
-import { BOOKS, HOLDS, LOOSE, SHAPED, WADE, cellGround, contSites, contSlope, depthAt, edgeAt, heartOf, misfitOf, onFoot, outOf, piecesAt, planOf, regionAt, sitesOf, standOf, walkFrom, waterAt, type FindDef, type RegionId, type Site, type SpotRow } from '@frontier/shared';
+import { BOOKS, HOLDS, LOOSE, WADE, cellGround, contSites, contSlope, depthAt, edgeAt, heartOf, misfitOf, onFoot, outOf, piecesAt, planOf, regionAt, ruled, sitesOf, standOf, walkFrom, waterAt, type FindDef, type RegionId, type Site, type SpotRow } from '@frontier/shared';
 
 /** What reasons.ts asks of a country, for whoever lays out finds: which ground counts, and what is there already. */
 export interface Round { x: number; z: number; r: number }
@@ -35,7 +35,7 @@ export function reachOf(region: RegionId, rows: readonly SpotRow[]): { any: Reac
 }
 /** The same where the land has its new shape: under the rule for walls as well (shared/realm/foot.ts). */
 export function afoot(region: RegionId, rows: readonly SpotRow[]): { any: Reach; open(x: number, z: number): void } {
-  const loose = reachOf(region, rows); if (!SHAPED.includes(region)) return loose;
+  const loose = reachOf(region, rows); if (!ruled(region)) return loose;
   const f = onFoot(region), ropes = rows.filter((r) => r[0] === 'rope');
   for (let more = true; more;) { more = false; for (const r of ropes) { const to = ropes.find((o) => o[1] === r[6]); if (to && f.reach(r[2], r[3], 4) && !f.reach(to[2], to[3], 4)) { f.open(to[2], to[3]); more = true; } } }
   return { any: (x, z, within) => loose.any(x, z, within) && f.reach(x, z, within), open: (x, z) => { loose.open(x, z); f.open(x, z); } };

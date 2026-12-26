@@ -1,5 +1,5 @@
 import type { RegionId } from '../continent/api.ts';
-import { contSlope, regionAt } from '../continent/index.ts';
+import { contSlope, regionAt, theLand } from '../continent/index.ts';
 import { GRID, nodeOf } from './cell.ts';
 import { onFoot } from './foot.ts';
 import { dry, surveyOf } from './ground.ts';
@@ -10,7 +10,7 @@ import { SHAPED } from './pins.ts';
  * walls. Known once the country is laid out, because no server has the time to walk over all of it; two numbers for each such square of the dice.
  */
 export function aloftIn(region: RegionId): number[] | null {
-  if (!SHAPED.includes(region)) return null;
+  if (!SHAPED.includes(region) || !theLand().sampleGrid) return null;
   const s = surveyOf(region)!, f = onFoot(region), out: number[] = [];
   for (let gx = Math.floor(s.minX / GRID) - 8; gx <= Math.ceil(s.maxX / GRID) + 8; gx++) for (let gz = Math.floor(s.minZ / GRID) - 8; gz <= Math.ceil(s.maxZ / GRID) + 8; gz++) {
     const p = nodeOf(gx, gz); if (regionAt(p.x, p.z) === region && dry(p.x, p.z) && contSlope(p.x, p.z, 3) <= 0.6 && !f.reach(p.x, p.z, 3)) out.push(gx, gz);

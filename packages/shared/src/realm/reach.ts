@@ -1,6 +1,7 @@
 import { CONTINENT_CLIMB, type RegionId } from '../continent/api.ts';
 import { contHeight, contRoadDistance, waterAt } from '../continent/index.ts';
 import { SPOTS } from '../finds/spots.ts';
+import { onFoot, ruled } from './foot.ts';
 import { surveyOf, type Spot } from './ground.ts';
 
 /** Where one can get to on one's own feet from a point, and by swimming a river, on a grid over a whole region. For the validator: it takes a second or two. */
@@ -8,6 +9,8 @@ import { surveyOf, type Spot } from './ground.ts';
 const SWIM = 1.3;
 export const REACH_CELL = 4;
 export function walkFrom(region: RegionId, from: Spot): (x: number, z: number, within: number) => boolean {
+  // Where the ground is a wall from forty degrees on, the finer walk that knows it.
+  if (ruled(region)) return onFoot(region, from).reach;
   const s = surveyOf(region)!, m = 160, x0 = s.minX - m, z0 = s.minZ - m, w = Math.ceil((s.maxX - s.minX + 2 * m) / REACH_CELL), h = Math.ceil((s.maxZ - s.minZ + 2 * m) / REACH_CELL);
   // Asked for as the walk gets there: half of the square is some other country, or the sea. NaN: not asked yet.
   const high = new Float32Array(w * h).fill(NaN), seen = new Uint8Array(w * h), at = (x: number, z: number): number => Math.floor((z - z0) / REACH_CELL) * w + Math.floor((x - x0) / REACH_CELL);
