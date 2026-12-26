@@ -1,98 +1,85 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 15889ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2163ms
-     ✓ counts the quests of the regions, and the work from their boards 348ms
-     ✓ only counts what happens in its own country 388ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 345ms
-     ✓ is one where nobody hostile walks about between the houses 528ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 375ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 358ms
-     ✓ plants a camp there, in one go with the coins it took 1014ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 511ms
-     ✓ is for the steward, a little for helpers, and for nobody else 361ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 614ms
-     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 357ms
-     ✓ lets somebody run one place only 1092ms
-     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 363ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 661ms
-     ✓ counts what is hostile in its country for a notice 353ms
-     ✓ is where one wakes up, once one has moved in 424ms
-     ✓ sends coaches between places that have stables 2141ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 936ms
-     ✓ leave something to mend when nobody holds them 507ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 777ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 326ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 16464ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 12236ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 809ms
-   ✓ lie down again (3)
-     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 333ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1778ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 382ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5726ms
-   ✓ the bestiary (106)
-     ✓ mount_wyvern: a parent before every child, weights that add up, and a skin that is closed over its bones 310ms
-     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 324ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 5321ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2171ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1952ms
- ✓ packages/server/test/control.test.ts (10 tests) 20ms
- ✓ packages/client/test/account.test.ts (15 tests) 33ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
- ✓ packages/client/test/steering.test.ts (15 tests) 11ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 69585ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 7923ms
-     ✓ never disagrees with the server about a town that grows around a running player 21483ms
-     ✓ slides out from under a house that goes up right where I stand 6483ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2172ms
-     ✓ never disagrees with the server about a town that grows around a running player 23376ms
-     ✓ slides out from under a house that goes up right where I stand 8146ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 681ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 494ms
- ✓ packages/client/test/crop.test.ts (4 tests) 981ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 951ms
- ✓ packages/shared/test/hops.test.ts (1 test) 2398ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 2395ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 15ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 54 ns, height 160 ns, water 303 ns, one movement step 8.8 us, planting a cell 2.2 ms (worst 289.9), wild cell 0.32 ms
+ ✓ packages/server/test/realm.test.ts (51 tests) 193412ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 6450ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2556ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2423ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14178ms
+     ✓ has something for the other two classes as well 1224ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9081ms
+     ✓ has something for the other two classes as well 1620ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8378ms
+     ✓ has something for the other two classes as well 1011ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8892ms
+     ✓ has something for the other two classes as well 1335ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10787ms
+     ✓ has something for the other two classes as well 1881ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9191ms
+     ✓ has something for the other two classes as well 1352ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11136ms
+     ✓ has something for the other two classes as well 2014ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15498ms
+     ✓ has something for the other two classes as well 1301ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6618ms
+     ✓ has something for the other two classes as well 1104ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9535ms
+     ✓ has something for the other two classes as well 1192ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7558ms
+     ✓ has something for the other two classes as well 1121ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6398ms
+     ✓ has something for the other two classes as well 1152ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9276ms
+     ✓ has something for the other two classes as well 1110ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7252ms
+     ✓ has something for the other two classes as well 1131ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5443ms
+     ✓ has something for the other two classes as well 1182ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7823ms
+     ✓ has something for the other two classes as well 1384ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2635ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 663ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 622ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 837ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 971ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1620ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 841ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 949ms
+     ✓ a wave has somebody for each of those who are there 672ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 954ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 597ms
+     ✓ gives nobody the quest of another class 541ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 529ms
+     ✓ a stable takes one to every stone one has touched, its own included 641ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 573ms
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 13536ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1983ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9968ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 698ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 691ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 13814ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 12776ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 7038ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2767ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2090ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2180ms
-
- Test Files  19 passed (19)
-      Tests  385 passed (385)
-   Start at  12:47:10
-   Duration  175.68s (tests 88%, import 7%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  51 passed (51)
+   Start at  12:47:13
+   Duration  197.79s (tests 98%, transform 2%)
 
