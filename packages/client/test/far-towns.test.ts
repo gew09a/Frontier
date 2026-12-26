@@ -39,6 +39,11 @@ describe('towns seen from afar', () => {
     }
     expect(houses).toBeGreaterThan(20); expect(more, 'what lies between the houses').toBeGreaterThan(40);
   });
+  it('are not asked for what nobody could see from there, and get it when one comes near enough', () => {
+    let asked = 0; const post = { kind: 'well', x: 4832, z: 32, yaw: 0, s: 1, seed: 1 } as Built, models = createModels(), view = createBuiltView(models, () => 0), go = (x: number): number => { view.look(new THREE.Vector3(x, 5, 32)); while (view.work(Infinity)) { /* all of it */ } return [...view.standing].filter((t) => t.x === post.x).length; };
+    structureFeed.add({ id: 'test-reach', reach: 900, structures: (cx, cz) => { asked++; return cx === 75 && cz === 0 ? [post] : []; } });
+    expect(go(3600)).toBe(0); expect(asked).toBeLessThan(900); expect(go(3900)).toBe(0); expect(go(4500)).toBe(1); structureFeed.remove('test-reach'); view.dispose(); models.dispose();
+  });
   it('end up the same whether one has come from afar or was there from the start', () => {
     const h = hubs[1]!, look = (steps: readonly number[]): string[] => {
       const models = createModels(), view = createBuiltView(models, contHeight); models.hush(false);

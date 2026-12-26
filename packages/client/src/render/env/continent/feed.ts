@@ -35,6 +35,8 @@ export interface StructureSource {
   rough?(cx: number, cz: number): boolean;
   /** Circles in which trees have to make way, for things that were built while the game runs. What cellGround() has cleared already need not be here. */
   clears?(cx: number, cz: number): readonly { x: number; z: number; r: number }[];
+  /** Nobody sees anything of it from further off than this, metres. */
+  readonly reach?: number;
   /** Beaten or paved ground, all there is. */
   yards?(): readonly Yard[];
 }
@@ -54,6 +56,8 @@ export const structureFeed = {
   invalidateAround(x: number, z: number, r: number): void { for (let j = Math.floor((z - r) / CELL_M); j <= Math.floor((z + r) / CELL_M); j++) for (let i = Math.floor((x - r) / CELL_M); i <= Math.floor((x + r) / CELL_M); i++) structureFeed.invalidate(i, j); },
   watch(fn: (c: FeedChange) => void): () => void { watching.add(fn); return () => { watching.delete(fn); }; },
   all: (): Iterable<StructureSource> => sources.values(),
-  /** All of it from everybody: more than a hundred thousand. */
+  /** The beaten ground of everybody, each list as it is: joined it would be more than a hundred thousand, copied anew for every town that is laid. */
+  grounds(): (readonly Yard[])[] { return [...sources.values()].flatMap((s) => (s.yards ? [s.yards()] : [])); },
+  /** All of it in one list. */
   yards(): Yard[] { const all: Yard[] = []; for (const s of sources.values()) if (s.yards) addAll(all, s.yards()); return all; },
 };
