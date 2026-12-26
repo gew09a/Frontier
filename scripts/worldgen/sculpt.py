@@ -27,28 +27,28 @@ CELL = 5.0
 # space: metres from one place to the next; big: largest radius of a place; thick: how thick the rock between two places is; hang: how steep
 # it hangs; grade: how the floors themselves rise; gap: half the width of a pass; open: share of the borders without any wall (over 1: all);
 # beds: how much ledges show in its walls; rain: how deep gullies have been cut into them;
-# sunk: 1 where the ground between two places goes down instead of up (rift.py);
+# crest: how high its rock stands over the floors at most, unless the old land stood higher; sunk: 1 where the ground between two places goes down instead of up (rift.py);
 # valley: how much the floors follow the whole land (1) and not only its valleys (0); soft: metres over which the old ground is evened out.
-MOUNTAIN = dict(space=252, big=112, thick=(46, 100), hang=(1.6, 2.9), grade=0.22, gap=(9, 19), open=0.0, valley=0.12, soft=60, beds=1.0, rain=1.0, sunk=0)
-HILLS = dict(space=330, big=165, thick=(26, 84), hang=(1.6, 2.7), grade=0.26, gap=(13, 30), open=0.5, valley=0.7, soft=26, beds=0.7, rain=0.8, sunk=0)
-PLAIN = dict(space=420, big=420, thick=(14, 40), hang=(1.5, 2.4), grade=0.34, gap=(18, 40), open=1.3, valley=1.0, soft=10, beds=1.0, rain=1.0, sunk=0)
+MOUNTAIN = dict(space=252, big=112, thick=(46, 100), hang=(1.6, 2.9), grade=0.22, gap=(9, 19), open=0.0, valley=0.12, soft=60, beds=1.0, rain=1.0, sunk=0, crest=999)
+HILLS = dict(space=330, big=165, thick=(26, 84), hang=(1.6, 2.7), grade=0.26, gap=(13, 30), open=0.5, valley=0.7, soft=26, beds=0.7, rain=0.8, sunk=0, crest=22)
+PLAIN = dict(space=420, big=420, thick=(14, 40), hang=(1.5, 2.4), grade=0.34, gap=(18, 40), open=1.3, valley=1.0, soft=10, beds=1.0, rain=1.0, sunk=0, crest=999)
 STYLE = {
     'cinderlands': dict(PLAIN, space=320, thick=(14, 48), hang=(1.7, 3.0), grade=0.20, gap=(16, 34), open=1.2, valley=0.5, soft=60),
     'wyrmspine': MOUNTAIN,
     # Not switched on yet. Tried in a copy: Stormcrown and the Highmarch; the others are first guesses.
-    'stormcrown': dict(MOUNTAIN, hang=(1.7, 3.2), thick=(56, 120), space=270, beds=0.35, rain=0.45), 'highmarch': HILLS, 'skerrow': dict(HILLS, open=0.65),
+    'stormcrown': dict(MOUNTAIN, hang=(1.7, 3.2), thick=(56, 120), space=270, beds=0.35, rain=0.45), 'highmarch': HILLS, 'skerrow': dict(HILLS, open=0.86, thick=(22, 70), crest=17, hang=(1.8, 3.0)),
     'frostmere': dict(PLAIN, open=1.1), 'gloamwood': dict(PLAIN, open=0.95), 'elderwood': dict(PLAIN, open=1.0), 'dawnreach': PLAIN, 'hollowdown': PLAIN, 'amberveldt': PLAIN,
     'riven': dict(MOUNTAIN, space=310, big=420, thick=(46, 100), hang=(2.0, 3.2), grade=0.16, gap=(9, 17), valley=1.0, soft=30, beds=0.8, rain=0.3, sunk=1),
     # The fen, the desert, the towers of Jadewater and the ice are shapes of their own (shape.py): they need a hand like fire.py first.
 }
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
 # Places that have to be, whatever the dice say: halfway along a stretch that would be too long.
-WISHED = [(1345, 262), (905, -2490), (806, -3050), (1024, -3872), (1385, -470)]
+WISHED = [(1345, 262), (905, -2490), (806, -3050), (1024, -3872), (1385, -470), (-3166, -1800), (-3740, -2420), (-4540, -2050)]
 # Neighbours that have to be joined, or a country falls into pieces.
 # Where a landmark belongs that would otherwise go to the next level spot.
 WISHES = {'stormcrown_landmark_2': (975, -1410)}
@@ -474,6 +474,10 @@ def sculpt(done, say, on, made=()):
         if o['region'] not in on and o['kind'] not in ('bridge', 'waystone'):
             w.w = np.minimum(w.w, smooth(o['r'] * 1.35 + 8, o['r'] * 1.35 + 70, np.hypot(w.xs - o['x'], w.zs - o['z'])))
     old, coast, raw = p['h'][W].astype(np.float32), g['coast'][W], q['h'][W]
+    if not first and not {'stormcrown', 'riven'} & set(on):
+        # A spot of sea in the middle of the land, thirty metres down, is a fault of the drawing and not a bay.
+        n, lab, stat, _c = cv2.connectedComponentsWithStats((coast <= 0).astype(np.uint8), connectivity=8)
+        coast = np.where(np.isin(lab, 1 + np.flatnonzero(stat[1:, cv2.CC_STAT_AREA] < 900)), 8, coast).astype(np.float32)
     sea = (coast <= 0) & (old <= 0.3)
     # Lakes stay where they are, with their shores.
     standing, bluff = q['under'][W], np.zeros(w.shape, np.float32)
@@ -654,6 +658,11 @@ def sculpt(done, say, on, made=()):
         apart[win] = np.minimum(apart[win], smooth(4, 16, d))
     k = np.clip(0.5 + 1.2 * w.noise(6, 120, 3), 0, 1)
     top = floor + 5 + inland * (1.5 + 1.0 * k)
+    crest = w.style('crest')
+    if crest.min() < 500:
+        # Hills: the old back stays, with an edge of rock round it; none grows into a mountain.
+        lid = np.maximum(nature + 1.5 * w.noise(66, 60, 2), floor + crest * np.clip(0.75 + 1.3 * w.noise(67, 170, 3), 0.3, 1.5))
+        top = np.where(crest < 500, np.minimum(top, lid), top)
     top = np.where(rocky, floor + 1.5 * w.noise(22, 40, 2), top)
     target = np.where(target > -1e8, target, top)
     hang = w.style('hang', 0) + (w.style('hang', 1) - w.style('hang', 0)) * np.clip(0.5 + 1.3 * w.noise(7, 70, 3), 0, 1)
@@ -666,7 +675,12 @@ def sculpt(done, say, on, made=()):
         # At the sea the cliffs grown from the water stay.
         h = np.where(rocky, h, h + (tall - h) * smooth(0.4, 0.6, alps))
         say('chief peaks:', ' '.join(f'({a:.0f}, {b:.0f})' for a, b in chiefs))
-    h = np.where((edge > 0) & ~still, h + (ledges(w, storeys(w, h, info), floor, inland) - h) * (1 - smooth(0.4, 0.6, alps)) * (not sunk), h)
+    where_steep = 1
+    if crest.min() < 500:
+        # On the back of a hill there are no storeys, only where it breaks off.
+        gz, gx = np.gradient(blur(h, 9, CELL), CELL)
+        where_steep = smooth(0.55, 1.0, np.hypot(gx, gz))
+    h = np.where((edge > 0) & ~still, h + (ledges(w, storeys(w, h, info), floor, inland) - h) * (1 - smooth(0.4, 0.6, alps)) * (not sunk) * where_steep, h)
     h = np.where(still, f, slump(h, CELL, hang + 1.1, still, 6))
     tall = blur(cv2.dilate(np.maximum(h - floor, 0), np.ones((9, 9), np.uint8)), 12, CELL)
     out = -cv2.distanceTransform((edge < 0).astype(np.uint8), cv2.DIST_L2, 5) * CELL
@@ -713,7 +727,10 @@ def anew(done, say):
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         made += tuple(on)
-    return out
+    # The stages stay as they are in the cache; what follows is done to all of them together.
+    clear = B.below_roads(out['water']['rivers'], out['people']['roads'])
+    water = dict(out['water'], rivers=B.level_out(clear, out['people']['h'], np.isin(out['people']['region'], [P.REGIONS.index(r) + 1 for r in made]), say))
+    return dict(out, water=water)
 
 
 def one(done, say, on, made):

@@ -34,13 +34,15 @@ describe('the real Aldermark', () => {
     }
   });
 
+  /** Countries whose ground has been made anew (STAGES in scripts/worldgen/sculpt.py). */
+  const ANEW = new Set<RegionId>(['cinderlands', 'wyrmspine', 'stormcrown', 'riven', 'skerrow']);
   it('lays every line once, and on the ground', () => {
     // At a fall one point stands on the edge and the next at the foot: there the lower of the two counts.
     const hangs: string[] = [], before = new Set<string>();
     for (const [k, r] of land.rivers.entries()) r.points.forEach((p, i) => {
       const over = (r.points[i + 1] ?? p).level - p.deep - land.height(p.x, p.z); if (over <= 1.5) return;
       // Fourteen brooks in countries that have not been made anew yet do this at a point or two; no more may join them.
-      const c = land.region(p.x, p.z); if (c === 'cinderlands' || c === 'wyrmspine') hangs.push(`${r.name || r.kind} ${k} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}: ${over.toFixed(1)} m`); else before.add(`${k}`);
+      const c = land.region(p.x, p.z); if (c && ANEW.has(c)) hangs.push(`${r.name || r.kind} ${k} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}: ${over.toFixed(1)} m`); else before.add(`${k}`);
     });
     expect(hangs).toEqual([]); expect(before.size).toBeLessThanOrEqual(14);
     // Forks and mouths touch at a point; nobody runs along in another's bed.

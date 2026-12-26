@@ -258,5 +258,77 @@
 "riven_founding_2": [
 3135.0,
 -1485.0
+],
+"skerrow_town": [
+-3430.0,
+-2565.0
+],
+"wrackstead": [
+-4190.0,
+-2570.0
+],
+"cold_skerry": [
+-4350.0,
+-3260.0
+],
+"wreckers_deep": [
+-4360.0,
+-2710.0
+],
+"stormglass_light": [
+-4080.0,
+-1970.0
+],
+"skerrow_landmark_1": [
+-3980.0,
+-2830.0
+],
+"skerrow_landmark_2": [
+-4210.0,
+-2950.0
+],
+"skerrow_landmark_3": [
+-3980.0,
+-1730.0
+],
+"skerrow_camp_1": [
+-3750.0,
+-3030.0
+],
+"skerrow_camp_2": [
+-4000.0,
+-2400.0
+],
+"skerrow_camp_3": [
+-4530.0,
+-3000.0
+],
+"skerrow_ruin_1": [
+-3720.0,
+-3640.0
+],
+"skerrow_ruin_2": [
+-4310.0,
+-2220.0
+],
+"skerrow_ruin_3": [
+-3500.0,
+-3490.0
+],
+"skerrow_founding_1": [
+-3470.0,
+-1970.0
+],
+"skerrow_founding_2": [
+-4790.0,
+-1990.0
+],
+"skerrow_town_harbour": [
+-3630.0,
+-2650.0
+],
+"wrackstead_harbour": [
+-3640.0,
+-2660.0
 ]
 }
