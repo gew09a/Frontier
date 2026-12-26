@@ -1,7 +1,8 @@
-import { AREAS, BOOKS, collisionForZone, createMoveState, INPUT_DT, PEOPLE, planOf, PLAYER_SPEED, settleRealm, SPOTS, stepMovement, townDistance, valeRoadDistance, ZONES, type PersonId } from '@frontier/shared';
+import { AREAS, BOOKS, onFoot, collisionForZone, createMoveState, INPUT_DT, PEOPLE, planOf, PLAYER_SPEED, settleRealm, SPOTS, stepMovement, townDistance, valeRoadDistance, ZONES, type PersonId } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { aldermarkGround, valeGround } from '../src/ui/logic/route/grounds.ts';
 import { createGuide } from '../src/ui/logic/route/guide.ts';
+import { CELLS, createPasses } from '../src/ui/logic/route/passes.ts';
 import { createSearch, PRICE, ROAD, WILD, WORST, type Ground, type Point, type Search } from '../src/ui/logic/route/search.ts';
 
 /** By its address, so that this package's typecheck stays without the server. */
@@ -39,6 +40,22 @@ function follow(g: Ground, zone: 'briarvale' | 'continent', from: Point, to: Poi
   } return Infinity;
 }
 
+describe('between walls', () => {
+  /** Squares of eight metres over a land of `high`: is there a way from the top row to the bottom one? */
+  const through = (high: (x: number, z: number) => number): boolean => {
+    const n = 22, p = createPasses(n), m = n * CELLS + 1; for (let r = 0; r < m; r++) for (let c = 0; c < m; c++) p.corners[r * m + c] = high(c * 2, r * 2); p.wall.fill(0.756); p.track.fill(-1); p.look(2);
+    const seen = new Set<number>(), queue: number[] = []; for (let c = 1; c < n - 1; c++) if (p.mask[n + c]) { seen.add(n + c); queue.push(n + c); }
+    const by = [1, n + 1, n, n - 1], inside = (i: number): boolean => i % n > 0 && i % n < n - 1 && i >= n && i < n * (n - 1);
+    for (let i = queue.pop(); i !== undefined; i = queue.pop()) for (let d = 0; d < 8; d++) { const k = d < 4 ? i + by[d]! : i - by[d - 4]!; if (!inside(k) || seen.has(k) || !p.mask[k] || ((d < 4 ? p.shut(i) >> d : p.shut(k) >> (d - 4)) & 1)) continue; seen.add(k); queue.push(k); }
+    return [...seen].some((i) => Math.floor(i / n) === n - 2);
+  };
+  const pass = (wide: number, lean: number, shift: number) => (x: number, z: number): number => Math.max(0, Math.abs(x - shift - z * lean) / Math.hypot(1, lean) - wide / 2) * 2.5 + z * 0.3;
+  it('finds a pass of fourteen metres wherever it lies and however it runs, and none where there is none', () => {
+    for (const lean of [0, 0.3, 0.6, 0.8]) for (const shift of [18, 20, 22, 23, 25]) { expect(through(pass(14, lean, shift)), `${lean} ${shift}`).toBe(true); expect(through((x, z) => pass(14, lean, shift)(x, z) + (z > 70 ? 9 : 0)), 'a step of nine metres across it').toBe(false); }
+    expect(through((x) => x * 2)).toBe(false);
+  });
+});
+
 describe('Briarvale', () => {
   it('brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle', () => {
     const g = valeGround(); for (const who of ['hobb', 'greta', 'alda'] as PersonId[]) { const p = PEOPLE[who]; expect(follow(g, 'briarvale', AREAS.goldmeadow, p, 4), who).toBeLessThan(Math.hypot(p.x - AREAS.goldmeadow.x, p.z - AREAS.goldmeadow.z) * 1.25); }
@@ -65,6 +82,12 @@ describe('the Aldermark', () => {
     const none: string[] = [], far: string[] = []; let ways = 0, looked = 0;
     for (const b of BOOKS) { const all = [...planOf(b.id)!.places.values()]; for (const h of all) if (h.hub) for (const p of all) { const d = Math.hypot(h.hub.square.x - p.outline.x, h.hub.square.z - p.outline.z); if (p.hub || d > 1000) continue; ways++; const w = find(search, h.hub.square, p.outline); looked = Math.max(looked, search.looked); const name = `${h.row.id} > ${p.row.id}`; if (!w.length) none.push(name); else if (long(w) > d * 4 + 1000) far.push(`${name} ${Math.round(long(w))} for ${Math.round(d)}`); } }
     expect(ways).toBeGreaterThan(400); expect(none).toEqual([]); expect(far).toEqual([]);
+  });
+
+  it('leads out of every town by each of its gates, and never round by another one', () => {
+    const round: string[] = []; let gates = 0;
+    for (const b of BOOKS) for (const p of planOf(b.id)!.places.values()) if (p.hub) { const c = p.hub.square, feet = onFoot(b.id).walk(c); for (const g of p.hub.gates) { const l = Math.hypot(g.x - c.x, g.z - c.z), far = l + 6, to = { x: c.x + ((g.x - c.x) / l) * far, z: c.z + ((g.z - c.z) / l) * far }; if (feet(to.x, to.z) > far * 1.6 + 30) continue; gates++; const w = long(find(search, c, to)); if (!(w > 0 && w <= far * 2 + 40)) round.push(`${p.row.id} by ${Math.round(g.x)}, ${Math.round(g.z)}: ${Math.round(w)} m for ${Math.round(far)}`); } }
+    expect(gates).toBeGreaterThan(150); expect(round).toEqual([]);
   });
 
   it('brings somebody there who does nothing but follow the arrow', () => {
