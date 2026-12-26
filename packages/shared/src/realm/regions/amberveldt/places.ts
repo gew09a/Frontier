@@ -17,7 +17,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
   },
   windrest: {
     name: 'Windrest', blurb: 'Forty tents and four hundred horses. The horses have the better side of the hill.', kind: 'village', at: by('windrest'),
-    build: ['campfire', 'notice_board', 'spirit_poles*3', 'yurt*11', 'rider_tent*4', 'wagon_house*3', 'horse_line*4', 'storehouse', 'inn', 'smithy'], guards: 3, villagers: 7,
+    build: ['campfire', 'notice_board', 'spirit_poles*3', 'yurt*11', 'rider_tent*4', 'wagon_house*3', 'horse_line*3', 'storehouse', 'inn', 'smithy'], guards: 3, villagers: 7,
   },
   slow_camp: {
     name: 'The Slow Camp', blurb: 'Two hundred graves and eleven people, on forty wheels. It does three miles on a good day.', kind: 'camp', at: by('amberveldt_camp_1', { want: 'flat', within: 60 }),
