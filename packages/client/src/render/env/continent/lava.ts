@@ -7,7 +7,7 @@ import { slab } from '../kit/biomes/rocks.ts';
 import { part, propGeometrySliced, type Prop } from '../kit/prop.ts';
 import type { Item } from '../frontier/batch.ts';
 import { noise2, smoothstep } from '../noise.ts';
-import { flowOf, shoresOf, type Flow } from './flows.ts';
+import { flowOf, haste, shoresOf, type Flow } from './flows.ts';
 
 import { landUniforms } from './ground.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
@@ -39,7 +39,8 @@ const SPEED = 0.34;
 const FRAG = /* glsl */`
 #include <color_fragment>
 {
-  vec2 p = vWater.xz; float dist = length( vViewPosition ), v = abs( vLine.y ), shore = vLine.z - v;
+  // On a face of rock its crust is laid on along the face; from above the picture would be drawn out into hair.
+  vec2 p = vEnd.z > 0.7 ? vLine.xy : vWater.xz; float dist = length( vViewPosition ), v = abs( vLine.y ), shore = vLine.z - v;
   // It comes up through a crack that widens, and dies under a crust that closes from the banks.
   float head = 1.0 - smoothstep( 2.0, 26.0, vEnd.x ), tail = 1.0 - smoothstep( 4.0, 60.0, vEnd.y ), open = vEnd.w * smoothstep( 0.62, 0.70, texture2D( uRafts, p / 31.0 + 0.13 ).a );
   float rim = 0.35 + 0.19 * vLine.z + vLine.w * 0.17 * vLine.z + vLine.z * ( 0.42 * head + 0.50 * tail + 0.7 * vEnd.w * ( 1.0 - open ) );
@@ -91,7 +92,7 @@ function rowsOf(f: Flow, land: Pick<Land, 'height' | 'water'>): { rows: Row[]; l
   // And it clings to what it runs down. Where the line only says "up there" and "down here", the ground between the two says how: over the edge, down the face, over every ledge.
   for (let i = 0; i < out.length - 1; i++) {
     const a = out[i]!, b = out[i + 1]!, gap = Math.hypot(b.x - a.x, b.z - a.z), drop = a.y - b.y; if (gap < 1.6 || drop / gap < 0.16) continue;
-    const o = out[i - 1] ?? a, c = out[i + 2] ?? b, m = Math.min(28, Math.max(2, Math.ceil(drop / gap > 0.7 ? Math.hypot(gap, drop) / 1.1 : gap / 2))), more: Row[] = [];
+    const o = out[i - 1] ?? a, c = out[i + 2] ?? b, m = Math.min(48, Math.max(2, Math.ceil(drop / gap > 0.7 ? Math.hypot(gap, drop) / 1.1 : gap / 2))), more: Row[] = [];
     for (let k = 1; k < m; k++) {
       const t = k / m, on = (q: 'x' | 'z' | 'dx' | 'dz' | 'left' | 'right' | 'run' | 'at' | 'to' | 'crust'): number => a[q] + (b[q] - a[q]) * t, x = on('x'), z = on('z'), ground = land.height(x, z), u = t * t, w = u * t;
       const smooth = a.y * (2 * w - 3 * u + 1) + (b.y - o.y) * 0.5 * (w - 2 * u + t) + b.y * (3 * u - 2 * w) + (c.y - a.y) * 0.5 * (w - u), y = drop > 2 ? Math.max(ground + 0.45, Math.min(ground + 1.7, smooth)) : smooth;
@@ -101,11 +102,24 @@ function rowsOf(f: Flow, land: Pick<Land, 'height' | 'water'>): { rows: Row[]; l
   }
   // On a face of rock it lies on the rock itself, all across, and is narrower than on the flat: from its brow to its foot in one, whatever points the line has in between.
   const hangs = out.map((r, i) => [i - 1, i].some((k) => { const a = out[k], b = out[k + 1]; return a !== undefined && b !== undefined && a.y - b.y > 0.85 * Math.hypot(b.x - a.x, b.z - a.z) && a.y - b.y > 0.25; }) ? 1 : 0);
+  const was = out.map((r) => [r.left, r.right] as const);
   out.forEach((r, i) => {
     let near = 9; for (let k = -6; k <= 6; k++) if (hangs[i + k]) near = Math.min(near, Math.abs(k));
-    if (near < 3 && i > 1) r.cling = true; const slim = near < 3 ? 0.52 : 0.52 + 0.08 * (Math.min(near, 8) - 2); r.left = Math.max(1.4, r.left * slim); r.right = Math.max(1.4, r.right * slim);
+    if (near < 3 && i > 1) r.cling = true;
+    // As wide as at its narrowest thereabouts: a ledge in the wall is no pond.
+    let l = r.left, w = r.right; if (near < 5) for (let k = -5; k <= 5; k++) { const o = was[i + k]; if (o) { l = Math.min(l, o[0]); w = Math.min(w, o[1]); } }
+    const slim = near < 3 ? 0.6 : near < 9 ? 0.6 + 0.05 * (near - 2) : 1; r.left = Math.max(1.3, l * slim); r.right = Math.max(1.3, w * slim);
   });
-  for (let i = 0; i < out.length; i++) { const a = out[Math.max(0, i - 1)]!, b = out[Math.min(out.length - 1, i + 1)]!; out[i]!.fall = Math.max(0, a.y - b.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1); }
+  // Rows no farther apart on the rock than a man is wide, also where it drops sheer between two of them; and the pattern measured along the rock, or it would be drawn out into pleats there.
+  const lies = (r: Row): number => (r.cling ? land.height(r.x, r.z) + 1.15 : r.y);
+  for (let i = 0; i < out.length - 1; i++) {
+    const a = out[i]!, b = out[i + 1]!, n = a.cling || b.cling ? Math.min(12, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z, lies(a) - lies(b)) / 1.3)) : 1, more: Row[] = [];
+    for (let k = 1; k < n; k++) { const t = k / n, on = (q: 'x' | 'z' | 'dx' | 'dz' | 'y' | 'left' | 'right' | 'run' | 'at' | 'to' | 'crust'): number => a[q] + (b[q] - a[q]) * t; more.push({ x: on('x'), z: on('z'), dx: on('dx'), dz: on('dz'), y: on('y'), left: on('left'), right: on('right'), run: 0, at: on('at'), to: on('to'), crust: on('crust'), fall: 0, loose: 0, cling: true }); }
+    out.splice(i + 1, 0, ...more); if (i < lip) lip += more.length; i += more.length;
+  }
+  const high = out.map(lies);
+  for (let i = 0; i < out.length; i++) { const h = Math.max(0, i - 1), j = Math.min(out.length - 1, i + 1), a = out[h]!, b = out[j]!; out[i]!.fall = Math.max(0, high[h]! - high[j]!) / (Math.hypot(b.x - a.x, b.z - a.z) || 1); }
+  for (let i = 1; i < out.length; i++) { const a = out[i - 1]!, b = out[i]!; b.run = a.run + Math.hypot(b.x - a.x, b.z - a.z, high[i]! - high[i - 1]!) / haste((a.fall + b.fall) / 2); }
   // Both ends go into something: back into the rock it comes from, on over the shore it has made.
   const a = out[0]!, b = out[out.length - 1]!, w = (b.left + b.right) / 2;
   if (f.line.head !== 'fork') { out.unshift({ ...a, x: a.x - a.dx * 4, z: a.z - a.dz * 4, y: a.y - (lake === null ? 1.6 : 0.5), run: a.run - 4, at: -4, to: a.to + 4 }); lip++; }
@@ -134,7 +148,8 @@ function* rocksOf(f: Flow, rows: readonly Row[], lip: number, land: Pick<Land, '
       let foot = lip + 1; while (foot + 1 < rows.length && rows[foot]!.fall > 0.12 && foot < lip + 40) foot++;
       for (const s of [-1, 1]) for (let i = lip - 2, was: Row | null = null; i <= foot + 1; i++) { const q = rows[Math.max(0, i)]!, w = s < 0 ? q.left : q.right; if (was && Math.hypot(q.x - was.x, q.y - was.y, q.z - was.z) < 2.3) continue; was = q; for (const [d, up, big] of [[0.1, 0.5, 1.5], [2.3, 1.5, 1.9], [4.6, 0.9, 1.7]] as const) if (r() < 0.8) { const [x, z] = beside(i, s * (w + d + r()), (r() - 0.5) * 2); pile(x, z, Math.min(top + 0.3 + up * r(), q.y + 0.7 + up * (0.5 + r()) + (i <= lip + 1 ? 0.8 : 0)), big * (0.8 + 0.5 * r()), yaw); } }
       // In the fall: what is left of the rim.
-      const wide = rows[lip]!.left + rows[lip]!.right; for (let d = -rows[lip]!.left + 0.8; d < rows[lip]!.right - 0.4; d += wide * (0.24 + 0.2 * r())) { const [x, z] = beside(lip, d, 0.4 + r() * 1.6), w = 1.1 + 0.9 * r(); pile(x, z, top - 0.1 + 0.55 * r(), w, yaw + 1.57); pile(x + (r() - 0.5) * w * 1.6, z + (r() - 0.5) * w * 1.6, top - 0.7 + 0.5 * r(), w * 0.8, r() * 6); }
+      const wide = rows[lip]!.left + rows[lip]!.right; for (let d = -rows[lip]!.left + 0.8; d < rows[lip]!.right - 0.4; d += wide * (0.24 + 0.2 * r())) { // On the brow, not before it: there the ground is gone, and they would stand as towers.
+        const [x, z] = beside(lip, d, r() * 1.2 - 1.3), w = 1.1 + 0.9 * r(); pile(x, z, top - 0.1 + 0.55 * r(), w, yaw + 1.57); pile(x + (r() - 0.5) * w * 1.6, z + (r() - 0.5) * w * 1.6, top - 0.7 + 0.5 * r(), w * 0.8, r() * 6); }
       for (let k = 0; k < 4; k++) { const [x, z] = beside(foot, (r() - 0.5) * wide * 0.9, r() * 4); pile(x, z, rows[foot]!.y + 0.2 + 0.5 * r(), 0.7 + 0.7 * r(), yaw + 1); }
     } else for (let k = 0; k < 20; k++) {
       // Heaped highest behind it, and open to the side it leaves by.
@@ -178,7 +193,7 @@ export function* lavaSteps(land: Pick<Land, 'rivers' | 'height' | 'water'>): Ste
         for (let k = 0; k < wide; k++) {
           const o = r * wide + k, rim = k === 0 || k === wide - 1, w = k < wide / 2 ? q.left : q.right, m = rim ? (k ? 1 : -1) * (w + SHOULDER) : ACROSS[k - 1]! * w, lean = rim ? 0.3 * Math.sign(m) : 0;
           // Spread out it lies in heaps and has no even edge.
-          const x = q.x - q.dz * m, z = q.z + q.dx * m, rough = q.loose * (noise2(x * 0.21, z * 0.21) - 0.45) * 1.5, y = q.cling ? Math.max(mid - 1.9, Math.min(mid + 1, land.height(x, z) + 0.2 + 0.85 * (1 - Math.min(1, (m / w) ** 2)))) - (rim ? 0.9 : 0) : q.y + (rim ? -SINK : 0.16 * (1 - (m / w) ** 2)) + rough;
+          const x = q.x - q.dz * m, z = q.z + q.dx * m, rough = q.loose * (noise2(x * 0.21, z * 0.21) - 0.45) * 1.5, y = q.cling ? Math.max(mid - 1.9, Math.min(mid + 1, land.height(x, z) + 0.35 + 0.8 * (1 - Math.min(1, (m / w) ** 2)))) - (rim ? 0.9 : 0) : q.y + (rim ? -SINK : 0.16 * (1 - (m / w) ** 2)) + rough;
           pos.set([x, y, z], o * 3); nor.set([q.dx * q.fall * up - q.dz * lean, up, q.dz * q.fall * up + q.dx * lean], o * 3); line.set([q.run, m, w, q.crust], o * 4); end.set([q.at, q.to, q.fall, q.loose], o * 4); box.expandByPoint(v.set(x, y, z));
         }
       }
