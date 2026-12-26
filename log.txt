@@ -1,79 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 6982ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 6453ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 218ms
- ✓ packages/server/test/server.test.ts (15 tests) 45560ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 3526ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4269ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3279ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21263ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4632ms
-     ✓ shows other players running, jumping and stopping 1207ms
-     ✓ bounds a client that sends commands 10x too fast 4315ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 456ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 509ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 355ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 410ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 355ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3097ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 31ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8982ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5062ms
-     ✓ predicts Disengage to the centimetre 1865ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1702ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/server/test/land.test.ts (12 tests) 6254ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 743ms
-     ✓ is the same land every time 321ms
-     ✓ holds its water: no lake or river stands above the land beside it 680ms
-     ✓ has roads one can walk from end to end 482ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 1790ms
-     ✓ has no pit one falls into and never leaves 1781ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1253ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1234ms
- ✓ packages/client/test/account.test.ts (15 tests) 19ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 433ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 39301ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 3726ms
-     ✓ see garrisons only where a hold stands on them 573ms
-     ✓ are crossed by the Host, and not used by it 330ms
-     ✓ are walked from end to end, and nobody goes for the traveller 20155ms
-     ✓ are ridden as well, and nobody goes for the rider 14007ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 1957ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 334ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 335ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 690ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 4ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 186ms
- ✓ packages/client/test/standing.test.ts (3 tests) 4ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
- ✓ packages/server/test/ready.test.ts (5 tests) 3471ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 2996ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 3ms
- ✓ packages/client/test/crests.test.ts (1 test) 222ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5797ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 749ms
+     ✓ mage against one of its own level: wins, and notices 349ms
+     ✓ ranger against one of its own level: wins, and notices 329ms
+     ✓ the first enemy forgives everything, an elite does not 1385ms
 
- Test Files  20 passed (20)
-      Tests  275 passed (275)
-   Start at  13:10:40
-   Duration  131.36s (tests 91%, import 5%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  13:12:43
+   Duration  11.01s (tests 53%, transform 39%, import 8%)
 
