@@ -1,26 +1,89 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3179) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-within 90 m: hollowdown 1486, sallowfen 1378, elderwood 1079, skerrow 1342, dawnreach 1498, highmarch 1249, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1269, gloamwood 1561, palewaste 1182, cinderlands 1393, stormcrown 1332, wyrmspine 1191, riven 1445, founded 821
-  ✓  1 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (2.1m)
+ ✓ packages/server/test/vale.test.ts (28 tests) 7527ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 6900ms
+ ✓ packages/client/test/quick-batch.test.ts (13 tests) 238ms
+ ✓ packages/server/test/server.test.ts (15 tests) 45706ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 3829ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4251ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3266ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21258ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 751ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4622ms
+     ✓ shows other players running, jumping and stopping 1197ms
+     ✓ bounds a client that sends commands 10x too fast 4321ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 432ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 498ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 330ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 393ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 338ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3417ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 30ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8986ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5066ms
+     ✓ predicts Disengage to the centimetre 1863ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/server/test/land.test.ts (12 tests) 6798ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 847ms
+     ✓ is the same land every time 343ms
+     ✓ holds its water: no lake or river stands above the land beside it 755ms
+     ✓ has roads one can walk from end to end 531ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 1949ms
+     ✓ has no pit one falls into and never leaves 1884ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1329ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1309ms
+ ✓ packages/client/test/account.test.ts (15 tests) 20ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 66191ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 5280ms
+     ✓ never disagrees with the server about a town that grows around a running player 21372ms
+     ✓ slides out from under a house that goes up right where I stand 6345ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2037ms
+     ✓ never disagrees with the server about a town that grows around a running player 23122ms
+     ✓ slides out from under a house that goes up right where I stand 8034ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 457ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 552ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 534ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 44627ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4061ms
+     ✓ see garrisons only where a hold stands on them 640ms
+     ✓ are crossed by the Host, and not used by it 369ms
+     ✓ are walked from end to end, and nobody goes for the traveller 22662ms
+     ✓ are ridden as well, and nobody goes for the rider 16341ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2369ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 398ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 392ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 843ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 4ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 196ms
+ ✓ packages/client/test/standing.test.ts (3 tests) 5ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4103ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3477ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
 
-  1 passed (2.6m)
+ Test Files  20 passed (20)
+      Tests  281 passed (281)
+   Start at  13:18:36
+   Duration  206.18s (tests 94%, import 4%, transform 2%)
+
