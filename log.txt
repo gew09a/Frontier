@@ -1,37 +1,78 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 9 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3803) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m6-dm.spec.ts:71:3 › M6 the human gate › opens for the right token only, and forgets it in the address bar (8.1s)
-  ✓  2 tests/e2e/m6-dm.spec.ts:84:3 › M6 the human gate › asked for a proposal, the DM makes one, and the world stays as it is (4.7s)
-  ✓  3 tests/e2e/m6-dm.spec.ts:97:3 › M6 the human gate › is edited with help: errors point at their line, the preview follows, and markup stays text (5.1s)
-  ✓  4 tests/e2e/m6-dm.spec.ts:136:3 › M6 the human gate › approved, it happens in the running game, and only then (22.4s)
-  ✓  5 tests/e2e/m6-dm.spec.ts:172:3 › M6 the human gate › rejected, it leaves the world alone and is remembered with its reason (2.9s)
-    after 7 days: ashen_ford level 1, growth 27.1, pressure 0; broken_spire level 1, growth 27.1, pressure 0; grimwatch level 0, growth 0, pressure 48.2; cinder_throne level 3, growth 0, pressure 0
-    after 14 days: ashen_ford level 1, growth 54.2, pressure 0; broken_spire level 1, growth 54.2, pressure 0; grimwatch level 0, growth 0, pressure 96.4; cinder_throne level 3, growth 0, pressure 0
-    after 21 days: ashen_ford level 1, growth 81.3, pressure 0; broken_spire level 1, growth 81.3, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
-    after 28 days: ashen_ford level 1, growth 100, pressure 0; broken_spire level 1, growth 100, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
-  ✓  6 tests/e2e/m6-dm.spec.ts:196:3 › M6 the human gate › seven days after a rejection there is no new stronghold anywhere, nor when the enemy is ready for one (158ms)
-  ✓  7 tests/e2e/m6-dm.spec.ts:216:3 › M6 the human gate › two game masters cannot overrule each other by accident (2.7s)
-  ✓  8 tests/e2e/m6-dm.spec.ts:235:3 › M6 the human gate › when the world moves on, the guardrails stand in the way (6.9s)
-  ✓  9 tests/e2e/m6-dm.spec.ts:256:3 › M6 the human gate › works on a phone, and the direct controls keep their distance (2.6s)
+ ✓ packages/server/test/quests.test.ts (8 tests) 486ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 391ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 45ms
+ ✓ packages/server/test/dungeonShare.test.ts (9 tests) 665ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 43ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8997ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5065ms
+     ✓ predicts Disengage to the centimetre 1874ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1281ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 851ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 3658ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 3590ms
+ ✓ packages/client/test/potato.test.ts (8 tests) 8772ms
+   ✓ a page opened for a very weak machine (8)
+     ✓ keeps in Briarvale everything one can run into, as far as the fog, and leaves out what covers the ground 5015ms
+     ✓ builds the old Frontier with colours and directions that make sense 2558ms
+     ✓ builds drowned_abbey with colours and directions that make sense 968ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 10691ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 6347ms
+     ✓ whoever has to appear where a house stands appears in the street before it 3400ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 59ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 8925ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 633ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 422ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 482ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 337ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 590ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 536ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 592ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 510ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 487ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 412ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 380ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 410ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 589ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 391ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 320ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1003ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 565ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 545ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 8207ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 4273ms
+     ✓ is not where anybody lives, sells, guards or wakes up 878ms
+     ✓ one gets through on the road 2149ms
+     ✓ a browser, which knows less, lays out the same 354ms
+ ✓ packages/client/test/waiting.test.ts (4 tests) 16ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 268ms
+ ✓ packages/client/test/friends.test.ts (5 tests) 9ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 199ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 796ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 792ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 3ms
+ ✓ packages/shared/test/surface-quick.test.ts (1 test) 689ms
+   ✓ what one walks on in a market place (1)
+     ✓ is the same height whether one asks quickly or asks every corner of its rim 687ms
 
-  9 passed (1.9m)
+ Test Files  21 passed (21)
+      Tests  209 passed (209)
+   Start at  22:57:12
+   Duration  71.18s (tests 78%, import 13%, transform 9%)
+
