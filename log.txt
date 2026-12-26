@@ -1,3 +1,17 @@
-e-dawnreach0 {"calls":208,"triangles":949457,"programs":23,"geometries":366,"x":-2254,"y":87,"z":-1130,"fetchMs":262,"cr
-g-high_fold {"calls":297,"triangles":1220625,"spent":{"land":1326,"rivers":29,"lava":10,"bridges":6,"foliage":269,"thing
-g-oxcombe {"calls":286,"triangles":1092091,"spent":{"land":1259,"rivers":43,"lava":10,"bridges":29,"foliage":259,"things
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/edges.test.ts (6 tests) 36729ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17851ms
+     ✓ ranger at 0 ms round trip 14297ms
+     ✓ mage at 120 ms round trip 19527ms
+     ✓ ranger at 120 ms round trip 15232ms
+     ✓ mage at 200 ms round trip 20518ms
+     ✓ ranger at 200 ms round trip 15495ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  19:08:35
+   Duration  40.01s (tests 92%, transform 7%, import 1%)
+
