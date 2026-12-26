@@ -1,116 +1,122 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 13200ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 12168ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 23ms
- ✓ packages/server/test/server.test.ts (15 tests) 49974ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 6524ms
-     ✓ serves static files without ever leaving the folder 379ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4490ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3389ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21422ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4748ms
-     ✓ shows other players running, jumping and stopping 1314ms
-     ✓ bounds a client that sends commands 10x too fast 4316ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 557ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 611ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 459ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 522ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 485ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 6969ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1053ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 545ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 601ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 370ms
- ✓ packages/server/test/land.test.ts (13 tests) 12197ms
-   ✓ the real Aldermark (13)
-     ✓ keeps what every land has to keep 1409ms
-     ✓ is the same land every time 572ms
-     ✓ holds its water: no lake or river stands above the land beside it 1296ms
-     ✓ has roads one can walk from end to end 901ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 3400ms
-     ✓ has no pit one falls into and never leaves 3481ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8990ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5067ms
-     ✓ predicts Disengage to the centimetre 1864ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 16ms
- ✓ packages/client/test/sense.test.ts (9 tests) 19897ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 19876ms
- ✓ packages/client/test/stones.test.ts (5 tests) 1079ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 925ms
-   ✓ enemy spawning and roaming (7)
-     ✓ wanders for ten minutes without touching rocks, leaving home or crowding the spawn (seed 1) 300ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 10ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 41780ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2774ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 465ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 596ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 737ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 37206ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 77591ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7554ms
-     ✓ see garrisons only where a hold stands on them 1360ms
-     ✓ are crossed by the Host, and not used by it 785ms
-     ✓ are walked from end to end, and nobody goes for the traveller 38744ms
-     ✓ are ridden as well, and nobody goes for the rider 28247ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 3806ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 678ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 654ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 497ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1308ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 445ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 14ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 651ms
-   ✓ telegraph geometry (3)
-     ✓ covers every enemy telegraph with its ground patch 474ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 18ms
- ✓ packages/client/test/animator.test.ts (8 tests) 161ms
- ✓ packages/server/test/ready.test.ts (5 tests) 6739ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5887ms
-     ✓ makes a mage of 5, 20 and 50 320ms
-     ✓ makes a ranger of 5, 20 and 50 305ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 6ms
+ ✓ packages/server/test/pieces.test.ts (43 tests) 43522ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 8992ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 458ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 605ms
+     ✓ lets Agnes go home when nobody wants anything from her, and is off the board then 311ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 523ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 2211ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 7431ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 2878ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 389ms
+ ✓ packages/client/test/quick-batch.test.ts (13 tests) 327ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 41623ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 890ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 430ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1200ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1175ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3255ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 538ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1286ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1194ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 460ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1084ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 827ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1224ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1097ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1147ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1142ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 408ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1141ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1052ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2650ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4176ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3701ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 369ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 444ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 386ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 434ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 460ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 332ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 358ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 387ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 345ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 335ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 338ms
+     ✓ stay away by themselves where nobody has watched them yet 901ms
+     ✓ leave somebody alone who stands about 638ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 96ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2193ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1007ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 12771ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 5543ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1226ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 442ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 5284ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 1996ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1839ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46235ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 529ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9586ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 905ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 41ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 122ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1811ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1207ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 93ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 67493ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 6635ms
+     ✓ never disagrees with the server about a town that grows around a running player 21283ms
+     ✓ slides out from under a house that goes up right where I stand 6357ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2042ms
+     ✓ never disagrees with the server about a town that grows around a running player 23148ms
+     ✓ slides out from under a house that goes up right where I stand 8026ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 17293ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1112ms
+     ✓ holds its rules whatever the land is like (stage 4) 2284ms
+     ✓ holds its rules whatever the land is like (stage 5) 4524ms
+     ✓ holds its rules whatever the land is like (stage 6) 7015ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2186ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 751ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 728ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 7891ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7858ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1832ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1802ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
+ ✓ packages/client/test/stall.test.ts (1 test) 405ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
 
  Test Files  20 passed (20)
-      Tests  404 passed (404)
-   Start at  17:28:37
-   Duration  269.91s (tests 91%, import 6%, transform 3%)
+      Tests  376 passed (376)
+   Start at  17:28:38
+   Duration  271.07s (tests 92%, import 6%, transform 2%)
 
