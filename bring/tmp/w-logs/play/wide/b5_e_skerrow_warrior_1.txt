@@ -1,0 +1,160 @@
+0:00  L16  level   level 16
+0:00  L16  place   The Goat Rigs
+0:00  L16  place   Gannet Haven
+0:00  L16  foe     Rope Goat
+0:00  L16  person  Barnaby Quince
+0:01  L16          -> a golden mark: Barnaby Quince (3 m)
+0:10  L16  foe     Bonxie
+0:10  L16  quest   Twelve in a Year
+        offered at level 16, meant for 16
+0:20  L16  quest   Sails, Sighted
+        offered at level 16, meant for 18
+0:22  L16          -> to Corwen Daw with Twelve in a Year (286 m)
+1:15  L16  person  Bet Halyard
+1:18  L16  person  Ffion Glass
+1:23  L16  person  Petra Locker
+1:24  L16  person  Una Cleat
+1:25  L16  person  Net Shed
+1:25  L16  person  Perran Skell
+1:25  L16  person  Corwen Daw
+1:38  L16  done    Twelve in a Year
+1:48  L16  quest   Something for the Stomach
+        offered at level 16, meant for 17
+1:50  L16          -> a golden mark: Net Shed (5 m)
+2:01  L16  quest   Not a Pet
+        offered at level 16, meant for 16
+2:03  L16          -> a golden mark: Perran Skell (8 m)
+2:15  L16  quest   Not the Brown
+        offered at level 16, meant for 16
+2:16  L16          -> a golden mark: Una Cleat (13 m)
+2:28  L16  quest   One for Each
+        offered at level 16, meant for 16
+2:29  L16          -> One for Each: Ropes hauled tight (0 m)
+2:36  L16  person  Nell Tarry
+2:42  L16  person  Morwen Oakum
+3:10  L16          -> to Una Cleat with One for Each (1 m)
+3:20  L16  done    One for Each
+3:30  L16  quest   She Looked Me in the Eye
+        offered at level 16, meant for 16
+3:32  L16          -> a golden mark: Net Shed (5 m)
+3:39  L16  quest   Fresh Tonight
+        offered at level 16, meant for 16
+3:41  L16          -> Fresh Tonight: Ropes hauled tight (2 m)
+3:56  L16  person  Hester Thwart
+4:05  L16          -> to Net Shed with Fresh Tonight (27 m)
+4:17  L16          -> a golden mark: Agnes Thole (34 m)
+4:20  L16  person  Agnes Thole
+4:34  L16  quest   A Respectable Weight
+        offered at level 16, meant for 17
+4:36  L16          -> a golden mark: Hild Stay (151 m)
+4:50  L16  person  Hild Stay
+5:02  L16  quest   Lean on It
+        offered at level 16, meant for 18
+5:04  L16          -> a golden mark: Tib Ledger (243 m)
+5:31  L16  place   The Hard
+5:34  L16  person  Tib Ledger
+5:46  L16  quest   One for the Bird
+        offered at level 16, meant for 17
+5:48  L16          -> a golden mark: Isa Rowan (42 m)
+5:53  L16  person  Isa Rowan
+6:05  L16  quest   His Share
+        offered at level 16, meant for 16
+6:07  L16          -> a golden mark: Fish Scale (28 m)
+6:09  L16  person  Fish Scale
+6:17  L16  quest   Fewer Legs
+        offered at level 16, meant for 16
+6:19  L16          -> Fewer Legs: Crabs seen off (43 m)
+6:44  L16  place   The Wrack Line
+7:38  L16  foe     Rock Conger
+7:44  L16  foe     Crabling
+8:01  L16  foe     Wrack Crab
+9:21  L16          -> His Share: Kegs brought in (2 m)
+9:36  L16  foe     The Constant Heart
+10:09  L16          -> Not the Brown: Green glass found (11 m)
+10:44  L16  foe     Fire-Pot Boy
+10:52  L16  foe     Twice-Fired
+11:23  L16          -> to Fish Scale with Fewer Legs (121 m)
+11:55  L16          -> to Isa Rowan with His Share (21 m)
+12:07  L16  done    His Share
+12:09  L16          -> a golden mark: Fish Scale (24 m)
+12:22  L16  quest   Whoever's They Are
+        offered at level 16, meant for 17
+12:24  L16          -> to Perran Skell with Not the Brown (134 m)
+13:08  L16  done    Not the Brown
+13:09  L16          -> a golden mark: Florrie Skell (127 m)
+13:19  L16  person  Florrie Skell
+13:31  L16  quest   A Whale on the Lid
+        offered at level 16, meant for 18
+13:33  L16          -> Not a Pet: Rope goats untied for good (336 m)
+14:03  L16  place   The Dimming
+15:41  L16  foe     Borrower
+16:33  L16          -> to Una Cleat with She Looked Me in the Eye (200 m)
+16:35  L16  foe     Clerk of Arrears
+16:39  L16  place   The Rent Office
+16:55  L16  foe     Knocker
+17:37  L16  done    She Looked Me in the Eye
+17:47  L16  quest   Forty Foot, Straight
+        offered at level 16, meant for 18
+17:48  L16          -> to Net Shed with Not a Pet (4 m)
+17:55  L16          -> Whoever's They Are: Kegs brought in (314 m)
+20:02  L16          -> One for the Bird: Eggs, one from each (103 m)
+20:13  L16  foe     Host Crossbow
+20:14  L16  foe     Ash Levy
+20:21  L16  place   The Egg Ledges
+21:46  something in the way at -3983.3, -2418.2 towards -3980.8, -2418.4
+23:01  L16          -> Something for the Stomach: Bunches picked (42 m)
+25:05  L16          -> to Fish Scale with Whoever's They Are (416 m)
+26:43  L16          -> to Tib Ledger with One for the Bird (51 m)
+27:06  L16  done    One for the Bird
+27:15  L16  quest   Where's My Other Sock
+        offered at level 16, meant for 18
+27:16  L16          -> to Corwen Daw with Something for the Stomach (92 m)
+27:51  L17  level   level 17
+27:52  L17  done    Something for the Stomach
+27:53  L17          -> a lesson (40 m)
+28:05  L17  skill   Split Plate 2
+28:10  L17  skill   Shield Bash 4
+28:15  L17          -> a golden mark: Tib Ledger (243 m)
+28:57  L17  quest   Mist With a Chimney
+        offered at level 17, meant for 19
+28:59  L17          -> a golden mark: Fish Scale (126 m)
+29:15  L17  quest   One Each
+        offered at level 17, meant for 17
+29:17  L17          -> Where's My Other Sock: Harpies shut up (269 m)
+track -3620,-2261 -3621,-2262 -3621,-2262 -3621,-2262 -3621,-2262 -3616,-2278 -3611,-2311 -3603,-2342 -3602,-2375 -3602,-2408 -3595,-2439 -3594,-2472 -3592,-2505 -3571,-2529 -3548,-2554 -3526,-2578 -3498,-2587 -3466,-2593 -3453,-2602 -3453,-2602 -3453,-2602 -3453,-2602 -3453,-2602 -3452,-2600 -3452,-2600 -3455,-2605 -3455,-2605 -3455,-2605 -3453,-2594 -3453,-2594 -3453,-2594 -3445,-2600 -3432,-2599 -3416,-2601 -3419,-2613 -3440,-2618 -3429,-2616 -3447,-2594 -3451,-2593 -3451,-2593 -3451,-2593 -3451,-2593 -3451,-2593 -3452,-2596 -3452,-2596 -3450,-2595 -3437,-2599 -3422,-2600 -3418,-2608 -3419,-2613 -3445,-2597 -3450,-2597 -3466,-2589 -3475,-2576 -3475,-2576 -3475,-2576 -3466,-2589 -3435,-2597 -3402,-2599 -3389,-2599 -3389,-2599 -3395,-2599 -3428,-2599 -3460,-2594 -3492,-2587 -3523,-2593 -3545,-2618 -3562,-2646 -3565,-2653 -3565,-2653 -3573,-2653 -3602,-2663 -3604,-2663 -3604,-2663 -3620,-2658 -3628,-2656 -3631,-2657 -3659,-2672 -3676,-2684 -3693,-2689 -3711,-2689 -3727,-2697 -3733,-2702 -3717,-2694 -3703,-2682 -3687,-2671 -3679,-2666 -3663,-2661 -3665,-2636 -3669,-2626 -3695,-2613 -3721,-2606 -3754,-2606 -3786,-2598 -3804,-2575 -3804,-2575 -3805,-2573 -3823,-2600 -3827,-2602 -3827,-2602 -3841,-2599 -3841,-2599 -3841,-2599 -3841,-2598 -3852,-2572 -3850,-2571 -3850,-2571 -3859,-2574 -3868,-2576 -3868,-2576 -3868,-2576 -3868,-2576 -3868,-2576 -3860,-2577 -3830,-2587 -3832,-2604 -3840,-2633 -3842,-2635 -3842,-2635 -3852,-2636 -3857,-2639 -3862,-2640 -3869,-2642 -3888,-2641 -3908,-2636 -3902,-2608 -3885,-2580 -3883,-2569 -3883,-2560 -3881,-2533 -3882,-2530 -3861,-2532 -3847,-2542 -3825,-2564 -3812,-2577 -3803,-2582 -3784,-2609 -3778,-2606 -3746,-2605 -3713,-2605 -3680,-2609 -3656,-2631 -3633,-2654 -3632,-2655 -3608,-2663 -3608,-2663 -3613,-2661 -3628,-2656 -3628,-2656 -3627,-2653 -3606,-2628 -3585,-2603 -3554,-2591 -3521,-2590 -3489,-2587 -3458,-2598 -3458,-2605 -3458,-2605 -3458,-2603 -3431,-2597 -3406,-2583 -3398,-2578 -3398,-2578 -3392,-2585 -3365,-2595 -3340,-2583 -3347,-2551 -3361,-2522 -3360,-2489 -3359,-2457 -3359,-2454 -3359,-2454 -3364,-2450 -3364,-2450 -3364,-2450 -3364,-2450 -3364,-2450 -3345,-2459 -3330,-2478 -3330,-2478 -3330,-2478 -3330,-2478 -3330,-2478 -3330,-2478 -3330,-2478 -3329,-2481 -3326,-2484 -3326,-2484 -3325,-2466 -3322,-2434 -3320,-2429 -3308,-2416 -3284,-2394 -3278,-2390 -3278,-2390 -3278,-2390 -3278,-2390 -3278,-2390 -3278,-2390 -3279,-2399 -3280,-2432 -3280,-2465 -3280,-2498 -3281,-2531 -3282,-2564 -3308,-2578 -3339,-2589 -3371,-2596 -3404,-2599 -3437,-2599 -3451,-2593 -3451,-2593 -3451,-2593 -3451,-2593 -3451,-2596 -3451,-2596 -3479,-2588 -3512,-2586 -3545,-2586 -3578,-2586 -3610,-2580 -3643,-2578 -3675,-2580 -3690,-2577 -3691,-2573 -3711,-2553 -3735,-2530 -3745,-2529 -3751,-2541 -3756,-2552 -3764,-2564 -3764,-2564 -3764,-2563 -3764,-2564 -3764,-2564 -3762,-2553 -3746,-2525 -3756,-2533 -3779,-2556 -3802,-2579 -3825,-2589 -3830,-2575 -3849,-2549 -3866,-2520 -3884,-2493 -3905,-2468 -3912,-2437 -3910,-2413 -3892,-2392 -3888,-2396 -3888,-2396 -3888,-2396 -3888,-2396 -3888,-2396 -3888,-2396 -3888,-2396 -3879,-2383 -3879,-2383 -3902,-2405 -3920,-2411 -3953,-2415 -3983,-2418 -3982,-2419 -3980,-2420 -3985,-2408 -3989,-2395 -3989,-2395 -3989,-2395 -3989,-2395 -3995,-2378 -3996,-2375 -3998,-2369 -3993,-2383 -3977,-2411 -3970,-2413 -3975,-2419 -3975,-2419 -3959,-2436 -3959,-2440 -3959,-2440 -3957,-2440 -3939,-2449 -3907,-2457 -3881,-2438 -3877,-2421 -3874,-2409 -3874,-2409 -3874,-2409 -3874,-2409 -3874,-2409 -3875,-2378 -3877,-2359 -3877,-2359 -3879,-2360 -3903,-2349 -3928,-2349 -3961,-2347 -3987,-2345 -4007,-2330 -4033,-2310 -4042,-2296 -4044,-2287 -4023,-2309 -4008,-2338 -3985,-2361 -3963,-2385 -3945,-2411 -3939,-2443 -3917,-2468 -3892,-2490 -3871,-2514 -3851,-2541 -3829,-2566 -3802,-2582 -3772,-2596 -3740,-2605 -3707,-2605 -3678,-2611 -3654,-2633 -3632,-2654 -3632,-2654 -3620,-2656 -3590,-2658 -3566,-2654 -3566,-2654 -3566,-2654 -3566,-2654 -3566,-2654 -3562,-2634 -3541,-2609 -3517,-2589 -3484,-2588 -3453,-2598 -3453,-2602 -3453,-2602 -3448,-2597 -3416,-2598 -3389,-2599 -3389,-2599 -3389,-2599 -3416,-2599 -3449,-2597 -3481,-2588 -3514,-2588 -3538,-2609 -3554,-2637 -3565,-2653 -3565,-2653 -3567,-2653 -3596,-2662 -3628,-2657 -3628,-2657 -3639,-2670 -3656,-2681 -3669,-2694 -3682,-2707 -3695,-2720 -3708,-2733 -3721,-2745 -3733,-2758
+
+warrior: level 17 after 30 min, 0 deaths, 34 kills, 7 quests, 21201 coins; xp discovery 3480, quest 18640, kill 6134
+levels: 16 at 0:00  16 at 0:00  17 at 27:51
+more than 3 min without news: 20:21-27:06 after The Egg Ledges
+time: walk 54%, fight 15%, read 16%, rest 5%, work 5%, idle 4%, dead 0%; words 11% of it all, the rest of the reading is buttons and lessons (offers 7.6%, rewards 3.8%, buttons 3.7%, lessons 0.5%); walking with nobody and nothing near 257 s
+min  walk fight read rest work  alone  where | new
+  0    38    0   18    0    0     0  The Goat Rigs | level level 16; place The Goat Rigs; place Gannet Haven; foe Rope Goat; person Barnaby Quince; foe Bonxie; quest Twelve in a Year; quest Sails, Sighted
+  1    28    0   30    0    0    12  Gannet Haven | person Bet Halyard; person Ffion Glass; person Petra Locker; person Una Cleat; person Net Shed; person Perran Skell; person Corwen Daw; done Twelve in a Year; quest Something for the Stomach
+  2    16    0   22    0   15     0  Gannet Haven | quest Not a Pet; quest Not the Brown; quest One for Each; person Nell Tarry; person Morwen Oakum
+  3    14    0   27    0   13     0  Gannet Haven | done One for Each; quest She Looked Me in the Eye; quest Fresh Tonight; person Hester Thwart
+  4    29    0   23    0    3     0  Gannet Haven | person Agnes Thole; quest A Respectable Weight; person Hild Stay
+  5    39    0   18    0    0     6  Gannet Haven, The Hard | quest Lean on It; place The Hard; person Tib Ledger; quest One for the Bird; person Isa Rowan
+  6    44    0   12    0    0    37  The Hard, The Wrack Line | quest His Share; person Fish Scale; quest Fewer Legs; place The Wrack Line
+  7    49   11    0    0    0    38  The Hard, The Wrack Line | foe Rock Conger; foe Crabling
+  8    14   37    0    9    0     0  The Wrack Line | foe Wrack Crab
+  9    17   22    0   12    7     0  The Wrack Line | foe The Constant Heart
+ 10    31   14    0    0   12     0  The Wrack Line | foe Fire-Pot Boy; foe Twice-Fired
+ 11    46    0    4    0    6    17  The Wrack Line, The Hard | 
+ 12    35    0   22    0    0    15  The Hard, Gannet Haven | done His Share; quest Whoever's They Are
+ 13    38    0   18    0    0    20  Gannet Haven | done Not the Brown; person Florrie Skell; quest A Whale on the Lid
+ 14    13   36    0   11    1     1  The Dimming | place The Dimming
+ 15    18   30    0   11    1     0  The Dimming | foe Borrower
+ 16    27   20    0   10    1     0  The Dimming, The Rent Office | foe Clerk of Arrears; place The Rent Office; foe Knocker
+ 17    32    0   24    0    0     7  The Rent Office, Gannet Haven | done She Looked Me in the Eye; quest Forty Foot, Straight
+ 18    54    4    0    0    2    35  Gannet Haven, The Hard, The Wrack Line | 
+ 19    29   16    0    9    6     0  The Wrack Line | 
+ 20    37   18    0    0    3     0  The Wrack Line, The Egg Ledges | foe Host Crossbow; foe Ash Levy; place The Egg Ledges
+ 21    28    8    0   15    8     0  The Egg Ledges | 
+ 22    15   25    0   11    8     0  The Egg Ledges | 
+ 23    22   27    0    4    4     0  The Egg Ledges | 
+ 24    36   10    0    5    8     1  The Egg Ledges | 
+ 25    56    0    0    0    2     0  The Egg Ledges, The Wrack Line | 
+ 26    46    0   13    0    0    17  The Wrack Line, The Hard | 
+ 27    30    0   27    0    0     7  The Hard, Gannet Haven | done One for the Bird; quest Where's My Other Sock; level level 17; done Something for the Stomach
+ 28    37    0   20    0    0     6  Gannet Haven, The Hard | skill Split Plate 2; skill Shield Bash 4; quest Mist With a Chimney
+ 29    53    0    6    0    0    39  The Hard | quest One Each
