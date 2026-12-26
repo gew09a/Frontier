@@ -53,6 +53,8 @@ export interface BuiltView {
   update(dt: number): void;
   /** What smokes, and what shines at night. */
   readonly standing: ReadonlySet<Thing>;
+  /** Those of them that shine or smoke: one in ten. */
+  readonly bright: ReadonlySet<Thing>;
   /** Changes whenever something was put up or taken away. */
   readonly version: number;
   onDust: ((x: number, y: number, z: number, size: number) => void) | null;
@@ -107,7 +109,7 @@ export function seatOfBuilt(b: Built, height: (x: number, z: number) => number):
 }
 
 export function createBuiltView(models: Models, height: (x: number, z: number) => number, homes: HomesView | null = null): BuiltView {
-  const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
+  const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), bright = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
   /** What a house on a slope stands on. */
   const feet = new Map<Thing, Thing>(), off = (t: Thing): void => { const f = feet.get(t); if (f) { models.remove(f); feet.delete(t); } };
   /** Cells that were put up from the plan alone. */
@@ -115,16 +117,17 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   let version = 0, trodden = structureFeed.trodden, reach = 0;
   const near = (c: Cell): number => Math.hypot((c.cx + 0.5) * CELL_M - at.x, (c.cz + 0.5) * CELL_M - at.z);
 
+  const stand = (t: Thing): void => { standing.add(t); if (t.plume || shines(t.kind)) bright.add(t); version++; }, fall = (t: Thing): void => { standing.delete(t); bright.delete(t); version++; };
   const put = (b: Built): Thing => {
     const kind = (b.look ?? b.kind) as KitId, { h } = sizeOfBuilt(b);
     structureScale(b, scale);
     const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [IN_ROWS.get(b.kind) ?? (HEAVY.has(b.kind) ? 44 : 70), h > 8 ? BIG_M : PLAIN_M];
     const own = homes?.put(b, lod, hide);
-    if (own) { standing.add(own); version++; return own; }
+    if (own) { stand(own); return own; }
     const seat = seatOfBuilt(b, height), t = models.add(kind, b.seed % KIT[kind].variants, b.x, seat.y, b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, seat.lie ?? null);
     if (!seat.lie && (seat.right || seat.front)) { t.lean = seat.right; t.tilt = seat.front; models.pose(t, 1, 1, 0, 0); }
     if (seat.foot > FOOT_M) feet.set(t, models.add(styledId('footing', b.style ?? styleOf(regionAt(b.x, b.z) ?? 'hollowdown')) as KitId, footingOf(b.kind as StructureKind), b.x, seat.y - 0.02, b.z, b.yaw, scale.x, 1, 1, lod, hide));
-    standing.add(t); version++;
+    stand(t);
     return t;
   };
   const list = (c: Cell): Map<string, Built> => { const out = new Map<string, Built>(); for (const s of structureFeed.all()) for (const b of s.structures(c.cx, c.cz, true)) if (c.whole || !onlyNear(b)) out.set(nameOf(b), b); return out; };
@@ -133,7 +136,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     const want = list(c);
     for (const [k, s] of c.things) {
       if (want.has(k)) continue;
-      c.things.delete(k); standing.delete(s.t); version++;
+      c.things.delete(k); fall(s.t);
       const i = anims.findIndex((a) => a.t === s.t);
       if (i >= 0) anims.splice(i, 1);
       homes?.drop(s.t); off(s.t);
@@ -146,7 +149,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       const had = c.things.get(k);
       if (had) {
         // Nobody knew the height of the street before its door when it was put up. It stands a hand higher now, and that is no reason to blink.
-        if (had.b.y !== b.y || (had.b.lift ?? 0) !== (b.lift ?? 0)) { const quiet = models.hush(true); standing.delete(had.t); homes?.drop(had.t); off(had.t); models.remove(had.t); c.things.set(k, { b, t: put(b) }); models.hush(quiet); }
+        if (had.b.y !== b.y || (had.b.lift ?? 0) !== (b.lift ?? 0)) { const quiet = models.hush(true); fall(had.t); homes?.drop(had.t); off(had.t); models.remove(had.t); c.things.set(k, { b, t: put(b) }); models.hush(quiet); }
         continue;
       }
       const t = put(b), { w, h } = sizeOfBuilt(b);
@@ -157,7 +160,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       anims.push({ t, k: -(0.2 + (b.seed % 100) / 90), dur: 0.6 + Math.min(1.4, h * 0.05), up: true, dusted: false, w, h, tilt: 0 });
     }
   };
-  const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); owing.delete(c); version++; };
+  const drop = (c: Cell): void => { for (const s of c.things.values()) { fall(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); owing.delete(c); version++; };
 
   /** Put up everything of a cell that is known now. */
   const set = (c: Cell): void => { c.whole ||= near(c) < CLOSE_M; c.rough = structureFeed.rough(c.cx, c.cz); if (c.rough) owing.add(c); else owing.delete(c); refill(c, false); };
@@ -171,7 +174,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   });
 
   const self: BuiltView = {
-    standing, onDust: null, onClear: null, onYards: null,
+    standing, bright, onDust: null, onClear: null, onYards: null,
     get version() { return version; },
     free(x, z, r) {
       const cx = Math.floor(x / CELL_M), cz = Math.floor(z / CELL_M);

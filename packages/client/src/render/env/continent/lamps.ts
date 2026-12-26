@@ -46,7 +46,7 @@ void main() {
 }`;
 const ROOM = 1600;
 
-export interface Lamps { readonly object: THREE.Points; /** Look again at what stands. Hands back what lights the ground. */ light(things: Iterable<Thing>): Lamp[]; dispose(): void }
+export interface Lamps { readonly object: THREE.Points; /** Look again at what stands. Hands back what lights the ground. */ light(things: ReadonlySet<Thing>, eye: { readonly x: number; readonly z: number }): Lamp[]; dispose(): void }
 
 export function createLamps(): Lamps {
   const pos = new Float32Array(ROOM * 3), lamp = new Float32Array(ROOM * 4), g = new THREE.BufferGeometry(), a = new THREE.BufferAttribute(pos, 3), b = new THREE.BufferAttribute(lamp, 4);
@@ -56,10 +56,12 @@ export function createLamps(): Lamps {
   object.name = 'drift'; object.frustumCulled = false; object.renderOrder = 10; object.matrixAutoUpdate = false; object.visible = false;
   return {
     object,
-    light(things) {
+    light(things, eye) {
       const out: Lamp[] = [];
       let n = 0;
-      for (const t of things) {
+      // If there are more than there is room for, the nearest have it.
+      const d = (t: Thing): number => (t.x - eye.x) ** 2 + (t.z - eye.z) ** 2;
+      for (const t of things.size > ROOM ? [...things].sort((p, q) => d(p) - d(q)) : things) {
         const l = litAs(t.kind);
         if (!l || t.quiet || n >= ROOM) continue;
         const c = Math.cos(t.yaw), s = Math.sin(t.yaw), x = t.x + l.at[0] * c + l.at[2] * s, z = t.z - l.at[0] * s + l.at[2] * c;
