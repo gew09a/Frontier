@@ -1,9 +1,94 @@
    0.0 building
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  23.4 in after 11.9 s; downloaded 4.64 MB
-  50.3 {"place":"town","frames":158,"rafs":157,"median":50,"worst":191.95,"script":44.33,"layout":1.45,"task":53.56,"ours":41.57,"own":{"sim":2.68,"actors":10.88,"env":5.5,"modules":3.78,"render":18.73},"calls":168,"ktris":756,"ratio":0.8,"passes":0,"upKB":24,"texMB":89,"bufMB":169,"msMB":0,"heapMB":641,"dom":4546,"people":64,"foes":5,"at":[-7,8,128]}
-  79.4 {"place":"fight","frames":200,"rafs":312,"median":33.3,"worst":86.65,"script":25.39,"layout":0.29,"task":30.35,"ours":24.05,"own":{"sim":1.43,"actors":3.01,"env":2.42,"modules":2.25,"render":14.94},"calls":87,"ktris":435,"ratio":0.8,"passes":0,"upKB":19,"texMB":89,"bufMB":176,"msMB":0,"heapMB":599,"dom":4546,"people":8,"foes":9,"at":[83,31,-150]}
+  26.0 in after 9.7 s; downloaded 5.23 MB
+  47.8 {"place":"town","frames":222,"rafs":412,"median":33.4,"worst":168.6,"script":5.05,"layout":0.3,"task":7.28,"ours":8.6,"own":{"sim":0.67,"actors":1.85,"env":0.95,"modules":1.67,"render":3.46},"calls":104,"ktris":396,"ratio":0.5,"passes":0,"upKB":5,"texMB":10,"bufMB":121,"msMB":0,"heapMB":286,"dom":4546,"people":65,"foes":5,"at":[-7,8,128]}
+  48.1 arrays held 38 MB
+     7.7 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
+     4.7 MB loadSmall
+     4.4 MB Array.map < forest < hillSteps < hillSteps.next < from < from.next
+     4.2 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < build < frame
+     4.0 MB landSteps < landSteps.next < from < from.next < valeSteps < valeSteps.next
+     2.2 MB add < propGeometry < kitSteps < from < from.next < valeSteps
+     1.5 MB f < build < build.next < villageSteps < villageSteps.next < from
+     1.1 MB lampSheet < lampSheet.next < from < from.next < valeSteps < runSteps
+     1.0 MB maskSteps < maskSteps.next < landSteps < landSteps.next < from < from.next
+     1.0 MB Float32BufferAttribute < aired < createCharacterView < createCharacter < one < unready
+     0.8 MB QuickBatch < worldBatchSteps < worldBatchSteps.next < from < from.next < valeSteps
+     0.6 MB Float32Array.slice < T.slice < Heap$1.cut < attempt < frame
+     0.6 MB Heap$1.cut < attempt < frame
+     0.6 MB room < add < propGeometry < kitSteps < from < from.next
+     0.5 MB QuickBatch._initMatricesTexture < BatchedMesh < QuickBatch < worldBatchSteps < worldBatchSteps.next < from
+     0.5 MB Float32BufferAttribute < tinted < createCharacterView < createCharacter < one < unready
+     0.3 MB forest < hillSteps < hillSteps.next < from < from.next < valeSteps
+     0.3 MB row < bake.next < landSteps < landSteps.next < from < from.next
+     0.2 MB Float32BufferAttribute < rangeSteps < rangeSteps.next < hillSteps < hillSteps.next < from
+     0.2 MB QuickBatch.viewOf < QuickBatch.onBeforeRender < renderObject < renderObjects < renderScene < WebGLRenderer.render
+     0.2 MB QuickBatch.viewOf < QuickBatch.intersectsFrustum < projectObject < projectObject < projectObject < WebGLRenderer.render
+     0.2 MB createParticles < createStage < createVfx < mountModules < enterWorld < onWelcome
+     0.1 MB Uint16BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
+     0.1 MB InstancedMesh < Array.map < createSunkLife < createSunk < valeSteps < runSteps
+     0.1 MB Float32BufferAttribute < aired < createCharacterView < createCharacter < one < frame
+     0.1 MB attempt < frame
+     0.1 MB sheetOf < valeGround < guide < attempt < frame
+     0.1 MB createSearch < attempt < frame
+     0.1 MB merge < finish$1 < deliver < order < tailor < createCharacterView
+     0.1 MB createDecals < createStage < createVfx < mountModules < enterWorld < onWelcome
+     0.1 MB cloudOf < createFalling < valeSteps < runSteps < async < async
+     0.1 MB rangeSteps < rangeSteps.next < hillSteps < hillSteps.next < from < from.next
+     0.1 MB Uint16BufferAttribute < BufferGeometry.setIndex < rangeSteps < rangeSteps.next < hillSteps < hillSteps.next
+     0.1 MB room < add < propGeometry < kitSteps < kitSteps.next < from
+     0.1 MB add < propGeometry < kitSteps < kitSteps.next < from < from.next
+     0.1 MB createFrameMeter < createGame
+     0.0 MB Float32BufferAttribute < tinted < createCharacterView < build < frame
+     0.0 MB instanceBuffer < createSolids < createStage < createVfx < mountModules < enterWorld
+     0.0 MB Uint8BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
+     0.0 MB createPuffs < valeSteps < runSteps < async < async < async
+     0.0 MB build < build.next < villageSteps < villageSteps.next < from < from.next
+  48.1 {"usedSize":81237716,"totalSize":86097920,"embedderHeapUsedSize":10421624,"backingStorageSize":196207139}
+  86.9 {"place":"elder","frames":270,"rafs":540,"median":33.3,"worst":39.03,"script":1.86,"layout":0.04,"task":2.56,"ours":3.48,"own":{"sim":0.27,"actors":0.39,"env":0.22,"modules":0.38,"render":2.22},"calls":72,"ktris":184,"ratio":0.5,"passes":0,"upKB":1,"texMB":74,"bufMB":122,"msMB":0,"heapMB":495,"dom":4785,"people":3,"foes":14,"at":[-3157,57,-690]}
+  87.4 arrays held 140 MB
+    23.7 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
+    17.2 MB sheetOf < aldermarkGround < guide < attempt < frame
+     9.5 MB createSearch < attempt < frame
+     9.0 MB createWoods < continentSteps < continentSteps.next < runSteps < async < async
+     8.0 MB guess16 < decodeLand < createLand < fetchLand < async
+     7.2 MB newArrays < newGround < makeSlot < findSlot < finish < work
+     6.2 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < build < frame
+     6.0 MB createWays < continentSteps < continentSteps.next < runSteps < async < async
+     4.7 MB loadSmall
+     4.5 MB Float32BufferAttribute < tinted < createCharacterView < createCharacter < one < unready
+     4.4 MB Array.map < forest < hillSteps < hillSteps.next < from < from.next
+     4.0 MB landSteps < landSteps.next < from < from.next < valeSteps < valeSteps.next
+     3.3 MB Float32BufferAttribute < aired < createCharacterView < createCharacter < one < unready
+     3.0 MB guess8 < map < decodeLand < createLand < fetchLand < async
+     2.8 MB takePond < install < finish < work < settle.next < frame
+     2.2 MB add < propGeometry < kitSteps < from < from.next < valeSteps
+     2.0 MB f < build < build.next < work < frame
+     1.5 MB f < build < build.next < villageSteps < villageSteps.next < from
+     1.5 MB takePond < install < finish < work < settle.next < continentSteps
+     1.5 MB createPatch < continentSteps < continentSteps.next < runSteps < async < async
+     1.1 MB createRivers < continentSteps < continentSteps.next < runSteps < load < async
+     1.1 MB lampSheet < lampSheet.next < from < from.next < valeSteps < runSteps
+     1.0 MB maskSteps < maskSteps.next < landSteps < landSteps.next < from < from.next
+     0.9 MB bakeCave < digCave < Array.map < underlandOf < collisionForZone < landCollision
+     0.8 MB QuickBatch < worldBatchSteps < worldBatchSteps.next < from < from.next < valeSteps
+     0.8 MB Uint16BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
+     0.7 MB indexLines < createGround < createLand < fetchLand < async
+     0.6 MB Float32Array.slice < T.slice < Heap$1.cut < attempt < frame
+     0.6 MB Heap$1.cut < attempt < frame
+     0.6 MB room < add < propGeometry < kitSteps < from < from.next
+     0.5 MB newArrays < newGround < makeSlot < findSlot < finish < worker.onmessage
+     0.5 MB takePond < install < finish < worker.onmessage
+     0.5 MB bakeRoom < digCave < Array.map < underlandOf < collisionForZone < landCollision
+     0.4 MB chunkGrid < Array.from < createTerrain < continentSteps < continentSteps.next < runSteps
+     0.4 MB Float32BufferAttribute < tinted < createCharacterView < build < frame
+     0.4 MB Uint16BufferAttribute < BufferGeometry.setIndex < createRivers < continentSteps < continentSteps.next < runSteps
+     0.4 MB Proxy.from < pick < linesOf < decodeLand < createLand < fetchLand
+     0.4 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < Array.forEach < createSmalls < continentSteps < continentSteps.next
+     0.3 MB forest < hillSteps < hillSteps.next < from < from.next < valeSteps
+     0.3 MB createSelection < createTerrain < continentSteps < continentSteps.next < runSteps < load
+     0.3 MB Float32BufferAttribute < aired < createCharacterView < createCharacter < one < frame
+     0.3 MB sheet < createCardPool < Array.map < createWoods < continentSteps < continentSteps.next
+     0.3 MB createCloudSea < continentSteps < continentSteps.next < runSteps < async < async
+     0.3 MB row < bake.next < landSteps < landSteps.next < from < from.next
+     0.3 MB rafts < m.onBeforeCompile < getProgram < prepareMaterial < Mesh.traverse < Group.traverse
+  87.4 {"usedSize":178453588,"totalSize":182255616,"embedderHeapUsedSize":9081592,"backingStorageSize":340994796}
