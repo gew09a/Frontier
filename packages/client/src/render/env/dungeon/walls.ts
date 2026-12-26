@@ -59,18 +59,35 @@ function dress(def: DungeonDef, st: Style, w: WallSeg, roof: Roof | null, mesh: 
   if (level && st.wall.tide < 5) strip(w.ya - 0.1, 0.46, 0.07, st.wall.c[1]);
   const spring = roof ? Math.min(roof.spring, w.top - 0.6) : w.top - 1;
   if (level && len > 2 && spring - w.ya > 2.6 && st.wall.surf !== 'plaster') strip(spring - 0.02, 0.2, 0.11, st.trim);
-  if (!st.bays || len < 2.4) return;
-  const alongX = Math.abs(dx) > 0.98, alongZ = Math.abs(dz) > 0.98, grid = roof && roof.kind !== 'fan' ? (alongX ? roof.xs : alongZ ? roof.zs : []) : [], at: number[] = [];
-  for (const v of grid) { const t = alongX ? (v - w.ax) / (w.bx - w.ax) : (v - w.az) / (w.bz - w.az); if (t * len > 0.7 && (1 - t) * len > 0.7) at.push(t); }
-  if (!grid.length) for (let i = 1, n = Math.round(len / st.bays); i < n; i++) at.push(i / n);
-  for (const t of at) {
+  for (const t of postsOf(def, st, w, roof)) {
     const p = { x: w.ax + dx * len * t, z: w.az + dz * len * t, nx: w.nx, nz: w.nz }, foot = w.ya + (w.yb - w.ya) * t;
-    // Nothing is built over a window, a niche or a torch.
-    if (def.props.some((q) => q.lift !== undefined && Math.hypot(q.x - p.x, q.z - p.z) < 1.2) || def.gates.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.w / 2 + 0.8)) continue;
     const post = st.wall.surf === 'plaster', wide = post ? 0.3 : 0.56, deep = post ? 0.12 : 0.24;
     boss(mesh, w.room, p, wide, deep, foot - 0.1, spring, st.trim, post ? 'timber' : 'brick', w.ya + st.wall.tide);
     if (!post) { boss(mesh, w.room, p, wide + 0.26, deep + 0.14, spring - 0.34, spring + 0.04, st.trim, 'stone'); boss(mesh, w.room, p, wide + 0.2, deep + 0.1, foot - 0.1, foot + 0.55, st.trim, 'stone', w.ya + st.wall.tide); }
   }
+}
+/** Where half pillars stand along a wall, as shares of its length. */
+function postsOf(def: DungeonDef, st: Style, w: WallSeg, roof: Roof | null): number[] {
+  const len = Math.hypot(w.bx - w.ax, w.bz - w.az), dx = (w.bx - w.ax) / len, dz = (w.bz - w.az) / len, at: number[] = [];
+  if (!st.bays || len < 2.4 || w.top - Math.max(w.ya, w.yb) < 1.2) return at;
+  const alongX = Math.abs(dx) > 0.98, alongZ = Math.abs(dz) > 0.98, grid = roof && roof.kind !== 'fan' ? (alongX ? roof.xs : alongZ ? roof.zs : []) : [];
+  for (const v of grid) { const t = alongX ? (v - w.ax) / (w.bx - w.ax) : (v - w.az) / (w.bz - w.az); if (t * len > 0.7 && (1 - t) * len > 0.7) at.push(t); }
+  if (!grid.length) for (let i = 1, n = Math.round(len / st.bays); i < n; i++) at.push(i / n);
+  // Nothing is built over a window, a niche or a torch.
+  return at.filter((t) => { const x = w.ax + dx * len * t, z = w.az + dz * len * t; return !def.props.some((q) => q.lift !== undefined && Math.hypot(q.x - x, q.z - z) < 1.2) && !def.gates.some((q) => Math.hypot(q.x - x, q.z - z) < q.w / 2 + 0.8); });
+}
+const roofBefore = (roofs: readonly Roof[], w: WallSeg): Roof | null => roofOver(roofs, (w.ax + w.bx) / 2 + w.nx * 0.2, (w.az + w.bz) / 2 + w.nz * 0.2, w.room);
+/** For the camera: a wall with half pillars begins where they do, from the first to the last. (One by one they would make it dodge at every step.) Nothing before a doorway. */
+export interface Band { x: number; z: number; nx: number; nz: number; /** Half its length. */ half: number; /** Out of the wall. */ deep: number }
+export function bandsOf(def: DungeonDef, id: DungeonId, roofs: readonly Roof[]): Band[] {
+  const out: Band[] = [];
+  for (const w of groundOf(id).walls) {
+    const st = styleOf(def.rooms.find((r) => r.id === w.room)!.style), at = st.wall.surf === 'plaster' ? [] : postsOf(def, st, w, roofBefore(roofs, w));
+    if (!at.length) continue;
+    const a = Math.min(...at), b = Math.max(...at), t = (a + b) / 2;
+    out.push({ x: w.ax + (w.bx - w.ax) * t, z: w.az + (w.bz - w.az) * t, nx: w.nx, nz: w.nz, half: ((b - a) / 2) * Math.hypot(w.bx - w.ax, w.bz - w.az) + 0.41, deep: 0.38 });
+  }
+  return out;
 }
 
 /** Edge stones that hang on where a floor broke off. */
@@ -88,7 +105,7 @@ export function raiseWalls(def: DungeonDef, id: DungeonId, room: string, roofs: 
   const g = groundOf(id), st = styleOf(def.rooms.find((r) => r.id === room)!.style);
   for (const w of g.walls) {
     if (w.room !== room) continue;
-    const mx = (w.ax + w.bx) / 2 + w.nx * 0.2, mz = (w.az + w.bz) / 2 + w.nz * 0.2, roof = roofOver(roofs, mx, mz, room);
+    const roof = roofBefore(roofs, w);
     // Up to a little above the vault: what is behind that nobody sees.
     const top = (x: number, z: number): number => (roof && roof.kind !== 'gable' ? Math.min(w.top, roof.height(x + w.nx * 0.05, z + w.nz * 0.05) + 0.4) : w.top);
     sheet(mesh, st, room, [w.ax, w.ya - 0.12, w.az], [w.bx, w.yb - 0.12, w.bz], top, w.nx, w.nz);

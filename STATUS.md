@@ -172,6 +172,13 @@ Checked on GitHub's machines: all tests green (19 of 19 groups, last on the stat
 
 Checked on GitHub's machines: all tests green (19 of 19 groups) on 1657ec59, and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns.
 
+**Twice the distance, and a camera that stays inside (M12, round six, fourteenth part), 2026-12-25, evening.**
+- **Underground the camera stays between the walls:** in the Drowned Abbey and in Briarvale's mine it never gets into rock or outside, in no corner, not with one's back to the wall and not while turning quickly (counted over some ten thousand pictures: none). With no room behind, one's own body fades and one sees ahead. Should it ever get outside all the same, stone has a dark back and whoever is in a room one cannot see is not drawn.
+- **View distances doubled** on a graphics card with room: trees whole to 124 m (62), as models to 304 (152), single ones to 1800 (900); the land's finest shape to 268 m; houses, walls and towers in full twice as far; fences, wells and tents to 420 m (210), benches and barrels to 230 (115). Big trees (oak, birch, beech, fir) had been taken for two metres tall and changed shape at 34 m, or at 17.
+- **Nothing is built late any more** on a ride at a horse's pace within 300 m: what lies ahead is built first, and a helper thread of the browser makes the models of houses, trees and benches.
+
+Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns. At all 32 places counted, at most 2.65 million triangles in a picture.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).
