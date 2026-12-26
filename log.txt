@@ -1,47 +1,79 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 16 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3431) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    ping 139 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 140 ms
-  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (19.6s)
-    moved locally after 120 ms, server confirmed after 385 ms
-  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (5.3s)
-  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (6.0s)
-  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (25.7s)
-  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (3.8s)
-  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (6.1s)
-  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (8.4s)
-  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (4.9s)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.9s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.4s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (8.0s)
-  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (4.7s)
-    roaming: {"moved":6,"frames":560,"reversals":0,"tooFast":0}
-  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (17.8s)
-    remote sprint: {"moved":1,"frames":211,"reversals":0,"tooFast":0}, drawn at 6.57 m/s
-  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (10.5s)
-  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (3.8s)
-  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (4.1s)
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 7127ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6982ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 10343ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1514ms
+     ✓ is one where nobody hostile walks about between the houses 329ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 756ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 323ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 403ms
+     ✓ lets somebody run one place only 678ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 439ms
+     ✓ sends coaches between places that have stables 1514ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 638ms
+     ✓ leave something to mend when nobody holds them 306ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 469ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 15ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 9415ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 3226ms
+   ✓ a hide (3)
+     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 5029ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 492ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 198ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 11737ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 8306ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 498ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1779ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 336ms
+ ✓ packages/client/test/graphics.test.ts (14 tests) 34ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 125ms
+ ✓ packages/client/test/director.test.ts (13 tests) 7ms
+ ✓ packages/shared/test/feedback.test.ts (6 tests) 12ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 15426ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1071ms
+     ✓ holds its rules whatever the land is like (stage 4) 1960ms
+     ✓ holds its rules whatever the land is like (stage 5) 3898ms
+     ✓ holds its rules whatever the land is like (stage 6) 6349ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1994ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 81 ns, height 98 ns, water 230 ns, one movement step 6.6 us, planting a cell 1.5 ms (worst 207.7), wild cell 0.23 ms
 
-  16 passed (3.0m)
+ ✓ packages/server/test/realGround.test.ts (2 tests) 9923ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1436ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 7187ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 53ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 10ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 10383ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9594ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 40ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 37ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 4251ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1676ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1273ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1300ms
+
+ Test Files  21 passed (21)
+      Tests  277 passed (277)
+   Start at  22:41:59
+   Duration  98.27s (tests 82%, transform 9%, import 9%)
+
