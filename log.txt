@@ -1,87 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+(node:3254) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (31.4s)
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 495ms
- ✓ packages/server/test/party.test.ts (17 tests) 1383ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 718ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 191ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3904ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 47ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 2100ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1590ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 460ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 3705ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1632ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1246ms
- ✓ packages/client/test/account.test.ts (15 tests) 23ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 1702ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 864ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 698ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 66916ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 5990ms
-     ✓ never disagrees with the server about a town that grows around a running player 21300ms
-     ✓ slides out from under a house that goes up right where I stand 6355ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2054ms
-     ✓ never disagrees with the server about a town that grows around a running player 23189ms
-     ✓ slides out from under a house that goes up right where I stand 8025ms
- ✓ packages/client/test/crop.test.ts (4 tests) 650ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 629ms
- ✓ packages/server/test/login.test.ts (6 tests) 11ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 859ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 460ms
- ✓ packages/server/test/diving.test.ts (4 tests) 3588ms
-   ✓ under water (4)
-     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 3247ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 315ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 443ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 439ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 5388ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 978ms
- ✓ packages/server/test/filenames.test.ts (1 test) 7ms
-
- Test Files  19 passed (19)
-      Tests  449 passed (449)
-   Start at  01:28:19
-   Duration  106.38s (tests 87%, import 7%, transform 5%)
-
+  1 passed (1.0m)
