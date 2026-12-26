@@ -1,19 +1,32 @@
-  26.7 in
-  41.4 picture candle_iron_road1
-  53.0 picture candle_iron_road2
-  62.9 picture candle_iron_near
-  68.0 picture candle_iron_beside
-  84.9 blow candle_iron_blow
-  92.7 picture candle_iron_taken
- 102.3 picture ridge_fir_road1
- 112.9 picture ridge_fir_road2
- 121.5 picture ridge_fir_near
- 125.5 picture ridge_fir_beside
- 140.4 blow ridge_fir_blow
- 147.0 picture ridge_fir_taken
- 156.2 picture heath_flax_road1
- 165.4 picture heath_flax_road2
- 174.3 picture heath_flax_near
- 178.3 picture heath_flax_beside
- 192.0 blow heath_flax_blow
- 198.2 picture heath_flax_taken
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 7 tests using 1 worker
+
+(node:3271) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (56.1s)
+gate run: slowest half seconds 6.3, 6.6, 6.4, 6.6, 6.6, 4.1 m/s
+  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (31.7s)
+  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (1.0m)
+  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (28.8s)
+  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (12.6s)
+  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (26.2s)
+  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (15.8s)
+
+  7 passed (4.7m)
