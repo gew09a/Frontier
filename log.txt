@@ -1,23 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 12586ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5534ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1151ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 485ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 5160ms
- ✓ packages/client/test/adaptive.test.ts (17 tests) 50ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 45ms
- ✓ packages/client/test/host.test.ts (4 tests) 652ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 626ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 9ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
 
- Test Files  6 passed (6)
-      Tests  57 passed (57)
-   Start at  16:53:45
-   Duration  23.83s (tests 57%, import 22%, transform 21%)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 73768ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 63661ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9515ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 561ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  16:52:54
+   Duration  78.53s (tests 94%, transform 4%, import 2%)
 
