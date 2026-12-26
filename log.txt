@@ -1,28 +1,10 @@
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.19s
-[build] the server: 6.7 MB in packages/server/dist
-before: 57f283d Status: friends, whispers, feedback
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.45s
-  ok  five play on the server from before
-  ok  the new server waits, also for one that does not know that it is waited for
-  ok  asked to stop, the old one ends for good
-      the world was away for 1.1 s
-  ok  from the old to the new: everybody is there again, where he was and with what he had
-  ok  the browser is back by itself, with the page it had
-  ok  and the player has been told to press F5
-      port 8982 has ended with 1, so the platform starts it again
-  ok  robbed of the world, the new server stores nothing more, and started again it waits
-  ok  and goes when it is asked to
-  ok  back to the old one: everybody is there again, where he was and with what he had
-      port 8983 has ended with 1, so the platform starts it again
-      port 8984 has ended with 1, so the platform starts it again
-  ok  asked to stop, the one from before ends for good
-      from its death until the new one had the world for good: 22.3 s
-  ok  after all that: everybody is there again, where he was and with what he had
-  ok  and there it stays
-  ok  the browser is there too, by itself
-  ok  the last one stops cleanly
-From before (plain): 14 checks passed
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/party.test.ts (5 tests) 15ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  22:14:43
+   Duration  2.68s (transform 82%, import 18%, tests 1%)
+
