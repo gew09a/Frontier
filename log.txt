@@ -1,14 +1,23 @@
-   0.0 building
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  33.5 in after 15.3 s; downloaded 4.64 MB
-  60.5 {"place":"vwood","frames":154,"rafs":153,"median":50,"worst":280,"script":43.46,"layout":0.52,"task":50.83,"ours":39.84,"own":{"sim":1.75,"actors":5.92,"env":4.68,"modules":3.48,"render":24.01},"calls":98,"things":0,"ktris":1034,"ratio":0.85,"passes":14.9,"upKB":121,"texMB":121,"bufMB":163,"msMB":32,"heapMB":613,"dom":4335,"people":12,"foes":16,"at":[149,17,240]}
- 119.4 {"place":"elder","frames":156,"rafs":155,"median":50,"worst":525,"script":53.09,"layout":0.25,"task":57.7,"ours":51.4,"own":{"sim":1.73,"actors":2.51,"env":3.22,"modules":2.17,"render":41.77},"calls":254,"things":0,"ktris":740,"ratio":0.6141249999999999,"passes":0.6,"upKB":20,"texMB":247,"bufMB":380,"msMB":32,"heapMB":1041,"dom":4343,"people":3,"foes":14,"at":[-3157,57,-690]}
- 176.0 {"place":"air","frames":154,"rafs":153,"median":50,"worst":384.85,"script":44.81,"layout":4.38,"task":57.37,"ours":42.19,"own":{"sim":1.93,"actors":1.41,"env":12.09,"modules":2.91,"render":23.85},"calls":160,"things":0,"ktris":333,"ratio":0.6141249999999999,"passes":0,"upKB":129,"texMB":245,"bufMB":284,"msMB":32,"heapMB":1067,"dom":4344,"people":1,"foes":0,"at":[752,631,-4737]}
-  15.6 in after 8.7 s; downloaded 4.29 MB
-  42.6 {"place":"vwood","frames":204,"rafs":296,"median":33.4,"worst":228.6,"script":15.73,"layout":0.21,"task":21.28,"ours":20.14,"own":{"sim":1.96,"actors":4.17,"env":1.51,"modules":3.68,"render":8.82},"calls":44,"things":0,"ktris":188,"ratio":0.5,"passes":0,"upKB":1,"texMB":10,"bufMB":69,"msMB":0,"heapMB":248,"dom":4235,"people":12,"foes":15,"at":[149,17,240]}
-  89.8 {"place":"elder","frames":266,"rafs":474,"median":33.3,"worst":101.37,"script":11.79,"layout":0.14,"task":14.89,"ours":20.18,"own":{"sim":1.73,"actors":2.75,"env":1.28,"modules":2.21,"render":12.21},"calls":73,"things":0,"ktris":179,"ratio":0.5,"passes":0,"upKB":1,"texMB":74,"bufMB":90,"msMB":0,"heapMB":447,"dom":4243,"people":3,"foes":14,"at":[-3157,57,-690]}
- 128.3 {"place":"air","rafs":260,"script":19.56,"layout":4.9,"task":32.36,"ours":0,"own":{},"calls":10,"things":0,"ktris":46,"ratio":0.5,"passes":0,"upKB":45,"texMB":73,"bufMB":73,"msMB":0,"heapMB":502,"dom":4244,"people":1,"foes":0,"at":[752,631,-4746]}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 69366ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 59969ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 8799ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 570ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  22:19:24
+   Duration  73.39s (tests 95%, transform 3%, import 2%)
+
