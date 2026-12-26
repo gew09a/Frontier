@@ -1,19 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (7 tests) 60606ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 53058ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 7525ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  01:23:44
-   Duration  64.50s (tests 94%, transform 4%, import 2%)
-
+{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":18.12826086956522,"lo
+{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":26.606521739130432,
+{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":19.44347826086957,"lo
+{"kind":"pack","name":"rest_west","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":18.654347826086955,"l
+{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":22,"fell":0.12,"secs":25.90909090909091,"l
