@@ -1,10 +1,5 @@
-ready 26712
-elderwoodT: off 324 calls 1.71 M | on 355 calls 2.02 M | worst with a piece +86 calls +0.62 M | pieces [[50,192],[39,195],[31,208],[42,221],[55,311],[44,269],[38,308],[46,314]]
-gloamwoodT: off 365 calls 2.37 M | on 392 calls 2.74 M | worst with a piece +79 calls +0.69 M | pieces [[47,176],[52,193],[41,211],[51,251],[48,285],[52,316],[50,315],[49,316]]
-dawnreach1: off 316 calls 2.46 M | on 336 calls 2.77 M | worst with a piece +84 calls +0.79 M | pieces [[36,201],[31,186],[37,139],[48,213],[39,353],[45,372],[48,310],[64,483]]
-riven1: off 318 calls 2.02 M | on 326 calls 2.05 M | worst with a piece +63 calls +0.31 M | pieces [[29,113],[42,153],[29,104],[30,121],[44,227],[55,284],[41,223],[47,254]]
-skerrowT: off 427 calls 3.07 M | on 444 calls 3.19 M | worst with a piece +82 calls +0.55 M | pieces [[45,248],[52,230],[57,262],[55,255],[44,392],[54,344],[65,428],[51,395]]
-palewasteT: off 423 calls 2.68 M | on 435 calls 2.78 M | worst with a piece +73 calls +0.42 M | pieces [[43,178],[36,164],[51,194],[40,177],[47,273],[46,280],[54,298],[61,322]]
-elderwood1: off 395 calls 3.04 M | on 401 calls 3.12 M | worst with a piece +53 calls +0.50 M | pieces [[33,169],[28,207],[28,193],[37,176],[38,287],[36,344],[43,393],[47,430]]
-time
-done 354624
+room0-p {"calls":73,"triangles":2260431,"programs":50,"geometries":57,"house":"0 guildhall 1 at 0,148","createMs":7818,"updateMs":0.318}
+room1-p {"calls":73,"triangles":2039604,"house":"1 inn 0 at -21,103","createMs":7818,"updateMs":0.302}
+room3-p {"calls":67,"triangles":1948673,"house":"3 smithy 1 at 19,103","createMs":7818,"updateMs":0.267}
+room5-p {"calls":59,"triangles":1944710,"house":"5 chapel 0 at 24,143","createMs":7818,"updateMs":0.258}
+room7-p {"calls":68,"triangles":2067931,"house":"7 mage_tower 1 at -23,146","createMs":7818,"updateMs":0.282}
