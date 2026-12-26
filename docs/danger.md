@@ -79,6 +79,6 @@ Before, three of them were beaten by 0 of 200 bosses.
 - Enemies rest a third to a half less between two abilities (the Abbot as before), and leaps and charges come at somebody close by too.
 - Packs have one more in them for somebody alone (parties meet others besides), so they last two to ten seconds longer. No boss lasts longer, and no health was changed.
 
-**Two levels too early,** at 12, in common clothes: a boss beats the warrior in 69 of 100, the mage in 80, a pack in 18 and 24; without mistakes 2 of 100 die. The fights last longer there, a mistake costs the same.
+**Two levels too early,** at 12, in common clothes: a boss beats warrior, mage and ranger in 69, 80 and 74 of 100, a pack in 18, 24 and 28; without mistakes 2 to 5 of 100 bosses do. The fights last longer there, a mistake costs the same.
 
 **What is not measured:** levels 10, 11 and 13, parties of two and four, and people.
