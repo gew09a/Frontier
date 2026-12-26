@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { brookAt, dressSteps, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, reachOf, roomOf, townDistance, valeGround, valeHeight, valeLanes, valeRoadDistance, scatterSteps, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
 import { landTone, tone as hex } from '../../materials/index.ts';
-import { PAINTED } from '../../materials/look.ts';
+import { PLAIN } from '../../graphics.ts';
+import { PAINTED as LUSH } from '../../materials/look.ts';
 import type { Steps } from '../../../steps.ts';
 import { feetTexture, footOf, trunkOf } from '../feet.ts';
 import type { GroundData } from '../frontier/ground.ts';
@@ -203,7 +204,8 @@ export function* landSteps(): Steps<ValeCover> {
   for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) { const o = (r * COLS + q) * 4 + 3, under = o - 2; if (coverB[o] === 0 && coverA[under] === 0) continue; const x = B.minX + q * VALE_CELL, z = B.minZ + r * VALE_CELL; if (lakeAt(x, z) < 1.06 || townDistance(x, z) < 1 || YARDS.some((y) => Math.abs(y.x - x) < y.r * 1.4 && Math.abs(y.z - z) < y.r * 1.4 && yardDistance(y, x, z) < 1)) { coverB[o] = 0; coverA[under] = 0; } }
   yield 0.82;
 
-  const feet = feetTexture(PAINTED ? B : { minX: 0, maxX: 1, minZ: 0, maxZ: 1 }, PAINTED ? [...VALE_STRUCTURES.flatMap(footOf), ...valeScatter().map(trunkOf)] : []);
+  // What gathers round walls and trunks is asked for by grass and by the long shader of the ground.
+  const PAINTED = LUSH && !PLAIN, feet = feetTexture(PAINTED ? B : { minX: 0, maxX: 1, minZ: 0, maxZ: 1 }, PAINTED ? [...VALE_STRUCTURES.flatMap(footOf), ...valeScatter().map(trunkOf)] : []);
   yield 0.84;
   const mask = yield* maskSteps();
   const height = heightTexture(VALE_FIELD), color = byteTexture(rgba, COLS, ROWS, true), maskT = byteTexture(mask.data, mask.w, mask.h), a = byteTexture(coverA, COLS, ROWS), b = byteTexture(coverB, COLS, ROWS), third = byteTexture(coverC, COLS, ROWS);

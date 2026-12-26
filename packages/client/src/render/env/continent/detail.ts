@@ -1,3 +1,4 @@
+import { PLAIN } from '../../graphics.ts';
 import { PAINTED } from '../../materials/look.ts';
 
 /**
@@ -25,7 +26,12 @@ export interface Finesse {
 export type FinesseLevel = 0 | 1 | 2 | 3;
 /** For which step a land is fetched before anybody sees it: the one the renderer is going to ask for. Otherwise all that is further out would come up in front of whoever has just arrived. */
 export const expected = { level: 2 as FinesseLevel };
-export const FINESSE: readonly Finesse[] = [
+/**
+ * For very weak machines (render/graphics.ts) there is one step only: nothing that covers the ground or lies about, trees as models only
+ * where one could touch them, and beyond that as cards, all of them, for one runs into what stands there. No groves: fog hides where they begin.
+ */
+const POTATO: Finesse = { reach: 64, cover: 0, dress: 0, green: 0, edge: 0, trees: [0.3, 0.5], strewn: 0, cards: 240, groves: 0, things: [0.4, 0.7], large: 0.6 };
+export const FINESSE: readonly Finesse[] = PLAIN ? [POTATO, POTATO, POTATO, POTATO] : [
   // Only what is in sight is drawn (crop.ts), so twice as much can stand for the same price: on bare earth nobody sees a meadow.
   { reach: 64, cover: PAINTED ? 0.7 : 0.35, dress: 0.35, green: 90_000, edge: 0, trees: [0.6, 1], strewn: 1, cards: 430, groves: 1700, things: [0.6, 0.8], large: 1 },
   { reach: 74, cover: 0.65, dress: 0.65, green: PAINTED ? 240_000 : 200_000, edge: 0, trees: [0.65, 1], strewn: 1, cards: 590, groves: 2300, things: [0.85, 1], large: 1 },
