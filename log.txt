@@ -1,4 +1,14 @@
-The Sallowfen: 9933 buildings, 41 people, 224 spawns, 582 kB, for a browser 124.0 kB, 9784 ms
-The Highmarch: 7038 buildings, 39 people, 226 spawns, 428 kB, for a browser 91.7 kB, 3099 ms
-Frostmere: 6938 buildings, 43 people, 234 spawns, 431 kB, for a browser 89.1 kB, 2922 ms
-Stormcrown: 3564 buildings, 40 people, 194 spawns, 273 kB, for a browser 55.8 kB, 1754 ms
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 4065ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 901ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 746ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 949ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  15:23:03
+   Duration  8.24s (tests 50%, transform 41%, import 9%)
+
