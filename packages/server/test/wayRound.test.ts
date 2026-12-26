@@ -62,23 +62,26 @@ describe('getting round what stands in the way', () => {
     for (const { up, foot } of at) { g.go(up.x, up.z); for (const e of [...zone.enemies.values()]) if (far(e) < 60) removeEntity(zone, e.id); const e = after('wolf', foot.x, foot.z), t = comes(e, 14); if (t === null) late.push(`${foot.x.toFixed(0)}, ${foot.z.toFixed(0)}: ${e.state}, at ${e.move.x.toFixed(0)}, ${e.move.z.toFixed(0)}`); removeEntity(zone, e.id); }
     expect(late.length / at.length, late.join('; ')).toBeLessThan(0.15);
   }, 90_000);
-  it('and where there is none he gives up, also below somebody who runs to and fro up there and shoots', () => {
-    const at = walls(false, 6); expect(at.length).toBeGreaterThan(1); const wrong: string[] = [];
-    for (const [i, { up, foot }] of at.entries()) {
+  it('nobody on a rock has a target that stands still: it comes, or bites, or goes home, whatever the dice say', () => {
+    const at = walls(false, 6); expect(at.length).toBeGreaterThan(3); const wrong: string[] = []; let home = 0, bitten = 0;
+    for (const { up, foot } of at) for (let k = 0; k < 5; k++) {
+      // Other dice each time: what is right only now and then is not right.
+      for (let q = 0; q < k * 3 + 1; q++) zone.rng();
       g.go(up.x, up.z); for (const e of [...zone.enemies.values()]) if (far(e) < 60) removeEntity(zone, e.id);
-      const e = after('wolf', foot.x, foot.z), won = { y: e.move.y, up: 0 }; let gave: number | null = null;
-      for (let t = 0; t < 14_000 && gave === null; t += TICK_MS) {
+      const e = after('wolf', foot.x, foot.z), start = zone.now; let gave = false, busy = start, idle = 0, up1 = 0, y = e.move.y;
+      for (let t = 0; t < 14_000 && !gave; t += TICK_MS) {
         // One step this way, one step that way, as somebody does who shoots meanwhile.
-        if (i % 2) { p.move.x = up.x + Math.sin(t / 300) * 0.5; p.spd = 3; }
-        p.hp = p.stats.maxHp; g.run(TICK_MS); if (e.move.grounded && isWall(zone.collision, e.move.x, e.move.z)) won.up += Math.max(0, e.move.y - won.y); won.y = e.move.y; if (e.state === 'evade') gave = t / 1000;
+        if (k % 2) { p.move.x = up.x + Math.sin(t / 300) * 0.5; p.spd = 3; }
+        // By the swing and not by the wound: whoever plays here cannot be hurt.
+        const due = e.nextSwingAt; p.hp = p.stats.maxHp; g.run(TICK_MS); gave = e.state === 'evade';
+        const bite = t > 0 && e.nextSwingAt > due; if (bite) bitten++; if (bite || e.spd > 1.5) busy = zone.now; idle = Math.max(idle, zone.now - busy);
+        if (e.move.grounded && isWall(zone.collision, e.move.x, e.move.z)) up1 += Math.max(0, e.move.y - y); y = e.move.y;
       }
-      // How far a bite reaches is measured on the map: whoever stands right over the edge is bitten from below, and that is a fight.
-      const bites = gave === null && far(e) < 2.6;
-      if ((!bites && (gave === null || gave > 6)) || won.up > 1) wrong.push(`${foot.x.toFixed(0)}, ${foot.z.toFixed(0)}: gave up after ${gave} s, ${won.up.toFixed(1)} m up on walls`);
+      if (gave) home++; if (idle > 5000 || up1 > 1) wrong.push(`${foot.x.toFixed(0)}, ${foot.z.toFixed(0)}, ${k}: a target for ${(idle / 1000).toFixed(1)} s, ${up1.toFixed(1)} m up on walls`);
       removeEntity(zone, e.id);
     }
-    expect(wrong).toEqual([]);
-  }, 60_000);
+    expect(wrong).toEqual([]); expect(home).toBeGreaterThan(0); expect(bitten).toBeGreaterThan(20);
+  }, 200_000);
   it('one search costs little, found or not', () => {
     g.go(155, 268); let worst = 0;
     for (const to of [{ x: 163.4, z: 269.2 }, { x: 155, z: 283 }, { x: 400, z: 400 }]) { wayRound(zone, p.move, to, 0.6, 1.4); const t = performance.now(); for (let i = 0; i < 10; i++) wayRound(zone, p.move, to, 0.6, 1.4); worst = Math.max(worst, (performance.now() - t) / 10); }

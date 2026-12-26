@@ -19,6 +19,8 @@ function mound(o: Mound, l: Level): Prop {
 const pick = <T>(list: readonly T[], v: number): T => list[v % list.length]!;
 
 const hazel = (v: number, l: Level): Prop => mound({ r: 1.05, h: 1.35, leaf: pick<Leaves>([['#3a5426', '#648438', '#9cb052'], ['#44582a', '#7c8f40', '#b4b85c'], ['#33482a', '#567240', '#889c54']], v), card: 'bough', n: 22, size: 0.85, twig: '#5a4a38', seed: 11_000 + v }, l);
+/** Brambles, blackthorn and honeysuckle in one: the dark hedge a wood grows for itself where the light comes in. */
+const thicket = (v: number, l: Level): Prop => mound({ r: 1.35, h: 1.3, leaf: pick<Leaves>([['#1c2c1a', '#32492a', '#546a36'], ['#20301e', '#3a4f2c', '#66743a'], ['#2a2c1c', '#4a4a2a', '#7c6a36']], v), card: v === 1 ? 'thorn' : 'bough', n: 27, size: 0.86, bloom: ['#5a2434', 0.22, 'berries'], twig: '#4a3c30', seed: 11_300 + v }, l);
 const gorse = (v: number, l: Level): Prop => mound({ r: 0.95, h: 1.05, leaf: ['#2f4022', '#4d6430', '#6f8440'], card: 'needles', n: 22, size: 0.7, lay: 'up', bloom: ['#f0c224', [0.7, 0.5, 0.3][v]!, 'blossom'], twig: '#4e4232', seed: 11_020 + v }, l);
 const heatherbush = (v: number, l: Level): Prop => mound({ r: 0.7, h: 0.55, leaf: ['#3c3a2c', '#565240', '#726a4e'], card: 'heather', n: 16, size: 0.62, lay: 'up', bloom: [pick(['#9a5698', '#b87ab0', '#7c4488'], v), 0.8, 'heather'], seed: 11_040 + v }, l);
 /** Mountain pine that never dared to stand up. */
@@ -90,7 +92,7 @@ function cinderbush(v: number, l: Level): Prop {
   if (!l) for (let i = 0; i < 2; i++) card('thorn', [0, -0.03, 0], [(r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4], polar(i * 1.5, 1), 1.0, 0.85, c);
   return [part(join(...twigs), { c: (f) => (f.ny > 0.4 ? '#6e6866' : '#2b2624'), v: 0.1, surf: 'none' }), ...(c.f.length ? [part(c, { c: '#3a3432', v: 0.1, top: 0, round: [0, -0.3, 0] })] : []), ...(coals.length ? [part(join(...coals), { c: '#ff7028', glow: 0.8, v: 0.1, surf: 'none' as const })] : [])];
 }
-export const BUSHES = {
+export const BUSHES = { thicket: three(thicket),
   hazel: three(hazel), gorse: three(gorse), heatherbush: three(heatherbush), dwarfpine: three(dwarfpine), berrybush: three(berrybush), snowbush: three(snowbush), sage: three(sage), drybush: three(drybush), tumbleweed: three(tumbleweed), agave: three(agave),
   pricklypear: three(pricklypear), laurel: three(laurel), bigleaf: three(bigleaf), fernclump: three(fernclump), thornbush: three(thornbush), cinderbush: three(cinderbush), blightbush: three(blightbush),
 } satisfies Partial<Record<DressKind, WildEntry>>;

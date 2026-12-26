@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { newBiomeMix, patches, regionAt, type BiomeId, type Land, type RegionId } from '@frontier/shared';
+import { CELL_M, newBiomeMix, patches, regionAt, type BiomeId, type Land, type RegionId, type ScatterProp } from '@frontier/shared';
 import { PAINTED } from '../../materials/look.ts';
 import { drifted, landTone, OTHER } from '../../materials/way.ts';
 import { noSoil, setSoil } from '../../materials/contact.ts';
@@ -39,6 +39,16 @@ interface Part { slot: number; share: number; dark: THREE.Color; light: THREE.Co
 const PARTS = new Map<BiomeId, Part[]>();
 for (const [b, list] of Object.entries(BIOME_COVER) as [BiomeId, readonly CoverPart[]][]) PARTS.set(b, list.map((p, j) => ({ slot: COVERS.indexOf(p.id), share: p.n / COVER_MOST.get(p.id)!, dark: drifted(new THREE.Color(p.tint[0]), 'leaf'), light: drifted(new THREE.Color(p.tint[1]), 'leaf'), bloom: (p.bloom ?? ['#e8e0d0']).map((c) => drifted(new THREE.Color(c), 'rest')), ground: p.ground ?? 0, patch: p.patch ?? 0, patchM: p.patchM ?? 8, salt: 60 + j * 5 })));
 
+/**
+ * How each kind takes to trees: what is left of it deep among them, and how much more of it stands where they begin. Between the last trunks light still
+ * comes in and no scythe does: there is the high grass, then ferns, then what lies on the floor.
+ */
+const SHADED: Readonly<Partial<Record<CoverId, readonly [deep: number, rim: number]>>> = { lawn: [0.26, 0], grass: [0.22, 1.2], turfgrass: [0.25, 0.5], tallgrass: [0.2, 2.2], plumes: [0.1, 0.7], flowers: [0.3, 0.6], bells: [1.25, 0.5], heather: [0.4, 0.8], clover: [0.9, 0.6], fern: [1.7, 2.6], litter: [2.4, 1.2], moss: [1.7, 0.2], spires: [0.4, 0.7] };
+const TAKES = COVERS.map((id) => SHADED[id] ?? ([1, 0] as const));
+/** Copses in countries whose own ground is meadow: what lies and stands under trees there is borrowed from the nearest wood of its kind. */
+const LENDS: Readonly<Partial<Record<BiomeId, BiomeId>>> = { meadow: 'broadleaf', downs: 'broadleaf', heath: 'conifer', alpine: 'conifer', seacliff: 'conifer', tundra: 'conifer', marsh: 'broadleaf', oasis: 'jungle' };
+const UNDER_TREES: readonly CoverId[] = ['fern', 'litter'];
+
 export const patchUniforms = {
   uPatchH: { value: null as THREE.Texture | null }, uPatchC: { value: null as THREE.Texture | null }, uPatchK: { value: null as THREE.Texture | null },
   /** Corner of the pictures, x and z; side in metres, and one over it. */
@@ -56,10 +66,10 @@ export interface Patch {
   dispose(): void;
 }
 
-export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, terrain: Pick<Terrain, 'arrays'>): Patch {
+export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, terrain: Pick<Terrain, 'arrays'>, /** What stands in a cell; without it no wood has an edge. */ trees: ((cx: number, cz: number) => readonly ScatterProp[]) | null = null): Patch {
   const H = new Float32Array(FINE * FINE), C = new Uint8Array(FINE * FINE * 4), K = new Uint8Array(COARSE * COARSE * 4 * LAYERS), there = new Float32Array(COVERS.length), seen = new Float32Array(COVERS.length), mix = newBiomeMix();
   /** Depth of open water at the corners of the coarse pictures, -9 on land; and where it is fresh. */
-  const wet = new Float32Array(COARSE * COARSE), fresh = new Uint8Array(COARSE * COARSE);
+  const wet = new Float32Array(COARSE * COARSE), fresh = new Uint8Array(COARSE * COARSE), wood = new Float32Array(COARSE * COARSE);
   const tex = <T extends THREE.Texture>(t: T, f: THREE.MagnificationTextureFilter): T => { t.minFilter = t.magFilter = f; t.needsUpdate = true; return t; };
   const hData = new Float32Array(FINE * FINE), cData = new Uint8Array(C.length), kData = new Uint8Array(K.length);
   const h = tex(new THREE.DataTexture(hData, FINE, FINE, THREE.RedFormat, THREE.FloatType), THREE.NearestFilter), c = tex(new THREE.DataTexture(cData, FINE, FINE, THREE.RGBAFormat), THREE.LinearFilter), k = tex(new THREE.DataArrayTexture(kData, COARSE, COARSE, LAYERS), THREE.LinearFilter);
@@ -84,16 +94,25 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
     }
   };
   const page = COARSE * COARSE * 4;
+  /** How far in among trees every corner lies: 0 in the open, 1 where a trunk stands every few paces. */
+  const shade = (cx: number, cz: number, x0: number, z0: number): void => {
+    for (const p of trees!(cx, cz)) {
+      if (p.h < 4 || p.r > p.h * 0.3) continue;
+      const r = Math.min(16, 8 + p.h * 0.30), u = (p.x - x0) / 4, v = (p.z - z0) / 4, w = r / 4;
+      for (let j = Math.max(0, Math.ceil(v - w)); j <= Math.min(COARSE - 1, Math.floor(v + w)); j++) for (let i = Math.max(0, Math.ceil(u - w)); i <= Math.min(COARSE - 1, Math.floor(u + w)); i++) { const d = ((i - u) ** 2 + (j - v) ** 2) / (w * w); if (d < 1) { const o = j * COARSE + i; wood[o] = wood[o]! + (1 - d) * (1 - d) * 0.8; } }
+    }
+  };
   const grow = (r: number, x0: number, z0: number): void => {
     for (let q = 0; q < COARSE; q++) {
       const x = x0 + q * 4, z = z0 + r * 4, o = (r * COARSE + q) * 4, w = land.water(x, z), deep = w ? (w.kind === 'lava' ? 4 : w.depth) : -1;
       land.biomes(x, z, mix);
+      const w_ = wood[r * COARSE + q]!, in_ = smoothstep(0.34, 1.15, w_), rim = smoothstep(0.02, 0.12, w_) * (1 - smoothstep(0.28, 0.72, w_));
       const home = PAINTED ? regionAt(x, z) : null, own = home ? PETALS.get(home) : undefined;
       for (let m = 0; m < 3; m++) {
         const weight = m === 0 ? mix.wa : m === 1 ? mix.wb : mix.wc, biome = m === 0 ? mix.a : m === 1 ? mix.b : mix.c;
         if (weight < 0.02) continue;
         for (const p of PARTS.get(biome)!) {
-          const clump = patches(x, z, p.patchM, p.salt), thick = p.share * weight * smoothstep(p.patch * 0.62 - 0.14, p.patch * 0.62 + 0.14, clump + (1 - p.patch) * 0.3);
+          const clump = patches(x, z, p.patchM, p.salt), [deep_, more] = TAKES[p.slot]!, bare = p.patch * 0.62 * (1 - 0.7 * rim), thick = p.share * weight * smoothstep(bare - 0.14, bare + 0.14, clump + (1 - p.patch) * 0.3) * (1 + (deep_ - 1) * in_ + more * rim);
           const l = p.slot * PER * page + o, l2 = l + page, l3 = l2 + page, had = K[l + 3]! / 255, sum = had + thick, part = sum > 0 ? thick / sum : 1;
           // Two countries that share a plant give it a colour between theirs.
           blend(K, l, p.dark, part); K[l + 3] = Math.min(255, sum * 255);
@@ -102,6 +121,11 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
           const blooms = own && p.slot === FLOWERS ? own : p.bloom;
           if (part >= 0.5) blend(K, l3, blooms[Math.floor(patches(x, z, 9, p.salt + 3) * 1.6 * blooms.length) % blooms.length]!, 1);
           seen[p.slot] = Math.max(seen[p.slot]!, thick);
+        }
+        const from = w_ > 0.05 ? LENDS[biome] : undefined;
+        if (from) for (const p of PARTS.get(from)!) if (UNDER_TREES.includes(COVERS[p.slot]!)) {
+          const fern = COVERS[p.slot] === 'fern', much = p.share * weight * (fern ? 0.5 * in_ + 1.8 * rim : 1.3 * in_ + 0.5 * rim) * smoothstep(0.25, 0.55, patches(x, z, p.patchM, p.salt) + (fern ? 0 : 0.3)), l = p.slot * PER * page + o, had = K[l + 3]! / 255; if (much <= 0.01) continue;
+          const part = much / (had + much); blend(K, l, p.dark, part); K[l + 3] = Math.min(255, (had + much) * 255); blend(K, l + page, p.light, part); K[l + page + 3] = K[l + page + 3]! + (0.25 * 255 - K[l + page + 3]!) * part; seen[p.slot] = Math.max(seen[p.slot]!, much);
         }
       }
       if (PAINTED && w && (w.kind === 'sea' || w.kind === 'lake' || w.kind === 'river')) { wet[r * COARSE + q] = deep; fresh[r * COARSE + q] = w.kind === 'sea' ? 0 : 1; }
@@ -131,6 +155,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
     for (let r = 0; r < FINE; r++) { lie(r, x0, z0); if (r % 8 === 7) yield 0.2; }
     K.fill(0); seen.fill(0); wet.fill(-9);
     yield 0.25;
+    if (PAINTED && trees) { wood.fill(0); for (let j = Math.floor((z0 - 16) / CELL_M); j <= Math.floor((z0 + PATCH_M + 16) / CELL_M); j++) { for (let i = Math.floor((x0 - 16) / CELL_M); i <= Math.floor((x0 + PATCH_M + 16) / CELL_M); i++) shade(i, j, x0, z0); yield 0.28; } }
     for (let r = 0; r < COARSE; r++) { grow(r, x0, z0); yield 0.3 + (0.7 * r) / COARSE; }
     bank(x0, z0);
     return { x0, z0 };

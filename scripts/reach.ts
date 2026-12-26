@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
-import { BOOKS, CONTINENT, HOLDS, PLAYER_SPEED, SPOTS, SWIM_DEPTH, SWIM_PACE, WALL, WALLED, collisionForZone, contRoadDistance, contSites, copyMoveState, createMoveState, getsUp, isWall, planOf, regionAt, resolveCollisions, stepMovement, type CollisionWorld, type RegionId } from '@frontier/shared';
+import { BOOKS, CONTINENT, HOLDS, PLAYER_SPEED, SPOTS, SWIM_DEPTH, SWIM_PACE, WALL, WALLED, collisionForZone, contRoadDistance, contSites, copyMoveState, createMoveState, getsUp, isWall, mulberry32, planOf, regionAt, resolveCollisions, stepMovement, type CollisionWorld, type MoveState, type RegionId } from '@frontier/shared';
 import { CRAFT_NODES } from '../packages/shared/src/crafts/nodes.ts';
 import { surveyOf } from '../packages/shared/src/realm/ground.ts';
 import { installRealLand } from '../packages/server/src/world/land.ts';
@@ -15,7 +15,9 @@ import { installRealLand } from '../packages/server/src/world/land.ts';
  * It asks as if the rule of the walls held in every country; with `--as-is` only where it does (continent/walls.ts). Into the folder go <country>.json
  * (every thing, for whoever repairs), <country>.png (the map) and table.md. Ends with 1 if a country where the rule holds does not pass.
  */
-const args = process.argv.slice(2), flag = (n: string): string | undefined => { const i = args.indexOf(n); return i < 0 ? undefined : args.splice(i, 2)[1]; };
+/** Asked for by itself, and not by the test that holds the world to it (tests/integration/reach.test.ts). */
+const alone = /[\\/]reach\.ts$/.test(process.argv[1] ?? '') && !process.env.VITEST;
+const args = alone ? process.argv.slice(2) : [], flag = (n: string): string | undefined => { const i = args.indexOf(n); return i < 0 ? undefined : args.splice(i, 2)[1]; };
 const dir = flag('--out') ?? '/tmp/reach', asIs = args.includes('--as-is'), wanted = args.filter((a) => !a.startsWith('--'));
 const CELL = 2, MARGIN = 160, LAVA_M = 0.2, MOVES = 0.9;
 /** What is too much: seconds from the nearest settlement, hemmed in, climbing; and so many times as long as before, unless it is short all the same. */
@@ -27,8 +29,10 @@ const OPEN_M = 14;
 const RIDE_S = 12, DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1];
 
 type State = 'ok' | 'leap' | 'cut' | 'held';
-interface Item { kind: string; id: string; x: number; z: number; /** `leap`: only by a leap down, though one gets back. `held`: there is a way on the grid, and real feet that walk it come to a stop. */ state: State; /** Nobody got there before either. */ always: boolean; /** Seconds; -1: not on foot. */ secs: number; before: number; narrow: number; climb: number; /** It stands on a wall itself. */ steep: boolean; /** Where they stopped. */ at?: { x: number; z: number } }
-interface Report { region: RegionId; items: Item[]; walls: number; walked: number; holes: { x: number; z: number; m2: number }[] }
+export interface Item { kind: string; id: string; x: number; z: number; /** `leap`: only by a leap down, though one gets back. `held`: there is a way on the grid, and real feet that walk it come to a stop. */ state: State; /** Nobody got there before either. */ always: boolean; /** Seconds; -1: not on foot. */ secs: number; before: number; narrow: number; climb: number; /** It stands on a wall itself. */ steep: boolean; /** Where they stopped. */ at?: { x: number; z: number } }
+export interface Report { region: RegionId; items: Item[]; walls: number; walked: number; holes: { x: number; z: number; m2: number }[] }
+/** What is in the way of a country before the rule can hold there: nothing that one no longer gets to, or not back from, and no way much longer than it was. What nobody got to before either is no matter of walls. */
+export const faults = (r: Report): Item[] => r.items.filter((i) => (i.state === 'cut' && !i.always) || i.state === 'held' || longer(i));
 const longer = (i: Item): boolean => i.secs >= 0 && i.before >= 0 && i.secs > SHORT_S && i.secs > LONGER * i.before;
 
 installRealLand();
@@ -37,7 +41,7 @@ const land = collisionForZone(CONTINENT);
 const carries = (x: number, z: number): number => { const g = land.height(x, z), w = land.water!(x, z); return w && w.level - SWIM_DEPTH > g ? w.level - SWIM_DEPTH : g; };
 const feet: CollisionWorld = { ...land, height: carries, ...(asIs ? {} : { cliffAt: () => WALL }) }, feetOnly: CollisionWorld = { ...land, ...(asIs ? {} : { cliffAt: () => WALL }) }, feetOnce: CollisionWorld = { ...land, cliffAt: () => Infinity }, once: CollisionWorld = { ...land, height: carries, cliffAt: () => Infinity };
 
-function audit(region: RegionId): Report {
+export function audit(region: RegionId): Report {
   const plan = planOf(region)!, s = surveyOf(region)!, x0 = Math.floor((s.minX - MARGIN) / CELL) * CELL, z0 = Math.floor((s.minZ - MARGIN) / CELL) * CELL, w = Math.ceil((s.maxX + MARGIN - x0) / CELL), h = Math.ceil((s.maxZ + MARGIN - z0) / CELL), n = w * h;
   const X = (i: number): number => x0 + ((i % w) + 0.5) * CELL, Z = (i: number): number => z0 + (Math.floor(i / w) + 0.5) * CELL, at = (x: number, z: number): number => { const c = Math.floor((x - x0) / CELL), r = Math.floor((z - z0) / CELL); return c < 0 || r < 0 || c >= w || r >= h ? -1 : r * w + c; };
   const high = new Float32Array(n), shut = new Uint8Array(n), wall = new Uint8Array(n), swims = new Uint8Array(n), mine = new Uint8Array(n), steep = new Float32Array(n);
@@ -101,6 +105,13 @@ function audit(region: RegionId): Report {
   // ── The grid says so; do real feet get there? ──
   // Point by point along the way, from where somebody has walked already: a spot is passed when they were a step from it, and each stretch is walked only once. They hop now and then, as people do.
   const trod = new Uint8Array(n), me = createMoveState(0, 0, 0, feetOnly), was = createMoveState(0, 0, 0, feetOnly);
+  const AHEAD = 7, TRIES = 30, TRY_S = 25, roams = (start: MoveState, gx: number, gz: number, seed: number): boolean => {
+    for (let k = 0; k < TRIES; k++) {
+      const r = mulberry32(seed * 100 + k); let a = 0, hold = 0; copyMoveState(start, me);
+      for (let t = 0; t < 60 * TRY_S; t++) { const dx = gx - me.x, dz = gz - me.z; if (dx * dx + dz * dz < 1.7) return true; if (hold-- <= 0) { a = Math.atan2(dx, dz) + (r() - 0.5) * 2.8; hold = 15 + r() * 45; } stepMovement(me, { seq: t, mx: Math.sin(a), mz: Math.cos(a), yaw: a, jump: r() < 0.01 }, PLAYER_SPEED, feetOnly); }
+    }
+    return false;
+  };
   const walksThere = (to: number): { x: number; z: number } | null => {
     const way: number[] = []; for (let i = to; i >= 0; i = from[i]!) { way.push(i); if (trod[i]) break; } way.reverse(); if (way.length < 2) return null;
     copyMoveState(createMoveState(X(way[0]!), Z(way[0]!), 0, feetOnly), me); let seq = 0;
@@ -111,7 +122,9 @@ function audit(region: RegionId): Report {
       if (!goesTo(feetOnly)) {
         const at = { x: Math.round(me.x), z: Math.round(me.z) }; copyMoveState(was, me);
         // Held by a tree as well as ever: that is this walker's fault, and he is set down behind it. Held by the ground: that is what is asked for.
-        if (goesTo(feetOnce)) return at; copyMoveState(createMoveState(gx, gz, 0, feetOnly), me);
+        // Nobody walks on a string: whoever comes to a stop looks for a way beside it, to a spot some steps further on.
+        if (goesTo(feetOnce)) { const to = Math.min(way.length - 1, q + AHEAD); if (!roams(was, X(way[to]!), Z(way[to]!), q)) return at; for (; q < to; q++) trod[way[q]!] = 1; trod[way[to]!] = 1; continue; }
+        copyMoveState(createMoveState(gx, gz, 0, feetOnly), me);
       }
       trod[i] = 1;
     }
@@ -151,7 +164,11 @@ function audit(region: RegionId): Report {
   // Holes: one gets in and not out again, and it is ground one stands on.
   const holes: Report['holes'] = [], done = new Uint8Array(n); for (let i = 0; i < n; i++) { if (!out[i] || home[i] || wall[i] || done[i]) continue; const c = [i]; done[i] = 1; for (let q = 0; q < c.length; q++) for (let d = 0; d < 8; d += 2) { const k = step(c[q]!, d); if (k >= 0 && out[k] && !home[k] && !wall[k] && !done[k]) { done[k] = 1; c.push(k); } } if (c.length * CELL * CELL >= 60) holes.push({ x: Math.round(X(c[c.length >> 1]!)), z: Math.round(Z(c[c.length >> 1]!)), m2: c.length * CELL * CELL }); }
 
+  if (alone) draw();
+  return { region, items, walls: walls / own, walked: walked / own, holes };
+
   // ── The map ──
+  function draw(): void {
   const rgb = new Uint8Array(n * 3), dot = (x: number, z: number, r: number, c: readonly [number, number, number]): void => { const q = Math.floor((x - x0) / CELL), e = Math.floor((z - z0) / CELL); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (a * a + b * b <= r * r && q + a >= 0 && e + b >= 0 && q + a < w && e + b < h) rgb.set(c, ((e + b) * w + q + a) * 3); };
   for (let i = 0; i < n; i++) {
     const light = 0.82 + 0.5 * Math.max(-0.5, Math.min(0.5, ((high[i]! - high[Math.max(0, i - 1)]!) + (high[i]! - high[Math.max(0, i - w)]!)) / 5)), road = !swims[i] && contRoadDistance(X(i), Z(i)) < 1;
@@ -163,7 +180,7 @@ function audit(region: RegionId): Report {
   dot(town.x, town.z, 8, [0, 0, 0]); dot(town.x, town.z, 6, [90, 200, 255]);
   writeFileSync(`${dir}/${region}.png`, png(rgb, w, h));
   writeFileSync(`${dir}/${region}.json`, JSON.stringify({ region, x0, z0, cell: CELL, w, h, walls: walls / own, walked: walked / own, town: { x: town.x, z: town.z }, places: [...plan.places.values()].map((p) => ({ id: short(p.row.id), name: p.row.name, x: p.outline.x, z: p.outline.z, hub: p.hub !== null })), items, holes }));
-  return { region, items, walls: walls / own, walked: walked / own, holes };
+  }
 }
 
 function png(rgb: Uint8Array, w: number, h: number): Buffer {
@@ -174,16 +191,18 @@ function png(rgb: Uint8Array, w: number, h: number): Buffer {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part('IHDR', head), part('IDAT', deflateSync(raw)), part('IEND', Buffer.alloc(0))]);
 }
 
-mkdirSync(dir, { recursive: true });
-const rows = ['| country | rule | wall | one gets to | things to do | cut off | only by a leap | feet stop on the way | 1.6 times as long | over 6 min | hemmed in over 45 s | climb over 60 s | holes |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|']; let bad = 0;
-for (const { id } of BOOKS) {
-  if (wanted.length > 0 && !wanted.includes(id)) continue;
-  // What nobody got to before either is a fault of another kind, and counted in brackets.
-  const t = performance.now(), r = audit(id), of = (is: (i: Item) => boolean): number => r.items.filter(is).length, cut = of((i) => i.state === 'cut' && !i.always), old = of((i) => i.state === 'cut' && i.always), slow = of(longer); if ((cut > 0 || slow > 0) && WALLED[id] !== undefined) bad++;
-  rows.push(`| ${id} | ${WALLED[id] === undefined ? 'off' : 'on'} | ${(r.walls * 100).toFixed(0)} % | ${(r.walked * 100).toFixed(0)} % | ${r.items.length} | ${cut}${old ? ` (+${old})` : ''} | ${of((i) => i.state === 'leap')} | ${of((i) => i.state === 'held')} | ${slow} | ${of((i) => i.secs > FAR_S)} | ${of((i) => i.narrow > NARROW_S)} | ${of((i) => i.climb > CLIMB_S)} | ${r.holes.length} |`);
-  console.log(rows.at(-1), `${((performance.now() - t) / 1000).toFixed(0)} s`);
-  // By name where there are few: that is the list for whoever repairs.
-  for (const what of ['cut', 'leap', 'held'] as const) { const l = r.items.filter((i) => i.state === what && !i.always); if (l.length > 0 && l.length <= 25) console.log(`   ${what}:`, l.map((i) => `${i.kind} ${i.id} ${i.x}/${i.z}${i.steep ? ' on a wall' : ''}${i.at ? ` (stop at ${i.at.x}/${i.at.z})` : ''}`).join('; ')); else if (l.length) { const k = new Map<string, number>(); for (const i of l) k.set(i.kind, (k.get(i.kind) ?? 0) + 1); console.log(`   ${what}:`, [...k].map(([a, c]) => `${c} ${a}`).join(', ')); } }
+if (alone) {
+  mkdirSync(dir, { recursive: true });
+  const rows = ['| country | rule | wall | one gets to | things to do | cut off | only by a leap | feet stop on the way | 1.6 times as long | over 6 min | hemmed in over 45 s | climb over 60 s | holes |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|']; let bad = 0;
+  for (const { id } of BOOKS) {
+    if (wanted.length > 0 && !wanted.includes(id)) continue;
+    // What nobody got to before either is a fault of another kind, and counted in brackets.
+    const t = performance.now(), r = audit(id), of = (is: (i: Item) => boolean): number => r.items.filter(is).length, cut = of((i) => i.state === 'cut' && !i.always), old = of((i) => i.state === 'cut' && i.always), slow = of(longer); if ((cut > 0 || slow > 0) && WALLED[id] !== undefined) bad++;
+    rows.push(`| ${id} | ${WALLED[id] === undefined ? 'off' : 'on'} | ${(r.walls * 100).toFixed(0)} % | ${(r.walked * 100).toFixed(0)} % | ${r.items.length} | ${cut}${old ? ` (+${old})` : ''} | ${of((i) => i.state === 'leap')} | ${of((i) => i.state === 'held')} | ${slow} | ${of((i) => i.secs > FAR_S)} | ${of((i) => i.narrow > NARROW_S)} | ${of((i) => i.climb > CLIMB_S)} | ${r.holes.length} |`);
+    console.log(rows.at(-1), `${((performance.now() - t) / 1000).toFixed(0)} s`);
+    // By name where there are few: that is the list for whoever repairs.
+    for (const what of ['cut', 'leap', 'held'] as const) { const l = r.items.filter((i) => i.state === what && !i.always); if (l.length > 0 && l.length <= 25) console.log(`   ${what}:`, l.map((i) => `${i.kind} ${i.id} ${i.x}/${i.z}${i.steep ? ' on a wall' : ''}${i.at ? ` (stop at ${i.at.x}/${i.at.z})` : ''}`).join('; ')); else if (l.length) { const k = new Map<string, number>(); for (const i of l) k.set(i.kind, (k.get(i.kind) ?? 0) + 1); console.log(`   ${what}:`, [...k].map(([a, c]) => `${c} ${a}`).join(', ')); } }
+  }
+  writeFileSync(`${dir}/table.md`, rows.join('\n') + '\n');
+  process.exit(bad ? 1 : 0);
 }
-writeFileSync(`${dir}/table.md`, rows.join('\n') + '\n');
-process.exit(bad ? 1 : 0);

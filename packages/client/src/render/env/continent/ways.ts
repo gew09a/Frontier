@@ -41,8 +41,10 @@ function tread(back: Uint8Array, y: Yard, x0: number, z0: number, c0: number, c1
       if (k * 255 > back[i + 1]!) back[i + 1] = k * 255; if (k > 0.02) back[i + 2] = Math.max(back[i + 2]!, 255 * y.grade);
       continue;
     }
+    // Nobody walks in a circle: the larger a yard, the more its rim swings out and in.
+    const wide = y.r > 2.6 && d > y.r * 0.6 && d < y.r * 1.5 ? ((a) => 1 + 0.15 * Math.sin(2 * a + y.x * 0.7 + y.z) + 0.11 * Math.sin(3 * a - y.x * 0.9 + y.z * 1.3) + 0.06 * Math.sin(5 * a + y.x))(Math.atan2(dx, dz)) : 1;
     // Only the frayed edge asks the noise; what lies well inside or outside of it is clear without.
-    const off = d - y.r; if (off > 7) continue;
+    const off = d - y.r * wide; if (off > 7) continue;
     const rag = off < -7 ? 0 : ((noise2(x * 0.14, z * 0.14) - 0.5) * 7 + (noise2(x * 0.45, z * 0.45) - 0.5) * 2) * Math.min(1, y.r / 10), on = smoothstep(2.5, -2.5, off + rag);
     if (on * 255 > back[i + 1]!) back[i + 1] = on * 255;
     if (on > 0.02) back[i + 2] = Math.max(back[i + 2]!, 255 * y.grade);
@@ -53,8 +55,8 @@ function shine(back: Uint8Array, l: Lamp, x0: number, z0: number): void {
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const dx = x0 + (c + 0.5) * NEAR_CELL - l.x, dz = z0 + (r + 0.5) * NEAR_CELL - l.z, d = Math.sqrt(dx * dx + dz * dz) / l.r, i = (r * NEAR_N + c) * 4 + 3; if (d < 1) back[i] = Math.max(back[i]!, 255 * (1 - d) * (1 - d * 0.4)); }
 }
 /** Yards and lamps reach this much further than their radius. */
-const YARD_RAG = 9;
-const touches = (o: { x: number; z: number; r: number }, more: number, x0: number, z0: number): boolean => o.x + o.r + more >= x0 && o.x - o.r - more <= x0 + NEAR_M && o.z + o.r + more >= z0 && o.z - o.r - more <= z0 + NEAR_M;
+const YARD_RAG = 9, SWING = 0.3;
+const touches = (o: { x: number; z: number; r: number }, more: number, x0: number, z0: number): boolean => { const k = more > 0 ? 1 + SWING : 1; return o.x + o.r * k + more >= x0 && o.x - o.r * k - more <= x0 + NEAR_M && o.z + o.r * k + more >= z0 && o.z - o.r * k - more <= z0 + NEAR_M; };
 /**
  * What of it shows in a picture with this corner. Whenever a house is finished somewhere, all the yards of the land are handed over
  * again; as long as none of them is new HERE the picture stays as it is. Drawn anew every time, that went on for a minute after every arrival.
@@ -118,7 +120,7 @@ export function createWays(roads: readonly RoadLine[], sites: readonly Site[] = 
       if (++n % 6 === 0) yield 0.4;
     }
     for (const y of drawnYards) {
-      const q = y.r + YARD_RAG, c0 = Math.max(0, Math.floor((y.x - q - x0) / NEAR_CELL)), c1 = Math.min(NEAR_N - 1, Math.ceil((y.x + q - x0) / NEAR_CELL)), r0 = Math.max(0, Math.floor((y.z - q - z0) / NEAR_CELL)), r1 = Math.min(NEAR_N - 1, Math.ceil((y.z + q - z0) / NEAR_CELL));
+      const q = y.r * (1 + SWING) + YARD_RAG, c0 = Math.max(0, Math.floor((y.x - q - x0) / NEAR_CELL)), c1 = Math.min(NEAR_N - 1, Math.ceil((y.x + q - x0) / NEAR_CELL)), r0 = Math.max(0, Math.floor((y.z - q - z0) / NEAR_CELL)), r1 = Math.min(NEAR_N - 1, Math.ceil((y.z + q - z0) / NEAR_CELL));
       for (let r = r0; r <= r1; r += 24) { tread(back, y, x0, z0, c0, c1, r, Math.min(r1, r + 23)); yield 0.7; }
     }
     for (const l of drawnLamps) shine(back, l, x0, z0);
