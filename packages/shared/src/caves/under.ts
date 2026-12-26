@@ -46,6 +46,10 @@ export const behind = (m: Mouth, x: number, z: number): number => { const d = di
 /** Metres to the side of its middle. */
 export const beside = (m: Mouth, x: number, z: number): number => { const d = dirOf(m); return (x - m.x) * d.c - (z - m.z) * d.s; };
 
+/** Out in the open before it: a passage may come round and lie before its own mouth, but not within this. */
+const BEFORE_M = 30;
+export const before = (m: Mouth, x: number, z: number): boolean => Math.abs(x - m.x) < BEFORE_M && Math.abs(z - m.z) < BEFORE_M && behind(m, x, z) < 0;
+
 /** What a step from here to there adds to x: usually nothing. */
 export function seamShift(mouths: readonly Mouth[], x0: number, z0: number, x1: number, z1: number): number {
   for (let i = 0; i < mouths.length; i++) {

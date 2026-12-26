@@ -1,4 +1,4 @@
-import { behind, beside, caveFloor, caveRoof, type Cave } from '@frontier/shared';
+import { before, caveFloor, caveRoof, type Cave } from '@frontier/shared';
 import type { Closed } from '../../../contracts.ts';
 import type { Dress } from './dress.ts';
 
@@ -16,7 +16,7 @@ const RING = 8;
 export function closedCave(c: Cave, dress: Dress, land: (x: number, z: number) => number): Closed {
   const mouths = c.mouths.filter((m) => m.from === 0), y0 = mouths[0] ? caveFloor(c.sheet, mouths[0].x, mouths[0].z) : 0;
   /** Out in the open before one of them. */
-  const out = (x: number, z: number): boolean => { for (const m of mouths) if (behind(m, x, z) < 0 && Math.abs(beside(m, x, z)) < 30 && behind(m, x, z) > -40) return true; return false; };
+  const out = (x: number, z: number): boolean => mouths.some((m) => before(m, x, z));
   return {
     air(_world, x, z, thick, gap) {
       const open = out(x, z); let lo = -Infinity, hi = Infinity, under = !open;

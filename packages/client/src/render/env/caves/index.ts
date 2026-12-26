@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAVES, behind, beside, caveFloor, caveRoof, underlandOf, type Cave, type Mouth } from '@frontier/shared';
+import { CAVES, before, behind, beside, caveFloor, caveRoof, underlandOf, type Cave, type Mouth } from '@frontier/shared';
 import type { Closed, EnvironmentView } from '../../../contracts.ts';
 import type { Steps } from '../../../steps.ts';
 import { propGeometry } from '../kit/prop.ts';
@@ -86,7 +86,7 @@ function* raise(cave: Cave, land: (x: number, z: number) => number): Steps<Raise
     lamps.push({ x: x + a * Math.cos(yaw) + c * Math.sin(yaw), y: y + b, z: z - a * Math.sin(yaw) + c * Math.cos(yaw), r: WAX[0] * k, g: WAX[1] * k, b: WAX[2] * k, reach: s.glim.reach, flame: 0.6, room: ROOM });
   }
   // Daylight stands before every mouth and falls through every crack.
-  const suns: Lamp[] = [...out.map((m) => ({ x: m.x - Math.sin(m.yaw) * 1.5, y: caveFloor(cave.sheet, m.x, m.z) + 2.6, z: m.z - Math.cos(m.yaw) * 1.5, r: 3.1, g: 3.1, b: 3.1, reach: 21, flame: 0, room: ROOM })), ...dress.rays.map((r) => ({ x: r.x, y: caveFloor(cave.sheet, r.x, r.z) + 2.2, z: r.z, r: 1.15, g: 1.2, b: 1.3, reach: 13, flame: 0, room: ROOM }))];
+  const suns: Lamp[] = [...out.map((m) => ({ x: m.x - Math.sin(m.yaw) * 1.5, y: caveFloor(cave.sheet, m.x, m.z) + 2.6, z: m.z - Math.cos(m.yaw) * 1.5, r: 3.1, g: 3.1, b: 3.1, reach: 21, flame: 0, room: ROOM })), ...dress.rays.map((r) => ({ x: r.x, y: caveFloor(cave.sheet, r.x, r.z) + 2.2, z: r.z, r: 2.5, g: 2.6, b: 2.75, reach: 19, flame: 0, room: ROOM }))];
   const light = yield* lightOver(lit, lamps, () => DUSK), day = yield* lightOver(lit, suns, () => NONE);
   const skins = yield* shellSteps(cave, light, day, cave.mouths), rock = skins.map((geo) => { const m = new THREE.Mesh(geo, caveMaterial()); m.name = 'cave:rock'; m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); return m; });
   const done: THREE.BufferGeometry[] = [], M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
@@ -134,7 +134,7 @@ export function createCaves(land: (x: number, z: number) => number, known: () =>
 
   /** Could one see the opening from here? A line through a little rock still counts. */
   const sees = (c: Cave, m: Mouth, x: number, z: number): boolean => {
-    if (behind(m, x, z) < 0) return true;
+    if (before(m, x, z)) return true;
     const co = Math.cos(m.yaw), si = Math.sin(m.yaw);
     for (let k = -2; k <= 2; k++) {
       const tx = m.x + co * k * 0.5 * m.half, tz = m.z - si * k * 0.5 * m.half, n = Math.ceil(Math.hypot(tx - x, tz - z) / 0.4); let rock = 0;

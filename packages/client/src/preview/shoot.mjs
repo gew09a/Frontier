@@ -13,7 +13,7 @@ page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') 
 page.on('pageerror', (e) => console.log('[pageerror]', e.message, e.stack?.split('\n')[1] ?? ''));
 for (let i = 0; i < rest.length; i += 2) {
   // A page that can move its camera is not built again for every picture.
-  if (i > 0 && /^mode=(vale|wild|continent|hall)&/.test(rest[i + 1]) && (await page.evaluate('typeof window.__again === "function"'))) {
+  if (i > 0 && /^mode=(vale|wild|continent|hall|cave)&/.test(rest[i + 1]) && (await page.evaluate('typeof window.__again === "function"'))) {
     const info = await page.evaluate((q) => window.__again(q), rest[i + 1]);
     await page.screenshot({ path: `${dir}/${rest[i]}.${ext}`, timeout: 240_000 });
     console.log(rest[i], JSON.stringify(info));

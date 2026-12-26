@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { behind, caveFloor, caveRoof, type Cave, type Mouth } from '@frontier/shared';
+import { CAVE_CELL, before, behind, caveFloor, caveRoof, type Cave, type CaveSheet, type Mouth } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { chance, drift } from '../dungeon/mesh.ts';
 import type { LightAt } from '../dungeon/light.ts';
@@ -16,10 +16,20 @@ const ROUGH = 0.09;
 const CHALK = [tone('#c9c3b2').clone(), tone('#b3ac9b').clone(), tone('#dcd7c9').clone()] as const, TRODDEN = tone('#8d8573').clone(), DAMP = tone('#6f6a5e').clone();
 const lump = (x: number, y: number, z: number): number => Math.sin(x * 2.3 + y * 1.1) * 0.4 + Math.sin(z * 2.9 - y * 1.7 + x * 0.6) * 0.35 + Math.sin((x - z) * 4.3 + y * 2.2) * 0.25;
 
+/** The sheet has a point every half metre, and between them it goes straight on: good for feet, but a wall that runs across it would come out in steps. So it is drawn rounded off between its points. */
+function rounded(c: CaveSheet, h: Float32Array, x: number, z: number): number {
+  const u = Math.max(1, Math.min(c.cols - 2.51, (x - c.minX) / CAVE_CELL)), v = Math.max(1, Math.min(c.rows - 2.51, (z - c.minZ) / CAVE_CELL)), i = Math.round(u), j = Math.round(v), p = u - i, q = v - j;
+  const a = 0.5 * (0.5 - p) ** 2, b = 0.75 - p * p, d = 0.5 * (0.5 + p) ** 2, row = (k: number): number => h[k - 1]! * a + h[k]! * b + h[k + 1]! * d, k = j * c.cols + i;
+  return row(k - c.cols) * 0.5 * (0.5 - q) ** 2 + row(k) * (0.75 - q * q) + row(k + c.cols) * 0.5 * (0.5 + q) ** 2;
+}
+export const drawnFloor = (c: CaveSheet, x: number, z: number): number => rounded(c, c.floor, x, z), drawnRoof = (c: CaveSheet, x: number, z: number): number => rounded(c, c.roof, x, z);
+
 /** `light`: what is painted on. `day`: what daylight gives on top of it while it is day. */
 export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: readonly Mouth[]): Steps<THREE.BufferGeometry[]> {
   const { sheet: c } = cave, wide = (c.cols - 1) / 2, deep = (c.rows - 1) / 2, cols = Math.round(wide / FINE) + 1, rows = Math.round(deep / FINE) + 1, out: THREE.BufferGeometry[] = [];
-  const gap = (x: number, z: number): number => caveRoof(c, x, z) - caveFloor(c, x, z);
+  const gap = (x: number, z: number): number => drawnRoof(c, x, z) - drawnFloor(c, x, z);
+  /** So far in it that rounding off changes nothing. */
+  const rock = (x: number, z: number): boolean => caveRoof(c, x, z) - caveFloor(c, x, z) < -3;
   // By pieces of the map, so that what is behind one's back is not drawn.
   const CHUNK = 72, L = new Float32Array(3), D = new Float32Array(3), paint = new THREE.Color();
   const total = Math.ceil((rows - 1) / CHUNK) * Math.ceil((cols - 1) / CHUNK) + 1;
@@ -29,7 +39,7 @@ export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: re
     /** A corner of the skin: `up` the floor, else the roof. `key` tells the same one again. */
     const corner = (x: number, z: number, up: boolean, key: number): number => {
       const k = key * 2 + (up ? 1 : 0), was = known.get(k); if (was !== undefined) return was;
-      const f = up ? caveFloor : caveRoof, g = Math.max(0, gap(x, z)), e = 0.22, dx = (f(c, x + e, z) - f(c, x - e, z)) / (2 * e), dz = (f(c, x, z + e) - f(c, x, z - e)) / (2 * e), s = Math.min(1, 3.2 / (Math.hypot(dx, dz) || 1)), l = Math.hypot(dx * s, 1, dz * s), n = up ? 1 : -1;
+      const f = up ? drawnFloor : drawnRoof, g = Math.max(0, gap(x, z)), e = 0.22, dx = (f(c, x + e, z) - f(c, x - e, z)) / (2 * e), dz = (f(c, x, z + e) - f(c, x, z - e)) / (2 * e), s = Math.min(1, 3.2 / (Math.hypot(dx, dz) || 1)), l = Math.hypot(dx * s, 1, dz * s), n = up ? 1 : -1;
       const nx = (-dx * s * n) / l, ny = n / l, nz = (-dz * s * n) / l, raw = f(c, x, z), keep = Math.min(1, g / 0.9), r = up ? 0 : ROUGH * keep * lump(x, raw, z), px = x + nx * r, py = raw + ny * r, pz = z + nz * r;
       light(px, py, pz, nx, ny, nz, '', L); day(px, py, pz, nx, ny, nz, '', D);
       const q = chance(Math.round(x * 1.3), Math.round(z * 1.3)), m = drift(x * 0.9 + py, z * 0.9 - py * 0.6);
@@ -42,9 +52,10 @@ export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: re
       return i;
     };
     for (let j = cj; j < Math.min(rows - 1, cj + CHUNK); j++, yield done / total) for (let i = ci; i < Math.min(cols - 1, ci + CHUNK); i++) {
+      if (rock(c.minX + (i + 0.5) * FINE, c.minZ + (j + 0.5) * FINE)) continue;
       const at = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]] as const, x = (a: number): number => c.minX + a * FINE, z = (b: number): number => c.minZ + b * FINE, g = at.map(([a, b]) => gap(x(a), z(b)));
       if (g.every((v) => v <= 0)) continue;
-      if (mouths.every((m) => m.from === 0) && mouths.some((m) => { const b = behind(m, x(i), z(j)); return b < -1.4 && b > -40 && Math.abs(x(i) - m.x) < 30 && Math.abs(z(j) - m.z) < 30; })) continue;
+      if (mouths.every((m) => m.from === 0) && mouths.some((m) => { return before(m, x(i), z(j)) && behind(m, x(i), z(j)) < -1.4; })) continue;
       // Round the open part of the square, cut where floor and roof meet.
       const ring: { x: number; z: number; key: number }[] = [];
       for (let k = 0; k < 4; k++) {
@@ -73,7 +84,7 @@ export function cutOf(cave: Cave, m: Mouth, land: (x: number, z: number) => numb
   const x0 = m.x - CUT_M / 2, z0 = m.z - CUT_M / 2, data = new Uint16Array(CUT_N * CUT_N * 4), h = THREE.DataUtils.toHalfFloat;
   for (let j = 0; j < CUT_N; j++) for (let i = 0; i < CUT_N; i++) {
     const x = x0 + ((i + 0.5) * CUT_M) / CUT_N, z = z0 + ((j + 0.5) * CUT_M) / CUT_N, k = (j * CUT_N + i) * 4;
-    data[k] = h(caveFloor(cave.sheet, x, z) - base); data[k + 1] = h(caveRoof(cave.sheet, x, z) - base); data[k + 2] = h(land(x, z) - base); data[k + 3] = h(behind(m, x, z));
+    data[k] = h(drawnFloor(cave.sheet, x, z) - base); data[k + 1] = h(drawnRoof(cave.sheet, x, z) - base); data[k + 2] = h(land(x, z) - base); data[k + 3] = h(behind(m, x, z));
   }
   const map = new THREE.DataTexture(data, CUT_N, CUT_N, THREE.RGBAFormat, THREE.HalfFloatType);
   map.minFilter = map.magFilter = THREE.LinearFilter; map.needsUpdate = true;

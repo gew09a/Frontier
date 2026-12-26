@@ -1,7 +1,7 @@
 import type { Bounds, Collider, CollisionWorld } from '../world.ts';
 import { MOUTH_REACH, knowMouths } from './under.ts';
 import { CAVE_CELL, bakeCave, bakeRoom, caveFloor, caveRoof, caveWalk, holdsCave, inRock, type CaveSheet, type CaveShape } from './shape.ts';
-import { PORCH_IN, PORCH_OUT, UNDER_M, behind, beside, isUnder, mouthBetween, seamShift, sheetOf, trueX, type Mouth } from './under.ts';
+import { PORCH_IN, PORCH_OUT, UNDER_M, before, behind, beside, isUnder, mouthBetween, seamShift, sheetOf, trueX, type Mouth } from './under.ts';
 
 export * from './under.ts';
 export { CAVE_CELL, bakeCave, caveFloor, caveRoof, type CaveSheet, type CaveShape, type Knot } from './shape.ts';
@@ -83,7 +83,7 @@ export function createUnderland(caves: readonly Cave[], land: (x: number, z: num
   const find = (tx: number, z: number, sheet: number): Cave | null => { const list = on[sheet]; if (list) for (const c of list) if (holdsCave(c.sheet, tx, z)) return c; return null; };
   const ofMouth = new Map(caves.flatMap((c) => c.mouths.map((m) => [m, c] as const)));
   /** Out in the open before one of its mouths. */
-  const before = (c: Cave, tx: number, z: number): boolean => { for (const q of c.mouths) if (q.from === 0 && behind(q, tx, z) < 0 && Math.abs(tx - q.x) < 30 && Math.abs(z - q.z) < 30) return true; return false; };
+  const outside = (c: Cave, tx: number, z: number): boolean => c.mouths.some((q) => q.from === 0 && before(q, tx, z));
   const height = (x: number, z: number): number => {
     const sheet = sheetOf(x), tx = sheet === 0 ? x : x - sheet * UNDER_M, m = inPorch(tx, z, sheet);
     if (m) {
@@ -95,7 +95,7 @@ export function createUnderland(caves: readonly Cave[], land: (x: number, z: num
     }
     if (sheet === 0) return land(x, z);
     const c = find(tx, z, sheet);
-    return c && !before(c, tx, z) ? caveWalk(c.sheet, c.room, tx, z) : land(tx, z);
+    return c && !outside(c, tx, z) ? caveWalk(c.sheet, c.room, tx, z) : land(tx, z);
   };
 
   const cells = new Map<number, Collider[]>(), key = (cx: number, cz: number): number => (cx + 8192) * 16384 + cz + 8192;
@@ -120,7 +120,7 @@ export function createUnderland(caves: readonly Cave[], land: (x: number, z: num
     rock(x, z) {
       if (!isUnder(x)) return false;
       const sheet = sheetOf(x), tx = x - sheet * UNDER_M, c = find(tx, z, sheet);
-      return c !== null && !before(c, tx, z) && inRock(c.sheet, c.room, tx, z);
+      return c !== null && !outside(c, tx, z) && inRock(c.sheet, c.room, tx, z);
     },
     query: (x, z) => cells.get(key(Math.floor(x / BUCKET), Math.floor(z / BUCKET))) ?? (isUnder(x) ? NOTHING : null),
     seam: (x0, z0, x1, z1) => seamShift(mouths, x0, z0, x1, z1),

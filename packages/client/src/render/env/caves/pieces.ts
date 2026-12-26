@@ -51,7 +51,7 @@ export function picks(v: number): Prop {
 }
 /** What the turf over the mouth has let down. Hangs from y = 0. */
 export function roots(v: number): Prop {
-  const r = q(v + 280); return [part(join(...Array.from({ length: 9 }, () => { const x = (r() - 0.5) * 1.9, z = (r() - 0.5) * 0.7, l = 0.35 + r() * 0.95, b = (r() - 0.5) * 0.3; return tube([[x, 0.12, z], [x + b * 0.4, -l * 0.4, z + b * 0.3], [x + b, -l * 0.75, z], [x + b * 0.7, -l, z + b * 0.4]], [0.034, 0.024, 0.014, 0.003], 5); })), bark)];
+  const r = q(v + 280); return [part(join(...Array.from({ length: 16 }, () => { const x = (r() - 0.5) * 2.6, z = (r() - 0.5) * 0.5, l = 0.1 + r() * r() * 0.6, b = (r() - 0.5) * 0.36; return tube([[x, 0.12, z], [x + b * 0.4, -l * 0.4, z + b * 0.3], [x + b, -l * 0.75, z], [x + b * 0.7, -l, z + b * 0.4]], [0.024, 0.017, 0.01, 0.002], 4); })), bark)];
 }
 /** Three timbers where the hill leans on somebody's work: two posts and a cap, wedged. `half`: half the width inside, `h`: height. */
 export function frame(half: number, h: number, v: number): Prop {

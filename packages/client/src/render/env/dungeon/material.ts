@@ -131,10 +131,12 @@ const FLINT = /* glsl */`
   float lie = vHallAt.y - uCaveBase.y + 0.22 * sin( vHallAt.x * 0.21 + vHallAt.z * 0.13 ) + 0.10 * sin( vHallAt.x * 0.67 - vHallAt.z * 0.51 );
   float seam = abs( fract( lie / 2.3 ) - 0.5 ) * 2.3, knob = 0.5 + 0.5 * sin( vHallAt.x * 3.1 + 2.0 * sin( vHallAt.z * 1.9 ) ) * sin( vHallAt.z * 2.7 + 1.7 * sin( vHallAt.x * 2.3 ) );
   float wall = 1.0 - smoothstep( 0.55, 0.85, abs( vHallUp ) ), flint = smoothstep( 0.0, 0.03, 0.045 + 0.10 * knob - seam ) * smoothstep( 0.22, 0.42, knob ) * wall;
-  float rind = smoothstep( 0.0, 0.03, 0.085 + 0.10 * knob - seam ) * smoothstep( 0.18, 0.36, knob ) * wall;
-  float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.56, 0.14 ) );
-  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( lum ) * vec3( 1.20, 1.18, 1.10 ), rind * 0.6 );
-  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( lum ) * vec3( 0.13, 0.135, 0.15 ), flint );
+  // Not everywhere: they thin out, stop, and go on further along.
+  float rich = smoothstep( -0.55, 0.25, sin( vHallAt.x * 0.37 + 1.3 * sin( vHallAt.z * 0.23 ) + floor( lie / 2.3 ) * 2.1 ) + 0.5 * sin( vHallAt.z * 0.61 ) );
+  flint *= rich;
+  float rind = smoothstep( 0.0, 0.05, 0.075 + 0.10 * knob - seam ) * smoothstep( 0.18, 0.36, knob ) * wall * rich;
+  diffuseColor.rgb *= 1.0 + 0.10 * rind;
+  diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.15, 0.155, 0.17 ), flint );
   sGloss = mix( sGloss, 0.75, flint );
 }
 `;
