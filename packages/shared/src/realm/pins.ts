@@ -8,7 +8,7 @@ import type { RegionId } from '../continent/api.ts';
  */
 export interface Pins { readonly sites?: Readonly<Record<string, readonly [x: number, z: number]>>; readonly places?: Readonly<Record<string, readonly [x: number, z: number]>> }
 /** Countries whose land has its new shape (`ON` in scripts/worldgen/sculpt.py): there the rule for walls holds for everything that is laid out. */
-export const SHAPED: readonly RegionId[] = ['cinderlands'];
+export const SHAPED: readonly RegionId[] = ['cinderlands', 'wyrmspine'];
 export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   hollowdown: {
     sites: { hollowdown_harbour_1: [-2432, 2048], hollowdown_ruin_4: [-2688, 2048] },
@@ -48,13 +48,14 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   },
   cinderlands: {
     sites: { cinderlands_bridge_1: [3135, -2519], cinderlands_camp_4: [3607, -4014], cinderlands_gate_1: [4000, -4453], cinderlands_landmark_4: [4515, -3680], cinderlands_ruin_4: [4121, -3320] },
-    places: { old_mother: [2812, -3059], sweepings: [3614, -4282] },
+    places: { old_mother: [2818, -3045], sweepings: [3614, -4282] },
   },
   stormcrown: {
     sites: { stormcrown_bridge_1: [896, -1536], stormcrown_camp_4: [905, -662], stormcrown_gate_1: [1015, -497], stormcrown_harbour_1: [896, -1536], stormcrown_landmark_4: [1024, -1024], stormcrown_ruin_4: [1141, 257] },
   },
   wyrmspine: {
-    sites: { wyrmspine_bridge_1: [1920, -3072], wyrmspine_camp_4: [1280, -3584], wyrmspine_gate_1: [1792, -1920], wyrmspine_harbour_1: [1920, -3072], wyrmspine_landmark_4: [2137, -2702], wyrmspine_ruin_4: [1354, -2473] },
+    sites: { wyrmspine_bridge_1: [1920, -3072], wyrmspine_camp_4: [1280, -3584], wyrmspine_gate_1: [1792, -1920], wyrmspine_harbour_1: [1920, -3072], wyrmspine_landmark_4: [2155, -2759], wyrmspine_ruin_4: [1360, -2473] },
+    places: { counterpane: [703, -3644], long_jaw: [2132, -2561], small_of_back: [1417, -2706] },
   },
   riven: {
     sites: { riven_bridge_1: [4737, 224], riven_camp_4: [4096, -256], riven_gate_1: [4229, 250], riven_harbour_1: [2944, -1024], riven_landmark_4: [4480, 128], riven_ruin_4: [3461, -92] },

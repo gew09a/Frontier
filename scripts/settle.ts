@@ -17,6 +17,8 @@ const args = process.argv.slice(2), after = (name: string): string | undefined =
 const since = after('--since') ?? 'HEAD', listTo = after('--list'), jobs = Number(after('--jobs') ?? 1), values = new Set([after('--since'), after('--list'), after('--jobs')]);
 const words = args.filter((a) => !a.startsWith('--') && !values.has(a)), all = words.includes('all'), which: RegionId[] = all ? BOOKS.map((b) => b.id) : words as RegionId[];
 if (!which.length || which.some((r) => !bookOf(r))) { console.error(`Which country? all, or some of: ${BOOKS.map((b) => b.id).join(', ')}`); process.exit(2); }
+/** What the plans complain of, by country, as last heard. */
+const complaints = new Map<string, string[]>();
 const t0 = Date.now(), clock = (): string => `${Math.round((Date.now() - t0) / 1000)} s`, left: string[] = [];
 
 /** One script, in a process of its own: it reads the tables anew. Its lines are shown, and those that begin with LEFT kept for the end. */
@@ -39,7 +41,7 @@ async function bake(): Promise<void> {
   const due = /Out of date: (.*)/.exec((await run('realm/bake.ts', '--check')).out)?.[1]?.split(', ') ?? []; if (!due.length) return;
   console.log(`  plans of ${due.length === BOOKS.length ? 'all countries' : due.join(', ')} (${clock()})`);
   const shares = Array.from({ length: Math.min(jobs, due.length) }, (_, i) => due.filter((_, k) => k % Math.min(jobs, due.length) === i));
-  for (const r of await Promise.all(shares.map((s) => run('realm/bake.ts', ...s)))) { if (r.code !== 0) { console.error('a plan could not be baked'); process.exit(1); } }
+  for (const r of await Promise.all(shares.map((s) => run('realm/bake.ts', ...s)))) { if (r.code !== 0) { console.error('a plan could not be baked'); process.exit(1); } let of = ''; for (const l of r.out.split('\n')) { const head = /^(\S.*?): \d+ buildings/.exec(l); if (head) complaints.set(of = BOOKS.find((b) => b.def.name === head[1])?.id ?? head[1]!, []); else if (l.startsWith('  ')) complaints.get(of)?.push(l.trim()); } }
 }
 const written = (): string => { const h = createHash('sha1'); for (const f of [PINS_FILE, HOLDS_FILE, FINDS_FILE, VEINS_FILE, WAYS_FILE, ...BOOKS.map((b) => PLAN(b.id))]) h.update(existsSync(`${ROOT}${f}`) ? readFileSync(`${ROOT}${f}`) : ''); return h.digest('hex'); };
 
@@ -61,6 +63,7 @@ if (!steady) left.push('six rounds, and something still moves: somebody pushes s
 if (!args.includes('--no-ways')) await step('ways of the Host', 'war/ways.ts', []);
 
 console.log(`Looking at it (${clock()})`);
+for (const r of which) for (const c of complaints.get(r) ?? []) if (/nobody knows|no fit ground|leads back|no way on foot|nothing could be built/.test(c)) left.push(`${r}: ${c}`); else console.log(`    ${r}: ${c}`);
 const strict = which.filter((r) => shapedNow().includes(r));
 if (strict.length) { const r = await run('settle/who.ts', ...strict); show(r.out); left.push(...r.out.split('\n').filter((l) => l.startsWith('  ')).map((l) => `out of reach: ${l.trim()}`)); }
 for (const r of which) { const c = await run('realm/check.ts', r); left.push(...c.out.split('\n').filter((l) => /^\s+ERROR/.test(l)).map((l) => `${r}: ${l.trim().slice(6)}`)); }

@@ -112,6 +112,8 @@ export function sitesOf(region: RegionId): readonly Site[] {
     const at = seek(best, 70, wish, (x, z) => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 4) < 0.3, 80) ?? best;
     list.push({ id: name, kind, region, x: Math.round(at.x), z: Math.round(at.z), yaw: (hashString(name) % 628) / 100, r });
   }
+  // The land has got a bridge of its own since: the stand-in stays all the same, because places lie by it and are called after nothing else.
+  if (landInstalled()) for (const [id, [x, z]] of Object.entries(PINS[region]?.sites ?? {})) if (!list.some((s) => s.id === id)) { const kind = id.slice(region.length + 1).replace(/_\d+$/, '') as Site['kind']; list.push({ id, kind, region, x, z, yaw: (hashString(id) % 628) / 100, r: PROMISED.find((p) => p[0] === kind)?.[2] ?? 16 }); }
   books.set(region, list);
   return list;
 }
