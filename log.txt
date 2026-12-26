@@ -1,4 +1,4 @@
-e-dawnreach0 {"calls":196,"triangles":916690,"programs":23,"geometries":358,"x":-2254,"y":87,"z":-1130,"fetchMs":759,"cr
-e-dawnreach1 {"calls":244,"triangles":1023181,"spent":{"land":1502,"rivers":42,"lava":10,"bridges":52,"foliage":273,"thi
-e-dawnreach0 {"calls":208,"triangles":954605,"programs":23,"geometries":366,"x":-2254,"y":87,"z":-1130,"fetchMs":854,"cr
-e-dawnreach1 {"calls":268,"triangles":1050977,"spent":{"land":1502,"rivers":42,"lava":10,"bridges":52,"foliage":275,"thi
+e-hollowdown0 {"calls":254,"triangles":1062555,"programs":28,"geometries":402,"x":-2021,"y":23,"z":2775,"fetchMs":599,"c
+e-hollowdown1 {"calls":298,"triangles":1074862,"spent":{"land":1331,"rivers":43,"lava":10,"bridges":57,"foliage":250,"th
+e-hollowdown0 {"calls":264,"triangles":1096659,"programs":28,"geometries":410,"x":-2021,"y":23,"z":2775,"fetchMs":652,"c
+e-hollowdown1 {"calls":321,"triangles":1114567,"spent":{"land":1331,"rivers":43,"lava":10,"bridges":57,"foliage":253,"th
