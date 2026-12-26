@@ -742,7 +742,9 @@ def sculpt(done, say, on, made=()):
 
 
 # Mended in finished countries afterwards, as stages of their own: a way along the ground as it lies, and how far to either side the rock is cut back.
-GAPS = {'the gap at Highanvil': ([(814, -1744), (816, -1728), (824, -1713), (836, -1703), (850, -1694), (862, -1688)], 11.0)}
+GAPS = {'the gap at Highanvil': [([(814, -1744), (816, -1728), (824, -1713), (836, -1703), (850, -1694), (862, -1688)], 11.0),
+                                 ([(1196, -1526), (1218, -1514), (1240, -1500), (1254, -1482), (1274, -1461), (1306, -1455)], 11.0),
+                                 ([(1610, -1484), (1626, -1496), (1641, -1508), (1658, -1523), (1674, -1536)], 11.0)]}
 
 
 def widen(done, line, half):
@@ -774,7 +776,8 @@ def anew(done, say):
                 out = pickle.load(f)
         elif on[0] in GAPS:
             say('stage', k, *on)
-            out = widen(out, *GAPS[on[0]])
+            for line, half in GAPS[on[0]]:
+                out = widen(out, line, half)
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         else:
