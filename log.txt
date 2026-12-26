@@ -1,10 +1,27 @@
-   0.0 building
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  21.1 in after 9.5 s; downloaded 4.28 MB
-  49.2 {"place":"town","frames":198,"rafs":216,"median":33.4,"worst":317.55,"script":30.18,"layout":1.18,"task":37.78,"ours":30.88,"own":{"sim":3.34,"actors":8.68,"env":3.51,"modules":4.03,"render":11.32},"calls":100,"ktris":408,"ratio":0.5,"passes":0,"upKB":6,"texMB":10,"bufMB":163,"msMB":0,"heapMB":553,"dom":4589,"people":64,"foes":5,"at":[-7,8,128]}
-  76.1 {"place":"street","frames":96,"rafs":426,"median":33.3,"worst":83.4,"script":14.61,"layout":0.04,"task":16.93,"ours":23.51,"own":{"sim":3.32,"actors":4.24,"env":4.98,"modules":2.19,"render":8.78},"calls":70,"ktris":380,"ratio":0.5,"passes":0,"upKB":1,"texMB":10,"bufMB":166,"msMB":0,"heapMB":535,"dom":4589,"people":67,"foes":5,"at":[0,8,92]}
- 105.0 {"place":"fight","frames":280,"rafs":531,"median":33.3,"worst":161,"script":9.57,"layout":0.2,"task":12.67,"ours":17.12,"own":{"sim":2.05,"actors":3.57,"env":1.28,"modules":2.09,"render":8.13},"calls":62,"ktris":293,"ratio":0.5,"passes":0,"upKB":2,"texMB":10,"bufMB":171,"msMB":0,"heapMB":530,"dom":4589,"people":8,"foes":9,"at":[83,31,-150]}
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 3 tests using 1 worker
+
+(node:3035) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Classic (38.2s)
+  ✓  2 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Rich (30.8s)
+  ✓  3 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: the first look (28.1s)
+
+  3 passed (2.2m)
