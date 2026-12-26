@@ -15,6 +15,9 @@ One page for whoever wants to add a bank, a seam or a kind of stone. The shape o
 | Rivers from afar; waterfalls | `rivers.ts`; `falls.ts` |
 | A line as rows, and where its real shore is | `flows.ts` (`flowOf`, `shoresOf`, `falling`) |
 | Where people walk | `ways.ts` makes a picture of it, `ground.ts` paints by it |
+| What things that stand here have done to the ground: trodden, rubble, soot, drift | `wear.ts` works it out (helper thread), `wearNear.ts` holds the picture, `ground.ts` paints it, `cover.ts` thins and shortens the grass by it |
+| What leans against walls and houses: drifts, dead leaves, nettles, ivy, stones, burnt beams | `skirts.ts`; models in `kit/biomes/gathered.ts` |
+| The floor of a wood, and its edge | the paint: `WOOD_FLOOR` in `ground.ts`; ferns, high grass and litter: `patch.ts`; bushes: `thickets.ts` |
 
 All paths are under `packages/client/src/render/env/`.
 
@@ -28,6 +31,15 @@ A `RiverLine` (`packages/shared/src/continent/api.ts`) has a `head`, a `mouth`, 
 2. **Paint a band.** In `ground.ts` the order is: country, lava, water, foot of walls, rock, road, feet, wet. Take a second picture (`groundFlat`, or `groundRound` where `bank` is true), a share from 0 to 1, and lay it over with `surfEdge` and `surfOver`. Always add slow noise (`wide`, `n`, `drift`) to the distance before it becomes a share: a band of even width is a brush stroke.
 3. **Put something on both sides of it.** Bands alone look painted on. A row in `banks.ts` costs no draw call and no collider. Dice only with `roll` on numbers of the place, so that everybody sees the same stone.
 4. **Keep the grass away**, if it has to: `patch.ts` reads the same `aBank`.
+
+## What stands here, and the ground it stands on
+
+Nobody places worn ground. `wear.ts` has one table, `TRACES`, that says what a kind leaves behind: `front` (a worn place before its door), `round`, `through` (a gate), `leads` (people go from here to the next road, and a path is worn there), `fire` and `camp` (whatever belongs to a fire gets a track to it), `rubble`, `soot`, `lee` (the wind lays something down behind it). It is matched by name, later lines over earlier ones, and holds for the plans, the settlements, the finds and the Host's holds alike, because it asks `structureFeed`. A new kind usually has a trace already, by its name; if not, give it one there and nowhere else.
+
+- The picture holds slopes and no shapes. Where the edge runs is decided by noise in the shader, the same noise in `ground.ts` (`TREAD`) and in `cover.ts`: whoever changes the one changes the other, or grass stands on bare earth.
+- What it is made of is the country's: drifts are snow, sand, ash or leaves by what the ground has there, trodden earth is `landDirt`.
+- It reaches 190 m round the player and is made again when he has gone 56 m or something was built. All of it happens in the helper thread; this side only writes down what stands there.
+- No discs. `test/wear.test.ts` measures the rim of a fire's place: it has to be half as far again one way as another.
 
 ## Adding a stone
 

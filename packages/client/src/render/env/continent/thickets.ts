@@ -12,7 +12,7 @@ const BUSH: ReadonlySet<DressKind> = new Set<DressKind>(['hazel', 'gorse', 'heat
 const STONE: ReadonlySet<DressKind> = new Set<DressKind>(['stones', 'mossstones', 'redstones', 'blackstones', 'emberstones', 'icechips']);
 const EDGED = /^(low_wall|fence|stone_wall|abbey_wall|ruin_wall|ruin_house|burnt_house|burnt_barn|iron_fence|hedge|rubble|cliff|crib_wall|fold_wall|temple_wall|tomb_wall|frozen_wall)$/;
 /** Metres between two tries in the open, and how many plants a cell gets at the most. */
-const STEP = 10.6667, MOST = 80;
+const STEP = 10.6667, MOST = 96;
 
 export function thicketCell(land: GrowthLand, cx: number, cz: number, trees: (cx: number, cz: number) => readonly ScatterProp[]): DressProp[] {
   const out: DressProp[] = [], here = realmCell(cx, cz).structures;
@@ -39,7 +39,7 @@ export function thicketCell(land: GrowthLand, cx: number, cz: number, trees: (cx
   for (let i = 0; i < CELL_M / STEP; i++) for (let k = 0; k < CELL_M / STEP; k++) {
     const gx = cx * (CELL_M / STEP) + i, gz = cz * (CELL_M / STEP) + k, x = x0 + (i + 0.15 + 0.7 * roll(gx, gz, 90)) * STEP, z = z0 + (k + 0.15 + 0.7 * roll(gx, gz, 91)) * STEP;
     let tree = 40, trunks = 0, thing = 40; for (const t of wood) { const d = Math.hypot(t.x - x, t.z - z); if (d < tree) tree = d; if (d < 13) trunks++; } for (const p of plates) thing = Math.min(thing, Math.hypot(p.cx - x, p.cz - z) - p.r);
-    const gap = thing > 1.5 && thing < 15 && tree > 3.4, edge = tree > 2.6 && tree < 8 && trunks > 0 && trunks < 4; if (roll(gx, gz, 92) > (gap ? 0.36 : edge ? 0.2 : 0)) continue;
+    const gap = thing > 1.5 && thing < 15 && tree > 3.4, edge = tree > 2.6 && tree < 8 && trunks > 0 && trunks < 4; if (roll(gx, gz, 92) > (gap ? 0.36 : edge ? 0.44 : 0)) continue;
     const n = 3 + Math.floor(roll(gx, gz, 93) * 3.6); put(x, z, 7, 1.12);
     for (let q = 1; q < n; q++) { const a = roll(gx, gz, 94 + q) * 6.283, d = 0.9 + roll(gx, gz, 104 + q) * 1.7; put(x + Math.sin(a) * d, z + Math.cos(a) * d, 7 + q, 0.86, q === 3); }
   }

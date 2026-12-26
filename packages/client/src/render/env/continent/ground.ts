@@ -153,13 +153,13 @@ const DUSTY = /* glsl */`{
  */
 const WOOD_FLOOR = /* glsl */`float canopy = 0.0;
   if ( dist < uUnderEnd ) { vec2 sq_ = floor( wp / ${NEAR_M.toFixed(1)} ); canopy = texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq_, mod( sq_.x, ${UNDER_N.toFixed(1)} ) + ${UNDER_N.toFixed(1)} * mod( sq_.y, ${UNDER_N.toFixed(1)} ) ) ).r; }
-  if ( canopy > 0.05 && near_ > 0.0 ) {
-    float t = smoothstep( 0.24, 0.66, canopy * 1.15 + ( n - 0.5 ) * 0.62 + ( wide - 0.5 ) * 0.40 ) * near_ * ( 1.0 - 0.62 * snowy_ ) * ( 1.0 - 0.7 * crusty );
+  if ( canopy > 0.02 && near_ > 0.0 ) {
+    float t = smoothstep( 0.13, 0.46, canopy + ( n - 0.5 ) * 0.50 + ( wide - 0.5 ) * 0.34 ) * near_ * ( 1.0 - 0.62 * snowy_ ) * ( 1.0 - 0.7 * crusty );
     if ( t > 0.01 ) {
       Surf leaf = groundFlat( GR_LITTER, wp ); float lum = dot( vTone, vec3( 0.30, 0.56, 0.14 ) ), k = surfEdge( s, leaf, t * 0.92, 0.42 );
       // Last year's leaves and this year's needles, as light as the country's own soil, and damp where it is thickest.
       vec3 mould = mix( vTone * vec3( 0.92, 0.76, 0.60 ), vec3( 1.42, 0.92, 0.48 ) * lum, 0.52 ) * ( 0.62 + 0.52 * leaf.h ) * ( 1.0 - 0.22 * smoothstep( 0.5, 1.0, canopy ) );
-      col = mix( col, mould, k * 0.86 ); s = surfOver( s, leaf, t * 0.92, 0.42 ); turfy *= 1.0 - 0.8 * k;
+      col = mix( col, mould, k * 0.92 ); s = surfOver( s, leaf, t * 0.92, 0.42 ); turfy *= 1.0 - 0.8 * k;
     }
   }`;
 /** What has fallen off a wall that nobody mends: broken stone in its own colour, thick at its foot, single pieces of it further out in the grass. */
