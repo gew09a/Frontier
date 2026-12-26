@@ -14,7 +14,7 @@ turns until a round changes nothing (two rounds as a rule, six at most; then som
 
 | Step | Script | Writes | What moves, and how |
 |---|---|---|---|
-| 1 | `settle/pins.ts` | `shared/src/realm/pins.ts` | **Stand-ins**: a country counts on four camps, four ruins, four landmarks and so on (`PROMISED` in `realm/ground.ts`); where the land has fewer, one is found "as far as possible from all others". One landmark that moves would send all of them across the country, and with them every place that lies by one. So they are written down, and only move when their own ground has become bad. **Places** whose rule leads to where nobody gets on foot are pinned to the nearest spot with room round it |
+| 1 | `settle/pins.ts` | `shared/src/realm/pins.ts` | **Stand-ins**: a country counts on four camps, four ruins, four landmarks and so on (`PROMISED` in `realm/ground.ts`); where the land has fewer, one is found "as far as possible from all others". One landmark that moves would send all of them across the country, and with them every place that lies by one. So they are written down, and only move when their own ground has become bad. **Places** whose rule leads to where nobody gets on foot are pinned to the nearest spot with room round it. As long as the ground by its landmark is any good a place stays there, however crooked the way |
 | 2 | `realm/bake.ts` | `shared/assets/realm/` | **Plans**: hubs, areas, camps, people, things, packs, patrols, tracks. Their authors write no coordinates, so they find their places by themselves. Baked are the countries whose land, pins, holds or finds have changed, or a neighbour's just over the border |
 | 3 | `settle/holds.ts` | `shared/src/war/defs.ts` | **Holds of the Host**: one on a founding site goes where the site is, a toll along its road, every other to the nearest ground that carries it. Only x, z and the way it looks change in its line |
 | 4 | `finds/lay.ts --keep` | `shared/src/finds/spots.ts` | **Finds**: first a few steps aside, with the test's own questions; then the nearest spot of the right kind within one level. A map keeps its hole. New ones are only laid when less than nine tenths of the country have a reason |
@@ -44,6 +44,15 @@ when its list names nobody who is out of reach any more, the country's line in `
 scripts/reach.ts <country>` is the audit with real feet, houses and seconds; the last word belongs to that one. `npx tsx scripts/realm/map.ts
 <country> <file.png> --feet` draws it: blue lies what nobody gets to, pink dots are finds that lie there.
 `npx tsx scripts/settle/moved.ts <commit> <country ...>` gives the list alone.
+
+Then real feet go to everything (`settle/judge.ts`, the audit of `scripts/reach.ts`). A find they do not get to lies elsewhere in the next round; where an enemy, a person or a thing
+was out of their reach, the spot goes into `SHUNNED` (`pins.ts`), and the plan lays nothing there again. `--afresh` forgets the shunned spots of the named countries.
+
+**The arrow on the map** has to know a way to every place from every settlement within a kilometre. On old land that has got walls none may be 1.6 times as long as it was; on
+land made anew one of them is at most twice the straight line, or two minutes (`settle/arrow.ts`). When places are driven far from their landmarks, look at the arrow first: twice it
+was the arrow that was wrong (streets that bend, passes narrower than two of its squares), and not the land.
+
+On a machine of GitHub's the command takes 10 to 20 minutes with `--jobs 4`. There is no `big` there: leave out `--since` and `--afresh`, and make the list here afterwards with `settle/moved.ts big <country ...>`.
 
 ## What has to be done by hand
 - **An author's sentence that has lost its meaning.** Places are said relative to others ("by Old Mother"). When earth moves a landmark on purpose, whatever lies

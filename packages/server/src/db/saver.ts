@@ -1,9 +1,11 @@
 import { performance } from 'node:perf_hooks';
 import type { PlayerEntity } from '../sim/entities.ts';
-import type { CharacterSave, CharacterStore } from './characters.ts';
+import type { CharacterSave, CharacterStore, SaveCircle } from './characters.ts';
 import { DatabaseUnavailable, reason, type Database } from './database.ts';
 import { diffQuests } from './quests.ts';
 import { diffTales } from './tales.ts';
+import type { NewTrade } from './trades.ts';
+import type { SaveOutcome } from './world.ts';
 import { captureState, diffItems, hasChanged, type CharacterState, type LoadedCharacter } from './state.ts';
 
 /**
@@ -24,6 +26,12 @@ import { captureState, diffItems, hasChanged, type CharacterState, type LoadedCh
  * Together with the world: some moments change a character and the map at once (turning in a quest).
  * Such a character is LINKED: it is not saved on its own until the world saver has taken it along in
  * the transaction that stores the map. See worldSaver.ts.
+ *
+ * Together with each other: whoever has exchanged something is BOUND to the other one, from the moment the two bags have changed
+ * until that is in the database. For so long none of them is saved alone, and neither is anybody they exchange something with in the
+ * meantime: all of them, as they are at one moment, and what they have exchanged are one transaction. So whatever happens, and
+ * whenever, a thing is in the bag of one of the two. If one of them can no longer be saved, the others cannot either, because the
+ * database still has with him what they are carrying: they leave the world as well, and find what was there before.
  */
 export const SAVE_EVERY_MS = 5000;
 
@@ -58,6 +66,14 @@ export interface Saver {
   /** A character can no longer be saved and must leave the world. */
   onLost: ((characterId: string, why: LossReason) => void) | null;
 
+  /** Can these be saved at the moment, as far as anybody knows? Nothing should change hands that may have to be taken back. */
+  ready(characterIds: readonly string[]): boolean;
+  /**
+   * Two characters exchange something, now: the caller changes both bags in the same breath. False, and then nothing may change:
+   * one of them is not played here any more.
+   */
+  bind(trade: NewTrade): boolean;
+
   // For the world saver.
   /** Runs at the end of afterTick. */
   onTicked: (() => void) | null;
@@ -72,9 +88,14 @@ export interface Saver {
 
 export interface LinkedClaim {
   saves: CharacterSave[];
-  /** One result per save, or one error for all: `later` waits for the next world save, `alone` saves without it. */
-  done(outcome: readonly ('stored' | 'superseded' | { refused: unknown })[] | { failed: Error; then: 'later' | 'alone' }): void;
+  circles: SaveCircle[];
+  /** One result per save, those of the circles last, or one error for all: `later` waits for the next world save, `alone` saves without it. */
+  done(outcome: readonly SaveOutcome[] | { failed: Error; then: 'later' | 'alone' }): void;
 }
+
+/** Something exchanged that the database does not have yet. */
+interface Bond { trade: NewTrade; between: readonly [Entry, Entry] }
+interface Claimed { e: Entry; state: CharacterState; upTo: number; save: CharacterSave }
 
 interface Entry {
   id: string;
@@ -95,6 +116,10 @@ interface Entry {
   work: Promise<void> | null;
   /** Waits for the world saver. */
   linked: boolean;
+  /** Nothing of it is ever saved again. */
+  lost: boolean;
+  /** Not empty: it is not saved without those on the other side. */
+  bonds: Set<Bond>;
   failures: number;
   failingSince: number | null;
   refused: boolean;
@@ -124,15 +149,35 @@ export function createSaver(o: SaverOptions): Saver {
     if (entries.get(e.id) === e) entries.delete(e.id);
   };
 
+  /** Everybody who has to be stored with this one: whoever it has exchanged something with, and whoever they have. */
+  const circleOf = (e: Entry): Entry[] => {
+    const all = new Set([e]);
+    // A set can grow while one walks through it.
+    for (const m of all) for (const b of m.bonds) for (const o of b.between) all.add(o);
+    return [...all];
+  };
+  /** Whoever waits for the world, and whoever they are bound to. */
+  const linked = (): Entry[] => [...new Set([...entries.values()].flatMap((e) => (e.linked ? circleOf(e) : [])))];
+
   const lose = (e: Entry, why: LossReason): void => {
-    e.next = null;
-    e.live = null;
-    e.linked = false;
-    forget(e);
-    saver.onLost?.(e.id, why);
+    // Somebody else has taken it along already.
+    if (e.lost) return;
+    const circle = circleOf(e);
+    for (const m of circle) {
+      if (m !== e) log(`${m.name} (${m.id}) has exchanged something with ${e.name}, who can no longer be saved, and leaves the world with them`);
+      m.lost = true;
+      m.next = null;
+      m.live = null;
+      m.linked = false;
+      m.bonds.clear();
+      forget(m);
+      for (const w of m.waiters.splice(0)) w.reject(new DatabaseUnavailable('this can no longer be saved'));
+    }
+    for (const m of circle) saver.onLost?.(m.id, m === e ? why : 'refused');
   };
 
   const failed = (e: Entry, state: CharacterState, err: unknown): void => {
+    if (e.lost) return;
     e.next ??= state;
     // It may or may not have been stored. The next save writes every item, which is right either way.
     e.stored = null;
@@ -172,19 +217,56 @@ export function createSaver(o: SaverOptions): Saver {
     if (e.waiters.length > 0 && (e.failingSince !== null || !db.up || !entries.has(e.id))) {
       for (const w of e.waiters.splice(0)) w.reject(new DatabaseUnavailable('a save is waiting for the database'));
     }
-    if (!e.live && !e.next && !e.linked) forget(e);
+    if (!e.live && !e.next && !e.linked && e.bonds.size === 0) forget(e);
     // Something may have arrived between the last look and this moment, and found us still busy.
     else pump(e);
   };
 
   /** Stores whatever is waiting, one save after the other. Never throws. */
   const pump = (e: Entry): void => {
+    if (e.bonds.size > 0) return pumpCircle(e);
     if (e.running || e.linked || e.retry || stopped || !e.next || !db.up) return;
     e.running = true;
     e.work = work(e).finally(() => finish(e));
   };
+
+  /** Takes the present state of all of these, at one moment: from here on they are being saved. */
+  const claim = (list: readonly Entry[]): Claimed[] => list.map((e) => {
+    // The present, not the last capture: what the others have seen by now, this one has too.
+    if (e.live) { e.latest = e.next = captureState(e.live); e.captured++; }
+    const state = e.next ?? e.latest;
+    clearTimeout(e.retry);
+    e.retry = undefined;
+    e.next = null;
+    e.linked = false;
+    e.running = true;
+    return { e, state, upTo: e.captured, save: toSave(e, state) };
+  });
+  const bondsOf = (list: readonly Claimed[]): Set<Bond> => new Set(list.flatMap(({ e }) => [...e.bonds]));
+  /** In the database: they are free of each other again, unless they have exchanged something since. */
+  const untie = (bonds: Iterable<Bond>): void => { for (const b of bonds) for (const o of b.between) o.bonds.delete(b); };
+
+  const pumpCircle = (one: Entry): void => {
+    const circle = circleOf(one);
+    // Whoever is still being saved, waits for the world, or for the next try, starts this again when that is over.
+    if (stopped || !db.up || circle.some((e) => e.running || e.linked || e.retry)) return;
+    const claimed = claim(circle), bonds = bondsOf(claimed);
+    const run = async (): Promise<void> => {
+      try {
+        const lost = await store.saveCircle({ saves: claimed.map((c) => c.save), trades: [...bonds].map((b) => b.trade) });
+        if (lost.length > 0) { for (const { e } of claimed) if (lost.includes(e.id) && !e.lost) superseded(e); return; }
+        untie(bonds);
+        for (const { e, state, upTo } of claimed) confirm(e, state, upTo);
+      } catch (err) {
+        for (const { e, state } of claimed) failed(e, state, err);
+      }
+    };
+    const work = run().finally(() => { for (const { e } of claimed) finish(e); });
+    for (const { e } of claimed) e.work = work;
+  };
+
   const work = async (e: Entry): Promise<void> => {
-    while (e.next && !e.linked && db.up && !stopped) {
+    while (e.next && !e.linked && e.bonds.size === 0 && db.up && !stopped) {
       const state = e.next, upTo = e.captured;
       e.next = null;
       try {
@@ -217,7 +299,7 @@ export function createSaver(o: SaverOptions): Saver {
         id: c.id, name: c.name, lease: c.lease, version: c.version, live: player,
         // Not what was loaded but what is there now: entering may have moved, revived or levelled them.
         latest: { ...c.state, inv: player.inv, bank: player.bank, skills: c.state.skills, claimed: player.claimedRewards.length === 0 ? player.claimedRewards : c.state.claimed }, next: null, stored: c.gaps ? null : c.state, captured: 0, confirmed: 0, periodicAt: performance.now() + every,
-        running: false, work: null, linked: false, failures: 0, failingSince: null, refused: false, retry: undefined, waiters: [],
+        running: false, work: null, linked: false, lost: false, bonds: new Set(), failures: 0, failingSince: null, refused: false, retry: undefined, waiters: [],
       });
     },
     detach(player) {
@@ -251,29 +333,40 @@ export function createSaver(o: SaverOptions): Saver {
         e.live.saveNow = true;
       }
     },
+    ready(ids) {
+      return db.up && !stopped && ids.every((id) => { const e = entries.get(id); return !!e?.live && e.failingSince === null; });
+    },
+    bind(trade) {
+      const a = entries.get(trade.a.character), b = entries.get(trade.b.character);
+      if (stopped || !a?.live || !b?.live || a === b) return false;
+      const bond: Bond = { trade, between: [a, b] };
+      for (const e of bond.between) { e.bonds.add(bond); e.live!.saveNow = true; }
+      return true;
+    },
     linkedBusy() {
-      const busy = [...entries.values()].filter((e) => e.linked && e.running);
+      const busy = linked().filter((e) => e.running);
       return busy.length > 0 ? Promise.all(busy.map((e) => e.work)) : null;
     },
     claimLinked() {
-      const claimed = [...entries.values()].filter((e) => e.linked).map((e) => {
-        // The present, not the last capture: what the world has seen by now, the character has too.
-        if (e.live) { e.latest = e.next = captureState(e.live); e.captured++; }
-        const state = e.next!;
-        clearTimeout(e.retry);
-        e.retry = undefined;
-        e.next = null;
-        e.linked = false;
-        e.running = true;
-        return { e, state, upTo: e.captured, save: toSave(e, state) };
-      });
+      const all = linked(), alone = claim(all.filter((e) => e.bonds.size === 0)), circles: Claimed[][] = [], seen = new Set<Entry>();
+      for (const e of all) {
+        if (e.bonds.size === 0 || seen.has(e)) continue;
+        const circle = circleOf(e);
+        for (const m of circle) seen.add(m);
+        circles.push(claim(circle));
+      }
+      const bonds = circles.map(bondsOf), claimed = [...alone, ...circles.flat()];
       return {
-        saves: claimed.map((c) => c.save),
+        saves: alone.map((c) => c.save),
+        circles: circles.map((c, i) => ({ saves: c.map((x) => x.save), trades: [...bonds[i]!].map((b) => b.trade) })),
         done(outcome) {
+          if (!('failed' in outcome)) for (const [i, c] of circles.entries()) if (outcome[claimed.indexOf(c[0]!)] === 'stored') untie(bonds[i]!);
           claimed.forEach(({ e, state, upTo }, i) => {
             const mine = 'failed' in outcome ? outcome : outcome[i]!;
-            if (mine === 'stored') confirm(e, state, upTo);
+            // Gone with somebody else already.
+            if (e.lost) { /* nothing is left of it */ } else if (mine === 'stored') confirm(e, state, upTo);
             else if (mine === 'superseded') superseded(e);
+            else if (mine === 'torn') { /* whoever is gone takes this one along, in his own turn */ }
             else if ('refused' in mine) failed(e, state, mine.refused);
             else {
               e.next ??= state;

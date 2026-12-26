@@ -4,7 +4,7 @@ import { CONTINENT_CLIMB, type RegionId } from '../continent/api.ts';
 import { WALLED } from '../continent/walls.ts';
 import { siteNamed, surveyOf, type Spot } from './ground.ts';
 import { WALL } from '../world.ts';
-import { SHAPED } from './pins.ts';
+import { SHAPED, SHUNNED } from './pins.ts';
 
 /**
  * Where one gets to in a country on foot under the rule for walls: on ground steeper than 0.84 nobody gets higher, whichever way he goes
@@ -14,7 +14,7 @@ import { SHAPED } from './pins.ts';
  * rule a tenth is kept to spare (SURE): nothing is laid behind a gap a hand wide.
  */
 const CELL = 2, SURE = 0.9, SWIM = 1.3, BURNS = 0.15, ANKLE = 0.2, LAVA = WATER_KINDS.indexOf('lava'), SEA = WATER_KINDS.indexOf('sea');
-export interface Foot { /** Can somebody from the country's town stand within so many metres of there? */ reach(x: number, z: number, within: number): boolean; /** One more place from which people set out: the far end of a basket's line. */ open(x: number, z: number): void; /** Rise over run of the land over a metre. */ steep(x: number, z: number): number; /** How many metres one walks from there, on foot; Infinity where one does not get. */ walk(from: Spot): (x: number, z: number) => number }
+export interface Foot { /** Can somebody from the country's town stand within so many metres of there? */ reach(x: number, z: number, within: number): boolean; /** One more place from which people set out: the far end of a basket's line. */ open(x: number, z: number): void; /** Rise over run of the land over a metre. */ steep(x: number, z: number): number; /** How many metres one walks from there, on foot; Infinity where one does not get. */ walk(from: Spot): (x: number, z: number) => number; /** A way there on foot, a point every two metres; null where there is none. */ way(from: Spot, to: Spot): Spot[] | null }
 
 let known = new Map<string, Foot>(), knownFor: unknown = null;
 export function onFoot(region: RegionId, from?: Spot): Foot {
@@ -46,16 +46,31 @@ export function onFoot(region: RegionId, from?: Spot): Foot {
   };
   const town = from ?? siteNamed(region, 'town')!;
   open(town.x, town.z);
-  const walk = (from: Spot): ((x: number, z: number) => number) => {
+  /** Fifths of a metre from there, by square; -1 where one does not get. */
+  const spread = (from: Spot): Int32Array => {
     // By rings of a fifth of a metre: straight on ten of them, across a corner fourteen.
     const far = new Int32Array(n * n).fill(-1), rings: number[][] = []; let start = -1, best = Infinity; const c = at(from.x, from.z);
     for (let k = -5; k <= 5; k++) for (let j = -5; j <= 5; j++) if (k * k + j * j < best && seen[c + k * n + j]) { best = k * k + j * j; start = c + k * n + j; }
     if (start >= 0) rings[0] = [start]; const settled = new Uint8Array(n * n); if (start >= 0) far[start] = 0;
     for (let d = 0; d < rings.length; d++) { for (const i of rings[d] ?? []) { if (settled[i]) continue; settled[i] = 1; for (const [q, l] of [[i - 1, 10], [i + 1, 10], [i - n, 10], [i + n, 10], [i - n - 1, 14], [i - n + 1, 14], [i + n - 1, 14], [i + n + 1, 14]] as const) { if (!seen[q] || settled[q] || (l === 14 && !(seen[q > i ? i + n : i - n] && seen[(q - i + n + 1) % n === 0 ? i - 1 : i + 1])) || (far[q]! >= 0 && far[q]! <= d + l)) continue; far[q] = d + l; (rings[d + l] ??= []).push(q); } } delete rings[d]; }
+    return far;
+  };
+  const walk = (from: Spot): ((x: number, z: number) => number) => {
+    const far = spread(from);
     return (x, z) => { let m = Infinity; for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) { const v = far[at(x, z) + k * n + j]!; if (v >= 0 && v * 0.2 < m) m = v * 0.2; } return m; };
   };
+  const way = (from: Spot, to: Spot): Spot[] | null => {
+    const far = spread(from), c = at(to.x, to.z), out: Spot[] = [to]; let i = -1, best = Infinity;
+    for (let k = -5; k <= 5; k++) for (let j = -5; j <= 5; j++) if (k * k + j * j < best && far[c + k * n + j]! >= 0) { best = k * k + j * j; i = c + k * n + j; }
+    if (i < 0) return null;
+    while (far[i]! > 0) {
+      let to = -1, least = far[i]!; for (const q of [i - 1, i + 1, i - n, i + n, i - n - 1, i - n + 1, i + n - 1, i + n + 1]) if (far[q]! >= 0 && far[q]! < least && (Math.abs(q - i) === 1 || Math.abs(q - i) === n || (seen[q > i ? i + n : i - n] && seen[(q - i + n + 1) % n === 0 ? i - 1 : i + 1]))) { least = far[q]!; to = q; }
+      if (to < 0) break; i = to; out.push({ x: x0 + ((i % n) + 0.5) * CELL, z: z0 + (Math.floor(i / n) + 0.5) * CELL });
+    }
+    return [...out, from].reverse();
+  };
   const out: Foot = {
-    open, walk,
+    open, walk, way,
     reach: (x, z, within) => { for (let dx = -within; dx <= within; dx += CELL / 2) for (let dz = -within; dz <= within; dz += CELL / 2) if (dx * dx + dz * dz <= within * within && seen[at(x + dx, z + dz)]) return true; return false; },
     steep: (x, z) => hypot(contHeight(x + 0.5, z) - contHeight(x - 0.5, z), contHeight(x, z + 0.5) - contHeight(x, z - 0.5)),
   };
@@ -65,5 +80,7 @@ export function onFoot(region: RegionId, from?: Spot): Foot {
 }
 /** Is the country laid out by the rule for walls, or are feet held to it there already? */
 export const ruled = (region: RegionId): boolean => (SHAPED.includes(region) || WALLED[region] !== undefined) && theLand().sampleGrid !== undefined;
+/** Metres round a spot that is shunned (pins.ts). */
+const SHUN_M = 9;
 /** Where a country is laid out by the rule, only what can be reached that way is ground for anything; elsewhere nobody asks yet. */
-export const afootIn = (region: RegionId): ((x: number, z: number) => boolean) => { if (!SHAPED.includes(region) || !theLand().sampleGrid) return () => true; const f = onFoot(region); return (x, z) => f.reach(x, z, 1.5); };
+export const afootIn = (region: RegionId): ((x: number, z: number) => boolean) => { if (!SHAPED.includes(region) || !theLand().sampleGrid) return () => true; const f = onFoot(region), not = SHUNNED[region] ?? []; return (x, z) => f.reach(x, z, 1.5) && !not.some((s) => hypot(s[0] - x, s[1] - z) < SHUN_M); };

@@ -49,6 +49,13 @@ const written = (): string => { const h = createHash('sha1'); for (const f of [P
 
 if (shapedNow().join() !== SHAPED.join()) console.log(`The rule for walls now holds in: ${shapedNow().join(', ')}`);
 if (args.includes('--afresh')) { console.log(`Holds, finds and veins as they lay in ${since}`); for (const f of [HOLDS_FILE, FINDS_FILE, VEINS_FILE]) writeFileSync(`${ROOT}${f}`, textAt(f, since)); }
+/** What real feet do not get to although the walk over the land says so: the spot is written down (SHUNNED in realm/pins.ts), and the plan lays it elsewhere. Without spots: those of the named countries are forgotten. */
+function shun(spots?: readonly { r: string; x: number; z: number }[]): void {
+  const text = readFileSync(`${ROOT}${PINS_FILE}`, 'utf8'), from = text.indexOf('export const SHUNNED'), a = text.indexOf('{\n', from) + 2, b = text.indexOf('};', from), now = new Map<string, string[]>([...text.slice(a, b).matchAll(/^ {2}(\w+): \[(.*)\],$/gm)].map((m) => [m[1]!, m[2]!.match(/\[[^\]]+\]/g) ?? []]));
+  if (!spots) for (const r of which) now.delete(r); else for (const s of spots) now.set(s.r, [...new Set([...now.get(s.r) ?? [], `[${s.x}, ${s.z}]`])]);
+  writeFileSync(`${ROOT}${PINS_FILE}`, text.slice(0, a) + [...now].sort(([p], [q]) => (p < q ? -1 : 1)).map(([r, l]) => `  ${r}: [${l.join(', ')}],\n`).join('') + text.slice(b));
+}
+if (args.includes('--afresh')) shun();
 const lost = new Set<string>(), said = (out: string): void => { for (const l of out.split('\n')) if (/nowhere to go|there is none|no water for/.test(l)) lost.add(l.trim()); }, tells = (l: string): boolean => /moved|drifted|nowhere|no room|no water|made way|there is none/.test(l);
 /** In turns until a round changes nothing. */
 async function turns(): Promise<boolean> {
@@ -71,8 +78,10 @@ let steady = await turns(), verdict = '';
 // Then real feet go to everything. A find they do not get to, or only by a long way round, lies elsewhere the next time.
 for (let i = 0; ; i++) {
   console.log(`  feet and the arrow on the map (${clock()})`); verdict = (await run('settle/judge.ts', ...which)).out;
-  const hard = [...verdict.matchAll(/^ {2}(\w+): find (\w+) (\d+) at/gm)].map((m) => `${m[1]}:${m[2]}_${m[3]}`); if (!hard.length || i === 3) break;
-  said(await step('finds that feet hardly get to', 'finds/lay.ts', ['--keep', ...new Set(hard.map((h) => h.split(':')[0]!)), '--away', hard.join()], tells)); steady = await turns();
+  const hard = [...verdict.matchAll(/^ {2}(\w+): find (\w+) (\d+) at/gm)].map((m) => `${m[1]}:${m[2]}_${m[3]}`); if (i === 4) break;
+  const stuck = [...verdict.matchAll(/^ {2}(\w+): (?:camp|person|quest thing|chest|named foe) .* at (-?\d+), (-?\d+): /gm)].map((m) => ({ r: m[1]!, x: Number(m[2]), z: Number(m[3]) })); if (!hard.length && !stuck.length) break;
+  if (stuck.length) { console.log(`    laid elsewhere, for feet do not get there: ${stuck.map((s) => `${s.r} ${s.x}, ${s.z}`).join('; ')}`); shun(stuck); }
+  if (hard.length) said(await step('finds that feet hardly get to', 'finds/lay.ts', ['--keep', ...new Set(hard.map((h) => h.split(':')[0]!)), '--away', hard.join()], tells)); steady = await turns();
 }
 left.push(...lost);
 if (!steady) left.push('six rounds, and something still moves: somebody pushes somebody else to and fro');

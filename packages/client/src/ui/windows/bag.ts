@@ -1,4 +1,4 @@
-import { coinText, goodEntry, INVENTORY_SIZE, itemWorth, wearProblem, type GoodDef, type ItemInstance } from '@frontier/shared';
+import { coinText, goodEntry, GOODS, INVENTORY_SIZE, itemWorth, wearProblem, type GoodDef, type ItemInstance } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodIcon } from '../icons/index.ts';
 import { storesOf } from '../logic/crafts.ts';
@@ -9,6 +9,7 @@ import type { Eating } from '../parts/eating.ts';
 import { tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
 import type { Bank } from './bank.ts';
+import type { BarterWindow } from './barter.ts';
 import type { Drag } from './drag.ts';
 import { createGoodCell, type GoodCell } from './goods.ts';
 import { createItemCell, verdictFor } from './items.ts';
@@ -19,20 +20,20 @@ interface Question { text: string; yes: string; no: string; bad: boolean; /** Th
  * B or I: the bag. Double click or right click wears a piece of gear, dragging puts it anywhere else; a click eats or drinks a
  * good. While a storehouse is open a click stores, and at a merchant's counter it sells. What I might regret is asked first.
  */
-export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boolean }, eating: Eating, drag: Drag, toBar: BarDrag, toStores: () => void = () => {}): Part {
+export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boolean }, barter: BarterWindow, eating: Eating, drag: Drag, toBar: BarDrag, toStores: () => void = () => {}): Part {
   const { state, intents } = ui.g;
   let dirty = true;
   let asked: Question | null = null;
   const win = ui.windows.create({ id: 'bag', title: 'Bag', onOpen: () => { dirty = true; }, onClose: () => ask(null) });
   const grid = div('bag', win.body);
   const cells = Array.from({ length: INVENTORY_SIZE }, (_, at) => {
-    const c = createItemCell(ui, grid, null, 'left', () => (shop.open ? 'Click to sell. Right-click to wear' : bank.open ? 'Click to store it. Right-click to wear' : 'Right-click to wear. Shift+click to destroy'));
+    const c = createItemCell(ui, grid, null, 'left', () => (barter.open ? 'Click to offer it. Right-click to wear' : shop.open ? 'Click to sell. Right-click to wear' : bank.open ? 'Click to store it. Right-click to wear' : 'Right-click to wear. Shift+click to destroy'));
     c.el.addEventListener('click', (e) => {
       const { item } = c;
       if (!item) return;
-      if (shop.open) sell(item); else if (bank.open) bank.store(item); else if (e.shiftKey) destroy(item);
+      if (barter.open) barter.put(item); else if (shop.open) sell(item); else if (bank.open) bank.store(item); else if (e.shiftKey) destroy(item);
     });
-    c.el.addEventListener('dblclick', () => { if (c.item && !shop.open && !bank.open) wear(c.item); });
+    c.el.addEventListener('dblclick', () => { if (c.item && !shop.open && !bank.open && !barter.open) wear(c.item); });
     c.el.addEventListener('contextmenu', () => { if (c.item) wear(c.item); });
     drag.source(c, 'bag');
     drag.target({
@@ -52,8 +53,8 @@ export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boole
   const goods = div('bag bag--goods', win.body);
   const piles: GoodCell[] = [];
   const pile = (): GoodCell => {
-    const c = createGoodCell(ui, goods, 'left', (d, n) => (d.kind === 'horse' ? `Click to get on, or press ${ui.key('ride')}` : shop.open ? `Click to sell one${n > 1 ? '. Shift+click to sell all' : ''}` : d.kind === 'junk' ? 'Any merchant takes it' : `Click to ${d.kind === 'food' ? 'eat' : 'drink'}. Drag it onto the bar`));
-    c.el.addEventListener('click', (e) => { if (!c.def) return; if (shop.open && c.def.kind !== 'horse') sellGood(c.def, e.shiftKey ? c.n : 1); else eating.use(c.def); });
+    const c = createGoodCell(ui, goods, 'left', (d, n) => (barter.open && d.kind !== 'horse' ? `Click to offer one${n > 1 ? '. Shift+click to offer all' : ''}` : d.kind === 'horse' ? `Click to get on, or press ${ui.key('ride')}` : shop.open ? `Click to sell one${n > 1 ? '. Shift+click to sell all' : ''}` : d.kind === 'junk' ? 'Any merchant takes it' : `Click to ${d.kind === 'food' ? 'eat' : 'drink'}. Drag it onto the bar`));
+    c.el.addEventListener('click', (e) => { if (!c.def) return; if (barter.open) barter.putGood(c.def, e.shiftKey); else if (shop.open && c.def.kind !== 'horse') sellGood(c.def, e.shiftKey ? c.n : 1); else eating.use(c.def); });
     // Onto the action bar, by hand.
     toBar.source(c.el, () => (c.def?.effect ? { entry: goodEntry(c.def.id), from: null } : null));
     return c;
@@ -106,22 +107,23 @@ export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boole
   yes.addEventListener('click', () => { const q = asked; ask(null); q?.act(); });
   no.addEventListener('click', () => ask(null));
 
-  let coins = -1;
+  let coins = -1, dealt = -1;
   ui.on('local:inventory', () => { dirty = true; });
   // Something for later may be for now.
   ui.on('level', () => { dirty = true; });
   return {
     update() {
+      // What lies on the table is marked in here, and somebody may want what is in my stores.
+      if (dealt !== (barter.open ? barter.version : -1)) { dealt = barter.open ? barter.version : -1; dirty = true; }
       if (!dirty || !win.open) return;
       dirty = false;
       const bag = state.inv?.bag ?? [];
-      for (let i = 0; i < cells.length; i++) cells[i]!.set(bag[i] ?? null);
-      const kinds = carried(state.inv?.goods ?? {});
+      for (let i = 0; i < cells.length; i++) { cells[i]!.set(bag[i] ?? null); cells[i]!.el.classList.toggle('is-offered', barter.open && !!bag[i] && barter.offers(bag[i]!.uid)); }
+      const kept = storesOf(state.inv?.goods ?? {}), kinds = [...carried(state.inv?.goods ?? {}), ...(barter.open ? kept.flatMap(({ m, n }) => (GOODS[m.id] ? [{ def: GOODS[m.id]!, n }] : [])) : [])];
       while (piles.length < kinds.length) piles.push(pile());
-      piles.forEach((c, i) => { const k = kinds[i]; c.set(k?.def ?? null, k?.n ?? 0); c.el.hidden = !k; });
+      piles.forEach((c, i) => { const k = kinds[i]; c.set(k?.def ?? null, k?.n ?? 0); c.el.hidden = !k; c.el.classList.toggle('is-offered', barter.open && !!k && barter.countOf(k.def.id) > 0); });
       goods.hidden = kinds.length === 0;
-      const kept = storesOf(state.inv?.goods ?? {});
-      stores.hidden = kept.length === 0;
+      stores.hidden = kept.length === 0 || barter.open;
       if (kept.length) { storesPic.className = `craft__pic ${goodIcon(kept.at(-1)!.m.id)}`; storesText(kept.length === 1 ? kept[0]!.m.name : `Stores: ${kept.length} materials`); storesN(String(kept.reduce((n, x) => n + x.n, 0))); }
       countText(bag.length === 0 ? 'No gear in here' : `${bag.length} of ${INVENTORY_SIZE} used`);
       sort.hidden = bag.length < 2;

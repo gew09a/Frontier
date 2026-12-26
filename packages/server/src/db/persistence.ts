@@ -8,6 +8,7 @@ import { createFeedbackRows, type FeedbackRows } from './feedback.ts';
 import { DatabaseUnavailable, describeUrl, openDatabase, reason, type Database } from './database.ts';
 import { migrate, pendingMigrations } from './migrate.ts';
 import { createSaver, type Saver } from './saver.ts';
+import { createTradeRows, type TradeRows } from './trades.ts';
 import { createWorldRows } from './world.ts';
 import { createWorldSaver, type WorldSaver } from './worldSaver.ts';
 
@@ -25,6 +26,8 @@ export interface Persistence {
   friends: FriendRows;
   /** What players have written to the developer. */
   feedback: FeedbackRows;
+  /** What players have given each other. */
+  trades: TradeRows;
   /** How long nothing could be stored, for whatever reason. 0 while all is well. */
   readonly failingForMs: number;
   /** One at a time per character: entering the world, taking over and deleting must not interleave. */
@@ -71,7 +74,7 @@ export async function openPersistence(o: PersistenceOptions): Promise<Persistenc
   const sweeper = setInterval(() => { accounts.sweep().catch(() => {}); }, SWEEP_EVERY_MS).unref();
 
   return {
-    db, accounts, characters, saver, world, directives: createDirectiveRows(db), friends: createFriendRows(db), feedback: createFeedbackRows(db),
+    db, accounts, characters, saver, world, directives: createDirectiveRows(db), friends: createFriendRows(db), feedback: createFeedbackRows(db), trades: createTradeRows(db, log),
     get failingForMs() { return Math.max(db.downForMs, saver.stuckForMs, world.stuckForMs); },
     exclusive: createKeyedLock(),
     async close(drainMs) {

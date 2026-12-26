@@ -7,6 +7,9 @@ import type { RegionId } from '../continent/api.ts';
  * `places`: areas whose own rule would put them where nobody gets to on foot; this is the nearest spot where one does.
  */
 export interface Pins { readonly sites?: Readonly<Record<string, readonly [x: number, z: number]>>; readonly places?: Readonly<Record<string, readonly [x: number, z: number]>> }
+/** Where the walk over the land says yes and real feet do not get to, or only by a long way round (scripts/reach.ts): nobody and nothing is laid down within SHUN_M of it. */
+export const SHUNNED: Readonly<Partial<Record<RegionId, readonly (readonly [x: number, z: number])[]>>> = {
+};
 /** Countries whose land has its new shape (`STAGES` in scripts/worldgen/sculpt.py): there the rule for walls holds for everything that is laid out. */
 export const SHAPED: readonly RegionId[] = ['cinderlands', 'stormcrown', 'wyrmspine'];
 export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
@@ -48,12 +51,15 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   },
   cinderlands: {
     sites: { cinderlands_bridge_1: [3135, -2519], cinderlands_camp_4: [3607, -4014], cinderlands_gate_1: [4000, -4453], cinderlands_landmark_4: [4515, -3680], cinderlands_ruin_4: [4121, -3320] },
+    places: { looking_glass: [3263, -3781], old_mother: [2818, -3045], sweepings: [3639, -4279] },
   },
   stormcrown: {
     sites: { stormcrown_bridge_1: [896, -1536], stormcrown_camp_4: [930, -513], stormcrown_gate_1: [987, -486], stormcrown_harbour_1: [896, -1536], stormcrown_landmark_4: [1036, -1024], stormcrown_ruin_4: [1132, 309] },
+    places: { dry_camp: [1083, 331], drying_ground: [813, -1754], folds: [1004, -993], iron_gate: [1093, -267], last_pitch: [1491, -1415], ledges: [1347, -1485], long_drive: [1216, -138], near_cloud: [1370, -183], rod_ridge: [870, -176], widow_tarn: [935, -1557] },
   },
   wyrmspine: {
     sites: { wyrmspine_bridge_1: [1920, -3072], wyrmspine_camp_4: [1280, -3584], wyrmspine_gate_1: [1792, -1920], wyrmspine_harbour_1: [1920, -3072], wyrmspine_landmark_4: [2155, -2759], wyrmspine_ruin_4: [1360, -2473] },
+    places: { counterpane: [927, -3549], long_jaw: [2002, -2784], marrow_run: [1929, -3064], small_of_back: [1417, -2706], the_table: [1475, -3227], waiting_room: [1430, -4088] },
   },
   riven: {
     sites: { riven_bridge_1: [4737, 224], riven_camp_4: [4096, -256], riven_gate_1: [4229, 250], riven_harbour_1: [2944, -1024], riven_landmark_4: [4480, 128], riven_ruin_4: [3461, -92] },

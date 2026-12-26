@@ -12,7 +12,7 @@ import { sizeOf } from './boxes.ts';
 import type { RegionContent } from './author.ts';
 import { HOLDS } from '../war/defs.ts';
 import { landKey, surveyOf } from './ground.ts';
-import { PINS, SHAPED } from './pins.ts';
+import { PINS, SHAPED, SHUNNED } from './pins.ts';
 import type { Door, HubPlan } from './hubs.ts';
 import { realmId } from './ids.ts';
 import type { Outline } from './outline.ts';
@@ -79,7 +79,7 @@ export function unpackPlan(b: BakedPlan, book: RegionContent): RegionPlan {
   const places = new Map<string, Place>(b.places.map(({ id, outline, hub }) => { if (!hub) return [id, { row: book.places[id]!, outline, hub }]; const { from, n, doors, ...more } = hub; return [id, { row: book.places[id]!, outline, hub: { ...more, doors: new Map(doors), structures: structures.slice(from, from + n) } }]; }));
   const plan: RegionPlan = { region: b.region, book, places, people: new Map(b.people), structures, clearings, worn: rows(b.worn).map(circle), planted: rows(b.planted).map(([x, z, k, s, seed]) => ({ x: x! / 1000, z: z! / 1000, kind: b.trees[k!]!, s: s! / 1000, seed: seed! })), ...b.rest };
   // A browser has nobody in its plans: it hears from the server who stands where.
-  return plan.spawns.length ? { ...plan, spawns: standBack({ ...plan, spawns: standAlone(plan) }) } : plan;
+  return plan.spawns.length && !plan.stood ? { ...plan, spawns: standBack({ ...plan, spawns: standAlone(plan) }), ...(SHAPED.includes(plan.region) ? { stood: true as const } : {}) } : plan;
 }
 /**
  * What a browser needs of it: what is drawn, what one runs into, and what the map says. Who roams where, where guards
@@ -112,7 +112,7 @@ let keysFor: unknown = null;
 const NEAR_M = 300;
 function guestsKey(region: RegionId): unknown[] {
   const s = surveyOf(region), near = (x: number, z: number): boolean => s !== undefined && x > s.minX - NEAR_M && x < s.maxX + NEAR_M && z > s.minZ - NEAR_M && z < s.maxZ + NEAR_M;
-  return [Object.values(SPOTS).map((l) => l!.flatMap((r) => (r[0] === 'heart' || !near(r[2], r[3]) ? [] : [r[2], r[3]]))), HOLDS.filter((h) => near(h.x, h.z)).map((h) => [h.x, h.z, h.r, h.yaw]), landInstalled() ? PINS[region] : 0, SHAPED.includes(region) ? /* what holds only in these: one more when it changes */ 7 : false];
+  return [Object.values(SPOTS).map((l) => l!.flatMap((r) => (r[0] === 'heart' || !near(r[2], r[3]) ? [] : [r[2], r[3]]))), HOLDS.filter((h) => near(h.x, h.z)).map((h) => [h.x, h.z, h.r, h.yaw]), landInstalled() ? PINS[region] : 0, SHAPED.includes(region) ? /* what holds only in these: one more when it changes */ [8, SHUNNED[region] ?? 0] : false];
 }
 /** Numbers to a millionth: a cosine in a draft comes out one digit further back in the browser than on the server, and the plan was refused there and worked out anew, seconds long. */
 export function planKey(region: RegionId): string {

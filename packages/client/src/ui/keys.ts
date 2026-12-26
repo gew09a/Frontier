@@ -16,6 +16,7 @@ export const UI_KEYS: readonly { label: string; codes: readonly string[] }[] = [
   { label: 'Trades and stores', codes: ['KeyK'] },
   { label: 'Friends', codes: ['KeyY'] },
   { label: 'Write to the developer', codes: ['KeyO'] },
+  { label: 'Lock, then accept a trade', codes: ['KeyG'] },
   { label: 'Chat', codes: ['Enter'] },
   { label: 'Rise again when dead', codes: ['KeyR', 'Enter'] },
   { label: 'Close window, open settings', codes: ['Escape'] },
@@ -34,6 +35,8 @@ export interface KeyTargets {
   map(): void;
   town(): void;
   craft(): void;
+  /** Two players at a table: G is the one button. */
+  barter: { readonly open: boolean; press(): void };
 }
 
 /**
@@ -41,7 +44,7 @@ export interface KeyTargets {
  * from the outside in: close a window, else let the game stop the cast or drop the target, else
  * open settings.
  */
-export function installKeys(ui: Ui, { chat, death, dialogs, map, town, craft }: KeyTargets): () => void {
+export function installKeys(ui: Ui, { chat, death, dialogs, map, town, craft, barter }: KeyTargets): () => void {
   const { state } = ui.g, all = Object.values(dialogs);
   const talking = (): Dialog | undefined => { for (const d of all) if (d.open) return d; return undefined; };
   const handle = (e: KeyboardEvent): boolean => {
@@ -76,6 +79,7 @@ export function installKeys(ui: Ui, { chat, death, dialogs, map, town, craft }: 
       case 'KeyK': craft(); return true;
       case 'KeyY': ui.windows.toggle('friends'); return true;
       case 'KeyO': ui.windows.toggle('feedback'); return true;
+      case 'KeyG': if (!barter.open) return false; barter.press(); return true;
       case 'KeyJ': if (state.zone !== 'continent') return false; ui.windows.toggle('finds'); return true;
       default: return false;
     }
@@ -84,7 +88,7 @@ export function installKeys(ui: Ui, { chat, death, dialogs, map, town, craft }: 
     if (!state.connected || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target) || hasOwnKeys(e.target)) return;
     // Enter on a focused button presses that button.
     if (e.code.endsWith('Enter') && e.target instanceof HTMLButtonElement) return;
-    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM', 'KeyL', 'KeyP', 'KeyN', 'KeyU', 'KeyJ', 'KeyY', 'KeyO'].includes(e.code) || (talking() && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM', 'KeyL', 'KeyP', 'KeyN', 'KeyU', 'KeyJ', 'KeyY', 'KeyO', 'KeyG'].includes(e.code) || (talking() && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
   };
   window.addEventListener('keydown', onKey, true);
   return () => window.removeEventListener('keydown', onKey, true);

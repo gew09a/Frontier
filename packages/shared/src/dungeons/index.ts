@@ -10,6 +10,7 @@ export { WALL_M, gateCollider, buildGround, ngon, rect, strip, type DungeonGroun
 export * from './nav.ts';
 export * from './hazards.ts';
 export * from './packs.ts';
+export * from './spoils.ts';
 export { SOLID, solidOf } from './fixtures.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
 
