@@ -64,7 +64,7 @@ export async function openPersistence(o: PersistenceOptions): Promise<Persistenc
   const world = createWorldSaver({ db, rows, saver, world: opened, log, flushCountersMs: o.flushCountersMs });
   if (owner) {
     // One loses the world, all stop: the characters on the map are not ours without it.
-    world.onLost(() => owner.lose());
+    world.onLost(() => owner.lose(true));
     owner.onLost(() => { world.lose(); saver.abandon(); });
   }
   /** Whoever enters the world must find every reward they have been promised, also one from a second ago. */

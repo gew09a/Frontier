@@ -31,8 +31,13 @@ export interface Ownership {
    * the older one makes room.
    */
   onOutlived(listener: () => void): void;
-  /** We have learned in another way that it is no longer ours. */
-  lose(): void;
+  /**
+   * We have learned in another way that it is no longer ours. `byForce`: the row still says our name, so it was a server from before this
+   * table, and it would do so again. The row stays as it is until it is stale: nobody walks into it before that server can be seen.
+   */
+  lose(byForce: boolean): void;
+  /** That is how it was lost: once that server is gone, the world is ours to have again. */
+  readonly robbed: boolean;
   /** Let go, so that the next one need not wait. Everything must be stored by now: nothing can be, afterwards. */
   release(): Promise<void>;
 }
@@ -78,12 +83,11 @@ const FREE = "select (lease is null or seen_at < clock_timestamp() - $1 * interv
 const HEIR = `update world_owner set heir = $1, heir_build = $2, heir_seen_at = clock_timestamp()
   where heir is null or heir = $1 or heir_build < $2 or heir_seen_at < clock_timestamp() - $3 * interval '1 millisecond'`;
 /**
- * Builds from before this table know nothing of it. They are seen by their connections, and by the clock of the
- * world, which they store every five seconds: one that is newer than the last sign of an owner is not an owner's.
- * Both, because a connection can seem to live on when its machine has long been gone.
+ * Builds from before this table know nothing of it, and take the world from whoever has it. They are seen by their
+ * connections, of which each asks for something every three seconds; one that has long been silent only seems to be there.
  */
-const STRANGER = `select exists (select 1 from world_state s, world_owner o where s.updated_at > clock_timestamp() - $1 * interval '1 millisecond' and s.updated_at > greatest(o.seen_at, o.let_go_at))
-  and exists (select 1 from pg_stat_activity where datname = current_database() and application_name = 'frontier') as there`;
+const STRANGER = `select exists (select 1 from pg_stat_activity where datname = current_database() and application_name = 'frontier'
+  and greatest(backend_start, state_change) > clock_timestamp() - $1 * interval '1 millisecond') as there`;
 
 const later = (ms: number, stop?: AbortSignal): Promise<void> => new Promise((resolve) => {
   const done = (): void => { clearTimeout(timer); stop?.removeEventListener('abort', done); resolve(); };
@@ -106,9 +110,11 @@ export async function takeWorld(o: OwnershipOptions): Promise<Ownership> {
   };
   const drop = (): void => { const c = client; client = null; void c?.end().catch(() => {}); };
 
-  const lose = (): void => {
+  let robbed = false;
+  const lose = (byForce: boolean): void => {
     if (lost || done) return;
     lost = true;
+    robbed = byForce;
     clearTimeout(timer);
     drop();
     for (const l of listeners) l();
@@ -121,9 +127,8 @@ export async function takeWorld(o: OwnershipOptions): Promise<Ownership> {
     try {
       // Locks out every transaction that is still writing for the owner, and waits for those under way.
       const free = (await c.query<{ free: boolean }>(FREE, [staleMs])).rows[0]!.free;
-      const world = (await c.query<{ there: boolean }>("select to_regclass('world_state') is not null as there")).rows[0]!.there;
       const next = (await c.query(HEIR, [lease, o.build ?? 0, HEIR_STALE_MS])).rowCount === 1;
-      const mine = !o.wait || (free && next && !(world && (await c.query<{ there: boolean }>(STRANGER, [staleMs])).rows[0]!.there));
+      const mine = !o.wait || (free && next && !(await c.query<{ there: boolean }>(STRANGER, [staleMs])).rows[0]!.there);
       if (mine) await c.query('update world_owner set lease = $1, seen_at = clock_timestamp(), heir = null, heir_build = 0', [lease]);
       await c.query('commit');
       return mine;
@@ -160,7 +165,7 @@ export async function takeWorld(o: OwnershipOptions): Promise<Ownership> {
       const c = await connected();
       const r = await c.query<{ younger: boolean }>(`update world_owner set seen_at = clock_timestamp() where lease = $1
         returning (heir is not null and heir_build > $2 and heir_seen_at > clock_timestamp() - $3 * interval '1 millisecond') as younger`, [lease, o.build ?? 0, HEIR_STALE_MS]);
-      if (!r.rows[0]) return lose();
+      if (!r.rows[0]) return lose(false);
       youngerSince = r.rows[0].younger ? youngerSince ?? performance.now() : null;
       if (youngerSince !== null && performance.now() - youngerSince > (o.yieldMs ?? YIELD_MS)) { outlived?.(); outlived = null; }
     } catch {
@@ -177,6 +182,7 @@ export async function takeWorld(o: OwnershipOptions): Promise<Ownership> {
     onLost(listener) { if (lost) listener(); else listeners.add(listener); },
     onOutlived(listener) { outlived = listener; },
     lose,
+    get robbed() { return robbed; },
     async release() {
       if (done) return;
       done = true;

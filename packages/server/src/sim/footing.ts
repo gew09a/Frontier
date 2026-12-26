@@ -16,7 +16,7 @@ interface At { x: number; z: number }
 const REACH_M = 60, RING_M = 2;
 /** Metres of the grid, and how much of it is looked at for one person before he is given up for shut in: a good hundred metres each way. */
 const CELL = 2, MOST = 4000;
-/** So far off he has got away, if no wall is nearer than OPEN_M there on any side. */
+/** So far off he has got away, if no wall goes up within OPEN_M there on any side. */
 const AWAY_M = 120, OPEN_M = 14;
 /** Trees and walls count this near; further off only the ground does. Nobody is fenced in by a wood, and planting one takes time. */
 const THINGS_M = 24;
@@ -67,7 +67,14 @@ export function sureGround(zone: Zone, x: number, z: number): At | null {
   const goes = (i: number, j: number, a: number, b: number): boolean => { const h = H(i, j), n = H(a, b); return n <= h ? !W(i, j) || falls(i, j, n) : !W(a, b) && getsUp(feet, X(i), Z(j), X(a), Z(b)); };
 
   /** Is there a way to a road from this corner of the grid? The nearest to one first. */
-  const open = (i: number, j: number): boolean => { for (let q = 0; q < 8; q++) for (const r of [OPEN_M / 2, OPEN_M]) if (W(i + Math.round((Math.sin((q * Math.PI) / 4) * r) / CELL), j + Math.round((Math.cos((q * Math.PI) / 4) * r) / CELL))) return false; return true; };
+  /** Whichever way one turns from here, no wall goes up within OPEN_M. Asked step by step: a wall can be thinner than the grid is wide. */
+  const open = (i: number, j: number): boolean => {
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const l = Math.hypot(a, b) * CELL;
+      if (l > 0) for (let n = 1; n * l <= OPEN_M; n++) if (H(i + a * n, j + b * n) > H(i + a * (n - 1), j + b * (n - 1)) && !getsUp(feet, X(i + a * (n - 1)), Z(j + b * (n - 1)), X(i + a * n), Z(j + b * n))) return false;
+    }
+    return true;
+  };
   let looked = 0;
   const leads = (i0: number, j0: number): boolean => {
     const heap = createHeap();

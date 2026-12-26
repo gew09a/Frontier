@@ -2,10 +2,10 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocketServer } from 'ws';
-import { createConnection, type Answer, type Connection, type ConnectionStatus } from '../src/net/Connection.ts';
-import { createSessionStore } from '../src/game/account/store.ts';
-import { mayLoadAnew } from '../src/game/renewal.ts';
-import { join } from './headless.ts';
+import { createConnection, type Answer, type Connection, type ConnectionStatus } from '../../packages/client/src/net/Connection.ts';
+import { createSessionStore } from '../../packages/client/src/game/account/store.ts';
+import { mayLoadAnew } from '../../packages/client/src/game/renewal.ts';
+import { join } from '../../packages/client/test/headless.ts';
 
 /** The server is replaced under the feet of whoever plays (game/renewal.ts, net/Connection.ts). */
 
@@ -69,7 +69,7 @@ describe('the connection between two servers', () => {
 
 describe('whoever was in the world', () => {
   it('gets back in by himself, also past a server that opens the door only to say no', async () => {
-    const { startServer } = await import('../../server/src/server.ts');
+    const { startServer } = await import('../../packages/server/src/server.ts');
     const { SANDBOX } = await import('@frontier/shared');
     const boot = (port: number) => startServer({ ephemeral: true, zones: [SANDBOX], port, devCommands: true, production: false, seed: 1, log: () => {} });
     const first = await boot(0), { port } = first, p = await join(first as never, 'warrior', 'Patient');

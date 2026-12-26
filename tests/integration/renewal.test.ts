@@ -195,32 +195,37 @@ describe('the world has one owner', () => {
     await Promise.all(order);
   }, 60_000);
 
-  it('a build that knows nothing of owners is waited for as well', async () => {
-    const db = await createDatabase('owner_before');
-    await migrate(db);
-    const client = new pg.Client({ connectionString: db, application_name: 'frontier' });
-    await client.connect();
-    cleanup(() => client.end().catch(() => {}));
-    await client.query('insert into world_state default values on conflict do nothing');
-    // The clock of its world, stored every few seconds.
-    const store = (): Promise<unknown> => client.query('update world_state set updated_at = now()');
-    await store();
-    const timer = setInterval(() => void store(), 200);
-    const next = take(db, { staleMs: 1000 });
-    expect(await pending(next, 2000)).toBe(true);
+  it('a build that knows nothing of owners is waited for as well, until its connections are silent or closed', async () => {
+    const db = await createDatabase('owner_before'), as = async (): Promise<pg.Client> => { const c = new pg.Client({ connectionString: db, application_name: 'frontier' }); c.on('error', () => {}); await c.connect(); cleanup(() => c.end().catch(() => {})); return c; };
+    // It asks for something every few seconds.
+    const one = await as(), timer = setInterval(() => void one.query('select 1').catch(() => {}), 200);
+    const next = take(db, { staleMs: 1500 });
+    expect(await pending(next, 2500)).toBe(true);
     clearInterval(timer);
     let since = Date.now();
     await (await next).release();
-    expect(Date.now() - since).toBeLessThan(5000);
-    // Its connections close when it ends, and then nobody has to wait until its last word is old.
-    await store();
-    const last = take(db, { staleMs: 60_000 });
+    expect(Date.now() - since).toBeGreaterThan(1000);
+    expect(Date.now() - since).toBeLessThan(6000);
+    // Usually it ends, and its connections with it. Then nobody has to wait.
+    const two = await as(), last = take(db, { staleMs: 60_000 });
     expect(await pending(last, 700)).toBe(true);
     since = Date.now();
-    await client.end();
+    await one.end(); await two.end();
     await last;
     expect(Date.now() - since).toBeLessThan(3000);
   }, 60_000);
+
+  it('and when it takes the world by force, the owner stores nothing more, and says so in a way that has it started again', async () => {
+    const db = await createDatabase('owner_robbed');
+    const child = spawnServer({ DATABASE_URL: db, NODE_ENV: 'production', HOST: '127.0.0.1', AUTO_MIGRATE: '1' });
+    await ready(child);
+    // What such a server does first of all.
+    await sql(db, 'update world_state set lease = gen_random_uuid()');
+    expect((await child.exited).code).toBe(1);
+    expect(child.output()).toMatch(/knows nothing of owners has taken this world/);
+    // It does not let go: whoever comes now has to look around first.
+    expect((await sql(db, 'select lease from world_owner'))[0]!.lease).not.toBeNull();
+  }, 200_000);
 
   it('the younger build goes first, however long the older one has been waiting', async () => {
     const db = await createDatabase('owner_age');

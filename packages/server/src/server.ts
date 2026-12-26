@@ -44,8 +44,11 @@ export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
   flushCountersMs?: number;
   /** Test hook: after every tick, when everyone has been told about it. */
   onTicked?: () => void;
-  /** The server has stopped itself: because it could no longer save, or (`replaced`) because the world is another server's now. */
-  onGiveUp?: (unsaved: readonly string[], replaced: boolean) => void;
+  /**
+   * The server has stopped itself. `failed`: it could no longer save, or something is broken. `replaced`: the world is a newer server's now.
+   * `robbed`: by one from before there were owners, which knows no better; when that is gone, somebody has to be there again.
+   */
+  onGiveUp?: (unsaved: readonly string[], why: 'failed' | 'replaced' | 'robbed') => void;
   /** Test hook: after how long without a sign of life the world is taken from its owner. */
   staleMs?: number;
   /** Ends the waiting. */
@@ -174,7 +177,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const giveUpOnWorld = (err: unknown): void => {
     log(`the simulation has failed ${GIVE_UP_AFTER_TICKS} times in a row, stopping the server: ${tell(err)}`);
     gateway.broadcast({ t: 'notice', text: 'Something is broken in this world, and the server has to restart. Your progress is saved.', kind: 'error' });
-    void close(STOPPED).then((unsaved) => opts.onGiveUp?.(unsaved, false));
+    void close(STOPPED).then((unsaved) => opts.onGiveUp?.(unsaved, 'failed'));
   };
   let failedInARow = 0;
   let errorsSinceLog = 0, lastErrorLog = -Infinity, lastFailedTick = -1;
@@ -250,7 +253,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     if (!persistence || closing) return;
     if (persistence.world.lost) {
       gateway.broadcast({ t: 'notice', text: 'This world continues on another server. You will be back in a moment.', kind: 'error' });
-      void close().then((unsaved) => opts.onGiveUp?.(unsaved, true));
+      void close().then((unsaved) => opts.onGiveUp?.(unsaved, owner?.robbed ? 'robbed' : 'replaced'));
       return;
     }
     const failing = persistence.failingForMs;
@@ -262,7 +265,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     if (failing > config.dbDownLimitMs) {
       log(`nothing could be saved for ${Math.round(failing / 1000)} s, stopping the server`);
       gateway.broadcast({ t: 'notice', text: 'The server still cannot save and is closing now, so that nobody plays for nothing. Please come back later.', kind: 'error' });
-      void close(STOPPED).then((unsaved) => opts.onGiveUp?.(unsaved, false));
+      void close(STOPPED).then((unsaved) => opts.onGiveUp?.(unsaved, 'failed'));
     } else if (!warned && failing > Math.min(WARN_AFTER_MS, config.dbDownLimitMs / 2)) {
       warned = true;
       gateway.broadcast({ t: 'notice', text: `The server cannot save right now. If that lasts, it will close in about ${Math.ceil((config.dbDownLimitMs - failing) / 1000)} seconds.`, kind: 'error' });
@@ -271,7 +274,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
 
   owner?.onOutlived(() => {
     log('a newer server has been waiting for a minute; making room for it');
-    void close().then((unsaved) => opts.onGiveUp?.(unsaved, true));
+    void close().then((unsaved) => opts.onGiveUp?.(unsaved, 'replaced'));
   });
 
   inside = enter;

@@ -131,7 +131,7 @@ export function openDatabase(opts: { url: string; log(line: string): void; owner
       let broken = false;
       try {
         await sql('begin');
-        if (owner && (await sql(FENCE, [owner.lease])).count !== 1) { owner.lose(); throw new DatabaseUnavailable(TAKEN); }
+        if (owner && (await sql(FENCE, [owner.lease])).count !== 1) { owner.lose(false); throw new DatabaseUnavailable(TAKEN); }
         const result = await fn(sql);
         await sql('commit');
         return result;

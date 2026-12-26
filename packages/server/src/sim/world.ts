@@ -26,6 +26,7 @@ import { settleVale } from '../world/vale/folk.ts';
 import { refreshBuild } from '../world/talents.ts';
 import { beginInVale } from '../world/vale/training.ts';
 import type { WorldSnapshot, WorldStore } from '../world/types.ts';
+import { isRugged, sureGround } from './footing.ts';
 import { respawnPoint, spawnPoint } from './spawnPoint.ts';
 import { teleportPlayer } from './teleport.ts';
 import { tickZone } from './tick.ts';
@@ -206,6 +207,9 @@ function dressForTheRoad(p: PlayerEntity): void {
 /** How far collisions may push a returning player before the saved spot counts as blocked. */
 const MAX_NUDGE = 1.5;
 
+/** Whoever has been away for no longer than this has only lost the line, or was there when one server took over from another. */
+const MOMENT_MS = 600_000;
+
 /** So far from its mouth a cave may reach. */
 const SAME_CAVE_M = 400;
 
@@ -217,9 +221,11 @@ function savedSpot(zone: Zone, at: { x: number; z: number; yaw: number }): { x: 
     if (m && Math.hypot(m.x - x, m.z - at.z) < SAME_CAVE_M) return { x: m.x - Math.sin(m.yaw) * 4, z: m.z - Math.cos(m.yaw) * 4, yaw: m.yaw + Math.PI };
     return zone.underland ? savedSpot(zone, { ...at, x }) : null;
   }
-  const free = resolveCollisions(zone.collision, at.x, at.z, 0.5);
-  const x = free.x, z = free.z;
-  if (Math.hypot(x - at.x, z - at.z) > MAX_NUDGE) return null;
+  // Where the land is worked over between two versions, he may be in a wall now, down a crack or in a river: then the nearest place he can walk away from.
+  const free = isRugged(zone) ? sureGround(zone, at.x, at.z) : { ...resolveCollisions(zone.collision, at.x, at.z, 0.5) };
+  if (!free) return null;
+  const { x, z } = free;
+  if (!isRugged(zone) && Math.hypot(x - at.x, z - at.z) > MAX_NUDGE) return null;
   // Nobody wakes up inside a stronghold that was raised around them, or in a yard without an exit.
   if (isAiGround(zone, x, z)) return null;
   const node = zone.living ? nodeAt(x, z) : null;
@@ -231,15 +237,14 @@ function savedSpot(zone: Zone, at: { x: number; z: number; yaw: number }): { x: 
  * Bring a saved character back: same spot if it still exists and is free, otherwise (and after
  * dying) at the spawn. Effects, cooldowns and targets are not saved and start fresh.
  */
-const MOMENT_MS = 600_000;
 export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; player: PlayerEntity } {
   const { state } = c;
   const home = world.zones.get(state.zone as ZoneId);
   // Still a place kept for them in a private copy?
   const kept = placeInCopy(world, c.id);
   const zone = kept?.zone ?? home ?? world.startZone;
-  let at = kept ? kept.at : home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size, state.ways) : spawnPoint(zone, zone.players.size);
-  if (!kept && home && state.at && state.hp !== 0) at = savedSpot(zone, state.at) ?? at;
+  const spot = !kept && home && state.at && state.hp !== 0 ? savedSpot(zone, state.at) : null;
+  let at = kept ? kept.at : spot ?? (home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size, state.ways) : spawnPoint(zone, zone.players.size));
   // A country can have become stronger than he is while he was away: then he wakes up where he has a chance. Whoever was there a moment ago
   // (another server has taken over, the line was gone) went there on his own feet, and finds himself where he was.
   if (!kept && zone.vale && state.at && (c.awayMs ?? Infinity) > MOMENT_MS && isOverHead(at.x, at.z, state.level)) at = respawnPoint(zone, at.x, at.z, zone.players.size, state.ways, null, state.level);
