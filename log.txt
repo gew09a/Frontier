@@ -1,51 +1,43 @@
-Round 1
-  stand-ins and places (0 s)
-  holds of the Host (24 s)
-    stormcrown: cloud_foot_beacon stands on a slope of 1.24: 60 m, 647, -2261 -> 587, -2264
-    1 holds moved.
-  plans of frostmere, stormcrown, wyrmspine (32 s)
-  finds (40 s)
-  veins (73 s)
-    hollowdown candle_iron 22, ridge_fir 16, heath_flax 20, ewe_iron 44, hedge_elm 38, down_wool 44 from 11908 spots
-Round 2
-  stand-ins and places (77 s)
-  holds of the Host (101 s)
-    Holds: nothing has moved.
-  finds (109 s)
-  veins (142 s)
-    hollowdown candle_iron 22, ridge_fir 16, heath_flax 20, ewe_iron 44, hedge_elm 38, down_wool 44 from 11908 spots
-  ways of the Host (147 s)
-    over their own ground: whisper_fort -> counted_twice
-    over their own ground: whisper_fort -> black_sap_yard
-    over their own ground: whisper_fort -> cold_turf_cuttings
-    over their own ground: whisper_fort -> back_to_back
-    past a village: kiln -> rodhouse
-    no way on foot: rodhouse -> tied_down
-    past a village: rodhouse -> first_step_beacon
-    no way on foot: fort_plumbline -> tremor_beacon
-    no way on foot: fort_plumbline -> shifting_tents
-    52 ways beside roads, 46 km; 178 ways, 388 km in all, the longest 15081 m, 42 s
-Looking at it (192 s)
-    stormcrown: stormcrown:ledges: room for 3 of 5 grounds
-    The Cinderlands: 514 things, 0 out of reach under 0.84; 1 of 323 enemies of its places (1 homeless_hearth (old_mother)); 1567 ms
-    The Wyrmspine: 329 things, 0 out of reach under 0.84; 1 of 198 enemies of its places (1 tallow (marrow_run)); 664 ms
-Settled: all countries. What stands elsewhere than in HEAD:
-Stormcrown
-  hold cloud_foot_beacon: 60 m, 647, -2261 -> 587, -2264
-What found no place, or is still wrong:
-  stormcrown: place: stormcrown:ledges: room for 3 of 5 grounds
-323 s.
-written anew:
- M packages/shared/assets/realm/frostmere.json
- M packages/shared/assets/realm/stormcrown.json
- M packages/shared/assets/realm/web/frostmere.bin
- M packages/shared/assets/realm/web/stormcrown.bin
- M packages/shared/assets/realm/web/wyrmspine.bin
- M packages/shared/assets/realm/wyrmspine.json
- M packages/shared/assets/war/ways.json
- M packages/shared/src/war/defs.ts
- packages/shared/assets/realm/web/wyrmspine.bin  | Bin 62503 -> 62501 bytes
- packages/shared/assets/realm/wyrmspine.json     |   2 +-
- packages/shared/assets/war/ways.json            |   2 +-
- packages/shared/src/war/defs.ts                 |   2 +-
- 8 files changed, 5 insertions(+), 5 deletions(-)
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.6s of the 3.4s build (75%).
+[WebServer] 
+[WebServer]   total  %build  calls  avg  max  callback
+[WebServer]       -       -     18    -    -  plugin vite:asset · load
+[WebServer]       -       -      3    -    -  plugin vite:worker-import-meta-url · transform
+[WebServer]       -       -     26    -    -  plugin vite:css · transform
+[WebServer]   … and 1 more callback without a time
+[WebServer] 
+[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
+[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+[WebServer] 
+[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[WebServer] 
+
+Running 4 tests using 1 worker
+
+(node:3379) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  1 tests/e2e/m4-places.spec.ts:28:6 › every tier of a town has its own silhouette
+    outlines (width x height of the difference): level 1/level 2 28% x 9.9%, level 1/level 3 39% x 13.2%, level 1/none 14% x 8.3%, level 2/level 3 36% x 11.6%, level 2/none 33% x 11.7%, level 3/none 44% x 14.1%
+  ✓  2 tests/e2e/m4-places.spec.ts:50:1 › every stronghold level has its own silhouette (1.7m)
+  ✓  3 tests/e2e/m4-places.spec.ts:71:1 › the scenes put you where they say (53.5s)
+  ✓  4 tests/e2e/m4-places.spec.ts:101:1 › walls open up instead of pushing the camera into my back (33.6s)
+
+  1 skipped
+  3 passed (3.8m)
