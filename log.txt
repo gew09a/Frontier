@@ -1,2 +1,2 @@
-x-jadewater {"calls":198,"triangles":1287972,"programs":25,"geometries":236,"x":-530,"y":24,"z":4544,"fetchMs":392,"crea
-x-cinderlands {"calls":214,"triangles":753414,"spent":{"land":1250,"rivers":13,"lava":45,"bridges":5,"foliage":129,"thin
+c-amberveldt {"calls":194,"triangles":885665,"programs":25,"geometries":291,"x":2994,"y":107,"z":1599,"fetchMs":329,"cre
+x-gloamwood {"calls":258,"triangles":1325046,"spent":{"land":1218,"rivers":34,"lava":10,"bridges":15,"foliage":282,"thin
