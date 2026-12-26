@@ -14,7 +14,7 @@ A scripted player of the level and in the clothes the place is meant for (`PERSO
 2. **A pack** beats him in about 10 to 15 of 100. The first room behind the door is kinder, those before the last boss are not.
 3. **Whoever makes no mistakes gets through.** The same player without the one in five (`FLAWLESS`) dies in fewer than 10 of 100, boss or pack. What he loses is what nobody could have helped.
 4. **The harm is in what one can see coming.** Everything that takes more than a tenth of a life is warned of: a shape on the ground, a cast one can break, water that rises. Plain blows only keep one from standing still.
-5. **No single mistake is the end.** The worst thing there is takes six tenths of a life from somebody alone, and never nine from anybody in a party. It is the second mistake before one has got one's breath back that kills.
+5. **No single mistake is the end.** The worst thing there is takes six tenths of a life from somebody alone, and never nine from anybody in a party. It is the second mistake before one has got one's breath back that kills. So of one volley only one circle counts, however many overlap where somebody stands.
 6. **No fight gets longer for it.** Danger, not endurance: a boss alone lasts 45 to 80 seconds.
 
 ## How it is made
