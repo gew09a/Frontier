@@ -1,51 +1,50 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 18 tests using 1 worker
 
- ✓ packages/client/test/ui-vale.test.ts (47 tests) 10547ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 10282ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 14ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 72ms
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
+(node:3156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    ping 132 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 127 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (16.0s)
+    moved locally after 52 ms, server confirmed after 233 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (3.4s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (7.9s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (18.5s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.5s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (4.8s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.3s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (3.3s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.0s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.3s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.5s)
+    roaming: {"moved":7,"frames":771,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.6s)
+    remote sprint: {"moved":1,"frames":323,"reversals":0,"tooFast":0}, drawn at 6.58 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.3s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (2.6s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (2.8s)
+  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (16.8s)
+within 90 m: hollowdown 1314, sallowfen 1351, elderwood 1039, skerrow 1304, dawnreach 1474, highmarch 1233, amberveldt 1400, jadewater 1228, sunscar 1169, frostmere 1238, gloamwood 1530, palewaste 1156, cinderlands 1363, stormcrown 1303, wyrmspine 1178, riven 1370, founded 777
+  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (1.8m)
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (7 tests) 89116ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 77723ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 11357ms
- ✓ packages/client/test/feel.test.ts (4 tests) 26802ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26257ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26421ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26537ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26799ms
- ✓ packages/client/test/edges.test.ts (6 tests) 37889ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 18079ms
-     ✓ ranger at 0 ms round trip 14458ms
-     ✓ mage at 120 ms round trip 19736ms
-     ✓ ranger at 120 ms round trip 15270ms
-     ✓ mage at 200 ms round trip 20673ms
-     ✓ ranger at 200 ms round trip 15496ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 13ms
- ✓ packages/client/test/showers.test.ts (8 tests) 25ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 73ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 7ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
- ✓ packages/client/test/crests.test.ts (1 test) 545ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 544ms
- ✓ packages/client/test/flash.test.ts (4 tests) 5ms
- ✓ packages/client/test/larder.test.ts (1 test) 4259ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 4258ms
-
- Test Files  15 passed (15)
-      Tests  137 passed (137)
-   Start at  12:49:29
-   Duration  186.19s (tests 92%, import 5%, transform 3%)
-
+  18 passed (4.5m)
