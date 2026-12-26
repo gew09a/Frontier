@@ -1,58 +1,30 @@
-The rule for walls now holds in: cinderlands, wyrmspine, stormcrown
-Round 1
-  stand-ins and places (0 s)
-  plans of cinderlands, wyrmspine (22 s)
-  holds of the Host (28 s)
-    Holds: nothing has moved.
-  finds (38 s)
-  plans of highmarch, amberveldt, frostmere, stormcrown, wyrmspine (65 s)
-Round 2
-  stand-ins and places (78 s)
-  holds of the Host (94 s)
-    Holds: nothing has moved.
-  finds (104 s)
-  feet and the arrow on the map (131 s)
-    laid elsewhere, for feet do not get there: cinderlands 2766, -3073; stormcrown 722, -1586
-Round 1
-  stand-ins and places (170 s)
-  plans of cinderlands, stormcrown (193 s)
-  holds of the Host (201 s)
-    Holds: nothing has moved.
-  finds (211 s)
-Round 2
-  stand-ins and places (237 s)
-  holds of the Host (253 s)
-    Holds: nothing has moved.
-  finds (263 s)
-  feet and the arrow on the map (289 s)
-  ways of the Host (329 s)
-    over their own ground: waterhole_fort -> windfall_yard
-    over their own ground: whisper_fort -> counted_twice
-    over their own ground: whisper_fort -> black_sap_yard
-    over their own ground: whisper_fort -> cold_turf_cuttings
-    over their own ground: whisper_fort -> back_to_back
-    no way on foot: fort_mitten -> cloud_foot_beacon
-    no way on foot: rodhouse -> tied_down
-    past a village: rodhouse -> first_step_beacon
-    no way on foot: fort_plumbline -> tremor_beacon
-    no way on foot: fort_plumbline -> shifting_tents
-    50 ways beside roads, 44 km; 177 ways, 368 km in all, the longest 15413 m, 48 s
-Looking at it (379 s)
-    stormcrown: stormcrown:drying_ground: room for 3 of 5 grounds
-    The Cinderlands: 742 things walked to, 0 with something wrong; 0 places the arrow does not find well.
-    Stormcrown: 424 things walked to, 0 with something wrong; 0 places the arrow does not find well.
-    The Wyrmspine: 471 things walked to, 0 with something wrong; 0 places the arrow does not find well.
-    The Cinderlands: 514 things, 0 out of reach under 0.84; 0 of 326 enemies of its places (); 1491 ms
-    Stormcrown: 285 things, 0 out of reach under 0.84; 0 of 196 enemies of its places (); 1473 ms
-    The Wyrmspine: 327 things, 0 out of reach under 0.84; 0 of 185 enemies of its places (); 1027 ms
-Settled: cinderlands, wyrmspine, stormcrown. What stands elsewhere than in HEAD:
-The Cinderlands
-  things: clear_sand 2 up to 226 m; kiln_door 1 up to 203 m; cast_skin 4 up to 106 m
-Stormcrown
-  find herb_8: new at 594, -1531
-  find hollow_3: new at 1213, -1955
-The Wyrmspine
-  things: egg_stone 1 gone
-What found no place, or is still wrong:
-  stormcrown: place: stormcrown:drying_ground: room for 3 of 5 grounds
-403 s.
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 6 tests using 1 worker
+
+(node:3021) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (50.8s)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (22.0s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (22.9s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (39.0s)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.2s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (53.2s)
+
+  6 passed (4.0m)
