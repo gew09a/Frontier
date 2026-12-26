@@ -13,7 +13,9 @@ import numpy as np
 import beds as B
 import figures as G
 import fire as Y
+import forms as M
 import ice as I2
+import meadow as E
 import places as P
 import resettle as R
 import roads as Road
@@ -40,9 +42,14 @@ STYLE = {
     'wyrmspine': MOUNTAIN,
     # Not switched on yet. Tried in a copy: Stormcrown and the Highmarch; the others are first guesses.
     'stormcrown': dict(MOUNTAIN, hang=(1.7, 3.2), thick=(56, 120), space=270, beds=0.35, rain=0.45), 'highmarch': dict(HILLS, open=0.72, thick=(26, 80), crest=30, hang=(1.7, 3.0)), 'skerrow': dict(HILLS, open=0.86, thick=(22, 70), crest=17, hang=(1.8, 3.0)),
-    'frostmere': dict(PLAIN, open=1.1, grade=0.46), 'gloamwood': dict(PLAIN, open=0.95), 'elderwood': dict(PLAIN, open=1.0), 'dawnreach': PLAIN, 'hollowdown': PLAIN, 'amberveldt': PLAIN,
+    'frostmere': dict(PLAIN, open=1.1, grade=0.46, crest=15),
     'riven': dict(MOUNTAIN, space=310, big=420, thick=(46, 100), hang=(2.0, 3.2), grade=0.16, gap=(9, 17), valley=1.0, soft=30, beds=0.8, rain=0.3, sunk=1),
-    # The fen, the desert, the towers of Jadewater and the ice are shapes of their own (shape.py): they need a hand like fire.py first.
+    # The gentle ones keep the shape nature gave them (meadow.py). keep: roads, bridges and houses stay where they are and rivers in their
+    # courses, for people live there; swing: how much rivers leave the straight lines they were drawn with; spring: how high the rock over a spring is.
+    'gloamwood': dict(PLAIN, land=dict(keep=0, swing=1.0, spring=9, stands=1)), 'palewaste': dict(PLAIN, land=dict(keep=0, swing=0.6, spring=8, stands=1)),
+    'amberveldt': dict(PLAIN, land=dict(keep=0, swing=1.0, spring=8, stands=1)), 'jadewater': dict(PLAIN, land=dict(keep=0, swing=0.8, spring=14, stands=1)), 'sunscar': dict(PLAIN, land=dict(keep=0, swing=1.0, spring=10, stands=1)),
+    'sallowfen': dict(PLAIN, land=dict(keep=1, swing=0, spring=4, stands=0)), 'elderwood': dict(PLAIN, land=dict(keep=1, swing=0, spring=8, stands=1)),
+    'dawnreach': dict(PLAIN, land=dict(keep=1, swing=0, spring=6, stands=0)), 'hollowdown': dict(PLAIN, land=dict(keep=1, swing=0, spring=6, stands=0)),
 }
 # Towards a mountain country a gentle one turns into its foothills: backs and scarps between the places. How much, and from which neighbour.
 FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big=190, gap=(13, 30))
@@ -60,7 +67,7 @@ WISHED = [(1345, 262), (905, -2490), (806, -3050), (1024, -3872), (1385, -470), 
 WISHES = {'stormcrown_landmark_2': (975, -1410)}
 JOINS = [((4136, -1080), (4568, -1048)), ((4456, 20), (4608, -88)), ((4548, 308), (4600, 660)), ((4164, 560), (4600, 660)), ((3704, -844), (3816, -176)), ((1428, -1350), (1492, -1040)), ((1492, -1040), (1288, -1054)), ((912, -388), (1112, -34)), ((1016, -1444), (1058, -1160)), ((1020, 112), (768, 104)), ((1592, -624), (1248, -674)), ((1628, 208), (1458, 500)), ((1328, 116), (1204, 360)), ((1592, -624), (1364, -480)), ((1628, 208), (1572, -60)), ((1020, 112), (1112, -34)), ((1140, -1538), (1384, -1398)), ((1384, -1398), (1284, -1058)), ((424, -1406), (516, -1674)), ((1120, -430), (1112, -34)), ((1120, -430), (776, -578))]
 # Places side by side with a back of rock between them, that shall have a combe through it.
-COMBES = [((460, 436), (408, 212)), ((560, 1124), (388, 1428)), ((-176, 308), (-120, 760)), ((392, 1436), (824, 1604))]
+COMBES = [((320, -1908), (28, -1780)), ((460, 436), (408, 212)), ((560, 1124), (388, 1428)), ((-176, 308), (-120, 760)), ((392, 1436), (824, 1604))]
 LOOKOUTS = {'wyrmspine_landmark_2': 26, 'wyrmspine_ruin_2': 22, 'wyrmspine_landmark_1': 18}
 SEAM = (-170.0, 25.0)  # metres inside the border where nothing is changed yet, and where all is
 
@@ -491,10 +498,13 @@ def sculpt(done, say, on, made=()):
     p, q, g = done['people'], done['water'], done['shape']
     w = Window(p['region'], on, made)
     W = w.win
+    gentle_ = STYLE[on[0]].get('land')
     # What the neighbours have built stands on ground of theirs.
     for o in p['sites']:
         if o['region'] not in on and o['kind'] not in ('bridge', 'waystone'):
             w.w = np.minimum(w.w, smooth(o['r'] * 1.35 + 8, o['r'] * 1.35 + 70, np.hypot(w.xs - o['x'], w.zs - o['z'])))
+    if gentle_:
+        return E.land(done, w, say, gentle_, COMBES, {**(dict([G.on_back()]) if 'amberveldt' in on else {}), **{k: v for k, v in WISHES.items() if w.at(w.w, [v[0]], [v[1]])[0] > 0.9}})
     old, coast, raw = p['h'][W].astype(np.float32), g['coast'][W], q['h'][W]
     if not first and not {'stormcrown', 'riven'} & set(on):
         # A spot of sea in the middle of the land, thirty metres down, is a fault of the drawing and not a bay.
@@ -505,6 +515,9 @@ def sculpt(done, say, on, made=()):
     standing, bluff = q['under'][W], np.zeros(w.shape, np.float32)
     if 'stormcrown' in on or 'skerrow' in on or 'highmarch' in on or 'frostmere' in on:
         old, standing, bluff = I2.tarns(w, old, standing, q['lakes'], q['rivers'], [t for t in p['sites'] if t['kind'] not in ('bridge', 'waystone', 'landmark')], roll, say)
+    if 'frostmere' in on:
+        old, standing, more = I2.shores(w, old, standing, q['lakes'], q['rivers'], [t for t in p['sites'] if t['kind'] not in ('bridge', 'waystone', 'landmark')], say)
+        bluff = np.maximum(bluff, more)
     water = np.isin(standing, [i + 1 for i, l in enumerate(q['lakes']) if l['kind'] == 'lake'])
     lakeside = cv2.distanceTransform((~water).astype(np.uint8), cv2.DIST_L2, 5) * CELL if water.any() else np.full(w.shape, 1e3, np.float32)
     fiery = w.share.get('cinderlands', np.zeros(w.shape, np.float32))
@@ -715,6 +728,9 @@ def sculpt(done, say, on, made=()):
         where_steep = smooth(0.55, 1.0, np.hypot(gx, gz))
     h = np.where((edge > 0) & ~still, h + (ledges(w, storeys(w, h, info), floor, inland) - h) * (1 - smooth(0.4, 0.6, alps)) * (not sunk) * where_steep, h)
     h = np.where(still, f, slump(h, CELL, hang + 1.1, still, 6))
+    if 'frostmere' in on:
+        clear = M.empty(w, h, still, sites, links, streamside, lakeside, coast)
+        h, edge, _made = M.stand(w, h, edge, np.where(w.foot > 0.5, -1e3, clear), still, 'frostmere', float(((w.inside > 0) & ~still & (w.foot < 0.5)).sum()) * 25e-6, say)
     tall = blur(cv2.dilate(np.maximum(h - floor, 0), np.ones((9, 9), np.uint8)), 12, CELL)
     out = -cv2.distanceTransform((edge < 0).astype(np.uint8), cv2.DIST_L2, 5) * CELL
     h = h + np.where(still | landing, 0, rubble(w, np.where(edge < 0, out, 1), tall, apart * smooth(2, 16, away) * smooth(2, 12, streamside)))
@@ -860,6 +876,16 @@ def one(done, say, on, made):
     mine = [s for s in sites if s['region'] in w.on and s['kind'] not in ('bridge', 'waystone')]
     far = np.full(h.shape, 1e3, np.float32)
     far[w.win] = sc['away']
+    keep = bool((STYLE[on[0]].get('land') or {}).get('keep'))
+    if keep:
+        d, (level, half) = H.paint(lines, h.shape, 5.0)
+        roads, laid = E.widened(p['roads'], w, [(t['x'], t['z'], t['r']) for t in mine if t['kind'] in ('town', 'village', 'camp', 'harbour', 'capital')])
+        h = R.dig(h, laid, d, half).astype(np.float32)
+        dr, _ = H.paint(roads, h.shape, 5.0, ('level', 'half'))
+        say(f'{len(laid)} roads stay where they are')
+        ten = lambda a, fill=0.0: W10((lambda m: (m.__setitem__(w.win, a), m)[1])(np.full(h.shape, fill, np.float32)))
+        new = dict(w=ten(w.w), young=ten(sc['shell']), cold=ten(sc['cold']), away=ten(sc['away'], 1e3))
+        return dict(people=dict(p, h=h, roads=roads, d_road=W10(dr - _[1])), water=dict(q, rivers=lines, lakes=lakes, under=under, pool=pool, d=d, level=level, half=half), shape=dict(shape, coast=coast), new=new, moved=[], at={s['id']: [s['x'], s['z'], s['r']] for s in mine}, plan=dict(places=[], links=[]))
     moved = R.stand(sc, mine, h, coast, (sc['away'] < 0) | (sc['lakeside'] < 12), say)
     settled = [s for s in mine if s['kind'] in ('town', 'village')]
     # How low a place may lie is asked of the water that runs there now, not of what ran there once.
