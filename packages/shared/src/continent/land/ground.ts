@@ -1,3 +1,4 @@
+import { troughBank, troughDepth } from './beds.ts';
 import { ROAD_FLAG, type LandData } from './data.ts';
 import { HALF_M, TILES, TILE_M, hit, indexLines, nearestLine, type Near } from './near.ts';
 import { smooth, swell } from './noise.ts';
@@ -32,7 +33,7 @@ export function createGround(data: LandData): Ground {
   const tex = meta.biomes.map((b) => TEXTURE[b]), rough = Float32Array.from(tex, (t) => t.rough), rock = Float32Array.from(tex, (t) => t.rock), tuft = Float32Array.from(tex, (t) => t.tuft), ripple = Float32Array.from(tex, (t) => t.ripple);
 
   // Bound here once: these run thousands of times for every tile, and an import costs a call to look up in some loaders.
-  const sway = swell, soft = smooth, nearest = nearestLine;
+  const sway = swell, soft = smooth, nearest = nearestLine, deepOf = troughDepth, banksOf = troughBank;
 
   /** Smooth between the corners of the map, and through them (Catmull and Rom). Written out: a function in here would be made anew for every point. */
   function base(x: number, z: number): number {
@@ -90,11 +91,11 @@ export function createGround(data: LandData): Ground {
   function cutRiver(tile: number, x: number, z: number, h: number): number {
     const q = nearest(riv, nearRiver, tile, x, z); if (q.piece < 0) return h;
     const out = q.d - q.half; if (out > BANK) return h;
-    const w = q.half, depth = 0.4 + (w < 28 ? 0.13 * w : 3.64);
+    const w = q.half, depth = deepOf(w);
     if (out <= 0) { const t = q.d / (w + 1e-6), bed = q.level - depth * (1 - t * t) - 0.04; return bed < h || h > q.level - depth ? Math.min(bed, h) : h; }
     // Banks: up from the water to the land, and nowhere lower than the water.
     // Out in the sea there are no banks: the river's line only runs on a little way there.
-    const least = q.level + 0.45 - (q.level < 0.8 ? 1.6 * (1 - soft(-1.2, 0, h)) : 0), land = h > least ? h : least, wide = 2.2 + 0.24 * w, up = soft(0, wide, out);
+    const least = q.level + 0.45 - (q.level < 0.8 ? 1.6 * (1 - soft(-1.2, 0, h)) : 0), land = h > least ? h : least, wide = banksOf(w), up = soft(0, wide, out);
     const bank = q.level + (land - q.level) * up;
     return out < wide ? bank : h >= land ? h : h + (land - h) * (1 - soft(wide, BANK, out));
   }
