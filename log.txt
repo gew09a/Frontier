@@ -1,77 +1,13 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 18 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3253) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    ping 150 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 138 ms
-  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (16.8s)
-    moved locally after 54 ms, server confirmed after 335 ms
-  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (5.1s)
-  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (5.3s)
-  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (23.6s)
-  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (3.4s)
-  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (5.3s)
-  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.9s)
-  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (3.8s)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.6s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.1s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.5s)
-  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (4.3s)
-    roaming: {"moved":6,"frames":608,"reversals":0,"tooFast":0}
-  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (17.4s)
-    remote sprint: {"moved":1,"frames":222,"reversals":0,"tooFast":0}, drawn at 6.04 m/s
-  ✘  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (10.3s)
-(node:4855) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (5.9s)
-  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (4.3s)
-  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (22.9s)
-within 90 m: hollowdown 1346, sallowfen 1378, elderwood 1079, skerrow 1342, dawnreach 1498, highmarch 1249, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1269, gloamwood 1561, palewaste 1182, cinderlands 1393, stormcrown 1332, wyrmspine 1191, riven 1445, founded 821
-  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (3.2m)
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4281ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 481ms
+     ✓ the first enemy forgives everything, an elite does not 1066ms
 
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  13:36:27
+   Duration  7.73s (tests 56%, transform 37%, import 7%)
 
-  1) tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 6.072
-    Received:   6.037951042946589
-
-      212 |       console.log(`    remote sprint: ${JSON.stringify(report)}, drawn at ${speed.toFixed(2)} m/s`);
-      213 |       expect(report).toMatchObject({ moved: 1, reversals: 0, tooFast: 0 });
-    > 214 |       expect(speed).toBeGreaterThan(PLAYER_SPEED * 0.92);
-          |                     ^
-      215 |       expect(speed).toBeLessThan(PLAYER_SPEED * 1.08);
-      216 |     } finally { await bot.close(); }
-      217 |     await expect.poll(() => read(page, (d) => d.entities.some((e) => e.name === 'Sprinter'))).toBe(false);
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:214:21
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m1-M1-sandbox-another-play-403f6-smoothly-and-leaves-cleanly/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m1-M1-sandbox-another-play-403f6-smoothly-and-leaves-cleanly/error-context.md
-
-  1 failed
-    tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly 
-  17 passed (6.3m)
