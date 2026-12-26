@@ -1,30 +1,51 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 6 tests using 1 worker
-
-(node:3019) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (47.1s)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (21.3s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (26.0s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (35.9s)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.3s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (49.1s)
-
-  6 passed (3.9m)
+Round 1
+  stand-ins and places (0 s)
+  holds of the Host (24 s)
+    stormcrown: cloud_foot_beacon stands on a slope of 1.24: 60 m, 647, -2261 -> 587, -2264
+    1 holds moved.
+  plans of frostmere, stormcrown, wyrmspine (32 s)
+  finds (40 s)
+  veins (73 s)
+    hollowdown candle_iron 22, ridge_fir 16, heath_flax 20, ewe_iron 44, hedge_elm 38, down_wool 44 from 11908 spots
+Round 2
+  stand-ins and places (77 s)
+  holds of the Host (101 s)
+    Holds: nothing has moved.
+  finds (109 s)
+  veins (142 s)
+    hollowdown candle_iron 22, ridge_fir 16, heath_flax 20, ewe_iron 44, hedge_elm 38, down_wool 44 from 11908 spots
+  ways of the Host (147 s)
+    over their own ground: whisper_fort -> counted_twice
+    over their own ground: whisper_fort -> black_sap_yard
+    over their own ground: whisper_fort -> cold_turf_cuttings
+    over their own ground: whisper_fort -> back_to_back
+    past a village: kiln -> rodhouse
+    no way on foot: rodhouse -> tied_down
+    past a village: rodhouse -> first_step_beacon
+    no way on foot: fort_plumbline -> tremor_beacon
+    no way on foot: fort_plumbline -> shifting_tents
+    52 ways beside roads, 46 km; 178 ways, 388 km in all, the longest 15081 m, 42 s
+Looking at it (192 s)
+    stormcrown: stormcrown:ledges: room for 3 of 5 grounds
+    The Cinderlands: 514 things, 0 out of reach under 0.84; 1 of 323 enemies of its places (1 homeless_hearth (old_mother)); 1567 ms
+    The Wyrmspine: 329 things, 0 out of reach under 0.84; 1 of 198 enemies of its places (1 tallow (marrow_run)); 664 ms
+Settled: all countries. What stands elsewhere than in HEAD:
+Stormcrown
+  hold cloud_foot_beacon: 60 m, 647, -2261 -> 587, -2264
+What found no place, or is still wrong:
+  stormcrown: place: stormcrown:ledges: room for 3 of 5 grounds
+323 s.
+written anew:
+ M packages/shared/assets/realm/frostmere.json
+ M packages/shared/assets/realm/stormcrown.json
+ M packages/shared/assets/realm/web/frostmere.bin
+ M packages/shared/assets/realm/web/stormcrown.bin
+ M packages/shared/assets/realm/web/wyrmspine.bin
+ M packages/shared/assets/realm/wyrmspine.json
+ M packages/shared/assets/war/ways.json
+ M packages/shared/src/war/defs.ts
+ packages/shared/assets/realm/web/wyrmspine.bin  | Bin 62503 -> 62501 bytes
+ packages/shared/assets/realm/wyrmspine.json     |   2 +-
+ packages/shared/assets/war/ways.json            |   2 +-
+ packages/shared/src/war/defs.ts                 |   2 +-
+ 8 files changed, 5 insertions(+), 5 deletions(-)
