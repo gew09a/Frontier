@@ -16,17 +16,27 @@ from native import F, I, call, carve, claim, drops, f32, fbm, slump
 from relief import HALF, SEED, blur, smax, smooth, warp
 
 CELL = 5.0
-# space: metres from one place to the next; big: largest radius of a place; thick: how thick the rock between two places is;
-# wall: how high it stands over them; hang: how steep it hangs; grade: how the floors themselves rise; gap: half the width of a pass; open: share of the borders without any wall.
+# space: metres from one place to the next; big: largest radius of a place; thick: how thick the rock between two places is; hang: how steep
+# it hangs; grade: how the floors themselves rise; gap: half the width of a pass; open: share of the borders without any wall (over 1: all);
+# valley: how much the floors follow the whole land (1) and not only its valleys (0); soft: metres over which the old ground is evened out.
+MOUNTAIN = dict(space=252, big=112, thick=(46, 100), hang=(1.6, 2.9), grade=0.22, gap=(9, 19), open=0.0, valley=0.12, soft=60)
+HILLS = dict(space=330, big=165, thick=(26, 84), hang=(1.6, 2.7), grade=0.26, gap=(13, 30), open=0.5, valley=0.7, soft=26)
+PLAIN = dict(space=420, big=420, thick=(14, 40), hang=(1.5, 2.4), grade=0.34, gap=(18, 40), open=1.3, valley=1.0, soft=10)
 STYLE = {
-    'cinderlands': dict(space=320, big=420, thick=(14, 48), wall=(16, 44), hang=(1.7, 3.0), grade=0.20, gap=(16, 34), open=1.2, valley=0.5),
-    'wyrmspine': dict(space=252, big=112, thick=(46, 100), wall=(80, 190), hang=(1.6, 2.9), grade=0.22, gap=(9, 19), open=0.0, valley=0.12),
+    'cinderlands': dict(PLAIN, space=320, thick=(14, 48), hang=(1.7, 3.0), grade=0.20, gap=(16, 34), open=1.2, valley=0.5, soft=60),
+    'wyrmspine': MOUNTAIN,
+    # Not switched on yet. Tried in a copy: Stormcrown and the Highmarch; the others are first guesses.
+    'stormcrown': dict(MOUNTAIN, hang=(1.7, 3.2), thick=(56, 120), space=270), 'highmarch': HILLS, 'skerrow': dict(HILLS, open=0.65),
+    'frostmere': dict(PLAIN, open=1.1), 'gloamwood': dict(PLAIN, open=0.95), 'elderwood': dict(PLAIN, open=1.0), 'dawnreach': PLAIN, 'hollowdown': PLAIN, 'amberveldt': PLAIN,
+    # The fen, the desert, the towers of Jadewater, the ice and the broken plates of the Riven are shapes of their own (shape.py): they need a hand like fire.py first.
 }
 # The countries that have had this done to them. Adding a name is all it takes.
 ON = ('cinderlands', 'wyrmspine')
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
+# Places that have to be, whatever the dice say: halfway along a stretch that would be too long.
+WISHED = [(905, -2490), (806, -3050), (1024, -3872)]
 LOOKOUTS = {'wyrmspine_landmark_2': 26, 'wyrmspine_ruin_2': 22, 'wyrmspine_landmark_1': 18}
 SEAM = (-170.0, 25.0)  # metres inside the border where nothing is changed yet, and where all is
 
@@ -301,7 +311,7 @@ def floors(w, ground, coast, bulk, sites, gates, lines, special):
     """The plan of the land: how far every cell is from ground one can walk on (`edge`, metres, negative on it), and how high that ground lies."""
     thick0, thick1 = w.style('thick', 0), w.style('thick', 1)
     land = (coast > 14) & (w.w > 0.25)
-    fixed = [(s['x'], s['z'], s['r'], s['id']) for s in sites] + [(x, z, 16, 'gate') for x, z in gates]
+    fixed = [(s['x'], s['z'], s['r'], s['id']) for s in sites] + [(x, z, 16, 'gate') for x, z in gates] + [(x, z, 30, 'wished') for x, z in WISHED if w.at(w.w, [x], [z])[0] > 0.9]
     pts = centres(w, ground, land & (coast > 45) & (bulk < 0.2), fixed, bulk)
     a, b, d1, border = cells_of(w, pts)
     size = np.array([1.0 if p['ids'] else 0.72 + 0.4 * roll(p['x'], p['z'], 9) for p in pts], np.float32)
@@ -363,11 +373,15 @@ def sculpt(done, say, on=None):
     nature = raw + (done['grow']['h'][W] - raw) * fiery
     low = blur(cv2.erode(nature.astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))), 40, CELL)
     v = w.style('valley')
-    ground = np.maximum(low * (1 - v) + blur(nature, 60, CELL) * v, 0.6)
+    soft = w.style('soft')
+    even = blur(nature, 10, CELL)
+    even = even + (blur(nature, 60, CELL) - even) * smooth(10, 60, soft)
+    ground = np.maximum(low * (1 - v) + even * v, 0.6)
     # At the border it lies as high as the neighbour's, and takes three hundred metres to become its own.
     ground = ground + (np.maximum(blur(old, 30, CELL), 0.6) - ground) * (1 - smooth(-20, 320, w.inside))
     held = np.zeros(w.shape, bool)
-    floor = blur(middle(ground, w.style('grade') * 0.9), 18, CELL)
+    floor = middle(ground, w.style('grade') * 0.9)
+    floor = floor + (blur(floor, 18, CELL) - floor) * smooth(8, 40, soft)
     # From every river the floors rise as gently as from everywhere else: nobody stands on a meadow over a gorge and cannot get down.
     sites = [dict(s) for s in p['sites'] if s['region'] in on and s['kind'] not in ('bridge', 'waystone')]
     brooks = B.worth(w, q['rivers'], sites)
@@ -388,7 +402,7 @@ def sculpt(done, say, on=None):
         floor = np.maximum(floor, -gentle(np.where(held, -floor, 1e4), rise))
         floor = np.where(held, floor, blur(floor, 9, CELL))
     # No floor is a table: swells and hollows, a step here and there.
-    floor = floor + np.where(held | sea, 0, (3.0 * w.noise(25, 75, 3) + 1.2 * w.noise(26, 24, 2)) * smooth(3, 14, floor))
+    floor = floor + np.where(held | sea, 0, (3.0 * w.noise(25, 75, 3) + 1.2 * w.noise(26, 24, 2)) * smooth(3, 14, floor) * smooth(8, 40, soft))
     # Bays with a beach, and between them cliffs.
     beach = 1 - smooth(9, 22, floor + 10 * w.noise(20, 500, 2))
     floor = np.where(coast > -20, floor + (np.minimum(floor, 0.35 + 0.11 * np.maximum(coast, 0)) - floor) * beach, floor)
