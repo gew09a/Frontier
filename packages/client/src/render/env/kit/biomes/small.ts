@@ -18,7 +18,7 @@ function heap(seed: number, l: Level, paint: Paint, o: { n: number; size: number
 }
 const stones = (v: number, l: Level): Prop => heap(12_000 + v, l, { c: (f) => (f.ny > 0.7 ? '#8f8c82' : '#74726c'), surf: 'stone' }, { n: 7, size: 0.42, kind: v === 1 ? 'round' : 'slab', spread: 0.75 });
 const mossstones = (v: number, l: Level): Prop => heap(12_010 + v, l, { c: (f) => (f.ny > 0.35 ? (f.g % 3 ? '#5f7c34' : '#7f9444') : '#5c5a50'), surf: v === 1 ? 'stone' : 'moss' }, { n: 6, size: 0.55, kind: 'rough', spread: 0.85 });
-const redstones = (v: number, l: Level): Prop => heap(12_020 + v, l, { c: (f) => (f.ny > 0.7 ? '#c48058' : f.g % 4 === 1 ? '#8f4a32' : '#a85c3c'), surf: 'redrock' }, { n: 7, size: 0.4, kind: v === 1 ? 'rough' : 'slab', spread: 0.75 });
+const redstones = (v: number, l: Level): Prop => heap(12_020 + v, l, { c: (f) => (f.ny > 0.7 ? '#a0735a' : f.g % 4 === 1 ? '#71412f' : '#85503d'), surf: 'redrock' }, { n: 7, size: 0.4, kind: v === 1 ? 'rough' : 'slab', spread: 0.75 });
 const blackstones = (v: number, l: Level): Prop => heap(12_030 + v, l, { c: (f) => (f.ny > 0.7 ? '#5e5858' : '#3a3536'), surf: 'stone' }, { n: 7, size: 0.42, kind: 'rough', spread: 0.75 });
 const emberstones = (v: number, l: Level): Prop => heap(12_040 + v, l, { c: (f) => (f.ny > 0.6 ? '#4a4242' : '#322c2d'), surf: 'lava', glow: 0.07 }, { n: 5, size: 0.5, kind: 'rough', spread: 0.8 });
 const icechips = (v: number, l: Level): Prop => heap(12_050 + v, l, { c: (f) => (f.ny > 0.6 ? '#d8ecf6' : '#8cc6e0'), surf: 'ice', glow: 0.13 }, { n: 7, size: 0.4, kind: 'slab', spread: 0.75 });

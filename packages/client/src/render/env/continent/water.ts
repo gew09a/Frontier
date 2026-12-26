@@ -75,6 +75,13 @@ float waterFlat = 0.0;
 vec3 waveAt( vec2 p ) { vec4 t = texture2D( uRipples, p ); return vec3( ( t.rg - 0.50196 ) * 2.0, t.b ); }
 float wHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 float wNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( wHash( i ), wHash( i + vec2( 1, 0 ) ), f.x ), mix( wHash( i + vec2( 0, 1 ) ), wHash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+/** Strands drawn out along a stream that runs to d and down: long threads next to each other, faster than the eye can follow. */
+float strandOn( vec2 p, vec2 d, float y ) { float a = dot( p, vec2( - d.y, d.x ) ), l = dot( p, d ) - y; return wNoise( vec2( a * 1.6, l * 0.19 - uTime * 0.95 ) ) * 0.6 + wNoise( vec2( a * 4.4, l * 0.40 - uTime * 1.8 ) ) * 0.4; }
+/** The same for any direction: measured across the stream itself its slightest bend would tear them, so it is asked along the two nearest of eight. */
+float strands( vec2 p, vec2 v, float y ) {
+  float k = atan( v.y, v.x ) / 0.392699, i = floor( k ), f = smoothstep( 0.3, 0.7, k - i ), a = i * 0.392699, b = a + 0.392699;
+  return mix( strandOn( p, vec2( cos( a ), sin( a ) ), y ), strandOn( p, vec2( cos( b ), sin( b ) ), y ), f );
+}
 /** Waves that drift with the water: two copies, half a beat apart, fading into each other before either has been dragged out of shape. */
 vec3 carried( vec2 p, vec2 v, float scale ) {
   float beat = 2.6, a = fract( uTime / beat ), b = fract( uTime / beat + 0.5 ), k = abs( a * 2.0 - 1.0 );
@@ -120,7 +127,7 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     shoal = mix( shoal, vec3( 0.095, 0.150, 0.160 ), cold ); abyss = mix( abyss, vec3( 0.022, 0.048, 0.066 ), cold );
     if ( ! sea ) { shoal = mix( shoal, vec3( 0.075, 0.105, 0.080 ), 0.7 ); abyss = mix( abyss, vec3( 0.020, 0.042, 0.042 ), 0.7 ); }
     if ( swamp ) { shoal = vec3( 0.062, 0.066, 0.030 ); abyss = vec3( 0.026, 0.030, 0.016 ); }
-    float d = max( 0.0, vDeep ), murk = 1.0 - exp( - d * ( sea ? 0.24 : swamp ? 2.2 : 0.75 ) );
+    float d = max( 0.0, vDeep ), murk = 1.0 - exp( - d * ( sea ? 0.24 : swamp ? 2.2 : speed > 0.1 ? 1.30 : 0.75 ) );
     vec3 body = mix( shoal, abyss, murk ) * ( 0.86 + 0.28 * w1.z );
 
     // ── What it mirrors: sky, sun, and the dark of the land where one looks along it. ──
@@ -145,20 +152,17 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       }
       foam = max( foam, ( 1.0 - smoothstep( 0.6, 2.6 + set_ * 2.0, lip ) ) * smoothstep( 0.18, 0.5, rag ) );
       // Out at sea a few crests break.
-      foam = max( foam, smoothstep( 0.86, 0.97, w1.z ) * smoothstep( 0.55, 0.9, w0.z ) * smoothstep( 0.35, 0.65, rag ) * 0.75 * mid_ );
-    } else if ( ! swamp ) foam = ( 1.0 - smoothstep( 0.05, 0.55 + speed * 0.12, lip ) ) * smoothstep( 0.35, 0.6, rag ) * 0.7;
-    float white = max( vRun.z, smoothstep( 2.2, 5.0, speed ) * 0.75 );
-    if ( white > 0.01 ) {
-      vec3 f1 = carried( p, vRun.xy * 1.3, 0.16 ), f2 = carried( p + 5.1, vRun.xy * 1.6, 0.47 );
-      foam = max( foam, smoothstep( 0.98 - white * 0.62, 1.12 - white * 0.5, f1.z * 0.55 + f2.z * 0.5 + rag * 0.12 ) );
-    }
-    if ( fall > 0.0 ) {
-      // Streaks that fall faster than the eye can follow, and a veil between them.
-      // Along whichever axis of the land the sheet is wide: measured across the stream itself, its slightest bend would tear them.
-      float turn = smoothstep( 0.35, 0.65, abs( hang.x ) / max( abs( hang.x ) + abs( hang.z ), 1e-3 ) );
-      float t1 = vWater.y * 0.16 + uTime * 2.1, t2 = vWater.y * 0.42 + uTime * 3.4;
-      float s1 = mix( wNoise( vec2( p.x * 1.9, t1 ) ), wNoise( vec2( p.y * 1.9, t1 ) ), turn ), s2 = mix( wNoise( vec2( p.x * 5.3, t2 ) ), wNoise( vec2( p.y * 5.3, t2 ) ), turn );
-      foam = mix( foam, 0.42 + 0.58 * smoothstep( 0.25, 0.75, s1 * 0.6 + s2 * 0.45 ), fall );
+      foam = max( foam, smoothstep( 0.88, 0.99, w1.z ) * smoothstep( ${PAINTED ? '0.74, 0.96' : '0.55, 0.9'}, w0.z ) * smoothstep( 0.35, 0.65, rag ) * 0.75 * mid_ );
+    } else if ( ! swamp ) foam = ( 1.0 - smoothstep( 0.05, 0.55 + speed * 0.12, lip ) ) * smoothstep( 0.35, 0.6, rag ) * 0.7 * smoothstep( 0.6, 2.6, speed );
+    float white = max( vRun.z, smoothstep( 2.2, 5.0, speed ) * 0.75 ), strand = 0.0;
+    if ( max( white, fall ) > 0.01 ) {
+      strand = strands( p, speed > 0.05 ? vRun.xy : hang.xz, vWater.y );
+      // Rapids: torn along the stream, more water than white until it goes down in earnest.
+      vec3 f1 = carried( p, vRun.xy * 1.3, 0.16 );
+      foam = max( foam, smoothstep( 0.98 - white * 0.44, 1.08 - white * 0.38, f1.z * 0.50 + strand * 0.55 + rag * 0.10 ) );
+      // A fall: strands of white with water between them; it is white all over only where they come together.
+      foam = mix( foam, 0.10 + 0.78 * smoothstep( 0.46, 0.62, strand ), fall );
+      body = mix( body, mix( shoal, vec3( 0.150, 0.235, 0.240 ), 0.75 ) * ( 0.65 + 0.7 * strand ), fall );
     }
     if ( swamp ) {
       // Duckweed, pushed together by nothing in particular.
@@ -168,15 +172,19 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     ${PAINTED ? `// Laid on with a brush: a white lip with a clean edge that breathes along the shore, a second line that comes in and thins out, white water in
     // strokes and not in crumbs, and the depth in steps one can count.
     if ( ! swamp ) {
-      foam = smoothstep( 0.34, 0.52, foam ) * 0.92;
+      foam = mix( smoothstep( 0.34, 0.52, foam ) * 0.92, 0.06 + 0.80 * smoothstep( 0.50, 0.58, strand ) + 0.10 * smoothstep( 0.40, 0.44, strand ), fall );
       float aa = clamp( fwidth( lip ), 0.05, 1.5 ), torn = wNoise( p * 0.9 + uTime * 0.05 ) * 0.6 + wNoise( p * 2.7 - uTime * 0.07 ) * 0.4, lap = 0.5 + 0.5 * sin( uTime * 0.7 + wNoise( p * 0.07 ) * 9.0 ), much = sea ? 1.0 : 0.36;
       float brim = ( 0.45 + 0.8 * lap ) * much, line = lip + ( torn - 0.5 ) * 1.7 * much, next = brim + ( 1.7 + 1.5 * ( 1.0 - lap ) ) * much;
       float lace = max( 1.0 - smoothstep( brim - aa, brim + aa, line ), ( 1.0 - smoothstep( 0.0, aa + 0.05, abs( line - next ) - 0.16 * much ) ) * smoothstep( 0.40, 0.50, torn ) * ( 0.35 + 0.45 * lap ) );
+      // Along a shore it comes in torn: long stretches with nothing but wet sand between them.
+      if ( sea ) lace *= smoothstep( 0.40, 0.56, wNoise( p * 0.13 + vec2( 0.0, uTime * 0.03 ) ) * 0.55 + wNoise( p * 0.47 - uTime * 0.05 ) * 0.45 );
+      // Beside a brook it stands only where the water hurries, and there not everywhere: a white line on both sides would be a drawing of a brook.
+      if ( ! sea ) lace *= clamp( smoothstep( 1.1, 3.0, speed ) + vRun.z, speed > 0.1 ? 0.0 : 0.5, 1.0 ) * smoothstep( 0.46, 0.60, wNoise( p * 0.31 + 3.0 ) + 0.25 * vRun.z );
       foam = max( foam * ( sea ? 0.8 : 1.0 ), lace * ( 1.0 - smoothstep( 90.0, 240.0, dist ) ) * ( 1.0 - fall ) );
       float steps = murk * 3.5; murk = mix( murk, ( floor( steps ) + smoothstep( 0.30, 0.70, fract( steps ) ) ) / 3.5, 0.65 );
-      body = mix( shoal * vec3( 1.15, 1.45, 1.30 ), abyss * vec3( 0.95, 1.15, 1.15 ), murk ) * ( 0.92 + 0.16 * w1.z );
+      body = mix( mix( shoal * vec3( 1.15, 1.45, 1.30 ), abyss * vec3( 0.95, 1.15, 1.15 ), murk ) * ( 0.92 + 0.16 * w1.z ), vec3( 0.135, 0.245, 0.250 ) * ( 0.62 + 0.75 * strand ), fall );
       // Light on the small waves, in long dabs.
-      body += uSkyLow * 0.16 * smoothstep( 0.60, 0.66, w2.z * 0.62 + w1.z * 0.46 + ( gust - 0.5 ) * 0.22 ) * close * ( 1.0 - foam );
+      body += uSkyLow * ( sea ? 0.075 : 0.16 ) * smoothstep( 0.60, 0.66, w2.z * 0.62 + w1.z * 0.46 + ( gust - 0.5 ) * 0.22 ) * close * ( 1.0 - foam );
     }` : ''}
     foam = clamp( foam, 0.0, 1.0 );
 

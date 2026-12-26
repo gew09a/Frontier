@@ -17,7 +17,9 @@ export type DressKind =
   // At the water
   | 'lilypads' | 'papyrus' | 'knees' | 'breathers' | 'seaweed' | 'kelp' | 'shells'
   // Fire
-  | 'firecrack' | 'crustplates' | 'levee' | 'ropes';
+  | 'firecrack' | 'crustplates' | 'levee' | 'ropes'
+  // Under roads
+  | 'drystone' | 'highwall';
 /** Growth that stands beside living lava and is still hot under its skin. As large as its cold twin, and only the client knows of the difference (continent/banks.ts). */
 export type WarmKind = 'hotrock' | 'hottree' | 'hotspire';
 

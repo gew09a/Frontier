@@ -24,7 +24,7 @@ export interface ChunkArrays {
   readonly crown: Uint8Array;
   /** Snow, heat, how torn it is, and one to spare. */
   readonly more: Uint8Array;
-  /** How near it lies to lava and to running water, 1 at the brink and 0 so many metres further out (BANKS_M); and two to spare. */
+  /** How near it lies to lava and to running water, 1 at the brink and 0 so many metres further out (BANKS_M); how much of a wall stands over it, close by; and one to spare. */
   readonly bank: Uint8Array;
   /** Water: level here and on the coarser grid. */
   readonly level: Float32Array;
@@ -44,8 +44,8 @@ export const newArrays = (): ChunkArrays => ({
   level: new Float32Array(VERTS * 2), flow: new Int8Array(VERTS * 4), pools: new Uint16Array(QUADS * QUADS * 6), wet: 0, sunk: false, lo: 0, hi: 0,
 });
 
-/** Two more squares of heights all around, for the light at the border. */
-const PAD = 2, WIDE = SIDE + PAD * 2;
+/** Squares of heights all around as well: two for the light at the border, four to see a wall that begins behind it. */
+const PAD = 4, WIDE = SIDE + PAD * 2;
 /** Colours and water are asked for at every second vertex; near the eye that is every four metres. */
 const SKIP = 2, HALF = QUADS / SKIP + 1;
 /** How far water reaches under its banks, in samples, and as many more around the chunk. */
@@ -56,6 +56,8 @@ const DEEP_M = 14;
 
 /** Where nobody has been: the sea goes on. */
 const EDGE = 5120, outside = (v: number): boolean => v < -EDGE || v > EDGE;
+/** And so far from its foot a wall throws its stones. */
+export const FOOT_M = 8;
 /** So far from the brink the ground still knows of lava, and of a river. */
 export const BANKS_M = { lava: 44, river: 18 } as const;
 /** From this level on squares are too wide for a river: it gets a ribbon of its own (rivers.ts), and the ground a trench for it. */
@@ -99,10 +101,19 @@ export function createBuilder(land: BuildLand): Builder {
       }
     }
   }
+  /** Ground at the foot of a wall: what breaks off up there comes to lie here. Asked eight ways round, near and a little further. */
+  function feet(out: ChunkArrays, cell: number): void {
+    const { bank, n } = out, far = Math.max(1, Math.min(PAD, Math.round(FOOT_M / cell))), near = far >> 1;
+    for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) {
+      const o = (j + PAD) * WIDE + i + PAD, v = (j * SIDE + i) * 4, y = H[o]!, nx = n[v]! / 32767, nz = n[v + 1]! / 32767, up = 1 - nx * nx - nz * nz;
+      let most = 0;
+      if (up > 0.5) for (const k of near ? [near, far] : [far]) for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const rise = (H[o + (q * WIDE + p) * k]! - y) / (k * cell * (p && q ? 1.4142 : 1)) * (k === far && near ? 1.35 : 1); if (rise > most) most = rise; }
+      bank[v + 2] = 255 * smoothstep(0.62, 1.25, most) * smoothstep(0.5, 0.72, up);
+    }
+  }
   /** How near every vertex lies to the brink of what runs there. */
   function brinks(out: ChunkArrays, x0: number, z0: number, cell: number): void {
     const size = QUADS * cell, seen = new Set<Piece>(), { bank } = out, most = Math.max(BANKS_M.lava, BANKS_M.river) + 24;
-    bank.fill(0);
     for (let j = Math.floor((z0 - most) / PIECE_M); j <= Math.floor((z0 + size + most) / PIECE_M); j++) for (let i = Math.floor((x0 - most) / PIECE_M); i <= Math.floor((x0 + size + most) / PIECE_M); i++) for (const p of pieces.get(i * 4096 + j) ?? []) {
       if (seen.has(p)) continue;
       seen.add(p);
@@ -192,7 +203,8 @@ export function createBuilder(land: BuildLand): Builder {
         }
         // Where the ground drops away behind a bank it does not go on through the air, but lays itself down on it.
         // (Lava ends there instead: what goes on down is a stream's, and those have their own ribbon.)
-        if (sum && !(K[o] === 0 && k === 5 && ponds.height[o]! < y / sum - 1.2)) { L[o] = K[o] === 0 && k === 5 ? Math.min(y / sum, ponds.height[o]! + 0.25) : y / sum; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
+        const deep = ponds.height[o]!, dry = K[o] === 0; y /= sum || 1;
+        if (sum && !(dry && k === 5 && deep < y - 1.2)) { L[o] = dry && k === 5 ? Math.min(y, deep + 0.25) : dry && k === 3 && deep < y - 0.3 ? deep - 0.15 : y; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
       }
       out.wet = any ? pool(out, cell) : 0;
       if (out.wet) for (let v = 0; v < FLAT; v++) if (out.level[v * 2]! > hi && out.flow[v * 4 + 3]! >= 0) hi = Math.max(hi, out.level[v * 2]!);
@@ -221,7 +233,7 @@ export function createBuilder(land: BuildLand): Builder {
         if (j % 8 === 7) yield share(j, 0.92, 0.99, SIDE);
       }
 
-      if (ribbons) brinks(out, x0, z0, cell); else out.bank.fill(0);
+      out.bank.fill(0); feet(out, cell); if (ribbons) brinks(out, x0, z0, cell);
 
       // ── The skirt: the border once more. The shader lets it hang. ──
       for (let k = 0; k < RIM; k++) {
