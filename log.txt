@@ -1,8 +1,24 @@
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-h1-back {"calls":208,"triangles":953056,"programs":27,"geometries":334,"x":-140,"y":141,"z":1270,"fetchMs":42288,"createMs":6924,"helped":false,"settleMs":426,"built":0,"updateMs":0.105,"slots":125,"kinds":241,"items":7942,"vertices":1752381,"near":49,"far":42,"cards":56320,"portraits":87,"home":"highmarch"}
-h2-mountains {"calls":204,"triangles":909229,"spent":{"land":1238,"rivers":36,"lava":10,"bridges":28,"foliage":257,"things":189,"woods":47,"cloudsea":31,"smalls":12,"air":1},"drawn":{"land":57,"woods":2,"bridges":1,"things":64,"foliage":26,"air":1,"rivers":11,"puffs":1,"cloudsea":2,"finds":3,"drift":2},"x":-390,"y":153,"z":-930,"fetchMs":42288,"createMs":6924,"helped":false,"settleMs":2862,"built":76,"updateMs":0.092,"slots":176,"kinds":336,"items":8511,"vertices":2499661,"near":45,"far":44,"cards":56682,"portraits":105,"home":"highmarch"}
-h3-scarp {"calls":243,"triangles":987565,"spent":{"land":1429,"rivers":31,"falls":2,"lava":10,"bridges":5,"foliage":259,"things":231,"woods":30,"drift":12,"cloudsea":31,"smalls":4,"air":1},"drawn":{"land":62,"lava":4,"woods":2,"smalls":1,"things":69,"foliage":30,"rest":1,"air":1,"rivers":6,"falls":6,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":650,"y":168,"z":-860,"fetchMs":42288,"createMs":6924,"helped":false,"settleMs":1525,"built":60,"updateMs":0.088,"slots":176,"kinds":391,"items":7275,"vertices":2908642,"near":49,"far":44,"cards":47726,"portraits":109,"home":"highmarch"}
-h4-pass {"calls":237,"triangles":941647,"spent":{"land":1192,"rivers":40,"lava":10,"bridges":10,"foliage":266,"things":261,"woods":33,"drift":12,"cloudsea":31,"streets":49,"smalls":1,"air":1},"drawn":{"land":57,"lava":17,"woods":2,"streets":15,"smalls":1,"things":62,"foliage":26,"rest":1,"air":1,"rivers":6,"falls":5,"puffs":1,"cloudsea":2,"finds":2,"drift":3},"x":340,"y":152,"z":-290,"fetchMs":42288,"createMs":6924,"helped":true,"settleMs":774,"built":40,"updateMs":0.132,"slots":176,"kinds":396,"items":9852,"vertices":2938410,"near":51,"far":45,"cards":51542,"portraits":109,"home":"highmarch"}
-h5-long {"calls":151,"triangles":596314,"spent":{"land":1185,"rivers":38,"lava":10,"bridges":5,"things":135,"woods":54,"cloudsea":31,"streets":29,"air":1},"drawn":{"land":57,"woods":2,"things":36,"air":1,"rivers":9,"puffs":1,"cloudsea":2,"finds":3,"drift":2},"x":330,"y":191,"z":1810,"fetchMs":42288,"createMs":6924,"helped":true,"settleMs":1495,"built":80,"updateMs":0.023,"slots":176,"kinds":227,"items":6059,"vertices":1541334,"near":47,"far":45,"cards":56340,"portraits":115,"home":"highmarch"}
-h6-stanmoor {"calls":191,"triangles":868768,"spent":{"land":1082,"rivers":40,"lava":10,"bridges":21,"foliage":269,"things":204,"woods":39,"cloudsea":31,"streets":49,"smalls":2,"air":1},"drawn":{"land":45,"lava":2,"woods":2,"smalls":1,"things":54,"foliage":34,"air":1,"rivers":7,"puffs":1,"cloudsea":2,"finds":3,"drift":2},"x":60,"y":105,"z":590,"fetchMs":42288,"createMs":6924,"helped":true,"settleMs":1357,"built":45,"updateMs":0.065,"slots":176,"kinds":306,"items":8882,"vertices":2247333,"near":51,"far":44,"cards":55624,"portraits":115,"home":"highmarch"}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 51ms
+ ✓ packages/shared/test/caves.test.ts (8 tests) 445ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 447ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 328ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 52ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 513ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 479ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 37ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 3ms
+
+ Test Files  7 passed (7)
+      Tests  39 passed (39)
+   Start at  20:15:38
+   Duration  8.25s (transform 45%, import 35%, tests 20%)
+
+     Import  712 modules were evaluated 1267 times · 2.68s total, 35% of tracked time
+             ~1.17s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
