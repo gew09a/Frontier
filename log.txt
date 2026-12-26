@@ -1,146 +1,34 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 10 tests using 1 worker
 
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+(node:3206) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (5.7s)
+  ✓   2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (3.3s)
+  ✓   3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (3.5s)
+  ✓   4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (3.3s)
+  ✓   5 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (3.1s)
+  ✓   6 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (3.0s)
+  ✓   7 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (2.3s)
+  ✓   8 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (2.5s)
+  ✓   9 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (27.2s)
+  ✓  10 tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke (1.1m)
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 6566ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1797ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 2473ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1131ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 303ms
- ✓ packages/client/test/caves.test.ts (13 tests) 26641ms
-   ✓ the cave underfold (13)
-     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 19697ms
-     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 568ms
-     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 3169ms
-     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 575ms
-     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2424ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 20476ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 14595ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 5758ms
- ✓ packages/shared/test/barter.test.ts (24 tests) 99ms
- ✓ packages/client/test/wear.test.ts (8 tests) 8231ms
-   ✓ the edge of a wood (1)
-     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 768ms
-   ✓ the skirts of walls and houses (1)
-     ✓ are the same for everybody, keep off the roads, and never stand before a door 7140ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4271ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1843ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1494ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 52071ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 12992ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 881ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1769ms
-     ✓ is complete, reachable, readable and fair 1036ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 667ms
-     ✓ is complete, reachable, readable and fair 799ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1468ms
-     ✓ is complete, reachable, readable and fair 689ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 828ms
-     ✓ is complete, reachable, readable and fair 605ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2392ms
-     ✓ is complete, reachable, readable and fair 1143ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2124ms
-     ✓ is complete, reachable, readable and fair 904ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2565ms
-     ✓ is complete, reachable, readable and fair 1128ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2133ms
-     ✓ is complete, reachable, readable and fair 991ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1383ms
-     ✓ is complete, reachable, readable and fair 756ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1959ms
-     ✓ is complete, reachable, readable and fair 906ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 804ms
-     ✓ is complete, reachable, readable and fair 661ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 968ms
-     ✓ is complete, reachable, readable and fair 661ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1774ms
-     ✓ is complete, reachable, readable and fair 694ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1540ms
-     ✓ is complete, reachable, readable and fair 657ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 806ms
-     ✓ is complete, reachable, readable and fair 499ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1359ms
-     ✓ is complete, reachable, readable and fair 721ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 502ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 362ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1892ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 483ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1373ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1778ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 739ms
-     ✓ draws the whole of it as one well-formed picture 1015ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 2947ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1054ms
-     ✓ keeps its distance across the borders of cells 1697ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 32526ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2082ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 356ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 465ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 561ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 29061ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 276ms
- ✓ packages/client/test/stairs.test.ts (5 tests) 286ms
- ✓ packages/server/test/validate.test.ts (7 tests) 61ms
- ✓ packages/server/test/danger.test.ts (3 tests) 68733ms
-   ✓ the danger of a dungeon (3)
-     ✓ beats a person about every other time, and nobody who makes no mistakes 35072ms
-     ✓ beats two, three, four and five as often as one 33656ms
- ✓ packages/client/test/ui-feedback.test.ts (6 tests) 7ms
- ✓ packages/server/test/env.test.ts (3 tests) 8ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 22ms
- ✓ packages/server/test/lists.test.ts (8 tests) 38ms
-
- Test Files  21 passed (21)
-      Tests  351 passed (351)
-   Start at  22:39:49
-   Duration  248.98s (tests 92%, import 5%, transform 3%)
-
+  10 passed (2.5m)
