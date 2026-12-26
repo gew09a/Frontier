@@ -1,3 +1,4 @@
-warrior: level 26 after 30 min, 1 deaths, 54 kills, 3 quests, 34231 coins; xp discovery 3630, kill 14285, quest 10425
-warrior: level 26 after 30 min, 0 deaths, 50 kills, 3 quests, 34811 coins; xp discovery 3630, kill 12915, quest 13065
-warrior: level 26 after 30 min, 1 deaths, 41 kills, 3 quests, 34234 coins; xp discovery 4355, kill 12703, quest 10425
+{"kind":"boss","name":"abbot","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":16,"fell":0.36,"secs":58.38125,"low":0.2516084
+{"kind":"boss","name":"abbot","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":16,"fell":0.36,"secs":58.15625,"low":0.2642268
+{"kind":"boss","name":"abbot","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":16,"fell":0.36,"secs":57.75,"low":0.2214351646
+{"kind":"boss","name":"abbot","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":15,"fell":0.4,"secs":58.38333333333333,"low":0
