@@ -1,119 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
 
- ✓ packages/client/test/continent.test.ts (19 tests) 30208ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9909ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 7149ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 11669ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 799ms
- ✓ packages/server/test/quests.test.ts (8 tests) 479ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 398ms
- ✓ packages/server/test/combat.test.ts (14 tests) 118ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 1630ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 609ms
- ✓ packages/client/test/living-world.test.ts (16 tests) 93ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 110ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 10ms
- ✓ packages/server/test/saving.test.ts (8 tests) 3931ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 3866ms
- ❯ packages/client/test/showers.test.ts (0 test)
- ✓ packages/server/test/homes.test.ts (6 tests) 11548ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 6850ms
-     ✓ whoever has to appear where a house stands appears in the street before it 3686ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 316ms
- ✓ packages/client/test/actors.test.ts (3 tests) 11ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 11ms
- ✓ packages/shared/test/town.test.ts (6 tests) 13690ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 875ms
-     ✓ holds its rules whatever the land is like (stage 4) 1742ms
-     ✓ holds its rules whatever the land is like (stage 5) 3559ms
-     ✓ holds its rules whatever the land is like (stage 6) 5652ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1705ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 9297ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 615ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 428ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 499ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 355ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 639ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 561ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 612ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 543ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 545ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 433ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 400ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 433ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 627ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 409ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 330ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1028ms
- ✓ packages/client/test/places.test.ts (5 tests) 1069ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1038ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 8633ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 4488ms
-     ✓ is not where anybody lives, sells, guards or wakes up 907ms
-     ✓ one gets through on the road 2260ms
-     ✓ a browser, which knows less, lays out the same 377ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 4ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 90ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 374ms
- ✓ packages/client/test/body-follows.test.ts (2 tests) 85ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 3ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
- FAIL  packages/client/test/showers.test.ts [ packages/client/test/showers.test.ts ]
-Error: Transform failed with 1 error:
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 81402ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 70353ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 10376ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 640ms
 
-[PARSE_ERROR] Encountered diff marker
-    ╭─[ packages/client/src/game/looks.ts:41:1 ]
-    │
- 41 │ <<<<<<< HEAD
-    │ ───┬───  
-    │    ╰───── between this marker and `=======` is the code that we're merging into
-    │ 
- 44 │ =======
-    │ ───┬───  
-    │    ╰───── between this marker and `>>>>>>>` is the incoming code
-    │ 
- 47 │ >>>>>>> big
-    │ ───┬───  
-    │    ╰───── this marker concludes the conflict region
-    │ 
-    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
-    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
-    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
-    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
-    │       If you have nested conflicts, resolve the outermost conflict first.
-────╯
-
-  Plugin: vite:oxc
-  File: /home/runner/work/Frontier/Frontier/packages/client/src/game/looks.ts
- ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
- ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
- ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
- ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 20 passed (21)
-      Tests  192 passed (192)
-   Start at  21:45:27
-   Duration  97.92s (tests 85%, import 8%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  21:45:41
+   Duration  86.21s (tests 95%, transform 3%, import 2%)
 
