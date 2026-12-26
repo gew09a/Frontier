@@ -1,107 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (47 tests) 7955ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 7775ms
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 56761ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 51836ms
+     ✓ remembers who was killed, also while nobody is there 623ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3512ms
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 6454ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1746ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 2474ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1039ms
- ✓ packages/server/test/crafts.test.ts (17 tests) 10527ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 3604ms
-     ✓ a blow in between, and the work is for nothing 5510ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 583ms
- ✓ packages/client/test/living-world.test.ts (16 tests) 121ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 51ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3167ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3151ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 49136ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 12509ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 819ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1665ms
-     ✓ is complete, reachable, readable and fair 1001ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 634ms
-     ✓ is complete, reachable, readable and fair 738ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1338ms
-     ✓ is complete, reachable, readable and fair 641ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 806ms
-     ✓ is complete, reachable, readable and fair 563ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2245ms
-     ✓ is complete, reachable, readable and fair 1128ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2018ms
-     ✓ is complete, reachable, readable and fair 915ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2363ms
-     ✓ is complete, reachable, readable and fair 1038ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1955ms
-     ✓ is complete, reachable, readable and fair 908ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1285ms
-     ✓ is complete, reachable, readable and fair 695ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1912ms
-     ✓ is complete, reachable, readable and fair 889ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 787ms
-     ✓ is complete, reachable, readable and fair 589ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 904ms
-     ✓ is complete, reachable, readable and fair 575ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1598ms
-     ✓ is complete, reachable, readable and fair 677ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1435ms
-     ✓ is complete, reachable, readable and fair 617ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 767ms
-     ✓ is complete, reachable, readable and fair 459ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1273ms
-     ✓ is complete, reachable, readable and fair 666ms
- ✓ packages/client/test/places.test.ts (5 tests) 1168ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1128ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 532ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 382ms
- ✓ packages/shared/test/hops.test.ts (1 test) 2587ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 2585ms
- ✓ packages/client/test/ways.test.ts (3 tests) 59ms
- ✓ packages/server/test/validate.test.ts (7 tests) 65ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 5ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 268ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 9ms
- ✓ packages/server/test/env.test.ts (3 tests) 8ms
- ✓ packages/client/test/flash.test.ts (4 tests) 4ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 21ms
- ✓ packages/server/test/lists.test.ts (8 tests) 37ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 46ms
-
- Test Files  20 passed (20)
-      Tests  246 passed (246)
-   Start at  19:08:09
-   Duration  99.99s (tests 84%, import 10%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  19:09:11
+   Duration  60.49s (tests 94%, transform 5%, import 1%)
 
