@@ -3,7 +3,7 @@ import {
   type AfarNews, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
-import { createConnection, type Connection, type ConnectionStatus } from '../net/Connection.ts';
+import { PASSING, createConnection, type Connection, type ConnectionStatus } from '../net/Connection.ts';
 import type { ClockSync } from '../net/ClockSync.ts';
 import type { InterpolationClock } from '../net/Interpolation.ts';
 import type { Prediction } from '../net/Prediction.ts';
@@ -28,8 +28,6 @@ export type JoinRequest = { scene: SceneId | null } & ({ token: string; characte
 
 /** Said to someone already playing, these end the session: joining again would only be refused, or throw out whoever took over. */
 const FINAL: ReadonlySet<string> = new Set(['replaced', 'unauthorized', 'not_found']);
-/** Said by a server that is stopping, starting or out of reach of its database. Whoever was in the world already need not decide anything: he gets back in as soon as it can be done. */
-const PASSING: ReadonlySet<string> = new Set(['unavailable', 'renewing', 'join_timeout']);
 
 export interface SessionDeps {
   url: string;

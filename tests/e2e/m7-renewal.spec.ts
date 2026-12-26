@@ -45,6 +45,8 @@ test('a page that was open during an update loads itself anew, once, and the pla
   await game.stopServer(); await game.startServer();
   // It says so for a second, too short to wait for in here.
   await expect.poll(() => loads, { timeout: 90_000 }).toBe(2);
+  // And the new server goes once more while the page is on its way in: that is no reason to stop and ask him for his character.
+  await game.stopServer(); await game.startServer();
   // No click, no password: straight back.
   await inWorld(page);
   const after = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z, name: d.player!.name }));

@@ -1,5 +1,5 @@
 import type { ClassId, ZoneId } from '@frontier/shared';
-import type { ConnectionStatus } from '../../net/Connection.ts';
+import { PASSING, type ConnectionStatus } from '../../net/Connection.ts';
 import type { Cast } from '../entryScene.ts';
 import { ApiError, type AccountApi, type Character, type Roster } from './api.ts';
 import { createCreateScreen } from './create.ts';
@@ -40,6 +40,9 @@ export interface AccountFlowDeps {
   abort(): void;
 }
 
+/** About two minutes, and nobody is asked more often than the connection itself asks. */
+const RETURNS = 60, RETURN_MS = 1500;
+
 /** Log in, choose or make a character, play, and back. */
 export function createAccountFlow(d: AccountFlowDeps): Front {
   const { api, store } = d;
@@ -51,6 +54,8 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
   let offline: { dispose(): void } | null = null;
   /** Answers that arrive after the player has moved on are dropped. */
   let turn = 0;
+  /** On his way back into the world after an update, with nobody at the keys: so many times more he is taken there, whatever comes in between. */
+  let returning = 0;
 
   const front = (): Shell => {
     offline?.dispose(); offline = null;
@@ -60,6 +65,7 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
   };
 
   const login = (mode: LoginMode, username: string, note: Note): void => {
+    returning = 0;
     const s = front();
     d.cast('everyone');
     const screen = createLoginScreen({
@@ -128,7 +134,8 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
     const selected = preselect(roster.characters, wanted);
     if (!selected) { create(false); return; }
     const s = front();
-    const play = (c: Character): void => {
+    const play = (c: Character, tries = 0): void => {
+      returning = tries;
       store.rememberCharacter(c.id);
       entering = screen;
       screen.busy(true);
@@ -137,7 +144,7 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
     const screen = createRosterScreen({
       roster, selected, note, username: session!.username,
       onSelect: (c) => { d.cast(c); d.prepare?.(c.zone); },
-      onPlay: play,
+      onPlay: (c) => play(c),
       onCreate: () => create(true),
       onDelete: remove,
       onLogout: logout,
@@ -145,10 +152,11 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
     d.cast(selected);
     d.prepare?.(selected.zone);
     s.show(screen);
-    if (note === null && d.back?.()) play(selected);
+    if (note === null && (returning > 0 || d.back?.())) play(selected, returning > 0 ? returning - 1 : RETURNS);
   };
 
   const create = (canGoBack: boolean): void => {
+    returning = 0;
     const s = front();
     const screen = createCreateScreen({
       corner: accountCorner(session!.username, logout),
@@ -188,18 +196,20 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
     },
     entered() {
       entering = null;
+      returning = 0;
       turn++;
       shell?.dispose(); shell = null;
     },
     refused(message, code) {
       if (code === 'unauthorized') { session ??= store.load(); signedOut({ text: EXPIRED, bad: false }); return; }
+      if (returning > 0 && PASSING.has(code)) { const mine = turn; setTimeout(() => { if (mine === turn) void load(null); }, RETURN_MS); return; }
       const text = code === 'replaced' ? REPLACED : code === 'not_found' ? 'That character no longer exists.' : code === 'unavailable' ? UNREACHABLE : code === 'renewing' ? BEING_RENEWED : message;
       void load({ text, bad: true });
     },
     loading(share) { entering?.progress(share); },
     status(status, renewing) {
       // Between two servers there is nothing to decide: the connection goes on trying, and Play stays pressed.
-      if (!entering || status !== 'reconnecting' || renewing) return;
+      if (!entering || status !== 'reconnecting' || renewing || returning > 0) return;
       const screen = entering;
       entering = null;
       d.abort();
