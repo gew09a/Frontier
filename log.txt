@@ -1,5 +1,20 @@
-{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.2,"secs":19.7725,"low":0.38
-{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.16,"secs":27.233333333333
-{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.2,"secs":22.430000000000003
-{"kind":"pack","name":"rest_west","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":19,"fell":0.24,"secs":19.99473684210526
-{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":28.206,"low":0.5781
+[8s] ready
+[8s] baked
+warrior_bare-9m {"calls":79,"triangles":1734497,"programs":38,"geometries":63,"createMs":4573,"updateMs":0.193}
+warrior_bare-9mrun {"calls":64,"triangles":1291605,"createMs":4573,"updateMs":0.243}
+warrior_bare-moves {"calls":98,"triangles":1787593,"programs":38,"geometries":68,"createMs":4056,"updateMs":0.243}
+warrior_bare-front {"calls":64,"triangles":1098388,"programs":38,"geometries":48,"createMs":4003,"updateMs":0.205}
+warrior_bare-side {"calls":49,"triangles":653972,"createMs":4003,"updateMs":0.202}
+warrior_bare-back {"calls":49,"triangles":653458,"createMs":4003,"updateMs":0.17}
+warrior_bare-face {"calls":64,"triangles":1142655,"programs":38,"geometries":48,"createMs":4063,"updateMs":0.198}
+[90s] pictures
+total 672
+drwxr-xr-x 2 runner runner   4096 Dec 26 00:17 .
+drwxr-xr-x 4 runner runner   4096 Dec 26 00:15 ..
+-rw-r--r-- 1 runner runner 157517 Dec 26 00:16 warrior_bare-9m.jpg
+-rw-r--r-- 1 runner runner 157203 Dec 26 00:16 warrior_bare-9mrun.jpg
+-rw-r--r-- 1 runner runner  60439 Dec 26 00:17 warrior_bare-back.jpg
+-rw-r--r-- 1 runner runner  58719 Dec 26 00:17 warrior_bare-face.jpg
+-rw-r--r-- 1 runner runner  71354 Dec 26 00:17 warrior_bare-front.jpg
+-rw-r--r-- 1 runner runner  89994 Dec 26 00:16 warrior_bare-moves.jpg
+-rw-r--r-- 1 runner runner  70106 Dec 26 00:17 warrior_bare-side.jpg
