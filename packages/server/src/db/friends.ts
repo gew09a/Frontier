@@ -3,7 +3,7 @@ import { nameKey } from '@frontier/shared/validation';
 import type { Database, Sql } from './database.ts';
 
 /** Somebody as another account knows him. */
-export interface Face { name: string; classId: ClassId; level: number; /** When he last went, in ms since 1970; null: nobody knows. */ seen: number | null }
+export interface Face { /** Which character that is. */ character: string; name: string; classId: ClassId; level: number; /** When he last went, in ms since 1970; null: nobody knows. */ seen: number | null }
 type Faces = Map<string, Face>;
 /** Everything one account has to do with others, by their account ids. */
 export interface Relations { friends: Faces; asks: Faces; asked: Faces; blocked: Faces; listed: boolean }
@@ -30,7 +30,7 @@ export interface FriendRows {
 /** More than anybody means, and a limit all the same. */
 const OPEN_ASKS = 50, BLOCKS_MAX = 200;
 
-interface Row { kind: 'friends' | 'asks' | 'asked' | 'blocked'; account: string; name: string; class_id: ClassId; level: number; seen: number | null }
+interface Row { kind: 'friends' | 'asks' | 'asked' | 'blocked'; account: string; id: string; name: string; class_id: ClassId; level: number; seen: number | null }
 
 export function createFriendRows(db: Database): FriendRows {
   /** Both accounts are the queue, always in the same order: two who ask each other in the same moment come one after the other. */
@@ -49,22 +49,22 @@ export function createFriendRows(db: Database): FriendRows {
     async load(account) {
       const [rows, own] = await Promise.all([
         db.query<Row>(
-          `select 'friends' as kind, f.other as account, c.name, c.class_id, c.level, extract(epoch from greatest(c.last_played_at, s.seen_at)) * 1000 as seen
+          `select 'friends' as kind, f.other as account, c.id, c.name, c.class_id, c.level, extract(epoch from greatest(c.last_played_at, s.seen_at)) * 1000 as seen
              from (select case when a = $1 then b else a end as other from friendships where a = $1 or b = $1) f
-             join lateral (select name, class_id, level, last_played_at from characters where account_id = f.other and deleted_at is null order by last_played_at desc nulls last, created_at desc limit 1) c on true
+             join lateral (select id, name, class_id, level, last_played_at from characters where account_id = f.other and deleted_at is null order by last_played_at desc nulls last, created_at desc limit 1) c on true
              left join friend_accounts s on s.account_id = f.other
            union all
-           select 'asks', r.from_account, c.name, c.class_id, c.level, null from friend_requests r join characters c on c.id = r.from_character
+           select 'asks', r.from_account, c.id, c.name, c.class_id, c.level, null from friend_requests r join characters c on c.id = r.from_character
              where r.to_account = $1 and not exists (select 1 from friend_blocks b where b.account_id = $1 and b.blocked_id = r.from_account)
            union all
-           select 'asked', r.to_account, c.name, c.class_id, c.level, null from friend_requests r join characters c on c.id = r.to_character where r.from_account = $1
+           select 'asked', r.to_account, c.id, c.name, c.class_id, c.level, null from friend_requests r join characters c on c.id = r.to_character where r.from_account = $1
            union all
-           select 'blocked', b.blocked_id, c.name, c.class_id, c.level, null from friend_blocks b join characters c on c.id = b.character_id where b.account_id = $1
-           order by 3`, [account]),
+           select 'blocked', b.blocked_id, c.id, c.name, c.class_id, c.level, null from friend_blocks b join characters c on c.id = b.character_id where b.account_id = $1
+           order by 4`, [account]),
         db.query<{ listed: boolean }>('select listed from friend_accounts where account_id = $1', [account]),
       ]);
       const r: Relations = { friends: new Map(), asks: new Map(), asked: new Map(), blocked: new Map(), listed: own.rows[0]?.listed ?? true };
-      for (const x of rows.rows) r[x.kind].set(x.account, { name: x.name, classId: x.class_id, level: x.level, seen: x.seen === null ? null : Number(x.seen) });
+      for (const x of rows.rows) r[x.kind].set(x.account, { character: x.id, name: x.name, classId: x.class_id, level: x.level, seen: x.seen === null ? null : Number(x.seen) });
       return r;
     },
 
