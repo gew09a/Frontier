@@ -1,2 +1,5 @@
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 1:52  18 at 38:59  19 at 84:28  20 at 109:50
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 1:37  18 at 36:04  19 at 79:52  20 at 111:08
+{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.16,"secs":20.283333333333328,
+{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.2,"secs":29.9075,"low":0.57
+{"kind":"pack","name":"rest_walk","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":22,"fell":0.12,"secs":19.25454545454545,"
+{"kind":"pack","name":"rest_west","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.2,"secs":17.2875,"low":0.3965
+{"kind":"pack","name":"rest_guard","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":19,"fell":0.24,"secs":29.13157894736842,
