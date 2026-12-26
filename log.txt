@@ -1,80 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (46 tests) 5549ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 5426ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2164ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1006ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1056ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3321ms
- ✓ packages/server/test/open.test.ts (52 tests) 21774ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 750ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 928ms
-     ✓ put nobody into a wall, a rock or a house 1590ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 1628ms
-     ✓ leave the places of a much weaker neighbour in peace 10278ms
- ✓ packages/client/test/route.test.ts (11 tests) 4856ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1353ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 566ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2248ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 450ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46184ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 487ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 905ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35104ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 43ms
- ✓ packages/server/test/robust.test.ts (5 tests) 22609ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 5290ms
-     ✓ one address cannot take all places, nor sit on many without joining 9789ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1164ms
-     ✓ so is an enemy, and another one takes its place 1111ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5255ms
- ✓ packages/client/test/account.test.ts (15 tests) 20ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13869ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9560ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1003ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1543ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 353ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1171ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 6ms
- ✓ packages/client/test/crop.test.ts (4 tests) 568ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 548ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 435ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 406ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 2474ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 755ms
-     ✓ come out the same when they are worked out a second time 817ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 341ms
- ✓ packages/server/test/planter.test.ts (2 tests) 5577ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 3666ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1333ms
- ✓ packages/server/test/whence.test.ts (3 tests) 55ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 10ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 3ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 3495ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 772ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 637ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 797ms
 
- Test Files  19 passed (19)
-      Tests  320 passed (320)
-   Start at  00:45:57
-   Duration  144.86s (tests 91%, import 5%, transform 3%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:48:30
+   Duration  6.55s (tests 54%, transform 38%, import 8%)
 
