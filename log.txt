@@ -1,21 +1,14 @@
-[8s] ready
-S_man triangles 31171 corners 17392 pieces 18 4.9s
-[20s] baked
-S_man-9m {"calls":78,"triangles":1779325,"programs":37,"geometries":63,"createMs":6617,"updateMs":0.35}
-S_man-9mrun {"calls":64,"triangles":1316962,"createMs":6617,"updateMs":0.342}
-S_man-moves {"calls":90,"triangles":2145185,"programs":37,"geometries":61,"createMs":6656,"updateMs":0.387}
-S_man-front {"calls":63,"triangles":1143216,"programs":37,"geometries":48,"createMs":6639,"updateMs":0.343}
-S_man-side {"calls":49,"triangles":679329,"createMs":6639,"updateMs":0.367}
-S_man-back {"calls":49,"triangles":678815,"createMs":6639,"updateMs":0.368}
-S_man-face {"calls":63,"triangles":1187483,"programs":37,"geometries":48,"createMs":6778,"updateMs":0.412}
-[182s] pictures
-total 692
-drwxr-xr-x 2 runner runner   4096 Dec 26 00:18 .
-drwxr-xr-x 4 runner runner   4096 Dec 26 00:15 ..
--rw-r--r-- 1 runner runner 156680 Dec 26 00:16 S_man-9m.jpg
--rw-r--r-- 1 runner runner 156521 Dec 26 00:17 S_man-9mrun.jpg
--rw-r--r-- 1 runner runner  69884 Dec 26 00:18 S_man-back.jpg
--rw-r--r-- 1 runner runner  71425 Dec 26 00:18 S_man-face.jpg
--rw-r--r-- 1 runner runner  71072 Dec 26 00:18 S_man-front.jpg
--rw-r--r-- 1 runner runner  83714 Dec 26 00:17 S_man-moves.jpg
--rw-r--r-- 1 runner runner  72296 Dec 26 00:18 S_man-side.jpg
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 4710ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1052ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 878ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1135ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:20:42
+   Duration  8.36s (tests 57%, transform 36%, import 7%)
+
