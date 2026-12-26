@@ -1,26 +1,127 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3047) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-within 90 m: hollowdown 1346, sallowfen 1378, elderwood 1078, skerrow 1342, dawnreach 1497, highmarch 1247, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1268, gloamwood 1562, palewaste 1182, cinderlands 1391, stormcrown 1328, wyrmspine 1195, riven 1445, founded 936
-  ✓  1 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (3.1m)
+ ✓ packages/server/test/realmPieces.test.ts (29 tests) 123934ms
+   ✓ the fourth milestone (3)
+     ✓ is stopped, pushed to Ilse, defended once more, and pays 2639ms
+     ✓ waits until whoever has just got off the coach can see, and has given Ilse the list 406ms
+     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 825ms
+   ✓ four dogs short (2)
+     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 929ms
+     ✓ graze where they are when nobody drives them 580ms
+   ✓ the prisoner of Wethercross (2)
+     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 1041ms
+     ✓ is let go when nobody runs 1263ms
+   ✓ the man with one boot (2)
+     ✓ gets to Wethercross when somebody gets between them and him 850ms
+     ✓ is taken back when nobody does, and nobody is hit for standing aside 1205ms
+   ✓ since tuesday (3)
+     ✓ is over when he has run into the post often enough, past somebody who steps aside 490ms
+     ✓ does not get better for standing still, and nobody is hurt by it 883ms
+   ✓ those one meets on the ways of Hollowdown (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 4812ms
+     ✓ get to one wherever on the road one is 9088ms
+     ✓ leave alone whoever is not meant 3066ms
+   ✓ those one meets on the ways of the Elderwood (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 12574ms
+     ✓ get to one wherever on the road one is 23091ms
+     ✓ leave alone whoever is not meant 7472ms
+   ✓ those one meets on the ways of the Sallowfen (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 9923ms
+     ✓ get to one wherever on the road one is 14322ms
+     ✓ leave alone whoever is not meant 5889ms
+   ✓ over a real connection (5)
+     ✓ fourth is seen by whoever is there, and throws nobody out 10633ms
+     ✓ goose is seen by whoever is there, and throws nobody out 672ms
+     ✓ hue is seen by whoever is there, and throws nobody out 8295ms
+     ✓ drove is seen by whoever is there, and throws nobody out 2290ms
+     ✓ post is seen by whoever is there, and throws nobody out 392ms
+stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
+war: 0.0059 ms a tick, 168 columns
 
-  1 passed (3.6m)
+ ✓ packages/server/test/war.test.ts (12 tests) 11128ms
+   ✓ a hold (2)
+     ✓ stands there with soldiers in it, and falls when its captain and its fire do 1857ms
+   ✓ the Host (5)
+     ✓ comes back, and nobody has to be there for it 954ms
+     ✓ is seen marching, storms the place, and loses if somebody stands in the way 975ms
+     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1628ms
+     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 920ms
+   ✓ what comes of it (5)
+     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1422ms
+     ✓ does not kill whoever comes back into the middle of it before they can see anything 532ms
+     ✓ is the same world after a restart, down to who is on the road 553ms
+     ✓ costs next to nothing with nobody near 677ms
+ ✓ packages/server/test/living.test.ts (13 tests) 1131ms
+   ✓ spawns follow the node (2)
+     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 369ms
+ ✓ packages/client/test/flora.test.ts (11 tests) 1925ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1552ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 611ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 567ms
+ ✓ packages/client/test/closed.test.ts (9 tests) 94672ms
+   ✓ the camera under the open sky (2)
+     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 6314ms
+     ✓ and in Hollowdown 10615ms
+   ✓ the camera where there is rock round one (7)
+     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 967ms
+     ✓ and in the mine of Briarvale 529ms
+     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 52484ms
+     ✓ and all through the abbey 6073ms
+     ✓ keeps him in the middle: he never leaves his place in the picture, and the picture never turns of itself 6828ms
+     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 10211ms
+     ✓ nor from inside the rock of the mine, or of the pit before it 648ms
+ ✓ packages/shared/test/caves.test.ts (8 tests) 645ms
+   ✓ the way into a cave (4)
+     ✓ lets nobody into the rock, whichever way he runs and jumps, and nobody from the hill into the hole 340ms
+ ✓ packages/client/test/wear.test.ts (8 tests) 9283ms
+   ✓ the edge of a wood (1)
+     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 907ms
+   ✓ the skirts of walls and houses (1)
+     ✓ are the same for everybody, keep off the roads, and never stand before a door 7975ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 25ms
+ ✓ packages/server/test/siegeWire.test.ts (2 tests) 3356ms
+   ✓ a siege, played (1)
+     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3057ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2119ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 911ms
+     ✓ draws the whole of it as one well-formed picture 1184ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 2253ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 859ms
+     ✓ wear the colours of their country, walls and roof 663ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 728ms
+ ✓ packages/server/test/pace.test.ts (9 tests) 22492ms
+   ✓ a change of speed at 0 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2767ms
+     ✓ is not felt when it is taken back before it was due 1652ms
+   ✓ a change of speed at 120 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3133ms
+     ✓ is not felt when it is taken back before it was due 2739ms
+   ✓ a change of speed at 200 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3359ms
+     ✓ is not felt when it is taken back before it was due 3358ms
+   ✓ a leap (1)
+     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2525ms
+   ✓ what cannot wait (2)
+     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1087ms
+     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1867ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 1060ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 1045ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 8ms
+ ✓ packages/server/test/danger.test.ts (2 tests) 42522ms
+   ✓ the danger of a dungeon (2)
+     ✓ beats a person about every other time, and nobody who makes no mistakes 42517ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 14ms
+ ✓ packages/client/test/slices.test.ts (4 tests) 5ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 1033ms
+
+ Test Files  19 passed (19)
+      Tests  184 passed (184)
+   Start at  19:24:54
+   Duration  338.42s (tests 95%, import 3%, transform 2%)
+
