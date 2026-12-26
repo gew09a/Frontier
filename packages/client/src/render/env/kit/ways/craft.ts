@@ -128,7 +128,7 @@ export function windowAt(w0: number, h0: number, p: V3, yaw: number, d: Detail, 
   return out;
 }
 /** Somebody waters it. */
-function sill(w: number, p: V3, k: number): Prop {
+export function sill(w: number, p: V3, k: number): Prop {
   const n = Math.max(3, Math.round(w / 0.2)), spots = Array.from({ length: n * 2 }, (_, i): V3 => [p[0] - w / 2 + ((i + 0.5) * w) / (n * 2), p[1] - 0.02, p[2] + 0.05 + (i % 2) * 0.06]);
   return [part(xf(block(w + 0.08, 0.15, 0.2, { bev: 0.012 }), { p: [p[0], p[1] - 0.085, p[2] + 0.07] }), plankOf(BOARD)), ...planted(mulberry32(Math.round(k * 1e6)), spots, k * 7 % 1 < 0.5 ? 'wildflower' : 'blossom', 0.3, ['#3f5a2a', '#58763a', '#7a9448'], ['#c4483e', '#d8a83c', '#e4dccb', '#8a5aa0'][Math.floor(k * 97) % 4]!)];
 }

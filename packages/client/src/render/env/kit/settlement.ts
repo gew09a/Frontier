@@ -1,8 +1,10 @@
+import { BUILDS } from '../../materials/way.ts';
 import { mulberry32 } from '@frontier/shared';
 import { PAL } from './palette.ts';
 import { block, cloth, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { brass, chimney, door, gableEnd, gableRoof, house, iron, lit, moved, pennant, plank, PLASTER, PLASTER_WARM, rope, stone, THATCH, timber, windowAt, type Detail, hollow, openDoor } from './carpentry.ts';
 import { part, type Prop } from './prop.ts';
+import { sill } from './ways/craft.ts';
 
 /** Civil buildings of a player settlement. Fronts face +z; bodies stay inside FOOTPRINTS, only roofs hang over. */
 
@@ -16,8 +18,9 @@ export function cottage(v: number, d: Detail, open = false): Prop {
   }, d);
   if (!d) {
     // Lean-to woodpile, flower box: signs of someone living here.
-    const logs = [0, 1, 2, 3, 4].map((i) => xf(loft([{ y: -0.5, r: 0.13 }, { y: 0.5, r: 0.12 }], { n: 6 }), { r: [Math.PI / 2, 0, 0], p: [-2.86 + (i % 3) * 0.02, 0.2 + Math.floor(i / 2) * 0.24, -0.9 + (i % 2) * 0.27] }));
-    out.push(part(join(...logs), plank), part(xf(block(1.1, 0.2, 0.26, { bev: 0.03 }), { p: [v === 1 ? -1.4 : 1.35, 1.2, 2.5] }), { c: PAL.wood }), part(join(...[-0.35, 0, 0.35].map((x) => xf(rock(mulberry32(v * 9 + 3), 0.16, { detail: 0 }), { p: [(v === 1 ? -1.4 : 1.35) + x, 1.38, 2.5] }))), { c: (f) => (f.g % 3 ? PAL.leaf : '#e8806a'), v: 0.1 }));
+    const logs = [0, 1, 2, 3, 4].map((i) => xf(loft([{ y: -0.5, r: 0.13 }, { y: 0.5, r: 0.12 }], { n: 6 }), { r: [Math.PI / 2, 0, 0], p: [(BUILDS ? -3.12 : -2.86) + (i % 3) * 0.02, 0.2 + Math.floor(i / 2) * 0.24, -0.9 + (i % 2) * 0.27] }));
+    out.push(part(join(...logs), plank));
+    if (BUILDS) out.push(...sill(0.82, [v === 1 ? -1.4 : 1.35, 1.3, 2.46], 0.13 + v * 0.29)); else out.push(part(xf(block(1.1, 0.2, 0.26, { bev: 0.03 }), { p: [v === 1 ? -1.4 : 1.35, 1.2, 2.5] }), { c: PAL.wood }), part(join(...[-0.35, 0, 0.35].map((x) => xf(rock(mulberry32(v * 9 + 3), 0.16, { detail: 0 }), { p: [(v === 1 ? -1.4 : 1.35) + x, 1.38, 2.5] }))), { c: (f) => (f.g % 3 ? PAL.leaf : '#e8806a'), v: 0.1 }));
   }
   return out;
 }
