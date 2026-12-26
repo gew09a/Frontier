@@ -1,111 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 3175ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 1011ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 539ms
-   ✓ merchants (2)
-     ✓ sell each class what was made for it, plain things first, and never at a loss 365ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 527ms
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 96376ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 11425ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 56396ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6345ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 18522ms
+     ✓ is worked out in pieces that no tick feels 1389ms
+     ✓ is the same every time, on both sides 1401ms
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 8674ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2251ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 3579ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1397ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 43516ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11312ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 10963ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 18307ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 2004ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 103ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 4190ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4169ms
- ✓ packages/server/test/control.test.ts (10 tests) 20ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 77380ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 15901ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1090ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2118ms
-     ✓ is complete, reachable, readable and fair 2270ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 778ms
-     ✓ is complete, reachable, readable and fair 1935ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1693ms
-     ✓ is complete, reachable, readable and fair 1696ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 996ms
-     ✓ is complete, reachable, readable and fair 1587ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2805ms
-     ✓ is complete, reachable, readable and fair 2554ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2572ms
-     ✓ is complete, reachable, readable and fair 2029ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3118ms
-     ✓ is complete, reachable, readable and fair 2318ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2524ms
-     ✓ is complete, reachable, readable and fair 2142ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1673ms
-     ✓ is complete, reachable, readable and fair 1695ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2400ms
-     ✓ is complete, reachable, readable and fair 2092ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 997ms
-     ✓ is complete, reachable, readable and fair 1554ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1128ms
-     ✓ is complete, reachable, readable and fair 1473ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2059ms
-     ✓ is complete, reachable, readable and fair 2025ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1848ms
-     ✓ is complete, reachable, readable and fair 1564ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1004ms
-     ✓ is complete, reachable, readable and fair 1403ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1648ms
-     ✓ is complete, reachable, readable and fair 1776ms
- ✓ packages/client/test/steering.test.ts (15 tests) 11ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 15ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 9ms
- ✓ packages/server/test/validate.test.ts (7 tests) 104ms
- ✓ packages/client/test/priming.test.ts (2 tests) 12ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 132ms
- ✓ packages/client/test/looks.test.ts (4 tests) 12ms
- ✓ packages/server/test/env.test.ts (3 tests) 10ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 24ms
- ✓ packages/server/test/lists.test.ts (8 tests) 46ms
-
- Test Files  18 passed (18)
-      Tests  268 passed (268)
-   Start at  12:59:51
-   Duration  153.06s (tests 91%, import 5%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  13:00:44
+   Duration  100.74s (tests 96%, transform 4%, import 1%)
 
