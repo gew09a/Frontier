@@ -1,40 +1,12 @@
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.62s
-[build] the server: 6.7 MB in packages/server/dist
-  ok  somebody plays in a browser
-  ok  same client: the new server answers "waiting" while the old one plays
-  ok  the one on foot has just earned something
-  ok  same client: the old one ends by itself, with everything saved
-      the world was away for 1.6 s: the old one ended after 0.3 s
-  ok  same client: the player reads "The world is being renewed, back in a moment"
-  ok  same client: nobody took anything away from anybody
-  ok  the browser is back in the same world, without a new page and without a login
-  ok  the other one has what it earned in the last moment
-  ok  and stands where it was in the last picture from the old server
-      port 8963 has ended with 1, so the platform starts it again
-      port 8963 has ended with 1, so the platform starts it again
-      port 8963 has ended with 1, so the platform starts it again
-  ok  a version whose migration fails is never well, and says what is wrong
-  ok  nothing of it is in the database
-  ok  and nobody has noticed: the same server, the same connections
-  ok  the page says which client it is
-  ok  newer client: the new server answers "waiting" while the old one plays
-  ok  newer client: the old one ends by itself, with everything saved
-      the world was away for 1.4 s: the old one ended after 0.2 s
-  ok  newer client: the player reads "The world is being renewed, back in a moment"
-  ok  newer client: nobody took anything away from anybody
-  ok  the migration is there, and what was there before is as well
-  ok  the browser has fetched the newer client, once, and is back by itself
-  ok  where it was
-      port 8965 has ended with 1, so the platform starts it again
-      port 8965 has ended with 1, so the platform starts it again
-      port 8965 has ended with 1, so the platform starts it again
-  ok  a version from before the migration refuses to start, and disturbs nobody
-      killed; the world was away for 15.2 s (27.3 s with the start)
-  ok  after a crash the next one has the world within half a minute
-  ok  the browser comes back by itself after a crash too
-  ok  and where an old page keeps coming, it is fetched once and not for ever
-  ok  the page has no complaints
-  ok  and the last one stops cleanly
-Renewal: 26 checks passed
+{"crew":"warrior+ranger","seed":1,"minutes":26.9,"deaths":24,"finished":true,"tries":[1,1,5,6,2],"items":27,"r
+{"crew":"warrior+ranger","seed":2,"minutes":23.4,"deaths":19,"finished":true,"tries":[1,1,1,6,2],"items":26,"r
+{"crew":"warrior+ranger","seed":3,"minutes":26.6,"deaths":29,"finished":true,"tries":[1,1,2,5,3],"items":28.5,
+{"crew":"warrior+ranger","seed":4,"minutes":21.2,"deaths":14,"finished":true,"tries":[1,1,2,2,3],"items":27,"r
+{"crew":"warrior+ranger","seed":5,"minutes":21.1,"deaths":18,"finished":true,"tries":[1,2,2,2,2],"items":24,"r
+{"crew":"warrior+ranger","seed":6,"minutes":28.3,"deaths":25,"finished":true,"tries":[4,1,1,6,2],"items":30.5,
+{"crew":"warrior+ranger","seed":7,"minutes":18.7,"deaths":11,"finished":true,"tries":[1,1,1,2,2],"items":28,"r
+{"crew":"warrior+ranger","seed":8,"minutes":25.8,"deaths":27,"finished":true,"tries":[1,2,2,6,2],"items":28.5,
+{"crew":"warrior+ranger","seed":9,"minutes":28.6,"deaths":30,"finished":true,"tries":[3,1,1,7,4],"items":29,"r
+{"crew":"warrior+ranger","seed":10,"minutes":21.3,"deaths":24,"finished":true,"tries":[1,4,1,2,3],"items":28,"
+{"crew":"warrior+ranger","seed":11,"minutes":21.2,"deaths":15,"finished":true,"tries":[2,1,2,2,1],"items":26.5
+{"crew":"warrior+ranger","seed":12,"minutes":19.7,"deaths":14,"finished":true,"tries":[1,1,1,4,1],"items":24.5
