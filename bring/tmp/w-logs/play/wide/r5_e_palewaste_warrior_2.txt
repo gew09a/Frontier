@@ -1,0 +1,155 @@
+0:00  L36  level   level 36
+0:00  L36  place   Rimewatch
+0:00  L36  person  Crispin Tray
+0:00  L36  person  Wick
+0:00  L36  person  The Order of the Day
+0:00  L36  person  Mabyn Parsley
+0:01  L36          -> a golden mark: Crispin Tray (2 m)
+0:13  L36  quest   Are You Expected?
+        offered at level 36, meant for 36
+0:15  L36          -> a golden mark: The Order of the Day (8 m)
+0:15  L36  person  Tansy Backsoon
+0:24  L36  quest   Before Seven
+        offered at level 36, meant for 36
+0:33  L36  quest   Air the Frames
+        offered at level 36, meant for 36
+0:40  L36  quest   Not at the Front Door
+        offered at level 36, meant for 37
+0:42  L36          -> Before Seven: Table wolves turned away (213 m)
+0:45  L36  person  Linnet Shawl
+0:46  L36  person  Rufus Boots
+0:53  L36  person  Fenn Muffle
+1:00  L36  foe     Rime Hog
+1:13  L36  foe     Gut Crow
+1:22  L36  foe     Rag Elk
+1:43  L36  foe     Shawl Ram
+1:44  L36  foe     Table Wolf
+1:46  L36  place   The Kitchen Garden
+2:10  L36  foe     Chandelier Moth
+2:29  L36  foe     Bald Skua
+2:34  L36  foe     Shore Wolf
+4:35  something in the way at -1620.1, -4126.8 towards -1621.6, -4126.2
+4:48  L36          -> Air the Frames: Frames aired (21 m)
+6:38  L36          -> Not at the Front Door: Footmen stood down (231 m)
+7:01  L36  foe     Twice-Fired
+7:02  L36  foe     Lake Bear
+7:17  L36  place   Outside the Walls
+7:19  L36  foe     Frozen Footman
+8:08  L36  foe     Stove Crab
+10:04  L36          -> Are You Expected?: The basket let down, and up (103 m)
+10:37  L36          -> to Crispin Tray with Are You Expected? (323 m)
+12:05  L36  person  Orrin Airing
+12:21  L36  done    Are You Expected?
+12:21  L36  gear    Bannered Cloak of the Kiln (uncommon back 36)
+12:22  L36  gear    Bannered Cloak of the Kiln (uncommon back 36)
+12:32  L36  quest   It Has Five Legs
+        offered at level 36, meant for 36
+12:34  L36          -> to The Order of the Day with Before Seven (7 m)
+12:40  L36          -> to The Order of the Day with Air the Frames (2 m)
+12:47  L36          -> to The Order of the Day with Not at the Front Door (2 m)
+12:54  L36          -> to Wick with It Has Five Legs (7 m)
+13:07  L36  done    It Has Five Legs
+13:17  L36  quest   There Was a Big One Before Me
+        offered at level 36, meant for 38
+13:19  L36          -> a golden mark: Mabyn Parsley (15 m)
+13:32  L36  quest   Sow in March
+        offered at level 36, meant for 36
+13:35  L36          -> a golden mark: Linnet Shawl (34 m)
+13:51  L36  quest   Have You Got Your Ticket?
+        offered at level 36, meant for 37
+13:54  L36          -> a golden mark: Rufus Boots (12 m)
+14:07  L36  quest   Eleven Buckles
+        offered at level 36, meant for 37
+14:10  L36          -> a golden mark: Barnabas Grace (134 m)
+14:19  L36  person  Barnabas Grace
+14:23  L36  person  Averil Latch
+14:36  L36  quest   The Other Way About
+        offered at level 36, meant for 38
+14:38  L36          -> a golden mark: Averil Latch (8 m)
+14:54  L36  quest   Due at Eight
+        offered at level 36, meant for 37
+15:03  L36  quest   Nine Tenths of It
+        offered at level 36, meant for 37
+15:05  L36          -> a golden mark: Osmund Thaw (24 m)
+15:07  L36  person  Osmund Thaw
+15:19  L36  quest   It Ought to Melt
+        offered at level 36, meant for 38
+15:21  L36          -> Eleven Buckles: Silver, for a buckle (177 m)
+15:30  L36  person  Jory Sleighbell
+16:05  L36          -> Eleven Buckles: Something flat to wrap them in (324 m)
+16:50  L36  place   The King's Road
+16:53  L36  foe     Bone Buyer's Boy
+17:27  L36          -> Have You Got Your Ticket?: Cloakroom tickets (90 m)
+20:53  L36  gear    Knifegrinder's Shoulderplates (rare shoulders 37)
+21:17  L36          -> Sow in March: Labels read (158 m)
+22:29  stuck at -1607, -4123
+23:41  L36          -> Sow in March: Table wolves off the beds (0 m)
+25:01  L36          -> to Blue Lantern with Due at Eight (321 m)
+25:31  L36  place   The Cold Stairs
+25:46  L36  place   Whitefall
+26:04  L36  person  Old Thursday
+26:04  L36  person  The Watch Bill
+26:06  L36  person  Turnip
+26:11  L36  person  Blue Lantern
+26:24  L36  done    Due at Eight
+26:33  L36  quest   Who Goes There
+        offered at level 36, meant for 37
+26:35  L36          -> a golden mark: Turnip (25 m)
+26:40  L36  person  Half Past Two
+26:50  L36  quest   They Leave the Shovels at the Door
+        offered at level 36, meant for 37
+26:53  L36          -> a golden mark: The Watch Bill (12 m)
+27:02  L36  quest   Persons Without the Word
+        offered at level 36, meant for 37
+27:09  L36  quest   Holes, Unauthorised
+        offered at level 36, meant for 38
+27:16  L36  quest   Buying and Selling
+        offered at level 36, meant for 38
+27:18  L36          -> to Corporal Yarrow with They Leave the Shovels at the Door (205 m)
+27:53  stuck at -2046, -4262
+28:09  stuck at -2044, -4264
+28:17  L36          -> to Corporal Yarrow with They Leave the Shovels at the Door (176 m)
+28:54  stuck at -2180, -4242
+29:01  L36          -> to Corporal Yarrow with They Leave the Shovels at the Door (169 m)
+29:42  L36  foe     Shelf Bear
+29:53  L36  place   The Windbreak
+29:55  L36  person  Sabeth Coil
+29:56  L36  person  Corporal Yarrow
+29:56  L36  person  Digger Finch
+track -1272,-3801 -1272,-3801 -1272,-3801 -1272,-3801 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1283,-3781 -1305,-3756 -1334,-3741 -1363,-3753 -1392,-3769 -1416,-3791 -1443,-3811 -1467,-3833 -1490,-3856 -1513,-3880 -1541,-3897 -1573,-3902 -1600,-3920 -1626,-3915 -1626,-3915 -1640,-3904 -1655,-3893 -1655,-3893 -1648,-3913 -1637,-3934 -1637,-3934 -1628,-3951 -1618,-3981 -1600,-4002 -1584,-4023 -1558,-4042 -1553,-4046 -1553,-4046 -1585,-4041 -1615,-4038 -1630,-4045 -1630,-4045 -1619,-4068 -1619,-4068 -1612,-4061 -1588,-4039 -1563,-4017 -1539,-3995 -1515,-3972 -1494,-3951 -1518,-3975 -1541,-3998 -1565,-4021 -1583,-4047 -1585,-4080 -1600,-4108 -1620,-4127 -1627,-4143 -1627,-4143 -1634,-4141 -1648,-4136 -1678,-4138 -1680,-4137 -1680,-4137 -1689,-4139 -1717,-4155 -1718,-4157 -1718,-4157 -1718,-4157 -1718,-4157 -1718,-4157 -1722,-4160 -1737,-4146 -1749,-4133 -1719,-4134 -1686,-4136 -1654,-4136 -1653,-4133 -1653,-4133 -1650,-4134 -1650,-4134 -1639,-4134 -1606,-4134 -1575,-4142 -1542,-4142 -1509,-4142 -1476,-4142 -1443,-4145 -1410,-4145 -1383,-4160 -1356,-4158 -1356,-4159 -1354,-4158 -1354,-4175 -1355,-4182 -1355,-4182 -1355,-4183 -1355,-4183 -1355,-4209 -1353,-4233 -1353,-4234 -1353,-4234 -1357,-4263 -1356,-4274 -1356,-4274 -1349,-4275 -1329,-4273 -1329,-4273 -1327,-4273 -1301,-4280 -1276,-4296 -1276,-4297 -1276,-4297 -1252,-4294 -1220,-4293 -1217,-4291 -1217,-4291 -1210,-4311 -1209,-4313 -1209,-4313 -1209,-4313 -1209,-4313 -1211,-4308 -1234,-4284 -1254,-4258 -1262,-4255 -1262,-4255 -1267,-4247 -1274,-4232 -1274,-4218 -1281,-4186 -1289,-4183 -1289,-4183 -1289,-4185 -1287,-4152 -1287,-4119 -1289,-4086 -1291,-4057 -1292,-4028 -1292,-3995 -1295,-3963 -1301,-3930 -1302,-3897 -1306,-3865 -1301,-3834 -1280,-3816 -1268,-3817 -1272,-3802 -1272,-3802 -1272,-3802 -1272,-3802 -1272,-3802 -1274,-3797 -1273,-3795 -1273,-3795 -1273,-3795 -1268,-3794 -1266,-3793 -1266,-3793 -1266,-3793 -1266,-3793 -1271,-3794 -1278,-3796 -1278,-3796 -1278,-3796 -1289,-3769 -1290,-3766 -1290,-3766 -1295,-3763 -1299,-3761 -1299,-3761 -1299,-3761 -1275,-3783 -1245,-3796 -1230,-3796 -1229,-3792 -1229,-3792 -1226,-3789 -1223,-3790 -1223,-3790 -1223,-3790 -1223,-3790 -1223,-3790 -1218,-3768 -1218,-3768 -1218,-3768 -1207,-3788 -1199,-3809 -1172,-3817 -1146,-3799 -1122,-3776 -1100,-3751 -1077,-3728 -1052,-3706 -1052,-3706 -1064,-3732 -1085,-3756 -1092,-3787 -1106,-3817 -1109,-3850 -1110,-3883 -1117,-3891 -1117,-3891 -1132,-3914 -1156,-3937 -1179,-3960 -1201,-3985 -1203,-3999 -1204,-4000 -1204,-3997 -1204,-3994 -1220,-4002 -1234,-4009 -1234,-4009 -1234,-4018 -1231,-4044 -1228,-4045 -1228,-4045 -1245,-4063 -1247,-4063 -1247,-4063 -1247,-4063 -1247,-4063 -1261,-4062 -1264,-4060 -1264,-4060 -1266,-4078 -1271,-4103 -1269,-4104 -1269,-4104 -1288,-4099 -1305,-4086 -1305,-4086 -1305,-4086 -1305,-4086 -1313,-4081 -1326,-4070 -1326,-4070 -1322,-4063 -1316,-4052 -1316,-4052 -1316,-4052 -1316,-4052 -1316,-4059 -1305,-4087 -1299,-4113 -1308,-4129 -1308,-4129 -1308,-4130 -1305,-4162 -1305,-4162 -1305,-4162 -1302,-4161 -1302,-4161 -1296,-4183 -1295,-4183 -1295,-4183 -1310,-4182 -1340,-4171 -1349,-4162 -1349,-4162 -1356,-4163 -1383,-4151 -1411,-4137 -1444,-4136 -1477,-4135 -1510,-4134 -1543,-4134 -1576,-4134 -1606,-4123 -1607,-4123 -1605,-4119 -1604,-4099 -1625,-4102 -1626,-4110 -1621,-4081 -1603,-4054 -1601,-4021 -1601,-4009 -1623,-3984 -1636,-3969 -1665,-3969 -1679,-3972 -1689,-3989 -1701,-3963 -1703,-3952 -1698,-3937 -1698,-3937 -1713,-3938 -1729,-3942 -1729,-3942 -1733,-3941 -1733,-3941 -1733,-3941 -1733,-3941 -1737,-3941 -1762,-3959 -1766,-3964 -1768,-3974 -1760,-3995 -1760,-3995 -1760,-3995 -1761,-4020 -1763,-4053 -1786,-4072 -1816,-4084 -1847,-4096 -1877,-4109 -1907,-4124 -1937,-4137 -1968,-4148 -1999,-4160 -2029,-4172 -2060,-4183 -2092,-4194 -2123,-4202 -2139,-4194 -2139,-4194 -2139,-4194 -2139,-4194 -2139,-4194 -2114,-4203 -2113,-4198 -2113,-4198 -2105,-4200 -2102,-4198 -2102,-4198 -2102,-4198 -2102,-4198 -2110,-4205 -2113,-4215 -2110,-4233 -2092,-4260 -2082,-4274 -2068,-4267 -2053,-4257 -2039,-4269 -2031,-4269 -2033,-4269 -2043,-4263 -2032,-4243 -2040,-4247 -2068,-4265 -2098,-4276 -2131,-4277 -2147,-4275 -2155,-4275 -2172,-4262 -2179,-4245 -2166,-4259 -2178,-4243 -2182,-4261 -2169,-4290 -2148,-4315 -2147,-4339 -2147,-4339 -2147,-4339 -2127,-4362 -2105,-4386 -2102,-4419 -2100,-4452
+
+warrior: level 36 after 30 min, 0 deaths, 41 kills, 3 quests, 54996 coins; xp discovery 9280, kill 20325, quest 20640
+levels: 36 at 0:00  36 at 0:00
+more than 3 min without news: 2:34-7:01 after Shore Wolf; 8:08-12:05 after Stove Crab; 16:53-20:53 after Bone Buyer's Boy; 20:53-25:31 after Knifegrinder's Shoulderplates (rare shoulders 37)
+time: walk 52%, fight 25%, read 13%, rest 4%, work 3%, idle 4%, dead 0%; words 10% of it all, the rest of the reading is buttons and lessons (offers 7.6%, buttons 2.7%, rewards 2.4%, shops 0.3%, clothes 0.2%); walking with nobody and nothing near 168 s
+min  walk fight read rest work  alone  where | new
+  0    19    0   36    0    0     1  Rimewatch | level level 36; place Rimewatch; person Crispin Tray; person Wick; person The Order of the Day; person Mabyn Parsley; quest Are You Expected?; person Tansy Backsoon; quest Before Seven; quest Air the Frames; quest Not at the Front Door; person Linnet Shawl; person Rufus Boots; person Fenn Muffle
+  1    51    9    0    0    0     0  The Kitchen Garden | foe Rime Hog; foe Gut Crow; foe Rag Elk; foe Shawl Ram; foe Table Wolf; place The Kitchen Garden
+  2    32   26    0    0    2     0  The Kitchen Garden | foe Chandelier Moth; foe Bald Skua; foe Shore Wolf
+  3    41   19    0    0    0     2  The Kitchen Garden | 
+  4    47    8    0    0    3     0  The Kitchen Garden | 
+  5    15   29    0   10    6     0  The Kitchen Garden | 
+  6    37   11    0    0    8     0  The Kitchen Garden | 
+  7    27   24    0    8    1     0  Outside the Walls | foe Twice-Fired; foe Lake Bear; place Outside the Walls; foe Frozen Footman
+  8    20   37    0    1    2     0  Outside the Walls | foe Stove Crab
+  9    17   32    0    9    2     0  Outside the Walls | 
+ 10    24   25    0    2    5     0  Outside the Walls | 
+ 11    60    0    0    0    0    18  Outside the Walls, Rimewatch | 
+ 12    11    0   42    0    0     1  Rimewatch | person Orrin Airing; done Are You Expected?; gear Bannered Cloak of the Kiln (uncommon back 36); gear Bannered Cloak of the Kiln (uncommon back 36); quest It Has Five Legs
+ 13     9    0   46    0    0     0  Rimewatch | done It Has Five Legs; quest There Was a Big One Before Me; quest Sow in March; quest Have You Got Your Ticket?
+ 14    20    0   36    0    0     0  Rimewatch | quest Eleven Buckles; person Barnabas Grace; person Averil Latch; quest The Other Way About; quest Due at Eight
+ 15    42    0   14    0    0     6  Rimewatch | quest Nine Tenths of It; person Osmund Thaw; quest It Ought to Melt; person Jory Sleighbell
+ 16    45    9    0    0    4     0  The King's Road | place The King's Road; foe Bone Buyer's Boy
+ 17    17   35    0    0    2     0  Outside the Walls | 
+ 18    11   35    0   11    2     0  Outside the Walls | 
+ 19    11   35    0   11    2     0  Outside the Walls | 
+ 20    17   25    2   15    1     2  Outside the Walls | gear Knifegrinder's Shoulderplates (rare shoulders 37)
+ 21    33   23    0    1    1     1  Outside the Walls | 
+ 22    57    0    0    0    2     0  The Kitchen Garden | 
+ 23    33   12    0    0   12     0  The Kitchen Garden | 
+ 24    11   36    0   11    1     0  The Kitchen Garden | 
+ 25    59    0    0    0    0    20  The Kitchen Garden, The Cold Stairs, Whitefall | place The Cold Stairs; place Whitefall
+ 26    20    0   36    0    0     3  Whitefall | person Old Thursday; person The Watch Bill; person Turnip; person Blue Lantern; done Due at Eight; quest Who Goes There; person Half Past Two; quest They Leave the Shovels at the Door
+ 27    42    0   17    0    0    32  Whitefall, The Cold Stairs | quest Persons Without the Word; quest Holes, Unauthorised; quest Buying and Selling
+ 28    58    0    0    0    0    58  The Cold Stairs, Whitefall | 
+ 29    44   11    2    0    1    22  Whitefall, The Windbreak | foe Shelf Bear; place The Windbreak; person Sabeth Coil; person Corporal Yarrow; person Digger Finch
