@@ -1,0 +1,30 @@
+  29.1 in
+  39.9 light night-on {"on":true,"pieces":10,"deep":0.88,"sun":45,"triangles":2820960,"calls":152}
+  76.1 picture night-on 1,7.5,34 people 3 foes 4
+  76.1 light after night-on {"on":true,"pieces":17,"deep":0.88,"sun":50}
+  86.0 light night-off {"on":false,"pieces":17,"deep":0,"sun":51,"triangles":2630002,"calls":144}
+ 101.0 picture night-off 1,7.5,34 people 3 foes 2
+ 101.0 light after night-off {"on":false,"pieces":17,"deep":0,"sun":53}
+ 101.1 | [server] Una left
+
+ 101.1 | 12:45:50 AM [vite] ws proxy error:
+Error: write ECONNRESET
+    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+    at writeGeneric (node:internal/stream_base_commons:150:3)
+    at Socket._writeGeneric (node:net:967:11)
+    at Socket._write (node:net:979:8)
+    at writeOrBuffer (node:internal/streams/writable:572:12)
+    at _write (node:internal/streams/writable:501:10)
+    at Writable.write (node:internal/streams/writable:510:10)
+    at Socket.ondata (node:internal/streams/rea
+ 101.1 | 12:45:50 AM [vite] ws proxy socket error:
+Error: write ECONNRESET
+    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+    at writeGeneric (node:internal/stream_base_commons:150:3)
+    at Socket._writeGeneric (node:net:967:11)
+    at Socket._write (node:net:979:8)
+    at writeOrBuffer (node:internal/streams/writable:572:12)
+    at _write (node:internal/streams/writable:501:10)
+    at Writable.write (node:internal/streams/writable:510:10)
+    at Socket.ondata (node:internal/stre
+pair night darker by more than 5 %: 0.060, brighter: 0.021
