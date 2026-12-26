@@ -75,7 +75,7 @@ const FAN = [[5, 1.25, 0.30], [10, 1.55, 0.26], [16, 1.75, 0.05], [22, 1.6, -0.3
 /** Where it dies on land its front is as thick as a man is tall, and stands on what lies there. */
 const FRONT = [[4, 1.0, 0.1], [8, 0.8, -0.3], [11, 0.5, -1.6]] as const;
 
-interface Row { x: number; z: number; dx: number; dz: number; y: number; left: number; right: number; run: number; at: number; to: number; fall: number; crust: number; /** 0..1: spread out, uneven, all of it crust. */ loose: number }
+interface Row { x: number; z: number; dx: number; dz: number; y: number; left: number; right: number; run: number; at: number; to: number; fall: number; crust: number; /** 0..1: spread out, uneven, all of it crust. */ loose: number; /** It hangs on a face here: every point of it lies on the rock below, whatever the line says. */ cling?: true }
 /** `lip`: the row where it comes over the rim of the lake it runs out of; 0 where there is none. */
 function rowsOf(f: Flow, land: Pick<Land, 'height' | 'water'>): { rows: Row[]; lip: number } {
   const { left, right } = shoresOf(f, land.height), n = f.n - 1, sea = f.line.mouth === 'fan', out: Row[] = [];
@@ -89,11 +89,11 @@ function rowsOf(f: Flow, land: Pick<Land, 'height' | 'water'>): { rows: Row[]; l
   // And it clings to what it runs down. Where the line only says "up there" and "down here", the ground between the two says how: over the edge, down the face, over every ledge.
   for (let i = 0; i < out.length - 1; i++) {
     const a = out[i]!, b = out[i + 1]!, gap = Math.hypot(b.x - a.x, b.z - a.z), drop = a.y - b.y; if (gap < 1.6 || drop / gap < 0.16) continue;
-    const o = out[i - 1] ?? a, c = out[i + 2] ?? b, m = Math.min(12, Math.max(2, Math.ceil(drop / gap > 0.7 ? Math.hypot(gap, drop) / 1.4 : gap / 2))), more: Row[] = [];
+    const o = out[i - 1] ?? a, c = out[i + 2] ?? b, m = Math.min(28, Math.max(2, Math.ceil(drop / gap > 0.7 ? Math.hypot(gap, drop) / 1.1 : gap / 2))), more: Row[] = [];
     for (let k = 1; k < m; k++) {
       const t = k / m, on = (q: 'x' | 'z' | 'dx' | 'dz' | 'left' | 'right' | 'run' | 'at' | 'to' | 'crust'): number => a[q] + (b[q] - a[q]) * t, x = on('x'), z = on('z'), ground = land.height(x, z), u = t * t, w = u * t;
       const smooth = a.y * (2 * w - 3 * u + 1) + (b.y - o.y) * 0.5 * (w - 2 * u + t) + b.y * (3 * u - 2 * w) + (c.y - a.y) * 0.5 * (w - u), y = drop > 2 ? Math.max(ground + 0.45, Math.min(ground + 1.7, smooth)) : smooth;
-      more.push({ x, z, dx: on('dx'), dz: on('dz'), y: Math.max(b.y, Math.min(more[more.length - 1]?.y ?? a.y, y)), left: on('left'), right: on('right'), run: on('run'), at: on('at'), to: on('to'), crust: on('crust'), fall: 0, loose: 0 });
+      more.push({ x, z, dx: on('dx'), dz: on('dz'), y: Math.max(b.y, Math.min(more[more.length - 1]?.y ?? a.y, y)), left: on('left'), right: on('right'), run: on('run'), at: on('at'), to: on('to'), crust: on('crust'), fall: 0, loose: 0, ...(drop > 2 ? { cling: true as const, left: Math.max(1.4, on('left') * (1 - 0.45 * Math.sin(t * Math.PI))), right: Math.max(1.4, on('right') * (1 - 0.45 * Math.sin(t * Math.PI))) } : {}) });
     }
     out.splice(i + 1, 0, ...more); if (i < lip) lip += more.length; i += more.length;
   }
@@ -170,7 +170,7 @@ export function* lavaSteps(land: Pick<Land, 'rivers' | 'height' | 'water'>): Ste
         for (let k = 0; k < wide; k++) {
           const o = r * wide + k, rim = k === 0 || k === wide - 1, w = k < wide / 2 ? q.left : q.right, m = rim ? (k ? 1 : -1) * (w + SHOULDER) : ACROSS[k - 1]! * w, lean = rim ? 0.3 * Math.sign(m) : 0;
           // Spread out it lies in heaps and has no even edge.
-          const x = q.x - q.dz * m, z = q.z + q.dx * m, rough = q.loose * (noise2(x * 0.21, z * 0.21) - 0.45) * 1.5, y = q.y + (rim ? -SINK : 0.16 * (1 - (m / w) ** 2)) + rough;
+          const x = q.x - q.dz * m, z = q.z + q.dx * m, rough = q.loose * (noise2(x * 0.21, z * 0.21) - 0.45) * 1.5, y = q.cling ? land.height(x, z) + (rim ? -0.7 : 0.15 + 0.45 * (1 - (m / w) ** 2)) : q.y + (rim ? -SINK : 0.16 * (1 - (m / w) ** 2)) + rough;
           pos.set([x, y, z], o * 3); nor.set([q.dx * q.fall * up - q.dz * lean, up, q.dz * q.fall * up + q.dx * lean], o * 3); line.set([q.run, m, w, q.crust], o * 4); end.set([q.at, q.to, q.fall, q.loose], o * 4); box.expandByPoint(v.set(x, y, z));
         }
       }
