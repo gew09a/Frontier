@@ -1,7 +1,15 @@
-to do 16
-ready 24368
-done 184511
-amberveldtT    1.47 1.83 2.12 2.21 plants 707 OVER
-wyrmspineT     2.25 2.41 2.49 2.66 plants 951 OVER
-highmarch1     2.97 3.31 3.23 2.84 plants 1344 OVER
-sunscar1       1.94 1.57 1.87 2.00 plants 668 OVER
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 27001ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26352ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26535ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26783ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26998ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  00:36:06
+   Duration  30.95s (tests 88%, transform 10%, import 2%)
+
