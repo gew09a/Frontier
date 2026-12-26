@@ -9,7 +9,7 @@ import { continueCast, tryAbility } from './abilities.ts';
 import { losesNerve, noticed } from './nerve.ts';
 import { currentFoe } from './senses.ts';
 import { steerToward } from './steering.ts';
-import { roundabout } from './wayRound.ts';
+import { atWallsEnd, roundabout } from './wayRound.ts';
 import { stopMoving, type AiState, type AiStateId } from './types.ts';
 
 /** Distances beyond this make an enemy a ranged fighter. */
@@ -100,12 +100,13 @@ export const alertState: AiState = {
 
 /**
  * Being kited is normal, being stuck is not: running after a moving target counts as getting
- * somewhere, and so does closing in on a standing one. Pacing in front of it does not.
+ * somewhere, and so does closing in on a standing one. Pacing in front of it does not, nor
+ * at the foot of a rock on which somebody dances and shoots.
  */
 function noteProgress(zone: Zone, e: EnemyEntity, foe: PlayerEntity): void {
   const { ai } = e;
   const d = distance(e, foe);
-  const kited = foe.spd > 1 && e.spd > 1;
+  const kited = foe.spd > 1 && e.spd > 1 && !atWallsEnd(zone, e);
   if (!kited && d > ai.bestDist - 0.1) return;
   ai.bestDist = d;
   ai.usefulAt = zone.now;

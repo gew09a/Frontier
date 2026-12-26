@@ -1,4 +1,4 @@
-import { CONTINENT_CLIMB, contRoadDistance, resolveCollisions, type CollisionWorld } from '@frontier/shared';
+import { CONTINENT_CLIMB, contRoadDistance, getsUp, resolveCollisions, type CollisionWorld } from '@frontier/shared';
 
 /**
  * A way on foot for people who are walked somewhere: round houses, trees and rocks, over the bridge rather than
@@ -32,7 +32,7 @@ export function searchWay(world: CollisionWorld, a: Spot, b: Spot): Search {
       if ((dry && wet) || !free(x, z) || (!wet && Math.abs(y - h) > (CONTINENT_CLIMB * 0.92 * l) / n)) return false;
       h = y;
     }
-    return true;
+    return getsUp(world, p.x, p.z, q.x, q.z);
   };
 
   // Places by number: steps from the start, east and south.
