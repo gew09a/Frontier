@@ -1,17 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 6355ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 743ms
-     ✓ mage against one of its own level: wins, and notices 409ms
-     ✓ ranger against one of its own level: wins, and notices 373ms
-     ✓ the first enemy forgives everything, an elite does not 1575ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 316ms
-     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 302ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 24963ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24251ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24465ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 24681ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24960ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  15:14:30
-   Duration  11.74s (tests 55%, transform 38%, import 7%)
+      Tests  4 passed (4)
+   Start at  15:14:27
+   Duration  28.75s (tests 87%, transform 11%, import 2%)
 
