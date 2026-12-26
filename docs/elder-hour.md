@@ -82,19 +82,19 @@ In 146 of the 175 deaths before there had been two or three on him. Two of one's
 
 ## From 18 to 20
 
-The same player at 17, after his first hour in the wood, 150 minutes more. Three classes, three seeds each. "Before" is 7262e139, where whoever attacks stands alone already.
+The same player at 17, after his first hour in the wood, 150 minutes more. Three classes, three seeds each. "Before" is 0bfb95f72, the evening of 25 December.
 
 | | on foot: before | now | on a horse: before | now |
 |---|---|---|---|---|
-| level 18 to 19, minutes | 30 to 49, mean **37** | 32 to 42, mean **38** | 25 to 44, mean **34** | 31 to 42, mean **36** |
-| level 19 to 20 | 29 to 52, mean **38** | 26 to 43, mean **33** | 21 to 45, mean **35** | 26 to 42, mean **30** |
-| level 20 to 21, who got so far | 39 to 53, mean **45** | 34 to 41, mean **38** | 39 to 46, mean **43** | 34 to 39, mean **36** |
-| quests done in 150 minutes | 25 | 28 | 27 | 31 |
-| deaths in 150 minutes | 7.0 | 5.8 | 8.9 | 4.9 |
-| camps of the Host begun alone | 8 | 1 | 8 | 1 |
+| level 18 to 19, minutes | 35 to 46, mean **41** | 32 to 41, mean **37** | 34 to 49, mean **40** | 34 to 45, mean **37** |
+| level 19 to 20 | 25 to 43, mean **33** | 24 to 39, mean **31** | 21 to 41, mean **32** | 23 to 36, mean **29** |
+| level 20 to 21, who got so far | 36 to 43, mean **39** (4 of 9) | 32 to 42, mean **38** (8 of 9) | 31 to 48, mean **43** (7 of 9) | 32 to 40, mean **37** (9 of 9) |
+| quests done in 150 minutes | 25 | 29 | 26 | 30 |
+| deaths in 150 minutes | 7.4 | 3.4 | 10.4 | 6.0 |
+| of these, all nine runs, by the hand of the Host | 39 of 67 | 6 of 31 | 49 of 94 | 5 of 54 |
 | walking, % | 50 | 50 | 46 | 48 |
 
-**The goal of 20 to 30 minutes a level is not reached.** The ways were not what it hung on. He gets between 800 and 1050 points of experience a minute, at 14 as at 19, and a level costs 21,400 of them at 14, 35,000 at 18 and 38,900 at 19. Three or four quests more in two and a half hours are worth three or four minutes a level. A quest pays 8 % of a level at 14 and 6 % from 18 on (`taleXp`, realm/author.ts).
+**The goal of 20 to 30 minutes a level is not reached.** The ways were not what it hung on. He gets between 800 and 1050 points of experience a minute, at 14 as at 19, and a level costs 21,400 of them at 14, 35,000 at 18 and 38,900 at 19. Four quests more in two and a half hours are worth two to six minutes a level. A quest pays 8 % of a level at 14 and 6 % from 18 on (`taleXp`, realm/author.ts).
 
 **What was done.** No fight number, no place, no track.
 
