@@ -92,7 +92,7 @@ function rowsOf(f: Flow, land: Pick<Land, 'height' | 'water'>): { rows: Row[]; l
   // And it clings to what it runs down. Where the line only says "up there" and "down here", the ground between the two says how: over the edge, down the face, over every ledge.
   for (let i = 0; i < out.length - 1; i++) {
     const a = out[i]!, b = out[i + 1]!, gap = Math.hypot(b.x - a.x, b.z - a.z), drop = a.y - b.y; if (gap < 1.6 || drop / gap < 0.16) continue;
-    const o = out[i - 1] ?? a, c = out[i + 2] ?? b, m = Math.min(28, Math.max(2, Math.ceil(drop / gap > 0.7 ? Math.hypot(gap, drop) / 1.1 : gap / 2))), more: Row[] = [];
+    const o = out[i - 1] ?? a, c = out[i + 2] ?? b, m = Math.min(48, Math.max(2, Math.ceil(drop / gap > 0.7 ? Math.hypot(gap, drop) / 1.1 : gap / 2))), more: Row[] = [];
     for (let k = 1; k < m; k++) {
       const t = k / m, on = (q: 'x' | 'z' | 'dx' | 'dz' | 'left' | 'right' | 'run' | 'at' | 'to' | 'crust'): number => a[q] + (b[q] - a[q]) * t, x = on('x'), z = on('z'), ground = land.height(x, z), u = t * t, w = u * t;
       const smooth = a.y * (2 * w - 3 * u + 1) + (b.y - o.y) * 0.5 * (w - 2 * u + t) + b.y * (3 * u - 2 * w) + (c.y - a.y) * 0.5 * (w - u), y = drop > 2 ? Math.max(ground + 0.45, Math.min(ground + 1.7, smooth)) : smooth;
@@ -183,7 +183,7 @@ export function* lavaSteps(land: Pick<Land, 'rivers' | 'height' | 'water'>): Ste
         for (let k = 0; k < wide; k++) {
           const o = r * wide + k, rim = k === 0 || k === wide - 1, w = k < wide / 2 ? q.left : q.right, m = rim ? (k ? 1 : -1) * (w + SHOULDER) : ACROSS[k - 1]! * w, lean = rim ? 0.3 * Math.sign(m) : 0;
           // Spread out it lies in heaps and has no even edge.
-          const x = q.x - q.dz * m, z = q.z + q.dx * m, rough = q.loose * (noise2(x * 0.21, z * 0.21) - 0.45) * 1.5, y = q.cling ? Math.max(mid - 1.9, Math.min(mid + 1, land.height(x, z) + 0.2 + 0.85 * (1 - Math.min(1, (m / w) ** 2)))) - (rim ? 0.9 : 0) : q.y + (rim ? -SINK : 0.16 * (1 - (m / w) ** 2)) + rough;
+          const x = q.x - q.dz * m, z = q.z + q.dx * m, rough = q.loose * (noise2(x * 0.21, z * 0.21) - 0.45) * 1.5, y = q.cling ? Math.max(mid - 1.9, Math.min(mid + 1, land.height(x, z) + 0.35 + 0.8 * (1 - Math.min(1, (m / w) ** 2)))) - (rim ? 0.9 : 0) : q.y + (rim ? -SINK : 0.16 * (1 - (m / w) ** 2)) + rough;
           pos.set([x, y, z], o * 3); nor.set([q.dx * q.fall * up - q.dz * lean, up, q.dz * q.fall * up + q.dx * lean], o * 3); line.set([q.run, m, w, q.crust], o * 4); end.set([q.at, q.to, q.fall, q.loose], o * 4); box.expandByPoint(v.set(x, y, z));
         }
       }

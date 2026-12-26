@@ -61,6 +61,8 @@ type Put = (kind: DressKind, s: number, m: number, d: number, size: number, n: n
 type Side = (land: Ground, f: Flow, i: number, s: number, /** Metres from the middle to where the ground comes up. */ d: number, dice: (n: number) => number, t: number, put: Put) => void;
 
 const besideLava: Side = (_land, f, i, s, d, dice, t, put) => {
+  // Down a face of rock nothing holds on beside it: its own crust is its bank there.
+  if (f.fall[i]! > 0.8) return;
   // At the brink itself plate leans on plate, and now and then a gap where one can look in.
   for (const k of [0, 1]) if (dice(t + k) < 0.86) put(f.fall[i]! > 0.45 ? 'levee' : 'crustplates', s, k * 2 - 1 + dice(t + 2 + k) * 0.8, d + 0.15 + dice(t + 4 + k) * 0.7, 0.75 + 0.75 * dice(t + 6 + k) ** 2, t + 8 + k * 2);
   if (dice(t + 12) < 0.34) put('levee', s, dice(t + 13) * 4 - 2, d + 1 + dice(t + 14) * 2.2, 0.55 + 0.7 * dice(t + 15), t + 16, 1);
