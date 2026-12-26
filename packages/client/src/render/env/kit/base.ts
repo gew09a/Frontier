@@ -42,7 +42,7 @@ export function feetOf(prop: Prop, /** From far off: the larger half of it, and 
 const kindOf = (id: string): string => id.slice(id.indexOf('.') + 1).replace(/_open$/, '');
 const FOOTINGS: ReadonlySet<string> = new Set(FOOTED);
 /** Has it a base of this kind? Houses have a footing of their own (city/bits.ts), and in the water nobody looks. */
-export const hasBase = (id: string): boolean => { const k = kindOf(id); return STANDS[k as StructureKind] === 'level' && !FOOTINGS.has(k) && !AFLOAT.test(k); };
+export const hasBase = (id: string): boolean => { const k = kindOf(id); return (STANDS[k as StructureKind] === 'level' || /* what stands for a statue in the middle of a town */ k.startsWith('mark_')) && !FOOTINGS.has(k) && !AFLOAT.test(k); };
 const AFLOAT = /dock|jetty|pier$|quay|boardwalk|bridge$|boat|barge|raft|candle_boats|stopped_whirl|stilt|spring_head|pond|oak_stair|cliff/;
 export function based(id: string, p: Prop, plain = false): Prop {
   if (!hasBase(id)) return p;
