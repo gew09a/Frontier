@@ -1,153 +1,85 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
- ✓ packages/server/test/dm.test.ts (24 tests) 1444ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 596ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
-
- ✓ packages/server/test/sieges.test.ts (14 tests) 549ms
- ✓ packages/client/test/caves.test.ts (13 tests) 24064ms
-   ✓ the cave underfold (13)
-     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 17881ms
-     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 543ms
-     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 2871ms
-     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 437ms
-     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2157ms
- ✓ packages/server/test/party.test.ts (17 tests) 1410ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 712ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 17411ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 12277ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 5021ms
- ✓ packages/shared/test/walls.test.ts (12 tests) 2904ms
-   ✓ ground one may walk on (2)
-     ✓ on the ground of Briarvale too, wherever nothing near is a wall 2160ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 10771ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 900ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 5990ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 314ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 402ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 424ms
-     ✓ Morghul beats most who come alone, whatever they play 981ms
- ✓ packages/shared/test/caves.test.ts (8 tests) 469ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 90ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1631ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1607ms
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
-
- ✓ packages/client/test/vale-company.test.ts (6 tests) 895ms
-   ✓ small animals keep one company (4)
-     ✓ is there along every road of the vale, and changes with the ground 827ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 1832ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 934ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 747ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 29902ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 1911ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 356ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 465ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 26872ms
- ✓ packages/server/test/login.test.ts (6 tests) 11ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 907ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 492ms
- ✓ packages/client/test/host.test.ts (4 tests) 611ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 583ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 483ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 451ms
- ✓ packages/client/test/renewal.test.ts (6 tests) 80ms
- ✓ packages/client/test/standing.test.ts (3 tests) 5ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
- ✓ packages/server/test/filenames.test.ts (1 test) 7ms
+ ✓ packages/client/test/continent.test.ts (19 tests) 29926ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9637ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 6990ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 11808ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 834ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 165ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 41ms
+ ✓ packages/server/test/open.test.ts (52 tests) 24433ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 848ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 315ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 328ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 334ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 314ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 312ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 974ms
+     ✓ put nobody into a wall, a rock or a house 1832ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 1824ms
+     ✓ leave the places of a much weaker neighbour in peace 11560ms
+ ✓ packages/server/test/dungeonShare.test.ts (9 tests) 673ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 40ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8987ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5063ms
+     ✓ predicts Disengage to the centimetre 1867ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1281ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 848ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 16ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 23349ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 5710ms
+     ✓ one address cannot take all places, nor sit on many without joining 10099ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1172ms
+     ✓ so is an enemy, and another one takes its place 1108ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5258ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 23666ms
+   ✓ the ways to a town (6)
+     ✓ cross no water in a town that is too deep for a cart, except over boards 4322ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 18454ms
+ ✓ packages/client/test/actors.test.ts (3 tests) 12ms
+ ✓ packages/client/test/waiting.test.ts (4 tests) 16ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 2548ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 813ms
+     ✓ come out the same when they are worked out a second time 786ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 339ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 5639ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 3596ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1463ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 314ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 83ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 44ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 8ms
+ ✓ packages/client/test/body-follows.test.ts (2 tests) 91ms
 
  Test Files  21 passed (21)
-      Tests  199 passed (199)
-   Start at  22:34:39
-   Duration  112.83s (tests 86%, import 8%, transform 6%)
+      Tests  290 passed (290)
+   Start at  22:34:14
+   Duration  139.66s (tests 88%, import 7%, transform 5%)
 
