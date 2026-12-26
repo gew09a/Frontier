@@ -1,19 +1,8 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3518 m up, 1615 m swum, worst correction 0.133 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.980 mm
-
- ✓ packages/client/test/aldermark.test.ts (7 tests) 86104ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 75235ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 10834ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  14:36:46
-   Duration  91.06s (tests 95%, transform 3%, import 2%)
-
+before 0 degrees into it: standing still 10.6 % of the third second, 17.1 m in 3 s, trembling in 0.0 % of the walks, more than 4 m up in 19 %
+before 20 degrees into it: standing still 18.3 % of the third second, 14.9 m in 3 s, trembling in 0.0 % of the walks, more than 4 m up in 38 %
+before 40 degrees into it: standing still 26.5 % of the third second, 11.7 m in 3 s, trembling in 0.0 % of the walks, more than 4 m up in 40 %
+before 60 degrees into it: standing still 46.4 % of the third second, 7.2 m in 3 s, trembling in 0.0 % of the walks, more than 4 m up in 23 %
+now 0 degrees into it: standing still 17.3 % of the third second, 15.1 m in 3 s, trembling in 1.8 % of the walks, more than 4 m up in 4 %
+now 20 degrees into it: standing still 27.8 % of the third second, 12.6 m in 3 s, trembling in 2.4 % of the walks, more than 4 m up in 6 %
+now 40 degrees into it: standing still 39.1 % of the third second, 9.4 m in 3 s, trembling in 6.4 % of the walks, more than 4 m up in 5 %
+now 60 degrees into it: standing still 53.0 % of the third second, 6.0 m in 3 s, trembling in 9.4 % of the walks, more than 4 m up in 1 %
