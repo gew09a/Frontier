@@ -15,6 +15,7 @@ import { addFrameLog } from './http/frameLog.ts';
 import { ApiError, UNAVAILABLE } from './http/errors.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
+import { watchSlowness } from './net/slowness.ts';
 import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
@@ -188,6 +189,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     clearInterval(watchdog);
     dm?.stop();
     loop.stop();
+    slowness.stop();
     dismissPlanter();
     // Everyone leaves first, which hands their final state to the saver; then we wait for it.
     const sockets = gateway.close();
@@ -239,6 +241,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     throw err;
   }
   loop.start();
+  const slowness = watchSlowness({ world, loop, log });
 
   return {
     port: (http.address() as AddressInfo).port,
