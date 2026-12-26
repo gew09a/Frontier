@@ -49,7 +49,7 @@ export function blighttree(v: number, l: Level): Prop {
 }
 
 /** Burnt through and still standing. The fire has gone in, not out. */
-export function burnttree(v: number, l: Level): Prop {
+export function burnttree(v: number, l: Level, hot = false): Prop {
   const seed = 7200 + v * 41, h = 15, o = { h, girth: 0.46, from: 0.36, top: [0.8, 0.62, 0.9][v]!, limbs: 9, reach: 0.2, rise: [0.3, 1] as const, crook: 0.8, sub: 1, cone: 0.3, flare: 1.2, bare: 1 }, b = bones(o, seed), r = mulberry32(seed + 1), end = b.trunk[b.trunk.length - 1]!, coals: Poly[] = [], spikes: Poly[] = [];
   if (l === 2) return [part(join(tube([[0, -0.5, 0], b.trunk[4]!.p, end.p], [0.7, 0.42, 0.1], 3), ...b.limbs.filter((q, i) => !q.side && i % 3 === 0).map((q) => tube([q.p[0]!, q.p[2]!, q.p[4]!], [0.17, 0.1, 0.02], 3))), { c: '#2c2726', v: 0.05, surf: 'none' })];
   // Snapped, not sawn.
@@ -58,9 +58,9 @@ export function burnttree(v: number, l: Level): Prop {
   if (!l) for (const q of limbs) if (r() < 0.55) { const p = q.p[q.p.length - 1]!; coals.push(stone(r, p, [0.055, 0.055, 0.055], { detail: 0, cuts: 0 })); }
   const trunk = bole(l ? b.trunk.filter((_, i) => i % 2 === 0 || i === 7) : b.trunk, l ? evenly(6) : ridges(mulberry32(seed + 2), 4, 0.34)), arms = limbs.map((q) => tube(q.p, q.w.slice(0, q.p.length), l ? 3 : 5));
   return [
-    // The trunk is crust over coals; the limbs are only char.
-    part(trunk, { c: (f) => (f.ny > 0.3 ? '#6b6462' : f.g % 5 === 1 ? '#3a3230' : '#2b2523'), v: 0.08, top: 0.2, surf: 'lava', glow: v === 1 ? 0.2 : 0.13 }),
-    part(join(...arms, ...spikes, ...(l ? [] : roots(r, 6, 0.5, 1.4, 0.16, 0.35))), { c: (f) => (f.ny > 0.6 ? '#77706c' : '#2f2927'), v: 0.08, top: 0.2, surf: 'bark' }), ...(coals.length ? [part(join(...coals), { c: '#ff6a24', glow: 0.85, v: 0.1, surf: 'none' })] : []),
+    // The trunk is char, cracked like a hearth; beside lava there are still coals under it. Elsewhere one in three has a spark left.
+    part(trunk, { c: (f) => (f.ny > 0.3 ? '#6b6462' : f.g % 5 === 1 ? '#3a3230' : '#2b2523'), v: 0.08, top: 0.2, surf: 'lava', glow: hot ? 0.09 : 0 }),
+    part(join(...arms, ...spikes, ...(l ? [] : roots(r, 6, 0.5, 1.4, 0.16, 0.35))), { c: (f) => (f.ny > 0.6 ? '#77706c' : '#2f2927'), v: 0.08, top: 0.2, surf: 'bark' }), ...(coals.length && (hot || v === 1) ? [part(join(...(hot ? coals : coals.slice(0, 1))), { c: '#d8501a', glow: hot ? 0.7 : 0.45, v: 0.1, surf: 'none' })] : []),
   ];
 }
 

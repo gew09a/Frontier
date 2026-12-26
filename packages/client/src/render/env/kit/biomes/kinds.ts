@@ -2,6 +2,7 @@ import { growthDef, isGrowth, mulberry32, type GrowthDef, type GrowthKind, type 
 import { AUTUMN, BEECH, HEMLOCK, NEEDLES, OAK, SICKLY, distantPine, distantTree, type Leaves } from '../trees.ts';
 import type { Prop } from '../prop.ts';
 import { BONES } from './bones.ts';
+import { BURNT } from './burnt.ts';
 import { BUSHES } from './bushes.ts';
 import { COLD } from './cold.ts';
 import { DRY } from './dry.ts';
@@ -16,7 +17,7 @@ import type { DressKind, WildEntry, WildKind } from './types.ts';
 
 /** One model for every kind, from the file of its country. */
 export const GROWTH_KIT: Readonly<Record<GrowthKind, WildEntry>> = { ...MILD, ...COLD, ...DRY, ...WET, ...WRONG, ...ROCKS, ...STRANGE, ...BONES, seapine: { variants: 3, build: seapine } };
-export const DRESS_KIT: Readonly<Record<DressKind, WildEntry>> = { ...BUSHES, ...SMALL };
+export const DRESS_KIT: Readonly<Record<DressKind, WildEntry>> = { ...BUSHES, ...SMALL, ...BURNT };
 
 /** The models of the old kinds end at two levels; this is what they look like on the horizon. */
 const sized = (p: Prop, k: number): Prop => moved(p, [0, 0, 0], k);

@@ -22,8 +22,8 @@ const ROOM = 3;
 const STIR_M = 5;
 
 /** What a chunk's vertices know: attribute, where it comes from, how many numbers. */
-const OWN = [['aH', 'h', 2], ['aN', 'n', 4], ['aTone', 'tone', 4], ['aRock', 'rock', 4], ['aShareA', 'a', 4], ['aShareB', 'b', 4], ['aCrown', 'crown', 4], ['aMore', 'more', 4]] as const;
-function newGround(): Ground { const { h, n, tone, rock, a, b, crown, more } = newArrays(); return { h, n, tone, rock, a, b, crown, more }; }
+const OWN = [['aH', 'h', 2], ['aN', 'n', 4], ['aTone', 'tone', 4], ['aRock', 'rock', 4], ['aShareA', 'a', 4], ['aShareB', 'b', 4], ['aCrown', 'crown', 4], ['aMore', 'more', 4], ['aBank', 'bank', 4]] as const;
+function newGround(): Ground { const { h, n, tone, rock, a, b, crown, more, bank } = newArrays(); return { h, n, tone, rock, a, b, crown, more, bank }; }
 
 interface Pond { geo: THREE.BufferGeometry; mesh: THREE.Mesh; level: THREE.BufferAttribute; flow: THREE.BufferAttribute; index: THREE.BufferAttribute; free: boolean }
 type Ground = Pick<ChunkArrays, (typeof OWN)[number][1]>;
@@ -42,7 +42,7 @@ export interface Terrain {
   /** Whether ground nearer than this is still coarser than it should be. */
   wants(within: number): boolean;
   /** Chunk `id` as numbers, if it is there. */
-  arrays(id: number): Pick<ChunkArrays, 'h' | 'n' | 'tone' | 'more'> | null;
+  arrays(id: number): Pick<ChunkArrays, 'h' | 'n' | 'tone' | 'more' | 'bank'> | null;
   readonly selection: Selection;
   /** Called with a chunk that has just been built, or is about to be given up. */
   onChunk: ((id: number, there: boolean) => void) | null;

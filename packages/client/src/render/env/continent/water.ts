@@ -4,6 +4,7 @@ import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
 import { landUniforms, SLIDE } from './ground.ts';
 import { CELL } from './grid.ts';
 import { lightUniforms } from './light.ts';
+import { MELT_GLSL, rafts } from './melt.ts';
 
 /**
  * Sea, lakes, rivers, swamp and lava in one material. It lies on the same grid as the ground, so the
@@ -98,18 +99,10 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
   float close = 1.0 - smoothstep( 40.0, 260.0, dist ), mid_ = 1.0 - smoothstep( 300.0, 2200.0, dist );
 
   if ( lava ) {
-    // Plates of crust carried along on what is still liquid; it opens where it runs fast and along the banks.
-    vec3 c = carried( p, vRun.xy * 0.5, 0.055 );
-    vec2 q = p - vRun.xy * uTime * 0.12;
-    Surf a = groundFlat( GR_CRUST, q * 0.62 + c.xy * 0.35 ), b = groundFlat( GR_CRUST, q * 0.17 + 9.0 );
-    float skin = smoothstep( 0.10, 0.42, a.h * 0.62 + b.h * 0.5 - 0.10 - c.z * 0.22 + 0.10 * ( 1.0 - speed ) );
-    skin *= smoothstep( 0.05, 0.9, vDeep ) * ( 1.0 - fall );
-    float pulse = 0.82 + 0.18 * sin( uTime * 0.9 + p.x * 0.05 + p.y * 0.04 );
-    vec3 hot = mix( vec3( 0.80, 0.085, 0.010 ), vec3( 1.0, 0.50, 0.10 ), clamp( ( 1.0 - skin ) * 0.9 + ( c.z - 0.5 ) * 0.7, 0.0, 1.0 ) );
-    vec3 crust = mix( vec3( 0.028, 0.020, 0.020 ), vec3( 0.085, 0.060, 0.056 ), a.h );
-    diffuseColor = vec4( crust, 1.0 );
-    waterShine = hot * pulse * uHeat * ( 1.0 - skin * 0.94 ) + vec3( 0.25, 0.03, 0.004 ) * skin * 0.35;
-    waterFlat = 1.0 - skin;
+    // A lake of it: what streams do (lava.ts), but in no hurry, and the crust stands all round it.
+    float slope_ = max( length( vec2( dFdx( vDeep ), dFdy( vDeep ) ) ) / max( length( vec4( dFdx( p ), dFdy( p ) ) ) * 0.7071, 1e-3 ), 0.05 );
+    Melt m = melt( p, p + vec2( wNoise( p * 0.02 ), wNoise( p * 0.02 + 9.0 ) ) * 6.0 + vec2( uTime * 0.05, uTime * 0.03 ), max( vDeep, 0.0 ) / slope_, 1.6, 0.34, 0.0, dist );
+    diffuseColor = vec4( m.col, 1.0 ); waterShine = m.glow * uHeat * ( 0.92 + 0.08 * sin( uTime * 0.6 ) );
   } else {
     // ── The surface: long waves and short ones, sliding over one another; in a river they travel with it. ──
     vec3 w1, w2;
@@ -206,13 +199,13 @@ export function createWaterMaterial(ribbon = false): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
     key: ribbon ? 'continent-river' : 'continent-water', surfaced: false, pall: false,
     patch: (s) => {
-      Object.assign(s.uniforms, landUniforms, groundUniforms, lightUniforms, waterUniforms, { uRipples: { value: (made ??= ripples()) } });
+      Object.assign(s.uniforms, landUniforms, groundUniforms, lightUniforms, waterUniforms, { uRipples: { value: (made ??= ripples()) }, uRafts: { value: rafts() } });
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = vec3( 0.0, 1.0, 0.0 );`)
         .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz;')
         .replace('#include <begin_vertex>', '');
       // Its light comes from above on both sides, also for somebody who looks up from below: no turning round of the backs.
-      s.fragmentShader = `#undef DOUBLE_SIDED\n${s.fragmentShader}`.replace('void main() {', `${ribbon ? RIBBON : ''}${GROUND_GLSL}\n${FRAG_PARS}\nvoid main() {`)
+      s.fragmentShader = `#undef DOUBLE_SIDED\n${s.fragmentShader}`.replace('void main() {', `${ribbon ? RIBBON : ''}${GROUND_GLSL}\n${MELT_GLSL}\n${FRAG_PARS}\nvoid main() {`)
         .replace('#include <color_fragment>', FRAG)
         // The mirror is light that comes from elsewhere: it is added, not lit.
         .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * ( 1.0 - waterFlat ) + waterShine;\n#include <opaque_fragment>');
