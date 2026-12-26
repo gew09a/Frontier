@@ -44,7 +44,7 @@ export function campCell(land: Ground, cx: number, cz: number, trees: TreesOf): 
   const plates = near.map(plateOf), inside = (x: number, z: number): boolean => Math.floor(x / CELL_M) === cx && Math.floor(z / CELL_M) === cz, bare = (x: number, z: number, r: number): boolean => land.road(x, z) < r || land.water(x, z) !== null || plates.some((p) => { const dx = x - p.cx, dz = z - p.cz; return dx * dx + dz * dz < (p.r + r) ** 2 && Math.abs(dx * p.c - dz * p.n) < p.hx + r * 0.5 && Math.abs(dx * p.n + dz * p.c) < p.hz + r * 0.5; });
   for (const f of near) {
     if (f.kind !== 'campfire' && f.kind !== 'watch_kettle') continue; const mine = near.filter((o) => CAMP.test(o.kind) && (o.x - f.x) ** 2 + (o.z - f.z) ** 2 < 196).length; if (!mine) continue;
-    const dice = (c: number): number => roll(Math.round(f.x * 9), Math.round(f.z * 9), 540 + c), n = Math.min(9, 4 + mine), b = land.biome(f.x, f.z);
+    const dice = (c: number): number => roll(Math.round(f.x * 9), Math.round(f.z * 9), 540 + c), n = Math.min(3, 1 + mine), b = land.biome(f.x, f.z);
     for (let k = 0; k < n; k++) { const a = (k + dice(k) * 0.9) * 2.4, d = 1.5 + dice(10 + k) * 5.2, x = f.x + Math.sin(a) * d, z = f.z + Math.cos(a) * d; if (inside(x, z) && !bare(x, z, 0.3)) out.push({ kind: 'campwaste', x, z, yaw: dice(20 + k) * 6.283, s: 0.85 + 0.45 * dice(30 + k), seed: Math.floor(dice(40 + k) * 1e6) }); }
     // Round it the ground is torn up and thrown aside: tufts with their earth on them, a stump or two where wood was to be had.
     for (let k = 0; k < 11; k++) { const a = dice(60 + k) * 6.283, d = 7 + dice(72 + k) * 5.5, x = f.x + Math.sin(a) * d, z = f.z + Math.cos(a) * d, wood = k > 8 && !DRY.has(b) && !BARREN.has(b); if (!inside(x, z) || bare(x, z, 0.4) || BARREN.has(b)) continue; out.push(wood ? { kind: 'stumps', x, z, yaw: a, s: 0.6 + 0.35 * dice(90 + k), seed: Math.floor(dice(100 + k) * 1e6) } : { kind: 'tussock', x, z, yaw: a, s: 0.55 + 0.5 * dice(90 + k), seed: straw(b) + (k % 2) * 4 }); }
@@ -64,25 +64,27 @@ export function campCell(land: Ground, cx: number, cz: number, trees: TreesOf): 
 
 // ── Where a wood ends ──
 const BUSHES: Readonly<Partial<Record<BiomeId, readonly DressKind[]>>> = { jungle: ['bigleaf', 'laurel', 'fernclump'], mangrove: ['bigleaf', 'fernclump'], oasis: ['laurel', 'bigleaf'], gloam: ['thornbush'], blight: ['blightbush', 'thornbush'], conifer: ['berrybush', 'fernclump', 'dwarfpine'], alpine: ['dwarfpine', 'berrybush'], heath: ['gorse', 'heatherbush'], seacliff: ['gorse', 'dwarfpine'], taiga: ['snowbush', 'berrybush'], tundra: ['berrybush'], savanna: ['drybush'], steppe: ['drybush'], scrub: ['sage', 'drybush'], mesa: ['sage', 'drybush'], badlands: ['thornbush'], ashland: ['cinderbush'], stormrock: ['dwarfpine', 'thornbush'], rift: ['thornbush'] }, MILD_BUSH: readonly DressKind[] = ['hazel', 'hazel', 'fernclump', 'thornbush'];
-const EDGE = 12, EDGE_MOST = 74;
+const EDGE = 14, EDGE_MOST = 96;
 /** From the trunks out into the open: ferns and fallen boughs under the last crowns, bushes and young trees where the light comes in, long grass before them, and single ones of everything ahead of the rest. */
 export function edgeCell(land: Ground, cx: number, cz: number, trees: TreesOf): DressProp[] {
-  const out: DressProp[] = [], x0 = cx * CELL_M, z0 = cz * CELL_M, step = CELL_M / EDGE, wood: ScatterProp[] = []; for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const t of trees(cx + i, cz + k)) if (t.h > 4 && t.r < t.h * 0.3 && t.x > x0 - 15 && t.x < x0 + CELL_M + 15 && t.z > z0 - 15 && t.z < z0 + CELL_M + 15) wood.push(t);
+  const out: DressProp[] = [], x0 = cx * CELL_M, z0 = cz * CELL_M, step = CELL_M / EDGE, wood: ScatterProp[] = []; for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const t of trees(cx + i, cz + k)) if (t.h > 4 && t.r < t.h * 0.3 && t.x > x0 - 18 && t.x < x0 + CELL_M + 18 && t.z > z0 - 18 && t.z < z0 + CELL_M + 18) wood.push(t);
   if (wood.length < 4) return out;
   const near = realmCell(cx, cz).structures.map(plateOf), finds = findCell(cx, cz).clearings;
-  for (let j = 0; j < EDGE; j++) for (let i = 0; i < EDGE; i++) {
+  // Not row by row: where there is more than may be, it is thinner everywhere and not missing on one side.
+  for (let k = 0; k < EDGE * EDGE; k++) {
     if (out.length >= EDGE_MOST) return out;
+    const at = (k * 97) % (EDGE * EDGE), i = at % EDGE, j = Math.floor(at / EDGE);
     const gx = cx * EDGE + i, gz = cz * EDGE + j, dice = (c: number): number => roll(gx, gz, 580 + c), x = x0 + (i + dice(0)) * step, z = z0 + (j + dice(1)) * step; let w = 0, next = 99;
-    for (const t of wood) { const d = Math.hypot(t.x - x, t.z - z), r = Math.min(15, 7.5 + t.h * 0.26); if (d - t.r < next) next = d - t.r; if (d < r) w += (1 - (d / r) ** 2) ** 2 * 0.8; }
+    for (const t of wood) { const d = Math.hypot(t.x - x, t.z - z), r = Math.min(18, 9 + t.h * 0.34); if (d - t.r < next) next = d - t.r; if (d < r) w += (1 - (d / r) ** 2) ** 2 * 0.8; }
     if (w < 0.02 || next < 0.9) continue;
     // A wood that goes on has its floor and little else; its rim has everything.
-    const rim = w < 0.95, much = w > 1.7 ? 0.10 : rim ? 0.62 : 0.3; if (dice(2) > much) continue;
+    const rim = w < 1.05, much = w > 2 ? 0.09 : rim ? 0.8 : 0.3; if (dice(2) > much) continue;
     if (land.road(x, z) < 1.6 || land.water(x, z) || holdOn(x, z, 6) || finds.some((f) => (f.x - x) ** 2 + (f.z - z) ** 2 < (f.r + 1) ** 2) || near.some((p) => (p.cx - x) ** 2 + (p.cz - z) ** 2 < (p.r + 1.2) ** 2)) continue;
     const b = land.biome(x, z); if (BARREN.has(b) || b === 'beach' || b === 'dunes') continue;
     const d = dice(3), put = (kind: DressKind, s: number, seed: number): void => { out.push({ kind, x, z, yaw: dice(4) * 6.283, s, seed }); }, any = Math.floor(dice(6) * 1e6), bushes = BUSHES[b] ?? MILD_BUSH, bush = bushes[any % bushes.length]!;
-    if (w < 0.16) { if (d < 0.74) put('tussock', 0.7 + 0.6 * dice(5), straw(b) + (any % 2) * 4); else if (d < 0.88) put(bush, 0.5 + 0.4 * dice(5), any); else put('sapling', 0.55 + 0.4 * dice(5), young(b, dice(7)) + (any % 2) * 4); }
-    else if (rim) { if (d < 0.36) put(bush, 0.75 + 0.6 * dice(5), any); else if (d < 0.64) put('sapling', 0.75 + 0.5 * dice(5), young(b, dice(7)) + (any % 2) * 4); else if (d < 0.84) put('tussock', 0.8 + 0.5 * dice(5), straw(b) + (any % 2) * 4); else put('deadbough', 0.7 + 0.5 * dice(5), any); }
-    else if (d < 0.5) put('deadbough', 0.6 + 0.6 * dice(5), any); else if (d < 0.75) put(b === 'jungle' || b === 'oldgrowth' || b === 'broadleaf' || b === 'conifer' ? 'fernclump' : 'twigs', 0.8 + 0.5 * dice(5), any); else put('sapling', 0.6 + 0.5 * dice(5), young(b, dice(7)) + (any % 2) * 4);
+    if (w < 0.16) { if (d < 0.70) put('tussock', 0.8 + 0.7 * dice(5), (dice(8) < 0.45 && straw(b) === 0 ? 1 : straw(b)) + (any % 2) * 4); else if (d < 0.88) put(bush, 0.6 + 0.5 * dice(5), any); else put('sapling', 0.6 + 0.5 * dice(5), young(b, dice(7)) + (any % 2) * 4); }
+    else if (rim) { if (d < 0.46) put(bush, 1.0 + 0.8 * dice(5), any); else if (d < 0.70) put('sapling', 0.95 + 0.75 * dice(5), young(b, dice(7)) + (any % 2) * 4); else if (d < 0.93) put('tussock', 0.9 + 0.6 * dice(5), straw(b) + (any % 2) * 4); else put('deadbough', 0.7 + 0.5 * dice(5), any); }
+    else if (d < 0.36) put('deadbough', 0.6 + 0.6 * dice(5), any); else if (d < 0.75) put(b === 'jungle' || b === 'oldgrowth' || b === 'broadleaf' || b === 'conifer' ? 'fernclump' : 'twigs', 0.8 + 0.5 * dice(5), any); else put('sapling', 0.6 + 0.5 * dice(5), young(b, dice(7)) + (any % 2) * 4);
   }
   return out;
 }

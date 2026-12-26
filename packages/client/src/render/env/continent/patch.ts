@@ -43,7 +43,7 @@ for (const [b, list] of Object.entries(BIOME_COVER) as [BiomeId, readonly CoverP
  * How each kind takes to trees: what is left of it deep among them, and how much more of it stands where they begin. Between the last trunks light still
  * comes in and no scythe does: there is the high grass, then ferns, then what lies on the floor.
  */
-const SHADED: Readonly<Partial<Record<CoverId, readonly [deep: number, rim: number]>>> = { lawn: [0.20, -0.1], grass: [0.12, 1.2], turfgrass: [0.15, 0.5], tallgrass: [0.10, 2.4], plumes: [0.1, 0.7], flowers: [0.3, 0.6], bells: [1.25, 0.5], heather: [0.4, 0.8], clover: [0.9, 0.6], fern: [1.7, 2.6], litter: [2.4, 1.2], moss: [1.7, 0.2], spires: [0.4, 0.7] };
+const SHADED: Readonly<Partial<Record<CoverId, readonly [deep: number, rim: number]>>> = { lawn: [0.10, -0.1], grass: [0.12, 1.2], turfgrass: [0.15, 0.5], tallgrass: [0.10, 2.4], plumes: [0.1, 0.7], flowers: [0.3, 0.6], bells: [1.25, 0.5], heather: [0.4, 0.8], clover: [0.9, 0.6], fern: [1.7, 2.6], litter: [2.4, 1.2], moss: [1.7, 0.2], spires: [0.4, 0.7] };
 const TAKES = COVERS.map((id) => SHADED[id] ?? ([1, 0] as const));
 /** Copses in countries whose own ground is meadow: what lies and stands under trees there is borrowed from the nearest wood of its kind. */
 const LENDS: Readonly<Partial<Record<BiomeId, BiomeId>>> = { meadow: 'broadleaf', downs: 'broadleaf', heath: 'conifer', alpine: 'conifer', seacliff: 'conifer', tundra: 'conifer', marsh: 'broadleaf', oasis: 'jungle' };
@@ -98,7 +98,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
   const shade = (cx: number, cz: number, x0: number, z0: number): void => {
     for (const p of trees!(cx, cz)) {
       if (p.h < 4 || p.r > p.h * 0.3) continue;
-      const r = Math.min(13, 6.5 + p.h * 0.24), u = (p.x - x0) / 4, v = (p.z - z0) / 4, w = r / 4;
+      const r = Math.min(16, 8 + p.h * 0.30), u = (p.x - x0) / 4, v = (p.z - z0) / 4, w = r / 4;
       for (let j = Math.max(0, Math.ceil(v - w)); j <= Math.min(COARSE - 1, Math.floor(v + w)); j++) for (let i = Math.max(0, Math.ceil(u - w)); i <= Math.min(COARSE - 1, Math.floor(u + w)); i++) { const d = ((i - u) ** 2 + (j - v) ** 2) / (w * w); if (d < 1) { const o = j * COARSE + i; wood[o] = wood[o]! + (1 - d) * (1 - d) * 0.8; } }
     }
   };
@@ -106,7 +106,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
     for (let q = 0; q < COARSE; q++) {
       const x = x0 + q * 4, z = z0 + r * 4, o = (r * COARSE + q) * 4, w = land.water(x, z), deep = w ? (w.kind === 'lava' ? 4 : w.depth) : -1;
       land.biomes(x, z, mix);
-      const w_ = wood[r * COARSE + q]!, in_ = Math.min(1, w_), rim = smoothstep(0.03, 0.22, w_) * (1 - smoothstep(0.45, 1.05, w_));
+      const w_ = wood[r * COARSE + q]!, in_ = smoothstep(0.10, 0.62, w_), rim = smoothstep(0.02, 0.12, w_) * (1 - smoothstep(0.28, 0.72, w_));
       const home = PAINTED ? regionAt(x, z) : null, own = home ? PETALS.get(home) : undefined;
       for (let m = 0; m < 3; m++) {
         const weight = m === 0 ? mix.wa : m === 1 ? mix.wb : mix.wc, biome = m === 0 ? mix.a : m === 1 ? mix.b : mix.c;
@@ -155,7 +155,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
     for (let r = 0; r < FINE; r++) { lie(r, x0, z0); if (r % 8 === 7) yield 0.2; }
     K.fill(0); seen.fill(0); wet.fill(-9);
     yield 0.25;
-    if (PAINTED && trees) { wood.fill(0); for (let j = Math.floor((z0 - 13) / CELL_M); j <= Math.floor((z0 + PATCH_M + 13) / CELL_M); j++) { for (let i = Math.floor((x0 - 13) / CELL_M); i <= Math.floor((x0 + PATCH_M + 13) / CELL_M); i++) shade(i, j, x0, z0); yield 0.28; } }
+    if (PAINTED && trees) { wood.fill(0); for (let j = Math.floor((z0 - 16) / CELL_M); j <= Math.floor((z0 + PATCH_M + 16) / CELL_M); j++) { for (let i = Math.floor((x0 - 16) / CELL_M); i <= Math.floor((x0 + PATCH_M + 16) / CELL_M); i++) shade(i, j, x0, z0); yield 0.28; } }
     for (let r = 0; r < COARSE; r++) { grow(r, x0, z0); yield 0.3 + (0.7 * r) / COARSE; }
     bank(x0, z0);
     return { x0, z0 };

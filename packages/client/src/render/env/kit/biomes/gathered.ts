@@ -45,11 +45,11 @@ function nettles(v: number, l: Level): Prop {
 }
 /** Up a wall that nobody has pointed for thirty years: thick at the foot, in tongues further up, its last runners by themselves. */
 function ivy(v: number, l: Level): Prop {
-  const r = mulberry32(12_560 + v), c = crown(), out: Prop = [], long = 2.1, tongues = 4 + (v % 2), n = l === 2 ? 8 : l ? 46 : 78, stalks: Poly[] = [];
+  const r = mulberry32(12_560 + v), c = crown(), out: Prop = [], long = 2.1, tongues = 4 + (v % 2), n = l === 2 ? 8 : l ? 40 : 78, stalks: Poly[] = [];
   for (let i = 0; i < n; i++) {
-    const t = Math.floor(r() * tongues), mid = ((t + 0.5) / tongues - 0.5) * long, high = 0.7 + 1.35 * ((t * 0.618 + v * 0.37) % 1), y = high * r() ** 1.5, wide = 0.40 * (1 - y / high) + 0.07, x = mid + (r() - 0.5) * 2 * wide, s = (l === 2 ? 0.7 : l ? 0.46 : 0.40) * (0.75 + r() * 0.5) * (1 - 0.45 * (y / high)), a = r() * 6.283;
-    // Leaves lie on the wall like slates, each a little off it.
-    card('clover', [x - Math.sin(a) * s * 0.5, y - Math.cos(a) * s * 0.5, 0.03 + r() * 0.1 * (1 - y / 2.6)], [Math.sin(a), Math.cos(a), (r() - 0.5) * 0.3], [(r() - 0.5) * 0.7, 0.15 + r() * 0.35, 1], s, s, y > high * 0.66 ? c.light : r() < 0.42 ? c.dark : c.mid);
+    const t = Math.floor(r() * tongues), mid = ((t + 0.5) / tongues - 0.5) * long, high = 0.7 + 1.35 * ((t * 0.618 + v * 0.37) % 1), y = high * r() ** 1.5, wide = 0.40 * (1 - y / high) + 0.07, x = mid + (r() - 0.5) * 2 * wide, s = (l === 2 ? 0.95 : l ? 0.62 : 0.48) * (0.75 + r() * 0.5) * (1 - 0.4 * (y / high)), a = (r() - 0.5) * 2.6;
+    // Sprays of it lie flat on the wall, most of them climbing, each a little off it.
+    card('bough', [x - Math.sin(a) * s * 0.4, y - Math.cos(a) * s * 0.4, 0.02 + r() * 0.12 * (1 - y / 2.6)], [Math.sin(a), Math.cos(a), (r() - 0.3) * 0.25], [(r() - 0.5) * 0.7, 0.15 + r() * 0.35, 1], s, s, y > high * 0.66 ? c.light : r() < 0.42 ? c.dark : c.mid);
   }
   if (!l) for (let t = 0; t < tongues; t++) { const x = ((t + 0.5) / tongues - 0.5) * long, h = 0.6 + 1.2 * ((t * 0.618 + v * 0.37) % 1); stalks.push(tube([[x, -0.1, 0.04], [x + (r() - 0.5) * 0.3, h * 0.5, 0.03], [x + (r() - 0.5) * 0.4, h, 0.02]], [0.032, 0.02, 0.007], 3)); }
   if (stalks.length) out.push(part(join(...stalks), { c: '#4c3f30', surf: 'none' }));
@@ -84,7 +84,7 @@ function creepers(v: number, l: Level): Prop {
   for (let i = 0; i < n; i++) {
     const a = ((i + r() * 0.7) / n - 0.5) * 2.9, L = 1.5 + r() * 1.7, w = (0.13 + r() * 0.1) * (l === 2 ? 1.4 : 1), b = a + (r() - 0.5) * 0.9;
     stalks.push(tube([[Math.sin(a) * 0.1, 0.75 - 0.06 * i, 0.02], polar(a, L * 0.22, 0.16 + r() * 0.16), add(polar((a + b) / 2, L * 0.6), [0, i % 2 ? 0.1 : -0.03, 0]), polar(b, L, -0.1)], [w, w * 0.85, w * 0.6, 0.03], l === 2 ? 3 : l ? 4 : 5));
-    if (l < 2) for (let k = 0; k < (l ? 2 : 6); k++) { const t = 0.15 + r() * 0.8, q = polar(a + (b - a) * t, L * t, 0.05); card('clover', add(q, [(r() - 0.5) * 0.4, 0.1 * (1 - t), 0]), [(r() - 0.5), 0.35, (r() - 0.5)], [(r() - 0.5) * 0.6, 1, (r() - 0.5) * 0.6], 0.42, 0.42, k % 2 ? c.mid : c.dark); }
+    if (l < 2) for (let k = 0; k < (l ? 2 : 6); k++) { const t = 0.15 + r() * 0.8, q = polar(a + (b - a) * t, L * t, 0.05); card('bough', add(q, [(r() - 0.5) * 0.3, 0.02, 0]), [(r() - 0.5) * 1.6, 0.5, (r() - 0.2) * 1.4], [(r() - 0.5) * 0.6, 1, (r() - 0.5) * 0.6], 0.46, 0.46, k % 2 ? c.mid : c.dark); }
   }
   return [part(join(...stalks), { c: ['#5a4934', '#4b4233', '#66543c'][v]!, v: 0.08, top: 0.12, surf: l === 2 ? 'none' : 'bark' }), ...leaves(c, ['#263a20', '#456030', '#6e8a3e'], { round: [0, -0.6, 0] })];
 }
@@ -126,10 +126,10 @@ function stumps(v: number, l: Level): Prop {
 /** What people leave round a fire: chips of wood, gnawed bones, burnt sticks, a cracked pot. */
 function campwaste(v: number, l: Level): Prop {
   const r = mulberry32(12_740 + v), wood: Poly[] = [], bone: Poly[] = [], coal: Poly[] = [], at = (): V3 => polar(r() * 6.28, r() ** 0.7 * 1.5);
-  for (let i = 0; i < (l === 2 ? 1 : l ? 4 : 15); i++) { const z = (0.05 + r() * 0.06) * (l ? 1.7 : 1); wood.push(slab(r, add(at(), [0, 0.03, 0]), [z * 2, z * 0.3, z * 0.8], [(r() - 0.5) * 0.6, r() * 6.28, (r() - 0.5) * 0.6], -1)); }
-  if (l < 2) for (let i = 0; i < (l ? 2 : 5); i++) { const p = add(at(), [0, 0.05, 0]), a = r() * 6.28; bone.push(tube([p, add(p, polar(a, 0.13, 0.02)), add(p, polar(a, 0.28))], [0.05, 0.022, 0.045], 4)); }
-  if (l < 2) for (let i = 0; i < (l ? 2 : 5); i++) { const p = add(at(), [0, 0.04, 0]), a = r() * 6.28; coal.push(tube([p, add(p, polar(a, 0.35 + r() * 0.35, r() * 0.06))], [0.045, 0.02], 4)); }
-  return [part(join(...wood), { c: (f) => (f.ny > 0.5 ? '#b99762' : '#7d6240'), v: 0.12, surf: 'none' }), ...(bone.length ? [part(join(...bone), { c: '#cdc3a8', v: 0.08, surf: 'none' })] : []), ...(coal.length ? [part(join(...coal), { c: '#231f1d', v: 0.1, surf: 'none' })] : [])];
+  for (let i = 0; i < (l === 2 ? 1 : l ? 4 : 11); i++) { const z = (0.026 + r() * 0.036) * (l ? 1.7 : 1); wood.push(slab(r, add(at(), [0, 0.004, 0]), [z * 2.1, z * 0.35, z * 0.7], [(r() - 0.5) * 0.4, r() * 6.28, (r() - 0.5) * 0.4], -1)); }
+  if (l < 2) for (let i = 0; i < (l ? 1 : 2); i++) { const p = add(at(), [0, 0.005, 0]), a = r() * 6.28; bone.push(tube([p, add(p, polar(a, 0.09, 0.008)), add(p, polar(a, 0.2))], [0.028, 0.013, 0.025], 4)); }
+  if (l < 2) for (let i = 0; i < (l ? 1 : 3); i++) { const p = add(at(), [0, 0.01, 0]), a = r() * 6.28; coal.push(tube([p, add(p, polar(a, 0.22 + r() * 0.26, r() * 0.02))], [0.026, 0.012], 4)); }
+  return [part(join(...wood), { c: (f) => (f.ny > 0.5 ? '#7a6445' : '#4f3f2c'), v: 0.16, surf: 'none' }), ...(bone.length ? [part(join(...bone), { c: '#9a907a', v: 0.1, surf: 'none' })] : []), ...(coal.length ? [part(join(...coal), { c: '#231f1d', v: 0.1, surf: 'none' })] : [])];
 }
 /** What leans on the wall of a house, or is piled against it: split wood, a ladder and planks, a barrel and a bucket, a broken wheel. `seed % 4` says which. */
 function leaning(v: number, l: Level): Prop {

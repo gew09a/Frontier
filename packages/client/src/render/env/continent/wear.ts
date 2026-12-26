@@ -189,6 +189,8 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
     const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, hub = hubsOfAll().find((h) => (h.x - mx) ** 2 + (h.z - mz) ** 2 < (h.r + NIGH_M) ** 2); if (!hub) continue;
     const l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, by = 1 - smooth(hub.r * 0.6, hub.r + NIGH_M, Math.hypot(mx - hub.x, mz - hub.z));
     stroke(0, a.x, a.z, b.x, b.z, road.half + 2.6, 0.24 + 0.14 * by, 0.24 + 0.14 * by);
+    // The wheels of all that goes in and out keep to the same two ruts, and where those have grown too deep to two others beside them. Not on stones.
+    if (!road.paved) for (let d = 0; d < l; d += 3) { const at = (m: number, off: number): [number, number] => { const s = Math.min(l, m), w = Math.sin((a.x + ux * s) * 0.09 + (a.z + uz * s) * 0.07) * 0.5; return [a.x + ux * s - uz * (off + w), a.z + uz * s + ux * (off + w)]; }, dry = roll(n * 331 + i, Math.round(d), 330) < 0.12; if (dry) continue; for (const off of [-0.95, 0.95]) stroke(2, ...at(d, off), ...at(d + 3, off), 0.5, 0.46 + 0.06 * by, 0.46 + 0.06 * by); if (road.half > 2.4 && Math.sin(a.x * 0.05 + a.z * 0.06 + d * 0.05) > 0.2) stroke(2, ...at(d, 2.1), ...at(d + 3, 2.1), 0.45, 0.4, 0.4); }
     for (let d = 0; d < l; d += 3.4) for (const side of [-1, 1]) { const q = (c: number): number => roll(n * 331 + i, Math.round(d) * 2 + side, 317 + c); if (q(0) > 0.34 + 0.4 * by) continue; const off = side * (road.half * 0.78 + q(1) * 1.5), m = d + q(2) * 3; place(0, a.x + ux * m - uz * off, a.z + uz * m + ux * off, ux, uz, 1.0 + 1.5 * q(3) * by, 1.8 + 2.4 * q(4), 0.9, q(5)); }
   }
   yield 0.25;
