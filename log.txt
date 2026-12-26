@@ -1,103 +1,12 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlements.test.ts (21 tests) 14404ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1962ms
-     ✓ counts the quests of the regions, and the work from their boards 329ms
-     ✓ only counts what happens in its own country 336ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 301ms
-     ✓ is one where nobody hostile walks about between the houses 491ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 352ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 320ms
-     ✓ plants a camp there, in one go with the coins it took 930ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 467ms
-     ✓ is for the steward, a little for helpers, and for nobody else 318ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 563ms
-     ✓ lets somebody run one place only 968ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 568ms
-     ✓ counts what is hostile in its country for a notice 301ms
-     ✓ is where one wakes up, once one has moved in 349ms
-     ✓ sends coaches between places that have stables 2078ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 879ms
-     ✓ leave something to mend when nobody holds them 424ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 676ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 311ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 15703ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 11740ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 694ms
-   ✓ lie down again (3)
-     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 304ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1776ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 404ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 25912ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 19076ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 6691ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 702ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 658ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1920ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1640ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 52ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8998ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5070ms
-     ✓ predicts Disengage to the centimetre 1870ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/client/test/closed.test.ts (8 tests) 104093ms
-   ✓ the camera under the open sky (2)
-     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 6927ms
-     ✓ and in Hollowdown 11269ms
-   ✓ the camera where there is rock round one (6)
-     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 1439ms
-     ✓ and in the mine of Briarvale 905ms
-     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 52385ms
-     ✓ and all through the abbey 13035ms
-     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 14047ms
-     ✓ nor from inside the rock of the mine, or of the pit before it 4083ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 57ms
- ✓ packages/shared/test/host.test.ts (3 tests) 894ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 877ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 52 ns, height 145 ns, water 316 ns, one movement step 8.4 us, planting a cell 2.1 ms (worst 304.9), wild cell 0.32 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 13037ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1918ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9561ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 7ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 14017ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 12973ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 1208ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1200ms
- ✓ packages/client/test/stall.test.ts (1 test) 406ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 405ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 6980ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2759ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2060ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2159ms
-
- Test Files  18 passed (18)
-      Tests  179 passed (179)
-   Start at  01:26:23
-   Duration  229.98s (tests 92%, import 5%, transform 3%)
-
+meadowM-0 {"calls":94,"triangles":2637116,"programs":46,"geometries":78,"createMs":5112,"updateMs":0.143}
+meadowM-a {"calls":79,"triangles":2369867,"pieces":"[]","createMs":5112,"updateMs":0.147}
+meadowM-b {"calls":79,"triangles":2370067,"pieces":"[]","createMs":5112,"updateMs":0.167}
+meadowM-c {"calls":79,"triangles":2368997,"pieces":"[]","createMs":5112,"updateMs":0.158}
+meadowE-0 {"calls":48,"triangles":1974621,"pieces":"[]","createMs":5112,"updateMs":0.135}
+meadowE-a {"calls":48,"triangles":2018110,"pieces":"[]","createMs":5112,"updateMs":0.135}
+meadowE-b {"calls":48,"triangles":2018098,"pieces":"[]","createMs":5112,"updateMs":0.203}
+meadowE-c {"calls":48,"triangles":2018794,"pieces":"[]","createMs":5112,"updateMs":0.132}
+farmE-0 {"calls":52,"triangles":1944539,"pieces":"[]","createMs":5112,"updateMs":0.132}
+farmE-a {"calls":52,"triangles":1984934,"pieces":"[]","createMs":5112,"updateMs":0.137}
+farmE-b {"calls":52,"triangles":1983646,"pieces":"[]","createMs":5112,"updateMs":0.137}
+farmE-c {"calls":52,"triangles":1984330,"pieces":"[]","createMs":5112,"updateMs":0.128}
