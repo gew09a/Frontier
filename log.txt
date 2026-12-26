@@ -1,2 +1,2 @@
-e-dawnreach0 15597 -> 17198 x 1.103
-c-amberveldt 10167 -> 10851 x 1.067
+g-oxcombe 13625 -> 14491 x 1.064
+x-gloamwood 13378 -> 15563 x 1.163
