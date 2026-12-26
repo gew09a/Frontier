@@ -23,6 +23,8 @@ function waysOf(zone: Zone, cave: Cave): Ways {
   }
   return w;
 }
+/** Worked out while the server starts: a tenth of a second is two ticks for everybody on the continent. */
+export const knowCaves = (zone: Zone): void => { for (const c of zone.underland?.caves ?? []) waysOf(zone, c); };
 /** The mouth to take from this sheet to that one, nearest to here. */
 function mouthTo(x: number, z: number, sheet: number): Mouth | null {
   const at = sheetOf(x), tx = trueX(x);

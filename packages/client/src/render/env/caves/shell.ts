@@ -84,10 +84,11 @@ export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: re
 }
 
 const CUT_M = 26, CUT_N = 104;
+export interface Cut { map: THREE.DataTexture; x: number; z: number; size: number }
 /** Round a mouth: where the cave has air and where the hill is, for the two shaders that have to agree about it (dungeon/material.ts). Heights over `base`. */
-export function cutOf(cave: Cave, m: Mouth, land: (x: number, z: number) => number, base: number): { map: THREE.DataTexture; x: number; z: number; size: number } {
+export function* cutSteps(cave: Cave, m: Mouth, land: (x: number, z: number) => number, base: number): Steps<Cut> {
   const x0 = m.x - CUT_M / 2, z0 = m.z - CUT_M / 2, data = new Uint16Array(CUT_N * CUT_N * 4), h = THREE.DataUtils.toHalfFloat;
-  for (let j = 0; j < CUT_N; j++) for (let i = 0; i < CUT_N; i++) {
+  for (let j = 0; j < CUT_N; j++, yield j / CUT_N) for (let i = 0; i < CUT_N; i++) {
     const x = x0 + ((i + 0.5) * CUT_M) / CUT_N, z = z0 + ((j + 0.5) * CUT_M) / CUT_N, k = (j * CUT_N + i) * 4;
     data[k] = h(drawnFloor(cave.sheet, x, z) - base); data[k + 1] = h(drawnRoof(cave.sheet, x, z) - base); data[k + 2] = h(land(x, z) - base); data[k + 3] = h(behind(m, x, z));
   }

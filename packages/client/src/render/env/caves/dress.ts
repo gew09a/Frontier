@@ -35,7 +35,7 @@ const UNDERFOLD: Dress = {
     // Where they gave it up.
     { make: () => rubble(3), x: -3806.6, z: 2375.8 }, { make: () => rubble(4), x: -3805.6, z: 2373.4 }, { make: () => picks(1), x: -3807.8, z: 2376.4, yaw: 2.7 },
     // The fold.
-    lit(-3852.6, 2373.6, 8), pinned(-3866.5, 2382.2, -E, 9), { make: () => hurdle(0), x: -3861.6, z: 2372.6, yaw: E - 0.12 }, { make: () => hurdle(1), x: -3861.9, z: 2374.6, yaw: E + 0.05 }, { make: () => hurdle(2), x: -3864.4, z: 2378.7, yaw: 0.16 }, { make: () => hurdle(3), x: -3866.3, z: 2379.0, yaw: 0.05 },
+    lit(-3856.4, 2374, 8), pinned(-3866.5, 2382.2, -E, 9), { make: () => hurdle(0), x: -3861.6, z: 2372.6, yaw: E - 0.12 }, { make: () => hurdle(1), x: -3861.9, z: 2374.6, yaw: E + 0.05 }, { make: () => hurdle(2), x: -3864.4, z: 2378.7, yaw: 0.16 }, { make: () => hurdle(3), x: -3866.3, z: 2379.0, yaw: 0.05 },
     { make: trough, x: -3866.4, z: 2375.3, yaw: E + 0.3 }, { make: () => litter(0), x: -3864.4, z: 2374.6 }, { make: () => litter(1), x: -3863.6, z: 2377 }, { make: () => litter(2), x: -3858.6, z: 2380.6 },
     // Down.
     pinned(-3873, 2391.2, E, 10), pinned(-3880, 2403.6, E, 11), pinned(-3891.5, 2411.4, Math.PI, 12), { make: () => rubble(5), x: -3881, z: 2405.6, aside: true },

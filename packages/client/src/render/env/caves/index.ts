@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CAVES, before, behind, beside, caveFloor, caveRoof, underlandOf, type Cave, type Mouth } from '@frontier/shared';
 import type { Closed, EnvironmentView } from '../../../contracts.ts';
 import type { Steps } from '../../../steps.ts';
-import { propGeometry } from '../kit/prop.ts';
+import { propGeometrySliced } from '../kit/prop.ts';
 import { createAir, type Air } from '../dungeon/air.ts';
 import { lightOver, type Lamp, type Lit } from '../dungeon/light.ts';
 import { LAMPS, caveMaterial, caveThings, caveUniforms, lampUniforms } from '../dungeon/material.ts';
@@ -11,8 +11,8 @@ import { worldUniforms } from '../../materials/index.ts';
 import { noRoof, roofUniforms } from '../showers.ts';
 import { closedCave } from './closed.ts';
 import { BARE, DRESS, type Dress, type Stood } from './dress.ts';
-import { paintBoth } from './paint.ts';
-import { cutOf, shellSteps } from './shell.ts';
+import { paintSteps } from './paint.ts';
+import { cutSteps, shellSteps, type Cut } from './shell.ts';
 
 /**
  * Caves under the continent (docs/CAVES.md), drawn where they truly are. One is made, a little in every picture, when somebody comes near its
@@ -56,7 +56,7 @@ export interface CavesView {
   dispose(): void;
 }
 
-interface Raised { cave: Cave; dress: Dress; group: THREE.Group; rock: THREE.Mesh[]; things: THREE.Mesh | null; water: Water; air: Air; lamps: Lamp[]; light: ReturnType<typeof lightOver> extends Generator<number, infer R> ? R : never; day: Raised['light']; cuts: Map<Mouth, ReturnType<typeof cutOf>> }
+interface Raised { cave: Cave; dress: Dress; group: THREE.Group; rock: THREE.Mesh[]; things: THREE.Mesh | null; water: Water; air: Air; lamps: Lamp[]; light: ReturnType<typeof lightOver> extends Generator<number, infer R> ? R : never; day: Raised['light']; cuts: Map<Mouth, Cut> }
 
 const roomy = (c: Cave, x: number, z: number): number => caveRoof(c.sheet, x, z) - caveFloor(c.sheet, x, z);
 const boundsOf = (c: Cave): Lit['bounds'] => ({ minX: c.sheet.minX, minZ: c.sheet.minZ, maxX: c.sheet.minX + (c.sheet.cols - 1) / 2, maxZ: c.sheet.minZ + (c.sheet.rows - 1) / 2 });
@@ -90,9 +90,9 @@ function* raise(cave: Cave, land: (x: number, z: number) => number): Steps<Raise
   const light = yield* lightOver(lit, lamps, () => DUSK), day = yield* lightOver(lit, suns, () => NONE);
   const skins = yield* shellSteps(cave, light, day, cave.mouths, land), rock = skins.map((geo) => { const m = new THREE.Mesh(geo, caveMaterial()); m.name = 'cave:rock'; m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); return m; });
   const done: THREE.BufferGeometry[] = [], M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
-  for (const [i, s] of dress.things.entries()) { const { x, y, z, yaw } = spots[i]!, geo = propGeometry(s.make()); done.push(paintBoth(geo, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, yaw), ONE), light, day)); geo.dispose(); yield 0.9; }
+  for (const [i, s] of dress.things.entries()) { const { x, y, z, yaw } = spots[i]!, next = propGeometrySliced(s.make()); let geo = next(); while (!geo) { yield 0.9; geo = next(); } yield 0.9; done.push(yield* paintSteps(geo, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, yaw), ONE).clone(), light, day)); geo.dispose(); yield 0.9; }
   let things: THREE.Mesh | null = null;
-  if (done.length) { things = new THREE.Mesh(joined(done), caveThings()); things.name = 'cave:things'; things.receiveShadow = true; things.matrixAutoUpdate = false; group.add(things); yield 0.94; }
+  if (done.length) { things = new THREE.Mesh(yield* joined(done), caveThings()); things.name = 'cave:things'; things.receiveShadow = true; things.matrixAutoUpdate = false; group.add(things); yield 0.94; }
   const y0 = out[0] ? caveFloor(cave.sheet, out[0].x, out[0].z) : 0, here = { inside: lit.inside, height: (x: number, z: number) => caveFloor(cave.sheet, x, z), roomAt: () => ({ id: ROOM }) as never };
   const round = (x: number, z: number, r: number): [number, number][] => Array.from({ length: 18 }, (_, i) => [x + Math.sin((i * Math.PI) / 9) * r, z + Math.cos((i * Math.PI) / 9) * r]);
   const water = createHallWater({ props: [], pools: dress.pools.map((p) => ({ id: p.id, shapes: [round(p.x, p.z, p.r)], levels: { still: y0 - p.under }, start: 'still', look: 'dark' })) }, here, light);
@@ -100,19 +100,21 @@ function* raise(cave: Cave, land: (x: number, z: number) => number): Steps<Raise
   const top = Math.max(0, ...dress.rays.map((r) => caveRoof(cave.sheet, r.x, r.z))), air = createAir({ rooms: [{ id: ROOM, top } as never], floors: [], props: dress.rays.map((r) => ({ kind: 'ray', x: r.x, z: r.z, s: r.s })) }, here, [], lamps);
   group.add(water.object, air.object);
   yield 0.98;
-  const cuts = new Map(out.map((m) => [m, cutOf(cave, m, land, caveFloor(cave.sheet, m.x, m.z))]));
+  const cuts = new Map<Mouth, Cut>(); for (const m of out) cuts.set(m, yield* cutSteps(cave, m, land, caveFloor(cave.sheet, m.x, m.z)));
   return { cave, dress, group, rock, things, water, air, lamps, light, day, cuts };
 }
 /** Shapes that have the same attributes, as one. */
-function joined(list: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
-  const out = new THREE.BufferGeometry(), first = list[0]!, names = Object.keys(first.attributes).filter((k) => list.every((g) => g.getAttribute(k))), total = list.reduce((n, g) => n + g.getAttribute('position').count, 0), idx: number[] = [];
+function* joined(list: readonly THREE.BufferGeometry[]): Steps<THREE.BufferGeometry> {
+  const out = new THREE.BufferGeometry(), first = list[0]!, names = Object.keys(first.attributes).filter((k) => list.every((g) => g.getAttribute(k))), total = list.reduce((n, g) => n + g.getAttribute('position').count, 0), idx = new Uint32Array(list.reduce((n, g) => n + g.index!.count, 0));
   for (const k of names) {
+    yield 0.92;
     const a = first.getAttribute(k) as THREE.BufferAttribute, all = new (a.array.constructor as new (n: number) => THREE.TypedArray)(total * a.itemSize); let at = 0;
     for (const g of list) { const b = g.getAttribute(k) as THREE.BufferAttribute; all.set(b.array.subarray(0, b.count * a.itemSize) as never, at); at += b.count * a.itemSize; }
     out.setAttribute(k, new THREE.BufferAttribute(all, a.itemSize, a.normalized));
   }
-  let base = 0; for (const g of list) { const i = g.index!; for (let n = 0; n < i.count; n++) idx.push(i.getX(n) + base); base += g.getAttribute('position').count; }
-  out.setIndex(total > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); out.computeBoundingSphere();
+  let base = 0, o = 0; for (const g of list) { const i = g.index!; for (let n = 0; n < i.count; n++) idx[o++] = i.getX(n) + base; base += g.getAttribute('position').count; }
+  yield 0.93;
+  out.setIndex(new THREE.BufferAttribute(idx, 1)); out.computeBoundingSphere();
   return out;
 }
 
