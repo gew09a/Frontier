@@ -81,7 +81,8 @@ describe('what grows on the continent', () => {
 describe('what lies about', () => {
   it('builds, and is small', () => {
     const bad: string[] = [];
-    for (const [k, e] of Object.entries(DRESS_KIT) as [DressKind, (typeof DRESS_KIT)[DressKind]][]) for (let v = 0; v < e.variants; v++) {
+    // Rocks and trees that still glow beside lava are growth, as large as their cold twins, and measured with those.
+    for (const [k, e] of (Object.entries(DRESS_KIT) as [DressKind, (typeof DRESS_KIT)[DressKind]][]).filter(([n]) => !n.startsWith('hot'))) for (let v = 0; v < e.variants; v++) {
       const [near, far, out] = LEVELS.map((l) => tris(of(k, v, l))) as [number, number, number], y = height(of(k, v, 0));
       if (near > 900 || far > 280 || out > 100) bad.push(`${k}:${v} ${near}/${far}/${out}`);
       // No higher than a chest, apart from what grows in water and one flower of the desert.
