@@ -1,15 +1,59 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 75040ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 68623ms
-     ✓ remembers who was killed, also while nobody is there 648ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4699ms
+ ❯ packages/client/test/edges.test.ts (6 tests | 1 failed) 33537ms
+   ❯ edges (6)
+     ✓ mage at 0 ms round trip 17814ms
+     ✓ ranger at 0 ms round trip 14348ms
+     ✓ mage at 120 ms round trip 19637ms
+     ✓ ranger at 120 ms round trip 15227ms
+     × mage at 200 ms round trip 8740ms
+     ✓ ranger at 200 ms round trip 15528ms
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  00:20:41
-   Duration  79.82s (tests 94%, transform 5%, import 1%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/client/test/edges.test.ts > edges > mage at 200 ms round trip
+Error: "lets a spell finish when the step comes in its last moments": expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]
+16367 -> {"t":"cast","req":1,"abil":"firebolt","target":1019,"seq":144}
+16368    {"e":"local:cast","abil":"firebolt","target":1019,"instant":false}
+16664 <- result 1 ok
+17888    {"e":"local:castEnd","abil":"firebolt","completed":true}
+19805 -> {"t":"cast","req":2,"abil":"firebolt","target":1026,"seq":349}
+19805    {"e":"local:cast","abil":"firebolt","target":1026,"instant":false}
+20070 <- result 2 ok
+21186    {"e":"local:castEnd","abil":"firebolt","completed":false}
+ ❯ packages/client/test/edges.test.ts:175:57
+    173|     try {
+    174|       for (const [name, play] of scenarios) {
+    175|         try { await play(p, rtt); } catch (err) { throw new Error(`"${…
+       |                                                         ^
+    176|       }
+    177|     } finally { p.close(); }
+
+Caused by: AssertionError: expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "abil": "firebolt",
+-     "completed": true,
++     "completed": false,
+      "e": "local:castEnd",
+    },
+  ]
+
+ ❯ packages/client/test/edges.test.ts:45:35
+ ❯ packages/client/test/edges.test.ts:175:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  00:21:32
+   Duration  37.78s (tests 89%, transform 9%, import 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/edges.test.ts,title=packages/client/test/edges.test.ts > edges > mage at 200 ms round trip,line=175,column=57::Error: "lets a spell finish when the step comes in its last moments": expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]%0A16367 -> {"t":"cast","req":1,"abil":"firebolt","target":1019,"seq":144}%0A16368    {"e":"local:cast","abil":"firebolt","target":1019,"instant":false}%0A16664 <- result 1 ok%0A17888    {"e":"local:castEnd","abil":"firebolt","completed":true}%0A19805 -> {"t":"cast","req":2,"abil":"firebolt","target":1026,"seq":349}%0A19805    {"e":"local:cast","abil":"firebolt","target":1026,"instant":false}%0A20070 <- result 2 ok%0A21186    {"e":"local:castEnd","abil":"firebolt","completed":false}%0A ❯ packages/client/test/edges.test.ts:175:57%0A%0ACaused by: Caused by: AssertionError: expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A    {%0A      "abil": "firebolt",%0A-     "completed": true,%0A+     "completed": false,%0A      "e": "local:castEnd",%0A    },%0A  ]%0A%0A ❯ packages/client/test/edges.test.ts:45:35%0A ❯ packages/client/test/edges.test.ts:175:15%0A%0A
