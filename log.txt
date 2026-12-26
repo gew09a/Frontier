@@ -1,5 +1,77 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.05
-{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.
-{"kind":"pack","name":"rest_walk","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.02
-{"kind":"pack","name":"rest_west","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.14
-{"kind":"pack","name":"rest_guard","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.4
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/vale.test.ts (28 tests) 7062ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 6449ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 13ms
+ ✓ packages/server/test/server.test.ts (15 tests) 44532ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 3688ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4249ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3261ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20253ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4650ms
+     ✓ shows other players running, jumping and stopping 1175ms
+     ✓ bounds a client that sends commands 10x too fast 4319ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 428ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 481ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 340ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 398ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 324ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 13ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 68ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 86ms
+ ✓ packages/server/test/land.test.ts (12 tests) 6391ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 775ms
+     ✓ is the same land every time 323ms
+     ✓ holds its water: no lake or river stands above the land beside it 713ms
+     ✓ has roads one can walk from end to end 491ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 1810ms
+     ✓ has no pit one falls into and never leaves 1796ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 740ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 680ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 407ms
+ ✓ packages/client/test/places.test.ts (5 tests) 852ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 816ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 381ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 40395ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 3884ms
+     ✓ see garrisons only where a hold stands on them 587ms
+     ✓ are crossed by the Host, and not used by it 314ms
+     ✓ are walked from end to end, and nobody goes for the traveller 20034ms
+     ✓ are ridden as well, and nobody goes for the rider 15016ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1316ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1315ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2213ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 379ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 384ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 785ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 225ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 6ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 3834ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3266ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 34ms
+
+ Test Files  18 passed (18)
+      Tests  214 passed (214)
+   Start at  00:52:44
+   Duration  124.62s (tests 88%, import 7%, transform 4%)
+
