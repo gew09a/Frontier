@@ -56,7 +56,7 @@ import { greatGate, greatTower, minster, townHall } from './town/landmarks.ts';
 import { BITS, BIT_LOOKS, bitKind, townBit, type BitKind } from './town/bits.ts';
 
 /** Column of smoke or steam a structure gives off: local position, puff size, how dark. */
-export interface Plume { at: V3; size: number; soot: number; /** Column height factor; siege fires are seen across the map. */ tall?: number }
+export interface Plume { at: V3; size: number; soot: number; /** Column height factor; siege fires are seen across the map. */ tall?: number; /** Not smoke but spray: white, with a little of the sky in it. */ wet?: true }
 
 export interface KitEntry {
   /** How many looks the seed picks from. */

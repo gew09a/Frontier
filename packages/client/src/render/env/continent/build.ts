@@ -266,6 +266,8 @@ export function createBuilder(land: BuildLand): Builder {
       const v = j * SIDE + i, i0 = (i >> 1) + SPREAD, j0 = (j >> 1) + SPREAD, i1 = i0 + (i & 1), j1 = j0 + (j & 1);
       let sum = 0, y = 0, x = 0, z = 0, k = 0, best = 9, top = -Infinity, low = Infinity;
       for (let c = 0; c < 4; c++) { const o = (c & 2 ? j1 : j0) * POND + (c & 1 ? i1 : i0); if (!T[o] || T[o]! > 90) continue; sum++; y += L[o]!; x += V[o * 2]!; z += V[o * 2 + 1]!; if (T[o]! < best) { best = T[o]!; k = K[o]! - 1; } }
+      // Above a fall and below it: this corner belongs to the one its ground belongs to, and never to something in between.
+      if (sum > 1) { let up = -Infinity, down = Infinity, own = 0, off = Infinity; for (let c = 0; c < 4; c++) { const o = (c & 2 ? j1 : j0) * POND + (c & 1 ? i1 : i0); if (!T[o] || T[o]! > 90) continue; const l = L[o]!, d = Math.abs(l - h[v * 2]! - 0.4); up = Math.max(up, l); down = Math.min(down, l); if (d < off) { off = d; own = l; } } if (up - down > 1.5) y = own * sum; }
       if (!sum) { flow[v * 4 + 3] = -1; level[v * 2] = level[v * 2 + 1] = h[v * 2]! - 4; flow[v * 4] = flow[v * 4 + 1] = flow[v * 4 + 2] = 0; continue; }
       y /= sum;
       // How much it falls over the next few metres: that is where it runs white.
@@ -284,9 +286,11 @@ export function createBuilder(land: BuildLand): Builder {
     }
     let n = 0;
     const wet = (v: number): boolean => flow[v * 4 + 3]! > 0 && level[v * 2]! > h[v * 2]!, dry = (v: number): boolean => flow[v * 4 + 3]! < 0;
+    /** Between two levels no sheet hangs in the air: what goes down there has a skin of its own (falls.ts, lava.ts). */
+    const torn = cell > 4 ? 1e9 : 1.35 * cell;
     for (let j = 0; j < QUADS; j++) for (let i = 0; i < QUADS; i++) {
       const a = j * SIDE + i, b = a + 1, d = a + SIDE, e = d + 1;
-      if (!(wet(a) || wet(b) || wet(d) || wet(e)) || dry(a) || dry(b) || dry(d) || dry(e)) continue;
+      if (!(wet(a) || wet(b) || wet(d) || wet(e)) || dry(a) || dry(b) || dry(d) || dry(e) || Math.max(level[a * 2]!, level[b * 2]!, level[d * 2]!, level[e * 2]!) - Math.min(level[a * 2]!, level[b * 2]!, level[d * 2]!, level[e * 2]!) > torn) continue;
       pools[n++] = a; pools[n++] = e; pools[n++] = b; pools[n++] = a; pools[n++] = d; pools[n++] = e;
     }
     return n;
