@@ -1,109 +1,140 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (47 tests) 6949ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6784ms
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+ ✓ packages/shared/test/items.test.ts (36 tests) 2451ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 774ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 366ms
+   ✓ merchants (2)
+     ✓ sell each class what was made for it, plain things first, and never at a loss 301ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 463ms
+ ✓ packages/client/test/caves.test.ts (13 tests) 30781ms
+   ✓ the cave underfold (13)
+     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 22937ms
+     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 648ms
+     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 3592ms
+     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 664ms
+     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2692ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 171ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 14718ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6281ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1436ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 543ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 6149ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 22757ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 16204ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 6416ms
+ ✓ packages/shared/test/crafts.test.ts (16 tests) 467ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 104ms
+ ✓ packages/server/test/riding.test.ts (8 tests) 5953ms
+   ✓ horses (8)
+     ✓ are sold in Larkwell and in Wethercross to whoever is ten, one of each, for what one of ten has 4053ms
+     ✓ are seen by everybody 1713ms
+stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
+way round: 1.53 ms at worst
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+ ✓ packages/server/test/wayRound.test.ts (7 tests) 8613ms
+   ✓ getting round what stands in the way (7)
+     ✓ the wolves Greymaw calls come round his log 6813ms
+     ✓ nobody in the Barrowfield is a prisoner in his own crypt 396ms
+     ✓ nobody on a rock has a target that stands still: it comes, or bites, or goes home, whatever the dice say 1045ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 119ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 247ms
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
+Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
 
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 5197ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1403ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 1980ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 860ms
- ✓ packages/server/test/crafts.test.ts (17 tests) 9186ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 3144ms
-   ✓ a hide (3)
-     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 4890ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 486ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 18ms
- ✓ packages/shared/test/walls.test.ts (12 tests) 2746ms
-   ✓ ground one may walk on (2)
-     ✓ on the ground of Briarvale too, wherever nothing near is a wall 2028ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 2838ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2823ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1569ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1544ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 44532ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 11500ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 731ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1486ms
-     ✓ is complete, reachable, readable and fair 918ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 544ms
-     ✓ is complete, reachable, readable and fair 676ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1229ms
-     ✓ is complete, reachable, readable and fair 568ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 724ms
-     ✓ is complete, reachable, readable and fair 504ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1997ms
-     ✓ is complete, reachable, readable and fair 983ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1841ms
-     ✓ is complete, reachable, readable and fair 810ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2201ms
-     ✓ is complete, reachable, readable and fair 927ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1805ms
-     ✓ is complete, reachable, readable and fair 785ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1166ms
-     ✓ is complete, reachable, readable and fair 600ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1724ms
-     ✓ is complete, reachable, readable and fair 749ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 726ms
-     ✓ is complete, reachable, readable and fair 525ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 798ms
-     ✓ is complete, reachable, readable and fair 500ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1487ms
-     ✓ is complete, reachable, readable and fair 542ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1327ms
-     ✓ is complete, reachable, readable and fair 585ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 723ms
-     ✓ is complete, reachable, readable and fair 416ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1173ms
-     ✓ is complete, reachable, readable and fair 609ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 47ms
- ✓ packages/client/test/crop.test.ts (4 tests) 642ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 622ms
- ✓ packages/client/test/looks.test.ts (7 tests) 7ms
- ✓ packages/client/test/ways.test.ts (3 tests) 51ms
- ✓ packages/server/test/validate.test.ts (7 tests) 56ms
- ✓ packages/client/test/priming.test.ts (2 tests) 10ms
- ✓ packages/client/test/friends.test.ts (5 tests) 10ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 36ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
- ✓ packages/server/test/env.test.ts (3 tests) 8ms
- ✓ packages/client/test/turns.test.ts (2 tests) 37ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 17ms
- ✓ packages/server/test/lists.test.ts (8 tests) 32ms
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
+Bulwark lasts +37%
 
- Test Files  21 passed (21)
-      Tests  271 passed (271)
-   Start at  22:01:38
-   Duration  88.08s (tests 86%, import 9%, transform 6%)
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
+a healer mends 18% of a warrior a second at 5, 36% at 50
+
+stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
+4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
+
+ ✓ packages/server/test/talentPower.test.ts (5 tests) 3299ms
+   ✓ the power of a finished tree (4)
+     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 1307ms
+     ✓ grows with the points: little at 10, a good part at 30, never backwards 1096ms
+     ✓ makes a guard last a third to a half longer, and hit no softer 355ms
+   ✓ enemies answer above level 10 (1)
+     ✓ an everyday fight takes about five seconds at 8 and six from the teens on, at every level 413ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 38163ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2520ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 386ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 475ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 631ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 34149ms
+ ✓ packages/client/test/host.test.ts (4 tests) 848ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 815ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 651ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 605ms
+ ✓ packages/server/test/frameLog.test.ts (3 tests) 113ms
+stdout | packages/server/test/path.test.ts > the way on foot > in the regions > leads everybody who is walked somewhere there: not through deep water, not up a cliff, and not by way of the moon
+tale:hollowdown:ninety_three: 246 m straight, 249 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
+tale:hollowdown:third_step: 114 m straight, 118 m on foot, 7 corners, 0 m swimming, 0 steep, 0 touching
+tale:hollowdown:at_the_door: 388 m straight, 444 m on foot, 18 corners, 0 m swimming, 0 steep, 0 touching
+tale:sallowfen:bearers: 335 m straight, 348 m on foot, 20 corners, 19 m swimming, 0 steep, 0 touching
+tale:sallowfen:by_daylight: 625 m straight, 677 m on foot, 31 corners, 0 m swimming, 0 steep, 0 touching
+tale:elderwood:clerk: 187 m straight, 190 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
+tale:skerrow:last_boat: 307 m straight, 332 m on foot, 14 corners, 0 m swimming, 0 steep, 0 touching
+tale:skerrow:up_the_cape: 255 m straight, 264 m on foot, 12 corners, 0 m swimming, 1 steep, 0 touching
+tale:dawnreach:home: 300 m straight, 327 m on foot, 18 corners, 22 m swimming, 0 steep, 0 touching
+tale:highmarch:say_it: 634 m straight, 687 m on foot, 28 corners, 0 m swimming, 30 steep, 0 touching
+tale:amberveldt:last_of_nine: 253 m straight, 265 m on foot, 11 corners, 0 m swimming, 0 steep, 1 touching
+tale:jadewater:old_measure: 256 m straight, 274 m on foot, 11 corners, 0 m swimming, 0 steep, 0 touching
+tale:jadewater:late: 434 m straight, 459 m on foot, 22 corners, 0 m swimming, 29 steep, 0 touching
+tale:sunscar:out_of_step: 524 m straight, 588 m on foot, 22 corners, 0 m swimming, 0 steep, 0 touching
+tale:frostmere:see_to_stove: 712 m straight, 801 m on foot, 29 corners, 0 m swimming, 0 steep, 0 touching
+tale:frostmere:first_round: 307 m straight, 310 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
+tale:frostmere:where_they_stop: 140 m straight, 144 m on foot, 7 corners, 0 m swimming, 0 steep, 0 touching
+tale:frostmere:downstairs: 244 m straight, 247 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
+tale:gloamwood:barnaby: 356 m straight, 364 m on foot, 17 corners, 0 m swimming, 0 steep, 0 touching
+tale:palewaste:airing_them: 693 m straight, 709 m on foot, 24 corners, 0 m swimming, 0 steep, 0 touching
+tale:cinderlands:sanna_home: 135 m straight, 140 m on foot, 7 corners, 0 m swimming, 0 steep, 2 touching
+tale:cinderlands:kettle_home: 594 m straight, 716 m on foot, 29 corners, 0 m swimming, 23 steep, 0 touching
+tale:cinderlands:walk_back: 343 m straight, 352 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
+tale:stormcrown:one_short: 140 m straight, 145 m on foot, 6 corners, 0 m swimming, 0 steep, 0 touching
+tale:stormcrown:nettie: 125 m straight, 179 m on foot, 13 corners, 0 m swimming, 44 steep, 0 touching
+tale:wyrmspine:pressed_coat: 307 m straight, 308 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
+tale:wyrmspine:third_door: 576 m straight, 1085 m on foot, 56 corners, 0 m swimming, 7 steep, 0 touching
+tale:riven:new_line: 229 m straight, 257 m on foot, 12 corners, 0 m swimming, 0 steep, 0 touching
+tale:riven:triplicate: 295 m straight, 437 m on foot, 22 corners, 0 m swimming, 11 steep, 0 touching
+
+ ✓ packages/server/test/path.test.ts (3 tests) 17007ms
+   ✓ the way on foot (3)
+     ✓ in the regions (1)
+       ✓ leads everybody who is walked somewhere there: not through deep water, not up a cliff, and not by way of the moon 16079ms
+ ✓ packages/client/test/renewal.test.ts (6 tests) 83ms
+ ✓ packages/server/test/names.test.ts (4 tests) 186ms
+ ✓ packages/client/test/standing.test.ts (3 tests) 7ms
+
+ Test Files  20 passed (20)
+      Tests  221 passed (221)
+   Start at  22:00:11
+   Duration  176.77s (tests 84%, import 11%, transform 5%)
 
