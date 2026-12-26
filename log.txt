@@ -1,18 +1,13 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[pageerror] unknown item base helm     at rollItem (http://127.0.0.1:9391/@fs/home/runner/work/Frontier/Frontier/packages/shared/src/items/generate.ts:12:19)
-deal NOT READY
-[pageerror] unknown item base helm     at rollItem (http://127.0.0.1:9391/@fs/home/runner/work/Frontier/Frontier/packages/shared/src/items/generate.ts:12:19)
-dealswap NOT READY
-[pageerror] unknown item base helm     at rollItem (http://127.0.0.1:9391/@fs/home/runner/work/Frontier/Frontier/packages/shared/src/items/generate.ts:12:19)
-dealdone NOT READY
-dealask {"frames":55,"avgMs":0.14,"maxMs":0.29999999998835847,"nodes":3426}
-[pageerror] unknown item base helm     at rollItem (http://127.0.0.1:9391/@fs/home/runner/work/Frontier/Frontier/packages/shared/src/items/generate.ts:12:19)
-dealtip NOT READY
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[pageerror] unknown item base helm     at rollItem (http://127.0.0.1:9391/@fs/home/runner/work/Frontier/Frontier/packages/shared/src/items/generate.ts:12:19)
-deal-big NOT READY
-[pageerror] unknown item base helm     at rollItem (http://127.0.0.1:9391/@fs/home/runner/work/Frontier/Frontier/packages/shared/src/items/generate.ts:12:19)
-deal-small NOT READY
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[pageerror] unknown item base helm     at rollItem (http://127.0.0.1:9391/@fs/home/runner/work/Frontier/Frontier/packages/shared/src/items/generate.ts:12:19)
-deal-1080 NOT READY
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/barter-store.test.ts (9 tests) 3896ms
+   ✓ an exchange in the database (6)
+     ✓ is there with both, or not at all: one of the two rows is slow 784ms
+     ✓ survives a database that comes and goes, with hundreds of trades between four people 1844ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  21:30:08
+   Duration  8.36s (tests 47%, transform 43%, import 9%)
+
