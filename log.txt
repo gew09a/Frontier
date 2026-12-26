@@ -1,15 +1,116 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 24205ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 23550ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 23791ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 24032ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24203ms
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 7855ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 7690ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  21:45:44
-   Duration  27.42s (tests 89%, transform 9%, import 2%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 6013ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1599ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2348ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 989ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 10523ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 3564ms
+   ✓ a hide (3)
+     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 5649ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 562ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 36151ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10549ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 8907ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 14843ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1022ms
+ ✓ packages/shared/test/barter.test.ts (24 tests) 90ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 40ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 21ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 48512ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 12630ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 856ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1617ms
+     ✓ is complete, reachable, readable and fair 950ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 591ms
+     ✓ is complete, reachable, readable and fair 734ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1309ms
+     ✓ is complete, reachable, readable and fair 621ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 798ms
+     ✓ is complete, reachable, readable and fair 542ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2151ms
+     ✓ is complete, reachable, readable and fair 1056ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2016ms
+     ✓ is complete, reachable, readable and fair 828ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2434ms
+     ✓ is complete, reachable, readable and fair 1084ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1938ms
+     ✓ is complete, reachable, readable and fair 890ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1270ms
+     ✓ is complete, reachable, readable and fair 665ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1852ms
+     ✓ is complete, reachable, readable and fair 837ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 767ms
+     ✓ is complete, reachable, readable and fair 567ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 866ms
+     ✓ is complete, reachable, readable and fair 553ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1591ms
+     ✓ is complete, reachable, readable and fair 594ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1426ms
+     ✓ is complete, reachable, readable and fair 572ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 769ms
+     ✓ is complete, reachable, readable and fair 483ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1264ms
+     ✓ is complete, reachable, readable and fair 670ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 1786ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 690ms
+     ✓ wear the colours of their country, walls and roof 530ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 564ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 54ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 58ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 119ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 13ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 11ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
+ ✓ packages/client/test/slices.test.ts (4 tests) 4ms
+ ✓ packages/server/test/env.test.ts (3 tests) 8ms
+ ✓ packages/client/test/body-follows.test.ts (2 tests) 129ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 20ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 34ms
+
+ Test Files  21 passed (21)
+      Tests  292 passed (292)
+   Start at  21:44:11
+   Duration  130.06s (tests 87%, import 7%, transform 6%)
 
