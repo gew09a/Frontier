@@ -1,5 +1,5 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":16,"fell":0.5,"secs":46.403124999
-{"kind":"boss","name":"scrivener","crew":"warrior+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":18,"fell":0.38,"secs":66.372222
-{"kind":"boss","name":"precentor","crew":"warrior+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":16,"fell":0.58,"secs":83.162500
-{"kind":"boss","name":"cellarer","crew":"warrior+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.32,"secs":42.2261904
-{"kind":"boss","name":"abbot","crew":"warrior+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":6,"fell":0.86,"secs":66.89166666666
+{"kind":"boss","name":"gudgeon","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"s
+{"kind":"boss","name":"scrivener","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.
+{"kind":"boss","name":"precentor","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.
+{"kind":"boss","name":"cellarer","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.0
+{"kind":"boss","name":"abbot","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.06,"
