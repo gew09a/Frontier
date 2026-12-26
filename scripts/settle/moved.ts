@@ -8,7 +8,7 @@ import type { BakedPlan, RegionId } from '@frontier/shared';
  * are written down and from the same files in git. Nothing moves without a line here.
  */
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-export const PLAN = (r: string): string => `packages/shared/assets/realm/${r}.json`, HOLDS_FILE = 'packages/shared/src/war/defs.ts', FINDS_FILE = 'packages/shared/src/finds/spots.ts', VEINS_FILE = 'packages/shared/src/crafts/spots.ts', WAYS_FILE = 'packages/shared/assets/war/ways.json', LAND_FILE = 'packages/shared/assets/continent/land.json';
+export const PLAN = (r: string): string => `packages/shared/assets/realm/${r}.json`, HOLDS_FILE = 'packages/shared/src/war/defs.ts', FINDS_FILE = 'packages/shared/src/finds/spots.ts', VEINS_FILE = 'packages/shared/src/crafts/spots.ts', PINS_FILE = 'packages/shared/src/realm/pins.ts', WAYS_FILE = 'packages/shared/assets/war/ways.json', LAND_FILE = 'packages/shared/assets/continent/land.json';
 export const textAt = (file: string, at?: string): string => { if (!at) return readFileSync(`${ROOT}${file}`, 'utf8'); try { return execFileSync('git', ['show', `${at}:${file}`], { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { return ''; } };
 /** `many`: several of one name, and nobody says which is which: each is held against the nearest one there was. */
 export interface Stood { kind: string; id: string; x: number; z: number; many?: true }
