@@ -9,7 +9,7 @@ Status and design notes of the `party` stream. The last part explains how to bui
 - **Parties live in memory**, by character id, so a dropped line does not end one. A restart does.
 - **Interiors are made of convex pieces of floor.** The walls are the outline of all pieces together, so a room cannot leak. One height per place: rooms lie on several levels, but never one exactly above another. Ledges are real, one can jump down.
 - **Everything that moves in a dungeon** (doors, water) is a small state both sides rebuild the same colliders from, as towns in the frontier do.
-- **Numbers of dungeon enemies are for one player.** `shared/src/dungeons/scaling.ts` makes them right for two to five: health and power (`dungeonScale`), what they do between abilities (`blowScale`: alone it finds somebody in cloth), casts one has to interrupt (`interruptibleCastScale`), hazards (`hazardScale`). Measured again whenever somebody comes or goes, never in a fight.
+- **Numbers of dungeon enemies are for one player.** `shared/src/dungeons/scaling.ts` makes them right for two to five: health and power (`dungeonScale`), what they do between abilities (`blowScale`: alone it finds somebody in cloth), casts one has to interrupt (`interruptibleCastScale`), how long they rest between abilities (`paceScale`), what a mistake costs (`mistakeScale`). How dangerous all of it should be: docs/danger.md. Measured again whenever somebody comes or goes, never in a fight.
 - **A door in the country** stands at the dungeon's site (`shared/src/dungeons/doors.ts`): the same walls on both sides, a front to look at (`render/env/kit/abbeyFront.ts`), and an npc that leads inside. People come out seven metres before it.
 - **Dev**: `/dungeon drowned_abbey [room]`, `/room <id>` (with `clear`: and everything before it done), `/reset`; and Carter Bram in Larkwell offers the way on servers that take dev commands.
 
@@ -40,27 +40,17 @@ Status and design notes of the `party` stream. The last part explains how to bui
 6. **Write the fights** in `script.ts`. A boss is phases (`below`: share of health) with acts on entering and patterns that come again. Acts are listed in `types.ts` (`Act`): doors, water, floods, adds, warnings at marks or under people, moving hazards, auras, walking somewhere, `oneOf` for patterns nobody should learn by heart. `PerPlayers` numbers read `[one, three, five]`. Say once what is going to happen (`say`), then draw it on the ground.
 7. **Rules**: what follows from what. `on: 'boss:x:down'`, `'use:lever'`, `'pack:x:down'`, `'pool:x:low'`, `'enter:room'`, several joined by `+`.
 8. **Loot**: every boss and box names a table of `shared/src/items/tables.ts` (docs/gear.md), a level, coins and goods. Each player rolls alone. Whatever has a name of its own goes into `items/uniques/`. `server/src/world/instances/loot.ts` is the one place that makes items out of it.
-9. **Play it with bots**, then yourself. Aims: steady bots win every boss at the first try alone in 70 to 120 seconds with a third of their health left; bots that step out of nothing die to every boss.
+9. **Play it with bots**, then yourself. The aims are in docs/danger.md: somebody who plays like a person falls to a boss in 50 to 60 of 100 attempts and to a pack in 10 to 15, somebody who makes no mistakes in fewer than 10. Whatever is warned of says with `life` what a mistake costs.
 10. A door: a front in `env/kit/` and a line in `characters/bodies/fixtures.ts` (`door_<id>`).
 
 ## The abbey for somebody alone
-Measured on 25 December, by an ordinary player: sees things 0.6 seconds late, and every fourth of them not at all. "The Abbot's Bell" is for level 14, so that is the level that counts. How often each boss falls at the first try (32 fights each):
+How dangerous it is now, with tables for every boss and pack, stands in docs/danger.md. The numbers of the morning of 25 December (an ordinary bot won 97 to 100 % of all bosses) are gone with that: whoever has played such things before was never in danger.
 
-| level 14 | Gudgeon | Scrivener | Precentor | Cellarer | Abbot |
-|---|---|---|---|---|---|
-| warrior | 100 % | 100 % | 100 % | 100 % | 100 % |
-| mage | 100 % | 97 % | 100 % | 100 % | 100 % |
-| ranger | 97 % | 100 % | 100 % | 100 % | 97 % |
-| two: warrior and ranger | 100 % | 100 % | 100 % | 100 % | 100 % |
-| two: mage and ranger | 100 % | 81 % | 100 % | 100 % | 75 % |
-
-Level 13, alone: 78 to 100 %, the lowest are the Scrivener for the ranger (78 %) and for the mage (84 %).
-
-**Why a lone mage and a lone ranger lost before.** Most of it was the scripted player, some of it was the abbey, and one thing was a fault of the game:
+**Why a lone mage and a lone ranger lost before that morning.** Most of it was the scripted player, some of it was the abbey, and one thing was a fault of the game:
 - He did not know two of his own keys. Mage and ranger have had an interrupt (Hush, Rattling Shot) since the class kits; he let the Abbot finish the Last Rites every time. Nor did he jump in time when he stood beside the bell, walked against pews, and stood still in the water jets.
 - **Nobody could jump within 35 cm of a wall or a cliff.** The ground was judged by how steep it is around the feet, and a wall counts as very steep. So the toll caught whoever stood at the edge of the pit. It was so everywhere in the game since the new jump of 24 December.
 - **Groups woke each other.** In the tombs a patrol walked past two other groups, and somebody who shoots from twenty metres had all three at once; in the nave both aisles and the Precentor. They stand apart now, and `dungeons.test.ts` keeps it so.
-- The Abbot calls one novice to somebody alone, where he called two. No health and no blow has changed.
+- The Abbot calls one novice to somebody alone, where he called two.
 
 ## For whoever writes quests
 `dungeonListeners` in `server/src/world/instances/script.ts` hears every event with the players who are inside. Of use in the abbey: `boss:gudgeon:down`, `boss:scrivener:down`, `boss:precentor:down`, `boss:cellarer:down` (optional), `boss:abbot:down`, `use:book_names` (the forty-one names), `use:book_cook` (hint to the cellar), `use:candlestick` (finds the reliquary), `use:chest_reliquary` (the Pilgrim's Token), `use:bell` (tying up the clapper: the end of the story, only there once the Abbot is down). Kills count like anywhere: enemy ids `drowned_brother`, `drowned_cantor`, `ink_scribe`, `crypt_warden`, `bell_thrall`, and the bosses by their own.
