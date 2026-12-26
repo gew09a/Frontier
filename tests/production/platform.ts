@@ -1,7 +1,9 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, request, type IncomingMessage } from 'node:http';
 import { connect as dial } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
@@ -46,6 +48,26 @@ export async function newDatabase(name: string): Promise<TestDatabase> {
   throw new Error('this needs PostgreSQL: npm run db:up');
 }
 
+// ── The versions ────────────────────────────────────────────────────────────────
+
+const copies: string[] = [];
+/** The next version of ours: the same build, with migrations nobody has seen yet. */
+export function versionWith(migrations: Record<string, string>, of = root): string {
+  const tree = mkdtempSync(join(tmpdir(), 'frontier-next-'));
+  copies.push(tree);
+  for (const d of ['package.json', 'scripts', 'packages/client/dist', 'packages/client/package.json', 'packages/server', 'packages/shared']) {
+    mkdirSync(join(tree, d, '..'), { recursive: true });
+    // With their times: the server looks whether it is older than its sources.
+    cpSync(join(of, d), join(tree, d), { recursive: true, preserveTimestamps: true, filter: (f) => !/node_modules$|\/test$/.test(f) });
+  }
+  symlinkSync(join(root, 'node_modules'), join(tree, 'node_modules'));
+  for (const [file, text] of Object.entries(migrations)) writeFileSync(join(tree, 'packages/server/migrations', file), text);
+  return tree;
+}
+/** What an ordinary one does: something new beside what is there, and something more on a table everybody writes to. */
+export const NEXT = { '900_next.sql': 'create table next_things (id uuid primary key, of uuid references characters (id));\nalter table characters add column next_thing integer not null default 7;\n' };
+export const BROKEN = { '901_broken.sql': 'create table broken_things (id integer);\nalter table characters add column broken integer check (broken > 0) default 0;\nselect 1 / 0;\n' };
+
 // ── The containers ──────────────────────────────────────────────────────────────
 
 export interface Container {
@@ -67,7 +89,7 @@ export interface Container {
 }
 
 const all = new Set<Container>();
-export const removeAll = async (): Promise<void> => { for (const c of all) await c.remove(); };
+export const removeAll = async (): Promise<void> => { for (const c of all) await c.remove(); for (const t of copies.splice(0)) rmSync(t, { recursive: true, force: true }); };
 
 /** Whom a process has started, and whom those have. */
 function offspring(pid: number): number[] {
@@ -120,17 +142,18 @@ export interface Edge {
   target: number;
   /** Pretends that the build of the server behind it has another client: its main script under another name. */
   renamed: { from: string; to: string } | null;
-  /** Says that there is a newer client, and goes on handing out the old one: a cache somewhere in between. */
+  /** Whoever asks which client there is hears of a newer one, and whoever loads it gets the old one: a cache somewhere in between. */
   stale: string | null;
-  /** How often the page itself was asked for. */
+  /** How often the page itself was loaded. */
   pages: number;
   close(): void;
 }
 
 export async function openEdge(port: number): Promise<Edge> {
   const server = createServer((req, res) => {
-    const path = req.url ?? '/', as = edge.stale && path === '/api/build' ? { from: edge.renamed?.from ?? '', to: edge.stale } : edge.renamed;
-    if (path === '/' || path.startsWith('/?')) edge.pages++;
+    const path = req.url ?? '/', page = path === '/' || path.startsWith('/?'), loads = req.headers['sec-fetch-dest'] === 'document';
+    const as = edge.stale && page && !loads ? { from: edge.renamed?.from ?? '', to: edge.stale } : edge.renamed;
+    if (page && loads) edge.pages++;
     const headers = { ...req.headers, connection: 'close' };
     // Scripts have to be read as text, to be renamed.
     if (as) delete headers['accept-encoding'];

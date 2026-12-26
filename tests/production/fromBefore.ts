@@ -2,16 +2,17 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { accountApi, createBot, type Bot } from '../bots/client.ts';
 import { sitDown, type Seat } from './browser.ts';
-import { answers, check, checked, container, health, newDatabase, openEdge, removeAll, seconds, sleep, until, type Container } from './platform.ts';
+import { answers, check, checked, container, health, newDatabase, NEXT, openEdge, removeAll, root, seconds, sleep, until, versionWith, type Container } from './platform.ts';
 
 /**
  * The first change to a server that waits for its turn, from one that knows nothing of owners: that one takes the world from whoever has it,
  * ends with code 1 when it is taken from it in turn, is started again by the platform for that, and takes it back (first seen online on 26 December).
- * Both ways round, and with the old one dying in the middle of it.
+ * Three ways: `plain`, both ways round, and with the old one dying in the middle of it; `migration`, where the old one cannot come back;
+ * `killed`, where nobody gives it the time to store anything.
  *
- *   node --import tsx tests/production/fromBefore.ts <checkout of the older build, built> [folder for pictures]
+ *   node --import tsx tests/production/fromBefore.ts <checkout of the older build, built> plain|migration|killed [folder for pictures]
  */
-const before = process.argv[2] ?? '', pictures = process.argv[3] ?? null, PORT = Number(process.env.RENEWAL_PORT || '8980'), HTTP = `http://127.0.0.1:${PORT}`;
+const before = process.argv[2] ?? '', how = process.argv[3] ?? 'plain', pictures = process.argv[4] ?? null, PORT = Number(process.env.RENEWAL_PORT || '8980'), HTTP = `http://127.0.0.1:${PORT}`;
 
 async function main(): Promise<void> {
   if (!existsSync(join(before, 'packages/client/dist/index.html'))) throw new Error(`there is no older build at "${before}"`);
@@ -20,7 +21,7 @@ async function main(): Promise<void> {
   let seat: Seat | null = null;
   try {
     let next = PORT + 1;
-    const older = (): Container => container(db.url, next++, { tree: before }), newer = (): Container => container(db.url, next++);
+    const older = (): Container => container(db.url, next++, { tree: before }), tree = how === 'migration' ? versionWith(NEXT) : root, newer = (): Container => container(db.url, next++, { tree });
     const old = older();
     edge.target = old.port;
     await answers(old, false);
@@ -47,13 +48,35 @@ async function main(): Promise<void> {
     check('the new server waits, also for one that does not know that it is waited for', (await health(one))?.waiting === true && (await health(old))?.ok === true && await lease() === held && old.restarts === 0);
     let since = Date.now();
     edge.target = one.port;
-    check('asked to stop, the old one ends for good', await old.stop() === 0 && /everything saved, bye/.test(old.output()), old.output().slice(-500));
+    if (how === 'killed') await old.remove();
+    else check('asked to stop, the old one ends for good', await old.stop() === 0 && /everything saved, bye/.test(old.output()), old.output().slice(-500));
     await answers(one, false);
     console.log(`      the world was away for ${seconds(since)}`);
-    await same('from the old to the new', 3);
+    // It stores every five seconds where somebody is.
+    await same('from the old to the new', how === 'killed' ? 45 : 3);
     await s.inWorld();
     check('the browser is back by itself, with the page it had', (await s.where()).name === 'Emberlyn' && await s.same());
+    // That page cannot load itself anew yet, so it has to be told what to do.
+    await until('the player to be told that this page is an old one', () => s.page.evaluate(() => /press F5/i.test(document.body.textContent ?? '')), 30_000);
+    check('and the player has been told to press F5', true);
     await s.snap('from before');
+    if (how !== 'plain') {
+      // Somebody starts the old one once more, or the platform does.
+      const again = older(), ours = await lease();
+      if (how === 'migration') {
+        await until('the old one to have tried four times', () => again.restarts >= 4, 240_000);
+        check('the old one does not know the migration, and disturbs nobody however often it is started', /which this build does not know/.test(again.output()) && await lease() === ours && one.restarts === 0 && people.every((p) => !p.bot!.closed) && (await health(one))?.players === 5, { restarts: one.restarts, players: (await health(one))?.players });
+      } else {
+        await answers(again, false);
+        await until('the new one to have made room', async () => one.restarts === 1 && (await health(one))?.waiting === true, 60_000);
+        check('started again, it takes the world as it always did; the new one waits for its end', again.restarts === 0);
+        await again.remove();
+        await answers(one, false);
+        await same('when that one is gone', 45);
+      }
+      check('the last one stops cleanly', await one.stop() === 0, one.output().slice(-400));
+      return;
+    }
 
     // 2. Back again (somebody has to undo an update): the old one takes the world by force. The new one must not fight for it.
     const undone = older();
@@ -94,7 +117,6 @@ async function main(): Promise<void> {
     edge.close();
     await db.drop();
   }
-  console.log(`From before: ${checked()} checks passed`);
 }
 
-main().then(() => process.exit(0), (err: unknown) => { console.error(`From before FAILED after ${checked()} checks. ${err instanceof Error ? err.stack : String(err)}`); process.exit(1); });
+main().then(() => { console.log(`From before (${how}): ${checked()} checks passed`); process.exit(0); }, (err: unknown) => { console.error(`From before FAILED after ${checked()} checks. ${err instanceof Error ? err.stack : String(err)}`); process.exit(1); });

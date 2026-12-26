@@ -40,14 +40,12 @@ describe('the connection between two servers', () => {
     await until('the goodbye', () => seen.at(-1)?.status === 'reconnecting');
     expect(seen.at(-1)).toEqual({ status: 'reconnecting', renewing: true });
     await first.shut();
-    // Nobody there for longer than the first few tries of a line that was only lost.
-    await nap(6000);
-    expect(seen.at(-1)).toMatchObject({ status: 'reconnecting', renewing: true });
-    const second = await door(first.port, (say) => { say({ t: 'pong', c: 0, s: 0 }); }), since = Date.now();
-    await until('the second connection', () => c.status === 'open');
-    expect(Date.now() - since).toBeLessThan(2500);
-    await until('it to count as answered', () => second.knocks.length === 1);
-    await first.shut();
+    // Something is there that lets nobody in, for longer than the first few tries of a line that was only lost.
+    const between = await door(first.port, (_say, close) => close(1013, ''));
+    await until('some tries', () => between.knocks.length >= 6, 12_000);
+    expect(Math.max(...between.knocks.slice(1).map((t, i) => t - between.knocks[i]!))).toBeLessThan(2000);
+    expect(seen.filter((x) => x.status === 'reconnecting').every((x) => x.renewing)).toBe(true);
+    await between.shut();
   }, 30_000);
 
   it('does not hammer at a server that opens and says no', async () => {

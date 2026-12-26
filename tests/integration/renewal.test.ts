@@ -1,12 +1,16 @@
 import { randomUUID } from 'node:crypto';
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { rollItem, type ItemInstance } from '@frontier/shared';
 import pg from 'pg';
 import { describe, expect, it } from 'vitest';
 import { createAccounts } from '../../packages/server/src/auth/accounts.ts';
 import { createCharacterStore } from '../../packages/server/src/db/characters.ts';
 import { openDatabase } from '../../packages/server/src/db/database.ts';
-import { migrate } from '../../packages/server/src/db/migrate.ts';
+import { MIGRATIONS_DIR, migrate, pendingMigrations } from '../../packages/server/src/db/migrate.ts';
 import { StoppedWaiting, takeWorld, type Ownership } from '../../packages/server/src/db/ownership.ts';
+import { rehearse } from '../../packages/server/src/db/rehearsal.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import { accountApi } from '../bots/client.ts';
 import { boot, cleanup, createDatabase, createHero, createProxy, play, ready, sleep, spawnServer, sql, until, type Hero, type TestServer } from './support.ts';
@@ -32,7 +36,6 @@ describe('a new server beside the old one', () => {
     // At once, or the platform would never stop the old one.
     await until('the new one to answer', () => fetch(`${http}/api/health`).then((r) => r.ok, () => false));
     expect(await (await fetch(`${http}/api/health`)).json()).toMatchObject({ ok: true, waiting: true });
-    expect(await (await fetch(`${http}/api/build`)).json()).toEqual({ build: null, ready: false });
     const lease = (await sql(db, 'select lease from world_state'))[0]!.lease;
     for (const [method, path] of [['GET', '/api/config'], ['GET', '/api/characters'], ['POST', '/api/auth/login']] as const) {
       expect(await accountApi(http).call(method, path, method === 'POST' ? { username: 'a', password: 'b' } : undefined, hero.token)).toMatchObject({ status: 503, body: { error: { code: 'renewing' } } });
@@ -112,6 +115,64 @@ describe('a new server beside the old one', () => {
     expect(Date.now() - at).toBeLessThan(60_000);
     expect((await s.api.characters(token)).map((c) => c.name)).toEqual(['Suddenly']);
   }, 240_000);
+});
+
+describe('a version that could not do it', () => {
+  /** The migrations of a version that brings one more. */
+  const next = (text: string): string => { const dir = mkdtempSync(join(tmpdir(), 'frontier-steps-')); cleanup(() => rmSync(dir, { recursive: true, force: true })); cpSync(MIGRATIONS_DIR, dir, { recursive: true }); writeFileSync(join(dir, '900_next.sql'), text); return dir; };
+
+  it('finds that out before anybody is asked to stop for it, and changes nothing', async () => {
+    const db = await createDatabase('rehearsal'), old = await boot(db, { waitForWorld: true }), hero = await createHero(old.api), b = await play(old.url, hero), said: string[] = [], log = (l: string): void => { said.push(l); };
+    const shape = (): Promise<object[]> => sql(db, "select table_name, column_name from information_schema.columns where table_schema = 'public' order by 1, 2"), before = await shape(), lease = await sql(db, 'select lease, save_version > 0 as saved from world_state');
+    await expect(rehearse(db, log, next('create table more (id integer); alter table characters add column more integer; select 1 / 0;'))).rejects.toThrow(/cannot take the world over: 900_next\.sql failed \(division by zero/);
+    // One that can: this is the world it would find.
+    const good = next('create table more (id integer); alter table characters add column more integer;');
+    expect((await rehearse(db, log, good))?.nodes.length).toBeGreaterThan(0);
+    expect(await pendingMigrations(db, good)).toEqual(['900_next.sql']);
+    expect(await shape()).toEqual(before);
+    expect((await sql(db, 'select lease from world_state'))[0]).toEqual({ lease: (lease[0] as { lease: string }).lease });
+
+    // Somebody is in the middle of something with that table: a player's save is never kept waiting for long, and nothing is concluded from it.
+    const busy = new pg.Client({ connectionString: db });
+    await busy.connect();
+    cleanup(() => busy.end());
+    await busy.query('begin'); await busy.query('select 1 from characters');
+    const since = Date.now();
+    expect(await rehearse(db, log, good)).toBeNull();
+    expect(Date.now() - since).toBeLessThan(2000);
+    expect(said.join()).toMatch(/could not try out taking over the world \(900_next\.sql/);
+    await busy.query('rollback');
+
+    // Nobody has noticed any of it.
+    const p = entity(old, hero);
+    p.self.xp = 55; p.saveNow = true;
+    await until('a save', async () => (await sql(db, 'select xp from characters'))[0]!.xp === 55);
+    expect(b.closed).toBeNull();
+    expect(old.logs.join('\n')).not.toMatch(/taken this world over|unreachable|NOT SAVED/);
+  }, 60_000);
+
+  it('does not start, and never says that it is well', async () => {
+    const db = await createDatabase('rehearsal_world'), old = await boot(db, { waitForWorld: true, saveEveryMs: 3_600_000 });
+    await sql(db, "delete from nodes where id = (select min(id) from nodes)");
+    const port = await freePort();
+    let well = false;
+    const child = spawnServer({ DATABASE_URL: db, NODE_ENV: 'production', HOST: '127.0.0.1', PORT: String(port) }), asking = setInterval(() => void fetch(`http://127.0.0.1:${port}/api/health`).then(() => { well = true; }, () => {}), 50);
+    const { code } = await child.exited;
+    clearInterval(asking);
+    expect([code, well]).toEqual([1, false]);
+    expect(child.output()).toMatch(/the world in the database is damaged/);
+    expect((await (await fetch(`${old.http}/api/health`)).json())).toMatchObject({ ok: true });
+  }, 200_000);
+});
+
+describe('whoever still has the page from before pages looked after themselves', () => {
+  it('is told to load it anew, and nobody else is', async () => {
+    const db = await createDatabase('old_page'), dir = mkdtempSync(join(tmpdir(), 'frontier-page-'));
+    cleanup(() => rmSync(dir, { recursive: true, force: true }));
+    writeFileSync(join(dir, 'index.html'), '<!doctype html>');
+    const s = await boot(db, { staticDir: dir }), told = async (url: string): Promise<boolean> => { const b = await play(url, await createHero(s.api)); await b.waitFor('a picture', () => b.server !== null); return b.messages.some((m) => m.t === 'notice' && /press F5/i.test(m.text)); };
+    expect([await told(s.url), await told(`${s.url}?renews=1`)]).toEqual([true, false]);
+  }, 60_000);
 });
 
 describe('the world has one owner', () => {
