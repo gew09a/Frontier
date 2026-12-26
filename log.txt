@@ -1,15 +1,70 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 59411ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 54459ms
-     ✓ remembers who was killed, also while nobody is there 477ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3680ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 24ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 100ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 606ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 506ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2204ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 404ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 757ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1819ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1792ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 4840ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 4763ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 20ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  01:59:33
-   Duration  63.05s (tests 94%, transform 5%, import 1%)
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 977ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 895ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 14784ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 8795ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4793ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 411ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 12229ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 880ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 590ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 681ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 475ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 833ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 756ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 831ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 716ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 681ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 589ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 544ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 582ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 832ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 557ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 379ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 451ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1135ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 11050ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 5787ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1238ms
+     ✓ one gets through on the road 2818ms
+     ✓ a browser, which knows less, lays out the same 511ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 276ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 5ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 12ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 47ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 6ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 4ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+
+ Test Files  19 passed (19)
+      Tests  171 passed (171)
+   Start at  01:59:41
+   Duration  63.80s (tests 79%, import 12%, transform 9%)
 
