@@ -1,0 +1,8 @@
+  21.8 in
+  23.4 to cutthroat|bandit|brute|poacher|raider {"x":95.863,"z":-96.189,"def":"cutthroat","px":0,"pz":131}
+  35.7 light fight-on {"on":true,"pieces":19,"deep":0.88,"sun":31,"triangles":1510513,"calls":124}
+  58.5 picture fight-on 94,23.1,-93 people 0 foes 11
+  63.8 light fight-off {"on":false,"pieces":28,"deep":0,"sun":33,"triangles":1252841,"calls":110}
+  72.0 picture fight-off 94,23.1,-93 people 0 foes 11
+  72.2 | [server] Una left
+
