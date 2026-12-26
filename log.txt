@@ -1,5 +1,5 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior+mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":11.34199999999
-{"kind":"pack","name":"wheel_guard","crew":"warrior+mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.16,"secs":23.243749
-{"kind":"pack","name":"rest_walk","crew":"warrior+mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.02,"secs":14.69999999
-{"kind":"pack","name":"rest_west","crew":"warrior+mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.06,"secs":13.44800000
-{"kind":"pack","name":"rest_guard","crew":"warrior+mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.06,"secs":23.6879999
+{"kind":"boss","name":"gudgeon","crew":"mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.03333333333333333,"sec
+{"kind":"boss","name":"scrivener","crew":"mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":14,"fell":0.1,"secs":71,"low":0.
+{"kind":"boss","name":"precentor","crew":"mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.03333333333333333,"s
+{"kind":"boss","name":"cellarer","crew":"mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":14,"fell":0.06666666666666667,"se
+{"kind":"boss","name":"abbot","crew":"mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":65.76,"low":0.403
