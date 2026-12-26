@@ -1,5 +1,5 @@
-x-hollowdown {"calls":211,"triangles":911377,"programs":26,"geometries":371,"x":-2831,"y":70,"z":1096,"fetchMs":388,"cre
-x-palewaste {"calls":179,"triangles":864356,"spent":{"land":1199,"rivers":21,"falls":1,"lava":10,"bridges":5,"foliage":2
-x-cinderlands {"calls":204,"triangles":732950,"spent":{"land":1250,"rivers":13,"lava":45,"bridges":5,"foliage":129,"thin
-x-stormcrown {"calls":279,"triangles":1082672,"spent":{"land":1185,"rivers":40,"lava":10,"bridges":10,"foliage":292,"thi
-f-dawnreach {"calls":277,"triangles":1237104,"spent":{"land":1219,"rivers":42,"lava":10,"bridges":47,"foliage":268,"thin
+v-dawnreach {"calls":288,"triangles":1452653,"programs":28,"geometries":416,"x":-1862,"y":59,"z":-861,"fetchMs":381,"cre
+v-amberveldt {"calls":225,"triangles":916329,"spent":{"land":1190,"rivers":24,"falls":1,"lava":10,"foliage":282,"things"
+v-skerrow {"calls":177,"triangles":1015517,"spent":{"land":1295,"rivers":20,"falls":1,"lava":10,"foliage":277,"things":5
+v-palewaste {"calls":181,"triangles":836746,"spent":{"land":1105,"rivers":20,"lava":10,"bridges":5,"foliage":32,"things"
+r-jadewater {"calls":222,"triangles":966451,"spent":{"land":1364,"rivers":28,"lava":10,"bridges":17,"foliage":276,"thing
