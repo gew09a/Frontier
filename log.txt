@@ -1,102 +1,105 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 6946ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 6417ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 12ms
- ✓ packages/server/test/server.test.ts (15 tests) 45271ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 3629ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4238ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3237ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21227ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 751ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4594ms
-     ✓ shows other players running, jumping and stopping 1171ms
-     ✓ bounds a client that sends commands 10x too fast 4315ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 414ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 467ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 312ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 373ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 314ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 3949ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 585ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 371ms
- ✓ packages/server/test/land.test.ts (13 tests) 6568ms
-   ✓ the real Aldermark (13)
-     ✓ keeps what every land has to keep 820ms
-     ✓ is the same land every time 328ms
-     ✓ holds its water: no lake or river stands above the land beside it 697ms
-     ✓ has roads one can walk from end to end 513ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 1770ms
-     ✓ has no pit one falls into and never leaves 1812ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8989ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5062ms
-     ✓ predicts Disengage to the centimetre 1871ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1702ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 8ms
- ✓ packages/client/test/sense.test.ts (9 tests) 10634ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 10611ms
- ✓ packages/client/test/stones.test.ts (5 tests) 609ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 512ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 5ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 22116ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 1546ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 385ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 19635ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 40291ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 3784ms
-     ✓ see garrisons only where a hold stands on them 598ms
-     ✓ are crossed by the Host, and not used by it 429ms
-     ✓ are walked from end to end, and nobody goes for the traveller 19436ms
-     ✓ are ridden as well, and nobody goes for the rider 15542ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2006ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 344ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 341ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 715ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 9ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 336ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 10ms
- ✓ packages/client/test/animator.test.ts (8 tests) 83ms
- ✓ packages/server/test/ready.test.ts (5 tests) 3656ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 3135ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 3ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 21ms
+ ✓ packages/server/test/caves.test.ts (10 tests) 8008ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 2289ms
+     ✓ lets a fight go through its mouth: they come out after one, and go home again 397ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 390ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 666ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 2321ms
+     ✓ can be told from the notes to the scythe by a mage 526ms
+     ✓ can be told from the notes to the scythe by a ranger 474ms
+ ✓ packages/server/test/open.test.ts (52 tests) 31033ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1039ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 406ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 440ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 467ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 339ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 360ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 358ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 353ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 386ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 362ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 396ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 446ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 435ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 395ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1256ms
+     ✓ put nobody into a wall, a rock or a house 2419ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 1994ms
+     ✓ leave the places of a much weaker neighbour in peace 14668ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 307ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 326ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 128ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 38ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 4203ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1804ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1485ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 25417ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 6809ms
+     ✓ one address cannot take all places, nor sit on many without joining 11073ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1175ms
+     ✓ so is an enemy, and another one takes its place 1105ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5254ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 32118ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 348ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 5935ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 25014ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1885ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 482ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1380ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 63ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 249ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3078ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 960ms
+     ✓ come out the same when they are worked out a second time 981ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 421ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 9ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 7106ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4536ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1841ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2142ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2075ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 552ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 547ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 63ms
+ ✓ packages/client/test/standing.test.ts (3 tests) 5ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 971ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 968ms
 
  Test Files  20 passed (20)
-      Tests  404 passed (404)
-   Start at  15:06:25
-   Duration  167.06s (tests 92%, import 5%, transform 3%)
+      Tests  283 passed (283)
+   Start at  15:07:07
+   Duration  136.26s (tests 87%, import 8%, transform 5%)
 
