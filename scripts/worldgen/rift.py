@@ -1,0 +1,128 @@
+"""The Riven: a table that has broken. The places are its plates, each at a height and an angle of its own; between them the ground
+goes down instead of up. Bridges of rock join the plates, and on the bottom of the cracks one can walk as well."""
+import cv2
+import numpy as np
+
+import sketch as S
+from native import cells, fbm, flood
+from relief import SEED, blur, smooth
+
+LEAN, STEP = 0.055, 17.0  # how much a plate leans, and how far one may lie over the next
+
+
+def tables(w, pts, a, ground, roll):
+    """How high the ground lies: every plate for itself."""
+    out = np.zeros(w.shape, np.float32)
+    calm = w.at(blur(ground, 110, 5.0), [p['x'] for p in pts], [p['z'] for p in pts])
+    for i, p in enumerate(pts):
+        m = a == i
+        if m.any():
+            turn = 6.2832 * roll(p['x'], p['z'], 21)
+            up = STEP * (2 * roll(p['x'], p['z'], 22) - 1)
+            out[m] = calm[i] + up + LEAN * ((w.xs[m] - p['x']) * np.cos(turn) + (w.zs[m] - p['z']) * np.sin(turn))
+    return out
+
+
+def cracks(w, floor, inland, hang, still, links, coast, say):
+    """From the edge of every plate down to the bottom of the crack, and out again beside a bridge."""
+    lower = -blur(cv2.dilate(-floor, np.ones((25, 25), np.uint8)), 30, 5.0)
+    deep = 38 + 46 * np.clip(0.5 + 1.2 * w.noise(90, 420, 2), 0, 1)
+    pools = []
+    # Towards the sea the cracks run out as firths of dry land, not under water.
+    bottom = np.maximum(lower - deep, 3.0 + 1.5 * w.noise(91, 90, 2) + 0.04 * np.maximum(coast, 0))
+    # What has gathered at the bottom: in the widest crack near where the drawing has it.
+    for name, x, z, r, lv, _kind in S.DEEPS:
+        if w.at(w.w, [x], [z])[0] < 0.9:
+            continue
+        i = int(np.argmin(np.hypot(w.xs - x, w.zs - z) - 9 * np.minimum(inland, 45) + 1e4 * (coast < 60)))
+        d = np.hypot(w.xs - w.xs.flat[i], w.zs - w.zs.flat[i]) * (1 + 0.5 * w.noise(88, 130, 3))
+        r = min(r, 190) * 0.8
+        bottom = np.where(d < r + 260, np.minimum(bottom, lv + 1.0 + 0.10 * np.maximum(d - r, 0)), bottom)
+        pools.append((name, lv, d < r + 14, d - r))
+    ragged = np.maximum(inland * (1 + 0.8 * w.noise(92, 44, 3)) + 5 * w.noise(93, 22, 2), 0.5 * inland)
+    drop = ragged * 1.25 * hang
+    # Two or three beds of harder rock stand out of the wall as ledges.
+    storey = 17 * (1 + 0.3 * w.noise(94, 300, 2))
+    k = drop / storey
+    f = k - np.floor(k)
+    drop = drop + ((np.floor(k) + smooth(0.0, 0.62, f)) * storey - drop) * 0.8 * smooth(-0.1, 0.1, w.noise(95, 90, 3)) * smooth(4, 12, drop)
+    wall = floor - drop
+    away = cv2.distanceTransform((wall > bottom).astype(np.uint8) * 0 + (wall <= bottom).astype(np.uint8), cv2.DIST_L2, 5) * 5
+    scree = 0.42 * np.maximum(11 * np.clip(0.6 + 1.5 * w.noise(96, 40, 3), 0, 1.3) - away, 0)
+    low = bottom + scree + 0.9 * w.noise(97, 34, 3)
+    for _name, lv, _near, e in pools:
+        # A shore on both sides where the crack is wide, none where it is narrow.
+        low = np.where((e < 0) & (away == 0), np.minimum(low, lv - 0.4 - 2.4 * smooth(6, 17, inner(wall, bottom)) * smooth(0, 12, -e)), low)
+    h = np.where(inland > 0, np.maximum(wall, low), floor)
+    # What the crack has left standing.
+    d, _e, dice, _x, _z = cells(*np.broadcast_arrays(w.xs + 11 * w.noise(98, 30, 3), w.zs + 11 * w.noise(99, 30, 3)), SEED + 797, 62, 0.8)
+    d = d * (1 + 0.55 * w.noise(87, 17, 2) + 0.35 * w.noise(86, 40, 2))
+    r = 7 + 9 * ((dice * 7.7) % 1)
+    stack = (dice < 0.34) & (inland > r + 9)
+    h = np.where(stack, np.maximum(h, low + (0.45 + 0.65 * ((dice * 31.3) % 1)) * (floor - low) * np.clip(1.25 - (d / r) ** 3, 0, 1)), h)
+    h = np.where(still, floor, h).astype(np.float32)
+    h = ways_out(w, h, floor, inland, links, say)
+    return h, [(name, lv, near & (inland > 0) & (h < lv + 0.4)) for name, lv, near, _e in pools]
+
+
+def inner(wall, bottom):
+    """Metres from the foot of the wall, on the bottom."""
+    return cv2.distanceTransform((wall <= bottom).astype(np.uint8), cv2.DIST_L2, 5) * 5
+
+
+def fill(w, h, inland):
+    """Holes too small for a way of their own are full of rubble."""
+    for _round in range(3):
+        gz, gx = np.gradient(h, 5.0)
+        n, lab, stat, _c = cv2.connectedComponentsWithStats((np.hypot(gx, gz) <= 0.62).astype(np.uint8), connectivity=4)
+        main = 1 + int(np.argmax(stat[1:, cv2.CC_STAT_AREA]))
+        small = np.isin(lab, [i for i in range(1, n) if i != main and stat[i, cv2.CC_STAT_AREA] < 90]) & (inland > 0) & (w.w > 0.3)
+        if not small.any():
+            break
+        near = cv2.dilate(small.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+        full, _r, _o = flood(h, ~near, 0.05, 0)
+        h = np.where(near & (h > 0.5), np.maximum(h, full), h).astype(np.float32)
+    return h
+
+
+def ways_out(w, h, floor, inland, links, say):
+    """Whoever jumps down finds a way up: beside a bridge the crack is full of what has fallen in, a slope one can climb."""
+    made = 0
+    for _round in range(6):
+        gz, gx = np.gradient(h, 5.0)
+        walk = ((np.hypot(gx, gz) <= 0.8) & (w.w > 0)).astype(np.uint8)
+        n, lab, stat, _c = cv2.connectedComponentsWithStats(walk, connectivity=4)
+        main = 1 + int(np.argmax(stat[1:, cv2.CC_STAT_AREA]))
+        lost = [i for i in range(1, n) if i != main and stat[i, cv2.CC_STAT_AREA] >= 9]
+        lost = [i for i in lost if np.median(inland[lab == i]) > 4]
+        if not lost:
+            break
+        done = 0
+        for i in sorted(lost, key=lambda i: -stat[i, cv2.CC_STAT_AREA]):
+            z, x = np.nonzero(lab == i)
+            X, Z = w.xs[0, x], w.zs[z, 0]
+            best = None
+            for l in links:
+                j = np.argmin((X - l['at'][0]) ** 2 + (Z - l['at'][1]) ** 2)
+                far = float(np.hypot(X[j] - l['at'][0], Z[j] - l['at'][1]))
+                if best is None or far < best[0]:
+                    best = far, l, (X[j], Z[j])
+            if best is None or best[0] > 330:
+                continue
+            far, l, (tx, tz) = best
+            win, d, (hw,), side = w.path(l['x'], l['z'], [l['half']], 330, True)
+            q = int(np.clip((tz - w.z0) / 5, 0, w.shape[0] - 1)) - win[0].start, int(np.clip((tx - w.x0) / 5, 0, w.shape[1] - 1)) - win[1].start
+            if not (0 <= q[0] < d.shape[0] and 0 <= q[1] < d.shape[1]):
+                continue
+            near = np.argmin((l['x'] - l['at'][0]) ** 2 + (l['z'] - l['at'][1]) ** 2)
+            top = float(w.at(floor, [l['x'][near]], [l['z'][near]])[0])
+            out = np.maximum(d - hw, 0)
+            slope = top - 0.34 * out + 0.8 * w.noise(89, 26, 2)[win]
+            same = (side == side[q]) & (inland[win] > 0) & (np.hypot(w.xs[win] - l['at'][0], w.zs[win] - l['at'][1]) < 330)
+            h[win] = np.where(same & (slope < floor[win] + 1), np.maximum(h[win], np.minimum(slope, floor[win])), h[win])
+            done += 1
+        made += done
+        if not done:
+            break
+    say(f'{made} ways out of the cracks')
+    return fill(w, h, inland)

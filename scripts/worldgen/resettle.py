@@ -52,17 +52,32 @@ def anchors(roads, w):
     return out
 
 
+def entries(roads, w):
+    """A spot some way inside the border for every road that comes in: the net of places begins there."""
+    out = []
+    for x, z, _y in anchors(roads, w):
+        deep = w.at(w.inside, x, z)
+        i = int(np.argmin(np.abs(deep - 48)))
+        if abs(deep[i] - 48) < 15 and all(np.hypot(x[i] - a, z[i] - b) > 90 for a, b in out):
+            out.append((float(x[i]), float(z[i])))
+    return out
+
+
 def stand(sc, sites, h, coast, wet, say):
     """Every place on ground that carries it: where it was, or as near to that as may be."""
     w, moved = sc['w'], []
     gz, gx = np.gradient(blur(h[w.win], 8, 5), 5.0)
     steep = blur((np.hypot(gx, gz) > 0.5).astype(np.float32), 9, 5)
-    ok0 = (steep < 0.10) & (w.inside > 40) & ~wet
+    # Only where one gets to on foot: not on a scrap of level ground in the rock. Large pieces hang together beyond the border, if not here.
+    n, lab, stat, _c = cv2.connectedComponentsWithStats(((np.hypot(gx, gz) < 0.75) & ~wet).astype(np.uint8), connectivity=4)
+    foot = np.isin(lab, 1 + np.flatnonzero(stat[1:, cv2.CC_STAT_AREA] > 1600))
+    ok0 = (steep < 0.10) & (w.inside > 40) & ~wet & foot
+    there = lambda x, z: foot[max(0, int((z - w.z0) / 5) - 2):int((z - w.z0) / 5) + 4, max(0, int((x - w.x0) / 5) - 2):int((x - w.x0) / 5) + 4].any()
     room = cv2.distanceTransform(ok0.astype(np.uint8), cv2.DIST_L2, 5) * 5
     taken, lock = [], json.load(open(NEW)) if os.path.exists(NEW) else {}
     order = {'town': 0, 'village': 1, 'founding': 5}
     for s in sorted(sites, key=lambda s: (s['id'] not in lock, order.get(s['kind'], 3), s['id'])):
-        if s['id'] in lock:
+        if s['id'] in lock and there(*lock[s['id']]):
             s['x'], s['z'] = lock[s['id']]
             taken.append(s)
             continue
@@ -93,7 +108,7 @@ def stand(sc, sites, h, coast, wet, say):
     return [m[0] for m in moved]
 
 
-def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say):
+def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, rounds=60):
     """Roads between the ends at the border and the settlements; lava is crossed where it has gone under its crust."""
     ten = lambda a: a[::2, ::2]
     big = np.full(h.shape, 1e3, np.float32)
@@ -111,10 +126,10 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say):
     extra = extra + 9 * smooth(0.28, 0.5, np.hypot(gx, gz))
     # Nobody drew it with a ruler: it goes round what is only a little in its way.
     xs, zs = np.meshgrid(np.linspace(-HALF, HALF, h10.shape[1], dtype=np.float32), np.linspace(-HALF, HALF, h10.shape[0], dtype=np.float32))
-    extra = extra + 5.0 * np.clip(0.35 + 1.6 * fbm(xs, zs, SEED + 780, 140, 3), 0, 1)
+    extra = extra + 5.0 * np.clip(0.35 + 1.6 * fbm(xs, zs, SEED + seed, 140, 3), 0, 1)
     lake = np.full(h.shape, 1e3, np.float32)
     lake[w.win] = lakeside
-    extra[(a10 < 0) | (ten(coast) < 14) | (ten(lake) < 30)] = 1e7
+    extra[(a10 < 0) | (ten(coast) < 14) | (ten(lake) < 36)] = 1e7
     extra[in10 < -14] = 1e7
     at = {s['id']: s for s in sites if s['kind'] in ('town', 'village')}
     links = [(a, b, c) for a, b, c in P.LINKS if a in at and b in at]
@@ -135,7 +150,7 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say):
                 l['x'][e], l['z'][e], l['level'][e] = g['x'], g['z'], g['y']
                 fixed = np.zeros(len(l['x']), bool)
                 fixed[[0, -1]] = True
-                l['level'] = W.limit(l['level'], H.along(l['x'], l['z']), STEEP, fixed)
+                l['level'] = W.limit(l['level'], H.along(l['x'], l['z']), STEEP, fixed, rounds)
     edge = np.full(h.shape, -1e3, np.float32)
     edge[w.win] = rock
     homes = [(q['x'], q['z'], q['r']) for q in sites if q['kind'] in ('town', 'village', 'camp', 'harbour')]
@@ -147,6 +162,18 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say):
         l['half'] = np.where(l['flag'] == 2, l['half'], l['half'] * np.clip(H.ease(k, 1.5), 0.75, 1.5))
         l['dug'] = 1
     return lines, bridges
+
+
+def crowded(lines, old):
+    """Points of new roads that have another leg, of their own or of any other road, beside them and much higher or lower."""
+    cols = lambda ls: [np.concatenate([l[k] for l in ls]) if ls else np.zeros(0) for k in ('x', 'z', 'level')]
+    x, z, y = cols(lines)
+    X, Z, Y = cols([*lines, *[l for l in old if l['x'].min() < x.max() + 50 and l['x'].max() > x.min() - 50 and l['z'].min() < z.max() + 50 and l['z'].max() > z.min() - 50]])
+    bad = 0
+    for i in range(0, len(x), 256):
+        near = np.hypot(x[i:i + 256, None] - X[None], z[i:i + 256, None] - Z[None]) < 17
+        bad += int((near & (np.abs(y[i:i + 256, None] - Y[None]) > 5.5)).any(1).sum())
+    return bad
 
 
 def dig(h, lines, d_river, half_river):
