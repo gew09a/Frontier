@@ -12,6 +12,8 @@ const kinds = Object.keys(FOOTPRINTS) as StructureKind[], how = (kind: string): 
 /** In no plan and in no table: a lantern on a crook, which only the picture knows of. */
 const OURS: ReadonlySet<string> = new Set(['crook_light']);
 const feet = new Map<string, Foot[]>(), feetFor = (id: KitId, v: number): Foot[] => { const key = `${id}:${v}`; let f = feet.get(key); if (!f) feet.set(key, f = feetOf(KIT[id].build(v, 0)).filter((q) => q.y > -DEEP_M * 0.9)); return f; };
+/** Does the model itself go down there, whatever box it comes out of? */
+const deep = new Map<string, boolean>(), reaches = (id: KitId, v: number): boolean => { const key = `${id}:${v}`; let r = deep.get(key); if (r === undefined) deep.set(key, r = KIT[id].build(v, 0).some((q) => { for (let i = 1; i < q.poly.p.length; i += 3) if (q.poly.p[i]! < 0.05 - DEEP_M) return true; return false; })); return r; };
 let land: OnLand[] = []; beforeAll(() => { installRealLand(); surveyRealm(); land = BOOKS.flatMap((b) => landDrawn(b.id, true)); }, 600_000);
 const at = (d: { kind: string; x: number; z: number }): string => `${d.kind} at ${d.x.toFixed(0)}, ${d.z.toFixed(0)}`;
 
@@ -36,9 +38,10 @@ describe('how things stand', () => {
   it('gives whatever is level a base that reaches the ground, and no more of it to be seen than a step', () => {
     const wrong: string[] = []; let all = 0, high = 0;
     for (const d of land) {
-      const { b } = d, w = BASE[b.kind], id = (b.look === 'town_bits' ? b.kind : b.look ?? b.kind) as KitId; if (!w || how(b.kind) !== 'level' || !hasBase(b.kind) || b.y !== undefined) continue;
+      const { b } = d, w = BASE[b.kind], id = (b.look ?? b.kind) as KitId, look = b.seed % KIT[id].variants; if (!w || how(b.kind) !== 'level' || !hasBase(b.kind) || b.y !== undefined) continue;
       const kx = FOOTPRINTS[b.kind].k === 'gate' ? 1 : d.sx, c = Math.cos(d.yaw), n = Math.sin(d.yaw), wide = Math.max((w[1] - w[0]) * kx, (w[3] - w[2]) * d.sz) > 7; let shows = -9, hangs = -9; all++;
-      for (const f of feetFor(id, b.look === 'town_bits' ? 0 : b.seed % KIT[id].variants)) for (const [x, z] of f.ring) { const u = x * kx, v = z * d.sz, g = contHeight(d.x + u * c + v * n, d.z - u * n + v * c); shows = Math.max(shows, d.y + Math.max(0, f.y) - g); hangs = Math.max(hangs, d.y - DEEP_M - g); }
+      const under = feetFor(id, look); if (under.length && !reaches(id, look)) wrong.push(`${at(d)}: ${id} has no base`);
+      for (const f of under) for (const [x, z] of f.ring) { const u = x * kx, v = z * d.sz, g = contHeight(d.x + u * c + v * n, d.z - u * n + v * c); shows = Math.max(shows, d.y + Math.max(0, f.y) - g); hangs = Math.max(hangs, d.y - DEEP_M - g); }
       if (hangs > 0) wrong.push(`${at(d)}: under its base there are ${hangs.toFixed(2)} m of air`); if (!wide && shows > SHOWS_M + 0.12) high++;
       if (!wide && shows > SHOWS_M + 0.45) wrong.push(`${at(d)}: ${shows.toFixed(2)} m of base to be seen`);
     }

@@ -53,7 +53,7 @@ import { highHouse, highOf, laneArch, merchantHouse, merchantOf } from './town/h
 import { cornerFront, outerStair } from './town/corners.ts';
 import { byre, gableHouse, titheBarn, tolbooth } from './town/houses.ts';
 import { greatGate, greatTower, minster, townHall } from './town/landmarks.ts';
-import { BITS, BIT_LOOKS, townBit, type BitKind } from './town/bits.ts';
+import { BITS, BIT_LOOKS, bitKind, townBit, type BitKind } from './town/bits.ts';
 
 /** Column of smoke or steam a structure gives off: local position, puff size, how dark. */
 export interface Plume { at: V3; size: number; soot: number; /** Column height factor; siege fires are seen across the map. */ tall?: number }
@@ -139,7 +139,7 @@ const BUSHES: readonly Leaves[] = [BEECH, RUSSET, HEMLOCK, ['#4c3a47', '#725868'
 const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   // What grows on the continent, and the small things that lie about there.
   ...GROWTH_KIT, ...DRESS_KIT, ...PLACE_KIT, ...HOST_KIT, ...FIND_KIT,
-  ...(Object.fromEntries((Object.keys(BITS) as BitKind[]).map((k) => [k, many(BITS[k][0], BITS[k][1])])) as Record<BitKind, KitEntry>), town_bits: many(BIT_LOOKS, townBit),
+  ...(Object.fromEntries((Object.keys(BITS) as BitKind[]).map((k) => [k, many(BITS[k][0], BITS[k][1])])) as Record<BitKind, KitEntry>), town_bits: many(BIT_LOOKS, (i, d) => based(bitKind(i), townBit(i, d), d === 1)),
   gable_house: many(8, gableHouse, (v) => smoke(v % 2 ? -1.5 : 1.5, (v % 3 === 1 ? 7.1 : 4.7) + 3.7, -2.2, 0.5, 0.25)), byre: many(3, byre), tithe_barn: one(titheBarn), tolbooth: one(tolbooth), town_hall: one(townHall), minster: one(minster), great_tower: one(greatTower), great_gate: one(greatGate), merchant_house: many(4, merchantHouse, (v) => smoke(v % 2 ? -1.55 : 1.55, merchantOf(v) + 4.7 + (v % 3) * 0.3, -1.9, 0.5, 0.3)), high_house: many(8, highHouse, (v) => smoke(v % 2 ? -1.55 : 1.55, highOf(v) + 4.7 + (v % 3) * 0.3, -1.9, 0.5, 0.3)), corner_front: many(6, cornerFront), outer_stair: many(4, outerStair), lane_arch: many(3, laneArch),
   ...VALE_KIT, ...OPEN_KIT, ...PACK_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
@@ -186,7 +186,7 @@ function planted(id: string, v: number, p: Prop, near: boolean): Prop {
 }
 const seeing = (id: string, p: Prop, d: Detail): Prop => (hasEyes(id) ? [...p, ...eyes(id, p, d)] : p);
 /** What is seen close by is built finely; its silhouette is not. */
-const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => based(id, planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => seeing(id, e.build(v, d), d))) : seeing(id, e.build(v, d), d), d === 0 && !plain)) }])) as unknown as Record<KitId, KitEntry>;
+const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => based(id, planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => seeing(id, e.build(v, d), d))) : seeing(id, e.build(v, d), d), d === 0 && !plain), d === 1) }])) as unknown as Record<KitId, KitEntry>;
 /** What another way (materials/way.ts) builds by hand; everything else comes over through carpentry.ts, surfaces and palette. */
 const other = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => {
   const now = { ...kit } as Record<string, KitEntry>, put = (id: KitId, build: (v: number, d: Detail) => Prop): void => { now[id] = { ...kit[id], build }; };
