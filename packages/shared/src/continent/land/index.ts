@@ -20,7 +20,9 @@ const pointsOf = <T>(l: LineSet, make: (i: number) => T, k: number): T[] => { co
 export function createLand(meta: LandMeta, layers: Layers): Land {
   const data = decodeLand(meta, layers), ground = createGround(data), { rivers: riv, roads: rd, beds, mapN: mn } = data, mc = (2 * HALF_M) / (mn - 1), { biomes: names, regions, lakes } = meta;
   const roads: RoadLine[] = rd.kinds.map((kind, k) => ({ half: rd.half[rd.start[k]!]!, paved: kind === 'paved', points: pointsOf(rd, (i) => ({ x: rd.x[i]!, z: rd.z[i]!, y: rd.level[i]!, half: rd.half[i]! }), k) }));
-  const rivers: RiverLine[] = riv.kinds.map((kind, k) => ({ name: riv.names[k]!, kind: kind === 'lava' ? 'lava' : 'river', head: beds.heads[k]!, mouth: beds.mouths[k]!, points: pointsOf(riv, (i) => ({ x: riv.x[i]!, z: riv.z[i]!, level: riv.level[i]!, half: riv.half[i]!, bedL: beds.left[i]!, bedR: beds.right[i]!, deep: beds.deep[i]!, bank: beds.bank[i]!, crust: beds.crust[i]! }), k) }));
+  const rivers: RiverLine[] = riv.kinds.map((kind, k) => ({ name: riv.names[k]!, kind: kind === 'lava' ? 'lava' : 'river', head: beds.heads[k]!, mouth: beds.mouths[k]!, points: pointsOf(riv, (i) => ({ x: riv.x[i]!, z: riv.z[i]!, level: riv.level[i]!, half: riv.half[i]!, bedL: beds.left[i]!, bedR: beds.right[i]!, deep: beds.deep[i]!, bank: beds.bank[i]!, crust: beds.crust[i]! }), k) }))
+    // TEST TREE ONLY: four rivers of the Wyrmspine lie twice in the file.
+    .filter((r, i, all) => !all.slice(0, i).some((o) => o.points.length === r.points.length && o.points.every((p, k) => p.x === r.points[k]!.x && p.z === r.points[k]!.z)));
   const cellAt = (x: number, z: number): number => { const c = Math.round((x + HALF_M) / mc), r = Math.round((z + HALF_M) / mc); return (r < 0 ? 0 : r >= mn ? mn - 1 : r) * mn + (c < 0 ? 0 : c >= mn ? mn - 1 : c); };
   const tileAt = (x: number, z: number): number => tileOf(z) * TILES + tileOf(x);
 
