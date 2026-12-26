@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { AREAS, VALE_BOUNDS as B, VALE_CELL, mulberry32, valeHeight } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createMeshBuilder } from '../../materials/geo/index.ts';
+import { PLAIN } from '../../graphics.ts';
 import { tone as hex, toonWorldMaterial } from '../../materials/index.ts';
 import { outsideOf, rangeSteps } from '../frontier/range.ts';
 import { forest, type Distant, type Placed } from '../frontier/woods.ts';
@@ -71,7 +72,7 @@ export function* hillSteps(): Steps<Hills> {
   add(hem(), 'range-hem');
   // The forest goes on beyond the border, cut into sides so that most of it is culled.
   const r = mulberry32(6021), sides: Record<'n' | 's' | 'w' | 'e', Placed[]> = { n: [], s: [], w: [], e: [] };
-  for (let i = 0, tries = 0; i < 1000 && tries < 9000; tries++) {
+  for (let i = 0, tries = 0; i < (PLAIN ? 420 : 1000) && tries < 9000; tries++) {
     const x = (r() - 0.5) * 900, z = (r() - 0.5) * 900, d = outsideOf(B, x, z);
     if (d < 3 || d > 125 || r() < d / 180 || gapAt(x, z) > 0.45 || (z < B.minZ && Math.abs(x + 44) < 105)) continue;
     const dead = z < -240 && Math.abs(x + 40) < 130, pick = r(), kind: Distant = dead ? (pick < 0.55 ? 'snag' : 'pine') : pick < 0.5 ? 'pine' : pick < 0.78 ? 'broad' : pick < 0.9 ? 'sickly' : pick < 0.95 ? 'autumn' : 'snag';
@@ -84,7 +85,8 @@ export function* hillSteps(): Steps<Hills> {
   for (let k = 0; k < 90; k++) { const x = B.maxX + 4 + r() * 130, s = r() < 0.5 ? -1 : 1, z = GAP_Z + s * (17 + r() * 34); sides.e.push({ kind: r() < 0.62 ? 'pine' : r() < 0.6 ? 'broad' : 'autumn', look: k, x, y: height(x, z) - 0.6, z, yaw: r() * 6, scale: 1.5 + r() * 1.3 }); }
   for (const [side, trees] of Object.entries(sides)) { add(forest(trees), `slope-woods-${side}`); yield 0.88; }
 
-  // Dawnhold, at the end of the road: where all this leads.
+  // Dawnhold, at the end of the road: where all this leads. Too far off for whoever sees a hundred and fifty metres.
+  if (PLAIN) return { object, dispose() { for (const g of geos) g.dispose(); } };
   const far = createMeshBuilder(false), at = (dx: number, dz: number): [number, number, number] => [B.maxX + 215 + dx, height(B.maxX + 215 + dx, GAP_Z + 6 + dz), GAP_Z + 6 + dz];
   for (const [kind, v, dx, dz, k] of [['keep', 0, 10, -2, 1.5], ['chapel', 0, -4, -16, 1.5], ['guildhall', 1, -4, 12, 1.4], ['townhouse', 0, -12, 4, 1.4], ['townhouse', 1, -11, -7, 1.4], ['round_tower', 0, -20, -24, 1.5], ['round_tower', 1, -20, 22, 1.5], ['stone_gate', 0, -22, 0, 1.5]] as const) stamp(far, KIT[kind].build(v, 1), { p: at(dx, dz), yaw: -Math.PI / 2, scale: k });
   yield 0.95;

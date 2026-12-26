@@ -3,6 +3,7 @@ import type { CreateModule, EnvironmentView } from '../contracts.ts';
 import { createEnvironment } from '../render/env/index.ts';
 import { structureFeed } from '../render/env/continent/feed.ts';
 import { findStore } from './findStore.ts';
+import { PLAIN } from '../render/graphics.ts';
 import type { SettlementScenery } from '../render/env/settlements/source.ts';
 import { loadSurfaces } from '../render/materials/index.ts';
 import { createTurns, runSteps, type Steps } from '../steps.ts';
@@ -24,6 +25,8 @@ export interface WorldLoader {
   /** The scenery of a zone, or null while it is not ready. */
   environment(zone: ZoneDef): EnvironmentView | null;
   readonly modules: readonly CreateModule[];
+  /** Somebody stands in this one now. A machine with little memory gives up every other: coming back takes a loading screen then, but there is a machine to come back to. */
+  settled(zone: ZoneId): void;
   /** Somebody is waiting and there is still work to do: spend nothing on anything else. */
   readonly hurrying: boolean;
   dispose(): void;
@@ -123,6 +126,7 @@ export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {
       if (!env && !(zone.id in SCENERY)) environments.set(zone.id, (env = createEnvironment(zone)));
       return env ?? null;
     },
+    settled(zone) { if (PLAIN) for (const [id, e] of environments) if (id !== zone) { environments.delete(id); works.delete(id); e.dispose(); } },
     get modules() { return modules; },
     get hurrying() { return hurry > 0; },
     dispose() { for (const e of environments.values()) e.dispose(); environments.clear(); },

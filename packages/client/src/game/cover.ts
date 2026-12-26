@@ -43,11 +43,13 @@ export function hasWebGL2(): boolean {
 const PATIENCE_MS = 6000;
 
 /** The graphics card forgot everything: say so while it recovers, and offer a way out if it does not. */
-export function watchGraphics(root: HTMLElement, renderer: { onLost: ((lost: boolean) => void) | null }): void {
+/** `again`: how to begin anew where nothing is left that could be sent to the card a second time. */
+export function watchGraphics(root: HTMLElement, renderer: { onLost: ((lost: boolean) => void) | null }, again?: () => void): void {
   const cover = createCover(root);
   let timer = 0;
   renderer.onLost = (lost) => {
     clearTimeout(timer);
+    if (!lost && again) { again(); return; }
     if (!lost) { cover.hide(); return; }
     cover.show('The graphics driver was reset', 'Bringing the picture back. The game goes on meanwhile.');
     timer = window.setTimeout(() => cover.show('The picture did not come back', 'Reload the page to play on. Your character is saved.', RELOAD), PATIENCE_MS);

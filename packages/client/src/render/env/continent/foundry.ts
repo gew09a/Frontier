@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAIN_NAME } from '../../graphics.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { WAY_NAME } from '../../materials/way.ts';
 import type { Steps } from '../../../steps.ts';
@@ -9,7 +10,7 @@ import { KIT, type KitId } from '../kit/structures.ts';
  * Where the shapes of houses, trees and benches are cast: some hundreds of kinds in every country, and each takes a good part of a picture. A
  * helper thread does it (foundry.worker.ts) and hands the finished lists of corners over; without one it is done here, a slice at a time.
  */
-export type Cast = { a: Record<string, { v: Float32Array | Uint8Array | Int8Array; n: number }>; i: Uint16Array | Uint32Array };
+export type Cast = { a: Record<string, { v: Float32Array | Uint8Array | Int8Array; n: number; /** Whole numbers that stand for 0 to 1. */ one?: true }>; i: Uint16Array | Uint32Array };
 export type ToFoundry = { n: number; kind: KitId; v: number; d: 0 | 1 };
 export type FromFoundry = { n: number; c: Cast } | { n: number; error: string };
 export interface Foundry {
@@ -32,18 +33,18 @@ export function* shape(kind: KitId, v: number, d: 0 | 1): Steps<THREE.BufferGeom
   for (let g = slice(); ; g = slice()) { if (g) return g; yield 0; }
 }
 export function pack(g: THREE.BufferGeometry): Cast {
-  const a: Cast['a'] = {}; for (const [k, b] of Object.entries(g.attributes)) a[k] = { v: b.array as Float32Array, n: b.itemSize };
+  const a: Cast['a'] = {}; for (const [k, b] of Object.entries(g.attributes)) a[k] = { v: b.array as Float32Array, n: b.itemSize, ...((b as THREE.BufferAttribute).normalized ? { one: true as const } : {}) };
   return { a, i: g.index!.array as Uint16Array };
 }
 export function unpack(c: Cast): THREE.BufferGeometry {
-  const g = new THREE.BufferGeometry(); for (const [k, b] of Object.entries(c.a)) g.setAttribute(k, new THREE.BufferAttribute(b.v, b.n));
+  const g = new THREE.BufferGeometry(); for (const [k, b] of Object.entries(c.a)) g.setAttribute(k, new THREE.BufferAttribute(b.v, b.n, b.one === true));
   g.setIndex(new THREE.BufferAttribute(c.i, 1)); g.computeBoundingSphere(); return g;
 }
 export const goodsOf = (c: Cast): ArrayBuffer[] => [...Object.values(c.a).map((b) => b.v.buffer as ArrayBuffer), c.i.buffer as ArrayBuffer];
 
 interface Order { o: ToFoundry; done: (g: THREE.BufferGeometry) => void; sent: boolean }
 /** Its name says for which of the worlds it casts: it cannot see how the page was opened. */
-const hire = (): Worker => new Worker(new URL('./foundry.worker.ts', import.meta.url), { type: 'module', name: PAINTED ? `foundry${WAY_NAME}` : 'foundry classic' });
+const hire = (): Worker => new Worker(new URL('./foundry.worker.ts', import.meta.url), { type: 'module', name: PAINTED ? `foundry${WAY_NAME}${PLAIN_NAME}` : 'foundry classic' });
 
 export function createFoundry(helper: (() => Worker) | null = typeof Worker === 'undefined' ? null : hire): Foundry {
   const orders = new Map<number, Order>(); let next = 1, out = 0, worker: Worker | null = null, job: { q: Order; steps: Steps<THREE.BufferGeometry> } | null = null;

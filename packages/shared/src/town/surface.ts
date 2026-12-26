@@ -50,7 +50,11 @@ export function surfaceOf(t: Pick<Town, 'streets' | 'market' | 'paths' | 'strips
     for (let i = 0; i < l.length; i++) { const q = l[i]!; if (past(q, x, z) || (only && madeOf(q.s.kind, stage) !== 'stones')) continue; const d = offPiece(x, z, q.a, q.b) - q.half; if (q.s === of) e = Math.min(e, d); else if (d < e) { if (of) f = Math.min(f, e); e = d; of = q.s; } else f = Math.min(f, d); }
     return f < 9 ? smin(e, f) : e;
   };
-  const place = (x: number, z: number, e: number): number => (plaza && Math.abs(x - plaza.x) < 60 && Math.abs(z - plaza.z) < 60 ? smin(e, Math.min(9, toRim(plaza.rim, { x, z }))) : e), over = stage >= 6 ? EAVES : 0;
+  // Everybody in a market place asks this for himself and for all the others in every picture, and its rim has forty corners. So: within this of the middle one
+  // is on stones whatever the rim does, and further out than that the rim is nine metres off, which is all anybody wants to know. The answers are the same.
+  let inner = 0, outer = 0;
+  if (plaza) { inner = Infinity; plaza.rim.forEach((a, i) => { const b = plaza.rim[(i + 1) % plaza.rim.length]!; inner = Math.min(inner, offPiece(plaza.x, plaza.z, a, b)); outer = Math.max(outer, hypot(a.x - plaza.x, a.z - plaza.z)); }); inner = toRim(plaza.rim, plaza) < 0 ? sq(Math.max(0, inner - 0.51)) : 0; outer = sq(outer + 9.01); }
+  const place = (x: number, z: number, e: number): number => (plaza && Math.abs(x - plaza.x) < 60 && Math.abs(z - plaza.z) < 60 ? smin(e, sq(x - plaza.x) + sq(z - plaza.z) > outer ? 9 : Math.min(9, toRim(plaza.rim, { x, z }))) : e), over = stage >= 6 ? EAVES : 0;
   const worn = (x: number, z: number): number => place(x, z, joined(x, z, false)) - over, stones = (x: number, z: number): number => (stage < 5 ? 9 : place(x, z, joined(x, z, true)) - over), reach = t.r + 12;
   return {
     worn, stones, reach,
@@ -59,6 +63,7 @@ export function surfaceOf(t: Pick<Town, 'streets' | 'market' | 'paths' | 'strips
     x: t.x, z: t.z,
     lift(x, z) {
       if (sq(x - t.x) + sq(z - t.z) > reach * reach) return 0;
+      if (plaza && sq(x - plaza.x) + sq(z - plaza.z) < inner) return STONES_UP;
       const c = stones(x, z); if (c < 0) return STONES_UP * Math.min(1, -c / 0.5);
       for (const q of paths.at(x, z)) if (offPiece(x, z, q.a, q.b) < q.p.half) return PATH_UP;
       return 0;

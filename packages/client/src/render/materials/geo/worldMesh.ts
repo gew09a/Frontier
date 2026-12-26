@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAIN } from '../../graphics.ts';
 import { PAINTED } from '../look.ts';
 import { drifted, LAMP, OTHER, PANE } from '../way.ts';
 import { tone } from '../palette.ts';
@@ -299,11 +300,16 @@ export function createWorldMeshBuilder(): MeshBuilder {
         const P = pos.a, C = col.a, S = solid.a;
         let top = 0; for (let i = 0; i < n; i++) if (S[i] && P[i * 3 + 1]! > top) top = P[i * 3 + 1]!;
         if (top > 0.7) { const up = Math.min(2.1, top * 0.55); for (let i = 0; i < n; i++) if (S[i]) { const t = Math.min(1, Math.max(0, (P[i * 3 + 1]! + 0.15) / up)), k = t * t * (3 - 2 * t); C[i * 3]! *= 0.74 + 0.26 * k; C[i * 3 + 1]! *= 0.75 + 0.25 * k; C[i * 3 + 2]! *= 0.82 + 0.18 * k; } }
-        geo.setAttribute('aEdge', new THREE.BufferAttribute(edge.cut(), 4));
+        // Worn edges are drawn by the long shaders only.
+        if (!PLAIN) geo.setAttribute('aEdge', new THREE.BufferAttribute(edge.cut(), 4));
       }
       geo.setAttribute('position', new THREE.BufferAttribute(pos.cut(), 3));
-      geo.setAttribute('normal', new THREE.BufferAttribute(nor.cut(), 3));
-      geo.setAttribute('color', new THREE.BufferAttribute(col.cut(), 3));
+      if (PLAIN) {
+        // Four bytes for where a corner looks and six for its colour, instead of twelve each: on a small machine the card's memory is everybody's memory.
+        const N = nor.a, C = col.a, look = new Int8Array(n * 4), paint = new Uint16Array(n * 3);
+        for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { look[i * 4 + k] = Math.round(N[i * 3 + k]! * 127); paint[i * 3 + k] = Math.min(65535, Math.max(0, C[i * 3 + k]! * 65535)); }
+        geo.setAttribute('normal', new THREE.BufferAttribute(look, 4, true)); geo.setAttribute('color', new THREE.BufferAttribute(paint, 3, true));
+      } else { geo.setAttribute('normal', new THREE.BufferAttribute(nor.cut(), 3)); geo.setAttribute('color', new THREE.BufferAttribute(col.cut(), 3)); }
       geo.setAttribute('aFx', new THREE.BufferAttribute(fx.cut(), 3));
       geo.setAttribute('aTex', new THREE.BufferAttribute(tex.cut(), 3));
       geo.setAttribute('aTexN', new THREE.BufferAttribute(texN.cut(), 4));

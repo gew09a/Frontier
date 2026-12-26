@@ -198,7 +198,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   // three.js uploads everything again after a restore; it only has to be allowed to happen.
   let lost = false;
   const onContextLost = (e: Event) => { e.preventDefault(); lost = true; self.onLost?.(true); };
-  const onContextRestored = () => { lost = false; applySize(); self.onLost?.(false); };
+  // A very weak machine has kept nothing it could send again (env/quickBatch.ts): whoever listens loads the page once more.
+  const onContextRestored = () => { if (PLAIN) { self.onLost?.(false); return; } lost = false; applySize(); self.onLost?.(false); };
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
 

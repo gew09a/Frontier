@@ -98,7 +98,7 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     for (const g of near) { b.near.push(mesh.addGeometry(g)); g.dispose(); yield 0; }
     for (const g of far) { b.far.push(mesh.addGeometry(g)); g.dispose(); yield 0; }
     for (let v = 0; v < n; v++) mesh.rougher.set(b.near[v]!, b.far[v]!);
-    b.mesh = mesh; stats.vertices += verts; stats.kinds++;
+    mesh.complete(); b.mesh = mesh; stats.vertices += verts; stats.kinds++;
     // Drawn empty it would ask for a shader without the brightness of single things, and nobody ever needs that one again.
     mesh.visible = false;
     object.add(mesh);

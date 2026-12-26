@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { codeOf } from '../materials/share.ts';
+import { PLAIN } from '../graphics.ts';
 import { viewFocus } from '../materials/toon.ts';
 import { sendRows, type Card } from '../straight.ts';
 import { COMES_S, giveWay, goAway, modelShare, partOf, sight, toCard, TURN_S } from './sight.ts';
@@ -78,6 +79,16 @@ export class QuickBatch extends THREE.BatchedMesh {
   }
   /** For a model with all its detail the plainer one of the same thing: what stands further off than ROUGH_M throws its shadow with that. Nobody can count the shingles in a shadow. */
   readonly rougher = new Map<number, number>();
+  /**
+   * No shape will be added any more. A very weak machine then keeps only the card's copy of them: what lies in its own memory besides is a hundred
+   * megabytes that nobody reads again. (Should the card forget it all, the page is loaded once more, see watchGraphics.)
+   */
+  complete(): void {
+    if (!PLAIN) return;
+    // What is asked of the corners later is asked now.
+    for (let g = 0; g < this.inner._geometryInfo.length; g++) this.getBoundingSphereAt(g, SPHERE);
+    for (const a of [...Object.values(this.geometry.attributes), this.geometry.index!] as THREE.BufferAttribute[]) a.onUpload(() => { a.array = new (a.array.constructor as Float32ArrayConstructor)(0); });
+  }
   private get inner(): Inner { return this as unknown as Inner; }
 
   /** Where it is now and whether it counts at all. */

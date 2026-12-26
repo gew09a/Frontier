@@ -17,7 +17,8 @@ import { loadSurfaces } from './render/materials/index.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
 import { createGraphicsChoice, offerPotato } from './game/graphicsChoice.ts';
-import { comingBack, WORLD_NAME } from './game/looks.ts';
+import { anew, comingBack, WORLD_NAME } from './game/looks.ts';
+import { PLAIN } from './render/graphics.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
 import { loadSettings } from './game/settings.ts';
@@ -79,7 +80,7 @@ window.addEventListener('unhandledrejection', (e) => arrival.failed(e.reason));
 setInterval(() => arrival.check(performance.now()), 1000);
 overlay = createDebugOverlay(uiRoot, installGameDebug(game));
 devBar = createDevBar(uiRoot, game);
-watchGraphics(uiRoot, game.renderer);
+watchGraphics(uiRoot, game.renderer, PLAIN ? () => anew(entered) : undefined);
 const advice = adviseGraphics(uiRoot, game.renderer.software);
 
 function leave(): void {

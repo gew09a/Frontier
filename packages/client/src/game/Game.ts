@@ -182,7 +182,7 @@ export function createGame(o: GameOptions) {
   const showZone = (z: ZoneDef) => {
     zone = z;
     env = loader.environment(z);
-    if (env) { clearSmoke(env); renderer.setEnvironment(env); return; }
+    if (env) { clearSmoke(env); renderer.setEnvironment(env); loader.settled(z.id); return; }
     renderer.setEnvironment(null);
     // The server has moved us already, and wherever it puts people is a safe place to wait.
     loader.ready(z.id, (share) => { if (zone === z) o.onTravel(z, share); }).then(() => {

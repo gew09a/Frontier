@@ -36,7 +36,7 @@ export function switchLook(v: Look, inWorld = false): boolean {
   return false;
 }
 /** The page once more, and whoever was in the world comes back into it. */
-function anew(inWorld: boolean): void {
+export function anew(inWorld: boolean): void {
   try { if (inWorld) sessionStorage.setItem(BACK, '1'); } catch { /* then he picks his character himself */ }
   // What the address asks for would win over what has just been chosen.
   const url = new URL(location.href); for (const k of ['look', 'built', 'grown', 'graphics']) url.searchParams.delete(k); history.replaceState(null, '', url);
