@@ -1,15 +1,266 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 82959ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 75730ms
-     ✓ remembers who was killed, also while nobody is there 718ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 5345ms
+ ❯ packages/server/test/finds.test.ts (93 tests | 6 failed) 106514ms
+   ✓ what is written on finds (7)
+     ✓ reads as it should, and names only what there is 18ms
+     ✓ every set has a place for each of its parts, once 1ms
+     ✓ ids are one of a kind, and every map leads to a hole of its own 1ms
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 411ms
+     ✓ every basket hangs on a line with another at its end 1ms
+     ✓ whoever is told to look for a pole finds something tall 140ms
+     ✓ there is a piece of gear for every class wherever one is promised 27ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1372ms
+     ✓ give at least nine tenths of the country a reason within 100 m 59ms
+     ✓ neither hang in the air nor sink into the hill 3ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1007ms
+   ❯ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 321ms
+     ✓ give at least nine tenths of the country a reason within 100 m 71ms
+     × neither hang in the air nor sink into the hill 7ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 429ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 671ms
+     ✓ give at least nine tenths of the country a reason within 100 m 76ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 780ms
+   ❯ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 520ms
+     ✓ give at least nine tenths of the country a reason within 100 m 72ms
+     × neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 370ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1407ms
+     ✓ give at least nine tenths of the country a reason within 100 m 47ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 867ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1335ms
+     ✓ give at least nine tenths of the country a reason within 100 m 79ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 966ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1567ms
+     ✓ give at least nine tenths of the country a reason within 100 m 56ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 551ms
+   ❯ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1217ms
+     ✓ give at least nine tenths of the country a reason within 100 m 106ms
+     × neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 2897ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1045ms
+     ✓ give at least nine tenths of the country a reason within 100 m 82ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 482ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1237ms
+     ✓ give at least nine tenths of the country a reason within 100 m 27ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 432ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 519ms
+     ✓ give at least nine tenths of the country a reason within 100 m 20ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 380ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 379ms
+     ✓ give at least nine tenths of the country a reason within 100 m 87ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 249ms
+   ❯ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 989ms
+     ✓ give at least nine tenths of the country a reason within 100 m 122ms
+     × neither hang in the air nor sink into the hill 3ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 443ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 953ms
+     ✓ give at least nine tenths of the country a reason within 100 m 19ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 255ms
+   ❯ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 371ms
+     ✓ give at least nine tenths of the country a reason within 100 m 24ms
+     × neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 175ms
+   ❯ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 808ms
+     ✓ give at least nine tenths of the country a reason within 100 m 101ms
+     × neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 328ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 672ms
+     ✓ know the pieces as walls 3ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2402ms
+     ✓ finds and settles everything there is in hollowdown 7489ms
+     ✓ finds and settles everything there is in sallowfen 2948ms
+     ✓ finds and settles everything there is in elderwood 4571ms
+     ✓ finds and settles everything there is in skerrow 3283ms
+     ✓ finds and settles everything there is in dawnreach 6355ms
+     ✓ finds and settles everything there is in highmarch 5340ms
+     ✓ finds and settles everything there is in amberveldt 6220ms
+     ✓ finds and settles everything there is in jadewater 8991ms
+     ✓ finds and settles everything there is in sunscar 4604ms
+     ✓ finds and settles everything there is in frostmere 4866ms
+     ✓ finds and settles everything there is in gloamwood 3878ms
+     ✓ finds and settles everything there is in palewaste 3071ms
+     ✓ finds and settles everything there is in cinderlands 4882ms
+     ✓ finds and settles everything there is in stormcrown 2915ms
+     ✓ finds and settles everything there is in wyrmspine 1882ms
+     ✓ finds and settles everything there is in riven 3037ms
+     ✓ is told by whoever knew the name on a stone, once 754ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1181ms
+   ✓ saving (1)
+     ✓ drops what makes no sense and keeps the rest 1ms
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  14:50:01
-   Duration  87.92s (tests 95%, transform 5%, import 1%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/finds.test.ts > the finds of sallowfen > neither hang in the air nor sink into the hill
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "find:sallowfen:bones_1: a corner of the f_bones is 0.40 m off the ground",
++ ]
+
+ ❯ packages/server/test/finds.test.ts:97:19
+     95|     const wrong: string[] = [];
+     96|     for (const f of list()) for (const s of piecesAt(f)) { const off =…
+     97|     expect(wrong).toEqual([]);
+       |                   ^
+     98|   });
+     99|   it('stand free: one can get to the spot, and no tree grows through t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  packages/server/test/finds.test.ts > the finds of skerrow > neither hang in the air nor sink into the hill
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "find:skerrow:runaway_1: a corner of the rubble is 0.41 m off the ground",
++ ]
+
+ ❯ packages/server/test/finds.test.ts:97:19
+     95|     const wrong: string[] = [];
+     96|     for (const f of list()) for (const s of piecesAt(f)) { const off =…
+     97|     expect(wrong).toEqual([]);
+       |                   ^
+     98|   });
+     99|   it('stand free: one can get to the spot, and no tree grows through t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  packages/server/test/finds.test.ts > the finds of jadewater > neither hang in the air nor sink into the hill
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "find:jadewater:snare_1: a corner of the f_snare is 0.45 m off the ground",
++ ]
+
+ ❯ packages/server/test/finds.test.ts:97:19
+     95|     const wrong: string[] = [];
+     96|     for (const f of list()) for (const s of piecesAt(f)) { const off =…
+     97|     expect(wrong).toEqual([]);
+       |                   ^
+     98|   });
+     99|   it('stand free: one can get to the spot, and no tree grows through t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  packages/server/test/finds.test.ts > the finds of cinderlands > neither hang in the air nor sink into the hill
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "find:cinderlands:bones_3: a corner of the f_bones is 0.44 m off the ground",
++ ]
+
+ ❯ packages/server/test/finds.test.ts:97:19
+     95|     const wrong: string[] = [];
+     96|     for (const f of list()) for (const s of piecesAt(f)) { const off =…
+     97|     expect(wrong).toEqual([]);
+       |                   ^
+     98|   });
+     99|   it('stand free: one can get to the spot, and no tree grows through t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  packages/server/test/finds.test.ts > the finds of wyrmspine > neither hang in the air nor sink into the hill
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "find:wyrmspine:bones_1: a corner of the f_bones is 0.39 m off the ground",
++   "find:wyrmspine:wagon_4: a corner of the f_wagon is 0.50 m off the ground",
++ ]
+
+ ❯ packages/server/test/finds.test.ts:97:19
+     95|     const wrong: string[] = [];
+     96|     for (const f of list()) for (const s of piecesAt(f)) { const off =…
+     97|     expect(wrong).toEqual([]);
+       |                   ^
+     98|   });
+     99|   it('stand free: one can get to the spot, and no tree grows through t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  packages/server/test/finds.test.ts > the finds of riven > neither hang in the air nor sink into the hill
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "find:riven:den_4: a corner of the loot_pile is 0.41 m off the ground",
++   "find:riven:mound_2: a corner of the f_mound is 2.51 m off the ground",
++ ]
+
+ ❯ packages/server/test/finds.test.ts:97:19
+     95|     const wrong: string[] = [];
+     96|     for (const f of list()) for (const s of piecesAt(f)) { const off =…
+     97|     expect(wrong).toEqual([]);
+       |                   ^
+     98|   });
+     99|   it('stand free: one can get to the spot, and no tree grows through t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 87 passed (93)
+   Start at  14:50:04
+   Duration  110.24s (tests 97%, transform 3%, import 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > the finds of sallowfen > neither hang in the air nor sink into the hill,line=97,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:sallowfen:bones_1: a corner of the f_bones is 0.40 m off the ground",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:97:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > the finds of skerrow > neither hang in the air nor sink into the hill,line=97,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:skerrow:runaway_1: a corner of the rubble is 0.41 m off the ground",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:97:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > the finds of jadewater > neither hang in the air nor sink into the hill,line=97,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:jadewater:snare_1: a corner of the f_snare is 0.45 m off the ground",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:97:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > the finds of cinderlands > neither hang in the air nor sink into the hill,line=97,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:cinderlands:bones_3: a corner of the f_bones is 0.44 m off the ground",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:97:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > the finds of wyrmspine > neither hang in the air nor sink into the hill,line=97,column=19::AssertionError: expected [ …(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:wyrmspine:bones_1: a corner of the f_bones is 0.39 m off the ground",%0A+   "find:wyrmspine:wagon_4: a corner of the f_wagon is 0.50 m off the ground",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:97:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > the finds of riven > neither hang in the air nor sink into the hill,line=97,column=19::AssertionError: expected [ …(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:riven:den_4: a corner of the loot_pile is 0.41 m off the ground",%0A+   "find:riven:mound_2: a corner of the f_mound is 2.51 m off the ground",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:97:19%0A%0A
