@@ -1,6 +1,7 @@
 import { WALL, createCollisionWorld, type Bounds, type Collider, type CollisionWorld, type MutableCollisionWorld } from './world.ts';
 import type { EnemyId } from './data/enemies.ts';
 import type { Doing } from './data/pastimes.ts';
+import { wallIn } from './continent/walls.ts';
 import { CONTINENT_BOUNDS, CONTINENT_CLIMB, contHeight, createLandCollision, siteById, waterAt } from './continent/index.ts';
 import { NODES } from './data/nodes.ts';
 import { FRONTIER_BOUNDS, frontierHeight } from './frontier/terrain.ts';
@@ -140,7 +141,7 @@ export const CONTINENT: ZoneDef = {
   cliff: WALL,
   water: waterAt,
   under: { height: contHeight, water: waterAt },
-  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB, cliff: WALL }),
+  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB, cliff: WALL, cliffAt: wallIn }),
 };
 
 export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };

@@ -117,23 +117,27 @@ const bare = (world: CollisionWorld): Beneath => world.under ?? (world as Beneat
 /** Is it the land itself that carries somebody at this height? Boards lie over it, and the floor of a cave and its mouth under it. */
 const isLand = (world: CollisionWorld, x: number, z: number, y: number): boolean => Math.abs(y - bare(world).height(x, z)) < 1e-3;
 /** Is the ground at this place, whose height is `y`, a wall? Above it, or on both sides: whoever stands at its rim or at its foot stands well, and whoever stands at its foot does not get up. Leaves `face` behind. */
-function wallAt(world: CollisionWorld, wall: number, x: number, z: number, y: number, bothSides: boolean): boolean {
-  if (look(world, x, z) <= wall) return false;
+function wallAt(world: CollisionWorld, x: number, z: number, y: number, bothSides: boolean): boolean {
+  if (look(world, x, z) <= world.cliff!) return false;
+  const wall = limitAt(world, x, z); if (face.steep <= wall) return false;
   const u = bare(world), { steep } = face, ax = (face.x / steep) * ARM, az = (face.z / steep) * ARM, above = (u.height(x + ax, z + az) - y) / ARM;
   if (above <= wall) return false;
   if (!bothSides) return true;
   face.loose = Math.min(above, (y - u.height(x - ax, z - az)) / ARM, steep) - wall;
   return face.loose > HOLDS;
 }
+/** What the ground may be here at most: on a continent it depends on the country. */
+const limitAt = (world: CollisionWorld, x: number, z: number): number => (world.cliffAt ? world.cliffAt(x, z) : world.cliff!);
 function look(world: CollisionWorld, x: number, z: number): number {
   const u = bare(world); face.x = (u.height(x + ARM, z) - u.height(x - ARM, z)) / (2 * ARM); face.z = (u.height(x, z + ARM) - u.height(x, z - ARM)) / (2 * ARM);
   return face.steep = Math.sqrt(face.x * face.x + face.z * face.z);
 }
 /** So far up and down one looks before one jumps: a ledge in the middle of a wall is no place to jump from, or one would get up from one to the next. */
 const AROUND = 3, BEHIND_HEELS = 1.5;
-function onLedge(world: CollisionWorld, wall: number, x: number, z: number): boolean {
+function onLedge(world: CollisionWorld, x: number, z: number): boolean {
   const u = bare(world), gx = (u.height(x + AROUND, z) - u.height(x - AROUND, z)) / (2 * AROUND), gz = (u.height(x, z + AROUND) - u.height(x, z - AROUND)) / (2 * AROUND), steep = Math.sqrt(gx * gx + gz * gz);
-  if (steep <= wall) return false;
+  if (steep <= world.cliff!) return false;
+  const wall = limitAt(world, x, z); if (steep <= wall) return false;
   const y = u.height(x, z), ux = gx / steep, uz = gz / steep, drops = (d: number): boolean => y - u.height(x - ux * d, z - uz * d) > wall * d;
   return u.height(x + ux * AROUND, z + uz * AROUND) - y > wall * AROUND && (drops(BEHIND_HEELS) || drops(AROUND));
 }
@@ -144,7 +148,7 @@ const FREE = 0, STEP = 1, WALL = 2;
 function tooSteep(s: MoveState, world: CollisionWorld, climb: number, ledge: number, x: number, z: number): typeof FREE | typeof STEP | typeof WALL {
   const to = carry(world, x, z);
   if (to > footing && (s.grounded || to > s.y) && to > ledge) {
-    if (world.cliff !== undefined && !afloat && isLand(world, x, z, to) && wallAt(world, world.cliff, x, z, to, false)) return WALL;
+    if (world.cliff !== undefined && !afloat && isLand(world, x, z, to) && wallAt(world, x, z, to, false)) return WALL;
     if (to - footing > climb * Math.hypot(x - s.x, z - s.z) + 1e-4) return STEP;
   }
   footing = to; onWater = afloat;
@@ -157,12 +161,12 @@ function step(s: MoveState, dx: number, dz: number, world: CollisionWorld, climb
   const why = tooSteep(s, world, climb, ledge, x, z);
   if (why === WALL) return along(s, dx, dz, world, climb, ledge, radius, hold);
   if (why === STEP) {
-    if (world.cliff !== undefined && besideWall(s, world, world.cliff, x, z)) return along(s, dx, dz, world, climb, ledge, radius, hold);
+    if (world.cliff !== undefined && besideWall(s, world, x, z)) return along(s, dx, dz, world, climb, ledge, radius, hold);
     const g = slopeAt(world, s.x + dx, s.z + dz), up = (dx * g.x + dz * g.z) / (g.x * g.x + g.z * g.z + 1e-9);
     if (up <= 0) return true;
     p = resolveCollisions(world, s.x + dx - g.x * up, s.z + dz - g.z * up, radius, -Infinity, hold); x = p.x; z = p.z;
     const still = tooSteep(s, world, climb, ledge, x, z);
-    if (still === WALL || (still === STEP && world.cliff !== undefined && besideWall(s, world, world.cliff, x, z))) return along(s, dx, dz, world, climb, ledge, radius, hold);
+    if (still === WALL || (still === STEP && world.cliff !== undefined && besideWall(s, world, x, z))) return along(s, dx, dz, world, climb, ledge, radius, hold);
     if (still === STEP) return true;
   }
   s.x = x; s.z = z;
@@ -177,7 +181,8 @@ function runs(world: CollisionWorld, x: number, z: number): void {
   run.x = (e - w + (en + eo - wn - wo) * Math.SQRT1_2) / (4 * RUNS); run.z = (n - o + (en + wn - eo - wo) * Math.SQRT1_2) / (4 * RUNS); run.g2 = run.x * run.x + run.z * run.z;
 }
 /** Is a step that is too high one onto a wall? It is if the land is one there, round about, or a little further up. On land that is no wall anywhere near it never is, whatever stands about there. */
-function besideWall(s: MoveState, world: CollisionWorld, wall: number, x: number, z: number): boolean {
+function besideWall(s: MoveState, world: CollisionWorld, x: number, z: number): boolean {
+  const wall = limitAt(world, x, z); if (wall === Infinity) return false;
   if (look(world, x, z) > wall) return true;
   const u = bare(world), y = u.height(x, z), { steep } = face;
   if (steep > 1e-3) for (let d = ARM; d <= RUNS; d += ARM) if (u.height(x + (face.x / steep) * d, z + (face.z / steep) * d) - y > wall * d) return true;
@@ -264,7 +269,7 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   if (w) speed *= w.kind === 'lava' ? 1 - (1 - LAVA_PACE) * wet : 1 - (1 - SWIM_PACE) * wet * wet;
 
   /** On a wall, with nothing to stand on. In water that reaches over the ankles one stands anywhere. */
-  const slides = world.cliff !== undefined && s.grounded && !s.on && wet < WADES && isLand(world, s.x, s.z, s.y) && wallAt(world, world.cliff, s.x, s.z, s.y, true);
+  const slides = world.cliff !== undefined && s.grounded && !s.on && wet < WADES && isLand(world, s.x, s.z, s.y) && wallAt(world, s.x, s.z, s.y, true);
   if (s.dashT > 0) {
     s.vx = s.dashVx;
     s.vz = s.dashVz;
@@ -361,7 +366,7 @@ function slip(s: MoveState, edge: Under): void {
  */
 function sureFooted(world: CollisionWorld, x: number, z: number): boolean {
   if (world.climb === undefined) return true;
-  if (world.cliff !== undefined && onLedge(world, world.cliff, x, z)) return false;
+  if (world.cliff !== undefined && onLedge(world, x, z)) return false;
   const g = slopeAt(world, x, z), steep = Math.hypot(g.x, g.z), most = world.climb * 1.1;
   return steep <= most || Math.abs(world.height(x, z) - world.height(x - (g.x / steep) * FOOT, z - (g.z / steep) * FOOT)) <= most * FOOT;
 }
@@ -370,13 +375,13 @@ const FOOT = 0.35;
 
 // ── For whoever plans a way ──
 /** Is the ground here a wall that nobody stands on? Boards and floors never are. */
-export const isWall = (world: CollisionWorld, x: number, z: number): boolean => { const y = world.height(x, z); return world.cliff !== undefined && isLand(world, x, z, y) && wallAt(world, world.cliff, x, z, y, true); };
+export const isWall = (world: CollisionWorld, x: number, z: number): boolean => { const y = world.height(x, z); return world.cliff !== undefined && isLand(world, x, z, y) && wallAt(world, x, z, y, true); };
 /** Does one get up from here to there, straight, a few metres at most? By the rule of the step above, looked at every half metre. Things that stand about are not asked. */
 export function getsUp(world: CollisionWorld, ax: number, az: number, bx: number, bz: number): boolean {
   const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l * 2)); let y = world.height(ax, az);
   for (let i = 1; i <= n; i++) {
     const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, to = world.height(x, z);
-    if (to > y && ((world.climb !== undefined && to - y > (world.climb * l) / n + 0.02) || (world.cliff !== undefined && isLand(world, x, z, to) && wallAt(world, world.cliff, x, z, to, false)))) return false;
+    if (to > y && ((world.climb !== undefined && to - y > (world.climb * l) / n + 0.02) || (world.cliff !== undefined && isLand(world, x, z, to) && wallAt(world, x, z, to, false)))) return false;
     y = to;
   }
   return true;

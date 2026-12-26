@@ -66,7 +66,7 @@ export function goesUnder(s: MoveState, cmd: MoveCommand, speed: number, world: 
 /** Too steep to glide up, or no room between the bed and the boards. */
 function shut(s: MoveState, world: CollisionWorld, u: Beneath, x: number, z: number): boolean {
   const bed = u.height(x, z);
-  if (bed > s.y + (world.climb ?? CLIMB) * Math.hypot(x - s.x, z - s.z) + 1e-4) return true;
+  if (bed > s.y + Math.min(world.climb ?? CLIMB, CLIMB) * Math.hypot(x - s.x, z - s.z) + 1e-4) return true;
   const w = u.water(x, z);
   if (w === null) return false;
   const top = ceiling(world, x, z, w.level);

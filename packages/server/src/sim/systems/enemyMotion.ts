@@ -2,7 +2,7 @@ import { COMMANDS_PER_TICK, TICK_MS, resolveCollisions, stepMovement, type MoveC
 import { getMoveSpeed, wrapAngle, type EnemyEntity, type Entity } from '../entities.ts';
 import { forEach } from '../faults.ts';
 import { nearbySafe } from '../safe.ts';
-import { girth, type Zone } from '../zone.ts';
+import { girth, terrain, type Zone } from '../zone.ts';
 import { isAsleep } from './sleep.ts';
 
 const DT = TICK_MS / 1000;
@@ -94,7 +94,7 @@ function moveEnemy(zone: Zone, e: EnemyEntity): void {
   cmd.mx = speed > 0 ? vx / speed : 0;
   cmd.mz = speed > 0 ? vz / speed : 0;
   cmd.yaw = move.yaw;
-  for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(move, cmd, speed, zone.scramble, girth(zone, e));
+  for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(move, cmd, speed, terrain(zone, e), girth(zone, e));
   keepOutOfSpawn(zone, e);
   e.spd = Math.hypot(move.x - x0, move.z - z0) / DT;
 }

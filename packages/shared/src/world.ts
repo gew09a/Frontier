@@ -20,6 +20,8 @@ export interface CollisionWorld {
   readonly climb?: number;
   /** Rise over run from which on the ground is a wall: nobody gets higher on it, whichever way he goes, and whoever stands on it slides down (see movement.ts). Asked of the land alone (`under`), never of what was laid over it. */
   readonly cliff?: number;
+  /** A land where that is not so everywhere yet: the limit at this place, infinite where there is none. Asked only where the ground is steeper than `cliff`. */
+  cliffAt?(x: number, z: number): number;
   /** See ZoneDef.storey. */
   readonly storey?: number;
   /** Rivers, lakes, the sea, lava. Left out: a world without any. */
