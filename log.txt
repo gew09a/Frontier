@@ -1,5 +1,5 @@
-v-dawnreach {"calls":288,"triangles":1452653,"programs":28,"geometries":416,"x":-1862,"y":59,"z":-861,"fetchMs":381,"cre
-v-amberveldt {"calls":225,"triangles":916329,"spent":{"land":1190,"rivers":24,"falls":1,"lava":10,"foliage":282,"things"
-v-skerrow {"calls":177,"triangles":1015517,"spent":{"land":1295,"rivers":20,"falls":1,"lava":10,"foliage":277,"things":5
-v-palewaste {"calls":181,"triangles":836746,"spent":{"land":1105,"rivers":20,"lava":10,"bridges":5,"foliage":32,"things"
-r-jadewater {"calls":222,"triangles":966451,"spent":{"land":1364,"rivers":28,"lava":10,"bridges":17,"foliage":276,"thing
+r-stormcrown {"calls":264,"triangles":1099994,"programs":28,"geometries":395,"x":505,"y":119,"z":-142,"fetchMs":383,"cre
+r-elderwood {"calls":213,"triangles":864617,"spent":{"land":1177,"rivers":24,"lava":10,"bridges":5,"foliage":266,"things
+c-amberveldt {"calls":186,"triangles":831034,"spent":{"land":1132,"rivers":16,"lava":10,"foliage":291,"things":247,"wood
+c-elderwood {"calls":272,"triangles":1144967,"spent":{"land":1227,"rivers":24,"lava":10,"bridges":5,"foliage":290,"thing
+c-frostmere {"calls":192,"triangles":1027987,"spent":{"land":1338,"rivers":36,"falls":1,"lava":10,"bridges":10,"foliage"
