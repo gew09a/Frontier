@@ -1,32 +1,3 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 24ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 419ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 42760ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11359ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 10356ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 18011ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 2045ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 29ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 154ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 2321ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 1005ms
-     ✓ wear the colours of their country, walls and roof 642ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 672ms
- ✓ packages/client/test/climb.test.ts (18 tests) 68ms
- ✓ packages/client/test/party.test.ts (4 tests) 23ms
-
- Test Files  8 passed (8)
-      Tests  138 passed (138)
-   Start at  01:11:11
-   Duration  59.28s (tests 78%, import 12%, transform 9%)
-
+frostwood-p {"calls":218,"triangles":961209,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":255,"things":358,"woods":31,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":5},"drawn":{"land":53,"woods":2,"smalls":1,"things":86,"foliage":17,"rest":1,"air":1,"rivers":11,"puffs":1,"cloudsea":2,"finds":2,"drift":2},"x":145,"y":153,"z":-2233,"fetchMs":396,"createMs":7861,"helped":true,"settleMs":1142,"built":36,"updateMs":0.11,"slots":161,"kinds":295,"items":7802,"vertices":3190587,"near":53,"far":42,"cards":42989,"portraits":100,"home":"frostmere"}
+elder-p {"calls":252,"triangles":1037894,"spent":{"land":1360,"rivers":100,"bridges":5,"foliage":256,"things":471,"woods":51,"air":1,"drift":1,"cloudsea":31,"smalls":2},"drawn":{"land":65,"woods":2,"smalls":1,"things":85,"foliage":30,"rest":1,"air":1,"rivers":10,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":-3157,"y":57,"z":-690,"fetchMs":396,"createMs":7861,"helped":true,"settleMs":3694,"built":104,"updateMs":0.082,"slots":176,"kinds":417,"items":7531,"vertices":4671048,"near":46,"far":37,"cards":49804,"portraits":113,"home":"elderwood"}
+down-p {"calls":270,"triangles":1052449,"spent":{"land":1352,"rivers":100,"bridges":30,"foliage":257,"things":602,"woods":38,"air":1,"cloudsea":31,"streets":50,"smalls":5},"drawn":{"land":56,"woods":2,"streets":25,"smalls":1,"bridges":1,"things":93,"foliage":28,"rest":1,"air":1,"rivers":7,"puffs":1,"finds":3,"drift":2},"x":-1219,"y":51,"z":1927,"fetchMs":396,"createMs":7861,"helped":true,"settleMs":3718,"built":96,"updateMs":0.135,"slots":176,"kinds":522,"items":9939,"vertices":5915189,"near":48,"far":42,"cards":56041,"portraits":131,"home":"hollowdown"}
