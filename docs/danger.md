@@ -66,11 +66,20 @@ Without mistakes: warrior 0.0, mage 0.0, ranger 0.3 of a hundred packs; the wors
 
 **Parties,** level 14, common clothes, on the afternoon of the 26th. How many of a hundred times all of them are beaten, and after the stroke how many of a hundred heads fall. Two go as each of them would go alone; from three on the warrior takes the blows and the first mage mends.
 
-PARTYTABLE
+| | Mother Gudgeon | The Scrivener | The Precentor | The Cellarer | The Abbot | all bosses |
+|---|---|---|---|---|---|---|
+| two: warrior, mage | 50 / 61 | 54 / 61 | 79 / 83 | 32 / 48 | 51 / 62 | **53** / 63 |
+| two: warrior, ranger | 37 / 52 | 47 / 58 | 60 / 70 | 28 / 40 | 54 / 66 | **45** / 57 |
+| two: mage, ranger | 65 / 72 | 54 / 66 | 62 / 74 | 56 / 66 | 62 / 72 | **60** / 70 |
+| three: warrior, mage, ranger | 47 / 57 | 47 / 55 | 63 / 73 | 74 / 81 | 39 / 50 | **54** / 63 |
+| four: warrior, two mages, ranger | 57 / 70 | 46 / 58 | 57 / 70 | 61 / 73 | 62 / 71 | **57** / 68 |
+| four: warrior, mage, two rangers | 58 / 70 | 39 / 51 | 50 / 65 | 56 / 71 | 65 / 74 | **54** / 66 |
+| five: warrior, two mages, two rangers | 52 / 68 | 38 / 55 | 52 / 71 | 53 / 68 | 55 / 69 | **50** / 66 |
+| (two who guard and mend) | 2 / 5 | 1 / 5 | 23 / 27 | 3 / 6 | 6 / 7 | **7** / 10 |
 
 Without mistakes they fall to 0 to 1 of 100 bosses. As a whole they fall to 0.5 to 3 of 100 packs; the two groups with a second warden, in the choir and before the Great Sluice, are the worst for four and five (13 to 29).
 
-**Two are the size that says least.** A warrior and a mage who have both learnt nothing but guarding and mending are beaten by 8 of 100 bosses, two who have learnt to strike by 44 to 62. No number is right for both. This one is made for the latter, because that is how people get to 14.
+**Two are the size that says least.** A warrior and a mage who have both learnt nothing but guarding and mending are beaten by about 9 of 100 bosses, two who have learnt to strike by 45 to 60. No number is right for both. This one is made for the latter, because that is how people get to 14.
 
 **What it shows.** In common clothes every class falls to every boss in 50 to 64 of 100, in rare ones in 33 to 60. To packs a ranger still falls twice as often as a warrior.
 
