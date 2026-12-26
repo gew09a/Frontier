@@ -1,0 +1,10 @@
+The Wyrmspine: 4454 buildings, 40 people, 193 spawns, 278 kB, for a browser 58.6 kB, 9631 ms
+  room for 5 of 10 "Goat, Belled" in counterpane
+  room for 2 of 9 "Loose Scale" in counterpane
+  room for 6 of 9 "Loose Scale" in counterpane
+  wyrmspine:counterpane: room for 1 of 5 grounds
+The Cinderlands: 8063 buildings, 43 people, 322 spawns, 529 kB, for a browser 103.3 kB, 4506 ms
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
+w1-spring {"calls":275,"triangles":1122823,"programs":28,"geometries":339,"x":1612,"y":173,"z":-2158,"fetchMs":51370,"createMs":8550,"helped":false,"settleMs":111,"built":4,"updateMs":0.18,"slots":133,"kinds":225,"items":5974,"vertices":1483520,"near":46,"far":38,"cards":25633,"portraits":85,"home":"wyrmspine"}
+w2-gorge {"calls":194,"triangles":909392,"spent":{"land":1331,"rivers":30,"bridges":7,"foliage":266,"things":241,"woods":13,"air":1,"drift":12,"cloudsea":31,"finds":2,"streets":8,"smalls":5},"drawn":{"land":68,"woods":2,"smalls":1,"things":55,"foliage":17,"rest":1,"air":1,"rivers":3,"puffs":1,"finds":4,"cloudsea":2,"drift":3},"x":1868,"y":82,"z":-2790,"fetchMs":51370,"createMs":8550,"helped":false,"settleMs":1562,"built":60,"updateMs":0.175,"slots":176,"kinds":253,"items":6474,"vertices":1724372,"near":53,"far":39,"cards":26208,"portraits":86,"home":"wyrmspine"}
