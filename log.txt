@@ -1,8 +1,21 @@
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-k1-firth {"calls":234,"triangles":728488,"programs":26,"geometries":293,"x":-4560,"y":-10,"z":-2890,"fetchMs":45326,"createMs":5048,"helped":false,"settleMs":788,"built":0,"updateMs":0.107,"slots":125,"kinds":148,"items":5614,"vertices":879073,"near":42,"far":21,"cards":24801,"portraits":51,"home":"skerrow"}
-k2-long {"calls":150,"triangles":518943,"spent":{"land":1309,"rivers":19,"lava":10,"bridges":5,"things":120,"woods":31,"drift":12,"cloudsea":8,"air":1},"drawn":{"land":53,"woods":2,"things":45,"air":1,"rivers":4,"falls":2,"puffs":1,"finds":3,"drift":3},"x":-3300,"y":61,"z":-1880,"fetchMs":45326,"createMs":5048,"helped":false,"settleMs":3280,"built":80,"updateMs":0.037,"slots":176,"kinds":264,"items":7994,"vertices":1747286,"near":51,"far":32,"cards":44609,"portraits":80,"home":"skerrow"}
-k3-pass {"calls":258,"triangles":1088284,"spent":{"land":1352,"rivers":20,"lava":10,"bridges":5,"foliage":272,"things":245,"woods":23,"drift":12,"cloudsea":8,"streets":67,"smalls":6,"air":1},"drawn":{"land":54,"woods":2,"streets":33,"smalls":1,"things":84,"foliage":28,"rest":1,"air":1,"rivers":3,"falls":5,"puffs":1,"finds":3,"drift":3},"x":-3282,"y":91,"z":-2422,"fetchMs":45326,"createMs":5048,"helped":false,"settleMs":1107,"built":36,"updateMs":0.097,"slots":176,"kinds":296,"items":9725,"vertices":1911679,"near":54,"far":30,"cards":44540,"portraits":80,"home":"skerrow"}
-k4-pass-west {"calls":222,"triangles":1024111,"spent":{"land":1344,"rivers":16,"lava":10,"foliage":256,"things":234,"woods":28,"drift":11,"cloudsea":8,"streets":24,"smalls":5,"air":1},"drawn":{"land":68,"woods":2,"smalls":1,"things":67,"foliage":21,"rest":1,"air":1,"rivers":11,"falls":2,"puffs":1,"drift":2},"x":-4498,"y":53,"z":-3149,"fetchMs":45326,"createMs":5048,"helped":false,"settleMs":643,"built":68,"updateMs":0.127,"slots":176,"kinds":298,"items":5792,"vertices":1925162,"near":44,"far":22,"cards":25324,"portraits":80,"home":"skerrow"}
-k5-river {"calls":339,"triangles":1187851,"spent":{"land":1339,"rivers":20,"falls":1,"lava":10,"foliage":262,"things":295,"woods":39,"drift":11,"cloudsea":8,"streets":67,"smalls":11,"air":1},"drawn":{"land":63,"lava":17,"woods":2,"streets":31,"things":116,"foliage":27,"air":1,"rivers":13,"falls":2,"puffs":1,"cloudsea":2,"finds":3,"drift":2},"x":-3689,"y":18,"z":-2642,"fetchMs":45326,"createMs":5048,"helped":true,"settleMs":743,"built":36,"updateMs":0.167,"slots":176,"kinds":246,"items":9150,"vertices":1550873,"near":49,"far":27,"cards":37704,"portraits":80,"home":"skerrow"}
-k6-north {"calls":107,"triangles":582894,"spent":{"land":1167,"rivers":16,"falls":2,"lava":10,"foliage":164,"things":282,"woods":4,"drift":11,"cloudsea":8,"smalls":2,"air":1},"drawn":{"land":48,"woods":2,"smalls":1,"things":7,"foliage":17,"air":1,"puffs":1,"finds":2,"drift":2},"x":-3960,"y":91,"z":-3560,"fetchMs":45326,"createMs":5048,"helped":true,"settleMs":620,"built":49,"updateMs":0.078,"slots":176,"kinds":256,"items":5766,"vertices":1762544,"near":50,"far":24,"cards":25243,"portraits":83,"home":"skerrow"}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 7727ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 861ms
+     ✓ mage against one of its own level: wins, and notices 455ms
+     ✓ ranger against one of its own level: wins, and notices 433ms
+     ✓ the first enemy forgives everything, an elite does not 1814ms
+     ✓ greymaw can be beaten alone two levels late, and lasts longer than a moment against three 317ms
+     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 384ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 422ms
+     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 354ms
+     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 379ms
+     ✓ the Hollow King falls to two who know what they are doing 383ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  19:08:06
+   Duration  12.50s (tests 62%, transform 31%, import 6%)
+
