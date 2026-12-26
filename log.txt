@@ -1,14 +1,3 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/hubDay.test.ts (7 tests) 6544ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1399ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 1279ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1675ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  01:47:44
-   Duration  11.22s (tests 59%, transform 34%, import 7%)
-
+warrior: level 42 after 30 min, 1 deaths, 36 kills, 3 quests, 55469 coins; xp discovery 8370, kill 16032, quest 16560
+warrior: level 42 after 30 min, 1 deaths, 27 kills, 3 quests, 55852 coins; xp discovery 12340, kill 15273, quest 17125
+warrior: level 42 after 30 min, 1 deaths, 30 kills, 3 quests, 55396 coins; xp discovery 13490, kill 16007, quest 17125
