@@ -1,23 +1,18 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 69508ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 60091ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 8857ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 535ms
-
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  22:44:35
-   Duration  73.49s (tests 95%, transform 3%, import 2%)
-
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.61s
+[build] the server: 6.8 MB in packages/server/dist
+before: 6c01ce4 The owner's own tools on a public server: level, gear and money for one account, in a window, checked and written down by the server
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.68s
+  ok  five play on the server from before
+  ok  the new server waits, also for one that does not know that it is waited for
+      the world was away for 1.7 s
+  ok  from the old to the new: everybody is there again, where he was and with what he had
+  ok  the browser has loaded the new page, once, and is back in the world by itself
+      port 8982 has ended with 1, so the platform starts it again
+  ok  started again, it takes the world as it always did; the new one waits for its end
+  ok  when that one is gone: everybody is there again, where he was and with what he had
+  ok  the last one stops cleanly
+From before (killed): 7 checks passed
