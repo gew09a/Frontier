@@ -100,11 +100,18 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     });
     return Object.fromEntries(Object.entries(by).filter(([, v]) => v >= 1).map(([k, v]) => [k, Math.round(v)]));
   };
+  /** Calls of the last picture, shadows left out, by the part of the land they belong to. */
+  const drawn = (): Record<string, number> => {
+    const by: Record<string, number> = {}; let top: THREE.Object3D = env.object; while (top.parent) top = top.parent;
+    const l = (renderer as unknown as { renderLists: { get(s: THREE.Object3D, depth: number): Record<'opaque' | 'transmissive' | 'transparent', { object: THREE.Object3D }[]> } }).renderLists.get(top, 0);
+    for (const { object } of [...l.opaque, ...l.transmissive, ...l.transparent]) { let o: THREE.Object3D | null = object; while (o && o.parent !== env.object) o = o.parent; const n = o?.name || 'rest'; by[n] = (by[n] ?? 0) + 1; }
+    return by;
+  };
   const again = async (query: string): Promise<object> => {
     const extra = await look(new URLSearchParams(query));
     // Two pictures, and the second one counts: only after the first does a batch know which of its lists is the shadow's.
     const draw = (window as unknown as { __draw?: () => void }).__draw; draw?.(); renderer.info.reset(); draw?.();
-    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, spent: spent(), ...extra };
+    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, spent: spent(), drawn: drawn(), ...extra };
   };
   Object.assign(window, { __extra: await look(q), __again: again, __env: env, __height: contHeight });
 }

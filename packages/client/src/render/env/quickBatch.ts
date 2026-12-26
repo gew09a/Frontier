@@ -216,4 +216,4 @@ export class QuickBatch extends THREE.BatchedMesh {
     v.n = n; this.inner._multiDrawBytesPerElement = bytes;
   }
 }
-const seenBy = (c: THREE.Camera): THREE.Frustum => FRUSTUM.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.coordinateSystem, (c as unknown as { reversedDepth?: boolean }).reversedDepth);
+export const seenBy = (c: THREE.Camera): THREE.Frustum => FRUSTUM.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.coordinateSystem, (c as unknown as { reversedDepth?: boolean }).reversedDepth);
