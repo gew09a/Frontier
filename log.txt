@@ -1,83 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 10409ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1426ms
-     ✓ is one where nobody hostile walks about between the houses 344ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 675ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 337ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 419ms
-     ✓ lets somebody run one place only 705ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 483ms
-     ✓ sends coaches between places that have stables 1473ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 559ms
-     ✓ leave something to mend when nobody holds them 306ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 493ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 257ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 10973ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 7688ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 467ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1777ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 319ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 112ms
- ✓ packages/client/test/wear.test.ts (8 tests) 6443ms
-   ✓ the edge of a wood (1)
-     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 604ms
-   ✓ the skirts of walls and houses (1)
-     ✓ are the same for everybody, keep off the roads, and never stand before a door 5573ms
- ✓ packages/client/test/cards.test.ts (3 tests) 266ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 66441ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 5668ms
-     ✓ never disagrees with the server about a town that grows around a running player 21322ms
-     ✓ slides out from under a house that goes up right where I stand 6341ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2040ms
-     ✓ never disagrees with the server about a town that grows around a running player 23121ms
-     ✓ slides out from under a house that goes up right where I stand 7948ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1533ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 655ms
-     ✓ draws the whole of it as one well-formed picture 857ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 12ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 228ms
- ✓ packages/client/test/stairs.test.ts (5 tests) 243ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 72 ns, height 98 ns, water 200 ns, one movement step 6.7 us, planting a cell 1.5 ms (worst 196.5), wild cell 0.20 ms
+(node:3020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m14-friends.spec.ts:39:1 › two players become friends, see each other come and go, and whisper @smoke (1.4m)
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 9040ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1351ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6549ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 8ms
- ✓ packages/server/test/danger.test.ts (3 tests) 54304ms
-   ✓ the danger of a dungeon (3)
-     ✓ beats a person about every other time, and nobody who makes no mistakes 28528ms
-     ✓ beats two, three, four and five as often as one 25772ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 8813ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 8124ms
- ✓ packages/client/test/ui-feedback.test.ts (6 tests) 5ms
- ✓ packages/client/test/animator.test.ts (8 tests) 74ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
- ✓ packages/server/test/env.test.ts (3 tests) 6ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 3878ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1520ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1140ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1215ms
-
- Test Files  21 passed (21)
-      Tests  181 passed (181)
-   Start at  22:46:10
-   Duration  191.01s (tests 92%, import 5%, transform 3%)
-
+  1 passed (2.0m)
