@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, spotOf, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -16,7 +16,7 @@ import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { freeHold } from '../../packages/server/src/world/war/war.ts';
 import { isThereFor, talesAt } from '../../packages/server/src/world/vale/tales.ts';
 import { refreshBuild, taughtTo } from '../../packages/server/src/world/talents.ts';
-import { nextOffer } from '../../packages/client/src/ui/logic/tales.ts';
+import { nextOffer } from '../../packages/client/src/ui/logic/tales.ts'; const waitsForFriends = (..._: unknown[]): boolean => false;
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { PLAY, type Skill } from './rotations.ts';
 
@@ -377,10 +377,12 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     for (let n = 0; n < 4 && !done() && p.state !== 'dead'; n++) {
       const near = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < (n ? 24 : 12)).sort((x, y) => far(x) - far(y))[0];
       if (near) { yield* fight(near); yield* go({ x: spot.x + Math.sin(f.yaw) * 1.8, z: spot.z + Math.cos(f.yaw) * 1.8 }, 1.6); }
+      // Nobody reads with teeth in his leg.
+      for (let k = 0; k < 24 && p.self.combat && attackers().length === 0; k++) yield* wait(500, 'idle');
+      if (attackers().length) { yield* fight(null); continue; }
       const e = [...zone.npcs.values()].find((o) => o.find?.id === id); if (!e) { yield* wait(1000, 'idle'); continue; }
       s.do({ t: 'interact', id: e.id }); yield* wait(k.ms + 400, 'work');
-      if (isRead(f)) return;
-      const choices = choicesOf(f); if (choices.length === 0) continue;
+      const choices = choicesOf(f); if (choices.length === 0) { if (isRead(f) && !done()) yield* wait(900, 'idle'); continue; }
       const said = [...s.messages].reverse().find((m) => m.t === 'meet'); yield* reads('finds', JSON.stringify(f.text).slice(0, 600));
       const pick = said?.t === 'meet' ? said.open.find((q) => !choices[q]!.open) ?? said.open[0] : choices.findIndex((c) => !c.open);
       s.do({ t: 'find', npc: e.id, pick: Math.max(0, pick ?? 0) }); yield* wait(600, 'work');
@@ -485,7 +487,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         yield* reads('scenes', (t.goals[g.say ? way : i] as { says?: string }).says);
         return;
       }
-      case 'explore': { const to = at(); if (to) yield* go(to, Math.max(2, (to as unknown as { r: number }).r - 2)); yield* wait(500, 'walk'); return; }
+      // The arrow may be with the other thing one is here for. What is written on this line has a place of its own.
+      case 'explore': { const to = spotOfGoal(t, g) ?? at(); if (to) yield* go(to, Math.max(2, (to as unknown as { r: number }).r - 2)); yield* wait(500, 'walk'); return; }
       case 'kill': yield* hunt(g.enemies); return;
       case 'collect': yield* hunt(g.from); return;
       case 'use': yield* work(g.thing); return;
@@ -543,7 +546,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     }
   }
   /** Which of several things to do for one quest: the one the arrow points at, and that is the nearest, not the first on the list. */
-  const spotOfGoal = (t: TaleDef, g: TaleGoal): (Spot & { r: number }) | null => { if (g.t === 'find') return { ...standOf(FINDS[g.id]!), r: 0 }; if (g.t === 'talk') return { ...PEOPLE[g.who ?? enderOf(t, classId)], r: 0 }; const a = 'area' in g && g.area ? PLACES[g.area as PlaceId] : null; return a ? { x: a.x, z: a.z, r: a.r } : null; };
+  const spotOfGoal = (t: TaleDef, g: TaleGoal): (Spot & { r: number }) | null => { if (g.t === 'find') return { ...standOf(FINDS[g.id]!), r: 0 }; if (g.t === 'talk') return { ...PEOPLE[g.who ?? enderOf(t, classId)], r: 0 }; if (g.t === 'explore') { const o = g.at && t.region ? spotOf(t.region, g.at) : PLACES[g.area]; return { x: o.x, z: o.z, r: g.r }; } const a = 'area' in g && g.area ? PLACES[g.area as PlaceId] : null; return a ? { x: a.x, z: a.z, r: a.r } : null; };
   const nextOf = (t: TaleDef, w: WireTale): number => {
     const open = t.goals.map((_, k) => k).filter((k) => goalOpen(t, w.parts, k)), to = w.goals[0]; if (open.length < 2 || !to) return open[0] ?? -1;
     const off = (k: number): number => { const at = spotOfGoal(t, t.goals[k]!); return at ? Math.max(0, dist(at, to) - at.r) : 1e4; };
@@ -560,7 +563,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (attackers().length) { yield* fight(null); yield 'fight'; continue; }
       yield* wait(THINK_MS, 'idle');
       listen();
-      interface Plan { d: number; what: string; /** Where it is, if somebody has it for him: this hour is about one country, and he stays in it. */ at?: Spot; run(): Step }
+      interface Plan { d: number; what: string; /** Meant for two: only when there is nothing else, as the arrow does it (client ui/tracking.ts). */ later?: boolean; /** Where it is, if somebody has it for him: this hour is about one country, and he stays in it. */ at?: Spot; run(): Step }
       const plans: Plan[] = [], d = (to: Spot): number => dist(p.move, to);
       for (const w of tales?.log ?? []) {
         const t = TALES[w.id]!, tried = hopeless.get(w.id) ?? 0;
@@ -569,7 +572,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         // What is over one's head can wait, and somebody with a skull beside his name needs friends or two more levels.
         if (t.level > p.level + 1 || (t.hard && p.level < Math.min(10, t.level + 1))) continue;
         const to = w.goals[0]; if (!to) continue;
-        plans.push({ at: to, d: Math.max(0, d(to) - to.r) + 15 * Math.max(0, t.level - p.level) + tried * 120, what: `${t.name}: ${(t.goals[i] as TaleGoal).label ?? ''}`, run: function* () { const before = w.parts.join(), n = p.level, fell = out.deaths; yield* pursue(t, i); listen(); const w2 = wire(w.id); if (out.deaths > fell) beaten.set(w.id, { level: p.level, n: (beaten.get(w.id)?.n ?? 0) + 1, at: now() }); else if (w2 && w2.status === 'active' && w2.parts.join() === before && p.level === n) hopeless.set(w.id, tried + 1); } });
+        plans.push({ later: waitsForFriends({ d: t, ready: false }, p.level, true), at: to, d: Math.max(0, d(to) - to.r) + 15 * Math.max(0, t.level - p.level) + tried * 120, what: `${t.name}: ${(t.goals[i] as TaleGoal).label ?? ''}`, run: function* () { const before = w.parts.join(), n = p.level, fell = out.deaths; yield* pursue(t, i); listen(); const w2 = wire(w.id); if (out.deaths > fell) beaten.set(w.id, { level: p.level, n: (beaten.get(w.id)?.n ?? 0) + 1, at: now() }); else if (w2 && w2.status === 'active' && w2.parts.join() === before && p.level === n) hopeless.set(w.id, tried + 1); } });
       }
       // Golden marks one can see from here, or has seen on the map.
       for (const e of zone.npcs.values()) if (e.person && has(e) && (missed.get(e.person.id) ?? 0) < 4) plans.push({ d: d(e.move) + (d(e.move) < 50 ? 0 : 60) + 80 * (missed.get(e.person.id) ?? 0), at: e.move, what: `a golden mark: ${e.person.name}`, run: () => visit(e) });
@@ -577,9 +580,11 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (trainer && lessons().length > 0) plans.push({ at: trainer.move, d: d(trainer.move) * (lessons().length > 1 ? 0.6 : 0.9), what: 'a lesson', run: () => visit(trainer) });
       // Nothing left to drink, and money in the purse: on the way past, or when it is not far.
       if ((p.inv.goods.potion ?? 0) === 0 && p.level >= 4 && p.inv.coins > itemlessPrice * 5) { const shop = [...zone.npcs.values()].filter(sells).sort((x, y) => far(x) - far(y))[0]; if (shop) plans.push({ at: shop.move, d: d(shop.move) * 0.8, what: `something to drink from ${shop.person!.name}`, run: () => visit(shop) }); }
-      const best = plans.filter((o) => !o.at || inLand(o.at)).sort((x, y) => x.d - y.d)[0];
+      const near = plans.filter((o) => !o.at || inLand(o.at)).sort((x, y) => x.d - y.d), mine = near.find((o) => !o.later);
+      const other = mine || !land.id || !tales ? null : nextOffer({ log: tales.log, done: new Set([...p.tales.done, ...sent]) }, p.level, classId, land.id, p.move.x, p.move.z, Infinity, true);
+      const best = mine ?? (other && !waitsForFriends({ d: other, ready: false }, p.level, true) ? undefined : near[0]);
       // Nothing in the log and no mark in sight: the arrow knows somebody in this country who has something for him.
-      const next = best || !land.id || !tales ? null : nextOffer({ log: tales.log, done: new Set([...p.tales.done, ...sent]) }, p.level, classId, land.id, p.move.x, p.move.z);
+      const next = best ? null : other;
       if (next) { log(`${clock(now())}  L${p.level}          the arrow: ${PEOPLE[next.giver].name} (${Math.round(d(PEOPLE[next.giver]))} m) has ${next.name}`); const had = tales!.log.length + p.tales.done.length; yield* call(next.giver); listen(); if (tales!.log.length + p.tales.done.length === had) sent.add(next.id); continue; }
       if (!best) { const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.level <= p.level + 1 && e.def.rank === 'normal').sort((x, y) => far(x) - far(y))[0]; log(`${clock(now())}  L${p.level}          nothing to do, looking for a fight`); if (++bored > 12) { bored = 0; hopeless.clear(); beaten.clear(); missed.clear(); if (land.from) yield* go(land.from, 6); } else if (foe) yield* fight(foe); else yield* wait(3000, 'idle'); continue; }
       log(`${clock(now())}  L${p.level}          -> ${best.what} (${Math.round(best.d)} m)`);
