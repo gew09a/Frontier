@@ -15,6 +15,7 @@ const LEAFY: ReadonlySet<BiomeId> = new Set<BiomeId>(['broadleaf', 'oldgrowth', 
 const RANK: ReadonlySet<BiomeId> = new Set<BiomeId>(['meadow', 'downs', 'broadleaf', 'oldgrowth', 'marsh', 'alpine', 'seacliff', 'conifer', 'jungle', 'oasis', 'mangrove']), GREEN: ReadonlySet<BiomeId> = new Set<BiomeId>(['meadow', 'downs', 'broadleaf', 'oldgrowth', 'marsh', 'conifer', 'jungle', 'mangrove', 'gloam', 'seacliff']);
 /** What has a side that one can lean something against; what is broken; what has burnt; and of what ivy likes. */
 const SIDED = /wall|fence|hedge|palisade|^rubble$|hurdle|crypt|broken_tower|frozen_tower|abbey_tomb|temple_|wattle|peat_bank|cut_face|wagon_house|mine_entrance|quay/, BROKEN = /^(ruin_|abbey_wall|abbey_front|temple_wall|temple_face|tomb_wall|frozen_wall|broken_tower|frozen_tower|throne_ruin|colossus_head|chimney_stack|burnt_house|burnt_barn|burnt_frame|wall_broken|abbey_pillar|tomb_column|serpent_pillar|obelisk|fallen_bell)/, BURNT = /^burnt_(house|barn|frame)$/, CLIMBED = /^(abbey_wall|abbey_front|stone_wall|temple_wall|castle_wall|crypt|fold_wall|name_wall|quay_wall|cut_face|chapel|broken_tower)$/;
+const HEDGED = /fence|hedge|wattle|low_wall|fruit_wall/;
 const OPEN = /fence|hurdle|wattle|spike|gate|arch/;
 const MOST = 230;
 /** Countries that take back what is theirs, with roots. */
@@ -25,11 +26,12 @@ const TREELESS: ReadonlySet<BiomeId> = new Set<BiomeId>(['dunes', 'saltflat', 'g
 const HEWN = (kind: string, b: BiomeId): number => (/frozen/.test(kind) ? 4 : /^burnt/.test(kind) || ASHY.has(b) ? 2 : /^tomb|^obelisk/.test(kind) || SANDY.has(b) ? 1 : RED.has(b) ? 3 : 0);
 
 export function skirtCell(land: Ground, cx: number, cz: number, trees: (cx: number, cz: number) => readonly ScatterProp[]): DressProp[] {
-  const here = realmCell(cx, cz).structures; if (!here.length) return [];
+  // And along the hedges and fences a village has round its gardens: that is its rim, and nobody mows it either.
+  const here = [...realmCell(cx, cz).structures, ...townPieces(cx, cz).filter((s) => HEDGED.test(s.kind))]; if (!here.length) return [];
   const white = newWhite(), out: DressProp[] = [], all: Structure[] = [], wood: ScatterProp[] = []; for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) { all.push(...realmCell(cx + i, cz + k).structures); wood.push(...trees(cx + i, cz + k)); }
   const streets = [...new Set([-1, 0, 1].flatMap((i) => [-1, 0, 1].map((k) => [cx + i, cz + k] as const)))].flatMap(([i, k]) => townPieces(i, k)), plates = all.map(plateOf), worn = wornIn(cx, cz), finds = findCell(cx, cz).clearings;
   /** Is there room? `own` does not count: it leans on that. */
-  const bare = (x: number, z: number, r: number, own: Structure): boolean => land.road(x, z) < 0.8 + r || land.water(x, z) !== null || holdOn(x, z, 4) !== null || worn.some((w) => (w.x - x) ** 2 + (w.z - z) ** 2 < (w.r * 0.85 + r * 0.4) ** 2) || finds.some((f) => (f.x - x) ** 2 + (f.z - z) ** 2 < (f.r + r) ** 2) || (r > 0.45 && streets.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < (r + 0.8) ** 2))
+  const bare = (x: number, z: number, r: number, own: Structure): boolean => land.road(x, z) < 0.8 + r || land.water(x, z) !== null || holdOn(x, z, 4) !== null || worn.some((w) => (w.x - x) ** 2 + (w.z - z) ** 2 < (w.r * 0.85 + r * 0.4) ** 2) || finds.some((f) => (f.x - x) ** 2 + (f.z - z) ** 2 < (f.r + r) ** 2) || (r > 0.45 && streets.some((q) => q !== own && (q.x - x) ** 2 + (q.z - z) ** 2 < (r + 0.8) ** 2))
     || plates.some((p) => { if (p.s === own) return false; const dx = x - p.cx, dz = z - p.cz; if (dx * dx + dz * dz > (p.r + r) ** 2) return false; return Math.abs(dx * p.c - dz * p.n) < p.hx + r * 0.3 && Math.abs(dx * p.n + dz * p.c) < p.hz + r * 0.3; });
   const put = (own: Structure, kind: DressKind, x: number, z: number, yaw: number, s: number, seed: number, room: number): void => { if (out.length >= MOST || Math.floor(x / CELL_M) !== cx || Math.floor(z / CELL_M) !== cz || bare(x, z, room, own)) return; out.push({ kind, x, z, yaw, s, seed }); };
 

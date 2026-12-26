@@ -300,6 +300,8 @@ const FRAG = /* glsl */`
   // The picture of the crust has embers painted into its joints. Cold rock has none: what glows there glows by itself.
   s.tint = mix( s.tint, vec3( dot( s.tint, vec3( 0.34, 0.50, 0.16 ) ) ) * vec3( 1.03, 1.0, 0.98 ), crusty * 0.88 );
 
+  // The same gravel lies at the water and under a wall. Down a bank it takes six looks into the pictures, so it is read once, and only where some of it shows.
+  Surf gravel = s; bool read_ = false;
   // ── Beside running water: shingle where it lies flat, wet earth above that, and the grass greener than anywhere else. ──
   if ( vBank.y > 0.004 ) {
     float off = ( 1.0 - vBank.y ) * ${BANKS_M.river.toFixed(1)}, icy = smoothstep( 0.2, 0.7, vMore.x ), tuft = texture( uSurfTint, vec3( wp / 5.3 + 0.19, float( SURF_EARTH ) ) ).a, out_ = off + ( wide - 0.5 ) * 10.0 + ( n - 0.5 ) * 3.6 + ( tuft - 0.5 ) * 4.5;
@@ -307,17 +309,21 @@ const FRAG = /* glsl */`
     float mud = ( 1.0 - smoothstep( 1.4, 4.6, out_ ) ) * ( 1.0 - icy ); col = mix( col, vTone * vec3( 0.56, 0.49, 0.42 ), mud * 0.72 ); turfy *= 1.0 - mud;
     // Its edge is no edge: grass comes up in it in tufts, and further on single stones lie in the grass.
     float bar = ( 1.0 - smoothstep( - 0.8, 5.2, out_ - 2.4 * smoothstep( 0.90, 0.985, vUp.y ) ) ) * 0.98;
-    Surf peb; if ( bank ) peb = groundRound( GR_GRAVEL, vWorld, side ); else peb = groundFlat( GR_GRAVEL, wp );
-    float k = surfEdge( s, peb, bar, 0.46 );
+    if ( bar > 0.001 ) {
+    if ( bank ) gravel = groundRound( GR_GRAVEL, vWorld, side ); else gravel = groundFlat( GR_GRAVEL, wp ); read_ = true;
+    Surf peb = gravel; float k = surfEdge( s, peb, bar, 0.46 );
     col = mix( col, mix( mix( vRock * 1.3, vec3( 0.230, 0.212, 0.184 ), 0.5 ) * ( 0.70 + 0.55 * peb.h ), vTone * 0.8, icy * 0.75 ), k ); s = surfOver( s, peb, bar, 0.46 ); gloss = mix( gloss, 0.5, k );
+    }
   }
 
   // ── At the foot of a wall: what has come down from it, in the wall's own colour, thick against it and thinning out. ──
   if ( vBank.z > 0.02 ) {
     float t = clamp( vBank.z * 1.25 + ( n - 0.5 ) * 0.75 + ( wide - 0.5 ) * 0.6 - 0.12, 0.0, 1.0 ) * smoothstep( 0.0, 0.25, vBank.z );
-    Surf peb; if ( bank ) peb = groundRound( GR_GRAVEL, vWorld, side ); else peb = groundFlat( GR_GRAVEL, wp );
-    float k = surfEdge( s, peb, t, 0.34 ) * ( 1.0 - 0.75 * smoothstep( 0.2, 0.7, vMore.x ) );
+    if ( t > 0.001 ) {
+    if ( ! read_ ) { if ( bank ) gravel = groundRound( GR_GRAVEL, vWorld, side ); else gravel = groundFlat( GR_GRAVEL, wp ); }
+    Surf peb = gravel; float k = surfEdge( s, peb, t, 0.34 ) * ( 1.0 - 0.75 * smoothstep( 0.2, 0.7, vMore.x ) );
     col = mix( col, mix( vRock * 1.12, vTone * 0.9, 0.30 ) * ( 0.66 + 0.60 * peb.h ), k ); s = surfOver( s, peb, t * ( 1.0 - 0.75 * smoothstep( 0.2, 0.7, vMore.x ) ), 0.34 ); gloss = mix( gloss, 0.3, k ); turfy *= 1.0 - k;
+    }
   }
 
   ${PAINTED ? FALLEN : ''}
@@ -326,7 +332,7 @@ const FRAG = /* glsl */`
   if ( steep > 0.0 ) {
     Surf crag = surfRound( SURF_STONE, vWorld * vec3( 1.0, 1.35, 1.0 ), side, 2.6 );
     // From close by the same stone again, four times finer: with one's nose at it a crack is a finger wide and not a ditch.
-    float by = ( 1.0 - smoothstep( 7.0, 20.0, dist ) ) * 0.8;
+    float by = ( 1.0 - smoothstep( 7.0, 20.0, dist ) ) * 0.8 * smoothstep( 0.02, 0.25, steep );
     if ( by > 0.01 ) { Surf grit = surfRound( SURF_STONE, vWorld.yxz * 1.13 + 3.7, side.yxz, 0.62 ); crag.tint = mix( crag.tint, mix( vec3( 1.0 ), crag.tint, 0.55 ) * grit.tint, by ); crag.open = mix( crag.open, mix( 1.0, crag.open, 0.6 ) * grit.open, by ); crag.slope = mix( crag.slope, crag.slope * 0.6 + grit.slope.yxz * 0.9, by ); }
     float k = surfEdge( s, crag, steep, 0.2 ), beds = vMore.w;
     // Beds of paler and darker stone, dipping a little, with a dark seam under every one. Large ones far away, or they would only flicker.

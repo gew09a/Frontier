@@ -66,9 +66,9 @@ export function campCell(land: Ground, cx: number, cz: number, trees: TreesOf): 
 
 // ── Where a wood ends ──
 const BUSHES: Readonly<Partial<Record<BiomeId, readonly DressKind[]>>> = { jungle: ['bigleaf', 'laurel', 'fernclump', 'thicket'], mangrove: ['bigleaf', 'fernclump'], oasis: ['laurel', 'bigleaf'], gloam: ['thornbush'], blight: ['blightbush', 'thornbush'], conifer: ['thicket', 'berrybush', 'dwarfpine', 'fernclump'], alpine: ['dwarfpine', 'berrybush'], heath: ['gorse', 'heatherbush'], seacliff: ['gorse', 'dwarfpine'], taiga: ['snowbush', 'berrybush'], tundra: ['berrybush'], savanna: ['drybush'], steppe: ['drybush'], scrub: ['sage', 'drybush'], mesa: ['sage', 'drybush'], badlands: ['thornbush'], ashland: ['cinderbush'], stormrock: ['dwarfpine', 'thornbush'], rift: ['thornbush'] }, MILD_BUSH: readonly DressKind[] = ['thicket', 'hazel', 'thicket', 'fernclump', 'thicket'];
-const EDGE = 14, FEET_MOST = 34, EDGE_MOST = 92;
+const EDGE = 14, FEET_MOST = 34, EDGE_MOST = 112;
 /** Lives in thickets and not evenly: where one bush stands there are six, and then for a while there is none and one sees in under the crowns. */
-const thicket = (x: number, z: number): number => { const v = noise2(x * 0.062 + 7.3, z * 0.062 - 2.1) * 0.72 + noise2(x * 0.17, z * 0.17 + 5.7) * 0.28; return Math.max(0, Math.min(1, (v - 0.37) / 0.12)); };
+const thicket = (x: number, z: number): number => { const v = noise2(x * 0.062 + 7.3, z * 0.062 - 2.1) * 0.72 + noise2(x * 0.17, z * 0.17 + 5.7) * 0.28; return Math.max(0, Math.min(1, (v - 0.31) / 0.12)); };
 /**
  * From the trunks out into the open: ferns and fallen boughs under the last crowns, a dark thicket of bushes and young trees where the light comes in, long
  * grass before it, and single ones of everything ahead of the rest. And no trunk comes straight out of a lawn: whatever cannot be mown stands round its foot.
@@ -99,8 +99,9 @@ export function edgeCell(land: Ground, cx: number, cz: number, trees: TreesOf): 
     if (shut(x, z)) continue;
     const b = land.biome(x, z); if (BARREN.has(b) || b === 'beach' || b === 'dunes') continue;
     const d = dice(3), yaw = dice(4) * 6.283, any = Math.floor(dice(6) * 1e6), bushes = BUSHES[b] ?? MILD_BUSH, bush = bushes[any % bushes.length]!, sprout = (s: number): void => { lay('sapling', x, z, yaw, s, young(b, dice(7)) + (any % 2) * 4); };
-    if (w < 0.13) { if (d < 0.66) lay('tussock', x, z, yaw, 0.9 + 0.6 * dice(5), grass(b, dice(8) < 0.5, any)); else lay(bush, x, z, yaw, 0.7 + 0.5 * dice(5), any); }
-    else if (rim) { if (d < 0.68) lay(bush, x, z, yaw, 1.05 + 0.6 * dice(5) * (0.5 + 0.5 * thick), any); else if (d < 0.9) sprout(0.8 + 0.35 * dice(5)); else if (d < 0.96) lay('tussock', x, z, yaw, 1 + 0.5 * dice(5), grass(b, true, any)); else lay('deadbough', x, z, yaw, 0.7 + 0.4 * dice(5), any); }
+    // It rises from the meadow inwards: a hem of long grass, a mantle of bushes that closes the view under the crowns, young trees looking out over it.
+    if (w < 0.11) { if (d < 0.72) lay('tussock', x, z, yaw, 1.0 + 0.65 * dice(5), grass(b, dice(8) < 0.6, any)); else lay(bush, x, z, yaw, 0.75 + 0.45 * dice(5), any); }
+    else if (rim) { const high = Math.min(1, (w - 0.11) / 0.4); if (d < 0.74) lay(bush, x, z, yaw, 1.0 + 0.45 * high + 0.45 * dice(5) * thick, any); else if (d < 0.92) sprout(0.85 + 0.35 * dice(5)); else if (d < 0.96) lay('tussock', x, z, yaw, 1 + 0.5 * dice(5), grass(b, true, any)); else lay('deadbough', x, z, yaw, 0.7 + 0.4 * dice(5), any); }
     else if (d < 0.34) lay('deadbough', x, z, yaw, 0.7 + 0.45 * dice(5), any); else if (d < 0.8) lay(b === 'jungle' || b === 'oldgrowth' || b === 'broadleaf' || b === 'conifer' ? 'fernclump' : 'twigs', x, z, yaw, 0.8 + 0.5 * dice(5), any); else sprout(0.6 + 0.4 * dice(5));
   }
   return out;

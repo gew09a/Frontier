@@ -183,6 +183,13 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
     for (let k = 0; k < n; k++) { stroke(0, ...at(k, 0), ...at(k + 1, 0), 4.2 + 1.8 * roll(k, 3, 315), 0.86, 0.86); for (const off of [-2.4, -0.9, 0.8, 2.3]) if (roll(k, Math.round(off * 10) + 40, 316) < 0.86) stroke(2, ...at(k, off), ...at(k + 1, off), 0.62, 0.62, 0.62); }
     yield 0.25;
   }
+  // ── The rim of a village: short, tired grass where its sheep and its children are, and footpaths out into the fields that no plan has drawn ──
+  for (const h of hubsOfAll()) {
+    if (h.r < 40 || h.x < x0 - h.r - 70 || h.x > x1 + h.r + 70 || h.z < z0 - h.r - 70 || h.z > z1 + h.r + 70) continue; const dice = (c: number): number => roll(Math.round(h.x), Math.round(h.z), 340 + c);
+    place(0, h.x, h.z, Math.sin(dice(0) * 6.283), Math.cos(dice(0) * 6.283), h.r * 0.98 + 14, h.r * 1.12 + 20, 0.24, dice(1));
+    for (let k = 0; k < 5; k++) { const a = (k + 0.2 + 0.6 * dice(2 + k)) * 1.2566, ax = h.x + Math.sin(a) * h.r * 0.72, az = h.z + Math.cos(a) * h.r * 0.72, b = a + (dice(8 + k) - 0.5) * 0.7, far = h.r * 0.28 + 34 + 34 * dice(14 + k); path(ax, az, ax + Math.sin(b) * far, az + Math.cos(b) * far, 1.0, 0.9, dice(20 + k)); }
+    yield 0.25;
+  }
   // ── Ways near a village: wider than they are, where one makes room for a cart, stands talking, or cuts a corner ──
   for (const [n, road] of (land.roads ?? []).entries()) for (let i = 0; i + 1 < road.points.length; i++) {
     const a = road.points[i]!, b = road.points[i + 1]!; if (Math.max(a.x, b.x) < x0 - 8 || Math.min(a.x, b.x) > x1 + 8 || Math.max(a.z, b.z) < z0 - 8 || Math.min(a.z, b.z) > z1 + 8) continue;
