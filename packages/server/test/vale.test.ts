@@ -61,8 +61,14 @@ describe('cliffs', () => {
     Object.assign(wolf.move, { x: x + ux * 9, z: z + uz * 9, y: w.height(x + ux * 9, z + uz * 9) });
     wolf.home.x = wolf.move.x; wolf.home.z = wolf.move.z; a.zone.grid.update(wolf);
     damage(a.zone, snapshotAttacker(s.p), wolf, { base: 1, coeff: 0, school: 'physical', abil: 'cleave', kind: 'direct' });
-    a.run(6000);
-    expect(Math.hypot(wolf.move.x - s.p.move.x, wolf.move.z - s.p.move.z)).toBeLessThan(3.5);
+    // Either it comes, the long way round the rock if need be, or it soon turns its back on him, and then nothing touches it, and at home it is as well as ever: up here there is nothing to be had.
+    const near = (): boolean => Math.hypot(wolf.move.x - s.p.move.x, wolf.move.z - s.p.move.z) < 3.5; let came = false, gave = -1;
+    for (let t = 0; t < 14_000 && !came && gave < 0; t += 100) { a.run(100); came = near(); if (wolf.state === 'evade') gave = t; }
+    expect(came || gave >= 0, `after 14 s ${wolf.state}, ${Math.hypot(wolf.move.x - s.p.move.x, wolf.move.z - s.p.move.z).toFixed(1)} m off`).toBe(true);
+    if (came) return;
+    expect(gave).toBeLessThan(5000);
+    const hp = wolf.hp; damage(a.zone, snapshotAttacker(s.p), wolf, { base: 50, coeff: 0, school: 'physical', abil: 'cleave', kind: 'direct' }); expect(wolf.hp).toBeGreaterThanOrEqual(hp);
+    a.run(11_000); expect(wolf.hp).toBe(wolf.stats.maxHp);
   });
 });
 

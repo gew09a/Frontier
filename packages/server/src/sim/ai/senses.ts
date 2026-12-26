@@ -4,6 +4,7 @@ import { canSee, distance, edgeDistance, livingPlayer } from '../combat/rules.ts
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { inTown } from '../safe.ts';
 import { emitAt, type Zone } from '../zone.ts';
+import { atWallsEnd } from './wayRound.ts';
 
 /** Close enough that a challenger pulls at the lower melee threshold. */
 const MELEE_REACH = 3.5;
@@ -13,6 +14,8 @@ const LOOK_EVERY_TICKS = 3;
 const GIVE_UP_MS = 6000;
 /** Prey that reached a town is lost: no point in standing at the gate. */
 const GIVE_UP_AT_TOWN_MS = 2000;
+/** And when it has looked for a way up to somebody and there is none: it is no target for whoever stands on a rock. */
+const GIVE_UP_AT_WALL_MS = 1500;
 
 /** With nobody closer than this beyond its reach a moment ago, there is no need to look. */
 const NOBODY_NEAR_M = 12;
@@ -73,7 +76,7 @@ export function currentFoe(zone: Zone, e: EnemyEntity): PlayerEntity | null {
     if (out > hard || (out > soft && zone.now - Math.max(e.ai.provokedAt, e.ai.usefulAt) > LOSES_INTEREST_MS)) return null;
   }
   const foe = zone.players.get(id)!;
-  const patience = inTown(zone, foe.move.x, foe.move.z) ? GIVE_UP_AT_TOWN_MS : GIVE_UP_MS;
+  const patience = inTown(zone, foe.move.x, foe.move.z) ? GIVE_UP_AT_TOWN_MS : atWallsEnd(zone, e) ? GIVE_UP_AT_WALL_MS : GIVE_UP_MS;
   if (e.summoner === null && zone.now - e.ai.usefulAt > patience) return null;
   if (e.target !== id) {
     e.target = id;

@@ -1,5 +1,5 @@
 import { getsUp, isUnder, type CollisionWorld } from '@frontier/shared';
-import type { EnemyEntity, PlayerEntity } from '../entities.ts';
+import { getMoveSpeed, type EnemyEntity, type PlayerEntity } from '../entities.ts';
 import { inTown } from '../safe.ts';
 import { girth, terrain, type Zone } from '../zone.ts';
 import { isClear } from './steering.ts';
@@ -11,7 +11,7 @@ import { isClear } from './steering.ts';
  * small grid, and then along the corners it found.
  */
 interface Spot { x: number; z: number }
-interface Thought { best: number; bestAt: number; seenAt: number; /** Where the prey stood when it last thought about it. */ foe: Spot; way: Spot[]; next: number; /** The next search makes do with less room. */ tight: boolean; patient: boolean; /** The last search has found no way there. */ none: boolean }
+interface Thought { best: number; bestAt: number; seenAt: number; /** Where the prey stood when it last thought about it. */ foe: Spot; way: Spot[]; next: number; /** The next search makes do with less room. */ tight: boolean; patient: boolean; /** The last search has found no way there. */ none: boolean; /** When it last got on. */ goesAt: number }
 
 /** Not a step closer for this long, and it looks for another way. */
 const PUZZLED_MS = 800;
@@ -20,6 +20,14 @@ const AGAIN_MS = 700, NO_WAY_MS = 4000;
 const CELL = 0.5;
 /** How far from itself it looks, metres, and how many spots it tries at most. One search per tick and zone. */
 const FAR = 12, MOST = 700;
+/** Where it is the land that keeps it away it looks twice as far and with longer steps: the way round a rock is longer than the way round a cart. */
+const HILL_CELL = 1, HILL_MOST = 1500;
+/** Nobody runs round a hill longer than this without coming closer. */
+const ROUND_MS = 9000;
+/** Held up for so long on a way it has found, it drops it. */
+const HELD_MS = 700;
+/** It wants ground that holds with a little to spare: a tenth less steep than would do. */
+const EASE = 0.9;
 /** Room it likes to have on each side, and what it makes do with between a box and a wall: shoulders first. */
 const SPARE = 0.12, SHOULDER = 0.72;
 
@@ -31,17 +39,17 @@ function walkable(zone: Zone, land: CollisionWorld, a: Spot, b: Spot, r: number)
   const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.35);
   for (let i = 1; i <= n; i++) if (!isClear(zone.collision, a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, r)) return false;
   // The land as well: a wall is one, whether somebody has built it or not.
-  return getsUp(land, a.x, a.z, b.x, b.z);
+  return getsUp(land, a.x, a.z, b.x, b.z, EASE);
 }
 
 /** The corners on the way to somewhere from which it can reach `to`, or null. Exported for its test. */
-export function wayRound(zone: Zone, at: Spot, to: Spot, r: number, reach: number, land: CollisionWorld = zone.scramble): Spot[] | null {
+export function wayRound(zone: Zone, at: Spot, to: Spot, r: number, reach: number, land: CollisionWorld = zone.scramble, cell = CELL, most = MOST): Spot[] | null {
   cost.fill(Infinity); free.fill(0);
-  const x = (i: number): number => at.x + ((i % side) - mid) * CELL, z = (i: number): number => at.z + (Math.floor(i / side) - mid) * CELL;
+  const x = (i: number): number => at.x + ((i % side) - mid) * cell, z = (i: number): number => at.z + (Math.floor(i / side) - mid) * cell;
   const start = mid * side + mid, open: { i: number; f: number }[] = [{ i: start, f: 0 }];
   cost[start] = 0; from[start] = -1; free[start] = 1;
   let end = -1;
-  for (let tried = 0; open.length && tried < MOST; tried++) {
+  for (let tried = 0; open.length && tried < most; tried++) {
     // A heap would be quicker; with a few hundred spots a list that is kept in order does.
     const { i } = open.pop()!, c = cost[i]!, cx = i % side, cz = Math.floor(i / side);
     if (free[i] === 2) continue;
@@ -53,9 +61,9 @@ export function wayRound(zone: Zone, at: Spot, to: Spot, r: number, reach: numbe
       const j = nz * side + nx, g = c + (dx && dz ? 1.41 : 1);
       if (free[j] === 2 || free[j] === -1 || g >= cost[j]!) continue;
       if (free[j] === 0) { if (!isClear(zone.collision, x(j), z(j), r)) { free[j] = -1; continue; } free[j] = 1; }
-      if (!getsUp(land, x(i), z(i), x(j), z(j))) continue;
+      if (!getsUp(land, x(i), z(i), x(j), z(j), EASE)) continue;
       cost[j] = g; from[j] = i;
-      const f = g + (Math.hypot(x(j) - to.x, z(j) - to.z) / CELL) * 1.1;
+      const f = g + (Math.hypot(x(j) - to.x, z(j) - to.z) / cell) * 1.1;
       let lo = 0, hi = open.length;
       while (lo < hi) { const m = (lo + hi) >> 1; if (open[m]!.f > f) lo = m + 1; else hi = m; }
       open.splice(lo, 0, { i: j, f });
@@ -80,11 +88,14 @@ export function roundabout(zone: Zone, e: EnemyEntity, foe: PlayerEntity): Spot 
   const d = Math.hypot(foe.move.x - e.move.x, foe.move.z - e.move.z);
   let t = thoughts.get(e);
   // A new hunt, or the prey is somewhere else by now.
-  if (!t || zone.now - t.seenAt > 400) thoughts.set(e, (t = { best: d, bestAt: zone.now, seenAt: zone.now, foe: { x: foe.move.x, z: foe.move.z }, way: [], next: 0, tight: false, patient: false, none: false }));
+  if (!t || zone.now - t.seenAt > 400) thoughts.set(e, (t = { best: d, bestAt: zone.now, seenAt: zone.now, foe: { x: foe.move.x, z: foe.move.z }, way: [], next: 0, tight: false, patient: false, none: false, goesAt: zone.now }));
   t.seenAt = zone.now;
   const moved = Math.hypot(foe.move.x - t.foe.x, foe.move.z - t.foe.z) > 2;
   if (d < t.best - 0.2 || (moved && !t.way.length)) { t.best = d; t.bestAt = zone.now; t.foe = { x: foe.move.x, z: foe.move.z }; if (t.none && moved && walkable(zone, terrain(zone, e), e.move, foe.move, girth(zone, e))) t.none = false; if (!t.way.length) return null; }
   while (t.way[0] && Math.hypot(t.way[0].x - e.move.x, t.way[0].z - e.move.z) < 0.45) t.way.shift();
+  // On its way and not getting on: then that was no way, whatever it looked like, and it does not look for the same one again at once.
+  if (!t.way.length || e.spd > 0.6) t.goesAt = zone.now;
+  else if (zone.now - t.goesAt > HELD_MS) { t.way = []; t.none = true; t.next = zone.now + NO_WAY_MS; e.ai.usefulAt = Math.min(e.ai.usefulAt, zone.now); return null; }
   if (t.way.length && !moved) return t.way[0]!;
   const puzzled = zone.now - t.bestAt > PUZZLED_MS || t.way.length > 0;
   if (!puzzled || zone.now < t.next || searched.get(zone) === zone.now) return t.way[0] ?? null;
@@ -94,12 +105,13 @@ export function roundabout(zone: Zone, e: EnemyEntity, foe: PlayerEntity): Spot 
   // Nothing in the way: then it is not the way that keeps it from coming.
   const g = girth(zone, e), land = terrain(zone, e);
   if (walkable(zone, land, e.move, foe.move, g + SPARE)) { t.next = zone.now + AGAIN_MS; t.none = false; return null; }
-  const way = wayRound(zone, e.move, foe.move, t.tight ? g * SHOULDER : g + SPARE, Math.max(1.1, Math.min(2.2, e.def.preferredRange)), land);
+  const near = Math.max(1.1, Math.min(2.2, e.def.preferredRange)), hill = !getsUp(land, e.move.x, e.move.z, foe.move.x, foe.move.z);
+  const way = wayRound(zone, e.move, foe.move, t.tight ? g * SHOULDER : g + SPARE, near, land) ?? (hill && t.tight ? wayRound(zone, e.move, foe.move, g * SHOULDER, near, land, HILL_CELL, HILL_MOST) : null);
   // With room to spare first, and in the next breath with none.
-  t.next = zone.now + (way ? AGAIN_MS : t.tight ? NO_WAY_MS : 0); t.none = !way; t.tight = !way && !t.tight;
+  t.next = zone.now + (way ? AGAIN_MS : t.tight ? NO_WAY_MS : 0); t.none = !way && hill && t.tight; t.tight = !way && !t.tight;
   if (!way) { if (t.tight) t.bestAt = zone.now - PUZZLED_MS - 1; return null; }
-  // Going round is getting somewhere, but only once: whoever has been led about all the same gives up like everybody else.
-  if (!t.patient) { t.patient = true; e.ai.usefulAt = zone.now; }
+  // Going round is getting somewhere, for as long as it takes, but only once: whoever has been led about all the same gives up like everybody else.
+  if (!t.patient) { t.patient = true; let long = 0, was: Spot = e.move; for (const q of way) { long += Math.hypot(q.x - was.x, q.z - was.z); was = q; } e.ai.usefulAt = zone.now + Math.min(ROUND_MS, (long / Math.max(1, getMoveSpeed(e))) * 1000); }
   t.way = way;
   return t.way[0] ?? null;
 }
