@@ -1,4 +1,4 @@
-import { PARTY_MAX, type FriendCommand, type WireFriend, type WireKnown, type WirePerson } from '@frontier/shared';
+import { CLASSES, PARTY_MAX, type FriendCommand, type WireFriend, type WireKnown, type WirePerson } from '@frontier/shared';
 import { div, flagOf, h, keepFocusOut, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { ago, inOrder, newAsks, onOf, whatOf } from '../logic/friends.ts';
@@ -71,14 +71,18 @@ export function createFriendsWindow(ui: Ui, chat: Chat): Part {
     button(acts, '…', () => { more = more === key ? null : key; stale = true; }, 'btn--plain friends__more');
     if (more === key) fill(div('friends__rest', row));
   };
-  const row = (p: Pick<WireKnown, 'name' | 'classId' | 'level'>, where: string, cls = '', brief = false): { el: HTMLElement; acts: HTMLElement } => {
+  const row = (p: Pick<WireKnown, 'name' | 'classId' | 'level'>, where: string, cls = ''): { el: HTMLElement; acts: HTMLElement } => {
     const el = div(`friend ${cls}`, list);
     el.dataset.name = p.name;
-    div(`friend__art ${iconClass('cl', p.classId)}`, el);
+    // As on every portrait: the class, and the level below it.
+    const art = div('friend__art', el);
+    art.title = whatOf(p);
+    div(`friend__class ${iconClass('cl', p.classId)}`, art);
+    div('friend__level', art, String(p.level));
     const text = div('friend__text', el), top = div('friend__top', text);
     div('friend__name', top, p.name);
-    if (!brief) div('friend__what', top, whatOf(p));
-    div('friend__at', text, brief ? `${whatOf(p)}, ${where}` : where);
+    div('friend__what', top, CLASSES[p.classId].name.toLowerCase());
+    div('friend__at', text, where);
     return { el, acts: div('friend__acts', el) };
   };
   const head = (text: string): HTMLElement => div('friends__h', list, text);
@@ -114,7 +118,7 @@ export function createFriendsWindow(ui: Ui, chat: Chat): Part {
     }
   };
   const personRow = (p: WirePerson): void => {
-    const { el, acts } = row(p, p.at, p.is === 'blocked' ? 'is-off' : '', true);
+    const { el, acts } = row(p, p.at, p.is === 'blocked' ? 'is-off' : 'is-on');
     if (p.is === 'blocked') { div('friend__is', acts, 'Blocked'); return; }
     if (p.is === 'friend' || p.is === 'asked') div('friend__is', acts, p.is === 'friend' ? 'Friend' : 'Asked');
     else if (state.friends?.kept) button(acts, p.is === 'asks' ? 'Accept' : 'Befriend', () => act({ k: 'ask', name: p.name }), '');

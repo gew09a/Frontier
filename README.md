@@ -93,6 +93,7 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 | F9 | Mount the wyvern and fly (dev servers only) |
 | Enter | Chat |
 | R | Rise again after death |
+| Y | Friends: which of them are here, requests, and everybody else who is playing. In the chat: `/w name text`, `/r text`, `/friend name`, `/block name` |
 | O | Write to the developer: also in the corner, in the settings and for the dead |
 | Esc | Stop casting, drop the target, close a window, open settings |
 | F8 | Numbers: frame rate, ping, corrections, where you are |

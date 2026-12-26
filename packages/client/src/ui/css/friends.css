@@ -6,6 +6,7 @@
 .friends__ask { flex: none; display: flex; gap: 8px; }
 .friends__ask[hidden], .friends__foot[hidden] { display: none; }
 .friends__ask .field { flex: 1; min-width: 0; padding: 5px 9px; font: 700 15px/1.2 var(--sans); color: var(--on-parch); background: var(--parch-hi); border: 2.5px solid var(--ink); border-radius: 0; pointer-events: auto; user-select: text; }
+.hud .friends__ask .btn { padding: 2px 16px 4px; }
 .friends__ask .field::placeholder { font-weight: 400; color: #6d5a3e; opacity: 1; }
 .hud .friends__ask .field:focus-visible { outline: 2.5px solid var(--brass-mid); outline-offset: 0; }
 .friends__said { flex: none; min-height: 23px; padding: 3px 1px 0; font-size: 13.5px; line-height: 1.35; color: var(--ink-good); }
@@ -17,11 +18,13 @@
 .friends__none { padding: 26px 20px; text-align: center; font: 400 15.5px/1.4 var(--serif); color: var(--on-parch-dim); }
 .friend { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 0 9px; padding: 5px 4px 5px 2px; }
 .friend + .friend { border-top: 1.5px solid rgb(74 52 34 / .22); }
-.friend__art { width: 34px; height: 34px; }
+.friend__art { position: relative; width: 34px; height: 38px; }
+.friend__class { width: 32px; height: 32px; margin: 0 auto; }
+.friend__level { position: absolute; left: 50%; bottom: 0; translate: -50% 0; min-width: 20px; padding: 0 3px; font: 700 11px/13px var(--sans); text-align: center; color: #fff; background: #7d5129; border: 1.5px solid var(--ink); }
 .friend__text { min-width: 0; }
 .friend__top { display: flex; align-items: baseline; gap: 7px; }
-.friend__name { font: 700 16px/1.25 var(--serif); white-space: nowrap; }
-.friend__what { font-size: 12.5px; color: var(--on-parch-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.friend__name { flex: 0 1 auto; min-width: 0; font: 700 16px/1.25 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.friend__what { flex: 0 1000 auto; min-width: 0; font-size: 12.5px; color: var(--on-parch-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .friend__at { font-size: 13px; line-height: 1.25; color: var(--on-parch-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .friend.is-on .friend__at { color: var(--ink-good); }
 .friend.is-off .friend__art { filter: grayscale(1) opacity(.55); } .friend.is-off .friend__name { color: var(--on-parch-dim); }
