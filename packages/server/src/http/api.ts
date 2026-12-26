@@ -14,6 +14,8 @@ export interface ApiOptions extends FeedbackOptions {
   /** Null in the sandbox, where there are no accounts. */
   persistence: Persistence | null;
   devCommands: boolean;
+  /** Names nobody can take: see dev/own.ts. */
+  devCharacters: readonly string[];
   /** Whether this server wants to be told how smoothly the client runs (see frameLog.ts). */
   frames: boolean;
   trustProxy: boolean;
@@ -100,6 +102,8 @@ export function addApiRoutes(router: Router, o: ApiOptions): void {
   route('POST', '/api/characters', async ({ req, res }, p) => {
     const { accountId } = await signedIn(req, p);
     const { name, classId } = await readBody(req, createCharacterSchema);
+    // Also when he who had it has deleted it: with this name come commands nobody else should have.
+    if (o.devCharacters.includes(nameKey(name))) throw new ApiError('name_taken', `The name "${name}" is taken.`);
     sendJson(res, 201, { character: await p.characters.create(accountId, name, classId, o.startZone) });
   });
 

@@ -294,6 +294,8 @@ export function createSession(d: SessionDeps): Session {
       case 'party': state.party = partyView(m.party, state.party, state.vitals); bus.emit({ e: 'local:party' }); break;
       case 'partyVitals': state.vitals = m.v; applyVitals(state.party, m); break;
       case 'partyInvite': state.invite = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:invite' }); break;
+      case 'barterAsk': state.barterAsk = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:barterAsk' }); break;
+      case 'barter': state.barter = m.barter; bus.emit({ e: 'local:barter' }); break;
       case 'friends': { const { t: _t, ...rest } = m; state.friends = { ...rest, at: performance.now() }; bus.emit({ e: 'local:friends' }); break; }
       case 'around': state.around = m.people; bus.emit({ e: 'local:around' }); break;
       case 'friendWord': bus.emit({ e: 'local:friendWord', ok: m.ok, text: m.text }); break;

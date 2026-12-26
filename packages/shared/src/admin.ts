@@ -1,5 +1,6 @@
 import type { DirectiveStatus, DMDirective, Violation, WorldTelemetrySnapshot } from './dm.ts';
 import type { NodeId } from './data/nodes.ts';
+import type { Rarity } from './items/types.ts';
 import type { WireModifier, WireNode, WireSiege } from './protocol.ts';
 
 /** JSON contract between the GM dashboard and /api/admin/*. Every call needs `Authorization: Bearer <ADMIN_TOKEN>`. */
@@ -65,6 +66,16 @@ export interface AdminOverview {
 
 export interface AuditEntry { id: string; at: string; actor: string; action: string; target: string | null; before: Json; after: Json }
 
+/** What one of two players gave in a trade. */
+export interface TradedHalf {
+  character: string; name: string; level: number;
+  items: { uid: string; name: string; rarity: Rarity; ilvl: number }[]; goods: Record<string, number>; coins: number;
+  /** All of it, in copper, as a merchant would pay. */
+  worth: number;
+}
+/** Who gave what to whom, and when. */
+export interface TradeRecord { id: string; at: string; zone: string; a: TradedHalf; b: TradedHalf; /** Both characters belong to one account. */ own: boolean }
+
 /**
  * GET    /api/admin/overview                          -> AdminOverview
  * GET    /api/admin/dm/status                         -> DmStatus
@@ -77,6 +88,7 @@ export interface AuditEntry { id: string; at: string; actor: string; action: str
  * POST   /api/admin/directives/:id/reject {revision, reason} -> DirectiveRecord
  * GET    /api/admin/telemetry/latest                  -> { id, snapshot: WorldTelemetrySnapshot }
  * GET    /api/admin/audit?limit=&before=              -> { entries: AuditEntry[] }
+ * GET    /api/admin/trades?limit=&before=             -> { trades: TradeRecord[] }
  * plus the M5 siege and clock controls.
  */
 export type { WorldTelemetrySnapshot };

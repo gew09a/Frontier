@@ -47,6 +47,11 @@ export function createChat(ui: Ui): Chat {
     else if (s.k === 'whisper') intents.whisper(null, s.text);
     else if (s.k === 'reply') { if (last === null) line('Nobody has whispered to you yet.', 'system'); else if (s.text) intents.whisper(last, s.text); else line('/r and what you want to say.', 'system'); }
     else if (s.k === 'friend') intents.friend(s.cmd);
+    else if (s.k === 'trade') {
+      // Without a name: whoever has asked me, or else whoever I have picked.
+      const e = state.barterAsk || state.targetId === null ? undefined : state.entities.get(state.targetId);
+      intents.barter(s.name ? { k: 'ask', name: s.name } : e?.kind === 'player' && !e.isSelf ? { k: 'ask', id: e.id } : { k: 'yes' });
+    }
     else if (s.k === 'dungeon' && state.dev && DUNGEON_IDS.includes(s.id as DungeonId)) intents.dev({ k: 'dungeon', id: s.id as DungeonId });
     else if (s.k === 'room' && state.dev && s.room) intents.dev({ k: 'dungeonAt', room: s.room, ...(s.clear ? { clear: true } : {}) });
     // The tools for building the world (game/slash.ts) say themselves what they do not know.

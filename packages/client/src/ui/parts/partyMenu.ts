@@ -28,11 +28,13 @@ export function createPartyMenu(ui: Ui, whisper: (name: string) => void): Part {
     if (!m && e) {
       if (!party || (party.leading && party.members.length < PARTY_MAX)) act('Invite to party', () => intents.party({ k: 'invite', id: e.id }));
       act('Whisper', () => whisper(e.name));
+      act('Trade', () => intents.barter({ k: 'ask', id: e.id }));
       const f = state.friends;
       if (f?.kept && ![...f.friends, ...f.asked].some((x) => x.name === e.name)) act('Ask to be friends', () => intents.friend({ k: 'ask', name: e.name }));
     } else if (m) {
       if (m.id !== null && state.entities.has(m.id)) act('Target', () => intents.setTarget(m.id));
       if (m.id !== null) act('Whisper', () => whisper(m.name));
+      if (m.id !== null && state.entities.has(m.id)) act('Trade', () => intents.barter({ k: 'ask', id: m.id! }));
       if (party!.leading && m.id !== null) act('Make leader', () => intents.party({ k: 'lead', who: m.who }));
       if (party!.leading) act('Remove from party', () => intents.party({ k: 'kick', who: m.who }), true);
       act('Leave party', () => intents.party({ k: 'leave' }), true);
