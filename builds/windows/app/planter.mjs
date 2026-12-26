@@ -5495,8 +5495,8 @@ function* layWays(o, land2, rng2) {
   yield;
   const rays = mains.flatMap((street, i) => {
     const { line: line6 } = street, at4 = i === 0 ? line6.near(mid).s : 0, pts = line6.points, cut = line6.at.findIndex((l) => l > at4);
-    const outward = new Line([line6.on(at4), ...pts.slice(cut)]), inward = i === 0 && at4 > 20 ? new Line([line6.on(at4), ...pts.slice(0, cut).reverse()]) : null;
-    return [outward, ...inward ? [inward] : []].map((l) => {
+    const outward2 = new Line([line6.on(at4), ...pts.slice(cut)]), inward = i === 0 && at4 > 20 ? new Line([line6.on(at4), ...pts.slice(0, cut).reverse()]) : null;
+    return [outward2, ...inward ? [inward] : []].map((l) => {
       const p = l.on(Math.min(l.length, 34));
       return { line: l, street, a: atan2(p.x - mid.x, p.z - mid.z) };
     });
@@ -7524,6 +7524,67 @@ function camp(g2, q, o, r) {
   lay2("sack_heap", 2.7, 5.6);
 }
 
+// packages/shared/src/town/outward.ts
+var STEP5 = 3;
+var NEAR_M = 190;
+var LEAST_M = 45;
+var CLIMB = 0.95;
+function outward(land2, line6, gate3, way2, strips2, half, own3) {
+  const onto = (p) => {
+    let d = Infinity, at4 = p;
+    for (const w of land2.roads) for (let i = 1; i < w.points.length; i++) {
+      const a = w.points[i - 1], b2 = w.points[i];
+      if (Math.min(a.x, b2.x) - NEAR_M > p.x || Math.max(a.x, b2.x) + NEAR_M < p.x || Math.min(a.z, b2.z) - NEAR_M > p.z || Math.max(a.z, b2.z) + NEAR_M < p.z) continue;
+      const e = offPiece(p.x, p.z, a, b2) - w.half;
+      if (e < d) {
+        d = e;
+        const dx = b2.x - a.x, dz = b2.z - a.z, t3 = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+        at4 = { x: a.x + dx * t3, z: a.z + dz * t3 };
+      }
+    }
+    return { d, at: at4 };
+  };
+  const long2 = way2 > 0 ? line6.length - gate3 : gate3, spot2 = (d) => {
+    const p = line6.on(gate3 + way2 * d);
+    return { x: p.x, z: p.z };
+  };
+  if ([8, 14, 20].filter((d) => onto(spot2(d)).d < 1.6).length >= 2) return [];
+  const shut = (a, b2) => land2.wet(b2.x, b2.z) || own3(b2) || !!land2.taken?.(b2.x, b2.z) || Math.abs(land2.height(b2.x, b2.z) - land2.height(a.x, a.z)) > CLIMB * far(a, b2) || strips2.some((s) => s.points.some((q, i) => i > 0 && offPiece(b2.x, b2.z, s.points[i - 1], q) < s.half + half));
+  const pts = [spot2(Math.min(1, long2))];
+  let there = false, stuck = false;
+  for (let d = 1 + STEP5; d <= long2 && !there && !stuck; d += STEP5) {
+    const p = spot2(d);
+    if (shut(pts[pts.length - 1], p)) {
+      stuck = true;
+      break;
+    }
+    pts.push(p);
+    there = d > 6 && onto(p).d < 0.4;
+  }
+  if (!there) for (let i = 0, p = pts[pts.length - 1], goal = onto(p); i < 90 && !there; i++) {
+    if (goal.d >= NEAR_M && pts.length * STEP5 > LEAST_M) break;
+    const from3 = pts[pts.length - 2] ?? spot2(-2), t3 = goal.d < NEAR_M ? atan2(goal.at.x - p.x, goal.at.z - p.z) : atan2(p.x - from3.x, p.z - from3.z);
+    let best = null, worst = Infinity;
+    for (const u of [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.3, -1.3]) {
+      const q = { x: p.x + sin(t3 + u) * STEP5, z: p.z + cos(t3 + u) * STEP5 };
+      if (shut(p, q)) continue;
+      const cost2 = Math.abs(u) * 1.6 + Math.abs(land2.height(q.x, q.z) - land2.height(p.x, p.z)) * 1.5;
+      if (cost2 < worst) {
+        worst = cost2;
+        best = q;
+      }
+    }
+    if (!best) break;
+    pts.push(best);
+    p = best;
+    goal = onto(p);
+    there = goal.d < 0.4;
+  }
+  if (pts.length < 3) return [];
+  const piece = (a, b2, half2) => b2 - a < 1 ? [] : [{ points: pts.slice(a, b2 + 1), half: half2, laid: false }], last = pts.length - 1;
+  return there ? piece(0, last, half) : [...piece(0, Math.max(1, last - 6), half), ...piece(Math.max(1, last - 6), Math.max(1, last - 3), half * 0.72), ...piece(Math.max(1, last - 3), last, half * 0.42)];
+}
+
 // packages/shared/src/town/trees.ts
 var PLANTED = {
   vale: { square: ["chestnut", 0.55], rows: ["appletree", 0.85], about: [["fieldelm", 0.62], ["rowan", 0.95], ["appletree", 1]] },
@@ -7636,6 +7697,16 @@ function* townSteps(asked2, given, look, plan) {
     const q = strips2[(i * 5 + 2) % Math.max(1, strips2.length)];
     if (q) g2.door(k, { ...q.points[0], yaw: 0 });
     else missing.push(k);
+  }
+  if (base12.places) for (const q of gates) {
+    const s = here.filter((v) => v.kind === "main").map((v) => ({ v, n: v.line.near(q) })).sort((a, b2) => a.n.d - b2.n.d)[0];
+    if (!s || s.n.d > 4) continue;
+    const l = s.v.line, off = (d) => far(l.on(Math.max(0, Math.min(l.length, s.n.s + d))), mid);
+    for (const p of outward(land2, l, s.n.s, off(8) > off(-8) ? 1 : -1, strips2, o.stage > 6 ? 1.9 : o.stage > 5 ? 1.55 : 1.2, (c2) => far(c2, q) > 5 && !!rim && within(rim, c2.x, c2.z) || plots.some((k) => Math.abs(k.x - c2.x) < 40 && Math.abs(k.z - c2.z) < 40 && toRim(k.quad, c2) < 1))) {
+      g2.paths.push(p);
+      for (const c2 of p.points) g2.keep(c2.x, c2.z, p.half + 0.8);
+    }
+    yield;
   }
   yield* fill(g2, o, net, plots, rim, market, luck3("green"));
   yield;
@@ -8705,12 +8776,12 @@ function claims(p) {
     const [u, v] = seenFrom(o.s, q);
     return u > -o.left - 0.3 && u < o.right + 0.3 && v > -o.back - 0.3 && v < o.front + 0.3;
   })());
-  const STEP8 = 0.8;
+  const STEP9 = 0.8;
   for (let go = true; go; ) {
     go = false;
     for (const c2 of all5) for (const way2 of ["front", "left", "right", "back"]) {
       if (c2.shut.has(way2)) continue;
-      const next = { ...c2, [way2]: c2[way2] + STEP8 }, most3 = way2 === "left" || way2 === "right" ? c2.most.side : c2.most[way2];
+      const next = { ...c2, [way2]: c2[way2] + STEP9 }, most3 = way2 === "left" || way2 === "right" ? c2.most.side : c2.most[way2];
       if (next[way2] > most3) {
         c2.shut.add(way2);
         continue;
@@ -8875,9 +8946,9 @@ function dress(p) {
     fence(g2, plot3, input, TOWNLY.has(c2.s.kind) ? c2.front + c2.hz : Math.min(plot3.d * 0.5, c2.front * 0.6), !plots.some((o) => o !== plot3 && far(o.quad[0], plot3.quad[1]) < 1.2));
     overgrown(g2, plot3, mulberry32(plot3.seed + 77));
   }
-  const bush = mulberry32(hashString(`${p.id} corners`)), STEP8 = 4.4, n2 = Math.ceil(p.r / STEP8);
+  const bush = mulberry32(hashString(`${p.id} corners`)), STEP9 = 4.4, n2 = Math.ceil(p.r / STEP9);
   for (let i = -n2; i <= n2; i++) for (let k = -n2; k <= n2; k++) {
-    const q = { x: p.x + (i + k % 2 * 0.5) * STEP8 + (bush() - 0.5) * 1.8, z: p.z + k * STEP8 + (bush() - 0.5) * 1.8 }, roll3 = bush(), near6 = plots.reduce((d, o) => Math.min(d, toRim(o.quad, q)), 99), walled = p.stage >= 5 && townDistance(q.x, q.z) < -2.4;
+    const q = { x: p.x + (i + k % 2 * 0.5) * STEP9 + (bush() - 0.5) * 1.8, z: p.z + k * STEP9 + (bush() - 0.5) * 1.8 }, roll3 = bush(), near6 = plots.reduce((d, o) => Math.min(d, toRim(o.quad, q)), 99), walled = p.stage >= 5 && townDistance(q.x, q.z) < -2.4;
     if (near6 < 0.8 || !walled && near6 > 5.5 || edge(q) < 1.2 || wet(q.x, q.z) || steep(q) || VALE_OPEN.some((o) => far(o, q) < o.r * 0.8)) continue;
     if (walled && roll3 < 0.34 && edge(q) > 3) g2.tree(q.x, q.z, "about", roll3 / 0.34, 1.6);
     else if (roll3 < 0.72 && g2.room(q.x, q.z, 0.8)) g2.put("garden_bush", q.x, q.z, roll3 * 40, { s: 0.75 + roll3 * 0.5, seed: Math.floor(roll3 * 1e6), gap: 0.05 });
@@ -9283,8 +9354,8 @@ var ABBEY_ABILITIES = [
     area: { k: "frontCone", r: 5, angle: TAU * 0.3, maxTargets: 20 },
     range: 4.6,
     castMs: 1400,
-    cooldownMs: 9e3,
-    effects: [{ t: "damage", base: 10, coeff: 1.35 }],
+    cooldownMs: 4500,
+    effects: [{ t: "damage", base: 10, coeff: 1.35, life: 0.6 }],
     fx: { cast: "swing", tier: "medium" },
     telegraph: { shape: { k: "cone", r: 5, angle: TAU * 0.3 }, at: "self" },
     ai: { minRange: 0, maxRange: 4.2, weight: 3 }
@@ -9294,14 +9365,14 @@ var ABBEY_ABILITIES = [
     id: "e_cold_hands",
     name: "Cold Hands",
     school: "frost",
-    target: "enemy",
-    area: single,
-    range: 3.2,
-    castMs: 0,
-    cooldownMs: 1e4,
-    impactDelayMs: 200,
-    effects: [{ t: "damage", base: 3, coeff: 0.4 }, { t: "aura", aura: "cold_hands", on: "target" }],
+    target: "none",
+    area: { k: "frontCone", r: 3.8, angle: TAU * 0.24, maxTargets: 20 },
+    range: 3.4,
+    castMs: 1100,
+    cooldownMs: 6e3,
+    effects: [{ t: "damage", base: 3, coeff: 0.4, life: 0.3 }, { t: "aura", aura: "cold_hands", on: "target" }],
     fx: { cast: "swing", tier: "small" },
+    telegraph: { shape: { k: "cone", r: 3.8, angle: TAU * 0.24 }, at: "self" },
     ai: { minRange: 0, maxRange: 3, weight: 2 }
   },
   {
@@ -9313,10 +9384,10 @@ var ABBEY_ABILITIES = [
     area: single,
     range: 22,
     castMs: 2200,
-    cooldownMs: 0,
+    cooldownMs: 5e3,
     projectileSpeed: 17,
     interruptible: true,
-    effects: [{ t: "damage", base: 9, coeff: 1.1 }],
+    effects: [{ t: "damage", base: 9, coeff: 1.1, life: 0.33 }],
     fx: { cast: "channel", tier: "medium" },
     ai: { minRange: 0, maxRange: 22, weight: 4 }
   },
@@ -9329,8 +9400,8 @@ var ABBEY_ABILITIES = [
     area: { k: "aroundTarget", r: 3, maxTargets: 20 },
     range: 22,
     castMs: 1700,
-    cooldownMs: 14e3,
-    effects: [{ t: "damage", base: 10, coeff: 1.2 }, { t: "aura", aura: "dragged", on: "target" }],
+    cooldownMs: 7e3,
+    effects: [{ t: "damage", base: 10, coeff: 1.2, life: 0.46 }, { t: "aura", aura: "dragged", on: "target" }],
     fx: { cast: "shout", tier: "medium" },
     telegraph: { shape: { k: "circle", r: 3 }, at: "target" },
     ai: { minRange: 0, maxRange: 22, weight: 3 }
@@ -9344,11 +9415,11 @@ var ABBEY_ABILITIES = [
     area: { k: "aroundTarget", r: 2.4, maxTargets: 20 },
     range: 14,
     castMs: 1e3,
-    cooldownMs: 11e3,
-    effects: [{ t: "dash", dir: "forward", distance: 9, seconds: 0.4, hop: 4.2 }, { t: "damage", base: 7, coeff: 1 }],
+    cooldownMs: 4500,
+    effects: [{ t: "dash", dir: "forward", distance: 9, seconds: 0.4, hop: 4.2 }, { t: "damage", base: 7, coeff: 1, life: 0.59 }],
     fx: { cast: "dash", tier: "medium" },
     telegraph: { shape: { k: "circle", r: 2.4 }, at: "target" },
-    ai: { minRange: 4, maxRange: 14, weight: 5 }
+    ai: { minRange: 0, maxRange: 14, weight: 5 }
   },
   {
     ...base,
@@ -9359,8 +9430,8 @@ var ABBEY_ABILITIES = [
     area: { k: "aroundTarget", r: 2.6, maxTargets: 20 },
     range: 24,
     castMs: 1600,
-    cooldownMs: 9e3,
-    effects: [{ t: "damage", base: 8, coeff: 1.05 }, { t: "aura", aura: "inked", on: "target" }],
+    cooldownMs: 5e3,
+    effects: [{ t: "damage", base: 8, coeff: 1.05, life: 0.56 }, { t: "aura", aura: "inked", on: "target" }],
     fx: { cast: "throw", tier: "medium" },
     telegraph: { shape: { k: "circle", r: 2.6 }, at: "target" },
     ai: { minRange: 0, maxRange: 24, weight: 4 }
@@ -9401,13 +9472,13 @@ var ABBEY_ABILITIES = [
     name: "Hot Tallow",
     school: "fire",
     target: "enemy",
-    area: single,
+    area: { k: "aroundTarget", r: 2.2, maxTargets: 20 },
     range: 20,
     castMs: 1300,
-    cooldownMs: 1200,
-    projectileSpeed: 20,
-    effects: [{ t: "damage", base: 5, coeff: 0.6 }],
+    cooldownMs: 3200,
+    effects: [{ t: "damage", base: 5, coeff: 0.6, life: 0.3 }],
     fx: { cast: "throw", tier: "small" },
+    telegraph: { shape: { k: "circle", r: 2.2 }, at: "target" },
     ai: { minRange: 0, maxRange: 20, weight: 4 }
   },
   {
@@ -9418,9 +9489,9 @@ var ABBEY_ABILITIES = [
     target: "none",
     area: { k: "aroundSelf", r: 5, maxTargets: 20 },
     range: 5,
-    castMs: 1700,
-    cooldownMs: 13e3,
-    effects: [{ t: "damage", base: 16, coeff: 1.7 }],
+    castMs: 1500,
+    cooldownMs: 7e3,
+    effects: [{ t: "damage", base: 16, coeff: 1.7, life: 0.6 }],
     fx: { cast: "slam", tier: "large" },
     telegraph: { shape: { k: "circle", r: 5 }, at: "self" },
     ai: { minRange: 0, maxRange: 5, weight: 4 }
@@ -9433,9 +9504,9 @@ var ABBEY_ABILITIES = [
     target: "none",
     area: { k: "aroundSelf", r: 9.5, maxTargets: 20 },
     range: 9,
-    castMs: 2e3,
-    cooldownMs: 16e3,
-    effects: [{ t: "damage", base: 16, coeff: 1.7 }],
+    castMs: 1800,
+    cooldownMs: 8e3,
+    effects: [{ t: "damage", base: 16, coeff: 1.7, life: 0.6 }],
     fx: { cast: "slam", tier: "large" },
     telegraph: { shape: { k: "ring", inner: 4, r: 9.5 }, at: "self" },
     ai: { minRange: 0, maxRange: 9, weight: 4 }
@@ -9449,11 +9520,11 @@ var ABBEY_ABILITIES = [
     area: { k: "frontCone", r: 12, angle: 0.4, maxTargets: 20 },
     range: 12,
     castMs: 1500,
-    cooldownMs: 1e4,
-    effects: [{ t: "dash", dir: "forward", distance: 9, seconds: 0.36, hop: 0 }, { t: "damage", base: 11, coeff: 1.25 }],
+    cooldownMs: 5e3,
+    effects: [{ t: "dash", dir: "forward", distance: 9, seconds: 0.36, hop: 0 }, { t: "damage", base: 11, coeff: 1.25, life: 0.57 }],
     fx: { cast: "slam", tier: "medium" },
     telegraph: { shape: { k: "line", len: 11, width: 2.6 }, at: "self" },
-    ai: { minRange: 3, maxRange: 11, weight: 4 }
+    ai: { minRange: 0, maxRange: 11, weight: 4 }
   },
   // ── Mother Gudgeon, in the cloister ──
   {
@@ -9466,10 +9537,10 @@ var ABBEY_ABILITIES = [
     range: 26,
     castMs: 1700,
     cooldownMs: 13e3,
-    effects: [{ t: "dash", dir: "forward", distance: 14, seconds: 0.55, hop: 7 }, { t: "damage", base: 20, coeff: 1.7 }],
+    effects: [{ t: "dash", dir: "forward", distance: 14, seconds: 0.55, hop: 7 }, { t: "damage", base: 20, coeff: 1.7, life: 0.43 }],
     fx: { cast: "slam", tier: "large" },
     telegraph: { shape: { k: "circle", r: 4.4 }, at: "target" },
-    ai: { minRange: 5, maxRange: 26, weight: 5 }
+    ai: { minRange: 0, maxRange: 26, weight: 5 }
   },
   {
     ...base,
@@ -9481,7 +9552,7 @@ var ABBEY_ABILITIES = [
     range: 6,
     castMs: 1500,
     cooldownMs: 9e3,
-    effects: [{ t: "damage", base: 17, coeff: 1.6 }],
+    effects: [{ t: "damage", base: 17, coeff: 1.6, life: 0.6 }],
     fx: { cast: "swing", tier: "large" },
     telegraph: { shape: { k: "cone", r: 7, angle: TAU * 0.4 }, at: "self" },
     ai: { minRange: 0, maxRange: 5.5, weight: 4 }
@@ -9496,7 +9567,7 @@ var ABBEY_ABILITIES = [
     range: 30,
     castMs: 1600,
     cooldownMs: 14e3,
-    effects: [{ t: "damage", base: 11, coeff: 1.1 }, { t: "aura", aura: "soaked", on: "target" }],
+    effects: [{ t: "damage", base: 11, coeff: 1.1, life: 0.45 }, { t: "aura", aura: "soaked", on: "target" }],
     fx: { cast: "throw", tier: "large" },
     telegraph: { shape: { k: "circle", r: 2.7 }, at: "scatter", count: 4, staggerMs: 260 },
     ai: { minRange: 0, maxRange: 30, weight: 4 }
@@ -9512,7 +9583,7 @@ var ABBEY_ABILITIES = [
     range: 0,
     castMs: 3400,
     cooldownMs: 0,
-    effects: [{ t: "damage", base: 26, coeff: 2.6 }, { t: "aura", aura: "dragged", on: "target" }],
+    effects: [{ t: "damage", base: 26, coeff: 2.6, life: 0.6 }, { t: "aura", aura: "dragged", on: "target" }],
     fx: { cast: "nova", tier: "large" },
     ai: { minRange: 0, maxRange: 0, weight: 0 }
   },
@@ -9526,8 +9597,8 @@ var ABBEY_ABILITIES = [
     area: { k: "aroundTarget", r: 3, maxTargets: 20 },
     range: 30,
     castMs: 1700,
-    cooldownMs: 12e3,
-    effects: [{ t: "damage", base: 12, coeff: 1.2 }, { t: "aura", aura: "inked", on: "target" }],
+    cooldownMs: 1e4,
+    effects: [{ t: "damage", base: 12, coeff: 1.2, life: 0.54 }, { t: "aura", aura: "inked", on: "target" }],
     fx: { cast: "throw", tier: "large" },
     telegraph: { shape: { k: "circle", r: 3 }, at: "scatter", count: 3, staggerMs: 350 },
     ai: { minRange: 0, maxRange: 30, weight: 5 }
@@ -9542,10 +9613,10 @@ var ABBEY_ABILITIES = [
     area: single,
     range: 40,
     castMs: 3e3,
-    cooldownMs: 21e3,
+    cooldownMs: 16e3,
     projectileSpeed: 30,
     interruptible: true,
-    effects: [{ t: "damage", base: 30, coeff: 2.7 }],
+    effects: [{ t: "damage", base: 30, coeff: 2.7, life: 0.6 }],
     fx: { cast: "channel", tier: "large" },
     ai: { minRange: 0, maxRange: 40, weight: 6 }
   },
@@ -9559,7 +9630,7 @@ var ABBEY_ABILITIES = [
     range: 15,
     castMs: 1300,
     cooldownMs: 8e3,
-    effects: [{ t: "damage", base: 14, coeff: 1.4 }],
+    effects: [{ t: "damage", base: 14, coeff: 1.4, life: 0.58 }],
     fx: { cast: "throw", tier: "medium" },
     telegraph: { shape: { k: "line", len: 15, width: 2.4 }, at: "self" },
     ai: { minRange: 0, maxRange: 14, weight: 4 }
@@ -9575,7 +9646,7 @@ var ABBEY_ABILITIES = [
     range: 10,
     castMs: 1700,
     cooldownMs: 1e4,
-    effects: [{ t: "damage", base: 18, coeff: 1.6 }],
+    effects: [{ t: "damage", base: 18, coeff: 1.6, life: 0.34 }],
     fx: { cast: "shout", tier: "large" },
     telegraph: { shape: { k: "cone", r: 11, angle: TAU * 0.22 }, at: "self" },
     ai: { minRange: 0, maxRange: 10, weight: 4 }
@@ -9606,7 +9677,7 @@ var ABBEY_ABILITIES = [
     castMs: 1500,
     cooldownMs: 4200,
     projectileSpeed: 19,
-    effects: [{ t: "damage", base: 7, coeff: 0.55 }],
+    effects: [{ t: "damage", base: 5, coeff: 0.4 }],
     fx: { cast: "throw", tier: "medium" },
     ai: { minRange: 0, maxRange: 26, weight: 3 }
   },
@@ -9636,7 +9707,7 @@ var ABBEY_ABILITIES = [
     range: 6,
     castMs: 1700,
     cooldownMs: 1e4,
-    effects: [{ t: "damage", base: 20, coeff: 1.9 }],
+    effects: [{ t: "damage", base: 20, coeff: 1.9, life: 0.6 }],
     fx: { cast: "slam", tier: "large" },
     telegraph: { shape: { k: "circle", r: 5.6 }, at: "self" },
     ai: { minRange: 0, maxRange: 5, weight: 4 }
@@ -9652,10 +9723,26 @@ var ABBEY_ABILITIES = [
     range: 17,
     castMs: 1700,
     cooldownMs: 15e3,
-    effects: [{ t: "dash", dir: "forward", distance: 15, seconds: 0.6, hop: 0 }, { t: "damage", base: 20, coeff: 1.8 }],
+    effects: [{ t: "dash", dir: "forward", distance: 15, seconds: 0.6, hop: 0 }, { t: "damage", base: 20, coeff: 1.8, life: 0.48 }],
     fx: { cast: "slam", tier: "large" },
     telegraph: { shape: { k: "line", len: 17, width: 3.6 }, at: "self" },
     ai: { minRange: 4, maxRange: 17, weight: 6 }
+  },
+  /** Whatever he finds on the shelf behind him. */
+  {
+    ...base,
+    id: "e_corked",
+    name: "Corked",
+    school: "nature",
+    target: "none",
+    area: { k: "aroundTarget", r: 2.7, maxTargets: 20 },
+    range: 30,
+    castMs: 1600,
+    cooldownMs: 13e3,
+    effects: [{ t: "damage", base: 11, coeff: 1.1, life: 0.5 }],
+    fx: { cast: "throw", tier: "large" },
+    telegraph: { shape: { k: "circle", r: 2.7 }, at: "scatter", count: 4, staggerMs: 260 },
+    ai: { minRange: 0, maxRange: 30, weight: 4 }
   },
   {
     ...base,
@@ -9681,9 +9768,9 @@ var ABBEY_ABILITIES = [
     target: "none",
     area: { k: "frontCone", r: 7.5, angle: TAU * 0.36, maxTargets: 20 },
     range: 6,
-    castMs: 1500,
+    castMs: 1700,
     cooldownMs: 9e3,
-    effects: [{ t: "damage", base: 18, coeff: 1.6 }],
+    effects: [{ t: "damage", base: 18, coeff: 1.6, life: 0.41 }],
     fx: { cast: "nova", tier: "large" },
     telegraph: { shape: { k: "cone", r: 7.5, angle: TAU * 0.36 }, at: "self" },
     ai: { minRange: 0, maxRange: 6, weight: 4 }
@@ -9698,7 +9785,7 @@ var ABBEY_ABILITIES = [
     range: 30,
     castMs: 1800,
     cooldownMs: 14e3,
-    effects: [{ t: "damage", base: 14, coeff: 1.3 }],
+    effects: [{ t: "damage", base: 14, coeff: 1.3, life: 0.33 }],
     fx: { cast: "bless", tier: "large" },
     telegraph: { shape: { k: "circle", r: 3 }, at: "scatter", count: 4, staggerMs: 300 },
     ai: { minRange: 0, maxRange: 30, weight: 3 }
@@ -9715,7 +9802,7 @@ var ABBEY_ABILITIES = [
     cooldownMs: 24e3,
     projectileSpeed: 26,
     interruptible: true,
-    effects: [{ t: "damage", base: 24, coeff: 2.2 }],
+    effects: [{ t: "damage", base: 24, coeff: 2.2, life: 0.48 }],
     fx: { cast: "channel", tier: "large" },
     ai: { minRange: 0, maxRange: 40, weight: 6, belowHp: 0.65 }
   },
@@ -9730,7 +9817,7 @@ var ABBEY_ABILITIES = [
     range: 0,
     castMs: 4200,
     cooldownMs: 0,
-    effects: [{ t: "damage", base: 30, coeff: 2.7 }, { t: "aura", aura: "dragged", on: "target" }],
+    effects: [{ t: "damage", base: 30, coeff: 2.7, life: 0.48 }, { t: "aura", aura: "dragged", on: "target" }],
     fx: { cast: "nova", tier: "large" },
     ai: { minRange: 0, maxRange: 0, weight: 0 }
   }
@@ -9776,7 +9863,7 @@ var ABBEY_ENEMIES = {
     preferredRange: 2.2,
     auto: { range: 2.9, intervalMs: 2e3, base: 3, coeff: 0.55, school: "physical", impactDelayMs: 280 },
     abilities: ["e_sodden_swing", "e_cold_hands"],
-    abilityGapMs: [2200, 3800],
+    abilityGapMs: [900, 1700],
     xp: 52,
     loot: "abbey_trash",
     spoils: "undead"
@@ -9802,7 +9889,7 @@ var ABBEY_ENEMIES = {
     preferredRange: 1.9,
     auto: { range: 2.6, intervalMs: 1700, base: 2, coeff: 0.45, school: "physical", impactDelayMs: 240 },
     abilities: ["e_cold_hands"],
-    abilityGapMs: [2600, 4600],
+    abilityGapMs: [1200, 2400],
     xp: 20,
     loot: "scant",
     spoils: "undead"
@@ -9854,7 +9941,7 @@ var ABBEY_ENEMIES = {
     preferredRange: 2,
     auto: { range: 2.7, intervalMs: 1700, base: 2, coeff: 0.48, school: "physical", impactDelayMs: 230 },
     abilities: ["e_lurker_leap"],
-    abilityGapMs: [1600, 3e3],
+    abilityGapMs: [700, 1400],
     xp: 40,
     loot: "abbey_trash",
     spoils: "undead"
@@ -9880,7 +9967,7 @@ var ABBEY_ENEMIES = {
     preferredRange: 12,
     auto: { range: 2.8, intervalMs: 2200, base: 1, coeff: 0.3, school: "arcane", impactDelayMs: 260 },
     abilities: ["e_margin_note", "e_ink_blot"],
-    abilityGapMs: [700, 1500],
+    abilityGapMs: [500, 1100],
     xp: 58,
     loot: "abbey_trash",
     spoils: "undead"
@@ -9932,7 +10019,7 @@ var ABBEY_ENEMIES = {
     preferredRange: 2.9,
     auto: { range: 3.8, intervalMs: 2500, base: 5, coeff: 0.62, school: "physical", impactDelayMs: 400 },
     abilities: ["e_warden_slam", "e_warden_ring"],
-    abilityGapMs: [2400, 3800],
+    abilityGapMs: [900, 1700],
     xp: 180,
     loot: "abbey_trash",
     spoils: "undead"
@@ -9958,7 +10045,7 @@ var ABBEY_ENEMIES = {
     preferredRange: 2.2,
     auto: { range: 2.8, intervalMs: 1700, base: 3, coeff: 0.5, school: "physical", impactDelayMs: 260 },
     abilities: ["e_answer_bell"],
-    abilityGapMs: [1700, 3200],
+    abilityGapMs: [800, 1500],
     xp: 60,
     loot: "abbey_trash",
     spoils: "undead"
@@ -9985,7 +10072,7 @@ var ABBEY_ENEMIES = {
     preferredRange: 3.2,
     auto: { range: 4.4, intervalMs: 2300, base: 5, coeff: 0.62, school: "physical", impactDelayMs: 360 },
     abilities: ["e_belly_flop", "e_tail_sweep", "e_silt_spit"],
-    abilityGapMs: [2e3, 3400],
+    abilityGapMs: [1200, 2100],
     stunImmune: true,
     xp: 520,
     loot: "none",
@@ -10040,7 +10127,7 @@ var ABBEY_ENEMIES = {
     preferredRange: 9,
     auto: { range: 3.4, intervalMs: 2100, base: 4, coeff: 0.5, school: "arcane", impactDelayMs: 300 },
     abilities: ["e_ink_rain", "e_read_name", "e_quill_cut", "e_margin_note"],
-    abilityGapMs: [1200, 2200],
+    abilityGapMs: [700, 1400],
     stunImmune: true,
     xp: 560,
     loot: "none",
@@ -10093,8 +10180,8 @@ var ABBEY_ENEMIES = {
     assistRadius: 0,
     preferredRange: 8,
     auto: { range: 3.6, intervalMs: 2200, base: 4, coeff: 0.5, school: "shadow", impactDelayMs: 300 },
-    abilities: ["e_open_throat", "e_sour_note", "e_hymn"],
-    abilityGapMs: [1400, 2500],
+    abilities: ["e_open_throat", "e_drag_under", "e_sour_note", "e_hymn"],
+    abilityGapMs: [1e3, 1900],
     stunImmune: true,
     xp: 600,
     loot: "none",
@@ -10147,8 +10234,8 @@ var ABBEY_ENEMIES = {
     assistRadius: 0,
     preferredRange: 3.2,
     auto: { range: 4.2, intervalMs: 2500, base: 6, coeff: 0.66, school: "physical", impactDelayMs: 420 },
-    abilities: ["e_stave_in", "e_last_orders", "e_good_year"],
-    abilityGapMs: [1900, 3200],
+    abilities: ["e_stave_in", "e_last_orders", "e_corked", "e_good_year"],
+    abilityGapMs: [1e3, 1800],
     xp: 700,
     loot: "none",
     spoils: "chief"
@@ -10173,7 +10260,7 @@ var ABBEY_ENEMIES = {
     aggroRadius: 9,
     assistRadius: 0,
     preferredRange: 3.3,
-    auto: { range: 4.6, intervalMs: 2400, base: 6, coeff: 0.6, school: "physical", impactDelayMs: 380 },
+    auto: { range: 4.6, intervalMs: 2400, base: 5, coeff: 0.5, school: "physical", impactDelayMs: 380 },
     abilities: ["e_crozier", "e_absolution", "e_last_rites"],
     abilityGapMs: [1900, 3200],
     stunImmune: true,
@@ -44470,34 +44557,34 @@ var E2 = Math.PI / 2;
 var W = -Math.PI / 2;
 var PACKS2 = [
   // The parlour: one blow to step out of, and one of the small ones to finish first.
-  { id: "parlour_1", room: "parlour", x: 15, z: 63.4, yaw: W, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.6 }, { enemy: "drowned_novice", dx: 1.8, dz: -1.6, from: 2 }, { enemy: "drowned_brother", dx: -0.4, dz: 2.6, from: 4 }] },
-  { id: "parlour_2", room: "parlour", x: 23.2, z: 58.2, yaw: W, members: [{ enemy: "drowned_cantor", dx: 1, dz: 0 }, { enemy: "drowned_novice", dx: -1.2, dz: 1.4 }, { enemy: "drowned_brother", dx: -1.4, dz: -1.2, from: 3 }] },
+  { id: "parlour_1", room: "parlour", x: 15, z: 63.4, yaw: W, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.6 }, { enemy: "drowned_novice", dx: 0.4, dz: -1.8 }, { enemy: "drowned_brother", dx: -0.4, dz: 2.6, from: 4 }, { enemy: "drowned_brother", dx: 2.6, dz: 0, from: 3 }, { enemy: "drowned_cantor", dx: 3.4, dz: -1, from: 5 }] },
+  { id: "parlour_2", room: "parlour", x: 24, z: 58.2, yaw: W, members: [{ enemy: "drowned_cantor", dx: 1, dz: 0 }, { enemy: "drowned_novice", dx: -1.2, dz: 1.4 }, { enemy: "drowned_brother", dx: -1.4, dz: -1.2 }, { enemy: "drowned_novice", dx: 0.8, dz: 2, from: 3 }, { enemy: "drowned_brother", dx: 0, dz: 0.2, from: 5 }, { enemy: "drowned_novice", dx: 1.4, dz: -1, from: 3 }] },
   // The cloister: things come out of the water here.
-  { id: "walk_south", room: "cloister", x: 32, z: 49, yaw: W, roam: 1.5, members: [{ enemy: "cloister_lurker", dx: 0, dz: 0 }, { enemy: "cloister_lurker", dx: 2, dz: 1.4 }, { enemy: "cloister_lurker", dx: 2.2, dz: -1.4, from: 3 }] },
-  { id: "walk_round", room: "cloister", x: 21, z: 40, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, from: 3 }], path: [[21, 43], [21, 19], [28, 19]] },
-  { id: "walk_east", room: "cloister", x: 51, z: 43, yaw: N3, members: [{ enemy: "drowned_cantor", dx: 0, dz: 1.6 }, { enemy: "drowned_brother", dx: 0, dz: -1.4 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, from: 2 }] },
+  { id: "walk_south", room: "cloister", x: 32, z: 49, yaw: W, roam: 1.5, members: [{ enemy: "cloister_lurker", dx: 0, dz: 0 }, { enemy: "cloister_lurker", dx: 2, dz: 1.4 }, { enemy: "cloister_lurker", dx: 2.2, dz: -1.4 }, { enemy: "drowned_brother", dx: 3.6, dz: 0, from: 3 }, { enemy: "cloister_lurker", dx: 3.4, dz: 2.4, from: 5 }] },
+  { id: "walk_round", room: "cloister", x: 21, z: 40, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "cloister_lurker", dx: 0, dz: 0, from: 5 }, { enemy: "cloister_lurker", dx: 0, dz: 0, from: 3 }], path: [[21, 43], [21, 19], [28, 19]] },
+  { id: "walk_east", room: "cloister", x: 51, z: 43, yaw: N3, members: [{ enemy: "drowned_cantor", dx: 0, dz: 1.6 }, { enemy: "drowned_brother", dx: 0, dz: -1.4 }, { enemy: "drowned_novice", dx: 1.6, dz: 0 }, { enemy: "drowned_brother", dx: 1.6, dz: 1.8 }, { enemy: "cloister_lurker", dx: 1.8, dz: -2, from: 5 }, { enemy: "cloister_lurker", dx: -2, dz: 0.2, from: 3 }] },
   // The refectory: supper is still on the table.
-  { id: "supper_1", room: "refectory", x: 63, z: 38, yaw: W, members: [{ enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0.4, dz: 2.4 }, { enemy: "drowned_brother", dx: 0, dz: -2.6 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.2, from: 3 }] },
-  { id: "supper_2", room: "refectory", x: 69, z: 47, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 2.2 }, { enemy: "drowned_novice", dx: 1.6, dz: 0.8, from: 2 }] },
-  { id: "high_table", room: "refectory", x: 66, z: 20, yaw: S, members: [{ enemy: "crypt_warden", dx: 0, dz: 0, level: 11 }, { enemy: "vigil_flame", dx: -3, dz: -0.6 }, { enemy: "vigil_flame", dx: 3, dz: -0.6, from: 3 }] },
-  { id: "cellar_rats", room: "cellar", x: 91, z: 42, yaw: W, members: [{ enemy: "cloister_lurker", dx: 0, dz: -1.4, level: 12 }, { enemy: "cloister_lurker", dx: 0, dz: 1.4, level: 12 }, { enemy: "cloister_lurker", dx: 1.6, dz: 0, level: 12, from: 3 }], roam: 2 },
+  { id: "supper_1", room: "refectory", x: 63, z: 38, yaw: W, members: [{ enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0.4, dz: 2.4 }, { enemy: "drowned_brother", dx: 0, dz: -2.6 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.2 }, { enemy: "drowned_brother", dx: 2.2, dz: -1.4 }, { enemy: "drowned_cantor", dx: 3.4, dz: 0.4, from: 5 }, { enemy: "drowned_novice", dx: 3.4, dz: -2.2, from: 3 }] },
+  { id: "supper_2", room: "refectory", x: 69, z: 47, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 2.2 }, { enemy: "drowned_novice", dx: 1.6, dz: 0.8 }, { enemy: "drowned_brother", dx: -1.6, dz: 0.8 }, { enemy: "drowned_cantor", dx: 1.4, dz: 2.8, from: 5 }, { enemy: "drowned_novice", dx: -1.8, dz: 2.6, from: 3 }] },
+  { id: "high_table", room: "refectory", x: 66, z: 20, yaw: S, members: [{ enemy: "crypt_warden", dx: 0, dz: 0, level: 11 }, { enemy: "vigil_flame", dx: -3, dz: -0.6 }, { enemy: "vigil_flame", dx: 3, dz: -0.6 }, { enemy: "drowned_brother", dx: -2, dz: 2, from: 3 }, { enemy: "drowned_brother", dx: 2, dz: 2, from: 5 }] },
+  { id: "cellar_rats", room: "cellar", x: 91, z: 42, yaw: W, members: [{ enemy: "cloister_lurker", dx: 0, dz: -1.4, level: 12 }, { enemy: "cloister_lurker", dx: 0, dz: 1.4, level: 12 }, { enemy: "cloister_lurker", dx: -1.6, dz: 0, level: 12 }, { enemy: "drowned_brother", dx: 1.8, dz: 0, level: 12, from: 3 }, { enemy: "cloister_lurker", dx: 1.8, dz: 1.9, level: 12, from: 5 }], roam: 2 },
   // One floor up: warnings that stay on one's clothes, and candles that make everything worse.
-  { id: "stair_top", room: "day_stair", x: 50.4, z: -2, yaw: S, members: [{ enemy: "ink_scribe", dx: 0, dz: -1.4 }, { enemy: "drowned_brother", dx: 0, dz: 1.2 }, { enemy: "ink_scribe", dx: 1.8, dz: -0.4, from: 3 }] },
-  { id: "copyists", room: "scriptorium", x: 39.6, z: 6.6, yaw: N3, members: [{ enemy: "ink_scribe", dx: -1.6, dz: 0 }, { enemy: "vigil_flame", dx: 1.4, dz: 0.6 }, { enemy: "drowned_novice", dx: 0, dz: -1.8 }, { enemy: "ink_scribe", dx: 0.4, dz: 1.8, from: 3 }] },
-  { id: "rubricators", room: "scriptorium", x: 26, z: 6.8, yaw: N3, members: [{ enemy: "ink_scribe", dx: -1.2, dz: 0 }, { enemy: "ink_scribe", dx: 1.4, dz: 0.8 }, { enemy: "drowned_brother", dx: 0, dz: -2, from: 2 }, { enemy: "vigil_flame", dx: 0, dz: 2, from: 4 }] },
+  { id: "stair_top", room: "day_stair", x: 50.4, z: -2, yaw: S, members: [{ enemy: "ink_scribe", dx: 0, dz: -1.4 }, { enemy: "drowned_brother", dx: 0, dz: 1.2 }, { enemy: "ink_scribe", dx: 1.8, dz: -0.4 }, { enemy: "drowned_brother", dx: 1.6, dz: 1.4, from: 3 }, { enemy: "vigil_flame", dx: -1.6, dz: -1.6, from: 5 }, { enemy: "drowned_novice", dx: 0, dz: 2.6, from: 3 }] },
+  { id: "copyists", room: "scriptorium", x: 39.6, z: 6.6, yaw: N3, members: [{ enemy: "ink_scribe", dx: -1.6, dz: 0 }, { enemy: "vigil_flame", dx: 1.4, dz: 0.6 }, { enemy: "drowned_novice", dx: 0, dz: -1.8, from: 3 }, { enemy: "ink_scribe", dx: 0.4, dz: 1.8 }, { enemy: "drowned_brother", dx: 2, dz: -1.6 }, { enemy: "drowned_novice", dx: 2.6, dz: 0.4, from: 3 }] },
+  { id: "rubricators", room: "scriptorium", x: 26, z: 6.8, yaw: N3, members: [{ enemy: "ink_scribe", dx: -1.2, dz: 0 }, { enemy: "ink_scribe", dx: 1.4, dz: 0.8 }, { enemy: "drowned_brother", dx: 0, dz: -2 }, { enemy: "vigil_flame", dx: 0, dz: 2, from: 4 }, { enemy: "ink_scribe", dx: 2.4, dz: -1, from: 5 }] },
   // The church.
-  { id: "rim_east", room: "crossing", x: 13.6, z: -13, yaw: S, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "bell_thrall", dx: 0.6, dz: -2 }, { enemy: "drowned_cantor", dx: -0.6, dz: -3.6, level: 12, from: 3 }] },
-  { id: "rim_south", room: "crossing", x: -8, z: 3.8, yaw: E2, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: -1.8, dz: 0.8, level: 12 }, { enemy: "drowned_novice", dx: -1.8, dz: -0.8, level: 12 }, { enemy: "bell_thrall", dx: -3.4, dz: 0, from: 3 }] },
-  { id: "choir_guard", room: "choir", x: 0, z: -34, yaw: S, members: [{ enemy: "crypt_warden", dx: 0, dz: 0 }, { enemy: "vigil_flame", dx: -3.6, dz: -2.4, level: 12 }, { enemy: "vigil_flame", dx: 3.6, dz: -2.4, level: 12, from: 2 }, { enemy: "drowned_cantor", dx: 0, dz: -3.6, level: 12, from: 4 }] },
-  { id: "aisle_west", room: "nave", x: -9.4, z: 15.5, yaw: N3, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0.6, dz: 2.4, level: 12 }, { enemy: "bell_thrall", dx: 1.6, dz: 0.4, from: 3 }] },
-  { id: "aisle_east", room: "nave", x: 9.4, z: 27.9, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: -1.4, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: 0.4, dz: 2, level: 12 }, { enemy: "drowned_brother", dx: -1.6, dz: -0.6, level: 12, from: 3 }] },
+  { id: "rim_east", room: "crossing", x: 13.6, z: -13, yaw: S, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "bell_thrall", dx: 0.6, dz: -2 }, { enemy: "drowned_cantor", dx: -0.6, dz: -3.6, level: 12 }, { enemy: "bell_thrall", dx: 0.4, dz: 1.8, level: 12, from: 3 }, { enemy: "drowned_cantor", dx: 1, dz: -4.4, level: 12, from: 5 }] },
+  { id: "rim_south", room: "crossing", x: -8, z: 3.8, yaw: E2, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: -1.8, dz: 0.8, level: 12 }, { enemy: "drowned_novice", dx: -1.8, dz: -0.8, level: 12 }, { enemy: "bell_thrall", dx: -3.4, dz: 0 }, { enemy: "drowned_cantor", dx: -4, dz: 1.4, level: 12, from: 3 }, { enemy: "bell_thrall", dx: -4, dz: -1.4, level: 12, from: 5 }] },
+  { id: "choir_guard", room: "choir", x: 0, z: -34, yaw: S, members: [{ enemy: "crypt_warden", dx: 0, dz: 0 }, { enemy: "vigil_flame", dx: -3.6, dz: -2.4, level: 12 }, { enemy: "vigil_flame", dx: 3.6, dz: -2.4, level: 12 }, { enemy: "drowned_cantor", dx: 0, dz: -3.6, level: 12, from: 4 }, { enemy: "drowned_brother", dx: -1.8, dz: -2.6, level: 12, from: 3 }] },
+  { id: "aisle_west", room: "nave", x: -9.4, z: 15.5, yaw: N3, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0.6, dz: 2.4, level: 12 }, { enemy: "bell_thrall", dx: 1.6, dz: 0.4 }, { enemy: "drowned_novice", dx: -0.8, dz: 1.4, level: 12, from: 3 }, { enemy: "bell_thrall", dx: 1.4, dz: -1.6, level: 12, from: 5 }, { enemy: "drowned_brother", dx: 0, dz: -1.8, level: 12, from: 3 }] },
+  { id: "aisle_east", room: "nave", x: 9.4, z: 27.9, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: -1.4, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: 0.4, dz: 2, level: 12 }, { enemy: "drowned_brother", dx: -1.6, dz: -0.6, level: 12 }, { enemy: "bell_thrall", dx: -0.2, dz: -2, level: 12, from: 3 }, { enemy: "drowned_cantor", dx: 0.4, dz: 3.6, level: 12, from: 5 }] },
   // Under it.
-  { id: "ossuary_1", room: "ossuary", x: -36, z: 14, yaw: E2, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_brother", dx: -1.6, dz: 1.6, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: -1.4, level: 12, from: 2 }, { enemy: "drowned_cantor", dx: -3, dz: 0, level: 12, from: 3 }] },
-  { id: "ossuary_2", room: "ossuary", x: -41, z: 26, yaw: N3, members: [{ enemy: "drowned_cantor", dx: 0, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 12 }, { enemy: "bell_thrall", dx: 0, dz: -1.4, from: 3 }] },
-  { id: "wheel_guard", room: "ossuary", x: -48.6, z: 20, yaw: E2, members: [{ enemy: "crypt_warden", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.2, dz: 2, level: 12, from: 3 }, { enemy: "drowned_novice", dx: 1.2, dz: -2, level: 12, from: 3 }] },
-  { id: "rest_walk", room: "tombs", x: -28.8, z: -14, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, level: 13, from: 3 }], path: [[-28.8, -8.6], [-28.8, -21.5]] },
-  { id: "rest_west", room: "tombs", x: -47.2, z: -21.2, yaw: E2, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 13 }, { enemy: "vigil_flame", dx: -1.8, dz: 1.8, level: 13 }, { enemy: "drowned_cantor", dx: -2, dz: -1.4, level: 13, from: 2 }] },
-  { id: "rest_guard", room: "tombs", x: -38, z: -30, yaw: S, members: [{ enemy: "crypt_warden", dx: -2, dz: 0, level: 13 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 13 }, { enemy: "crypt_warden", dx: 2.4, dz: 0, level: 13, from: 4 }] }
+  { id: "ossuary_1", room: "ossuary", x: -36, z: 14, yaw: E2, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_brother", dx: -1.6, dz: 1.6, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: -1.4, level: 12 }, { enemy: "drowned_cantor", dx: -3, dz: 0, level: 12, from: 3 }, { enemy: "bell_thrall", dx: -2.8, dz: -1.8, level: 12, from: 5 }, { enemy: "drowned_brother", dx: -2.8, dz: 1.8, level: 12, from: 3 }] },
+  { id: "ossuary_2", room: "ossuary", x: -41, z: 26, yaw: N3, members: [{ enemy: "drowned_cantor", dx: 0, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 12 }, { enemy: "bell_thrall", dx: 0, dz: -1.4 }, { enemy: "drowned_brother", dx: 1.6, dz: 1.8, level: 12, from: 3 }, { enemy: "bell_thrall", dx: -1.6, dz: -1.6, level: 12, from: 5 }] },
+  { id: "wheel_guard", room: "ossuary", x: -48.6, z: 20, yaw: E2, members: [{ enemy: "crypt_warden", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.2, dz: -2, level: 12 }, { enemy: "drowned_novice", dx: 1.2, dz: 2, level: 12, from: 3 }, { enemy: "bell_thrall", dx: 2, dz: 0, level: 12 }, { enemy: "drowned_brother", dx: 2.6, dz: 1.2, level: 12, from: 5 }] },
+  { id: "rest_walk", room: "tombs", x: -28.8, z: -14, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, level: 13 }, { enemy: "bell_thrall", dx: 0, dz: 0, level: 13, from: 3 }], path: [[-28.8, -8.6], [-28.8, -21.5]] },
+  { id: "rest_west", room: "tombs", x: -47.2, z: -21.2, yaw: E2, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 13 }, { enemy: "vigil_flame", dx: -1.8, dz: 1.8, level: 13 }, { enemy: "drowned_cantor", dx: -2, dz: -1.4, level: 13 }, { enemy: "bell_thrall", dx: 1.2, dz: 1.6, level: 13, from: 3 }, { enemy: "drowned_brother", dx: 0.6, dz: -2, level: 13, from: 5 }] },
+  { id: "rest_guard", room: "tombs", x: -38, z: -30, yaw: S, members: [{ enemy: "crypt_warden", dx: -2, dz: 0, level: 13 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 13 }, { enemy: "crypt_warden", dx: 2.4, dz: 0, level: 13, from: 4 }, { enemy: "vigil_flame", dx: 0.2, dz: -1.6, level: 13 }, { enemy: "drowned_cantor", dx: 0, dz: 1.8, level: 13, from: 3 }] }
 ];
 var FIXTURES = [
   { id: "exit", kind: "exit", name: "The Way Out", x: 0, z: 69, yaw: N3, verb: "Leave the abbey", ms: 0, again: true },
@@ -44521,13 +44608,13 @@ var FIXTURES = [
 ];
 var TRAPS = [[-37, 5, 0], [-37, 1.6, 1500], [-37, -1.6, 3e3]].map(([x, z, offsetMs], i) => (
   // The conduit still gets the river's pressure, in turns.
-  { id: `jet_${i + 1}`, kind: "jet", shape: { k: "line", len: 4.4, width: 1.9 }, x: x - 2.2, z, yaw: E2, everyMs: 4500, warnMs: 900, onMs: 900, offsetMs, hurt: 0.16, until: "use:wheel_bell" }
+  { id: `jet_${i + 1}`, kind: "jet", shape: { k: "line", len: 4.4, width: 1.9 }, x: x - 2.2, z, yaw: E2, everyMs: 4500, warnMs: 900, onMs: 900, offsetMs, hurt: 0.25, until: "use:wheel_bell" }
 ));
 var HAZARDS = [
-  { id: "pages", name: "Loose Pages", school: "arcane", shape: { k: "arm", len: 16, thick: 1.3 }, hurt: 0.17, look: "pages" },
-  { id: "procession", name: "The Procession", school: "frost", shape: { k: "bar", w: 4, d: 1.5 }, hurt: 0.26, aura: "dragged", look: "tide" },
-  { id: "keg", name: "Rolling Barrel", school: "physical", shape: { k: "disc", r: 1.15 }, hurt: 0.2, shove: 3, look: "barrel" },
-  { id: "toll", name: "The Toll", school: "shadow", shape: { k: "ring", from: 2.4, to: 13.5, thick: 0.9 }, hurt: 0.22, jump: true, look: "toll" }
+  { id: "pages", name: "Loose Pages", school: "arcane", shape: { k: "arm", len: 16, thick: 1.3 }, hurt: 0.36, look: "pages" },
+  { id: "procession", name: "The Procession", school: "frost", shape: { k: "bar", w: 4, d: 1.5 }, hurt: 0.47, aura: "dragged", look: "tide" },
+  { id: "keg", name: "Rolling Barrel", school: "physical", shape: { k: "disc", r: 1.15 }, hurt: 0.44, shove: 3, look: "barrel" },
+  { id: "toll", name: "The Toll", school: "shadow", shape: { k: "ring", from: 2.4, to: 13.5, thick: 0.9 }, hurt: 0.42, jump: true, look: "toll" }
 ];
 var row2 = (free, delayMs = 0) => [1, 2, 3, 4, 5, 6].filter((i) => !free.includes(i)).map((i) => ({ hazard: "procession", at: `lane_${i}`, to: `end_${i}`, seconds: [7, 6.4, 6], warnMs: 2200, delayMs }));
 var kegs = (lanes) => lanes.map((i, k) => ({ hazard: "keg", at: `roll_${i}`, to: `stop_${i}`, seconds: [4.4, 3.8, 3.6], warnMs: 1300, delayMs: k * 350 }));
@@ -44547,7 +44634,7 @@ var BOSSES3 = [
     enrageMs: [42e4, 33e4, 3e5],
     loot: "gudgeon",
     phases: [
-      { below: 1, every: [{ ms: [3e4, 27e3, 25e3], first: 15e3, do: [{ t: "say", text: "Out it goes, my lovelies. And in again." }, UNDERTOW] }] },
+      { below: 1, every: [{ ms: [3e4, 27e3, 25e3], first: 11e3, do: [{ t: "say", text: "Out it goes, my lovelies. And in again." }, UNDERTOW] }] },
       { below: 0.66, enter: [{ t: "say", text: "Little ones! Supper has legs!" }, { t: "summon", enemy: "gudgeon_fry", count: [2, 4, 6], at: ["spawn_nw", "spawn_se", "spawn_ne", "spawn_sw"] }], every: [{ ms: [28e3, 25e3, 22e3], first: 11e3, do: [UNDERTOW] }] },
       { below: 0.33, enter: [{ t: "say", text: "This is MY pond!" }, { t: "summon", enemy: "gudgeon_fry", count: [3, 5, 7], at: ["spawn_ne", "spawn_sw", "spawn_nw", "spawn_se"] }], every: [{ ms: [23e3, 2e4, 18e3], first: 9e3, do: [UNDERTOW] }] }
     ]
@@ -44579,9 +44666,9 @@ var BOSSES3 = [
     enrageMs: [46e4, 36e4, 32e4],
     loot: "precentor",
     phases: [
-      { below: 1, every: [{ ms: [27e3, 25e3, 23e3], first: 13e3, do: [{ t: "say", text: "Two by two. Mind the step." }, { t: "oneOf", acts: [[{ t: "hazard", runs: row2([2, 3]) }], [{ t: "hazard", runs: row2([4, 5]) }], [{ t: "hazard", runs: row2([1, 2]) }], [{ t: "hazard", runs: row2([5, 6]) }]] }] }] },
-      { below: 0.7, enter: [{ t: "say", text: "Choir. From the top." }, { t: "summon", enemy: "chorister", count: [2, 3, 4], at: ["stall_1", "stall_2", "stall_3", "stall_4", "stall_5"], idle: true }, { t: "aura", aura: "harmony", on: "boss" }], every: [{ ms: [26e3, 24e3, 21e3], first: 15e3, do: [{ t: "oneOf", acts: [[{ t: "hazard", runs: row2([1, 2]) }], [{ t: "hazard", runs: row2([3, 4]) }], [{ t: "hazard", runs: row2([5, 6]) }]] }] }] },
-      { below: 0.35, enter: [{ t: "say", text: "Louder. They must hear us at the bottom." }, { t: "summon", enemy: "chorister", count: [2, 4, 5], at: ["stall_3", "stall_4", "stall_1", "stall_2", "stall_5"], idle: true }, { t: "aura", aura: "harmony", on: "boss" }], every: [{ ms: [28e3, 26e3, 23e3], first: 12e3, do: [{ t: "oneOf", acts: [[{ t: "hazard", runs: [...row2([1, 2]), ...row2([3, 4], 3600)] }], [{ t: "hazard", runs: [...row2([5, 6]), ...row2([3, 4], 3600)] }], [{ t: "hazard", runs: [...row2([3, 4]), ...row2([5, 6], 3600)] }]] }] }] }
+      { below: 1, every: [{ ms: [22e3, 21e3, 2e4], first: 9e3, do: [{ t: "say", text: "Two by two. Mind the step." }, { t: "oneOf", acts: [[{ t: "hazard", runs: row2([2, 3]) }], [{ t: "hazard", runs: row2([4, 5]) }], [{ t: "hazard", runs: row2([1, 2]) }], [{ t: "hazard", runs: row2([5, 6]) }]] }] }] },
+      { below: 0.7, enter: [{ t: "say", text: "Choir. From the top." }, { t: "summon", enemy: "chorister", count: [2, 3, 4], at: ["stall_1", "stall_2", "stall_3", "stall_4", "stall_5"], idle: true }, { t: "aura", aura: "harmony", on: "boss" }], every: [{ ms: [26e3, 24e3, 21e3], first: 12e3, do: [{ t: "oneOf", acts: [[{ t: "hazard", runs: row2([1, 2]) }], [{ t: "hazard", runs: row2([3, 4]) }], [{ t: "hazard", runs: row2([5, 6]) }]] }] }] },
+      { below: 0.35, enter: [{ t: "say", text: "Louder. They must hear us at the bottom." }, { t: "summon", enemy: "chorister", count: [2, 4, 5], at: ["stall_3", "stall_4", "stall_1", "stall_2", "stall_5"], idle: true }, { t: "aura", aura: "harmony", on: "boss" }], every: [{ ms: [28e3, 26e3, 23e3], first: 9e3, do: [{ t: "oneOf", acts: [[{ t: "hazard", runs: [...row2([1, 2]), ...row2([3, 4], 3600)] }], [{ t: "hazard", runs: [...row2([5, 6]), ...row2([3, 4], 3600)] }], [{ t: "hazard", runs: [...row2([3, 4]), ...row2([5, 6], 3600)] }]] }] }] }
     ]
   },
   {
@@ -44597,8 +44684,8 @@ var BOSSES3 = [
     loot: "cellarer",
     crash: { abil: "e_last_orders", at: ["rack_1", "rack_2", "rack_3", "rack_4"], within: 3.6, aura: "knocked_silly", say: "Not the eighty-four!" },
     phases: [
-      { below: 1, every: [{ ms: [19e3, 17e3, 15e3], first: 1e4, do: [{ t: "say", text: "Mind your backs!" }, { t: "oneOf", acts: [[{ t: "hazard", runs: kegs([1, 3]) }], [{ t: "hazard", runs: kegs([2, 4]) }], [{ t: "hazard", runs: kegs([1, 4]) }]] }] }] },
-      { below: 0.5, enter: [{ t: "say", text: "Who let the draught in? I will have the lot of you bottled." }], every: [{ ms: [17e3, 15e3, 13e3], first: 6e3, do: [{ t: "oneOf", acts: [[{ t: "hazard", runs: kegs([1, 2, 4]) }], [{ t: "hazard", runs: kegs([1, 3, 4]) }], [{ t: "hazard", runs: kegs([2, 3]) }]] }] }] }
+      { below: 1, every: [{ ms: [12e3, 15e3, 16e3], first: 7e3, do: [{ t: "say", text: "Mind your backs!" }, { t: "oneOf", acts: [[{ t: "hazard", runs: kegs([1, 3]) }], [{ t: "hazard", runs: kegs([2, 4]) }], [{ t: "hazard", runs: kegs([1, 4]) }]] }] }] },
+      { below: 0.5, enter: [{ t: "say", text: "Who let the draught in? I will have the lot of you bottled." }], every: [{ ms: [1e4, 13e3, 14e3], first: 5e3, do: [{ t: "oneOf", acts: [[{ t: "hazard", runs: kegs([1, 2, 4]) }], [{ t: "hazard", runs: kegs([1, 3, 4]) }], [{ t: "hazard", runs: kegs([2, 3]) }]] }] }] }
     ]
   },
   {
@@ -51840,11 +51927,14 @@ var TOO_DEEP = 0.35;
 var LONGEST2 = 46;
 var OVER = 0.45;
 var BANK2 = 1.6;
+var BESIDE2 = 13;
+var OFF_ROAD = 5;
 var RAMP = 2.2;
 var FALL = 0.55;
 var { long: PIECE2, wide: WIDE } = PLACE_SPAN.long_pier;
 var deep = (p) => waterAt(p.x, p.z)?.depth ?? 0;
-function bridged(lane) {
+var ashore = (p) => deep(p) < 0.05 || deep(p) <= TOO_DEEP && contRoadDistance(p.x, p.z) < OFF_ROAD;
+function bridged(lane, have = []) {
   const out3 = [], spans = [];
   for (let i = 0; i < lane.length; i++) {
     if (deep(lane[i]) <= TOO_DEEP) {
@@ -51852,12 +51942,19 @@ function bridged(lane) {
       continue;
     }
     let k = i;
-    while (k < lane.length && !(deep(lane[k]) < 0.05 && deep(lane[Math.min(k + 1, lane.length - 1)]) < 0.05)) k++;
-    while (out3.length > 1 && deep(out3.at(-1)) >= 0.05) out3.pop();
+    while (k < lane.length && !(ashore(lane[k]) && (deep(lane[k]) >= 0.05 || ashore(lane[Math.min(k + 1, lane.length - 1)])))) k++;
+    while (out3.length > 1 && !ashore(out3.at(-1))) out3.pop();
     const a = out3.at(-1), b2 = lane[k];
     if (!a || !b2) return null;
     const l = hypot(b2.x - a.x, b2.z - a.z), ux = (b2.x - a.x) / l, uz = (b2.z - a.z) / l;
     if (l > LONGEST2) return null;
+    const there = have.find((s) => hypot(s.x - (a.x + b2.x) / 2, s.z - (a.z + b2.z) / 2) < BESIDE2 && Math.abs(sin(s.yaw) * ux + cos(s.yaw) * uz) > 0.7);
+    if (there) {
+      const way2 = sin(there.yaw) * ux + cos(there.yaw) * uz > 0 ? 1 : -1, half = there.long / 2 + RAMP * 0.6;
+      for (let t3 = -half; t3 <= half + 0.01; t3 += half / 3) out3.push({ x: r1(there.x + sin(there.yaw) * t3 * way2), z: r1(there.z + cos(there.yaw) * t3 * way2) });
+      i = k - 1;
+      continue;
+    }
     let level2 = -Infinity;
     for (let t3 = 0; t3 <= l; t3 += 1) {
       const w = waterAt(a.x + ux * t3, a.z + uz * t3);
@@ -51952,15 +52049,15 @@ function fromTowns(safe, x, z) {
 var standOffTown = (who, level2, roam, wide2 = widthOf(who)) => Math.max(TOWN_QUIET_M + wide2, standOff(who, level2, roam, wide2));
 
 // packages/shared/src/realm/lanes.ts
-var STEP5 = 8;
+var STEP6 = 8;
 var ROUND2 = 300;
 var LANE_CLEAR_M = 12;
 var LANE_CALM_M = 24;
 var wet2 = (x, z) => Math.max(...[[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].map(([dx, dz]) => waterAt(x + dx, z + dz)?.depth ?? 0));
 var BOARDS2 = 16;
 function laneBetween(a, b2, free) {
-  const x0 = Math.min(a.x, b2.x) - ROUND2, z0 = Math.min(a.z, b2.z) - ROUND2, w = Math.ceil((Math.abs(a.x - b2.x) + 2 * ROUND2) / STEP5), h = Math.ceil((Math.abs(a.z - b2.z) + 2 * ROUND2) / STEP5), n2 = w * h;
-  const at4 = (i) => ({ x: x0 + i % w * STEP5, z: z0 + Math.floor(i / w) * STEP5 }), of = (p) => Math.round((p.z - z0) / STEP5) * w + Math.round((p.x - x0) / STEP5);
+  const x0 = Math.min(a.x, b2.x) - ROUND2, z0 = Math.min(a.z, b2.z) - ROUND2, w = Math.ceil((Math.abs(a.x - b2.x) + 2 * ROUND2) / STEP6), h = Math.ceil((Math.abs(a.z - b2.z) + 2 * ROUND2) / STEP6), n2 = w * h;
+  const at4 = (i) => ({ x: x0 + i % w * STEP6, z: z0 + Math.floor(i / w) * STEP6 }), of = (p) => Math.round((p.z - z0) / STEP6) * w + Math.round((p.x - x0) / STEP6);
   const cost2 = new Float64Array(n2).fill(Infinity), back3 = new Int32Array(n2).fill(-1), shut = new Int8Array(n2), dear = new Float32Array(n2), from3 = of(a), to = of(b2), open3 = /* @__PURE__ */ new Set([from3]);
   const price = (i) => {
     if (!dear[i]) {
@@ -51987,7 +52084,7 @@ function laneBetween(a, b2, free) {
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
       const nx = cx + dx, nz = cz + dz, k = nz * w + nx;
       if (dx === 0 && dz === 0 || nx < 0 || nz < 0 || nx >= w || nz >= h || shut[k]) continue;
-      const c2 = cost2[i] + hypot(dx, dz) * STEP5 * price(k);
+      const c2 = cost2[i] + hypot(dx, dz) * STEP6 * price(k);
       if (c2 < cost2[k] && c2 < 1e6) {
         cost2[k] = c2;
         back3[k] = i;
@@ -52020,7 +52117,7 @@ function laneDistance(lanes, x, z, most3 = 40) {
 }
 
 // packages/shared/src/realm/entry.ts
-var NEAR_M = 120;
+var NEAR_M2 = 120;
 var RING_M = 240;
 var OFF_ROAD_M = 24;
 function entryOf(book, square, complain) {
@@ -52061,7 +52158,7 @@ function lowestOf(book) {
   return l;
 }
 var WIDE_M = 8;
-var capAt = (book, d) => d < NEAR_M + WIDE_M ? lowestOf(book) : d < RING_M + WIDE_M ? lowestOf(book) + 1 : Infinity;
+var capAt = (book, d) => d < NEAR_M2 + WIDE_M ? lowestOf(book) : d < RING_M + WIDE_M ? lowestOf(book) + 1 : Infinity;
 var baseOf = (who) => Math.max(...who.map((id) => ENEMIES17[id]?.level ?? 0));
 var asked = /* @__PURE__ */ new WeakMap();
 function askedFor2(book, area2, who) {
@@ -52076,7 +52173,7 @@ function weakest(own3, all5, x, z) {
     const w = toEntry(p.entry, x, z), c2 = capAt(p.book, w);
     if (c2 === Infinity) continue;
     if (c2 < lowestOf(own3)) {
-      shut ||= w < NEAR_M + WIDE_M;
+      shut ||= w < NEAR_M2 + WIDE_M;
       continue;
     }
     cap = Math.min(cap, c2);
@@ -53603,7 +53700,7 @@ var beforeFigure = (d, at4, far4) => onLand({ ...d, size: 1, drawn: 1 }, at4)(0,
 
 // packages/shared/src/realm/grow.ts
 var SECTORS = 24;
-var STEP6 = 0.06;
+var STEP7 = 0.06;
 var most2 = (r) => r < 90 ? 1.7 : r < 130 ? 1.62 : r < 170 ? 1.55 : 1.48;
 var ROAD = 1.3;
 var OFF_HUB = 26;
@@ -53640,7 +53737,7 @@ function growPlaces(region4, hearts) {
       const g2 = f.get(id), limit = cap.get(id), next = g2.map((v, i) => {
         const a = angle(i), e = edgeAt(o, a);
         for (let k = 1; k <= 3; k++) {
-          const w = v + STEP6 * k;
+          const w = v + STEP7 * k;
           if (w > limit[i]) return v;
           if (free(id, o.x + sin(a) * e * w, o.z + cos(a) * e * w)) return w;
         }
@@ -54626,7 +54723,7 @@ var WOOD = {
 var HEARTS = { ...DOWNS, ...FEN, ...WOOD };
 
 // packages/shared/src/realm/borders.ts
-var NEAR_M2 = 70;
+var NEAR_M3 = 70;
 var STRONGER = 5;
 var weak = null;
 var weakFor = null;
@@ -54638,7 +54735,7 @@ function placesBy(land2) {
   weakFor = land2;
   for (const b2 of BOOKS) for (const p of planOf(b2.id)?.places.values() ?? []) {
     if (!p.hub && !p.row.levels) continue;
-    const one2 = { region: b2.id, top: p.row.levels ? p.row.levels[1] : b2.def.levels[0] + 2, o: p.outline }, r = p.outline.r * 1.6 + NEAR_M2;
+    const one2 = { region: b2.id, top: p.row.levels ? p.row.levels[1] : b2.def.levels[0] + 2, o: p.outline }, r = p.outline.r * 1.6 + NEAR_M3;
     for (let x = Math.floor((one2.o.x - r) / G2); x <= Math.floor((one2.o.x + r) / G2); x++) for (let z = Math.floor((one2.o.z - r) / G2); z <= Math.floor((one2.o.z + r) / G2); z++) {
       const k = `${x},${z}`, l = weak.get(k);
       if (l) l.push(one2);
@@ -54654,19 +54751,19 @@ function neighbourly(list13, cx, cz, land2) {
   return list13.map((s) => {
     if (s.mild || s.named) return s;
     const home = s.enemy.slice(0, s.enemy.indexOf(":"));
-    return (by4.get(key4(s.x, s.z)) ?? []).some((p) => p.region !== home && s.level >= p.top + STRONGER && hypot(s.x - p.o.x, s.z - p.o.z) < edgeAt(p.o, atan2(s.x - p.o.x, s.z - p.o.z)) + NEAR_M2) ? { ...s, mild: true } : s;
+    return (by4.get(key4(s.x, s.z)) ?? []).some((p) => p.region !== home && s.level >= p.top + STRONGER && hypot(s.x - p.o.x, s.z - p.o.z) < edgeAt(p.o, atan2(s.x - p.o.x, s.z - p.o.z)) + NEAR_M3) ? { ...s, mild: true } : s;
   });
 }
 
 // packages/shared/src/realm/open.ts
 var OPEN_CAMPS = 12e8;
-var STEP7 = 38;
+var STEP8 = 38;
 var SHIFT2 = 5;
 var ASIDE2 = [0, 7, 7, 7, 12, 12, 12, 12, 16, 16, 16, 16];
 var APART2 = 19;
 var CLEAR3 = 21;
 var VERGE2 = 6;
-var BESIDE2 = 27;
+var BESIDE3 = 27;
 var PEACE2 = 25;
 var STRAY = 230;
 var PEACEFUL = /* @__PURE__ */ new Set(["stag", "elder_stag", "ram", "boar", "frog_giant", "beetle", "moth_giant", "crab_giant", "boat_crab", "carrion_bird", "giant_ape", "treant", "mammoth", "stone_elemental"]);
@@ -54711,7 +54808,7 @@ function stands(x, z, steep3) {
 function nodeAt(gx, gz) {
   const key5 = nodeKey(gx, gz), known3 = nodes.get(key5);
   if (known3 !== void 0) return known3;
-  const x = (gx + 0.5) * STEP7 + (luck2(gx, gz, 11) - 0.5) * 2 * SHIFT2, z = (gz + 0.5) * STEP7 + (luck2(gx, gz, 12) - 0.5) * 2 * SHIFT2, turn2 = luck2(gx, gz, 13) * Math.PI * 2;
+  const x = (gx + 0.5) * STEP8 + (luck2(gx, gz, 11) - 0.5) * 2 * SHIFT2, z = (gz + 0.5) * STEP8 + (luck2(gx, gz, 12) - 0.5) * 2 * SHIFT2, turn2 = luck2(gx, gz, 13) * Math.PI * 2;
   let node = null;
   for (const steep3 of [false, true]) for (let i = 0; i < ASIDE2.length && !node; i++) {
     const a = turn2 + i * 2.399;
@@ -54749,7 +54846,7 @@ function openIn(cx, cz, land2) {
     nodesFor = land2;
   }
   const out3 = [], x0 = cx * CELL_M, z0 = cz * CELL_M, far4 = SHIFT2 + 16;
-  for (let gx = Math.floor((x0 - far4) / STEP7); gx <= Math.floor((x0 + CELL_M + far4) / STEP7); gx++) for (let gz = Math.floor((z0 - far4) / STEP7); gz <= Math.floor((z0 + CELL_M + far4) / STEP7); gz++) {
+  for (let gx = Math.floor((x0 - far4) / STEP8); gx <= Math.floor((x0 + CELL_M + far4) / STEP8); gx++) for (let gz = Math.floor((z0 - far4) / STEP8); gz <= Math.floor((z0 + CELL_M + far4) / STEP8); gz++) {
     const n2 = nodeAt(gx, gz);
     if (!n2 || cellOf2(n2.x) !== cx || cellOf2(n2.z) !== cz || taken(n2)) continue;
     const mine = luck2(gx, gz, 14);
@@ -54765,7 +54862,7 @@ function openIn(cx, cz, land2) {
   return out3;
 }
 function settle2(n2, gx, gz) {
-  const { cap, d: way2, shut } = wayIn(n2.plan, n2.x, n2.z), at4 = Math.min(cap, levelAt(n2.plan, n2.area, n2.x, n2.z, luck2(gx, gz, 15))), beside2 = n2.road < BESIDE2 || way2 < OFF_ROAD_M || n2.area !== null && n2.area.row.packs.length === 0;
+  const { cap, d: way2, shut } = wayIn(n2.plan, n2.x, n2.z), at4 = Math.min(cap, levelAt(n2.plan, n2.area, n2.x, n2.z, luck2(gx, gz, 15))), beside2 = n2.road < BESIDE3 || way2 < OFF_ROAD_M || n2.area !== null && n2.area.row.packs.length === 0;
   if (shut) return [];
   let from3 = whoFor(n2, at4);
   if (cap < Infinity) {
@@ -55290,7 +55387,7 @@ function fell(gx, gz) {
   if (!roomFor(plan, p.x, p.z)) return null;
   const { cap, d: way2, shut } = wayIn(plan, p.x, p.z);
   if (shut) return null;
-  const fit = packs.filter((k) => (!k.want || fits2(k.want, p.x, p.z) > 0.3) && (baseOf(k.who) <= cap || way2 >= NEAR_M + WIDE_M && askedFor2(plan.book, area2?.row.id, k.who)));
+  const fit = packs.filter((k) => (!k.want || fits2(k.want, p.x, p.z) > 0.3) && (baseOf(k.who) <= cap || way2 >= NEAR_M2 + WIDE_M && askedFor2(plan.book, area2?.row.id, k.who)));
   let roll3 = luck2(gx, gz, 4) * fit.reduce((s, k) => s + k.share, 0);
   const who = fit.find((k) => (roll3 -= k.share) <= 0);
   if (!who) return null;
@@ -57143,13 +57240,15 @@ function roomFor2(o) {
 
 // packages/shared/src/realm/approach.ts
 var G3 = 6;
-var LEAST_M = 13;
+var LEAST_M2 = 13;
 var TREAD_M = 1.7;
 var NEXT_M = 750;
+var OUT_M = 2600;
+var SHORE_M2 = 16;
 var SIGHT_M = 46;
 var ROAD2 = 2;
 var TRODDEN = 1;
-var CLIMB = CONTINENT_CLIMB * 0.92;
+var CLIMB2 = CONTINENT_CLIMB * 0.92;
 var EASY = [CONTINENT_CLIMB * 0.72, CONTINENT_CLIMB * 0.84];
 var CLIFF = 3.2;
 var STEEP2 = 0.75;
@@ -57258,7 +57357,7 @@ function fieldOf(o) {
         const nx = cx + dx, nz = cz + dz, k = nz * w + nx;
         if (!dx && !dz || nx < 0 || nz < 0 || nx >= w || nz >= h || done2[k]) continue;
         const d = price[k] ||= dear(k);
-        if (d === Infinity || d > 1 + STEEP2 * 5 && Math.abs(up(k) - up(i)) > (o.climb ?? CLIMB) * G3 * (dx && dz ? 1.414 : 1)) continue;
+        if (d === Infinity || d > 1 + STEEP2 * 5 && Math.abs(up(k) - up(i)) > (o.climb ?? CLIMB2) * G3 * (dx && dz ? 1.414 : 1)) continue;
         const e = c2 + Math.max(least, d) * G3 * (dx && dz ? 1.414 : 1);
         if (e < cost2[k]) {
           cost2[k] = e;
@@ -57335,7 +57434,7 @@ function joinPlaces(o) {
       while (b2 < path3.length - 1 && !what[path3[b2]]) b2++;
       const piece = path3.slice(a - 1, b2 + 1), begins = what[piece[0]] === ROAD2;
       a = b2;
-      if ((piece.length - 2) * G3 < LEAST_M && !piece.some(deep2)) continue;
+      if ((piece.length - 2) * G3 < LEAST_M2 && !piece.some(deep2)) continue;
       if (!tread2(piece.map(at4), begins, id)) {
         all5 = false;
         for (const i of piece) if (deep2(i)) shut(i);
@@ -57372,10 +57471,73 @@ function joinPlaces(o) {
     const path3 = pathTo(next.i);
     if (path3.filter((i) => !what[i]).length > path3.length * 0.25) join(path3, `${g2.id} ${next.id}`);
   }
+  atGates();
   return trodden;
+  function atGates() {
+    const paths = [...o.lanes, ...o.ways, ...trodden], along2 = (x, z, d) => contRoadDistance(x, z) < d - 1.5 || paths.some((l) => l.some((p, i) => {
+      const q = l[i + 1] ?? p;
+      if (Math.min(p.x, q.x) - d > x || Math.max(p.x, q.x) + d < x || Math.min(p.z, q.z) - d > z || Math.max(p.z, q.z) + d < z) return false;
+      const dx = q.x - p.x, dz = q.z - p.z, t3 = Math.max(0, Math.min(1, ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz || 1)));
+      return hypot(x - p.x - dx * t3, z - p.z - dz * t3) < d;
+    }));
+    for (const h of o.towns) {
+      const t3 = townOf(h);
+      if (!t3 || !h.gates.length || regionAt(h.square.x, h.square.z) !== region4) continue;
+      const lone = h.gates.filter((g2) => [9, 16, 23].filter((d) => [-0.7, -0.35, 0, 0.35, 0.7].some((u) => along2(g2.x + sin(g2.yaw + u) * d, g2.z + cos(g2.yaw + u) * d, 4))).length < 2);
+      if (!lone.length) continue;
+      const own3 = /* @__PURE__ */ new Set(), close = (x, z, r) => {
+        for (let u = -r; u <= r; u += G3 / 2) for (let v = -r; v <= r; v += G3 / 2) if (u * u + v * v <= r * r) {
+          const c2 = of(x + u, z + v);
+          if (c2 >= 0) own3.add(c2);
+        }
+      };
+      for (const s of t3.streets) for (const q of evenly2(s.line.points, 3)) close(q.x, q.z, 3);
+      for (const s of t3.structures) if (/wall|palisade|gate|tower/.test(s.kind)) close(s.x, s.z, 3);
+      for (const p of t3.plots) {
+        const [a, b2, c2, d] = p.quad, m = Math.max(2, Math.ceil(p.d / 5)), n2 = Math.max(2, Math.ceil(p.w / 5));
+        for (let v = 0; v <= m; v++) for (let u = 0; u <= n2; u++) {
+          const f = u / n2, k = v / m;
+          close((a.x * (1 - f) + b2.x * f) * (1 - k) + (d.x * (1 - f) + c2.x * f) * k, (a.z * (1 - f) + b2.z * f) * (1 - k) + (d.z * (1 - f) + c2.z * f) * k, 0.5);
+        }
+      }
+      for (const i of own3) shut(i);
+      for (const g2 of lone) {
+        const door = { x: g2.x + sin(g2.yaw) * 1.5, z: g2.z + cos(g2.yaw) * 1.5 }, start = [7, 10, 13, 17].map((d) => of(g2.x + sin(g2.yaw) * d, g2.z + cos(g2.yaw) * d)).find((i) => i >= 0 && !own3.has(i));
+        if (start === void 0) continue;
+        for (let go = 0; go < 4; go++) {
+          search([start]);
+          let best = -1;
+          for (let i = 0; i < what.length; i++) {
+            if (!what[i] || !(cost2[i] < (best < 0 ? OUT_M : cost2[best]))) continue;
+            const p = at4(i);
+            if (hypot(p.x - g2.x, p.z - g2.z) > 15 && !own3.has(i)) best = i;
+          }
+          if (best < 0) break;
+          const path3 = pathTo(best), way2 = [door, ...path3.map(at4)].reverse(), wrong = bridged(evenly2(smooth6(way2), 4), o.spans)?.spans.find((s) => t3.streets.some((q) => evenly2(q.line.points, 4).some((p, i, l) => {
+            const n2 = l[i + 1];
+            return !!n2 && hypot(p.x - s.x, p.z - s.z) < SHORE_M2 && Math.abs((n2.x - p.x) * sin(s.yaw) + (n2.z - p.z) * cos(s.yaw)) > 0.7 * hypot(n2.x - p.x, n2.z - p.z);
+          })));
+          if (wrong) {
+            for (const i of path3) {
+              const p = at4(i);
+              if (hypot(p.x - wrong.x, p.z - wrong.z) < wrong.long && deep2(i)) shut(i);
+            }
+            continue;
+          }
+          if (tread2(way2, what[best] === ROAD2, `${h.square.x} gate ${Math.round(g2.x)} ${Math.round(g2.z)}`)) {
+            for (const i of path3) if (!what[i]) {
+              what[i] = TRODDEN;
+              again(i);
+            }
+          }
+          break;
+        }
+      }
+    }
+  }
   function tread2(way2, fromRoad, id) {
     way2 = smooth6(way2);
-    const laid3 = bridged(evenly2(way2, 4));
+    const laid3 = bridged(evenly2(way2, 4), o.spans);
     if (!laid3) return false;
     const rng2 = mulberry32(hashString(`${id} approach ${Math.round(way2[0].x)} ${Math.round(way2[0].z)}`)), fifth = (v) => Math.round(v * 5) / 5, { lane } = laid3;
     o.spans.push(...laid3.spans);
@@ -57802,6 +57964,7 @@ function settle3(book) {
     }
     return [best.lane];
   });
+  for (const { hub } of places.values()) if (hub?.town) for (const s of townOf(hub).streets) addAll(spans, bridged(evenly2(s.line.points, 2))?.spans ?? []);
   const lonely = [...places].flatMap(([id, p]) => {
     const h = p.hub, name = id.slice(region4.length + 1);
     if (!h || draft.hubs[name].roving) return [];
@@ -58046,7 +58209,7 @@ function settle3(book) {
       return;
     }
     const cap = capAt(book, d);
-    if (d >= NEAR_M && baseOf([s.enemy]) > cap && askedFor2(book, s.area, [s.enemy])) {
+    if (d >= NEAR_M2 && baseOf([s.enemy]) > cap && askedFor2(book, s.area, [s.enemy])) {
       spawns2[i] = { ...s, level: baseOf([s.enemy]), mild: true };
       return;
     }
@@ -58168,7 +58331,7 @@ function standBack(plan) {
   }
   return out3;
 }
-var LEAST_M2 = 90;
+var LEAST_M3 = 90;
 var LEAP_M = 60;
 function aside(route, need, plan, quiet2) {
   const walk = (x, z) => dry(x, z) && contSlope(x, z, 3) <= 0.75 && quiet2(x, z), free = (x, z) => toRoad(plan.lanes, x, z) >= need && walk(x, z);
@@ -58206,7 +58369,7 @@ function aside(route, need, plan, quiet2) {
     });
     done2();
   }
-  return most3 >= LEAST_M2 ? best : null;
+  return most3 >= LEAST_M3 ? best : null;
 }
 
 // packages/shared/src/realm/alone.ts
@@ -58263,7 +58426,7 @@ function standAlone(plan) {
 }
 
 // packages/shared/src/realm/bake.ts
-var PLAN_VERSION = 34;
+var PLAN_VERSION = 35;
 var GROUNDS_VERSION = 24;
 var TOWN_VERSION = 11;
 var short = (_key, v) => typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1e3) / 1e3 : v;
@@ -58721,9 +58884,9 @@ function lay(plan, id, hub, small3) {
     const d = hypot(x - square.x, z - square.z);
     return d > 7 && d < hub.r * (walls.length ? 1.1 : 0.94) && !walls.some((w) => cross2(x, z, square.x, square.z, w.ax, w.az) !== cross2(x, z, square.x, square.z, w.bx, w.bz) && cross2(w.ax, w.az, w.bx, w.bz, x, z) !== cross2(w.ax, w.az, w.bx, w.bz, square.x, square.z));
   };
-  const free = [], STEP8 = 2.3;
-  for (let i = -Math.ceil(hub.r / STEP8); i <= hub.r / STEP8; i++) for (let k = -Math.ceil(hub.r / STEP8); k <= hub.r / STEP8; k++) {
-    const x = square.x + (i + k % 2 * 0.5) * STEP8, z = square.z + k * STEP8;
+  const free = [], STEP9 = 2.3;
+  for (let i = -Math.ceil(hub.r / STEP9); i <= hub.r / STEP9; i++) for (let k = -Math.ceil(hub.r / STEP9); k <= hub.r / STEP9; k++) {
+    const x = square.x + (i + k % 2 * 0.5) * STEP9, z = square.z + k * STEP9;
     let m = room3(x, z, 6, false);
     if (m > 1.3 && inside3(x, z) && (m = Math.min(m, contRoadDistance(x, z) - 0.9)) > 1.3) free.push({ x, z, m });
   }
