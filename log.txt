@@ -1,0 +1,8 @@
+The Wyrmspine: 4400 buildings, 40 people, 194 spawns, 291 kB, for a browser 60.4 kB, 9590 ms
+  nobody knows a place called "wyrmspine_bridge_1"
+  no room for wyrmspine:tallow_alderman in wyrmspine:marrow_run
+  room for 5 of 9 "Loose Scale" in counterpane
+  room for 7 of 9 "Loose Scale" in counterpane
+  nobody knows a place called "wyrmspine_bridge_1"
+  wyrmspine:marrow_run: room for 3 of 5 grounds
+  wyrmspine:counterpane: room for 3 of 5 grounds
