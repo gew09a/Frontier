@@ -1,111 +1,32 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 6 tests using 1 worker
 
- ✓ packages/server/test/vale.test.ts (28 tests) 9969ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 9145ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 16ms
- ✓ packages/server/test/server.test.ts (15 tests) 42795ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4968ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4333ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3372ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 16381ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4705ms
-     ✓ shows other players running, jumping and stopping 1267ms
-     ✓ bounds a client that sends commands 10x too fast 4322ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 522ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 564ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 410ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 474ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 419ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 5890ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 930ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 453ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 506ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 335ms
- ✓ packages/server/test/land.test.ts (13 tests) 9514ms
-   ✓ the real Aldermark (13)
-     ✓ keeps what every land has to keep 1109ms
-     ✓ is the same land every time 463ms
-     ✓ holds its water: no lake or river stands above the land beside it 1021ms
-     ✓ has roads one can walk from end to end 721ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2638ms
-     ✓ has no pit one falls into and never leaves 2720ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 9000ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5069ms
-     ✓ predicts Disengage to the centimetre 1873ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 11ms
- ✓ packages/client/test/sense.test.ts (9 tests) 15319ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 15301ms
- ✓ packages/client/test/stones.test.ts (5 tests) 861ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 616ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+(node:3538) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.4m)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (34.1s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (32.0s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (59.3s)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.4s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.5m)
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 31578ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2049ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 312ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 387ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 513ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 28316ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 64639ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5646ms
-     ✓ see garrisons only where a hold stands on them 972ms
-     ✓ are crossed by the Host, and not used by it 568ms
-     ✓ are walked from end to end, and nobody goes for the traveller 33122ms
-     ✓ are ridden as well, and nobody goes for the rider 23630ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2824ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 490ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 496ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 355ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 969ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 346ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 444ms
-   ✓ telegraph geometry (3)
-     ✓ covers every enemy telegraph with its ground patch 321ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 13ms
- ✓ packages/client/test/animator.test.ts (8 tests) 111ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5120ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4338ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
-
- Test Files  20 passed (20)
-      Tests  404 passed (404)
-   Start at  18:08:32
-   Duration  219.77s (tests 91%, import 5%, transform 3%)
-
+  Slow test file: tests/e2e/m8-briarvale.spec.ts (5.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  6 passed (5.9m)
