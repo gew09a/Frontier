@@ -1,4 +1,5 @@
-The Elderwood: 7275 buildings, 40 people, 196 spawns, 449 kB, for a browser 94.2 kB, 8430 ms
-The Amberveldt: 9445 buildings, 40 people, 218 spawns, 536 kB, for a browser 115.1 kB, 3621 ms
-The Gloam: 8254 buildings, 41 people, 309 spawns, 462 kB, for a browser 96.1 kB, 2373 ms
-The Wyrmspine: 3767 buildings, 40 people, 194 spawns, 260 kB, for a browser 52.5 kB, 1602 ms
+The Cinderlands: 7733 buildings, 43 people, 319 spawns, 488 kB, for a browser 96.2 kB, 6285 ms
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
+c5-long {"calls":154,"triangles":512063,"programs":24,"geometries":301,"x":2500,"y":186,"z":-2400,"fetchMs":29835,"createMs":3852,"helped":false,"settleMs":996,"built":4,"updateMs":0.058,"slots":133,"kinds":207,"items":5586,"vertices":1218803,"near":46,"far":35,"cards":23328,"portraits":77,"home":"cinderlands"}
+c6-village {"calls":231,"triangles":889487,"spent":{"land":1157,"rivers":21,"lava":56,"foliage":237,"things":199,"woods":19,"air":1,"drift":12,"cloudsea":31,"streets":34,"smalls":7},"drawn":{"land":40,"lava":38,"woods":2,"streets":17,"smalls":1,"things":61,"foliage":17,"air":1,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":3080,"y":142,"z":-2330,"fetchMs":29835,"createMs":3852,"helped":false,"settleMs":585,"built":44,"updateMs":0.113,"slots":176,"kinds":231,"items":7524,"vertices":1426243,"near":55,"far":34,"cards":25350,"portraits":80,"home":"cinderlands"}
