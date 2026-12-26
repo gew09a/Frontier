@@ -1,19 +1,103 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 8 begun, 5 caught, 3 got away
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+ ❯ packages/server/test/pastimes.test.ts (15 tests | 1 failed) 9732ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 4190ms
+     ✓ is told to the client, and dropped when somebody attacks 20ms
+     ✓ every kind in the vale has something to do, but nobody finds a king asleep 3ms
+     ✓ wolves hunt, and now and then they really catch something 521ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 319ms
+   ❯ a house in a village (1)
+     × has somebody in it who goes from one thing to the next and never leaves the floor 1454ms
+   ✓ Larkwell from door to door (2)
+     ✓ has seats at the inn, work in the workshops, and a place in every house where somebody is in 0ms
+     ✓ has a way to every place people go to 7ms
+   ✓ the dog (2)
+     ✓ comes to whoever stands still, and lies down there 49ms
+     ✓ gets round the fountain to whoever stands right behind it, from every side 22ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 279ms
+   ✓ the rare ones (1)
+     ✓ stand on dry ground at one of their haunts, and whoever comes near notices something first 21ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 548ms
+   ✓ the day of the town passes once a tick, not twice 3ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1082ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 63ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 160ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3408ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 41ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 1720ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1280ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 405ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2062ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 489ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1172ms
+ ✓ packages/client/test/route.test.ts (11 tests) 4801ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1378ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 558ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2157ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 461ms
+ ✓ packages/client/test/account.test.ts (15 tests) 20ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1422ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 345ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1059ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 573ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 554ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 410ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 381ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 3001ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 2695ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 4ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 6603ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 761ms
+     ✓ keep out of towns and off waystones, and out of deep water 5288ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 284ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1202ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1201ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 4795ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 976ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 7ms
 
- ✓ packages/client/test/aldermark.test.ts (7 tests) 82773ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 72204ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 10532ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  00:59:28
-   Duration  87.92s (tests 94%, transform 4%, import 2%)
+ FAIL  packages/server/test/pastimes.test.ts > a house in a village > has somebody in it who goes from one thing to the next and never leaves the floor
+AssertionError: expected false to be true // Object.is equality
 
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/server/test/pastimes.test.ts:96:168
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 18 passed (19)
+      Tests  1 failed | 350 passed (351)
+   Start at  01:00:06
+   Duration  53.78s (tests 77%, import 15%, transform 9%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/pastimes.test.ts,title=packages/server/test/pastimes.test.ts > a house in a village > has somebody in it who goes from one thing to the next and never leaves the floor,line=96,column=168::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/pastimes.test.ts:96:168%0A%0A
