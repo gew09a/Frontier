@@ -1,17 +1,82 @@
-ready 22535
-dawnreachT: off 318 calls 1.79 M | on 338 calls 2.10 M | worst with a piece +69 calls +0.63 M | pieces [[44,202],[45,186],[49,230],[37,220],[40,260],[46,254],[47,319],[43,313]]
-node:fs:2430
-    return binding.writeFileUtf8(
-                   ^
 
-Error: ENOENT: no such file or directory, open '/tmp/w-logs/light/r5/cost-2.txt'
-    at Object.writeFileSync (node:fs:2430:20)
-    at appendFileSync (node:fs:2512:6)
-    at file:///tmp/w-logs/light/cost.mjs:13:22 {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'open',
-  path: '/tmp/w-logs/light/r5/cost-2.txt'
-}
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Node.js v22.23.5
+ ✓ packages/server/test/vale.test.ts (28 tests) 9648ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 8939ms
+ ✓ packages/server/test/server.test.ts (15 tests) 46783ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4779ms
+     ✓ serves static files without ever leaving the folder 315ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4391ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3373ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20362ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4729ms
+     ✓ shows other players running, jumping and stopping 1277ms
+     ✓ bounds a client that sends commands 10x too fast 4320ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 531ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 584ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 441ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 494ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 431ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 149ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11175ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 4590ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1035ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 469ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4817ms
+ ✓ packages/server/test/land.test.ts (12 tests) 8935ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1079ms
+     ✓ is the same land every time 443ms
+     ✓ holds its water: no lake or river stands above the land beside it 986ms
+     ✓ has roads one can walk from end to end 695ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2505ms
+     ✓ has no pit one falls into and never leaves 2589ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 91ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 22ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 608ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 529ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 370ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 53856ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5484ms
+     ✓ see garrisons only where a hold stands on them 866ms
+     ✓ are crossed by the Host, and not used by it 447ms
+     ✓ are walked from end to end, and nobody goes for the traveller 26847ms
+     ✓ are ridden as well, and nobody goes for the rider 19515ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1735ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1733ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2756ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 480ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 462ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 346ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 979ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 322ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5007ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4275ms
+ ✓ packages/client/test/stairs.test.ts (4 tests) 11ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 12ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 9ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+
+ Test Files  18 passed (18)
+      Tests  157 passed (157)
+   Start at  01:27:15
+   Duration  160.04s (tests 89%, import 7%, transform 3%)
+
