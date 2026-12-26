@@ -3,7 +3,6 @@
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  17.3 in
-  34.0 picture town 95 363 0.5 -7 8 128
-  49.8 picture vwood 46 201 0.5 149 17 240
-  78.0 picture elder 72 184 0.5 -3157 57 -690
+  20.6 in
+  62.7 picture mouth 76 276 0.5 -3862 25 2297
+  82.8 picture cave 74 281 0.5 -3840 26 2298
