@@ -1,14 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 4933ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 542ms
-     ✓ mage against one of its own level: wins, and notices 312ms
-     ✓ the first enemy forgives everything, an elite does not 1181ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 8949ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 8278ms
+ ✓ packages/server/test/server.test.ts (15 tests) 46258ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4551ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4333ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3352ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20324ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4699ms
+     ✓ shows other players running, jumping and stopping 1265ms
+     ✓ bounds a client that sends commands 10x too fast 4314ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 518ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 567ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 410ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 468ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 409ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 130ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10183ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 4303ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 920ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 391ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4336ms
+ ✓ packages/server/test/land.test.ts (12 tests) 8305ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1005ms
+     ✓ is the same land every time 415ms
+     ✓ holds its water: no lake or river stands above the land beside it 934ms
+     ✓ has roads one can walk from end to end 653ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2321ms
+     ✓ has no pit one falls into and never leaves 2391ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 83ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 18ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 503ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 455ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 327ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 52ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 53343ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5134ms
+     ✓ see garrisons only where a hold stands on them 767ms
+     ✓ are crossed by the Host, and not used by it 419ms
+     ✓ are walked from end to end, and nobody goes for the traveller 26999ms
+     ✓ are ridden as well, and nobody goes for the rider 19386ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1497ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1495ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2491ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 434ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 421ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 313ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 856ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 310ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 94ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4560ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3895ms
+ ✓ packages/client/test/stairs.test.ts (4 tests) 10ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 11ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  01:25:34
-   Duration  8.85s (tests 56%, transform 36%, import 7%)
+ Test Files  18 passed (18)
+      Tests  175 passed (175)
+   Start at  01:23:11
+   Duration  158.05s (tests 87%, import 8%, transform 4%)
 
