@@ -1,27 +1,24 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+ ✓ packages/client/test/outfits.test.ts (201 tests) 7041ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 1102ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 467ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 600ms
+     ✓ is shared by everybody who looks the same, and thrown away in the end 315ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 12ms
+ ✓ packages/client/test/flora.test.ts (11 tests) 1838ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1553ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 59ms
+ ✓ packages/client/test/stairs.test.ts (5 tests) 353ms
+   ✓ the earth of a lane (1)
+     ✓ has the colour of the land it lies on, or one would see where the town begins 338ms
 
- ✓ packages/client/test/vale-company.test.ts (6 tests) 738ms
-   ✓ small animals keep one company (4)
-     ✓ is there along every road of the vale, and changes with the ground 678ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1545ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 350ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1175ms
- ✓ packages/client/test/stones.test.ts (5 tests) 636ms
- ✓ packages/client/test/actors.test.ts (3 tests) 10ms
- ✓ packages/client/test/climb.test.ts (18 tests) 50ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 8ms
-
- Test Files  6 passed (6)
-      Tests  40 passed (40)
-   Start at  16:52:54
-   Duration  10.86s (transform 37%, import 34%, tests 29%)
-
-     Import  933 modules were evaluated 1569 times · 3.54s total, 34% of tracked time
-             ~1.43s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+ Test Files  5 passed (5)
+      Tests  243 passed (243)
+   Start at  16:52:53
+   Duration  19.37s (tests 49%, transform 32%, import 18%)
 
