@@ -1,4 +1,8 @@
-Hollowdown: 11411 buildings, 41 people, 179 spawns, 631 kB, for a browser 135.7 kB, 7088 ms
-Dawnreach: 11870 buildings, 59 people, 298 spawns, 699 kB, for a browser 143.3 kB, 3666 ms
-The Sunscar: 7149 buildings, 37 people, 238 spawns, 431 kB, for a browser 91.7 kB, 2037 ms
-The Cinderlands: 8063 buildings, 43 people, 322 spawns, 529 kB, for a browser 103.3 kB, 2554 ms
+The Elderwood: 7275 buildings, 40 people, 196 spawns, 449 kB, for a browser 94.2 kB, 11090 ms
+The Amberveldt: 9421 buildings, 40 people, 216 spawns, 536 kB, for a browser 114.8 kB, 4597 ms
+The Gloam: 8254 buildings, 41 people, 309 spawns, 462 kB, for a browser 96.1 kB, 3009 ms
+The Wyrmspine: 4454 buildings, 40 people, 193 spawns, 278 kB, for a browser 58.6 kB, 2186 ms
+  room for 5 of 10 "Goat, Belled" in counterpane
+  room for 2 of 9 "Loose Scale" in counterpane
+  room for 6 of 9 "Loose Scale" in counterpane
+  wyrmspine:counterpane: room for 1 of 5 grounds
