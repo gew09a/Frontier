@@ -1,10 +1,12 @@
-   0.0 building
 [plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 1200 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  29.0 in after 8.1 s; downloaded 4.28 MB
-  55.8 {"place":"vwood","frames":255,"rafs":499,"median":33.3,"worst":119.03,"script":5.85,"layout":0.11,"task":7.56,"ours":11,"own":{"sim":0.71,"actors":2.43,"env":0.63,"modules":1.91,"render":5.32},"calls":46,"ktris":201,"ratio":0.5,"passes":0,"upKB":1,"texMB":10,"bufMB":117,"msMB":0,"heapMB":253,"dom":4279,"people":12,"foes":16,"at":[149,17,240]}
-  96.0 {"place":"elder","frames":271,"rafs":538,"median":33.3,"worst":94.6,"script":7.24,"layout":0.09,"task":8.95,"ours":13.83,"own":{"sim":1.01,"actors":1.42,"env":0.91,"modules":1.48,"render":9.01},"calls":72,"ktris":184,"ratio":0.5,"passes":0,"upKB":1,"texMB":74,"bufMB":130,"msMB":0,"heapMB":477,"dom":4287,"people":3,"foes":14,"at":[-3157,57,-690]}
- 131.9 {"place":"air","frames":240,"rafs":344,"median":33.3,"worst":310.85,"script":14.01,"layout":4.1,"task":24.29,"ours":18.4,"own":{"sim":1.88,"actors":1.31,"env":6.2,"modules":2.5,"render":6.51},"calls":10,"ktris":46,"ratio":0.5,"passes":0,"upKB":47,"texMB":73,"bufMB":83,"msMB":0,"heapMB":533,"dom":4288,"people":1,"foes":0,"at":[752,629,-4737]}
+  27.2 [error] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+  32.4 in
+  50.5 picture settings 104 395 0.5 -7 8 128
+  55.6 picture town 102 388 0.5 -7 8 128
+ 112.8 no telegraph
+ 117.2 picture fight 61 287 0.5 83 31 -150
+ 149.2 picture elder 72 184 0.5 -3157 57 -690
