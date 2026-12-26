@@ -1,85 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (51 tests) 256672ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 8952ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3727ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3535ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18343ms
-     ✓ has something for the other two classes as well 1523ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12752ms
-     ✓ has something for the other two classes as well 2138ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10899ms
-     ✓ has something for the other two classes as well 1218ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12473ms
-     ✓ has something for the other two classes as well 1551ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13620ms
-     ✓ has something for the other two classes as well 2275ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12078ms
-     ✓ has something for the other two classes as well 1575ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14191ms
-     ✓ has something for the other two classes as well 2392ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 19142ms
-     ✓ has something for the other two classes as well 1528ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9025ms
-     ✓ has something for the other two classes as well 1314ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13485ms
-     ✓ has something for the other two classes as well 1414ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10146ms
-     ✓ has something for the other two classes as well 1263ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9205ms
-     ✓ has something for the other two classes as well 1359ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13497ms
-     ✓ has something for the other two classes as well 1263ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9423ms
-     ✓ has something for the other two classes as well 1285ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8634ms
-     ✓ has something for the other two classes as well 1125ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11690ms
-     ✓ has something for the other two classes as well 1620ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3199ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 751ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 742ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 735ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1493ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2015ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1088ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 1372ms
-     ✓ a wave has somebody for each of those who are there 817ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1191ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 705ms
-     ✓ gives nobody the quest of another class 629ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 629ms
-     ✓ a stable takes one to every stone one has touched, its own included 761ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 660ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 22ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 9 begun, 5 caught, 4 got away
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  21:39:30
-   Duration  261.60s (tests 98%, transform 2%)
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 18985ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 7872ms
+     ✓ wolves hunt, and now and then they really catch something 1129ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 617ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2936ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 616ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 1117ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 2336ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 103ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 213ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 15572ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6471ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1473ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 627ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 6655ms
+ ✓ packages/shared/test/crafts.test.ts (16 tests) 544ms
+   ✓ what comes out (5)
+     ✓ is worth what a rare find of its level is worth, never more 352ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 4192ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 868ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 364ms
+   ✓ safe ground (3)
+     ✓ no enemy ever stands in a town, and players inside are never noticed 340ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 2553ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 658ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 610ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 5140ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 2087ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1890ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 120ms
+ ✓ packages/client/test/director.test.ts (13 tests) 11ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 248ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 2370ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 611ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1727ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 6095ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4881ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 803ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 1184ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 1168ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 11194ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1562ms
+     ✓ keep out of towns and off waystones, and out of deep water 8733ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 715ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 709ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 126ms
+ ✓ packages/client/test/standing.test.ts (3 tests) 6ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1205ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1203ms
+
+ Test Files  20 passed (20)
+      Tests  325 passed (325)
+   Start at  21:42:23
+   Duration  99.74s (tests 70%, import 20%, transform 9%)
 
