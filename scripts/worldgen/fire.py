@@ -10,7 +10,7 @@ from relief import SEED, blur, smooth
 # name, x, z, top of the rim, radius of the crater, radius and height of its floor, where the rim has broken (radians, 0 south, a quarter east),
 # where a second way leads in (None: there is none), how high the skirt of ash round it lies and how far it runs out.
 CONES = [
-    ('Old Mother', 3130, -3320, 418, 205, 138, 170, 0.72, 3.55, 40, 250), ('The Cough', 2480, -2960, 268, 82, 44, 205, 2.2, None, 16, 150), ('Sister Ash', 3750, -3640, 268, 100, 58, 152, 1.4, None, 22, 170),
+    ('Old Mother', 3130, -3320, 418, 215, 156, 170, 0.72, 3.55, 40, 250), ('The Cough', 2480, -2960, 268, 82, 44, 205, 2.2, None, 16, 150), ('Sister Ash', 3750, -3640, 268, 100, 58, 152, 1.4, None, 22, 170),
     ('Tinder Hill', 3560, -2560, 218, 78, 44, 134, 0.4, None, 14, 140), ('The Stub', 2620, -4010, 196, 84, 50, 118, 0.95, 3.6, 12, 130), ('Low Kiln', 4075, -2860, 168, 74, 44, 84, 5.2, 2.6, 10, 110),
 ]
 # Lava: middle of its width, how it begins, how it ends, where it runs; `under`: where it goes on beneath its own crust and one can cross.
@@ -23,8 +23,10 @@ STREAMS = [
 ]
 # The lakes in the craters, by the names they have.
 POOLS = {"Old Mother's Eye": 'Old Mother', 'The Cough': 'The Cough', 'Sister Ash': 'Sister Ash', 'Tinder Hill': 'Tinder Hill'}
+# Where a stream has found flat ground and spreads: of which one, where along it (0..1), how far to either side, how long. Rafts of crust lie in it.
+FIELDS = [('tongue', 0.47, 46, 95), ('tongue', 0.74, 34, 60), ('cough', 0.36, 42, 90), ('cough', 0.585, 30, 60), ('sister', 0.24, 34, 60), ('sister', 0.60, 44, 85), ('rent', 0.33, 36, 70), ('tinder', 0.62, 26, 50)]
 # Arms round islands and lobes that ran out: of which stream, from where to where along it (0..1; one number: it does not come back), how far off, to which side (1 left), half width.
-ARMS = [('tongue', 0.36, 0.56, 62, 1, 8), ('cough', 0.66, 0.84, 52, -1, 6), ('sister', 0.15, 0.33, 46, 1, 6), ('rent', 0.52, 0.8, 48, -1, 6)]
+ARMS = [('tongue', 0.27, 0.41, 52, 1, 8), ('cough', 0.66, 0.84, 52, -1, 6), ('sister', 0.30, 0.41, 40, 1, 6), ('rent', 0.52, 0.8, 48, -1, 6)]
 LOBES = [('tongue', 0.6, (90, 130), 1, 8), ('cough', 0.30, (110, 60), 1, 6), ('sister', 0.55, (60, 130), -1, 7), ('rent', 0.25, (70, 120), 1, 6), ('cough', 0.9, (90, 60), 1, 6)]
 # Flows gone cold: points, half width at the front, height.
 COLD = [
@@ -73,7 +75,7 @@ def cones(w, floor, edge, target, sea):
         if name in POOLS.values():
             # The pool leaves a shore to walk on: broad on one side, hardly any on the other.
             u, v = w.xs - x0 + 0.13 * flat, w.zs - z0 - 0.08 * flat
-            e = np.hypot(u, v) * (1 + 0.5 * w.noise(70 + i, flat * 0.9, 3)) - flat * 0.66
+            e = np.hypot(u, v) * (1 + 0.5 * w.noise(70 + i, flat * 0.9, 3)) - flat * (0.56 if flat > 100 else 0.66)
             floor = np.where(e < 14, np.where(e < 0, low - 3.4 - 2.6 * smooth(0, 9, -e), low - 3.0 + 3.6 * smooth(0, 8, e)), floor) * inside + floor * ~inside
             info[name]['pool'] = (e < 6) & inside
         # Through the breach, level enough to walk beside what runs there.
@@ -174,6 +176,14 @@ def routes(w, floor, coast, info):
             lv = np.where(s > s[-1] - 95, np.minimum(lv, 2.6 * (s[-1] - s) / 95), lv)
             lv = np.minimum.accumulate(lv)
         half = B.widths(lv, s, st['half'], 90 + i)
+        for of, k, wide, long in FIELDS:
+            if of == st['id']:
+                near = np.exp(-((s - k * s[-1]) / long) ** 2)
+                half = half + np.maximum(wide - half, 0) * near
+                # It stands level there, like a pond.
+                lv = lv + (np.interp(k * s[-1], s, lv) - lv) * smooth(0.45, 0.85, near)
+        lv = np.minimum.accumulate(lv)
+        half = B.H.ease(half, 1.5)
         if st['head'] == 'fissure':
             half = np.where(s < 90, 3.2 + (half - 3.2) * smooth(30, 90, s), half)
         crust = np.clip(0.12 + 0.62 * s / s[-1] + 0.5 * fbm(s, np.full(len(s), i * 4.1), SEED + 768, 90, 2) - 2.2 * np.maximum(-np.gradient(lv, s), 0), 0, 0.92)
@@ -204,19 +214,11 @@ def routes(w, floor, coast, info):
     return beds
 
 
-def meet(floor, level, out, room):
-    """Ground that belongs to a stream: it rises gently from the banks for as long as there is room, and beyond that stands a wall, or nothing."""
-    upper = level + 0.14 * out + 2.4 * np.maximum(out - room, 0)
-    lower = level - 0.30 * out
-    # What lies in the sea is no ground that comes to meet anything.
-    return np.where(floor < 0, floor, np.clip(floor, lower, upper))
-
-
 def dig(w, floor, edge, beds):
     """Every stream gets a bed. Returns the ground, how far every cell is from the nearest bed, and how much of the land by it is young rock."""
     away, shell = np.full(w.shape, 1e9, np.float32), np.zeros(w.shape, np.float32)
     # The ground first: it comes to meet the lava over eighty metres; then the beds, the main streams last.
-    n1, n2 = w.noise(50, 34, 3), w.noise(51, 13, 2)
+    n1, n2, n3 = w.noise(50, 34, 3), w.noise(51, 13, 2), w.noise(55, 24, 2)
     for b in beds:
         turn = B.turning(b['x'], b['z'])
         levee = 6.5 + 2.5 * fbm(H.along(b['x'], b['z']), np.full(len(b['x']), b['seed'] * 2.3), SEED + 770, 80, 2) * 2
@@ -242,7 +244,7 @@ def dig(w, floor, edge, beds):
         bed = np.where(side > 0, bl, br)
         # Close by the banks follow every step of the stream, further off only its fall as a whole.
         lv = lv + (calm - lv) * smooth(4, 30, d - bed)
-        floor[win] = meet(floor[win], lv + 1.0 + 0.5 * n1[win], np.maximum(d - bed, 0), 30 + 34 * np.clip(0.5 + 1.4 * w.noise(54, 150, 2)[win], 0, 1))
+        floor[win] = B.meet(floor[win], lv + 1.0 + 0.5 * n1[win], np.maximum(d - bed, 0), 30 + 34 * np.clip(0.5 + 1.4 * w.noise(54, 150, 2)[win], 0, 1))
         edge[win] = np.minimum(edge[win], d - bed - 14 + 8 * n1[win])
     for a in [b for b in beds if b['id'] == 'arm']:
         # The island: rock the stream has not got over.
@@ -260,10 +262,13 @@ def dig(w, floor, edge, beds):
     for b in sorted(beds, key=lambda b: ('toe', 'lobe', 'arm').index(b['id']) if b['id'] in ('toe', 'lobe', 'arm') else 3):
         win, d, (lv, half, bl, br, bank, deep, shore), side = w.path(b['x'], b['z'], [b[k] for k in ('level', 'half', 'bedL', 'bedR', 'bank', 'deep', 'shore')], 60, True)
         bed = np.where(side > 0, bl, br)
-        line = np.maximum(half * shore * np.clip(0.87 + 0.42 * n1[win] + 0.16 * n2[win], 0.55, 1.0), 0.01)
+        broad = smooth(16, 34, half)
+        line = np.maximum(half * shore * np.clip(0.87 - 0.10 * broad + (0.42 + 0.5 * broad) * n1[win] + 0.16 * n2[win], 0.5, 1.0), 0.01)
         e = d - line
         old = floor[win]
         inside = lv - 0.12 - deep * (1 - np.clip(d / line, 0, 1) ** 2.4) * smooth(0, 0.3, shore)
+        # Rafts of cooled crust, frozen fast.
+        inside = inside + broad * (deep + 1.3) * smooth(0.17, 0.27, n3[win]) * smooth(4, 12, -e)
         rim = lv + 0.35 + bank * smooth(0, np.maximum((bed - line) * 0.75, 2.5), e) * (1 + 0.5 * n2[win])
         # Where it has gone under, plates of crust lie across it.
         roof = lv + 1.4 + 1.1 * n2[win]
@@ -306,7 +311,7 @@ def fans(w, floor, beds):
         size = 118 + 26 * (b['half'][i] - 9) / 5
         lobes = size * (1 + 0.55 * fbm(np.cos(a) * 1.9 + b['seed'], np.sin(a) * 1.9, SEED + 772, 1.0, 3)) * np.clip(1.05 - 0.28 * np.abs(a), 0.2, 1)
         e = r - lobes + 9 * w.noise(52, 30, 3)
-        top = (0.7 + 2.4 * np.clip(1 - r / lobes, 0, 1) ** 0.7 + 0.8 * w.noise(53, 22, 2)) * (1 - smooth(-7, 0, e)) - 4 * smooth(-7, 2, e)
+        top = (1.9 + 2.2 * np.clip(1 - r / lobes, 0, 1) ** 0.7 + 0.9 * w.noise(53, 22, 2)) * (1 - smooth(-4, 1.5, e)) - 4 * smooth(-3, 3, e)
         sea = (floor < 1.5) & (r < size * 2)
         floor[:] = np.where(sea & (e < 2), np.maximum(floor, top), floor)
         made = np.maximum(made, np.where(e < 6, 1 - smooth(-4, 6, e), 0))
@@ -321,6 +326,57 @@ def fans(w, floor, beds):
                 k = np.linspace(0, 1, n)
                 arms.append(dict(id='toe', x=px, z=pz, level=b['level'][i + 1] * (1 - k) ** 0.8, half=(3.4 + 1.6 * (q % 2)) * (1 + 0.5 * k), crust=0.35 + 0.35 * k, k=k, head='fork', mouth='fan', cut=[], seed=b['seed'] * 3 + q))
     return floor, arms, made
+
+
+def ribs(w, floor, edge, target, away, coast, sites, roads):
+    """What is harder than ash stands where the ash has gone: ribs of rock that run out from the cones, and the necks of volcanoes nobody remembers."""
+    clear = np.minimum(np.where(away < 1e8, away, 1e3) - 26, coast - 30)
+    for q in sites:
+        clear = np.minimum(clear, np.hypot(w.xs - q['x'], w.zs - q['z']) - q['r'] - 34)
+    fiery = w.share['cinderlands'] * (w.inside > 60)
+
+    def put(d, half, high):
+        nonlocal edge, target
+        e = np.minimum(half - d, 0.8 * clear)
+        rock = (e > 0) & (fiery > 0.6)
+        up = floor + high * np.clip(e / np.maximum(half, 1), 0, 1) ** 0.55
+        target = np.where(rock, np.maximum(target, up), target)
+        edge = np.where(rock, np.maximum(edge, e), edge)
+
+    ragged = 1 + 0.7 * w.noise(44, 42, 3)
+    for i, (name, x0, z0, top, rim, flat, low, gap, second, skirt, reach) in enumerate(CONES):
+        foot = rim + (top - low) / 1.5
+        many = 7 if rim > 150 else 4
+        for k in range(many):
+            a = gap + 0.75 + (2 * np.pi - 1.5) * (k + 0.25 + 0.5 * roll_(i, k)) / many
+            if second is not None and abs(np.angle(np.exp(1j * (a - second)))) < 0.42:
+                continue
+            long = foot * (0.45 + 0.6 * roll_(i, k + 20))
+            t = np.linspace(0, 1, 8)
+            r, b = foot * 0.72 + long * t, a + 0.35 * (roll_(i, k + 40) - 0.5) * t
+            x, z = B.way(list(zip(x0 + np.sin(b) * r, z0 + np.cos(b) * r)), 300 + 10 * i + k, 13)
+            s = np.linspace(0, 1, len(x))
+            half = (19 - 9 * s) * (1 + 0.7 * fbm(s * long, np.full(len(s), k * 3.3 + i), SEED + 775, 70, 2)) * smooth(-0.35, 0.1, 0.62 + 1.4 * fbm(s * long, np.full(len(s), k * 1.7 + i), SEED + 776, 95, 2) - 0.45)
+            win, d, (h, q) = w.path(x, z, [np.maximum(half, 0.1), s], 60)
+            full, hw, fall = np.full(w.shape, 1e3, np.float32), np.ones(w.shape, np.float32), np.ones(w.shape, np.float32)
+            full[win], hw[win], fall[win] = d * ragged[win], h, q
+            put(full, hw, (30 - 17 * fall))
+    made = []
+    for k in range(400):
+        x, z = w.x0 + roll_(k, 1) * (w.shape[1] * 5), w.z0 + roll_(k, 2) * (w.shape[0] * 5)
+        i = int((z - w.z0) / 5), int((x - w.x0) / 5)
+        if i[0] >= w.shape[0] or i[1] >= w.shape[1] or fiery[i] < 0.8 or clear[i] < 45 or edge[i] > -30 or any(np.hypot(x - a, z - b) < 330 for a, b in made):
+            continue
+        made.append((x, z))
+        turn, half = 6.28 * roll_(k, 3), 16 + 22 * roll_(k, 4)
+        u, v = (w.xs - x) * np.cos(turn) + (w.zs - z) * np.sin(turn), (w.zs - z) * np.cos(turn) - (w.xs - x) * np.sin(turn)
+        put(np.hypot(u / (1.1 + 1.1 * roll_(k, 5)), v) * ragged, np.full(w.shape, half, np.float32), 18 + 30 * roll_(k, 6))
+    return edge, target
+
+
+def roll_(a, b):
+    from sculpt import roll
+    return roll(a * 131 + 7, b * 17 + 3, 11)
 
 
 def written(beds):

@@ -22,7 +22,8 @@ describe('the real Aldermark', () => {
     for (const r of land.rivers) {
       for (let i = 1; i < r.points.length; i++) expect(r.points[i]!.level, `${r.name} at ${i}`).toBeLessThanOrEqual(r.points[i - 1]!.level + 0.03);
       const e = r.points.at(-1)!, others = land.rivers.some((o) => o !== r && o.points.some((p) => Math.hypot(p.x - e.x, p.z - e.z) < p.half + 14)), w = land.water(e.x, e.z), pan = Math.hypot(e.x - 3560, e.z - 3340) < 700;
-      expect(others || w !== null || pan, `${r.name || 'a brook'} ends at ${e.x.toFixed(0)}, ${e.z.toFixed(0)}`).toBe(true);
+      // Lava may die under its own crust instead: there the ground closes over it.
+      expect(others || w !== null || pan || r.mouth === 'crust', `${r.name || 'a brook'} ends at ${e.x.toFixed(0)}, ${e.z.toFixed(0)}`).toBe(true);
     }
   });
 
