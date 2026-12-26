@@ -1,89 +1,30 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 6 tests using 1 worker
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 12421ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1576ms
-     ✓ is one where nobody hostile walks about between the houses 410ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 303ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 306ms
-     ✓ plants a camp there, in one go with the coins it took 827ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 431ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 509ms
-     ✓ lets somebody run one place only 861ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 535ms
-     ✓ is where one wakes up, once one has moved in 306ms
-     ✓ sends coaches between places that have stables 1721ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 706ms
-     ✓ leave something to mend when nobody holds them 370ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 611ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+(node:3022) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.3m)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (33.5s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (39.0s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (53.8s)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (3.2s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.3m)
 
- ✓ packages/client/test/continent.test.ts (19 tests) 35716ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10422ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 8781ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 14230ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1562ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 216ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 13021ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 9382ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 656ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1780ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 322ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 526ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 492ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 41ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8990ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5066ms
-     ✓ predicts Disengage to the centimetre 1867ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
- ✓ packages/shared/test/host.test.ts (3 tests) 680ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 667ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 51 ns, height 115 ns, water 241 ns, one movement step 6.8 us, planting a cell 1.7 ms (worst 236.5), wild cell 0.25 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 11018ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1594ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 8157ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 8ms
- ✓ packages/client/test/priming.test.ts (2 tests) 12ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 11411ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 10566ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 112ms
- ✓ packages/client/test/looks.test.ts (4 tests) 9ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 4790ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1911ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1418ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1459ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 45ms
-
- Test Files  18 passed (18)
-      Tests  163 passed (163)
-   Start at  02:01:15
-   Duration  117.14s (tests 87%, import 8%, transform 5%)
-
+  6 passed (5.4m)
