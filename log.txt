@@ -1,25 +1,22 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 1 test using 1 worker
-
-(node:3055) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke (51.5s)
-
-  1 passed (1.4m)
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1200 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+  25.9 [error] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+  34.8 in
+  52.1 now {"fps":10000,"kept":null,"keys":"frontier.lastCharacter","combat":"idle","hidden":false}
+  64.8 now {"fps":16.2,"kept":null,"keys":"frontier.lastCharacter","combat":"idle","hidden":false}
+  79.8 now {"fps":19.2,"kept":null,"keys":"frontier.lastCharacter","combat":"idle","hidden":false}
+  87.1 offered after 52 s
+ 100.8 picture offer 168 833 0.5 0 8 131
+ 117.8 after it {
+  ratio: 0.5,
+  kept: '{"master":0.8,"sfx":1,"shake":true,"reduceFlashing":false,"shadows":true,"effects":true,"weather":true,"mouseSensitivity":1,"graphics":"potato"}',
+  url: '?name=Una&class=warrior&autojoin=1&q=auto',
+  rescue: false,
+  x: 0
+}
+ 123.7 picture offer-after 85 356 0.5 0 8 131
+ 140.7 picture settings 100 370 0.5 -7 8 128
+ 145.8 picture town 99 367 0.5 -7 8 128
