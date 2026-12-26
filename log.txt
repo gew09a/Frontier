@@ -1,112 +1,107 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 316ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 22ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 238ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 153ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 12512ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5288ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1217ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 490ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 5238ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 2480ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1741ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 631ms
- ✓ packages/server/test/riding.test.ts (8 tests) 5413ms
-   ✓ horses (8)
-     ✓ are sold in Larkwell and in Wethercross to whoever is ten, one of each, for what one of ten has 3531ms
-     ✓ are seen by everybody 1710ms
-stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
-way round: 1.26 ms at worst
-
- ✓ packages/server/test/wayRound.test.ts (7 tests) 7166ms
-   ✓ getting round what stands in the way (7)
-     ✓ the wolves Greymaw calls come round his log 5610ms
-     ✓ nobody in the Barrowfield is a prisoner in his own crypt 344ms
-     ✓ nobody on a rock has a target that stands still: it comes, or bites, or goes home, whatever the dice say 918ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 95ms
- ✓ packages/server/test/bank.test.ts (6 tests) 197ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 67478ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 6520ms
-     ✓ never disagrees with the server about a town that grows around a running player 21358ms
-     ✓ slides out from under a house that goes up right where I stand 6362ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2082ms
-     ✓ never disagrees with the server about a town that grows around a running player 23217ms
-     ✓ slides out from under a house that goes up right where I stand 7937ms
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
-Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
-
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
-Bulwark lasts +37%
-
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
-a healer mends 18% of a warrior a second at 5, 36% at 50
-
-stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
-4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
-
- ✓ packages/server/test/talentPower.test.ts (5 tests) 2971ms
-   ✓ the power of a finished tree (4)
-     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 1146ms
-     ✓ grows with the points: little at 10, a good part at 30, never backwards 1034ms
-     ✓ makes a guard last a third to a half longer, and hit no softer 321ms
-   ✓ enemies answer above level 10 (1)
-     ✓ an everyday fight takes about five seconds at 8 and six from the teens on, at every level 349ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 64ms
- ✓ packages/client/test/crop.test.ts (4 tests) 751ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 724ms
- ✓ packages/server/test/frameLog.test.ts (3 tests) 92ms
-stdout | packages/server/test/path.test.ts > the way on foot > in the regions > leads everybody who is walked somewhere there: not through deep water, not up a cliff, and not by way of the moon
-tale:hollowdown:ninety_three: 246 m straight, 249 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
-tale:hollowdown:third_step: 114 m straight, 118 m on foot, 7 corners, 0 m swimming, 0 steep, 0 touching
-tale:hollowdown:at_the_door: 388 m straight, 444 m on foot, 18 corners, 0 m swimming, 0 steep, 0 touching
-tale:sallowfen:bearers: 335 m straight, 348 m on foot, 20 corners, 19 m swimming, 0 steep, 0 touching
-tale:sallowfen:by_daylight: 625 m straight, 677 m on foot, 31 corners, 0 m swimming, 0 steep, 0 touching
-tale:elderwood:clerk: 187 m straight, 190 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
-tale:skerrow:last_boat: 307 m straight, 332 m on foot, 14 corners, 0 m swimming, 0 steep, 0 touching
-tale:skerrow:up_the_cape: 255 m straight, 264 m on foot, 12 corners, 0 m swimming, 1 steep, 0 touching
-tale:dawnreach:home: 300 m straight, 327 m on foot, 18 corners, 22 m swimming, 0 steep, 0 touching
-tale:highmarch:say_it: 634 m straight, 687 m on foot, 28 corners, 0 m swimming, 30 steep, 0 touching
-tale:amberveldt:last_of_nine: 253 m straight, 265 m on foot, 11 corners, 0 m swimming, 0 steep, 1 touching
-tale:jadewater:old_measure: 256 m straight, 274 m on foot, 11 corners, 0 m swimming, 0 steep, 0 touching
-tale:jadewater:late: 434 m straight, 459 m on foot, 22 corners, 0 m swimming, 29 steep, 0 touching
-tale:sunscar:out_of_step: 524 m straight, 588 m on foot, 22 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:see_to_stove: 712 m straight, 801 m on foot, 29 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:first_round: 307 m straight, 310 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:where_they_stop: 140 m straight, 144 m on foot, 7 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:downstairs: 244 m straight, 247 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
-tale:gloamwood:barnaby: 356 m straight, 364 m on foot, 17 corners, 0 m swimming, 0 steep, 0 touching
-tale:palewaste:airing_them: 693 m straight, 709 m on foot, 24 corners, 0 m swimming, 0 steep, 0 touching
-tale:cinderlands:sanna_home: 135 m straight, 140 m on foot, 7 corners, 0 m swimming, 0 steep, 2 touching
-tale:cinderlands:kettle_home: 594 m straight, 716 m on foot, 29 corners, 0 m swimming, 23 steep, 0 touching
-tale:cinderlands:walk_back: 343 m straight, 352 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
-tale:stormcrown:one_short: 140 m straight, 145 m on foot, 6 corners, 0 m swimming, 0 steep, 0 touching
-tale:stormcrown:nettie: 125 m straight, 179 m on foot, 13 corners, 0 m swimming, 44 steep, 0 touching
-tale:wyrmspine:pressed_coat: 307 m straight, 308 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
-tale:wyrmspine:third_door: 576 m straight, 1085 m on foot, 56 corners, 0 m swimming, 7 steep, 0 touching
-tale:riven:new_line: 229 m straight, 257 m on foot, 12 corners, 0 m swimming, 0 steep, 0 touching
-tale:riven:triplicate: 295 m straight, 437 m on foot, 22 corners, 0 m swimming, 11 steep, 0 touching
-
- ✓ packages/server/test/path.test.ts (3 tests) 14523ms
-   ✓ the way on foot (3)
-     ✓ in the regions (1)
-       ✓ leads everybody who is walked somewhere there: not through deep water, not up a cliff, and not by way of the moon 13761ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 383ms
- ✓ packages/server/test/names.test.ts (4 tests) 124ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
+ ✓ packages/server/test/pieces.test.ts (43 tests) 40412ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 8045ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 397ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 524ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 425ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1897ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6698ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 2512ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 376ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 38407ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 678ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 424ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1050ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 949ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2978ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 485ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1329ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1243ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 459ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 930ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 752ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1191ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1162ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1441ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1494ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 443ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 784ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 744ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1901ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3836ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3576ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 359ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 306ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 308ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 361ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 323ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 399ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 323ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 368ms
+     ✓ stay away by themselves where nobody has watched them yet 1150ms
+     ✓ leave somebody alone who stands about 619ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 85ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2181ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1005ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46215ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 517ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 905ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 35ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 110ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 303ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1495ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 997ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 3694ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1583ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1302ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1630ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 412ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1196ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 15366ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1084ms
+     ✓ holds its rules whatever the land is like (stage 4) 1938ms
+     ✓ holds its rules whatever the land is like (stage 5) 3896ms
+     ✓ holds its rules whatever the land is like (stage 6) 6444ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1832ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 6876ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 6859ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 9ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 506ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 502ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1725ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1708ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 227ms
+ ✓ packages/client/test/standing.test.ts (3 tests) 6ms
 
  Test Files  20 passed (20)
-      Tests  279 passed (279)
-   Start at  20:54:33
-   Duration  138.37s (tests 84%, import 11%, transform 4%)
+      Tests  437 passed (437)
+   Start at  20:54:32
+   Duration  181.21s (tests 89%, import 7%, transform 4%)
 
