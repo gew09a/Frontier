@@ -1,5 +1,13 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":12.859999999999998,"l
-{"kind":"pack","name":"wheel_guard","crew":"warrior","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":24.682,"low":0.8696
-{"kind":"pack","name":"rest_walk","crew":"warrior","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":16.205999999999996,"l
-{"kind":"pack","name":"rest_west","crew":"warrior","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":16.622,"low":0.639705
-{"kind":"pack","name":"rest_guard","crew":"warrior","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":26.692000000000004,"
+[11s] ready
+S_ranger RED
+Traceback (most recent call last):
+  File "/home/runner/work/Frontier/Frontier/scripts/figures/people.py", line 277, in <module>
+    for n in sys.argv[1:]: CAST[n.replace('_helm', '')](**({'helm': True} if n.endswith('_helm') else {}))
+                           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'S_ranger'
+[13s] baked
+grep: /home/runner/work/Frontier/Frontier/scripts/figures/views/ranger.views: No such file or directory
+[14s] pictures
+total 8
+drwxr-xr-x 2 runner runner 4096 Dec 26 00:14 .
+drwxr-xr-x 4 runner runner 4096 Dec 26 00:14 ..
