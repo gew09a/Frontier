@@ -1,24 +1,26 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/camera.test.ts (17 tests) 1834ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1685ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 126ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3267ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3249ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4058ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1701ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1457ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 12ms
- ✓ packages/client/test/finds.test.ts (3 tests) 7ms
- ✓ packages/client/test/slices.test.ts (4 tests) 4ms
+ ✓ packages/shared/test/walls.test.ts (12 tests) 3699ms
+   ✓ ground one may walk on (2)
+     ✓ on the ground of Briarvale too, wherever nothing near is a wall 2701ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 753ms
+   ✓ says the same to a server and to a browser that has every number off the wire 614ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 120ms
+ ✓ packages/client/test/director.test.ts (13 tests) 9ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 23ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 8ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 70ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1233ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1228ms
 
- Test Files  7 passed (7)
-      Tests  181 passed (181)
-   Start at  20:15:38
-   Duration  17.82s (tests 54%, transform 25%, import 20%)
+ Test Files  8 passed (8)
+      Tests  75 passed (75)
+   Start at  20:15:39
+   Duration  15.95s (tests 39%, transform 32%, import 28%)
+
+     Import  771 modules were evaluated 2439 times · 4.31s total, 28% of tracked time
+             ~2.94s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
