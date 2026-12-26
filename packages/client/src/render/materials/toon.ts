@@ -431,7 +431,7 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
  * hot centre to orange edge; pushed past 1.0 they would all clip to the same flat yellow.
  */
 const GLOW = /* glsl */`
-#if NUM_HEMI_LIGHTS > 0 && ! defined( THRIFTY )
+#if ${PLAIN ? '0' : 'NUM_HEMI_LIGHTS'} > 0
 if ( paned > 0.0 ) outgoingLight += paned * hemisphereLights[ 0 ].skyColor * ( 0.012 + 0.16 * pow( 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 ), 3.0 ) );
 #endif
 #ifdef GLOW_SHAPED
