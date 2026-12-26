@@ -122,8 +122,8 @@ export interface TrapDef {
 
 // ── What happens ────────────────────────────────────────────────────────────────
 
-/** A number that depends on how many players there are: for one, for three, for five. In between it is worked out. */
-export type PerPlayers = number | readonly [one: number, three: number, five: number];
+/** A number that depends on how many players there are: for one, for three, for five, and in between it is worked out. Or for each of them, where that will not do. */
+export type PerPlayers = number | readonly [one: number, three: number, five: number] | readonly [one: number, two: number, three: number, four: number, five: number];
 
 /** Things that move across a room and hurt whoever they touch. Position is a pure function of time, so everybody sees the same. */
 export interface HazardDef {
