@@ -26,7 +26,7 @@ async function main(): Promise<void> {
   let owning = false;
   const starting = startServer({
     ...config,
-    stopWaiting: waiting.signal, onOwner: () => { owning = config.waitForWorld; },
+    stopWaiting: waiting.signal, onOwner: () => { owning = true; },
     // Everything that could be done has been done by now. A supervisor should see a failure and start us again. But not if a newer server
     // has our place: started again, we would only be in its way.
     onGiveUp: (_unsaved, why) => {
