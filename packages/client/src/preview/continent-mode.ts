@@ -48,6 +48,8 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     return { x: Number(s.get('x') ?? site?.x ?? r?.[0] ?? -2200), z: Number(s.get('z') ?? site?.z ?? r?.[1] ?? 1300), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
   }
   const look = async (s: URLSearchParams): Promise<object> => {
+    // &poor=1: without rich light.
+    (window as { __poor?: boolean }).__poor = s.has('poor');
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     hold = placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }

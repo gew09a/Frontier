@@ -8,12 +8,15 @@ import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
 import { createGrant, richByHand } from './rich.ts';
+import { farUniforms } from './materials/sunShade.ts';
 import { breathe } from '../steps.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
 
 const MAX_DPR = 2;
 /** The field of shadows is a square seen from the sun: on the ground it reaches this much further than half its side. */
 const SHADE_ROOM = 1.45;
+/** Share of the sun a shadow takes away with rich light. */
+const DEEP_SHADE = 0.88;
 /** How far one sees where the scenery does not say otherwise. */
 const VIEW_FAR = 900, VIEW_NEAR = 0.1;
 /** Parts of a scenery that are not in the same place in the next picture, or are only painted on the sky. */
@@ -148,6 +151,8 @@ export interface Renderer {
   readonly card: string;
   /** What the machine has been found to bear, and what was asked for. */
   readonly bears: { quality: RenderQuality; blades: number; shadows: boolean; finish: boolean; detail: 0 | 1 | 2 | 3; wantsShadows: boolean; light: boolean; wantsLight: boolean };
+  /** For tests and tools: is rich light drawn, how many pieces of the far shadows have been, how deep is their shade, and how high does the sun stand, degrees. */
+  readonly lightNow: { on: boolean; pieces: number; deep: number; sun: number };
   /** Hear how long the graphics card takes for a picture now and then. */
   onGpuTime(fn: ((ms: number) => void) | null): void;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
@@ -212,7 +217,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   let builtFor: boolean | null = null, building = false;
   const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' ? 0 : quality === 'high' ? 3 : fit.slow ? 0 : fit.rich ? 3 : fit.finish ? 2 : 1);
   expected.level = detail();
-  const grant = createGrant();
+  const thin = new WeakMap<THREE.DirectionalLight, number>(), grant = createGrant();
   let rich = false;
   const richly = (): boolean => (rich = grant(detail() === 3 && shadowed() && (!backend.software || byHand), opts.settings.light && opts.settings.shadows && quality !== 'low'));
   const mood = (e: EnvironmentView) => {
@@ -229,6 +234,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     scene, camera, onLost: null, software: backend.software, card: backend.card,
     get bears() { return { quality, blades: quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1, shadows: shadowed(), finish: opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'), detail: detail(), wantsShadows: opts.settings.shadows, light: rich, wantsLight: opts.settings.light }; },
     onGpuTime(fn) { told = fn; },
+    get lightNow() { const s = env?.sun, d = s ? s.position.clone().sub(s.target.position).normalize() : null; return { on: rich, pieces: shade.drawn, deep: farUniforms.uFarOf.value.y, sun: d ? Math.round((Math.asin(d.y) * 180) / Math.PI) : 0 }; },
     get lost() { return lost; },
     stats: backend.stats,
     get width() { return width; },
@@ -288,7 +294,11 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
         mood(env);
         // Bodies throw a shadow as far as the field of shadows goes, corner to corner; where that ends, and how, is for the light to say.
         viewFocus.shade = env.sun.shadow.camera.right * SHADE_ROOM;
-        shade.update(env.sun, env.open === true && richly(), frameMs / 1000);
+        const lit = env.open === true && richly();
+        // With shadows as far as one sees they may be as deep as they are; without, a dark ring round the player would show where they end.
+        if (!thin.has(env.sun)) thin.set(env.sun, env.sun.shadow.intensity);
+        env.sun.shadow.intensity = lit ? DEEP_SHADE : thin.get(env.sun)!;
+        shade.update(env.sun, lit, frameMs / 1000);
         background.copy(env.mood.sky);
         fog.color.copy(env.mood.fog);
         fog.near = env.mood.fogNear;

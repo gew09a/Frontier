@@ -69,6 +69,8 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
   };
 
   const look = (s: URLSearchParams): object => {
+    // &poor=1: without rich light.
+    (window as { __poor?: boolean }).__poor = s.has('poor');
     // Another mood of the same page, without building anything again.
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     // &blades=0.35: as much of the grass as a slow machine draws.

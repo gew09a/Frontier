@@ -113,6 +113,7 @@ export function installGameDebug(game: Game): GameDebug {
     get cpu() { return { ...game.cpu }; },
     stands(r) { const p = state.me; return p ? game.standsWithin(p.x, p.z, r) : 0; },
     get drawCalls() { return renderer.stats.drawCalls; },
+    get light() { return renderer.lightNow; },
     get triangles() { return renderer.stats.triangles; },
     get pixelRatio() { return renderer.pixelRatio; },
     skyline: (columns) => renderer.skyline(columns),

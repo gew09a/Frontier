@@ -87,6 +87,8 @@ export interface GameDebug {
   /** How many built things stand within r metres of the player and are drawn. Only in the big land; elsewhere 0. */
   stands(r: number): number;
   readonly drawCalls: number;
+  /** Rich light: drawn or not, pieces of the far shadows so far, how deep their shade is, and how high the sun stands, degrees. */
+  readonly light: { on: boolean; pieces: number; deep: number; sun: number };
   readonly triangles: number;
   readonly pixelRatio: number;
   /** Height of the land and the buildings against the sky, for each of `columns` columns of the picture (0..1 from the bottom). */

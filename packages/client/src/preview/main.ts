@@ -27,6 +27,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=print                                what this browser makes of all towns, to compare with the server; see print-mode.ts
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=pops&route=farm                         what snaps while one walks; see pops-mode.ts and scripts/pops.mjs
+ *   ?mode=shade                               how far shadows reach, measured on a bare plain; see shade-mode.ts
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  */
 const q = new URLSearchParams(location.search);
@@ -158,6 +159,9 @@ if (mode === 'unit') {
   await (await import('./wear-mode.ts')).wearScene({ q, scene, camera, renderer });
 } else if (mode === 'wild') {
   (await import('./wild-mode.ts')).wildScene({ q, scene, camera, renderer });
+} else if (mode === 'shade') {
+  (await import('./shade-mode.ts')).shadeScene(renderer, num('piece', 1024));
+  Object.assign(window, { __tiled: true });
 } else if (mode === 'print') {
   await (await import('./print-mode.ts')).printScene();
 } else if (mode === 'surfaces') {
@@ -176,7 +180,8 @@ if (!('__tiled' in window)) {
   else { const f = createFinish(renderer); f.setSize(innerWidth, innerHeight); const far = createFarShade(pieceFor(2000, renderer.capabilities.maxTextureSize)); scene.add(far.object);
     // Rich light, and with `&poor` the light as it was.
     let sun: THREE.DirectionalLight | null = null; scene.traverse((o) => { if (o instanceof THREE.DirectionalLight && o.castShadow) sun ??= o; });
-    const draw = () => { if (sun && (mode === 'vale' || mode === 'continent')) { far.forget(); far.update(sun, !q.has('poor') && !(window as { __poor?: boolean }).__poor, 1); } f.render(scene, camera); }; draw(); Object.assign(window, { __draw: draw }); }
+    let thin: number | null = null;
+    const draw = () => { if (sun && (mode === 'vale' || mode === 'continent')) { const on = !q.has('poor') && !(window as { __poor?: boolean }).__poor, own = (sun as THREE.DirectionalLight).shadow; thin ??= own.intensity; own.intensity = on ? 0.88 : thin; far.forget(); far.update(sun, on, 1); } f.render(scene, camera); }; draw(); Object.assign(window, { __draw: draw }); }
 }
 const info = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length ?? 0, geometries: renderer.info.memory.geometries, ...(window as { __extra?: object }).__extra };
 Object.assign(window, { __preview: info, __ready: true, __renderer: renderer, __camera: camera });
