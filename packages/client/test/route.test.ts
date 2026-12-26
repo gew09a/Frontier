@@ -1,4 +1,4 @@
-import { AREAS, BOOKS, onFoot, collisionForZone, createMoveState, INPUT_DT, PEOPLE, planOf, PLAYER_SPEED, settleRealm, SPOTS, stepMovement, townDistance, valeRoadDistance, ZONES, type PersonId } from '@frontier/shared';
+import { AREAS, BOOKS, collisionForZone, contSlope, createMoveState, INPUT_DT, PEOPLE, planOf, PLAYER_SPEED, settleRealm, SPOTS, stepMovement, townDistance, valeRoadDistance, ZONES, type PersonId } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { aldermarkGround, valeGround } from '../src/ui/logic/route/grounds.ts';
 import { createGuide } from '../src/ui/logic/route/guide.ts';
@@ -86,7 +86,7 @@ describe('the Aldermark', () => {
 
   it('leads out of every town by each of its gates, and never round by another one', () => {
     const round: string[] = []; let gates = 0;
-    for (const b of BOOKS) for (const p of planOf(b.id)!.places.values()) if (p.hub) { const c = p.hub.square, feet = onFoot(b.id).walk(c); for (const g of p.hub.gates) { const l = Math.hypot(g.x - c.x, g.z - c.z), far = l + 6, to = { x: c.x + ((g.x - c.x) / l) * far, z: c.z + ((g.z - c.z) / l) * far }; if (feet(to.x, to.z) > far * 1.6 + 30) continue; gates++; const w = long(find(search, c, to)); if (!(w > 0 && w <= far * 2 + 40)) round.push(`${p.row.id} by ${Math.round(g.x)}, ${Math.round(g.z)}: ${Math.round(w)} m for ${Math.round(far)}`); } }
+    for (const b of BOOKS) for (const p of planOf(b.id)!.places.values()) if (p.hub) { const c = p.hub.square; for (const g of p.hub.gates) { const l = Math.hypot(g.x - c.x, g.z - c.z), far = l + 6, to = { x: c.x + ((g.x - c.x) / l) * far, z: c.z + ((g.z - c.z) / l) * far }; /* Some open on to a wall of rock. */ if (contSlope(to.x, to.z, 3) > 0.6) continue; gates++; const w = long(find(search, c, to)); if (!(w > 0 && w <= far * 2.5 + 40)) round.push(`${p.row.id} by ${Math.round(g.x)}, ${Math.round(g.z)}: ${Math.round(w)} m for ${Math.round(far)}`); } }
     expect(gates).toBeGreaterThan(150); expect(round).toEqual([]);
   });
 

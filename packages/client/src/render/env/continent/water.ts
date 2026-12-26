@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAIN } from '../../graphics.ts';
 import { createWorldMaterial, PAINTED, thrift } from '../../materials/index.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
 import { landUniforms, SLIDE } from './ground.ts';
@@ -205,6 +206,37 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
 export const waterUniforms = { /** Height of the swell, metres. */ uSwell: { value: 0.32 } };
 
 /** `ribbon`: for rivers seen from afar; it ends where the chunks near the eye have their own. */
+/** The same water for very weak machines: how deep it is, which way it runs, the sky in it and a pale line along the shore. */
+const PLAIN_FRAG = /* glsl */`
+#include <color_fragment>
+#ifdef RIBBON
+if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) discard;
+#endif
+{
+  vec2 p = vWater.xz; float speed = length( vRun.xy ), d = max( 0.0, vDeep );
+  bool sea = vKind < 0.5, lava = vKind > 3.5, swamp = vKind > 2.5 && ! lava;
+  if ( lava ) {
+    float crack = smoothstep( 0.42, 0.72, waveAt( p * 0.022 + uTime * 0.003 ).b );
+    diffuseColor = vec4( 0.050, 0.036, 0.036, 1.0 ); waterShine = mix( vec3( 0.20, 0.022, 0.002 ), vec3( 0.95, 0.30, 0.04 ), crack ) * uHeat;
+  } else {
+    vec3 w = speed > 0.15 ? carried( p, vRun.xy, 0.12 ) : waveAt( p * ( sea ? 0.045 : 0.09 ) + vec2( uTime * 0.0115, uTime * 0.0074 ) );
+    float south = smoothstep( 1500.0, 4200.0, p.y ), cold = smoothstep( -1800.0, -3800.0, p.y );
+    vec3 shoal = mix( vec3( 0.080, 0.215, 0.175 ), vec3( 0.098, 0.380, 0.305 ), south ), abyss = mix( vec3( 0.012, 0.050, 0.075 ), vec3( 0.010, 0.080, 0.112 ), south );
+    shoal = mix( shoal, vec3( 0.095, 0.150, 0.160 ), cold ); abyss = mix( abyss, vec3( 0.022, 0.048, 0.066 ), cold );
+    if ( ! sea ) { shoal = mix( shoal, vec3( 0.075, 0.105, 0.080 ), 0.6 ); abyss = mix( abyss, vec3( 0.020, 0.042, 0.042 ), 0.6 ); }
+    if ( swamp ) { shoal = vec3( 0.062, 0.066, 0.030 ); abyss = vec3( 0.026, 0.030, 0.016 ); }
+    float murk = 1.0 - exp( - d * ( sea ? 0.24 : swamp ? 2.2 : speed > 0.1 ? 1.30 : 0.75 ) );
+    vec3 eye = normalize( ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz );
+    float graze = 0.03 + 0.80 * pow( 1.0 - clamp( abs( eye.y ) + ( w.x + w.y ) * 0.10, 0.0, 1.0 ), 4.0 ), white = max( vRun.z * ( sea ? 0.0 : 1.0 ), smoothstep( 2.2, 5.0, speed ) * 0.75 );
+    float foam = max( ( 1.0 - smoothstep( 0.05, sea ? 0.40 : 0.16, d + ( w.z - 0.5 ) * 0.25 ) ) * ( sea ? 0.7 * vRun.z : 0.3 ), white * smoothstep( 0.42, 0.66, w.z ) );
+    vec3 sky = mix( uSkyLow, uSkyHigh, 0.35 ) * ( swamp ? vec3( 1.0 ) : vec3( 0.62, 0.84, 0.90 ) );
+    diffuseColor.rgb = mix( mix( shoal, abyss, murk ) * ( 0.80 + 0.40 * w.z ), vec3( 0.80, 0.84, 0.82 ), foam );
+    float mirror = graze * ( 1.0 - foam * 0.85 );
+    waterShine = sky * mirror; waterFlat = mirror;
+    diffuseColor.a = max( max( mix( 0.34, 1.0, smoothstep( 0.05, 0.96, murk ) ), mirror ), foam ) * smoothstep( 0.0, 0.12, d );
+  }
+}
+`;
 export function createWaterMaterial(ribbon = false): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
     key: ribbon ? 'continent-river' : 'continent-water', surfaced: false, pall: false,
@@ -216,7 +248,7 @@ export function createWaterMaterial(ribbon = false): THREE.MeshToonMaterial {
         .replace('#include <begin_vertex>', '');
       // Its light comes from above on both sides, also for somebody who looks up from below: no turning round of the backs.
       s.fragmentShader = `#undef DOUBLE_SIDED\n${s.fragmentShader}`.replace('void main() {', `${ribbon ? RIBBON : ''}${GROUND_GLSL}\n${MELT_GLSL}\n${FRAG_PARS}\nvoid main() {`)
-        .replace('#include <color_fragment>', FRAG)
+        .replace('#include <color_fragment>', PLAIN ? PLAIN_FRAG : FRAG)
         // The mirror is light that comes from elsewhere: it is added, not lit.
         .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * ( 1.0 - waterFlat ) + waterShine;\n#include <opaque_fragment>');
     },

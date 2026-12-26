@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { OTHER, WAY, worldUniforms } from '../materials/index.ts';
+import { PLAIN } from '../graphics.ts';
 import { SUN_DIR } from './lights.ts';
+import { plainSky } from './plainSky.ts';
 
 /** A low, heavy sky: folds of cloud lit from behind, torn only near the horizon. Toward the enemy it turns to smoke over furnace light. */
 const VERT = /* glsl */`
@@ -78,7 +80,7 @@ export interface SkyColors { /** How much of the sky is cloud, 0..1. */ cover?: 
 
 export function createSky(c: SkyColors): THREE.Mesh {
   const mat = new THREE.ShaderMaterial({
-    name: 'sky', vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false,
+    name: 'sky', vertexShader: VERT, fragmentShader: PLAIN ? plainSky('uZenith') : FRAG, side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
       uTime: worldUniforms.uTime, uFoe: { value: 1 }, uGloom: { value: 0 }, uCover: { value: c.cover ?? 0.9 }, uFair: { value: 0 }, uNight: { value: 0 }, uPale: { value: new THREE.Color('#ffffff') }, uSun: { value: SUN_DIR }, uZenith: { value: new THREE.Color(c.zenith) }, uMid: { value: new THREE.Color(c.mid) },
       uHorizon: { value: new THREE.Color(c.horizon) }, uSmoke: { value: new THREE.Color(c.smoke) }, uFurnace: { value: new THREE.Color(c.furnace) },
