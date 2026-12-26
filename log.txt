@@ -1,17 +1,6 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/edges.test.ts (6 tests) 36272ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17787ms
-     ✓ ranger at 0 ms round trip 14290ms
-     ✓ mage at 120 ms round trip 19462ms
-     ✓ ranger at 120 ms round trip 15215ms
-     ✓ mage at 200 ms round trip 20487ms
-     ✓ ranger at 200 ms round trip 15449ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  01:57:30
-   Duration  39.18s (tests 93%, transform 6%, import 1%)
-
+market-p {"calls":129,"triangles":2346572,"programs":53,"geometries":88,"createMs":6899,"updateMs":0.38}
+gate-p {"calls":88,"triangles":2417759,"createMs":6899,"updateMs":0.372}
+objects-p {"calls":85,"triangles":2233766,"createMs":6899,"updateMs":0.265}
+door-p {"calls":73,"triangles":2206555,"createMs":6899,"updateMs":0.218}
+streetnight-p {"calls":73,"triangles":2254949,"createMs":6899,"updateMs":0.355}
+gatenight-p {"calls":80,"triangles":2375317,"createMs":6899,"updateMs":0.38}
