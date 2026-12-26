@@ -105,8 +105,8 @@ export const BOSSES: readonly BossDef[] = [
   {
     id: 'cellarer', enemy: 'cellarer', room: 'cellar', x: 101, z: 42, yaw: W, optional: true, seals: ['cellar_gate'], enrageMs: [480_000, 380_000, 340_000], loot: 'cellarer', crash: { abil: 'e_last_orders', at: ['rack_1', 'rack_2', 'rack_3', 'rack_4'], within: 3.6, aura: 'knocked_silly', say: 'Not the eighty-four!' },
     phases: [
-      { below: 1, every: [{ ms: [13_000, 12_000, 11_000], first: 7000, do: [{ t: 'say', text: 'Mind your backs!' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 3]) }], [{ t: 'hazard', runs: kegs([2, 4]) }], [{ t: 'hazard', runs: kegs([1, 4]) }]] }] }] },
-      { below: 0.5, enter: [{ t: 'say', text: 'Who let the draught in? I will have the lot of you bottled.' }], every: [{ ms: [11_000, 10_000, 9000], first: 5000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 2, 4]) }], [{ t: 'hazard', runs: kegs([1, 3, 4]) }], [{ t: 'hazard', runs: kegs([2, 3]) }]] }] }] },
+      { below: 1, every: [{ ms: [12_000, 15_000, 16_000], first: 7000, do: [{ t: 'say', text: 'Mind your backs!' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 3]) }], [{ t: 'hazard', runs: kegs([2, 4]) }], [{ t: 'hazard', runs: kegs([1, 4]) }]] }] }] },
+      { below: 0.5, enter: [{ t: 'say', text: 'Who let the draught in? I will have the lot of you bottled.' }], every: [{ ms: [10_000, 13_000, 14_000], first: 5000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 2, 4]) }], [{ t: 'hazard', runs: kegs([1, 3, 4]) }], [{ t: 'hazard', runs: kegs([2, 3]) }]] }] }] },
     ],
   },
   {
