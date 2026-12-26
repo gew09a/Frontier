@@ -1,15 +1,92 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 27798ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 27106ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 27328ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27531ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27794ms
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 8293ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 8101ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 10153ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 9290ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 10704ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 3691ms
+   ✓ a hide (3)
+     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 5686ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 584ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 236ms
+ ✓ packages/server/test/server.test.ts (15 tests) 47777ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 5021ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4373ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3353ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21336ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4692ms
+     ✓ shows other players running, jumping and stopping 1261ms
+     ✓ bounds a client that sends commands 10x too fast 4317ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 500ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 562ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 422ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 472ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 422ms
+ ✓ packages/server/test/land.test.ts (13 tests) 9210ms
+   ✓ the real Aldermark (13)
+     ✓ keeps what every land has to keep 1106ms
+     ✓ is the same land every time 449ms
+     ✓ holds its water: no lake or river stands above the land beside it 996ms
+     ✓ has roads one can walk from end to end 704ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2542ms
+     ✓ has no pit one falls into and never leaves 2558ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 129ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 67ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 17352ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1209ms
+     ✓ holds its rules whatever the land is like (stage 4) 2187ms
+     ✓ holds its rules whatever the land is like (stage 5) 4372ms
+     ✓ holds its rules whatever the land is like (stage 6) 7237ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2181ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 760ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 737ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 67241ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5691ms
+     ✓ see garrisons only where a hold stands on them 1022ms
+     ✓ are crossed by the Host, and not used by it 610ms
+     ✓ are walked from end to end, and nobody goes for the traveller 34474ms
+     ✓ are ridden as well, and nobody goes for the rider 24731ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2871ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 475ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 511ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 373ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 994ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 352ms
+ ✓ packages/client/test/looks.test.ts (7 tests) 9ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 56ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 11ms
+ ✓ packages/client/test/friends.test.ts (5 tests) 11ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 285ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5191ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4483ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 44ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 40ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 943ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 941ms
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  22:49:53
-   Duration  32.35s (tests 86%, transform 11%, import 2%)
+ Test Files  21 passed (21)
+      Tests  216 passed (216)
+   Start at  22:47:11
+   Duration  200.85s (tests 91%, import 5%, transform 4%)
 
