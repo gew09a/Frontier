@@ -2,7 +2,7 @@ import { hypot } from '../exact.ts';
 import { standAlone } from './alone.ts';
 import { standBack } from './back.ts';
 import type { RegionId } from '../continent/api.ts';
-import { contSites, theLand } from '../continent/index.ts';
+import { contSites, landInstalled, theLand } from '../continent/index.ts';
 import type { ScatterKind, Structure, StructureKind } from '../frontier/layout.ts';
 import { SPOTS } from '../finds/spots.ts';
 import { addAll } from '../lists.ts';
@@ -10,7 +10,9 @@ import type { PersonId } from '../vale/people.ts';
 import { bookOf } from './books.ts';
 import { sizeOf } from './boxes.ts';
 import type { RegionContent } from './author.ts';
-import { landKey } from './ground.ts';
+import { HOLDS } from '../war/defs.ts';
+import { landKey, surveyOf } from './ground.ts';
+import { PINS, SHAPED } from './pins.ts';
 import type { Door, HubPlan } from './hubs.ts';
 import { realmId } from './ids.ts';
 import type { Outline } from './outline.ts';
@@ -103,9 +105,15 @@ function digest(text: string): string {
 const WORDS: ReadonlySet<string> = new Set(['tales', 'tasks', 'vendors', 'goods', 'spoils', 'abilities', 'enemies', 'title', 'blurb', 'lines', 'after', 'verb', 'doing', 'below']);
 const keys = new Map<RegionId, string>();
 let keysFor: unknown = null;
-/** Nothing is built beside a find, so a plan is out of date when one has moved: scripts/finds/lay.ts and this take turns until both agree. */
-let laid: string | null = null;
-const findsKey = (): string => (laid ??= digest(JSON.stringify(Object.values(SPOTS).map((l) => l!.flatMap((r) => (r[0] === 'heart' ? [] : [r[2], r[3]]))))));
+/**
+ * Nothing is built beside a find or in a hold of the Host, so a plan is out of date when one of them has moved, in this country or just over
+ * its border: scripts/settle.ts lets them take turns until all agree. And what is pinned stands where it is pinned.
+ */
+const NEAR_M = 300;
+function guestsKey(region: RegionId): unknown[] {
+  const s = surveyOf(region), near = (x: number, z: number): boolean => s !== undefined && x > s.minX - NEAR_M && x < s.maxX + NEAR_M && z > s.minZ - NEAR_M && z < s.maxZ + NEAR_M;
+  return [Object.values(SPOTS).map((l) => l!.flatMap((r) => (r[0] === 'heart' || !near(r[2], r[3]) ? [] : [r[2], r[3]]))), HOLDS.filter((h) => near(h.x, h.z)).map((h) => [h.x, h.z, h.r, h.yaw]), landInstalled() ? PINS[region] : 0, SHAPED.includes(region)];
+}
 /** Numbers to a millionth: a cosine in a draft comes out one digit further back in the browser than on the server, and the plan was refused there and worked out anew, seconds long. */
 export function planKey(region: RegionId): string {
   if (keysFor !== landKey()) { keys.clear(); keysFor = landKey(); }
@@ -114,7 +122,7 @@ export function planKey(region: RegionId): string {
   // The land says itself which one it is. Asking it for heights would lay down half a country, only to find out that nothing has changed.
   const book = bookOf(region), land = theLand(), ground = land.hash ?? land.roads.map((r) => [r.points.length, r.points[0], r.points.at(-1)]);
   const below = new Set<string>(Object.keys(book?.draft.below?.enemies ?? {}).map((n) => realmId(region, n))), levels = book && Object.values(book.enemies).filter((e) => !below.has(e.id)).map((e) => [e.id, e.level]);
-  const key = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : []), ...(book && Object.values(book.draft.hubs).some(isBuilt) ? [TOWN_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v)));
+  const key = digest(JSON.stringify([PLAN_VERSION, guestsKey(region), contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : []), ...(book && Object.values(book.draft.hubs).some(isBuilt) ? [TOWN_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v)));
   keys.set(region, key);
   return key;
 }

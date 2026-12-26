@@ -1,0 +1,46 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { BOOKS, PINS, contSites, contSlope, createLocator, dry, holdOn, onFoot, regionAt, sitesOf, type Pins, type RegionId } from '@frontier/shared';
+import { installRealLand } from '../../packages/server/src/world/land.ts';
+import { shapedNow } from './ground.ts';
+
+/**
+ * First step of scripts/settle.ts: holds the places of a country fast that would otherwise run across it when one landmark moves, and brings
+ * those that stand where nobody gets to on foot to the nearest spot where one does. Writes packages/shared/src/realm/pins.ts.
+ */
+type Spot = { x: number; z: number };
+const FILE = fileURLToPath(new URL('../../packages/shared/src/realm/pins.ts', import.meta.url)), shaped = shapedNow(), named = process.argv.slice(2);
+installRealLand();
+const near = (at: Spot, ok: (x: number, z: number) => boolean, most: number): Spot | null => { for (let d = 0; d <= most; d += d < 120 ? 6 : 12) for (let i = 0, n = Math.max(1, Math.round((d * Math.PI * 2) / (d < 120 ? 9 : 18))); i < n; i++) { const a = (i / n) * Math.PI * 2, x = Math.round(at.x + Math.sin(a) * d), z = Math.round(at.z + Math.cos(a) * d); if (ok(x, z)) return { x, z }; } return null; };
+const out: Record<string, { sites: Record<string, readonly [number, number]>; places: Record<string, readonly [number, number]> }> = {};
+for (const b of BOOKS) {
+  const id = b.id, was: Pins = PINS[id] ?? {}, now = out[id] = { sites: { ...was.sites }, places: { ...was.places } };
+  if (named.length && !named.includes(id)) continue;
+  const foot = onFoot(id), strict = shaped.includes(id), feet = (x: number, z: number, within: number): boolean => !strict || foot.reach(x, z, within), inside = (x: number, z: number, m: number): boolean => [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([dx, dz]) => regionAt(x + dx!, z + dz!) === id);
+  const own = new Set(contSites().map((s) => s.id)); now.sites = {};
+  for (const s of sitesOf(id)) {
+    if (own.has(s.id)) continue;
+    // Where it has always been, as long as somebody can stand there; a harbour and a bridge lie by the water and are asked for no more than that.
+    const wet = s.kind === 'harbour' || s.kind === 'bridge', ok = (x: number, z: number): boolean => dry(x, z) && inside(x, z, 40) && contSlope(x, z, 4) < 0.4 && feet(x, z, 2) && !holdOn(x, z, 10);
+    const to = !strict || (wet && dry(s.x, s.z) && feet(s.x, s.z, 6)) ? s : near(s, ok, 900);
+    if (!to) console.log(`${id}: ${s.id} finds no ground near ${s.x}, ${s.z}`); else if (to.x !== s.x || to.z !== s.z) console.log(`${id}: ${s.id} ${Math.round(Math.hypot(to.x - s.x, to.z - s.z))} m, ${s.x}, ${s.z} -> ${to.x}, ${to.z}`);
+    now.sites[s.id] = [(to ?? s).x, (to ?? s).z];
+  }
+  now.places = {};
+  if (!strict) continue;
+  const rule = createLocator(b, () => {}, true);
+  /** How much of the ground round there people can walk about on: a place is more than its middle. */
+  const share = (x: number, z: number, r: number): number => { let n = 0; for (let i = 0; i < 60; i++) { const a = i * 2.4, d = r * 0.8 * Math.sqrt(i / 60); if (foot.reach(x + Math.sin(a) * d, z + Math.cos(a) * d, 2)) n++; } return n / 60; };
+  for (const [name, a] of Object.entries(b.draft.areas)) {
+    const p = rule.area(name), ok = (least: number) => (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === id && contSlope(x, z, 3) < 0.5 && foot.reach(x, z, 1.5) && !holdOn(x, z, 4) && share(x, z, a.r) >= least;
+    if (foot.reach(p.x, p.z, 4)) continue;
+    const had = was.places?.[name], to = had && ok(0.35)(had[0], had[1]) ? { x: had[0], z: had[1] } : near(p, ok(0.55), 220) ?? near(p, ok(0.4), 400) ?? near(p, ok(0), 900);
+    if (!to) { console.log(`${id}: nobody gets to ${name}, and there is nothing near ${Math.round(p.x)}, ${Math.round(p.z)}`); continue; }
+    now.places[name] = [to.x, to.z];
+    console.log(`${id}: ${name} lies ${Math.round(Math.hypot(to.x - p.x, to.z - p.z))} m from where its rule puts it (${Math.round(p.x)}, ${Math.round(p.z)}), at ${to.x}, ${to.z}: ${Math.round(share(to.x, to.z, a.r) * 100)} % of it can be walked`);
+  }
+}
+const row = (o: Readonly<Record<string, readonly [number, number]>>): string => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}: [${v[0]}, ${v[1]}]`).join(', ');
+const text = readFileSync(FILE, 'utf8'), body = `export const SHAPED: readonly RegionId[] = [${shaped.map((s) => `'${s}'`).join(', ')}];\nexport const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {\n${BOOKS.map((b) => out[b.id]!).map((p, i) => `  ${BOOKS[i]!.id}: {\n    sites: { ${row(p.sites)} },\n${Object.keys(p.places).length ? `    places: { ${row(p.places)} },\n` : ''}  },`).join('\n')}\n};\n`, next = `${text.slice(0, text.indexOf('export const SHAPED'))}${body}`;
+if (next !== text) writeFileSync(FILE, next);
+console.log(next === text ? 'Pins: nothing has moved.' : 'Pins written.');

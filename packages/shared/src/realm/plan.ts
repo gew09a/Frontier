@@ -1,6 +1,6 @@
 import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
-import { contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
+import { contRoadDistance, contSlope, landInstalled, regionAt } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import type { ScatterKind, Structure } from '../frontier/layout.ts';
 import { addAll } from '../lists.ts';
@@ -30,6 +30,8 @@ import { joinPlaces, waysHome } from './approach.ts';
 import { arrive } from './arrivals.ts';
 import { headsOf, sensible } from './sense.ts';
 import { avenuesOf, wondersOf } from './wonders.ts';
+import { footing } from './foot.ts';
+import { PINS } from './pins.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
 import type { PlaceId } from './tale.ts';
 import { evenly, wayBetween } from './ways.ts';
@@ -103,8 +105,10 @@ const PEACE = 21;
 /** Camps want ground that does not differ by more than so much within them. */
 const LEVEL = 2.6;
 
-/** Resolves "300 metres north-east of the mill, by the water" to a point. */
-export function createLocator(book: RegionContent, complain: (text: string) => void): { site(name: string): Site | undefined; find(at: At, ok?: (x: number, z: number) => boolean, within?: number): Spot } {
+/** Where an area lies that the rule would have put where nobody gets to (pins.ts). */
+const pinned = (region: RegionId, name: string): Spot | null => { const p = landInstalled() ? PINS[region]?.places?.[name] : undefined; return p ? { x: p[0], z: p[1] } : null; };
+/** Resolves "300 metres north-east of the mill, by the water" to a point. `byRule`: as if no area were pinned. */
+export function createLocator(book: RegionContent, complain: (text: string) => void, byRule = false): { site(name: string): Site | undefined; /** The middle of an area. */ area(name: string): Spot; find(at: At, ok?: (x: number, z: number) => boolean, within?: number): Spot } {
   const places = new Map<string, Spot>(), busy = new Set<string>(), { id, draft } = book;
   const here = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === id && contSlope(x, z, 3) < 0.5;
   const named = (name: string): Spot => {
@@ -116,7 +120,7 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
     if (busy.has(name)) { const same = siteNamed(id, name); if (same) return same; }
     if (!own || busy.has(name)) { complain(own ? `"${name}" lies by itself: its place leads back to it` : `nobody knows a place called "${name}"`); return surveyOf(id)?.middle ?? { x: 0, z: 0 }; }
     busy.add(name);
-    const spot = find(own);
+    const spot = (!byRule && !draft.hubs[name] && pinned(id, name)) || find(own);
     busy.delete(name);
     places.set(name, spot);
     return spot;
@@ -134,7 +138,7 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
   };
   // A hub that is called what its site is called stands on that site; any other hub or area of the name is a place of its own.
   const itself = (name: string): boolean => { const at = draft.hubs[name]?.at; return at !== undefined && at.by === name && !at.dir && !at.toward; };
-  return { site: (name) => (!itself(name) && (draft.hubs[name] || draft.areas[name]) ? undefined : siteNamed(id, name)), find };
+  return { site: (name) => (!itself(name) && (draft.hubs[name] || draft.areas[name]) ? undefined : siteNamed(id, name)), area: (name) => (!byRule && pinned(id, name)) || find(draft.areas[name]!.at), find };
 }
 
 /** It is somebody's now, and no building of this place any more. Whatever counts the buildings counts one less from there on. */
@@ -199,7 +203,7 @@ function settle(book: RegionContent): RegionPlan {
     if (plan.town) for (const k of townOf(plan)!.missing) if (h.build.some((b) => b.split('*')[0] === k)) complain(`hub "${name}": no room for ${k}`);
     else for (const want of new Set(h.build)) { const [kind, n = '1'] = want.split('*'), have = plan.structures.filter((s) => s.kind === kind).length; if (have < Number(n)) complain(`hub "${name}": room for ${have} of ${n} ${kind}`); }
   }
-  for (const [name, a] of Object.entries(draft.areas)) { const id: RealmId = `${region}:${name}`; places.set(id, { row: book.places[id]!, outline: outlineOf(id, find.find(a.at), a.r, a), hub: null }); }
+  for (const [name, a] of Object.entries(draft.areas)) { const id: RealmId = `${region}:${name}`; places.set(id, { row: book.places[id]!, outline: outlineOf(id, find.area(name), a.r, a), hub: null }); }
 
   const entry = entryOf(book, (name) => places.get(`${region}:${name}`)?.hub?.square, complain);
   // ── The tracks people use every day: from gate to gate, whichever two are nearest on foot. First come, so that everything else keeps off them ──
@@ -226,7 +230,7 @@ function settle(book: RegionContent): RegionPlan {
   for (const o of sitesOf(region)) { const r = { founding: o.r + 6, waystone: 7, bridge: o.r + 4, dungeon: 14, gate: 12 }[o.kind as 'gate']; if (r && roomy(o.x, o.z, 0)) taken.push({ x: o.x, z: o.z, r }); }
 
   // ── Somewhere in an area ──
-  const steady = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) < 0.55;
+  const onFoot = footing(region), steady = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) < 0.55 && onFoot(x, z);
   const outOfTown = (x: number, z: number, far: number): boolean => safe.every((s) => hypot(s.x - x, s.z - z) > s.r + far);
   const somewhere = (area: string, rng: Rng, room: number, o: { deep?: number; road?: number; peace?: boolean; want?: readonly Want[]; flat?: boolean }): Spot | null => {
     const { outline } = place(area), wish = o.want ?? [], wet = wish.includes('shallows');
