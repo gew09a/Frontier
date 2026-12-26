@@ -1,27 +1,14 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 3 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:2944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Classic (27.7s)
-  ✓  2 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Rich (22.3s)
-  ✓  3 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: the first look (20.6s)
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 10950ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1429ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1242ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1784ms
 
-  3 passed (1.5m)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  18:24:41
+   Duration  16.29s (tests 68%, transform 27%, import 5%)
+
