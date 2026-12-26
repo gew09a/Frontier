@@ -1,5 +1,5 @@
-{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":19.348,"low":0.61922
-{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":31.423999999999996
-{"kind":"pack","name":"rest_walk","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.04,"secs":19.53541666666666
-{"kind":"pack","name":"rest_west","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":18.36,"low":0.584015
-{"kind":"pack","name":"rest_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":33.168,"low":0.6294
+{"kind":"pack","name":"ossuary_2","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":24,"fell":0.04,"secs":13.043750000000003,"
+{"kind":"pack","name":"wheel_guard","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":23.289130434782606
+{"kind":"pack","name":"rest_walk","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":22,"fell":0.12,"secs":16.24772727272727,"l
+{"kind":"pack","name":"rest_west","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":22,"fell":0.12,"secs":15.172727272727268,"
+{"kind":"pack","name":"rest_guard","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":26.39565217391304,"
