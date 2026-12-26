@@ -1,15 +1,17 @@
+ready 30017
+hollowdownT: off 304 calls 1.66 M | on 341 calls 1.99 M | worst with a piece +87 calls +0.62 M | pieces [[43,181],[47,165],[45,198],[45,186],[50,250],[48,255],[44,277],[43,280]]
+node:fs:2430
+    return binding.writeFileUtf8(
+                   ^
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Error: ENOENT: no such file or directory, open '/tmp/w-logs/light/r5/cost-0.txt'
+    at Object.writeFileSync (node:fs:2430:20)
+    at appendFileSync (node:fs:2512:6)
+    at file:///tmp/w-logs/light/cost.mjs:13:22 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/w-logs/light/r5/cost-0.txt'
+}
 
- ✓ packages/client/test/feel.test.ts (4 tests) 27557ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26866ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 27097ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27244ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27554ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  01:26:16
-   Duration  31.88s (tests 87%, transform 11%, import 2%)
-
+Node.js v22.23.5
