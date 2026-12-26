@@ -1,88 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 7898ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 7201ms
- ✓ packages/server/test/server.test.ts (15 tests) 46140ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 3906ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4386ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3284ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21279ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4676ms
-     ✓ shows other players running, jumping and stopping 1205ms
-     ✓ bounds a client that sends commands 10x too fast 4314ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 460ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 512ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 357ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 410ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 363ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 8ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3461ms
- ✓ packages/client/test/living-world.test.ts (16 tests) 89ms
- ✓ packages/client/test/flora.test.ts (11 tests) 1188ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 915ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 99ms
- ✓ packages/client/test/closed.test.ts (9 tests) 55101ms
-   ✓ the camera under the open sky (2)
-     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 3824ms
-     ✓ and in Hollowdown 6830ms
-   ✓ the camera where there is rock round one (7)
-     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 607ms
-     ✓ and in the mine of Briarvale 326ms
-     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 29097ms
-     ✓ and all through the abbey 3732ms
-     ✓ keeps him in the middle: he never leaves his place in the picture, and the picture never turns of itself 4377ms
-     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 5933ms
-     ✓ nor from inside the rock of the mine, or of the pit before it 371ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 40ms
- ✓ packages/server/test/land.test.ts (13 tests) 6573ms
-   ✓ the real Aldermark (13)
-     ✓ keeps what every land has to keep 777ms
-     ✓ is the same land every time 327ms
-     ✓ holds its water: no lake or river stands above the land beside it 700ms
-     ✓ has roads one can walk from end to end 484ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 1798ms
-     ✓ has no pit one falls into and never leaves 1864ms
- ✓ packages/server/test/control.test.ts (10 tests) 11ms
- ✓ packages/client/test/account.test.ts (15 tests) 21ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 442ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 10ms
- ✓ packages/client/test/places.test.ts (5 tests) 1154ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1120ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 47795ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4057ms
-     ✓ see garrisons only where a hold stands on them 708ms
-     ✓ are crossed by the Host, and not used by it 458ms
-     ✓ are walked from end to end, and nobody goes for the traveller 24314ms
-     ✓ are ridden as well, and nobody goes for the rider 17709ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2251ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 361ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 403ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 797ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 226ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4060ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 3479ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 4831ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 981ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 38519ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17841ms
+     ✓ ranger at 0 ms round trip 14461ms
+     ✓ mage at 120 ms round trip 19579ms
+     ✓ ranger at 120 ms round trip 15248ms
+     ✓ mage at 200 ms round trip 20650ms
+     ✓ ranger at 200 ms round trip 15460ms
 
- Test Files  21 passed (21)
-      Tests  337 passed (337)
-   Start at  21:39:49
-   Duration  200.43s (tests 91%, import 6%, transform 3%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  21:42:35
+   Duration  42.51s (tests 91%, transform 8%, import 2%)
 
