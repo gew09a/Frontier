@@ -1,5 +1,6 @@
 import { performance } from 'node:perf_hooks';
-import { CELL_M, FLYING, OUT_OF_SIGHT_M, regionAt, type EnemySpawn, type RegionId } from '@frontier/shared';
+import { CELL_M, FLYING, OUT_OF_SIGHT_M, isUnder, regionAt, xFor, type EnemySpawn, type RegionId } from '@frontier/shared';
+import { acrossFrom } from './combat/rules.ts';
 import type { Entity, NpcEntity, PlayerEntity } from './entities.ts';
 import { addEntity, createSlot, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
 
@@ -29,6 +30,8 @@ export interface LifeSource {
   owns?(x: number, z: number): boolean;
   /** Stronger: somebody lives here now, and no other source puts anything hostile on this ground. */
   home?(x: number, z: number): boolean;
+  /** For caves (shared/caves/under.ts). The others are asked about the land only: below it they would find the same country once more, and put wolves into the rock. */
+  below?: boolean;
 }
 
 /**
@@ -104,6 +107,7 @@ export function addCellHook(zone: Zone, hook: CellHook): void {
 }
 /** One of them with a mistake in it must not leave the country empty. */
 function tell(zone: Zone, hook: CellHook, what: 'settle' | 'leave', c: LiveCell): void {
+  if (isUnder((c.cx + 0.5) * CELL_M)) return;
   try { hook[what](zone, c.cx, c.cz); } catch (err) { zone.faults.push({ what: `${hook.id} ${what} cell ${c.cx}, ${c.cz}`, e: null, err }); }
 }
 
@@ -137,7 +141,7 @@ export function runLife(zone: Zone): void {
 
 /** Whoever has just been set down somewhere else does not wait for the edge of the place he has left. */
 function putInOrder(zone: Zone, life: RegionLife): void {
-  const far = (key: number): number => { let d = Infinity; for (const p of zone.players.values()) d = Math.min(d, distanceTo(cxOf(key), czOf(key), p.move.x, p.move.z)); return d; };
+  const far = (key: number): number => { let d = Infinity; for (const p of zone.players.values()) d = Math.min(d, distanceTo(cxOf(key), czOf(key), xFor((cxOf(key) + 0.5) * CELL_M, p.move.x), p.move.z)); return d; };
   const all = life.queue.map((key) => ({ key, d: far(key) })).sort((a, b) => a.d - b.d);
   life.queue = [];
   for (const { key, d } of all) if (d <= REACH) life.queue.push(key); else life.queued.delete(key);
@@ -160,11 +164,21 @@ function openSome(zone: Zone, life: RegionLife): void {
 }
 
 function look(zone: Zone, life: RegionLife, p: PlayerEntity): void {
-  const { x, z } = p.move, here = keyOf(cellOf(x), cellOf(z)), moved = life.seenAt.get(p.id) !== here;
+  // Near a mouth both sides of it are alive, or whoever steps over the line would see them appear.
+  const off = zone.underland ? acrossFrom(p.move.x, p.move.z, REACH) : 0;
+  lookFrom(zone, life, p, p.move.x);
+  if (off !== 0) keepAlive(life, zone, p.move.x + off, p.move.z);
+}
+function lookFrom(zone: Zone, life: RegionLife, p: PlayerEntity, x: number): void {
+  const { z } = p.move, here = keyOf(cellOf(x), cellOf(z)), moved = life.seenAt.get(p.id) !== here;
   if (!moved && (zone.tick + p.id) % LOOK_EVERY_TICKS !== 0) return;
   if (p.move.mode === FLYING && Math.hypot(p.move.vx, p.move.vz) > RACING && p.wire.h < LOW) zone.land?.warm(x + p.move.vx, z + p.move.vz, 0, 1);
   if (p.move.mode === FLYING && (Math.hypot(p.move.vx, p.move.vz) > RACING || p.move.y - zone.collision.height(x, z) > FAR_UP)) return;
   life.seenAt.set(p.id, here);
+  keepAlive(life, zone, x, z);
+}
+/** What lies within sight of a place lives, and goes on living for a while. */
+function keepAlive(life: RegionLife, zone: Zone, x: number, z: number): void {
   const until = zone.now + STAY_MS, wanted: { key: number; d: number }[] = [];
   for (let cx = cellOf(x - REACH); cx <= cellOf(x + REACH); cx++) {
     for (let cz = cellOf(z - REACH); cz <= cellOf(z + REACH); cz++) {
@@ -191,7 +205,9 @@ const samePlace = (a: SpawnSlot['spawn'], b: EnemySpawn): boolean => a.enemy ===
 /** Bring a cell in line with what its sources say now. */
 function refresh(zone: Zone, life: RegionLife, c: LiveCell): void {
   const spawns = new Map<string, CellSpawn>(), figures = new Map<string, CellFigure>();
+  const below = isUnder((c.cx + 0.5) * CELL_M);
   for (const s of life.wild ? [...life.sources, life.wild] : life.sources) {
+    if (below !== (s.below ?? false)) continue;
     // One source with a mistake in it must not leave the country empty.
     try {
       const has = s.cell(c.cx, c.cz, zone);

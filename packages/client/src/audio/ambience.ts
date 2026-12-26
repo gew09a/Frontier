@@ -1,4 +1,4 @@
-import { PLACES, dayShare, isDungeon, nightAt } from '@frontier/shared';
+import { PLACES, dayShare, isDungeon, nightAt, theMouths } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
 import { HUB_CALLS, createEar, type Call, type Ear } from './lands.ts';
 import type { Mixer, Playing } from './mixer.ts';
@@ -42,6 +42,11 @@ export function bedsInWeather(w: { kind: string; fall: number; indoors: boolean 
   out.insects *= 1 - 0.8 * w.fall; out.bees *= 1 - 0.7 * w.fall;
 }
 
+/** So many metres into a cave nothing of the land is heard any more. */
+const DEAF_M = 24;
+/** Metres to the nearest mouth. */
+export const outOfDoors = (x: number, z: number): number => { let d = Infinity; for (const m of theMouths()) if (m.from === 0) d = Math.min(d, Math.hypot(m.x - x, m.z - z)); return d; };
+
 export function createAmbience(ctx: GameContext, mix: Mixer, random: () => number = Math.random, wall: () => number = Date.now): Ambience {
   const { state } = ctx, dark = (): number => nightAt(dayShare(wall()));
   const level = Object.fromEntries(BEDS.map((b) => [b, 0])) as Record<BedName, number>, ear = createEar();
@@ -72,6 +77,8 @@ export function createAmbience(ctx: GameContext, mix: Mixer, random: () => numbe
       const land = state.zone === 'continent';
       if (land) { ear.listen(me.x, me.y, me.z); bedsOnLand(ear, level); } else bedsAt(state.zone, me.x, me.z, level, dark());
       if (land || state.zone === 'briarvale') bedsInWeather(over, level);
+      // The land goes on being heard for a little way into a cave, and further down not at all.
+      const under = me.sheet ? Math.max(0, 1 - outOfDoors(me.x, me.z) / DEAF_M) : 1; if (under < 1) for (const n of BEDS) level[n] *= under * under;
       if (sunkNow.on) { for (const n of BEDS) level[n] *= 0.3; level.deep_water = 1; }
       for (const n of BEDS) {
         const v = playing[n];
@@ -81,7 +88,7 @@ export function createAmbience(ctx: GameContext, mix: Mixer, random: () => numbe
       }
       // Birds do not sing over a fight, and nobody would hear them.
       wait -= state.me?.state === 'combat' ? dt * 0.25 : dt;
-      if (sunkNow.on || wait > 0 || (state.zone !== null && isDungeon(state.zone))) return;
+      if (sunkNow.on || under < 0.8 || wait > 0 || (state.zone !== null && isDungeon(state.zone))) return;
       wait = GAP_S[0] + (GAP_S[1] - GAP_S[0]) * random() * (land ? 1 / (ear.landAt(0).busy ?? 1) : state.zone === 'briarvale' ? 1 : 1.8);
       call(me.x, me.y, me.z);
     },

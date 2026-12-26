@@ -1,5 +1,5 @@
 import {
-  AFAR_EVERY_TICKS, TICK_MS, WORLD_ABILITIES, collisionForZone, isDungeon,
+  AFAR_EVERY_TICKS, TICK_MS, WORLD_ABILITIES, collisionForZone, isDungeon, isUnder, sheetOf, trueX,
   type AfarNews, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
@@ -222,9 +222,13 @@ export function createSession(d: SessionDeps): Session {
       if (m.self.bar) bus.emit({ e: 'local:bar' });
     }
     prediction.reconcile(m.move);
-    confirmed.x = m.move.x; confirmed.z = m.move.z;
+    confirmed.x = trueX(m.move.x); confirmed.z = m.move.z;
     if (m.ev) {
       for (const ev of m.ev) {
+        // Things happen where they truly are, for whoever draws and plays them.
+        if ('x' in ev) ev.x = trueX(ev.x);
+        if ('x2' in ev) ev.x2 = trueX(ev.x2);
+        if (ev.e === 'dash' && ev.leap) ev.leap.x = trueX(ev.leap.x);
         if (ev.e === 'fire' && ev.src === state.selfId && ev.abil) caster.onFired(ev.abil);
         else if (ev.e === 'castStart' && ev.src === state.selfId) { if (ev.abil in WORLD_ABILITIES) channel.onCastStart(ev.abil, ev.start, ev.end); else caster.onCastStart(ev.abil); }
         else if (ev.e === 'castStop' && ev.src === state.selfId) { if (ev.abil in WORLD_ABILITIES) channel.onCastStop(ev.abil); else caster.onCastStop(ev.abil, ev.reason); }
@@ -258,7 +262,7 @@ export function createSession(d: SessionDeps): Session {
       case 'bank': state.bank = m.items ? { items: m.items, size: m.size } : null; bus.emit({ e: 'local:bank' }); break;
       case 'talk': bus.emit({ e: 'local:talk', npc: m.npc, who: m.who, text: m.text, ...(m.said ? { said: true as const } : {}), tales: m.tales, services: m.services, ...(m.answers ? { answers: m.answers } : {}) }); break;
       case 'tales':
-        state.tales = { log: m.log, done: new Set(m.done), ...(m.resting ? { resting: Object.fromEntries(Object.entries(m.resting).map(([id, s]) => [id, performance.now() + s * 1000])) } : {}) };
+        state.tales = { log: m.log.map((t) => ({ ...t, goals: t.goals.map((g) => (isUnder(g.x) ? { ...g, x: trueX(g.x), under: sheetOf(g.x) } : g)) })), done: new Set(m.done), ...(m.resting ? { resting: Object.fromEntries(Object.entries(m.resting).map(([id, s]) => [id, performance.now() + s * 1000])) } : {}) };
         bus.emit({ e: 'local:tales' });
         break;
       case 'scene': {

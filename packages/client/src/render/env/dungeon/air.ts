@@ -99,9 +99,9 @@ varying float vDepth, vA;
 void main() { float d = length( gl_PointCoord - 0.5 ) * 2.0; gl_FragColor = vec4( uHue * max( 1.0 - d, 0.0 ) * max( vA, 0.0 ) * smoothstep( 0.6, 2.0, vDepth ), 1.0 );
 }`;
 
-export interface Air { readonly object: THREE.Group; refresh(rooms: ReadonlySet<string>): void; update(x: number, y: number, z: number, fog: THREE.Color, near: number, far: number, room: string): void; dispose(): void }
+export interface Air { readonly object: THREE.Group; /** `day`: how much of the daylight there is, for shafts of it. */ refresh(rooms: ReadonlySet<string>, day?: number): void; update(x: number, y: number, z: number, fog: THREE.Color, near: number, far: number, room: string): void; dispose(): void }
 
-export function createAir(def: DungeonDef, g: DungeonGround, roofs: readonly Roof[], lamps: readonly Lamp[]): Air {
+export function createAir(def: Pick<DungeonDef, 'props' | 'rooms' | 'floors'>, g: Pick<DungeonGround, 'height' | 'roomAt' | 'inside'>, roofs: readonly Roof[], lamps: readonly Lamp[]): Air {
   const object = new THREE.Group(), fogNear = { value: 10 }, fogFar = { value: 60 }, mats: THREE.ShaderMaterial[] = [], geos: THREE.BufferGeometry[] = [];
   object.name = 'air';
   const material = (v: string, f: string, more: Record<string, THREE.IUniform> = {}): THREE.ShaderMaterial => { const m = new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uFogNear: fogNear, uFogFar: fogFar, ...more } }); mats.push(m); return m; };
@@ -153,9 +153,9 @@ export function createAir(def: DungeonDef, g: DungeonGround, roofs: readonly Roo
   plane.dispose();
   return {
     object,
-    refresh(rooms) {
+    refresh(rooms, day = 1) {
       let n = 0;
-      for (const s of shafts) if (rooms.has(s.room)) { beams.setMatrixAt(n, s.m); hues.setXYZ(n, s.hue.r, s.hue.g, s.hue.b); n++; }
+      for (const s of shafts) if (rooms.has(s.room)) { beams.setMatrixAt(n, s.m); hues.setXYZ(n, s.hue.r * day, s.hue.g * day, s.hue.b * day); n++; }
       beams.count = n; beams.instanceMatrix.needsUpdate = true; hues.needsUpdate = true;
       n = 0;
       for (const l of flames) if (rooms.has(l.room)) { at.setXYZW(n, l.x, l.y + 0.05, l.z, 0.62 + 0.75 * l.flame); const k = 0.13 + 0.12 * l.flame; hue.setXYZ(n, l.r * k, l.g * k * 0.92, l.b * k * 0.8); n++; }

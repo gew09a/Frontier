@@ -1,4 +1,4 @@
-import { DIVING, FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING, SWIM_DEPTH, isSteed, type ZoneDef } from '@frontier/shared';
+import { onSheet, DIVING, FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING, SWIM_DEPTH, isSteed, type ZoneDef } from '@frontier/shared';
 import type { InterpolatedPose } from '../net/Interpolation.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import { lagOf, type GameEntity, type GameState } from './State.ts';
@@ -8,7 +8,7 @@ const pose: InterpolatedPose = { x: 0, z: 0, h: 0, alt: NaN, yaw: 0, vx: 0, vz: 
 
 function placeSelf(e: GameEntity, local: LocalPlayer): void {
   const p = local.pose;
-  e.x = p.x; e.y = p.y; e.z = p.z;
+  e.x = p.x; e.y = p.y; e.z = p.z; e.sheet = p.sheet;
   e.yaw = local.visualYaw;
   e.vx = p.vx; e.vz = p.vz; e.vy = p.vy;
   e.speed = p.speed;
@@ -32,7 +32,7 @@ function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: 
   e.track.sample(renderTime - e.lag, latestSnap, pose);
   const free = pose.alt === pose.alt, water = free && zone.under ? zone.under.water(pose.x, pose.z) : null, down = water !== null && pose.alt < water.level - SWIM_DEPTH - UNDER_M;
   // Most of those far away stand still, and the ground under them is where it was.
-  const below = e.isAfar && !free && pose.h === 0 && e.grounded && e.placed && pose.x === e.x && pose.z === e.z ? e.y : (down ? zone.under! : zone).height(pose.x, pose.z);
+  const below = e.isAfar && !free && pose.h === 0 && e.grounded && e.placed && pose.x === e.x && pose.z === e.z ? e.y : down ? zone.under!.height(pose.x, pose.z) : zone.height(onSheet(pose.x, e.sheet), pose.z);
   e.placed = true;
   e.x = pose.x; e.z = pose.z; e.yaw = pose.yaw;
   // What flies or swims is not carried by the ground, and must not be drawn bobbing over every hollow in it.

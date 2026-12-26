@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BIOME_GROWTH, GROWTH, GROWTH_KINDS, STUB_LAND, growCell, type BiomeId, type GrowthKind, type GrowthLand } from '@frontier/shared';
 import { propGeometry } from '../src/render/env/kit/prop.ts';
 import { FRONTIER_KINDS, KIT } from '../src/render/env/kit/structures.ts';
-import { BIOME_COVER, BIOME_DRESS, DRESS_KIT, DRESS_WET, GROWTH_KIT, HOME_FAR, coverProp, dressCell, type DressKind, type Level } from '../src/render/env/kit/biomes/index.ts';
+import { BIOME_COVER, BIOME_DRESS, DRESS_KIT, DRESS_WET, GROWTH_KIT, HOME_FAR, WARM_KIT, coverProp, dressCell, type DressKind, type Level } from '../src/render/env/kit/biomes/index.ts';
 
 const LEVELS: readonly Level[] = [0, 1, 2], made = new Map<string, THREE.BufferGeometry>();
 const of = (k: GrowthKind | DressKind, v: number, l: Level): THREE.BufferGeometry => {
@@ -75,6 +75,15 @@ describe('what grows on the continent', () => {
 
   it('lets one walk under a dragon', () => {
     for (let v = 0; v < 2; v++) { let over = 0; corners(of('dragonrib', v, 0), (_x, y, z) => { if (y < 0.4) return; over = Math.max(over, z); if (z > 0.9) expect(y).toBeGreaterThan(4); }); expect(over).toBeGreaterThan(2.5); }
+  });
+});
+
+describe('what is still hot beside lava', () => {
+  it('is the same tree and the same rock as further off, but for the coals on its twigs', () => {
+    for (const [hot, cold] of [['hotrock', 'lavarock'], ['hottree', 'burnttree'], ['hotspire', 'lavaspire']] as const) for (let v = 0; v < 3; v++) for (const l of LEVELS) {
+      const a = propGeometry(WARM_KIT[hot].build(v, l)), b = of(cold, v, l);
+      expect(height(a), `${hot}:${v}`).toBeCloseTo(height(b), 1); expect(Math.abs(tris(a) - tris(b)), `${hot}:${v}:${l}`).toBeLessThan(200);
+    }
   });
 });
 
