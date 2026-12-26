@@ -1,0 +1,146 @@
+0:00  L26  level   level 26
+0:00  L26  place   Low Palms
+0:00  L26  place   Verdance
+0:00  L26  person  Marjory off the Lark
+0:00  L26  person  The Keel
+0:00  L26  person  Zilla off the Goodwife
+0:01  L26          -> a golden mark: Marjory off the Lark (3 m)
+0:20  L26  quest   Off What?
+        offered at level 26, meant for 26
+0:22  L26          -> Off What?: Have your notch cut (77 m)
+0:32  L26  person  Benno off the Patience
+0:45  L26          -> a golden mark: Ignace Poll (191 m)
+0:52  L26  foe     Barking Frog
+0:54  L26  place   The Knuckles
+1:03  L26  person  Ignace Poll
+1:26  L26  foe     Plank Spider
+1:28  L26  quest   Only Tidying Up
+        offered at level 26, meant for 28
+1:30  L26          -> Off What?: Crab claws (437 m)
+2:31  stuck at -656, 4079
+2:44  L26  place   The Drowned Gardens
+2:45  L26  foe     Mirejaw
+3:03  L26  foe     Blood Midges
+3:04  L26  foe     Root Leech
+3:06  L26  place   The Stilt Roots
+3:22  L26  foe     Stilt Crab
+4:35  L26  foe     Tide Salvor
+4:36  L26  foe     Uncle Barnacle
+9:48  L26          -> to Marjory off the Lark with Off What? (330 m)
+12:09  L26  done    Off What?
+12:32  L26  quest   Imported Goods
+        offered at level 26, meant for 27
+12:34  L26          -> a golden mark: The Keel (5 m)
+12:42  L26  quest   Next One's Supper
+        offered at level 26, meant for 27
+12:44  L26          -> a golden mark: Kesh Eight-Fathom (15 m)
+12:44  L26  person  Kesh Eight-Fathom
+13:12  L26  quest   A Fair Price for Rain
+        offered at level 26, meant for 27
+13:15  L26          -> a golden mark: Zilla off the Goodwife (25 m)
+13:43  L26  quest   Fish on the Step
+        offered at level 26, meant for 28
+13:46  L26          -> a golden mark: Benno off the Patience (130 m)
+14:21  L26  quest   That's How You Know It's Working
+        offered at level 26, meant for 27
+14:47  L26  quest   What's Behind You, Benno?
+        offered at level 26, meant for 28
+14:48  L26          -> That's How You Know It's Working: The beacon kept burning (180 m)
+15:29  L26  event   That's How You Know It's Working: They are coming
+15:30  L26  event   That's How You Know It's Working: Wave 1 of 3
+15:42  L26  event   That's How You Know It's Working: It has gone quiet. Sit down for a moment
+15:51  L26  event   That's How You Know It's Working: Wave 2 of 3
+15:51  L26  foe     Tide Gunner
+16:14  L26  event   That's How You Know It's Working: Wave 3 of 3
+16:17  something in the way at -804.5, 3821.9 towards -803.8, 3821.2
+16:43  L26          -> Imported Goods: Bales above the tide (124 m)
+17:01  L26  place   The Punctual Shore
+17:02  L26  foe     Handprint Pike
+17:02  L26  foe     Peg Second-Hand
+17:02  L26  foe     Ash Hound
+   16:58 100% life 0% to spend, at -829,3735: nobody
+   17:00 100% life 0% to spend, at -832,3723: nobody
+   17:02 100% life 0% to spend, at -839,3712: nobody
+   17:04 100% life 0% to spend, at -843,3700: nobody
+   17:06 100% life 0% to spend, at -844,3686: nobody
+   17:08 100% life 0% to spend, at -851,3678: host:pike29 11 m 100%, host:pike29 12 m 100%, host:hound29 13 m 100%
+   17:10 94% life 40% to spend, at -856,3674: host:hound29 2 m 100%, host:pike29 2 m 86%, host:pike29 4 m 100%
+   17:12 82% life 23% to spend, at -856,3674: host:hound29 2 m 84%, host:pike29 2 m 82%, host:pike29 2 m 56%
+   17:14 63% life 22% to spend, at -856,3674: host:hound29 2 m 62%, host:pike29 2 m 37%, host:pike29 2 m 67%
+   17:16 54% life 41% to spend, at -856,3674: host:hound29 2 m 61%, host:pike29 2 m 3%, host:pike29 2 m 60%
+   17:18 46% life 27% to spend, at -853,3674: host:hound29 2 m 43%, host:pike29 3 m 51%, jadewater:salvor_gun27 15 m 100%
+   17:20 40% life 43% to spend, at -853,3675: host:hound29 2 m 1%, host:pike29 2 m 38%, jadewater:salvor_gun27 18 m 100%
+   17:22 64% life 26% to spend, at -853,3676: host:pike29 2 m 16%, jadewater:salvor_gun27 19 m 100%
+   17:24 55% life 7% to spend, at -854,3674: jadewater:salvor_gun27 17 m 100%
+   17:26 49% life 11% to spend, at -859,3662: jadewater:salvor_gun27 8 m 100%
+   17:28 42% life 52% to spend, at -862,3656: jadewater:salvor_gun27 3 m 87%
+   17:30 42% life 28% to spend, at -864,3654: jadewater:salvor_gun27 3 m 70%
+   17:32 33% life 21% to spend, at -864,3650: jadewater:salvor_gun27 3 m 54%, jadewater:salvor27 11 m 100%
+   17:34 22% life 40% to spend, at -868,3647: jadewater:salvor27 3 m 94%, jadewater:salvor_gun27 3 m 36%
+   17:36 10% life 29% to spend, at -868,3650: jadewater:salvor27 1 m 94%, jadewater:salvor_gun27 5 m 20%
+   17:38 6% life 44% to spend, at -869,3648: jadewater:salvor27 3 m 81%
+   17:40 2% life 22% to spend, at -869,3648: jadewater:salvor27 2 m 67%
+        began at 100%, 33 s, most at once 3, potions 6: Handprint Pike 29 after 0 s dead, Ash Hound 29 after 0 s dead, Handprint Pike 29 after 0 s dead, Tide Gunner 27 after 9 s dead, Tide Salvor 27 after 23 s 67%
+17:40  fell at -869, 3648, beside jadewater:salvor 27
+17:40  L26  event   died
+17:49  L26          -> Imported Goods: Bales above the tide (15 m)
+21:40  L26          -> to Marjory off the Lark with Imported Goods (253 m)
+23:06  L26  done    Imported Goods
+23:26  L26  quest   Twice Sold
+        offered at level 26, meant for 28
+23:28  L26          -> a golden mark: The Keel (10 m)
+23:39  L26  quest   Finest Overseas
+        offered at level 26, meant for 27
+23:40  L26          -> to Benno off the Patience with That's How You Know It's Working (63 m)
+24:07  L26  done    That's How You Know It's Working
+24:28  L26  quest   Nine Years Late
+        offered at level 26, meant for 28
+24:30  L26          -> Next One's Supper: Crab claws (330 m)
+24:48  L26  person  Mr. Averill
+25:13  stuck at -662, 4082
+25:39  stuck at -625, 4027
+28:09  something in the way at -692.6, 4191.2 towards -693.4, 4192.4
+28:11  something in the way at -690.8, 4192.3 towards -691.8, 4194.0
+28:14  something in the way at -687.8, 4194.5 towards -688.6, 4195.6
+28:16  something in the way at -686.0, 4195.8 towards -687.0, 4197.2
+28:18  something in the way at -684.1, 4197.4 towards -685.4, 4198.8
+28:20  something in the way at -682.5, 4198.9 towards -683.8, 4200.4
+28:20  nobody gets at Stilt Crab at -692, 4199
+29:10  L26          -> A Fair Price for Rain: Jars stopped with wax (52 m)
+track -686,3973 -686,3972 -686,3972 -686,3972 -686,3972 -674,3962 -660,3932 -647,3903 -647,3903 -647,3903 -638,3876 -623,3846 -606,3818 -600,3786 -599,3783 -599,3783 -599,3783 -599,3783 -599,3783 -600,3810 -614,3840 -630,3869 -642,3899 -658,3928 -669,3959 -661,3987 -648,4017 -645,4037 -644,4060 -646,4074 -654,4077 -641,4064 -640,4069 -630,4099 -611,4125 -601,4155 -585,4183 -584,4216 -578,4248 -577,4252 -575,4267 -562,4295 -552,4302 -552,4302 -546,4301 -531,4296 -529,4297 -529,4297 -551,4312 -575,4334 -585,4345 -585,4345 -585,4345 -585,4345 -594,4348 -627,4352 -650,4362 -651,4362 -651,4362 -650,4366 -649,4366 -649,4366 -649,4366 -620,4365 -597,4387 -586,4399 -586,4399 -586,4399 -585,4398 -585,4398 -589,4424 -588,4423 -588,4423 -595,4421 -606,4413 -606,4413 -606,4416 -604,4402 -610,4371 -629,4344 -645,4334 -645,4334 -634,4308 -631,4305 -631,4305 -629,4293 -627,4278 -627,4278 -627,4279 -627,4279 -627,4279 -627,4279 -642,4305 -665,4328 -687,4349 -700,4362 -710,4375 -711,4394 -711,4412 -711,4430 -711,4448 -711,4466 -711,4484 -705,4486 -691,4475 -678,4462 -665,4450 -649,4442 -634,4429 -606,4413 -577,4400 -552,4392 -553,4391 -553,4391 -553,4389 -553,4389 -553,4389 -553,4389 -557,4379 -564,4346 -571,4314 -574,4281 -573,4268 -573,4268 -590,4247 -613,4223 -621,4196 -621,4196 -621,4196 -621,4196 -621,4196 -620,4186 -620,4186 -620,4186 -620,4186 -626,4174 -633,4143 -637,4111 -639,4078 -633,4058 -631,4044 -647,4018 -662,3991 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -686,3976 -686,3976 -688,3977 -697,3982 -697,3982 -697,3982 -697,3982 -697,3982 -697,3982 -682,3962 -682,3962 -682,3962 -682,3962 -682,3962 -682,3962 -669,3949 -655,3919 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -652,3898 -679,3880 -691,3876 -695,3886 -702,3892 -730,3876 -758,3857 -789,3851 -801,3842 -804,3851 -804,3852 -804,3852 -804,3852 -799,3830 -797,3824 -796,3823 -796,3823 -797,3824 -804,3820 -808,3819 -809,3822 -809,3822 -809,3822 -813,3817 -819,3785 -829,3755 -832,3723 -844,3693 -856,3674 -856,3674 -853,3675 -856,3668 -864,3654 -868,3647 -869,3648 -869,3648 -890,3724 -898,3693 -896,3680 -895,3671 -882,3656 -881,3655 -881,3655 -881,3655 -881,3655 -892,3656 -921,3669 -950,3680 -964,3676 -963,3674 -963,3674 -992,3678 -1006,3688 -1006,3688 -1006,3688 -1006,3688 -1006,3688 -1013,3696 -1009,3704 -1009,3706 -1010,3707 -1012,3717 -1012,3717 -1010,3715 -1010,3715 -1010,3715 -1011,3730 -1011,3733 -1011,3733 -1010,3732 -1010,3732 -1017,3740 -1013,3744 -993,3763 -993,3766 -993,3766 -983,3767 -968,3779 -965,3779 -965,3779 -965,3779 -965,3779 -965,3779 -956,3775 -942,3783 -933,3781 -933,3781 -921,3793 -897,3816 -874,3839 -850,3862 -825,3883 -801,3905 -779,3930 -754,3951 -723,3960 -691,3968 -687,3968 -687,3968 -687,3968 -687,3968 -687,3968 -687,3968 -687,3968 -686,3976 -686,3976 -686,3976 -671,3955 -657,3925 -648,3903 -648,3903 -648,3903 -648,3903 -648,3903 -648,3903 -648,3903 -648,3903 -659,3930 -670,3961 -684,3991 -693,4023 -697,4053 -688,4074 -677,4078 -669,4082 -653,4076 -657,4079 -636,4057 -631,4045 -627,4034 -627,4023 -639,4016 -662,4039 -678,4047 -690,4057 -703,4073 -703,4106 -706,4139 -719,4168 -719,4169 -719,4169 -719,4168 -719,4168 -722,4167 -733,4161 -733,4161 -733,4158 -739,4130 -739,4131 -739,4131 -739,4131 -739,4131 -742,4121 -743,4122 -743,4122 -733,4141 -711,4165 -694,4169 -693,4169 -693,4170 -692,4192 -686,4196 -682,4199 -658,4193 -656,4191 -656,4191 -658,4213 -658,4231 -659,4232 -664,4235 -667,4239 -667,4239 -667,4239 -695,4246 -695,4246 -695,4246 -695,4246 -701,4248 -690,4261 -671,4273 -671,4273 -668,4270
+
+warrior: level 26 after 30 min, 1 deaths, 54 kills, 3 quests, 34231 coins; xp discovery 3630, kill 14285, quest 10425
+levels: 26 at 0:00  26 at 0:00
+more than 3 min without news: 4:36-12:09 after Uncle Barnacle; 17:40-23:06 after died; 24:48-30:00 after Mr. Averill
+time: walk 42%, fight 27%, read 16%, rest 11%, work 2%, idle 3%, dead 0%; words 14% of it all, the rest of the reading is buttons and lessons (offers 11.2%, rewards 2.0%, buttons 1.7%, scenes 0.4%, shops 0.1%); walking with nobody and nothing near 261 s
+min  walk fight read rest work  alone  where | new
+  0    27    0   28    0    0     8  Low Palms, The Knuckles | level level 26; place Low Palms; place Verdance; person Marjory off the Lark; person The Keel; person Zilla off the Goodwife; quest Off What?; person Benno off the Patience; foe Barking Frog; place The Knuckles
+  1    35    0   24    0    0     8  The Knuckles, Low Palms | person Ignace Poll; foe Plank Spider; quest Only Tidying Up
+  2    60    0    0    0    0    41  Low Palms, The Drowned Gardens | place The Drowned Gardens; foe Mirejaw
+  3    26   33    0    0    1     0  The Drowned Gardens, The Stilt Roots | foe Blood Midges; foe Root Leech; place The Stilt Roots; foe Stilt Crab
+  4    20   29    0   10    1     2  The Stilt Roots | foe Tide Salvor; foe Uncle Barnacle
+  5    14   25    0   19    1     0  The Stilt Roots | 
+  6    22   37    0    0    1     0  The Stilt Roots | 
+  7    30   17    0   12    1    12  The Stilt Roots | 
+  8    60    0    0    0    0    44  The Stilt Roots | 
+  9    25   22    0   11    1     0  The Stilt Roots | 
+ 10    21   27    0   10    1     0  The Stilt Roots | 
+ 11    42    0    5   13    0    23  The Stilt Roots, The Drowned Gardens, Low Palms | 
+ 12     2    0   54    0    0     0  Low Palms | done Off What?; quest Imported Goods; quest Next One's Supper; person Kesh Eight-Fathom
+ 13    15    0   41    0    0     4  Low Palms | quest A Fair Price for Rain; quest Fish on the Step
+ 14    11    0   47    0    0     8  Low Palms | quest That's How You Know It's Working; quest What's Behind You, Benno?
+ 15    31   16    0    0    3    19  Low Palms | event That's How You Know It's Working: They are coming; event That's How You Know It's Working: Wave 1 of 3; event That's How You Know It's Working: It has gone quiet. Sit down for a moment; event That's How You Know It's Working: Wave 2 of 3; foe Tide Gunner
+ 16    22   14    0   21    1     0   | event That's How You Know It's Working: Wave 3 of 3
+ 17    16   35    0    0    0     0  The Punctual Shore | place The Punctual Shore; foe Handprint Pike; foe Peg Second-Hand; foe Ash Hound; event died
+ 18    17   27    0   11    4     0  The Punctual Shore | 
+ 19    11   30    0   12    7     0  The Punctual Shore | 
+ 20     9   23    0   21    6     0  The Punctual Shore | 
+ 21    15   25    0   14    4     0  The Punctual Shore | 
+ 22    48    2    9    0    1    18  The Punctual Shore, Low Palms | 
+ 23    14    0   43    0    0     4  Low Palms | done Imported Goods; quest Twice Sold; quest Finest Overseas
+ 24    29    0   29    0    0     8  Low Palms | done That's How You Know It's Working; quest Nine Years Late; person Mr. Averill
+ 25    58    0    0    0    0    58  Low Palms | 
+ 26    23   25    0   11    1     0  Low Palms, The Stilt Roots | 
+ 27    16   32    0   11    1     4  The Stilt Roots | 
+ 28    26   32    0    0    1     0  The Stilt Roots | 
+ 29    15   28    0   13    3     0  The Stilt Roots | 
