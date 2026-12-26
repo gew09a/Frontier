@@ -1,4 +1,5 @@
-import type { BiomeId, RegionId, Site } from '../api.ts';
+import type { BiomeId, LineHead, LineMouth, RegionId, Site } from '../api.ts';
+import { plainBeds, type Beds } from './beds.ts';
 
 /** What `scripts/worldgen/pack.py` writes: `land.json` says what lies where in `land.bin`. */
 export interface LayerMeta {
@@ -10,6 +11,8 @@ export interface LayerMeta {
   /** Points along a side, corner to corner over the whole map. */
   n?: number;
   counts?: number[]; kinds?: string[]; names?: string[];
+  /** Of the layer `beds`: how each line begins and ends, and 1 where the map of heights holds its bed already. */
+  heads?: LineHead[]; mouths?: LineMouth[]; shaped?: number[];
 }
 export interface LakeDef { name: string; kind: 'lake' | 'swamp' | 'lava'; level: number }
 export interface LandMeta {
@@ -27,7 +30,7 @@ export interface LandData {
   height: Uint16Array; heightN: number;
   biomeA: Uint8Array; biomeB: Uint8Array; biomeW: Uint8Array; region: Uint8Array; lake: Uint8Array; calm: Uint8Array; crag: Uint8Array;
   mapN: number;
-  rivers: LineSet; roads: LineSet;
+  rivers: LineSet; roads: LineSet; beds: Beds;
 }
 
 /** How a layer is inflated is the reader's business: Node and browsers have different words for it. */
@@ -54,6 +57,15 @@ function linesOf(raw: Uint8Array, meta: LayerMeta): LineSet {
   return { x: pick((i) => at(0, i) / 5), z: pick((i) => at(1, i) / 5), level: pick((i) => at(2, i) * 0.025), half: pick((i) => (at(3, i) % 10000) * 0.02), flag, start, kinds: meta.kinds!, names: meta.names! };
 }
 
+/** The layer `beds`, five numbers for every point of `rivers`: banks in decimetres, depth and height of the banks in 2 cm, crust in thousandths. */
+function bedsOf(raw: Uint8Array, meta: LayerMeta, n: number): Beds {
+  const v = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), col = (q: number, k: number): Float32Array => Float32Array.from({ length: n }, (_, i) => v.getInt16((q * n + i) * 2, true) * k);
+  if (raw.length !== n * 10) throw new Error('the beds do not fit the rivers');
+  return { left: col(0, 0.1), right: col(1, 0.1), deep: col(2, 0.02), bank: col(3, 0.02), crust: col(4, 0.001), heads: meta.heads!, mouths: meta.mouths!, shaped: Uint8Array.from(meta.shaped!) };
+}
+/** In the map of standing water: the sea. Everything else is the number of a lake. */
+export const SEA = 255;
+
 export function decodeLand(meta: LandMeta, layers: Layers): LandData {
   if (meta.format !== 1) throw new Error(`land.json: format ${meta.format}, not 1`);
   const layer = (name: string): readonly [LayerMeta, Uint8Array] => {
@@ -63,9 +75,11 @@ export function decodeLand(meta: LandMeta, layers: Layers): LandData {
   };
   const map = (name: string): Uint8Array => { const [m, raw] = layer(name); return m.type === 'd8' ? guess8(raw, m.n!) : raw; };
   const [hm, hraw] = layer('height'), [rm, rraw] = layer('rivers'), [wm, wraw] = layer('roads');
+  const rivers = linesOf(rraw, rm), lake = map('lake'), mapN = layer('region')[0].n!, bm = meta.layers.find((l) => l.name === 'beds');
+  const cell = (v: number): number => Math.min(mapN - 1, Math.max(0, Math.round(((v + 5120) / 10240) * (mapN - 1)))), lakeAt = (x: number, z: number): number => lake[cell(z) * mapN + cell(x)]!;
   return {
-    meta, height: guess16(hraw, hm.n!), heightN: hm.n!, mapN: layer('region')[0].n!,
-    biomeA: map('biomeA'), biomeB: map('biomeB'), biomeW: map('biomeW'), region: map('region'), lake: map('lake'), calm: map('calm'), crag: map('crag'),
-    rivers: linesOf(rraw, rm), roads: linesOf(wraw, wm),
+    meta, height: guess16(hraw, hm.n!), heightN: hm.n!, mapN,
+    biomeA: map('biomeA'), biomeB: map('biomeB'), biomeW: map('biomeW'), region: map('region'), lake, calm: map('calm'), crag: map('crag'),
+    rivers, roads: linesOf(wraw, wm), beds: bm ? bedsOf(layer('beds')[1], bm, rivers.x.length) : plainBeds(rivers, meta, lakeAt, SEA),
   };
 }

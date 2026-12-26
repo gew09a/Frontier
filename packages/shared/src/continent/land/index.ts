@@ -1,7 +1,7 @@
 import type { BiomeId, BiomeMix, GroundSamples, Land, RegionId, RiverLine, RoadLine, Site, WaterAt } from '../api.ts';
 import { createFields } from '../fields.ts';
 import { growCell } from '../growthCell.ts';
-import { decodeLand, type LandData, type LandMeta, type Layers, type LineSet } from './data.ts';
+import { decodeLand, SEA, type LandData, type LandMeta, type Layers, type LineSet } from './data.ts';
 import { createGround, GROUND_CELL } from './ground.ts';
 import { HALF_M, nearestLine, tileOf, TILES } from './near.ts';
 import { swell } from './noise.ts';
@@ -11,8 +11,6 @@ export { GROUND_CELL } from './ground.ts';
 
 /** What `waterKind` in the bulk answer means. */
 export const WATER_KINDS = [null, 'sea', 'lake', 'river', 'swamp', 'lava'] as const;
-/** In the map of standing water: the sea. Everything else is the number of a lake. */
-const SEA = 255;
 /** Rivers run a little beyond the line where they were cut, so that no gap shows at the bank. */
 const LAP = 1.5;
 
@@ -20,9 +18,9 @@ const pointsOf = <T>(l: LineSet, make: (i: number) => T, k: number): T[] => { co
 
 /** The Aldermark out of its files. No reading here: `layers` come inflated, from wherever the caller has them. */
 export function createLand(meta: LandMeta, layers: Layers): Land {
-  const data = decodeLand(meta, layers), ground = createGround(data), { rivers: riv, roads: rd, mapN: mn } = data, mc = (2 * HALF_M) / (mn - 1), { biomes: names, regions, lakes } = meta;
+  const data = decodeLand(meta, layers), ground = createGround(data), { rivers: riv, roads: rd, beds, mapN: mn } = data, mc = (2 * HALF_M) / (mn - 1), { biomes: names, regions, lakes } = meta;
   const roads: RoadLine[] = rd.kinds.map((kind, k) => ({ half: rd.half[rd.start[k]!]!, paved: kind === 'paved', points: pointsOf(rd, (i) => ({ x: rd.x[i]!, z: rd.z[i]!, y: rd.level[i]! }), k) }));
-  const rivers: RiverLine[] = riv.kinds.map((kind, k) => ({ name: riv.names[k]!, kind: kind === 'lava' ? 'lava' : 'river', points: pointsOf(riv, (i) => ({ x: riv.x[i]!, z: riv.z[i]!, level: riv.level[i]!, half: riv.half[i]! }), k) }));
+  const rivers: RiverLine[] = riv.kinds.map((kind, k) => ({ name: riv.names[k]!, kind: kind === 'lava' ? 'lava' : 'river', head: beds.heads[k]!, mouth: beds.mouths[k]!, points: pointsOf(riv, (i) => ({ x: riv.x[i]!, z: riv.z[i]!, level: riv.level[i]!, half: riv.half[i]!, bedL: beds.left[i]!, bedR: beds.right[i]!, deep: beds.deep[i]!, bank: beds.bank[i]!, crust: beds.crust[i]! }), k) }));
   const cellAt = (x: number, z: number): number => { const c = Math.round((x + HALF_M) / mc), r = Math.round((z + HALF_M) / mc); return (r < 0 ? 0 : r >= mn ? mn - 1 : r) * mn + (c < 0 ? 0 : c >= mn ? mn - 1 : c); };
   const tileAt = (x: number, z: number): number => tileOf(z) * TILES + tileOf(x);
 
