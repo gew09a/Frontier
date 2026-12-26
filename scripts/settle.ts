@@ -52,7 +52,7 @@ for (let round = 1; round <= 6 && !steady; round++) {
   await bake();
   const holds = await step('holds of the Host', 'settle/holds.ts', all ? [] : which); await bake();
   // A neighbour's find may have come to lie beside something this side of the border: so all are looked at, and what stands well stays.
-  await step('finds', 'finds/lay.ts', ['--keep', ...(all ? [] : [...which, ...BOOKS.map((b) => b.id).filter((id) => !which.includes(id))])], (l) => /moved|drifted|nowhere|no room|no water|made way|there is none/.test(l)); await bake();
+  await step('finds', 'finds/lay.ts', ['--keep', ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], (l) => /moved|drifted|nowhere|no room|no water|made way|there is none/.test(l)); await bake();
   const veins = which.filter((r) => r in NODE_SPOTS); if (veins.length) await step('veins', 'crafts/lay.ts', veins);
   left.length = 0; left.push(...holds.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5)));
   steady = written() === was;

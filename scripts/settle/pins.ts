@@ -37,7 +37,7 @@ for (const b of BOOKS) {
     const had = was.places?.[name], to = had && ok(0.35)(had[0], had[1]) ? { x: had[0], z: had[1] } : near(p, ok(0.55), 220) ?? near(p, ok(0.4), 400) ?? near(p, ok(0), 900);
     if (!to) { console.log(`${id}: nobody gets to ${name}, and there is nothing near ${Math.round(p.x)}, ${Math.round(p.z)}`); continue; }
     now.places[name] = [to.x, to.z];
-    console.log(`${id}: ${name} lies ${Math.round(Math.hypot(to.x - p.x, to.z - p.z))} m from where its rule puts it (${Math.round(p.x)}, ${Math.round(p.z)}), at ${to.x}, ${to.z}: ${Math.round(share(to.x, to.z, a.r) * 100)} % of it can be walked`);
+    if (!had || had[0] !== to.x || had[1] !== to.z) console.log(`${id}: ${name} lies ${Math.round(Math.hypot(to.x - p.x, to.z - p.z))} m from where its rule puts it (${Math.round(p.x)}, ${Math.round(p.z)}), at ${to.x}, ${to.z}: ${Math.round(share(to.x, to.z, a.r) * 100)} % of it can be walked`);
   }
 }
 const row = (o: Readonly<Record<string, readonly [number, number]>>): string => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}: [${v[0]}, ${v[1]}]`).join(', ');

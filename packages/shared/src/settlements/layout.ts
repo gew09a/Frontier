@@ -94,6 +94,8 @@ export function townInput(s: LayoutState, plan: TownPlan): TownInput {
 const PIERS: ReadonlySet<StructureKind> = new Set<StructureKind>(['stone_gate', 'palisade_gate', 'great_gate', 'tolbooth']);
 const RUNS = /^(stone_wall|palisade|low_wall|wattle|hedge|fence|fruit_wall)$/, LIES: ReadonlySet<StructureKind> = new Set<StructureKind>(['veg_bed', 'flower_border', 'bean_row', 'wash_line', 'corn', 'herb_patch', 'garden', 'cold_frame']);
 const HOUSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'lodge', 'barn', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'gable_house', 'high_house', 'merchant_house', 'minster', 'great_tower', 'byre', 'tithe_barn', 'keep', 'grand_spire', 'windmill']);
+/** What stands about beside a stall, and is somewhere else tomorrow. */
+const WARES: ReadonlySet<StructureKind> = new Set<StructureKind>(['barrels', 'crates', 'sack_heap', 'hand_cart', 'cart', 'produce']);
 /** Nobody knocks there. */
 const DOORLESS: ReadonlySet<StructureKind> = new Set<StructureKind>(['byre', 'windmill']);
 /** Whose door is open to everybody. In a village one knows one's neighbours, and nobody walks into their kitchen. */
@@ -114,6 +116,8 @@ function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
   const base = plan.base.plots; let n = 0;
   for (const p of [...town.structures, ...town.small]) { if (++n % 60 === 0) yield; settle(t, p, paving.lift(p.x, p.z), HOUSE.has(p.kind) && PUBLIC.has(p.kind) && p.plot !== undefined && base[p.plot]?.lot !== undefined && opensHere(p.kind, culture.id, stage)); }
   yield;
+  // A stall, a lamp and a barrel between them shut a door on the market: the barrel makes way.
+  for (let i = t.out.length - 1; i >= 0; i--) { const p = t.out[i]!; if (WARES.has(p.kind) && p.plot === undefined && t.doors.some((d) => hypot(d.x - p.x, d.z - p.z) < 2.3)) t.out.splice(i, 1); }
   if (stage >= 3) t.put('waystone', 'stone', g.waystone.x, g.waystone.z, g.waystone.yaw, 1, { y: contHeight(g.waystone.x, g.waystone.z) + paving.lift(g.waystone.x, g.waystone.z) });
 if (stage >= 2) {
     // The colours of the place beside the stone, not between it and whoever arrives.

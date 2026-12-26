@@ -1,0 +1,47 @@
+# When the land changes: everything on it goes along
+
+    npx tsx scripts/settle.ts <country ...|all> [--since <commit>] [--list <file>] [--jobs <n>] [--no-ways]
+
+One command after every change of `packages/shared/assets/continent`. Name the countries whose land has changed, or say `all`. What stands well
+stays to the millimetre; what does not goes to the nearest spot that suits it, with its name, its number, its story and its level. A second run
+changes nothing. At the end comes a list: what has moved and how far (held against `--since`, the last commit if left out), and what has found no
+place and why. Exit code 1 as long as there is something of the second kind. Then commit what it has written, and run the tests below.
+
+## The order, and why
+Its steps depend on each other: nothing is built beside a find, no find lies beside a building, a hold keeps away from a village. So they take
+turns until a round changes nothing (two rounds as a rule, six at most; then somebody pushes somebody else to and fro, and the list says so).
+
+| Step | Script | Writes | What moves, and how |
+|---|---|---|---|
+| 1 | `settle/pins.ts` | `shared/src/realm/pins.ts` | **Stand-ins**: a country counts on four camps, four ruins, four landmarks and so on (`PROMISED` in `realm/ground.ts`); where the land has fewer, one is found "as far as possible from all others". One landmark that moves would send all of them across the country, and with them every place that lies by one. So they are written down, and only move when their own ground has become bad. **Places** whose rule leads to where nobody gets on foot are pinned to the nearest spot with room round it |
+| 2 | `realm/bake.ts` | `shared/assets/realm/` | **Plans**: hubs, areas, camps, people, things, packs, patrols, tracks. Their authors write no coordinates, so they find their places by themselves. Baked are the countries whose land, pins, holds or finds have changed, or a neighbour's just over the border |
+| 3 | `settle/holds.ts` | `shared/src/war/defs.ts` | **Holds of the Host**: one on a founding site goes where the site is, a toll along its road, every other to the nearest ground that carries it. Only x, z and the way it looks change in its line |
+| 4 | `finds/lay.ts --keep` | `shared/src/finds/spots.ts` | **Finds**: first a few steps aside, with the test's own questions; then the nearest spot of the right kind within one level. A map keeps its hole. New ones are only laid when less than nine tenths of the country have a reason. All countries are looked at, because a neighbour may have come close |
+| 5 | `crafts/lay.ts` | `shared/src/crafts/spots.ts` | **Veins**, where the country has any. Briarvale's never |
+| 6 | `war/ways.ts` | `shared/assets/war/ways.json` | **Ways of the Host** and beside the roads, all of them, once at the end: two minutes. `--no-ways` leaves them out while one is trying things |
+| 7 | `settle/who.ts`, `realm/check.ts`, `realm/ways.ts`, `settle/towns.ts` | nothing | **Looking at it**: who cannot be reached, what the region's check says, whether everybody who is walked home finds a way, whether a founded town has a door nobody gets to |
+
+Encounters, the second layer of enemies, small things and planting are worked out from land and plan when somebody comes near, and need no step.
+
+## The rule for walls
+A country gets it with its new shape: the list `ON` in `scripts/worldgen/sculpt.py`; the first step brings it over into `SHAPED` in `pins.ts`. There
+nothing is laid where one does not get on foot from the town over ground under 0.84 and back again (`shared/src/realm/foot.ts`; asked of the land
+itself, two metres by two; lava and deep sea are shut, roads and bridges open, a river can be swum). The Host marches by the same rule. Everywhere else the old
+questions are asked, so that nothing moves there before its time.
+
+`npx tsx scripts/settle/who.ts <country>` says who would be out of reach in any country, before it has its new shape. `npx tsx scripts/realm/map.ts
+<country> <file.png> --feet` draws it: blue lies what nobody gets to, pink dots are finds that lie there.
+`npx tsx scripts/settle/moved.ts <commit> <country ...>` gives the list alone.
+
+## What has to be done by hand
+- **An author's sentence that has lost its meaning.** Places are said relative to others ("by Old Mother"). When earth moves a landmark on purpose, whatever lies
+  by it goes along, and that may be wrong: the Cold Shoulder, "the side of her that faces the sea", went into the crater with her. Read the places
+  in the list that have moved more than a hundred metres, and change `at:` in the country's `places.ts`.
+- **The Kiln** (`war/layoutKiln.ts`) is written for its valley, metre by metre. The list says when one no longer gets in.
+- **Caves** (`shared/src/caves/`): cut into one hill, in coordinates.
+- **`server/src/world/settlements/oldLots.ts`** and everything else about saved towns stays as it is: it says where something once stood.
+- A founding site, a town, a dungeon's door: those are the land's, `scripts/worldgen/sites.new.json`.
+- What the list ends with.
+
+## Tests that say whether it is right
+`finds`, `path`, `warDefs`, `warWays`, `war`, `settlementLayouts`, `realmContent`, `realm`, `crafts` in `packages/server/test`.
