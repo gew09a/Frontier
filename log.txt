@@ -1,23 +1,127 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+ ✓ packages/server/test/dm.test.ts (24 tests) 1919ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 804ms
+     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 396ms
+ ✓ packages/client/test/quick-batch.test.ts (13 tests) 393ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 24ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 9 begun, 5 caught, 4 got away
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 18735ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 7730ms
+     ✓ wolves hunt, and now and then they really catch something 1102ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 597ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2980ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 621ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 1053ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 2402ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 108ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 4121ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 862ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 348ms
+   ✓ safe ground (3)
+     ✓ no enemy ever stands in a town, and players inside are never noticed 332ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 2513ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 671ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 627ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
 
- ✓ packages/client/test/aldermark.test.ts (8 tests) 81402ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 70353ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 10376ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 640ms
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
 
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  21:45:41
-   Duration  86.21s (tests 95%, transform 3%, import 2%)
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 16273ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1417ms
+     ✓ out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s 335ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 342ms
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 9198ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 432ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 569ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 610ms
+     ✓ Morghul beats most who come alone, whatever they play 1434ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 424ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 1210ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 1107ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 69595ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 8336ms
+     ✓ never disagrees with the server about a town that grows around a running player 21379ms
+     ✓ slides out from under a house that goes up right where I stand 6433ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2122ms
+     ✓ never disagrees with the server about a town that grows around a running player 23225ms
+     ✓ slides out from under a house that goes up right where I stand 8098ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 6124ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4918ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 817ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 1157ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 1142ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 11279ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1501ms
+     ✓ keep out of towns and off waystones, and out of deep water 8869ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 12ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 124ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1204ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
+ ✓ packages/client/test/stall.test.ts (1 test) 407ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 405ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 56ms
+
+ Test Files  20 passed (20)
+      Tests  190 passed (190)
+   Start at  21:44:40
+   Duration  159.28s (tests 85%, import 9%, transform 6%)
 
