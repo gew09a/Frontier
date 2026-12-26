@@ -1,0 +1,78 @@
+{
+ "name": "cmp-auto",
+ "quality": "auto",
+ "rate": 6,
+ "downloadMB": 4.638321,
+ "rows": [
+  {
+   "place": "town",
+   "frames": 153,
+   "rafs": 152,
+   "median": 50,
+   "worst": 354.35,
+   "script": 53.4,
+   "layout": 1.46,
+   "task": 61.68,
+   "ours": 44.85,
+   "own": {
+    "sim": 1.5,
+    "actors": 8.52,
+    "env": 4.02,
+    "modules": 3.31,
+    "render": 27.5
+   },
+   "calls": 193,
+   "ktris": 1072,
+   "ratio": 1,
+   "passes": 19.4,
+   "upKB": 43,
+   "texMB": 233,
+   "bufMB": 170,
+   "msMB": 104,
+   "heapMB": 648,
+   "dom": 4546,
+   "people": 64,
+   "foes": 5,
+   "at": [
+    -7,
+    8,
+    128
+   ]
+  },
+  {
+   "place": "street",
+   "frames": 240,
+   "rafs": 381,
+   "median": 16.7,
+   "worst": 133.3,
+   "script": 17.93,
+   "layout": 0.08,
+   "task": 19.34,
+   "ours": 17.36,
+   "own": {
+    "sim": 1.27,
+    "actors": 2.31,
+    "env": 2.79,
+    "modules": 1.18,
+    "render": 9.81
+   },
+   "calls": 124,
+   "ktris": 734,
+   "ratio": 1,
+   "passes": 17,
+   "upKB": 18,
+   "texMB": 233,
+   "bufMB": 173,
+   "msMB": 104,
+   "heapMB": 605,
+   "dom": 4546,
+   "people": 67,
+   "foes": 5,
+   "at": [
+    0,
+    8,
+    92
+   ]
+  }
+ ]
+}

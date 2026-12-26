@@ -1,33 +1,12 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 9 tests using 1 worker
-
-(node:3044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (5.5s)
-  ✓  2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (3.0s)
-  ✓  3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (3.2s)
-  ✓  4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (3.9s)
-  ✓  5 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (3.9s)
-  ✓  6 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (3.2s)
-  ✓  7 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (2.5s)
-  ✓  8 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (2.6s)
-  ✓  9 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (28.3s)
-
-  9 passed (1.3m)
+   0.0 building
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1200 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+  21.4 in after 11.6 s; downloaded 4.64 MB
+  49.5 {"place":"town","frames":153,"rafs":152,"median":50,"worst":354.35,"script":53.4,"layout":1.46,"task":61.68,"ours":44.85,"own":{"sim":1.5,"actors":8.52,"env":4.02,"modules":3.31,"render":27.5},"calls":193,"ktris":1072,"ratio":1,"passes":19.4,"upKB":43,"texMB":233,"bufMB":170,"msMB":104,"heapMB":648,"dom":4546,"people":64,"foes":5,"at":[-7,8,128]}
+  76.4 {"place":"street","frames":240,"rafs":381,"median":16.7,"worst":133.3,"script":17.93,"layout":0.08,"task":19.34,"ours":17.36,"own":{"sim":1.27,"actors":2.31,"env":2.79,"modules":1.18,"render":9.81},"calls":124,"ktris":734,"ratio":1,"passes":17,"upKB":18,"texMB":233,"bufMB":173,"msMB":104,"heapMB":605,"dom":4546,"people":67,"foes":5,"at":[0,8,92]}
+  14.1 in after 8.5 s; downloaded 4.28 MB
+  41.0 {"place":"town","frames":232,"rafs":306,"median":33.4,"worst":178.25,"script":18.75,"layout":1.02,"task":24.73,"ours":23.52,"own":{"sim":2.04,"actors":6.5,"env":2.04,"modules":3.01,"render":9.93},"calls":100,"ktris":384,"ratio":0.5,"passes":0,"upKB":5,"texMB":10,"bufMB":125,"msMB":0,"heapMB":281,"dom":4612,"people":64,"foes":5,"at":[-7,8,128]}
+  67.8 {"place":"street","frames":39,"rafs":503,"median":33.3,"worst":50.1,"script":8.15,"layout":0.03,"task":9.68,"ours":14.25,"own":{"sim":1.95,"actors":3.16,"env":1.3,"modules":1.4,"render":6.44},"calls":70,"ktris":349,"ratio":0.5,"passes":0,"upKB":1,"texMB":10,"bufMB":125,"msMB":0,"heapMB":279,"dom":4612,"people":67,"foes":5,"at":[0,8,92]}
