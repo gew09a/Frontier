@@ -1,15 +1,119 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 5584ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 652ms
-     ✓ mage against one of its own level: wins, and notices 372ms
-     ✓ ranger against one of its own level: wins, and notices 333ms
-     ✓ the first enemy forgives everything, an elite does not 1328ms
+ ✓ packages/shared/test/vale.test.ts (27 tests) 1952ms
+   ✓ who and what is where (12)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1125ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 329ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  22:51:36
-   Duration  9.98s (tests 57%, transform 36%, import 7%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 4333ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1185ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 1623ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 689ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 13ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 14ms
+ ✓ packages/shared/test/barter.test.ts (24 tests) 72ms
+ ✓ packages/client/test/vale-bodies.test.ts (232 tests) 3053ms
+   ✓ everybody in Briarvale has a body of their own (227)
+     ✓ stays inside the triangle budget 846ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 3107ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1373ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1063ms
+ ✓ packages/client/test/director.test.ts (13 tests) 6ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 35630ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 9176ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 608ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1216ms
+     ✓ is complete, reachable, readable and fair 733ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 435ms
+     ✓ is complete, reachable, readable and fair 542ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 961ms
+     ✓ is complete, reachable, readable and fair 476ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 566ms
+     ✓ is complete, reachable, readable and fair 412ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1583ms
+     ✓ is complete, reachable, readable and fair 803ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1447ms
+     ✓ is complete, reachable, readable and fair 698ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1758ms
+     ✓ is complete, reachable, readable and fair 790ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1394ms
+     ✓ is complete, reachable, readable and fair 684ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 914ms
+     ✓ is complete, reachable, readable and fair 505ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1317ms
+     ✓ is complete, reachable, readable and fair 635ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 550ms
+     ✓ is complete, reachable, readable and fair 431ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 627ms
+     ✓ is complete, reachable, readable and fair 414ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1148ms
+     ✓ is complete, reachable, readable and fair 504ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1001ms
+     ✓ is complete, reachable, readable and fair 484ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 556ms
+     ✓ is complete, reachable, readable and fair 333ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 889ms
+     ✓ is complete, reachable, readable and fair 479ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 343ms
+ ✓ packages/server/test/afar.test.ts (4 tests) 13721ms
+   ✓ somebody far away (4)
+     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9512ms
+     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
+     ✓ comes near with everything there is to know, in the very snapshot in which he does 904ms
+     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1378ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 335ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1025ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2040ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 764ms
+     ✓ keeps its distance across the borders of cells 1143ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 2883ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 2579ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 41ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 402ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 399ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 3ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 648ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 16ms
+ ✓ packages/client/test/stall.test.ts (1 test) 404ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 27ms
+
+ Test Files  21 passed (21)
+      Tests  638 passed (638)
+   Start at  22:51:02
+   Duration  86.69s (tests 82%, import 11%, transform 6%)
 
