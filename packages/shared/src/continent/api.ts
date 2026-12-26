@@ -57,8 +57,27 @@ export interface Site {
 }
 /** `y`, where given: how high the road runs there; the ground is cut and banked to meet it. */
 export interface RoadLine { /** Half the width of the trodden ground. */ half: number; paved: boolean; points: readonly { x: number; z: number; y?: number }[] }
-/** A river from its spring to its end, always downhill: middle, height of the surface, half the width. A steep drop between two points is a fall. */
-export interface RiverLine { name: string; kind: 'river' | 'lava'; points: readonly { x: number; z: number; level: number; half: number }[] }
+/** Where a line begins. Water: out of a rock face, from under ice, out of a lake, out of a bog, where another line parts in two. Lava: through a breach in a crater's rim, out of a crack in the ground, out of a hole. */
+export type LineHead = 'spring' | 'glacier' | 'lake' | 'bog' | 'fork' | 'breach' | 'fissure' | 'vent';
+/** Where it ends. Water: sea (with shoals), delta, lake, another river, or it seeps away. Lava: a black fan out into the sea, under its own crust, in a pool, in another stream of lava. */
+export type LineMouth = 'sea' | 'delta' | 'lake' | 'river' | 'sink' | 'fan' | 'crust' | 'pool' | 'stream';
+export interface RiverPoint {
+  x: number; z: number;
+  /** Height of the surface. */
+  level: number;
+  /** Half the width of what is wet or hot. The shore itself is where the ground comes up through `level`; it swings in and out within this. */
+  half: number;
+  /** From the middle to the top of the bank, to the left and to the right looking downstream (left is (dz, -dx)); at least `half`. What lies between water and here belongs to the line: gravel, mud, levees. */
+  bedL: number; bedR: number;
+  /** Metres from the surface to the bed in the middle. */
+  deep: number;
+  /** How high the banks stand over `level`. */
+  bank: number;
+  /** Lava: 0 open and glowing, 1 under a closed crust. Water: always 0. */
+  crust: number;
+}
+/** A river from its head to its mouth, always downhill. A steep drop between two points is a fall. */
+export interface RiverLine { name: string; kind: 'river' | 'lava'; head: LineHead; mouth: LineMouth; points: readonly RiverPoint[] }
 export interface LakeInfo { name: string; kind: 'lake' | 'swamp' | 'lava'; level: number }
 
 /** Arrays for `sampleGrid`, n by n points, row by row to the south. What is left out is not worked out. */
