@@ -1,0 +1,15 @@
+wood-0 {"calls":62,"triangles":2138845,"programs":47,"geometries":46,"createMs":6177,"updateMs":0.187}
+wood-a {"calls":47,"triangles":1814267,"pieces":"[]","createMs":6177,"updateMs":0.158}
+wood-b {"calls":47,"triangles":1812741,"pieces":"[]","createMs":6177,"updateMs":0.15}
+wood-c {"calls":47,"triangles":1812751,"pieces":"[]","createMs":6177,"updateMs":0.207}
+leaves-a {"calls":73,"triangles":2337485,"pieces":"[]","createMs":6177,"updateMs":0.203}
+leaves-b {"calls":73,"triangles":2337529,"pieces":"[]","createMs":6177,"updateMs":0.197}
+leaves-c {"calls":73,"triangles":2337891,"pieces":"[]","createMs":6177,"updateMs":0.198}
+camp-0 {"calls":43,"triangles":1513918,"pieces":"[]","createMs":6177,"updateMs":0.152}
+camp-a {"calls":43,"triangles":1513569,"pieces":"[]","createMs":6177,"updateMs":0.13}
+camp-b {"calls":43,"triangles":1513621,"pieces":"[]","createMs":6177,"updateMs":0.127}
+camp-c {"calls":43,"triangles":1513609,"pieces":"[]","createMs":6177,"updateMs":0.128}
+nightTown-0 {"calls":78,"triangles":1593401,"pieces":"[]","createMs":6177,"updateMs":0.282}
+nightTown-a {"calls":78,"triangles":1582509,"pieces":"[]","createMs":6177,"updateMs":0.338}
+nightTown-b {"calls":78,"triangles":1582047,"pieces":"[]","createMs":6177,"updateMs":0.26}
+nightTown-c {"calls":78,"triangles":1582841,"pieces":"[]","createMs":6177,"updateMs":0.282}
