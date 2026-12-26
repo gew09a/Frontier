@@ -1,17 +1,15 @@
-ready 29190
-amberveldtT: off 241 calls 1.44 M | on 257 calls 1.74 M | worst with a piece +59 calls +0.57 M | pieces [[34,167],[43,143],[41,197],[37,201],[31,205],[41,196],[37,233],[40,275]]
-node:fs:2430
-    return binding.writeFileUtf8(
-                   ^
 
-Error: ENOENT: no such file or directory, open '/tmp/w-logs/light/r5/cost-3.txt'
-    at Object.writeFileSync (node:fs:2430:20)
-    at appendFileSync (node:fs:2512:6)
-    at file:///tmp/w-logs/light/cost.mjs:13:22 {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'open',
-  path: '/tmp/w-logs/light/r5/cost-3.txt'
-}
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Node.js v22.23.5
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 71406ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 65334ms
+     ✓ remembers who was killed, also while nobody is there 568ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4560ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  01:24:42
+   Duration  76.16s (tests 94%, transform 5%, import 1%)
+
