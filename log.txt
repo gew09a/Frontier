@@ -1,21 +1,5 @@
-[8s] ready
-S_woman triangles 26811 corners 14796 pieces 17 3.4s
-[18s] baked
-S_woman-9m {"calls":78,"triangles":1770605,"programs":37,"geometries":63,"createMs":5842,"updateMs":0.37}
-S_woman-9mrun {"calls":64,"triangles":1312602,"createMs":5842,"updateMs":0.258}
-S_woman-moves {"calls":90,"triangles":2075425,"programs":37,"geometries":61,"createMs":5145,"updateMs":0.327}
-S_woman-front {"calls":63,"triangles":1134496,"programs":37,"geometries":48,"createMs":5157,"updateMs":0.33}
-S_woman-side {"calls":49,"triangles":674969,"createMs":5157,"updateMs":0.543}
-S_woman-back {"calls":49,"triangles":674455,"createMs":5157,"updateMs":0.232}
-S_woman-face {"calls":63,"triangles":1178763,"programs":37,"geometries":48,"createMs":5113,"updateMs":0.335}
-[138s] pictures
-total 692
-drwxr-xr-x 2 runner runner   4096 Dec 26 00:18 .
-drwxr-xr-x 4 runner runner   4096 Dec 26 00:15 ..
--rw-r--r-- 1 runner runner 156618 Dec 26 00:16 S_woman-9m.jpg
--rw-r--r-- 1 runner runner 156448 Dec 26 00:16 S_woman-9mrun.jpg
--rw-r--r-- 1 runner runner  71764 Dec 26 00:17 S_woman-back.jpg
--rw-r--r-- 1 runner runner  72205 Dec 26 00:18 S_woman-face.jpg
--rw-r--r-- 1 runner runner  72551 Dec 26 00:17 S_woman-front.jpg
--rw-r--r-- 1 runner runner  83489 Dec 26 00:17 S_woman-moves.jpg
--rw-r--r-- 1 runner runner  73605 Dec 26 00:17 S_woman-side.jpg
+{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":18.912,"low":0.4176050
+{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":25.05,"low":0.819887
+{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":19.766,"low":0.4830318
+{"kind":"pack","name":"rest_west","crew":"ranger","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":19.728,"low":0.5987254
+{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":25.724,"low":0.885302
