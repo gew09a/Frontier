@@ -1,19 +1,33 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 26041ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 19150ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 6746ms
+ ✓ packages/client/test/closed.test.ts (8 tests) 103996ms
+   ✓ the camera under the open sky (2)
+     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 7029ms
+     ✓ and in Hollowdown 11251ms
+   ✓ the camera where there is rock round one (6)
+     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 1439ms
+     ✓ and in the mine of Briarvale 958ms
+     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 52889ms
+     ✓ and all through the abbey 12876ms
+     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 13633ms
+     ✓ nor from inside the rock of the mine, or of the pit before it 3918ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 427ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 1035ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 10ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 12ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 652ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 481ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 63ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (7 tests) 61407ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 53347ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 8034ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  02:01:13
-   Duration  65.03s (tests 95%, transform 3%, import 2%)
+ Test Files  8 passed (8)
+      Tests  51 passed (51)
+   Start at  02:00:04
+   Duration  141.77s (tests 94%, transform 4%, import 3%)
 
