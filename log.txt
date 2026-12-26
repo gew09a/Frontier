@@ -1,8 +1,4 @@
-The Elderwood: 7275 buildings, 40 people, 196 spawns, 449 kB, for a browser 94.2 kB, 11090 ms
-The Amberveldt: 9421 buildings, 40 people, 216 spawns, 536 kB, for a browser 114.8 kB, 4597 ms
-The Gloam: 8254 buildings, 41 people, 309 spawns, 462 kB, for a browser 96.1 kB, 3009 ms
-The Wyrmspine: 4454 buildings, 40 people, 193 spawns, 278 kB, for a browser 58.6 kB, 2186 ms
-  room for 5 of 10 "Goat, Belled" in counterpane
-  room for 2 of 9 "Loose Scale" in counterpane
-  room for 6 of 9 "Loose Scale" in counterpane
-  wyrmspine:counterpane: room for 1 of 5 grounds
+The Sallowfen: 9933 buildings, 41 people, 224 spawns, 582 kB, for a browser 124.0 kB, 9784 ms
+The Highmarch: 7038 buildings, 39 people, 226 spawns, 428 kB, for a browser 91.7 kB, 3099 ms
+Frostmere: 6938 buildings, 43 people, 234 spawns, 431 kB, for a browser 89.1 kB, 2922 ms
+Stormcrown: 3564 buildings, 40 people, 194 spawns, 273 kB, for a browser 55.8 kB, 1754 ms
