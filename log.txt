@@ -1,25 +1,80 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3197) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (22.5s)
+ ✓ packages/server/test/settlements.test.ts (21 tests) 11307ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1540ms
+     ✓ is one where nobody hostile walks about between the houses 359ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 712ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 394ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 446ms
+     ✓ lets somebody run one place only 755ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 496ms
+     ✓ sends coaches between places that have stables 1637ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 652ms
+     ✓ leave something to mend when nobody holds them 335ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 551ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 199ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 11689ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 8204ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 487ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1776ms
+ ✓ packages/client/test/caves.test.ts (13 tests) 23244ms
+   ✓ the cave underfold (13)
+     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 17415ms
+     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 494ms
+     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 2685ms
+     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 416ms
+     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2064ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 316ms
+ ✓ packages/shared/test/walls.test.ts (12 tests) 2789ms
+   ✓ ground one may walk on (2)
+     ✓ on the ground of Briarvale too, wherever nothing near is a wall 2067ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 48ms
+ ✓ packages/server/test/control.test.ts (10 tests) 13ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1615ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1592ms
+ ✓ packages/client/test/far-towns.test.ts (4 tests) 2674ms
+   ✓ towns seen from afar (4)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 854ms
+     ✓ end up the same whether one has come from afar or was there from the start 923ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 18ms
+ ✓ packages/client/test/lanterns.test.ts (2 tests) 31579ms
+   ✓ lanterns (2)
+     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 29967ms
+     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1611ms
+ ✓ packages/client/test/waiting.test.ts (4 tests) 18ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 77 ns, height 100 ns, water 223 ns, one movement step 6.5 us, planting a cell 1.5 ms (worst 203.7), wild cell 0.23 ms
 
-  1 passed (51.1s)
+ ✓ packages/server/test/realGround.test.ts (2 tests) 9809ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1408ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 7133ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 10054ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9285ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
+ ✓ packages/client/test/party.test.ts (4 tests) 17ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 4311ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1692ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1293ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1325ms
+
+ Test Files  20 passed (20)
+      Tests  187 passed (187)
+   Start at  17:28:45
+   Duration  125.54s (tests 89%, import 7%, transform 4%)
+
