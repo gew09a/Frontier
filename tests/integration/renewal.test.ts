@@ -165,16 +165,6 @@ describe('a version that could not do it', () => {
   }, 200_000);
 });
 
-describe('whoever still has the page from before pages looked after themselves', () => {
-  it('is told to load it anew, and nobody else is', async () => {
-    const db = await createDatabase('old_page'), dir = mkdtempSync(join(tmpdir(), 'frontier-page-'));
-    cleanup(() => rmSync(dir, { recursive: true, force: true }));
-    writeFileSync(join(dir, 'index.html'), '<!doctype html>');
-    const s = await boot(db, { staticDir: dir }), told = async (url: string): Promise<boolean> => { const b = await play(url, await createHero(s.api)); await b.waitFor('a picture', () => b.server !== null); return b.messages.some((m) => m.t === 'notice' && /press F5/i.test(m.text)); };
-    expect([await told(s.url), await told(`${s.url}?renews=1`)]).toEqual([true, false]);
-  }, 60_000);
-});
-
 describe('the world has one owner', () => {
   it('who is waited for as long as it lives, and no longer than that', async () => {
     const db = await createDatabase('owner');

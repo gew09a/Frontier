@@ -140,6 +140,7 @@ export function addAdminRoutes(router: Router, o: AdminOptions): void {
     o.log(`admin ${a.who.address}: feedback ${id.data} is ${state}`);
     sendJson(res, 200, { ok: true });
   });
+  route('GET', '/api/admin/trades', async ({ res, url }, a) => sendJson(res, 200, { trades: await a.p.trades.list(readQuery(url, adminPageSchema)) }));
   addDirectiveRoutes(route);
 }
 

@@ -6,6 +6,7 @@ import { dmDirectiveSchema } from './dm.ts';
 import { isReservedName } from './names.ts';
 import { FRAME_PARTS, type FramePart, type FrameReport } from './frames.ts';
 import type { ClientMsg } from './protocol.ts';
+import { barterMsgSchemas } from './validation/barter.ts';
 import { friendMsgSchemas } from './validation/friends.ts';
 import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
 import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
@@ -91,6 +92,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('respawn') }),
   ...partyMsgSchemas,
   ...friendMsgSchemas,
+  ...barterMsgSchemas,
   z.strictObject({ t: z.literal('chat'), text: z.string().trim().min(1).max(200) }),
   z.strictObject({ t: z.literal('ping'), c: finite }),
   z.strictObject({ t: z.literal('dev'), cmd: dev }),

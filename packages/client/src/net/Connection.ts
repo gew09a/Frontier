@@ -28,9 +28,9 @@ const RENEWING_MS = 1000, RENEWING_TRIES = 60;
 /** What the server closes our connection with when another one takes its place. */
 const RENEWING = 'renewing';
 
-/** Same origin on purpose: a link must never be able to point a logged-in player at another server. The page says that it looks after itself when the server is a newer one: see game/renewal.ts. */
+/** Same origin on purpose: a link must never be able to point a logged-in player at another server. */
 export function defaultSocketUrl(path = '/ws'): string {
-  return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}?renews=1`;
+  return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}`;
 }
 
 export function createConnection(url: string, h: ConnectionHandlers): Connection {

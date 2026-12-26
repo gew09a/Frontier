@@ -54,11 +54,10 @@ async function main(): Promise<void> {
     console.log(`      the world was away for ${seconds(since)}`);
     // It stores every five seconds where somebody is.
     await same('from the old to the new', how === 'killed' ? 45 : 3);
+    // The page finds out by itself that it is yesterday's, and that takes it a moment (game/renewal.ts).
+    await until('the new page', async () => !(await s.same().catch(() => true)), 120_000);
     await s.inWorld();
-    check('the browser is back by itself, with the page it had', (await s.where()).name === 'Emberlyn' && await s.same());
-    // That page cannot load itself anew yet, so it has to be told what to do.
-    await until('the player to be told that this page is an old one', () => s.page.evaluate(() => /press F5/i.test(document.body.textContent ?? '')), 30_000);
-    check('and the player has been told to press F5', true);
+    check('the browser has loaded the new page, once, and is back in the world by itself', (await s.where()).name === 'Emberlyn' && edge.pages === 2, edge.pages);
     await s.snap('from before');
     if (how !== 'plain') {
       // Somebody starts the old one once more, or the platform does.

@@ -14,6 +14,7 @@ import type { ContentClientMsg, ContentServerMsg } from './protocol/content.ts';
 import type { PlaceId } from './realm/tale.ts';
 import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
+import type { BarterClientMsg, BarterServerMsg } from './protocol/barter.ts';
 import type { FriendClientMsg, FriendServerMsg } from './protocol/friends.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
@@ -67,6 +68,7 @@ export type ClientMsg =
   | { t: 'chat'; text: string }
   | PartyClientMsg
   | FriendClientMsg
+  | BarterClientMsg
   | { t: 'ping'; c: number }
   /** Refused unless the server runs with dev commands enabled. */
   | { t: 'dev'; cmd: DevCommand }
@@ -215,7 +217,7 @@ export type GameEvent =
   | { e: 'level'; id: number; lvl: number }
   | { e: 'xp'; amt: number; reason: 'kill' | 'quest' | 'objective' | 'discovery' }
   /** `from`: where it came from. Only what is there is listed. */
-  | { e: 'loot'; items: ItemInstance[]; coins?: number; goods?: Goods; from?: 'corpse' | 'quest' | 'shop' | /** A vein, a trunk, a bed of nettles; a beast. */ 'node' | 'hide' }
+  | { e: 'loot'; items: ItemInstance[]; coins?: number; goods?: Goods; from?: 'corpse' | 'quest' | 'shop' | /** A vein, a trunk, a bed of nettles; a beast. */ 'node' | 'hide' | /** Another player, who wanted something for it. */ 'barter' }
   /** Somebody has eaten or drunk something. */
   | { e: 'consume'; id: number; good: string }
   /** Learned from a trainer. For the one who learned it. */
@@ -399,6 +401,7 @@ export type ServerMsg =
   | { t: 'offers'; npc: number; node: NodeId; quests: QuestOffer[] }
   | PartyServerMsg
   | FriendServerMsg
+  | BarterServerMsg
   | WarServerMsg
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
