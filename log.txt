@@ -1,12 +1,5 @@
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  27.2 [error] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
-  32.4 in
-  50.5 picture settings 104 395 0.5 -7 8 128
-  55.6 picture town 102 388 0.5 -7 8 128
- 112.8 no telegraph
- 117.2 picture fight 61 287 0.5 83 31 -150
- 149.2 picture elder 72 184 0.5 -3157 57 -690
+{"kind":"boss","name":"gudgeon","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.7439
+{"kind":"boss","name":"scrivener","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":15,"fell":0.49
+{"kind":"boss","name":"precentor","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.40
+{"kind":"boss","name":"cellarer","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":3,"fell":0.9520
+{"kind":"boss","name":"abbot","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":6,"fell":0.816,"se
