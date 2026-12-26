@@ -23,6 +23,8 @@ import { cutSteps, shellSteps, type Cut } from './shell.ts';
 const MAKE_M = 95, DROP_M = 190;
 /** Rock and things of a cave are drawn for somebody outside as far in as this. */
 const GLIMPSE_M = 44;
+/** So far before a mouth the lens still goes by the air of the cave. */
+const OUT_M = 15;
 /** Metres of rock a line may pass and still count as sight: what shows round a corner has to be there a moment before one sees it. */
 const NEARLY = 1.4;
 /** Light on people turns from that of the land to that of the cave over so many metres behind the line. */
@@ -238,8 +240,9 @@ export function createCaves(land: (x: number, z: number) => number, known: () =>
       for (const c of all) for (const m of c.mouths) {
         if (m.from !== 0) continue;
         const b = behind(m, x, z), s = Math.abs(beside(m, x, z));
-        if (b > -9 && b < 1 && s < m.half + 0.8) return closedOf(c);
-        if (b > -15 && b < 8 && s < 15) return FIRM;
+        // Out there it is the same air over the grass, and the lens has time to get out from under the hill before it hangs as it does everywhere.
+        if (b > -OUT_M && b < 1 && s < m.half + 0.8 - Math.min(0, b) * 0.35) return closedOf(c);
+        if (b > -OUT_M - 6 && b < 8 && s < 15) return FIRM;
       }
       return null;
     },

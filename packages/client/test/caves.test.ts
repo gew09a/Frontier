@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CAVES, CONTINENT, UNDER_M, before, beside, behind, buildNav, caveFloor, caveRoof, collisionForZone, contHeight, createMoveState, installLand, landInstalled, livesBelow, liesBelow, navField, sheetOf, stepMovement, trueX, underlandOf, wayLength, type Land,
+  CAVES, CONTINENT, UNDER_M, before, beside, behind, buildNav, caveFloor, caveRoof, collisionForZone, contHeight, createMoveState, installLand, landInstalled, livesBelow, liesBelow, navField, sheetOf, stepMovement, trueX, underlandOf, wayLength, wayPoint, type Land,
 } from '@frontier/shared';
+import * as THREE from 'three';
+import { createOrbitCamera } from '../src/render/camera.ts';
+import { SETTINGS } from './closedWalk.ts';
 import { DRESS } from '../src/render/env/caves/dress.ts';
 import { createCaves } from '../src/render/env/caves/index.ts';
 import { alongRock, caveOf, edge } from './closedEdge.ts';
@@ -67,6 +70,32 @@ describe.each(CAVES.filter((c) => c.zone === 'continent').map((c) => [c.id, c] a
     }
     expect(crossed).toBe(1);
   });
+  it('can be run through with the game\'s own feet and lens to its far end and out on the grass again: nobody is held by the rock, and the lens never leaps', () => {
+    const view = createCaves(contHeight), m = mouths[0]!, s = Math.sin(m.yaw), c = Math.cos(m.yaw), cam = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 900), orbit = createOrbitCamera(cam, SETTINGS), bounds = { minX: sheet.minX + off, maxX: sheet.minX + sheet.cols / 2 + off, minZ: sheet.minZ, maxZ: sheet.minZ + sheet.rows / 2 };
+    const grid = buildNav({ ...world, bounds, height: world.height, query: world.query } as typeof world, (x, z) => !world.rock!(x, z)), home = navField(grid, m.x + s * 5 + off, m.z + c * 5, 600), end = [...livesBelow].filter((l) => under.caveAt(l.x, l.z) === cave).sort((a, b) => wayLength(home, b.x, b.z) - wayLength(home, a.x, a.z))[0]!, there = navField(grid, end.x, end.z, 600);
+    view.look(m.x, m.z); orbit.setWorld(world); orbit.setClosed((x, z) => view.closed(x, z));
+    const me = createMoveState(m.x - s * 14, m.z - c * 14, m.yaw, world), was = new THREE.Vector3(), before2 = { x: 0, z: 0 }; let a = m.yaw, a0 = a, held = 0, fastest = 0, where = ''; orbit.snap(a); orbit.pitch = 0.24; orbit.update(1 / 60, m.x - s * 14, me.y, m.z - c * 14); was.copy(cam.position);
+    /** Towards a place, turning no faster than a hand turns the mouse. */
+    const run = (goal: () => { x: number; z: number }, done: () => boolean): boolean => {
+      for (let i = 0; i < 60 * 70; i++) {
+        if (done()) return true;
+        const g = goal(), dx = trueX(g.x) - trueX(me.x), dz = g.z - me.z, d = Math.hypot(dx, dz) || 1; let e = Math.atan2(dx, dz) - a; e -= Math.round(e / (Math.PI * 2)) * Math.PI * 2; a += Math.max(-0.07, Math.min(0.07, e * 0.09));
+        before2.x = trueX(me.x); before2.z = me.z; stepMovement(me, { seq: i, mx: dx / d, mz: dz / d, yaw: a, jump: false }, 6.6, world); view.sheet = sheetOf(me.x);
+        if (i > 20 && Math.hypot(trueX(me.x) - before2.x, me.z - before2.z) < 0.01) held++;
+        orbit.yaw = a; orbit.update(1 / 60, trueX(me.x), me.y, me.z); const turned = Math.abs(a - a0); a0 = a;
+        // What the hand on the mouse does does not count.
+        const v = cam.position.distanceTo(was) * 60 - turned * 60 * orbit.distance; was.copy(cam.position); if (v > fastest) { fastest = v; where = `${trueX(me.x).toFixed(1)},${me.z.toFixed(1)}, sheet ${sheetOf(me.x)}, ${orbit.distance.toFixed(1)} back, turning ${(turned * 60).toFixed(1)}`; }
+      }
+      return false;
+    };
+    const on = (f: typeof home) => () => wayPoint(f, me.x, me.z) ?? { x: f === home ? m.x + s * 5 : end.x, z: f === home ? m.z + c * 5 : end.z };
+    expect(run(() => ({ x: m.x + s * 5, z: m.z + c * 5 }), () => behind(m, trueX(me.x), me.z) > 4 && sheetOf(me.x) > 0), 'in').toBe(true);
+    expect(run(on(there), () => Math.hypot(me.x - end.x, me.z - end.z) < 3), 'to the end').toBe(true);
+    expect(run(on(home), () => behind(m, trueX(me.x), me.z) < 6 && Math.hypot(trueX(me.x) - m.x, me.z - m.z) < 8), 'back').toBe(true);
+    expect(run(() => ({ x: m.x - s * 30, z: m.z - c * 30 }), () => behind(m, trueX(me.x), me.z) < -24), 'out').toBe(true);
+    expect(sheetOf(me.x)).toBe(0); expect(held).toBeLessThan(5); expect(fastest, where).toBeLessThan(26);
+    view.dispose();
+  }, 120_000);
   it('is there in the end also where nobody has any time for it: whoever arrives beside one waits for that', () => {
     const view = createCaves(contHeight), m = mouths[0]!; view.look(m.x, m.z); expect(view.wants(m.x, m.z)).toBe(true);
     let n = 0; while (view.work(0) && n < 20_000) n++;
