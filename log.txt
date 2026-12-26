@@ -1,25 +1,17 @@
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 1.95s
-[build] the server: 6.8 MB in packages/server/dist
 
-> frontier@0.1.0 smoke:production
-> node --import tsx tests/production/smoke.ts
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-  ok  refuses to run without a database (--ephemeral)
-  ok  refuses a database without tables, and says what to do
-  ok  npm run db:migrate prepares it
-  ok  serves the built client
-  ok  with its script, to be kept for ever
-  ok  the dashboard comes with a strict policy
-  ok  says that it saves and that there are no dev commands
-  ok  no admin API with a short token, and the log says why
-  ok  dev commands do nothing
-  ok  stops when asked, with everything saved
-  ok  with a strong token there is an admin API, for whoever has it
-  ok  the character is still there
-  ok  a new player gets from the front page into the world, in a real browser
-  ok  the dashboard opens under its policy
-  ok  neither of them has anything to complain about
-  ok  no key in the log
-Production smoke: 16 checks passed
+ ✓ packages/client/test/edges.test.ts (6 tests) 37095ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17771ms
+     ✓ ranger at 0 ms round trip 14290ms
+     ✓ mage at 120 ms round trip 19647ms
+     ✓ ranger at 120 ms round trip 15238ms
+     ✓ mage at 200 ms round trip 20597ms
+     ✓ ranger at 200 ms round trip 15439ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  22:44:48
+   Duration  40.24s (tests 92%, transform 6%, import 1%)
+
