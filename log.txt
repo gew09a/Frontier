@@ -1,2 +1,2 @@
-x-palewaste {"calls":190,"triangles":1003033,"programs":24,"geometries":312,"x":-867,"y":111,"z":-3938,"fetchMs":447,"cr
-w-dawnreach {"calls":246,"triangles":1050849,"spent":{"land":1132,"rivers":44,"lava":10,"bridges":52,"foliage":282,"thin
+r-elderwood {"calls":225,"triangles":939256,"programs":25,"geometries":291,"x":-4158,"y":17,"z":241,"fetchMs":499,"creat
+w-highmarch {"calls":314,"triangles":1166216,"spent":{"land":1228,"rivers":40,"lava":10,"bridges":52,"foliage":267,"thin
