@@ -1,103 +1,93 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/outfits.test.ts (201 tests) 4142ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 645ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 314ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 406ms
- ✓ packages/server/test/quests.test.ts (8 tests) 425ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 349ms
- ✓ packages/client/test/camera.test.ts (17 tests) 1352ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1243ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+ ✓ packages/server/test/settlements.test.ts (21 tests) 10570ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1366ms
+     ✓ is one where nobody hostile walks about between the houses 340ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 737ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 382ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 418ms
+     ✓ lets somebody run one place only 722ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 475ms
+     ✓ sends coaches between places that have stables 1451ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 601ms
+     ✓ leave something to mend when nobody holds them 309ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 494ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 16ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 10964ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 7688ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 489ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1773ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 19ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 79ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 253ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 457ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 427ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 276ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 829ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 760ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 540ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
 
- ✓ packages/server/test/balance.test.ts (22 tests) 8535ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 696ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 4903ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 325ms
-     ✓ Morghul beats most who come alone, whatever they play 719ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1369ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1349ms
- ✓ packages/server/test/saving.test.ts (8 tests) 3430ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 3369ms
- ✓ packages/client/test/sense.test.ts (9 tests) 10844ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 10832ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1261ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 542ms
-     ✓ draws the whole of it as one well-formed picture 703ms
- ✓ packages/server/test/homes.test.ts (6 tests) 10552ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 6300ms
-     ✓ whoever has to appear where a house stands appears in the street before it 3322ms
- ✓ packages/client/test/actors.test.ts (3 tests) 11ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 8737ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 671ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 417ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 465ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 337ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 595ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 550ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 590ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 517ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 479ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 420ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 396ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 388ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 562ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 375ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 302ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 893ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 1208ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 468ms
-     ✓ wear the colours of their country, walls and roof 353ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 386ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 7647ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 4038ms
-     ✓ is not where anybody lives, sells, guards or wakes up 840ms
-     ✓ one gets through on the road 1886ms
-     ✓ a browser, which knows less, lays out the same 344ms
- ✓ packages/client/test/host.test.ts (4 tests) 518ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 498ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 7ms
- ✓ packages/server/test/door.test.ts (2 tests) 2110ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2056ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 194ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 3ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
 
- Test Files  19 passed (19)
-      Tests  347 passed (347)
-   Start at  00:39:41
-   Duration  75.61s (tests 84%, import 9%, transform 7%)
+ ✓ packages/client/test/diving.test.ts (5 tests) 27523ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 1784ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 323ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 413ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 24725ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 580ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 568ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 67ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 43 ns, height 99 ns, water 214 ns, one movement step 5.3 us, planting a cell 1.5 ms (worst 195.6), wild cell 0.23 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 9361ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1311ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6929ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 10059ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9321ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
+ ✓ packages/client/test/larder.test.ts (1 test) 2866ms
+   ✓ bodies made ahead of time (1)
+     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 2864ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 3966ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1570ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1173ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1221ms
+
+ Test Files  18 passed (18)
+      Tests  190 passed (190)
+   Start at  00:39:26
+   Duration  94.76s (tests 84%, import 9%, transform 6%)
 
