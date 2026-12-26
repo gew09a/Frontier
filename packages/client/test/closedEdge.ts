@@ -74,6 +74,8 @@ export function hallOf(id: DungeonId, open: boolean): Hall {
   walls.apply(wire); env.setDungeon!(wire, () => 0);
   const list: THREE.Mesh[] = [];
   env.object.traverse((o) => { if (o instanceof THREE.Mesh && !(o instanceof THREE.BatchedMesh) && /^(floor|walls|roof):/.test(o.name)) list.push(o); });
+  // And the leaves of what is shut and cannot be looked through.
+  if (!open) env.object.traverse((o) => { if (o instanceof THREE.Mesh && SOLID_INSIDE.test(o.name)) list.push(o); });
   const middle = def.checkpoints[0]!, timber = roofsOf(def).filter((r) => r.kind === 'gable' || r.kind === 'flat');
   // Beams hang free in the room, and the lens may be on either side of one. Of a timbered roof only its boards count.
   const beam = (name: string, c: readonly number[]): boolean => { const roof = timber.filter((r) => name === `roof:${r.room.id}`); return roof.length > 0 && ![0, 3, 6].every((i) => c[i + 1]! >= roof[0]!.room.top - 0.01 && roof.some((r) => Math.abs(c[i + 1]! - r.height(c[i]!, c[i + 2]!)) < 0.03)); };
