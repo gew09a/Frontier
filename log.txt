@@ -1,19 +1,2 @@
-  34.9 in
-  47.2 picture candle_iron_road1
-  58.2 picture candle_iron_road2
-  67.3 picture candle_iron_near
-  72.3 picture candle_iron_beside
-  89.6 blow candle_iron_blow
-  96.5 picture candle_iron_taken
- 107.6 picture ridge_fir_road1
- 117.7 picture ridge_fir_road2
- 126.2 picture ridge_fir_near
- 129.9 picture ridge_fir_beside
- 143.9 blow ridge_fir_blow
- 150.3 picture ridge_fir_taken
- 159.7 picture heath_flax_road1
- 168.6 picture heath_flax_road2
- 178.0 picture heath_flax_near
- 182.8 picture heath_flax_beside
- 197.3 blow heath_flax_blow
- 203.6 picture heath_flax_taken
+briarvale bloom 17, lark_ash 17, nettle 22, candle_iron 18, ridge_fir 15, heath_flax 16 from 4286 spots
+hollowdown candle_iron 22, ridge_fir 16, heath_flax 20, ewe_iron 44, hedge_elm 38, down_wool 44 from 11914 spots
