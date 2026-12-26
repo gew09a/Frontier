@@ -36,18 +36,18 @@ What a mistake costs in the Abbey, in hundredths of a life: ordinary dead 30 to 
 
 ## The Drowned Abbey
 
-A hundred attempts for each number, on 25 December. "Before" is the morning of that day, played by the same scripted player.
+A hundred attempts for each number, on 25 and 26 December. "Before" is the morning of the 25th, played by the same scripted player.
 
 **Bosses, somebody alone, level 14: how many of a hundred die.** Before, now in common clothes, now in rare ones (as `/ready 14` gives them), and without mistakes.
 
 | | warrior: before | now | rare | no mistakes | mage: before | now | rare | no mistakes | ranger: before | now | rare | no mistakes | seconds, before and now |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Mother Gudgeon | 0 | **46** | 34 | 1 | 0 | **66** | 44 | 0 | 0 | **68** | 56 | 5 | 46/50/50, 46/49/50 |
-| The Scrivener | 0 | **53** | 44 | 0 | 0 | **61** | 50 | 5 | 0 | **51** | 37 | 3 | 68/67/64, 69/67/64 |
-| The Precentor | 0 | **70** | 52 | 3 | 0 | **55** | 51 | 3 | 0 | **54** | 37 | 4 | 75/68/55, 80/70/59 |
-| The Cellarer | 0 | **46** | 39 | 6 | 0 | **47** | 36 | 4 | 0 | **68** | 40 | 4 | 45/44/61, 44/46/48 |
-| The Abbot | 0 | **61** | 37 | 1 | 0 | **60** | 50 | 0 | 1 | **67** | 46 | 2 | 64/67/66, 63/68/65 |
-| all | 0 | **55** | 41 | 2.2 | 0 | **58** | 46 | 2.4 | 0 | **62** | 43 | 3.6 | |
+| Mother Gudgeon | 0 | **53** | 34 | 1 | 0 | **60** | 42 | 0 | 0 | **60** | 53 | 5 | 46/50/50, 45/49/52 |
+| The Scrivener | 0 | **56** | 40 | 0 | 0 | **51** | 47 | 5 | 0 | **50** | 33 | 3 | 68/67/64, 68/67/65 |
+| The Precentor | 0 | **57** | 60 | 3 | 0 | **60** | 57 | 3 | 0 | **54** | 40 | 4 | 75/68/55, 78/69/58 |
+| The Cellarer | 0 | **51** | 44 | 6 | 0 | **53** | 38 | 4 | 0 | **61** | 50 | 4 | 45/44/61, 44/48/47 |
+| The Abbot | 0 | **58** | 35 | 1 | 0 | **59** | 49 | 0 | 1 | **64** | 47 | 2 | 64/67/66, 63/68/65 |
+| all | 0 | **55** | 43 | 2.2 | 0 | **57** | 47 | 2.4 | 0 | **58** | 45 | 3.6 | |
 
 **Packs, the same way,** by the rooms one comes through.
 
@@ -73,9 +73,9 @@ Without mistakes: warrior 0.0, mage 0.0, ranger 0.3 of a hundred packs; the wors
 
 Before, three of them were beaten by 0 of 200 bosses.
 
-The parties, and level 12 below, were measured before the last touch (a softer chant and softer blows of the ordinary dead).
+The numbers of the bosses are from the morning of the 26th, since when one volley counts once. Parties, level 12 below and the columns without mistakes are from before that, and can only have become a little kinder.
 
-**What it shows.** In common clothes the classes lie at 50 to 65 over all five bosses, in rare ones at 40 to 50. They are not quite even yet: to packs a ranger falls twice as often as a warrior, and Gudgeon is kinder to a warrior than to the other two.
+**What it shows.** In common clothes every class falls to every boss in 50 to 64 of 100, in rare ones in 33 to 60. To packs a ranger still falls twice as often as a warrior.
 
 **What was changed for it**
 - What is warned of takes 30 to 60 hundredths of a life where it took 5 to 18. Plain blows are as they were, or less.
