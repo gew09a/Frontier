@@ -194,5 +194,69 @@
 "stormcrown_landmark_2": [
 995.0,
 -1420.0
+],
+"riven_town": [
+3540.0,
+-400.0
+],
+"sunder_quay": [
+4190.0,
+580.0
+],
+"fourwinds": [
+3700.0,
+-850.0
+],
+"the_sundering": [
+3940.0,
+-530.0
+],
+"fourfold_gate": [
+3870.0,
+180.0
+],
+"riven_landmark_1": [
+3465.0,
+-1060.0
+],
+"riven_landmark_2": [
+4600.0,
+675.0
+],
+"riven_landmark_3": [
+4550.0,
+320.0
+],
+"riven_camp_1": [
+3790.0,
+690.0
+],
+"riven_camp_2": [
+3200.0,
+-880.0
+],
+"riven_camp_3": [
+3760.0,
+-170.0
+],
+"riven_ruin_1": [
+3640.0,
+270.0
+],
+"riven_ruin_2": [
+4140.0,
+50.0
+],
+"riven_ruin_3": [
+3210.0,
+-590.0
+],
+"riven_founding_1": [
+3155.0,
+-1160.0
+],
+"riven_founding_2": [
+3135.0,
+-1485.0
 ]
 }

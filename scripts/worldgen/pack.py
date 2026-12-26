@@ -1,6 +1,7 @@
 """Everything the game needs, small: heights and maps predicted from their neighbours and deflated, lines as short integers."""
 import json
 import os
+import subprocess
 import zlib
 
 import cv2
@@ -25,11 +26,17 @@ def predicted(a, kind):
 
 
 def read():
-    """The file that is there: heights, maps and what it says of them. What nobody has touched is taken from here."""
-    with open(os.path.join(OUT, 'land.json')) as f:
-        meta = json.load(f)
-    with open(os.path.join(OUT, 'land.bin'), 'rb') as f:
-        blob = f.read()
+    """The land as it was last committed: heights, maps and what it says of them. What nobody has touched is taken from here, and never
+    from the file on the disk: that may be a trial. $WORLDGEN_BASE names a folder to take it from instead."""
+    base = os.environ.get('WORLDGEN_BASE')
+
+    def load(name):
+        if base:
+            with open(os.path.join(base, name), 'rb') as f:
+                return f.read()
+        return subprocess.check_output(['git', 'show', f'HEAD:./{name}'], cwd=OUT)
+
+    meta, blob = json.loads(load('land.json')), load('land.bin')
     maps = {}
     for l in meta['layers']:
         if l['type'] in ('u8', 'd8'):

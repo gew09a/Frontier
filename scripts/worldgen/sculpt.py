@@ -15,6 +15,7 @@ import fire as Y
 import ice as I2
 import places as P
 import resettle as R
+import roads as Road
 import rift as K
 import sites as T
 import water as H
@@ -50,7 +51,7 @@ WISHED = [(1345, 262), (905, -2490), (806, -3050), (1024, -3872), (1385, -470)]
 # Neighbours that have to be joined, or a country falls into pieces.
 # Where a landmark belongs that would otherwise go to the next level spot.
 WISHES = {'stormcrown_landmark_2': (975, -1410)}
-JOINS = [((1428, -1350), (1492, -1040)), ((1492, -1040), (1288, -1054)), ((912, -388), (1112, -34)), ((1016, -1444), (1058, -1160)), ((1020, 112), (768, 104)), ((1592, -624), (1248, -674)), ((1628, 208), (1458, 500)), ((1328, 116), (1204, 360)), ((1592, -624), (1364, -480)), ((1628, 208), (1572, -60)), ((1020, 112), (1112, -34)), ((1140, -1538), (1384, -1398)), ((1384, -1398), (1284, -1058)), ((424, -1406), (516, -1674)), ((1120, -430), (1112, -34)), ((1120, -430), (776, -578))]
+JOINS = [((4136, -1080), (4568, -1048)), ((4456, 20), (4608, -88)), ((4548, 308), (4600, 660)), ((4164, 560), (4600, 660)), ((3704, -844), (3816, -176)), ((1428, -1350), (1492, -1040)), ((1492, -1040), (1288, -1054)), ((912, -388), (1112, -34)), ((1016, -1444), (1058, -1160)), ((1020, 112), (768, 104)), ((1592, -624), (1248, -674)), ((1628, 208), (1458, 500)), ((1328, 116), (1204, 360)), ((1592, -624), (1364, -480)), ((1628, 208), (1572, -60)), ((1020, 112), (1112, -34)), ((1140, -1538), (1384, -1398)), ((1384, -1398), (1284, -1058)), ((424, -1406), (516, -1674)), ((1120, -430), (1112, -34)), ((1120, -430), (776, -578))]
 LOOKOUTS = {'wyrmspine_landmark_2': 26, 'wyrmspine_ruin_2': 22, 'wyrmspine_landmark_1': 18}
 SEAM = (-170.0, 25.0)  # metres inside the border where nothing is changed yet, and where all is
 
@@ -293,6 +294,8 @@ def net(w, pts, a, b, d1, border, cost, closed, need):
         ways[l['i']].append(l)
         ways[l['j']].append(l)
 
+    for i, j in sorted(need - {(l['i'], l['j']) for l in links}):
+        print('  no border between', *[(round(pts[k]['x']), round(pts[k]['z'])) for k in (i, j)])
     for l in [l for l in links if (l['i'], l['j']) in need]:
         take(l)
         up[root(l['i'])] = root(l['j'])
@@ -460,6 +463,8 @@ def hand_over(w, old, edge):
 def sculpt(done, say, on, made=()):
     """The chosen countries anew; everywhere else, and beyond a seam, the land stays as it is."""
     on = list(on)
+    # The first two countries were accepted as they are: what has been learned about lakes and roads since is not done to them.
+    first = 'cinderlands' in on
     p, q, g = done['people'], done['water'], done['shape']
     w = Window(p['region'], on, made)
     W = w.win
@@ -515,7 +520,7 @@ def sculpt(done, say, on, made=()):
             held[win] |= wet
     # A lake's shore is low all round, and from there the floors rise as gently as from a river.
     # On the side of the rock the shore is a few steps wide or none at all.
-    ashore = (lakeside < 20 + 34 * np.clip(0.3 + 1.7 * w.noise(64, 90, 3), 0, 1) - 14 * bluff) & (w.w > 0.4)
+    ashore = (lakeside < (40 if first else 20 + 34 * np.clip(0.3 + 1.7 * w.noise(64, 90, 3), 0, 1) - 14 * bluff)) & (w.w > 0.4)
     table = np.full(w.shape, -1e3, np.float32)
     if water.any():
         _d, (table,) = H.paint_cells(water, [np.array([0.0] + [l['level'] for l in q['lakes']], np.float32)[standing]], CELL)
@@ -541,13 +546,15 @@ def sculpt(done, say, on, made=()):
     bulk = np.zeros(w.shape, np.float32)
     for _n, x, z, _t, rim, *_ in Y.CONES if 'cinderlands' in on else []:
         bulk = np.maximum(bulk, 1 - smooth(rim * 1.7, rim * 2.1 + 40, np.hypot(w.xs - x, w.zs - z)))
-    pts, links, _ways, edge, rooms = floors(w, ground, coast, bulk, sites, [] if 'cinderlands' in on else R.entries(p['roads'], w), [], dict(shut=lakeside < 16, wild=30 if sunk else 0))
+    pts, links, _ways, edge, rooms = floors(w, ground, coast, bulk, sites, [] if 'cinderlands' in on else R.entries(p['roads'], w), [], dict(shut=np.zeros(w.shape, bool) if first else lakeside < 16, wild=30 if sunk else 0))
     if sunk:
         plate = cells_of(w, pts, wild=30)[0]
         floor = np.where(held | sea, floor, floor + (K.tables(w, pts, plate, ground, roll) + 1.6 * w.noise(25, 75, 3) - floor) * smooth(40, 200, w.inside) * smooth(10, 70, coast))
     edge = hand_over(w, old, edge)
+    if sunk:
+        floor = np.where(held | sea, floor, K.slabs(w, floor, edge, sites, links))
     streams, floor, edge, streamside = B.rivers(w, brooks, floor, edge, sea, sites)
-    if ashore.any():
+    if ashore.any() and not first:
         # A tarn lies on a step, as the ice has left it: a shelf, here broad and there narrow, and below it a wall. The way up is a pass like any other.
         broad = 23 + 170 * np.clip(0.22 + 1.9 * w.noise(63, 135, 4), 0, 1) ** 1.3
         shelf = table + 0.9 - 0.12 * lakeside - 1.9 * np.maximum(lakeside - broad, 0)
@@ -603,19 +610,33 @@ def sculpt(done, say, on, made=()):
         if np.median(w.at(fiery, l['x'], l['z'])) > 0.5 or w.at(w.w, l['x'], l['z']).min() < 0.5:
             continue
         s, lv = H.along(l['x'], l['z']), w.at(floor, l['x'], l['z']).astype(float)
-        # Cut into the ground, never banked up over it.
-        way = np.min(lv[None] + 0.38 * np.abs(s[:, None] - s[None]), 1)
+        if {'cinderlands', 'stormcrown'} & set(on):
+            # Cut into the ground, never banked up over it.
+            way = np.min(lv[None] + 0.38 * np.abs(s[:, None] - s[None]), 1)
+        else:
+            # Both ends stay as high as their places; between them it is cut where it must be and banked up where it dips.
+            fixed = np.zeros(len(s), bool)
+            fixed[[0, 1, -2, -1]] = True
+            way = Road.limit(H.ease(lv, 1.5), s, 0.36, fixed, 3000)
         win, d, (y, hw) = w.path(l['x'], l['z'], [way, l['half']], 120)
         # It leaves the bed of a river alone, and a floor that is easy as it is.
         cut = y + 0.30 * np.maximum(d - 0.7 * hw, 0) + 600 * smooth(hw + 10, hw + 70, d) + 60 * smooth(-2, 3, 6 - streamside[win])
         floor[win] = np.minimum(floor[win], cut)
+        if not {'cinderlands', 'stormcrown'} & set(on):
+            bank = y - 1.7 * np.maximum(d - hw - 1.5, 0) - 60 * smooth(-2, 3, 9 - streamside[win]) - 1e3 * (d > hw + 45)
+            floor[win] = np.where(sea[win], floor[win], np.maximum(floor[win], bank))
         edge[win] = np.minimum(edge[win], np.where(d < hw + 14, d - hw, 1e3))
     # Cliffs: rock from the water up to where the land lies.
     cliff = np.where((coast > 0) & (floor > 9) & (w.w > 0.5), (floor - 3) / 2.0 * (1 + 0.7 * w.noise(21, 90, 3)) - coast, -1e3)
+    if 'cinderlands' not in on:
+        # A cliff lets through whoever has a way there.
+        for l in links:
+            win, d, (hw,) = w.path(l['x'], l['z'], [l['half']], 50)
+            cliff[win] = np.where(d < hw + 7, -1e3, cliff[win])
     rocky = cliff > edge
     edge = np.maximum(edge, np.where((away < 30) | landing, -1e3, cliff))
-    still = sea | (w.w <= 0) | water | (ashore & (lakeside < 9))
-    open_ = 26 + 70 * np.clip(0.3 + 1.7 * w.noise(65, 110, 3), 0, 1)
+    still = sea | (w.w <= 0) | water | (ashore & (lakeside < (12 if first else 9)))
+    open_ = 60 if first else 26 + 70 * np.clip(0.3 + 1.7 * w.noise(65, 110, 3), 0, 1)
     edge = np.where(lakeside < open_, np.minimum(edge, lakeside - open_ + 1e3 * (bluff > 0.5)), edge)
     # Rock comes down into the water, but for a pass that has to go by.
     edge = np.where((bluff > 0.5) & (lakeside > 3) & (edge > -60) & (lakeside < 70), np.maximum(edge, np.minimum(lakeside - 3, 70 - lakeside)), edge)
@@ -651,12 +672,14 @@ def sculpt(done, say, on, made=()):
     h = h + np.where(still | landing, 0, rubble(w, np.where(edge < 0, out, 1), tall, apart * smooth(2, 16, away) * smooth(2, 12, streamside)))
     if 'cinderlands' not in on:
         h = K.fill(w, h, (~(water | sea)).astype(np.float32))
-        if not sunk:
-            # Rock has no holes in it: rain would have found its way out.
-            n, lab, stat, _c = cv2.connectedComponentsWithStats((still | (inland <= 0)).astype(np.uint8), connectivity=8)
-            ground_ = np.isin(lab, 1 + np.flatnonzero(stat[1:, cv2.CC_STAT_AREA] > 160))
-            full, _r, _o = flood(h, ground_, 0.05, 0)
-            h = np.where(ground_, h, np.maximum(h, full)).astype(np.float32)
+        # Rock has no holes in it: rain would have found its way out. The bottoms of cracks are ground as well, where they are large enough.
+        big = lambda m, least: (lambda c: np.isin(c[1], 1 + np.flatnonzero(c[2][1:, cv2.CC_STAT_AREA] > least)))(cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8))
+        ground_ = big(still | (inland <= 0), 160)
+        if sunk:
+            gz, gx = np.gradient(h, CELL)
+            ground_ |= big((np.hypot(gx, gz) < 0.6) & (inland > 0), 160)
+        full, _r, _o = flood(h, ground_, 0.05, 0)
+        h = np.where(ground_, h, np.maximum(h, full)).astype(np.float32)
     say('rock')
     new = old + (h - old) * np.where(sea, 1, w.w)
     lines = Y.written(beds)
@@ -764,12 +787,14 @@ def one(done, say, on, made):
         part[:] = np.where((sc['lakeside'] > 0) & (sc['lakeside'] < 45) & (w.w > 0) & where[w.win], np.maximum(part, rim), part)
         return h
 
-    h = rimmed(h, np.ones(h.shape, bool))
+    first = 'cinderlands' in on
+    if not first:
+        h = rimmed(h, np.ones(h.shape, bool))
     roads, gates = R.cut_off(p['roads'], w)
     # A road must not come back so close to itself that its two legs share a slope: other ways are tried until none does.
     best = None
     for k in range(1 if 'cinderlands' in on else 7):
-        laid, bridges = R.lay(h, w, gates, mine, sc['away'], sc['edge'], sc['lakeside'], lines, coast, say, 780 + 13 * k, 60 if 'cinderlands' in on else 4000)
+        laid, bridges = R.lay(h, w, gates, mine, sc['away'], sc['edge'], sc['lakeside'], lines, coast, say, 780 + 13 * k, 60 if first else 4000, 14 if first else 36)
         bad = R.crowded(laid, roads)
         if best is None or bad < best[0]:
             best = bad, laid, bridges
@@ -791,7 +816,8 @@ def one(done, say, on, made):
     h = (before + (h - before) * spared).astype(np.float32)
     roads = roads + laid
     dr, _ = H.paint(roads, h.shape, 5.0, ('level', 'half'))
-    h = rimmed(h, dr - _[1] > 9)
+    if not first:
+        h = rimmed(h, dr - _[1] > 9)
     here = {id(r) for r in sc['lines']}
     lines = [r for r in lines if id(r) not in here] + Y.settled(w, h[w.win], [r for r in lines if id(r) in here], say)
     road10 = W10(dr - _[1])

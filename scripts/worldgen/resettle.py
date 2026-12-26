@@ -108,7 +108,7 @@ def stand(sc, sites, h, coast, wet, say):
     return [m[0] for m in moved]
 
 
-def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, rounds=60):
+def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, rounds=60, bank=14):
     """Roads between the ends at the border and the settlements; lava is crossed where it has gone under its crust."""
     ten = lambda a: a[::2, ::2]
     big = np.full(h.shape, 1e3, np.float32)
@@ -129,7 +129,7 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, 
     extra = extra + 5.0 * np.clip(0.35 + 1.6 * fbm(xs, zs, SEED + seed, 140, 3), 0, 1)
     lake = np.full(h.shape, 1e3, np.float32)
     lake[w.win] = lakeside
-    extra[(a10 < 0) | (ten(coast) < 14) | (ten(lake) < 36)] = 1e7
+    extra[(a10 < 0) | (ten(coast) < 14) | (ten(lake) < bank)] = 1e7
     extra[in10 < -14] = 1e7
     at = {s['id']: s for s in sites if s['kind'] in ('town', 'village')}
     links = [(a, b, c) for a, b, c in P.LINKS if a in at and b in at]

@@ -23,6 +23,23 @@ def tables(w, pts, a, ground, roll):
     return out
 
 
+def slabs(w, floor, edge, sites, links):
+    """No plate is a table top: it lies in slabs, with low scarps between them that break off after a few dozen metres, and swells."""
+    free = smooth(-6, -22, edge) * smooth(60, 160, w.inside)
+    for q in sites:
+        free = free * smooth(q['r'] + 6, q['r'] + 34, np.hypot(w.xs - q['x'], w.zs - q['z']))
+    ways = np.ones(w.shape, np.float32)
+    for l in links:
+        win, d, (hw,) = w.path(l['x'], l['z'], [l['half']], 60)
+        ways[win] = np.minimum(ways[win], smooth(2, 16, d - hw))
+    # Beds that dip to the north-west: a back one walks up slowly, a scarp as high as a house, the next back.
+    k = 0.0098 * (0.8 * w.xs + 0.6 * w.zs) + 1.5 * w.noise(103, 210, 4)
+    f = k - np.floor(k)
+    step = np.floor(k) + smooth(0.455, 0.545, f) - k
+    broken = smooth(-0.16, -0.04, w.noise(104, 105, 3))
+    return floor + free * (0.35 + 0.65 * ways) * (8.5 * step * broken * ways + 1.5 * w.noise(105, 85, 3) + 0.7 * w.noise(106, 24, 2))
+
+
 def cracks(w, floor, inland, hang, still, links, coast, say):
     """From the edge of every plate down to the bottom of the crack, and out again beside a bridge."""
     lower = -blur(cv2.dilate(-floor, np.ones((25, 25), np.uint8)), 30, 5.0)
