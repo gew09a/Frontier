@@ -2,6 +2,7 @@ import { NODES } from '@frontier/shared';
 import type { ClientEvent } from '../contracts.ts';
 import type { Game } from '../game/Game.ts';
 import type { DebugEntity, GameDebug } from './types.ts';
+import { wishRich } from '../render/rich.ts';
 
 const EVENT_LOG = 800;
 
@@ -114,6 +115,7 @@ export function installGameDebug(game: Game): GameDebug {
     stands(r) { const p = state.me; return p ? game.standsWithin(p.x, p.z, r) : 0; },
     get drawCalls() { return renderer.stats.drawCalls; },
     get light() { return renderer.lightNow; },
+    wishLight(on) { wishRich(on); },
     get triangles() { return renderer.stats.triangles; },
     get pixelRatio() { return renderer.pixelRatio; },
     skyline: (columns) => renderer.skyline(columns),
