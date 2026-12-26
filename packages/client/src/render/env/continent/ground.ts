@@ -255,6 +255,9 @@ const FRAG = /* glsl */`
   float steep = smoothstep( 0.815, 0.735, vUp.y + ( n - 0.5 ) * 0.075 + ( wide - 0.5 ) * 0.05 );
   if ( steep > 0.0 ) {
     Surf crag = surfRound( SURF_STONE, vWorld * vec3( 1.0, 1.35, 1.0 ), side, 2.6 );
+    // From close by the same stone again, four times finer: with one's nose at it a crack is a finger wide and not a ditch.
+    float by = ( 1.0 - smoothstep( 7.0, 20.0, dist ) ) * 0.8;
+    if ( by > 0.01 ) { Surf grit = surfRound( SURF_STONE, vWorld.yxz * 1.13 + 3.7, side.yxz, 0.62 ); crag.tint = mix( crag.tint, mix( vec3( 1.0 ), crag.tint, 0.55 ) * grit.tint, by ); crag.open = mix( crag.open, mix( 1.0, crag.open, 0.6 ) * grit.open, by ); crag.slope = mix( crag.slope, crag.slope * 0.6 + grit.slope.yxz * 0.9, by ); }
     float k = surfEdge( s, crag, steep, 0.2 ), beds = vMore.w;
     // Beds of paler and darker stone, dipping a little, with a dark seam under every one. Large ones far away, or they would only flicker.
     float dip = vWorld.x * 0.045 - vWorld.z * 0.03 + ( n - 0.5 ) * 1.6 + wide * 3.0;
