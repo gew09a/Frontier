@@ -1,92 +1,30 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 6 tests using 1 worker
 
- ✓ packages/server/test/vale.test.ts (28 tests) 7778ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 7179ms
- ✓ packages/server/test/server.test.ts (15 tests) 46373ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 3894ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4296ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3289ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21288ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4690ms
-     ✓ shows other players running, jumping and stopping 1245ms
-     ✓ bounds a client that sends commands 10x too fast 4327ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 494ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 560ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 406ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 469ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 412ms
- ✓ packages/client/test/camera.test.ts (17 tests) 1602ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1469ms
- ✓ packages/client/test/route.test.ts (11 tests) 5375ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1535ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 638ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2461ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 473ms
- ✓ packages/client/test/adaptive.test.ts (17 tests) 33ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8992ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5067ms
-     ✓ predicts Disengage to the centimetre 1868ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/server/test/land.test.ts (12 tests) 6760ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 809ms
-     ✓ is the same land every time 333ms
-     ✓ holds its water: no lake or river stands above the land beside it 733ms
-     ✓ has roads one can walk from end to end 534ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 1947ms
-     ✓ has no pit one falls into and never leaves 1896ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1394ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1373ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 7ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1465ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 352ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1092ms
- ✓ packages/client/test/steering.test.ts (15 tests) 7ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 457ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 43748ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4214ms
-     ✓ see garrisons only where a hold stands on them 653ms
-     ✓ are crossed by the Host, and not used by it 392ms
-     ✓ are walked from end to end, and nobody goes for the traveller 21846ms
-     ✓ are ridden as well, and nobody goes for the rider 16078ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2294ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 422ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 387ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 806ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 429ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 399ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 9ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 8ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 196ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4036ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 3452ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
+(node:3282) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m2-warrior.spec.ts:17:3 › M2 warrior › Savage Strike: answers inside the key event, then hurts, bleeds and builds rage @smoke (2.2s)
+  ✓  2 tests/e2e/m2-warrior.spec.ts:37:3 › M2 warrior › Cleave hits everything in front @smoke (4.0s)
+  ✓  3 tests/e2e/m2-warrior.spec.ts:58:3 › M2 warrior › Shield Bash interrupts the Cultist and stuns it (2.4s)
+  ✓  4 tests/e2e/m2-warrior.spec.ts:84:3 › M2 warrior › Taunt pulls an enemy off a friend (5.4s)
+  ✓  5 tests/e2e/m2-warrior.spec.ts:112:3 › M2 warrior › Defensive Stance switches on and off (2.3s)
+  ✓  6 tests/e2e/m2-warrior.spec.ts:121:3 › M2 warrior › picture: the blow, the number and the flash share one frame (9.6s)
 
- Test Files  20 passed (20)
-      Tests  199 passed (199)
-   Start at  13:36:17
-   Duration  143.69s (tests 92%, import 5%, transform 3%)
-
+  6 passed (1.1m)
