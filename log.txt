@@ -1,5 +1,15 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":12.907999999999994,"l
-{"kind":"pack","name":"wheel_guard","crew":"warrior","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":24.682,"low":0.8696
-{"kind":"pack","name":"rest_walk","crew":"warrior","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":16.257999999999996,"l
-{"kind":"pack","name":"rest_west","crew":"warrior","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":16.578000000000003,"l
-{"kind":"pack","name":"rest_guard","crew":"warrior","skill":"flawless","level":14,"rarity":"rare","n":25,"won":25,"fell":0,"secs":26.692000000000004,"
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 23335ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 22772ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 22921ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 23103ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 23332ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  00:05:45
+   Duration  26.07s (tests 90%, transform 8%, import 2%)
+
