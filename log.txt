@@ -1,50 +1,5 @@
-   0.0 building
-  32.9 in after 13.0 s; downloaded 5.23 MB
-  87.1 {"place":"elder","frames":160,"rafs":532,"median":33.3,"worst":53.1,"script":1.71,"layout":0.03,"task":2.78,"ours":3.01,"own":{"sim":0.27,"actors":0.39,"env":0.2,"modules":0.31,"render":1.84},"calls":72,"ktris":184,"ratio":0.5,"passes":0,"upKB":1,"texMB":77,"bufMB":298,"msMB":0,"heapMB":848,"dom":4884,"people":3,"foes":14,"at":[-3157,57,-690]}
-  87.6 arrays held 173 MB
-    19.3 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
-    19.3 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < worldBatchSteps < worldBatchSteps.next < from < from.next
-    17.2 MB sheetOf < aldermarkGround < guide < attempt < frame
-    10.5 MB Array.map < forest < hillSteps < hillSteps.next < from < from.next
-     9.5 MB createSearch < attempt < frame
-     9.0 MB createWoods < continentSteps < continentSteps.next < runSteps < async < async
-     8.0 MB guess16 < decodeLand < createLand < fetchLand < async
-     6.3 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < build < frame
-     6.3 MB feetTexture < landSteps < landSteps.next < from < from.next < valeSteps
-     6.0 MB createWays < continentSteps < continentSteps.next < runSteps < async < async
-     5.5 MB newArrays < newGround < makeSlot < findSlot < finish < work
-     4.7 MB loadSmall
-     4.2 MB Float32BufferAttribute < tinted < createCharacterView < createCharacter < one < unready
-     4.0 MB landSteps < landSteps.next < from < from.next < valeSteps < valeSteps.next
-     3.0 MB guess8 < map < decodeLand < createLand < fetchLand < async
-     3.0 MB Float32BufferAttribute < aired < createCharacterView < createCharacter < one < unready
-     2.7 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < make < work < frame
-     2.4 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < make < work < settle.next < frame
-     2.2 MB takePond < install < finish < work < settle.next < frame
-     2.2 MB add < propGeometry < kitSteps < from < from.next < valeSteps
-     2.0 MB f < build < build.next < work < frame
-     1.5 MB f < build < build.next < villageSteps < villageSteps.next < from
-     1.5 MB createPatch < continentSteps < continentSteps.next < runSteps < async < async
-     1.4 MB takePond < install < finish < work < settle.next < continentSteps
-     1.4 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < make < work < settle.next < continentSteps
-     1.2 MB Proxy.from < propGeometry < kitSteps < kitSteps.next < from < from.next
-     1.2 MB takePond < install < finish < worker.onmessage
-     1.1 MB createRivers < continentSteps < continentSteps.next < runSteps < load < async
-     1.1 MB Proxy.from < propGeometry < kitSteps < from < from.next < valeSteps
-     1.1 MB lampSheet < lampSheet.next < from < from.next < valeSteps < runSteps
-     1.0 MB maskSteps < maskSteps.next < landSteps < landSteps.next < from < from.next
-     0.9 MB bakeCave < digCave < Array.map < underlandOf < collisionForZone < landCollision
-     0.9 MB newArrays < newGround < makeSlot < findSlot < finish < worker.onmessage
-     0.8 MB QuickBatch < worldBatchSteps < worldBatchSteps.next < from < from.next < valeSteps
-     0.7 MB forest < hillSteps < hillSteps.next < from < from.next < valeSteps
-     0.7 MB indexLines < createGround < createLand < fetchLand < async
-     0.7 MB Uint16BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
-     0.6 MB room < add < propGeometry < kitSteps < from < from.next
-     0.5 MB QuickBatch._initMatricesTexture < BatchedMesh < QuickBatch < worldBatchSteps < worldBatchSteps.next < from
-     0.5 MB bakeRoom < digCave < Array.map < underlandOf < collisionForZone < landCollision
-     0.4 MB chunkGrid < Array.from < createTerrain < continentSteps < continentSteps.next < runSteps
-     0.4 MB Uint16BufferAttribute < BufferGeometry.setIndex < createRivers < continentSteps < continentSteps.next < runSteps
-     0.4 MB Proxy.from < pick < linesOf < decodeLand < createLand < fetchLand
-     0.3 MB Float32BufferAttribute < tinted < createCharacterView < build < frame
-     0.3 MB createSelection < createTerrain < continentSteps < continentSteps.next < runSteps < load
-  87.7 {"usedSize":170654804,"totalSize":175964160,"embedderHeapUsedSize":9311224,"backingStorageSize":717403420}
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at <anonymous> (/tmp/w-logs/spoils/hundred.mts:12:42)
+
+Node.js v22.23.5
