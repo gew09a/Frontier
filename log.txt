@@ -1,27 +1,17 @@
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.84s
-[build] the server: 6.8 MB in packages/server/dist
-before: 6c01ce4 The owner's own tools on a public server: level, gear and money for one account, in a window, checked and written down by the server
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.60s
-  ok  five play on the server from before
-  ok  the new server waits, also for one that does not know that it is waited for
-  ok  asked to stop, the old one ends for good
-      the world was away for 1.4 s
-  ok  from the old to the new: everybody is there again, where he was and with what he had
-  ok  the browser has loaded the new page, once, and is back in the world by itself
-      port 8982 has ended with 1, so the platform starts it again
-  ok  robbed of the world, the new server stores nothing more, and started again it waits
-  ok  and goes when it is asked to
-  ok  back to the old one: everybody is there again, where he was and with what he had
-      port 8983 has ended with 1, so the platform starts it again
-      port 8984 has ended with 1, so the platform starts it again
-  ok  asked to stop, the one from before ends for good
-      from its death until the new one had the world for good: 20.5 s
-  ok  after all that: everybody is there again, where he was and with what he had
-From before FAILED after 10 checks. Error: and there it stays: no. Saw: {"players":4,"undone":1,"two":1}
-    at check (/home/runner/work/Frontier/Frontier/tests/production/platform.ts:19:18)
-    at main (/home/runner/work/Frontier/Frontier/tests/production/fromBefore.ts:108:5)
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 100794ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 11961ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 58429ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6952ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 19720ms
+     ✓ is worked out in pieces that no tick feels 1401ms
+     ✓ is the same every time, on both sides 1423ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  22:46:41
+   Duration  105.51s (tests 96%, transform 4%, import 1%)
+
