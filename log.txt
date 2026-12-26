@@ -1,6 +1,4 @@
-The Riven: 5869 buildings, 42 people, 220 spawns, 339 kB, for a browser 74.3 kB, 7086 ms
-  riven:arches: room for 2 of 4 grounds
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-r1-edge {"calls":198,"triangles":916758,"programs":31,"geometries":270,"x":4392,"y":73,"z":-274,"fetchMs":39468,"createMs":4852,"helped":false,"settleMs":380,"built":0,"updateMs":0.083,"slots":113,"kinds":150,"items":3508,"vertices":815801,"near":47,"far":25,"cards":15115,"portraits":53,"home":"riven"}
-r2-bottom {"calls":171,"triangles":883828,"spent":{"land":1293,"rivers":16,"lava":22,"foliage":271,"things":92,"woods":16,"drift":12,"cloudsea":31,"streets":27,"air":1},"drawn":{"land":56,"woods":2,"streets":6,"things":52,"foliage":16,"rest":1,"air":1,"rivers":4,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":3454,"y":96,"z":-862,"fetchMs":39468,"createMs":4852,"helped":false,"settleMs":1814,"built":72,"updateMs":0.088,"slots":176,"kinds":204,"items":7770,"vertices":1225693,"near":50,"far":32,"cards":22025,"portraits":86,"home":"riven"}
+e-dawnreach0 {"calls":196,"triangles":916690,"programs":23,"geometries":358,"x":-2254,"y":87,"z":-1130,"fetchMs":759,"cr
+e-dawnreach1 {"calls":244,"triangles":1023181,"spent":{"land":1502,"rivers":42,"lava":10,"bridges":52,"foliage":273,"thi
+e-dawnreach0 {"calls":208,"triangles":954605,"programs":23,"geometries":366,"x":-2254,"y":87,"z":-1130,"fetchMs":854,"cr
+e-dawnreach1 {"calls":268,"triangles":1050977,"spent":{"land":1502,"rivers":42,"lava":10,"bridges":52,"foliage":275,"thi
