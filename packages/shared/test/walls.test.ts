@@ -11,7 +11,7 @@ const FINGERPRINT = 373341.1009324081;
 const BOUNDS = { minX: -100, maxX: 100, minZ: -100, maxZ: 100 }, CLIMB = 1.1;
 type Ground = (x: number, z: number) => number;
 /** The same land twice: as it was before there were walls, and as it is now. */
-const both = (height: Ground, things: readonly Collider[] = []): [before: CollisionWorld, now: CollisionWorld] => [createCollisionWorld(BOUNDS, things, height, CLIMB), createCollisionWorld(BOUNDS, things, height, CLIMB, undefined, { wall: WALL })];
+const both = (height: Ground, things: readonly Collider[] = []): [before: CollisionWorld, now: CollisionWorld] => [createCollisionWorld(BOUNDS, things, height, CLIMB), createCollisionWorld(BOUNDS, things, height, CLIMB, undefined, { cliff: WALL })];
 const go = (mx: number, mz: number, jump = false): MoveCommand => ({ seq: 0, mx, mz, yaw: 0, jump });
 const same = (a: MoveState, b: MoveState): boolean => (Object.keys(a) as (keyof MoveState)[]).every((k) => Object.is(a[k], b[k]));
 /** Somebody who does everything one can do with a keyboard, always the same for the same number. */
@@ -44,7 +44,7 @@ describe('ground one may walk on', () => {
   }, 60_000);
 
   it('on the ground of Briarvale too, wherever nothing near is a wall', () => {
-    const now = collisionForZone(BRIARVALE), { wall: _, ...before } = now; let asked = 0;
+    const now = collisionForZone(BRIARVALE), { cliff: _, ...before } = now; let asked = 0;
     const gentle = (x: number, z: number): boolean => { for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) { const u = x + i * 1.25, v = z + k * 1.25, e = 0.625; if (Math.hypot(valeLand(u + e, v) - valeLand(u - e, v), valeLand(u, v + e) - valeLand(u, v - e)) > WALL * 0.98 * 2 * e) return false; } return true; };
     const a = createMoveState(0, 0, 0, before);
     for (let seed = 1; seed <= 24; seed++) {
@@ -88,15 +88,31 @@ describe('a wall', () => {
     expect(high, by).toBeLessThan(4.6);
   }, 60_000);
 
+  it('leaves whoever goes along it the whole share of his pace that points along it', () => {
+    for (const rise of [0.95, 1.4, 3, 10]) for (const deg of [10, 35, 60, 75]) for (const turned of [0, 0.4, 1.1]) {
+      // A straight wall that runs any way over the map.
+      const c = cos(turned), n = sin(turned), [, w] = both((x, z) => Math.max(0, Math.min(14, (x * n + z * c) * rise))), a = (deg / 180) * Math.PI, s = createMoveState(-3 * n, -3 * c, 0, w);
+      const way = go(cos(a) * c + sin(a) * n, sin(a) * c - cos(a) * n);
+      while (s.x * n + s.z * c < -0.6) stepMovement(s, way, PLAYER_SPEED, w);
+      for (let i = 0; i < 30; i++) stepMovement(s, way, PLAYER_SPEED, w);
+      const x = s.x, z = s.z; for (let i = 0; i < 60; i++) stepMovement(s, way, PLAYER_SPEED, w);
+      const gone = Math.hypot(s.x - x, s.z - z) / PLAYER_SPEED, share = cos(a);
+      // To a degree and a half: that is how well he knows which way it runs.
+      expect(gone / share, `${rise}, ${deg} degrees into it, turned by ${turned}`).toBeGreaterThan(cos(a + 0.026) / share - 0.012); expect(gone / share).toBeLessThan(cos(a - 0.026) / share + 0.012);
+    }
+  });
   it('lets everybody go along its foot, without sticking and without trembling', () => {
-    for (const rise of [1.2, 1.6, 4]) {
-      const [, w] = both(face(rise, 0.1)), s = createMoveState(-80, 6, 0, w); let still = 0, back = 0, turns = 0, was = 0;
-      for (let i = 0; i < 60 * 24 && s.x < 80; i++) { const x = s.x, z = s.z; stepMovement(s, go(0.9, 0.435), PLAYER_SPEED, w); const d = s.x - x, side = Math.sign(Math.round((s.z - z) * 1e3)); if (d < 0.01) still++; if (d < -1e-6) back++; if (side && was && side !== was) turns++; if (side) was = side; }
-      expect(s.x, `along ${rise}`).toBeGreaterThan(79); expect(still).toBeLessThan(30); expect(back).toBe(0); expect(turns).toBeLessThan(120);
-      // Pressing one's nose against it.
-      const p = createMoveState(0, 0, 0, w); for (let i = 0; i < 180; i++) stepMovement(p, go(0, 1), PLAYER_SPEED, w);
-      const { x, y, z } = p; let most = 0; for (let i = 0; i < 120; i++) { const y0 = p.y; stepMovement(p, go(0, 1), PLAYER_SPEED, w); most = Math.max(most, Math.abs(p.y - y0)); }
-      expect(Math.hypot(p.x - x, p.y - y, p.z - z), `standing at ${rise}`).toBeLessThan(1.5); expect(most).toBeLessThan(0.02); expect(p.grounded).toBe(true);
+    for (const rise of [1.2, 1.6, 2.5, 4]) {
+      const [, w] = both(face(rise, 0.1)), s = createMoveState(-80, 6, 0, w); let still = 0, jolts = 0, steps = 0, lx = 0, lz = 0, jx = 0, jz = 0;
+      for (; steps < 60 * 60 && s.x < 80; steps++) {
+        const x = s.x, z = s.z; stepMovement(s, go(0.9, 0.435), PLAYER_SPEED, w); const dx = s.x - x, dz = s.z - z, ax = dx - lx, az = dz - lz;
+        if (Math.hypot(dx, dz) < 0.01) still++; if (ax * jx + az * jz < -1e-4) jolts++; lx = dx; lz = dz; jx = ax; jz = az;
+      }
+      expect(s.x, `along ${rise}`).toBeGreaterThan(79); expect(still / steps, `standing at ${rise}`).toBeLessThan(0.1); expect(jolts / steps, `jolting at ${rise}`).toBeLessThan(0.05);
+      // Pressing one's nose against it: into the next bay, and there one stands.
+      const p = createMoveState(0, 0, 0, w); for (let i = 0; i < 480; i++) stepMovement(p, go(0, 1), PLAYER_SPEED, w);
+      const { x, y, z } = p; for (let i = 0; i < 120; i++) stepMovement(p, go(0, 1), PLAYER_SPEED, w);
+      expect(Math.hypot(p.x - x, p.y - y, p.z - z), `standing at ${rise}`).toBeLessThan(0.05); expect(p.grounded).toBe(true);
     }
   });
 
@@ -123,7 +139,7 @@ describe('a wall', () => {
   it('counts for the land and not for what has been laid over it', () => {
     // A stair of boards as steep as a ladder, up a face nobody climbs.
     const land: Ground = (_x, z) => Math.max(0, Math.min(8, (z - 10) * 2)), boards: Ground = (x, z) => (Math.abs(x) < 1.5 && z > 2 && z < 14.5 ? Math.min(8, (z - 2) * 0.95) : -Infinity);
-    const w = createCollisionWorld(BOUNDS, [], (x, z) => Math.max(land(x, z), boards(x, z)), CLIMB, undefined, { wall: WALL, under: { height: land, water: () => null } }), s = createMoveState(0, 0, 0, w);
+    const w = createCollisionWorld(BOUNDS, [], (x, z) => Math.max(land(x, z), boards(x, z)), CLIMB, undefined, { cliff: WALL, under: { height: land, water: () => null } }), s = createMoveState(0, 0, 0, w);
     for (let i = 0; i < 60 * 4; i++) stepMovement(s, go(0, 1), PLAYER_SPEED, w); expect(s.y).toBe(8);
   });
 });

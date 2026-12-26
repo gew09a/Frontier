@@ -39,7 +39,7 @@ export interface LandCollisionOptions {
   height(x: number, z: number): number;
   water(x: number, z: number): WaterAt | null;
   climb: number;
-  wall?: number;
+  cliff?: number;
   /** Most cells ever held, `tidy` or not. */
   limit?: number;
 }
@@ -60,7 +60,7 @@ let floors: ((x: number, z: number) => number) | null = null;
 export function setFloors(at: ((x: number, z: number) => number) | null): void { floors = at; }
 
 export function createLandCollision(o: LandCollisionOptions): LandCollision {
-  const { bounds, climb, wall, limit = 6000 } = o, decks = createDecks();
+  const { bounds, climb, cliff, limit = 6000 } = o, decks = createDecks();
   /** What towns that grow have laid on their streets. */
   let paved: readonly (readonly [string, Paving])[] = [];
   const land = (x: number, z: number): number => { let up = 0; for (let i = 0; i < paved.length; i++) { const p = paved[i]![1]; if (Math.abs(x - p.x) < p.reach && Math.abs(z - p.z) < p.reach) up = Math.max(up, p.lift(x, z)); } return o.height(x, z) + up; };
@@ -166,7 +166,7 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
   };
 
   return {
-    bounds, height, water, climb, ...(wall === undefined ? {} : { wall }), under: { height: land, water: (x, z) => o.water(x, z) },
+    bounds, height, water, climb, ...(cliff === undefined ? {} : { cliff }), under: { height: land, water: (x, z) => o.water(x, z) },
     warm(x, z, r, budget) {
       const cx = cellOf(x), cz = cellOf(z);
       let took = 0, ordered = 0;

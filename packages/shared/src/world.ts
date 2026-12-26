@@ -19,7 +19,7 @@ export interface CollisionWorld {
   /** Steepest rise over run a person can walk up. Where it is set, cliffs stop feet and hills stop sight. */
   readonly climb?: number;
   /** Rise over run from which on the ground is a wall: nobody gets higher on it, whichever way he goes, and whoever stands on it slides down (see movement.ts). Asked of the land alone (`under`), never of what was laid over it. */
-  readonly wall?: number;
+  readonly cliff?: number;
   /** See ZoneDef.storey. */
   readonly storey?: number;
   /** Rivers, lakes, the sea, lava. Left out: a world without any. */
@@ -46,7 +46,7 @@ export const WALL = 0.84;
 const CELL = 8;
 
 /** Uniform-grid collider index. */
-export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number, storey?: number, rest: Pick<CollisionWorld, 'water' | 'under' | 'wall'> = {}): MutableCollisionWorld {
+export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number, storey?: number, rest: Pick<CollisionWorld, 'water' | 'under' | 'cliff'> = {}): MutableCollisionWorld {
   const cells = new Map<number, Collider[]>();
   const key = (cx: number, cz: number) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c: Collider, visit: (k: number) => void) => {

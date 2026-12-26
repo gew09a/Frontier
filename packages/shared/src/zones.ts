@@ -49,7 +49,7 @@ export interface ZoneDef {
   /** Rise over run a player can walk up. Left out: every slope there is. */
   climb?: number;
   /** Rise over run from which on ground is a wall (see CollisionWorld). */
-  wall?: number;
+  cliff?: number;
   /** Indoors: floors further apart than this are different storeys. Nobody sees, hits or notices anybody across. */
   storey?: number;
   /** Lakes and rivers one swims in, and what lies under their jetties (see CollisionWorld). */
@@ -122,7 +122,7 @@ export const BRIARVALE: ZoneDef = {
   get spawns() { return [...valeSpawns(), ...VALE_STRAW]; },
   height: valeHeight,
   climb: VALE_CLIMB,
-  wall: WALL,
+  cliff: WALL,
   water: valeWater,
   under: VALE_UNDER,
 };
@@ -137,15 +137,15 @@ export const CONTINENT: ZoneDef = {
   spawns: [],
   height: contHeight,
   climb: CONTINENT_CLIMB,
-  wall: WALL,
+  cliff: WALL,
   water: waterAt,
   under: { height: contHeight, water: waterAt },
-  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB, wall: WALL }),
+  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB, cliff: WALL }),
 };
 
 export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
 
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
   if (zone.makeCollision) { const w = zone.makeCollision(); if (extra.length > 0) w.swap([], extra); return w; }
-  return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height, zone.climb, zone.storey, { ...(zone.water ? { water: zone.water } : {}), ...(zone.under ? { under: zone.under } : {}), ...(zone.wall !== undefined ? { wall: zone.wall } : {}) });
+  return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height, zone.climb, zone.storey, { ...(zone.water ? { water: zone.water } : {}), ...(zone.under ? { under: zone.under } : {}), ...(zone.cliff !== undefined ? { cliff: zone.cliff } : {}) });
 }
