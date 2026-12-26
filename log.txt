@@ -1,17 +1,12 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/edges.test.ts (6 tests) 36763ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17738ms
-     ✓ ranger at 0 ms round trip 14294ms
-     ✓ mage at 120 ms round trip 19545ms
-     ✓ ranger at 120 ms round trip 15124ms
-     ✓ mage at 200 ms round trip 20491ms
-     ✓ ranger at 200 ms round trip 15501ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  21:57:37
-   Duration  40.11s (tests 92%, transform 7%, import 1%)
-
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1200 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+  17.8 in
+  35.1 picture town 105 386 0.5 -7 8 128
+  51.0 picture street 69 297 0.5 0 8 92
+ 108.2 no telegraph
+ 112.4 picture fight 61 282 0.5 83 31 -150
+ 128.3 picture vwood 47 192 0.5 149 17 240
+ 155.3 picture slam 27 181 0.5 2 0 6
