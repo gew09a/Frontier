@@ -1,3 +1,15 @@
-mage: level 36 after 30 min, 0 deaths, 48 kills, 4 quests, 60688 coins; xp discovery 4905, kill 21119, quest 30250
-mage: level 36 after 30 min, 2 deaths, 51 kills, 2 quests, 51319 coins; xp discovery 3750, kill 22518, quest 18240
-mage: level 36 after 30 min, 2 deaths, 41 kills, 4 quests, 59369 coins; xp discovery 4905, kill 20496, quest 30250
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 61836ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 56722ms
+     ✓ remembers who was killed, also while nobody is there 476ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3794ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  01:37:40
+   Duration  65.91s (tests 94%, transform 5%, import 1%)
+
