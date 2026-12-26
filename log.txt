@@ -15,209 +15,24 @@
 [WebServer] - Using dynamic import() to code-split the application
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.5s of the 3.5s build (70%).
+[WebServer] 
+[WebServer]   total  %build  calls  avg  max  callback
+[WebServer]       -       -     18    -    -  plugin vite:asset · load
+[WebServer]       -       -     30    -    -  plugin vite:css · transform
+[WebServer]       -       -      3    -    -  plugin vite:worker-import-meta-url · transform
+[WebServer]   … and 1 more callback without a time
+[WebServer] 
+[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
+[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+[WebServer] 
+[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[WebServer] 
 
-Running 8 tests using 1 worker
+Running 1 test using 1 worker
 
-(node:3026) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3313) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (34.4s)
-(node:3524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  2 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (12.1s)
-(node:3854) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  3 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (12.4s)
-(node:4184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  4 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (12.1s)
-(node:4510) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (12.5s)
-(node:4837) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  6 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (12.6s)
-(node:5157) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  7 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (13.0s)
-(node:5485) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  8 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (11.8s)
+  ✓  1 tests/e2e/m16-trade.spec.ts:34:1 › two players trade: ask, offer, change, accept, and both still have it after a new login @smoke (3.9m)
 
-
-  1) tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 1
-    Received:   0.01180812002750135
-
-      140 |     await page.keyboard.press('Escape');
-      141 |     const keep = () => read(page, (d) => ({ x: d.player!.x, z: d.player!.z, level: d.player!.level, quests: d.quests.log.map((q) => q.def.id), gear: d.inventory!.gear.mainhand?.uid }));
-    > 142 |     expect(await step(page, 'KeyA')).toBeGreaterThan(1);
-          |                                      ^
-      143 |     const before = await keep();
-      144 |
-      145 |     await game.stopServer();
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:142:38
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat1/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat1/error-context.md
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat1/error-context.md
-
-  2) tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 1
-    Received:   0.5661042892422414
-
-      140 |     await page.keyboard.press('Escape');
-      141 |     const keep = () => read(page, (d) => ({ x: d.player!.x, z: d.player!.z, level: d.player!.level, quests: d.quests.log.map((q) => q.def.id), gear: d.inventory!.gear.mainhand?.uid }));
-    > 142 |     expect(await step(page, 'KeyA')).toBeGreaterThan(1);
-          |                                      ^
-      143 |     const before = await keep();
-      144 |
-      145 |     await game.stopServer();
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:142:38
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat2/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat2/error-context.md
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat2/error-context.md
-
-  3) tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 1
-    Received:   0.02360676390977718
-
-      140 |     await page.keyboard.press('Escape');
-      141 |     const keep = () => read(page, (d) => ({ x: d.player!.x, z: d.player!.z, level: d.player!.level, quests: d.quests.log.map((q) => q.def.id), gear: d.inventory!.gear.mainhand?.uid }));
-    > 142 |     expect(await step(page, 'KeyA')).toBeGreaterThan(1);
-          |                                      ^
-      143 |     const before = await keep();
-      144 |
-      145 |     await game.stopServer();
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:142:38
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat3/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat3/error-context.md
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat3/error-context.md
-
-  4) tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 1
-    Received:   0.20416428019942875
-
-      140 |     await page.keyboard.press('Escape');
-      141 |     const keep = () => read(page, (d) => ({ x: d.player!.x, z: d.player!.z, level: d.player!.level, quests: d.quests.log.map((q) => q.def.id), gear: d.inventory!.gear.mainhand?.uid }));
-    > 142 |     expect(await step(page, 'KeyA')).toBeGreaterThan(1);
-          |                                      ^
-      143 |     const before = await keep();
-      144 |
-      145 |     await game.stopServer();
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:142:38
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat4/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat4/error-context.md
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat4/error-context.md
-
-  5) tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 1
-    Received:   0.02369769745466415
-
-      140 |     await page.keyboard.press('Escape');
-      141 |     const keep = () => read(page, (d) => ({ x: d.player!.x, z: d.player!.z, level: d.player!.level, quests: d.quests.log.map((q) => q.def.id), gear: d.inventory!.gear.mainhand?.uid }));
-    > 142 |     expect(await step(page, 'KeyA')).toBeGreaterThan(1);
-          |                                      ^
-      143 |     const before = await keep();
-      144 |
-      145 |     await game.stopServer();
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:142:38
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat5/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat5/error-context.md
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat5/error-context.md
-
-  6) tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 1
-    Received:   0.5222099098894034
-
-      140 |     await page.keyboard.press('Escape');
-      141 |     const keep = () => read(page, (d) => ({ x: d.player!.x, z: d.player!.z, level: d.player!.level, quests: d.quests.log.map((q) => q.def.id), gear: d.inventory!.gear.mainhand?.uid }));
-    > 142 |     expect(await step(page, 'KeyA')).toBeGreaterThan(1);
-          |                                      ^
-      143 |     const before = await keep();
-      144 |
-      145 |     await game.stopServer();
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:142:38
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat6/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat6/error-context.md
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat6/error-context.md
-
-  7) tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 1
-    Received:   0.48200394916087497
-
-      140 |     await page.keyboard.press('Escape');
-      141 |     const keep = () => read(page, (d) => ({ x: d.player!.x, z: d.player!.z, level: d.player!.level, quests: d.quests.log.map((q) => q.def.id), gear: d.inventory!.gear.mainhand?.uid }));
-    > 142 |     expect(await step(page, 'KeyA')).toBeGreaterThan(1);
-          |                                      ^
-      143 |     const before = await keep();
-      144 |
-      145 |     await game.stopServer();
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:142:38
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat7/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat7/error-context.md
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were-repeat7/error-context.md
-
-  7 failed
-    tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-    tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-    tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-    tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-    tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-    tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-    tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-  1 passed (3.1m)
+  1 passed (4.7m)
