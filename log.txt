@@ -1,67 +1,46 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3137) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (30.8s)
-  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (12.0s)
-  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (1.3s)
-  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (19.8s)
-  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (16.0s)
-  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (15.7s)
-  ✘  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (32.0s)
-  -  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes
+ ❯ packages/client/test/route.test.ts (11 tests | 1 failed) 24625ms
+   ✓ the way there (2)
+     ✓ goes round by the road where that is easier, and by the gate of a wall 3ms
+     ✓ keeps out of what is too strong for me, and goes through it when I am strong enough 1ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2300ms
+     ✓ leads from Larkwell along the roads and out of the gate, wherever somebody has work for me 114ms
+   ❯ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 8166ms
+     × knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 12423ms
+     ✓ brings somebody there who does nothing but follow the arrow 360ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 1016ms
+     ✓ says how far it is to what nobody has asked the way to, and looks for that last 12ms
+     ✓ finds it as well where there is a picture every two seconds 9ms
+     ✓ goes over a chasm in a basket where feet cannot 0ms
 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
-  1) tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form 
+ FAIL  packages/client/test/route.test.ts > the Aldermark > knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line
+AssertionError: expected [ …(2) ] to deeply equal []
 
-    Error: expect(locator).toBeVisible() failed
+- Expected
++ Received
 
-    Locator: getByText('Your login has ended. Log in again.')
-    Expected: visible
-    Timeout: 30000ms
-    Error: element(s) not found
+- []
++ [
++   "wyrmspine:ribgate > wyrmspine:open_hand",
++   "wyrmspine:bonepickers > wyrmspine:open_hand",
++ ]
 
-    Call log:
-      - Expect "toBeVisible" getByText('Your login has ended. Log in again.') with timeout 30000ms
-      - waiting for getByText('Your login has ended. Log in again.')
+ ❯ packages/client/test/route.test.ts:67:53
 
 
-      207 |     await page.evaluate(() => localStorage.setItem('frontier.session', JSON.stringify({ token: 'expired', username: 'rowan.e2e' })));
-      208 |     await page.reload();
-    > 209 |     await expect(page.getByText('Your login has ended. Log in again.')).toBeVisible();
-          |                                                                         ^
-      210 |     await expect(page.getByLabel('Username')).toHaveValue(USER);
-      211 |     await expect(password(page)).toBeFocused();
-      212 |   });
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m3-accounts.spec.ts:209:73
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m3-accounts-M3-accounts-an-ae029-eads-back-to-the-login-form/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
 
-    Error Context: test-results/m3-accounts-M3-accounts-an-ae029-eads-back-to-the-login-form/error-context.md
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  22:13:36
+   Duration  28.36s (tests 87%, transform 11%, import 2%)
 
-    Error Context: test-results/m3-accounts-M3-accounts-an-ae029-eads-back-to-the-login-form/error-context.md
 
-  1 failed
-    tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form 
-  1 did not run
-  6 passed (2.5m)
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/route.test.ts,title=packages/client/test/route.test.ts > the Aldermark > knows a way from every hub to every place of its country within a kilometre%2C and only where there is water%2C fire or a chasm in between is it much longer than the straight line,line=67,column=53::AssertionError: expected [ …(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "wyrmspine:ribgate > wyrmspine:open_hand",%0A+   "wyrmspine:bonepickers > wyrmspine:open_hand",%0A+ ]%0A%0A ❯ packages/client/test/route.test.ts:67:53%0A%0A
