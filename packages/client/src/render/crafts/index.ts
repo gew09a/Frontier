@@ -48,6 +48,8 @@ export const createCraftNodes = (ctx: GameContext): GameModule => {
 
   const look = (x: number, z: number): void => {
     lookedX = x; lookedZ = z; version = craftStore.version;
+    // Whoever has come from afar has no use for what was near him there. What has been carved of it is kept.
+    waiting.clear();
     for (const [id, s] of shown) if ((s.n.x - x) ** 2 + (s.n.z - z) ** 2 > GONE_M ** 2) { group.remove(s.mesh); shown.delete(id); }
     // What lies nearest is made first: on arrival nobody stands before an empty place.
     for (const n of nodesNear(zone ?? '', x, z, SEEN_M).sort((a, b) => (a.x - x) ** 2 + (a.z - z) ** 2 - (b.x - x) ** 2 - (b.z - z) ** 2)) {

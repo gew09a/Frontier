@@ -84,6 +84,7 @@
 .veins { position: absolute; inset: 0; pointer-events: none; }
 .vein { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 1px; width: 0; }
 .vein__pic { width: 26px; height: 26px; margin-top: -44px; background-size: contain; background-repeat: no-repeat; filter: drop-shadow(0 1.5px 0 var(--ink)); }
+.vein.is-far .vein__pic { width: 20px; height: 20px; margin-top: -22px; opacity: .85; }
 .vein__name { font: 700 13px/1.1 var(--sans); color: #f2e4c4; white-space: nowrap; text-shadow: 0 0 2px #14101a, 0 1px 2px #14101a, 0 0 4px #14101a; }
 .vein.is-wanted .vein__name { color: #ffdc7e; }
 .vein.is-wanted .vein__pic { outline: 2.5px solid #ffdc7e; outline-offset: 1px; background-color: rgb(20 16 26 / .6); }
