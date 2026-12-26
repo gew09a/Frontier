@@ -1,0 +1,1 @@
+process.on('SIGUSR2', () => { globalThis.gc(); globalThis.gc(); const m = process.memoryUsage(), mb = (v) => Math.round(v / 1e6); console.log(`HEAP live ${mb(m.heapUsed)} outside ${mb(m.external)} buffers ${mb(m.arrayBuffers)} resident ${mb(m.rss)} MB`); });

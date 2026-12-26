@@ -60,10 +60,21 @@ export function tickZone(zone: Zone, now: number, lateMs = 0): void {
   zone.now = now;
   zone.lateMs = lateMs;
   let failed: Fault | null = null;
-  for (const system of SYSTEMS) try { system(zone); } catch (err) { failed ??= { what: system.name, e: null, err }; }
+  const w = watch(zone);
+  for (const system of SYSTEMS) try { const a = performance.now(); system(zone); const d = performance.now() - a; w.all += d; w.by.set(system.name, (w.by.get(system.name) ?? 0) + d); } catch (err) { failed ??= { what: system.name, e: null, err }; }
   if (failed) throw new Error(`${failed.what} in ${zone.def.id}`, { cause: failed.err });
 }
 
+interface W { all: number; n: number; by: Map<string, number> }
+const watches = new Map<string, W>(); let told = 0;
+function watch(zone: Zone): W {
+  let w = watches.get(zone.key); if (!w) watches.set(zone.key, w = { all: 0, n: 0, by: new Map() });
+  if (++w.n > 200) {
+    if (w.all / 200 > Number(process.env.LAG_MS ?? 6) && told++ < 60) console.log(`LAG ${zone.key} tick ${zone.tick}: ${(w.all / 200).toFixed(1)} ms a tick; ${[...w.by].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${(v / 200).toFixed(1)}`).join(', ')}; ${[...zone.players.values()].slice(0, 5).map((p) => `${p.state} ${p.move.x.toFixed(0)}/${p.move.y.toFixed(0)}/${p.move.z.toFixed(0)}`).join(' ')}; ${zone.enemies.size} enemies, ${zone.lively.size} awake`);
+    w.all = 0; w.n = 1; w.by.clear();
+  }
+  return w;
+}
 /** Re-file moved entities and refresh their public view for snapshots. */
 function publish(zone: Zone): void { forEach(zone, zone.lively, 'publishing', publishOne); }
 function publishOne(zone: Zone, e: Entity): void {
