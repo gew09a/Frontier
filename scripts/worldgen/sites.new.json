@@ -330,5 +330,73 @@
 "wrackstead_harbour": [
 -3640.0,
 -2660.0
+],
+"highmarch_town": [
+-420.0,
+650.0
+],
+"galehold": [
+-30.0,
+-520.0
+],
+"craghollow": [
+40.0,
+1450.0
+],
+"ogre_halls": [
+320.0,
+-720.0
+],
+"griffon_shaft": [
+380.0,
+880.0
+],
+"highmarch_landmark_1": [
+230.0,
+670.0
+],
+"highmarch_landmark_2": [
+380.0,
+1410.0
+],
+"highmarch_landmark_3": [
+-430.0,
+1370.0
+],
+"highmarch_camp_1": [
+-490.0,
+-230.0
+],
+"highmarch_camp_2": [
+-300.0,
+-500.0
+],
+"highmarch_camp_3": [
+-650.0,
+1850.0
+],
+"highmarch_ruin_1": [
+-580.0,
+1110.0
+],
+"highmarch_ruin_2": [
+-280.0,
+30.0
+],
+"highmarch_ruin_3": [
+-805.0,
+1440.0
+],
+"highmarch_founding_1": [
+980.0,
+830.0
+],
+"highmarch_founding_2": [
+-360.0,
+-1500.0
+],
+"highmarch_founding_3": [
+-140.0,
+2050.0
 ]
 }

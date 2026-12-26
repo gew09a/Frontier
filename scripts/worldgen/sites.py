@@ -90,6 +90,35 @@ def level(h, site, cell):
     return h
 
 
+
+def nestle(h, site, cell):
+    """The same for countries made for playing: no scarp round the place. Beyond its frayed edge the ground may leave the plane as fast as a meadow rises, and only further out as fast as rock."""
+    n, r = h.shape[0], site['r']
+    far = r * 1.6 + 90
+    c0, c1 = [int(np.clip(np.floor((site[a] - far + HALF) / cell), 0, n - 1)) for a in 'xz'], [int(np.clip(np.ceil((site[a] + far + HALF) / cell), 0, n - 1)) for a in 'xz']
+    win = np.s_[c0[1]:c1[1] + 1, c0[0]:c1[0] + 1]
+    xs, zs = np.meshgrid(np.arange(c0[0], c1[0] + 1) * cell - HALF, np.arange(c0[1], c1[1] + 1) * cell - HALF)
+    old, dx, dz = h[win], xs - site['x'], zs - site['z']
+    d = np.hypot(dx, dz)
+    m = d < r * 1.05
+    A = np.stack([dx[m], dz[m], np.ones(m.sum())], 1)
+    (a, b, c), *_ = np.linalg.lstsq(A, old[m], rcond=None)
+    k = min(1.0, 0.09 / (np.hypot(a, b) + 1e-9))
+    c = max(c, site.get('least', -1e9))
+    plane = c + k * (a * dx + b * dz)
+    seed = abs(hash_of(site['id']))
+    turn = seed % 628 / 100
+    u, v = dx * np.cos(turn) + dz * np.sin(turn), dz * np.cos(turn) - dx * np.sin(turn)
+    wob = fbm(xs, zs, SEED + seed % 9999, r * 1.6 + 22, 3)
+    out = np.minimum(np.hypot(u / 1.3, v) * (1 + 0.6 * wob) - r, d - 0.86 * r)
+    lean = 0.27 + 0.14 * fbm(xs, zs, SEED + 77 + seed % 9999, 60, 2)
+    room = np.maximum(out, 0) * lean + 2.6 * np.maximum(out - 34 - 22 * wob, 0)
+    leave = 0.12 * np.clip(old - plane, -8, 8)
+    h[win] = np.clip(old, plane + leave - room, plane + leave + room) if site.get('least') is None else np.maximum(np.clip(old, plane + leave - room, plane + leave + room), np.where(out < 0, plane, -1e9))
+    site['y'] = float(c)
+    return h
+
+
 def hash_of(s):
     v = 2166136261
     for ch in s:
