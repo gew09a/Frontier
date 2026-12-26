@@ -26,10 +26,10 @@ function outcrop(r: Rnd, k: Rock, taken: boolean): Prop {
   // It runs right through, so that it shows on both sides, and it stands out from the stone.
   for (let i = 0; i < 28; i++) {
     const back = i > 14, t = back ? (i - 15) / 12 : i / 14, x = -0.95 + 1.8 * t, y = 0.86 - 0.52 * t + (r() - 0.5) * 0.13, z = back ? -0.44 + Math.abs(x) * 0.16 + (y - 0.4) * 0.3 - (r() - 0.5) * 0.06 : 0.6 - Math.abs(x) * 0.18 - (y - 0.4) * 0.34 + (r() - 0.5) * 0.06, size = 0.1 + r() * 0.09;
-    if (taken) { if (i % 3 !== 1) holes.push(xf(rock(r, size * 1.15, { detail: 0, cuts: 4 }), { s: [1.2, 0.8, 0.5], p: [x, y, z - (back ? -0.03 : 0.03)], r: [r() * 3, r() * 3, 0] })); } else seam.push(xf(rock(r, size, { detail: 0, cuts: 8, rough: 0.16 }), { s: [1.75, 0.62, 0.6], p: [x, y, z - (back ? -0.035 : 0.035)], r: [(r() - 0.5) * 0.5, (r() - 0.5) * 0.7, -0.3 + (r() - 0.5) * 0.5] }));
+    if (taken) { if (i % 3 !== 1) holes.push(xf(rock(r, size, { detail: 0, cuts: 4 }), { s: [1.3, 0.7, 0.4], p: [x, y, z - (back ? -0.085 : 0.085)], r: [r() * 3, r() * 3, 0] })); } else seam.push(xf(rock(r, size, { detail: 0, cuts: 8, rough: 0.16 }), { s: [1.75, 0.62, 0.6], p: [x, y, z - (back ? -0.035 : 0.035)], r: [(r() - 0.5) * 0.5, (r() - 0.5) * 0.7, -0.3 + (r() - 0.5) * 0.5] }));
   }
   if (seam.length) out.push(part(join(...seam), { c: k.ore, glow: k.glow, v: 0.13, top: 0.32, surf: 'metal' }));
-  if (holes.length) out.push(part(join(...holes), { c: '#2b2622', v: 0.05, top: 0 }));
+  if (holes.length) out.push(part(join(...holes), { c: '#3a3129', v: 0.05, top: 0 }));
   const n = taken ? 11 : 4, rubble = Array.from({ length: n }, (): Poly => { const a = (r() - 0.5) * 2.2, d = 0.75 + r() * 0.6; return xf(rock(r, 0.06 + r() * (taken ? 0.11 : 0.07), { detail: 0, cuts: 4 }), { p: [Math.sin(a) * d, 0.04, Math.cos(a) * d], r: [r() * 3, r() * 3, 0] }); });
   out.push(part(join(...rubble), { c: taken ? k.shade : k.ore, v: 0.12, top: 0.2, surf: 'stone' }));
   return out;

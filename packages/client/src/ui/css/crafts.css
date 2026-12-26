@@ -17,14 +17,15 @@
 /* Never made yet: a corner still blank. */
 .craft__list .cell.is-new::after { content: ''; position: absolute; left: 0; bottom: 0; border: 7px solid transparent; border-left-color: #ffdc7e; border-bottom-color: #ffdc7e; }
 .craft__done { margin-top: auto; padding-top: 9px; font-size: 13.5px; color: var(--on-parch-dim); }
-.craft__more { margin-top: 4px; }
-.craft__lay { margin-top: 5px; padding: 0; border: 0; background: none; font: 400 13px/1.3 var(--sans); color: var(--on-parch-dim); text-align: left; text-decoration: underline; cursor: pointer; }
+.hud .craft__more { margin-top: 4px; }
+.hud .craft__lay { margin-top: 5px; padding: 0; border: 0; background: none; font: 400 13px/1.3 var(--sans); color: var(--on-parch-dim); text-align: left; text-decoration: underline; cursor: pointer; }
 .craft__name { margin: 0; font: 700 21px/1.15 var(--serif); }
 .craft__what { margin: 2px 0 4px; font-size: 13.5px; color: var(--on-parch-dim); }
 .craft__h { margin: 9px 0 5px; font: 700 14px/1 var(--serif); letter-spacing: .02em; border-bottom: 2px solid var(--parch-lo); padding-bottom: 4px; }
 .craft__stuff { display: flex; flex-wrap: wrap; gap: 6px; }
 .craft__m { width: 56px; height: 56px; position: relative; }
 .craft__m.is-shut { filter: grayscale(.85) brightness(.72); }
+.craft__m.is-shut .cell__n { left: 0; right: 0; text-align: center; font-size: 12px; -webkit-text-stroke-width: 2.5px; }
 .craft__said { margin-top: 5px; font-size: 13.5px; line-height: 1.3; }
 .craft__aims { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
 .craft__cuts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
@@ -64,8 +65,8 @@
 .craft__was { font-weight: 700; }
 .craft__store { min-height: 180px; }
 .craft__grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-.craft__row { display: flex; align-items: center; gap: 9px; padding: 5px 10px 5px 5px; border: 2.5px solid transparent; background: rgb(74 51 34 / .1); text-align: left; color: var(--on-parch); font-family: var(--sans); cursor: default; }
-.craft__row:hover { background: rgb(255 243 216 / .4); }
+.hud .craft__row { display: flex; align-items: center; gap: 9px; padding: 5px 10px 5px 5px; border: 2.5px solid transparent; background: rgb(74 51 34 / .1); text-align: left; color: var(--on-parch); font-family: var(--sans); cursor: default; }
+.hud .craft__row:hover { background: rgb(255 243 216 / .4); }
 .craft__pic--big { width: 48px; height: 48px; }
 .craft__rowText { flex: 1; min-width: 0; }
 .craft__rowName { font: 700 15.5px/1.15 var(--serif); }
@@ -74,8 +75,8 @@
 .craft__empty, .craft__storeNote { padding: 12px 6px 4px; font-size: 14.5px; line-height: 1.4; max-width: 66ch; }
 .craft__storeNote { color: var(--on-parch-dim); font-size: 13px; }
 /* In the bag: one line that leads to them. */
-.bag__stores { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 7px; padding: 4px 8px; border: 2.5px solid var(--ink); background: rgb(74 51 34 / .14); color: var(--on-parch); font: 400 14px/1.2 var(--sans); cursor: pointer; }
-.bag__stores:hover { background: rgb(255 243 216 / .45); }
+.hud .bag__stores { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 7px; padding: 4px 8px; border: 2.5px solid var(--ink); background: rgb(74 51 34 / .14); color: var(--on-parch); font: 400 14px/1.2 var(--sans); cursor: pointer; }
+.hud .bag__stores:hover { background: rgb(255 243 216 / .45); }
 .bag__stores .craft__pic { width: 24px; height: 24px; }
 .bag__stores b { margin-left: auto; }
 @media (max-width: 900px) { .craft { grid-template-columns: 190px 1fr 256px; } .craft__list { grid-template-columns: repeat(3, 52px); } .craft__grid { grid-template-columns: 1fr 1fr; } }
