@@ -1,15 +1,143 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 54091ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 49493ms
-     ✓ remembers who was killed, also while nobody is there 424ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3441ms
+ ✓ packages/server/test/pieces.test.ts (43 tests) 50074ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 11478ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 626ms
+     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 338ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 764ms
+     ✓ lets Agnes go home when nobody wants anything from her, and is off the board then 339ms
+   ✓ lanterns on the lake (1)
+     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 330ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 585ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 2717ms
+     ✓ let whoever walks on walk on, and have an answer to it 337ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 8960ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 4122ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5308ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 522ms
+ ✓ packages/shared/test/vale.test.ts (26 tests) 3527ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 467ms
+   ✓ who and what is where (11)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 2007ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 577ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 54274ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 941ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 624ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1360ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1375ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 4140ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 710ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1938ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1680ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 622ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1626ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 1135ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 2005ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1971ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1315ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1457ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 543ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1217ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1252ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2870ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 5354ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 4771ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 409ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 398ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 386ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 566ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 509ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 581ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 451ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 449ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 434ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 534ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 477ms
+     ✓ stay away by themselves where nobody has watched them yet 1481ms
+     ✓ leave somebody alone who stands about 1545ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2210ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1007ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1060ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46251ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 540ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9594ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 905ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  01:22:51
-   Duration  57.64s (tests 94%, transform 5%, import 1%)
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 17565ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1575ms
+     ✓ out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s 367ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 414ms
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 9781ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 473ms
+     ✓ a level 1 ranger who kites a brute perfectly still bleeds for it 315ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 596ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 660ms
+     ✓ Morghul beats most who come alone, whatever they play 1547ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 57ms
+ ✓ packages/client/test/director.test.ts (13 tests) 14ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 646ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 462ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2229ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 909ms
+     ✓ draws the whole of it as one well-formed picture 1292ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 28ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3512ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1240ms
+     ✓ keeps its distance across the borders of cells 2017ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 70ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 2084ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 777ms
+     ✓ wear the colours of their country, walls and roof 660ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 645ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 14ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 10071ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 10032ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 2446ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 2426ms
+ ✓ packages/client/test/party.test.ts (4 tests) 23ms
+
+ Test Files  19 passed (19)
+      Tests  375 passed (375)
+   Start at  01:20:15
+   Duration  224.79s (tests 88%, import 9%, transform 3%)
 
