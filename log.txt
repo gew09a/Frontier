@@ -1,10 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/barter.test.ts (5 tests) 13ms
+ ✓ tests/integration/admin.test.ts (6 tests) 16433ms
+   ✓ getting in (3)
+     ✓ takes the right token, and nothing that merely looks like it 834ms
+     ✓ is impossible without a token, and in production with a short one 14468ms
+   ✓ changing the world (3)
+     ✓ declares, moves and ends a siege, and writes down what was before and after 616ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
+      Tests  6 passed (6)
    Start at  21:30:09
-   Duration  4.29s (transform 83%, import 17%)
+   Duration  21.62s (tests 76%, transform 19%, import 4%)
 
