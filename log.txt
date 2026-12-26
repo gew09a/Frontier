@@ -1,3 +1,17 @@
-warrior: level 47 after 30 min, 0 deaths, 23 kills, 4 quests, 68731 coins; xp discovery 13195, quest 30150, kill 16495
-warrior: level 47 after 30 min, 0 deaths, 20 kills, 4 quests, 68384 coins; xp discovery 13195, quest 30150, kill 14237
-warrior: level 47 after 30 min, 0 deaths, 28 kills, 4 quests, 69313 coins; xp discovery 13195, quest 30150, kill 19790
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 81688ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 9750ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 47304ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5274ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 16234ms
+     ✓ is worked out in pieces that no tick feels 1160ms
+     ✓ is the same every time, on both sides 1185ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:49:44
+   Duration  86.04s (tests 95%, transform 4%, import 1%)
+
