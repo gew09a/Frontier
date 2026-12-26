@@ -1,5 +1,5 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior+mage+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":8,"fell":0.8,"secs":96.
-{"kind":"boss","name":"scrivener","crew":"warrior+mage+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":12,"fell":0.65,"secs"
-{"kind":"boss","name":"precentor","crew":"warrior+mage+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":12,"fell":0.65,"secs"
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"fell":0.78,"secs":1
-{"kind":"boss","name":"abbot","crew":"warrior+mage+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":10,"fell":0.66,"secs":125
+{"kind":"boss","name":"gudgeon","crew":"mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":6,"fell":0.78,"secs":52.691666666666
+{"kind":"boss","name":"scrivener","crew":"mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":12,"fell":0.64,"secs":73.233333333
+{"kind":"boss","name":"precentor","crew":"mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.68,"secs":76.854545454
+{"kind":"boss","name":"cellarer","crew":"mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":13,"fell":0.64,"secs":47.6115384615
+{"kind":"boss","name":"abbot","crew":"mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":15,"fell":0.6,"secs":69.66666666666667
