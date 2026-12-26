@@ -53,7 +53,7 @@ export interface ActorsDeps {
   /** Hits on this entity have not been shown yet, so it must not react to them either. */
   isHeld(id: number): boolean;
   /** Can somebody at this place be seen from where one is? In a dungeon whole rooms cannot, and are not drawn. */
-  sees?(x: number, z: number): boolean;
+  sees?(x: number, z: number, sheet?: number): boolean;
 }
 
 export function createActors(d: ActorsDeps): Actors {
@@ -227,7 +227,7 @@ export function createActors(d: ActorsDeps): Actors {
     const k = animDt === 0 ? 1 : 0.5 ** (animDt / KNOCK_HALF_LIFE_S);
     e.knockX *= k; e.knockZ *= k;
     stand(e, v);
-    if (d.sees && !e.isSelf) { const unseen = !d.sees(e.x, e.z); if (unseen !== e.unseen) { e.unseen = unseen; v.object.visible = !unseen && !formless(e); } }
+    if (d.sees && !e.isSelf) { const unseen = !d.sees(e.x, e.z, e.sheet); if (unseen !== e.unseen) { e.unseen = unseen; v.object.visible = !unseen && !formless(e); } }
     applyState(e, v, serverNow);
     // Close by the effects see to that.
     if (e.isAfar) v.setAffix?.((e.meta.affix as MobAffix | undefined) ?? null);

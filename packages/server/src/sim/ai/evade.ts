@@ -1,4 +1,5 @@
-import { clearThreat } from '@frontier/shared';
+import { goalFor } from './caveWay.ts';
+import { sheetOf, trueDx, clearThreat } from '@frontier/shared';
 import { onEnemyGaveUp } from '../../world/events.ts';
 import { removeAuras } from '../combat/auras.ts';
 import { stopCasting } from '../combat/stopCasting.ts';
@@ -37,13 +38,13 @@ export const evadeState: AiState = {
     // Adds have no home of their own, and neither has anyone whose camp or siege is gone.
     if (e.summoner !== null || e.slot?.retired || e.march?.siege === null) { removeEntity(zone, e.id); return null; }
     const { ai, move, home } = e;
-    const dist = Math.hypot(home.x - move.x, home.z - move.z);
+    const dist = Math.hypot(trueDx(move.x, home.x), home.z - move.z) + (sheetOf(move.x) === sheetOf(home.x) ? 0 : HOME_DIST);
     if (dist < HOME_DIST || zone.now >= ai.until) {
       if (dist >= HOME_DIST) { move.x = home.x; move.z = home.z; }
       recover(e);
       return 'idle';
     }
-    const to = zone.dungeon?.way(e, home.x, home.z) ?? home, dir = steerToward(zone.collision, move.x, move.z, to.x, to.z, girth(zone, e), ai.side, nearbySafe(zone, move.x, move.z));
+    const to = zone.dungeon?.way(e, home.x, home.z) ?? goalFor(zone, move.x, move.z, home.x, home.z), dir = steerToward(zone.collision, move.x, move.z, to.x, to.z, girth(zone, e), ai.side, nearbySafe(zone, move.x, move.z));
     ai.side = dir.side;
     ai.wishX = dir.x;
     ai.wishZ = dir.z;

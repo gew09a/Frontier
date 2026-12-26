@@ -96,7 +96,7 @@ const watery = (look: Look): THREE.ShaderMaterial => new THREE.ShaderMaterial({ 
 
 const haze = (u: Record<string, THREE.IUniform>, fog: THREE.Color, near: number, far: number): void => { (u.uFog!.value as THREE.Color).copy(fog); u.uFogNear!.value = near; u.uFogFar!.value = far; };
 
-export function createHallWater(def: DungeonDef, g: DungeonGround, light: LightAt): Water {
+export function createHallWater(def: Pick<DungeonDef, 'pools' | 'props'>, g: Pick<DungeonGround, 'height' | 'roomAt' | 'inside'>, light: LightAt): Water {
   const object = new THREE.Group(), pools: Pool[] = [], l = new Float32Array(3);
   object.name = 'water';
   for (const p of def.pools) {

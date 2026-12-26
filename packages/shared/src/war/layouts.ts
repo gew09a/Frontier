@@ -3,6 +3,7 @@ import { biomeAt, contHeight, contRoadDistance } from '../continent/index.ts';
 import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { beyondBox } from '../realm/boxes.ts';
 import { depthAt, type Spot } from '../realm/ground.ts';
+import { isLevel, levelSeat } from '../sense/lean.ts';
 import { covers, tidy } from '../sense/tidy.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { TIMBER, WOODED, cornersOf, facing, fell, paper, wallRound, type Gate } from './layoutGround.ts';
@@ -159,7 +160,9 @@ export function holdLayout(place: HoldPlace, owner: 'host' | 'free', strength: n
 const LOOSE = /^(felled|haystack|log_pile|crates|barrels|host_(pots|dump|wagon|rack|tent|stakes|pavilion|scaffold|slag|crane|cage|kiln|barracks|forge|pit)|bone_pile|gravestone|cart|rubble|ore_cart|pelt_rack|fish_rack|weapon_rack|barricade|scaffold|burnt_house)$/;
 function orderly(s: Sheet): Structure[] {
   const feet = [...s.spawns, ...s.things, ...s.prisoners, ...s.hands];
-  return tidy(s.p.out, { others: [], road: contRoadDistance, stays: (q) => !LOOSE.test(q.kind), room: (q) => depthAt(q.x, q.z) < 0.4 && !feet.some((f) => Math.abs(f.x - q.x) < 9 && Math.abs(f.z - q.z) < 9 && covers(q, f.x, f.z, 0.6)) && !s.p.lanes.some((l) => beyondBox(l, q.x, q.z) < 0.4) });
+  return tidy(s.p.out, { others: [], road: contRoadDistance, stays: (q) => !LOOSE.test(q.kind), room: (q) => depthAt(q.x, q.z) < 0.4 && !feet.some((f) => Math.abs(f.x - q.x) < 9 && Math.abs(f.z - q.z) < 9 && covers(q, f.x, f.z, 0.6)) && !s.p.lanes.some((l) => beyondBox(l, q.x, q.z) < 0.4),
+    // Somebody sits in the cages, so they stay with him.
+    bears: (q) => !isLevel(q.kind) || q.kind === 'host_cage' || levelSeat(q, contHeight).fall <= 0.75 });
 }
 /** Wood, or no wood: decides whether there is anything to cut. */
 export const wooded = (x: number, z: number): boolean => WOODED.has(biomeAt(x, z));

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CELL_M, offerCell, type Land, type ScatterProp } from '@frontier/shared';
 import { levelsOf, type DressProp } from '../kit/biomes/index.ts';
+import { hotOf } from './banks.ts';
 import type { Finesse } from './detail.ts';
 import type { Labour } from './labour.ts';
 import type { Models, Thing } from './models.ts';
@@ -22,7 +23,7 @@ const LOW_M = 120;
 /** Cells under way at once. */
 const ROOM = 4;
 
-interface Cell { cx: number; cz: number; trees: Thing[] | null; dress: Thing[] | null; /** Under way: nothing, trees, or trees and small things. */ asked: 0 | 1 | 2; /** Something was built or felled there: what stands is to be exchanged for what stands now. */ stale: boolean; /** Not looked at any more. */ gone: boolean }
+interface Cell { cx: number; cz: number; trees: Thing[] | null; dress: Thing[] | null; /** Under way: nothing, trees, or trees and small things. */ asked: 0 | 1 | 2; /** Something was built or felled there: what stands is to be exchanged for what stands now. */ stale: boolean; /** Not looked at any more. */ gone: boolean; /** Seeds of what is still hot from the lava beside it. */ hot: ReadonlySet<number> | null }
 export interface Cells {
   look(eye: THREE.Vector3): void;
   /** Order what is missing. True while something is. */
@@ -58,7 +59,7 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
     const out: Thing[] = [];
     for (const p of trees(c.cx, c.cz)) {
       const from = cardFrom(p), lie = lieOf(ground, p.x, p.z, footOf(p.kind, p.s));
-      const card = from ? since(p) : -Infinity, t = models.add(p.kind, p.seed, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, levelsOf(p.kind, p.s)[0], from || LOW_M, 0.88 + ((p.seed >> 8) % 48) / 200, lie, leaning(lie, p.h > 5), 'tree', card);
+      const card = from ? since(p) : -Infinity, t = models.add((c.hot?.has(p.seed) && hotOf(p.kind)) || p.kind, p.seed, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, levelsOf(p.kind, p.s)[0], from || LOW_M, 0.88 + ((p.seed >> 8) % 48) / 200, lie, leaning(lie, p.h > 5), 'tree', card);
       out.push(t); if (card === Infinity) alone.set(t, p);
     }
     c.trees = out;
@@ -86,7 +87,7 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
         const x = cx + i, z = cz + j, d = reach(x, z);
         if (d > treesTo || x < -80 || z < -80 || x >= 80 || z >= 80) continue;
         let c = cells.get(keyOf(x, z));
-        if (!c) cells.set(keyOf(x, z), (c = { cx: x, cz: z, trees: null, dress: null, asked: 0, stale: false, gone: false }));
+        if (!c) cells.set(keyOf(x, z), (c = { cx: x, cz: z, trees: null, dress: null, asked: 0, stale: false, gone: false, hot: null }));
         const dress = d < dressTo && (!c.dress || c.stale);
         if (((!c.trees || c.stale) && !c.asked) || (dress && c.asked < 2)) queue.push({ c, dress, d });
       }
@@ -101,6 +102,7 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
           under--;
           if (dress || c.asked === 1) c.asked = 0;
           if (a.ground) offerCell(c.cx, c.cz, a.ground);
+          if (a.hot?.length) c.hot = new Set(a.hot);
           if (c.gone) return;
           // The old ones stood until now and the new ones are there at once: nobody sees the wood blink because somebody puts up a tent in it.
           const quiet = c.stale ? models.hush(true) : null;

@@ -336,7 +336,7 @@ dice(918);
 {
   put('signpost', 9, 3); put('cart', -13.5, -28, 0.9); put('crates', -16.4, -25.6); put('ruin_wall', 24, -30, 0.4); put('ruin_wall', 29, -26.5, 1.4); put('rubble', 25.5, -24.5); put('ruin_house', -46.4, 36.8, 0.8); put('rubble', -39.6, 37);
   for (const [k, x, z, s] of [['burnt_house', -28, 51, 1], ['burnt_house', 12, 34, 1.05], ['burnt_house', -13, 16, 1], ['burnt_house', 20, 14, 1.1], ['ruin_house', -20.5, -4.6, 1.15], ['burnt_house', 17, -14, 1], ['burnt_house', -24, -18, 1.05], ['ruin_house', 25, 45, 1]] as const) put(k, x, z, facing(x, z, x * 0.1, z + 3), s);
-  put('burnt_barn', -39, 6, 1.3); put('burnt_barn', 34, 32, -1.9); put('well', 9.6, 20); put('f_wagon', 9.4, -5, 1.1); put('f_spill', 11.6, -7.6); put('cart', -7.2, 24.8, 2.6); put('market', 14, 25, WEST, 0.9);
+  put('burnt_barn', -39, 6, 1.3); put('burnt_barn', 34, 32, -1.9); put('well', 9.6, 20); put('f_wagon', 9.4, -5, 1.1); put('f_spill', 11.6, -7.6); put('cart', -9.36, 23.57, 2.6); put('market', 14, 25, WEST, 0.9);
   // It was a street, with a door every eight paces. The fronts still stand to the road; behind them one sees straight through to the hills.
   for (const [x, z, w] of [[-15.2, 49.4, -5], [-13.8, 28.6, -4], [7.6, -28.2, 0], [7.2, 27.2, -2], [-6.8, 9.4, 3], [14, 3.6, 4], [-10, -10.4, 2], [9.2, -19.4, 0]] as const) put('burnt_frame', x, z, facing(x, z, w, z + (rng() - 0.5) * 3));
   for (const [x, z, w] of [[-14.6, 44.6, -6], [16.4, 40.6, -6], [-7.4, 20.4, 0], [12.6, 12.6, 4], [-12.2, -21.4, 0], [17.6, 34.6, -4], [22.4, -4.6, 4]] as const) put('chimney_stack', x, z, facing(x, z, w, z + 2));

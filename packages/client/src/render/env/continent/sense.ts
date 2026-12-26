@@ -1,5 +1,6 @@
 import { BOOKS, FOOTPRINTS, HOLDS, cellKey, cellOf, clips, contHeight, contRoadDistance, contRoads, damp, doorsToRoads, gatesInWalls, homeOf, inRoads, isHouse, onGround, onWater, planOf, regionAt, stranded, toLines, waterAt, type Drawn, type Ground, type RegionId, type Trouble } from '@frontier/shared';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
+import { hasBase } from '../kit/base.ts';
 import { modelOf } from '../vale/sense.ts';
 import { FOOT_M, seatOfBuilt } from './built.ts';
 import { structureFeed, type Built } from './feed.ts';
@@ -30,7 +31,7 @@ export function landDrawn(region: RegionId, towns = false): OnLand[] {
 const scale = { x: 1, y: 1, z: 1 };
 function drawnBuilt(b: Built, from: string): OnLand {
   structureScale(b, scale); const { x: sx, y: sy, z: sz } = scale, shell = shellOf(b), h = shell ? b.home ?? homeOf(b) : null, kind = (h ? shell! : b.look ?? b.kind) as KitId, f = isHouse(b.kind) ? FOOTPRINTS[b.kind] : null, more = { from, b, sx, sy, sz, yaw: b.yaw, foot: true, model: modelOf(`${kind}:${b.seed % KIT[kind].variants}`), kind: kindOf(b), ...(f?.k === 'box' ? { solid: [f.hx * sx, f.hz * sz, Math.min(f.h, 2.6)] as const } : {}) };
-  if (!h) { const { y, right, front, foot } = seatOfBuilt(b, contHeight); return { ...more, x: b.x, y, z: b.z, right, front, foot: foot > FOOT_M }; }
+  if (!h) { const { y, right, front, stiff = false, foot } = seatOfBuilt(b, contHeight); return { ...more, x: b.x, y, z: b.z, right, front, stiff, based: hasBase(b.kind), foot: foot > FOOT_M }; }
   const c = Math.cos(b.yaw), n = Math.sin(b.yaw), [ox, oz] = h.room.core ?? [0, 0];
   return { ...more, x: b.x + ox * sx * c + oz * n, y: h.y - BOARDS, z: b.z - ox * sx * n + oz * c };
 }

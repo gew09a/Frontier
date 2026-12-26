@@ -20,7 +20,7 @@ export function createRivers(lines: readonly RiverLine[]): Rivers {
   interface Bed { pos: number[]; level: number[]; height: number[]; flow: number[]; idx: number[]; plain: number[]; box: THREE.Box3 }
   const object = new THREE.Group(), mat = createWaterMaterial(true), geos: THREE.BufferGeometry[] = [], n = ACROSS.length, beds = new Map<number, Bed>(), v = new THREE.Vector3();
   object.name = 'rivers';
-  for (const r of lines) for (let from = 0; from + 1 < r.points.length;) {
+  for (const r of lines) if (r.kind !== 'lava') for (let from = 0; from + 1 < r.points.length;) {
     let to = from + 1, len = 0;
     while (to < r.points.length - 1 && len < PIECE) { len += Math.hypot(r.points[to]!.x - r.points[to - 1]!.x, r.points[to]!.z - r.points[to - 1]!.z); to++; }
     const rows = to - from + 1, mid = r.points[(from + to) >> 1]!, key = Math.floor(mid.x / SQUARE) * 64 + Math.floor(mid.z / SQUARE);
@@ -29,12 +29,12 @@ export function createRivers(lines: readonly RiverLine[]): Rivers {
     const { pos, level, height, flow, idx, plain, box } = bed, first = pos.length / 3;
     for (let i = 0; i < rows; i++) {
       const p = r.points[from + i]!, a = r.points[Math.max(0, from + i - 1)]!, b = r.points[Math.min(r.points.length - 1, from + i + 1)]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, dx = (b.x - a.x) / l, dz = (b.z - a.z) / l;
-      const fall = Math.max(0, (a.level - b.level) / l), speed = r.kind === 'lava' ? 0.35 : 0.5 + 4.5 * Math.sqrt(Math.min(0.6, fall)), deep = 0.4 + Math.min(3.6, 0.13 * p.half), white = Math.min(1, Math.max(0, (fall - 0.05) / 0.25));
+      const fall = Math.max(0, (a.level - b.level) / l), speed = 0.5 + 4.5 * Math.sqrt(Math.min(0.6, fall)), deep = 0.4 + Math.min(3.6, 0.13 * p.half), white = Math.min(1, Math.max(0, (fall - 0.05) / 0.25));
       ACROSS.forEach((k, q) => {
         const o = first + i * n + q, x = p.x - dz * k * p.half, z = p.z + dx * k * p.half, h = p.level - deep * Math.max(0.04, 1 - k * k);
         // y is the size of a square for the shader's morph: next to nothing, so it always takes the second of each pair.
         pos.push(x, 0.01, z); level.push(p.level, p.level); height.push(h, h);
-        flow.push((dx * speed * 127) / 8, (dz * speed * 127) / 8, r.kind === 'lava' ? 80 : 40, 1 + white * 126);
+        flow.push((dx * speed * 127) / 8, (dz * speed * 127) / 8, 40, 1 + white * 126);
         box.expandByPoint(v.set(x, p.level, z));
         if (i > 0 && q > 0) idx.push(o - n - 1, o - 1, o, o - n - 1, o, o - n);
       });

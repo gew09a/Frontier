@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CELL_M, FOOTPRINTS, gateSeat, isLevel, leanAt, leanOf, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
+import { CELL_M, FOOTPRINTS, PIERS, STANDS, gateSeat, leanAt, leanOf, levelSeat, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
 import { TOWN_FOOTPRINTS } from '@frontier/shared/town';
 import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
@@ -76,10 +76,6 @@ const nameOf = (b: Built): string => `${b.look ?? b.kind}:${b.seed}:${b.x.toFixe
 
 /** How large it is, for whoever has to seat it: from the middle to its edge, and its height. */
 export const sizeOfBuilt = (b: Built): { w: number; h: number } => { const f = FOOTPRINTS[b.kind as StructureKind]; return !f || f.k === 'none' ? { w: 2.5, h: 1 } : { w: (f.k === 'circle' ? f.r : Math.max(f.hx, f.hz)) * b.s, h: f.h }; };
-/** Comes in rows, piece after piece: each follows the hill along its own length. */
-const ALONG = /wall|fence|hedge|stakes|barricade|_rail|hurdle|palisade/;
-/** Of cloth and poles: it leans with the hill a little, as whoever put it up had to. */
-const CLOTH = /tent|market|awning|yurt|hut|pavilion|sail|rack/, CLOTH_MOST = 0.2;
 /** A house whose door is shut stands at most so high over the ground before its door, on a footing, and the hill comes up behind it. */
 const SILL_M = 0.3;
 /** Less than this of a footing is not worth drawing. */
@@ -90,22 +86,23 @@ const SINKS: ReadonlySet<string> = new Set(['log_pile', 'cord_wood', 'duckboard'
 const AFLOAT: Readonly<Partial<Record<StructureKind, number>>> = { dock: 0.35, jetty: 0.35, boardwalk: 0.35, stilt_house: -0.55, stilt_hut: -0.55, rowboat: -0.3, boat: -0.3, spring_head: -0.06 };
 export interface Seat extends Stand { /** Metres of footing to be seen under it. */ readonly foot: number; /** A small thing goes along with the ground by itself (lie.ts): `right` and `front` say how, for whoever measures. */ readonly lie?: Lie }
 /**
- * How it stands on the land, which nobody has levelled for it: what is small or comes in rows follows the ground, a house has
- * a footing, and everything else that was built with a level stands on the lowest ground under it. Nothing hangs in the air.
+ * How it stands on the land, which nobody has levelled for it, by the one table there is (shared/sense/stand.ts): rows and beds follow
+ * the ground, what somebody has set down is turned with it, a house has a footing, and everything else is upright on a base of its own.
  */
 export function seatOfBuilt(b: Built, height: (x: number, z: number) => number): Seat {
-  if (b.y !== undefined) return { y: b.y, right: b.lean ?? 0, front: b.tilt ?? 0, foot: 0 };
-  const lift = b.lift ?? 0, kind = b.kind as StructureKind, up = AFLOAT[kind];
+  const kind = b.kind as StructureKind, how = STANDS[kind];
+  // A lantern on its crook is no thing of any plan: a pole, and upright.
+  if (!(kind in STANDS) && b.y === undefined) return { y: height(b.x, b.z) + (b.lift ?? 0), right: 0, front: 0, foot: 0 };
+  if (b.y !== undefined) return { y: b.y, right: b.lean ?? 0, front: b.tilt ?? 0, foot: 0, ...(how === 'lies' ? { stiff: true } : {}) };
+  const lift = b.lift ?? 0, up = AFLOAT[kind];
   if (up !== undefined) { const r = reachOf(kind); let level = -Infinity; for (const v of [0, r[3] * 0.8, r[2] * 0.8]) { const w = waterAt(b.x + Math.sin(b.yaw) * v, b.z + Math.cos(b.yaw) * v); if (w) level = Math.max(level, w.level); } if (level > height(b.x, b.z) - 1.2 && level > -Infinity) return { y: level + up + lift, right: 0, front: 0, foot: 0 }; }
-  const small = lift || kind === 'field' || ALONG.test(kind) ? null : lieOfThing(height, kind, b.x, b.z, b.s);
-  if (small) { const c = Math.cos(b.yaw), n = Math.sin(b.yaw); const lie = SINKS.has(kind) ? { ...small, y: small.y - SINK_M } : small; return { y: lie.y, right: small.gx * c - small.gz * n, front: small.gx * n + small.gz * c, foot: 0, lie }; }
-  if (FOOTPRINTS[kind]?.k === 'gate' && footingOf(kind) >= 0) { const g = gateSeat(kind, b.x, b.z, b.yaw, height); return { y: g.y + lift, right: 0, front: 0, foot: g.foot }; }
-  if (!isLevel(kind)) { const l = kind === 'field' ? leanAt(b.x, b.z, b.yaw, -4 * b.s, 4 * b.s, -3.4 * b.s, 3.4 * b.s, 0.55, height) : leanOf(b, height); return { ...l, y: l.y + lift, foot: 0 }; }
+  const small = lieOfThing(height, kind, b.x, b.z, b.s);
+  if (small) { const c = Math.cos(b.yaw), n = Math.sin(b.yaw); return { y: small.y + lift, right: small.gx * c - small.gz * n, front: small.gx * n + small.gz * c, foot: 0, lie: small }; }
+  if (how !== 'level') { const l = kind === 'field' ? leanAt(b.x, b.z, b.yaw, -4 * b.s, 4 * b.s, -3.4 * b.s, 3.4 * b.s, 0.55, height) : leanOf(b, height); return { ...l, y: l.y + lift - (SINKS.has(kind) ? SINK_M : 0), foot: 0 }; }
+  if (footingOf(kind) < 0) return { y: levelSeat(b, height).y + lift, right: 0, front: 0, foot: 0 };
+  if (PIERS.has(kind)) { const g = gateSeat(kind, b.x, b.z, b.yaw, height); return { y: g.y + lift, right: 0, front: 0, foot: g.foot }; }
   const c = Math.cos(b.yaw), n = Math.sin(b.yaw), box = FOOTPRINTS[kind]?.k === 'box' ? 1 : b.s, r = reachOf(kind), u0 = r[0] * b.s * 0.88, u1 = r[1] * b.s * 0.88, v0 = r[2] * box * 0.88, v1 = r[3] * box * 0.88, at = (u: number, v: number): number => height(b.x + u * c + v * n, b.z - u * n + v * c);
-  if (CLOTH.test(kind)) { const l = leanAt(b.x, b.z, b.yaw, u0, u1, v0, v1, CLOTH_MOST, height); return { ...l, y: l.y + lift, foot: 0 }; }
   let low = Infinity, high = -Infinity; for (const u of [u0, 0, u1]) for (const v of [v0, 0, v1]) { const y = at(u, v); low = Math.min(low, y); high = Math.max(high, y); }
-  // Between hanging at one end and being buried at the other: a hand of each.
-  if (footingOf(kind) < 0) return { y: Math.min(low + 0.13, Math.max(low, at(0, 0) - 0.25)) + lift, right: 0, front: 0, foot: 0 };
   const door = at(0, v1 + 0.6), y = Math.max(door, Math.min(high, door + SILL_M)) + 0.03;
   return { y: y + lift, right: 0, front: 0, foot: Math.max(0, y - low) };
 }
@@ -127,7 +124,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     const own = homes?.put(b, lod, hide);
     if (own) { stand(own); return own; }
     const seat = seatOfBuilt(b, height), t = models.add(kind, b.seed % KIT[kind].variants, b.x, seat.y, b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, seat.lie ?? null);
-    if (!seat.lie && (seat.right || seat.front)) { t.lean = seat.right; t.tilt = seat.front; models.pose(t, 1, 1, 0, 0); }
+    if (!seat.lie && (seat.right || seat.front)) { t.lean = seat.right; t.tilt = seat.front; t.stiff = seat.stiff === true; models.pose(t, 1, 1, 0, 0); }
     if (seat.foot > FOOT_M) feet.set(t, models.add(styledId('footing', b.style ?? styleOf(regionAt(b.x, b.z) ?? 'hollowdown')) as KitId, footingOf(b.kind as StructureKind), b.x, seat.y - 0.02, b.z, b.yaw, scale.x, 1, 1, lod, hide));
     stand(t);
     return t;

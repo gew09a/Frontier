@@ -1,4 +1,4 @@
-import { CORPSE_MS, ENEMIES, ENEMY_ABILITIES, HUNTERS_M, RESPAWN_AURA, removeThreat, respawnFactor } from '@frontier/shared';
+import { CORPSE_MS, ENEMIES, ENEMY_ABILITIES, HUNTERS_M, RESPAWN_AURA, removeThreat, respawnFactor, trueDx } from '@frontier/shared';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { teleportPlayer } from '../teleport.ts';
 import { onEnemyDied, onPlayerDied } from '../../world/events.ts';
@@ -58,7 +58,7 @@ function enemyDied(zone: Zone, e: EnemyEntity): void {
     const wait = e.slot.spawn.respawnMs ?? ENEMIES[e.slot.spawn.enemy].respawnMs;
     e.slot.entityId = null;
     let hunters = 0;
-    for (const p of zone.players.values()) if (Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < HUNTERS_M) hunters++;
+    for (const p of zone.players.values()) if (Math.hypot(trueDx(e.move.x, p.move.x), p.move.z - e.move.z) < HUNTERS_M) hunters++;
     // Not all of a camp in the same second.
     e.slot.respawnAt = wait > 0 ? zone.now + wait * (wait >= 60_000 ? respawnFactor(hunters) * (0.85 + zone.rng() * 0.3) : 1) : Infinity;
     e.slot = null;

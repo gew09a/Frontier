@@ -1,4 +1,4 @@
-import { COMMANDS_PER_TICK, TICK_MS, resolveCollisions, stepMovement, type MoveCommand } from '@frontier/shared';
+import { trueDx, COMMANDS_PER_TICK, TICK_MS, resolveCollisions, stepMovement, type MoveCommand } from '@frontier/shared';
 import { getMoveSpeed, wrapAngle, type EnemyEntity, type Entity } from '../entities.ts';
 import { forEach } from '../faults.ts';
 import { nearbySafe } from '../safe.ts';
@@ -96,7 +96,7 @@ function moveEnemy(zone: Zone, e: EnemyEntity): void {
   cmd.yaw = move.yaw;
   for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(move, cmd, speed, terrain(zone, e), girth(zone, e));
   keepOutOfSpawn(zone, e);
-  e.spd = Math.hypot(move.x - x0, move.z - z0) / DT;
+  e.spd = Math.hypot(trueDx(x0, move.x), move.z - z0) / DT;
 }
 
 /** Hard guarantee behind the steering: nothing (push, dash) moves an enemy into the safe circle. */

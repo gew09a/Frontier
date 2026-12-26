@@ -9,7 +9,7 @@ const AT_WATER = /dock|boardwalk|jetty|bridge|boat|raft|stilt|drowned|quay|candl
 /** Rock, rubble and what has fallen lies as it lies; a tree goes in as deep as it likes. */
 const LIES = /cliff|cut_face|peat_bank|corn|_bed$|rubble|stones|rock|boulder|^tor$|menhir|wallow|mound|pit$|dug_|nest|bone|driftwood|fallen|felled|log$|stump|step|root|crib_wall|clamp|field|grain|crop_row|garden|grave|bramble|thorn/;
 const GROWS = /^(tree|oak|fir|pine|birch|beech|willow|poplar|spruce|larch|chestnut|fieldelm|mossoak|snag|rowan|appletree|webtree|\w*bush|fernclump|hazel|gorse|\w*shrooms|twigs|papyrus|skull|shells|stook|lavender|\w*tree)$/;
-const HANG = 0.15, SUNK = 0.3;
+const HANG = 0.15, SUNK = 0.3, /** What has a base under it (lean.ts, SHOWS_M); that this reaches the ground says tests/integration/landStands.test.ts. */ BASED = 0.95;
 /** Every foot of a thing is on the ground, and nothing has sunk in so far that its door, its seat or its board is under the earth. */
 export function onGround(list: readonly Drawn[], g: Ground): Trouble[] {
   const out: Trouble[] = [];
@@ -21,7 +21,7 @@ export function onGround(list: readonly Drawn[], g: Ground): Trouble[] {
       const { p, f } = d.model; let base = Infinity; for (let i = 0; i < f.length; i++) base = Math.min(base, p[f[i]! * 3 + 1]! * d.sy);
       for (let i = 0; i < f.length; i++) { const over = p[f[i]! * 3 + 1]! * d.sy - base; if (over > 0.08) continue; const x = t[i * 3]!, z = t[i * 3 + 2]!, h = t[i * 3 + 1]! - over - g.height(x, z); n++; if (h > gap) { gap = h; gx = x; gz = z; } }
     }
-    if (gap > HANG && n > 0) out.push({ rule: 'floats', what: d.kind, x: d.x, z: d.z, much: gap, say: `hangs ${gap.toFixed(2)} m over the ground at ${gx.toFixed(1)}, ${gz.toFixed(1)}` });
+    if (gap > (d.based ? BASED : HANG) && n > 0) out.push({ rule: 'floats', what: d.kind, x: d.x, z: d.z, much: gap, say: `hangs ${gap.toFixed(2)} m over the ground at ${gx.toFixed(1)}, ${gz.toFixed(1)}` });
     const s = sin(d.yaw), c = cos(d.yaw), tall = e.y1 - d.y, spots: [number, number][] = [];
     if (isHouse(d.kind) && d.solid) { for (const u of [-1.2, 0, 1.2]) spots.push([d.x + u * c + (d.solid[1] + 0.4) * s, d.z - u * s + (d.solid[1] + 0.4) * c]); } else if (/bench|table|market|stall|desk|board|post|well|fountain|lamp|statue|brazier|campfire|barrels|crates|cart|wagon|tent|rack|kettle|heap/.test(d.kind)) spots.push([d.x, d.z]);
     for (const [x, z] of spots) { const dx = x - d.x, dz = z - d.z; deep = Math.max(deep, g.height(x, z) - d.y - (dx * c - dz * s) * (d.right ?? 0) - (dx * s + dz * c) * (d.front ?? 0)); }

@@ -1,3 +1,4 @@
+import { joined, trueDx } from './caves/under.ts';
 import { INPUT_DT } from './constants.ts';
 import { DIVING, ON_FOOT, PUSH, PUSH_MAX, SKIN, SWIMMING, SWIM_DEPTH, SWIM_PACE, type MoveCommand, type MoveMode, type MoveState } from './movement.ts';
 import { resolveCollisions, type Beneath, type CollisionWorld } from './world.ts';
@@ -40,7 +41,9 @@ const HOP_M = 0.45;
 export interface Placed { readonly x: number; readonly y: number; readonly z: number; readonly mode?: MoveMode }
 /** From one middle to the other: as the map has it, over hill and dale; but straight through the water as soon as one of the two is down there. */
 export function apart(a: Placed, b: Placed): number {
-  const dx = b.x - a.x, dz = b.z - a.z;
+  // On both sides of the mouth of a cave: as far as it truly is. With rock between them: no distance at all.
+  if (!joined(a.x, a.z, b.x, b.z)) return Infinity;
+  const dx = trueDx(a.x, b.x), dz = b.z - a.z;
   if (a.mode !== DIVING && b.mode !== DIVING) return Math.hypot(dx, dz);
   return Math.hypot(dx, b.y - a.y, dz);
 }

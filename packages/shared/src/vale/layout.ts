@@ -9,6 +9,7 @@ import { valeLand, valeSlope } from './relief.ts';
 import { valeDecks } from './decks.ts';
 import { besideSmall, hasYielded, inToft, valeSmall, valeVillages } from './dress.ts';
 import { clearOf, lonePieces, reachOf } from '../sense/clear.ts';
+import { restOf } from '../sense/lean.ts';
 import { onFloor, roomColliders, roomOf, type Room } from './rooms.ts';
 import { CROWN, openViews } from './views.ts';
 import { brookAt } from './brook.ts';
@@ -130,7 +131,7 @@ export const valeStanding = (): readonly Structure[] => {
 
 let colliders: Collider[] | null = null;
 export const valeColliders = (): Collider[] => (colliders ??= [
-  ...valeScatter().map((p): Collider => ({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind })), ...structureColliders(valeStanding().filter((s) => !roomOf(s))), ...VALE_STRUCTURES.flatMap((s) => { const r = roomOf(s); return r ? roomColliders(s, r) : []; }),
+  ...valeScatter().map((p): Collider => ({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind })), ...structureColliders(valeStanding().filter((s) => !roomOf(s)), restOf(valeLand)), ...VALE_STRUCTURES.flatMap((s) => { const r = roomOf(s); return r ? roomColliders(s, r) : []; }),
 ]);
 
 /** Middle of an area, for whoever wants to put something there. */

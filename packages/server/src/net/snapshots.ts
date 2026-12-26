@@ -1,6 +1,7 @@
-import { AOI_ENTER, AOI_LEAVE, FLYING, ON_FOOT, packFeet, type EntityFull, type SelfMove, type SelfState } from '@frontier/shared';
+import { AOI_ENTER, AOI_LEAVE, FLYING, ON_FOOT, joined, packFeet, trueDx, type EntityFull, type SelfMove, type SelfState } from '@frontier/shared';
 import { canSkin } from '../world/crafts/gather.ts';
 import { canLoot } from '../sim/combat/loot.ts';
+import { acrossFrom } from '../sim/combat/rules.ts';
 import { round2, type Entity, type NpcEntity, type PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
 import { inSightAfar, newsFromAfar, type AfarView } from './afar.ts';
@@ -66,7 +67,14 @@ export function selfMove(p: PlayerEntity): SelfMove {
 const LEAVE_2 = AOI_LEAVE ** 2, ENTER_2 = AOI_ENTER ** 2;
 /** In a land that lives by cells the ones nearby are looked up, once there are more than this, instead of going through everybody. */
 const CROWD = 160;
-const around: Entity[] = [];
+const around: Entity[] = [], beyond: Entity[] = [];
+/** Everybody around, those on the other side of the mouth of a cave included. */
+function nearby(zone: Zone, x: number, z: number, r: number): Entity[] {
+  zone.grid.query(x, z, r, around);
+  const off = zone.underland ? acrossFrom(x, z) : 0;
+  if (off !== 0) for (const e of zone.grid.query(x + off, z, r, beyond)) around.push(e);
+  return around;
+}
 /** From high up one sees further: this much of the height is added to both radii, up to that much. */
 const FAR_SHARE = 0.9, FAR_MAX = 120;
 const farther = (me: PlayerEntity): number => (me.move.mode === FLYING ? Math.min(FAR_MAX, me.wire.h * FAR_SHARE) : 0);
@@ -79,7 +87,7 @@ const isNpc = (e: Entity): e is NpcEntity => e.kind === 'npc' || e.kind === 'obj
 /** Call every tick for every client, even when its snapshot is going to be skipped. */
 export function collectEvents(view: ClientView, zone: Zone, me: PlayerEntity): void {
   for (const e of zone.events) {
-    if (e.to !== null ? e.to !== me.id : Math.hypot(e.x - me.move.x, e.z - me.move.z) > AOI_LEAVE) continue;
+    if (e.to !== null ? e.to !== me.id : !joined(me.move.x, me.move.z, e.x, e.z) || Math.hypot(trueDx(me.move.x, e.x), e.z - me.move.z) > AOI_LEAVE) continue;
     // Said once, heard by many.
     view.events.push(e.text ??= JSON.stringify(e.ev));
   }
@@ -104,8 +112,10 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): s
   let met = 0, enter = '', upd = '', leave = '', keep = '';
   const { x: mx, z: mz } = me.move, far = farther(me), leave2 = far > 0 ? (AOI_LEAVE + far) ** 2 : LEAVE_2, enter2 = far > 0 ? (AOI_ENTER + far) ** 2 : ENTER_2;
   // Everyone, not the grid, while there are few: a circle this wide covers more cells than there are entities.
-  for (const e of zone.life && zone.entities.size > CROWD ? zone.grid.query(mx, mz, AOI_LEAVE + far, around) : zone.roster ??= [...zone.entities.values()]) {
-    const dx = e.move.x - mx, dz = e.move.z - mz, d2 = dx * dx + dz * dz;
+  for (const e of zone.life && zone.entities.size > CROWD ? nearby(zone, mx, mz, AOI_LEAVE + far) : zone.roster ??= [...zone.entities.values()]) {
+    // Whoever stands on the other side of a mouth is seen through it, and stands where he truly stands.
+    if (zone.underland && !joined(mx, mz, e.move.x, e.move.z)) continue;
+    const dx = trueDx(mx, e.move.x), dz = e.move.z - mz, d2 = dx * dx + dz * dz;
     if (d2 > leave2 || (far > 0 && d2 > LEAVE_2 && !isBig(e))) continue;
     // Somebody who is only there for others.
     if (isNpc(e) && e.person?.seen && !isThereFor(me, e.person)) continue;

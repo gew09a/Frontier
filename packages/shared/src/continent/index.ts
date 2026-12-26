@@ -1,5 +1,7 @@
 import { hypot } from '../exact.ts';
 import { type BiomeId, type BiomeMix, type Land, type RegionId, type RoadLine, type Site, type WaterAt } from './api.ts';
+import { isUnder, trueX } from '../caves/under.ts';
+import { forgetUnderland } from '../caves/list.ts';
 import { forgetCells } from './ground.ts';
 import { STUB_LAND } from './stub.ts';
 import type { ScatterProp } from '../frontier/layout.ts';
@@ -20,17 +22,18 @@ export { createLand, GROUND_CELL, WATER_KINDS, type LandMeta, type LayerMeta, ty
 
 let land: Land = STUB_LAND;
 /** Puts the real land in place of the made-up one. Once per process, before anybody asks. */
-export function installLand(l: Land): void { land = l; forgetCells(); }
+export function installLand(l: Land): void { land = l; forgetCells(); forgetUnderland(); }
 /** The land itself, for bulk questions (`sampleGrid`, rivers, lakes). */
 export const theLand = (): Land => land;
 export const landInstalled = (): boolean => land !== STUB_LAND;
 
 export const contHeight = (x: number, z: number): number => land.height(x, z);
-export const waterAt = (x: number, z: number): WaterAt | null => land.water(x, z);
+/** Whoever is in a cave is in the region over it, and on no road and in no river of it (caves/under.ts). */
+export const waterAt = (x: number, z: number): WaterAt | null => (isUnder(x) ? null : land.water(x, z));
 export const biomeAt = (x: number, z: number): BiomeId => land.biome(x, z);
 export const biomeMix = (x: number, z: number, out: BiomeMix): BiomeMix => land.biomes(x, z, out);
-export const regionAt = (x: number, z: number): RegionId | null => land.region(x, z);
-export const contRoadDistance = (x: number, z: number): number => land.road(x, z);
+export const regionAt = (x: number, z: number): RegionId | null => land.region(trueX(x), z);
+export const contRoadDistance = (x: number, z: number): number => (isUnder(x) ? 999 : land.road(x, z));
 export const contRoads = (): readonly RoadLine[] => land.roads;
 export const contSites = (): readonly Site[] => land.sites;
 export const siteById = (id: string): Site | undefined => land.sites.find((s) => s.id === id);

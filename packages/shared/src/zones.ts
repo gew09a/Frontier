@@ -11,6 +11,8 @@ import { VALE_BOUNDS } from './vale/terrain.ts';
 import { VALE_CLIMB, VALE_UNDER, valeHeight, valeWater } from './vale/relief.ts';
 import { VALE_STRAW } from './vale/straw.ts';
 import { valeSpawns } from './vale/wild.ts';
+import { joinUnderland, type Underland } from './caves/index.ts';
+import { underlandOf } from './caves/list.ts';
 import { DUNGEONS, dungeonZone, type DungeonId } from './dungeons/index.ts';
 
 export type ZoneId = 'sandbox' | 'frontier' | 'briarvale' | 'continent' | DungeonId;
@@ -55,6 +57,8 @@ export interface ZoneDef {
   storey?: number;
   /** Lakes and rivers one swims in, and what lies under their jetties (see CollisionWorld). */
   water?: CollisionWorld['water']; under?: CollisionWorld['under'];
+  /** The caves under it. */
+  underland?(): Underland | null;
   /** Zones too big to list make their own world, cell by cell. `colliders` is empty there. */
   makeCollision?(): MutableCollisionWorld;
 }
@@ -113,6 +117,8 @@ export const FRONTIER: ZoneDef = {
   height: frontierHeight,
 };
 
+const valeBelow = (): Underland | null => underlandOf('briarvale', valeHeight), landBelow = (): Underland | null => underlandOf('continent', contHeight);
+
 /** Where characters begin. Trees, camps and walls are worked out when somebody first asks: it takes a moment. */
 export const BRIARVALE: ZoneDef = {
   id: 'briarvale',
@@ -121,7 +127,8 @@ export const BRIARVALE: ZoneDef = {
   get colliders() { return valeColliders(); },
   spawn: VALE_SPAWN,
   get spawns() { return [...valeSpawns(), ...VALE_STRAW]; },
-  height: valeHeight,
+  height: (x, z) => valeBelow()?.height(x, z) ?? valeHeight(x, z),
+  underland: valeBelow,
   climb: VALE_CLIMB,
   cliff: WALL,
   water: valeWater,
@@ -136,7 +143,8 @@ export const CONTINENT: ZoneDef = {
   colliders: [],
   get spawn() { const s = siteById('briarvale_gate') ?? siteById('hollowdown_town')!; return { x: s.x, z: s.z, yaw: s.yaw }; },
   spawns: [],
-  height: contHeight,
+  height: (x, z) => landBelow()?.height(x, z) ?? contHeight(x, z),
+  underland: landBelow,
   climb: CONTINENT_CLIMB,
   cliff: WALL,
   water: waterAt,
@@ -147,6 +155,7 @@ export const CONTINENT: ZoneDef = {
 export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
 
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
-  if (zone.makeCollision) { const w = zone.makeCollision(); if (extra.length > 0) w.swap([], extra); return w; }
-  return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height, zone.climb, zone.storey, { ...(zone.water ? { water: zone.water } : {}), ...(zone.under ? { under: zone.under } : {}), ...(zone.cliff !== undefined ? { cliff: zone.cliff } : {}) });
+  const below = zone.underland?.() ?? null, joined = (w: MutableCollisionWorld): MutableCollisionWorld => (below ? joinUnderland(w, below) : w);
+  if (zone.makeCollision) { const w = zone.makeCollision(); if (extra.length > 0) w.swap([], extra); return joined(w); }
+  return joined(createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.id === 'briarvale' ? valeHeight : zone.height, zone.climb, zone.storey, { ...(zone.water ? { water: zone.water } : {}), ...(zone.under ? { under: zone.under } : {}), ...(zone.cliff !== undefined ? { cliff: zone.cliff } : {}) }));
 }

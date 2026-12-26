@@ -206,6 +206,14 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), the client's te
 - **The Abbey:** "Mouthful of Silt" and "Corked" throw four circles, and two of them could hit the same man within a third of a second; in a dungeon one volley hits once now. Measured again, alone, at 14, in common clothes: 55, 57 and 58 of 100 attempts at a boss end in death (warrior, mage, ranger), every boss between 50 and 64; in rare clothes 43 to 47.
 - **Arriving:** the cover waits until 700 m around one stand (420 before), and the land uses the idle part of a picture. In the Elderwood the last house in front of one is there after 3.4 s, all round after 8 (13 before). The cover stays about a second longer. Counted without a graphics card.
 
+**A cave under the hill, lava with a crust, and wells that stand level (M12, round six, nineteenth part), 2026-12-26, late morning.** The first pieces of the owner's order to sculpt the world; the new shape of the mountains and volcanoes and the climbing limit are still being built and are NOT in here.
+- **The Underfold, the first real cave** (Hollowdown, under the White Ewe, levels 10 to 11): one walks in from the open country without a loading picture; a crawl, a hall, a pool, people who live there, a quest. The camera stays inside the rock. In the picture, the sky and all that is above is left out as soon as no mouth can be seen. The way it is made (`shared/src/caves`) is meant for every later cave.
+- **Lava is a skin of cooled plates with the glow between them**, not an orange ribbon: it breaks out of the rock at its head, has banks of slag, and ends in the sea in black ground and steam or dies under its own crust. The course of the old streams is unchanged in this version.
+- **Every kind of thing says how it stands** (`shared/src/sense/stand.ts`, 432 kinds): level on a base of its own, along the ground, lying, or grown. Wells, ovens, tables and stalls look for flat ground. Found by the owner on two skewed wells. A test measures all 205,000 things of the continent.
+- **Lanterns light the lanes at night** in towns and villages, and town gates stand level on their piers.
+
+Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns. Not measured: what cave and lava cost on a real graphics card.
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.

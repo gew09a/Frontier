@@ -1,4 +1,4 @@
-import { LOSES_INTEREST_MS, aggroReach, contRoadDistance, isQuiet, leashOf, selectTarget } from '@frontier/shared';
+import { trueDx, LOSES_INTEREST_MS, aggroReach, contRoadDistance, isQuiet, leashOf, selectTarget } from '@frontier/shared';
 import { addThreatTo } from '../combat/threat.ts';
 import { canSee, distance, edgeDistance, livingPlayer } from '../combat/rules.ts';
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
@@ -43,7 +43,7 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   if (zone.realm && !asPlaced && (!e.march || e.march.patrol) && !(e.slot && 'hold' in e.slot.spawn) && isQuiet(e.move.x, e.move.z)) return;
   // Tollmen take money. Whoever stays on the road is let through a hold; whoever steps off it, or strikes, is not.
   const garrison = zone.realm !== null && e.slot !== null && 'hold' in e.slot.spawn;
-  const ear = Math.min(e.slot?.spawn.ear ?? Infinity, !asPlaced && !e.march && Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z) > e.roam + ASTRAY_M ? 0 : Infinity);
+  const ear = Math.min(e.slot?.spawn.ear ?? Infinity, !asPlaced && !e.march && Math.hypot(trueDx(e.home.x, e.move.x), e.move.z - e.home.z) > e.roam + ASTRAY_M ? 0 : Infinity);
   let best: PlayerEntity | null = null, bestD = Infinity;
   for (const o of zone.grid.query(e.move.x, e.move.z, most, near)) {
     // Freshly risen players are left alone until they start something.
@@ -67,7 +67,7 @@ export function currentFoe(zone: Zone, e: EnemyEntity): PlayerEntity | null {
     (pid) => edgeDistance(e, zone.players.get(pid)!) <= MELEE_REACH,
   );
   if (id === null) return null;
-  const out = Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z);
+  const out = Math.hypot(trueDx(e.home.x, e.move.x), e.move.z - e.home.z);
   if (zone.dungeon) { if (out > e.def.leashRadius) return null; } else {
     const { soft, hard } = leashOf(e.def);
     if (out > hard || (out > soft && zone.now - Math.max(e.ai.provokedAt, e.ai.usefulAt) > LOSES_INTEREST_MS)) return null;
