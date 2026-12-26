@@ -1,25 +1,10 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 1 test using 1 worker
-
-(node:3003) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (23.5s)
-
-  1 passed (45.0s)
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+smith {"frames":2,"avgMs":0,"maxMs":0,"nodes":3236}
+leather {"frames":2,"avgMs":0,"maxMs":0,"nodes":3217}
+new {"frames":2,"avgMs":0,"maxMs":0,"nodes":3132}
+order {"frames":55,"avgMs":0.6419999999999709,"maxMs":3.099999999998545,"nodes":3217}
+stores {"frames":3,"avgMs":0,"maxMs":0,"nodes":3287}
+bagst {"frames":2,"avgMs":0,"maxMs":0,"nodes":3119}
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+smith_low {"frames":2,"avgMs":0,"maxMs":0,"nodes":3236}
+order_low {"frames":54,"avgMs":0.7346938775510204,"maxMs":2.599999999991269,"nodes":3217}
