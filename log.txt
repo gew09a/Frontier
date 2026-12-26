@@ -1,17 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 5629ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 614ms
-     ✓ mage against one of its own level: wins, and notices 330ms
-     ✓ ranger against one of its own level: wins, and notices 312ms
-     ✓ the first enemy forgives everything, an elite does not 1319ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 301ms
-     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 349ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  21:54:16
-   Duration  10.15s (tests 56%, transform 37%, import 8%)
-
+{"kind":"boss","name":"gudgeon","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":13,"fell":0.48,"secs":49.96153846153846,"lo
+{"kind":"boss","name":"scrivener","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.56,"secs":67.6590909090909,"l
+{"kind":"boss","name":"precentor","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":8,"fell":0.68,"secs":70.28125,"low":0.288
+{"kind":"boss","name":"cellarer","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":10,"fell":0.6,"secs":44.085,"low":0.349540
+{"kind":"boss","name":"abbot","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":12,"fell":0.52,"secs":67.60833333333333,"low"
