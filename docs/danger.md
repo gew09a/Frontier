@@ -79,7 +79,7 @@ Without mistakes: warrior 0.0, mage 0.0, ranger 0.3 of a hundred packs; the wors
 
 Without mistakes they fall to 0 to 1 of 100 bosses. As a whole they fall to 0.5 to 3 of 100 packs; the two groups with a second warden, in the choir and before the Great Sluice, are the worst for four and five (13 to 29).
 
-**Two are the size that says least.** A warrior and a mage who have both learnt nothing but guarding and mending are beaten by about 9 of 100 bosses, two who have learnt to strike by 45 to 60. No number is right for both. This one is made for the latter, because that is how people get to 14.
+**Two are the size that says least.** A warrior and a mage who have both learnt nothing but guarding and mending are beaten by 7 of 100 bosses, two who have learnt to strike by 45 to 60. No number is right for both. This one is made for the latter, because that is how people get to 14.
 
 **What it shows.** In common clothes every class falls to every boss in 50 to 64 of 100, in rare ones in 33 to 60. To packs a ranger still falls twice as often as a warrior.
 
