@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import { ZONES, type ZoneId } from '@frontier/shared';
+import { nameKey } from '@frontier/shared/validation';
 
 /** Everything the process needs to know at boot. Parsed once, here; nothing else reads env. */
 export interface ServerConfig {
@@ -25,6 +26,8 @@ export interface ServerConfig {
   /** Game connections one address may hold. Families and classrooms share one. */
   maxSocketsPerAddress: number;
   devCommands: boolean;
+  /** Names of characters, as nameKey writes them: whoever's account owns one has the dev commands that touch only himself, also where devCommands is off (dev/own.ts). */
+  devCharacters: readonly string[];
   /** Dev only: added round-trip time, half each way. */
   simLatencyMs: number;
   /** Dev only: random extra delay per direction, 0..n ms. Order is preserved. */
@@ -138,6 +141,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     rateLimitScale: int(env, 'RATE_LIMIT_SCALE', production ? 1 : 10, 1000, 1),
     maxSocketsPerAddress: int(env, 'MAX_SOCKETS_PER_ADDRESS', MAX_SOCKETS_PER_ADDRESS, 1000, 1),
     devCommands: flag(env, 'DEV_COMMANDS', !production),
+    devCharacters: (env.DEV_CHARACTERS ?? '').split(',').map((n) => nameKey(n.trim())).filter((n) => n !== ''),
     simLatencyMs: int(env, 'SIM_LATENCY_MS', 0, 5000),
     simJitterMs: int(env, 'SIM_JITTER_MS', 0, 2000),
     // Dev lives through a week in an evening; the real world takes real days.

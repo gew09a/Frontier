@@ -22,7 +22,7 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   // Sliders fire on every pixel; storage does not need to hear about each one.
   const save = () => { clearTimeout(saveTimer); saveTimer = window.setTimeout(() => { saveSettings(s); savePrefs(ui.prefs); }, 200); };
 
-  const win = ui.windows.create({ id: 'settings', title: 'Settings', modal: true, onOpen: () => { first?.focus({ preventScroll: true }); } });
+  const win = ui.windows.create({ id: 'settings', title: 'Settings', modal: true, onOpen: () => { allowed(); first?.focus({ preventScroll: true }); } });
   const cols = div('set', win.body);
   const left = div('set__col', cols), right = div('set__col', cols);
 
@@ -96,6 +96,11 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   const word = div('set__leave', out), write = h('button', 'btn btn--plain', word, { type: 'button', text: 'Feedback' });
   div('set__note', word, 'Tell the developer what is broken, what feels wrong, or what you like.');
   write.addEventListener('click', () => { ui.windows.toggle('settings', false); ui.windows.toggle('feedback', true); });
+  // Whether he may is known only once one is in the world.
+  const mine = div('set__leave', out), tools = h('button', 'btn btn--plain', mine, { type: 'button', text: 'Developer' });
+  div('set__note', mine, 'Your level, your gear, and what else only you can do here.');
+  tools.addEventListener('click', () => { ui.windows.toggle('settings', false); ui.windows.toggle('dev', true); });
+  const allowed = (): void => { mine.hidden = !ui.g.state.dev; };
   if (ui.g.leaveWorld) {
     const row = div('set__leave', out);
     const leave = h('button', 'btn btn--plain', row, { type: 'button', text: 'Leave world' });

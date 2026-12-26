@@ -258,6 +258,8 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), and in the brow
 
 Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, accounts, the machines, breaks of the line, the bank, feedback, friends, trading, Briarvale and the commands; the production build with its smoke test. Not measured: parties of real people.
 
+**The owner's own tools on the public server (M12, round six, twenty-fifth part), 2026-12-26, evening.** `DEV_CHARACTERS` names characters; the account that owns one has the dev commands that touch only itself (level, abilities, talents, gear, money, going places), with a window for it: Esc, "Developer". The server asks its database at every login, writes down every command, refuses whatever would change the world for others (thirteen kinds of commands), and lets nobody else take such a name, not even after it was deleted (`packages/server/src/dev/own.ts`, `tests/integration/ownDev.test.ts`).
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.

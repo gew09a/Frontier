@@ -24,6 +24,7 @@ import { tellPieces } from '../world/vale/pieces.ts';
 import { tellScenes } from '../world/realm/scenes.ts';
 import { forgetTowns } from '../world/settlements/run.ts';
 import { forgetWar } from '../world/war/run.ts';
+import { ownsOneOf, type DevRights } from '../dev/own.ts';
 import { createBarter } from './barter.ts';
 import { createFriends } from './friends.ts';
 import { applyIntent } from './intents.ts';
@@ -34,6 +35,8 @@ import { SOCKET_MAX_PAYLOAD, clientAddress, createValidator, type Validator } fr
 
 export interface GatewayOptions {
   devCommands: boolean;
+  /** See dev/own.ts. */
+  devCharacters: readonly string[];
   /** Null in the sandbox: players join with a name and a class, and leave nothing behind. */
   persistence: Persistence | null;
   simLatencyMs: number;
@@ -73,6 +76,8 @@ interface Session {
   /** Login this connection joined with, and whether it is still being let in. */
   login: string | null;
   account: string | null;
+  /** Which dev commands this one may give. */
+  dev: DevRights;
   /** Seconds since this character was last in the world, by the database. */
   away: number | null;
   joining: boolean;
@@ -207,7 +212,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     forgetWar(player);
     send(s, {
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), wall: wallClock.now(), tick: zone.tick,
-      self: player.self, you: player.wire, inv: player.inv, dev: opts.devCommands, ephemeral: persistence === null,
+      self: player.self, you: player.wire, inv: player.inv, dev: s.dev !== 'none', ephemeral: persistence === null,
     });
     if (player.ways.length > 0) send(s, { t: 'ways', known: [...player.ways] });
     if (Object.keys(player.finds).length > 0) send(s, tellFinds(player));
@@ -245,6 +250,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const own = id ? await p.characters.find(who.accountId, id) : null;
     if (!id || !own) return kick(s, 'not_found', 'That character does not exist.');
     s.account = who.accountId;
+    if (s.dev === 'none' && opts.devCharacters.length > 0 && ownsOneOf(opts.devCharacters, await p.characters.list(who.accountId))) s.dev = 'own';
     s.away = own.away;
     // Only now, or a stranger could use up somebody else's tries.
     const wait = joins.take(id);
@@ -311,7 +317,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     if (msg.t === 'join') return join(s, msg);
     // Intents before joining are a harmless race (keys held during login), so they are dropped quietly.
     if (!s.joined) return;
-    try { applyIntent({ world, player: s.joined.player, now, devCommands: opts.devCommands, broadcastChat, friends, barter }, msg); } catch (err) { putOut(s, `handling ${msg.t}`, err); }
+    try { applyIntent({ world, player: s.joined.player, now, dev: s.dev, log: opts.log, broadcastChat, friends, barter }, msg); } catch (err) { putOut(s, `handling ${msg.t}`, err); }
   };
 
   let faultLogs = 0, faultsSince = 0;
@@ -345,7 +351,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const half = opts.simLatencyMs / 2;
     const s: Session = {
       ws, raw, address, inbound: createDelayLine(half, opts.simJitterMs), outbound: createDelayLine(half, opts.simJitterMs),
-      validator: createValidator(performance.now()), joined: null, login: null, account: null, away: null, joining: false, closed: false, lastPongAt: performance.now(), rttMs: 0, scoldedAt: -Infinity,
+      validator: createValidator(performance.now()), joined: null, login: null, account: null, dev: opts.devCommands ? 'all' : 'none', away: null, joining: false, closed: false, lastPongAt: performance.now(), rttMs: 0, scoldedAt: -Infinity,
       joinTimer: setTimeout(() => kick(s, 'join_timeout', 'No join message received.'), JOIN_TIMEOUT_MS),
     };
     sessions.add(s);

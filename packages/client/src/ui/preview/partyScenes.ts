@@ -90,5 +90,7 @@ export const PARTY_SCENES: Record<string, Scene> = {
   landmates: withMates(LAND_SCENES.land!, 'continent', 'briarvale', [420, -260]),
   roundmates: withMates(VALE_SCENES.vmany!, 'briarvale', 'continent', [60, -90]),
   heapmates: { ...VALE_SCENES.vmap!, run(f, at, open) { VALE_SCENES.vmap!.run(f, at, open); scattered(f, 'briarvale', 'briarvale', [2, 3]); } },
+  /** What only the owner has: Esc, "Developer". */
+  devtools: { freeze: 1200, run(f, at, open) { f.player('warrior', 12); at(100, () => open('Escape')); at(400, () => [...document.querySelectorAll<HTMLElement>('.win--settings .btn')].find((b) => b.textContent === 'Developer')!.click()); } },
   page: { freeze: 900, run(f, at) { f.player('mage', 12); inside(f, 32, -8); at(200, () => f.bus.emit({ e: 'local:read', fixture: 'book_names' })); } },
 };

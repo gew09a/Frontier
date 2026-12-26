@@ -1,5 +1,6 @@
 import type { ClientMsg } from '@frontier/shared';
 import { runDevCommand } from '../dev/commands.ts';
+import { describeDev, mayRun, type DevRights } from '../dev/own.ts';
 import { enqueueCommands, queueAction, type ActionIntent } from '../sim/control.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
@@ -13,7 +14,9 @@ export interface IntentContext {
   world: World;
   player: PlayerEntity;
   now: number;
-  devCommands: boolean;
+  /** Which dev commands this player may give, and where those of the owner on a public server are written down. */
+  dev: DevRights;
+  log(line: string): void;
   /** Say something to every connected player. */
   broadcastChat(from: string, text: string): void;
   friends: Friends;
@@ -67,11 +70,15 @@ const HANDLERS: Handlers = {
   friend: ({ friends, player }, msg) => friends.command(player, msg.cmd),
   whisper: ({ friends, player }, msg) => friends.whisper(player, msg.to, msg.text),
   barter: ({ barter, player }, msg) => barter.command(player, msg.cmd),
-  dev: ({ world, player, now, devCommands }, msg) => {
+  dev: ({ world, player, now, dev, log }, msg) => {
     // Takes off on the step the key was pressed on, so that the client can do the same at once.
-    if (devCommands && msg.cmd.k === 'fly') queueAction(player.control, { t: 'fly', on: msg.cmd.on ?? null, seq: Math.min(msg.cmd.seq ?? 0, player.control.receivedSeq) }, now);
-    else if (devCommands) runDevCommand(world, player, msg.cmd);
-    else player.outbox.push({ t: 'notice', text: 'Dev commands are disabled on this server.', kind: 'error' });
+    if (!mayRun(dev, msg.cmd.k)) player.outbox.push({ t: 'notice', text: dev === 'none' ? 'Dev commands are disabled on this server.' : 'Not here: that would change the world for everybody.', kind: 'error' });
+    else if (msg.cmd.k === 'fly') queueAction(player.control, { t: 'fly', on: msg.cmd.on ?? null, seq: Math.min(msg.cmd.seq ?? 0, player.control.receivedSeq) }, now);
+    else {
+      // On a server where others play it can be read afterwards what came out of nowhere.
+      if (dev === 'own') log(`[dev] ${player.name}: ${describeDev(msg.cmd)}`);
+      runDevCommand(world, player, msg.cmd);
+    }
   },
   interact: act,
   quest: act,
