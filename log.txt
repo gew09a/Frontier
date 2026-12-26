@@ -1,32 +1,25 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 6 tests using 1 worker
-
-(node:3332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.6m)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (43.1s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (39.8s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (1.2m)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.3s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.7m)
-
-  Slow test file: tests/e2e/m8-briarvale.spec.ts (6.0m)
-  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
-  6 passed (7.1m)
+[build] the server: 6.8 MB in packages/server/dist
+just started               {"rss":261,"anon":208,"most":272,"threads":11}
+after half a minute        {"rss":356,"anon":303,"most":360,"threads":11}
+error: new row for relation "characters" violates check constraint "characters_level_check"
+    at /home/runner/work/Frontier/Frontier/node_modules/pg/lib/client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async main (/home/runner/work/Frontier/Frontier/tests/production/memory.ts:29:7) {
+  length: 490,
+  severity: 'ERROR',
+  code: '23514',
+  detail: 'Failing row contains (6a107aae-d700-45d3-82ff-ff3917e474c5, 0fc10992-e6de-482d-8c50-d02716aaf1f7, Walkeraa, walkeraa, warrior, 60, 0, continent, 0, 2400, 0, null, null, null, 0, 2026-12-26 22:38:32.437268+00, 2026-12-26 22:38:32.442069+00, null, null, null, 0, {}, null, {}, {}, null, {}, {}, {}).',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: 'public',
+  table: 'characters',
+  column: undefined,
+  dataType: undefined,
+  constraint: 'characters_level_check',
+  file: 'execMain.c',
+  line: '2125',
+  routine: 'ExecConstraints'
+}
