@@ -1,102 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 15ms
- ✓ packages/server/test/caves.test.ts (10 tests) 7430ms
-   ✓ the Underfold (7)
-     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 1939ms
-     ✓ lets a fight go through its mouth: they come out after one, and go home again 402ms
-     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 404ms
-     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 672ms
-   ✓ its two quests (3)
-     ✓ can be told from the notes to the scythe by a warrior 2114ms
-     ✓ can be told from the notes to the scythe by a mage 481ms
-     ✓ can be told from the notes to the scythe by a ranger 474ms
- ✓ packages/server/test/open.test.ts (52 tests) 28393ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 952ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 347ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 373ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 403ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 320ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 321ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 329ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 345ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 334ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 348ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 397ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 378ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 348ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 1170ms
-     ✓ put nobody into a wall, a rock or a house 2159ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2073ms
-     ✓ leave the places of a much weaker neighbour in peace 13387ms
- ✓ packages/client/test/route.test.ts (11 tests) 7072ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1695ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 769ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3627ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 622ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 115ms
- ✓ packages/client/test/director.test.ts (13 tests) 7ms
- ✓ packages/server/test/robust.test.ts (5 tests) 24393ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 6332ms
-     ✓ one address cannot take all places, nor sit on many without joining 10529ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1174ms
-     ✓ so is an enemy, and another one takes its place 1104ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5252ms
- ✓ packages/server/test/gates.test.ts (6 tests) 29176ms
-   ✓ the ways to a town (6)
-     ✓ reach every gate of the realm that one can get to 367ms
-     ✓ cross no water in a town that is too deep for a cart, except over boards 5233ms
-     ✓ lead away from the gates of what people found, too, over ground one can walk 22821ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 8ms
- ✓ packages/client/test/steering.test.ts (15 tests) 7ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 246ms
- ✓ packages/client/test/host.test.ts (4 tests) 623ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 595ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 473ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 441ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 11ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 2826ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 884ms
-     ✓ come out the same when they are worked out a second time 800ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 472ms
- ✓ packages/server/test/planter.test.ts (2 tests) 6462ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4130ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1642ms
- ✓ packages/server/test/door.test.ts (2 tests) 2128ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2064ms
- ✓ packages/server/test/whence.test.ts (3 tests) 59ms
- ✓ packages/client/test/animator.test.ts (8 tests) 93ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 750ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 748ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 133185ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 527ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1601ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1310ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 375ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 556ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 764ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 992ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 598ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 478ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1616ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1137ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1605ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1262ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1867ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 707ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1466ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 3405ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1155ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 606ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1465ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 562ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 604ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 482ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 446ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 315ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1134ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 504ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1087ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 324ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 439ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 896ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 433ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 708ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3075ms
+     ✓ finds and settles everything there is in hollowdown 9009ms
+     ✓ finds and settles everything there is in sallowfen 3719ms
+     ✓ finds and settles everything there is in elderwood 5668ms
+     ✓ finds and settles everything there is in skerrow 3996ms
+     ✓ finds and settles everything there is in dawnreach 8100ms
+     ✓ finds and settles everything there is in highmarch 6738ms
+     ✓ finds and settles everything there is in amberveldt 8070ms
+     ✓ finds and settles everything there is in jadewater 11774ms
+     ✓ finds and settles everything there is in sunscar 6064ms
+     ✓ finds and settles everything there is in frostmere 6374ms
+     ✓ finds and settles everything there is in gloamwood 4922ms
+     ✓ finds and settles everything there is in palewaste 3934ms
+     ✓ finds and settles everything there is in cinderlands 5984ms
+     ✓ finds and settles everything there is in stormcrown 3940ms
+     ✓ finds and settles everything there is in wyrmspine 2453ms
+     ✓ finds and settles everything there is in riven 4023ms
+     ✓ is told by whoever knew the name on a stone, once 865ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1136ms
 
- Test Files  20 passed (20)
-      Tests  233 passed (233)
-   Start at  20:54:39
-   Duration  127.81s (tests 87%, import 7%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  20:54:33
+   Duration  137.30s (tests 97%, transform 2%)
 
