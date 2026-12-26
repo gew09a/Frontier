@@ -188,7 +188,10 @@ def routes(w, floor, coast, info):
             half = np.where(s < 90, 3.2 + (half - 3.2) * smooth(30, 90, s), half)
         crust = np.clip(0.12 + 0.62 * s / s[-1] + 0.5 * fbm(s, np.full(len(s), i * 4.1), SEED + 768, 90, 2) - 2.2 * np.maximum(-np.gradient(lv, s), 0), 0, 0.92)
         k = s / s[-1]
-        parents[st['id']] = one = dict(id=st['id'], x=x, z=z, level=lv, half=half, crust=crust, k=k, head=st['head'], mouth=st['mouth'], cut=st['under'], seed=90 + i)
+        # It goes under where it runs level and narrow, never on the edge of a fall.
+        slope = np.maximum(-np.gradient(H.ease(lv, 2), s), 0)
+        under = [float(k[int(np.argmin(np.where(np.abs(k - at) < 0.07, np.convolve(slope, np.ones(9) / 9, 'same') * 12 + half / 45 + np.abs(k - at) * 4, 1e9)))]) for at in st['under']]
+        parents[st['id']] = one = dict(id=st['id'], x=x, z=z, level=lv, half=half, crust=crust, k=k, head=st['head'], mouth=st['mouth'], cut=under, seed=90 + i)
         beds.append(one)
     for j, (of, k0, k1, off, side, half) in enumerate(ARMS):
         o = parents[of]

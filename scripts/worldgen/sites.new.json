@@ -11,6 +11,18 @@
 3170.0,
 -2420.0
 ],
+"wyrmspine_town": [
+1210.0,
+-2475.0
+],
+"ribgate": [
+1700.0,
+-2850.0
+],
+"scalers_rest": [
+780.0,
+-3330.0
+],
 "old_mothers_throat": [
 3170.0,
 -2680.0
@@ -18,6 +30,14 @@
 "ash_foundry": [
 3430.0,
 -3060.0
+],
+"wyrmgrave": [
+1540.0,
+-3250.0
+],
+"red_hatchery": [
+1170.0,
+-2690.0
 ],
 "cinderlands_landmark_1": [
 3220.0,
@@ -48,8 +68,8 @@
 -1910.0
 ],
 "cinderlands_ruin_2": [
-3595.0,
--3435.0
+3600.0,
+-3440.0
 ],
 "cinderlands_ruin_3": [
 2800.0,
@@ -60,8 +80,52 @@
 -4035.0
 ],
 "cinderlands_founding_2": [
-2395.0,
--2660.0
+2350.0,
+-2690.0
+],
+"wyrmspine_landmark_1": [
+2050.0,
+-2440.0
+],
+"wyrmspine_landmark_2": [
+1110.0,
+-2990.0
+],
+"wyrmspine_landmark_3": [
+1520.0,
+-2130.0
+],
+"wyrmspine_camp_1": [
+2270.0,
+-1730.0
+],
+"wyrmspine_camp_2": [
+2070.0,
+-2190.0
+],
+"wyrmspine_camp_3": [
+1790.0,
+-2180.0
+],
+"wyrmspine_ruin_1": [
+2040.0,
+-1660.0
+],
+"wyrmspine_ruin_2": [
+2260.0,
+-2040.0
+],
+"wyrmspine_ruin_3": [
+1240.0,
+-3925.0
+],
+"wyrmspine_founding_1": [
+1980.0,
+-3180.0
+],
+"wyrmspine_founding_2": [
+880.0,
+-3750.0
 ],
 "ember_quay_harbour": [
 4370.0,

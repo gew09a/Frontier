@@ -52,7 +52,7 @@ def widths(lv, s, middle, seed, room=None):
 def meet(floor, level, out, room, rise=0.14, wall=2.4):
     """Ground that belongs to a line: it rises gently from the banks for as long as there is room, and beyond that stands a wall, or nothing."""
     upper = level + rise * out + wall * np.maximum(out - room, 0)
-    lower = level - 0.30 * out
+    lower = level - 0.30 * out - 1.8 * np.maximum(out - 60, 0)
     # What lies in the sea is no ground that comes to meet anything.
     return np.where(floor < 0, floor, np.clip(floor, lower, upper))
 
@@ -99,12 +99,17 @@ def rivers(w, lines, floor, edge, sea, sites):
             out.append(r)
             continue
         others = [o for o in lines if o is not r]
+        out.append(r)
         meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)
         fresh = r
+        # A brook that begins between houses and is gone after two hundred metres was never more than a stroke.
+        if len(r['x']) * 8 < 260 and mine.all() and any(np.hypot(r['x'][0] - q['x'], r['z'][0] - q['z']) < q['r'] + 40 for q in sites):
+            out.pop()
+            continue
         if mine.mean() > 0.6:
             fresh = shape(r, 200 + i)
             fresh['head'], fresh['mouth'] = 'spring', 'sea' if r['level'][-1] < 0.05 else 'river' if meets(-1) else 'sink'
-        out.append(fresh)
+        out[-1] = fresh
         bl, br = (fresh['bedL'], fresh['bedR']) if fresh is not r else (r['half'] * 1.24 + 2.2,) * 2
         bank = fresh['bank'] if fresh is not r else np.full(len(r['x']), 0.6)
         k = np.flatnonzero(there)
