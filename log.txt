@@ -1,90 +1,61 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/vale.test.ts (28 tests) 8606ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 7848ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+(node:3345) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke (1.2m)
 
- ✓ packages/client/test/continent.test.ts (19 tests) 31692ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9945ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 7648ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 12477ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 926ms
- ✓ packages/server/test/server.test.ts (15 tests) 46492ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4303ms
-     ✓ serves static files without ever leaving the folder 311ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4304ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3308ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21295ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4623ms
-     ✓ shows other players running, jumping and stopping 1192ms
-     ✓ bounds a client that sends commands 10x too fast 4322ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 442ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 546ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 344ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 406ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 339ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 45ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 103ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 46ms
- ✓ packages/server/test/land.test.ts (13 tests) 7233ms
-   ✓ the real Aldermark (13)
-     ✓ keeps what every land has to keep 860ms
-     ✓ is the same land every time 384ms
-     ✓ holds its water: no lake or river stands above the land beside it 753ms
-     ✓ has roads one can walk from end to end 533ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 1984ms
-     ✓ has no pit one falls into and never leaves 2031ms
- ✓ packages/client/test/adaptive.test.ts (17 tests) 33ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8997ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5065ms
-     ✓ predicts Disengage to the centimetre 1873ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
- ✓ packages/client/test/localplayer.test.ts (17 tests) 15ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 526ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 11ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 52036ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4351ms
-     ✓ see garrisons only where a hold stands on them 788ms
-     ✓ are crossed by the Host, and not used by it 481ms
-     ✓ are walked from end to end, and nobody goes for the traveller 27397ms
-     ✓ are ridden as well, and nobody goes for the rider 18441ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2317ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 385ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 416ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 814ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 217ms
- ✓ packages/client/test/waiting.test.ts (4 tests) 21ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 101ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4063ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 3529ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 9ms
- ✓ packages/client/test/body-follows.test.ts (2 tests) 107ms
 
- Test Files  21 passed (21)
-      Tests  215 passed (215)
-   Start at  22:05:30
-   Duration  183.75s (tests 89%, import 6%, transform 4%)
+  1) tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke › the desk shows it as text, and keeps the state 
 
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    + ]
+
+      127 |     await expect.poll(async () => (await rows())[0]!.state).toBe('planned');
+      128 |     await desk.screenshot({ path: 'tests/e2e/screenshots/m13-desk.png' });
+    > 129 |     expect(wrong).toEqual([]);
+          |                   ^
+      130 |     await desk.close();
+      131 |   });
+      132 |   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m13-feedback.spec.ts:129:19
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m13-feedback.spec.ts:117:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/error-context.md
+
+    Error Context: test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/error-context.md
+
+  1 failed
+    tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke 
