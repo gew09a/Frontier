@@ -1,39 +1,41 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 279ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 32794ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10208ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 7928ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 12995ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 934ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 51ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1594ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1570ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 8ms
- ✓ packages/shared/test/town.test.ts (6 tests) 15301ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1031ms
-     ✓ holds its rules whatever the land is like (stage 4) 1992ms
-     ✓ holds its rules whatever the land is like (stage 5) 3914ms
-     ✓ holds its rules whatever the land is like (stage 6) 6201ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1975ms
- ✓ packages/client/test/lanterns.test.ts (2 tests) 31494ms
-   ✓ lanterns (2)
-     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 29827ms
-     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1665ms
- ✓ packages/client/test/animator.test.ts (8 tests) 92ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 210ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 40ms
+ ✓ packages/client/test/closed.test.ts (9 tests) 78819ms
+   ✓ the camera under the open sky (2)
+     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 5379ms
+     ✓ and in Hollowdown 8805ms
+   ✓ the camera where there is rock round one (7)
+     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 804ms
+     ✓ and in the mine of Briarvale 447ms
+     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 43224ms
+     ✓ and all through the abbey 5347ms
+     ✓ keeps him in the middle: he never leaves his place in the picture, and the picture never turns of itself 6090ms
+     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 8183ms
+     ✓ nor from inside the rock of the mine, or of the pit before it 535ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 24368ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 6882ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6018ms
+     ✓ a rush at the target lands where the server says (0 ms) 3845ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3207ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4419ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5328ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7240ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6097ms
+     ✓ a rush at the target lands where the server says (140 ms) 3701ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3026ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4006ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5623ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 8ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 259ms
 
  Test Files  8 passed (8)
-      Tests  82 passed (82)
-   Start at  20:15:54
-   Duration  91.53s (tests 90%, transform 6%, import 4%)
+      Tests  95 passed (95)
+   Start at  20:15:37
+   Duration  112.96s (tests 92%, transform 4%, import 3%)
 
