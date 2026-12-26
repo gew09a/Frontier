@@ -15,23 +15,53 @@
 [WebServer] - Using dynamic import() to code-split the application
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.3s of the 3.2s build (72%).
-[WebServer] 
-[WebServer]   total  %build  calls  avg  max  callback
-[WebServer]       -       -     18    -    -  plugin vite:asset · load
-[WebServer]       -       -      3    -    -  plugin vite:worker-import-meta-url · transform
-[WebServer]       -       -      2    -    -  plugin vite:build-html · transform
-[WebServer] 
-[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
-[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
-[WebServer] 
-[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
-[WebServer] 
 
-Running 1 test using 1 worker
+Running 8 tests using 1 worker
 
-(node:3295) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3137) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m14-friends.spec.ts:39:1 › two players become friends, see each other come and go, and whisper @smoke (2.3m)
+  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (30.8s)
+  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (12.0s)
+  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (1.3s)
+  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (19.8s)
+  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (16.0s)
+  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (15.7s)
+  ✘  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (32.0s)
+  -  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes
 
-  1 passed (3.0m)
+
+  1) tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Your login has ended. Log in again.')
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Your login has ended. Log in again.') with timeout 30000ms
+      - waiting for getByText('Your login has ended. Log in again.')
+
+
+      207 |     await page.evaluate(() => localStorage.setItem('frontier.session', JSON.stringify({ token: 'expired', username: 'rowan.e2e' })));
+      208 |     await page.reload();
+    > 209 |     await expect(page.getByText('Your login has ended. Log in again.')).toBeVisible();
+          |                                                                         ^
+      210 |     await expect(page.getByLabel('Username')).toHaveValue(USER);
+      211 |     await expect(password(page)).toBeFocused();
+      212 |   });
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m3-accounts.spec.ts:209:73
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m3-accounts-M3-accounts-an-ae029-eads-back-to-the-login-form/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m3-accounts-M3-accounts-an-ae029-eads-back-to-the-login-form/error-context.md
+
+    Error Context: test-results/m3-accounts-M3-accounts-an-ae029-eads-back-to-the-login-form/error-context.md
+
+  1 failed
+    tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form 
+  1 did not run
+  6 passed (2.5m)
