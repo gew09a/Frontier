@@ -112,6 +112,8 @@
 .set__check input:checked + .set__box::after { content: ""; display: block; width: 7px; height: 12px; margin: 0 0 0 5.5px; border: solid var(--ink); border-width: 0 3.5px 3.5px 0; rotate: 42deg; }
 .set__check input:focus-visible + .set__box { outline: 3px solid var(--on-parch); outline-offset: 2px; }
 .set__looks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 5px; }
+.set__looks--three { grid-template-columns: 1fr 1fr 1fr; }
+.set__sub { margin: 0 0 4px; font-weight: 700; } .set__sub ~ .set__ask + .set__check { margin-top: 8px; }
 .set__look { position: relative; cursor: pointer; }
 .set__look input { position: absolute; opacity: 0; }
 .set__look span { display: block; padding: 5px 8px; border: 2px solid var(--parch-lo); background: var(--dip); font-size: 14px; line-height: 1.2; }

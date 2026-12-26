@@ -1,4 +1,5 @@
-import { LOOKS, lookNow, switchLook, switchWorld, worldNow, WORLDS } from '../../game/looks.ts';
+import { LOOKS, lookNow, switchGraphics, switchLook, switchWorld, worldNow, WORLDS } from '../../game/looks.ts';
+import { atOnce, CHOICES, graphicsNow } from '../../render/graphics.ts';
 import { saveSettings } from '../../game/settings.ts';
 import { ACTION_IDS, ACTIONS, type ActionId } from '../../input/bindings.ts';
 import { div, h } from '../dom.ts';
@@ -53,6 +54,30 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   const sound = group(left, 'Sound');
   const first: HTMLInputElement | null = slider(sound, 'Volume', 0, 1, 0.05, () => s.master, (v) => { s.master = v; }, pct);
   slider(sound, 'Effects', 0, 1, 0.05, () => s.sfx, (v) => { s.sfx = v; }, pct);
+  const view = group(left, 'View');
+  // How much of the picture this machine is asked for. To and from the last one everything on the card is made anew: that asks first, like the two worlds below.
+  div('set__sub', view, 'Graphics quality');
+  const levels = div('set__looks set__looks--three', view), meant = div('set__note', view), sure = div('set__ask', view), tiers = new Map<string, HTMLInputElement>();
+  const rest = (): void => { for (const [id, box] of tiers) box.checked = id === graphicsNow(); meant.textContent = `${CHOICES.find((c) => c.id === graphicsNow())!.note}.`; sure.hidden = true; };
+  let level = graphicsNow();
+  const take = (): void => { const how = switchGraphics(s, level, true); if (how === 'now') { rest(); return; } meant.textContent = how === 'anew' ? 'One moment…' : 'This browser keeps nothing, so it could not remember that.'; sure.hidden = true; };
+  for (const c of CHOICES) {
+    const row = h('label', 'set__look', levels, { title: c.note }), input = h('input', '', row, { type: 'radio', name: 'graphics', value: c.id });
+    h('span', '', row, { text: c.name }); tiers.set(c.id, input);
+    input.addEventListener('change', () => { level = c.id; if (c.id === graphicsNow()) { rest(); return; } if (atOnce(graphicsNow(), c.id)) { take(); return; } meant.textContent = `${c.note}. The world is built anew, about ten seconds; you come back to where you stand.`; sure.hidden = false; });
+  }
+  h('button', 'btn', sure, { type: 'button', text: 'Switch' }).addEventListener('click', take);
+  h('button', 'btn btn--plain', sure, { type: 'button', text: 'Not now' }).addEventListener('click', rest);
+  rest();
+  check(view, 'Camera shake', '', () => s.shake, (v) => { s.shake = v; });
+  check(view, 'Reduce flashing', 'Softer hits, steady warnings', () => s.reduceFlashing, (v) => { s.reduceFlashing = v; });
+  check(view, 'Shadows', graphicsNow() === 'auto' ? 'Turn off for more speed' : 'Only with graphics quality on Auto', () => s.shadows, (v) => { s.shadows = v; });
+  check(view, 'Soft shade and glow', graphicsNow() === 'auto' ? 'Turn off for more speed' : 'Only with graphics quality on Auto', () => s.effects, (v) => { s.effects = v; });
+  check(view, 'Weather', graphicsNow() === 'potato' ? 'Not with graphics quality on Potato' : 'Showers, snow and dust that come and go', () => s.weather, (v) => { s.weather = v; });
+  const size = slider(view, 'HUD size', SCALE_MIN, SCALE_MAX, 0.05, () => ui.prefs.scale, (v) => { ui.prefs.scale = v; }, pct);
+  // Resizing under the cursor would drag the slider away from the mouse: apply on release.
+  size.addEventListener('change', () => o.rescale());
+
   // The two worlds. A change takes a new page, so it asks first.
   const world = group(left, 'World style'), both = div('set__looks', world), about = div('set__note', world), question = div('set__ask', world);
   const boxes = new Map<string, HTMLInputElement>();
@@ -78,15 +103,6 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
     input.addEventListener('change', () => { if (switchLook(l.id, true)) tell(); else said.textContent = 'One moment…'; });
   }
   if (worldNow() === 'rich') said.textContent = 'The rich world has a light of its own.'; else tell();
-  const view = group(left, 'View');
-  check(view, 'Camera shake', '', () => s.shake, (v) => { s.shake = v; });
-  check(view, 'Reduce flashing', 'Softer hits, steady warnings', () => s.reduceFlashing, (v) => { s.reduceFlashing = v; });
-  check(view, 'Shadows', 'Turn off for more speed', () => s.shadows, (v) => { s.shadows = v; });
-  check(view, 'Soft shade and glow', 'Turn off for more speed', () => s.effects, (v) => { s.effects = v; });
-  check(view, 'Weather', 'Showers, snow and dust that come and go', () => s.weather, (v) => { s.weather = v; });
-  const size = slider(view, 'HUD size', SCALE_MIN, SCALE_MAX, 0.05, () => ui.prefs.scale, (v) => { ui.prefs.scale = v; }, pct);
-  // Resizing under the cursor would drag the slider away from the mouse: apply on release.
-  size.addEventListener('change', () => o.rescale());
   const mouse = group(left, 'Mouse');
   slider(mouse, 'Sensitivity', 0.2, 3, 0.1, () => s.mouseSensitivity, (v) => { s.mouseSensitivity = v; }, (v) => `${v.toFixed(1)}×`);
 

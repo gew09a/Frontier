@@ -13,6 +13,7 @@ export function loadSettings(): ClientSettings {
   }
 }
 
-export function saveSettings(s: ClientSettings): void {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: settings last for this visit */ }
+/** False in private mode: then settings last for this visit. */
+export function saveSettings(s: ClientSettings): boolean {
+  try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; }
 }

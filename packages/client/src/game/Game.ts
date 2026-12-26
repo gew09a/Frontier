@@ -10,7 +10,9 @@ import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
-import { rules } from '../render/graphics.ts';
+import { graphicsNow, rules } from '../render/graphics.ts';
+import { createRescue, isSpent } from '../render/rescue.ts';
+import { offeredBefore } from './graphicsChoice.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import { clearLens, closeSeeThrough, updateSeeThrough } from '../render/seeThrough.ts';
 import { createTargetRing, ringColor } from '../render/targeting.ts';
@@ -63,6 +65,8 @@ export interface GameOptions {
   /** See GameContext.tellDeveloper. */
   onFeedback(note: FeedbackNote): Promise<string | null>;
   onToggleDebug(): void;
+  /** Everything that can be left out has been, and the picture is still far too slow. Once. */
+  onStruggling?(): void;
 }
 
 /** Composition root: builds every system, wires them together and runs the frame loop. */
@@ -274,7 +278,7 @@ export function createGame(o: GameOptions) {
   /** Where the frame goes, for the overlay: exponential averages in ms. */
   const cpu = { sim: 0, actors: 0, env: 0, modules: 0, render: 0 };
   let lap = 0;
-  const meter = createFrameMeter();
+  const meter = createFrameMeter(), rescue = createRescue(offeredBefore()); let struggling = false;
   const spent = (on: keyof typeof cpu) => { const t = performance.now(); meter.lap(on, t - lap); cpu[on] += (Math.min(100, t - lap) - cpu[on]) * 0.05; lap = t; };
 
   /** Debugging: hold the picture, so a single frame of a fight can be looked at. The world goes on. */
@@ -310,7 +314,9 @@ export function createGame(o: GameOptions) {
     const began = lap = performance.now();
     const { dt, elapsed } = core.frame(now);
     // Only what one sees of the world counts, not the forms before it.
-    if (state.me && !hidden) meter.frame(elapsed); else meter.forget();
+    if (state.me && !hidden) { meter.frame(elapsed); if (rescue.frame(elapsed, isSpent(graphicsNow(), o.params.quality, renderer.bears.shadows))) struggling = true; } else meter.forget();
+    // Not in the middle of a fight.
+    if (struggling && state.me && !state.self?.combat && state.me.state !== 'dead') { struggling = false; o.onStruggling?.(); }
     hidden = arriving > 0;
     spent('sim');
     frameMs = elapsed;

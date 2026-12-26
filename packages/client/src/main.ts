@@ -16,6 +16,7 @@ import { createEntryScreen, rememberCharacter, type EntryScreen } from './game/e
 import { loadSurfaces } from './render/materials/index.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
+import { createGraphicsChoice, offerPotato } from './game/graphicsChoice.ts';
 import { comingBack, WORLD_NAME } from './game/looks.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
@@ -41,13 +42,15 @@ if (!hasWebGL2()) {
   throw new Error('no WebGL 2');
 }
 
+const settings = loadSettings(), picture = createGraphicsChoice(uiRoot, settings);
 const game: Game = createGame({
-  canvas, uiRoot, params, settings: loadSettings(),
+  canvas, uiRoot, params, settings,
+  onStruggling: () => offerPotato(uiRoot, settings, () => entered),
   onEntered() {
     entered = true;
     arrival.end();
     travel.hide();
-    advice.hide();
+    advice.hide(); picture.show(false);
     front?.entered();
     backdrop?.dispose(); backdrop = null; calling = null;
   },
@@ -58,8 +61,8 @@ const game: Game = createGame({
     notice.update(status, attempt, entered);
     if (!entered) front?.status(status);
   },
-  onRefused(message, code) { leave(); front?.refused(message, code); },
-  onLeaveWorld() { leave(); front?.open(); },
+  onRefused(message, code) { leave(); picture.show(true); front?.refused(message, code); },
+  onLeaveWorld() { leave(); picture.show(true); front?.open(); },
   async onFeedback({ kind, text, about }) {
     if (!playing) return 'This sandbox keeps nothing, so nothing can be sent from here.';
     const { renderer } = game, { token, characterId: character } = playing;
