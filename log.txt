@@ -1,127 +1,50 @@
    0.0 building
-  33.1 in after 12.3 s; downloaded 5.23 MB
-  64.6 {"place":"town","frames":179,"rafs":184,"median":49.9,"worst":2049.05,"script":34.33,"layout":1.52,"task":43.88,"ours":31.04,"own":{"sim":3.64,"actors":8.15,"env":3.76,"modules":3.65,"render":11.84},"calls":99,"ktris":402,"ratio":0.5,"passes":0,"upKB":7,"texMB":10,"bufMB":163,"msMB":0,"heapMB":565,"dom":4546,"people":64,"foes":5,"at":[-7,8,128]}
-
-=== pprof-a-town.cpuprofile: busy 8.2 s of 9.5
--- self
- 22.3%   1821 ms  (program) :0
- 10.8%    879 ms  place icons-CQpu0Fc0.js:24646
-  4.1%    335 ms  projectObject index-B2rvqUsd.js:36920
-  2.7%    220 ms  look quickBatch-ZWLkOfmq.js:288
-  2.4%    198 ms  put modules-CCJc_VZZ.js:12552
-  2.3%    191 ms  (garbage collector) :0
-  1.7%    139 ms  lift icons-CQpu0Fc0.js:24672
-  1.5%    121 ms  updateMatrixWorld index-B2rvqUsd.js:10965
-  1.3%    105 ms  update index-B2rvqUsd.js:182800
-  1.1%     87 ms  setProgram index-B2rvqUsd.js:37179
-  1.1%     86 ms  solvePose index-B2rvqUsd.js:178129
-  1.0%     81 ms  update index-B2rvqUsd.js:214799
-  1.0%     79 ms  bindVertexArray :0
-  0.9%     78 ms  multiplyMatrices index-B2rvqUsd.js:9148
-  0.9%     76 ms  send :0
-  0.9%     73 ms  uniformMatrix4fv :0
-  0.9%     70 ms  commit index-B2rvqUsd.js:46283
-  0.9%     70 ms  poseStep index-B2rvqUsd.js:307199
-  0.8%     66 ms  update index-B2rvqUsd.js:26776
-  0.8%     66 ms  stand index-B2rvqUsd.js:307426
-  0.8%     65 ms  sock.onmessage index-B2rvqUsd.js:304338
-  0.8%     64 ms  show index-B2rvqUsd.js:307439
-  0.7%     61 ms  needsUpdate index-B2rvqUsd.js:28190
-  0.7%     60 ms  update vale-pU9GxJXW.js:2566
-  0.7%     57 ms  update modules-CCJc_VZZ.js:41936
-  0.7%     56 ms  WebGLRenderer.renderBufferDirect index-B2rvqUsd.js:36628
-  0.7%     54 ms  setFromEuler index-B2rvqUsd.js:4535
-  0.7%     53 ms  texSubImage2D :0
-  0.6%     53 ms  add index-B2rvqUsd.js:42529
-  0.6%     52 ms  update modules-CCJc_VZZ.js:49902
-  0.6%     51 ms  updateSecondary index-B2rvqUsd.js:182365
-  0.6%     48 ms  frame index-B2rvqUsd.js:314649
-  0.6%     47 ms  play modules-CCJc_VZZ.js:12736
-  0.5%     44 ms  valeHeight icons-CQpu0Fc0.js:30251
-  0.5%     41 ms  setup index-B2rvqUsd.js:28119
-  0.5%     41 ms  applyGait index-B2rvqUsd.js:177725
-  0.5%     40 ms  createBufferSource :0
-  0.5%     40 ms  update index-B2rvqUsd.js:307708
-  0.5%     39 ms  (anon) icons-CQpu0Fc0.js:191386
-  0.5%     39 ms  getBindingState index-B2rvqUsd.js:28144
-  0.5%     37 ms  bindTexture :0
-  0.4%     36 ms  sample index-B2rvqUsd.js:307894
-  0.4%     35 ms  placeRemote index-B2rvqUsd.js:311423
-  0.4%     34 ms  attempt index-B2rvqUsd.js:312542
-  0.4%     33 ms  createStereoPanner :0
--- total
- 65.4%   5347 ms  frame index-B2rvqUsd.js:314649
- 24.8%   2024 ms  render index-B2rvqUsd.js:306441
- 24.5%   2005 ms  render index-B2rvqUsd.js:306193
- 24.5%   2002 ms  WebGLRenderer.render index-B2rvqUsd.js:36838
- 22.3%   1821 ms  (program) :0
- 14.8%   1206 ms  update index-B2rvqUsd.js:307485
- 14.4%   1176 ms  show index-B2rvqUsd.js:307439
- 12.4%   1017 ms  renderScene index-B2rvqUsd.js:36966
- 12.4%   1017 ms  lift icons-CQpu0Fc0.js:24672
- 12.4%   1011 ms  renderObjects index-B2rvqUsd.js:37041
- 12.0%    979 ms  renderObject index-B2rvqUsd.js:37051
- 10.8%    879 ms  place icons-CQpu0Fc0.js:24646
- 10.0%    818 ms  WebGLRenderer.renderBufferDirect index-B2rvqUsd.js:36628
-  8.7%    708 ms  valeHeight icons-CQpu0Fc0.js:30251
-  8.5%    695 ms  projectObject index-B2rvqUsd.js:36920
-  8.4%    688 ms  update index-B2rvqUsd.js:214799
-  7.7%    632 ms  update index-B2rvqUsd.js:312561
-  7.7%    631 ms  attempt index-B2rvqUsd.js:312542
-  6.8%    555 ms  frame index-B2rvqUsd.js:312459
-  6.6%    543 ms  sock.onmessage index-B2rvqUsd.js:304338
-  6.5%    532 ms  update index-B2rvqUsd.js:182800
-  5.8%    478 ms  update index-B2rvqUsd.js:305030
-  5.8%    478 ms  onMessage index-B2rvqUsd.js:311953
-  5.8%    476 ms  receive index-B2rvqUsd.js:312234
-  5.8%    474 ms  stepMovement icons-CQpu0Fc0.js:1988
-  5.7%    467 ms  onSnap index-B2rvqUsd.js:311907
-  5.6%    461 ms  setProgram index-B2rvqUsd.js:37179
-  5.5%    453 ms  update modules-CCJc_VZZ.js:49902
-  4.9%    397 ms  reconcile index-B2rvqUsd.js:308277
-  4.6%    372 ms  watchBlockers index-B2rvqUsd.js:304922
-  4.3%    355 ms  stonesUp icons-CQpu0Fc0.js:31232
-  3.7%    306 ms  placeEntities index-B2rvqUsd.js:311444
-  3.6%    297 ms  placeRemote index-B2rvqUsd.js:311423
-  3.3%    270 ms  wallAt icons-CQpu0Fc0.js:1766
-  3.3%    270 ms  look icons-CQpu0Fc0.js:1778
-  2.9%    240 ms  worker.onmessage modules-CCJc_VZZ.js:12578
-  2.9%    239 ms  setup index-B2rvqUsd.js:28119
-  2.8%    225 ms  footsteps index-B2rvqUsd.js:307379
-  2.7%    225 ms  put modules-CCJc_VZZ.js:12552
-  2.7%    220 ms  look quickBatch-ZWLkOfmq.js:288
-  2.6%    213 ms  update modules-CCJc_VZZ.js:41936
-  2.5%    206 ms  updateMatrixWorld index-B2rvqUsd.js:10965
-  2.5%    203 ms  solve index-B2rvqUsd.js:178273
-  2.4%    199 ms  emit index-B2rvqUsd.js:308657
-  2.4%    198 ms  solvePose index-B2rvqUsd.js:178129
-  2.4%    195 ms  call index-B2rvqUsd.js:308642
-  2.4%    194 ms  update index-B2rvqUsd.js:310782
-  2.4%    194 ms  setValue index-B2rvqUsd.js:30253
-  2.3%    191 ms  (garbage collector) :0
-  2.3%    186 ms  play modules-CCJc_VZZ.js:12736
-  1.9%    157 ms  update vale-pU9GxJXW.js:2566
-  1.7%    142 ms  gl.<computed> :11
-  1.7%    137 ms  createCharacter index-B2rvqUsd.js:214884
-  1.7%    136 ms  createCharacterView index-B2rvqUsd.js:214545
-  1.7%    135 ms  idle index-B2rvqUsd.js:312530
-  1.6%    130 ms  (anon) modules-CCJc_VZZ.js:13958
-  1.5%    124 ms  (anon) index-B2rvqUsd.js:314556
-  1.5%    124 ms  one index-B2rvqUsd.js:312517
-  1.4%    118 ms  update index-B2rvqUsd.js:29411
-  1.4%    112 ms  setValueM4 index-B2rvqUsd.js:29838
-  1.3%    109 ms  buildBody index-B2rvqUsd.js:46333
-  1.3%    109 ms  bodyFor index-B2rvqUsd.js:214511
-  1.3%    107 ms  upload index-B2rvqUsd.js:30261
-  1.3%    104 ms  send index-B2rvqUsd.js:214563
-  1.2%    100 ms  build index-B2rvqUsd.js:56376
-  1.2%    100 ms  (anon) index-B2rvqUsd.js:46361
-  1.2%    100 ms  finely index-B2rvqUsd.js:40553
-  1.2%     96 ms  isLand icons-CQpu0Fc0.js:1764
-  1.2%     95 ms  step icons-CQpu0Fc0.js:1820
-  1.1%     91 ms  freeLength index-B2rvqUsd.js:304801
-  1.1%     89 ms  sendRows index-B2rvqUsd.js:46109
-  1.1%     88 ms  flushInput index-B2rvqUsd.js:312301
-  1.1%     88 ms  flush index-B2rvqUsd.js:312413
-  1.1%     86 ms  setValueT1 index-B2rvqUsd.js:29962
-  1.0%     83 ms  step index-B2rvqUsd.js:308189
+  32.9 in after 13.0 s; downloaded 5.23 MB
+  87.1 {"place":"elder","frames":160,"rafs":532,"median":33.3,"worst":53.1,"script":1.71,"layout":0.03,"task":2.78,"ours":3.01,"own":{"sim":0.27,"actors":0.39,"env":0.2,"modules":0.31,"render":1.84},"calls":72,"ktris":184,"ratio":0.5,"passes":0,"upKB":1,"texMB":77,"bufMB":298,"msMB":0,"heapMB":848,"dom":4884,"people":3,"foes":14,"at":[-3157,57,-690]}
+  87.6 arrays held 173 MB
+    19.3 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
+    19.3 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < worldBatchSteps < worldBatchSteps.next < from < from.next
+    17.2 MB sheetOf < aldermarkGround < guide < attempt < frame
+    10.5 MB Array.map < forest < hillSteps < hillSteps.next < from < from.next
+     9.5 MB createSearch < attempt < frame
+     9.0 MB createWoods < continentSteps < continentSteps.next < runSteps < async < async
+     8.0 MB guess16 < decodeLand < createLand < fetchLand < async
+     6.3 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < build < frame
+     6.3 MB feetTexture < landSteps < landSteps.next < from < from.next < valeSteps
+     6.0 MB createWays < continentSteps < continentSteps.next < runSteps < async < async
+     5.5 MB newArrays < newGround < makeSlot < findSlot < finish < work
+     4.7 MB loadSmall
+     4.2 MB Float32BufferAttribute < tinted < createCharacterView < createCharacter < one < unready
+     4.0 MB landSteps < landSteps.next < from < from.next < valeSteps < valeSteps.next
+     3.0 MB guess8 < map < decodeLand < createLand < fetchLand < async
+     3.0 MB Float32BufferAttribute < aired < createCharacterView < createCharacter < one < unready
+     2.7 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < make < work < frame
+     2.4 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < make < work < settle.next < frame
+     2.2 MB takePond < install < finish < work < settle.next < frame
+     2.2 MB add < propGeometry < kitSteps < from < from.next < valeSteps
+     2.0 MB f < build < build.next < work < frame
+     1.5 MB f < build < build.next < villageSteps < villageSteps.next < from
+     1.5 MB createPatch < continentSteps < continentSteps.next < runSteps < async < async
+     1.4 MB takePond < install < finish < work < settle.next < continentSteps
+     1.4 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < make < work < settle.next < continentSteps
+     1.2 MB Proxy.from < propGeometry < kitSteps < kitSteps.next < from < from.next
+     1.2 MB takePond < install < finish < worker.onmessage
+     1.1 MB createRivers < continentSteps < continentSteps.next < runSteps < load < async
+     1.1 MB Proxy.from < propGeometry < kitSteps < from < from.next < valeSteps
+     1.1 MB lampSheet < lampSheet.next < from < from.next < valeSteps < runSteps
+     1.0 MB maskSteps < maskSteps.next < landSteps < landSteps.next < from < from.next
+     0.9 MB bakeCave < digCave < Array.map < underlandOf < collisionForZone < landCollision
+     0.9 MB newArrays < newGround < makeSlot < findSlot < finish < worker.onmessage
+     0.8 MB QuickBatch < worldBatchSteps < worldBatchSteps.next < from < from.next < valeSteps
+     0.7 MB forest < hillSteps < hillSteps.next < from < from.next < valeSteps
+     0.7 MB indexLines < createGround < createLand < fetchLand < async
+     0.7 MB Uint16BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
+     0.6 MB room < add < propGeometry < kitSteps < from < from.next
+     0.5 MB QuickBatch._initMatricesTexture < BatchedMesh < QuickBatch < worldBatchSteps < worldBatchSteps.next < from
+     0.5 MB bakeRoom < digCave < Array.map < underlandOf < collisionForZone < landCollision
+     0.4 MB chunkGrid < Array.from < createTerrain < continentSteps < continentSteps.next < runSteps
+     0.4 MB Uint16BufferAttribute < BufferGeometry.setIndex < createRivers < continentSteps < continentSteps.next < runSteps
+     0.4 MB Proxy.from < pick < linesOf < decodeLand < createLand < fetchLand
+     0.3 MB Float32BufferAttribute < tinted < createCharacterView < build < frame
+     0.3 MB createSelection < createTerrain < continentSteps < continentSteps.next < runSteps < load
+  87.7 {"usedSize":170654804,"totalSize":175964160,"embedderHeapUsedSize":9311224,"backingStorageSize":717403420}
