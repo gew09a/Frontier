@@ -1,148 +1,114 @@
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+> frontier@0.1.0 build
+> npm run build -w @frontier/client
 
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+> @frontier/client@0.1.0 build
+> vite build
 
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 7360ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1888ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 2900ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1217ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 416ms
- ✓ packages/client/test/caves.test.ts (13 tests) 30230ms
-   ✓ the cave underfold (13)
-     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 22427ms
-     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 660ms
-     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 3559ms
-     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 649ms
-     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2688ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 22696ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 16202ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 6350ms
- ✓ packages/shared/test/barter.test.ts (24 tests) 113ms
- ✓ packages/client/test/wear.test.ts (8 tests) 9127ms
-   ✓ the edge of a wood (1)
-     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 856ms
-   ✓ the skirts of walls and houses (1)
-     ✓ are the same for everybody, keep off the roads, and never stand before a door 7871ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4846ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2088ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1656ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 57862ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 15176ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1056ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2001ms
-     ✓ is complete, reachable, readable and fair 1123ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 724ms
-     ✓ is complete, reachable, readable and fair 844ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1589ms
-     ✓ is complete, reachable, readable and fair 702ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 946ms
-     ✓ is complete, reachable, readable and fair 627ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2606ms
-     ✓ is complete, reachable, readable and fair 1245ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2424ms
-     ✓ is complete, reachable, readable and fair 1030ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3012ms
-     ✓ is complete, reachable, readable and fair 1156ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2277ms
-     ✓ is complete, reachable, readable and fair 990ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1486ms
-     ✓ is complete, reachable, readable and fair 745ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2214ms
-     ✓ is complete, reachable, readable and fair 937ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 930ms
-     ✓ is complete, reachable, readable and fair 654ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1029ms
-     ✓ is complete, reachable, readable and fair 630ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1935ms
-     ✓ is complete, reachable, readable and fair 690ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1743ms
-     ✓ is complete, reachable, readable and fair 735ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 950ms
-     ✓ is complete, reachable, readable and fair 509ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1531ms
-     ✓ is complete, reachable, readable and fair 748ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 557ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 399ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 2355ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 602ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1719ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2063ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 873ms
-     ✓ draws the whole of it as one well-formed picture 1166ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 3267ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1215ms
-     ✓ keeps its distance across the borders of cells 1813ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 1523 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/admin.html                             0.94 kB │ gzip:     0.51 kB
+dist/index.html                             0.96 kB │ gzip:     0.57 kB
+dist/assets/land-DpLgkYvQ.json             52.17 kB │ gzip:    10.83 kB
+dist/assets/wyrmspine-GkykbjZs.bin         53.90 kB
+dist/assets/stormcrown-Cl004cPf.bin        58.74 kB
+dist/assets/colour-BSAIkZBL.webp           72.91 kB
+dist/assets/skerrow-dj8LUINO.bin           75.13 kB
+dist/assets/riven-BMEWt5ks.bin             79.60 kB
+dist/assets/palewaste-BXSknDFP.bin         89.12 kB
+dist/assets/frostmere-CeP_XYa7.bin         93.19 kB
+dist/assets/cinderlands-DZBRg3x-.bin       93.68 kB
+dist/assets/sunscar-ICm0QecL.bin           94.09 kB
+dist/assets/highmarch-CBzLBadb.bin         94.46 kB
+dist/assets/jadewater-Ud3udhp-.bin         94.80 kB
+dist/assets/elderwood-14V6SW9d.bin         97.86 kB
+dist/assets/gloamwood-DYE4vlNT.bin         99.88 kB
+dist/assets/amberveldt-FpqVavW_.bin       119.03 kB
+dist/assets/sallowfen-CC5I7pYM.bin        127.02 kB
+dist/assets/hollowdown-CqJ8u-VI.bin       139.39 kB
+dist/assets/dawnreach-BpKk_wrc.bin        147.22 kB
+dist/assets/height-Dh-bVKWO.webp          161.24 kB
+dist/assets/colour-B4ZwbLXx.webp          186.54 kB
+dist/assets/colour-Be2jU5U_.webp          192.17 kB
+dist/assets/colour-D1nqiwtT.webp          248.51 kB
+dist/assets/cards-BVh9CYeE.webp           353.05 kB
+dist/assets/height-BUr7XdUK.webp          353.07 kB
+dist/assets/cards-BzRbluQ0.webp           362.40 kB
+dist/assets/colour-wild-D5N0KCUo.webp     382.18 kB
+dist/assets/colour-nHCSbGD_.webp          384.83 kB
+dist/assets/height-LskwS8Gc.webp          391.35 kB
+dist/assets/colour-Cj7JtHJT.webp          392.16 kB
+dist/assets/height-CgV2UBOu.webp          426.10 kB
+dist/assets/height-BrUau_1w.webp          505.01 kB
+dist/assets/height-wild-CcSsEyab.webp     517.35 kB
+dist/assets/height-DJ1d4IYt.webp          685.04 kB
+dist/assets/colour-MDuD4KE1.webp          733.59 kB
+dist/assets/height-CH05xQv6.webp          993.18 kB
+dist/assets/cards-wild-DeyaTnZv.webp    1,024.08 kB
+dist/assets/cards-wild-2udOkN5Z.webp    1,172.12 kB
+dist/assets/render.worker-BkkQOnLO.js   3,406.55 kB
+dist/assets/worker-Cv3waDDz.js          3,439.08 kB
+dist/assets/land-DysCRf_w.bin           4,148.05 kB
+dist/assets/foundry.worker-wnqtB775.js  4,420.87 kB
+dist/assets/admin-BzSZFmiZ.css             23.03 kB │ gzip:     6.25 kB
+dist/assets/index-FCetUGYM.css             26.36 kB │ gzip:     7.16 kB
+dist/assets/modules-BHmNwO8x.css          126.83 kB │ gzip:    28.27 kB
+dist/assets/loose-IKXgOEL-.js               0.30 kB │ gzip:     0.23 kB
+dist/assets/feed-D9sqpEuh.js                1.37 kB │ gzip:     0.78 kB
+dist/assets/closed-TDCH1KbC.js              1.50 kB │ gzip:     0.81 kB
+dist/assets/feet-BIT4RY0D.js                2.52 kB │ gzip:     1.37 kB
+dist/assets/portrait-C3KIhrnj.js            2.80 kB │ gzip:     1.63 kB
+dist/assets/source-BEcavmzk.js              2.80 kB │ gzip:     1.27 kB
+dist/assets/quickBatch-Bz0nSnnF.js          7.17 kB │ gzip:     3.27 kB
+dist/assets/material-pV9f15q9.js            7.27 kB │ gzip:     2.79 kB
+dist/assets/realm-Qs5wl19h.js              10.52 kB │ gzip:     4.80 kB
+dist/assets/plain-B4dgfHgI.js              11.24 kB │ gzip:     5.44 kB
+dist/assets/skyline-JTUI5SRO.js            12.94 kB │ gzip:     5.66 kB
+dist/assets/frontier-B37vH9UO.js           13.77 kB │ gzip:     6.79 kB
+dist/assets/sunk-y0xPhu9F.js               15.26 kB │ gzip:     6.62 kB
+dist/assets/paper-DdvUzy2L.js              22.85 kB │ gzip:     9.52 kB
+dist/assets/woods-FG1eKoFu.js              27.91 kB │ gzip:    11.01 kB
+dist/assets/shared-labour-DviG7IQn.js      32.26 kB │ gzip:    13.79 kB
+dist/assets/common-DgHC1Tfb.js             32.31 kB │ gzip:    13.20 kB
+dist/assets/wear-1-iAh_Me.js               35.67 kB │ gzip:    15.88 kB
+dist/assets/dungeon-BdB9b_vW.js            53.83 kB │ gzip:    20.95 kB
+dist/assets/vale-6mAvmSrN.js               56.67 kB │ gzip:    20.99 kB
+dist/assets/admin-DaPwVWBQ.js              59.89 kB │ gzip:    22.99 kB
+dist/assets/weather-oPrV6n8Q.js            71.97 kB │ gzip:    30.30 kB
+dist/assets/streets-6og-EAI_.js            89.88 kB │ gzip:    31.29 kB
+dist/assets/continent-BvWUus7C.js         166.96 kB │ gzip:    67.07 kB
+dist/assets/modules-C7bH42oY.js           760.65 kB │ gzip:   268.51 kB
+dist/assets/index-BkFZ-5Ex.js           3,028.32 kB │ gzip: 1,004.91 kB
+dist/assets/icons-Ck2KzKT5.js           3,616.01 kB │ gzip: 1,277.35 kB
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1200 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.61s
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+> frontier@0.1.0 smoke:production
+> node --import tsx tests/production/smoke.ts
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 37493ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2383ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 363ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 454ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 602ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 33689ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 313ms
- ✓ packages/client/test/stairs.test.ts (5 tests) 358ms
-   ✓ the earth of a lane (1)
-     ✓ has the colour of the land it lies on, or one would see where the town begins 345ms
- ✓ packages/server/test/validate.test.ts (7 tests) 74ms
- ✓ packages/server/test/danger.test.ts (3 tests) 80526ms
-   ✓ the danger of a dungeon (3)
-     ✓ beats a person about every other time, and nobody who makes no mistakes 41813ms
-     ✓ beats two, three, four and five as often as one 38708ms
- ✓ packages/client/test/ui-feedback.test.ts (6 tests) 7ms
- ✓ packages/server/test/env.test.ts (3 tests) 9ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 23ms
- ✓ packages/server/test/lists.test.ts (8 tests) 40ms
-
- Test Files  21 passed (21)
-      Tests  351 passed (351)
-   Start at  22:50:16
-   Duration  283.02s (tests 92%, import 5%, transform 3%)
-
+  ok  refuses to run without a database (--ephemeral)
+  ok  refuses a database without tables, and says what to do
+  ok  npm run db:migrate prepares it
+  ok  serves the built client
+  ok  with its script, to be kept for ever
+  ok  the dashboard comes with a strict policy
+  ok  says that it saves and that there are no dev commands
+  ok  no admin API with a short token, and the log says why
+  ok  dev commands do nothing
+  ok  stops when asked, with everything saved
+  ok  with a strong token there is an admin API, for whoever has it
+  ok  the character is still there
+  ok  a new player gets from the front page into the world, in a real browser
+  ok  the dashboard opens under its policy
+  ok  neither of them has anything to complain about
+  ok  no key in the log
+Production smoke: 16 checks passed
