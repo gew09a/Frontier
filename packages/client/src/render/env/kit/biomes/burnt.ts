@@ -3,7 +3,7 @@ import { slab } from './rocks.ts';
 import { join, part, polar, stone, type Paint, type Poly, type Prop } from './shapes.ts';
 import { lavarock, lavaspire } from './strange.ts';
 import { burnttree } from './wrong.ts';
-import type { DressKind, Level, WildEntry } from './types.ts';
+import type { DressKind, Level, WarmKind, WildEntry } from './types.ts';
 
 /** What lava leaves along its banks. All of it lies with its length along x and leans towards +z, away from the stream. */
 const three = (build: WildEntry['build']): WildEntry => ({ variants: 3, build });
@@ -36,4 +36,6 @@ function ropes(v: number, l: Level): Prop {
   return [part({ p, f, g, crease: 60 }, { c: (q) => (q.ny > 0.94 ? '#474345' : q.ny > 0.8 ? '#322f32' : '#232023'), v: 0.05, top: 0.06, surf: l === 2 ? 'none' : 'stone' })];
 }
 const smooth = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-export const BURNT = { crustplates: three(crustplates), levee: three(levee), ropes: three(ropes), hotrock: three((v, l) => lavarock(v, l, true)), hottree: three((v, l) => burnttree(v, l, true)), hotspire: three((v, l) => lavaspire(v, l, true)) } satisfies Partial<Record<DressKind, WildEntry>>;
+export const BURNT = { crustplates: three(crustplates), levee: three(levee), ropes: three(ropes) } satisfies Partial<Record<DressKind, WildEntry>>;
+/** The family of growth, not of what lies about: trees and boulders (kinds.ts). */
+export const WARM: Readonly<Record<WarmKind, WildEntry>> = { hotrock: three((v, l) => lavarock(v, l, true)), hottree: three((v, l) => burnttree(v, l, true)), hotspire: three((v, l) => lavaspire(v, l, true)) };
