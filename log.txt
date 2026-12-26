@@ -1,21 +1,21 @@
-[7s] ready
-S_warrior triangles 45871 corners 32311 pieces 83 9.2s
-[25s] baked
-S_warrior-9m {"calls":78,"triangles":1808725,"programs":37,"geometries":63,"createMs":6260,"updateMs":0.295}
-S_warrior-9mrun {"calls":64,"triangles":1331662,"createMs":6260,"updateMs":0.287}
-S_warrior-moves {"calls":90,"triangles":2380385,"programs":37,"geometries":61,"createMs":6176,"updateMs":0.308}
-S_warrior-front {"calls":63,"triangles":1172616,"programs":37,"geometries":48,"createMs":6331,"updateMs":0.352}
-S_warrior-side {"calls":49,"triangles":694029,"createMs":6331,"updateMs":0.283}
-S_warrior-back {"calls":49,"triangles":693515,"createMs":6331,"updateMs":0.31}
-S_warrior-face {"calls":63,"triangles":1216883,"programs":37,"geometries":48,"createMs":6287,"updateMs":0.328}
-[168s] pictures
-total 676
+[8s] ready
+S_man triangles 31171 corners 17392 pieces 18 4.9s
+[20s] baked
+S_man-9m {"calls":78,"triangles":1779325,"programs":37,"geometries":63,"createMs":6617,"updateMs":0.35}
+S_man-9mrun {"calls":64,"triangles":1316962,"createMs":6617,"updateMs":0.342}
+S_man-moves {"calls":90,"triangles":2145185,"programs":37,"geometries":61,"createMs":6656,"updateMs":0.387}
+S_man-front {"calls":63,"triangles":1143216,"programs":37,"geometries":48,"createMs":6639,"updateMs":0.343}
+S_man-side {"calls":49,"triangles":679329,"createMs":6639,"updateMs":0.367}
+S_man-back {"calls":49,"triangles":678815,"createMs":6639,"updateMs":0.368}
+S_man-face {"calls":63,"triangles":1187483,"programs":37,"geometries":48,"createMs":6778,"updateMs":0.412}
+[182s] pictures
+total 692
 drwxr-xr-x 2 runner runner   4096 Dec 26 00:18 .
 drwxr-xr-x 4 runner runner   4096 Dec 26 00:15 ..
--rw-r--r-- 1 runner runner 156278 Dec 26 00:16 S_warrior-9m.jpg
--rw-r--r-- 1 runner runner 156318 Dec 26 00:17 S_warrior-9mrun.jpg
--rw-r--r-- 1 runner runner  57713 Dec 26 00:18 S_warrior-back.jpg
--rw-r--r-- 1 runner runner  70195 Dec 26 00:18 S_warrior-face.jpg
--rw-r--r-- 1 runner runner  66935 Dec 26 00:17 S_warrior-front.jpg
--rw-r--r-- 1 runner runner  85412 Dec 26 00:17 S_warrior-moves.jpg
--rw-r--r-- 1 runner runner  70088 Dec 26 00:18 S_warrior-side.jpg
+-rw-r--r-- 1 runner runner 156680 Dec 26 00:16 S_man-9m.jpg
+-rw-r--r-- 1 runner runner 156521 Dec 26 00:17 S_man-9mrun.jpg
+-rw-r--r-- 1 runner runner  69884 Dec 26 00:18 S_man-back.jpg
+-rw-r--r-- 1 runner runner  71425 Dec 26 00:18 S_man-face.jpg
+-rw-r--r-- 1 runner runner  71072 Dec 26 00:18 S_man-front.jpg
+-rw-r--r-- 1 runner runner  83714 Dec 26 00:17 S_man-moves.jpg
+-rw-r--r-- 1 runner runner  72296 Dec 26 00:18 S_man-side.jpg
