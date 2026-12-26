@@ -1,4 +1,5 @@
 import { chooseLook, LOOK, PAINTED, setStyle, STYLES, type Look } from '../render/materials/look.ts';
+import { chooseWorld, WAY, WORLD, type World } from '../render/materials/way.ts';
 
 /** How the game may look, for the settings and for `/look`. The first is the usual one, the second how it looked before. */
 export const LOOKS: readonly { id: Look; name: string; note: string }[] = [
@@ -28,11 +29,32 @@ export function switchLook(v: Look, inWorld = false): boolean {
   if (v === now) return true;
   chooseLook(v);
   if (PAINTED && v !== 'classic') { now = v; setStyle(v); return true; }
+  anew(inWorld);
+  return false;
+}
+/** The page once more, and whoever was in the world comes back into it. */
+function anew(inWorld: boolean): void {
   try { if (inWorld) sessionStorage.setItem(BACK, '1'); } catch { /* then he picks his character himself */ }
   // What the address asks for would win over what has just been chosen.
-  const url = new URL(location.href); url.searchParams.delete('look'); history.replaceState(null, '', url);
+  const url = new URL(location.href); for (const k of ['look', 'built', 'grown']) url.searchParams.delete(k); history.replaceState(null, '', url);
   location.reload();
-  return false;
+}
+
+/** The two worlds, for the settings and for `/style`: the same places, built and painted by other hands. */
+export const WORLDS: readonly { id: World; name: string; note: string }[] = [
+  { id: 'classic', name: 'Classic', note: 'The world as you know it' },
+  { id: 'rich', name: 'Rich', note: 'Painted by hand: stone, timber and tile, every house in its own colours, fuller trees' },
+];
+export const worldNow = (): World => WORLD;
+/** Under which name a report about this machine files it: `classic`, `rich`, or one of the two that only an address can ask for. */
+export const WORLD_NAME: string = WAY === 'today' ? 'classic' : WAY === 'paint' ? 'rich' : WAY;
+export const worldCalled = (word: string): World | null => { const w = word.trim().toLowerCase(); return w === 'classic' || w === 'old' ? 'classic' : w === 'rich' || w === 'new' ? 'rich' : null; };
+/** Nobody has both on his card: the page is loaded again with the other one. False if this browser keeps nothing, for then it would come back as it was. */
+export function switchWorld(v: World, inWorld = false): boolean {
+  if (v === WORLD) return true;
+  if (!chooseWorld(v)) return false;
+  anew(inWorld);
+  return true;
 }
 /** Once after such a change: straight back to where one was. */
 export function comingBack(): boolean { try { const yes = sessionStorage.getItem(BACK) === '1'; sessionStorage.removeItem(BACK); return yes; } catch { return false; } }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PAINTED, styleUniforms } from './look.ts';
+import { BUILDS, BUILT, GROWS } from './way.ts';
 import { PAL } from './palette.ts';
 
 /**
@@ -29,7 +30,7 @@ const CLASSIC: Laid = {
 /** Without grain (scripts/surfaces/painted.py): the same sizes and as strongly coloured, but with softer bumps and hardly any shine. */
 const calm = (l: Laid): Laid => Object.fromEntries(Object.entries(l).map(([k, [tile, depth, colour, gloss]]) => [k, [tile, depth * (SOFTER[k as keyof Laid] ?? 0.6), colour, gloss * (k === 'ice' || k === 'metal' ? 0.6 : 0.3)]])) as unknown as Laid;
 const SOFTER: Partial<Record<keyof Laid, number>> = { timber: 0.5, turf: 0.45, earth: 0.55, cobble: 0.5, slate: 0.8, leaf: 0.5 };
-const LOOK: Laid = PAINTED ? calm(CLASSIC) : CLASSIC;
+const LOOK: Laid = BUILDS ? (Object.fromEntries(Object.entries(calm(CLASSIC)).map(([k, [tile, depth, colour, gloss]]) => [k, [tile, depth * (BUILT === 'paint' ? 0.9 : 1.35), colour, gloss]])) as unknown as Laid) : PAINTED ? calm(CLASSIC) : CLASSIC;
 /** How much paler the edges of something are, painted: worn wood and hewn stone most, a plastered wall hardly. */
 const RIMS: Record<(typeof SURFACES)[number], number> = {
   stone: 0.30, brick: 0.26, timber: 0.34, bark: 0.1, plaster: 0.08, thatch: 0.12, slate: 0.2, cloth: 0.15, metal: 0.4, earth: 0.05, turf: 0.05, cobble: 0.2, leaf: 0.05, bone: 0.3,
@@ -164,10 +165,10 @@ export async function surfaceArrays(colourUrl: string, heightUrl: string, layers
 
 async function load(): Promise<void> {
   const [{ tint, bump }, cards] = await Promise.all([
-    PAINTED ? surfaceArrays(new URL('./surfaces/painted/colour.webp', import.meta.url).href, new URL('./surfaces/painted/height.webp', import.meta.url).href, LAYERS) : surfaceArrays(new URL('./surfaces/colour.webp', import.meta.url).href, new URL('./surfaces/height.webp', import.meta.url).href, LAYERS,
+    BUILDS ? (BUILT === 'paint' ? surfaceArrays(new URL('./surfaces/brushed/colour.webp', import.meta.url).href, new URL('./surfaces/brushed/height.webp', import.meta.url).href, LAYERS) : surfaceArrays(new URL('./surfaces/true/colour.webp', import.meta.url).href, new URL('./surfaces/true/height.webp', import.meta.url).href, LAYERS)) : PAINTED ? surfaceArrays(new URL('./surfaces/painted/colour.webp', import.meta.url).href, new URL('./surfaces/painted/height.webp', import.meta.url).href, LAYERS) : surfaceArrays(new URL('./surfaces/colour.webp', import.meta.url).href, new URL('./surfaces/height.webp', import.meta.url).href, LAYERS,
       { colour: new URL('./surfaces/colour-wild.webp', import.meta.url).href, height: new URL('./surfaces/height-wild.webp', import.meta.url).href, from: FIRST }),
     // Cover on the left, brightness on the right.
-    pair(new URL('./surfaces/cards.webp', import.meta.url).href, FIRST_CARDS, new URL('./surfaces/cards-wild.webp', import.meta.url).href, CARDS.length - FIRST_CARDS, SIZE * 2),
+    GROWS ? pair(new URL('./surfaces/true/cards.webp', import.meta.url).href, FIRST_CARDS, new URL('./surfaces/true/cards-wild.webp', import.meta.url).href, CARDS.length - FIRST_CARDS, SIZE * 2) : pair(new URL('./surfaces/cards.webp', import.meta.url).href, FIRST_CARDS, new URL('./surfaces/cards-wild.webp', import.meta.url).href, CARDS.length - FIRST_CARDS, SIZE * 2),
   ]);
   const sprays = new Uint8Array(SIZE * SIZE * CARDS.length * 2);
   for (let i = 0, y = 0; y < SIZE * CARDS.length; y++) for (let x = 0; x < SIZE; x++, i += 2) { sprays[i] = cards[(y * SIZE * 2 + SIZE + x) * 4]!; sprays[i + 1] = cards[(y * SIZE * 2 + x) * 4]!; }
@@ -226,7 +227,7 @@ vec3 cardAt( vec3 uvc ) {
   vec2 t = texture( uCards, uvc ).rg, size = fwidth( uvc.xy ) * 512.0;
   float blurred = clamp( log2( max( max( size.x, size.y ), 1.0 ) ) / 5.0, 0.0, 1.0 );
   // The last one: how much of this is petal, snow or cap.
-  return vec3( ${PAINTED ? '0.62 + 0.76' : '0.45 + 1.1'} * t.r, t.g - mix( 0.5, 0.26, blurred ), smoothstep( mix( 0.70, 0.50, blurred ), mix( 0.80, 0.72, blurred ), t.r ) );
+  return vec3( ${GROWS ? '0.45 + 1.15' : PAINTED ? '0.62 + 0.76' : '0.45 + 1.1'} * t.r, t.g - mix( 0.5, ${GROWS ? '0.36' : '0.26'}, blurred ), smoothstep( mix( 0.70, 0.50, blurred ), mix( 0.80, 0.72, blurred ), t.r ) );
 }
 
 /** Seen from straight above, for ground: p is world xz in metres, k scales the picture (2 = twice as big). */

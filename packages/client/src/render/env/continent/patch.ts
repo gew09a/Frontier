@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { newBiomeMix, patches, regionAt, type BiomeId, type Land, type RegionId } from '@frontier/shared';
 import { PAINTED } from '../../materials/look.ts';
+import { drifted, landTone, OTHER } from '../../materials/way.ts';
 import { noSoil, setSoil } from '../../materials/contact.ts';
 import type { Steps } from '../../../steps.ts';
 import { smoothstep } from '../noise.ts';
@@ -26,15 +27,16 @@ export const COVER_MOST: ReadonlyMap<CoverId, number> = new Map(COVERS.map((id) 
 const PER = 3, LAYERS = COVERS.length * PER;
 
 /** Flowers have the colour of the country they stand in. */
-const PETALS = new Map((Object.entries(ACCENTS) as [RegionId, readonly string[]][]).map(([r, l]) => [r, l.map((c) => new THREE.Color(c))])), FLOWERS = PAINTED ? COVERS.indexOf('flowers') : -1;
+const PETALS = new Map((Object.entries(ACCENTS) as [RegionId, readonly string[]][]).map(([r, l]) => [r, l.map((c) => drifted(new THREE.Color(c), 'rest'))])), FLOWERS = PAINTED ? COVERS.indexOf('flowers') : -1;
 
+const own_ = new THREE.Color();
 /** What lies and stands along water: stones it has washed, and rushes where it is fresh and the country mild. Dark, light. */
 const SHORE = { stones: { slot: COVERS.indexOf('pebbles'), dark: new THREE.Color('#6c685e'), light: new THREE.Color('#aca598') }, rushes: { slot: COVERS.indexOf('reeds'), dark: new THREE.Color('#58652f'), light: new THREE.Color('#a7a159') } };
 const MILD: ReadonlySet<RegionId> = new Set<RegionId>(['hollowdown', 'sallowfen', 'elderwood', 'skerrow', 'dawnreach', 'highmarch', 'jadewater', 'amberveldt']);
 
 interface Part { slot: number; share: number; dark: THREE.Color; light: THREE.Color; bloom: THREE.Color[]; ground: number; patch: number; patchM: number; salt: number }
 const PARTS = new Map<BiomeId, Part[]>();
-for (const [b, list] of Object.entries(BIOME_COVER) as [BiomeId, readonly CoverPart[]][]) PARTS.set(b, list.map((p, j) => ({ slot: COVERS.indexOf(p.id), share: p.n / COVER_MOST.get(p.id)!, dark: new THREE.Color(p.tint[0]), light: new THREE.Color(p.tint[1]), bloom: (p.bloom ?? ['#e8e0d0']).map((c) => new THREE.Color(c)), ground: p.ground ?? 0, patch: p.patch ?? 0, patchM: p.patchM ?? 8, salt: 60 + j * 5 })));
+for (const [b, list] of Object.entries(BIOME_COVER) as [BiomeId, readonly CoverPart[]][]) PARTS.set(b, list.map((p, j) => ({ slot: COVERS.indexOf(p.id), share: p.n / COVER_MOST.get(p.id)!, dark: drifted(new THREE.Color(p.tint[0]), 'leaf'), light: drifted(new THREE.Color(p.tint[1]), 'leaf'), bloom: (p.bloom ?? ['#e8e0d0']).map((c) => drifted(new THREE.Color(c), 'rest')), ground: p.ground ?? 0, patch: p.patch ?? 0, patchM: p.patchM ?? 8, salt: 60 + j * 5 })));
 
 export const patchUniforms = {
   uPatchH: { value: null as THREE.Texture | null }, uPatchC: { value: null as THREE.Texture | null }, uPatchK: { value: null as THREE.Texture | null },
@@ -74,6 +76,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
         const v = ((z - ORIGIN) / CELL - cj * QUADS) * SIDE + (x - ORIGIN) / CELL - ci * QUADS, nx = a.n[v * 4]! / 32767, nz = a.n[v * 4 + 1]! / 32767, up = Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz));
         H[o] = a.h[v * 2]!;
         for (let i = 0; i < 3; i++) C[o * 4 + i] = a.tone[v * 4 + i]!;
+        if (OTHER) { landTone(own_.setRGB((C[o * 4]! / 255) ** 2, (C[o * 4 + 1]! / 255) ** 2, (C[o * 4 + 2]! / 255) ** 2)); C[o * 4] = 255 * Math.sqrt(own_.r); C[o * 4 + 1] = 255 * Math.sqrt(own_.g); C[o * 4 + 2] = 255 * Math.sqrt(own_.b); }
         // Nothing holds on to rock, and little shows through snow.
         C[o * 4 + 3] = 255 * smoothstep(0.70, 0.82, up) * (1 - 0.92 * (a.more[v * 4]! / 255));
       } else { H[o] = land.height(x, z); C[o * 4] = C[o * 4 + 1] = C[o * 4 + 2] = 90; C[o * 4 + 3] = 255; }

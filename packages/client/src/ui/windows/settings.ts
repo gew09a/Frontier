@@ -1,4 +1,4 @@
-import { LOOKS, lookNow, switchLook } from '../../game/looks.ts';
+import { LOOKS, lookNow, switchLook, switchWorld, worldNow, WORLDS } from '../../game/looks.ts';
 import { saveSettings } from '../../game/settings.ts';
 import { ACTION_IDS, ACTIONS, type ActionId } from '../../input/bindings.ts';
 import { div, h } from '../dom.ts';
@@ -53,16 +53,31 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   const sound = group(left, 'Sound');
   const first: HTMLInputElement | null = slider(sound, 'Volume', 0, 1, 0.05, () => s.master, (v) => { s.master = v; }, pct);
   slider(sound, 'Effects', 0, 1, 0.05, () => s.sfx, (v) => { s.sfx = v; }, pct);
-  const looks = group(left, 'Look');
+  // The two worlds. A change takes a new page, so it asks first.
+  const world = group(left, 'World style'), both = div('set__looks', world), about = div('set__note', world), question = div('set__ask', world);
+  const boxes = new Map<string, HTMLInputElement>();
+  const settle = (): void => { for (const [id, box] of boxes) box.checked = id === worldNow(); about.textContent = `${WORLDS.find((w) => w.id === worldNow())!.note}.`; question.hidden = true; };
+  let wanted = worldNow();
+  for (const w of WORLDS) {
+    const row = h('label', 'set__look', both, { title: w.note }), input = h('input', '', row, { type: 'radio', name: 'world' });
+    h('span', '', row, { text: w.name }); boxes.set(w.id, input);
+    input.addEventListener('change', () => { if (w.id === worldNow()) { settle(); return; } wanted = w.id; about.textContent = `${w.note}. The world is built anew, about ten seconds; you come back to where you stand.`; question.hidden = false; });
+  }
+  const yes = h('button', 'btn', question, { type: 'button', text: 'Build it' }), no = h('button', 'btn btn--plain', question, { type: 'button', text: 'Not now' });
+  yes.addEventListener('click', () => { about.textContent = switchWorld(wanted, true) ? 'One moment…' : 'This browser keeps nothing, so it could not remember the other world.'; question.hidden = true; });
+  no.addEventListener('click', settle);
+  settle();
+
+  const looks = group(left, worldNow() === 'rich' ? 'Look of the classic world' : 'Look');
   const tiles = div('set__looks', looks), said = div('set__note', looks);
   const tell = (): void => { const l = LOOKS.find((q) => q.id === lookNow()); said.textContent = `${l?.note ?? ''}. ${lookNow() === 'classic' ? 'Any other loads the game again and brings you back; after that they change at once.' : '"As before" loads the game again.'}`; };
   for (const l of LOOKS) {
     const row = h('label', 'set__look', tiles, { title: l.note }), input = h('input', '', row, { type: 'radio', name: 'look' });
     h('span', '', row, { text: l.name });
-    input.checked = l.id === lookNow();
+    input.checked = worldNow() === 'classic' && l.id === lookNow(); input.disabled = worldNow() === 'rich';
     input.addEventListener('change', () => { if (switchLook(l.id, true)) tell(); else said.textContent = 'One moment…'; });
   }
-  tell();
+  if (worldNow() === 'rich') said.textContent = 'The rich world has a light of its own.'; else tell();
   const view = group(left, 'View');
   check(view, 'Camera shake', '', () => s.shake, (v) => { s.shake = v; });
   check(view, 'Reduce flashing', 'Softer hits, steady warnings', () => s.reduceFlashing, (v) => { s.reduceFlashing = v; });

@@ -1,3 +1,4 @@
+import { BUILDS } from '../../../materials/way.ts';
 import { mulberry32 } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly } from '../../../materials/geo/index.ts';
 import { chimney, door, extrude, gableRoof, hollow, iron, openDoor, plank, stone, timber, windowAt, type Detail } from '../carpentry.ts';
@@ -43,7 +44,7 @@ export function barn(_v: number, d: Detail, open = false): Prop {
   out.push(part(join(...leaves.map(([x, , z, a]) => xf(join(xf(block(0.16, 3.3, 0.06), { r: [0, 0, 0.52] }), xf(block(1.6, 0.18, 0.06), { p: [0, 1.35, 0] }), xf(block(1.6, 0.18, 0.06), { p: [0, -1.35, 0] })), { p: [x + Math.sin(a) * 0.11, 1.8, z + Math.cos(a) * 0.11], r: [0, a, 0] }))), { c: cream, v: 0.1, surf: 'timber' }));
   // Hay hanging out of the loft, a ladder, a wheel that waits for its cart.
   const r = mulberry32(3);
-  out.push(part(join(xf(rock(r, 0.7, { detail: 1, cuts: 0, rough: 0.2, squash: [1, 0.55, 0.5] }), { p: [0.1, 5.4, D / 2 + 0.05] }), xf(rock(r, 0.6, { detail: 1, cuts: 0, rough: 0.2, squash: [1.2, 0.5, 0.9] }), { p: [2.9, 0.15, D / 2 + 0.6] })), straw), part(xf(wheel(0.62, 0.1), { p: [-3.3, 0.6, D / 2 + 0.35], r: [0, Math.PI / 2, 0.25] }), timber));
+  out.push(part(join(xf(rock(r, 0.7, { detail: 1, cuts: 0, rough: 0.2, squash: [1, 0.55, 0.5] }), { p: [0.1, 5.4, D / 2 + 0.05] }), xf(rock(r, 0.6, { detail: 1, cuts: 0, rough: 0.2, squash: [1.2, 0.5, 0.9] }), { p: [2.9, 0.15, D / 2 + (BUILDS ? 0.55 : 0.6)] })), straw), part(xf(wheel(0.62, 0.1), { p: [-3.3, 0.6, D / 2 + 0.35], r: [0, Math.PI / 2, 0.25] }), timber));
   out.push(part(join(...[-0.22, 0.22].map((x) => tube([[-3.0 + x, 0, D / 2 + 1.0], [-1.7 + x * 0.9, 5.3, D / 2 + 0.2]], [0.045, 0.04], 5)), ...Array.from({ length: 9 }, (_, i) => { const t = (i + 0.6) / 10; return xf(block(0.5, 0.05, 0.05), { p: [-3.0 + 1.3 * t, 5.3 * t, D / 2 + 1.0 - 0.8 * t] }); })), plank));
   return out;
 }

@@ -2,6 +2,8 @@ import { mulberry32 } from '@frontier/shared';
 import { PAL } from './palette.ts';
 import { block, cloth, clothRow, isFine, join, loft, tube, warp, xf, type Facet, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { part, type Prop } from './prop.ts';
+import { BUILDS } from '../../materials/way.ts';
+import * as craft from './ways/craft.ts';
 
 /**
  * Building blocks shared by every structure. All of them take a detail flag: far versions keep the
@@ -86,6 +88,7 @@ const unit = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; retur
 
 /** Gable roof. It sags, its eaves wander, and here and there it has been mended with whatever was at hand. */
 export function gableRoof(r: RoofSpec, d: Detail): Prop {
+  if (BUILDS) return craft.gableRoof(r, d);
   const thatch = r.kind === 'thatch', over = r.over ?? 0.45, ends = r.ends ?? 0.4, th = thatch ? 0.42 : 0.2;
   const D = r.span / 2 + over, slope = r.rise / (r.span / 2), low = r.eave - over * slope, x1 = r.len / 2 + ends, full = r.rise + over * slope, top = low + full + th;
   const at = (t: number): [number, number] => [D * (1 - t), low + full * t];
@@ -147,6 +150,7 @@ export const gableEnd = (len: number, span: number, eave: number, rise: number):
 
 /** Order matters to openDoor: frame, leaf, iron, step. */
 export function door(w: number, h: number, p: V3, yaw = 0, arch = false): Prop {
+  if (BUILDS) return craft.door(w, h, p, yaw, arch);
   const t = { p, r: [0, yaw, 0] as V3 }, n = Math.max(4, Math.round(w / 0.27)), b = w / n;
   // Boards next to each other, no two of them quite as long, on two straps with a ring to pull.
   const leaf = isFine() ? join(...Array.from({ length: n }, (_, i) => xf(block(b - 0.006, h - (i % 3) * 0.012, 0.1, { y0: 0, bev: 0.016 }), { p: [-w / 2 + (i + 0.5) * b, 0, (i % 2) * 0.006] }))) : block(w, h, 0.12, { y0: 0 });
@@ -164,6 +168,7 @@ export function door(w: number, h: number, p: V3, yaw = 0, arch = false): Prop {
  * only a line of it between the boards. Which is which depends on where in the wall it sits.
  */
 export function windowAt(w: number, h: number, p: V3, yaw: number, d: Detail, shutter: string | null = PAL.teal): Prop {
+  if (BUILDS) return craft.windowAt(w, h, p, yaw, d, shutter);
   const t = { p, r: [0, yaw, 0] as V3 }, shut = shutter !== null && Math.sin(p[0] * 12.9898 + p[1] * 37.719 + p[2] * 78.233 + yaw) > 0.1;
   if (d) return [shut ? part(xf(join(...[-1, 1].map((s) => xf(block(w * 0.47, h * 1.04, 0.09), { p: [s * w * 0.255, 0, 0.05], r: [0, 0, s * 0.012] }))), t), { c: shutter!, v: 0.05 }) : part(xf(block(w * 1.1, h * 1.05, 0.12), t), lit)];
   // A frame of four timbers that stands out from the wall, the glass deep in it, and a sill to lean on.
@@ -187,6 +192,7 @@ export function hollow(w: number, dd: number, y0: number, y1: number, th: number
 }
 /** A door that stands open: the frame, the step, and the leaf against the wall. */
 export function openDoor(w: number, h: number, p: V3): Prop {
+  if (BUILDS) return craft.openDoor(w, h, p);
   const [frame, leaf, bands, step] = door(w, h, [0, 0, 0]), swing = { r: [0, -2.25, 0] as V3, p: [p[0] - w / 2 - 0.02, p[1], p[2] + 0.06] as V3 };
   return [part(xf(frame!.poly, { p }), frame!.paint), ...[leaf!, bands!].map((q) => part(xf(xf(q.poly, { p: [w / 2, 0, 0] }), swing), q.paint)), part(xf(step!.poly, { p }), step!.paint)];
 }
@@ -201,6 +207,7 @@ export function cask(h: number, r: number, belly: number, d: Detail): { wood: Po
 
 /** Drawn in on the way up, two courses standing out at the head of it, and a pot on top. */
 export function chimney(p: V3, h: number, w = 0.62): Prop {
+  if (BUILDS) return craft.chimney(p, h, w);
   const k = w * 0.86, out: Prop = [part(xf(join(block(w, h, w, { y0: 0, tx: 0.86, tz: 0.86 }), block(k * 1.16, 0.13, k * 1.16, { bev: 0.03, y0: h - 0.17 }), block(k * 1.36, 0.14, k * 1.36, { bev: 0.04, y0: h - 0.03 })), { p }), stone(h))];
   if (isFine()) out.push(part(xf(loft([{ y: 0, r: k * 0.3 }, { y: 0.05, r: k * 0.33 }, { y: 0.26, r: k * 0.25 }, { y: 0.32, r: k * 0.31 }, { y: 0.34, r: k * 0.24 }, { y: 0.2, r: k * 0.18 }], { n: 9, capBot: false }), { p: [p[0], p[1] + h + 0.1, p[2]] }), { c: '#6d4736', v: 0.08, top: 0.12, fade: [p[1] + h + 0.42, p[1] + h + 0.2, 0.5], surf: 'plaster' }));
   return out;
@@ -240,6 +247,7 @@ function plinth(w: number, dd: number, foot: number, gap: readonly [number, numb
 
 /** Timber-framed building, door on +z, body inside w x d. */
 export function house(o: HouseSpec, d: Detail): Prop {
+  if (BUILDS) return craft.house(o, d);
   const out: Prop = [], foot = o.footing ?? 0.55, plaster = o.plaster ?? PLASTER, jet = o.jetty ?? 0, floor = o.floor ?? o.wall;
   const W = o.w - 0.3, D = o.d - 0.3;
   const gap = [o.doorX ?? 0, (o.doorW ?? 1.3) + 0.1, (o.doorH ?? 2.45) + 0.05] as const, open = o.open === true && !d && !o.noDoor;
@@ -289,18 +297,21 @@ export function house(o: HouseSpec, d: Detail): Prop {
 
 /** Merlons along x at height y, centred, one per `gap` metres. */
 export function merlons(len: number, y: number, z: number, d: Detail, k = 0.62): Poly {
-  const n = Math.max(2, Math.round(len / (k * (d ? 2.6 : 1.75)))), out: Poly[] = [];
+  if (BUILDS) k *= craft.TOOTH;
+  const n = Math.max(2, Math.round(len / (k * (d ? 2.6 : BUILDS ? 1.9 : 1.75)))), out: Poly[] = [];
   for (let i = 0; i < n; i++) out.push(xf(block(k, k * 1.05, k * 0.72, { y0: 0, tx: 0.94, tz: 0.94 }), { p: [-len / 2 + ((i + 0.5) * len) / n, y, z] }));
   return join(...out);
 }
 
 /** Merlons around a round tower top. */
 export function crownTeeth(r: number, y: number, n: number, k: number): Poly {
+  if (BUILDS) { n = Math.max(6, Math.round((r * Math.PI * 2) / 1.35)); k = 0.72 * craft.TOOTH; }
   return join(...Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) / n) * Math.PI * 2; return xf(block(k, k * 1.05, k * 0.6, { y0: 0 }), { p: [Math.sin(a) * r, y, Math.cos(a) * r], r: [0, a, 0] }); }));
 }
 
 /** Flag flying sideways from a mast top. */
 export function pennant(p: V3, h: number, w: number, c: string, d: Detail): Prop {
+  if (BUILDS) { h *= 0.7; w *= 0.55; }
   const mast = xf(loft([{ y: 0, r: 0.07 }, { y: h, r: 0.045 }], { n: 5 }), { p });
   const flag: Poly = xf(cloth({ w0: w * 0.55, w1: w * 0.1, len: w, cols: 2, rows: d ? 2 : 4, thick: 0.03 }), { r: [0, 0, Math.PI / 2], p: [p[0] + 0.05, p[1] + h - w * 0.3, p[2]] });
   return [part(mast, { c: PAL.woodDark, top: 0.1 }), part(flag, { c: (f: Facet) => (clothRow(f.g, 2) === 0 ? PAL.brass : c), v: 0.07, sway: (x) => Math.abs(x - p[0]) * 0.13, surf: 'cloth' })];

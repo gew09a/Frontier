@@ -1,4 +1,5 @@
 import type { Rng } from '@frontier/shared';
+import { GROWS } from '../../materials/way.ts';
 import { card, join, rock, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import type { Card } from '../../materials/surfaces.ts';
 import { part, type Prop } from './prop.ts';
@@ -9,6 +10,8 @@ import { part, type Prop } from './prop.ts';
  */
 const none = (): Poly => ({ p: [], f: [], g: [], uv: [], crease: 0 });
 const TAU = Math.PI * 2;
+/** Half as light, and colder: what one sees of leaves behind leaves. */
+const dim = (c: string): string => `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.46 + 7).toString(16).padStart(2, '0')).join('')}`;
 
 /** Two cards crossed, growing at `at`. */
 export function stand(r: Rng, kind: Card, at: V3, w: number, h: number, into: Poly, lean = 0.25): void {
@@ -25,13 +28,13 @@ function painted(s: Shades, c: readonly [string, string, string], more: Partial<
 /** A clipped hedge along x: `hx` half its length, `h` high, `hz` half as thick as it is. */
 export function hedgerow(r: Rng, hx: number, h: number, hz: number, c: readonly [string, string, string]): Prop {
   const s = shades(), hearts: Poly[] = [], n = Math.max(3, Math.round(hx * 2.2)), sway = (_x: number, y: number): number => Math.max(0, y - 0.3) * 0.03, cols = Math.round(hx * 5.6);
-  for (let i = 0; i < n; i++) hearts.push(xf(rock(r, 1, { detail: 1, cuts: 0, rough: 0.16, size: 0.1 }), { s: [(hx / n) * 1.5, h * 0.44, hz * 0.74], p: [-hx * 0.88 + (i * hx * 1.76) / (n - 1), h * 0.42, 0] }));
+  for (let i = 0; i < n; i++) hearts.push(xf(rock(r, 1, { detail: 1, cuts: 0, rough: 0.16, size: 0.1 }), { s: [(hx / n) * 1.5, h * (GROWS ? 0.38 : 0.44), hz * (GROWS ? 0.6 : 0.74)], p: [-hx * 0.88 + (i * hx * 1.76) / (n - 1), h * 0.42, 0] }));
   for (let i = 0; i < cols; i++) {
     const x = -hx * 0.97 + (i * hx * 1.94) / (cols - 1), end = Math.abs(x) > hx * 0.9 ? Math.sign(x) * 0.8 : 0;
     for (const z of [-1, 1]) for (const [y, into] of [[0.02, s.low], [0.38, s.mid]] as const) { const k = 0.5 + r() * 0.2; card(r() < 0.8 ? 'broadleaf' : 'twigs', [x + (r() - 0.5) * 0.16, h * y + r() * 0.1, z * hz * (0.62 + r() * 0.12)], [end + (r() - 0.5) * 0.4, 1, z * (0.25 + r() * 0.35)], [end * 0.6 + (r() - 0.5) * 0.7, 0.2, z], k, k, into); }
     const k = 0.42 + r() * 0.18; card(r() < 0.75 ? 'broadleaf' : 'twigs', [x, h * 0.66 + r() * 0.06, (r() - 0.5) * hz], [end * 0.7 + (r() - 0.5) * 0.7, 1, (r() - 0.5) * 0.9], [r() - 0.5, 0.3, r() - 0.5], k, k, s.high);
   }
-  return [part(join(...hearts), { c: c[0], v: 0.06, top: 0.1, sway, surf: 'leaf' }), ...painted(s, c, { sway, round: [0, h * 0.1, 0] })];
+  return [part(join(...hearts), { c: GROWS ? dim(c[0]) : c[0], v: 0.06, top: 0.1, sway, surf: 'leaf' }), ...painted(s, c, { sway, round: [0, h * 0.1, 0] })];
 }
 
 /** Something that climbs, flat on a wall that looks to +z: leaves over leaves, thinning out towards the top. `at(t)`: middle, height and half width of it. */
@@ -39,7 +42,7 @@ export function creeper(r: Rng, n: number, at: (t: number) => readonly [x: numbe
   const s = shades();
   for (let i = 0; i < n; i++) {
     const t = r() ** 0.85, [x, y, w] = at(t), u = (r() - 0.5) * 2, k = size * (0.7 + r() * 0.6), a = r() * TAU, tone = r();
-    card(tone < 0.55 ? 'broadleaf' : tone < 0.85 ? 'clover' : 'hanging', [x + u * w, y - k * 0.3, 0.03 + r() * 0.07], [Math.sin(a) * 0.8, tone < 0.85 ? Math.cos(a) * 0.5 + 0.35 : -1, 0.16 + r() * 0.2], [(r() - 0.5) * 0.6, (r() - 0.5) * 0.5, 1], k, k, tone < 0.3 ? s.low : tone < 0.72 ? s.mid : s.high);
+    card(tone < 0.55 ? 'broadleaf' : tone < 0.85 ? (GROWS ? 'canopy' : 'clover') : 'hanging', [x + u * w, y - k * 0.3, 0.03 + r() * 0.07], [Math.sin(a) * 0.8, tone < 0.85 ? Math.cos(a) * 0.5 + 0.35 : -1, 0.16 + r() * 0.2], [(r() - 0.5) * 0.6, (r() - 0.5) * 0.5, 1], k, k, tone < 0.3 ? s.low : tone < 0.72 ? s.mid : s.high);
   }
   // Lit like the wall it hangs on, a little rounded.
   return painted(s, c, { round: [0, at(0.5)[1], -3.2], sway: () => 0.006 });

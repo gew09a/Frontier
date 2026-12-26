@@ -135,7 +135,7 @@ const ms = z.number().min(0).max(120_000), count = z.number().int().min(0).max(1
 const parts = z.strictObject(Object.fromEntries(FRAME_PARTS.map((p) => [p, ms])) as Record<FramePart, typeof ms>);
 export const frameReportSchema: z.ZodType<FrameReport> = z.strictObject({
   card: words, browser: words, width: count, height: count, dpr: z.number().min(0).max(16), ratio: z.number().min(0).max(16),
-  quality: words, blades: z.number().min(0).max(1), shadows: z.boolean(), finish: z.boolean(), detail: z.number().int().min(0).max(3), wantsShadows: z.boolean(), seconds: ms, frames: count,
+  quality: words, blades: z.number().min(0).max(1), shadows: z.boolean(), finish: z.boolean(), detail: z.number().int().min(0).max(3), wantsShadows: z.boolean(), style: z.string().max(20).default('classic'), seconds: ms, frames: count,
   median: ms, worst: ms, longest: ms, hitchIn: z.enum([...FRAME_PARTS, 'outside']), hitchPart: ms,
   own: parts, peak: parts, gpu: z.strictObject({ median: ms, longest: ms }).nullable(),
   triangles: count, calls: count, living: count, players: count, seen: count, zone: words, place: words, x: finite, z: finite,

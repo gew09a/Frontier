@@ -3,6 +3,8 @@ import { PAL } from './palette.ts';
 import { block, join, loft, rock, tube, xf, type Poly } from '../../materials/geo/index.ts';
 import { door, stone, timber, type Detail } from './carpentry.ts';
 import { part, type Prop } from './prop.ts';
+import { BUILDS } from '../../materials/way.ts';
+import { standing } from './ways/craft.ts';
 
 /** Fallen settlements: the same stone and timber as the living ones, broken and going green. */
 const old = (h: number) => ({ ...stone(h, '#776e5f', '#575149'), c: (f: { ny: number; g: number }) => (f.ny > 0.7 ? '#606549' : f.g % 3 ? '#776e5f' : '#575149') });
@@ -10,6 +12,11 @@ const old = (h: number) => ({ ...stone(h, '#776e5f', '#575149'), c: (f: { ny: nu
 export function ruinWall(v: number, d: Detail): Prop {
   const r = mulberry32(v + 31), out: Poly[] = [], n = d ? 3 : 6;
   for (let i = 0; i < n; i++) { const w = 4.7 / n, H = 0.7 + 1.5 * Math.abs(Math.sin(i * 1.3 + v * 1.7)) + r() * 0.3; out.push(xf(block(w * 1.02, H, 1.05 - r() * 0.12, { y0: -0.3, ...(d ? {} : { bev: 0.06 }) }), { p: [-2.35 + (i + 0.5) * w, 0, (r() - 0.5) * 0.08], r: [0, (r() - 0.5) * 0.06, (r() - 0.5) * 0.05] })); }
+  if (BUILDS) {
+    // One wall, broken off in steps of a course: the stones run through it from end to end.
+    const m = d ? 5 : 11, w = 4.7 / m; out.length = 0;
+    out.push(standing(Array.from({ length: m }, (_, i) => { const x = -2.35 + i * w, H = Math.max(0.35, Math.round((0.5 + 1.6 * Math.abs(Math.sin(i * 0.62 + v * 1.7)) + (r() - 0.5) * 0.45) / 0.24) * 0.24); return [[x, -0.35, H], [x + w, -0.35, H]] as const; }).flat(), 0.92, 0.9));
+  }
   if (!d) for (let i = 0; i < 6; i++) out.push(xf(rock(r, 0.18 + r() * 0.2, { detail: 0, cuts: 3 }), { p: [(r() - 0.5) * 4.4, 0.06, (r() > 0.5 ? 1 : -1) * (0.62 + r() * 0.3)] }));
   return [part(join(...out), old(2))];
 }

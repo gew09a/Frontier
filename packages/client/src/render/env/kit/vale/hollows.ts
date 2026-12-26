@@ -1,3 +1,4 @@
+import { GROWS } from '../../../materials/way.ts';
 import { mulberry32, type Rng } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { iron, plank, skin, timber, type Detail } from '../carpentry.ts';
@@ -13,7 +14,7 @@ const wax: Paint = { c: '#c4b48c', v: 0.05, top: 0.1, glow: 0.12, surf: 'none' }
 const flame: Paint = { c: (f) => (f.ny > 0.3 ? '#ffd78a' : '#ffab46'), glow: 1, v: 0, surf: 'none' };
 
 /** Split rock: pale where it broke last, ochre where water has sat in it, dark under every overhang, and green on whatever is flat enough. */
-const crag = (seed: number): Paint => ({ c: (f) => { if (f.ny > 0.6) return f.g % 3 ? '#6f7448' : '#858050'; if (f.ny < -0.35) return '#544c3f'; const k = Math.sin((f.g + seed) * 12.9898) * 43758.5453, b = k - Math.floor(k), band = Math.sin(f.y * 1.7 + f.x * 0.25 + seed) > 0.55; return band ? '#a59776' : b < 0.25 ? '#857a68' : b < 0.6 ? '#a0947d' : '#b3a88f'; }, v: 0.06, top: 0.12, fade: [-1, 4, 0.66], surf: 'stone' });
+const crag = (seed: number): Paint => ({ c: (f) => { if (f.ny > 0.6) return GROWS ? (f.g % 3 ? '#626a44' : '#6f7350') : f.g % 3 ? '#6f7448' : '#858050'; if (f.ny < -0.35) return '#544c3f'; const k = Math.sin((f.g + seed) * 12.9898) * 43758.5453, b = k - Math.floor(k), band = Math.sin(f.y * 1.7 + f.x * 0.25 + seed) > 0.55; if (GROWS) return band ? '#8f8674' : b < 0.25 ? '#847c6e' : b < 0.6 ? '#978e7e' : '#a1988a'; return band ? '#a59776' : b < 0.25 ? '#857a68' : b < 0.6 ? '#a0947d' : '#b3a88f'; }, v: 0.06, top: 0.12, fade: [-1, 4, 0.66], surf: 'stone' });
 /**
  * Rock that stands: a few broad faces from its foot to its head, crossed by the beds it was laid down in. Every bed
  * stands out a little or falls back a little, and where one ends there is a ledge. `r` how wide at the foot, `top` its height.
@@ -22,10 +23,10 @@ export function bluff(r: Rng, at: V3, wide: number, deep: number, top: number, d
   const n = d ? 9 : Math.round(13 + wide * 2.4), faces = Array.from({ length: 5 }, (_, i) => ({ a: ((i + (r() - 0.5) * 0.7) / 5) * TAU, d: 0.62 + r() * 0.42 })), lean = [(r() - 0.5) * 0.5, (r() - 0.5) * 0.5], dip = 0.05 + r() * 0.05, way = r() * TAU, rows: { y: number; k: number; x: number; z: number; w: number }[] = [], row = (y: number, k: number, o: readonly number[]): void => { rows.push({ y, k, x: o[0]!, z: o[1]!, w: o[2]! }); };
   const from = -Math.min(0.8, down * 0.3), beds = Math.max(2, Math.round((top - from) / (d ? 2.6 : 1.35)));
   // Every bed has slid a little on the one below it.
-  const slid = (): number[] => [(r() - 0.5) * 0.2, (r() - 0.5) * 0.2, (r() - 0.5) * 0.55];
+  const loose = GROWS ? 0.3 : 1, slid = (): number[] => [(r() - 0.5) * 0.2 * loose, (r() - 0.5) * 0.2 * loose, (r() - 0.5) * 0.55 * loose];
   let y = from, k = 1, o = [0, 0, 0];
   row(-down, 1.06, o);
-  for (let i = 0; i < beds; i++) { const h = ((top - from) / beds) * (0.7 + r() * 0.6), t = Math.min(1, (y - from) / (top - from)), s = (1 + (draw - 1) * t ** 1.5) * (0.965 + r() * 0.09); const was = o; if (i) { o = slid(); row(y + 0.03, Math.min(k * 0.97, s * 0.97), was); } row(y + 0.12, s, o); row(y + h * 0.92, s * 0.985, o); k = s; y += h; }
+  for (let i = 0; i < beds; i++) { const h = ((top - from) / beds) * (0.7 + r() * 0.6), t = Math.min(1, (y - from) / (top - from)), s = (1 + (draw - 1) * t ** 1.5) * (0.965 + r() * 0.09); const was = o; if (i) { o = slid(); row(y + 0.03, Math.min(k, s) * (GROWS ? 0.985 : 0.97), was); } row(y + 0.12, s, o); row(y + h * 0.92, s * 0.985, o); k = s; y += h; }
   row(y + 0.1, k * 0.88, o); row(y + 0.26, k * 0.5, o); row(y + 0.3, 0.02, o);
   const round = Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU; let sum = 0; for (const f of faces) { const c = Math.cos(a - f.a) / f.d; if (c > 0.2) sum += c ** 26; } return Math.min(1.14, 1 / Math.max(0.03, sum) ** (1 / 26)); });
   return skin(n, rows.length - 1, (i, j) => { const a = ((i % n) / n) * TAU, q = rows[j]!, w = round[i % n]! * q.k * (1 + 0.018 * Math.sin(i * 2.3 + j * 1.7)), up = Math.max(0, q.y) / top, tilt = q.y > from ? Math.cos(a - way) * dip * wide * q.k : 0; return [at[0] + (Math.sin(a + q.w) * w + q.x) * wide + lean[0]! * up, at[1] + q.y + tilt, at[2] + (Math.cos(a + q.w) * w + q.z) * deep + lean[1]! * up]; }, 48);

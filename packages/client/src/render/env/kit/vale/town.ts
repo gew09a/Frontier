@@ -1,3 +1,4 @@
+import { BUILDS } from '../../../materials/way.ts';
 import { MAGE, MAGE_STAIR, mulberry32 } from '@frontier/shared';
 import { SPIN_ORBIT } from '../../../materials/index.ts';
 import { block, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
@@ -133,7 +134,7 @@ export function fountain(_v: number, d: Detail): Prop {
   out.push(part(join(loft([{ y: 2.1, r: 1.0 }, { y: 2.13, r: 0.98 }], { n, capBot: false }), loft([{ y: 3.0, r: 0.44 }, { y: 3.03, r: 0.43 }], { n: 10, capBot: false })), { ...water, sway: () => LAP }));
   // Falling water: thin sheets that never quite stand still.
   const fall = (a: number, r0: number, r1: number, y0: number, y1: number, w: number): Poly => tube([[Math.sin(a) * r0, y0, Math.cos(a) * r0], [Math.sin(a) * (r0 + r1) * 0.52, y0 - (y0 - y1) * 0.22, Math.cos(a) * (r0 + r1) * 0.52], [Math.sin(a) * r1, y1, Math.cos(a) * r1]], [w, w * 0.75, w * 1.25], d ? 3 : 5);
-  out.push(part(join(...Array.from({ length: d ? 4 : 7 }, (_, i) => fall((i / (d ? 4 : 7)) * TAU, 1.12, 1.42, 2.2, 0.72, 0.055)), ...Array.from({ length: d ? 3 : 5 }, (_, i) => fall((i / (d ? 3 : 5)) * TAU + 0.5, 0.5, 0.74, 3.05, 2.1, 0.035))), { ...water, c: '#93a8aa', glow: 0.3, sway: () => RUN }));
+  out.push(part(join(...Array.from({ length: d ? 4 : 7 }, (_, i) => fall((i / (d ? 4 : 7)) * TAU, 1.12, 1.42, 2.2, 0.72, BUILDS ? 0.02 : 0.055)), ...Array.from({ length: d ? 3 : 5 }, (_, i) => fall((i / (d ? 3 : 5)) * TAU + 0.5, 0.5, 0.74, 3.05, 2.1, BUILDS ? 0.013 : 0.035))), { ...water, c: BUILDS ? '#8a9da0' : '#93a8aa', glow: BUILDS ? 0.04 : 0.3, sway: () => RUN }));
   out.push(part(join(...lark(0.95).flatMap((p) => [xf(p, { p: [0, 3.55, 0.02], r: [0, 0, 0.25] }), xf(p, { p: [0, 3.55, -0.02], r: [0, Math.PI, 0.25], s: [-1, 1, 1] })]), loft([{ y: 3.0, r: 0.07 }, { y: 3.42, r: 0.04 }], { n: 6 })), { c: '#5f6d56', v: 0.07, top: 0.24, surf: 'metal' }));
   return out;
 }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createWorldMaterial, inLook, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
+import { createWorldMaterial, inLook, LAND_GLSL, OTHER, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { CAVE_PARS, caveHole, caveUniforms } from '../dungeon/material.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
@@ -51,6 +51,7 @@ varying vec4 vMore; // snow, heat, wet, beds
 varying float vWood, vTorn;
 const vec3 aFx = vec3( 0.0 );
 ${SLIDE}
+${LAND_GLSL}
 vec3 landN;
 `;
 const VERT = /* glsl */`
@@ -65,7 +66,7 @@ const VERT = /* glsl */`
   // Painted by the slope of a wider piece of ground than it is lit by, or a narrow edge across the squares would come out as a saw.
   vWorld = w; vUp = vec3( aN.z, sqrt( max( 0.0, 1.0 - dot( aN.zw, aN.zw ) ) ), aN.w );
 }
-vTone = aTone.rgb * aTone.rgb; vRock = aRock.rgb * aRock.rgb; vCrown = aCrown.rgb * aCrown.rgb; vWood = aCrown.a; vTorn = aMore.z;
+vTone = wayLand( aTone.rgb * aTone.rgb ); vRock = aRock.rgb * aRock.rgb; vCrown = wayLand( aCrown.rgb * aCrown.rgb ); vWood = aCrown.a; vTorn = aMore.z;
 vA = aShareA; vB = aShareB; vMore = vec4( aMore.xy, aTone.a, aRock.a );
 `;
 
@@ -256,7 +257,7 @@ const FRAG = /* glsl */`
     col *= 1.0 - 0.56 * texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq, mod( sq.x, ${UNDER_N.toFixed(1)} ) + ${UNDER_N.toFixed(1)} * mod( sq.y, ${UNDER_N.toFixed(1)} ) ) ).r * smoothstep( 8.0, 60.0, dist ) * ( 1.0 - smoothstep( uUnderEnd * 0.75, uUnderEnd, dist ) );
   }
   // Lamps and fires: by day one hardly sees what they throw on the ground, at night it is all there is.
-  col += ( col + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * way.a * way.a * ( 0.7 + 3.4 * uNight );
+  col += ( col + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * way.a * way.a * ( ${OTHER ? '0.04 + 4.06' : '0.7 + 3.4'} * uNight );
   // Over hot plains the air mirrors the sky wherever one looks along the ground: water that is never there when one comes.
   if ( uShimmer > 0.05 && vUp.y > 0.985 ) {
     float fall = ( cameraPosition.y - vWorld.y ) / max( dist, 1.0 ), wave = texture( uSurfTint, vec3( wp / vec2( 260.0, 190.0 ) + vec2( uTime * 0.012, uTime * 0.02 ), float( SURF_EARTH ) ) ).a;
