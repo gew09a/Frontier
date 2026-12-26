@@ -1,94 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 1648ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 500ms
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 4373ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1183ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 1611ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 694ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 222ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 60ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 2303ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2290ms
- ✓ packages/server/test/control.test.ts (10 tests) 10ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 7ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 42862ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 9567ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 608ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1224ms
-     ✓ is complete, reachable, readable and fair 1271ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 456ms
-     ✓ is complete, reachable, readable and fair 1019ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 941ms
-     ✓ is complete, reachable, readable and fair 910ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 536ms
-     ✓ is complete, reachable, readable and fair 811ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1602ms
-     ✓ is complete, reachable, readable and fair 1338ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1454ms
-     ✓ is complete, reachable, readable and fair 1013ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1656ms
-     ✓ is complete, reachable, readable and fair 1292ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1437ms
-     ✓ is complete, reachable, readable and fair 1180ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 942ms
-     ✓ is complete, reachable, readable and fair 893ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1294ms
-     ✓ is complete, reachable, readable and fair 1094ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 543ms
-     ✓ is complete, reachable, readable and fair 784ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 613ms
-     ✓ is complete, reachable, readable and fair 738ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1098ms
-     ✓ is complete, reachable, readable and fair 988ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1068ms
-     ✓ is complete, reachable, readable and fair 863ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 547ms
-     ✓ is complete, reachable, readable and fair 727ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 900ms
-     ✓ is complete, reachable, readable and fair 906ms
- ✓ packages/client/test/steering.test.ts (15 tests) 7ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 9ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 5ms
- ✓ packages/server/test/validate.test.ts (7 tests) 46ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 6ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 4ms
- ✓ packages/client/test/crests.test.ts (1 test) 236ms
- ✓ packages/server/test/env.test.ts (3 tests) 6ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 18ms
- ✓ packages/server/test/lists.test.ts (8 tests) 28ms
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 61407ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 53347ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 8034ms
 
- Test Files  18 passed (18)
-      Tests  260 passed (260)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
    Start at  02:01:13
-   Duration  61.09s (tests 87%, import 7%, transform 6%)
+   Duration  65.03s (tests 95%, transform 3%, import 2%)
 
