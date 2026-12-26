@@ -1,77 +1,11 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (27 tests) 2720ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 334ms
-   ✓ who and what is where (12)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1561ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 462ms
- ✓ packages/server/test/settlements.test.ts (21 tests) 11642ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1635ms
-     ✓ is one where nobody hostile walks about between the houses 361ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 853ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 371ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 454ms
-     ✓ lets somebody run one place only 788ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 493ms
-     ✓ sends coaches between places that have stables 1724ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 669ms
-     ✓ leave something to mend when nobody holds them 359ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 519ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 241ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 12978ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 9274ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 605ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1775ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 24ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 384ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 52ms
- ✓ packages/server/test/control.test.ts (10 tests) 13ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 61ms
- ✓ packages/client/test/crop.test.ts (4 tests) 759ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 735ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 89 ns, height 118 ns, water 266 ns, one movement step 9.2 us, planting a cell 1.8 ms (worst 222.8), wild cell 0.25 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 11283ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1704ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 8205ms
- ✓ packages/client/test/potato.test.ts (4 tests) 7011ms
-   ✓ a page opened for a very weak machine (4)
-     ✓ keeps in Briarvale everything one can run into, as far as the fog, and leaves out what covers the ground 7005ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 11049ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 10218ms
- ✓ packages/client/test/friends.test.ts (5 tests) 11ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 5ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 961ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 956ms
- ❯ packages/client/test/wall-clock.test.ts (0 test)
- ✓ packages/server/test/leveling.test.ts (3 tests) 5208ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2067ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1533ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1606ms
+ ❯ packages/client/test/aldermark.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/client/test/wall-clock.test.ts [ packages/client/test/wall-clock.test.ts ]
+ FAIL  packages/client/test/aldermark.test.ts [ packages/client/test/aldermark.test.ts ]
 Error: Transform failed with 1 error:
 
 [PARSE_ERROR] Encountered diff marker
@@ -107,8 +41,8 @@ Error: Transform failed with 1 error:
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
- Test Files  1 failed | 20 passed (21)
-      Tests  218 passed (218)
-   Start at  21:41:08
-   Duration  87.42s (tests 76%, import 15%, transform 9%)
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  21:42:40
+   Duration  2.75s (worker 95%, environment 5%)
 
