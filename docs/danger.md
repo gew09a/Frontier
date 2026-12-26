@@ -1,0 +1,84 @@
+# How dangerous a dungeon is
+
+The open country is made to be walked alone and to feel good, and nothing here touches it. A dungeon is the other thing: one goes in to be put to the test. People have played a hundred of these and know how to read a circle on the ground, so whoever only just keeps up has to lose there.
+
+This is the rule since 25 December. The Drowned Abbey follows it, and every later dungeon is measured by it before anybody else sees it.
+
+## The rule
+
+A scripted player of the level and in the clothes the place is meant for (`PERSON` in `tests/bots/dungeon.ts`) does what every fight asks for: steps out, goes round, jumps, interrupts, drinks. He needs 0.3 to 0.5 seconds to see a thing, and one in five he misses or gets wrong.
+
+1. **A boss** beats him in 50 to 60 of 100 attempts. Each class for itself, alone where the place can be played alone.
+2. **A pack** beats him in about 10 to 15 of 100. The first ones behind the door are kinder, those before the last boss are not.
+3. **Whoever makes no mistakes gets through.** The same player without the one in five (`FLAWLESS`) dies in fewer than 10 of 100, boss or pack. What he loses is what nobody could have helped.
+4. **The harm is in what one can see coming.** Everything that takes more than a tenth of a life is warned of: a shape on the ground, a cast one can break, water that rises. Plain blows only keep one from standing still.
+5. **No single mistake is the end.** The worst thing there is takes six tenths of a life from somebody alone, and never nine from anybody in a party. It is the second mistake before one has got one's breath back that kills.
+6. **No fight gets longer for it.** Danger, not endurance: a boss alone lasts 45 to 80 seconds.
+
+## How it is made
+
+- **A mistake costs a share of a life**, not a number: `life` in the damage of an ability, `hurt` of a hazard or a trap. The share is of the life somebody of that class and level has in common clothes (`dressedLife`), so a mage pays for the same mistake what a warrior pays, and better clothes than that are worth having. Armour, luck and levels do not come into it; wards, stances and talents do. It counts only inside a dungeon: outside, the same ability hits by its `base` and `coeff` as before.
+- **How often there is something to look out for** is `abilityGapMs` and the cooldowns. That is the better screw of the two: more to do is more fun than harder blows.
+- **A party** shares the warnings among its heads, so enemies rest less between two of them (`paceScale`) and a mistake costs a little more (`mistakeScale`). Health grows as before (`dungeonScale`).
+- **Teach first.** Whatever a boss does, somebody ordinary has done before, for less.
+
+What a mistake costs in the Abbey, in hundredths of a life: ordinary dead 30 to 60, the bosses 33 to 60, barrels, pages, tolls and the procession 36 to 47, the jets 25.
+
+## Another dungeon, or other numbers
+
+1. Give everything that is warned of a `life` between 0.3 and 0.6, leave plain blows and unwarned things small.
+2. Let a hundred of each class play each boss and each pack, `PERSON` and `FLAWLESS` (`runDungeonBots` with `only` and `once`). Fewer than fifty say nothing: with a hundred the number is right to about five.
+3. Look at what they died of. If one class falls more than the others, it is mostly one thing: something that only reaches those who stand close, a cone too wide to leave through water, a chant nobody can break because the break is still cooling.
+4. If the flawless one dies, the warning is too short or there is no way out. Change that, not the damage.
+5. `packages/server/test/danger.test.ts` plays a small round of it with every test run and looks through the numbers of every dungeon.
+
+## The Drowned Abbey
+
+A hundred attempts for each number, on 25 December. "Before" is the morning of that day, played by the same scripted player.
+
+**Bosses, somebody alone, level 14: how many of a hundred die.** Before, now in common clothes, now in rare ones (as `/ready 14` gives them), and without mistakes.
+
+| | warrior: before | now | rare | no mistakes | mage: before | now | rare | no mistakes | ranger: before | now | rare | no mistakes | seconds, before and now |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mother Gudgeon | 0 | **46** | 34 | 1 | 0 | **66** | 44 | 0 | 0 | **68** | 56 | 5 | 46/50/50, 46/49/50 |
+| The Scrivener | 0 | **53** | 44 | 0 | 0 | **61** | 50 | 5 | 0 | **51** | 37 | 3 | 68/67/64, 69/67/64 |
+| The Precentor | 0 | **70** | 52 | 3 | 0 | **55** | 51 | 3 | 0 | **54** | 37 | 4 | 75/68/55, 80/70/59 |
+| The Cellarer | 0 | **46** | 39 | 6 | 0 | **47** | 36 | 4 | 0 | **68** | 40 | 4 | 45/44/61, 44/46/48 |
+| The Abbot | 0 | **59** | 33 | 0 | 0 | **58** | 57 | 0 | 1 | **69** | 50 | 4 | 64/67/66, 62/68/64 |
+| all | 0 | **55** | 40 | 2.0 | 0 | **57** | 48 | 2.4 | 0 | **62** | 44 | 4.0 | |
+
+**Packs, the same way,** by the rooms one comes through.
+
+| | warrior: before | now | rare | mage: before | now | rare | ranger: before | now | rare | seconds, before and now |
+|---|---|---|---|---|---|---|---|---|---|---|
+| The parlour | 0 | **3** | 2 | 0 | **4** | 2 | 0 | **6** | 2 | 6/6/7, 8/11/11 |
+| The cloister | 0 | **7** | 4 | 0 | **12** | 5 | 0 | **12** | 6 | 8/8/8, 10/14/15 |
+| Refectory and cellar | 0 | **6** | 4 | 0 | **9** | 4 | 0 | **18** | 8 | 11/12/12, 13/17/19 |
+| Day stair and scriptorium | 0 | **4** | 3 | 0 | **9** | 5 | 0 | **16** | 9 | 9/8/10, 13/16/18 |
+| The church | 0 | **9** | 7 | 0 | **13** | 7 | 0 | **18** | 10 | 13/12/14, 17/19/22 |
+| The ossuary | 0 | **6** | 4 | 0 | **21** | 10 | 0 | **20** | 10 | 14/13/14, 17/23/22 |
+| The tombs | 0 | **18** | 9 | 0 | **18** | 11 | 0 | **22** | 12 | 15/14/16, 20/22/23 |
+| all | 0 | **8** | 5 | 0 | **13** | 7 | 0 | **17** | 9 | |
+
+Without mistakes: warrior 0.0, mage 0.1, ranger 0.3 of a hundred packs; the worst of all, bosses included, is the warrior at the Cellarer with 6.
+
+**Parties,** level 14, common clothes. First how often all of them are beaten, then how many of a hundred heads fall.
+
+| | Mother Gudgeon | The Scrivener | The Precentor | The Cellarer | The Abbot | all packs | no mistakes: bosses, packs |
+|---|---|---|---|---|---|---|---|
+| three: warrior, mage, ranger | 44 / 55 | 30 / 41 | 35 / 53 | 64 / 75 | 31 / 42 | 1 / 8 | 0 / 1, 0 / 0 |
+| five: warrior, two mages, two rangers | 57 / 72 | 39 / 53 | 28 / 49 | 69 / 80 | 68 / 78 | 3 / 15 | 1 / 3, 0 / 0 |
+
+Before, three of them were beaten by 0 of 200 bosses.
+
+**What it shows.** Common clothes lie at the upper end of the 50 to 60, rare ones a little below it, and between the two is where people come in. The classes are not quite even yet: to packs a ranger falls twice as often as a warrior, and Gudgeon is kinder to a warrior than to the other two.
+
+**What was changed for it**
+- What is warned of takes 30 to 60 hundredths of a life where it took 5 to 18. Plain blows are as they were, or less.
+- **Cold Hands** and **Hot Tallow** could not be avoided; now they are drawn on the ground like the rest. The Cellarer throws bottles (**Corked**), because he had nothing for those who keep away from him. The Precentor pulls people under like her cantors.
+- Enemies rest a third to a half less between two abilities (the Abbot as before), and leaps and charges come at somebody close by too.
+- Packs have one more in them for somebody alone (parties meet others besides), so they last two to ten seconds longer. No boss lasts longer, and no health was changed.
+
+**Two levels too early,** at 12, in common clothes: a boss beats warrior, mage and ranger in 69, 80 and 74 of 100, a pack in 18, 24 and 28; without mistakes 2 to 5 of 100 bosses do. The fights last longer there, a mistake costs the same.
+
+**What is not measured:** levels 10, 11 and 13, parties of two and four, and people.
