@@ -1,23 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
+stdout | tests/integration/barter.test.ts > a server that is killed > at any moment leaves everything with exactly one of the two
+killed eight times around the last yes: 2 exchanges were stored, 6 had never been
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 51733ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 44882ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 6436ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 395ms
+ ✓ tests/integration/barter.test.ts (14 tests) 127265ms
+   ✓ a trade (5)
+     ✓ changes both bags, tells both, is written down, and survives a new login 3061ms
+     ✓ is off for both as soon as something changes, and an old yes counts for nothing 4791ms
+     ✓ does not believe what a client says about his things 1179ms
+     ✓ follows what happens to the things meanwhile: sold, worn, eaten 2443ms
+     ✓ needs room in both bags, and says so while both can still do something about it 4141ms
+   ✓ asking (3)
+     ✓ takes two who stand near each other, live, and have their hands free 1359ms
+     ✓ may be refused, runs out, and is not asked again at once 842ms
+     ✓ by somebody who is blocked reaches nobody, and he does not notice 994ms
+   ✓ the end of it (4)
+     ✓ is a word, a step too far, a blow, a counter, or somebody who goes: nothing has changed hands 12572ms
+     ✓ is a line that breaks: the other one hears it, and whoever comes back has everything 2477ms
+     ✓ is another window of the same player: the table does not wait there for him 2476ms
+     ✓ is the server that closes, with a word 2464ms
+   ✓ the desk sees who gave what to whom, and nothing about accounts 8875ms
+   ✓ a server that is killed (1)
+     ✓ at any moment leaves everything with exactly one of the two 79470ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  21:49:13
-   Duration  55.04s (tests 94%, transform 4%, import 2%)
+      Tests  14 passed (14)
+   Start at  21:47:58
+   Duration  132.69s (tests 96%, transform 3%, import 1%)
 
