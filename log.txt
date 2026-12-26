@@ -1,61 +1,87 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3345) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke (1.2m)
+ ✓ packages/shared/test/vale.test.ts (27 tests) 2812ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 383ms
+   ✓ who and what is where (12)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1586ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 482ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 11582ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1669ms
+     ✓ is one where nobody hostile walks about between the houses 352ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 777ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 362ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 472ms
+     ✓ lets somebody run one place only 801ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 487ms
+     ✓ sends coaches between places that have stables 1734ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 666ms
+     ✓ leave something to mend when nobody holds them 321ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 499ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 249ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 12779ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 9116ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 607ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1774ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 21ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 373ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 1877ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1733ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 45ms
+ ✓ packages/server/test/control.test.ts (10 tests) 15ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 482ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 352ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2870ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1035ms
+     ✓ keeps its distance across the borders of cells 1648ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 1646ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 608ms
+     ✓ wear the colours of their country, walls and roof 499ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 537ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 78 ns, height 112 ns, water 250 ns, one movement step 9.5 us, planting a cell 1.8 ms (worst 229.0), wild cell 0.25 ms
 
+ ✓ packages/server/test/realGround.test.ts (2 tests) 11223ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1705ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 8161ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 11475ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 10612ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 5ms
+ ✓ packages/client/test/crests.test.ts (1 test) 337ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 335ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 973ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 969ms
+ ✓ packages/client/test/slices.test.ts (4 tests) 5ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5982ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 997ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 5129ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2033ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1507ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1587ms
 
-  1) tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke › the desk shows it as text, and keeps the state 
+ Test Files  21 passed (21)
+      Tests  234 passed (234)
+   Start at  22:07:13
+   Duration  91.48s (tests 78%, import 15%, transform 7%)
 
-    Error: expect(received).toEqual(expected) // deep equality
-
-    - Expected  - 1
-    + Received  + 3
-
-    - Array []
-    + Array [
-    +   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-    + ]
-
-      127 |     await expect.poll(async () => (await rows())[0]!.state).toBe('planned');
-      128 |     await desk.screenshot({ path: 'tests/e2e/screenshots/m13-desk.png' });
-    > 129 |     expect(wrong).toEqual([]);
-          |                   ^
-      130 |     await desk.close();
-      131 |   });
-      132 |   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m13-feedback.spec.ts:129:19
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m13-feedback.spec.ts:117:3
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/test-failed-2.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/error-context.md
-
-    Error Context: test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/error-context.md
-
-  1 failed
-    tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke 
