@@ -1,23 +1,67 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
+ ✓ packages/server/test/quests.test.ts (8 tests) 551ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 458ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 131ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 1903ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 335ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 696ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 134ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 11ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 4370ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 4298ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 17ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 12582ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 7372ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4120ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 338ms
+ ✓ packages/shared/test/feedback.test.ts (6 tests) 12ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 11249ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 754ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 519ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 599ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 439ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 764ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 706ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 761ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 660ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 614ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 548ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 503ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 523ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 756ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 513ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 342ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 416ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1163ms
+ ✓ packages/client/test/lanterns.test.ts (2 tests) 31435ms
+   ✓ lanterns (2)
+     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 29801ms
+     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1633ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 57ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 9544ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 4865ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1063ms
+     ✓ one gets through on the road 2553ms
+     ✓ a browser, which knows less, lays out the same 402ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 242ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 399ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 7ms
+ ✓ packages/client/test/party.test.ts (4 tests) 16ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 4ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 38ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 89179ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 77097ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 11345ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 703ms
-
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  20:33:55
-   Duration  94.45s (tests 95%, transform 3%, import 2%)
+ Test Files  20 passed (20)
+      Tests  184 passed (184)
+   Start at  20:34:02
+   Duration  91.70s (tests 81%, import 13%, transform 6%)
 
