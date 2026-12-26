@@ -1,17 +1,25 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 100890ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 11623ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 58829ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6504ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 20098ms
-     ✓ is worked out in pieces that no tick feels 1449ms
-     ✓ is the same every time, on both sides 1458ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  22:36:18
-   Duration  105.97s (tests 95%, transform 4%, import 1%)
-
+[build] the server: 6.8 MB in packages/server/dist
+just started               {"rss":259,"anon":206,"most":272,"threads":11}
+after half a minute        {"rss":356,"anon":303,"most":360,"threads":11}
+error: new row for relation "characters" violates check constraint "characters_level_check"
+    at /home/runner/work/Frontier/Frontier/node_modules/pg/lib/client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async main (/home/runner/work/Frontier/Frontier/tests/production/memory.ts:29:7) {
+  length: 490,
+  severity: 'ERROR',
+  code: '23514',
+  detail: 'Failing row contains (bea1342e-a720-4a92-a206-c47c181a0113, 786a33d9-ffaa-487c-b292-7d32698c61d5, Walkeraa, walkeraa, warrior, 60, 0, continent, 0, 2400, 0, null, null, null, 0, 2026-12-26 22:38:05.238912+00, 2026-12-26 22:38:05.242913+00, null, null, null, 0, {}, null, {}, {}, null, {}, {}, {}).',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: 'public',
+  table: 'characters',
+  column: undefined,
+  dataType: undefined,
+  constraint: 'characters_level_check',
+  file: 'execMain.c',
+  line: '2125',
+  routine: 'ExecConstraints'
+}
