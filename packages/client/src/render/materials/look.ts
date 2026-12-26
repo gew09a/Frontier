@@ -71,11 +71,11 @@ export function chooseLook(v: Look): boolean { try { localStorage.setItem(KEY, v
 export const style: Style = { ...STYLES[LOOK === 'classic' ? 'a' : LOOK] };
 export const styleUniforms = { uPaint: { value: new THREE.Vector4() }, uLeaf: { value: new THREE.Vector2() }, uGrass: { value: new THREE.Vector4() }, uBodies: { value: new THREE.Vector4() }, /** How much of a line leaves and grass get where the picture is drawn in ink; kept in its alpha, which nobody else needs. */ uInkless: { value: 0 } };
 let worn: Look = LOOK;
-/** What a set of light takes over from the look: everything that is light, air or the finished picture. What things are made of stays. */
+/** What a set of light takes over from the look: everything that is light, air or the finished picture. What things are made of stays, and people and beasts stay altogether as they are painted. */
 function relit(): void {
-  const s = light.set, { paint, leaf, bodies } = style;
+  const s = light.set, { paint, leaf } = style;
   Object.assign(style, {
-    paint: [paint[0], paint[1] * s.paint[0], paint[2] * s.paint[1], paint[3]], leaf: [leaf[0], leaf[1] * s.paint[1]], bodies: [bodies[0] * s.paint[2], 0, bodies[2] * s.paint[3], Math.min(bodies[3], s.folk[2])],
+    paint: [paint[0], paint[1] * s.paint[0], paint[2] * s.paint[1], paint[3]], leaf: [leaf[0], leaf[1] * s.paint[1]],
     air: s.air, light: [s.sun[0], s.sun[1], s.sun[2], s.sky[0], s.sky[1], s.sky[2]], grade: s.grade, shadows: s.darks, lights: s.lights, frame: s.frame, shade: s.corners, bloom: s.bloom, gloom: Math.max(style.gloom, s.gloom), brush: 0, ink: 0, wash: 0,
   } satisfies Partial<Style>);
 }

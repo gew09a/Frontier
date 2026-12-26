@@ -36,7 +36,7 @@ describe('sets of light', () => {
     const o = { sun, open: true, fog, exposure: 1, time: 0 }, raw = fog.color.clone();
     expect(beforePicture(o)).toBe(1); expect(fog.color.equals(raw)).toBe(true); expect(sun.shadow.intensity).toBe(0.7);
     setLight('painterly'); expect(beforePicture(o)).toBe(1 + RICH_EXPOSURE); const bent = fog.color.clone(); expect(bent.r).toBeLessThan(raw.r); beforePicture(o); expect(fog.color.equals(bent)).toBe(true); expect(sun.shadow.intensity).toBe(LIGHTS.painterly.shade);
-    setLight(null); beforePicture(o); expect(sun.shadow.intensity).toBe(0.7);
+    setLight(null); sun.shadow.intensity = 0.7; expect(beforePicture(o)).toBe(1); expect(sun.shadow.intensity).toBe(0.7);
   });
   it('let the six nearest fires shine, and none of them comes or goes at once', () => {
     const at: number[] = [], what: number[] = []; for (let i = 0; i < 40; i++) { at.push(i * 5, 1, (i % 3) * 4); what.push(1, i / 40, 1, 1); }

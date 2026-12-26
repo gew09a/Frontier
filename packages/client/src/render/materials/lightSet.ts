@@ -22,29 +22,27 @@ export interface LightSet {
   grade: readonly [full: number, contrast: number, lift: number]; darks: string; lights: string;
   /** Darkness at the edges of the picture, gathered shade, bleeding light. */
   frame: number; corners: number; bloom: number;
-  /** On people: light from behind along the edge, light from the front, fullness of their colours. */
-  folk: readonly [behind: number, front: number, colour: number];
-  /** Shares of what the look paints on: pale edges, steps in the light, the rim round bodies, their line. */
-  paint: readonly [edges: number, steps: number, rim: number, line: number];
+  /** Shares of what the look paints on things: pale edges, and steps in the light. */
+  paint: readonly [edges: number, steps: number];
 }
 export const LIGHTS: Readonly<Record<LightId, LightSet>> = {
   // A dry, clear day: daylight as it is. The sun is nearly white, shadows are crisp and open, nothing is tinted that is not tinted by itself.
   sober: {
     name: 'Sober', sun: [1.38, '#fff3e0', 0.70, 0.80, 0.06], sky: [1.00, '#bccde4', 0.60, 0.16], bounce: 1.0, shade: 0.94, shine: [1.0, 0.8, 0.35, 0.06],
     air: [1, 1.1, '#c6d2da', 0.22], gloom: 0,
-    grade: [1.00, 0.28, 0], darks: '#f1f4ff', lights: '#fffdf6', frame: 0.10, corners: 0.95, bloom: 0.35, folk: [0.14, 0.08, 0.95], paint: [0.22, 0, 0.10, 0.35],
+    grade: [1.00, 0.28, 0], darks: '#f1f4ff', lights: '#fffdf6', frame: 0.10, corners: 0.95, bloom: 0.35, paint: [0.22, 0],
   },
   // Late in a bad year: a cold sky, a low hard sun that finds its way under it, and everything has been rained on. One still sees what stands in the shade.
   grim: {
     name: 'Grim', sun: [1.52, '#ffe2bc', 0.60, 0.62, 0.02], sky: [0.98, '#93abd0', 0.72, 0.30], bounce: 0.75, shade: 0.96, shine: [1.6, 1.3, 0.28, 0.50],
     air: [0.85, 0.88, '#9aa8b4', 0.40], gloom: 0.55,
-    grade: [0.86, 0.38, 0], darks: '#e6edff', lights: '#fff7ea', frame: 0.20, corners: 1.1, bloom: 0.6, folk: [0.24, 0.08, 0.84], paint: [0.10, 0, 0.08, 0.3],
+    grade: [0.86, 0.38, 0], darks: '#e6edff', lights: '#fff7ea', frame: 0.20, corners: 1.1, bloom: 0.6, paint: [0.10, 0],
   },
   // Paint on canvas: a warm sun, open shade in blue and violet with the colour of the ground in it, green that stays green, and light in the leaves.
   painterly: {
-    name: 'Painterly', sun: [1.42, '#ffe4be', 0.64, 0.72, 0.12], sky: [1.02, '#9db9f0', 0.72, 0.32], bounce: 1.45, shade: 0.92, shine: [1.0, 0.9, 0.55, 0.08],
+    name: 'Painterly', sun: [1.42, '#ffe4be', 0.64, 0.72, 0.12], sky: [1.02, '#9db9f0', 0.72, 0.32], bounce: 1.45, shade: 0.88, shine: [1.0, 0.9, 0.55, 0.08],
     air: [0.95, 1.05, '#d3d8d6', 0.28], gloom: 0,
-    grade: [1.18, 0.32, 0], darks: '#eae8ff', lights: '#fff9ea', frame: 0.14, corners: 0.95, bloom: 0.7, folk: [0.30, 0.10, 1], paint: [0.35, 0.05, 0.15, 0.4],
+    grade: [1.18, 0.32, 0], darks: '#eae8ff', lights: '#fff9ea', frame: 0.14, corners: 0.95, bloom: 0.7, paint: [0.35, 0.05],
   },
 };
 /** What a strong card draws if nobody has chosen. */
@@ -68,8 +66,6 @@ export const richUniforms = {
   uSkyTop: { value: new THREE.Vector3() }, uSkyRim: { value: new THREE.Vector4() }, uBack: { value: new THREE.Vector3() },
   /** Towards the sun; its highlights and those of the sky. */
   uSunTo: { value: new THREE.Vector4(0, 1, 0, 0) }, uShine: { value: new THREE.Vector4() },
-  /** On people: from behind, from the front. */
-  uFolk: { value: new THREE.Vector2() },
   /** The nearest fires and lamps under the open sky: where, and how far they reach; their light, trembling already. */
   uFire: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -1e3, 0, 0)) }, uFireHue: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
 };
@@ -114,7 +110,7 @@ export function tellLight(sun: THREE.DirectionalLight, hemi: THREE.HemisphereLig
   if (ground.w > 0) c.setRGB(ground.x, ground.y, ground.z); else c.copy(hemi.groundColor).multiplyScalar(0.35);
   t.copy(sun.color).multiplyScalar(sun.intensity * up * 0.9); t.r += u.uSkyTop.value.x * 0.8; t.g += u.uSkyTop.value.y * 0.8; t.b += u.uSkyTop.value.z * 0.8;
   c.multiply(t).multiplyScalar(s.bounce * 0.8); t.copy(hemi.groundColor).multiplyScalar(sky * 0.28 * s.bounce); u.uBack.value.set(c.r + t.r, c.g + t.g, c.b + t.b);
-  u.uSunTo.value.set(d.x, d.y, d.z, 0); if (open) u.uShine.value.set(s.shine[0], s.shine[1], s.shine[3], 0); else u.uShine.value.set(0, 0, 0, 0); u.uFolk.value.set(s.folk[0], s.folk[1]);
+  u.uSunTo.value.set(d.x, d.y, d.z, 0); if (open) u.uShine.value.set(s.shine[0], s.shine[1], s.shine[3], 0); else u.uShine.value.set(0, 0, 0, 0);
 }
 
 /** Needed before the ramp. */
@@ -123,7 +119,6 @@ export const RICH_DECL = /* glsl */`
 vec3 litBySun = vec3( 0.0 );
 uniform vec4 uRich, uSkyRim, uSunTo, uShine;
 uniform vec3 uSkyTop, uBack;
-uniform vec2 uFolk;
 uniform vec4 uFire[ 6 ];
 uniform vec3 uFireHue[ 6 ];
 `;
@@ -143,19 +138,6 @@ vec3 shineOf( vec3 n, float gloss, float metal, vec3 own, float sheltered ) {
   vec3 around = skyAt( ( vec4( reflect( - eye, n ), 0.0 ) * viewMatrix ).xyz, dull ) * 0.3183 * f * sheltered;
   return spot * uShine.x + around * uShine.y;
 }
-`;
-/** On people: metal is told by its paint, a grey neither dark nor pale. Then a little from the front, so that a face is never a hole, and a little along the edge from the sky behind. */
-export const RICH_FOLK = /* glsl */`
-#ifndef THRIFTY
-if ( uRich.x > 0.0 && glow < 0.5 ) {
-  float hi = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), lo = min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ), steel = ( 1.0 - smoothstep( 0.14, 0.30, ( hi - lo ) / max( hi, 0.01 ) ) ) * smoothstep( 0.07, 0.16, hi ) * ( 1.0 - smoothstep( 0.55, 0.75, hi ) );
-  vec3 toEye = normalize( vViewPosition ), upwards = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, round_ = normalize( vSmooth );
-  outgoingLight += shineOf( normal, mix( 0.20, 0.58, steel ), steel * 0.75, diffuseColor.rgb, 0.75 );
-  outgoingLight += diffuseColor.rgb * uSkyRim.rgb * 0.3183 * uFolk.y * 2.4 * max( dot( normal, toEye ), 0.0 );
-  float edge = 1.0 - abs( dot( round_, toEye ) ), high = 0.35 + 0.65 * max( dot( round_, upwards ), 0.0 );
-  outgoingLight += ( uSkyRim.rgb * 0.5 + litBySun * 0.35 ) * 0.3183 * edge * edge * edge * high * uFolk.x * ( 0.30 + 1.5 * diffuseColor.rgb );
-}
-#endif
 `;
 /** Light from everywhere, by the direction a thing looks in; and leaves, which are thin. After three.js has added up its lamps. */
 export const RICH_LIT = /* glsl */`

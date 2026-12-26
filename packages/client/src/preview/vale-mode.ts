@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BRIARVALE, FOOTPRINTS, PEOPLE, PERSON_IDS, VALE_GUARDS, VALE_STRUCTURES, createCollisionWorld, housefolk, indoors, roomOf, valeColliders, valeHeight, type CollisionWorld } from '@frontier/shared';
+import { BRIARVALE, FOOTPRINTS, PEOPLE, PERSON_IDS, VALE_GUARDS, VALE_STRUCTURES, createCollisionWorld, housefolk, indoors, roomOf, valeColliders, valeHeight, type CollisionWorld, collisionForZone, createMoveState, stepMovement } from '@frontier/shared';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
 import { dayClock } from '../render/env/continent/day.ts';
 import { createVale, type ValeEnvironment } from '../render/env/vale/index.ts';
@@ -11,7 +11,9 @@ import { createMeshBuilder } from '../render/materials/geo/index.ts';
 import { setStyle, STYLES, toonBatchMaterial, type Look } from '../render/materials/index.ts';
 import { createLightRig } from '../render/env/lights.ts';
 import { createOrbitCamera } from '../render/camera.ts';
-import { updateSeeThrough } from '../render/seeThrough.ts';
+import { createOrbitBefore } from '../../test/was/asBefore.ts';
+import { clearLens, updateSeeThrough } from '../render/seeThrough.ts';
+import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import { createVfx } from '../render/vfx/index.ts';
 import { createFakeWorld } from '../render/vfx/preview/world.ts';
 import type { EnvModeContext } from './env-mode.ts';
@@ -61,6 +63,7 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
   };
 
   let world: CollisionWorld | null = null;
+  clearLens(toonCharacterMaterial()); clearLens(outlineMaterial());
   /** Where one stands for a look at an open house. */
   const visit = (n: number, where: string): { x: number; z: number; yaw: number; name: string } | null => {
     const open = VALE_STRUCTURES.filter((h) => roomOf(h) !== null), h = open[n], r = h && roomOf(h); if (!h || !r) return null;
@@ -103,10 +106,26 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
     if (orbiting) {
       world ??= createCollisionWorld(BRIARVALE.bounds, valeColliders(), valeHeight);
-      const orbit = createOrbitCamera(camera, { shake: false, mouseSensitivity: 1 } as Parameters<typeof createOrbitCamera>[1]); camera.fov = num('fov', 58); camera.updateProjectionMatrix();
-      orbit.setWorld(world); orbit.setIndoors((a, b) => env.ceiling?.(a, b) ?? Infinity); orbit.yaw = yaw; orbit.pitch = num('pitch', 0.24); if (s.has('back')) for (let i = 0; i < 40; i++) orbit.zoom(orbit.distance > num('back', 9) ? -0.4 : 0.4), orbit.update(0.2, x, y, z);
+      const orbit = (s.has('was') ? createOrbitBefore : createOrbitCamera)(camera, { shake: false, mouseSensitivity: 1 } as Parameters<typeof createOrbitCamera>[1]); camera.fov = num('fov', 58); camera.updateProjectionMatrix();
+      orbit.setWorld(world); orbit.setClosed(env.closed ?? null); orbit.yaw = yaw; orbit.pitch = num('pitch', 0.24); if (s.has('back')) for (let i = 0; i < 40; i++) orbit.zoom(orbit.distance > num('back', 9) ? -0.4 : 0.4), orbit.update(0.2, x, y, z);
       for (let i = 0; i < 30; i++) { orbit.update(0.1, x, y, z); env.update(0.1, (clock += 0.1), focus, camera); }
-      updateSeeThrough(camera, x, y, z, 1, orbit.blockers); smokeEye.copy(camera.position);
+      updateSeeThrough(camera, x, y, z, 1, orbit.blockers, orbit.closed, orbit.faded); smokeEye.copy(camera.position);
+    }
+    // &walk=x,z;x,z;...&sec=2.4: the game's own feet along these places with a hand on the mouse, and the picture after so many seconds: a film, one picture at a time.
+    if (s.has('walk')) {
+      const way = s.get('walk')!.split(';').map((p) => p.split(',').map(Number) as [number, number]), w = (world ??= collisionForZone(BRIARVALE)), me = createMoveState(way[0]![0], way[0]![1], 0, w);
+      const orbit = (s.has('was') ? createOrbitBefore : createOrbitCamera)(camera, { shake: false, mouseSensitivity: 1 } as Parameters<typeof createOrbitCamera>[1]);
+      orbit.setWorld(w); orbit.setClosed(env.closed ?? null);
+      let a = Math.atan2(way[1]![0] - me.x, way[1]![1] - me.z), k = 1; orbit.snap(a);
+      for (let i = 0; i < num('sec', 0) * 60; i++) {
+        const to = way[k] ?? way.at(-1)!, dx = to[0] - me.x, dz = to[1] - me.z, far = Math.hypot(dx, dz), go = k < way.length ? 1 / (far || 1) : 0; if (far < 0.4 && k < way.length) k++;
+        let e = Math.atan2(dx, dz) - a; e -= Math.round(e / (Math.PI * 2)) * Math.PI * 2; if (go) a += Math.max(-0.07, Math.min(0.07, e * 0.09));
+        stepMovement(me, { seq: i, mx: dx * go, mz: dz * go, yaw: a, jump: false }, 6.6, w);
+        orbit.yaw = a; focus.set(me.x, me.y, me.z); orbit.update(1 / 60, me.x, me.y, me.z); env.update(1 / 60, (clock += 1 / 60), focus, camera);
+      }
+      cast.clear(); put(hero, me.x, me.z, a); cast.children.at(-1)!.position.y = me.y; cast.visible = !orbit.closed || orbit.faded < 0.98;
+      updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers, orbit.closed, orbit.faded); smokeEye.copy(camera.position);
+      Object.assign(window, { __walked: `${me.x.toFixed(1)},${me.z.toFixed(1)} back ${orbit.distance.toFixed(1)}` });
     }
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
     // What the scenery costs per frame, without the drawing.

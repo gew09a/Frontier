@@ -4,7 +4,7 @@ import { aroundUniforms, patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
 import { SHARE_GLSL } from './share.ts';
 import { FAR_GLSL, farUniforms, withFar } from './sunShade.ts';
-import { RICH_DECL, RICH_FOLK, RICH_LIT, RICH_PARS, RICH_SHINE, richUniforms } from './lightSet.ts';
+import { RICH_DECL, RICH_LIT, RICH_PARS, RICH_SHINE, richUniforms } from './lightSet.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms, thrift } from './surfaces.ts';
 
 /**
@@ -71,7 +71,6 @@ const BROAD_RAMP = /* glsl */`
 uniform vec4 uBodies;
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
   float t = dot( normal, lightDirection );
-  if ( uRich.x > 0.0 ) return vec3( mix( max( t, 0.0 ), smoothstep( -0.30, 0.95, t ), 0.30 + uRich.y ) );
   return vec3( mix( smoothstep( -0.30, 0.42, t ) * 0.62 + smoothstep( 0.30, 1.0, t ) * 0.40, max( 0.0, smoothstep( -0.05, 0.05, t ) * 0.62 + smoothstep( 0.46, 0.60, t ) * 0.32 + 0.10 * clamp( t, -0.4, 1.0 ) ), uBodies.y ) );
 }
 `;
@@ -164,7 +163,7 @@ const SKIN_FRAG_COLOR = /* glsl */`
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.80, 0.02, 0.02 ), vec3( 1.0, 0.09, 0.05 ), affixK ), step( 0.3, vFx.x ) );
     }
   }
-  ${PAINTED ? `{ float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 0.97, 0.965, 0.95 ) * ( 1.0 - ( 0.34 + 0.24 * uRich.x ) * smoothstep( 0.30 - 0.12 * uRich.x, 0.85, grey ) ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }
+  ${PAINTED ? `{ float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 0.97, 0.965, 0.95 ) * ( 1.0 - 0.34 * smoothstep( 0.30, 0.85, grey ) ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }
   // Whoever can be fought is told from the ground: what is nearly as light as the earth under him turns darker on pale land and paler on
   // dark, and away from its hue. More of it the further off he is; at arm's length he has his own colours.
   if ( uAround.w > 0.0 && vRim.a > 5.0 ) {
@@ -204,7 +203,6 @@ const SKIN_FRAG_OUT = /* glsl */`
   outgoingLight = max( vec3( 0.0 ), mix( vec3( dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ), outgoingLight, 1.0 + 0.12 * lifted ) );
   // And what is dark on it is lifted, what is light stays: more of its own colour, never a glow. Close by nothing changes.
   outgoingLight *= 1.0 + lifted * 0.6 * ( 1.0 - smoothstep( 0.04, 0.30, dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ) );
-  ${RICH_FOLK}
   if ( affix == 3 ) {
     // A hard highlight, one facet at a time: this is plate, not skin.
     vec3 H = normalize( normalize( vViewPosition ) + normalize( ( viewMatrix * vec4( -0.35, 0.80, 0.48, 0.0 ) ).xyz ) );

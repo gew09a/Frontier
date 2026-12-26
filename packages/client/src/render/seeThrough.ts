@@ -30,7 +30,13 @@ export const seeThroughUniforms = {
   uSeeCut: { value: Array.from({ length: BLOCKERS }, () => new THREE.Vector4()) },
   /** One building that comes or goes as a whole, foundations and all: x, z, radius, how much of it is gone. Whoever fades a house writes it. */
   uSeeFade: { value: new THREE.Vector4(0, 0, -1, 0) },
+  /** 1 where the camera stays inside with one: walls and vaults have no reason to open then. */
+  uSeeIn: { value: 0 },
+  /** Oneself: x, z, how far round that, and how much of one's body is gone because the lens has come so near. */
+  uSeeSelf: { value: new THREE.Vector4(0, 0, -1, 0) },
 };
+/** What moves within this of one's own feet is oneself: body, weapon, cloak. */
+const SELF_M = 0.3;
 
 /** Radius of the small opening at the character, in metres, and its fully open part. */
 const NARROW = 1.35;
@@ -126,10 +132,11 @@ export function patchSeeThrough(shader: { uniforms: Record<string, THREE.IUnifor
 const LENS_VERT = /* glsl */`
 vLensCut = 0.0;
 for ( int i = 0; i < ${BLOCKERS}; i ++ ) if ( distance( modelMatrix[3].xz, uSeeCut[i].xy ) < min( uSeeCut[i].z, 0.3 ) ) vLensCut = max( vLensCut, uSeeCut[i].w );
+vLensSelf = distance( modelMatrix[3].xz, uSeeSelf.xy ) < uSeeSelf.z ? uSeeSelf.w : 0.0;
 vLensRise = dot( mvPosition.xyz, uSeeUp.xyz ) - uSeeUp.w;
 `;
 const LENS = /* glsl */`
-if ( uSeeThrough.w > 0.0 && max( vLensCut * smoothstep( ${f(STUB)}, ${f(STUB + 0.35)}, vLensRise ), smoothstep( ${f(NEAR_START)}, ${f(NEAR_END)}, 1.0 / ( gl_FragCoord.w * max( - uSeeThrough.z, 0.1 ) ) ) ) > fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) ) discard;
+if ( uSeeThrough.w > 0.0 && max( max( vLensSelf, vLensCut * smoothstep( ${f(STUB)}, ${f(STUB + 0.35)}, vLensRise ) ), smoothstep( ${f(NEAR_START)}, ${f(NEAR_END)}, 1.0 / ( gl_FragCoord.w * max( - uSeeThrough.z, 0.1 ) ) ) ) > fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) ) discard;
 `;
 const cleared = new WeakSet<THREE.Material>();
 
@@ -142,10 +149,10 @@ export function clearLens(material: THREE.Material): void {
     compile(shader, renderer);
     Object.assign(shader.uniforms, seeThroughUniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('void main() {', `uniform vec4 uSeeUp;\nuniform vec4 uSeeCut[${BLOCKERS}];\nvarying float vLensCut;\nvarying float vLensRise;\nvoid main() {`)
+      .replace('void main() {', `uniform vec4 uSeeUp;\nuniform vec4 uSeeCut[${BLOCKERS}];\nvarying float vLensCut;\nuniform vec4 uSeeSelf;\nvarying float vLensSelf;\nvarying float vLensRise;\nvoid main() {`)
       .replace('#include <clipping_planes_vertex>', `#include <clipping_planes_vertex>\n${LENS_VERT}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'uniform vec4 uSeeThrough;\nvarying float vLensCut;\nvarying float vLensRise;\nvoid main() {')
+      .replace('void main() {', 'uniform vec4 uSeeThrough;\nvarying float vLensSelf;\nvarying float vLensCut;\nvarying float vLensRise;\nvoid main() {')
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${LENS}`);
   };
   material.customProgramCacheKey = () => `${key()}-lens`;
@@ -155,7 +162,9 @@ export function clearLens(material: THREE.Material): void {
 const v = new THREE.Vector3();
 
 /** Once per frame after the camera has moved. (x, y, z) are the character's feet; `blockers` comes from the orbit camera. */
-export function updateSeeThrough(camera: THREE.Camera, x: number, y: number, z: number, strength: number, blockers: readonly Blocker[] = []): void {
+export function updateSeeThrough(camera: THREE.Camera, x: number, y: number, z: number, strength: number, blockers: readonly Blocker[] = [], inside = false, faded = 0): void {
+  seeThroughUniforms.uSeeIn.value = inside ? 1 : 0;
+  seeThroughUniforms.uSeeSelf.value.set(x, z, faded > 0 ? SELF_M : -1, faded);
   const view = camera.matrixWorldInverse;
   v.set(x, y + 1.05, z).applyMatrix4(view);
   seeThroughUniforms.uSeeThrough.value.set(v.x, v.y, v.z, strength);
@@ -170,4 +179,4 @@ export function updateSeeThrough(camera: THREE.Camera, x: number, y: number, z: 
 }
 
 /** Nobody to look at (character select, previews): leave everything whole. */
-export function closeSeeThrough(): void { seeThroughUniforms.uSeeThrough.value.w = 0; }
+export function closeSeeThrough(): void { seeThroughUniforms.uSeeThrough.value.w = 0; seeThroughUniforms.uSeeIn.value = 0; }

@@ -141,7 +141,8 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props'>,
       if (!c || (c[1] - c[0]) * e.len <= 1e-3) continue;
       open = subtract(open, c); along.push(c);
       const mine = rooms.get(p.def.room)!, theirs = rooms.get(q.def.room)!;
-      if (mine.top <= theirs.top + 0.3) continue;
+      // The one next door is lower, or its vault is: a round one of the same height still leaves two corners open over the way through.
+      if (mine.top <= theirs.top + 0.3 && !(mine !== theirs && theirs.roof === 'barrel' && mine.top > theirs.top - 0.3)) continue;
       // Step by step: another piece may lie over part of either side.
       const n = Math.max(1, Math.round(((c[1] - c[0]) * e.len) / 0.5));
       let since = -1;

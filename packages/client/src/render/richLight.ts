@@ -9,12 +9,10 @@ import { filmic, kindle, light, RICH_EXPOSURE, tellLight } from './materials/lig
  * everything stays as it came.
  */
 const was = new THREE.Color(-1, -1, -1), hour = newHour();
-/** How dark a country makes the shadow of its sun by itself. */
-const own = new WeakMap<THREE.DirectionalLight, number>();
 export function beforePicture(o: { sun: THREE.DirectionalLight; open: boolean; fog: THREE.Fog; exposure: number; time: number }): number {
   const hemi = (o.sun.parent?.children.find((c) => (c as THREE.HemisphereLight).isHemisphereLight) as THREE.HemisphereLight | undefined) ?? null, at = o.sun.target.position;
-  if (!own.has(o.sun)) own.set(o.sun, o.sun.shadow.intensity);
-  o.sun.shadow.intensity = light.on && o.open ? light.set.shade : own.get(o.sun)!;
+  // Without a set it is as deep as whoever draws the picture has said.
+  if (light.on && o.open) o.sun.shadow.intensity = light.set.shade;
   tellLight(o.sun, hemi, o.fog.color, aroundUniforms.uAround.value, o.open);
   if (!light.on || !hemi) return o.exposure;
   // Asked twice for the same picture it is not bent twice.
