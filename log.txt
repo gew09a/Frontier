@@ -1,15 +1,3 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/feel.test.ts (4 tests) 27128ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26557ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26690ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26875ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27125ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  18:15:41
-   Duration  31.31s (tests 87%, transform 11%, import 2%)
-
+c-amberveldt {"calls":194,"triangles":923535,"programs":25,"geometries":292,"x":2994,"y":107,"z":1599,"fetchMs":291,"cre
+x-stormcrown {"calls":301,"triangles":1218365,"spent":{"land":1185,"rivers":40,"lava":10,"bridges":10,"foliage":291,"thi
+h-sallowfen {"calls":282,"triangles":1048388,"spent":{"land":1598,"rivers":29,"lava":10,"bridges":36,"foliage":288,"thin
