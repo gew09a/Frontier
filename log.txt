@@ -1,14 +1,28 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 3951ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 846ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 733ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 975ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 2419ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2223ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 54ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 58ms
+ ✓ packages/client/test/account.test.ts (15 tests) 33ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  01:10:00
-   Duration  7.68s (tests 52%, transform 40%, import 8%)
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 1295ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 1188ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 15ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 9ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 122ms
+
+ Test Files  8 passed (8)
+      Tests  90 passed (90)
+   Start at  01:10:08
+   Duration  15.20s (transform 38%, import 33%, tests 28%)
+
+     Import  853 modules were evaluated 1606 times · 4.78s total, 33% of tracked time
+             ~2.24s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
