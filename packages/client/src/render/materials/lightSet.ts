@@ -188,10 +188,10 @@ vec3 ownSky( const in HemisphereLight sky, const in vec3 n ) {
   return OWN_LIT ? mix( sky.groundColor * uOwnSoil, sky.skyColor * uOwnSky, up ) : mix( sky.groundColor, sky.skyColor, up );
 }
 `;
-/** three.js's own loop over the lamps, with the sun and the sky of the look in it. */
+/** three.js's own loop over the lamps, with the sun and the sky of the look in it. Close by a shadow has the edge it always had; far off they stand in the shade of a house like the ground they stand on. */
 export function folkLights(lights: string): string {
   const out = lights.replace('getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal )', 'ownSky( hemisphereLights[ i ], geometryNormal )')
-    .replace(/\( nearShade(\([^;]*?\)) \+ (farShade\([^;]*?geometryNormal \)) - 1\.0 \)/g, 'mix( 1.0, nearShade$1 + $2 - 1.0, OWN_LIT ? uOwnDeep : 1.0 )')
+    .replace(/\( nearShade(\([^;]*?\)) \+ (farShade\([^;]*?geometryNormal \)) - 1\.0 \)/g, 'mix( 1.0, getShadow$1 + $2 - 1.0, OWN_LIT ? uOwnDeep : 1.0 )')
     .replace(/litBySun = directLight\.color;/g, 'if ( OWN_LIT ) directLight.color *= uOwnSun;');
   if (!out.includes('ownSky(') || !out.includes('uOwnDeep') || !out.includes('uOwnSun')) throw new Error('three.js lights in another way now: see lightSet.ts');
   return out;
