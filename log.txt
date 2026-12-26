@@ -1,35 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/shared/test/walls.test.ts (11 tests | 1 failed) 3073ms
-   ✓ ground one may walk on (2)
-     ✓ feels as it always has, to the last digit 163ms
-     ✓ on the ground of Briarvale too, wherever nothing near is a wall 2332ms
-   ❯ a wall (9)
-     ✓ of 0.95 is climbed by nobody, walking, running, riding, hopping or dashing 113ms
-     ✓ of 1.2 is climbed by nobody, walking, running, riding, hopping or dashing 98ms
-     ✓ of 1.6 is climbed by nobody, walking, running, riding, hopping or dashing 109ms
-     ✓ of 2.5 is climbed by nobody, walking, running, riding, hopping or dashing 116ms
-     ✓ of 6 is climbed by nobody, walking, running, riding, hopping or dashing 127ms
-     × lets everybody go along its foot, without sticking and without trembling 7ms
-     ✓ is no place to stand: one slides down it, steers a little, and does not jump 2ms
-     ✓ has a rim one can walk up to and away from, and stand on 2ms
-     ✓ counts for the land and not for what has been laid over it 1ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 103ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  14:36:52
+   Duration  2.80s (transform 79%, import 17%, tests 4%)
 
- FAIL  packages/shared/test/walls.test.ts > a wall > lets everybody go along its foot, without sticking and without trembling
-AssertionError: along 1.2: expected 28.59841511962089 to be greater than 79
- ❯ packages/shared/test/walls.test.ts:95:36
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 10 passed (11)
-   Start at  14:36:45
-   Duration  6.21s (tests 50%, transform 41%, import 9%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/walls.test.ts,title=packages/shared/test/walls.test.ts > a wall > lets everybody go along its foot%2C without sticking and without trembling,line=95,column=36::AssertionError: along 1.2: expected 28.59841511962089 to be greater than 79%0A ❯ packages/shared/test/walls.test.ts:95:36%0A%0A

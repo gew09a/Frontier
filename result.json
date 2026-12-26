@@ -1,5 +1,5 @@
 {
-  "name": "walls",
-  "code": 1,
-  "seconds": 7
+  "name": "movement",
+  "code": 0,
+  "seconds": 3
 }
