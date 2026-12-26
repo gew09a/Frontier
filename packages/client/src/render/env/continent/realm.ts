@@ -1,4 +1,4 @@
-import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, layTownsAt, liftAt, piecesOfSpan, planOf, regionAt, townOf, townPieces, troddenOf, wonderFloors, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, layTownsAt, liftAt, piecesOfSpan, planOf, regionAt, townOf, townPieces, troddenOf, waterAt, wonderFloors, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
 import { hungUp } from './flags.ts';
@@ -100,7 +100,7 @@ const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gr
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
-  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Set<Structure>(), builder = new Set<Structure>(), towns: HubPlan[] = [], hung = new Map<number, Built[]>();
+  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Set<Structure>(), builder = new Set<Structure>(), boards = new Set<Structure>(), towns: HubPlan[] = [], hung = new Map<number, Built[]>();
   for (const { id: region } of BOOKS) {
     const p = planOf(region);
     if (!p) continue;
@@ -109,7 +109,7 @@ export function showRealm(): () => void {
     for (const q of p.places.values()) for (const s of q.hub?.structures ?? []) if (s.kind === 'statue') marks.add(s);
     for (const q of p.places.values()) if (q.hub?.town) { towns.push(q.hub); for (const s of q.hub.structures) builder.add(s); }
     addAll(yards, yardsOf(p)); addAll(yards, wonderFloors(p));
-    for (const s of p.spans.flatMap(piecesOfSpan)) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
+    for (const s of p.spans.flatMap(piecesOfSpan)) { boards.add(s); const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
   }
   // One picture so far. Should there be two, the nearer one has to be chosen while one travels.
   const [picture] = figuresOnLand();
@@ -125,6 +125,8 @@ export function showRealm(): () => void {
       for (const b of hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown'))) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
     const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
     return [...hung.get(cellKey(cx, cz)) ?? [], ...[...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftAt(s.x, s.z) }];
+      // Where the river is fire nobody builds of wood.
+      if (boards.has(s)) return [{ ...s, look: 'lane_bridge', seed: waterAt(s.x, s.z)?.kind === 'lava' ? 1 : 0 }];
       const bit = bitOf(s.kind, s.seed), up = liftAt(s.x, s.z), style = styleOf(region);
       // Everything small in one box of models; what stands on the stones stands as high as they are.
       if (s.kind === 'pond') return [{ ...s, look: 'town_bits', seed: bit, y: pondAt(s) }];

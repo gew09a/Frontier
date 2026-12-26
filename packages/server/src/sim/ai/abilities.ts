@@ -72,10 +72,10 @@ export function tryAbility(zone: Zone, e: EnemyEntity, foe: PlayerEntity): 'cast
 }
 
 function finish(e: EnemyEntity, def: EnemyAbilityDef, zone: Zone): void {
-  const [min, max] = e.def.abilityGapMs;
-  if (def.cooldownMs > 0) e.cooldowns.set(def.id, zone.now + def.cooldownMs);
+  const [min, max] = e.def.abilityGapMs, pace = zone.dungeon?.pace ?? 1;
+  if (def.cooldownMs > 0) e.cooldowns.set(def.id, zone.now + def.cooldownMs * pace);
   if (def.ai.oncePerFight) e.spent.add(def.id);
-  e.nextAbilityAt = zone.now + min + zone.rng() * (max - min);
+  e.nextAbilityAt = zone.now + (min + zone.rng() * (max - min)) * pace;
 }
 
 /** Advance the cast in progress. Returns false once there is none any more. */
