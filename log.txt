@@ -1,15 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (26 tests) 2776ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 368ms
-   ✓ who and what is where (11)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1547ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 507ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 228ms
 
  Test Files  1 passed (1)
-      Tests  26 passed (26)
-   Start at  14:36:52
-   Duration  8.04s (tests 35%, transform 33%, import 32%)
+      Tests  6 passed (6)
+   Start at  14:36:48
+   Duration  4.62s (transform 50%, import 45%, tests 5%)
 
