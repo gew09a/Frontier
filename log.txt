@@ -1,33 +1,32 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/director.test.ts (13 tests) 11ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 2447ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 625ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1771ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 70904ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 9124ms
-     ✓ never disagrees with the server about a town that grows around a running player 21453ms
-     ✓ slides out from under a house that goes up right where I stand 6507ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2199ms
-     ✓ never disagrees with the server about a town that grows around a running player 23437ms
-     ✓ slides out from under a house that goes up right where I stand 8182ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2301ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 932ms
-     ✓ draws the whole of it as one well-formed picture 1339ms
- ✓ packages/client/test/showers.test.ts (8 tests) 26ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 15ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 6ms
- ✓ packages/client/test/larder.test.ts (1 test) 4322ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 4320ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 24ms
+ ✓ packages/client/test/quick-batch.test.ts (13 tests) 419ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 42760ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11359ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 10356ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 18011ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 2045ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 29ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 154ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 2321ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 1005ms
+     ✓ wear the colours of their country, walls and roof 642ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 672ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 68ms
+ ✓ packages/client/test/party.test.ts (4 tests) 23ms
 
  Test Files  8 passed (8)
-      Tests  57 passed (57)
-   Start at  01:10:40
-   Duration  91.25s (tests 89%, transform 6%, import 5%)
+      Tests  138 passed (138)
+   Start at  01:11:11
+   Duration  59.28s (tests 78%, import 12%, transform 9%)
 
