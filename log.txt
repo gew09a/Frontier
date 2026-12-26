@@ -1,32 +1,84 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3049) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.3m)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (38.4s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (37.6s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (58.8s)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (4.7s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.4m)
+ ✓ packages/shared/test/vale.test.ts (27 tests) 2768ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 372ms
+   ✓ who and what is where (12)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1556ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 462ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 613ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 516ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 156ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2035ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 381ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 723ms
+ ✓ packages/client/test/route.test.ts (11 tests) 6476ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1879ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 676ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2902ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 677ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 327ms
+ ✓ packages/client/test/director.test.ts (13 tests) 8ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 4895ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 4819ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 491ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 359ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 8ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 14136ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 8288ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4622ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 393ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2875ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1017ms
+     ✓ keeps its distance across the borders of cells 1668ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 12101ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 821ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 587ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 648ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 465ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 814ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 759ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 813ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 705ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 665ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 575ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 554ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 558ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 808ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 537ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 359ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 452ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1260ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 10756ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 5478ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1167ms
+     ✓ one gets through on the road 2917ms
+     ✓ a browser, which knows less, lays out the same 477ms
+ ✓ packages/client/test/host.test.ts (4 tests) 662ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 630ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 549ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 512ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 280ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 5ms
 
-  Slow test file: tests/e2e/m8-briarvale.spec.ts (5.0m)
-  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
-  6 passed (6.0m)
+ Test Files  20 passed (20)
+      Tests  190 passed (190)
+   Start at  15:59:32
+   Duration  79.55s (tests 76%, import 15%, transform 9%)
+
