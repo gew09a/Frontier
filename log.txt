@@ -1,13 +1,53 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 4343ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 581ms
-     ✓ the first enemy forgives everything, an elite does not 1056ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  02:00:55
-   Duration  7.88s (tests 56%, transform 37%, import 8%)
-
+  14.3 page http://127.0.0.1:5417/?name=Una&class=warrior&autojoin=1&q=high
+  28.1 in
+  84.6 picture street 1,8.1,92
+ 147.4 picture gate -31,8.1,120
+ 155.9 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 156.0 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 156.0 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 156.0 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 156.0 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 156.0 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 156.0 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 199.1 picture farm -128,9.2,177
+ 205.7 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 205.7 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 205.7 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 205.7 [console] something could not be drawn ahead of time RangeError: offset is out of bounds
+    at Float32Array.set (<anonymous>)
+    at PoseSkeleton.computeBoneTexture (http://127.0.0.1:5417/@fs/tmp/vite-real-classic/deps/three.js?v=74c63fe4:18458:16)
+    at setProgram (http://127.0.0.1:5417/@fs/tmp/vite-real-c
+ 253.6 picture wood 126,14.5,206
+ 361.9 picture frost -528,74.2,-2363
+ 427.9 reports ["classic","classic"]
+ 427.9 pictures loaded surfaces/painted/colour.webp surfaces/painted/height.webp surfaces/cards.webp surfaces/cards-wild.webp grounds/painted/colour.webp grounds/painted/height.webp
