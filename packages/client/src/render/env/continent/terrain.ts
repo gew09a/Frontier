@@ -3,7 +3,8 @@ import { newArrays, type ChunkArrays } from './build.ts';
 import { LEVELS, NODES, ORIGIN, QUADS, VERTS, chunkGrid, chunkIndex, columnOf, levelOf, rowOf, sizeOf } from './grid.ts';
 import { createLandMaterial, landUniforms } from './ground.ts';
 import type { Labour } from './labour.ts';
-import { createSelection, type Selection } from './select.ts';
+import { probe } from '../probe.ts';
+import { createSelection, reachOf, type Selection } from './select.ts';
 import { createWaterMaterial } from './water.ts';
 
 /**
@@ -56,7 +57,7 @@ export function createTerrain(labour: Labour): Terrain {
   const slots: Slot[] = [], ponds: Pond[] = [], slotOf = new Int16Array(NODES).fill(-1), last = new THREE.Vector3(1e9, 0, 0), eye = new THREE.Vector3();
   /** Buffers on their way to a builder and back. What a chunk brings changes places with what its slot had. */
   const spare = Array.from({ length: ROOM }, newArrays), under = new Set<number>(), stats = { slots: 0, ponds: 0, built: 0 };
-  let fresh = false, over = false;
+  let fresh = false, over = false, reach = 0;
 
   const makeSlot = (): Slot => {
     const arrays = newGround(), geo = new THREE.BufferGeometry();
@@ -125,6 +126,8 @@ export function createTerrain(labour: Labour): Terrain {
       p.geo.boundingSphere!.copy(s.geo.boundingSphere!);
       place(p.mesh, x, z);
     }
+    // Up to seven tenths of its reach it still lies like the coarser one: that is where one would see the difference (SLIDE in ground.ts).
+    if (probe.late && level < LEVELS - 1) { const d = select.distance(id), to = reachOf(level, landUniforms.uReach.value) * 0.7; if (d < to) probe.late('land', d, to); }
     select.built(id, a.lo, a.hi);
     stats.built++;
     self.onChunk?.(id, true);
@@ -134,7 +137,7 @@ export function createTerrain(labour: Labour): Terrain {
     for (const s of slots) { s.land.visible = false; if (s.pond) s.pond.mesh.visible = false; }
     for (let i = 0; i < select.count; i++) { const s = slots[slotOf[select.drawn[i]!]!]!; s.land.visible = !s.sunk; if (s.pond) s.pond.mesh.visible = true; }
   };
-  const choose = (): void => { select.update(eye.x, eye.y, eye.z); landUniforms.uEye.value.copy(eye); last.copy(eye); show(); fresh = false; };
+  const choose = (): void => { select.update(eye.x, eye.y, eye.z); landUniforms.uEye.value.copy(eye); last.copy(eye); reach = landUniforms.uReach.value; show(); fresh = false; };
 
   const self: Terrain = {
     object, selection: select, onChunk: null, stats,
@@ -144,7 +147,8 @@ water: wet,
     arrays(id) { const s = slotOf[id]!; return s < 0 ? null : slots[s]!.arrays; },
     look(e) {
       eye.copy(e);
-      if (fresh || eye.distanceToSquared(last) > STIR_M * STIR_M) choose();
+      // Also when it is to be finer further out than before, though nobody has moved.
+      if (fresh || landUniforms.uReach.value !== reach || eye.distanceToSquared(last) > STIR_M * STIR_M) choose();
     },
     order() {
       if (fresh) choose();

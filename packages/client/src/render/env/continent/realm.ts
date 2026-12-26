@@ -1,4 +1,4 @@
-import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townOf, townPieces, troddenOf, waterAt, wonderFloors, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, layTownsAt, liftAt, piecesOfSpan, planOf, regionAt, townOf, townPieces, troddenOf, waterAt, wonderFloors, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
 import { hungUp } from './flags.ts';
@@ -134,6 +134,6 @@ export function showRealm(): () => void {
       if (builder.has(s) && !homeOf(s) && SHUT.has(s.kind)) return shutHouse(s, style);
       const list = tall(s, style); return up > 0 ? list.map((b) => (b.home || b.y !== undefined ? b : { ...b, lift: up })) : list; })];
   };
-  structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = build(cx, cz)); return l; }, yards: () => yards });
+  structureFeed.add({ id: 'realm', prepare: (cx, cz, late) => ready.has(cellKey(cx, cz)) || layTownsAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M, CELL_M, late), structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = build(cx, cz)); return l; }, yards: () => yards });
   return () => { structureFeed.remove('realm'); landUniforms.uFigureN.value = 0; };
 }

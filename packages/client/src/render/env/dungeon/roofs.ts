@@ -19,7 +19,11 @@ export interface Roof {
   height(x: number, z: number): number;
   /** Has it come down here? */
   gone(x: number, z: number): boolean;
+  /** Its ribs hang this much lower, metres. */
+  readonly hang: number;
 }
+/** How deep the ribs of a groined vault are, by half the width of a bay. */
+const ribOf = (half: number): number => Math.min(0.3, half * 0.07);
 
 const BEARS: ReadonlySet<string> = new Set(['pillar', 'column', 'low_pillar', 'arcade_pier']);
 /** 0 at the springing (s = 1), 1 at the crown (s = 0). `point`: 1 is a half circle, more is Gothic. */
@@ -44,20 +48,22 @@ function roofOf(def: DungeonDef, room: RoomDef, shape: Shape): Roof {
     const pts = wound(shape), seam = pts.findIndex((p, i) => { const q = pts[(i + 1) % pts.length]!, m = middle([p, q]); return def.floors.some((f) => f.room === room.id && f.shape !== shape && isRect(f.shape) && holds(f.shape, m[0], m[1])); });
     const c = seam >= 0 ? middle([pts[seam]!, pts[(seam + 1) % pts.length]!]) : middle(pts), rise = Math.min((top - floor) * 0.42, seam >= 0 ? 5.6 : 2.2);
     const share = (x: number, z: number): number => { let t = 0; pts.forEach((p, i) => { if (i === seam) return; const q = pts[(i + 1) % pts.length]!, l = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = (q[1] - p[1]) / l, nz = -(q[0] - p[0]) / l, far = (p[0] - c[0]) * nx + (p[1] - c[1]) * nz; if (far > 1e-3) t = Math.max(t, ((x - c[0]) * nx + (z - c[1]) * nz) / far); }); return t; };
-    return { ...own, kind: 'fan', spring: top - rise, xs: [], zs: [], height: (x, z) => top - rise * (1 - arch(share(x, z), 1.35)) };
+    return { ...own, hang: 0.24, kind: 'fan', spring: top - rise, xs: [], zs: [], height: (x, z) => top - rise * (1 - arch(share(x, z), 1.35)) };
   }
   if (room.roof === 'timber' || (room.roof === 'broken' && room.top < 10)) {
     const alongZ = d >= w, span = alongZ ? w : d, rise = Math.min(w, d) >= 9 ? span * 0.27 : 0, mid = alongZ ? (b.x0 + b.x1) / 2 : (b.z0 + b.z1) / 2, bays = lines(alongZ ? b.z0 : b.x0, alongZ ? b.z1 : b.x1, [], 4.6);
-    return { ...own, kind: rise ? 'gable' : 'flat', spring: top - 0.1, xs: alongZ ? [] : bays, zs: alongZ ? bays : [], height: (x, z) => top + rise * (1 - Math.min(1, Math.abs((alongZ ? x : z) - mid) / (span / 2))) };
+    return { ...own, hang: 0, kind: rise ? 'gable' : 'flat', spring: top - 0.1, xs: alongZ ? [] : bays, zs: alongZ ? bays : [], height: (x, z) => top + rise * (1 - Math.min(1, Math.abs((alongZ ? x : z) - mid) / (span / 2))) };
   }
   if (room.roof === 'barrel' && bears.length === 0) {
-    const alongZ = d >= w, half = (alongZ ? w : d) / 2, rise = Math.min(half, (top - floor) * 0.42), mid = alongZ ? (b.x0 + b.x1) / 2 : (b.z0 + b.z1) / 2, bays = lines(alongZ ? b.z0 : b.x0, alongZ ? b.z1 : b.x1, [], 4.2);
-    return { ...own, kind: 'barrel', spring: top - rise, xs: alongZ ? [] : bays, zs: alongZ ? bays : [], height: (x, z) => top - rise * (1 - arch(((alongZ ? x : z) - mid) / half, 1)) };
+    // One vault for the whole room, along its longest piece: each piece for itself would turn by a quarter where it is short, and stand open at the ends.
+    const longest = def.floors.filter((f) => f.room === room.id && !f.steps && isRect(f.shape)).map((f) => boxOf(f.shape)).reduce((m, q) => (Math.max(q.x1 - q.x0, q.z1 - q.z0) > Math.max(m.x1 - m.x0, m.z1 - m.z0) ? q : m), b);
+    const alongZ = longest.z1 - longest.z0 >= longest.x1 - longest.x0, half = (alongZ ? w : d) / 2, rise = Math.min(half, (top - floor) * 0.42), mid = alongZ ? (b.x0 + b.x1) / 2 : (b.z0 + b.z1) / 2, bays = lines(alongZ ? b.z0 : b.x0, alongZ ? b.z1 : b.x1, [], 4.2);
+    return { ...own, hang: 0.2, kind: 'barrel', spring: top - rise, xs: alongZ ? [] : bays, zs: alongZ ? bays : [], height: (x, z) => top - rise * (1 - arch(((alongZ ? x : z) - mid) / half, 1)) };
   }
   const xs = lines(b.x0, b.x1, bears.map((q) => q.x), room.roof === 'broken' ? 99 : 7), zs = lines(b.z0, b.z1, bears.map((q) => q.z), room.roof === 'broken' ? 99 : 7);
   const widest = Math.max(...xs.slice(1).map((v, i) => v - xs[i]!), ...zs.slice(1).map((v, i) => v - zs[i]!)), rise = Math.min((top - floor) * (room.roof === 'barrel' ? 0.36 : 0.4), widest * 0.5), point = room.roof === 'barrel' ? 1.05 : 1.4;
   const at = (list: readonly number[], v: number): number => { let i = 0; while (i + 2 < list.length && v > list[i + 1]!) i++; const a = list[i]!, c = list[i + 1]!; return Math.max(-1, Math.min(1, ((v - a) / (c - a)) * 2 - 1)); };
-  return { ...own, kind: 'groin', spring: top - rise, xs, zs, height: (x, z) => top - rise * (1 - Math.max(arch(at(xs, x), point), arch(at(zs, z), point))) };
+  return { ...own, hang: ribOf(Math.max(...xs.slice(1).map((v, i) => v - xs[i]!)) / 2) * 1.25, kind: 'groin', spring: top - rise, xs, zs, height: (x, z) => top - rise * (1 - Math.max(arch(at(xs, x), point), arch(at(zs, z), point))) };
 }
 
 export function roofsOf(def: DungeonDef): Roof[] {
@@ -68,6 +74,8 @@ export function roofsOf(def: DungeonDef): Roof[] {
   }
   return out;
 }
+/** For the camera: how high there is room for its lens, ribs and all. Half of a rib is within what the lens keeps to itself anyway. */
+export const roomUnder = (r: Roof, x: number, z: number): number => r.height(x, z) - r.hang * 0.55;
 export function roofOver(roofs: readonly Roof[], x: number, z: number, room?: string): Roof | null { for (const r of roofs) if ((!room || r.room.id === room) && holds(r.shape, x, z)) return r; return null; }
 
 const lay: Lay = { r: 0, g: 0, b: 0, surf: 'stone' };
@@ -130,7 +138,7 @@ function groin(r: Roof, mesh: LitMesh, trim: string): void {
       const at = (a: number, b: number): [number, number] => { const q = Math.min(0.9995, 1 - b / n), p = (-1 + (2 * a) / m) * q; return acrossX ? [cx + p * hx, cz + s * q * hz] : [cx + s * q * hx, cz + p * hz]; };
       for (let b = 0; b < n; b++) for (let a = 0; a < m; a++) facet(r, mesh, b + 1 === n ? [at(a, b), at(a + 1, b), [cx, cz]] : [at(a, b), at(a + 1, b), at(a + 1, b + 1), at(a, b + 1)]);
     }
-    const deep = Math.min(0.3, hx * 0.07);
+    const deep = ribOf(hx);
     rib(r, mesh, x0, z0, x1, z1, deep * 1.1, deep, trim); rib(r, mesh, x0, z1, x1, z0, deep * 1.1, deep, trim);
     if (i > 0) rib(r, mesh, x0 + 0.01, z0, x0 + 0.01, z1, deep * 1.9, deep * 1.25, trim);
     if (k > 0) rib(r, mesh, x0, z0 + 0.01, x1, z0 + 0.01, deep * 1.9, deep * 1.25, trim);
