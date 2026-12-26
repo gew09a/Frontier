@@ -1,6 +1,6 @@
 import { nodesNear } from '@frontier/shared/crafts';
 import { craftStore } from '../../game/craftStore.ts';
-import { CLASSES, NODE_IDS, NODES, PEOPLE, isDungeon, teaches, type ClassId, type PersonId } from '@frontier/shared';
+import { NODE_IDS, NODES, PEOPLE, isDungeon, teaches, type PersonId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
 import { iconClass, shopIcon } from '../icons/index.ts';
@@ -52,15 +52,15 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
   const shown = shownOf(el), out = flagOf(el, 'is-out');
   shown(false);
   const hole = div('mini__hole', el), land = div('mini__land', hole), slide = placeOf(land);
-  const goalRings = div('mini__layer', land), trail = drawnOn(div('mini__layer', land)), dotsAt = div('mini__layer', land), pinsAt = div('mini__layer', land);
+  const goalRings = div('mini__layer', land), trail = drawnOn(div('mini__layer', land)), dotsAt = div('mini__layer', land), pinsAt = div('mini__layer', land), matesAt = div('mini__layer', land);
   const arrow = div(`mini__me ${iconClass('mk', 'arrow')}`, hole);
   div('mini__rim', el);
   div('mini__n', el, 'N');
   const rim = div(`mini__goal ${iconClass('mk', 'goal')}`, el), rimShown = shownOf(rim), rimAt = placeOf(rim);
   rimShown(false);
 
-  const mark = (into: HTMLElement, cls: string) => { const e = div(cls, into); e.hidden = true; let last = cls; return { shown: shownOf(e), at: placeOf(e), look(v: string) { if (v !== last) { last = v; e.className = v; } }, tint(c: string) { e.style.setProperty('--class', c); } }; };
-  const dots = Array.from({ length: DOTS }, () => mark(dotsAt, 'mini__dot')), pins = Array.from({ length: PINS }, () => mark(pinsAt, 'mini__pin ic')), rings = Array.from({ length: 6 }, () => { const e = div('mini__ring', goalRings); e.hidden = true; return { e, shown: shownOf(e), at: placeOf(e), r: 0 }; });
+  const mark = (into: HTMLElement, cls: string) => { const e = div(cls, into); e.hidden = true; let last = cls; return { shown: shownOf(e), at: placeOf(e), look(v: string) { if (v !== last) { last = v; e.className = v; } } }; };
+  const dots = Array.from({ length: DOTS }, () => mark(dotsAt, 'mini__dot')), pins = Array.from({ length: PINS }, () => mark(pinsAt, 'mini__pin ic')), mates = Array.from({ length: 4 }, () => mark(matesAt, 'mini__mate')), rings = Array.from({ length: 6 }, () => { const e = div('mini__ring', goalRings); e.hidden = true; return { e, shown: shownOf(e), at: placeOf(e), r: 0 }; });
   let usedDots = 0, usedPins = 0;
 
   /** The continent has no paper of its own; a piece of it is painted wherever I am. */
@@ -101,11 +101,10 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       if (e.isSelf || e.state === 'dead') continue;
       const dist = Math.hypot(e.x - me.x, e.z - me.z);
       if (e.hostile || e.kind === 'player') {
-        const mate = e.kind === 'player' && state.party?.members.some((m) => m.id === e.id) === true;
-        if (d >= DOTS || dist > FOE_M || (!mate && !sight(e))) continue;
+        // Those of my party have marks of their own, below.
+        if (d >= DOTS || dist > FOE_M || state.party?.members.some((m) => m.id === e.id) || !sight(e)) continue;
         const at = s.to(e.x, e.z), dot = dots[d++]!;
-        if (mate) dot.tint(CLASSES[e.def as ClassId]?.color ?? '');
-        dot.look(mate ? 'mini__dot is-mate' : e.hostile ? `mini__dot is-${temperOf(e, me.level)}${tracking.wants(e) ? ' is-wanted' : ''}` : 'mini__dot');
+        dot.look(e.hostile ? `mini__dot is-${temperOf(e, me.level)}${tracking.wants(e) ? ' is-wanted' : ''}` : 'mini__dot');
         dot.at(at.x * K, at.y * K); dot.shown(true);
         continue;
       }
@@ -120,12 +119,14 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       if (d >= DOTS - 6 || !craftStore.grown(n.id)) continue;
       const at = s.to(n.x, n.z), dot = dots[d++]!; dot.look(`mini__dot is-stuff is-${n.material.family}`); dot.at(at.x * K, at.y * K); dot.shown(true);
     }
-    // Friends beyond what I can see stand at the rim.
+    // My party: the same mark as on the big map. Whoever is further away than this map reaches stands at its rim, a little smaller.
+    let n = 0;
     for (const m of state.party?.members ?? []) {
-      if (m.isMe || !m.here || m.id === null || state.entities.has(m.id) || d >= DOTS) continue;
-      const far = (HALF / K / (s.per ?? 1)) * 0.86, dx = m.x - me.x, dz = m.z - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), at = s.to(me.x + dx * f, me.z + dz * f), dot = dots[d++]!;
-      dot.tint(CLASSES[m.classId].color); dot.look('mini__dot is-mate'); dot.at(at.x * K, at.y * K); dot.shown(true);
+      if (m.isMe || !m.here || m.id === null || n >= mates.length) continue;
+      const e = state.entities.get(m.id), far = (HALF / K / (s.per ?? 1)) * 0.86, dx = (e?.x ?? m.x) - me.x, dz = (e?.z ?? m.z) - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), at = s.to(me.x + dx * f, me.z + dz * f), k = mates[n++]!;
+      k.look(`mini__mate ${iconClass('cl', m.classId)}${m.dead ? ' is-dead' : ''}${f < 1 ? ' is-far' : ''}`); k.at(at.x * K, at.y * K); k.shown(true);
     }
+    for (; n < mates.length; n++) mates[n]!.shown(false);
     for (let i = d; i < usedDots; i++) dots[i]!.shown(false);
     for (let i = p; i < usedPins; i++) pins[i]!.shown(false);
     usedDots = d; usedPins = p;
