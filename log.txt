@@ -1,95 +1,71 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 16302ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 8901ms
    ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2190ms
-     ✓ counts the quests of the regions, and the work from their boards 369ms
-     ✓ only counts what happens in its own country 387ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 364ms
-     ✓ is one where nobody hostile walks about between the houses 581ms
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1113ms
    ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 385ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 365ms
-     ✓ plants a camp there, in one go with the coins it took 1039ms
+     ✓ plants a camp there, in one go with the coins it took 581ms
    ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 532ms
-     ✓ is for the steward, a little for helpers, and for nobody else 389ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 653ms
-     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 362ms
-     ✓ lets somebody run one place only 1095ms
-     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 357ms
+     ✓ goes to one of two who ask in the same moment, and only that one pays 306ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 352ms
+     ✓ lets somebody run one place only 633ms
    ✓ living there (4)
-     ✓ has work on the board that is paid once 676ms
-     ✓ counts what is hostile in its country for a notice 382ms
-     ✓ is where one wakes up, once one has moved in 417ms
-     ✓ sends coaches between places that have stables 2229ms
+     ✓ has work on the board that is paid once 409ms
+     ✓ sends coaches between places that have stables 1300ms
    ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 974ms
-     ✓ leave something to mend when nobody holds them 508ms
+     ✓ are not there unless somebody wants them, come by a road, and can be held 520ms
    ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 779ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 366ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 16527ms
+     ✓ gives back the same places, deeds and homes 423ms
+ ✓ packages/client/test/quick-batch.test.ts (13 tests) 215ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 155ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 9400ms
    ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 12314ms
+     ✓ way 0 ends with "home", and somebody is there because of it 6450ms
    ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 793ms
-   ✓ lie down again (3)
-     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 322ms
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 363ms
    ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1779ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 421ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 5574ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2272ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 2061ms
- ✓ packages/server/test/control.test.ts (10 tests) 21ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 13ms
- ✓ packages/client/test/steering.test.ts (15 tests) 11ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 69674ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 8067ms
-     ✓ never disagrees with the server about a town that grows around a running player 21469ms
-     ✓ slides out from under a house that goes up right where I stand 6501ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2203ms
-     ✓ never disagrees with the server about a town that grows around a running player 23272ms
-     ✓ slides out from under a house that goes up right where I stand 8159ms
- ✓ packages/client/test/actors.test.ts (3 tests) 18ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 717ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 512ms
- ✓ packages/client/test/crop.test.ts (4 tests) 989ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 955ms
- ✓ packages/shared/test/hops.test.ts (1 test) 2456ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 2454ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 17ms
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1770ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 219ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 362ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 337ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8988ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5065ms
+     ✓ predicts Disengage to the centimetre 1867ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 7ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 7ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 473ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 463ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 8ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 5ms
 stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 55 ns, height 147 ns, water 312 ns, one movement step 8.9 us, planting a cell 2.3 ms (worst 315.8), wild cell 0.33 ms
+query 35 ns, height 89 ns, water 167 ns, one movement step 4.9 us, planting a cell 1.2 ms (worst 165.2), wild cell 0.17 ms
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 13977ms
+ ✓ packages/server/test/realGround.test.ts (2 tests) 7744ms
    ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 2064ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 10375ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 697ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 690ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 14751ms
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1099ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 5731ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 8116ms
    ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13649ms
- ✓ packages/client/test/body-follows.test.ts (2 tests) 150ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 7192ms
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 7490ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 4ms
+ ✓ packages/client/test/crests.test.ts (1 test) 230ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 3210ms
    ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2849ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2133ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2206ms
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1304ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 934ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 970ms
 
- Test Files  19 passed (19)
-      Tests  262 passed (262)
-   Start at  13:10:43
-   Duration  174.53s (tests 87%, import 8%, transform 5%)
+ Test Files  18 passed (18)
+      Tests  175 passed (175)
+   Start at  13:12:51
+   Duration  58.82s (tests 84%, import 9%, transform 7%)
 
