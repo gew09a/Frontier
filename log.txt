@@ -1,85 +1,253 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (51 tests) 244485ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 8695ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3689ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3499ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18188ms
-     ✓ has something for the other two classes as well 1503ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11541ms
-     ✓ has something for the other two classes as well 1992ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10521ms
-     ✓ has something for the other two classes as well 1263ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11555ms
-     ✓ has something for the other two classes as well 1527ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13590ms
-     ✓ has something for the other two classes as well 2293ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11572ms
-     ✓ has something for the other two classes as well 1618ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13866ms
-     ✓ has something for the other two classes as well 2459ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18646ms
-     ✓ has something for the other two classes as well 1786ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8782ms
-     ✓ has something for the other two classes as well 1322ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12074ms
-     ✓ has something for the other two classes as well 1447ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9256ms
-     ✓ has something for the other two classes as well 1297ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8221ms
-     ✓ has something for the other two classes as well 1433ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11601ms
-     ✓ has something for the other two classes as well 1283ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9243ms
-     ✓ has something for the other two classes as well 1333ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7601ms
-     ✓ has something for the other two classes as well 1134ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9995ms
-     ✓ has something for the other two classes as well 1610ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3290ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 766ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 740ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 789ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1176ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1963ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1423ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 1206ms
-     ✓ a wave has somebody for each of those who are there 792ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1146ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 725ms
-     ✓ gives nobody the quest of another class 679ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 631ms
-     ✓ a stable takes one to every stone one has touched, its own included 794ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 696ms
+ ❯ packages/server/test/finds.test.ts (93 tests | 4 failed) 106181ms
+   ✓ what is written on finds (7)
+     ✓ reads as it should, and names only what there is 18ms
+     ✓ every set has a place for each of its parts, once 1ms
+     ✓ ids are one of a kind, and every map leads to a hole of its own 1ms
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 453ms
+     ✓ every basket hangs on a line with another at its end 1ms
+     ✓ whoever is told to look for a pole finds something tall 121ms
+     ✓ there is a piece of gear for every class wherever one is promised 27ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1259ms
+     ✓ give at least nine tenths of the country a reason within 100 m 58ms
+     ✓ neither hang in the air nor sink into the hill 3ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 974ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 292ms
+     ✓ give at least nine tenths of the country a reason within 100 m 69ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 455ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 598ms
+     ✓ give at least nine tenths of the country a reason within 100 m 68ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 779ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 432ms
+     ✓ give at least nine tenths of the country a reason within 100 m 68ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 375ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1185ms
+     ✓ give at least nine tenths of the country a reason within 100 m 41ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 876ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1157ms
+     ✓ give at least nine tenths of the country a reason within 100 m 73ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 950ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1313ms
+     ✓ give at least nine tenths of the country a reason within 100 m 54ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 534ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1043ms
+     ✓ give at least nine tenths of the country a reason within 100 m 98ms
+     ✓ neither hang in the air nor sink into the hill 3ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 2570ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 824ms
+     ✓ give at least nine tenths of the country a reason within 100 m 81ms
+     ✓ neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 464ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1075ms
+     ✓ give at least nine tenths of the country a reason within 100 m 30ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 428ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 483ms
+     ✓ give at least nine tenths of the country a reason within 100 m 22ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 383ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 390ms
+     ✓ give at least nine tenths of the country a reason within 100 m 84ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 241ms
+   ❯ the finds of cinderlands (4)
+     × lie on dry ground one can walk to, and keep away from everybody else 953ms
+     × give at least nine tenths of the country a reason within 100 m 131ms
+     × neither hang in the air nor sink into the hill 2ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 438ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 868ms
+     ✓ give at least nine tenths of the country a reason within 100 m 16ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 262ms
+   ❯ the finds of wyrmspine (4)
+     × lie on dry ground one can walk to, and keep away from everybody else 446ms
+     ✓ give at least nine tenths of the country a reason within 100 m 27ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 174ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 709ms
+     ✓ give at least nine tenths of the country a reason within 100 m 89ms
+     ✓ neither hang in the air nor sink into the hill 1ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 304ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 606ms
+     ✓ know the pieces as walls 9ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2629ms
+     ✓ finds and settles everything there is in hollowdown 7698ms
+     ✓ finds and settles everything there is in sallowfen 3081ms
+     ✓ finds and settles everything there is in elderwood 4655ms
+     ✓ finds and settles everything there is in skerrow 3296ms
+     ✓ finds and settles everything there is in dawnreach 6730ms
+     ✓ finds and settles everything there is in highmarch 5299ms
+     ✓ finds and settles everything there is in amberveldt 6264ms
+     ✓ finds and settles everything there is in jadewater 9140ms
+     ✓ finds and settles everything there is in sunscar 4735ms
+     ✓ finds and settles everything there is in frostmere 5099ms
+     ✓ finds and settles everything there is in gloamwood 4162ms
+     ✓ finds and settles everything there is in palewaste 3240ms
+     ✓ finds and settles everything there is in cinderlands 4939ms
+     ✓ finds and settles everything there is in stormcrown 3002ms
+     ✓ finds and settles everything there is in wyrmspine 1844ms
+     ✓ finds and settles everything there is in riven 3002ms
+     ✓ is told by whoever knew the name on a stone, once 712ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 976ms
+   ✓ saving (1)
+     ✓ drops what makes no sense and keeps the rest 0ms
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  15:03:05
-   Duration  250.03s (tests 98%, transform 2%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/finds.test.ts > the finds of cinderlands > lie on dry ground one can walk to, and keep away from everybody else
+AssertionError: expected [ …(36) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "find:cinderlands:beast_1: on a slope of 1.39",
++   "find:cinderlands:bones_1: -12 m from the edge of a place",
++   "find:cinderlands:cache_2: nobody can walk there",
++   "find:cinderlands:cache_2: on a slope of 1.64",
++   "find:cinderlands:cache_2: 35 m from the edge of a place",
++   "find:cinderlands:cache_2: 58 m from the edge of a place",
++   "find:cinderlands:chart_1: -99 m from the edge of a place",
++   "find:cinderlands:chart_2: on a slope of 1.36",
++   "find:cinderlands:chart_3: nobody can walk there",
++   "find:cinderlands:chart_3: on a slope of 3.51",
++   "find:cinderlands:courier_3: -79 m from the edge of a place",
++   "find:cinderlands:den_2: -69 m from the edge of a place",
++   "find:cinderlands:deserter_2: on a slope of 1.58",
++   "find:cinderlands:eyrie_2: nobody can walk there",
++   "find:cinderlands:fruit_1: on a slope of 2.52",
++   "find:cinderlands:fruit_9: on a slope of 1.18",
++   "find:cinderlands:fruit_10: -34 m from the edge of a place",
++   "find:cinderlands:herb_2: 24 m from the edge of a place",
++   "find:cinderlands:herb_2: -17 m from the edge of a place",
++   "find:cinderlands:herb_3: nobody can walk there",
++   "find:cinderlands:herb_3: on a slope of 2.52",
++   "find:cinderlands:herb_4: 0.3 m of water",
++   "find:cinderlands:hollow_8: 1.2 m of water",
++   "find:cinderlands:hollow_8: 16 m from the edge of a place",
++   "find:cinderlands:hunt_1: 1.5 m of water",
++   "find:cinderlands:ore_1: on a slope of 1.59",
++   "find:cinderlands:ore_3: nobody can walk there",
++   "find:cinderlands:page_1: on a slope of 1.46",
++   "find:cinderlands:perch_1: 28 m from the edge of a place",
++   "find:cinderlands:quarrel_1: -95 m from the edge of a place",
++   "find:cinderlands:riddle_1: 3.4 m of water",
++   "find:cinderlands:runaway_1: -56 m from the edge of a place",
++   "find:cinderlands:shrine_2: nobody can walk there",
++   "find:cinderlands:stone_2: 38 m from the edge of a place",
++   "find:cinderlands:view_3: nobody can walk there",
++   "find:cinderlands:well_1: 44 m from the edge of a place",
++ ]
+
+ ❯ packages/server/test/finds.test.ts:85:19
+     83|       for (const p of plans) for (const s of p.structures) if (s.kind …
+     84|     }
+     85|     expect(wrong).toEqual([]);
+       |                   ^
+     86|   });
+     87|   it('give at least nine tenths of the country a reason within 100 m',…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  packages/server/test/finds.test.ts > the finds of cinderlands > give at least nine tenths of the country a reason within 100 m
+AssertionError: The Cinderlands: 87 %: expected 0.8742223424398161 to be greater than or equal to 0.9
+ ❯ packages/server/test/finds.test.ts:92:84
+     90|     // Not the grid they were laid out on: that one is kinder.
+     91|     for (let x = -5103; x < 5120; x += 37) for (let z = -5103; z < 512…
+     92|     expect(near / n, `${REGIONS[region].name}: ${Math.round((100 * nea…
+       |                                                                                    ^
+     93|   });
+     94|   it('neither hang in the air nor sink into the hill', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  packages/server/test/finds.test.ts > the finds of cinderlands > neither hang in the air nor sink into the hill
+AssertionError: expected [ …(10) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "find:cinderlands:cache_2: a corner of the f_dugout is 1.89 m off the ground",
++   "find:cinderlands:cache_2: a corner of the f_pennant is 0.61 m off the ground",
++   "find:cinderlands:chart_3: a corner of the f_bottle is 1.94 m off the ground",
++   "find:cinderlands:deserter_2: a corner of the campfire is 2.02 m off the ground",
++   "find:cinderlands:fruit_1: a corner of the f_fruit is 1.02 m off the ground",
++   "find:cinderlands:herb_3: a corner of the f_herb is 1.08 m off the ground",
++   "find:cinderlands:ore_1: a corner of the f_ore is 0.76 m off the ground",
++   "find:cinderlands:ore_3: a corner of the f_ore is 0.74 m off the ground",
++   "find:cinderlands:stone_4: a corner of the f_carved is 0.43 m off the ground",
++   "find:cinderlands:wreck_1: a corner of the f_ribs is 1.42 m off the ground",
++ ]
+
+ ❯ packages/server/test/finds.test.ts:97:19
+     95|     const wrong: string[] = [];
+     96|     for (const f of list()) for (const s of piecesAt(f)) { const off =…
+     97|     expect(wrong).toEqual([]);
+       |                   ^
+     98|   });
+     99|   it('stand free: one can get to the spot, and no tree grows through t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  packages/server/test/finds.test.ts > the finds of wyrmspine > lie on dry ground one can walk to, and keep away from everybody else
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "find:wyrmspine:mound_2: 52 m from the edge of a place",
++ ]
+
+ ❯ packages/server/test/finds.test.ts:85:19
+     83|       for (const p of plans) for (const s of p.structures) if (s.kind …
+     84|     }
+     85|     expect(wrong).toEqual([]);
+       |                   ^
+     86|   });
+     87|   it('give at least nine tenths of the country a reason within 100 m',…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 89 passed (93)
+   Start at  15:05:20
+   Duration  110.45s (tests 96%, transform 3%, import 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > the finds of cinderlands > lie on dry ground one can walk to%2C and keep away from everybody else,line=85,column=19::AssertionError: expected [ …(36) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:cinderlands:beast_1: on a slope of 1.39",%0A+   "find:cinderlands:bones_1: -12 m from the edge of a place",%0A+   "find:cinderlands:cache_2: nobody can walk there",%0A+   "find:cinderlands:cache_2: on a slope of 1.64",%0A+   "find:cinderlands:cache_2: 35 m from the edge of a place",%0A+   "find:cinderlands:cache_2: 58 m from the edge of a place",%0A+   "find:cinderlands:chart_1: -99 m from the edge of a place",%0A+   "find:cinderlands:chart_2: on a slope of 1.36",%0A+   "find:cinderlands:chart_3: nobody can walk there",%0A+   "find:cinderlands:chart_3: on a slope of 3.51",%0A+   "find:cinderlands:courier_3: -79 m from the edge of a place",%0A+   "find:cinderlands:den_2: -69 m from the edge of a place",%0A+   "find:cinderlands:deserter_2: on a slope of 1.58",%0A+   "find:cinderlands:eyrie_2: nobody can walk there",%0A+   "find:cinderlands:fruit_1: on a slope of 2.52",%0A+   "find:cinderlands:fruit_9: on a slope of 1.18",%0A+   "find:cinderlands:fruit_10: -34 m from the edge of a place",%0A+   "find:cinderlands:herb_2: 24 m from the edge of a place",%0A+   "find:cinderlands:herb_2: -17 m from the edge of a place",%0A+   "find:cinderlands:herb_3: nobody can walk there",%0A+   "find:cinderlands:herb_3: on a slope of 2.52",%0A+   "find:cinderlands:herb_4: 0.3 m of water",%0A+   "find:cinderlands:hollow_8: 1.2 m of water",%0A+   "find:cinderlands:hollow_8: 16 m from the edge of a place",%0A+   "find:cinderlands:hunt_1: 1.5 m of water",%0A+   "find:cinderlands:ore_1: on a slope of 1.59",%0A+   "find:cinderlands:ore_3: nobody can walk there",%0A+   "find:cinderlands:page_1: on a slope of 1.46",%0A+   "find:cinderlands:perch_1: 28 m from the edge of a place",%0A+   "find:cinderlands:quarrel_1: -95 m from the edge of a place",%0A+   "find:cinderlands:riddle_1: 3.4 m of water",%0A+   "find:cinderlands:runaway_1: -56 m from the edge of a place",%0A+   "find:cinderlands:shrine_2: nobody can walk there",%0A+   "find:cinderlands:stone_2: 38 m from the edge of a place",%0A+   "find:cinderlands:view_3: nobody can walk there",%0A+   "find:cinderlands:well_1: 44 m from the edge of a place",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:85:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > the finds of cinderlands > give at least nine tenths of the country a reason within 100 m,line=92,column=84::AssertionError: The Cinderlands: 87 %25: expected 0.8742223424398161 to be greater than or equal to 0.9%0A ❯ packages/server/test/finds.test.ts:92:84%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > the finds of cinderlands > neither hang in the air nor sink into the hill,line=97,column=19::AssertionError: expected [ …(10) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:cinderlands:cache_2: a corner of the f_dugout is 1.89 m off the ground",%0A+   "find:cinderlands:cache_2: a corner of the f_pennant is 0.61 m off the ground",%0A+   "find:cinderlands:chart_3: a corner of the f_bottle is 1.94 m off the ground",%0A+   "find:cinderlands:deserter_2: a corner of the campfire is 2.02 m off the ground",%0A+   "find:cinderlands:fruit_1: a corner of the f_fruit is 1.02 m off the ground",%0A+   "find:cinderlands:herb_3: a corner of the f_herb is 1.08 m off the ground",%0A+   "find:cinderlands:ore_1: a corner of the f_ore is 0.76 m off the ground",%0A+   "find:cinderlands:ore_3: a corner of the f_ore is 0.74 m off the ground",%0A+   "find:cinderlands:stone_4: a corner of the f_carved is 0.43 m off the ground",%0A+   "find:cinderlands:wreck_1: a corner of the f_ribs is 1.42 m off the ground",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:97:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > the finds of wyrmspine > lie on dry ground one can walk to%2C and keep away from everybody else,line=85,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:wyrmspine:mound_2: 52 m from the edge of a place",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:85:19%0A%0A
