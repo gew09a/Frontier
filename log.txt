@@ -1,5 +1,0 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.07
-{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.
-{"kind":"pack","name":"rest_walk","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.03
-{"kind":"pack","name":"rest_west","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.17
-{"kind":"pack","name":"rest_guard","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.2
