@@ -49,20 +49,31 @@ function lip(line: readonly [V3, V3][], into: (v: V3) => V3): Poly {
   line.forEach(([a, b], i) => { const n = o.p.length / 3; o.p.push(...a, ...b, ...into(b), ...into(a)); o.f.push(n, n + 1, n + 2, n, n + 2, n + 3, n + 2, n + 1, n, n + 3, n + 2, n); o.g.push(i, i, i, i); });
   return o;
 }
+/** Knocked off along a plane: whatever stood out over it lies in it now. */
+const chopped = (a: Poly, [nx, ny, nz]: V3, d: number, [cx, cy, cz]: V3): Poly => { const l = Math.hypot(nx, ny, nz); return warp(a, (x, y, z) => { const over = Math.max(0, ((x - cx) * nx + (y - cy) * ny + (z - cz) * nz) / l - d) / l; return [x - nx * over, y - ny * over, z - nz * over]; }); };
 function outcrop(r: Rnd, k: Rock, taken: boolean): Prop {
-  // Three slabs that lean on each other, and a seam that runs through all of them on one slant: a broad band and a narrow one over it.
-  const slabs: readonly (readonly [number, number, number, number, number])[] = [[-0.42, 0.62, -0.08, 0.72, -0.16], [0.38, 0.46, 0.02, 0.58, 0.22], [0.02, 0.24, 0.42, 0.44, 0.1]], stone: Paint = { c: (f) => (f.ny > 0.72 ? k.top : f.g % 3 ? k.stone : k.shade), v: 0.07, top: 0.16, fade: [-0.2, 0.7, 0.62], surf: 'stone' };
-  const w = [r() * TAU, r() * TAU, r() * TAU], rest: Poly[] = [], seam: Poly[] = [], steps: Poly[] = [];
+  // Three slabs that lean on each other, broken off before, behind and on top, so that there are faces one can read a seam on.
+  const slabs: readonly (readonly [number, number, number, number, number])[] = [[-0.4, 0.5, -0.1, 0.8, -0.12], [0.44, 0.36, 0.04, 0.66, 0.2], [-0.02, 0.14, 0.46, 0.5, 0.08]], stone: Paint = { c: (f) => (f.ny > 0.8 ? k.top : f.g % 3 ? k.stone : k.shade), v: 0.09, top: 0.16, fade: [-0.2, 0.7, 0.62], surf: 'stone' };
+  const w = Array.from({ length: 6 }, () => r() * TAU), rest: Poly[] = [], seam: Poly[] = [], steps: Poly[] = [];
   slabs.forEach(([x, y, z, s, lean], i) => {
-    // Each has slipped a little against the next, as a seam does where the rock has broken.
-    const slip = (i - 1) * 0.06, along = (px: number, py: number, pz: number): number => py + px * 0.34 + pz * 0.12 + slip + 0.045 * Math.sin(px * 6.1 + pz * 3.7 + w[0]!) + 0.035 * Math.sin(pz * 8.3 - px * 4.1 + w[1]!);
-    let left = xf(rock(r, s, { detail: 1, cuts: 7, rough: 0.07, depth: 0.62 }), { s: [0.95, 1.12, 0.8], p: [x, y, z], r: [0.06, r() * TAU, lean] });
-    const into = ([px, py, pz]: V3): V3 => [x + (px - x) * 0.84, y + (py - y) * 0.93, z + (pz - z) * 0.84];
-    for (const [from, wide] of [[0.44, 0.235], [0.8, 0.065]] as const) {
-      const below = parted(left, (px, py, pz) => along(px, py, pz) - from), above = parted(below.high, (px, py, pz) => along(px, py, pz) - from - wide * (1 + 0.3 * Math.sin(px * 4.7 - pz * 5.3 + w[2]!)));
-      rest.push(below.low); seam.push(taken ? warp(above.low, (px, py, pz) => into([px, py, pz])) : above.low); if (taken) steps.push(lip(below.line, into), lip(above.line, into)); left = above.high;
-    }
-    rest.push(left);
+    const at: V3 = [x, y, z], a = (r() - 0.5) * 0.7, tip = (r() - 0.5) * 0.5;
+    let slab = xf(rock(r, s, { detail: 1, cuts: 9, rough: 0.05, depth: 0.55 }), { s: [1.1, 1.15, 0.92], p: at, r: [0.06, r() * TAU, lean] });
+    for (const [n, d] of [[[Math.sin(a), 0.3, Math.cos(a)], 0.5], [[Math.sin(a + 0.3), 0.2, -Math.cos(a)], 0.5], [[tip, 1, 0.15 - r() * 0.3], 0.66], [[i === 1 ? 1 : -1, 0.12, tip], 0.68]] as const) slab = chopped(slab, n, d * s, at);
+    const into = ([px, py, pz]: V3): V3 => [x + (px - x) * 0.84, y + (py - y) * 0.95, z + (pz - z) * 0.84];
+    // The seam itself, broad and on one slant through all three; a second one that is only there in places; and a stringer that runs up from it.
+    const slip = (i - 1) * 0.07, wave = (px: number, py: number, pz: number): number => 0.07 * Math.sin(px * 5.3 + pz * 4.1 + w[0]!) + 0.05 * Math.sin(py * 7.7 - pz * 8.3 + px * 3.1 + w[1]!), swell = (px: number, pz: number, q: number): number => Math.sin(px * 4.3 - pz * 3.9 + w[q]!) + 0.5 * Math.sin(px * 9.1 + pz * 7.3 + w[q + 1]!);
+    const runs: readonly (readonly [across: (px: number, py: number, pz: number) => number, half: (px: number, pz: number) => number])[] = [
+      [(px, py, pz) => py + px * 0.42 + pz * 0.1 + slip + wave(px, py, pz) - 0.5, (px, pz) => 0.085 + 0.055 * swell(px, pz, 2)],
+      [(px, py, pz) => py + px * 0.3 + pz * 0.2 - slip + wave(pz, py, px) - 0.84, (px, pz) => 0.012 + 0.045 * swell(px, pz, 3)],
+      [(px, py, pz) => px * 0.8 - py * 0.62 - pz * 0.25 + wave(py, px, pz) + 0.3 - i * 0.18, (px, pz) => 0.008 + 0.036 * swell(px, pz, 4)],
+    ];
+    let whole: Poly[] = [slab];
+    for (const [across, half] of runs) whole = whole.flatMap((q) => {
+      const below = parted(q, (px, py, pz) => across(px, py, pz) + half(px, pz)), above = parted(below.high, (px, py, pz) => across(px, py, pz) - half(px, pz));
+      seam.push(taken ? warp(above.low, (px, py, pz) => into([px, py, pz])) : above.low); if (taken) steps.push(lip(below.line, into), lip(above.line, into));
+      return [below.low, above.high];
+    }).filter((q) => q.g.length > 0);
+    rest.push(...whole);
   });
   const some = (l: Poly[]): Poly[] => l.filter((q) => q.g.length > 0), out: Prop = [part(join(...some(rest)), stone), part(join(...some(seam)), taken ? { c: k.shade, v: 0.1, top: 0, fade: [-0.4, 1.6, 0.4], surf: 'stone' } : { c: (f) => (f.g % 4 === 1 ? k.vein : k.ore), glow: k.glow, v: 0.12, top: 0.2, surf: 'metal' })];
   if (steps.length) out.push(part(join(...some(steps)), { c: k.shade, v: 0.08, top: 0.1, fade: [-0.4, 1.2, 0.55], surf: 'stone' }));
