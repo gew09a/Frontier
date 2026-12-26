@@ -36,12 +36,14 @@ const CLOCK = performance; Object.defineProperty(globalThis, 'performance', { va
 
 const land = installRealLand();
 for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter((a) => !a.startsWith('--')) : Object.keys(ROUTES)) {
-  const [x0, z0, x1, z1] = ROUTES[route]!, shop = createWorkshop(land, (cx, cz) => cellGround(cx, cz).scatter), box: { at: number; m: Labour.FromWorker }[] = [], free = new Array<number>(helpers).fill(0), took = new Map<string, { n: number; ms: number }>();
+  const [x0, z0, x1, z1] = ROUTES[route]!, shop = createWorkshop(land, (cx, cz) => cellGround(cx, cz).scatter), box: { at: number; h: number; first: boolean; m: Labour.FromWorker }[] = [], free = new Array<number>(helpers).fill(0), soon = new Array<number>(helpers).fill(0), took = new Map<string, { n: number; ms: number }>();
   let now = 0, busy = 0;
   const worker = { onmessage: null as ((e: { data: Labour.FromWorker }) => void) | null, onerror: null, terminate() { box.length = 0; }, postMessage(m: Labour.ToWorker) {
     const t = cpu(), steps = doTask(shop, m.t); let s = steps.next(); while (!s.done) s = steps.next();
     const real = cpu() - t, ms = real / quick, k = took.get(m.t.k) ?? { n: 0, ms: 0 }; k.n++; k.ms += ms; took.set(m.t.k, k); busy += ms; lent += real;
-    const h = free.indexOf(Math.min(...free)); free[h] = Math.max(free[h]!, now) + ms; box.push({ at: free[h]!, m: { n: m.n, a: s.value } });
+    // Ground and trees go before whatever it has begun of other work, as in worker.ts.
+    const h = free.indexOf(Math.min(...free)), first = m.t.k === 'chunk' || m.t.k === 'cell'; if (first) { soon[h] = Math.max(soon[h]!, now) + ms; free[h] = Math.max(free[h]!, now) + ms; for (const q of box) if (q.h === h && !q.first) q.at += ms; } else free[h] = Math.max(free[h]!, now) + ms;
+    box.push({ at: first ? soon[h]! : free[h]!, h, first, m: { n: m.n, a: s.value } });
   } };
   // And the one that casts models, on a clock of its own.
   const casts: { at: number; m: Foundry.FromFoundry }[] = []; let castFree = 0, castBusy = 0;
