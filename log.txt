@@ -1,29 +1,28 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 5 tests using 1 worker
-
-(node:3184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (2.6s)
-  ✓  2 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (20.1s)
-  ✓  3 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (36.8s)
-  ✓  4 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (3.5s)
-  ✓  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (30.8s)
-
-  5 passed (2.2m)
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.24s
+[build] the server: 6.8 MB in packages/server/dist
+before: 57f283d Status: friends, whispers, feedback
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.61s
+  ok  five play on the server from before
+  ok  the new server waits, also for one that does not know that it is waited for
+  ok  asked to stop, the old one ends for good
+      the world was away for 1.0 s
+  ok  from the old to the new: everybody is there again, where he was and with what he had
+  ok  the browser is back by itself, with the page it had
+  ok  and the player has been told to press F5
+      port 8982 has ended with 1, so the platform starts it again
+  ok  robbed of the world, the new server stores nothing more, and started again it waits
+  ok  and goes when it is asked to
+  ok  back to the old one: everybody is there again, where he was and with what he had
+      port 8983 has ended with 1, so the platform starts it again
+      port 8984 has ended with 1, so the platform starts it again
+  ok  asked to stop, the one from before ends for good
+      from its death until the new one had the world for good: 20.4 s
+  ok  after all that: everybody is there again, where he was and with what he had
+  ok  and there it stays
+  ok  the browser is there too, by itself
+  ok  the last one stops cleanly
+From before (plain): 14 checks passed
