@@ -1,17 +1,89 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 98701ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 11273ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 56868ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6606ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 20096ms
-     ✓ is worked out in pieces that no tick feels 1481ms
-     ✓ is the same every time, on both sides 1480ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 16471ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2243ms
+     ✓ counts the quests of the regions, and the work from their boards 388ms
+     ✓ only counts what happens in its own country 410ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 376ms
+     ✓ is one where nobody hostile walks about between the houses 550ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 418ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 395ms
+     ✓ plants a camp there, in one go with the coins it took 1033ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 554ms
+     ✓ is for the steward, a little for helpers, and for nobody else 393ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 669ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 421ms
+     ✓ lets somebody run one place only 1081ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 384ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 688ms
+     ✓ counts what is hostile in its country for a notice 379ms
+     ✓ is where one wakes up, once one has moved in 446ms
+     ✓ sends coaches between places that have stables 2056ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 989ms
+     ✓ leave something to mend when nobody holds them 514ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 810ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 286ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 15679ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 11714ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 687ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1775ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 387ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 715ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 671ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 48ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 9004ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5072ms
+     ✓ predicts Disengage to the centimetre 1873ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 55ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 941ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 924ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 9ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 57 ns, height 128 ns, water 287 ns, one movement step 8.0 us, planting a cell 2.1 ms (worst 281.1), wild cell 0.33 ms
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  01:49:04
-   Duration  103.56s (tests 95%, transform 4%, import 1%)
+ ✓ packages/server/test/realGround.test.ts (2 tests) 13576ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1933ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 10032ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 7ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 14295ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13220ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 139ms
+ ✓ packages/client/test/crests.test.ts (1 test) 426ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 424ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1232ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1226ms
+ ✓ packages/client/test/stall.test.ts (1 test) 406ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 6115ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2439ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1782ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1892ms
+
+ Test Files  18 passed (18)
+      Tests  158 passed (158)
+   Start at  01:49:09
+   Duration  100.13s (tests 81%, import 11%, transform 7%)
 
