@@ -1,26 +1,95 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:2995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-within 90 m: hollowdown 1485, sallowfen 1378, elderwood 1078, skerrow 1342, dawnreach 1497, highmarch 1247, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1268, gloamwood 1562, palewaste 1182, cinderlands 1391, stormcrown 1328, wyrmspine 1195, riven 1445, founded 819
-  ✓  1 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (2.0m)
+ ✓ packages/server/test/vale.test.ts (28 tests) 12332ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 11361ms
+ ✓ packages/server/test/server.test.ts (15 tests) 49903ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 6104ms
+     ✓ serves static files without ever leaving the folder 401ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4473ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3434ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21443ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 753ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4796ms
+     ✓ shows other players running, jumping and stopping 1349ms
+     ✓ bounds a client that sends commands 10x too fast 4324ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 620ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 652ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 495ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 558ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 496ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 26ms
+ ✓ packages/client/test/route.test.ts (11 tests) 7895ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2209ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 923ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3638ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 734ms
+ ✓ packages/server/test/land.test.ts (13 tests) 11501ms
+   ✓ the real Aldermark (13)
+     ✓ keeps what every land has to keep 1368ms
+     ✓ is the same land every time 565ms
+     ✓ holds its water: no lake or river stands above the land beside it 1237ms
+     ✓ has roads one can walk from end to end 861ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3191ms
+     ✓ has no pit one falls into and never leaves 3252ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8994ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5069ms
+     ✓ predicts Disengage to the centimetre 1865ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
+ ✓ packages/client/test/director.test.ts (13 tests) 11ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 2208ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2175ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 11ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 10ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 713ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 64ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 73933ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7063ms
+     ✓ see garrisons only where a hold stands on them 1239ms
+     ✓ are crossed by the Host, and not used by it 557ms
+     ✓ are walked from end to end, and nobody goes for the traveller 37785ms
+     ✓ are ridden as well, and nobody goes for the rider 26389ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 3511ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 614ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 610ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 464ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1195ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 423ms
+ ✓ packages/client/test/host.test.ts (4 tests) 869ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 837ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 657ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 608ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 14ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 344ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 6189ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5313ms
+     ✓ makes a mage of 5, 20 and 50 311ms
+     ✓ makes a ranger of 5, 20 and 50 328ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 6ms
 
-  1 passed (2.4m)
+ Test Files  20 passed (20)
+      Tests  202 passed (202)
+   Start at  14:50:06
+   Duration  202.08s (tests 90%, import 6%, transform 4%)
+
