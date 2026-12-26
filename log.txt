@@ -1,21 +1,5 @@
-[10s] ready
-S_mage triangles 38126 corners 25838 pieces 55 5.4s
-[23s] baked
-S_mage-9m {"calls":78,"triangles":1793235,"programs":37,"geometries":63,"createMs":4765,"updateMs":0.215}
-S_mage-9mrun {"calls":64,"triangles":1323917,"createMs":4765,"updateMs":0.222}
-S_mage-moves {"calls":90,"triangles":2256465,"programs":37,"geometries":61,"createMs":4651,"updateMs":0.242}
-S_mage-front {"calls":63,"triangles":1157126,"programs":37,"geometries":48,"createMs":4660,"updateMs":0.25}
-S_mage-side {"calls":49,"triangles":686284,"createMs":4660,"updateMs":0.225}
-S_mage-back {"calls":49,"triangles":685770,"createMs":4660,"updateMs":0.203}
-S_mage-face {"calls":63,"triangles":1201393,"programs":37,"geometries":48,"createMs":4760,"updateMs":0.252}
-[135s] pictures
-total 688
-drwxr-xr-x 2 runner runner   4096 Dec 26 00:18 .
-drwxr-xr-x 4 runner runner   4096 Dec 26 00:15 ..
--rw-r--r-- 1 runner runner 156194 Dec 26 00:16 S_mage-9m.jpg
--rw-r--r-- 1 runner runner 156595 Dec 26 00:16 S_mage-9mrun.jpg
--rw-r--r-- 1 runner runner  62242 Dec 26 00:17 S_mage-back.jpg
--rw-r--r-- 1 runner runner  75265 Dec 26 00:18 S_mage-face.jpg
--rw-r--r-- 1 runner runner  71391 Dec 26 00:17 S_mage-front.jpg
--rw-r--r-- 1 runner runner  82858 Dec 26 00:17 S_mage-moves.jpg
--rw-r--r-- 1 runner runner  70982 Dec 26 00:17 S_mage-side.jpg
+{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":19.377999999999997,"
+{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":32.812000000000005
+{"kind":"pack","name":"rest_walk","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":21.064,"low":0.52708
+{"kind":"pack","name":"rest_west","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.04,"secs":18.58958333333333
+{"kind":"pack","name":"rest_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":31.116,"low":0.6541
