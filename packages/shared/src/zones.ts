@@ -8,7 +8,7 @@ import { FRONTIER_BOUNDS, frontierHeight } from './frontier/terrain.ts';
 import { valeColliders } from './vale/layout.ts';
 import { VALE_SPAWN } from './vale/people.ts';
 import { VALE_BOUNDS } from './vale/terrain.ts';
-import { VALE_CLIMB, VALE_UNDER, valeHeight, valeWater } from './vale/relief.ts';
+import { VALE_CLIMB, VALE_UNDER, valeHeight, valeWall, valeWater } from './vale/relief.ts';
 import { VALE_STRAW } from './vale/straw.ts';
 import { valeSpawns } from './vale/wild.ts';
 import { joinUnderland, type Underland } from './caves/index.ts';
@@ -52,7 +52,7 @@ export interface ZoneDef {
   /** Rise over run a player can walk up. Left out: every slope there is. */
   climb?: number;
   /** Rise over run from which on ground is a wall (see CollisionWorld). */
-  cliff?: number;
+  cliff?: number; cliffAt?: CollisionWorld['cliffAt'];
   /** Indoors: floors further apart than this are different storeys. Nobody sees, hits or notices anybody across. */
   storey?: number;
   /** Lakes and rivers one swims in, and what lies under their jetties (see CollisionWorld). */
@@ -131,6 +131,7 @@ export const BRIARVALE: ZoneDef = {
   underland: valeBelow,
   climb: VALE_CLIMB,
   cliff: WALL,
+  cliffAt: valeWall,
   water: valeWater,
   under: VALE_UNDER,
 };
@@ -157,5 +158,5 @@ export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, fron
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
   const below = zone.underland?.() ?? null, joined = (w: MutableCollisionWorld): MutableCollisionWorld => (below ? joinUnderland(w, below) : w);
   if (zone.makeCollision) { const w = zone.makeCollision(); if (extra.length > 0) w.swap([], extra); return joined(w); }
-  return joined(createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.id === 'briarvale' ? valeHeight : zone.height, zone.climb, zone.storey, { ...(zone.water ? { water: zone.water } : {}), ...(zone.under ? { under: zone.under } : {}), ...(zone.cliff !== undefined ? { cliff: zone.cliff } : {}) }));
+  return joined(createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.id === 'briarvale' ? valeHeight : zone.height, zone.climb, zone.storey, { ...(zone.water ? { water: zone.water } : {}), ...(zone.under ? { under: zone.under } : {}), ...(zone.cliff !== undefined ? { cliff: zone.cliff } : {}), ...(zone.cliffAt ? { cliffAt: zone.cliffAt } : {}) }));
 }
