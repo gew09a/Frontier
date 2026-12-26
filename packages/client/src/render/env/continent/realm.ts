@@ -1,4 +1,4 @@
-import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, layTownsAt, liftAt, piecesOfSpan, planOf, regionAt, townOf, townPieces, troddenOf, wonderFloors, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townIsLaid, townOf, townPieces, troddenOf, waterAt, wonderFloors, wonderPieces, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
 import { hungUp } from './flags.ts';
@@ -18,11 +18,12 @@ const none: readonly Built[] = [];
 /** What this country has put in the middle of its towns. Where nobody has thought of anything it is the founder. */
 const MARKS: Readonly<Partial<Record<RegionId, KitId>>> = { hollowdown: 'mark_sheep', sallowfen: 'mark_door', elderwood: 'mark_stump', skerrow: 'mark_gannet', dawnreach: 'mark_bell', highmarch: 'mark_step', amberveldt: 'mark_horse', jadewater: 'mark_carp', sunscar: 'mark_scales', frostmere: 'mark_hearth', gloamwood: 'mark_candle', palewaste: 'mark_ladle', cinderlands: 'mark_jug', stormcrown: 'mark_anvil', wyrmspine: 'mark_whelp', riven: 'mark_half' };
 /** Houses in a town that stay shut: a level floor above all of the ground under it, a footing below, steps where the door has ended up above the street. */
-function shutHouse(s: Structure, style: StyleId): Built[] {
+const flat = (): number => 0;
+function shutHouse(s: Structure, style: StyleId, liftOf: (x: number, z: number) => number): Built[] {
   const f = FOOTPRINTS[s.kind]; if (f.k !== 'box') return [drawn(s, style)];
   const c = Math.cos(s.yaw), n = Math.sin(s.yaw), hx = f.hx * s.s, at = (u: number, v: number): [number, number] => [s.x + u * c + v * n, s.z - u * n + v * c]; let y = -Infinity, low = Infinity;
   for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { const h = contHeight(...at(u * hx, v * f.hz)); y = Math.max(y, h); low = Math.min(low, h); }
-  const door = at(0, f.hz + 0.7), street = contHeight(...door) + liftAt(...door), foot = footingOf(s.kind), own = styledId(s.kind, style) as KitId; y = Math.max(y + 0.02, street + 0.06);
+  const door = at(0, f.hz + 0.7), street = contHeight(...door) + liftOf(...door), foot = footingOf(s.kind), own = styledId(s.kind, style) as KitId; y = Math.max(y + 0.02, street + 0.06);
   const out: Built[] = [{ ...s, y, style, ...(own !== s.kind && own in KIT ? { look: own } : {}) }]; if (foot >= 0 && y - low > 0.2) out.push({ ...s, look: styledId('footing', style) as KitId, seed: foot, y: y - 0.02 });
   if (y - street > 0.24) { const at_ = DOOR_AT[s.kind], u = (at_?.[s.seed % at_.length] ?? 0) * s.s, [x, z] = at(u, f.hz + 0.05); out.push({ ...s, x, z, s: 1, look: styledId('steps', style) as KitId, y }); }
   return out;
@@ -100,7 +101,7 @@ const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gr
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
-  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Set<Structure>(), builder = new Set<Structure>(), towns: HubPlan[] = [], hung = new Map<number, Built[]>();
+  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Set<Structure>(), builder = new Set<Structure>(), boards = new Set<Structure>(), towns: HubPlan[] = [], paved = new Set<HubPlan>(), hung = new Map<number, Built[]>();
   for (const { id: region } of BOOKS) {
     const p = planOf(region);
     if (!p) continue;
@@ -109,7 +110,7 @@ export function showRealm(): () => void {
     for (const q of p.places.values()) for (const s of q.hub?.structures ?? []) if (s.kind === 'statue') marks.add(s);
     for (const q of p.places.values()) if (q.hub?.town) { towns.push(q.hub); for (const s of q.hub.structures) builder.add(s); }
     addAll(yards, yardsOf(p)); addAll(yards, wonderFloors(p));
-    for (const s of p.spans.flatMap(piecesOfSpan)) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
+    for (const s of p.spans.flatMap(piecesOfSpan)) { boards.add(s); const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
   }
   // One picture so far. Should there be two, the nearer one has to be chosen while one travels.
   const [picture] = figuresOnLand();
@@ -118,20 +119,31 @@ export function showRealm(): () => void {
     for (const s of strokes) for (let i = 1; i < s.length && n < FIGURE_MOST; i++) landUniforms.uFigure.value[n++]!.set(s[i - 1]!.x, s[i - 1]!.z, s[i]!.x, s[i]!.z);
     landUniforms.uFigureN.value = n; landUniforms.uFigureBox.value.set(box.x, box.z, box.hx, box.hz);
   }
-  const build = (cx: number, cz: number): readonly Built[] => {
-    const own = cells.get(cellKey(cx, cz)) ?? [], town = townPieces(cx, cz); if (own.length + town.length === 0) return none;
-    for (const s of town) { const r = TROD[s.kind]; if (!r || builtOver(s.x, s.z)) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: s.kind === 'statue' ? 1 : 0.34 }); }
-    for (let i = towns.length - 1; i >= 0; i--) { const h = towns[i]!; if (Math.hypot(h.square.x - (cx + 0.5) * CELL_M, h.square.z - (cz + 0.5) * CELL_M) > (h.far ?? h.r) + CELL_M) continue; addAll(yards, pavedYards(h)); structureFeed.trodden++; towns.splice(i, 1);
-      for (const b of hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown'))) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
-    const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
-    return [...hung.get(cellKey(cx, cz)) ?? [], ...[...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftAt(s.x, s.z) }];
-      const bit = bitOf(s.kind, s.seed), up = liftAt(s.x, s.z), style = styleOf(region);
+  /** Towns out of the builder whose streets or fields may reach into this cell. */
+  const around = (cx: number, cz: number): HubPlan[] => towns.filter((h) => { const r = (h.far ?? h.r) + CELL_M; return (h.square.x - (cx + 0.5) * CELL_M) ** 2 + (h.square.z - (cz + 0.5) * CELL_M) ** 2 <= r * r; });
+  /** A town takes half a second to work out (surveyor.ts). `rough`: until that has been done what stands in the plan, without what lies between the houses and without the height of the kerb. */
+  const build = (cx: number, cz: number, rough: boolean): readonly Built[] => {
+    const own = cells.get(cellKey(cx, cz)) ?? [], town = rough ? wonderPieces(cx, cz) : townPieces(cx, cz); if (own.length + town.length === 0) return none;
+    if (!rough) {
+      for (const s of town) { const r = TROD[s.kind]; if (!r || builtOver(s.x, s.z)) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: s.kind === 'statue' ? 1 : 0.34 }); }
+      for (const h of around(cx, cz)) { if (paved.has(h)) continue; paved.add(h); addAll(yards, pavedYards(h)); structureFeed.trodden++;
+        for (const b of hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown'))) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
+    }
+    const liftOf = rough ? flat : liftAt, here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
+    return [...hung.get(cellKey(cx, cz)) ?? [], ...[...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftOf(s.x, s.z) }];
+      // Where the river is fire nobody builds of wood.
+      if (boards.has(s)) return [{ ...s, look: 'lane_bridge', seed: waterAt(s.x, s.z)?.kind === 'lava' ? 1 : 0 }];
+      const bit = bitOf(s.kind, s.seed), up = liftOf(s.x, s.z), style = styleOf(region);
       // Everything small in one box of models; what stands on the stones stands as high as they are.
       if (s.kind === 'pond') return [{ ...s, look: 'town_bits', seed: bit, y: pondAt(s) }];
       if (bit >= 0) return [{ ...s, look: 'town_bits', seed: bit, ...(up ? { lift: up } : {}), ...(LONG.has(s.kind) ? sloped(s) : {}) }];
-      if (builder.has(s) && !homeOf(s) && SHUT.has(s.kind)) return shutHouse(s, style);
+      if (builder.has(s) && !homeOf(s) && SHUT.has(s.kind)) return shutHouse(s, style, liftOf);
       const list = tall(s, style); return up > 0 ? list.map((b) => (b.home || b.y !== undefined ? b : { ...b, lift: up })) : list; })];
   };
-  structureFeed.add({ id: 'realm', prepare: (cx, cz, late) => ready.has(cellKey(cx, cz)) || layTownsAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M, CELL_M, late), structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = build(cx, cz)); return l; }, yards: () => yards });
+  const known = (cx: number, cz: number): boolean => ready.has(cellKey(cx, cz)) || around(cx, cz).every(townIsLaid);
+  structureFeed.add({
+    id: 'realm', yards: () => yards, rough: (cx, cz) => !known(cx, cz),
+    structures(cx, cz, asKnown = false) { const k = cellKey(cx, cz); let l = ready.get(k); if (l) return l; if (asKnown && !known(cx, cz)) return build(cx, cz, true); ready.set(k, l = build(cx, cz, false)); return l; },
+  });
   return () => { structureFeed.remove('realm'); landUniforms.uFigureN.value = 0; };
 }

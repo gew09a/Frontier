@@ -89,7 +89,7 @@ export function createHomes(models: Models, changed: () => void): HomesView {
       if (over.fall > 0.02) {
         if ((asked -= dt) < 0 || Math.abs(x - gx) + Math.abs(z - gz) > 30) {
           asked = 6; gx = x; gz = z; gates = []; const i = Math.floor(x / CELL_M), j = Math.floor(z / CELL_M);
-          for (const s of structureFeed.all()) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of s.structures(i + a, j + b)) if (passageOf(q)) gates.push(q);
+          for (const s of structureFeed.all()) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of s.structures(i + a, j + b, true)) if (passageOf(q)) gates.push(q);
         }
         const was = gated; gated = home === null && gates.length > 0 && underGate(gates, x, z, y); if (was && !gated && !home) noRoof();
       } else if (gated) { gated = false; if (!home) noRoof(); }

@@ -19,9 +19,9 @@ export function stopCasting(zone: Zone, e: Entity, reason: CastStopReason, by?: 
   } else {
     cancelTelegraphs(zone, e.id, false);
     // Stopping a big spell has to buy its whole cooldown, or the reward is seeing it again at once.
-    if (cast.def.cooldownMs > 0) e.cooldowns.set(cast.def.id, zone.now + cast.def.cooldownMs);
-    const [min, max] = e.def.abilityGapMs;
-    e.nextAbilityAt = zone.now + min + zone.rng() * (max - min);
+    const [min, max] = e.def.abilityGapMs, pace = zone.dungeon?.pace ?? 1;
+    if (cast.def.cooldownMs > 0) e.cooldowns.set(cast.def.id, zone.now + cast.def.cooldownMs * pace);
+    e.nextAbilityAt = zone.now + (min + zone.rng() * (max - min)) * pace;
   }
   emitAt(zone, by === undefined ? { e: 'castStop', src: e.id, abil: cast.def.id, reason } : { e: 'castStop', src: e.id, abil: cast.def.id, reason, by }, e.move.x, e.move.z);
   return true;
