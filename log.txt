@@ -1,87 +1,72 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (47 tests) 10922ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 10692ms
- ✓ packages/server/test/vale.test.ts (28 tests) 12997ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 11913ms
- ✓ packages/server/test/crafts.test.ts (17 tests) 13542ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 4586ms
-   ✓ a hide (3)
-     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 7275ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 693ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 318ms
- ✓ packages/server/test/server.test.ts (15 tests) 49790ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 6243ms
-     ✓ serves static files without ever leaving the folder 376ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4449ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3416ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21402ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4763ms
-     ✓ shows other players running, jumping and stopping 1332ms
-     ✓ bounds a client that sends commands 10x too fast 4325ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 587ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 637ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 480ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 540ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 480ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 25ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 171ms
- ✓ packages/server/test/land.test.ts (13 tests) 12085ms
-   ✓ the real Aldermark (13)
-     ✓ keeps what every land has to keep 1430ms
-     ✓ is the same land every time 588ms
-     ✓ holds its water: no lake or river stands above the land beside it 1298ms
-     ✓ has roads one can walk from end to end 936ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 3335ms
-     ✓ has no pit one falls into and never leaves 3414ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 60ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 16ms
- ✓ packages/client/test/crop.test.ts (4 tests) 986ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 957ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 81153ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7348ms
-     ✓ see garrisons only where a hold stands on them 1283ms
-     ✓ are crossed by the Host, and not used by it 753ms
-     ✓ are walked from end to end, and nobody goes for the traveller 41553ms
-     ✓ are ridden as well, and nobody goes for the rider 29299ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 3676ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 670ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 642ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 461ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1235ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 448ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 349ms
- ✓ packages/client/test/looks.test.ts (7 tests) 9ms
- ✓ packages/client/test/ways.test.ts (3 tests) 69ms
- ✓ packages/client/test/priming.test.ts (2 tests) 14ms
- ✓ packages/client/test/friends.test.ts (5 tests) 13ms
- ✓ packages/server/test/ready.test.ts (5 tests) 6555ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5664ms
-     ✓ makes a mage of 5, 20 and 50 320ms
-     ✓ makes a ranger of 5, 20 and 50 336ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 56ms
- ✓ packages/client/test/turns.test.ts (2 tests) 46ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 9 begun, 5 caught, 4 got away
 
- Test Files  21 passed (21)
-      Tests  255 passed (255)
-   Start at  22:33:06
-   Duration  217.71s (tests 90%, import 7%, transform 4%)
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 16077ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 7039ms
+     ✓ wolves hunt, and now and then they really catch something 930ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 496ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2322ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 533ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 879ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1827ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 88ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 112ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2204ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1008ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/shared/test/crafts.test.ts (16 tests) 454ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 3651ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 787ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 316ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 2194ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 596ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 553ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 46ms
+ ✓ packages/server/test/footing.test.ts (5 tests) 43440ms
+   ✓ a saved place (3)
+     ✓ on a wall, in a river, in lava or in something solid: the nearest ground one gets away from, in every country 31243ms
+     ✓ where nothing is wrong stays what it is: at the stones, in the streets, in the woods, in the houses 6332ms
+   ✓ a saved character (2)
+     ✓ comes back beside the river that is there now, alive, and on his own feet 531ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 17616ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 17598ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 950ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 991ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 977ms
+ ✓ packages/client/test/lanterns.test.ts (2 tests) 40478ms
+   ✓ lanterns (2)
+     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 38427ms
+     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 2049ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 77ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 13ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 10072ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1356ms
+     ✓ keep out of towns and off waystones, and out of deep water 7889ms
+ ✓ packages/client/test/party.test.ts (5 tests) 21ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 8ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1204ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 50ms
+
+ Test Files  20 passed (20)
+      Tests  194 passed (194)
+   Start at  22:34:01
+   Duration  163.84s (tests 85%, import 10%, transform 5%)
 
