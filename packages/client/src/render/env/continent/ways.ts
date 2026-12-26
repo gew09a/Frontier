@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { thrift } from '../../materials/index.ts';
-import type { RoadLine } from '@frontier/shared';
+import type { RoadLine, Site } from '@frontier/shared';
 import { noise2, smoothstep } from '../noise.ts';
 import type { Steps } from '../../../steps.ts';
 import { landUniforms } from './ground.ts';
@@ -75,7 +75,7 @@ export interface Ways {
   dispose(): void;
 }
 
-export function createWays(roads: readonly RoadLine[]): Ways {
+export function createWays(roads: readonly RoadLine[], sites: readonly Site[] = []): Ways {
   const far = new Uint8Array(FAR_N * FAR_N);
   for (const r of roads) for (let i = 0; i + 1 < r.points.length; i++) stamp(far, FAR_N, FAR_CELL, -5120, -5120, 1, r.points[i]!, r.points[i + 1]!, Math.max(3.4, r.half), false);
   // Where ways meet, people have stood and carts have turned: trodden ground a little wider than the ways themselves.
@@ -84,6 +84,12 @@ export function createWays(roads: readonly RoadLine[]): Ways {
     if (o === r || !o.points.some((p) => (p.x - e.x) ** 2 + (p.z - e.z) ** 2 < 49)) continue;
     if (!meets.some((m) => (m.x - e.x) ** 2 + (m.z - e.z) ** 2 < 64)) meets.push({ x: e.x, z: e.z, r: Math.max(r.half, o.half) + 2.4, grade: r.paved && o.paved ? 0.7 : 0.34 });
     break;
+  }
+  // And where a road comes to a village or a camp, everybody has gone a little to the side of everybody else.
+  for (const s of sites) if (s.kind === 'town' || s.kind === 'village' || s.kind === 'camp' || s.kind === 'waystone') for (const r of roads) {
+    let k = -1, best = (s.r + 26) ** 2; r.points.forEach((p, i) => { const d = (p.x - s.x) ** 2 + (p.z - s.z) ** 2; if (d < best) { best = d; k = i; } });
+    if (k < 0) continue;
+    for (const [o, more] of s.kind === 'waystone' ? [[0, 2.2]] as const : [[-2, 0.9], [-1, 1.7], [0, 2.3], [1, 1.7], [2, 0.9]] as const) { const p = r.points[k + o]; if (p) meets.push({ x: p.x, z: p.z, r: r.half + more, grade: r.paved ? 0.7 : 0.34 }); }
   }
   const farT = new THREE.DataTexture(far, FAR_N, FAR_N, THREE.RedFormat, THREE.UnsignedByteType);
   farT.minFilter = THREE.LinearMipmapLinearFilter; farT.magFilter = THREE.LinearFilter; farT.generateMipmaps = true; farT.anisotropy = thrift.on ? 1 : 4; farT.needsUpdate = true;

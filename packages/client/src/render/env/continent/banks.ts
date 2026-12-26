@@ -93,7 +93,8 @@ export function footCell(land: Ground & Pick<Land, 'sampleGrid' | 'water'>, cx: 
     for (let k = 0; k < 3; k++) {
       if (roll(ix, iz, 160 + k) > (near ? 0.5 : 0.3) * much) continue;
       const x = x0 + (i + roll(ix, iz, 163 + k)) * GRID, z = z0 + (j + roll(ix, iz, 166 + k)) * GRID, big = near && k === 0; if (land.road(x, z) < 2 || land.water(x, z)) continue;
-      out.push({ kind: stoneOf(land.biome(x, z), roll(ix, iz, 169 + k), redLand(x, z)), x, z, yaw: roll(ix, iz, 172 + k) * 6.283, s: (big ? 1.1 : 0.5) + (big ? 1.5 : 0.7) * roll(ix, iz, 175 + k) ** 2, seed: Math.floor(roll(ix, iz, 178 + k) * 1e9) });
+      const biome = land.biome(x, z), block = big && wall > 1.1 && roll(ix, iz, 181) < 0.3; if (block) { out.push({ kind: 'fallen', x, z, yaw: roll(ix, iz, 182) * 6.283, s: 0.8 + 0.7 * roll(ix, iz, 183), seed: (DARK.has(biome) ? 2 : RED.has(biome) || redLand(x, z) ? 1 : 0) + (roll(ix, iz, 184) < 0.5 ? 3 : 0) }); continue; }
+      out.push({ kind: stoneOf(biome, roll(ix, iz, 169 + k), redLand(x, z)), x, z, yaw: roll(ix, iz, 172 + k) * 6.283, s: (big ? 1.1 : 0.5) + (big ? 1.5 : 0.7) * roll(ix, iz, 175 + k) ** 2, seed: Math.floor(roll(ix, iz, 178 + k) * 1e9) });
     }
   }
   return out;
