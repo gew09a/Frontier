@@ -1,11 +1,14 @@
-The Wyrmspine: 4686 buildings, 40 people, 200 spawns, 301 kB, for a browser 62.7 kB, 9894 ms
-  nobody knows a place called "wyrmspine_bridge_1"
-  nobody knows a place called "wyrmspine_bridge_1"
-  wyrmspine:marrow_run: room for 2 of 5 grounds
-The Cinderlands: 7980 buildings, 43 people, 330 spawns, 507 kB, for a browser 99.5 kB, 4445 ms
-Stormcrown: 4487 buildings, 40 people, 212 spawns, 304 kB, for a browser 62.9 kB, 3110 ms
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, sunscar
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, sunscar
-s1-two-ways {"calls":179,"triangles":778756,"programs":29,"geometries":327,"x":1007,"y":306,"z":-1048,"fetchMs":50447,"createMs":8500,"helped":false,"settleMs":1633,"built":0,"updateMs":0.183,"slots":105,"kinds":224,"items":6174,"vertices":1452201,"near":52,"far":40,"cards":35903,"portraits":91,"home":"stormcrown"}
-s2-pass {"calls":218,"triangles":985989,"spent":{"land":1322,"rivers":23,"falls":3,"lava":14,"foliage":259,"things":129,"woods":54,"drift":11,"cloudsea":31,"streets":26,"air":1},"drawn":{"land":63,"woods":2,"things":72,"foliage":21,"rest":1,"air":1,"rivers":13,"falls":10,"puffs":1,"cloudsea":2,"finds":3,"drift":2},"x":1215,"y":257,"z":-657,"fetchMs":50447,"createMs":8500,"helped":false,"settleMs":1563,"built":52,"updateMs":0.15,"slots":157,"kinds":240,"items":7239,"vertices":1579512,"near":53,"far":45,"cards":41435,"portraits":94,"home":"stormcrown"}
-s3-long {"calls":172,"triangles":546722,"spent":{"land":1267,"rivers":36,"falls":1,"lava":14,"bridges":15,"things":166,"woods":19,"drift":11,"cloudsea":31,"finds":2,"streets":36,"air":1},"drawn":{"land":52,"lava":23,"woods":2,"bridges":1,"things":60,"air":1,"rivers":3,"falls":2,"puffs":1,"finds":4,"cloudsea":2,"drift":2},"x":620,"y":218,"z":-1980,"fetchMs":50447,"createMs":8500,"helped":false,"settleMs":2188,"built":68,"updateMs":0.102,"slots":176,"kinds":285,"items":6891,"vertices":1888079,"near":47,"far":43,"cards":37316,"portraits":95,"home":"stormcrown"}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5228ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 593ms
+     ✓ mage against one of its own level: wins, and notices 311ms
+     ✓ the first enemy forgives everything, an elite does not 1235ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  17:28:36
+   Duration  9.14s (tests 58%, transform 35%, import 7%)
+
