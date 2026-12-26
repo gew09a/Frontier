@@ -89,6 +89,8 @@ export interface GameDebug {
   readonly drawCalls: number;
   /** Rich light: drawn or not, pieces of the far shadows so far, how deep their shade is, and how high the sun stands, degrees. */
   readonly light: { on: boolean; pieces: number; deep: number; sun: number };
+  /** The switch in the settings, for tests and pictures; `light.on` says when it has taken effect. */
+  wishLight(on: boolean): void;
   readonly triangles: number;
   readonly pixelRatio: number;
   /** Height of the land and the buildings against the sky, for each of `columns` columns of the picture (0..1 from the bottom). */
