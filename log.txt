@@ -1,23 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 55575ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 47981ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7142ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 431ms
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 54304ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 49567ms
+     ✓ remembers who was killed, also while nobody is there 563ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3360ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  17:28:34
-   Duration  59.37s (tests 94%, transform 4%, import 2%)
+      Tests  12 passed (12)
+   Start at  17:28:36
+   Duration  58.40s (tests 93%, transform 6%, import 1%)
 
