@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { QuickBatch } from '../src/render/env/quickBatch.ts';
-import { COMES_S, giveWay, goAway, sight } from '../src/render/env/sight.ts';
+import { COMES_S, giveWay, goAway, sight, TURN_S } from '../src/render/env/sight.ts';
 import { NUMBER } from '../src/render/materials/share.ts';
 import { viewFocus } from '../src/render/materials/toon.ts';
 
@@ -135,21 +135,28 @@ describe('a batch that knows where its things are', () => {
     const from = (d: number): void => { Object.assign(sight, { x: d, y: 0, z: 0 }); };
     eye.position.set(0, 4, 20); eye.lookAt(0, 1, 0); eye.updateMatrixWorld(true);
 
-    it('is in full close by, plain further off and gone in the end, and in between one of the two is always whole', () => {
-      eye.position.set(0, 4, 20); eye.lookAt(0, 1, 0); eye.updateMatrixWorld(true); const b = one(); let mixed = 0, going = 0;
-      for (let d = 0; d < 120; d += 0.5) {
-        from(d); const { full, plain } = parts(b);
-        if (d < LOD - giveWay(LOD)) { expect(full).toEqual([0, 1]); expect(plain).toBeNull(); }
-        else if (d < LOD && full && plain) { mixed++; expect(Math.max(full[1], plain[1])).toBe(1); expect(full[1] + plain[1]).toBeGreaterThan(1); }
-        else if (d >= LOD && d <= HIDE - goAway(HIDE)) { expect(full).toBeNull(); expect(plain).toEqual([0, 1]); }
+    it('is in full close by, plain further off and gone in the end, and while it turns one of the two is always whole', () => {
+      eye.position.set(0, 4, 20); eye.lookAt(0, 1, 0); eye.updateMatrixWorld(true); sight.covered = false; const b = one(); let mixed = 0, going = 0;
+      // At a horse's pace out and back again.
+      for (const out of [true, false]) for (let m = 0; m < 120; m += 0.18) {
+        const d = out ? m : 120 - m; from(d); sight.now += 0.18 / 10.6; const { full, plain } = parts(b), slack = TURN_S * 10.6 + 0.4;
+        if (out ? d < LOD : d < LOD - giveWay(LOD) - slack) { expect(full).toEqual([0, 1]); expect(plain).toBeNull(); }
+        else if (full && plain) { mixed++; expect(Math.max(full[1], plain[1])).toBe(1); expect(full[1] + plain[1]).toBeGreaterThan(1); expect(out ? d - LOD : LOD - giveWay(LOD) - d).toBeLessThan(slack); }
+        else if (d > (out ? LOD + slack : LOD - giveWay(LOD)) && d <= HIDE - goAway(HIDE)) { expect(full).toBeNull(); expect(plain).toEqual([0, 1]); }
         else if (d > HIDE - goAway(HIDE) && d < HIDE && plain) { going++; expect(full).toBeNull(); expect(plain[1]).toBeCloseTo((HIDE - d) / goAway(HIDE), 1); }
         else if (d >= HIDE) { expect(full).toBeNull(); expect(plain).toBeNull(); }
       }
-      expect(mixed).toBeGreaterThan(15); expect(going).toBeGreaterThan(30);
+      expect(mixed).toBeGreaterThan(100); expect(going).toBeGreaterThan(150);
     });
-    it('never changes much in one step of a horse, whichever way it goes', () => {
-      const b = one(), share = (p: [number, number] | null): number => (p ? p[1] - p[0] : 0); let was: number[] | null = null;
-      for (let d = 0; d < 120; d += 0.18) { from(d); const p = parts(b), now = [share(p.full), share(p.plain)]; if (was) for (const k of [0, 1]) expect(Math.abs(now[k]! - was[k]!), `${d} m`).toBeLessThan(0.08); was = now; }
+    it('is whole wherever somebody stops, and right at once for whoever turns round to it', () => {
+      sight.covered = false;
+      for (let d = 1; d <= HIDE - goAway(HIDE); d += 1.3) { const b = one(); from(d - 5); parts(b); from(d); parts(b); sight.now += TURN_S + 0.01; const { full, plain } = parts(b); expect([full, plain].filter((p) => p?.[1] === 1), `${d} m`).toHaveLength(1); expect(full && plain).toBeNull(); }
+      // Seen from far off, then from close by, and in between it was behind him.
+      const b = one(); from(80); parts(b); eye.lookAt(0, 4, 400); eye.updateMatrixWorld(true); from(60); sight.now += 1; frame(b); from(10); sight.now += 1; frame(b); eye.lookAt(0, 1, 0); eye.updateMatrixWorld(true); expect(parts(b)).toEqual({ full: [0, 1], plain: null });
+    });
+    it('never changes much in one step of a horse, whichever way it goes, not even if he turns back halfway', () => {
+      sight.covered = false; const b = one(), share = (p: [number, number] | null): number => (p ? p[1] - p[0] : 0); let was: number[] | null = null; const step = (d: number): void => { from(d); sight.now += 0.18 / 10.6; const p = parts(b), now = [share(p.full), share(p.plain)]; if (was) for (const k of [0, 1]) expect(Math.abs(now[k]! - was[k]!), `${d} m`).toBeLessThan(0.08); was = now; };
+      for (let d = 0; d < 46; d += 0.18) step(d); for (let d = 46; d > 24; d -= 0.18) step(d); for (let d = 24; d < 120; d += 0.18) step(d);
     });
     it('comes up if it comes late, and is there at once if nobody was looking', () => {
       from(10); expect(parts(one()).full).toEqual([0, 1]);

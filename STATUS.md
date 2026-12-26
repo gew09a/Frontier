@@ -179,6 +179,14 @@ Checked on GitHub's machines: all tests green (19 of 19 groups) on 1657ec59, and
 
 Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns. At all 32 places counted, at most 2.65 million triangles in a picture.
 
+**No more dotted trees, and less to load (M12, round six, fifteenth part), 2026-12-25, evening.**
+- **Trees at the edge of their distance stood there as a screen of dots** for as long as one stood still: a tree is either its model or its picture now and changes in a moment while one walks. Grass keeps its fine blades about half as far again.
+- **Houses are ready to be built four times as quickly:** the search for walls without windows took most of the time of loading; the same 697 kinds of wall come out of it, to the bit.
+- **All far trees are drawn in two calls** instead of one for each square of land: at 32 places, four ways round, never more than 427 calls in a picture (513 before), and at most 3.1 million triangles.
+- **No sky underground:** in the Drowned Abbey one looked past the round vault behind the Abbots' Rest, and past the ossuary's niche, into the sky. There is wall now.
+
+Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).
