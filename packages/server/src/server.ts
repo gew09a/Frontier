@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
-import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, landInstalled, type ZoneDef } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, collisionForZone, landInstalled, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
@@ -24,6 +24,7 @@ import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
 import { saveWar } from './world/war/war.ts';
+import { surveyRealm } from './world/realm/settle.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
 import { installRealLand } from './world/land.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
@@ -117,7 +118,12 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   // Everything on the continent hangs on the ground, so that comes first. And before the world is asked for: that much less do players wait.
   const onLand = zones.some((z) => z.id === 'continent');
   if (onLand && !landInstalled()) installRealLand();
-  if (waits) await listen();
+  if (waits) {
+    // What takes seconds and is the same in every world of these zones: laid out before anybody is asked to stop for it. It is remembered.
+    if (onLand) surveyRealm();
+    for (const z of zones) collisionForZone(z);
+    await listen();
+  }
   const hangUp = async (): Promise<void> => { http.closeAllConnections(); if (http.listening) await new Promise<void>((resolve) => { http.close(() => resolve()); }); };
   let owner, persistence, world: World, dismissPlanter: () => void = () => {};
   try {

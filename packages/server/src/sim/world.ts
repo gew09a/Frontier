@@ -231,6 +231,7 @@ function savedSpot(zone: Zone, at: { x: number; z: number; yaw: number }): { x: 
  * Bring a saved character back: same spot if it still exists and is free, otherwise (and after
  * dying) at the spawn. Effects, cooldowns and targets are not saved and start fresh.
  */
+const MOMENT_MS = 600_000;
 export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; player: PlayerEntity } {
   const { state } = c;
   const home = world.zones.get(state.zone as ZoneId);
@@ -239,8 +240,9 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   const zone = kept?.zone ?? home ?? world.startZone;
   let at = kept ? kept.at : home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size, state.ways) : spawnPoint(zone, zone.players.size);
   if (!kept && home && state.at && state.hp !== 0) at = savedSpot(zone, state.at) ?? at;
-  // A country can have become stronger than he is while he was away: then he wakes up where he has a chance.
-  if (!kept && zone.vale && state.at && isOverHead(at.x, at.z, state.level)) at = respawnPoint(zone, at.x, at.z, zone.players.size, state.ways, null, state.level);
+  // A country can have become stronger than he is while he was away: then he wakes up where he has a chance. Whoever was there a moment ago
+  // (another server has taken over, the line was gone) went there on his own feet, and finds himself where he was.
+  if (!kept && zone.vale && state.at && (c.awayMs ?? Infinity) > MOMENT_MS && isOverHead(at.x, at.z, state.level)) at = respawnPoint(zone, at.x, at.z, zone.players.size, state.ways, null, state.level);
   // Settles experience earned under an older, steeper curve.
   const { level, xp } = applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
   const p = createPlayer(zone.nextId(), c.name, c.classId, level, at.x, at.z, at.yaw, zone.collision);

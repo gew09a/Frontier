@@ -102,7 +102,7 @@ const summary = (r: SummaryRow): CharacterSummary => ({
 interface CharacterRow {
   name: string; class_id: ClassId; level: number; xp: number; zone: string; x: number | null; z: number | null; yaw: number | null;
   hp: number | null; resource: number | null; save_version: string;
-  coins: number; goods: unknown; skills: unknown; seen: string[]; talents: unknown; action_bar: unknown; ways: string[]; finds: unknown; crafts: unknown;
+  coins: number; goods: unknown; skills: unknown; seen: string[]; talents: unknown; action_bar: unknown; ways: string[]; finds: unknown; crafts: unknown; away_ms: number | null;
 }
 
 export function createCharacterStore(db: Database, log: (line: string) => void = () => {}): CharacterStore {
@@ -144,8 +144,9 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
       const lease = randomUUID();
       return db.tx(async (sql) => {
         const found = await sql<CharacterRow>(
-          `update characters set lease = $3, last_played_at = now() where id = $1 and account_id = $2 and deleted_at is null
-           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen, talents, action_bar, ways, finds, crafts`,
+          `with before as (select id, extract(epoch from now() - last_played_at) * 1000 as away_ms from characters where id = $1 for update)
+           update characters c set lease = $3, last_played_at = now() from before where c.id = before.id and account_id = $2 and deleted_at is null
+           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen, talents, action_bar, ways, finds, crafts, away_ms::float8 as away_ms`,
           [id, accountId, lease],
         );
         const c = found.rows[0];
@@ -161,7 +162,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         const chosen = talentsFrom(c.talents, c.class_id, c.level);
         if (chosen.problem) log(`talents of ${c.name} (${id}) forgotten: ${chosen.problem}`);
         return {
-          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good), forgot: chosen.problem !== null,
+          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good), forgot: chosen.problem !== null, awayMs: c.away_ms,
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
             hp: c.hp, resource: c.resource, bank: own.bank, inv: { ...own.inv, coins: coinsFrom(c.coins), goods: goodsFrom(c.goods) },

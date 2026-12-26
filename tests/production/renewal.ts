@@ -97,7 +97,7 @@ edge.on('upgrade', (req, socket, head) => {
 
 const inWorld = (page: Page): Promise<unknown> => page.waitForFunction(() => { const d = window.__GAME_DEBUG__; return d?.ready && d.zone === 'briarvale' && d.player && d.entities.some((e) => e.hasView); }, null, { timeout: 240_000 });
 const where = (page: Page): Promise<{ name: string; x: number; z: number }> => page.evaluate(() => { const p = window.__GAME_DEBUG__!.player!; return { name: p.name, x: p.x, z: p.z }; });
-const covered = (page: Page): Promise<string | null> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.cover')].find((c) => !c.hidden)?.innerText ?? null);
+const covered = (page: Page): Promise<string | null> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.cover')].find((c) => !c.hidden)?.textContent ?? null);
 const snap = async (page: Page, name: string): Promise<void> => { if (pictures) { mkdirSync(pictures, { recursive: true }); await page.screenshot({ path: join(pictures, `${name}.jpg`), type: 'jpeg', quality: 80 }).catch(() => {}); } };
 
 async function main(): Promise<void> {
@@ -113,12 +113,14 @@ async function main(): Promise<void> {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   try {
     const db = new pg.Client({ connectionString: url.href });
+    db.on('error', () => {});
     let a = start(EDGE + 1);
     target = a.port;
     await up(a, false);
     await db.connect();
     // One in a browser, who walks.
     const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+    page.setDefaultTimeout(120_000);
     const said: string[] = [];
     page.on('pageerror', (e) => said.push(e.message));
     await page.goto(`${HTTP}/?q=low`);
@@ -140,7 +142,7 @@ async function main(): Promise<void> {
     let edgeAt = 0, dir = 0;
     for (const w of angle) { let r = 0; while (areaAt(goal.x + Math.sin(w) * r, goal.z + Math.cos(w) * r) === 'orchard') r += 0.5; if (areaAt(goal.x + Math.sin(w) * (r + 4), goal.z + Math.cos(w) * (r + 4)) === null) { edgeAt = r + 4; dir = w; break; } }
     await db.query('update characters set x = $2, z = $3, yaw = 0 where id = $1', [hero.id, goal.x + Math.sin(dir) * edgeAt, goal.z + Math.cos(dir) * edgeAt]);
-    const socket = { url: `${HTTP.replace('http', 'ws')}/ws`, token, characterId: hero.id };
+    const socket = { url: `${HTTP.replace('http', 'ws')}/ws`, token, characterId: hero.id, joinTimeoutMs: 60_000 };
     let bot = await createBot(socket);
     await bot.waitFor('a first look', () => bot.server !== null);
 
@@ -153,12 +155,16 @@ async function main(): Promise<void> {
         const since = Date.now();
         target = next.port;
         old.child.kill('SIGTERM');
-        await page.waitForFunction((line) => [...document.querySelectorAll<HTMLElement>('.cover')].some((c) => !c.hidden && c.innerText.includes(line)), LINE, { timeout: 30_000 });
+        // Taken down when it happens: the browser is slow to answer on a machine without a graphics card.
+        let ended = '', upAgain = '';
+        void old.exited.then(() => { ended = seconds(since); });
+        const back = up(next, false).then(() => { upAgain = seconds(since); });
+        await page.waitForFunction((line) => [...document.querySelectorAll<HTMLElement>('.cover')].some((c) => !c.hidden && c.textContent!.includes(line)), LINE, { timeout: 30_000 }).catch(async (err: unknown) => { await snap(page, 'no-line'); throw new Error(`the player does not read it, but: ${await covered(page)}\n${old.output().slice(-900)}\n${String(err)}`); });
         check(`${what}: the player reads "${LINE}"`, true);
         await snap(page, `${what}-line`);
         check(`${what}: the old one ends by itself, with everything saved`, await old.exited === 0 && /everything saved, bye/.test(old.output()), old.output().slice(-600));
-        await up(next, false);
-        console.log(`      the world was away for ${seconds(since)}`);
+        await back;
+        console.log(`      the world was away for ${upAgain}: the old one ended after ${ended}`);
       } else {
         target = next.port;
         await kill(old);
@@ -174,18 +180,20 @@ async function main(): Promise<void> {
     // 1. The same client. Whoever walks has the last step, whoever finds something has found it.
     await page.evaluate(() => { (window as { kept?: boolean }).kept = true; });
     await page.locator('#view').focus();
-    const steps = setInterval(() => { if (!bot.closed) bot.moveToward(goal.x, goal.z); }, 50);
+    let steps: NodeJS.Timeout | undefined;
     let atLast = { x: 0, z: 0, xp: 0 }, before = await where(page);
     await change('same client', 'politely', async () => {
       await page.keyboard.down('w');
       const xp = bot.self.xp;
-      bot.input.mz = 0;
+      steps = setInterval(() => { if (!bot.closed) bot.moveToward(goal.x, goal.z); }, 50);
       await bot.waitFor('something found', () => bot.self.xp > xp, 60_000);
       atLast = { x: bot.server!.x, z: bot.server!.z, xp: bot.self.xp };
       before = await where(page);
       check('the one on foot has just earned something', atLast.xp > xp, atLast);
     });
     clearInterval(steps);
+    // It has gone on walking until the old server said goodbye.
+    Object.assign(atLast, { x: bot.server!.x, z: bot.server!.z });
     await page.keyboard.up('w').catch(() => {});
     const again = Date.now();
     await until('the picture to come back', async () => (await covered(page)) === null);
@@ -198,7 +206,7 @@ async function main(): Promise<void> {
     bot = await createBot(socket);
     await bot.waitFor('a first look', () => bot.server !== null);
     check('the other one has what it earned in the last moment', bot.self.xp === atLast.xp, { was: atLast, is: bot.self.xp });
-    check('and stands where it stopped', Math.hypot(bot.server!.x - atLast.x, bot.server!.z - atLast.z) < 1.5, { was: atLast, is: bot.server });
+    check('and stands where it was in the last picture from the old server', Math.hypot(bot.server!.x - atLast.x, bot.server!.z - atLast.z) < 0.5, { was: atLast, is: bot.server });
 
     // 2. With a newer client: the page has to be fetched anew, once.
     const main = (await (await fetch(`${HTTP}/api/build`)).json() as { build: string }).build;

@@ -54,6 +54,8 @@ export interface LoadedCharacter {
   gaps?: boolean;
   /** Their talents did not add up any more and are forgotten: they should be told. */
   forgot?: boolean;
+  /** How long ago they were last stored. Null: never. */
+  awayMs?: number | null;
   state: CharacterState;
 }
 
