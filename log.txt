@@ -1,15 +1,23 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/feel.test.ts (4 tests) 27429ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26661ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26994ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27118ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27425ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  22:04:17
-   Duration  31.85s (tests 86%, transform 11%, import 2%)
-
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.52s
+[build] the server: 6.7 MB in packages/server/dist
+before: 57f283d Status: friends, whispers, feedback
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.79s
+  ok  five play on the server from before
+  ok  the new server waits, also for one that does not know that it is waited for
+  ok  asked to stop, the old one ends for good
+      the world was away for 1.7 s
+  ok  from the old to the new: everybody is there again, where he was and with what he had
+  ok  the browser is back by itself, with the page it had
+  ok  and the player has been told to press F5
+      port 8982 has ended with 1, so the platform starts it again
+  ok  robbed of the world, the new server stores nothing more, and started again it waits
+  ok  and goes when it is asked to
+From before FAILED after 8 checks. Error: back to the old one: everybody is there again, where he was and with what he had: no. Saw: [{"was":{"x":3.97819,"z":72.8,"xp":0},"is":{"x":3.97819,"z":72.82639,"xp":0}},{"was":{"x":-2.11587,"z":-53.15391,"xp":128},"is":{"x":-1.19541,"z":131.10491,"xp":128}},{"was":{"x":-2.11482,"z":-58.4986,"xp":128},"is":{"x":-0.12193,"z":130.3107,"xp":128}},{"was":{"x":3.97819,"z":72.8,"xp":0},"is":{"x":3.97819,"z":72.85,"xp":0}}]
+    at check (/home/runner/work/Frontier/Frontier/tests/production/platform.ts:19:18)
+    at same (/home/runner/work/Frontier/Frontier/tests/production/fromBefore.ts:38:7)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async main (/home/runner/work/Frontier/Frontier/tests/production/fromBefore.ts:91:5)
