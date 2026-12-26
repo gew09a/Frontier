@@ -64,7 +64,15 @@ A builder in `kit/biomes`, its name in `DressKind`, its entry in the kit. What l
 
 ## What it costs
 
-Measured without a graphics card, the same view drawn by turns in two states: only the ratio means anything. Falls and rivers with their rock and stones against the state before them (aff241823): two falls 1.25 and 1.31, a river 1.09. Reading the gravel once instead of twice changed nothing (1.29 and 1.35 in a second run); since then the finer grain of rock within 20 m is read from one side instead of three. What things leave on the ground: 1.01 to 1.10 at first, the last numbers are in the report of the day. If a fall ever has to become cheaper: next would be the pictures of a steep bank (`groundRound`, two of them, six looks each) and the stones beside the water (`banks.ts`).
+Measured without a graphics card, the same view drawn by turns in two states: only the ratio means anything, and a real card weighs pictures and corners differently.
+
+| Against | View | Ratio |
+|---|---|---|
+| the state before falls, rivers and walls of rock (aff241823) | two falls | 1.25 and 1.31 |
+| | a river | 1.09 |
+| the state before things left traces on the ground (d5edef108) | a village's way 1.06, a camp 1.07, a wood's edge 1.10, an abbey with its graves 1.16 | |
+
+Two guesses about the falls were wrong: reading the gravel once instead of twice (1.29 and 1.35) and reading the finer grain of rock from one side instead of three (1.32 and 1.34, with everything of the second table already in it) made no difference that shows. Not tried: the two pictures of a steep bank (`groundRound`, six looks each) and the stones beside the water (`banks.ts`). Take them out one at a time and measure before mending anything.
 
 ## Looking at it
 
