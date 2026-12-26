@@ -1,5 +1,8 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.7440
-{"kind":"boss","name":"scrivener","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.41
-{"kind":"boss","name":"precentor","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.40
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":15,"fell":0.655
-{"kind":"boss","name":"abbot","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":7,"fell":0.7680000
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1200 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+  23.7 in
+  68.7 picture hollow 61 191 0.5 -1219 50 1927
+  93.6 picture dawnhold 120 419 0.5 -1276 33 -124
