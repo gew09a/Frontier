@@ -1,116 +1,117 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 363ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 8122ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 7945ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 676ms
- ✓ packages/client/test/caves.test.ts (13 tests) 29217ms
-   ✓ the cave underfold (13)
-     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 21766ms
-     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 635ms
-     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 3456ms
-     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 534ms
-     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2583ms
- ✓ packages/server/test/party.test.ts (17 tests) 1735ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 358ms
-     ✓ leave nothing behind 864ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 586ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 545ms
- ✓ packages/client/test/vale-bodies.test.ts (232 tests) 4641ms
-   ✓ everybody in Briarvale has a body of their own (227)
-     ✓ stays inside the triangle budget 1320ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4678ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2013ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1627ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13829ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9517ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1004ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 2212ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 579ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1591ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2306ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1149ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 960ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 36340ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2382ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 364ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 470ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 611ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 32510ms
- ✓ packages/server/test/login.test.ts (6 tests) 13ms
- ✓ packages/shared/test/host.test.ts (3 tests) 987ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 973ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 1084ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 578ms
- ✓ packages/server/test/diving.test.ts (4 tests) 4474ms
-   ✓ under water (4)
-     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 4020ms
- ✓ packages/client/test/stairs.test.ts (5 tests) 342ms
-   ✓ the earth of a lane (1)
-     ✓ has the colour of the land it lies on, or one would see where the town begins 327ms
- ✓ packages/client/test/ui-feedback.test.ts (6 tests) 7ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 314ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 5ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 52ms
- ✓ packages/server/test/filenames.test.ts (1 test) 8ms
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 6671ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1733ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2775ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1066ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 10548ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 3497ms
+   ✓ a hide (3)
+     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 5691ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 620ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3229ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3212ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 334ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 43ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1836ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1807ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 50063ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 12660ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 832ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1657ms
+     ✓ is complete, reachable, readable and fair 1003ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 611ms
+     ✓ is complete, reachable, readable and fair 776ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1383ms
+     ✓ is complete, reachable, readable and fair 675ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 816ms
+     ✓ is complete, reachable, readable and fair 574ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2226ms
+     ✓ is complete, reachable, readable and fair 1142ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2110ms
+     ✓ is complete, reachable, readable and fair 958ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2380ms
+     ✓ is complete, reachable, readable and fair 1083ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2036ms
+     ✓ is complete, reachable, readable and fair 939ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1329ms
+     ✓ is complete, reachable, readable and fair 721ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1921ms
+     ✓ is complete, reachable, readable and fair 876ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 789ms
+     ✓ is complete, reachable, readable and fair 589ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 872ms
+     ✓ is complete, reachable, readable and fair 584ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1607ms
+     ✓ is complete, reachable, readable and fair 699ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1492ms
+     ✓ is complete, reachable, readable and fair 653ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 796ms
+     ✓ is complete, reachable, readable and fair 486ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1320ms
+     ✓ is complete, reachable, readable and fair 731ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 67766ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 6897ms
+     ✓ never disagrees with the server about a town that grows around a running player 21356ms
+     ✓ slides out from under a house that goes up right where I stand 6380ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2064ms
+     ✓ never disagrees with the server about a town that grows around a running player 23129ms
+     ✓ slides out from under a house that goes up right where I stand 7938ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 1835ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 702ms
+     ✓ wear the colours of their country, walls and roof 554ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 577ms
+ ✓ packages/client/test/looks.test.ts (7 tests) 10ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 9ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 54ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 61ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 218ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 14ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
+ ✓ packages/client/test/slices.test.ts (4 tests) 4ms
+ ✓ packages/server/test/env.test.ts (3 tests) 8ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 23ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 38ms
 
  Test Files  21 passed (21)
-      Tests  467 passed (467)
-   Start at  21:51:12
-   Duration  124.01s (tests 85%, import 9%, transform 6%)
+      Tests  257 passed (257)
+   Start at  21:50:29
+   Duration  168.58s (tests 90%, import 5%, transform 4%)
 
