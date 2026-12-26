@@ -1,18 +1,23 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/client/test/monsters.test.ts (103 tests) 5342ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2084ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 2060ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 17ms
- ✓ packages/client/test/finds.test.ts (3 tests) 9ms
- ✓ packages/client/test/slices.test.ts (4 tests) 6ms
- ✓ packages/client/test/body-follows.test.ts (2 tests) 145ms
+  -  1 tests/e2e/frames.spec.ts:22:1 › frames per second, scene by scene
 
- Test Files  5 passed (5)
-      Tests  132 passed (132)
-   Start at  16:52:52
-   Duration  15.13s (tests 38%, transform 36%, import 26%)
-
+  1 skipped
