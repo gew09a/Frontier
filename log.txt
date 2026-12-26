@@ -1,8 +1,5 @@
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  20.6 in
-  62.7 picture mouth 76 276 0.5 -3862 25 2297
-  82.8 picture cave 74 281 0.5 -3840 26 2298
+{"kind":"boss","name":"gudgeon","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"s
+{"kind":"boss","name":"scrivener","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.
+{"kind":"boss","name":"precentor","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":14,"fell":0.
+{"kind":"boss","name":"cellarer","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":23,"fell":0.1
+{"kind":"boss","name":"abbot","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.04,"
