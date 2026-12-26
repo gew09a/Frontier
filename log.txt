@@ -1,5 +1,7 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.06666666666666
-{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.186666666666
-{"kind":"pack","name":"rest_walk","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.04,"secs":23.5
-{"kind":"pack","name":"rest_west","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.16000000000000
-{"kind":"pack","name":"rest_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":23,"fell":0.1466666666666
+  33.5 in
+ 140.9 to door_drowned_abbey {"x":-1920,"z":2340,"def":"door_drowned_abbey","px":-1920,"pz":2340}
+ 193.6 picture door -1920,17.5,2340 people 1 foes 8
+ 202.7 inside "[\"drowned_abbey\",\"For one alone\"]"
+ 221.2 picture inside 0,0.0,66 people 0 foes 19
+ 221.4 | [server] Una left
+
