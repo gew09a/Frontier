@@ -1,88 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 11865ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 10886ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+ ✓ packages/client/test/edges.test.ts (6 tests) 36763ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17738ms
+     ✓ ranger at 0 ms round trip 14294ms
+     ✓ mage at 120 ms round trip 19545ms
+     ✓ ranger at 120 ms round trip 15124ms
+     ✓ mage at 200 ms round trip 20491ms
+     ✓ ranger at 200 ms round trip 15501ms
 
- ✓ packages/client/test/continent.test.ts (19 tests) 40135ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11054ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 9951ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 17096ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1121ms
- ✓ packages/server/test/server.test.ts (15 tests) 48141ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 5320ms
-     ✓ serves static files without ever leaving the folder 314ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4379ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3355ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21351ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4701ms
-     ✓ shows other players running, jumping and stopping 1259ms
-     ✓ bounds a client that sends commands 10x too fast 4322ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 504ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 583ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 411ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 474ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 411ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 12ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 142ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 55ms
- ✓ packages/server/test/land.test.ts (13 tests) 9976ms
-   ✓ the real Aldermark (13)
-     ✓ keeps what every land has to keep 1179ms
-     ✓ is the same land every time 487ms
-     ✓ holds its water: no lake or river stands above the land beside it 1086ms
-     ✓ has roads one can walk from end to end 756ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2706ms
-     ✓ has no pit one falls into and never leaves 2818ms
- ✓ packages/server/test/control.test.ts (10 tests) 15ms
- ✓ packages/client/test/localplayer.test.ts (17 tests) 22ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 735ms
- ✓ packages/client/test/actors.test.ts (3 tests) 14ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 14ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 69395ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5936ms
-     ✓ see garrisons only where a hold stands on them 1061ms
-     ✓ are crossed by the Host, and not used by it 603ms
-     ✓ are walked from end to end, and nobody goes for the traveller 35675ms
-     ✓ are ridden as well, and nobody goes for the rider 25367ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 3014ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 509ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 531ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 387ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1068ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 346ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 287ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 117ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 5ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5464ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4741ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 13ms
- ✓ packages/client/test/body-follows.test.ts (2 tests) 128ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 6459ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 983ms
-
- Test Files  21 passed (21)
-      Tests  215 passed (215)
-   Start at  21:54:31
-   Duration  222.25s (tests 89%, import 7%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  21:57:37
+   Duration  40.11s (tests 92%, transform 7%, import 1%)
 
