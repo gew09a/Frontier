@@ -60,6 +60,7 @@ test('two players become friends, see each other come and go, and whisper', { ta
   await test.step('found among those who are playing, asked, and accepted', async () => {
     await sheet(one.page).getByRole('button', { name: 'In the world now' }).click();
     await expect(row(one.page, 'Isolde')).toContainText('Level 1 mage');
+    await snap(one.page, 'm14-world');
     await button(one.page, 'Isolde', 'Befriend').click();
     await expect(sheet(one.page)).toContainText('You have asked Isolde to be your friend.');
     await expect(row(one.page, 'Isolde')).toContainText('Asked');
@@ -93,6 +94,16 @@ test('two players become friends, see each other come and go, and whisper', { ta
     await button(two.page, 'Rowan', 'Invite').click();
     await expect(one.page.locator('.asked')).toContainText('Isolde would like you to join their party.');
     await one.page.locator('.asked').getByRole('button', { name: 'Not now' }).click();
+  });
+
+  await test.step('the way there from the settings', async () => {
+    const page = two.page;
+    await page.keyboard.press('y');
+    await expect(sheet(page)).toBeHidden();
+    await page.keyboard.press('Escape');
+    await snap(page, 'm14-settings');
+    await page.locator('.win--settings').getByRole('button', { name: 'Friends', exact: true }).click();
+    await expect(sheet(page)).toBeVisible();
   });
 
   await test.step('one goes, and comes back', async () => {
