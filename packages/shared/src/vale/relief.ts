@@ -1,7 +1,7 @@
 import { atan2, cos, exp, hypot, pow, sin, sq } from '../exact.ts';
 import type { WaterAt } from '../continent/api.ts';
 import { createHeightfield } from '../heightfield.ts';
-import type { Beneath } from '../world.ts';
+import { WALL, type Beneath } from '../world.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { BROOK_DEEP, brookAt } from './brook.ts';
 import { VALE_STRUCTURES } from './built.ts';
@@ -220,6 +220,8 @@ export const VALE_UNDER: Beneath = { height: (x, z) => valeLand(x, z) + stonesUp
 
 /** What feet hold on: a little under 48 degrees, which is also where the ground shader lays bare rock. */
 export const VALE_CLIMB = 1.1;
+/** From here on the ground is a wall (see CollisionWorld.cliffAt). The first gallery of the Candlepit lies in the hill, and the foot of the hill reaches onto the edge of its floor by a square of the land: in there one stands. */
+export const valeWall = (x: number, z: number): number => (galleryDistance(x, z) < 0.5 ? Infinity : WALL);
 /** How steep it is, as rise over run: 1 is 45 degrees. */
 export function valeSlope(x: number, z: number, e = 1.6): number {
   return hypot(valeHeight(x + e, z) - valeHeight(x - e, z), valeHeight(x, z + e) - valeHeight(x, z - e)) / (2 * e);
