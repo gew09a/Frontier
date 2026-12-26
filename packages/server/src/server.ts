@@ -19,6 +19,7 @@ import { ApiError, RENEWING, UNAVAILABLE } from './http/errors.ts';
 import { waitingRoom } from './http/renewal.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
+import { watchSlowness } from './net/slowness.ts';
 import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
@@ -243,6 +244,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     clearInterval(watchdog);
     dm?.stop();
     loop.stop();
+    slowness.stop();
     dismissPlanter();
     // Everyone leaves first, which hands their final state to the saver; then we wait for it.
     if (why === RENEWED) gateway.broadcast({ t: 'notice', text: RENEWING, kind: 'info' });
@@ -298,6 +300,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     throw err;
   }
   loop.start();
+  const slowness = watchSlowness({ world, loop, log });
 
   return {
     port: (http.address() as AddressInfo).port,

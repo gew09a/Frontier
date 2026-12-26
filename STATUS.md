@@ -269,6 +269,8 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), and in the brow
 
 Measured on one machine without a graphics card, processor slowed down six times, 1366 by 768, Auto and Potato: the market place of Larkwell 52 and 29 ms of script per picture (42 and 21 on a quicker machine), 230 and 101 draw calls, 1.33 and 0.38 million triangles; a fight in the field 24 and 9 ms, 0.44 and 0.28 million; a wood 21 and 6 ms, 0.40 and 0.19 million; textures 121 and 10 MB, shapes on the card 170 and 73 MB, the page's memory about 610 and 270 MB. Low lies in between only where there is much to see. **Not proven: a real Chromebook.** How many pictures a second a Celeron N4020 draws with its own graphics chip nobody has seen yet.
 
+**A server that writes down why it is slow (M12, round six), 2026-12-26, evening.** On the public server a step of the world took 50 ms on average and up to 1.5 s from 17:12 on, with five players and later with one; it had been so more mildly in the afternoon. It is NOT found yet: in the simulation alone no place of the continent, no camp and no fight costs more than 1.5 ms. From now on such a server looks over its own shoulder (`packages/server/src/net/slowness.ts`): lines that begin with `[slow]` say how slow, where people are (no names), what is awake, and which functions the time goes into.
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.
