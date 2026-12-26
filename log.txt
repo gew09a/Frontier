@@ -1,21 +1,21 @@
-[9s] ready
-S_ranger triangles 37187 corners 26287 pieces 85 6.0s
-[22s] baked
-S_ranger-9m {"calls":78,"triangles":1791357,"programs":37,"geometries":63,"createMs":4809,"updateMs":0.217}
-S_ranger-9mrun {"calls":64,"triangles":1322978,"createMs":4809,"updateMs":0.218}
-S_ranger-moves {"calls":90,"triangles":2241441,"programs":37,"geometries":61,"createMs":4656,"updateMs":0.232}
-S_ranger-front {"calls":63,"triangles":1155248,"programs":37,"geometries":48,"createMs":4596,"updateMs":0.235}
-S_ranger-side {"calls":49,"triangles":685345,"createMs":4596,"updateMs":0.223}
-S_ranger-back {"calls":49,"triangles":684831,"createMs":4596,"updateMs":0.233}
-S_ranger-face {"calls":63,"triangles":1199515,"programs":37,"geometries":48,"createMs":4706,"updateMs":0.262}
-[135s] pictures
-total 680
+[8s] ready
+S_woman triangles 26811 corners 14796 pieces 17 3.4s
+[18s] baked
+S_woman-9m {"calls":78,"triangles":1770605,"programs":37,"geometries":63,"createMs":5842,"updateMs":0.37}
+S_woman-9mrun {"calls":64,"triangles":1312602,"createMs":5842,"updateMs":0.258}
+S_woman-moves {"calls":90,"triangles":2075425,"programs":37,"geometries":61,"createMs":5145,"updateMs":0.327}
+S_woman-front {"calls":63,"triangles":1134496,"programs":37,"geometries":48,"createMs":5157,"updateMs":0.33}
+S_woman-side {"calls":49,"triangles":674969,"createMs":5157,"updateMs":0.543}
+S_woman-back {"calls":49,"triangles":674455,"createMs":5157,"updateMs":0.232}
+S_woman-face {"calls":63,"triangles":1178763,"programs":37,"geometries":48,"createMs":5113,"updateMs":0.335}
+[138s] pictures
+total 692
 drwxr-xr-x 2 runner runner   4096 Dec 26 00:18 .
 drwxr-xr-x 4 runner runner   4096 Dec 26 00:15 ..
--rw-r--r-- 1 runner runner 156227 Dec 26 00:16 S_ranger-9m.jpg
--rw-r--r-- 1 runner runner 156255 Dec 26 00:17 S_ranger-9mrun.jpg
--rw-r--r-- 1 runner runner  62102 Dec 26 00:17 S_ranger-back.jpg
--rw-r--r-- 1 runner runner  79236 Dec 26 00:18 S_ranger-face.jpg
--rw-r--r-- 1 runner runner  68863 Dec 26 00:17 S_ranger-front.jpg
--rw-r--r-- 1 runner runner  81737 Dec 26 00:17 S_ranger-moves.jpg
--rw-r--r-- 1 runner runner  69540 Dec 26 00:17 S_ranger-side.jpg
+-rw-r--r-- 1 runner runner 156618 Dec 26 00:16 S_woman-9m.jpg
+-rw-r--r-- 1 runner runner 156448 Dec 26 00:16 S_woman-9mrun.jpg
+-rw-r--r-- 1 runner runner  71764 Dec 26 00:17 S_woman-back.jpg
+-rw-r--r-- 1 runner runner  72205 Dec 26 00:18 S_woman-face.jpg
+-rw-r--r-- 1 runner runner  72551 Dec 26 00:17 S_woman-front.jpg
+-rw-r--r-- 1 runner runner  83489 Dec 26 00:17 S_woman-moves.jpg
+-rw-r--r-- 1 runner runner  73605 Dec 26 00:17 S_woman-side.jpg
