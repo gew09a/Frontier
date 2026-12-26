@@ -2,9 +2,9 @@ import { sheetOf, trueX } from '@frontier/shared';
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
   AFAR_EVERY_TICKS, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
-  ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type FindState, type ZoneDef, type ZoneId,
+  ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WirePerson, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
-import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WarView, WorldView } from '../contracts.ts';
+import type { BankView, ClientEntity, ClientState, FriendsView, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WarView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { townRadius } from './townGround.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
@@ -142,6 +142,8 @@ export class GameState implements ClientState {
   interactId: number | null = null;
   party: PartyView | null = null;
   invite: InviteView | null = null;
+  friends: FriendsView | null = null;
+  around: readonly WirePerson[] | null = null;
   dungeon: WireDungeon | null = null;
   /** The newest vitals, for a roster that comes after them. */
   vitals: readonly WireVitals[] = [];
@@ -243,6 +245,8 @@ export class GameState implements ClientState {
     this.interactId = null;
     this.party = null;
     this.invite = null;
+    this.friends = null;
+    this.around = null;
     this.dungeon = null;
     this.vitals = [];
     this.made = null;

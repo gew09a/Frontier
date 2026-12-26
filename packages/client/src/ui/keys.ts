@@ -14,6 +14,7 @@ export const UI_KEYS: readonly { label: string; codes: readonly string[] }[] = [
   { label: 'Settlement', codes: ['KeyU'] },
   { label: 'Finds', codes: ['KeyJ'] },
   { label: 'Trades and stores', codes: ['KeyK'] },
+  { label: 'Friends', codes: ['KeyY'] },
   { label: 'Chat', codes: ['Enter'] },
   { label: 'Rise again when dead', codes: ['KeyR', 'Enter'] },
   { label: 'Close window, open settings', codes: ['Escape'] },
@@ -69,6 +70,7 @@ export function installKeys(ui: Ui, { chat, death, dialogs, map, town, craft }: 
       case 'KeyL': ui.windows.toggle('log'); return true;
       case 'KeyU': town(); return true;
       case 'KeyK': craft(); return true;
+      case 'KeyY': ui.windows.toggle('friends'); return true;
       case 'KeyJ': if (state.zone !== 'continent') return false; ui.windows.toggle('finds'); return true;
       default: return false;
     }
@@ -77,7 +79,7 @@ export function installKeys(ui: Ui, { chat, death, dialogs, map, town, craft }: 
     if (!state.connected || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target)) return;
     // Enter on a focused button presses that button.
     if (e.code.endsWith('Enter') && e.target instanceof HTMLButtonElement) return;
-    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM', 'KeyL', 'KeyP', 'KeyN', 'KeyU', 'KeyJ'].includes(e.code) || (talking() && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM', 'KeyL', 'KeyP', 'KeyN', 'KeyU', 'KeyJ', 'KeyY'].includes(e.code) || (talking() && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
   };
   window.addEventListener('keydown', onKey, true);
   return () => window.removeEventListener('keydown', onKey, true);

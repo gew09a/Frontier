@@ -13,6 +13,16 @@ function crew(f: Fake): void {
   f.state.party = { leading: true, members: [mate(me.name, 'warrior', { isMe: true, leads: true, id: me.id, x: me.x, z: me.z }), mate('Isolde', 'mage', { id: near.id, hp: 130, maxHp: 330, res: 82, x: near.x, z: near.z }), mate('Teodor', 'ranger', { id: 900, dead: true, hp: 0, x: me.x + 6, z: me.z + 4 }), mate('Wren', 'mage', { id: 901, hp: 280, maxHp: 330, ...far }), mate('Brakka', 'warrior', { here: false, zone: 'briarvale' })] };
   f.bus.emit({ e: 'local:party' });
 }
+const known = (name: string, classId: ClassId, level: number) => ({ who: name, name, classId, level });
+/** Friends who are on and friends who are not, two requests, and the crowd of an evening. */
+function company(f: Fake): void {
+  f.state.friends = {
+    at: performance.now(), listed: true, kept: true, asks: [known('Wren', 'mage', 9)], asked: [known('Una Mae', 'ranger', 3)], blocked: [known('Grubb', 'warrior', 2)],
+    friends: [{ ...known('Thanasimos', 'warrior', 14), at: 'Larkwell, Briarvale', gone: null }, { ...known('Isolde', 'mage', 12), at: 'The Drowned Abbey', gone: null }, { ...known('Teodor', 'ranger', 21), at: null, gone: 7300 }, { ...known('Brakka', 'warrior', 6), at: null, gone: 86_400 * 3 }],
+  };
+  f.state.around = [{ name: 'Isolde', classId: 'mage', level: 12, at: 'The Drowned Abbey', is: 'friend' }, { name: 'Marlo', classId: 'ranger', level: 4, at: 'Briarvale', is: null }, { name: 'Odalind of Rook', classId: 'warrior', level: 17, at: 'Hollowdown', is: null }, { name: 'Thanasimos', classId: 'warrior', level: 14, at: 'Briarvale', is: 'friend' }, { name: 'Una Mae', classId: 'ranger', level: 3, at: 'Briarvale', is: 'asked' }, { name: 'Wren', classId: 'mage', level: 9, at: 'Hollowdown', is: 'asks' }];
+  f.bus.emit({ e: 'local:friends' }); f.bus.emit({ e: 'local:around' });
+}
 /** Inside, at a place, with this much behind one. */
 function inside(f: Fake, x: number, z: number, o: Partial<WireDungeon> = {}): void {
   const { state } = f as unknown as { state: Record<string, unknown> };
@@ -32,5 +42,7 @@ export const PARTY_SCENES: Record<string, Scene> = {
   hallboss: { ash: 2, freeze: 1100, run(f) { f.player('warrior', 12); inside(f, 0, 14, { bosses: { gudgeon: 'down', scrivener: 'down', precentor: 'fight', cellarer: 'up', abbot: 'up' } }); crew(f); const b = f.enemy('precentor', 1, -5); b.state = 'combat'; b.target = f.state.me.id; b.hp = Math.round(b.maxHp * 0.62); f.target(b); f.aura(b, 'harmony', 0, 0, b.id); f.cast(b, 'e_hymn', 0.4); } },
   hallmap: { freeze: 1200, run(f, at, open) { f.player('warrior', 12); inside(f, 4, -20, { bosses: { gudgeon: 'down', scrivener: 'down', precentor: 'up', cellarer: 'down', abbot: 'up' } }); crew(f); at(150, () => open('KeyM')); } },
   halldone: { freeze: 1500, run(f, at) { f.player('warrior', 13); inside(f, 0, -16); crew(f); at(200, () => { const was = f.state.dungeon!; f.state.dungeon = { ...was, endedAt: f.state.serverNow(), bosses: Object.fromEntries(Object.keys(was.bosses).map((b) => [b, 'down'])) } as WireDungeon; f.bus.emit({ e: 'local:dungeon', was }); }); } },
+  friends: { freeze: 1500, run(f, at, open) { f.player('warrior', 12); at(100, () => company(f)); at(250, () => open('KeyY')); at(400, () => { f.bus.emit({ e: 'local:whisper', name: 'Thanasimos', text: 'are you coming to the abbey?', out: false }); f.bus.emit({ e: 'local:whisper', name: 'Thanasimos', text: 'give me two minutes', out: true }); f.bus.emit({ e: 'local:chat', from: '', text: 'Isolde has come on.', ch: 'system' }); }); } },
+  world: { freeze: 1500, run(f, at, open) { f.player('warrior', 12); at(100, () => company(f)); at(250, () => open('KeyY')); at(500, () => document.querySelectorAll<HTMLElement>('.win--friends .town__tab')[1]!.click()); } },
   page: { freeze: 900, run(f, at) { f.player('mage', 12); inside(f, 32, -8); at(200, () => f.bus.emit({ e: 'local:read', fixture: 'book_names' })); } },
 };

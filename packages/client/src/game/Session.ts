@@ -290,6 +290,10 @@ export function createSession(d: SessionDeps): Session {
       case 'party': state.party = partyView(m.party, state.party, state.vitals); bus.emit({ e: 'local:party' }); break;
       case 'partyVitals': state.vitals = m.v; applyVitals(state.party, m); break;
       case 'partyInvite': state.invite = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:invite' }); break;
+      case 'friends': { const { t: _t, ...rest } = m; state.friends = { ...rest, at: performance.now() }; bus.emit({ e: 'local:friends' }); break; }
+      case 'around': state.around = m.people; bus.emit({ e: 'local:around' }); break;
+      case 'friendWord': bus.emit({ e: 'local:friendWord', ok: m.ok, text: m.text }); break;
+      case 'whisper': bus.emit({ e: 'local:whisper', name: m.name, text: m.text, out: m.out }); break;
       case 'dungeon': onDungeon(m); break;
       case 'offers': bus.emit({ e: 'local:offers', npc: m.npc, node: m.node, quests: m.quests }); break;
       case 'chat': bus.emit({ e: 'local:chat', from: m.from, text: m.text, ch: m.ch }); break;

@@ -9,7 +9,7 @@ const KEEP = 60;
 /** Lines fade from the world view after this long; opening the box brings them back. */
 const FRESH_MS = 11_000;
 
-export interface Chat extends Part { focus(): void; line(text: string, ch: 'say' | 'system' | 'crier' | 'party', from?: string): void }
+export interface Chat extends Part { focus(): void; /** Opens it with this already written. */ begin(text: string): void; line(text: string, ch: 'say' | 'system' | 'crier' | 'party' | 'whisper', from?: string): void }
 
 export function createChat(ui: Ui): Chat {
   const { state, intents } = ui.g;
@@ -35,11 +35,18 @@ export function createChat(ui: Ui): Chat {
   const focus = () => { open(true); input.focus(); log.scrollTop = log.scrollHeight; };
   const close = () => { input.value = ''; open(false); input.blur(); };
 
+  const begin = (text: string) => { focus(); input.value = text; input.setSelectionRange(text.length, text.length); };
+  /** Who has whispered to me last. */
+  let last: string | null = null;
+
   /** Said aloud, unless it begins with a slash. */
   const speak = (text: string): void => {
     const s = slashOf(text);
     if (!s) { intents.chat(text); return; }
     if (s.k === 'party') intents.party(s.cmd);
+    else if (s.k === 'whisper') intents.whisper(null, s.text);
+    else if (s.k === 'reply') { if (last === null) line('Nobody has whispered to you yet.', 'system'); else if (s.text) intents.whisper(last, s.text); else line('/r and what you want to say.', 'system'); }
+    else if (s.k === 'friend') intents.friend(s.cmd);
     else if (s.k === 'dungeon' && state.dev && DUNGEON_IDS.includes(s.id as DungeonId)) intents.dev({ k: 'dungeon', id: s.id as DungeonId });
     else if (s.k === 'room' && state.dev && s.room) intents.dev({ k: 'dungeonAt', room: s.room, ...(s.clear ? { clear: true } : {}) });
     // The tools for building the world (game/slash.ts) say themselves what they do not know.
@@ -66,10 +73,11 @@ export function createChat(ui: Ui): Chat {
     if (ev.ch === 'crier') { if (ev.from !== RUMOR) line(ev.text, 'crier', 'World news'); }
     else line(ev.text, ev.ch, (ev.ch === 'say' || ev.ch === 'party') && ev.from ? ev.from : undefined);
   });
+  ui.on('local:whisper', (ev) => { if (!ev.out) last = ev.name; line(ev.text, 'whisper', ev.out ? `To ${ev.name}` : `${ev.name} whispers`); });
   ui.on('local:notice', (ev) => { if (ev.kind !== 'error' && ev.kind !== 'zone') line(ev.text, 'system'); });
 
   return {
-    focus, line,
+    focus, begin, line,
     update(_dt, now) {
       for (let i = lines.length - 1; i >= 0; i--) {
         const l = lines[i]!;

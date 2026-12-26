@@ -5,7 +5,7 @@ import type { CraftState, TradeId } from '@frontier/shared/crafts';
  */
 import type * as THREE from 'three';
 import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
-  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, PartyCommand, WireDungeon,
+  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FindServerMsg, FindState, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
 } from '@frontier/shared';
 import type { InviteView, PartyView } from './game/party/partyState.ts';
@@ -81,6 +81,9 @@ export interface TownsView {
 export interface HoldNow extends WireHold { /** Client ms at which `ago` was true. */ at: number }
 export interface WarView { readonly holds: ReadonlyMap<string, HoldNow>; readonly marches: readonly WireMarch[]; /** Client ms of the last word about them. */ readonly marchesAt: number }
 
+/** My friends, requests and blocks, as last heard. `at`: performance.now() of that. A new object after every change. */
+export type FriendsView = Omit<Extract<FriendServerMsg, { t: 'friends' }>, 't'> & { readonly at: number };
+
 export interface ClientState {
   readonly connected: boolean;
   readonly zone: ZoneId | null;
@@ -145,6 +148,10 @@ export interface ClientState {
   readonly party: PartyView | null;
   /** Somebody wants me in theirs. */
   readonly invite: InviteView | null;
+  /** null until the server has said. */
+  readonly friends: FriendsView | null;
+  /** Who else is playing; null while I am not looking. */
+  readonly around: readonly WirePerson[] | null;
   /** Doors, water, bosses of the dungeon I am in; null outside. A new object after every change. */
   readonly dungeon: WireDungeon | null;
   /** What F would use or loot right now, or null. Show the prompt for this and it can never disagree with the key. */
@@ -212,6 +219,10 @@ export interface Intents {
   respawn(): void;
   chat(text: string): void;
   party(cmd: PartyCommand): void;
+  /** Answers: 'local:friendWord', state.friends, state.around. */
+  friend(cmd: FriendCommand): void;
+  /** `to` null: the text begins with the name. */
+  whisper(to: string | null, text: string): void;
   /** Me is 0, the others follow as state.party lists them. Somebody out of sight cannot be targeted. */
   targetMember(index: number): void;
   dev(cmd: import('@frontier/shared').DevCommand): void;
@@ -267,6 +278,14 @@ export type ClientEvent =
   | { e: 'local:party' }
   /** state.invite has been replaced. */
   | { e: 'local:invite' }
+  /** state.friends has been replaced. */
+  | { e: 'local:friends' }
+  /** state.around has been replaced. */
+  | { e: 'local:around' }
+  /** What became of something I wanted from somebody. */
+  | { e: 'local:friendWord'; ok: boolean; text: string }
+  /** Said to me alone; `out`: said by me. */
+  | { e: 'local:whisper'; name: string; text: string; out: boolean }
   /** state.dungeon has been replaced. */
   | { e: 'local:dungeon'; was: WireDungeon | null }
   /** I am reading something that is written down in a dungeon: id of a FixtureDef. */
