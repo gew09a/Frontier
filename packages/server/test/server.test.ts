@@ -1,8 +1,9 @@
 import { AOI_ENTER, AOI_LEAVE, PLAYER_SPEED, resolveCollisions, type EntityFull, type ServerMsg, type WireCommand } from '@frontier/shared';
-import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, symlink, utimes, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { brotliCompressSync, brotliDecompressSync, gunzipSync, gzipSync } from 'node:zlib';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { createBot, type Bot, type BotOptions } from '../../../tests/bots/client.ts';
@@ -68,6 +69,31 @@ describe('http', () => {
     for (const path of ['/../secret.txt', '/%2e%2e/secret.txt', '/..%2fsecret.txt', '/assets/..%2f..%2fsecret.txt', '/link.txt', '/index.html::$DATA', '/C:/Windows/win.ini', '/%00', '/%zz', '//secret.txt']) {
       expect((await get(path)).status, path).toBe(404);
     }
+  });
+});
+
+describe('packed files', () => {
+  it('go to whoever takes them, and only as long as they are what the file says', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'frontier-packed-')), app = 'const words = "'.concat('word '.repeat(500), '";');
+    cleanup.push(() => rm(dir, { recursive: true }));
+    await mkdir(join(dir, 'assets'));
+    await writeFile(join(dir, 'assets/app.js'), app); await writeFile(join(dir, 'assets/app.js.br'), brotliCompressSync(app)); await writeFile(join(dir, 'assets/app.js.gz'), gzipSync(app));
+    await writeFile(join(dir, 'assets/land.bin'), 'land'); await writeFile(join(dir, 'assets/land.bin.gz'), 'nobody asked for it');
+    const s = await boot({ staticDir: dir });
+    const get = (path: string, accept?: string, method = 'GET'): Promise<{ coding: string | undefined; length: number; vary: string | undefined; body: Buffer }> => new Promise((resolve, reject) => {
+      request({ port: s.port, path, method, headers: accept === undefined ? {} : { 'accept-encoding': accept } }, (res) => { const parts: Buffer[] = []; res.on('data', (d: Buffer) => parts.push(d)); res.on('end', () => resolve({ coding: res.headers['content-encoding'], length: Number(res.headers['content-length']), vary: res.headers.vary, body: Buffer.concat(parts) })); }).on('error', reject).end();
+    });
+    const br = await get('/assets/app.js', 'gzip, deflate, br, zstd'), gz = await get('/assets/app.js', 'gzip, deflate'), plain = await get('/assets/app.js');
+    expect([br.coding, gz.coding, plain.coding]).toEqual(['br', 'gzip', undefined]);
+    expect([brotliDecompressSync(br.body).toString(), gunzipSync(gz.body).toString(), plain.body.toString()]).toEqual([app, app, app]);
+    for (const r of [br, gz, plain]) expect([r.length, r.vary]).toEqual([r.body.length, 'accept-encoding']);
+    expect((await get('/assets/app.js', 'br', 'HEAD'))).toMatchObject({ coding: 'br', length: br.length });
+    expect((await get('/assets/app.js', 'br;q=0, gzip;q=0.5')).coding).toBe('gzip');
+    expect((await get('/assets/app.js', 'identity')).coding).toBeUndefined();
+    expect(await get('/assets/land.bin', 'gzip')).toMatchObject({ coding: undefined, body: Buffer.from('land') });
+    // Built again, and not packed again.
+    await utimes(join(dir, 'assets/app.js'), new Date(Date.now() + 5000), new Date(Date.now() + 5000));
+    expect((await get('/assets/app.js', 'br, gzip')).body.toString()).toBe(app);
   });
 });
 

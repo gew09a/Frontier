@@ -43,7 +43,7 @@ export const goodsOf = (c: Cast): ArrayBuffer[] => [...Object.values(c.a).map((b
 
 interface Order { o: ToFoundry; done: (g: THREE.BufferGeometry) => void; sent: boolean }
 /** Its name says for which of the worlds it casts: it cannot see how the page was opened. */
-const hire = (): Worker => new Worker(new URL('./foundry.worker.ts', import.meta.url), { type: 'module', name: PAINTED ? `foundry${WAY_NAME}` : 'foundry classic' });
+const hire = (): Worker => new Worker(new URL('./helpers.worker.ts', import.meta.url), { type: 'module', name: PAINTED ? `foundry${WAY_NAME}` : 'foundry classic' });
 
 export function createFoundry(helper: (() => Worker) | null = typeof Worker === 'undefined' ? null : hire): Foundry {
   const orders = new Map<number, Order>(); let next = 1, out = 0, worker: Worker | null = null, job: { q: Order; steps: Steps<THREE.BufferGeometry> } | null = null;

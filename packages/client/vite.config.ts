@@ -34,6 +34,8 @@ export default defineConfig({
     watch: frozen ? null : undefined,
     proxy,
   },
+  // So that a worker can fetch a part of itself (render/env/continent/helpers.worker.ts).
+  worker: { format: 'es' },
   preview: { host: '127.0.0.1', port, strictPort: true, proxy },
   // Two pages: the game, and the game master's desk, which must not drag the game along.
   build: { target: 'es2023', chunkSizeWarningLimit: 1200, rolldownOptions: { input: ['index.html', 'admin.html'] } },

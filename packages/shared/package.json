@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./rng": "./src/rng.ts",
+    "./riding": "./src/riding.ts",
     "./validation": "./src/validation.ts",
     "./dm": "./src/dm.ts",
     "./admin": "./src/admin.ts",

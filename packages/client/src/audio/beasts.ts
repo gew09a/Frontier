@@ -1,4 +1,4 @@
-import { STEEDS } from '@frontier/shared';
+import { STEEDS } from '@frontier/shared/riding';
 import type { SoundDef, SoundName } from './bank.ts';
 import * as R from './recipes/beasts.ts';
 

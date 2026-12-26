@@ -40,15 +40,28 @@ const DASHBOARD = {
 };
 const isDashboard = (file: string): boolean => basename(file).toLowerCase() === 'admin.html';
 
+/** What `npm run build` has packed (scripts/squeeze.mjs), in the order in which it is wanted. A server that goes without looks for nothing. */
+const PACKED = [['br', '.br'], ['gzip', '.gz']] as const, MAY_BE_PACKED = new Set(['.html', '.js', '.css', '.json', '.svg']);
+/** Does this header want it? `br;q=0` is a no. */
+const takes = (header: string, coding: string): boolean => header.split(',').some((part) => { const [name, ...rest] = part.trim().toLowerCase().split(/\s*;\s*/); return name === coding && !rest.some((r) => /^q=0(\.0*)?$/.test(r)); });
+
 /** Resolves to false when there is no such file. */
 export async function serveStatic(root: string, req: IncomingMessage, res: ServerResponse, pathname: string): Promise<boolean> {
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
   const file = await resolveStatic(root, pathname);
   if (!file) return false;
-  const { size } = await stat(file);
+  const type = extname(file).toLowerCase(), accepts = String(req.headers['accept-encoding'] ?? ''), whole = await stat(file);
+  let body = file, { size } = whole, coding: string | null = null;
+  if (MAY_BE_PACKED.has(type)) for (const [name, end] of PACKED) {
+    if (coding !== null || !takes(accepts, name)) continue;
+    const small = await stat(file + end).catch(() => null);
+    // Older than what it was made of: then it says something else.
+    if (small?.isFile() && small.mtimeMs >= whole.mtimeMs) { body = file + end; ({ size } = small); coding = name; }
+  }
   res.writeHead(200, {
-    'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
+    'content-type': MIME[type] ?? 'application/octet-stream',
     'content-length': size,
+    ...(MAY_BE_PACKED.has(type) ? { vary: 'accept-encoding' } : {}), ...(coding ? { 'content-encoding': coding } : {}),
     'x-content-type-options': 'nosniff',
     // Vite puts a content hash in everything under /assets; the rest must revalidate.
     'cache-control': pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
@@ -56,6 +69,6 @@ export async function serveStatic(root: string, req: IncomingMessage, res: Serve
     ...(isDashboard(file) ? DASHBOARD : {}),
   });
   if (req.method === 'HEAD') { res.end(); return true; }
-  createReadStream(file).on('error', () => res.destroy()).pipe(res);
+  createReadStream(body).on('error', () => res.destroy()).pipe(res);
   return true;
 }

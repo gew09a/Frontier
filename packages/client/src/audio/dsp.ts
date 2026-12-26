@@ -1,4 +1,4 @@
-import { mulberry32, type Rng } from '@frontier/shared';
+import { mulberry32, type Rng } from '@frontier/shared/rng';
 
 /**
  * A pocket synthesiser. Sounds are rendered once into buffers (in a worker) instead of being built
