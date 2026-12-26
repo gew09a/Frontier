@@ -1,23 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 51597ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 44542ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 6623ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 411ms
-
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  22:56:09
-   Duration  54.70s (tests 94%, transform 3%, import 2%)
-
+Frostmere: 7091 buildings, 43 people, 221 spawns, 430 kB, for a browser 89.7 kB, 8317 ms
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
+f3-foot {"calls":224,"triangles":892212,"programs":28,"geometries":348,"x":560,"y":180,"z":-2740,"fetchMs":39557,"createMs":5834,"helped":false,"settleMs":1721,"built":0,"updateMs":0.138,"slots":133,"kinds":235,"items":7504,"vertices":1523500,"near":51,"far":37,"cards":29581,"portraits":78,"home":"frostmere"}
+f4-long {"calls":252,"triangles":940629,"spent":{"land":1206,"rivers":20,"falls":1,"lava":16,"bridges":5,"foliage":271,"things":227,"woods":12,"drift":11,"cloudsea":8,"streets":54,"smalls":6,"air":1},"drawn":{"land":62,"lava":34,"woods":2,"streets":21,"bridges":1,"things":76,"foliage":17,"air":1,"rivers":4,"falls":7,"puffs":1,"cloudsea":2,"finds":3,"drift":2},"x":-1640,"y":96,"z":-3730,"fetchMs":39557,"createMs":5834,"helped":false,"settleMs":2516,"built":80,"updateMs":0.095,"slots":176,"kinds":313,"items":7461,"vertices":2153624,"near":45,"far":33,"cards":29770,"portraits":94,"home":"frostmer
