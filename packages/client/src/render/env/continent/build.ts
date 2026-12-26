@@ -186,7 +186,8 @@ export function createBuilder(land: BuildLand): Builder {
           sum++; y += L[u]!; x += V[u * 2]!; z += V[u * 2 + 1]!; k = K[u]!;
         }
         // Where the ground drops away behind a bank it does not go on through the air, but lays itself down on it.
-        if (sum) { L[o] = K[o] === 0 && k === 5 ? Math.min(y / sum, ponds.height[o]! + 0.25) : y / sum; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
+        // (Lava ends there instead: what goes on down is a stream's, and those have their own ribbon.)
+        if (sum && !(K[o] === 0 && k === 5 && ponds.height[o]! < y / sum - 1.2)) { L[o] = K[o] === 0 && k === 5 ? Math.min(y / sum, ponds.height[o]! + 0.25) : y / sum; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
       }
       out.wet = any ? pool(out, cell) : 0;
       if (out.wet) for (let v = 0; v < FLAT; v++) if (out.level[v * 2]! > hi && out.flow[v * 4 + 3]! >= 0) hi = Math.max(hi, out.level[v * 2]!);
