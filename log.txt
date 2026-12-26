@@ -1,17 +1,2 @@
-ready 12049
-valeTown: off 95 calls 1.71 M | on 78 calls 1.60 M | worst with a piece +18 calls +0.30 M | pieces [[21,261],[16,195],[23,250],[20,199],[26,317],[17,197],[35,410],[23,296]]
-node:fs:2430
-    return binding.writeFileUtf8(
-                   ^
-
-Error: ENOENT: no such file or directory, open '/tmp/w-logs/light/r5/cost-v.txt'
-    at Object.writeFileSync (node:fs:2430:20)
-    at appendFileSync (node:fs:2512:6)
-    at file:///tmp/w-logs/light/cost.mjs:13:22 {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'open',
-  path: '/tmp/w-logs/light/r5/cost-v.txt'
-}
-
-Node.js v22.23.5
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 26:35  19 at 66:30  20 at 92:10  21 at 129:54
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 26:00  19 at 70:56  20 at 100:02  21 at 138:08
