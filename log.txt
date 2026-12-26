@@ -1,6 +1,27 @@
-The Riven: 5869 buildings, 42 people, 220 spawns, 339 kB, for a browser 74.3 kB, 7857 ms
-  riven:arches: room for 2 of 4 grounds
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-r5-town {"calls":231,"triangles":916084,"programs":28,"geometries":309,"x":3460,"y":143,"z":-480,"fetchMs":42590,"createMs":6969,"helped":false,"settleMs":128,"built":0,"updateMs":0.315,"slots":121,"kinds":182,"items":8058,"vertices":1118594,"near":50,"far":33,"cards":22813,"portraits":81,"home":"riven"}
-r6-pool {"calls":173,"triangles":808925,"spent":{"land":1159,"rivers":16,"lava":16,"foliage":293,"things":63,"woods":26,"drift":12,"cloudsea":31,"streets":78,"smalls":2,"air":1},"drawn":{"land":50,"lava":28,"woods":2,"things":29,"foliage":17,"air":1,"rivers":9,"puffs":1,"cloudsea":2,"finds":1,"drift":3},"x":3540,"y":148,"z":-610,"fetchMs":42590,"createMs":6969,"helped":false,"settleMs":508,"built":12,"updateMs":0.107,"slots":133,"kinds":187,"items":8482,"vertices":1305741,"near":53,"far":33,"cards":23054,"portraits":81,"home":"riven"}
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 3 tests using 1 worker
+
+(node:3068) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Classic (34.1s)
+  ✓  2 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Rich (30.7s)
+  ✓  3 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: the first look (23.9s)
+
+  3 passed (2.0m)
