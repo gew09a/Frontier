@@ -70,6 +70,8 @@ const besideLava: Side = (_land, f, i, s, d, dice, t, put) => {
   if (dice(t + 30) < 0.3) put('blackstones', s, dice(t + 31) * 4 - 2, d + 3 + dice(t + 32) * 14, 0.6 + 1.1 * dice(t + 33), t + 34, 3.1);
 };
 const besideWater: Side = (land, f, i, s, d, dice, t, put) => {
+  // On a face of rock no stone lies in the water, and hardly one beside it.
+  if (f.fall[i]! > 0.75) { if (dice(t) < 0.3) put(stoneOf(land.biome(f.x[i]!, f.z[i]!), dice(t + 1), redLand(f.x[i]!, f.z[i]!)), s, 0, d + 0.9 + dice(t + 2), 0.5 + 0.5 * dice(t + 3), t + 4, 3.1); return; }
   const biome = land.biome(f.x[i]!, f.z[i]!), kind = stoneOf(biome, dice(t), redLand(f.x[i]!, f.z[i]!)), quick = Math.min(1, f.fall[i]! / 0.25);
   // They lie in companies, as the water has sorted them, and nowhere evenly.
   const here = 0.5 + 0.5 * Math.sin(f.at[i]! * 0.043 + s * 1.9 + f.at[i]! * 0.0117), much = Math.max(quick, here * here);

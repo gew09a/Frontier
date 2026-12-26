@@ -212,9 +212,12 @@ export function createBuilder(land: BuildLand): Builder {
         const step = SKIP * cell, bx = x0 - SPREAD * step, bz = z0 - SPREAD * step, wide = (POND - 1) * step, seen = new Set<Piece>();
         for (let j = Math.floor(bz / PIECE_M); j <= Math.floor((bz + wide) / PIECE_M); j++) for (let i = Math.floor(bx / PIECE_M); i <= Math.floor((bx + wide) / PIECE_M); i++) for (const p of pieces.get(i * 4096 + j) ?? []) {
           if (!p.fall || seen.has(p)) continue;
-          seen.add(p); const dx = p.bx - p.ax, dz = p.bz - p.az, len = dx * dx + dz * dz || 1, r = Math.max(p.ha, p.hb) + 2.5, m = Math.sqrt(len);
-          for (let q = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - r - bz) / step)); q <= Math.min(POND - 1, Math.floor((Math.max(p.az, p.bz) + r - bz) / step)); q++) for (let k = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - r - bx) / step)); k <= Math.min(POND - 1, Math.floor((Math.max(p.ax, p.bx) + r - bx) / step)); k++) {
-            const x = bx + k * step - p.ax, z = bz + q * step - p.az, t = (x * dx + z * dz) / len; if (t * m < -0.5 || t * m > m - 0.5 || Math.abs(x * dz - z * dx) / m > r) continue;
+          seen.add(p); const dx = p.bx - p.ax, dz = p.bz - p.az, len = dx * dx + dz * dz || 1, r = Math.max(p.ha, p.hb) + 2.5, m = Math.sqrt(len), back = 12;
+          for (let q = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - r - back - bz) / step)); q <= Math.min(POND - 1, Math.floor((Math.max(p.az, p.bz) + r + back - bz) / step)); q++) for (let k = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - r - back - bx) / step)); k <= Math.min(POND - 1, Math.floor((Math.max(p.ax, p.bx) + r + back - bx) / step)); k++) {
+            const x = bx + k * step - p.ax, z = bz + q * step - p.az, t = (x * dx + z * dz) / len, above = t * m <= -0.5 && t * m > -back;
+            // Where the wall already goes down beside the bed above, nothing stands at the height of the river there.
+            if (above) { const o = q * POND + k; if (T[o] === 1 && K[o] === 3 && L[o]! - ponds.height[o]! > 2.4) T[o] = 99; continue; }
+            if (t * m < -0.5 || t * m > m - 0.5 || Math.abs(x * dz - z * dx) / m > r) continue;
             const o = q * POND + k; if (T[o] === 1 && K[o] === 3) T[o] = 99;
           }
         }
@@ -232,7 +235,7 @@ export function createBuilder(land: BuildLand): Builder {
         // Where the ground drops away behind a bank it does not go on through the air, but lays itself down on it.
         // (Lava ends there instead: what goes on down is a stream's, and those have their own ribbon.)
         const deep = ponds.height[o]!, dry = K[o] === 0; y /= sum || 1;
-        if (sum && !(dry && k === 5 && deep < y - 1.2)) { L[o] = dry && k === 5 ? Math.min(y, deep + 0.25) : dry && k === 3 && deep < y - 0.3 ? deep - 0.15 : y; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
+        if (sum && !(dry && k === 5 && deep < y - 1.2)) { L[o] = dry && k === 5 ? Math.min(y, deep + 0.25) : dry && k === 3 && deep < y - 0.3 ? deep - 1.2 : y; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
       }
       out.wet = any ? pool(out, cell) : 0;
       // What is white in a river is for the sea how open it lies.

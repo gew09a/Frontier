@@ -39,7 +39,8 @@ const SPEED = 0.34;
 const FRAG = /* glsl */`
 #include <color_fragment>
 {
-  vec2 p = vWater.xz; float dist = length( vViewPosition ), v = abs( vLine.y ), shore = vLine.z - v;
+  // On a face of rock its crust is laid on along the face; from above the picture would be drawn out into hair.
+  vec2 p = vEnd.z > 0.7 ? vLine.xy : vWater.xz; float dist = length( vViewPosition ), v = abs( vLine.y ), shore = vLine.z - v;
   // It comes up through a crack that widens, and dies under a crust that closes from the banks.
   float head = 1.0 - smoothstep( 2.0, 26.0, vEnd.x ), tail = 1.0 - smoothstep( 4.0, 60.0, vEnd.y ), open = vEnd.w * smoothstep( 0.62, 0.70, texture2D( uRafts, p / 31.0 + 0.13 ).a );
   float rim = 0.35 + 0.19 * vLine.z + vLine.w * 0.17 * vLine.z + vLine.z * ( 0.42 * head + 0.50 * tail + 0.7 * vEnd.w * ( 1.0 - open ) );
@@ -101,9 +102,13 @@ function rowsOf(f: Flow, land: Pick<Land, 'height' | 'water'>): { rows: Row[]; l
   }
   // On a face of rock it lies on the rock itself, all across, and is narrower than on the flat: from its brow to its foot in one, whatever points the line has in between.
   const hangs = out.map((r, i) => [i - 1, i].some((k) => { const a = out[k], b = out[k + 1]; return a !== undefined && b !== undefined && a.y - b.y > 0.85 * Math.hypot(b.x - a.x, b.z - a.z) && a.y - b.y > 0.25; }) ? 1 : 0);
+  const was = out.map((r) => [r.left, r.right] as const);
   out.forEach((r, i) => {
     let near = 9; for (let k = -6; k <= 6; k++) if (hangs[i + k]) near = Math.min(near, Math.abs(k));
-    if (near < 3 && i > 1) r.cling = true; const slim = near < 3 ? 0.52 : 0.52 + 0.08 * (Math.min(near, 8) - 2); r.left = Math.max(1.4, r.left * slim); r.right = Math.max(1.4, r.right * slim);
+    if (near < 3 && i > 1) r.cling = true;
+    // As wide as at its narrowest thereabouts: a ledge in the wall is no pond.
+    let l = r.left, w = r.right; if (near < 5) for (let k = -5; k <= 5; k++) { const o = was[i + k]; if (o) { l = Math.min(l, o[0]); w = Math.min(w, o[1]); } }
+    const slim = near < 3 ? 0.6 : near < 9 ? 0.6 + 0.05 * (near - 2) : 1; r.left = Math.max(1.3, l * slim); r.right = Math.max(1.3, w * slim);
   });
   for (let i = 0; i < out.length; i++) { const a = out[Math.max(0, i - 1)]!, b = out[Math.min(out.length - 1, i + 1)]!; out[i]!.fall = Math.max(0, a.y - b.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1); }
   // Both ends go into something: back into the rock it comes from, on over the shore it has made.
