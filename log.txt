@@ -1,12 +1,90 @@
-downE-0 {"calls":360,"triangles":2032324,"programs":28,"geometries":554,"x":-1219,"y":51,"z":1927,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":5573,"built":0,"updateMs":0.102,"slots":133,"kinds":426,"items":23667,"vertices":3128988,"near":200,"far":65,"cards":117353,"portraits":101,"home":"hollowdown"}
-downE-a {"calls":408,"triangles":2724620,"pieces":"[]","spent":{"land":2906,"rivers":44,"bridges":30,"foliage":1069,"things":688,"woods":59,"air":1,"cloudsea":31,"streets":39,"smalls":3},"drawn":{"land":108,"woods":2,"streets":25,"smalls":1,"bridges":1,"things":175,"rest":1,"foliage":28,"air":1,"rivers":7,"puffs":1,"finds":2,"drift":2},"x":-1219,"y":51,"z":1927,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":3464,"built":169,"updateMs":0.085,"slots":305,"kinds":426,"items":23667,"vertices":3128988,"near":200,"far":65,"cards":117353,"portraits":101,"home":"hollowdown"}
-downE-b {"calls":408,"triangles":2724994,"pieces":"[]","spent":{"land":2906,"rivers":44,"bridges":30,"foliage":1069,"things":688,"woods":59,"air":1,"cloudsea":31,"streets":39,"smalls":3},"drawn":{"land":108,"woods":2,"streets":25,"smalls":1,"bridges":1,"things":175,"rest":1,"foliage":28,"air":1,"rivers":7,"puffs":1,"finds":2,"drift":2},"x":-1219,"y":51,"z":1927,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":17,"built":0,"updateMs":0.095,"slots":305,"kinds":426,"items":23667,"vertices":3128988,"near":200,"far":65,"cards":117353,"portraits":101,"home":"hollowdown"}
-downE-c {"calls":408,"triangles":2725012,"pieces":"[]","spent":{"land":2906,"rivers":44,"bridges":30,"foliage":1069,"things":688,"woods":59,"air":1,"cloudsea":31,"streets":39,"smalls":3},"drawn":{"land":108,"woods":2,"streets":25,"smalls":1,"bridges":1,"things":175,"rest":1,"foliage":28,"air":1,"rivers":7,"puffs":1,"finds":2,"drift":2},"x":-1219,"y":51,"z":1927,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":13,"built":0,"updateMs":0.107,"slots":305,"kinds":426,"items":23667,"vertices":3128988,"near":200,"far":65,"cards":117353,"portraits":101,"home":"hollowdown"}
-downN-0 {"calls":417,"triangles":2701381,"pieces":"[]","spent":{"land":2793,"rivers":44,"bridges":30,"foliage":932,"things":701,"woods":73,"air":1,"cloudsea":8,"streets":69,"smalls":7},"drawn":{"land":115,"woods":2,"streets":11,"smalls":1,"things":188,"rest":1,"foliage":20,"air":1,"rivers":8,"puffs":1,"finds":3,"drift":2},"x":-2520,"y":36,"z":1480,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":2457,"built":132,"updateMs":0.135,"slots":330,"kinds":455,"items":21491,"vertices":3279441,"near":208,"far":58,"cards":98277,"portraits":101,"home":"hollowdown"}
-downN-a {"calls":424,"triangles":2871295,"pieces":"[]","spent":{"land":2793,"rivers":44,"bridges":30,"foliage":932,"things":841,"woods":73,"air":1,"cloudsea":8,"streets":69,"smalls":7},"drawn":{"land":115,"woods":2,"streets":11,"smalls":1,"things":189,"rest":1,"foliage":20,"air":1,"rivers":8,"puffs":1,"finds":3,"drift":2},"x":-2520,"y":36,"z":1480,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":76,"built":0,"updateMs":0.088,"slots":330,"kinds":456,"items":21491,"vertices":3440276,"near":208,"far":58,"cards":98277,"portraits":101,"home":"hollowdown"}
-downN-b {"calls":424,"triangles":2871297,"pieces":"[]","spent":{"land":2793,"rivers":44,"bridges":30,"foliage":932,"things":840,"woods":73,"air":1,"cloudsea":8,"streets":69,"smalls":7},"drawn":{"land":115,"woods":2,"streets":11,"smalls":1,"things":189,"rest":1,"foliage":20,"air":1,"rivers":8,"puffs":1,"finds":3,"drift":2},"x":-2520,"y":36,"z":1480,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":65,"built":0,"updateMs":0.09,"slots":330,"kinds":420,"items":21491,"vertices":3223659,"near":208,"far":58,"cards":98277,"portraits":101,"home":"hollowdown"}
-downN-c {"calls":424,"triangles":2871531,"pieces":"[]","spent":{"land":2793,"rivers":44,"bridges":30,"foliage":932,"things":840,"woods":73,"air":1,"cloudsea":8,"streets":69,"smalls":6},"drawn":{"land":115,"woods":2,"streets":11,"smalls":1,"things":189,"rest":1,"foliage":20,"air":1,"rivers":8,"puffs":1,"finds":3,"drift":2},"x":-2520,"y":36,"z":1480,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":58,"built":0,"updateMs":0.088,"slots":330,"kinds":420,"items":21491,"vertices":3223659,"near":208,"far":58,"cards":98277,"portraits":101,"home":"hollowdown"}
-elder-0 {"calls":357,"triangles":2835994,"pieces":"[]","spent":{"land":2777,"rivers":24,"bridges":5,"foliage":1218,"things":1218,"woods":64,"air":1,"drift":1,"cloudsea":8,"smalls":2},"drawn":{"land":112,"woods":2,"smalls":1,"bridges":1,"things":133,"rest":1,"foliage":30,"air":1,"rivers":5,"puffs":1,"finds":3,"drift":3},"x":-3157,"y":57,"z":-690,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":4382,"built":172,"updateMs":0.068,"slots":330,"kinds":552,"items":21202,"vertices":4294767,"near":206,"far":57,"cards":103829,"portraits":120,"home":"elderwood"}
-elder-a {"calls":362,"triangles":2853618,"pieces":"[]","spent":{"land":2777,"rivers":24,"bridges":5,"foliage":1218,"things":1218,"woods":64,"air":1,"drift":1,"cloudsea":8,"smalls":2},"drawn":{"land":112,"woods":2,"smalls":1,"bridges":1,"things":133,"rest":1,"foliage":30,"air":1,"rivers":5,"puffs":1,"finds":3,"drift":3},"x":-3157,"y":57,"z":-690,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":20,"built":0,"updateMs":0.073,"slots":330,"kinds":552,"items":21202,"vertices":4294767,"near":206,"far":57,"cards":103829,"portraits":120,"home":"elderwood"}
-elder-b {"calls":362,"triangles":2853602,"pieces":"[]","spent":{"land":2777,"rivers":24,"bridges":5,"foliage":1218,"things":1218,"woods":64,"air":1,"drift":1,"cloudsea":8,"smalls":2},"drawn":{"land":112,"woods":2,"smalls":1,"bridges":1,"things":133,"rest":1,"foliage":30,"air":1,"rivers":5,"puffs":1,"finds":3,"drift":3},"x":-3157,"y":57,"z":-690,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":15,"built":0,"updateMs":0.07,"slots":330,"kinds":552,"items":21202,"vertices":4294767,"near":206,"far":57,"cards":103829,"portraits":120,"home":"elderwood"}
-elder-c {"calls":362,"triangles":2853616,"pieces":"[]","spent":{"land":2777,"rivers":24,"bridges":5,"foliage":1218,"things":1218,"woods":64,"air":1,"drift":1,"cloudsea":8,"smalls":2},"drawn":{"land":112,"woods":2,"smalls":1,"bridges":1,"things":133,"rest":1,"foliage":30,"air":1,"rivers":5,"puffs":1,"finds":3,"drift":3},"x":-3157,"y":57,"z":-690,"fetchMs":307,"createMs":7630,"helped":true,"settleMs":15,"built":0,"updateMs":0.102,"slots":330,"kinds":552,"items":21202,"vertices":4294767,"near":206,"far":57,"cards":103829,"portraits":120,"home":"elderwood"}
+        offered at level 16, meant for 17
+72:30  L16  quest   Lift a Corner
+        offered at level 16, meant for 17
+72:32  L16          -> Lift a Corner: Dressings looked under (169 m)
+72:38  L16  foe     Swaddler
+72:40  L16  foe     Stitcher
+72:42  L16  place   The Silk Water
+72:48  L16  foe     Bobbin
+track -3248,1452 -3230,1443 -3197,1437 -3164,1437 -3168,1432 -3164,1434 -3144,1435 -3119,1422 -3113,1390 -3107,1358 -3103,1325 -3097,1293 -3089,1261 -3082,1229 -3080,1196 -3072,1164 -3067,1132 -3065,1099 -3061,1066 -3061,1033 -3070,1002 -3088,974 -3106,947 -3124,919 -3136,889 -3138,856 -3138,823 -31
+
+mage: level 16 after 75 min, 3 deaths, 95 kills, 16 quests, 29574 coins; xp discovery 6875, kill 21560, quest 37075, objective 2940
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 28:48  16 at 47:58
+more than 3 min without news: 11:13-18:58 after Kindly Tick One: He has ticked it for you. (good); 19:51-24:16 after Much Better, Thank You: He is holding his thumb up to the light. (good); 66:04-71:24 after For My Lamps
+time: walk 47%, fight 19%, read 14%, rest 12%, work 4%, idle 4%, dead 0%; words 10% of it all, the rest of the reading is buttons and lessons (offers 5.7%, rewards 3.6%, buttons 2.8%, lessons 0.8%, clothes 0.4%, scenes 0.4%, shops 0.3%); walking with nobody and nothing near 276 s
+min  walk fight read rest work  alone  where | new
+  0    48    8    2    0    1     0  Third Milestone, The Long Hedges, The Nine Aunts | level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; event The Fourth One; foe Toll Archer; foe Tollman; place The Long Hedges; gear Oxblood Mantle (rare shoul
+  1    60    0    0    0    0     0  The Nine Aunts, The Windfalls | foe Stone Harpy; foe Mast Boar; place The Windfalls; foe Walking Windfall; foe Fern Wolf; foe Old Stagger
+  2    60    0    0    0    0    21  The Windfalls, Thornglade | place Thornglade; person Bettany of the Bent Thorn
+  3    60    0    0    0    0     1   | foe Deathwatch Beetle; foe Rain Toad; foe Small Change; foe Lamp Moth; foe Crowned Stag
+  4    60    0    0    0    0     0   | foe Twice-Fired; foe Host Crossbow; foe Toll Captain; foe Sapper; foe Handprint Pike; foe Ash Hound
+  5    36    0   20    0    0     4  Rootholm | person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Quennel Ashby-Low; skill Hush 3; skill Ember Brand 2; skill Meteor 3
+  6    60    0    0    0    0     0   | person Clemence Ashcombe
+  7    56    0    4    0    0     3  Thornglade | 
+  8    44    0    8    0    4    31  Thornglade | quest By Your Leave
+  9    17    0   40    0    0     9  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In; person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder
+ 10    27    6   24    0    0     6  Thornglade, The Windfalls | quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke; event Kindly Tick One
+ 11    36   11    0    0   12     0  The Windfalls | event Kindly Tick One: He has ticked it for you. (good)
+ 12    20   21    0   13    4     0  The Windfalls | 
+ 13     9   18    0   31    2     0  The Windfalls | 
+ 14    20   17    0   22    1     0  The Windfalls | 
+ 15     9   19    0   27    1     0  The Windfalls | 
+ 16    21   19    0   11    8     0  The Windfalls | 
+ 17    19   17    0   15    6     0  The Windfalls | 
+ 18    15    7   21   12    0     0  The Windfalls, Thornglade | done It Has Fooled Two Magistrates
+ 19    39    0   11    0    6    11  Thornglade, The Ringed Acre | person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide; event Much Better, Thank You; foe Ringer; place The Ringed Acre; foe Bark Stripper; event Much Better, Thank You: He is holding his thumb up to the lig
+ 20    18   19    0   15    7     0  The Ringed Acre | 
+ 21    23   18    0    9    6     0  The Ringed Acre | 
+ 22    11   23    0   24    2     0  The Ringed Acre | 
+ 23    40    9    0    8    1    15  The Ringed Acre, Thornglade | 
+ 24    29    0   29    0    0    10  Thornglade | done One Hand Wide; gear Fustian Wraps of the Bell Rope (uncommon wrists 15); gear Fustian Wraps of the Bell Rope (uncommon wrists 15); quest But You'd Have More Bark
+ 25    27    0   30    0    0    14  Thornglade | done The One With the Nail In; gear Fustian Trousers of the West Wind (uncommon legs 14); gear Fustian Trousers of the West Wind (uncommon legs 14); quest Like a Man Going to Bed; quest Road, Clearing Of; quest Rings
+ 26    35   18    0    0    6     2  Thornglade, The Windfalls | 
+ 27    13   39    0    0    6     0  The Windfalls | 
+ 28    18   11   12   12    1     5  The Windfalls, Thornglade | gear Sleepless Shawl (rare shoulders 17); gear Weathervane Stave (rare twohand 17); level level 15
+ 29    34    0   24    0    0    25  Thornglade, The Ringed Acre | done Like a Man Going to Bed; gear Coalwalker's Drape (rare back 16); gear Coalwalker's Drape (rare back 16); quest Which Side Is In
+ 30    28    8    0   14    9     0  The Ringed Acre | 
+ 31    39   11    0    0    7     0  The Ringed Acre | foe Rafe Coyle
+ 32    22   27    0    0    1     0  The Ringed Acre, The Listening Stones | event died; place The Listening Stones; foe Landlord; foe Moss Bear
+ 33    21   37    0    1    1     0  The Ringed Acre | 
+ 34    41    7    0   10    1     1  The Ringed Acre | 
+ 35    40    0   16    0    0    21  Thornglade | done But You'd Have More Bark; gear Marksman's Handwraps (rare hands 17); gear Marksman's Handwraps (rare hands 17)
+ 36    44    6    0    9    1     4  Thornglade | event In Arrears; event In Arrears: It has written that down. (good)
+ 37    14    0   43    0    0     1  Five Nights | person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight; done Look at the Smoke; quest The Stool With One Leg; quest Not Ours, the Ones Moving; quest Eighty to the Minute
+ 38    21   18   10    7    1     0  Five Nights, The Burning Ground | quest It Screams; place The Burning Ground
+ 39     3   18    0   38    1     0  The Burning Ground | 
+ 40     8   20    0   24    4     0  The Burning Ground | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: It has gone quiet. Sit down for a moment
+ 41     7   16    0   33    1     0  The Burning Ground | event The Stool With One Leg: Wave 2 of 3; event The Stool With One Leg: Wave 3 of 3
+ 42    15    7   22   11    1     0  The Burning Ground, The Deep Fern, Five Nights | place The Deep Fern; done The Stool With One Leg
+ 43    21    6   29    0    1     0  Five Nights, The Burning Ground | quest Stool Free; done Eighty to the Minute; quest With a Hat Glued On
+ 44    15   16    0   17   11     0  The Burning Ground | 
+ 45    16   16    0   14   11     0  The Burning Ground | foe Ash Levy
+ 46    11   19    0   10    3     0  The Burning Ground | event Stool Free: They are coming; event Stool Free: Wave 1 of 2; event Stool Free: It has gone quiet. Sit down for a moment; event Stool Free: Wave 2 of 2
+ 47    19    7   17   15    1     0  The Burning Ground, Five Nights | level level 16
+ 48    43    0   14    0    0     0  Five Nights, The Burning Ground | done With a Hat Glued On; gear Fustian Mantle of the Kiln (uncommon shoulders 15); gear Fustian Mantle of the Kiln (uncommon shoulders 15); quest The Dresser of Stumps
+ 49     8   37    2   11    1     0  The Burning Ground | foe Tobit Crane; gear Bronze Band of the Bell Rope (uncommon finger 18)
+ 50    44    0   14    0    0     0  The Burning Ground, Five Nights | done The Dresser of Stumps; gear Galerider Shawl (rare shoulders 17); gear Galerider Shawl (rare shoulders 17)
+ 51    18   21    2    0    0     0  Five Nights | event Mind the Step; event died
+ 52    33   17    2    7    2     0   | gear Worsted Cuffs of the Long Road (uncommon wrists 18)
+ 53    33   17    0    9    1     0   | 
+ 54    40    0   20    0    0     2  Rootholm | person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; person Thursday; person Idony Pask; person Oda of the Split Ash; done If the Road's In
+ 55    17    0   39    0    0     0  Rootholm | quest A Twig, Bent Double; quest The Second Candle; skill Clear Mind 1; skill Firebolt 4; skill Glass Ward 2; skill Arcane Blast 4
+ 56    20    0   33    0    0     0  Rootholm | done A Twig, Bent Double; gear Copper Pendant of the Whetstone (uncommon neck 15); gear Copper Pendant of the Whetstone (uncommon neck 15); person Garn of the Hollow Beech; person Tansy of the Split Ash; quest Somebody Drinks the Lamps
+ 57    13    0   42    0    0     0  Rootholm | quest Being From Away; quest Till Your Eyes Water; quest Eleven Stools; quest One of Everything
+ 58    39    0   20    0    0    10  Rootholm, The Leaffall | quest Within Talking Distance; quest Eye Level; event About a Beech; place The Leaffall
+ 59     7   39    0   12    2     0  The Leaffall | event About a Beech: He has crossed out the beech. (good)
+ 60    11   38    0    9    2     0  The Leaffall | 
+ 61    12   26    6   14    0     0  The Leaffall | person Ines of the Wet Alder
+ 62    40    0    6    0   12     6  The Leaffall | quest Brown; event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
+ 63    26   19    0   10    6     0  The Leaffall | 
+ 64    42    0   12    0    3     6  The Leaffall | done Brown; gear Bronze Ember Core of the Whetstone (uncommon trinket 17); gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
+ 65    40    0   19    0    0    17  Rootholm | done Somebody Drinks the Lamps
+ 66    43   10    4    0    1    15  Rootholm, The Leaffall | quest For My Lamps
+ 67    11   38    0   10    1     0  The Leaffall | 
+ 68    16   19    0   22    1     2  The Leaffall | 
+ 69    34   10    0   15    1    16  Rootholm | 
+ 70    53    0    6    0    0    14  Rootholm | 
+ 71    40   13    0    0    0     0   | foe Fire-Pot Boy; person Garrick Lock; event died; person Cade of the Hollow Beech
+ 72    26    0   29    0    3     0  The Silk Water | done Eleven Stools; quest Nobody Signs Them Out; quest Lift a Corner; foe Swaddler; foe Stitcher; place The Silk Water; foe Bobbin
+ 73    26   27    0    0    7     0  The Silk Water | 
+ 74    35    8    0    7    9     3  The Silk Water | 
