@@ -194,6 +194,8 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), and in the brow
 
 Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns.
 
+**Nobody is left behind by his own picture any more (repair), 2026-12-26, morning.** Found by the owner in the Abbey. Since 1806cf82 (25 December) a body stayed where it was while whoever it belongs to walked on, as long as an effect asked where its hand or head was (sparks on a hand, stars round a head, an aura); the camera followed the true place, and when the effect was over the body jumped there. It was a saving for crowds: whoever has not moved costs no matrices, and the question counted as "done for this picture". Now whoever asks for a hand moves the whole body. Test: `packages/client/test/body-follows.test.ts`; `window.__GAME_DEBUG__.astray` says which body is drawn furthest from where it stands.
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.
