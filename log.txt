@@ -1,230 +1,87 @@
-The rule for walls now holds in: cinderlands, wyrmspine, stormcrown
-Round 1
-  stand-ins and places (0 s)
-    cinderlands: looking_glass lies 48 m from where its rule puts it (3220, -3760), at 3263, -3781: 52 % of it can be used
-    cinderlands: old_mother lies 180 m from where its rule puts it (2920, -3194), at 2818, -3045: 50 % of it can be used
-    cinderlands: sweepings lies 66 m from where its rule puts it (3639, -4345), at 3639, -4279: 50 % of it can be used
-    stormcrown: iron_gate lies 96 m from where its rule puts it (1111, -361), at 1093, -267: 50 % of it can be used
-    stormcrown: rod_ridge lies 48 m from where its rule puts it (879, -129), at 870, -176: 50 % of it can be used
-    stormcrown: dry_camp lies 54 m from where its rule puts it (1132, 309), at 1083, 331: 50 % of it can be used
-    stormcrown: widow_tarn lies 42 m from where its rule puts it (896, -1541), at 935, -1557: 40 % of it can be used
-    stormcrown: drying_ground lies 192 m from where its rule puts it (896, -1761), at 1056, -1867: 50 % of it can be used
-    stormcrown: folds lies 78 m from where its rule puts it (1071, -1032), at 1004, -993: 53 % of it can be used
-    stormcrown: near_cloud lies 72 m from where its rule puts it (1370, -255), at 1370, -183: 57 % of it can be used
-    stormcrown: long_drive lies 480 m from where its rule puts it (1695, -174), at 1216, -138: 38 % of it can be used
-    stormcrown: last_pitch lies 78 m from where its rule puts it (1566, -1437), at 1491, -1415: 40 % of it can be used
-    stormcrown: ledges lies 480 m from where its rule puts it (1365, -1965), at 1347, -1485: 37 % of it can be used
-    wyrmspine: small_of_back lies 144 m from where its rule puts it (1399, -2563), at 1417, -2706: 50 % of it can be used
-    wyrmspine: marrow_run lies 48 m from where its rule puts it (1920, -3017), at 1929, -3064: 53 % of it can be used
-    wyrmspine: long_jaw lies 192 m from where its rule puts it (2151, -2664), at 2002, -2784: 50 % of it can be used
-    wyrmspine: counterpane lies 168 m from where its rule puts it (780, -3630), at 927, -3549: 52 % of it can be used
-    wyrmspine: waiting_room lies 6 m from where its rule puts it (1424, -4088), at 1430, -4088: 52 % of it can be used
-    wyrmspine: the_table lies 36 m from where its rule puts it (1454, -3198), at 1475, -3227: 50 % of it can be used
-  stand-ins and places (48 s)
-    stormcrown: drying_ground lies 84 m from where its rule puts it (896, -1761), at 813, -1754: 42 % of it can be used
-  stand-ins and places (94 s)
-  plans of highmarch, amberveldt, frostmere, palewaste, cinderlands, stormcrown, wyrmspine, riven (140 s)
-  holds of the Host (163 s)
-    Holds: nothing has moved.
-  finds (178 s)
-      cinderlands: wreck_1 moved 3 m (the f_ribs hangs 2.02 m off the ground)
-      cinderlands: eyrie_2 moved 69 m (nobody can walk there)
-      cinderlands: page_1 moved 18 m (nobody can walk there)
-      cinderlands: ore_1 moved 72 m (nobody can walk there)
-      cinderlands: beast_1 moved 15 m (nobody can walk there)
-      cinderlands: bell_1 moved 140 m (beside cinderlands:old_mother)
-      cinderlands: bones_3 moved 24 m (nobody can walk there)
-      cinderlands: cache_2 moved 87 m (nobody can walk there)
-      cinderlands: chart_2 moved 45 m (nobody can walk there)
-      cinderlands: chart_3 moved 12 m (nobody can walk there)
-      cinderlands: dicer_1 moved 27 m (nobody can walk there)
-      cinderlands: fruit_1 moved 81 m (nobody can walk there)
-      cinderlands: fruit_10 moved 12 m (beside cinderlands:looking_glass)
-      cinderlands: herb_3 moved 120 m (nobody can walk there)
-      cinderlands: herb_4 moved 6 m (nobody can walk there)
-      cinderlands: herb_10 moved 9 m (nobody can walk there)
-      cinderlands: hollow_8 moved 30 m (1.3 m of water)
-      cinderlands: hunt_1 moved 15 m (1.6 m of water)
-      cinderlands: idol_1 moved 33 m (beside cinderlands:old_mother)
-      cinderlands: mound_1 moved 21 m (nobody can walk there)
-      cinderlands: ore_3 moved 15 m (nobody can walk there)
-      cinderlands: perch_2 moved 51 m (beside cinderlands:sweepings)
-      cinderlands: riddle_1 moved 15 m (3.8 m of water)
-      cinderlands: shrine_2 moved 24 m (nobody can walk there)
-      cinderlands: stone_2 moved 21 m (beside cinderlands:allotment)
-      cinderlands: stone_4 moved 21 m (nobody can walk there)
-      cinderlands: view_3 moved 72 m (nobody can walk there)
-      wyrmspine: ore_1 moved 183 m (nobody can walk there), a quest names it
-      wyrmspine: page_5 moved 6 m (a slope of 1.08)
-      wyrmspine: page_6 moved 238 m (nobody can walk there), a quest names it
-      wyrmspine: mired_1 moved 178 m (a slope of 1.02), a quest names it
-      wyrmspine: grave_1 moved 217 m (nobody can walk there), a quest names it
-      wyrmspine: cellar_1 moved 12 m (nobody can walk there)
-      wyrmspine: bait_1 moved 321 m (beside quiet_beacon)
-      wyrmspine: beast_4 moved 84 m (nobody can walk there)
-      wyrmspine: bones_2 moved 54 m (the f_bones hangs 0.97 m off the ground)
-      wyrmspine: cache_2 moved 18 m (nobody can walk there)
-      wyrmspine: cache_3 moved 90 m (nobody can walk there)
-      wyrmspine: captive_2 moved 15 m (a slope of 0.86)
-      wyrmspine: chart_4 moved 66 m (beside wyrmspine:long_jaw)
-      wyrmspine: courier_1 moved 272 m (beside wyrmspine:counterpane)
-      wyrmspine: deserter_3 moved 15 m (the campfire hangs 0.66 m off the ground)
-      wyrmspine: dicer_1 moved 283 m (beside wyrmspine:long_jaw)
-      wyrmspine: fishing_2 moved 614 m (nobody can walk there)
-      wyrmspine: fruit_2 moved 54 m (nobody can walk there)
-      wyrmspine: fruit_7 moved 45 m (nobody can walk there)
-      wyrmspine: grave_3 moved 269 m (beside wyrmspine:counterpane)
-      wyrmspine: herb_3 moved 319 m (a slope of 1.18)
-      wyrmspine: herb_4 moved 6 m (a slope of 2.89)
-      wyrmspine: herb_6 moved 111 m (nobody can walk there)
-      wyrmspine: hermit_3 moved 533 m (3.2 m of water)
-      wyrmspine: idol_2 moved 81 m (nobody can walk there)
-      wyrmspine: ore_2 moved 36 m (nobody can walk there)
-      wyrmspine: page_2 moved 702 m (nobody can walk there)
-      wyrmspine: quarrel_1 moved 123 m (nobody can walk there)
-      wyrmspine: ribbons_2 moved 215 m (nobody can walk there)
-      wyrmspine: shrine_2 moved 78 m (nobody can walk there)
-      wyrmspine: stone_1 moved 12 m (nobody can walk there)
-      wyrmspine: stone_2 moved 290 m (beside wyrmspine:counterpane)
-      wyrmspine: stone_3 moved 33 m (a slope of 0.96)
-      wyrmspine: stone_5 moved 15 m (nobody can walk there)
-      wyrmspine: view_1 moved 281 m (nobody can walk there)
-      wyrmspine: view_6 moved 562 m (nobody can walk there)
-      wyrmspine: wagon_3 moved 726 m (beside quiet_beacon)
-      wyrmspine: wagon_4 moved 24 m (a slope of 1.10)
-      wyrmspine: well_2 moved 15 m (nobody can walk there)
-      wyrmspine: wreck_2 moved 430 m (nobody can walk there)
-      stormcrown: hollow_1 moved 72 m (nobody can walk there)
-      stormcrown: runaway_1 moved 33 m (nobody can walk there)
-      stormcrown: herb_2 moved 9 m (nobody can walk there)
-      stormcrown: beast_1 moved 162 m (nobody can walk there)
-      stormcrown: bell_1 moved 9 m (a slope of 3.18)
-      stormcrown: cache_2 moved 219 m (nobody can walk there)
-      stormcrown: cellar_1 moved 417 m (nobody can walk there)
-      stormcrown: chart_1 moved 63 m (nobody can walk there)
-      stormcrown: chart_2 moved 294 m (nobody can walk there)
-      stormcrown: courier_1 moved 42 m (nobody can walk there)
-      stormcrown: den_1 moved 48 m (nobody can walk there)
-      stormcrown: eyrie_1 moved 12 m (a slope of 1.07)
-      stormcrown: fishing_1 moved 424 m (the float lies on dry land)
-      stormcrown: fruit_1 moved 12 m (nobody can walk there)
-      stormcrown: fruit_3 moved 51 m (nobody can walk there)
-      stormcrown: grave_1 moved 27 m (nobody can walk there)
-      stormcrown: grave_2 moved 57 m (nobody can walk there)
-      stormcrown: herb_1 moved 9 m (nobody can walk there)
-      stormcrown: herb_3 moved 12 m (nobody can walk there)
-      stormcrown: herb_4 moved 199 m (nobody can walk there)
-      stormcrown: herb_6 moved 134 m (nobody can walk there)
-      stormcrown: hermit_1 moved 27 m (nobody can walk there)
-      stormcrown: hunt_1 moved 375 m (6.7 m of water)
-      stormcrown: idol_1 moved 244 m (nobody can walk there)
-      stormcrown: ore_1 moved 60 m (nobody can walk there)
-      stormcrown: ore_2 moved 57 m (nobody can walk there)
-      stormcrown: page_1 moved 18 m (nobody can walk there)
-      stormcrown: page_3 moved 441 m (nobody can walk there)
-      stormcrown: page_5 moved 36 m (nobody can walk there)
-      stormcrown: perch_1 moved 301 m (nobody can walk there)
-      stormcrown: ribbons_1 moved 267 m (nobody can walk there)
-      stormcrown: shrine_1 moved 51 m (nobody can walk there)
-      stormcrown: shrine_2 moved 135 m (nobody can walk there)
-      stormcrown: spring_1 moved 186 m (5.1 m of water)
-      stormcrown: stone_1 moved 528 m (nobody can walk there)
-      stormcrown: stone_2 moved 57 m (nobody can walk there)
-      stormcrown: stone_3 moved 204 m (nobody can walk there)
-      stormcrown: stone_4 moved 484 m (nobody can walk there)
-      stormcrown: stone_5 moved 836 m (nobody can walk there)
-      stormcrown: view_1 moved 87 m (nobody can walk there)
-      stormcrown: view_2 moved 1047 m (nobody can walk there)
-      stormcrown: wagon_2 moved 136 m (nobody can walk there)
-      stormcrown: well_1 moved 21 m (nobody can walk there)
-      highmarch: cellar_1 moved 27 m (nobody can walk there)
-      highmarch: herb_7 moved 6 m (a slope of 0.97)
-      highmarch: ore_5 moved 52 m (beside stormcrown:dry_camp)
-      highmarch: page_5 moved 33 m (beside highmarch:upper_grazings)
-      highmarch: view_4 moved 48 m (nobody can walk there)
-      highmarch: view_6 moved 6 m (beside highmarch:upper_grazings)
-      highmarch: view_8 moved 16 m (a slope of 1.90)
-      amberveldt: fishing_3 moved 101 m (a slope of 7.00)
-      amberveldt: shrine_5 moved 9 m (a slope of 1.94)
-      frostmere: herb_4 moved 9 m (a slope of 1.00)
-      frostmere: den_3 moved 51 m (a slope of 0.93)
-      frostmere: fishing_7 moved 90 m (a slope of 9.64)
-      frostmere: hollow_3 moved 18 m (a slope of 1.47)
-      palewaste: stone_2 moved 15 m (beside palewaste:cold_miles)
-      palewaste: dicer_2 moved 137 m (beside palewaste:cold_miles)
-      palewaste: hermit_3 moved 127 m (beside palewaste:cold_miles)
-      palewaste: mired_1 moved 174 m (beside palewaste:cold_miles)
-  plans of highmarch, amberveldt, frostmere, palewaste, cinderlands, stormcrown, wyrmspine, riven (279 s)
-Round 2
-  stand-ins and places (302 s)
-  holds of the Host (323 s)
-    Holds: nothing has moved.
-  finds (338 s)
-  feet and the arrow on the map (375 s)
-  finds that feet hardly get to (434 s)
-      stormcrown: wreck_1 moved 42 m (beside another)
-Round 1
-  stand-ins and places (443 s)
-  plans of highmarch, amberveldt, frostmere, stormcrown, wyrmspine (481 s)
-  holds of the Host (498 s)
-    Holds: nothing has moved.
-  finds (513 s)
-Round 2
-  stand-ins and places (551 s)
-  holds of the Host (573 s)
-    Holds: nothing has moved.
-  finds (587 s)
-  feet and the arrow on the map (624 s)
-  finds that feet hardly get to (683 s)
-      stormcrown: wreck_1 moved 42 m (beside another)
-Round 1
-  stand-ins and places (692 s)
-  plans of highmarch, amberveldt, frostmere, stormcrown, wyrmspine (731 s)
-  holds of the Host (748 s)
-    Holds: nothing has moved.
-  finds (762 s)
-Round 2
-  stand-ins and places (800 s)
-  holds of the Host (821 s)
-    Holds: nothing has moved.
-  finds (836 s)
-  feet and the arrow on the map (874 s)
-  ways of the Host (933 s)
-    over their own ground: waterhole_fort -> windfall_yard
-    over their own ground: whisper_fort -> counted_twice
-    over their own ground: whisper_fort -> black_sap_yard
-    over their own ground: whisper_fort -> cold_turf_cuttings
-    over their own ground: whisper_fort -> back_to_back
-    no way on foot: fort_mitten -> cloud_foot_beacon
-    no way on foot: rodhouse -> tied_down
-    past a village: rodhouse -> first_step_beacon
-    no way on foot: fort_plumbline -> tremor_beacon
-    no way on foot: fort_plumbline -> shifting_tents
-    50 ways beside roads, 44 km; 177 ways, 368 km in all, the longest 15413 m, 66 s
-Looking at it (1006 s)
-      cinderlands: camp old_mother 55 at 2766, -3073: cut, -1 s, before 32
-      cinderlands: camp old_mother 50037 at 2780, -3084: cut, -1 s, before 34
-    The Cinderlands: 743 things walked to, 2 with something wrong; 0 places the arrow does not find well.
-      stormcrown: camp open 69 at 1000, -634: cut, -1 s, before 80
-      stormcrown: camp open 50046 at 980, -758: cut, -1 s, before 97
-      stormcrown: camp drying_ground 50051 at 722, -1586: ok, 121 s, before 49
-    Stormcrown: 423 things walked to, 3 with something wrong; 0 places the arrow does not find well.
-    The Wyrmspine: 472 things walked to, 0 with something wrong; 0 places the arrow does not find well.
-    The Cinderlands: 514 things, 0 out of reach under 0.84; 1 of 326 enemies of its places (1 homeless_hearth (old_mother)); 1962 ms
-    Stormcrown: 281 things, 0 out of reach under 0.84; 4 of 197 enemies of its places (2 spark (-), 1 mountain_giant (crown), 1 stray_squall (-)); 1947 ms
-    The Wyrmspine: 328 things, 0 out of reach under 0.84; 0 of 182 enemies of its places (); 1346 ms
-node:fs:2430
-    return binding.writeFileUtf8(
-                   ^
 
-Error: ENOENT: no such file or directory, open '/tmp/w-logs/settle/list14.txt'
-    at writeFileSync (node:fs:2430:20)
-    at <anonymous> (/home/runner/work/Frontier/Frontier/scripts/settle.ts:92:13)
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'open',
-  path: '/tmp/w-logs/settle/list14.txt'
-}
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Node.js v22.23.5
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 10922ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 10692ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 12997ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 11913ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 13542ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 4586ms
+   ✓ a hide (3)
+     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 7275ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 693ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 318ms
+ ✓ packages/server/test/server.test.ts (15 tests) 49790ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 6243ms
+     ✓ serves static files without ever leaving the folder 376ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4449ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3416ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21402ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4763ms
+     ✓ shows other players running, jumping and stopping 1332ms
+     ✓ bounds a client that sends commands 10x too fast 4325ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 587ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 637ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 480ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 540ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 480ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 25ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 171ms
+ ✓ packages/server/test/land.test.ts (13 tests) 12085ms
+   ✓ the real Aldermark (13)
+     ✓ keeps what every land has to keep 1430ms
+     ✓ is the same land every time 588ms
+     ✓ holds its water: no lake or river stands above the land beside it 1298ms
+     ✓ has roads one can walk from end to end 936ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3335ms
+     ✓ has no pit one falls into and never leaves 3414ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 60ms
+ ✓ packages/shared/test/feedback.test.ts (6 tests) 16ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 986ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 957ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 81153ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7348ms
+     ✓ see garrisons only where a hold stands on them 1283ms
+     ✓ are crossed by the Host, and not used by it 753ms
+     ✓ are walked from end to end, and nobody goes for the traveller 41553ms
+     ✓ are ridden as well, and nobody goes for the rider 29299ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 3676ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 670ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 642ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 461ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1235ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 448ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 349ms
+ ✓ packages/client/test/looks.test.ts (7 tests) 9ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 69ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 14ms
+ ✓ packages/client/test/friends.test.ts (5 tests) 13ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 6555ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5664ms
+     ✓ makes a mage of 5, 20 and 50 320ms
+     ✓ makes a ranger of 5, 20 and 50 336ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 56ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 46ms
+
+ Test Files  21 passed (21)
+      Tests  255 passed (255)
+   Start at  22:33:06
+   Duration  217.71s (tests 90%, import 7%, transform 4%)
+
