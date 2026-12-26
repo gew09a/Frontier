@@ -1,14 +1,93 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 3835ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 783ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 554ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1067ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 9855ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 9102ms
+ ✓ packages/server/test/server.test.ts (15 tests) 47963ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4846ms
+     ✓ serves static files without ever leaving the folder 320ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4417ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3372ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21377ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4727ms
+     ✓ shows other players running, jumping and stopping 1295ms
+     ✓ bounds a client that sends commands 10x too fast 4316ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 546ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 593ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 442ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 516ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 439ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 21ms
+ ✓ packages/client/test/route.test.ts (11 tests) 6322ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1780ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 685ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2935ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 611ms
+ ✓ packages/server/test/land.test.ts (13 tests) 9103ms
+   ✓ the real Aldermark (13)
+     ✓ keeps what every land has to keep 1070ms
+     ✓ is the same land every time 447ms
+     ✓ holds its water: no lake or river stands above the land beside it 998ms
+     ✓ has roads one can walk from end to end 702ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2518ms
+     ✓ has no pit one falls into and never leaves 2524ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8991ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5066ms
+     ✓ predicts Disengage to the centimetre 1867ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/director.test.ts (13 tests) 9ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1743ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1716ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 8ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 596ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 63ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 53939ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5632ms
+     ✓ see garrisons only where a hold stands on them 841ms
+     ✓ are crossed by the Host, and not used by it 429ms
+     ✓ are walked from end to end, and nobody goes for the traveller 26889ms
+     ✓ are ridden as well, and nobody goes for the rider 19452ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2811ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 485ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 461ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 369ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 987ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 341ms
+ ✓ packages/client/test/host.test.ts (4 tests) 625ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 600ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 549ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 511ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 11ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 273ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5023ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4289ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 6ms
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  15:05:21
-   Duration  6.98s (tests 56%, transform 37%, import 8%)
+ Test Files  20 passed (20)
+      Tests  202 passed (202)
+   Start at  15:03:05
+   Duration  165.59s (tests 90%, import 6%, transform 4%)
 
