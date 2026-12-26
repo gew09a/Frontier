@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/shared/test/layout.test.ts (80 tests) 281ms
+
+ Test Files  1 passed (1)
+      Tests  80 passed (80)
+   Start at  14:36:44
+   Duration  2.76s (transform 73%, import 16%, tests 10%)
+
