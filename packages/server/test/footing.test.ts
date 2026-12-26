@@ -1,4 +1,4 @@
-import { BRIARVALE, CONTINENT, SANDBOX, SWIM_DEPTH, contRoadDistance, createCollisionWorld, getsUp, insideHouse, isWall, mulberry32, planOf, regionAt, resolveCollisions, valeRoadDistance, walkOver, waystoneAt, waystoneSites, type CollisionWorld, type RegionId } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, SANDBOX, contRoadDistance, createCollisionWorld, getsUp, insideHouse, isWall, mulberry32, planOf, regionAt, resolveCollisions, valeRoadDistance, waystoneAt, waystoneSites, type RegionId } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { sureGround } from '../src/sim/footing.ts';
 import { createZone, type Zone } from '../src/sim/zone.ts';
@@ -7,28 +7,13 @@ import type { LoadedCharacter } from '../src/db/state.ts';
 import { createPlayer } from '../src/sim/entities.ts';
 import { captureState } from '../src/db/state.ts';
 import { installRealLand } from '../src/world/land.ts';
+import { getsAway, holds, lava, swims } from './afoot.ts';
 
 /** Characters are saved with a place, and the land is worked over between two versions. Whoever logs in again can walk away from where he stands. */
 
 let world: World;
 beforeAll(() => { installRealLand(); world = createWorld([SANDBOX, BRIARVALE, CONTINENT], 3, 0, { start: 'briarvale' }); }, 300_000);
 const zone = (id: string): Zone => world.zones.get(id)!;
-const swims = (w: CollisionWorld, x: number, z: number): boolean => { const q = w.water?.(x, z); return q != null && q.level - SWIM_DEPTH > w.height(x, z); };
-const lava = (w: CollisionWorld, x: number, z: number): boolean => { const q = w.water?.(x, z); return q != null && q.kind === 'lava' && q.depth > 0.2; };
-
-/** Worked out by other means than the search itself: walks on a grid from there, and looks whether a road or 60 m of distance comes under his feet. */
-function getsAway(w: CollisionWorld, road: (x: number, z: number) => number, x: number, z: number): boolean {
-  // Deep water carries, and there the walls end.
-  const feet: CollisionWorld = { ...w, height: (px, pz) => (swims(w, px, pz) ? w.water!(px, pz)!.level - SWIM_DEPTH : w.height(px, pz)) };
-  const R = 90, free = (px: number, pz: number): boolean => { if (lava(w, px, pz)) return false; const p = resolveCollisions(w, px, pz, 0.4); return Math.hypot(p.x - px, p.z - pz) < 0.8; };
-  // A way a coarse grid steps over is still a way: each finer one gets its turn.
-  for (const cell of [1.5, 1, 0.75]) {
-    const g = { minX: x - R, minZ: z - R, maxX: x + R, maxZ: z + R, cell, world: feet, free }, walk = walkOver(g, [{ x, z }]);
-    for (let i = 0; i < walk.out.length; i++) { if (!walk.out[i]) continue; const px = g.minX + ((i % walk.cols) + 0.5) * g.cell, pz = g.minZ + (Math.floor(i / walk.cols) + 0.5) * g.cell; if (road(px, pz) < 1 || Math.hypot(px - x, pz - z) > 60) return true; }
-  }
-  return false;
-}
-const holds = (w: CollisionWorld, x: number, z: number): boolean => { const p = resolveCollisions(w, x, z, 0.45); return Math.hypot(p.x - x, p.z - z) < 0.1 && !isWall(w, x, z) && !swims(w, x, z) && !lava(w, x, z); };
 
 describe('a saved place', () => {
   it('on a wall, in a river, in lava or in something solid: the nearest ground one gets away from, in every country', () => {
