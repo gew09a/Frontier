@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { BOOKS, CELL_M, contHeight, planOf, townIsLaid, type HubPlan } from '@frontier/shared';
+import { BOOKS, CELL_M, contHeight, layTownOf, planOf, townIsLaid, type HubPlan } from '@frontier/shared';
 import { createBuiltView } from '../src/render/env/continent/built.ts';
 import { structureFeed, type Built } from '../src/render/env/continent/feed.ts';
 import { createModels, type Thing } from '../src/render/env/continent/models.ts';
@@ -34,7 +34,7 @@ describe('towns seen from afar', () => {
   it('end up the same whether one has come from afar or was there from the start', () => {
     const h = hubs[1]!, look = (steps: readonly number[]): string[] => {
       const models = createModels(), view = createBuiltView(models, contHeight); models.hush(false);
-      for (const d of steps) { view.look(new THREE.Vector3(h.square.x + d, 20, h.square.z)); while (view.work(Infinity)) { /* all of it */ } }
+      for (const d of steps) { view.look(new THREE.Vector3(h.square.x + d, 20, h.square.z)); if (d === 600) { while (!layTownOf(h, () => false)) { /* as streets.ts does on the way there */ } view.complete(); } while (view.work(Infinity)) { /* all of it */ } }
       const out = [...view.standing].map((t: Thing) => `${t.key} ${t.x.toFixed(2)} ${t.y.toFixed(3)} ${t.z.toFixed(2)}`).filter((_, i, l) => l.length > i).sort(); view.dispose(); models.dispose(); return out;
     };
     const near = (l: string[]): string[] => l.filter((k) => { const [, x, , z] = k.split(' ').map(Number); return Math.hypot(x! - h.square.x, z! - h.square.z) < 300; });

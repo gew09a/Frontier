@@ -112,7 +112,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const cells = createCells(models, land, labour, trees, wanted, built.free, (p) => woods.since(p)), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, skyline = createSkyline(high);
   const sunk = createSunk(), over = [air.sky, clouds.object, weather.object, skyline.object, puffs.mesh];
   object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, signs.object, skyline.object, sunk.object);
-  if (streets) object.add(streets.object);
+  if (streets) { object.add(streets.object); streets.onLaid = () => built.complete(); }
   const smalls = createSmalls(land, trees, built.free);
   object.add(smalls.mesh);
   // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.

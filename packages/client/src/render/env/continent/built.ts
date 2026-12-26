@@ -61,6 +61,8 @@ export interface BuiltView {
   /** The ground people have beaten has changed. */
   onYards: (() => void) | null;
   /** May something grow here, for all anybody has built since we came? */
+  /** Another town has been laid out: whatever stands of it only from the plan gets the rest. */
+  complete(): void;
   free(x: number, z: number, r: number): boolean;
   dispose(): void;
 }
@@ -109,7 +111,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   /** What a house on a slope stands on. */
   const feet = new Map<Thing, Thing>(), off = (t: Thing): void => { const f = feet.get(t); if (f) { models.remove(f); feet.delete(t); } };
   /** Cells that were put up from the plan alone. */
-  const owing = new Set<Cell>();
+  const owing = new Set<Cell>(), due: Cell[] = []; let again = false;
   let version = 0, trodden = structureFeed.trodden, reach = 0;
   const near = (c: Cell): number => Math.hypot((c.cx + 0.5) * CELL_M - at.x, (c.cz + 0.5) * CELL_M - at.z);
 
@@ -173,6 +175,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       for (const s of structureFeed.all()) if (s.clears) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const c of s.clears(cx + i, cz + j)) if ((c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + r) ** 2) return false;
       return true;
     },
+    complete() { again = true; },
     look(eye, wide = 1) {
       if (wide === reach && (eye.x - at.x) ** 2 + (eye.z - at.z) ** 2 < (CELL_M / 2) ** 2) return;
       at.copy(eye); reach = wide;
@@ -182,6 +185,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r && Math.abs(cx + i) < EDGE && Math.abs(cz + j) < EDGE) { const k = keyOf(cx + i, cz + j), c = cells.get(k); if (!c || (!c.whole && near(c) < CLOSE_M)) queue.push(k); }
       for (const c of cells.values()) if (c.whole && near(c) > CLOSE_M + AGAIN_M) { c.whole = false; refill(c, false); }
       queue.sort((a, b) => far(b, cx, cz) - far(a, cx, cz));
+      again = owing.size > 0;
     },
     // The nearest is asked for first, and stands last in the queue.
     wants(within) { const k = queue[queue.length - 1]; return k !== undefined && Math.sqrt(far(k, Math.floor(at.x / CELL_M), Math.floor(at.z / CELL_M))) * CELL_M < within; },
@@ -195,13 +199,9 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
         if (c.rough) owing.add(c); else owing.delete(c);
         if (late()) return queue.length > 0;
       }
-      // Everything stands. Now the towns further off get what was left out of them, the nearest first: their lamps are seen by night.
-      while (owing.size) {
-        let c: Cell | null = null, d = LIGHTS_M; for (const q of owing) { const e = near(q); if (e < d) { d = e; c = q; } }
-        if (!c) break;
-        if (!structureFeed.prepare(c.cx, c.cz, late)) return true;
-        c.rough = false; owing.delete(c); refill(c, false); if (late()) return true;
-      }
+      // Everything stands. Now what was left out of the towns further off: by night one sees their lamps.
+      if (again) { again = false; for (const c of owing) if (near(c) < LIGHTS_M && !structureFeed.rough(c.cx, c.cz)) due.push(c); }
+      while (due.length) { const c = due.pop()!; if (!owing.delete(c)) continue; c.rough = false; refill(c, false); if (late()) return true; }
       if (trodden !== structureFeed.trodden) { trodden = structureFeed.trodden; self.onYards?.(); }
       return false;
     },
