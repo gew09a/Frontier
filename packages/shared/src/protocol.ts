@@ -14,6 +14,7 @@ import type { ContentClientMsg, ContentServerMsg } from './protocol/content.ts';
 import type { PlaceId } from './realm/tale.ts';
 import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
+import type { FriendClientMsg, FriendServerMsg } from './protocol/friends.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
 import type { WarDevCommand, WarServerMsg } from './protocol/war.ts';
@@ -65,6 +66,7 @@ export type ClientMsg =
   | { t: 'respawn' }
   | { t: 'chat'; text: string }
   | PartyClientMsg
+  | FriendClientMsg
   | { t: 'ping'; c: number }
   /** Refused unless the server runs with dev commands enabled. */
   | { t: 'dev'; cmd: DevCommand }
@@ -396,6 +398,7 @@ export type ServerMsg =
   /** Answer to interacting with a quest giver. */
   | { t: 'offers'; npc: number; node: NodeId; quests: QuestOffer[] }
   | PartyServerMsg
+  | FriendServerMsg
   | WarServerMsg
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
