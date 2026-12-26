@@ -1,98 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 2362ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 772ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 329ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 427ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ✓ packages/server/test/finds.test.ts (93 tests) 159684ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 659ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2008ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1534ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 480ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 688ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1015ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1213ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 765ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 610ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2146ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1393ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2051ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1548ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2369ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 922ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1851ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4061ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1454ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 778ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1938ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 699ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 792ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 592ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 581ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 403ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1454ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 638ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1433ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 410ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 558ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1179ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 506ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 940ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3781ms
+     ✓ finds and settles everything there is in hollowdown 10685ms
+     ✓ finds and settles everything there is in sallowfen 4589ms
+     ✓ finds and settles everything there is in elderwood 6885ms
+     ✓ finds and settles everything there is in skerrow 4783ms
+     ✓ finds and settles everything there is in dawnreach 9618ms
+     ✓ finds and settles everything there is in highmarch 8178ms
+     ✓ finds and settles everything there is in amberveldt 9613ms
+     ✓ finds and settles everything there is in jadewater 13758ms
+     ✓ finds and settles everything there is in sunscar 6946ms
+     ✓ finds and settles everything there is in frostmere 7212ms
+     ✓ finds and settles everything there is in gloamwood 5416ms
+     ✓ finds and settles everything there is in palewaste 4785ms
+     ✓ finds and settles everything there is in cinderlands 7017ms
+     ✓ finds and settles everything there is in stormcrown 4355ms
+     ✓ finds and settles everything there is in wyrmspine 2812ms
+     ✓ finds and settles everything there is in riven 4709ms
+     ✓ is told by whoever knew the name on a stone, once 977ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1332ms
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 531ms
- ✓ packages/server/test/party.test.ts (17 tests) 1501ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 318ms
-     ✓ leave nothing behind 733ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 79ms
- ✓ packages/client/test/flora.test.ts (11 tests) 1502ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1275ms
- ✓ packages/client/test/closed.test.ts (9 tests) 78921ms
-   ✓ the camera under the open sky (2)
-     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 5293ms
-     ✓ and in Hollowdown 8889ms
-   ✓ the camera where there is rock round one (7)
-     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 777ms
-     ✓ and in the mine of Briarvale 443ms
-     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 42483ms
-     ✓ and all through the abbey 5616ms
-     ✓ keeps him in the middle: he never leaves his place in the picture, and the picture never turns of itself 6365ms
-     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 8536ms
-     ✓ nor from inside the rock of the mine, or of the pit before it 514ms
- ✓ packages/client/test/localplayer.test.ts (17 tests) 25ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13823ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9514ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1003ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2038ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1017ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 860ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1736ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 726ms
-     ✓ draws the whole of it as one well-formed picture 989ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 1799ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 687ms
-     ✓ wear the colours of their country, walls and roof 554ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 557ms
- ✓ packages/server/test/login.test.ts (6 tests) 11ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 950ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 502ms
- ✓ packages/server/test/diving.test.ts (4 tests) 4072ms
-   ✓ under water (4)
-     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 3610ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 10ms
- ✓ packages/client/test/slices.test.ts (4 tests) 4ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 44ms
- ✓ packages/server/test/filenames.test.ts (1 test) 8ms
-
- Test Files  19 passed (19)
-      Tests  189 passed (189)
-   Start at  15:24:23
-   Duration  124.30s (tests 89%, import 6%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  15:23:49
+   Duration  164.43s (tests 97%, transform 2%)
 
