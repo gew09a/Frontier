@@ -86,9 +86,9 @@ export function spoilsTable(l: Pick<DungeonLoot, 'kind' | 'named'>, size: number
 /** What to tell somebody who stands before the door with so many. */
 export function spoilsWords(size: number): string {
   const n = clampPlayers(size);
-  if (n === 1) return 'Alone: fewer and lesser finds. Five: the best of it.';
-  if (n === DUNGEON_MAX_PLAYERS) return 'Five of you: the best of it.';
-  return `${['Two', 'Three', 'Four'][n - 2]} of you: better finds than alone. Five: the best of it.`;
+  if (n === 1) return 'For one alone: fewer and lesser finds. Five find the best of it.';
+  if (n === DUNGEON_MAX_PLAYERS) return 'For five: the best of it.';
+  return `For ${['two', 'three', 'four'][n - 2]}: better finds than alone. Five find the best of it.`;
 }
 
 // ── What it comes to ────────────────────────────────────────────────────────────

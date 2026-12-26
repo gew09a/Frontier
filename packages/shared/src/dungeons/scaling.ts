@@ -6,37 +6,40 @@ import type { PerPlayers } from './types.ts';
  */
 export const DUNGEON_MAX_PLAYERS = 5;
 
-/** Extra health per further player, as a share of what it is alone. Of ordinary enemies less than one each: people get in each other's way. Of bosses more: alone nobody keeps one alive. */
-const HEALTH: Readonly<Record<'normal' | 'elite' | 'champion' | 'boss', number>> = { normal: 0.62, elite: 0.7, champion: 1.67, boss: 1.67 };
-/** Extra strength per further player. There is somebody to hold them and somebody to heal by then. */
-const POWER: Readonly<Record<'normal' | 'elite' | 'champion' | 'boss', number>> = { normal: 0.13, elite: 0.16, champion: 0.36, boss: 0.36 };
+type Rank = 'normal' | 'elite' | 'champion' | 'boss';
+/** For one, two, three, four and five. */
+type BySize = readonly [number, number, number, number, number];
+/** One table, to be turned here and nowhere else. The first column is what somebody alone meets, and 1 or what was found right for him. */
+export const SCALING: {
+  /** Health, against what it is alone. Of ordinary enemies less than one more each: people get in each other's way. Of bosses more: alone nobody keeps one alive. */
+  health: Record<Rank, BySize>;
+  /** How hard they hit. There is somebody to hold them and somebody to heal by then. */
+  power: Record<Rank, BySize>;
+  /** How long they rest between two abilities, and how soon one comes again. A warning is for one or a few of a party: without this everybody in it would have less to look out for than somebody alone. */
+  pace: Record<Rank, BySize>;
+  /** What a mistake costs: warned blows, hazards and traps are written for one, as a share of a life (docs/danger.md). A healer makes more of it bearable. */
+  mistake: BySize;
+  /** What an enemy does between its abilities. In a group somebody in mail takes it; alone it finds whoever there is, cloth or not. */
+  blow: BySize;
+  /** Alone nobody covers for a missed interrupt: casts that want one take this much longer. */
+  cast: BySize;
+} = {
+  health: { normal: [1, 1.62, 2.24, 2.86, 3.48], elite: [1, 1.7, 2.4, 3.1, 3.8], champion: [1, 2.67, 4.34, 6.01, 7.68], boss: [1, 2.67, 4.34, 6.01, 7.68] },
+  power: { normal: [1, 1.13, 1.26, 1.39, 1.52], elite: [1, 1.16, 1.32, 1.48, 1.64], champion: [1, 1.36, 1.72, 2.08, 2.44], boss: [1, 1.36, 1.72, 2.08, 2.44] },
+  pace: { normal: [1, 0.8, 0.62, 0.58, 0.54], elite: [1, 0.8, 0.62, 0.58, 0.54], champion: [1, 0.8, 0.62, 0.58, 0.54], boss: [1, 0.8, 0.62, 0.58, 0.54] },
+  mistake: [1, 1.14, 1.28, 1.29, 1.3],
+  blow: [0.46, 0.74, 0.92, 1, 1],
+  cast: [1.35, 1.15, 1.05, 1, 1],
+};
 
 export const clampPlayers = (n: number): number => Math.max(1, Math.min(DUNGEON_MAX_PLAYERS, Math.round(n)));
+const at = (v: BySize, players: number): number => v[clampPlayers(players) - 1]!;
 
-export function dungeonScale(players: number, rank: 'normal' | 'elite' | 'champion' | 'boss'): { health: number; power: number } {
-  const more = clampPlayers(players) - 1;
-  return { health: 1 + HEALTH[rank] * more, power: 1 + POWER[rank] * more };
-}
-
-/** Alone nobody covers for a missed interrupt: casts that want one take this much longer. */
-export function interruptibleCastScale(players: number): number {
-  return [1.35, 1.35, 1.15, 1.05, 1, 1][clampPlayers(players)]!;
-}
-
-/** What an enemy does between its abilities. In a group somebody in mail takes it; alone it finds whoever there is, cloth or not. */
-export function blowScale(players: number): number {
-  return [0.46, 0.46, 0.74, 0.92, 1, 1][clampPlayers(players)]!;
-}
-
-/** How long enemies rest between two abilities, and how soon one comes again. A warning is for one or a few of a party: without this everybody in it would have less to look out for than somebody alone. */
-export function paceScale(players: number): number {
-  return [1, 1, 0.8, 0.62, 0.58, 0.54][clampPlayers(players)]!;
-}
-
-/** What a mistake costs: warned blows, hazards and traps are written for one, as a share of a life (docs/danger.md). A healer makes more of it bearable. */
-export function mistakeScale(players: number): number {
-  return [1, 1, 1.14, 1.28, 1.29, 1.3][clampPlayers(players)]!;
-}
+export const dungeonScale = (players: number, rank: Rank): { health: number; power: number } => ({ health: at(SCALING.health[rank], players), power: at(SCALING.power[rank], players) });
+export const interruptibleCastScale = (players: number): number => at(SCALING.cast, players);
+export const blowScale = (players: number): number => at(SCALING.blow, players);
+export const paceScale = (players: number, rank: Rank): number => at(SCALING.pace[rank], players);
+export const mistakeScale = (players: number): number => at(SCALING.mistake, players);
 
 /** Read a PerPlayers: given for one, three and five, straight lines in between. */
 export function forPlayers(v: PerPlayers, players: number): number {
