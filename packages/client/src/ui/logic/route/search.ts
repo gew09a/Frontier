@@ -10,14 +10,15 @@ export interface Ground {
   /** 1: a gate, an arch, a bridge. Here one keeps to the middle of the way. */ readonly narrow: Uint8Array;
   /** 1: part of a house stands in it. Two streets with a row of houses between them can touch in squares of this size. */ readonly built: Uint8Array;
   /** Nothing one would have to walk through stands between these two points. */ open(ax: number, az: number, bx: number, bz: number): boolean;
+  /** A street runs from this square to the one there. Nobody builds in a street, though the straight line between the two may cut the corner of a house where it bends. */ street?(i: number, d: number): boolean;
   /** Height above the sea in tenths of a metre. */ readonly high: Int16Array;
   /** Rise a metre that feet still go up. */ readonly climb: number;
-  /** Bit by bit towards +x, +x+z, +z, -x+z: a wall lies between this square and the one there. Written by `survey`. */ readonly sheer?: Uint8Array;
+  /** Bit by bit towards +x, +x+z, +z, -x+z: a wall lies between this square and the one there; FINELY: looked at so closely that the heights of the middles say no more. Written by `survey`. */ readonly sheer?: Uint8Array;
   /** Baskets on a line: from this square one gets to that one. */ readonly rides: ReadonlyMap<number, number>;
   /** Has a look at this square and those around it, and says what this one costs. */ survey(i: number): number;
   /** Somebody wants to walk about in here: what is written down about it goes onto the sheet, a piece with every call. False: nothing is left to do. */ write(x0: number, z0: number, x1: number, z1: number): boolean;
 }
-export const TRACK = 1, ROAD = 2;
+export const TRACK = 1, ROAD = 2, FINELY = 16;
 /** What a metre of track and of road costs; of wild ground at the least; and where one gets through only if there is no other way at all, or not at all. */
 export const PRICE = [0, 9, 8] as const, WILD = 12, WORST = 250, SHUT = 255;
 
@@ -69,8 +70,8 @@ export function createSearch(g: Ground): Search {
       const k = nz * g.w + nx, old = seen[k] === run; if (old && back[k]! & DONE) continue;
       const p = price[k]! || g.survey(k), across = (d & 1) === 1, long = across ? g.cell * 1.4142 : g.cell; if (p === SHUT) continue;
       // Along a road it goes up as steeply as it likes: there are steps.
-      if (p >= WILD || here >= WILD) { if (Math.abs(high[k]! - y) > rise * long || sheer(i, k, d)) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
-      if (strict && (built[i] || built[k]) && i !== start && k !== goal && !free(i, k)) continue;
+      if (p >= WILD || here >= WILD) { if (sheer(i, k, d) || (Math.abs(high[k]! - y) > rise * long && !(g.sheer && g.sheer[i]! & g.sheer[k]! & FINELY))) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
+      if (strict && (built[i] || built[k]) && i !== start && k !== goal && !g.street?.(i, d) && !free(i, k)) continue;
       const e = c + ((p + (levels[k]! >= over ? THERE[feet[k] as 0]! : 0)) / 8) * long; if (old && e >= cost[k]!) continue;
       seen[k] = run; cost[k] = e; back[k] = d; push(e + left(nx, nz), k);
     }
