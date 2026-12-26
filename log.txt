@@ -1,129 +1,126 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- ✓ packages/server/test/dm.test.ts (24 tests) 2050ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 863ms
-     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 435ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
 
- ✓ packages/client/test/continent.test.ts (19 tests) 45516ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11633ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 11818ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 19643ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1372ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 9 begun, 5 caught, 4 got away
-
- ✓ packages/server/test/pastimes.test.ts (15 tests) 20794ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 8116ms
-     ✓ wolves hunt, and now and then they really catch something 1258ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 676ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 3675ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 697ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 1160ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 2757ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 119ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 886ms
-   ✓ says the same to a server and to a browser that has every number off the wire 725ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5693ms
-   ✓ the bestiary (106)
-     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 343ms
- ✓ packages/shared/test/crafts.test.ts (16 tests) 592ms
-   ✓ what comes out (5)
-     ✓ is worth what a rare find of its level is worth, never more 364ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 4422ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 955ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 397ms
-   ✓ safe ground (3)
-     ✓ no enemy ever stands in a town, and players inside are never noticed 358ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2638ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 18922ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1733ms
-     ✓ out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s 428ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 450ms
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 10510ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 488ms
-     ✓ a level 1 ranger who kites a brute perfectly still bleeds for it 355ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 644ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 702ms
-     ✓ Morghul beats most who come alone, whatever they play 1646ms
- ✓ packages/client/test/vale-bodies.test.ts (232 tests) 5061ms
-   ✓ everybody in Briarvale has a body of their own (227)
-     ✓ stays inside the triangle budget 1388ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 56ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 46ms
- ✓ packages/client/test/account.test.ts (15 tests) 33ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 6265ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 5109ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 743ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 11530ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1585ms
-     ✓ keep out of towns and off waystones, and out of deep water 9032ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 154ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 59ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 1236ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1230ms
- ✓ packages/server/test/loop.test.ts (1 test) 1206ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1204ms
- ✓ packages/client/test/turns.test.ts (2 tests) 49ms
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 7861ms
+   ✓ the army (3)
+     ✓ grows with the stage, stands outside the walls, and leaves when it is decided 304ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2119ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2979ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1292ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 13245ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 4531ms
+     ✓ a blow in between, and the work is for nothing 7044ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 660ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 25894ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 18952ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 6799ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 13ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3980ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3959ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 26184ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7465ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6157ms
+     ✓ a rush at the target lands where the server says (0 ms) 3932ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3188ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4594ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5376ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7696ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6338ms
+     ✓ a rush at the target lands where the server says (140 ms) 3982ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3189ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4010ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5684ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 63986ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 16185ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1165ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2128ms
+     ✓ is complete, reachable, readable and fair 1284ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 791ms
+     ✓ is complete, reachable, readable and fair 951ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1763ms
+     ✓ is complete, reachable, readable and fair 819ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1042ms
+     ✓ is complete, reachable, readable and fair 725ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2893ms
+     ✓ is complete, reachable, readable and fair 1410ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2666ms
+     ✓ is complete, reachable, readable and fair 1172ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3184ms
+     ✓ is complete, reachable, readable and fair 1370ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2605ms
+     ✓ is complete, reachable, readable and fair 1189ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1702ms
+     ✓ is complete, reachable, readable and fair 896ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2500ms
+     ✓ is complete, reachable, readable and fair 1130ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1033ms
+     ✓ is complete, reachable, readable and fair 773ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1145ms
+     ✓ is complete, reachable, readable and fair 718ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2136ms
+     ✓ is complete, reachable, readable and fair 793ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1898ms
+     ✓ is complete, reachable, readable and fair 830ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1033ms
+     ✓ is complete, reachable, readable and fair 584ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1678ms
+     ✓ is complete, reachable, readable and fair 881ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 673ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 493ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 80ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 3142ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 3140ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 98ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 76ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 9ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 355ms
+ ✓ packages/client/test/sight.test.ts (2 tests) 19ms
+ ✓ packages/server/test/env.test.ts (3 tests) 9ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 7190ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 984ms
+ ✓ packages/client/test/larder.test.ts (1 test) 4015ms
+   ✓ bodies made ahead of time (1)
+     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 4013ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 23ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 42ms
 
  Test Files  20 passed (20)
-      Tests  541 passed (541)
-   Start at  17:28:35
-   Duration  152.94s (tests 83%, import 11%, transform 6%)
+      Tests  231 passed (231)
+   Start at  17:28:31
+   Duration  182.68s (tests 87%, import 9%, transform 4%)
 
