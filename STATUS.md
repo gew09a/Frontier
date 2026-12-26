@@ -240,7 +240,13 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), in the browser 
 
 Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, accounts, the dungeon master, Briarvale, the commands, the first hour's journey, the sixteen towns, feedback, friends and the shaders; the production build with its smoke test. Known: somebody who is blocked is still read in the general chat.
 
-**Trading between two players (M12, round six, twenty-third part), 2026-12-26, afternoon.**
+**One's party on every map, and a page that renews itself (M12, round six, twenty-third part), 2026-12-26, late afternoon.**
+- **Party members on the big maps** (Briarvale, the Aldermark, the old Frontier, the dungeon), however far away: the emblem of the class on a light disc with a blue ring, and the name; the same mark on the round map in the corner. Whoever is in Briarvale or in a dungeon stands at the way in on the map of the land; whoever a map cannot show is named in its corner. The dead are grey. The first piece of players' feedback (Thanasimos), built on the owner's yes.
+- **After an update the open page loads itself anew, once,** as soon as nobody is fighting or writing in it, and the player is back where he stood (`game/renewal.ts`). Before, a page that was open during an update stayed the old game until F5.
+
+Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, accounts, breaks of the line, the renewal of the page, friends, Briarvale and the commands. The marks were looked at in the preview of the interface, not yet with two real players.
+
+**Trading between two players (M12, round six, twenty-fourth part), 2026-12-26, afternoon.**
 - Two who stand within 8 m of each other exchange gear, goods and coins: right click and "Trade", or `/trade name`. One window, two halves; both lock their side, then both accept. Whatever is changed after that takes back both yeses, is marked and said in words, and nobody can accept for a second and a half. Walking off, a fight, death, a counter, a lost line or a server that closes ends it, and nothing has changed hands.
 - What stays with its owner: gear that is "yours alone" (worn once if it is uncommon or better, rewards of quests and sieges, the uniques: rules that were there already), what is worn, and horses, one of which would do for everybody. Things of quests never lie in a bag.
 - Both characters are bound to each other in the saver from the moment their bags change until that is stored, with everybody they trade with meanwhile: one transaction, or nothing (`db/saver.ts`). Every trade is one row in `trades` (migration 020) and one line in the log; the desk has a tab for them, which marks a lot given for nothing and two characters of one account.

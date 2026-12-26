@@ -57,11 +57,19 @@
 .hallmap__pin { position: absolute; width: 24px; height: 24px; translate: -50% -50%; background: center / 100% 100% no-repeat; }
 .hallmap__pin.is-boss { width: 30px; height: 30px; background-image: var(--skull); } .hallmap__pin.is-down { filter: grayscale(1) brightness(.55); opacity: .8; }
 .hallmap__pin.is-door { background-image: var(--doorway); } .hallmap__pin.is-camp { background-image: var(--hearth); width: 20px; height: 20px; }
-.hallmap__mate { position: absolute; width: 13px; height: 13px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--class, #6fd3ff); }
+/* Somebody of my party, on every map: the emblem of the class on a light disc. Nothing else on a map is light and round. */
+.mate { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.map__me { z-index: 4; }
+.mate::before { content: ""; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: #fff6da; border: 3px solid var(--mate, #4fb4ff); box-shadow: 0 0 0 2px var(--ink); box-sizing: border-box; }
+.mate__art { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; }
+.mate__name { position: absolute; left: 0; top: 17px; translate: -50% 0; font: 700 13px/1.1 var(--sans); color: #fff6da; white-space: nowrap; -webkit-text-stroke: 3.500px var(--ink); paint-order: stroke fill; }
+.mate.is-there { opacity: .82; } .mate.is-there::before { border-style: dashed; }
+.mate.is-dead::before { border-color: #8a8078; background: #cfc6b4; } .mate.is-dead .mate__art, .mini__mate.is-dead { filter: grayscale(1); }
+.mates__away { position: absolute; left: 10px; top: 8px; z-index: 3; pointer-events: none; font: 700 13px/1.3 var(--sans); color: #fff6da; -webkit-text-stroke: 3.500px var(--ink); paint-order: stroke fill; }
 .hallmap__side { display: flex; gap: 16px; align-items: center; padding: 8px 4px 0; font: 700 13px/1.3 var(--sans); color: var(--bone-dim); }
 .hallmap__side span { display: inline-flex; align-items: center; gap: 6px; }
 .hallmap__side i { width: 15px; height: 15px; border: 2px solid var(--ink); }
-.mini__dot.is-mate { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: var(--class, #6fd3ff); border: 2px solid var(--ink); }
+.mini__mate { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--mate, #4fb4ff); box-shadow: 0 0 0 1.500px var(--ink); background-color: #fff6da; background-origin: content-box; padding: 1px; } .mini__mate.is-far { scale: .82; }
 
 /* ── Something written down ───────────────────────────────────────────────── */
 .win--page { left: 50%; top: 44%; translate: -50% -50%; width: 440px; }

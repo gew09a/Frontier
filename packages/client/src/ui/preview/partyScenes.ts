@@ -1,7 +1,9 @@
-import { DUNGEONS, DUNGEON_IDS, dungeonZone, mulberry32, rollItem, shown, type ClassId, type ItemInstance, type Offer, type WireBarter, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, DUNGEON_IDS, dungeonZone, mulberry32, rollItem, shown, type ClassId, type ItemInstance, type Offer, type WireBarter, type WireDungeon, type ZoneId } from '@frontier/shared';
 import type { PartyMemberView } from '../../game/party/partyState.ts';
 import type { Fake } from './fake.ts';
+import { LAND_SCENES } from './landScenes.ts';
 import type { Scene } from './scenes.ts';
+import { VALE_SCENES } from './valeScenes.ts';
 
 const id = DUNGEON_IDS[0]!, def = DUNGEONS[id];
 const mate = (name: string, classId: ClassId, o: Partial<PartyMemberView> = {}): PartyMemberView => ({ who: name, name, classId, level: 12, id: null, zone: id, here: true, isMe: false, leads: false, hp: 400, maxHp: 400, res: 60, maxRes: 100, x: 0, z: 0, dead: false, ...o });
@@ -13,6 +15,13 @@ function crew(f: Fake): void {
   f.state.party = { leading: true, members: [mate(me.name, 'warrior', { isMe: true, leads: true, id: me.id, x: me.x, z: me.z }), mate('Isolde', 'mage', { id: near.id, hp: 130, maxHp: 330, res: 82, x: near.x, z: near.z }), mate('Teodor', 'ranger', { id: 900, dead: true, hp: 0, x: me.x + 6, z: me.z + 4 }), mate('Wren', 'mage', { id: 901, hp: 280, maxHp: 330, ...far }), mate('Brakka', 'warrior', { here: false, zone: 'briarvale' })] };
   f.bus.emit({ e: 'local:party' });
 }
+/** One beside me, one far off in the same country, one dead, one in another country altogether. */
+function scattered(f: Fake, zone: ZoneId, other: ZoneId, far: readonly [x: number, z: number]): void {
+  const me = f.state.me, near = f.ally('mage', 'Isolde', me.x + 9, me.z + 5, { hp: 330 });
+  f.state.party = { leading: true, members: [mate(me.name, 'warrior', { zone, isMe: true, leads: true, id: me.id, x: me.x, z: me.z }), mate('Isolde', 'mage', { zone, id: near.id, x: near.x, z: near.z }), mate('Thanasimos', 'warrior', { zone, id: 900, x: me.x + far[0], z: me.z + far[1] }), mate('Teodor', 'ranger', { zone, id: 901, dead: true, x: me.x - far[1] * 0.4, z: me.z + far[0] * 0.3 }), mate('Wren', 'mage', { zone: other, here: false, id: 902 })] };
+  f.bus.emit({ e: 'local:party' });
+}
+const withMates = (of: Scene, zone: ZoneId, other: ZoneId, far: readonly [number, number]): Scene => ({ ...of, run(f, at, open) { of.run(f, at, open); scattered(f, zone, other, far); } });
 const known = (name: string, classId: ClassId, level: number) => ({ who: name, name, classId, level });
 /** Friends who are on and friends who are not, two requests, and the crowd of an evening. */
 function company(f: Fake): void {
@@ -76,5 +85,10 @@ export const PARTY_SCENES: Record<string, Scene> = {
   dealask: { freeze: 900, run(f, at) { f.player('warrior', 12); at(100, () => { f.state.barterAsk = { from: 'Thanasimos', until: f.state.serverNow() + 24_000 }; f.bus.emit({ e: 'local:barterAsk' }); f.state.invite = { from: 'Isolde', until: f.state.serverNow() + 40_000 }; f.bus.emit({ e: 'local:invite' }); }); } },
   friends: { freeze: 1500, run(f, at, open) { f.player('warrior', 12); at(100, () => company(f)); at(250, () => open('KeyY')); at(400, () => { f.bus.emit({ e: 'local:whisper', name: 'Thanasimos', text: 'are you coming to the abbey?', out: false }); f.bus.emit({ e: 'local:whisper', name: 'Thanasimos', text: 'give me two minutes', out: true }); f.bus.emit({ e: 'local:chat', from: '', text: 'Isolde has come on.', ch: 'system' }); }); } },
   world: { freeze: 1500, run(f, at, open) { f.player('warrior', 12); at(100, () => company(f)); at(250, () => open('KeyY')); at(500, () => document.querySelectorAll<HTMLElement>('.win--friends .town__tab')[1]!.click()); } },
+  /** My party on the maps: ?zoom= for the big land. The round map is seen on the last. */
+  valemates: withMates(VALE_SCENES.vmap!, 'briarvale', 'drowned_abbey', [-210, -120]),
+  landmates: withMates(LAND_SCENES.land!, 'continent', 'briarvale', [420, -260]),
+  roundmates: withMates(VALE_SCENES.vmany!, 'briarvale', 'continent', [60, -90]),
+  heapmates: { ...VALE_SCENES.vmap!, run(f, at, open) { VALE_SCENES.vmap!.run(f, at, open); scattered(f, 'briarvale', 'briarvale', [2, 3]); } },
   page: { freeze: 900, run(f, at) { f.player('mage', 12); inside(f, 32, -8); at(200, () => f.bus.emit({ e: 'local:read', fixture: 'book_names' })); } },
 };

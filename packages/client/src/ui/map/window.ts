@@ -10,6 +10,7 @@ import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 import { besideSpots, MAP_H, MAP_W, nodePoint, toMap } from './geometry.ts';
 import { mapOverlay, sizeOf } from './overlay.ts';
+import { createMates } from './mates.ts';
 import { drawNode, drawWar } from './panel.ts';
 import { mapPaper } from './paper.ts';
 import { createSiegeCard } from './siege.ts';
@@ -62,6 +63,7 @@ export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking, 
     return [id, { el, art, ring, kind, badge, pins } satisfies Spot];
   })) as unknown as Record<NodeId, Spot>;
 
+  const mates = createMates(state, div('map__pins', sheet), div('', sheet));
   const mine = div('map__me', sheet);
   const arrow = div(`map__arrow ${iconClass('mk', 'arrow')}`, mine);
 
@@ -158,6 +160,7 @@ export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking, 
       siege.update(focus ? state.sieges.find((s) => s.node === focus) ?? null : mostUrgent(state.sieges) ?? state.sieges[0] ?? null, focus === null, siegesAt, dt, now);
       // Distances change as I walk with the map open; twice a second is plenty.
       if (refresh && now > nextSlow) { nextSlow = now + 500; refresh(); }
+      mates.update('frontier', (x, z) => besideSpots(toMap(x, z), taken));
       const at = besideSpots(toMap(me.x, me.z), taken), x = Math.round(at.x * 2) / 2, y = Math.round(at.y * 2) / 2;
       if (x !== mx || y !== my) { mx = x; my = y; mine.style.transform = `translate(${x}px,${y}px)`; }
       const deg = Math.round((bearing(Math.sin(me.yaw), Math.cos(me.yaw)) * 60) / Math.PI) * 3;
