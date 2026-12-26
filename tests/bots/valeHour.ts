@@ -237,7 +237,13 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     const food = ['stew', 'bread'].find((g) => (p.inv.goods[g as 'bread'] ?? 0) > 0);
     if (food) s.do({ t: 'useGood', id: food });
     s.halt();
-    while ((p.hp < p.stats.maxHp * RESTED || spent(RESTED)) && (p.state as string) !== 'dead') { if (attackers().length > 0) { yield* fight(null); return; } yield 'rest'; }
+    const from = a.now; let told = false;
+    while ((p.hp < p.stats.maxHp * RESTED || spent(RESTED)) && (p.state as string) !== 'dead') {
+      if (attackers().length > 0) { yield* fight(null); return; }
+      // Nobody needs that long. Something keeps him from it, and whoever reads this wants to know what.
+      if (!told && a.now - from > 90_000) { told = true; log(`${clock(now())}  no rest: ${p.hp.toFixed(0)} of ${p.stats.maxHp}, ${p.self.combat ? 'fighting' : 'at peace'}, last struck ${((a.now - p.lastCombatAt) / 1000).toFixed(0)} s ago, ${p.activeAuras.map((q) => q.def.id).join(' ')}, ${[...zone.enemies.values()].filter((e) => e.threat.entries.has(p.id)).map((e) => `${e.def.id} ${e.state} ${far(e).toFixed(0)} m`).join(', ')}`); }
+      yield 'rest';
+    }
   }
   /** Where he has stood for how long, in the middle of a fight. */
   let stood: Spot = { x: 0, z: 0 }, stoodAt = 0;
