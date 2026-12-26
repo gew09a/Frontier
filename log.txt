@@ -1,104 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 9 begun, 5 caught, 4 got away
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 4929ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 995ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 927ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1280ms
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 18896ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 7976ms
-     ✓ wolves hunt, and now and then they really catch something 1120ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 588ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 3070ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 616ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 1008ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 2182ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 119ms
- ✓ packages/client/test/caves.test.ts (13 tests) 33563ms
-   ✓ the cave underfold (13)
-     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 25041ms
-     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 771ms
-     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 3944ms
-     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 600ms
-     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2925ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 223ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 15347ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 6381ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1434ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 576ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 6590ms
- ✓ packages/shared/test/crafts.test.ts (16 tests) 563ms
-   ✓ what comes out (5)
-     ✓ is worth what a rare find of its level is worth, never more 348ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 4327ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 962ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 395ms
-   ✓ safe ground (3)
-     ✓ no enemy ever stands in a town, and players inside are never noticed 348ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2550ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 703ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 657ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 132ms
- ✓ packages/server/test/bank.test.ts (6 tests) 248ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 41283ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2742ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 460ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 576ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 761ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 36742ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 6267ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 5026ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 819ms
- ✓ packages/shared/test/host.test.ts (3 tests) 1228ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 1211ms
- ✓ packages/client/test/host.test.ts (4 tests) 856ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 819ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 709ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 662ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 11505ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1529ms
-     ✓ keep out of towns and off waystones, and out of deep water 9048ms
- ✓ packages/client/test/renewal.test.ts (6 tests) 83ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 6ms
- ✓ packages/client/test/standing.test.ts (3 tests) 7ms
- ✓ packages/server/test/loop.test.ts (1 test) 1204ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
-
- Test Files  20 passed (20)
-      Tests  185 passed (185)
-   Start at  21:58:59
-   Duration  165.66s (tests 84%, import 11%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  22:01:54
+   Duration  8.53s (tests 58%, transform 34%, import 7%)
 
