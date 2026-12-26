@@ -1,8 +1,15 @@
-  21.8 in
-  23.4 to cutthroat|bandit|brute|poacher|raider {"x":95.863,"z":-96.189,"def":"cutthroat","px":0,"pz":131}
-  35.7 light fight-on {"on":true,"pieces":19,"deep":0.88,"sun":31,"triangles":1510513,"calls":124}
-  58.5 picture fight-on 94,23.1,-93 people 0 foes 11
-  63.8 light fight-off {"on":false,"pieces":28,"deep":0,"sun":33,"triangles":1252841,"calls":110}
-  72.0 picture fight-off 94,23.1,-93 people 0 foes 11
-  72.2 | [server] Una left
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 42096ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 38224ms
+     ✓ remembers who was killed, also while nobody is there 349ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 2884ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  00:31:38
+   Duration  45.23s (tests 93%, transform 6%, import 1%)
 
