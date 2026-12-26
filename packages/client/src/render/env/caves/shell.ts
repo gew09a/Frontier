@@ -13,7 +13,7 @@ import { surfaceId } from '../../materials/surfaces.ts';
 const FINE = 0.25;
 /** How rough the skin is, metres. The lens keeps further away than that, and at the foot of the wall it is nothing. */
 const ROUGH = 0.09;
-const CHALK = [tone('#c9c3b2').clone(), tone('#b3ac9b').clone(), tone('#dcd7c9').clone()] as const, TRODDEN = tone('#8d8573').clone(), DAMP = tone('#6f6a5e').clone();
+const CHALK = [tone('#c9c3b2').clone(), tone('#b3ac9b').clone(), tone('#dcd7c9').clone()] as const, TRODDEN = tone('#8d8573').clone(), DAMP = tone('#6f6a5e').clone(), SOIL = tone('#5b4f3a').clone();
 const lump = (x: number, y: number, z: number): number => Math.sin(x * 2.3 + y * 1.1) * 0.4 + Math.sin(z * 2.9 - y * 1.7 + x * 0.6) * 0.35 + Math.sin((x - z) * 4.3 + y * 2.2) * 0.25;
 
 /** The sheet has a point every half metre, and between them it goes straight on: good for feet, but a wall that runs across it would come out in steps. So it is drawn rounded off between its points. */
@@ -25,7 +25,7 @@ function rounded(c: CaveSheet, h: Float32Array, x: number, z: number): number {
 export const drawnFloor = (c: CaveSheet, x: number, z: number): number => rounded(c, c.floor, x, z), drawnRoof = (c: CaveSheet, x: number, z: number): number => rounded(c, c.roof, x, z);
 
 /** `light`: what is painted on. `day`: what daylight gives on top of it while it is day. */
-export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: readonly Mouth[]): Steps<THREE.BufferGeometry[]> {
+export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: readonly Mouth[], land: (x: number, z: number) => number): Steps<THREE.BufferGeometry[]> {
   const { sheet: c } = cave, wide = (c.cols - 1) / 2, deep = (c.rows - 1) / 2, cols = Math.round(wide / FINE) + 1, rows = Math.round(deep / FINE) + 1, out: THREE.BufferGeometry[] = [];
   const gap = (x: number, z: number): number => drawnRoof(c, x, z) - drawnFloor(c, x, z);
   /** So far in it that rounding off changes nothing. */
@@ -40,11 +40,16 @@ export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: re
     const corner = (x: number, z: number, up: boolean, key: number): number => {
       const k = key * 2 + (up ? 1 : 0), was = known.get(k); if (was !== undefined) return was;
       const f = up ? drawnFloor : drawnRoof, g = Math.max(0, gap(x, z)), e = 0.22, dx = (f(c, x + e, z) - f(c, x - e, z)) / (2 * e), dz = (f(c, x, z + e) - f(c, x, z - e)) / (2 * e), s = Math.min(1, 3.2 / (Math.hypot(dx, dz) || 1)), l = Math.hypot(dx * s, 1, dz * s), n = up ? 1 : -1;
-      const nx = (-dx * s * n) / l, ny = n / l, nz = (-dz * s * n) / l, raw = f(c, x, z), keep = Math.min(1, g / 0.9), r = up ? 0 : ROUGH * keep * lump(x, raw, z), px = x + nx * r, py = raw + ny * r, pz = z + nz * r;
+      const nx = (-dx * s * n) / l, ny = n / l, nz = (-dz * s * n) / l, m0 = mouths.find((k) => k.from === 0 && Math.abs(x - k.x) < 12 && Math.abs(z - k.z) < 12), top = m0 ? land(x, z) : Infinity, b = m0 ? behind(m0, x, z) : 99;
+      // Where the hill is cut open its edge has to lie exactly where the shader of the land thinks it does; and before the line the floor runs out into the grass.
+      let raw = f(c, x, z); if (up && b < 0.9 && top < raw) raw += (top + 0.045 - raw) * Math.min(1, (0.9 - b) / 1.2);
+      const keep = Math.min(1, g / 0.9) * Math.min(1, Math.abs(top - raw) / 1.2), r = up ? 0 : ROUGH * keep * lump(x, raw, z), px = x + nx * r, py = raw + ny * r, pz = z + nz * r;
       light(px, py, pz, nx, ny, nz, '', L); day(px, py, pz, nx, ny, nz, '', D);
       const q = chance(Math.round(x * 1.3), Math.round(z * 1.3)), m = drift(x * 0.9 + py, z * 0.9 - py * 0.6);
       paint.copy(CHALK[0]).lerp(q > 0.5 ? CHALK[2] : CHALK[1], Math.abs(q - 0.5) * 1.3);
       if (up) paint.lerp(TRODDEN, 0.35 + 0.5 * Math.min(1, g / 2.4)); else paint.lerp(DAMP, Math.max(0, m - 0.6) * 1.1);
+      // Under the turf the chalk is not chalk yet, and what the rain has washed in lies on the floor behind the opening.
+      if (m0) { const turf = 1 - Math.min(1, Math.max(0, (top - py) / 1.9)), sill = up ? 1 - Math.min(1, Math.max(0, b / 5)) : 0; paint.lerp(SOIL, Math.min(0.92, Math.max(turf * (up ? 0.6 : 1) * (0.7 + 0.5 * m), sill * (0.65 + 0.5 * m)))); }
       // Dirt and shade where floor and wall meet, and in every hollow.
       const shade = (0.62 + 0.38 * Math.min(1, g / 1.3)) * (1 - 0.16 * Math.max(0, up ? 0 : -lump(x, raw, z)));
       const i = pos.length / 3; known.set(k, i); pos.push(px, py, pz); nor.push(nx, ny, nz); col.push(paint.r * L[0]! * shade, paint.g * L[1]! * shade, paint.b * L[2]! * shade); sun.push(D[0]! / L[0]!, D[1]! / L[1]!, D[2]! / L[2]!);

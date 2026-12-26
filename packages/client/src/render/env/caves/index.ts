@@ -33,7 +33,7 @@ const HAZE = new THREE.Color('#131518'), NEAR = 10, FAR = 74, USED_S = 0.7;
 const DUSK: readonly [number, number, number] = [0.082, 0.087, 0.097], NONE: readonly [number, number, number] = [0, 0, 0];
 /** Nobody is darker than this in there, and nobody much brighter than that. */
 const LEAST = 0.40, PLENTY = 0.62;
-const WAX = [1.0, 0.66, 0.33] as const, ROOM = 'cave';
+const WAX = [1.0, 0.70, 0.40] as const, ROOM = 'cave';
 
 export interface CavesView {
   readonly object: THREE.Group;
@@ -67,7 +67,7 @@ function placeOf(c: Cave, s: Stood): { x: number; y: number; z: number; yaw: num
   if (s.wall !== undefined) {
     const y = caveFloor(c.sheet, x, z) + Math.max(1, s.wall), dx = Math.sin(yaw), dz = Math.cos(yaw); let d = 0;
     while (d < 12 && caveRoof(c.sheet, x + dx * (d + 0.1), z + dz * (d + 0.1)) > y && caveFloor(c.sheet, x + dx * (d + 0.1), z + dz * (d + 0.1)) < y) d += 0.05;
-    x += dx * (d - 0.02); z += dz * (d - 0.02); return { x, y: s.wall === 0 ? caveFloor(c.sheet, x - dx * 0.4, z - dz * 0.4) : y, z, yaw: yaw + Math.PI };
+    d -= s.wall === 0 ? 0.3 : 0.02; x += dx * d; z += dz * d; return { x, y: s.wall === 0 ? caveFloor(c.sheet, x - dx * 0.4, z - dz * 0.4) : y, z, yaw: yaw + Math.PI };
   }
   if (s.aside) {
     // Towards the nearest wall, as far as somebody could still stand there.
@@ -86,9 +86,9 @@ function* raise(cave: Cave, land: (x: number, z: number) => number): Steps<Raise
     lamps.push({ x: x + a * Math.cos(yaw) + c * Math.sin(yaw), y: y + b, z: z - a * Math.sin(yaw) + c * Math.cos(yaw), r: WAX[0] * k, g: WAX[1] * k, b: WAX[2] * k, reach: s.glim.reach, flame: 0.6, room: ROOM });
   }
   // Daylight stands before every mouth and falls through every crack.
-  const suns: Lamp[] = [...out.map((m) => ({ x: m.x - Math.sin(m.yaw) * 1.5, y: caveFloor(cave.sheet, m.x, m.z) + 2.6, z: m.z - Math.cos(m.yaw) * 1.5, r: 3.1, g: 3.1, b: 3.1, reach: 21, flame: 0, room: ROOM })), ...dress.rays.map((r) => ({ x: r.x, y: caveFloor(cave.sheet, r.x, r.z) + 2.2, z: r.z, r: 2.5, g: 2.6, b: 2.75, reach: 19, flame: 0, room: ROOM }))];
+  const suns: Lamp[] = [...out.map((m) => ({ x: m.x - Math.sin(m.yaw) * 4.5, y: caveFloor(cave.sheet, m.x, m.z) + 3.4, z: m.z - Math.cos(m.yaw) * 4.5, r: 2.7, g: 2.7, b: 2.7, reach: 26, flame: 0, room: ROOM })), ...dress.rays.map((r) => ({ x: r.x, y: caveFloor(cave.sheet, r.x, r.z) + 2.2, z: r.z, r: 2.5, g: 2.6, b: 2.75, reach: 19, flame: 0, room: ROOM }))];
   const light = yield* lightOver(lit, lamps, () => DUSK), day = yield* lightOver(lit, suns, () => NONE);
-  const skins = yield* shellSteps(cave, light, day, cave.mouths), rock = skins.map((geo) => { const m = new THREE.Mesh(geo, caveMaterial()); m.name = 'cave:rock'; m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); return m; });
+  const skins = yield* shellSteps(cave, light, day, cave.mouths, land), rock = skins.map((geo) => { const m = new THREE.Mesh(geo, caveMaterial()); m.name = 'cave:rock'; m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); return m; });
   const done: THREE.BufferGeometry[] = [], M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
   for (const [i, s] of dress.things.entries()) { const { x, y, z, yaw } = spots[i]!, geo = propGeometry(s.make()); done.push(paintBoth(geo, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, yaw), ONE), light, day)); geo.dispose(); yield 0.9; }
   let things: THREE.Mesh | null = null;

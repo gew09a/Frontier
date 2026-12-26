@@ -22,15 +22,13 @@ export function rushWall(v: number): Prop {
 }
 const snath = (y: number): Poly => join(tube([[0, y - 1.5, 0], [0.05, y - 0.9, 0.05], [-0.03, y - 0.3, 0.0], [0.0, y + 0.1, 0.03]], [0.026, 0.028, 0.026, 0.024], 6), tube([[0.03, y - 0.75, 0.04], [0.05, y - 0.72, 0.2]], [0.014, 0.014], 4), tube([[0, y - 0.35, 0.02], [0.02, y - 0.32, 0.17]], [0.014, 0.014], 4));
 const edge = (y: number, long: number, wide: number, back: number): Poly => warp(block(long, wide, 0.02, { n: 6 }), (x, yy, z) => { const t = (x + long / 2) / long; return [x + long / 2, y + yy * (1 - t * 0.85) - t * t * back, z + 0.03]; });
-/** On pegs along the wall, the newest first. The last is a stick with a flint in it. */
-export function scythes(): Prop {
-  const H = 1.95, wood: Poly[] = [xf(block(4.4, 0.1, 0.09), { p: [0, H - 0.16, 0] })], steel: Poly[] = [], bronze: Poly[] = [], stone: Poly[] = [];
-  for (const [i, x] of [-1.9, -1.1, -0.3, 0.5, 1.3, 1.95].entries()) {
-    const s = 1 - i * 0.07; wood.push(xf(snath(H), { p: [x, 0, 0.08], r: [0, 0, 0.05 - i * 0.02], s }));
-    const b = xf(edge(H + 0.05, 0.86 - i * 0.1, 0.085, 0.2), { p: [x, (1 - s) * H, 0.1] });
-    if (i < 3) steel.push(b); else if (i < 5) bronze.push(b); else stone.push(xf(rock(q(3), 0.13, { detail: 1, cuts: 9, squash: [1.7, 0.42, 0.3] }), { p: [x + 0.14, H - 0.12, 0.12] }));
-  }
-  return [part(join(...wood), old), part(join(...steel), iron), part(join(...bronze), { c: '#6d5d3a', v: 0.08, top: 0.2, surf: 'metal' }), part(join(...stone), flint)];
+/** One on its peg, blade up. They hang along the wall in the order in which they were given up: 0 to 2 iron, then bronze, and the last two are a stick with flints set in it. */
+export function scythe(i: number): Prop {
+  const H = 2.15 - i * 0.09, long = 1.02 - i * 0.09, r = q(i + 420), wood = join(xf(snath(H), { p: [0, 0, 0.1], r: [0.05, 0, (r() - 0.5) * 0.1] }), tube([[0.06, H - 0.42, -0.25], [0.06, H - 0.4, 0.22]], [0.028, 0.02], 5));
+  const blade = (paint: Paint): Prop[number] => part(xf(edge(H + 0.06, long, 0.1, 0.24), { p: [-0.02, 0, 0.12] }), paint);
+  if (i < 5) return [part(wood, old), blade(i < 3 ? { c: ['#8f8c85', '#77726a', '#6a5546'][i]!, v: 0.08, top: 0.3, surf: 'metal' } : { c: i === 3 ? '#8a7442' : '#5f7a62', v: 0.1, top: 0.25, surf: 'metal' })];
+  const teeth = join(...Array.from({ length: 6 }, (_, k) => xf(rock(r, 0.075, { detail: 1, cuts: 8, squash: [1.25, 0.8, 0.35] }), { p: [0.1 + k * 0.105, H + 0.06 - (k * k) * 0.008, 0.13] })));
+  return [part(join(wood, tube([[0, H + 0.12, 0.12], [0.35, H + 0.1, 0.12], [0.72, H - 0.08, 0.12]], [0.032, 0.03, 0.018], 6)), old), part(teeth, flint)];
 }
 /** Woven hazel, a length of it. */
 export function hurdle(v: number): Prop {

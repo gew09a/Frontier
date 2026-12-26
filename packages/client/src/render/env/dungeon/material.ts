@@ -121,9 +121,9 @@ const NOTHING = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAForma
 export const caveUniforms = { uCaveCut: { value: NOTHING as THREE.Texture }, uCaveBox: { value: new THREE.Vector4(0, 0, 1, 0) }, uCaveBase: { value: new THREE.Vector2() }, /** Daylight as it is in the mouths now. */ uCaveDay: { value: new THREE.Vector3() }, /** 1: shadows are those of people. 0: the land above is drawn too, and its trees must not darken the rock under them. */ uCaveShade: { value: 0 } };
 export const CAVE_PARS = 'uniform sampler2D uCaveCut;\nuniform vec4 uCaveBox;\nuniform vec2 uCaveBase;\nbool caveAt( vec3 p, out vec4 c ) { vec2 q = ( p.xz - uCaveBox.xy ) * uCaveBox.z; if ( uCaveBox.w < 0.5 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0 ) return false; c = texture2D( uCaveCut, q ); return true; }\n';
 /** For the land: `p` is the place in the world. */
-export const caveHole = (p: string): string => `{ vec4 cv; if ( caveAt( ${p}, cv ) && cv.a > -0.35 && ${p}.y - uCaveBase.x < cv.g && ${p}.y - uCaveBase.x > cv.r - 0.6 ) discard; }\n`;
+export const caveHole = (p: string): string => `{ vec4 cv; if ( caveAt( ${p}, cv ) && cv.a > -0.35 && ${p}.y - uCaveBase.x < cv.g && ${p}.y - uCaveBase.x > cv.r - 0.04 ) discard; }\n`;
 const CAVE_ROCK = /* glsl */`
-{ vec4 cv; if ( caveAt( vHallAt, cv ) && ( cv.a < -0.5 || vHallAt.y - uCaveBase.x > cv.b + 0.03 ) ) discard; }
+{ vec4 cv; if ( caveAt( vHallAt, cv ) && ( cv.a < -0.5 || ( vHallAt.y - uCaveBase.x > cv.b + 0.02 && vHallAt.y - uCaveBase.x > cv.r + 0.10 ) ) ) discard; }
 `;
 /** Bands of flint in the chalk, black and a little wet, each at its own level all through the hill. */
 const FLINT = /* glsl */`
