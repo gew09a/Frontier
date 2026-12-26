@@ -78,7 +78,7 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     t.id = mesh.addInstance(t.far);
     mesh.setColorAt(t.id, C.setScalar(t.shade)); mesh.visible = true;
     pose(t, 1, 1, 0, 0); pick(t);
-    if (probe.late && !quiet) { const d = Math.hypot(t.x - sight.x, t.y - sight.y, t.z - sight.z), to = t.hide * shares[t.sort][1]; if (d < to) probe.late(t.sort, d, to); }
+    if (probe.late && !quiet) { const d = Math.hypot(t.x - sight.x, t.y - sight.y, t.z - sight.z), to = t.hide * shares[t.sort][1]; if (d < to) probe.late(t.sort, d, to, t.x, t.z); }
   };
   /** Shapes on their way: the kinds they belong to, and those of which every shape has come. */
   const casting = new Set<Batch>(), ready: { b: Batch; near: THREE.BufferGeometry[]; far: THREE.BufferGeometry[] }[] = [];

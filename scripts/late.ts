@@ -74,8 +74,12 @@ for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter
   const first: number[] = [], whose: string[] = []; let worst = 0, who = '-';
   probe.after = (layer) => { const t = own(), ms = (t - mark) / quick; if (ms > worst) { worst = ms; who = layer; } mark = t; };
   // What comes up in front of him, how near, and when the last of it.
-  const seen = new Map<string, { n: number; least: number; last: number }>(); let at = 0;
-  probe.late = (what, m) => { const l = seen.get(what) ?? { n: 0, least: Infinity, last: 0 }; l.n++; l.least = Math.min(l.least, m); l.last = at; seen.set(what, l); };
+  const seen = new Map<string, { n: number; least: number; last: number; before: number; lastBefore: number }>(); let at = 0;
+  probe.late = (what, m, _to, x, z) => {
+    const l = seen.get(what) ?? { n: 0, least: Infinity, last: 0, before: 0, lastBefore: 0 }; l.n++; l.least = Math.min(l.least, m); l.last = at; seen.set(what, l);
+    // Before his eyes: he sees 48 degrees to either side.
+    const dx = x - camera.position.x, dz = z - camera.position.z; if (dx * ux + dz * uz > Math.hypot(dx, dz) * 0.67) { l.before++; l.lastBefore = at; }
+  };
   for (let i = 0; i < 60 * 25; i++) { at = i / FPS; worst = 0; swept(); first.push(frame(0)); const rubbish = swept(); whose.push(`${who} after ${(i / FPS).toFixed(1)} s${rubbish > 5 ? `, rubbish ${rubbish.toFixed(0)}` : ''}`); }
   probe.after = null;
   const over = (ms: number): number => first.filter((f) => f > ms).length, lastLong = first.findLastIndex((f) => f > 8);
@@ -97,7 +101,7 @@ for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter
   probe.late = probe.after = null; spent.sort((a, b) => a - b); const st = env.models.stats, sel = env.terrain.selection;
   console.log(`\n${route}, step ${level}, ${speed} m/s over ${Math.round(going)} m, ${helpers} helper${helpers > 1 ? 's' : ''}: the foundry ${Math.round((castBusy / ((n / FPS) * 1000)) * 100)} %, the helpers at work ${Math.round((busy / helpers / ((n / FPS) * 1000)) * 100)} % of the time; this side ${(spent.reduce((a, b) => a + b, 0) / spent.length).toFixed(2)} ms a picture, 99 of 100 under ${spent[Math.floor(spent.length * 0.99)]!.toFixed(1)}, longest ${spent.at(-1)!.toFixed(1)}; ready to look round after ${(ready / 1000).toFixed(1)} s, ${(loaded / 1000).toFixed(1)} s of processor time in all`);
   console.log(`  the first 25 s after the cover, standing: ${(first.reduce((a, b) => a + b, 0) / first.length).toFixed(1)} ms a picture, ${over(16)} over 16 ms, ${over(50)} over 50, ${over(200)} over 200, the longest ${first.map((f, i) => ({ f, i })).sort((a, b) => b.f - a.f).slice(0, 6).map(({ f, i }) => `${f.toFixed(0)} (${whose[i]})`).join(', ')}; the last over 8 ms after ${(lastLong / FPS).toFixed(0)} s`);
-  console.log(`  what came up in those 25 s: ${[...seen].map(([k, l]) => `${k} ${l.n} (nearest ${Math.round(l.least)} m, the last after ${l.last.toFixed(1)} s)`).join(', ') || 'nothing'}`);
+  console.log(`  what came up in those 25 s: ${[...seen].map(([k, l]) => `${k} ${l.n} (nearest ${Math.round(l.least)} m, the last after ${l.last.toFixed(1)} s; ${l.before} of them before his eyes, the last after ${l.lastBefore.toFixed(1)} s)`).join(', ') || 'nothing'}`);
   console.log(`  there: ${st.items} things of ${st.kinds} kinds (${(st.vertices / 1e6).toFixed(2)} M vertices), ${env.woods.stats.cards} cards in ${env.woods.stats.near}+${env.woods.stats.far} squares, ${env.terrain.stats.slots} chunks (${sel.count} drawn, ${sel.wantedCount} still wanted); ${Math.round(heap.heapUsed / 1e6)} MB heap, ${Math.round(heap.arrayBuffers / 1e6)} MB arrays`);
   // How often the card is spoken to: for the picture, and for the shadow of the sun. Four ways round.
   env.object.updateMatrixWorld(true); env.sun.shadow.updateMatrices(env.sun); const lit = env.sun.shadow.getFrustum(), sees = new THREE.Frustum(), from = camera.quaternion.clone(), turn = new THREE.Quaternion();

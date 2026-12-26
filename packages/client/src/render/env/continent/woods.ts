@@ -3,7 +3,7 @@ import type { Land, ScatterProp } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { SHARE_GLSL } from '../../materials/share.ts';
 import { probe } from '../probe.ts';
-import { MODEL_SHARE, sight, sightUniforms } from '../sight.ts';
+import { hasTurned, MODEL_SHARE, sight, sightUniforms, waitsFor } from '../sight.ts';
 import { landUniforms, SLIDE } from './ground.ts';
 import { createCardPool, newPatch, POOL_FETCH, POOL_PARS, type CardPool, type Patch } from './cardPool.ts';
 import { SHEET_PX, SMALLEST, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
@@ -165,7 +165,8 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
   /** Metres from the eye to a square, as the crow flies: from high up there are no single trees below. */
   const reach = (s: number, i: number, j: number): number => { const dx = Math.max(i * s - eye.x, 0, eye.x - (i + 1) * s), dz = Math.max(j * s - eye.z, 0, eye.z - (j + 1) * s), dy = Math.max(0, eye.y - 60 - Math.max(0, heightFor(land, (i + 0.5) * s, (j + 0.5) * s))); return Math.sqrt(dx * dx + dz * dz + dy * dy); };
 
-  let wanted: { far: boolean; i: number; j: number; d: number }[] = [], over = false;
+  let wanted: { far: boolean; i: number; j: number; d: number; /** See waitsFor in sight.ts. */ w?: number }[] = [], over = false;
+  const turned = { fx: 0, fz: -1 }, line = (): void => { for (const w of wanted) { const s = w.far ? FAR_M : NEAR_M; w.w = waitsFor((w.i + 0.5) * s - eye.x, (w.j + 0.5) * s - eye.z) * (w.far ? 0.5 : 1); } wanted.sort((a, b) => b.w! - a.w!); };
 
   /** A square has been planted: take over its buffers, find its portraits. */
   const take = (s: Square, a: Planted): void => {
@@ -174,7 +175,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
     if (!s.far) darken(s, a.shade);
     const again = s.count > 0;
     stats.cards += n - s.count; s.count = n; s.busy = false;
-    if (probe.late && n && !again) { const d = reach(size, s.i, s.j), to = s.far ? woodUniforms.uWoodEnd.value.y : woodUniforms.uWoodEnd.value.x; if (d < to) probe.late(s.far ? 'groves' : 'cards', d, to); }
+    if (probe.late && n && !again) { const d = reach(size, s.i, s.j), to = s.far ? woodUniforms.uWoodEnd.value.y : woodUniforms.uWoodEnd.value.x; if (d < to) probe.late(s.far ? 'groves' : 'cards', d, to, (s.i + 0.5) * size, (s.j + 0.5) * size); }
     for (const q of a.subjects) s.owners.push('grove' in q ? portraits.grove(q.grove) : portraits.tree(q.kind, q.variant));
     for (let i = 0; i < n; i++) { s.own[i] = s.far || free(a.at[i * 4]!, a.at[i * 4 + 2]!, 1) ? s.what[i * 4]! : 255; s.what[i * 4] = 255; }
     poolOf(s).put(s.patch, n, a.at, s.what, s.far ? a.foot : null); if (!n) return;
@@ -217,9 +218,10 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
           if (!s?.busy) wanted.push({ far, i, j, d: d * (far ? 0.5 : 1) });
         }
       }
-      wanted.sort((a, b) => b.d - a.d);
+      line();
     },
     order() {
+      if (wanted.length > 1 && hasTurned(turned)) line();
       for (;;) {
         const w = wanted[wanted.length - 1];
         if (!w || labour.under('near') + labour.under('far') >= ROOM) break;

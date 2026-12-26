@@ -41,7 +41,7 @@ import { createSlices } from './slices.ts';
 import { createStreets } from './streets.ts';
 import { createSurveyor } from './surveyor.ts';
 import { probe } from '../probe.ts';
-import { lookFrom, sight } from '../sight.ts';
+import { lookAlong, lookFrom, sight } from '../sight.ts';
 import { createWays } from './ways.ts';
 import { createWeather } from './weather.ts';
 import { createWoods, woodUniforms, type Woods } from './woods.ts';
@@ -161,6 +161,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       worldUniforms.uTime.value = timeSec;
       viewFocus.on = true; viewFocus.x = focus.x; viewFocus.z = focus.z;
       if (camera) eye.copy(camera.position); else eye.set(focus.x, focus.y + 3, focus.z);
+      if (camera) lookAlong(camera.matrixWorld.elements);
       finely(dt); from(dt); calm += dt; probe.after?.('things');
       terrain.look(eye); ways.update(focus.x, focus.z); probe.after?.('land');
       rested += dt;

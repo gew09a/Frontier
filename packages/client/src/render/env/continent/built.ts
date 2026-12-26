@@ -8,6 +8,7 @@ import { footingOf, styledId } from '../kit/city/index.ts';
 import { styleOf } from '../kit/city/culture.ts';
 import type { HomesView } from './homes.ts';
 import { lieOfThing, type Lie } from '../lie.ts';
+import { hasTurned, waitsFor } from '../sight.ts';
 import { shines } from './lamps.ts';
 import type { Models, Thing } from './models.ts';
 
@@ -17,7 +18,7 @@ import type { Models, Thing } from './models.ts';
  * topple and sink; when one comes from afar everything simply stands there.
  */
 /** Gone from view long before the skyline is, and drawn in full only close by. */
-const SMALL: ReadonlySet<string> = new Set(['topiary', 'rosette_post', 'straw_ewe', 'basket_heap', 'osier_rack', 'grave_light', 'harvest_wagon', 'ogre_table', 'old_stone', 'skull_gate', 'hung_flock', 'coal_sacks', 'stone_sled', 'drying_sail', 'campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'steps', 'low_wall', 'alley_arch', 'yard_gate', 'tree_ring', 'tavern_table', 'boat', 'crane', 'worksite', 'f_wagon', 'f_ribs', 'f_raft', 'f_shrine', 'f_idol', 'f_asking', 'f_mound', 'f_bones', 'f_ribbons', 'f_hive', 'f_carved', 'f_cairn', 'f_bell', 'f_nest', 'f_notice']);
+const SMALL: ReadonlySet<string> = new Set(['topiary', 'rosette_post', 'straw_ewe', 'basket_heap', 'osier_rack', 'grave_light', 'harvest_wagon', 'ogre_table', 'old_stone', 'skull_gate', 'hung_flock', 'coal_sacks', 'stone_sled', 'f_winch', 'drying_sail', 'campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'steps', 'low_wall', 'alley_arch', 'yard_gate', 'tree_ring', 'tavern_table', 'boat', 'crane', 'worksite', 'f_wagon', 'f_ribs', 'f_raft', 'f_shrine', 'f_idol', 'f_asking', 'f_mound', 'f_bones', 'f_ribbons', 'f_hive', 'f_carved', 'f_cairn', 'f_bell', 'f_nest', 'f_notice']);
 /** Of what a town is made of, what somebody lives in, prays in or drives through. It is as large as any other house and is there as long as one; in its rows a plain model does from the next corner on, and what stands over the roofs keeps its windows further. */
 const IN_ROWS: ReadonlyMap<string, number> = new Map(Object.entries(TOWN_FOOTPRINTS).flatMap(([k, f]) => (f.k !== 'none' && f.h > 4.2 && k !== 'market_cross' ? [[k, f.h > 18 ? 46 : 28] as const] : [])));
 const TINY: ReadonlySet<string> = new Set([...Object.keys(TOWN_FOOTPRINTS).filter((k) => !IN_ROWS.has(k)), 'training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_lookout', 'f_page', 'f_grave', 'f_bottle', 'f_basin', 'f_snare', 'f_herb', 'f_ore', 'f_fruit', 'f_rod', 'f_goat', 'f_dice']);
@@ -162,6 +163,8 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   };
   const drop = (c: Cell): void => { for (const s of c.things.values()) { fall(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); owing.delete(c); version++; };
 
+  /** The last in the queue is the next one. */
+  const turned = { fx: 0, fz: -1 }, when = new Map<number, number>(), order = (): void => { when.clear(); for (const k of queue) when.set(k, waitsFor((Math.floor(k / 256) - 127.5) * CELL_M - at.x, ((k % 256) - 127.5) * CELL_M - at.z)); queue.sort((a, b) => when.get(b)! - when.get(a)!); };
   /** Somebody was left out of it because he is only seen from nearer, and now one is that near. */
   const missing = (c: Cell): boolean => { const d = near(c); for (const s of structureFeed.all()) if (s.reach !== undefined && c.asked >= s.reach && d < s.reach) return true; return false; };
   /** Put up everything of a cell that is known now. */
@@ -192,13 +195,14 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       queue.length = 0;
       for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r && Math.abs(cx + i) < EDGE && Math.abs(cz + j) < EDGE) { const k = keyOf(cx + i, cz + j), c = cells.get(k); if (!c || (!c.whole && near(c) < CLOSE_M) || missing(c)) queue.push(k); }
       for (const c of cells.values()) if (c.whole && near(c) > CLOSE_M + AGAIN_M) { c.whole = false; refill(c, false); }
-      queue.sort((a, b) => far(b, cx, cz) - far(a, cx, cz));
+      order();
       again = owing.size > 0;
     },
     // The nearest is asked for first, and stands last in the queue.
     wants(within) { const k = queue[queue.length - 1]; if (k !== undefined && Math.sqrt(far(k, Math.floor(at.x / CELL_M), Math.floor(at.z / CELL_M))) * CELL_M < within) return true; for (const c of owing) if (near(c) < within) return true; return false; },
     work(until) {
       const late = (): boolean => performance.now() > until;
+      if (queue.length > 1 && hasTurned(turned)) order();
       while (queue.length) {
         const k = queue.pop()!, c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false, rough: false, asked: Infinity };
         cells.set(k, c); set(c); if (late()) return queue.length > 0;
