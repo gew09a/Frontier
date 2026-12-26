@@ -1,2 +1,2 @@
-x-dawnreach {"calls":342,"triangles":1245759,"programs":29,"geometries":400,"x":-508,"y":46,"z":489,"fetchMs":348,"creat
-h-hollowdown {"calls":283,"triangles":1080593,"spent":{"land":1326,"rivers":43,"lava":10,"bridges":35,"foliage":275,"thi
+c-riven {"calls":253,"triangles":1005525,"programs":28,"geometries":307,"x":3809,"y":122,"z":-203,"fetchMs":460,"createM
+w-dawnreach {"calls":246,"triangles":1057295,"spent":{"land":1132,"rivers":44,"lava":10,"bridges":52,"foliage":282,"thin
