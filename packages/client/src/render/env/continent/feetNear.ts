@@ -29,9 +29,9 @@ export function createFeetNear(trees: (cx: number, cz: number) => readonly Scatt
     const reach = (f.round ? f.hx : Math.hypot(f.hx, f.hz)) + FEET_OUT, c = Math.cos(f.yaw), n = Math.sin(f.yaw), wild = f.wild * 255;
     const c0 = Math.max(0, Math.floor((f.x - reach - x0) / CELL)), c1 = Math.min(N - 1, Math.ceil((f.x + reach - x0) / CELL)), r0 = Math.max(0, Math.floor((f.z - reach - z0) / CELL)), r1 = Math.min(N - 1, Math.ceil((f.z + reach - z0) / CELL));
     for (let r = r0; r <= r1; r++) for (let q = c0; q <= c1; q++) {
-      const x = x0 + (q + 0.5) * CELL, z = z0 + (r + 0.5) * CELL, i = (r * N + q) * 4, v = Math.max(0, Math.min(255, Math.round(((footDistance(f, x, z) + FEET_IN) / (FEET_IN + FEET_OUT)) * 255)));
+      const x = x0 + (q + 0.5) * CELL, z = z0 + (r + 0.5) * CELL, i = (r * N + q) * 4, d = footDistance(f, x, z), v = Math.max(0, Math.min(255, Math.round(((d + FEET_IN) / (FEET_IN + FEET_OUT)) * 255)));
       if (v < back[i]!) { back[i] = v; back[i + 1] = wild; }
-      if (f.bare && footDistance(f, x, z) < f.bare) back[i + 2] = 255;
+      if (f.bare && d < f.bare) back[i + 2] = 255;
       if (f.door) { const dx = x - f.x, dz = z - f.z, out = dx * n + dz * c - f.hz, along = Math.abs(dx * c - dz * n); if (out > -0.6 && out < 2.4 && along < f.door + 0.4) back[i + 2] = Math.max(back[i + 2]!, 255 * Math.min(1, (f.door + 0.4 - along) / 0.4)); }
     }
   };

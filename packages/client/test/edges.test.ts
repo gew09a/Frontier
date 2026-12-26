@@ -37,7 +37,8 @@ const MAGE: Scenario[] = [
   ['lets a spell finish when the step comes in its last moments', async (p, rtt) => {
     await reset(p, rtt);
     p.core.intents.castAbility('firebolt');
-    await p.until('the last 120 ms', () => (p.core.state.cast?.end ?? 0) - p.core.state.serverNow() < 120);
+    // Well inside the 200 ms in which a step no longer breaks a spell: a machine that stands still for a tenth of a second counts the whole of it as walked.
+    await p.until('the last 70 ms', () => (p.core.state.cast?.end ?? 0) - p.core.state.serverNow() < 70);
     p.keys.right = 1;
     await p.run(400);
     p.keys.right = 0;
