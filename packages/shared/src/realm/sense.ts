@@ -96,13 +96,13 @@ function bumpUnder(s: Structure): number {
 }
 const BUMP_M = 0.22;
 /** Metres on a metre: steeper than this nobody digs a well or puts up an oven or a table, there is a flatter spot a few paces on. Anything else that is level may have as much hill under it as goes into its base, half in and half out (sense/lean.ts); a gate or a hall is dug in like a house. */
-const STEEP = 0.2, EVEN = /^(well|fountain|cistern|pump|trough|f_basin|bread_oven|market|f_shrine)$|table$/, BASE_M = 0.75;
+const STEEP = 0.2, EVEN = /^(well|fountain|cistern|pump|trough|f_basin|bread_oven|market|f_shrine)$|table$/, BASE_M = 0.67, /** As it was: nobody has looked for a slope to burn a house on. */ RUIN = /burnt|ruin_house|mine_entrance|frozen_tower|mud_house|tent$/, RUIN_M = 0.55;
 /** And how much of that it bears: a fence follows a bank, a tent leans, a house has a footing, a statue stands or falls. */
 function mostUnder(s: Structure): number {
   if (LIES.test(s.kind)) return Infinity; const p = plateOf(s), long = Math.max(p.hx, p.hz) * 1.7;
   // Water lies level, or it runs out on one side.
   if (s.kind === 'pond') return 0.45;
-  if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind) && !isLevel(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; return isLevel(s.kind) ? (EVEN.test(s.kind) ? Math.max(0.35, Math.min(BASE_M, long * STEEP)) : FOOTPRINTS[s.kind].k === 'gate' || long > 6 ? Math.max(BASE_M, long * 0.22) : BASE_M) : 0.12 + long * 0.36;
+  if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind) && !isLevel(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; if (RUIN.test(s.kind) && isLevel(s.kind)) return RUIN_M; return isLevel(s.kind) ? (EVEN.test(s.kind) ? Math.max(0.35, Math.min(BASE_M, long * STEEP)) : FOOTPRINTS[s.kind].k === 'gate' || long > 6 ? Math.max(BASE_M, long * 0.22) : BASE_M) : 0.12 + long * 0.36;
 }
 /** Whether the ground takes it as it lies there. */
 export const bears = (s: Structure): boolean => steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M && (!BOARDS.test(s.kind) || hangsBy(s) <= HANG_M);
