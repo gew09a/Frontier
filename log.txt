@@ -1,16 +1,13 @@
-  32.7 in
-  50.3 picture candle_iron_road1
-  63.6 picture candle_iron_road2
-  74.3 picture candle_iron_near
-  77.2 strip candle_iron_work 1 pictures
-  83.5 picture candle_iron_taken
-  93.5 picture ridge_fir_road1
- 105.0 picture ridge_fir_road2
- 114.4 picture ridge_fir_near
- 117.2 strip ridge_fir_work 2 pictures
- 122.2 picture ridge_fir_taken
- 131.9 picture heath_flax_road1
- 141.7 picture heath_flax_road2
- 151.7 picture heath_flax_near
- 154.5 strip heath_flax_work 1 pictures
- 158.9 picture heath_flax_taken
+  30.4 in
+  44.4 picture first
+  56.4 picture sent
+  64.6 picture anvil_near
+  70.5 picture anvil_window
+  78.6 picture anvil_after
+  83.0 strip anvil_work 2 pictures
+  93.1 picture bench_near
+  98.8 picture bench_window
+ 106.7 picture bench_after
+ 111.2 strip bench_work 2 pictures
+ 116.9 picture stores
+ 122.8 picture stores2
