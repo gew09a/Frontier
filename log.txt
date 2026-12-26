@@ -1,87 +1,47 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 16 tests using 1 worker
 
- ✓ packages/client/test/ui-vale.test.ts (47 tests) 11078ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 10831ms
- ✓ packages/server/test/settlements.test.ts (21 tests) 17411ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2356ms
-     ✓ counts the quests of the regions, and the work from their boards 394ms
-     ✓ only counts what happens in its own country 446ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 394ms
-     ✓ is one where nobody hostile walks about between the houses 586ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 430ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 419ms
-     ✓ plants a camp there, in one go with the coins it took 1136ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 603ms
-     ✓ is for the steward, a little for helpers, and for nobody else 415ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 716ms
-     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 395ms
-     ✓ lets somebody run one place only 1169ms
-     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 405ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 696ms
-     ✓ counts what is hostile in its country for a notice 398ms
-     ✓ is where one wakes up, once one has moved in 437ms
-     ✓ sends coaches between places that have stables 2196ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 1044ms
-     ✓ leave something to mend when nobody holds them 590ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 855ms
- ✓ packages/server/test/crafts.test.ts (17 tests) 14077ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 4728ms
-   ✓ a hide (3)
-     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 7528ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 751ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 322ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 16638ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 12165ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 828ms
-   ✓ lie down again (3)
-     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 357ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1784ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 521ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 179ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 72ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 17ms
- ✓ packages/client/test/crop.test.ts (4 tests) 1041ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 1013ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 343ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 111 ns, height 136 ns, water 305 ns, one movement step 10.3 us, planting a cell 2.4 ms (worst 308.4), wild cell 0.34 ms
+(node:3431) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    ping 139 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 140 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (19.6s)
+    moved locally after 120 ms, server confirmed after 385 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (5.3s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (6.0s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (25.7s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (3.8s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (6.1s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (8.4s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (4.9s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.9s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.4s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (8.0s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (4.7s)
+    roaming: {"moved":6,"frames":560,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (17.8s)
+    remote sprint: {"moved":1,"frames":211,"reversals":0,"tooFast":0}, drawn at 6.57 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (10.5s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (3.8s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (4.1s)
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 14841ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 2128ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 10841ms
- ✓ packages/client/test/looks.test.ts (7 tests) 10ms
- ✓ packages/client/test/ways.test.ts (3 tests) 73ms
- ✓ packages/client/test/priming.test.ts (2 tests) 15ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 15501ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 14346ms
- ✓ packages/client/test/friends.test.ts (5 tests) 14ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 353ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 58ms
- ✓ packages/client/test/turns.test.ts (2 tests) 50ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 6832ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2723ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2002ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2105ms
-
- Test Files  21 passed (21)
-      Tests  226 passed (226)
-   Start at  22:41:24
-   Duration  128.77s (tests 79%, import 12%, transform 9%)
-
+  16 passed (3.0m)
