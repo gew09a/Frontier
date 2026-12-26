@@ -1,0 +1,9 @@
+meadowM-0 {"calls":94,"triangles":2637116,"programs":46,"geometries":78,"createMs":6216,"updateMs":0.177}
+meadowM-d {"calls":79,"triangles":2369079,"pieces":"[[12,116],[20,253],[14,186],[21,239],[12,112],[28,349],[14,166],[33,400]]","createMs":6216,"updateMs":0.173}
+meadowM-e {"calls":93,"triangles":2449287,"pieces":"[[12,116],[20,253],[14,186],[21,239],[12,112],[28,349],[14,166],[33,400]]","createMs":6216,"updateMs":0.25}
+meadowE-0 {"calls":62,"triangles":2065183,"pieces":"[]","createMs":6216,"updateMs":0.183}
+meadowE-d {"calls":48,"triangles":2018983,"pieces":"[[18,198],[12,113],[26,293],[19,234],[22,221],[12,109],[38,494],[20,275]]","createMs":6216,"updateMs":0.168}
+meadowE-e {"calls":61,"triangles":2095151,"pieces":"[[18,198],[12,113],[26,293],[19,234],[22,221],[12,109],[38,494],[20,275]]","createMs":6216,"updateMs":0.163}
+farmE-0 {"calls":68,"triangles":2043277,"pieces":"[]","createMs":6216,"updateMs":0.165}
+farmE-d {"calls":52,"triangles":1986760,"pieces":"[[20,194],[17,186],[27,284],[24,287],[24,221],[17,174],[38,496],[26,365]]","createMs":6216,"updateMs":0.173}
+farmE-e {"calls":68,"triangles":2083494,"pieces":"[[20,194],[17,186],[27,284],[24,287],[24,221],[17,174],[38,496],[26,365]]","createMs":6216,"updateMs":0.173}
