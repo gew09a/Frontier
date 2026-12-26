@@ -1,126 +1,27 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 3 tests using 1 worker
 
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+(node:3691) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Classic (34.8s)
+  ✓  2 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Rich (46.3s)
+  ✓  3 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: the first look (35.6s)
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 7861ms
-   ✓ the army (3)
-     ✓ grows with the stage, stands outside the walls, and leaves when it is decided 304ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2119ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 2979ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1292ms
- ✓ packages/server/test/crafts.test.ts (17 tests) 13245ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 4531ms
-     ✓ a blow in between, and the work is for nothing 7044ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 660ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 25894ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 18952ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 6799ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 13ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3980ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3959ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 26184ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7465ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6157ms
-     ✓ a rush at the target lands where the server says (0 ms) 3932ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3188ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4594ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5376ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7696ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6338ms
-     ✓ a rush at the target lands where the server says (140 ms) 3982ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3189ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4010ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5684ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 63986ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 16185ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1165ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2128ms
-     ✓ is complete, reachable, readable and fair 1284ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 791ms
-     ✓ is complete, reachable, readable and fair 951ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1763ms
-     ✓ is complete, reachable, readable and fair 819ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1042ms
-     ✓ is complete, reachable, readable and fair 725ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2893ms
-     ✓ is complete, reachable, readable and fair 1410ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2666ms
-     ✓ is complete, reachable, readable and fair 1172ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3184ms
-     ✓ is complete, reachable, readable and fair 1370ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2605ms
-     ✓ is complete, reachable, readable and fair 1189ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1702ms
-     ✓ is complete, reachable, readable and fair 896ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2500ms
-     ✓ is complete, reachable, readable and fair 1130ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1033ms
-     ✓ is complete, reachable, readable and fair 773ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1145ms
-     ✓ is complete, reachable, readable and fair 718ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2136ms
-     ✓ is complete, reachable, readable and fair 793ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1898ms
-     ✓ is complete, reachable, readable and fair 830ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1033ms
-     ✓ is complete, reachable, readable and fair 584ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1678ms
-     ✓ is complete, reachable, readable and fair 881ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 673ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 493ms
- ✓ packages/client/test/climb.test.ts (18 tests) 80ms
- ✓ packages/shared/test/hops.test.ts (1 test) 3142ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 3140ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 98ms
- ✓ packages/server/test/validate.test.ts (7 tests) 76ms
- ✓ packages/client/test/finds.test.ts (3 tests) 9ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 355ms
- ✓ packages/client/test/sight.test.ts (2 tests) 19ms
- ✓ packages/server/test/env.test.ts (3 tests) 9ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 7190ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 984ms
- ✓ packages/client/test/larder.test.ts (1 test) 4015ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 4013ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 23ms
- ✓ packages/server/test/lists.test.ts (8 tests) 42ms
-
- Test Files  20 passed (20)
-      Tests  231 passed (231)
-   Start at  17:28:31
-   Duration  182.68s (tests 87%, import 9%, transform 4%)
-
+  3 passed (2.4m)
