@@ -1,12 +1,14 @@
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  17.8 in
-  35.1 picture town 105 386 0.5 -7 8 128
-  51.0 picture street 69 297 0.5 0 8 92
- 108.2 no telegraph
- 112.4 picture fight 61 282 0.5 83 31 -150
- 128.3 picture vwood 47 192 0.5 149 17 240
- 155.3 picture slam 27 181 0.5 2 0 6
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6988ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1440ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1423ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1781ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  21:58:16
+   Duration  11.72s (tests 60%, transform 33%, import 7%)
+
