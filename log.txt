@@ -1,50 +1,104 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 18 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3038) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    ping 140 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 188 ms
-  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (16.4s)
-    moved locally after 57 ms, server confirmed after 375 ms
-  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (4.8s)
-  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (5.0s)
-  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (21.3s)
-  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.9s)
-  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (5.3s)
-  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.9s)
-  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (3.7s)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.2s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.8s)
-    roaming: {"moved":7,"frames":660,"reversals":0,"tooFast":0}
-  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.8s)
-    remote sprint: {"moved":1,"frames":246,"reversals":0,"tooFast":0}, drawn at 6.58 m/s
-  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.6s)
-  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (3.0s)
-  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (3.0s)
-  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (18.4s)
-within 90 m: hollowdown 1451, sallowfen 1351, elderwood 1038, skerrow 1303, dawnreach 1474, highmarch 1233, amberveldt 1400, jadewater 1228, sunscar 1169, frostmere 1237, gloamwood 1530, palewaste 1156, cinderlands 1363, stormcrown 1303, wyrmspine 1178, riven 1370, founded 777
-  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (2.7m)
+ ✓ packages/client/test/ui-vale.test.ts (46 tests) 6951ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6804ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2183ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1007ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1060ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3766ms
+ ✓ packages/server/test/open.test.ts (52 tests) 27752ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 934ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 375ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 376ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 382ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 304ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 309ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 313ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 332ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 308ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 336ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 366ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 364ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 341ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1025ms
+     ✓ put nobody into a wall, a rock or a house 2135ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 1992ms
+     ✓ leave the places of a much weaker neighbour in peace 13202ms
+ ✓ packages/client/test/route.test.ts (11 tests) 5966ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1631ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 638ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2808ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 571ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46217ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 517ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 905ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 52ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 24133ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 6179ms
+     ✓ one address cannot take all places, nor sit on many without joining 10422ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1171ms
+     ✓ so is an enemy, and another one takes its place 1106ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5254ms
+ ✓ packages/client/test/account.test.ts (15 tests) 23ms
+ ✓ packages/server/test/afar.test.ts (4 tests) 13821ms
+   ✓ somebody far away (4)
+     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9561ms
+     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
+     ✓ comes near with everything there is to know, in the very snapshot in which he does 953ms
+     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1755ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 460ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1274ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 635ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 616ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 457ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 425ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 2720ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 851ms
+     ✓ come out the same when they are worked out a second time 795ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 437ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 6197ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4063ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1475ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 59ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 12ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
 
-  18 passed (5.5m)
+ Test Files  19 passed (19)
+      Tests  320 passed (320)
+   Start at  00:40:56
+   Duration  158.19s (tests 91%, import 5%, transform 3%)
+
