@@ -1,130 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6350ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1353ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1154ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1578ms
 
- ✓ packages/server/test/dm.test.ts (24 tests) 2041ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 867ms
-     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 415ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
-
- ✓ packages/server/test/sieges.test.ts (14 tests) 701ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 6972ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1045ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 546ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 614ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 377ms
- ✓ packages/server/test/party.test.ts (17 tests) 1931ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 425ms
-     ✓ leave nothing behind 898ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 18718ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1712ms
-     ✓ out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s 407ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 429ms
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 10381ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 488ms
-     ✓ a level 1 ranger who kites a brute perfectly still bleeds for it 351ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 671ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 708ms
-     ✓ Morghul beats most who come alone, whatever they play 1624ms
- ✓ packages/shared/test/caves.test.ts (8 tests) 749ms
-   ✓ the way into a cave (4)
-     ✓ lets nobody into the rock, whichever way he runs and jumps, and nobody from the hill into the hole 398ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 128ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 2253ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2216ms
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
-
- ✓ packages/client/test/vale-company.test.ts (6 tests) 1231ms
-   ✓ small animals keep one company (4)
-     ✓ is there along every road of the vale, and changes with the ground 1132ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2971ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1469ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1250ms
- ✓ packages/server/test/login.test.ts (6 tests) 15ms
- ✓ packages/client/test/climb.test.ts (18 tests) 76ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 1228ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 657ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 17ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 9ms
- ✓ packages/client/test/renewal.test.ts (6 tests) 81ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 18ms
- ✓ packages/client/test/finds.test.ts (3 tests) 9ms
- ✓ packages/client/test/standing.test.ts (3 tests) 7ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 8ms
- ✓ packages/server/test/filenames.test.ts (1 test) 12ms
-
- Test Files  21 passed (21)
-      Tests  389 passed (389)
-   Start at  22:55:08
-   Duration  63.63s (tests 64%, import 22%, transform 14%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  22:56:22
+   Duration  11.38s (tests 56%, transform 37%, import 7%)
 
