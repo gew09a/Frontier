@@ -1,4 +1,3 @@
-
-gzip: /tmp/w-logs/weave/to-aff.gz: unexpected end of file
-error: corrupt patch at <stdin>:7992
-patch /tmp/w-logs/weave/to-aff.gz does not go on
+r-elderwood {"calls":206,"triangles":582040,"programs":25,"geometries":283,"x":-4158,"y":17,"z":241,"fetchMs":284,"creat
+c-elderwood {"calls":257,"triangles":777680,"spent":{"land":1024,"rivers":24,"lava":10,"bridges":5,"foliage":48,"things"
+w-highmarch {"calls":293,"triangles":779159,"spent":{"land":996,"rivers":40,"lava":10,"bridges":52,"foliage":38,"things"
