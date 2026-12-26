@@ -1,14 +1,17 @@
-   0.0 building
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  18.0 in after 6.8 s; downloaded 4.29 MB
-  45.1 {"place":"town","frames":218,"rafs":263,"median":33.4,"worst":366.5,"script":21.4,"layout":1.26,"task":29.29,"ours":23.98,"own":{"sim":2.46,"actors":6.13,"env":2.1,"modules":3.59,"render":9.7},"calls":102,"things":0,"ktris":377,"ratio":0.5,"passes":0,"upKB":6,"texMB":10,"bufMB":73,"msMB":0,"heapMB":269,"dom":4612,"people":64,"foes":5,"at":[-7,8,128]}
-  72.0 {"place":"street","frames":256,"rafs":479,"median":33.3,"worst":141,"script":10.77,"layout":0.03,"task":13.09,"ours":18.96,"own":{"sim":3.27,"actors":3.57,"env":2.01,"modules":2.21,"render":7.9},"calls":68,"things":0,"ktris":299,"ratio":0.5,"passes":0,"upKB":1,"texMB":10,"bufMB":76,"msMB":0,"heapMB":270,"dom":4612,"people":67,"foes":5,"at":[0,8,92]}
- 100.8 {"place":"fight","frames":284,"rafs":554,"median":33.3,"worst":127.77,"script":8.33,"layout":0.19,"task":11.2,"ours":15.42,"own":{"sim":2.1,"actors":2.9,"env":1.1,"modules":2.36,"render":6.96},"calls":63,"things":0,"ktris":287,"ratio":0.5,"passes":0,"upKB":2,"texMB":10,"bufMB":80,"msMB":0,"heapMB":253,"dom":4613,"people":8,"foes":10,"at":[83,31,-150]}
-  16.8 in after 11.2 s; downloaded 4.64 MB
-  43.9 {"place":"town","frames":168,"rafs":167,"median":50,"worst":219.1,"script":41.97,"layout":1.61,"task":50.26,"ours":40.23,"own":{"sim":1.26,"actors":5.92,"env":4.08,"modules":3.57,"render":25.4},"calls":271,"things":0,"ktris":1623,"ratio":0.85,"passes":19.2,"upKB":47,"texMB":228,"bufMB":169,"msMB":55,"heapMB":609,"dom":4546,"people":64,"foes":5,"at":[-7,8,128]}
-  70.8 {"place":"street","frames":97,"rafs":207,"median":33.4,"worst":183.3,"script":35.16,"layout":0.28,"task":38.72,"ours":33.6,"own":{"sim":1.96,"actors":4.16,"env":3.43,"modules":2.15,"render":21.9},"calls":211,"things":0,"ktris":1955,"ratio":0.7224999999999999,"passes":19,"upKB":21,"texMB":225,"bufMB":170,"msMB":72,"heapMB":600,"dom":4546,"people":67,"foes":5,"at":[0,8,92]}
-  99.8 {"place":"fight","frames":325,"rafs":324,"median":33.3,"worst":133.53,"script":25.48,"layout":0.36,"task":28.86,"ours":24.6,"own":{"sim":1.24,"actors":2.26,"env":1.91,"modules":1.97,"render":17.22},"calls":128,"things":0,"ktris":1260,"ratio":0.7224999999999999,"passes":19,"upKB":19,"texMB":225,"bufMB":177,"msMB":72,"heapMB":604,"dom":4546,"people":8,"foes":9,"at":[83,31,-150]}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/edges.test.ts (6 tests) 36171ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17791ms
+     ✓ ranger at 0 ms round trip 14307ms
+     ✓ mage at 120 ms round trip 19482ms
+     ✓ ranger at 120 ms round trip 15195ms
+     ✓ mage at 200 ms round trip 20526ms
+     ✓ ranger at 200 ms round trip 15491ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  21:57:53
+   Duration  39.33s (tests 92%, transform 6%, import 1%)
+
