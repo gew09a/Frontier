@@ -1,2 +1,2 @@
-r-jadewater {"calls":232,"triangles":1018622,"programs":27,"geometries":293,"x":-630,"y":16,"z":3869,"fetchMs":396,"crea
-x-gloamwood {"calls":258,"triangles":1352352,"spent":{"land":1218,"rivers":34,"lava":10,"bridges":15,"foliage":278,"thin
+r-elderwood {"calls":225,"triangles":947983,"programs":25,"geometries":291,"x":-4158,"y":17,"z":241,"fetchMs":364,"creat
+w-highmarch {"calls":314,"triangles":1171534,"spent":{"land":1228,"rivers":40,"lava":10,"bridges":52,"foliage":267,"thin
