@@ -1,48 +1,85 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/client/test/feel.test.ts (0 test)
+ ✓ packages/server/test/realm.test.ts (51 tests) 256672ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 8952ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3727ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3535ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 18343ms
+     ✓ has something for the other two classes as well 1523ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12752ms
+     ✓ has something for the other two classes as well 2138ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10899ms
+     ✓ has something for the other two classes as well 1218ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12473ms
+     ✓ has something for the other two classes as well 1551ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13620ms
+     ✓ has something for the other two classes as well 2275ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12078ms
+     ✓ has something for the other two classes as well 1575ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14191ms
+     ✓ has something for the other two classes as well 2392ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19142ms
+     ✓ has something for the other two classes as well 1528ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9025ms
+     ✓ has something for the other two classes as well 1314ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13485ms
+     ✓ has something for the other two classes as well 1414ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10146ms
+     ✓ has something for the other two classes as well 1263ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9205ms
+     ✓ has something for the other two classes as well 1359ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13497ms
+     ✓ has something for the other two classes as well 1263ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9423ms
+     ✓ has something for the other two classes as well 1285ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8634ms
+     ✓ has something for the other two classes as well 1125ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11690ms
+     ✓ has something for the other two classes as well 1620ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3199ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 751ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 742ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 735ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1493ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2015ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1088ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1372ms
+     ✓ a wave has somebody for each of those who are there 817ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1191ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 705ms
+     ✓ gives nobody the quest of another class 629ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 629ms
+     ✓ a stable takes one to every stone one has touched, its own included 761ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 660ms
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/client/test/feel.test.ts [ packages/client/test/feel.test.ts ]
-Error: Transform failed with 1 error:
-
-[PARSE_ERROR] Encountered diff marker
-    ╭─[ packages/client/src/game/looks.ts:41:1 ]
-    │
- 41 │ <<<<<<< HEAD
-    │ ───┬───  
-    │    ╰───── between this marker and `=======` is the code that we're merging into
-    │ 
- 44 │ =======
-    │ ───┬───  
-    │    ╰───── between this marker and `>>>>>>>` is the incoming code
-    │ 
- 47 │ >>>>>>> big
-    │ ───┬───  
-    │    ╰───── this marker concludes the conflict region
-    │ 
-    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
-    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
-    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
-    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
-    │       If you have nested conflicts, resolve the outermost conflict first.
-────╯
-
-  Plugin: vite:oxc
-  File: /home/runner/work/Frontier/Frontier/packages/client/src/game/looks.ts
- ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
- ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
- ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
- ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  no tests
-   Start at  21:43:46
-   Duration  2.62s (worker 97%, environment 3%)
+ Test Files  1 passed (1)
+      Tests  51 passed (51)
+   Start at  21:39:30
+   Duration  261.60s (tests 98%, transform 2%)
 
