@@ -24,10 +24,10 @@ export const SCALING: {
   /** Alone nobody covers for a missed interrupt: casts that want one take this much longer. */
   cast: BySize;
 } = {
-  health: { normal: [1, 1.62, 2.24, 2.86, 3.48], elite: [1, 1.7, 2.4, 3.1, 3.8], champion: [1, 2.67, 4.34, 6.01, 7.68], boss: [1, 2.67, 4.34, 6.01, 7.68] },
-  power: { normal: [1, 1.13, 1.26, 1.39, 1.52], elite: [1, 1.16, 1.32, 1.48, 1.64], champion: [1, 1.36, 1.72, 2.08, 2.44], boss: [1, 1.36, 1.72, 2.08, 2.44] },
-  pace: { normal: [1, 0.8, 0.62, 0.58, 0.54], elite: [1, 0.8, 0.62, 0.58, 0.54], champion: [1, 0.8, 0.62, 0.58, 0.54], boss: [1, 0.8, 0.62, 0.58, 0.54] },
-  mistake: [1, 1.14, 1.28, 1.29, 1.3],
+  health: { normal: [1, 1.62, 2.24, 2.86, 3.48], elite: [1, 1.7, 2.4, 3.1, 3.8], champion: [1, 2, 4.34, 6.01, 7.68], boss: [1, 2, 4.34, 6.01, 7.68] },
+  power: { normal: [1, 1.13, 1.26, 1.39, 1.52], elite: [1, 1.16, 1.32, 1.48, 1.64], champion: [1, 1.2, 1.72, 2.08, 2.44], boss: [1, 1.2, 1.72, 2.08, 2.44] },
+  pace: { normal: [1, 0.8, 0.62, 0.58, 0.54], elite: [1, 0.8, 0.62, 0.58, 0.54], champion: [1, 0.9, 0.57, 0.57, 0.57], boss: [1, 0.9, 0.57, 0.57, 0.57] },
+  mistake: [1, 1.05, 1.36, 1.36, 1.36],
   blow: [0.46, 0.74, 0.92, 1, 1],
   cast: [1.35, 1.15, 1.05, 1, 1],
 };
@@ -41,9 +41,10 @@ export const blowScale = (players: number): number => at(SCALING.blow, players);
 export const paceScale = (players: number, rank: Rank): number => at(SCALING.pace[rank], players);
 export const mistakeScale = (players: number): number => at(SCALING.mistake, players);
 
-/** Read a PerPlayers: given for one, three and five, straight lines in between. */
+/** Read a PerPlayers: given for one, three and five, straight lines in between; or for each. */
 export function forPlayers(v: PerPlayers, players: number): number {
   if (typeof v === 'number') return v;
+  if (v.length === 5) return at(v, players);
   const n = clampPlayers(players), [one, three, five] = v;
   return n <= 3 ? one + ((three - one) * (n - 1)) / 2 : three + ((five - three) * (n - 3)) / 2;
 }
