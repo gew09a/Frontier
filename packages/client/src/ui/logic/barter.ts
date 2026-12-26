@@ -35,12 +35,11 @@ export function changeOf(was: WireHalf, now: WireHalf, name: string): Change {
   });
   const gone = [...before.values()].map(nameOf), coins = was.coins !== now.coins, less = gone.length > 0 || fewer.length > 0 || now.coins < was.coins;
   const said = [
-    gone.length > 0 ? `${name} has taken back ${listOf(gone)}` : null,
+    gone.length > 0 ? `${name} has taken back ${listOf(gone)}${coins && now.coins === 0 ? ' and the money' : ''}${came.length > 0 ? ` and put in ${listOf(came)}` : ''}` : came.length > 0 ? `${name} adds ${listOf(came)}` : null,
     fewer.length > 0 ? listOf(fewer) : null,
-    coins ? (was.coins === 0 ? `${name} adds ${coinText(now.coins)}` : now.coins === 0 ? `${name} has taken back the money` : `Money: ${coinText(now.coins)} instead of ${coinText(was.coins)}`) : null,
-    came.length > 0 ? `${gone.length > 0 ? 'and ' : `${name} `}adds ${listOf(came)}` : null,
+    coins ? (was.coins === 0 ? `${name} adds ${coinText(now.coins)}` : now.coins === 0 ? gone.length > 0 ? null : `${name} has taken back the money` : `Money: ${coinText(now.coins)} instead of ${coinText(was.coins)}`) : null,
   ].filter((x) => x !== null);
-  return { things, coins, less, text: said.length > 0 ? `${said.join('. ').replace('. and ', ', and ')}.` : null };
+  return { things, coins, less, text: said.length > 0 ? `${said.join('. ')}.` : null };
 }
 
 /** Why it could not be done as it lies there, from my side. The server looks at both. */

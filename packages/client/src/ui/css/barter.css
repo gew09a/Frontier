@@ -1,5 +1,6 @@
 /* Two players exchange things: beside the bag, clear of the chat, because that is where one haggles. */
-.win--barter { right: 74px; top: 66px; width: 486px; }
+/* Higher up where there is little room, so that health and the bar stay in sight. */
+.win--barter { right: 74px; top: clamp(8px, calc(100% - 676px), 66px); width: 486px; }
 .hud__windows[data-open~=bag] .win--barter { right: 460px; }
 .deal { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .deal__half { min-width: 0; padding: 6px 6px 5px; background: rgb(74 52 34 / .1); border: 2.5px solid var(--parch-lo); }
@@ -12,7 +13,7 @@
 .deal__what { font-size: 12px; line-height: 1.2; color: var(--on-parch-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .deal__state { grid-column: 4; grid-row: 1; font-size: 12px; font-weight: 700; color: var(--on-parch-dim); }
 .is-locked .deal__state { color: #5a3a08; } .is-accepted .deal__state { color: var(--ink-good); }
-.deal__odd { grid-column: 3; grid-row: 1; width: 20px; height: 20px; }
+.deal__odd { grid-column: 3; grid-row: 1; width: 20px; height: 20px; font: 900 15px/16px var(--fat); text-align: center; color: #fff3e4; background: #9f2f22; border: 2px solid var(--ink); }
 .deal__list { display: grid; gap: 2px; }
 .deal__row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 0 7px; height: 37px; padding-right: 3px; }
 .deal__row:not(.has-thing) { opacity: .5; }
@@ -27,7 +28,7 @@ input.deal__n, .deal__money { width: 38px; height: 25px; padding: 0 4px; text-al
 .hud .deal input:focus-visible { outline: 2.5px solid var(--brass-mid); outline-offset: 0; }
 .deal__coins { display: flex; align-items: center; gap: 5px; height: 33px; margin-top: 5px; padding: 4px 3px 0; border-top: 2px solid var(--parch-lo); }
 .deal__coins .coins { font-size: 16px; } .deal__coins .coins__c { width: 17px; height: 17px; flex: none; }
-.deal__coin { display: flex; align-items: center; gap: 3px; } .deal__coin:first-child .deal__money { width: 54px; }
+.deal__coin { display: flex; align-items: center; gap: 3px; } .deal__coin .deal__money { width: 33px; } .deal__coin:first-child .deal__money { width: 50px; }
 .deal__none { font-size: 13px; color: var(--on-parch-dim); }
 /* Put in, taken out, or another number: it glows until one has had time to see it. */
 .deal .is-changed { background: linear-gradient(90deg, #ffd27a, rgb(255 210 122 / .35)); box-shadow: 0 0 0 2px var(--ink-bad); }

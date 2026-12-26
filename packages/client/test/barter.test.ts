@@ -33,7 +33,7 @@ describe('what the other one does', () => {
     expect(changeOf(half(), half({ things: [sword] }), 'Rowan')).toMatchObject({ less: false, coins: false, text: 'Rowan adds Fine Sword.' });
     // The oldest trick there is: the same name, and another thing.
     const swap = changeOf(half({ things: [sword] }), half({ things: [stick] }), 'Rowan');
-    expect(swap).toMatchObject({ less: true, text: 'Rowan has taken back Fine Sword, and adds Fine Sword.' });
+    expect(swap).toMatchObject({ less: true, text: 'Rowan has taken back Fine Sword and put in Fine Sword.' });
     expect([...swap.things]).toEqual([0]);
     expect(changeOf(half({ coins: 50_000 }), half({ coins: 500 }), 'Rowan')).toMatchObject({ less: true, coins: true, text: 'Money: 5s instead of 5g.' });
     expect(changeOf(half({ coins: 5 }), half(), 'Rowan')).toMatchObject({ less: true, text: 'Rowan has taken back the money.' });

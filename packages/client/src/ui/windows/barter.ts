@@ -2,7 +2,7 @@ import { BARTER_ASK_MS, BARTER_PLACES, CLASSES, GOODS, NOTHING, purse, shown, ty
 import { animate, div, flagOf, h, keepFocusOut, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { changeOf, countOf, noRoom, present, putGood, putItem, stateOf, stepOf, takeOut } from '../logic/barter.ts';
-import { goodLine } from '../logic/goods.ts';
+import { goodLine, KIND_NAMES } from '../logic/goods.ts';
 import { coinRow } from '../parts/coins.ts';
 import { tipText } from '../parts/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -49,7 +49,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
   // ── The two halves ──
   const half = (cls: string, own: boolean): Half => {
     const el = div(`deal__half ${cls}`, table), head = div('deal__head', el), art = div('deal__art', head), who = div('deal__who', head);
-    const name = textOf(div('deal__name', who)), what = textOf(div('deal__what', who)), badge = div('deal__state', head), odd = h('div', `deal__odd ${iconClass('gl', 'interrupt')}`, head, { role: 'img', 'aria-label': 'A lot for nothing' });
+    const name = textOf(div('deal__name', who)), what = textOf(div('deal__what', who)), badge = div('deal__state', head), odd = h('div', 'deal__odd', head, { role: 'img', 'aria-label': 'A lot for nothing', text: '!' });
     ui.tips.attach(odd, (into) => { delete into.dataset.rarity; tipText(into, own ? 'You give a lot, and get next to nothing for it.' : 'They give a lot, and get next to nothing for it.'); return true; }, 'right');
     const list = div('deal__list', el), rows = Array.from({ length: BARTER_PLACES }, (_, i) => row(list, i, own));
     return { el, rows, name, what, art, state: textOf(badge), is: oneOf(el, 'is-'), coins: div('deal__coins', el), coinsChanged: () => {}, odd: shownOf(odd) };
@@ -77,7 +77,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
         if (t && 'item' in t) el.dataset.rarity = t.item.rarity; else delete el.dataset.rarity;
         name(t ? 'item' in t ? t.item.name : def?.name ?? '' : '');
         const why = t && 'item' in t ? diffLine(ui, t.item) : '';
-        sub(!t ? '' : 'item' in t ? `Item level ${t.item.ilvl}, needs ${t.item.req}${own ? '' : why.startsWith('Not for') ? '. Not for your class' : ''}` : def ? goodLine(def) : '');
+        sub(!t ? '' : 'item' in t ? (!own && why.startsWith('Not for') ? why : `Item level ${t.item.ilvl}, needs ${t.item.req}`) : !def ? '' : def.effect ? goodLine(def) : KIND_NAMES[def.kind]);
         foreign(!own && !!t && ('item' in t ? why.startsWith('Not for') || why.startsWith('From level') : (def?.minLevel ?? 1) > (state.me?.level ?? 1)));
         many.hidden = n === 0;
         if (many instanceof HTMLInputElement) { if (document.activeElement !== many) many.value = String(n); } else many.textContent = n > 1 ? `× ${n}` : '';
@@ -200,7 +200,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
           draft = NOTHING; sent = b.n; said = null; marks = { things: new Set(), coins: false }; bothAt = 0; typedAt = 0; version++;
           win.setTitle(`Trade with ${b.name}`);
           face(mine, 'You give', state.classId ?? 'warrior', state.me?.level ?? 1, state.me?.name ?? '');
-          face(theirs, `${b.name} gives`, b.classId, b.level, `Level ${b.level} ${CLASSES[b.classId].name.toLowerCase()}`);
+          face(theirs, b.name, b.classId, b.level, `Level ${b.level} ${CLASSES[b.classId].name.toLowerCase()}`);
           for (const f of fields) f.value = '';
           mineBag = !ui.windows.isOpen('bag');
           ui.windows.toggle('friends', false);

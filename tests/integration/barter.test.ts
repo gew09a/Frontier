@@ -26,6 +26,8 @@ async function person(s: TestServer, bag: ItemInstance[] = [], coins = 0, goods:
   const hero = await createHero(s.api), bot = await play(s.url, hero), { name } = hero.character;
   const p = (): PlayerEntity => { const e = everyone(s).find((x) => x.characterId === hero.character.id); if (!e) throw new Error(`${name} is not in the world`); return e; };
   p().inv = { ...p().inv, bag, coins, goods };
+  // Before it is known whom somebody has blocked, he can be reached by nobody.
+  await until('the list of friends', () => all(bot, 'friends').length > 0);
   return { hero, bot, name, n: 0, p };
 }
 const offer = (x: Person, things: Offered[], coins = 0): void => does(x.bot, { k: 'offer', n: ++x.n, things, coins });

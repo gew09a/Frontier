@@ -26,7 +26,7 @@ function company(f: Fake): void {
 /** Two at a table: what I offer comes back as if a server had looked at it. */
 function deal(f: Fake, o: { swap?: boolean; locked?: boolean; full?: boolean } = {}): (over: Partial<WireBarter>) => void {
   const roll = (base: string, ilvl: number, rarity: ItemInstance['rarity'], seed: number): ItemInstance => rollItem(base, ilvl, rarity, mulberry32(seed), `d${seed}`);
-  const bag = [roll('sword', 14, 'rare', 1), roll('helm', 12, 'uncommon', 2), roll('ring', 13, 'epic', 3), roll('charm', 9, 'common', 4), { ...roll('axe', 11, 'rare', 5), bound: true }, roll('staff', 16, 'rare', 6)];
+  const bag = [roll('sword', 14, 'rare', 1), roll('mail_head', 12, 'uncommon', 2), roll('ring', 13, 'epic', 3), roll('charm', 9, 'common', 4), { ...roll('axe', 11, 'rare', 5), bound: true }, roll('staff', 16, 'rare', 6)];
   f.state.inv = { ...f.state.inv, bag, coins: 48_312, goods: { potion: 7, bread: 12, thin_hide: 44, bloom: 18, horse_brown: 1 } };
   f.bus.emit({ e: 'local:inventory' });
   const things = [{ item: roll('bow', 13, 'epic', 11) }, { item: roll('staff', 24, 'rare', 12) }, { item: roll('cloak', 12, 'uncommon', 13) }, { good: 'might', n: 4 }, ...(o.full ? [21, 22, 23, 24].map((s) => ({ item: roll('ring', 10 + (s % 9), 'rare', s) })) : [])];

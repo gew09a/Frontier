@@ -94,6 +94,7 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 | Enter | Chat |
 | R | Rise again after death |
 | Y | Friends: which of them are here, requests, and everybody else who is playing. In the chat: `/w name text`, `/r text`, `/friend name`, `/block name` |
+| G | While I trade with another player: locks my side, then accepts. To ask somebody who stands within 8 m: right click on them and "Trade", or `/trade name` in the chat; `/trade` alone answers whoever has asked |
 | O | Write to the developer: also in the corner, in the settings and for the dead |
 | Esc | Stop casting, drop the target, close a window, open settings |
 | F8 | Numbers: frame rate, ping, corrections, where you are |
