@@ -1,15 +1,7 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/feel.test.ts (4 tests) 27001ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26352ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26535ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26783ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26998ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  00:36:06
-   Duration  30.95s (tests 88%, transform 10%, import 2%)
-
+to do 16
+ready 17629
+done 135824
+highmarchT     1.74 1.97 2.38 2.64 plants 892 OVER
+stormcrownT    2.36 2.26 2.45 2.79 plants 722 OVER
+gloamwood1     2.74 2.40 2.64 3.18 plants 926 OVER
+stormcrown1    2.11 2.23 2.72 2.36 plants 947 OVER
