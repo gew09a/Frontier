@@ -355,3 +355,39 @@ describe('a server that is killed', () => {
     console.log(`killed eight times around the last yes: ${went} exchanges were stored, ${8 - went} had never been`);
   }, 240_000);
 });
+
+describe('a new server that takes the world over in the moment of the last yes', () => {
+  it.each([['is let in by the old one', true], ['takes it by force', false]] as const)('%s: both halves are there, or none', async (_how, waits) => {
+    const url = await createDatabase(`barter_next_${waits ? 'asked' : 'forced'}`), open = (): Promise<TestServer> => boot(url, { devCommands: true, waitForWorld: waits });
+    let s = await open();
+    const x = item(), y = item(), a = await person(s, [x], 100), b = await person(s, [y], 10), heroes = [a.hero, b.hero];
+    let went = 0;
+    for (const wait of [0, 2, 6, 15, 40, 90]) {
+      const people = [a, b], gives = people.map((p) => p.p().inv.bag[0]!.uid), coins = people.map((p) => p.p().inv.coins);
+      // Whatever it was called before: this is where this round begins.
+      for (const p of people) p.p().saveNow = true;
+      await seated(a, b);
+      offer(a, [{ uid: gives[0]! }], 5); offer(b, [{ uid: gives[1]! }]);
+      await until('both halves', () => table(a.bot)!.theirs.things.length === 1 && table(b.bot)!.theirs.coins === 5);
+      await locked(a, b); await looked();
+      const old = s, next = waits ? open() : null;
+      accept(a); accept(b);
+      await sleep(wait);
+      if (waits) expect(await old.close()).toEqual([]);
+      s = await (next ?? open());
+      const bots = [await play(s.url, heroes[0]!), await play(s.url, heroes[1]!)] as const;
+      a.bot = bots[0]; b.bot = bots[1];
+      const here = everyone(s), of = (p: Person): PlayerEntity => here.find((e) => e.characterId === p.hero.character.id)!;
+      a.p = () => of(a); b.p = () => of(b);
+      const bags = people.map((p) => p.p().inv.bag.map((i) => i.uid)), moved = bags[0]![0] === gives[1];
+      expect(bags, `after ${wait} ms`).toEqual(moved ? [[gives[1]], [gives[0]]] : [[gives[0]], [gives[1]]]);
+      expect(people.map((p) => p.p().inv.coins)).toEqual(moved ? [coins[0]! - 5, coins[1]! + 5] : coins);
+      if (moved) went++;
+      expect(await sql(url, 'select id from trades')).toHaveLength(went);
+      await until('the list of friends', () => people.every((p) => all(p.bot, 'friends').length > 0));
+    }
+    // Otherwise it has not been tried.
+    expect(went).toBeGreaterThan(0);
+    console.log(`${waits ? 'asked' : 'forced'} six times around the last yes: ${went} exchanges were stored`);
+  }, 120_000);
+});
