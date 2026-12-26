@@ -16,8 +16,10 @@ import { createEntryScreen, rememberCharacter, type EntryScreen } from './game/e
 import { loadSurfaces } from './render/materials/index.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
-import { comeBack, comingBack, WORLD_NAME } from './game/looks.ts';
+import { createGraphicsChoice, offerPotato } from './game/graphicsChoice.ts';
+import { anew, comeBack, comingBack, WORLD_NAME } from './game/looks.ts';
 import { createRenewal, scriptOf } from './game/renewal.ts';
+import { PLAIN } from './render/graphics.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
 import { loadSettings } from './game/settings.ts';
@@ -44,13 +46,15 @@ if (!hasWebGL2()) {
   throw new Error('no WebGL 2');
 }
 
+const settings = loadSettings(), picture = createGraphicsChoice(uiRoot, settings);
 const game: Game = createGame({
-  canvas, uiRoot, params, settings: loadSettings(),
+  canvas, uiRoot, params, settings,
+  onStruggling: () => offerPotato(uiRoot, settings, () => entered, () => game.state.self?.combat === true),
   onEntered() {
     entered = true;
     arrival.end();
     travel.hide();
-    advice.hide();
+    advice.hide(); picture.show(false);
     front?.entered();
     backdrop?.dispose(); backdrop = null; calling = null;
   },
@@ -62,8 +66,8 @@ const game: Game = createGame({
     notice.update(status, attempt, entered, renewing);
     if (!entered) front?.status(status, renewing);
   },
-  onRefused(message, code) { leave(); front?.refused(message, code); },
-  onLeaveWorld() { leave(); front?.open(); },
+  onRefused(message, code) { leave(); picture.show(true); front?.refused(message, code); },
+  onLeaveWorld() { leave(); picture.show(true); front?.open(); },
   async onFeedback({ kind, text, about }) {
     if (!playing) return 'This sandbox keeps nothing, so nothing can be sent from here.';
     const { renderer } = game, { token, characterId: character } = playing;
@@ -75,9 +79,12 @@ const game: Game = createGame({
 const notice = createConnectionNotice(uiRoot), travel = createCover(uiRoot);
 /** After an update an open page is the old game: see game/renewal.ts. */
 const RENEWED = 'frontier.renewed';
+const handedOut = async (): Promise<string> => { const r = await fetch(location.pathname, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); };
+/** Not into the arms of a server that has just gone: what a browser shows then does not try again by itself. */
+const loadAnew = (): void => { handedOut().then(() => location.reload(), () => { setTimeout(loadAnew, 2000); }); };
 const renewal = createRenewal({
   own: scriptOf(document.head.outerHTML + document.body.outerHTML), later: (fn, ms) => { setTimeout(fn, ms); },
-  page: async () => { const r = await fetch(location.pathname, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); },
+  page: handedOut,
   busy: () => {
     const box = document.activeElement, writing = (box instanceof HTMLInputElement || box instanceof HTMLTextAreaElement) && box.value !== '';
     return writing || (entered ? game.state.self?.combat === true : playing !== null && front !== null && share > 0 && share < 1);
@@ -86,7 +93,7 @@ const renewal = createRenewal({
   renew() {
     if (playing) comeBack();
     createCover(uiRoot).show('The game was updated', entered ? 'Loading the new version. You will be back where you stand.' : 'Loading the new version.');
-    setTimeout(() => location.reload(), 1200);
+    setTimeout(loadAnew, 1200);
   },
 });
 let share = 0;
@@ -98,7 +105,7 @@ window.addEventListener('vite:preloadError', () => renewal.look());
 setInterval(() => arrival.check(performance.now()), 1000);
 overlay = createDebugOverlay(uiRoot, installGameDebug(game));
 devBar = createDevBar(uiRoot, game);
-watchGraphics(uiRoot, game.renderer);
+watchGraphics(uiRoot, game.renderer, PLAIN ? () => anew(entered) : undefined);
 const advice = adviseGraphics(uiRoot, game.renderer.software);
 
 function leave(): void {

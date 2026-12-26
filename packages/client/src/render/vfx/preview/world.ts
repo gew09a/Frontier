@@ -48,7 +48,7 @@ export interface FakeWorld {
 export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCamera): FakeWorld {
   const bus = createEventBus();
   const entities = new Map<number, Actor>();
-  const settings: ClientSettings = { master: 1, sfx: 1, shake: true, reduceFlashing: false, shadows: true, effects: true, weather: false, mouseSensitivity: 1 };
+  const settings: ClientSettings = { master: 1, sfx: 1, shake: true, reduceFlashing: false, shadows: true, effects: true, weather: false, mouseSensitivity: 1, graphics: 'auto' };
   const orbit = createOrbitCamera(camera, settings);
   orbit.setWorld(collisionForZone(SANDBOX));
   const T0 = 100_000;

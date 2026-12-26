@@ -22,6 +22,9 @@ export interface Connection {
   readonly bytesPerSecond: number;
 }
 
+/** Said by a server that is stopping, starting or out of reach of its database. Whoever was in the world already need not decide anything: he gets back in as soon as it can be done. */
+export const PASSING: ReadonlySet<string> = new Set(['unavailable', 'renewing', 'join_timeout']);
+
 const BACKOFF_MS = [300, 700, 1500, 3000, 5000];
 /** Between two servers it is a matter of seconds, so nobody should sit out a long pause. If it takes longer than this many tries, something else is wrong. */
 const RENEWING_MS = 1000, RENEWING_TRIES = 60;
