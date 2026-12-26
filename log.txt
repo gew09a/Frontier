@@ -1,95 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 526ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 19ms
- ✓ packages/server/test/party.test.ts (17 tests) 1515ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 314ms
-     ✓ leave nothing behind 733ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 19986ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 14426ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 5447ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 515ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 481ms
- ✓ packages/client/test/vale-bodies.test.ts (232 tests) 4012ms
-   ✓ everybody in Briarvale has a body of their own (227)
-     ✓ stays inside the triangle budget 1118ms
- ✓ packages/client/test/far-towns.test.ts (4 tests) 2830ms
-   ✓ towns seen from afar (4)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 874ms
-     ✓ end up the same whether one has come from afar or was there from the start 993ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13872ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9563ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1004ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 352ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
- ✓ packages/server/test/refuge.test.ts (5 tests) 2123ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1053ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 896ms
- ✓ packages/server/test/login.test.ts (6 tests) 11ms
- ✓ packages/shared/test/host.test.ts (3 tests) 918ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 905ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 938ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 497ms
- ✓ packages/client/test/host.test.ts (4 tests) 616ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 590ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 545ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 505ms
- ✓ packages/server/test/diving.test.ts (4 tests) 4011ms
-   ✓ under water (4)
-     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 3541ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 568ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 563ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 276ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 41ms
- ✓ packages/server/test/filenames.test.ts (1 test) 8ms
- ✓ packages/client/test/chat-log.test.ts (1 test) 2ms
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 70956ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 61213ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9156ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 556ms
 
- Test Files  21 passed (21)
-      Tests  377 passed (377)
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
    Start at  22:27:20
-   Duration  72.47s (tests 76%, import 14%, transform 10%)
+   Duration  75.13s (tests 95%, transform 3%, import 2%)
 
