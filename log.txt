@@ -1,5 +1,5 @@
-o-door {"calls":63,"triangles":2089651,"programs":40,"geometries":49,"createMs":4864,"updateMs":0.197}
-o-camp {"calls":46,"triangles":1732267,"createMs":4864,"updateMs":0.138}
-o-ruin {"calls":38,"triangles":1420875,"createMs":4864,"updateMs":0.105}
-o-wood {"calls":48,"triangles":1915512,"createMs":4864,"updateMs":0.117}
-o-graves {"calls":42,"triangles":1638359,"createMs":4864,"updateMs":0.097}
+r-stormcrown {"calls":267,"triangles":1104220,"programs":28,"geometries":397,"x":505,"y":119,"z":-142,"fetchMs":312,"cre
+r-elderwood {"calls":217,"triangles":869340,"spent":{"land":1177,"rivers":24,"lava":10,"bridges":5,"foliage":270,"things
+c-amberveldt {"calls":186,"triangles":832781,"spent":{"land":1132,"rivers":16,"lava":10,"foliage":290,"things":248,"wood
+c-elderwood {"calls":274,"triangles":1153328,"spent":{"land":1227,"rivers":24,"lava":10,"bridges":5,"foliage":294,"thing
+c-frostmere {"calls":197,"triangles":1034194,"spent":{"land":1338,"rivers":36,"falls":1,"lava":10,"bridges":10,"foliage"
