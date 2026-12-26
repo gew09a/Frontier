@@ -1,185 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 6927ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 6360ms
- ✓ packages/server/test/server.test.ts (15 tests) 44810ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 3631ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4294ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3275ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20282ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 753ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4648ms
-     ✓ shows other players running, jumping and stopping 1209ms
-     ✓ bounds a client that sends commands 10x too fast 4330ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 463ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 514ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 362ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 428ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 371ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 14ms
- ✓ packages/server/test/casting.test.ts (20 tests) 72ms
- ❯ packages/server/test/dungeon.test.ts (13 tests | 5 failed) 1555ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 278ms
-   ❯ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 538ms
-     × gudgeon kills whoever just stands there 51ms
-     × scrivener kills whoever just stands there 53ms
-     × precentor kills whoever just stands there 43ms
-     × cellarer kills whoever just stands there 43ms
-     × abbot kills whoever just stands there 176ms
-     ✓ shuts the doors behind a fight, and opens them when it is lost 93ms
-   ✓ what the building does (5)
-     ✓ levers work once, chests for everybody once, and what needs something says so 45ms
-     ✓ packs come together 23ms
-     ✓ the river hits whoever has wet feet, and nobody on dry stone 136ms
-     ✓ the toll passes under whoever is in the air 30ms
-     ✓ pressure jets keep time, and stop when the sluice is open 42ms
- ✓ packages/client/test/adaptive.test.ts (17 tests) 29ms
- ✓ packages/server/test/land.test.ts (12 tests) 6347ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 768ms
-     ✓ is the same land every time 323ms
-     ✓ holds its water: no lake or river stands above the land beside it 696ms
-     ✓ has roads one can walk from end to end 501ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 1784ms
-     ✓ has no pit one falls into and never leaves 1804ms
- ✓ packages/client/test/cards.test.ts (3 tests) 239ms
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
- ✓ packages/client/test/vale-company.test.ts (6 tests) 702ms
-   ✓ small animals keep one company (4)
-     ✓ is there along every road of the vale, and changes with the ground 641ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+ ✓ packages/client/test/continent.test.ts (19 tests) 42506ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11360ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 10227ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 17994ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 2004ms
+ ✓ packages/client/test/quick-batch.test.ts (12 tests) 313ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 11 begun, 7 caught, 4 got away
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 18793ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 7343ms
+     ✓ wolves hunt, and now and then they really catch something 1230ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 653ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 3291ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 589ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 975ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 2278ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 112ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 25627ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 19074ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 6406ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 76ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 3937ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 929ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 375ms
+   ✓ safe ground (3)
+     ✓ no enemy ever stands in a town, and players inside are never noticed 337ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 2230ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 151ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 2160ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1444ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 21351ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1525ms
+     ✓ holds its rules whatever the land is like (stage 4) 2708ms
+     ✓ holds its rules whatever the land is like (stage 5) 5451ms
+     ✓ holds its rules whatever the land is like (stage 6) 8822ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2630ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 5262ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 4660ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 7ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 10679ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1321ms
+     ✓ keep out of towns and off waystones, and out of deep water 8495ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1204ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 7421ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 1000ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 10ms
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+ Test Files  18 passed (18)
+      Tests  152 passed (152)
+   Start at  00:30:07
+   Duration  158.69s (tests 89%, import 7%, transform 4%)
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 22991ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 1522ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 371ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 20549ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 387ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 44336ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4133ms
-     ✓ see garrisons only where a hold stands on them 674ms
-     ✓ are crossed by the Host, and not used by it 358ms
-     ✓ are walked from end to end, and nobody goes for the traveller 22547ms
-     ✓ are ridden as well, and nobody goes for the rider 16075ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1309ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1307ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2019ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 351ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 333ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 729ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 55ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
- ✓ packages/server/test/ready.test.ts (5 tests) 3731ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 3173ms
- ✓ packages/client/test/larder.test.ts (1 test) 2326ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 2324ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/dungeon.test.ts > from the porch to the bell > gudgeon kills whoever just stands there
-AssertionError: expected 5750 to be greater than 8000
- ❯ packages/server/test/dungeon.test.ts:100:16
-     98|     for (; ms < 150_000 && p.state !== 'dead'; ms += 50) { p.self.auto…
-     99|     expect(p.state).toBe('dead');
-    100|     expect(ms).toBeGreaterThan(8000);
-       |                ^
-    101|   }, 30_000);
-    102|
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
-
- FAIL  packages/server/test/dungeon.test.ts > from the porch to the bell > scrivener kills whoever just stands there
-AssertionError: expected 7700 to be greater than 8000
- ❯ packages/server/test/dungeon.test.ts:100:16
-     98|     for (; ms < 150_000 && p.state !== 'dead'; ms += 50) { p.self.auto…
-     99|     expect(p.state).toBe('dead');
-    100|     expect(ms).toBeGreaterThan(8000);
-       |                ^
-    101|   }, 30_000);
-    102|
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
-
- FAIL  packages/server/test/dungeon.test.ts > from the porch to the bell > precentor kills whoever just stands there
-AssertionError: expected 5550 to be greater than 8000
- ❯ packages/server/test/dungeon.test.ts:100:16
-     98|     for (; ms < 150_000 && p.state !== 'dead'; ms += 50) { p.self.auto…
-     99|     expect(p.state).toBe('dead');
-    100|     expect(ms).toBeGreaterThan(8000);
-       |                ^
-    101|   }, 30_000);
-    102|
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
-
- FAIL  packages/server/test/dungeon.test.ts > from the porch to the bell > cellarer kills whoever just stands there
-AssertionError: expected 5400 to be greater than 8000
- ❯ packages/server/test/dungeon.test.ts:100:16
-     98|     for (; ms < 150_000 && p.state !== 'dead'; ms += 50) { p.self.auto…
-     99|     expect(p.state).toBe('dead');
-    100|     expect(ms).toBeGreaterThan(8000);
-       |                ^
-    101|   }, 30_000);
-    102|
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
-
- FAIL  packages/server/test/dungeon.test.ts > from the porch to the bell > abbot kills whoever just stands there
-AssertionError: expected 6350 to be greater than 8000
- ❯ packages/server/test/dungeon.test.ts:100:16
-     98|     for (; ms < 150_000 && p.state !== 'dead'; ms += 50) { p.self.auto…
-     99|     expect(p.state).toBe('dead');
-    100|     expect(ms).toBeGreaterThan(8000);
-       |                ^
-    101|   }, 30_000);
-    102|
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
-
-
- Test Files  1 failed | 17 passed (18)
-      Tests  5 failed | 177 passed (182)
-   Start at  00:29:59
-   Duration  153.01s (tests 91%, import 6%, transform 3%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/dungeon.test.ts,title=packages/server/test/dungeon.test.ts > from the porch to the bell > gudgeon kills whoever just stands there,line=100,column=16::AssertionError: expected 5750 to be greater than 8000%0A ❯ packages/server/test/dungeon.test.ts:100:16%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/dungeon.test.ts,title=packages/server/test/dungeon.test.ts > from the porch to the bell > scrivener kills whoever just stands there,line=100,column=16::AssertionError: expected 7700 to be greater than 8000%0A ❯ packages/server/test/dungeon.test.ts:100:16%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/dungeon.test.ts,title=packages/server/test/dungeon.test.ts > from the porch to the bell > precentor kills whoever just stands there,line=100,column=16::AssertionError: expected 5550 to be greater than 8000%0A ❯ packages/server/test/dungeon.test.ts:100:16%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/dungeon.test.ts,title=packages/server/test/dungeon.test.ts > from the porch to the bell > cellarer kills whoever just stands there,line=100,column=16::AssertionError: expected 5400 to be greater than 8000%0A ❯ packages/server/test/dungeon.test.ts:100:16%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/dungeon.test.ts,title=packages/server/test/dungeon.test.ts > from the porch to the bell > abbot kills whoever just stands there,line=100,column=16::AssertionError: expected 6350 to be greater than 8000%0A ❯ packages/server/test/dungeon.test.ts:100:16%0A%0A
