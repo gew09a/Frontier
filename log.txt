@@ -16,69 +16,15 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 18 tests using 1 worker
+Running 6 tests using 1 worker
 
-(node:3353) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3485) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-    ping 156 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 140 ms
-  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (17.7s)
-    moved locally after 5 ms, server confirmed after 477 ms
-  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (5.2s)
-  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (5.8s)
-  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (27.6s)
-  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (3.7s)
-  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (5.9s)
-  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (8.3s)
-  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (4.9s)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.9s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
-  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (4.5s)
-    roaming: {"moved":6,"frames":558,"reversals":0,"tooFast":0}
-  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (17.5s)
-    remote sprint: {"moved":1,"frames":215,"reversals":0,"tooFast":1}, drawn at 6.61 m/s
-  ✘  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (10.7s)
-(node:5012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (6.5s)
-  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (4.0s)
-  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (24.4s)
-within 90 m: hollowdown 1451, sallowfen 1351, elderwood 1039, skerrow 1304, dawnreach 1474, highmarch 1233, amberveldt 1400, jadewater 1228, sunscar 1169, frostmere 1238, gloamwood 1530, palewaste 1156, cinderlands 1363, stormcrown 1303, wyrmspine 1178, riven 1370, founded 777
-  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (3.7m)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (46.7s)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (19.6s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (21.8s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (34.0s)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.0s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (45.7s)
 
-
-  1) tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly 
-
-    Error: expect(received).toMatchObject(expected)
-
-    - Expected  - 1
-    + Received  + 1
-
-      Object {
-        "moved": 1,
-        "reversals": 0,
-    -   "tooFast": 0,
-    +   "tooFast": 1,
-      }
-
-      211 |       const speed = (metres * 1000) / (last.t - last.delay - (first.t - first.delay));
-      212 |       console.log(`    remote sprint: ${JSON.stringify(report)}, drawn at ${speed.toFixed(2)} m/s`);
-    > 213 |       expect(report).toMatchObject({ moved: 1, reversals: 0, tooFast: 0 });
-          |                      ^
-      214 |       expect(speed).toBeGreaterThan(PLAYER_SPEED * 0.92);
-      215 |       expect(speed).toBeLessThan(PLAYER_SPEED * 1.08);
-      216 |     } finally { await bot.close(); }
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:213:22
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m1-M1-sandbox-another-play-403f6-smoothly-and-leaves-cleanly/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m1-M1-sandbox-another-play-403f6-smoothly-and-leaves-cleanly/error-context.md
-
-  1 failed
-    tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly 
-  17 passed (7.1m)
+  6 passed (3.6m)
