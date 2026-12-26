@@ -40,7 +40,7 @@ export function flowOf(line: RiverLine): Flow {
     f.dx[i] = dx / l; f.dz[i] = dz / l;
   }
   for (let i = 0; i < n; i++) { const h = Math.max(0, i - 1), j = Math.min(n - 1, i + 1), l = Math.hypot(f.x[j]! - f.x[h]!, f.z[j]! - f.z[h]!) || 1; f.fall[i] = Math.max(0, (f.level[h]! - f.level[j]!) / l); }
-  for (let i = 1; i < n; i++) { const d = Math.hypot(f.x[i]! - f.x[i - 1]!, f.z[i]! - f.z[i - 1]!); f.at[i] = f.at[i - 1]! + d; f.run[i] = f.run[i - 1]! + d / haste((f.fall[i]! + f.fall[i - 1]!) / 2); }
+  for (let i = 1; i < n; i++) { const d = Math.hypot(f.x[i]! - f.x[i - 1]!, f.z[i]! - f.z[i - 1]!); f.at[i] = f.at[i - 1]! + d; f.run[i] = f.run[i - 1]! + Math.hypot(d, f.level[i]! - f.level[i - 1]!) / haste((f.fall[i]! + f.fall[i - 1]!) / 2); }
   f.len = f.at[n - 1]!;
   return f;
 }
