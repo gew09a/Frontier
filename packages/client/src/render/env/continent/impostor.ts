@@ -6,8 +6,9 @@ import { surfaceUniforms } from '../../materials/index.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { SURFACE_GLSL } from '../../materials/surfaces.ts';
 import { sight } from '../sight.ts';
+import { createFoundry, type Foundry } from './foundry.ts';
 import { HOME_FAR, wildEntry } from '../kit/biomes/index.ts';
-import { propGeometrySliced, stamp, type Prop } from '../kit/prop.ts';
+import { stamp, type Prop } from '../kit/prop.ts';
 import { KIT } from '../kit/structures.ts';
 import { LOOKS, treesOf } from './planting.ts';
 
@@ -36,8 +37,8 @@ export interface Portraits {
   /** The picture of a tree or rock, or of a grove as it stands in some country. Ordered when there is none yet; read `slot` when you use it. */
   tree(kind: ScatterKind, variant: number): Portrait;
   grove(biome: BiomeId): Portrait;
-  /** Make models for missing ones. True while there is more to make. */
-  work(until: number): boolean;
+  /** Make models for missing ones. True while there is more to make on this side. */
+  work(until: number, waiting?: boolean): boolean;
   /** Paint what is ready. Needs the renderer, so it is called from inside a picture. */
   paint(gl: THREE.WebGLRenderer, /** Somebody has been looking at this country for a while: they come up instead of being there. */ late?: boolean): void;
   /** A new look around: whoever shows a portrait says so again. */
@@ -88,7 +89,8 @@ export const GROVE_R = 13;
 
 const distant = (k: ScatterKind, v: number): Prop => { const e = wildEntry(k); return e ? e.build(v % e.variants, 2) : HOME_FAR[k as keyof typeof HOME_FAR](v); };
 
-export function createPortraits(cardsFrom: number): Portraits {
+/** `foundry`: where the shapes are cast that are painted. */
+export function createPortraits(cardsFrom: number, foundry: Foundry = createFoundry(null)): Portraits {
   const sheet = new THREE.WebGLRenderTarget(SHEET, SHEET, { count: 2, depthBuffer: true, generateMipmaps: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
   for (const t of sheet.textures) { t.minFilter = THREE.LinearMipmapLinearFilter; t.colorSpace = THREE.NoColorSpace; }
   const frames = new Float32Array(PORTRAITS * 4), framesT = new THREE.DataTexture(frames, PORTRAITS, 1, THREE.RGBAFormat, THREE.FloatType);
@@ -100,18 +102,14 @@ export function createPortraits(cardsFrom: number): Portraits {
   let job: { p: Portrait; steps: Steps<THREE.BufferGeometry> } | null = null, clock = 0, made = 0;
   const viewport = new THREE.Vector4(), scissor = new THREE.Vector4(), clear = new THREE.Color();
 
-  const order = (key: string, make: () => Steps<THREE.BufferGeometry>): Portrait => {
+  /** Shapes that the foundry still has. */
+  let casting = 0;
+  const order = (key: string, make: (p: Portrait) => void): Portrait => {
     let p = known.get(key);
-    if (!p) { p = { slot: -1, half: 1, mid: 0, used: clock, key, since: Infinity }; known.set(key, p); queue.push({ p, make }); }
+    if (!p) { p = { slot: -1, half: 1, mid: 0, used: clock, key, since: Infinity }; known.set(key, p); make(p); }
     p.used = clock;
     return p;
   };
-  function* single(kind: ScatterKind, v: number): Steps<THREE.BufferGeometry> {
-    const prop = KIT[kind].build(v, 1);
-    yield 0;
-    const slice = propGeometrySliced(prop, 160);
-    for (let g = slice(); ; g = slice()) { if (g) return g; yield 0; }
-  }
   /** Eight trees or so, as they would stand there. */
   function* several(b: BiomeId): Steps<THREE.BufferGeometry> {
     const r = mulberry32(911), mb = createMeshBuilder(false), kinds = treesOf(b), sum = kinds.reduce((a, k) => a + k[1], 0), n = 9;
@@ -139,12 +137,13 @@ export function createPortraits(cardsFrom: number): Portraits {
 
   const self: Portraits = {
     uniforms: { uSheet: { value: sheet.textures[0]! }, uSheetN: { value: sheet.textures[1]! }, uFrames: { value: framesT } }, onReady: null,
-    get made() { return made; }, get waiting() { return ready.length > 0 && !job && !queue.length; }, get making() { return job !== null || queue.length > 0; },
-    tree: (kind, variant) => { const v = variant % Math.min(LOOKS, KIT[kind].variants); return order(`${kind}:${v}`, () => single(kind, v)); },
-    grove: (biome) => order(`grove-${biome}`, () => several(biome)),
+    get made() { return made; }, get waiting() { return ready.length > 0 && !job && !queue.length && !casting; }, get making() { return job !== null || queue.length > 0 || casting > 0; },
+    tree: (kind, variant) => { const v = variant % Math.min(LOOKS, KIT[kind].variants); return order(`${kind}:${v}`, (p) => { casting++; foundry.cast(kind, v, 1, (g) => { casting--; ready.push({ p, g }); }); }); },
+    grove: (biome) => order(`grove-${biome}`, (p) => { queue.push({ p, make: () => several(biome) }); }),
     tick() { clock++; },
     touch(p) { p.used = clock; },
-    work(until) {
+    work(until, waiting = false) {
+      if (casting && foundry.work(until, waiting)) return true;
       for (;;) {
         if (!job) { const q = queue.shift(); if (!q) return false; job = { p: q.p, steps: q.make() }; }
         const s = job.steps.next();

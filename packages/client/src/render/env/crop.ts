@@ -19,7 +19,7 @@ const sideOf = (tile: number): number => Math.min(MOST, Math.max(1, Math.round(t
 /** Which squares of a tile are in sight: 0 no, 1 nearly, 2 yes; how many are. */
 interface Sight { seen: Uint8Array; count: number; frame: number }
 
-/** The eye, and the wedge it looks into. One per frame serves for everything that is planted. */
+/** The eye, and the wedge it looks into. One per frame serves for everything that is planted. (No Math.hypot in here: it leaves rubbish behind, and that was a quarter of all there was.) */
 export class View {
   /** Middle of the tiles. */
   private x = 0; private z = 0; private frame = 0;
@@ -45,7 +45,7 @@ export class View {
   /** Is anything of a round patch of ground in sight? How high it lies nobody knows, so it may be half as far up or down as it is away. */
   private sees(x: number, z: number, r: number, wide: boolean): boolean {
     if (this.open) return true;
-    const dx = x - this.ex, dz = z - this.ez, tall = 5 + Math.hypot(dx, dz) * 0.5, p = this.planes;
+    const dx = x - this.ex, dz = z - this.ez, tall = 5 + Math.sqrt(dx * dx + dz * dz) * 0.5, p = this.planes;
     for (let n = wide ? 12 : 0, end = n + 12; n < end; n += 4) if (p[n]! * dx + p[n + 2]! * dz - p[n + 1]! * 2 + p[n + 3]! * r + Math.abs(p[n + 1]!) * tall < 0) return false;
     return true;
   }
@@ -61,7 +61,7 @@ export class View {
       const x0 = (Math.floor(c / side) / side - 0.5) * tile, z0 = ((c % side) / side - 0.5) * tile, ax = Math.floor((this.x - x0) / tile + 0.5), bx = Math.floor((this.x - x0 - wide) / tile + 0.5), az = Math.floor((this.z - z0) / tile + 0.5), bz = Math.floor((this.z - z0 - wide) / tile + 0.5);
       let v = 0;
       for (let i = bx; i <= ax && v < 2; i++) for (let j = bz; j <= az && v < 2; j++) {
-        const x = x0 + wide / 2 + i * tile, z = z0 + wide / 2 + j * tile, d = Math.hypot(x - this.x, z - this.z);
+        const x = x0 + wide / 2 + i * tile, z = z0 + wide / 2 + j * tile, d = Math.sqrt((x - this.x) ** 2 + (z - this.z) ** 2);
         if (d - r - 1 >= to || d + r + 1 <= from || !this.sees(x, z, r, true)) continue;
         v = d - r < to && d + r > from && this.sees(x, z, r, false) ? 2 : Math.max(v, 1);
       }

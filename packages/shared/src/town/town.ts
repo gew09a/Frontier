@@ -9,7 +9,7 @@ import { ON_MARKET, setCamp, setMarket, type MarketSpots } from './market.ts';
 import { CORNERED, ELSEWHERE, HOMES, THIN, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
 import { hypot, Grid, Line, clash, deepIn, cornersOf, evenly, far, from, mix, offPiece, seenFrom, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
 import { placesOf, setPlaces, type Places } from './growing.ts';
-import { gateAt, signsOf } from './landmarks.ts';
+import { ASIDE, gateAt, signsOf } from './landmarks.ts';
 import { REACH, halfAt, layWays, rooted, type Net, type Ways } from './streets.ts';
 import { plant } from './trees.ts';
 import type { Door, Market, Placed, Plot, Steps, Street, Strip, Town, TownInput, TownLand } from './types.ts';
@@ -41,7 +41,7 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   const theirs = asked.beside, land: TownLand = theirs?.length ? { ...given, taken: (x, z) => theirs.some((s) => hypot(s.x - x, s.z - z) < hypot(asked.x - x, asked.z - z) * s.share) || !!given.taken?.(x, z) } : given;
   const luck = (what: string) => mulberry32(hashString(`${asked.id}:${what}`)), base = plan ?? (yield* laid(asked, land)), o: TownInput = { ...asked, x: base.x, z: base.z }, { net, market: place } = base.ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
   // A town that grows has its plan for good; what stands on it, and that its green is a green still, belongs to the day.
-  const market = place && base.places ? { ...place, green: o.stage <= 4 } : place, missing = [...base.missing], signs = signsOf(base.places ? base.plots : [], place ?? o, o.stage, (p, w, d) => { const hs = [-0.5, 0, 0.5].flatMap((u) => [0.02, 0.35, 0.7, 1].map((v) => { const c = from(p, u * w, -v * d); return land.wet(c.x, c.z) ? NaN : land.height(c.x, c.z); })); return Math.max(...hs) - Math.min(...hs) < 5; }), all = base.places ? base.plots.map((p): Plot => { const s = p.lot === undefined ? signs.get(p.id) : o.stands?.[p.lot]; return { ...p, ...(p.lot === undefined ? (s?.state ? { state: s.state } : {}) : { state: s ? s.state : 'free' }), kind: s?.kind ?? p.kind }; }) : base.plots;
+  const market = place && base.places ? { ...place, green: o.stage <= 4 } : place, missing = [...base.missing], signs = signsOf(base.places ? base.plots : [], place ?? o, o.stage, (p, w, d) => ASIDE.some((u) => { const hs = [-0.5, 0, 0.5].flatMap((k) => [0.02, 0.35, 0.7, 1].map((v) => { const c = from(p, u + k * w, -0.5 - v * d); return land.wet(c.x, c.z) || land.taken?.(c.x, c.z) || net.edge(c) < 0.05 || toRim(p.quad, c) > 2.4 ? NaN : land.height(c.x, c.z); })); return Math.max(...hs) - Math.min(...hs) < 5; })), all = base.places ? base.plots.map((p): Plot => { const s = p.lot === undefined ? signs.get(p.id) : o.stands?.[p.lot]; return { ...p, ...(p.lot === undefined ? (s?.state ? { state: s.state } : {}) : { state: s ? s.state : 'free' }), kind: s?.kind ?? p.kind }; }) : base.plots;
   yield; const g = new Ground(land, (p) => net.edge(p)), here = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
   for (const s of here) blockStreet(g, s);
   // Where a street comes out on the market place one has to get past.
