@@ -1,29 +1,13 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 5 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:4356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (2.7s)
-  ✓  2 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (20.3s)
-  ✓  3 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (37.0s)
-  ✓  4 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (3.8s)
-  ✓  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (31.2s)
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4081ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 467ms
+     ✓ the first enemy forgives everything, an elite does not 965ms
 
-  5 passed (2.2m)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  21:41:49
+   Duration  7.91s (tests 52%, transform 39%, import 8%)
+
