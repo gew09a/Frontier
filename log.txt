@@ -1,29 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/client/test/route.test.ts (11 tests) 7802ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2245ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 905ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3596ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 689ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 47ms
- ✓ packages/client/test/sense.test.ts (9 tests) 20058ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 20038ms
- ✓ packages/client/test/host.test.ts (4 tests) 852ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 816ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 652ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 606ms
- ✓ packages/client/test/looks.test.ts (7 tests) 13ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 301ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 53ms
+(node:3033) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (30.1s)
 
- Test Files  8 passed (8)
-      Tests  51 passed (51)
-   Start at  01:58:50
-   Duration  43.72s (tests 69%, transform 17%, import 14%)
-
+  1 passed (1.0m)
