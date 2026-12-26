@@ -16,37 +16,18 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+Running 9 tests using 1 worker
 
-(node:3493) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke (46.6s)
+  ✓  1 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (5.5s)
+  ✓  2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (3.0s)
+  ✓  3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (3.2s)
+  ✓  4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (3.9s)
+  ✓  5 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (3.9s)
+  ✓  6 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (3.2s)
+  ✓  7 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (2.5s)
+  ✓  8 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (2.6s)
+  ✓  9 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (28.3s)
 
-
-  1) tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke › a fight: blows, numbers, and the circle one has to leave 
-
-    TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.
-
-       at helpers.ts:226
-
-      224 |   await act();
-      225 |   try {
-    > 226 |     await page.waitForFunction(() => window.__GAME_DEBUG__!.frozen, null, { timeout: 30_000 });
-          |                ^
-      227 |     await snap(page, name);
-      228 |   } finally { await page.evaluate(() => window.__GAME_DEBUG__!.freezeOn(null)); }
-      229 | }
-        at photograph (/home/runner/work/Frontier/Frontier/tests/e2e/helpers.ts:226:16)
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m15-potato.spec.ts:77:5
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m15-potato.spec.ts:72:3
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m15-potato-a-very-weak-mac-eb1b2-arning-in-it-and-back-again/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m15-potato-a-very-weak-mac-eb1b2-arning-in-it-and-back-again/error-context.md
-
-    Error Context: test-results/m15-potato-a-very-weak-mac-eb1b2-arning-in-it-and-back-again/error-context.md
-
-  1 failed
-    tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke 
+  9 passed (1.3m)
