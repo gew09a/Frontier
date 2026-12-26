@@ -1,15 +1,87 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 78786ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 72438ms
-     ✓ remembers who was killed, also while nobody is there 826ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4468ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 9 begun, 5 caught, 4 got away
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  22:45:36
-   Duration  83.93s (tests 94%, transform 5%, import 1%)
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 16726ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 7432ms
+     ✓ wolves hunt, and now and then they really catch something 941ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 496ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2367ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 559ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 858ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1905ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 97ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 6856ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 1029ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 537ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 608ms
+     ✓ is shared by everybody who looks the same, and thrown away in the end 363ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 166ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 15280ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6569ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1470ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 552ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 6375ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 3839ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 810ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 325ms
+   ✓ safe ground (3)
+     ✓ no enemy ever stands in a town, and players inside are never noticed 303ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 2332ms
+ ✓ packages/client/test/route.test.ts (11 tests) 9245ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2314ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 990ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 4622ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 862ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 246ms
+ ✓ packages/client/test/far-towns.test.ts (4 tests) 3520ms
+   ✓ towns seen from afar (4)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 1129ms
+     ✓ end up the same whether one has come from afar or was there from the start 1211ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 10ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 595ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 427ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 5814ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4668ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 758ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 2929ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 2927ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 13ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 10517ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1431ms
+     ✓ keep out of towns and off waystones, and out of deep water 8193ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 7ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 344ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1204ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1203ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 51ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 57ms
+ ✓ packages/client/test/chat-log.test.ts (1 test) 3ms
+
+ Test Files  21 passed (21)
+      Tests  365 passed (365)
+   Start at  22:45:41
+   Duration  107.06s (tests 74%, import 18%, transform 8%)
 
