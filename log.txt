@@ -1,25 +1,13 @@
-[build] the server: 6.8 MB in packages/server/dist
-just started               {"rss":303,"anon":250,"most":308,"threads":11}
-after half a minute        {"rss":397,"anon":344,"most":410,"threads":11}
-error: new row for relation "characters" violates check constraint "characters_level_check"
-    at /home/runner/work/Frontier/Frontier/node_modules/pg/lib/client.js:694:17
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
-    at async main (/home/runner/work/Frontier/Frontier/tests/production/memory.ts:29:7) {
-  length: 490,
-  severity: 'ERROR',
-  code: '23514',
-  detail: 'Failing row contains (56eb1a64-b802-4592-bc99-b52926a14b12, ee0958aa-534e-4609-9305-667e1cca3402, Walkeraa, walkeraa, warrior, 60, 0, continent, 0, 2400, 0, null, null, null, 0, 2026-12-26 22:40:13.591023+00, 2026-12-26 22:40:13.594975+00, null, null, null, 0, {}, null, {}, {}, null, {}, {}, {}).',
-  hint: undefined,
-  position: undefined,
-  internalPosition: undefined,
-  internalQuery: undefined,
-  where: undefined,
-  schema: 'public',
-  table: 'characters',
-  column: undefined,
-  dataType: undefined,
-  constraint: 'characters_level_check',
-  file: 'execMain.c',
-  line: '2125',
-  routine: 'ExecConstraints'
-}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4433ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 494ms
+     ✓ the first enemy forgives everything, an elite does not 1067ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  22:40:10
+   Duration  8.18s (tests 55%, transform 37%, import 8%)
+
