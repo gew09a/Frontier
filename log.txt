@@ -15,24 +15,15 @@
 [WebServer] - Using dynamic import() to code-split the application
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.4s of the 3.3s build (72%).
-[WebServer] 
-[WebServer]   total  %build  calls  avg  max  callback
-[WebServer]       -       -     18    -    -  plugin vite:asset · load
-[WebServer]       -       -     28    -    -  plugin vite:css · transform
-[WebServer]       -       -      3    -    -  plugin vite:worker-import-meta-url · transform
-[WebServer]   … and 1 more callback without a time
-[WebServer] 
-[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
-[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
-[WebServer] 
-[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
-[WebServer] 
 
-Running 1 test using 1 worker
+Running 5 tests using 1 worker
 
-(node:3292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke (1.4m)
+  ✓  1 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (2.6s)
+  ✓  2 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (20.1s)
+  ✓  3 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (36.8s)
+  ✓  4 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (3.5s)
+  ✓  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (30.8s)
 
-  1 passed (2.1m)
+  5 passed (2.2m)
