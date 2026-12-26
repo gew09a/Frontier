@@ -1,76 +1,85 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 89561ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 395ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1068ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 889ms
-   ✓ the finds of sallowfen (4)
-     ✓ stand free: one can get to the spot, and no tree grows through them 387ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 520ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 738ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 420ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 351ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1128ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 821ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1095ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 935ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1217ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 478ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 985ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 2484ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 805ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 432ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1028ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 442ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 429ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 351ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 303ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 777ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 359ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 774ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 689ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 302ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 577ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2161ms
-     ✓ finds and settles everything there is in hollowdown 6357ms
-     ✓ finds and settles everything there is in sallowfen 2478ms
-     ✓ finds and settles everything there is in elderwood 3928ms
-     ✓ finds and settles everything there is in skerrow 2789ms
-     ✓ finds and settles everything there is in dawnreach 5297ms
-     ✓ finds and settles everything there is in highmarch 4538ms
-     ✓ finds and settles everything there is in amberveldt 5055ms
-     ✓ finds and settles everything there is in jadewater 7881ms
-     ✓ finds and settles everything there is in sunscar 3651ms
-     ✓ finds and settles everything there is in frostmere 4152ms
-     ✓ finds and settles everything there is in gloamwood 3151ms
-     ✓ finds and settles everything there is in palewaste 2552ms
-     ✓ finds and settles everything there is in cinderlands 3946ms
-     ✓ finds and settles everything there is in stormcrown 2453ms
-     ✓ finds and settles everything there is in wyrmspine 1539ms
-     ✓ finds and settles everything there is in riven 2714ms
-     ✓ is told by whoever knew the name on a stone, once 582ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 743ms
+ ✓ packages/server/test/realm.test.ts (51 tests) 250977ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 8557ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3436ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3032ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 18028ms
+     ✓ has something for the other two classes as well 1507ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11667ms
+     ✓ has something for the other two classes as well 1974ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10759ms
+     ✓ has something for the other two classes as well 1380ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12223ms
+     ✓ has something for the other two classes as well 1496ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13426ms
+     ✓ has something for the other two classes as well 2298ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11514ms
+     ✓ has something for the other two classes as well 1637ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13829ms
+     ✓ has something for the other two classes as well 2469ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19165ms
+     ✓ has something for the other two classes as well 1570ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8693ms
+     ✓ has something for the other two classes as well 1349ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12773ms
+     ✓ has something for the other two classes as well 1403ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10166ms
+     ✓ has something for the other two classes as well 1326ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8565ms
+     ✓ has something for the other two classes as well 1434ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13017ms
+     ✓ has something for the other two classes as well 1359ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9762ms
+     ✓ has something for the other two classes as well 1340ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8492ms
+     ✓ has something for the other two classes as well 1198ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11237ms
+     ✓ has something for the other two classes as well 1701ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3534ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 771ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 750ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 783ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1224ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2006ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1078ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1341ms
+     ✓ a wave has somebody for each of those who are there 799ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1147ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 724ms
+     ✓ gives nobody the quest of another class 669ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 636ms
+     ✓ a stable takes one to every stone one has touched, its own included 816ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 715ms
 
  Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  01:46:13
-   Duration  92.74s (tests 97%, transform 3%, import 1%)
+      Tests  51 passed (51)
+   Start at  01:43:34
+   Duration  255.82s (tests 98%, transform 2%)
 
