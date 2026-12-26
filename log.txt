@@ -1,11 +1,53 @@
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  30.9 in
-  48.7 picture abbey 97 406 0.5 0 8 131
- 119.8 no telegraph
- 123.9 picture slam 24 180 0.5 2 0 6
- 141.0 picture ftown 46 261 0.5 0 0 217
- 158.3 picture siege 51 328 0.5 -24 0 187
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+(node:3508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke (41.2s)
+
+
+  1) tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke 
+
+    Error: page.evaluate: Execution context was destroyed, most likely because of a navigation
+
+       at helpers.ts:233
+
+      231 | /** Let the page draw while `act` runs: without a graphics card it saves itself the trouble (see eyesShut.js). */
+      232 | export async function withEyesOpen<T>(page: Page, act: () => Promise<T>): Promise<T> {
+    > 233 |   const eyes = (on: boolean) => page.evaluate((v) => (window as unknown as { __eyes?: (on: boolean) => void }).__eyes?.(v), on);
+          |                                      ^
+      234 |   await eyes(true);
+      235 |   try {
+      236 |     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+        at eyes (/home/runner/work/Frontier/Frontier/tests/e2e/helpers.ts:233:38)
+        at withEyesOpen (/home/runner/work/Frontier/Frontier/tests/e2e/helpers.ts:238:21)
+        at snap (/home/runner/work/Frontier/Frontier/tests/e2e/helpers.ts:256:3)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-renewal.spec.ts:47:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m7-renewal-a-page-that-was-1693d-layer-stands-where-he-stood/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m7-renewal-a-page-that-was-1693d-layer-stands-where-he-stood/error-context.md
+
+    Error Context: test-results/m7-renewal-a-page-that-was-1693d-layer-stands-where-he-stood/error-context.md
+
+  1 failed
+    tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke 
