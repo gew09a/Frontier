@@ -1,2 +1,29 @@
-lowstreet-p {"calls":88,"triangles":2853751,"programs":52,"geometries":72,"createMs":8206,"updateMs":0.342}
-lowwood-p {"calls":48,"triangles":1822131,"createMs":8206,"updateMs":0.172}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 10ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1452ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1253ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 37226ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17875ms
+     ✓ ranger at 0 ms round trip 14291ms
+     ✓ mage at 120 ms round trip 19542ms
+     ✓ ranger at 120 ms round trip 15180ms
+     ✓ mage at 200 ms round trip 20565ms
+     ✓ ranger at 200 ms round trip 15525ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 8ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1136ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1096ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 9ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+
+ Test Files  9 passed (9)
+      Tests  76 passed (76)
+   Start at  01:10:51
+   Duration  46.77s (tests 87%, transform 8%, import 6%)
+
