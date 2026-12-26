@@ -17,7 +17,7 @@ export type DressKind =
   // At the water
   | 'lilypads' | 'papyrus' | 'knees' | 'breathers' | 'seaweed' | 'kelp' | 'shells'
   // Fire
-  | 'firecrack';
+  | 'firecrack' | 'crustplates' | 'levee' | 'ropes';
 
 /** What covers the ground by the thousand, round the player. White: the country gives it its colour. */
 export type CoverId = 'lawn' | 'grass' | 'turfgrass' | 'tallgrass' | 'plumes' | 'flowers' | 'bells' | 'spires' | 'fern' | 'heather' | 'reeds' | 'moss' | 'clover' | 'litter' | 'pebbles' | 'thornweed' | 'cinderweed' | 'seagrass' | 'glowcaps';

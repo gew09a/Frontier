@@ -3,8 +3,10 @@ import { createWorldMaterial, inLook, LAND_GLSL, OTHER, PAINTED, PUDDLE_GLSL } f
 import { WAY_GLSL } from '../frontier/way.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
+import { BANKS_M } from './build.ts';
 import { CELL } from './grid.ts';
 import { lightUniforms } from './light.ts';
+import { BASALT_GLSL } from './melt.ts';
 import { NEAR_M, UNDER_N } from './planting.ts';
 
 /**
@@ -41,12 +43,13 @@ float slide( vec3 w, float cell ) { float end = cell * uReach; return smoothstep
 const VERT_PARS = /* glsl */`
 attribute vec2 aH;
 attribute vec4 aN;
-attribute vec4 aTone, aRock, aShareA, aShareB, aCrown, aMore;
+attribute vec4 aTone, aRock, aShareA, aShareB, aCrown, aMore, aBank;
 varying vec3 vWorld;
 varying vec3 vUp;
 varying vec3 vTone, vRock, vCrown;
 varying vec4 vA, vB;
 varying vec4 vMore; // snow, heat, wet, beds
+varying vec4 vBank; // how near to lava, how near to running water (BANKS_M in build.ts)
 varying float vWood, vTorn;
 const vec3 aFx = vec3( 0.0 );
 ${SLIDE}
@@ -66,7 +69,7 @@ const VERT = /* glsl */`
   vWorld = w; vUp = vec3( aN.z, sqrt( max( 0.0, 1.0 - dot( aN.zw, aN.zw ) ) ), aN.w );
 }
 vTone = wayLand( aTone.rgb * aTone.rgb ); vRock = aRock.rgb * aRock.rgb; vCrown = wayLand( aCrown.rgb * aCrown.rgb ); vWood = aCrown.a; vTorn = aMore.z;
-vA = aShareA; vB = aShareB; vMore = vec4( aMore.xy, aTone.a, aRock.a );
+vA = aShareA; vB = aShareB; vMore = vec4( aMore.xy, aTone.a, aRock.a ); vBank = aBank;
 `;
 
 /**
@@ -90,7 +93,7 @@ const FRAG_PARS = /* glsl */`
 varying vec3 vWorld;
 varying vec3 vUp;
 varying vec3 vTone, vRock, vCrown;
-varying vec4 vA, vB, vMore;
+varying vec4 vA, vB, vMore, vBank;
 varying float vWood, vTorn;
 uniform sampler2D uNear, uFar;
 uniform vec4 uNearAt, uFigureBox;
@@ -101,6 +104,7 @@ uniform mediump sampler2DArray uUnder;
 uniform float uTime, uNight, uShimmer;
 uniform vec3 uSkyLow;
 ${PAINTED ? DIRT_GLSL : ''}
+${BASALT_GLSL}
 vec3 landGlow = vec3( 0.0 );
 float mirror = 0.0;
 vec4 wayAt( vec2 p ) {
@@ -204,6 +208,23 @@ const FRAG = /* glsl */`
       + seam * beat * near_ * ( deep * vec3( 0.32, 0.12, 0.70 ) + ( 1.0 - frost ) * ( 1.0 - deep ) * vec3( 0.75, 0.24, 0.05 ) ) * 0.55 );
   }
 
+  // ── Beside lava: first the black rock it has built its own banks of, in tongues where it once ran over; then cinders; then ash. ──
+  float brink = ( 1.0 - vBank.x ) * ${BANKS_M.lava.toFixed(1)}, burnt = 0.0;
+  if ( vBank.x > 0.004 ) {
+    float off = brink + ( wide - 0.5 ) * 13.0 + ( n - 0.5 ) * 5.0;
+    float tongue = smoothstep( 0.52, 0.57, texture( uSurfTint, vec3( wp / 71.0 + 0.23, float( SURF_EARTH ) ) ).a * 0.62 + wide * 0.38 ) * ( 1.0 - smoothstep( 22.0, 40.0, brink ) );
+    float rock_ = max( 1.0 - smoothstep( 5.0, 9.0, off ), tongue );
+    Surf clink; if ( bank ) clink = groundRound( GR_CRUST, vWorld, side ); else clink = groundFlat( GR_CRUST, wp );
+    burnt = 1.0 - smoothstep( 9.0, 34.0, off );
+    col = mix( col, mix( vec3( dot( col, vec3( 0.30, 0.56, 0.14 ) ) ), col, 0.45 ) * vec3( 0.46, 0.43, 0.42 ), burnt );
+    float k = surfEdge( s, clink, rock_, 0.22 );
+    col = mix( col, basalt( clink, 0.3 + 0.7 * wide ), k ); s = surfOver( s, clink, rock_, 0.22 ); gloss = mix( gloss, 0.4, k ); crusty = mix( crusty, 1.0, k ); turfy *= 1.0 - max( k, burnt );
+    // Warm still where it stood last: a few cracks, no more, and at night a little light from the stream itself.
+    landGlow *= smoothstep( 14.0, 4.0, off );
+    landGlow += vec3( 0.52, 0.055, 0.006 ) * ( 1.0 - smoothstep( 0.02, 0.10, clink.h ) ) * k * smoothstep( 5.0, 0.0, off ) * uHeat * ( 0.4 + 0.6 * uNight );
+    landGlow += vec3( 0.200, 0.036, 0.005 ) * exp( - max( brink, 0.0 ) / 5.5 ) * ( 0.10 + 0.90 * uNight ) * ( 0.35 + 0.65 * s.h );
+  } else landGlow *= 0.5;
+
   // Rock wherever it is too steep for anything to hold on.
   float steep = smoothstep( 0.80, 0.64, vUp.y + ( n - 0.5 ) * 0.14 + ( wide - 0.5 ) * 0.10 );
   if ( steep > 0.0 ) {
@@ -218,7 +239,7 @@ const FRAG = /* glsl */`
     // Water has run down it since before there were people: ribs, and dark clefts between them.
     vec2 face = vec2( ( abs( side.x ) > abs( side.z ) ? vWorld.z + vWorld.x * 0.3 : vWorld.x + vWorld.z * 0.3 ) * 0.026, vWorld.y * 0.009 ); float blur = 1.4 * near_;
     float rib = texture( uSurfTint, vec3( face, float( SURF_EARTH ) ), blur ).a * 0.6 + texture( uSurfTint, vec3( face * vec2( 0.31, 0.22 ) + 0.4, float( SURF_STONE ) ), blur ).a * 0.4;
-    vec3 rock = vRock * fine * bold * mix( 1.0, 0.45 + 1.05 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) ) * ( 0.8 + 0.4 * n );
+    vec3 rock = vRock * ( 1.0 - 0.45 * burnt ) * fine * bold * mix( 1.0, 0.45 + 1.05 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) ) * ( 0.8 + 0.4 * n );
     // Whatever leans back far enough holds a little of what grows above, or a little snow.
     rock = mix( rock, vTone * 0.85, smoothstep( 0.44, 0.74, vUp.y ) * smoothstep( 0.35, 0.68, n + ( rib - 0.5 ) * 0.4 ) * 0.75 );
     col = mix( col, rock, k ); s = surfOver( s, crag, steep, 0.2 ); gloss = mix( gloss, 0.4, k ); landGlow *= 1.0 - k;
