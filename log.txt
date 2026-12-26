@@ -1,2 +1,119 @@
-   0.0 building
-  26.3 in after 8.2 s; downloaded 5.24 MB
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/pieces.test.ts (43 tests) 40610ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 8007ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 436ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 543ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 431ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1915ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6344ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 3045ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 335ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 41420ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 733ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 433ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1073ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 961ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3004ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 486ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1448ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1312ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 475ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1279ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 808ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1266ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1234ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1573ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1684ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 477ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 880ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 831ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2074ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4397ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3789ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 436ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 363ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 321ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 303ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 351ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 414ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 345ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 382ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 441ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 357ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 384ms
+     ✓ stay away by themselves where nobody has watched them yet 1162ms
+     ✓ leave somebody alone who stands about 659ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 5065ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 773ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 401ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 445ms
+ ✓ packages/server/test/caves.test.ts (10 tests) 7662ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 1971ms
+     ✓ has everybody in it who should be there, on the floor, and nobody else, before one is inside 327ms
+     ✓ lets a fight go through its mouth: they come out after one, and go home again 428ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 411ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 697ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 2076ms
+     ✓ can be told from the notes to the scythe by a mage 523ms
+     ✓ can be told from the notes to the scythe by a ranger 497ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 17182ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 12202ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 4872ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 549ms
+   ✓ says the same to a server and to a browser that has every number off the wire 448ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46220ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 513ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9590ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 905ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 30ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 14083ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 14069ms
+ ✓ packages/shared/test/dungeonSpoils.test.ts (4 tests) 9902ms
+   ✓ what a dungeon gives, by how many have earned it (4)
+     ✓ rolled ten thousand times it comes to the same 9875ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 8ms
+ ✓ packages/client/test/far-towns.test.ts (4 tests) 2734ms
+   ✓ towns seen from afar (4)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 855ms
+     ✓ end up the same whether one has come from afar or was there from the start 955ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 785ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 10ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 10ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 7283ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7247ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2131ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2067ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1659ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1637ms
+ ✓ packages/client/test/chat-log.test.ts (1 test) 2ms
+
+ Test Files  20 passed (20)
+      Tests  528 passed (528)
+   Start at  21:48:10
+   Duration  219.29s (tests 91%, import 6%, transform 3%)
+
