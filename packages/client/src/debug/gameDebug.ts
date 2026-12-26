@@ -107,6 +107,15 @@ export function installGameDebug(game: Game): GameDebug {
         }];
       });
     },
+    get astray() {
+      const worst = { id: -1, def: '', m: 0 };
+      for (const e of [...state.entities.values(), ...state.afar.values()]) e.view?.object.traverse((o) => {
+        if (e.mount !== null || !(o as { isSkinnedMesh?: boolean }).isSkinnedMesh) return;
+        const w = o.matrixWorld.elements, p = e.view!.object.position, m = Math.hypot(w[12]! - p.x, w[13]! - p.y, w[14]! - p.z);
+        if (m > worst.m) { worst.id = e.id; worst.def = e.def; worst.m = m; }
+      });
+      return worst;
+    },
     frames() { return game.meter.take(); },
     get fps() { return game.fps; },
     get frameMs() { return game.frameMs; },

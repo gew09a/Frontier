@@ -70,7 +70,7 @@ export interface Ways {
   /** Work on the next near picture. True while there is something to do. */
   work(until: number, /** Somebody is waiting for it behind a loading screen. */ waiting?: boolean): boolean;
   /** Settled ground has changed: draw the near picture again. */
-  setYards(yards: readonly Yard[]): void;
+  setYards(...lists: (readonly Yard[])[]): void;
   setLamps(lamps: readonly Lamp[]): void;
   dispose(): void;
 }
@@ -85,15 +85,16 @@ export function createWays(roads: readonly RoadLine[]): Ways {
   landUniforms.uFar.value = farT; landUniforms.uNear.value = nearT;
   const at = landUniforms.uNearAt.value;
   at.set(1e6, 1e6, NEAR_M, 1 / NEAR_M);
-  let yards: readonly Yard[] = [], lamps: readonly Lamp[] = [], px = 1e6, pz = 1e6, job: Steps<{ x0: number; z0: number }> | null = null, stale = true;
+  let yards: readonly (readonly Yard[])[] = [], lamps: readonly Lamp[] = [], px = 1e6, pz = 1e6, job: Steps<{ x0: number; z0: number }> | null = null, stale = true;
   /** Since when it is out of date, and since when nothing more has come. What the picture was made with, and where its corner is. */
   let since = 0, last = 0, drawnYards: readonly Yard[] = [], drawnLamps: readonly Lamp[] = [];
   const corner = { x: 1e6, z: 1e6 };
   const outdated = (): void => { const now = performance.now(); if (!stale) since = now; stale = true; last = now; };
 
+  const round = (x0: number, z0: number): Yard[] => yards.flatMap((l) => showing(l, YARD_RAG, x0, z0));
   function* draw(cx: number, cz: number): Steps<{ x0: number; z0: number }> {
     const x0 = Math.round((cx - NEAR_M / 2) / NEAR_CELL) * NEAR_CELL, z0 = Math.round((cz - NEAR_M / 2) / NEAR_CELL) * NEAR_CELL, x1 = x0 + NEAR_M, z1 = z0 + NEAR_M;
-    corner.x = x0; corner.z = z0; drawnYards = showing(yards, YARD_RAG, x0, z0); drawnLamps = showing(lamps, 0, x0, z0);
+    corner.x = x0; corner.z = z0; drawnYards = round(x0, z0); drawnLamps = showing(lamps, 0, x0, z0);
     back.fill(0);
     yield 0;
     let n = 0;
@@ -128,7 +129,7 @@ export function createWays(roads: readonly RoadLine[]): Ways {
       }
       return false;
     },
-    setYards(y) { yards = y; if (!alike(drawnYards, showing(y, YARD_RAG, corner.x, corner.z))) outdated(); },
+    setYards(...lists) { yards = lists; if (!alike(drawnYards, round(corner.x, corner.z))) outdated(); },
     setLamps(l) { lamps = l; if (!alike(drawnLamps, showing(l, 0, corner.x, corner.z))) outdated(); },
     dispose() { farT.dispose(); nearT.dispose(); landUniforms.uFar.value = landUniforms.uNear.value = null; },
   };

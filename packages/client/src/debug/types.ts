@@ -125,6 +125,8 @@ export interface GameDebug {
   /** Hold the picture, with the enemies in it or without them: the two compared show how well they stand out. null: go on. */
   still(enemies: boolean | null): void;
   resetNetStats(): void;
+  /** The body drawn furthest from where it stands, in the last picture, metres. More than a hand's breadth: somebody has been left behind. */
+  readonly astray: { id: number; def: string; m: number };
   /** Where an entity's chest is on screen, in CSS pixels; null when off screen. */
   screenPos(id: number): { x: number; y: number } | null;
 }

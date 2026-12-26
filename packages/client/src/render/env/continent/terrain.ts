@@ -127,7 +127,7 @@ export function createTerrain(labour: Labour): Terrain {
       place(p.mesh, x, z);
     }
     // Up to seven tenths of its reach it still lies like the coarser one: that is where one would see the difference (SLIDE in ground.ts).
-    if (probe.late && level < LEVELS - 1) { const d = select.distance(id), to = reachOf(level, landUniforms.uReach.value) * 0.7; if (d < to) probe.late('land', d, to); }
+    if (probe.late && level < LEVELS - 1) { const d = select.distance(id), to = reachOf(level, landUniforms.uReach.value) * 0.7; if (d < to) probe.late('land', d, to, x + size / 2, z + size / 2); }
     select.built(id, a.lo, a.hi);
     stats.built++;
     self.onChunk?.(id, true);
