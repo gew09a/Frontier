@@ -1,74 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 11902ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1509ms
-     ✓ is one where nobody hostile walks about between the houses 407ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 321ms
-     ✓ plants a camp there, in one go with the coins it took 783ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 409ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 468ms
-     ✓ lets somebody run one place only 824ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 528ms
-     ✓ is where one wakes up, once one has moved in 306ms
-     ✓ sends coaches between places that have stables 1589ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 665ms
-     ✓ leave something to mend when nobody holds them 373ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 611ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 208ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 11617ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 8324ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 455ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1773ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 261ms
- ✓ packages/server/test/combat.test.ts (14 tests) 127ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10593ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4490ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 976ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 396ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4481ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 501ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 470ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 84ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 18ms
- ✓ packages/shared/test/host.test.ts (3 tests) 600ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 589ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 47 ns, height 106 ns, water 224 ns, one movement step 5.5 us, planting a cell 1.5 ms (worst 213.6), wild cell 0.24 ms
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 95507ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 11690ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 55537ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6017ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 18740ms
+     ✓ is worked out in pieces that no tick feels 1265ms
+     ✓ is the same every time, on both sides 1313ms
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 9884ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1366ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 7366ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 10108ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9361ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/client/test/stairs.test.ts (4 tests) 10ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 10ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
- ✓ packages/client/test/flash.test.ts (4 tests) 3ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 3991ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1577ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1187ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1226ms
-
- Test Files  18 passed (18)
-      Tests  179 passed (179)
-   Start at  01:15:22
-   Duration  76.00s (tests 81%, import 12%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:15:07
+   Duration  99.78s (tests 96%, transform 3%, import 1%)
 
