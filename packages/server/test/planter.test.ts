@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CONTINENT, layTownsAt, planOf, CELL_M, cellGround, cellIsKnown, forgetCells, orderCell, settleRealm, siteById } from '@frontier/shared';
-import { startPlanter } from '../src/world/aldermark/planter.ts';
+import { CROWD, startPlanter } from '../src/world/aldermark/planter.ts';
 import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 import { setOut } from '../src/sim/zone.ts';
 import { installRealLand } from '../src/world/land.ts';
@@ -28,6 +28,26 @@ describe('the planter', () => {
     expect(said).toEqual([]);
     expect(cells.map(([cx, cz]) => cellGround(cx, cz))).toEqual(own);
   }, 40_000);
+});
+
+describe('for a handful of people', () => {
+  it('nobody is hired; a crowd gets one, and it goes when they have gone', async () => {
+    const said: string[] = [];
+    let there = 5;
+    const stop = startPlanter((line) => { said.push(line); }, () => there, 1000);
+    try {
+      forgetCells();
+      expect(orderCell(3, 3)).toBe(false);
+      there = CROWD;
+      expect(orderCell(3, 3)).toBe(true);
+      await expect.poll(() => cellIsKnown(3, 3), { timeout: 30_000, interval: 25 }).toBe(true);
+      // Between the two numbers it stays, so that one who comes and goes does not hire and fire.
+      there = CROWD - 2; expect(orderCell(4, 3)).toBe(true);
+      there = 2;
+      await expect.poll(() => { forgetCells(); return orderCell(5, 3); }, { timeout: 20_000, interval: 200 }).toBe(false);
+      expect(said).toEqual([]);
+    } finally { stop(); }
+  }, 60_000);
 });
 
 describe('a town nobody has been to since the server started', () => {

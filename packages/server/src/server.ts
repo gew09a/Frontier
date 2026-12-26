@@ -139,16 +139,18 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     await listen();
   }
   const hangUp = async (): Promise<void> => { http.closeAllConnections(); if (http.listening) await new Promise<void>((resolve) => { http.close(() => resolve()); }); };
-  let owner, persistence, world: World, dismissPlanter: () => void = () => {};
+  let owner, persistence, world: World, dismissPlanter: () => void = () => {}, travellers = (): number => 0;
   try {
     owner = config.ephemeral ? null : await takeWorld({ url: url!, wait: waits, build: config.builtAt, log, stop: opts.stopWaiting, staleMs: opts.staleMs });
     opts.onOwner?.();
     // Only now: neither may the schema change under a server that is still playing, nor the world be read before it has stored the last of it.
     persistence = owner && await openPersistence({ databaseUrl: url!, owner, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, flushCountersMs: opts.flushCountersMs, log });
-    if (onLand) dismissPlanter = startPlanter(log);
+    if (onLand) dismissPlanter = startPlanter(log, () => travellers());
     world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
       start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null, raids: config.townRaids,
     });
+    const land = world.zones.get('continent');
+    if (land) travellers = () => land.players.size;
   } catch (err) {
     dismissPlanter();
     await owner?.release();
