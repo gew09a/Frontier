@@ -1,20 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 7338ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 929ms
-     ✓ mage against one of its own level: wins, and notices 463ms
-     ✓ ranger against one of its own level: wins, and notices 423ms
-     ✓ the first enemy forgives everything, an elite does not 1694ms
-     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 322ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 377ms
-     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 333ms
-     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 333ms
-     ✓ the Hollow King falls to two who know what they are doing 370ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  00:20:38
-   Duration  12.48s (tests 59%, transform 34%, import 6%)
-
+{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.12,"secs":23.1
+{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":22,"fell":0.28,"secs":36
+{"kind":"pack","name":"rest_walk","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":22.4699
+{"kind":"pack","name":"rest_west","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.06666666666666
+{"kind":"pack","name":"rest_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.1866666666666
