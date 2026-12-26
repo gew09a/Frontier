@@ -1,5 +1,16 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"s
-{"kind":"boss","name":"scrivener","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.
-{"kind":"boss","name":"precentor","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":16,"fell":0.
-{"kind":"boss","name":"cellarer","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":23,"fell":0.1
-{"kind":"boss","name":"abbot","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.04,"
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/outage.test.ts (5 tests) 33831ms
+   ✓ the database goes away while people are playing (5)
+     ✓ refuse: play goes on, nobody new gets in, and everything is saved when it returns 6500ms
+     ✓ silent: play goes on, nobody new gets in, and everything is saved when it returns 10739ms
+     ✓ a dropped connection is repaired without anybody noticing 1092ms
+     ✓ gives up after the limit: players are told, the server stops, and it says who lost something 12090ms
+     ✓ a database that answers but does not store anything counts as an outage too 3039ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  21:30:16
+   Duration  39.51s (tests 86%, transform 12%, import 3%)
+
