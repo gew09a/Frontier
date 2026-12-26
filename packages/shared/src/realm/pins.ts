@@ -48,15 +48,12 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   },
   cinderlands: {
     sites: { cinderlands_bridge_1: [3135, -2519], cinderlands_camp_4: [3607, -4014], cinderlands_gate_1: [4000, -4453], cinderlands_landmark_4: [4515, -3680], cinderlands_ruin_4: [4121, -3320] },
-    places: { looking_glass: [3149, -3842], old_mother: [2714, -3428], sweepings: [3614, -4282] },
   },
   stormcrown: {
     sites: { stormcrown_bridge_1: [896, -1536], stormcrown_camp_4: [930, -513], stormcrown_gate_1: [987, -486], stormcrown_harbour_1: [896, -1536], stormcrown_landmark_4: [1036, -1024], stormcrown_ruin_4: [1132, 309] },
-    places: { dry_camp: [1076, 326], drying_ground: [812, -1728], folds: [1175, -856], iron_gate: [1107, -490], last_pitch: [1494, -1442], ledges: [795, -2218], long_drive: [1128, -277], near_cloud: [1227, -127], overdue: [1129, 62], rod_ridge: [870, -176], stone_choir: [1149, -635], widow_tarn: [595, -1852] },
   },
   wyrmspine: {
     sites: { wyrmspine_bridge_1: [1920, -3072], wyrmspine_camp_4: [1280, -3584], wyrmspine_gate_1: [1792, -1920], wyrmspine_harbour_1: [1920, -3072], wyrmspine_landmark_4: [2155, -2759], wyrmspine_ruin_4: [1360, -2473] },
-    places: { counterpane: [927, -3549], hatchery_yard: [814, -2349], knobs: [2281, -1866], long_jaw: [2116, -3022], marrow_run: [2016, -3107], open_hand: [2237, -2199], red_terraces: [1255, -2285], rope_walk: [1006, -2206], scorched_tents: [2379, -1676], small_of_back: [1098, -2307], the_molt: [2161, -1947], the_ribs: [2106, -3208], the_table: [1921, -3221] },
   },
   riven: {
     sites: { riven_bridge_1: [4737, 224], riven_camp_4: [4096, -256], riven_gate_1: [4229, 250], riven_harbour_1: [2944, -1024], riven_landmark_4: [4480, 128], riven_ruin_4: [3461, -92] },
