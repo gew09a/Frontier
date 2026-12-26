@@ -1,25 +1,45 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3266) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (31.0s)
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 12507ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 5694ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1176ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 461ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4936ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4066ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1399ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1204ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 3752ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1715ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1214ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 86ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 7ms
+ ✓ packages/client/test/far-towns.test.ts (3 tests) 2546ms
+   ✓ towns seen from afar (3)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 793ms
+     ✓ end up the same whether one has come from afar or was there from the start 992ms
+ ✓ packages/client/test/actors.test.ts (3 tests) 12ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1167ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1126ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 11ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 413ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 408ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1021ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1017ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 38ms
 
-  1 passed (59.0s)
+ Test Files  15 passed (15)
+      Tests  300 passed (300)
+   Start at  12:48:55
+   Duration  43.25s (tests 64%, import 21%, transform 14%)
+
