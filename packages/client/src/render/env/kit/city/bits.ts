@@ -10,7 +10,7 @@ const DEEP = 4.2;
 const FIELD: Paint = { ...stone(DEEP, '#746c5c', '#565046'), fade: [-DEEP, -DEEP * 0.4, 0.8] };
 
 /** Kinds that can stand on a slope, each with a footing of its own size. The number of the variant is the place in this list. */
-export const FOOTED: readonly StructureKind[] = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'keep', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'worksite', 'windmill', 'grand_spire', 'store', 'gable_house', 'high_house', 'merchant_house', 'minster', 'great_tower', 'byre', 'tithe_barn', 'crypt', 'barn', 'lodge', 'wagon_house', 'mead_hall', 'mud_house', 'host_hall', 'host_barracks', 'stone_gate', 'palisade_gate', 'great_gate', 'tolbooth'];
+export const FOOTED: readonly StructureKind[] = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'keep', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'worksite', 'windmill', 'grand_spire', 'store', 'gable_house', 'high_house', 'merchant_house', 'minster', 'great_tower', 'byre', 'tithe_barn', 'crypt', 'barn', 'lodge', 'wagon_house', 'mead_hall', 'mud_house', 'host_hall', 'host_barracks', 'stone_gate', 'palisade_gate', 'great_gate', 'tolbooth', 'round_tower', 'watchtower'];
 export function footing(v: number, d: Detail): Prop {
   const f = FOOTPRINTS[FOOTED[v]!];
   if (f.k === 'circle') return [part(loft([{ y: -DEEP, r: f.r * 1.12 }, { y: 0, r: f.r + 0.1 }], { n: d ? 8 : 16 }), FIELD)];

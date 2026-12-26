@@ -136,4 +136,4 @@ const FIRST = new Map<string, number>(); LIST.forEach(([k], i) => { if (!FIRST.h
 /** Which model of the box stands for this kind and look, or -1. */
 export const bitOf = (kind: string, look: number): number => { const at = FIRST.get(kind); return at === undefined ? -1 : at + (look % BITS[kind as BitKind][0]); };
 export const BIT_LOOKS = LIST.length;
-export const townBit = (i: number, d: Detail): Prop => { const [k, v] = LIST[i % LIST.length]!; return BITS[k][1](v, d); };
+export const townBit = (i: number, d: Detail): Prop => { const [k, v] = LIST[i % LIST.length]!; return BITS[k][1](v, d); }, bitKind = (i: number): BitKind => LIST[i % LIST.length]![0];

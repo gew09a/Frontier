@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, VALE_PERSON_IDS as PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, VALE_TALES, THINGS, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
-  QUARRY, GALLERY, MAGE, OAK_STAIR, PLAYER_SPEED, STAIR, SWIMMING, createMoveState, galleryDistance, isValeRare, onFloor, stepMovement, valeLand, roomOf, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, VALE_STRAW, valeSpawns, valeThings, vendorGear, type VendorId,
+  QUARRY, GALLERY, MAGE, OAK_STAIR, PLAYER_SPEED, STAIR, SWIMMING, createMoveState, galleryDistance, isValeRare, onFloor, stepMovement, walkOver, isWall, valeLand, roomOf, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, VALE_STRAW, valeSpawns, valeThings, vendorGear, type VendorId,
 } from '../src/index.ts';
+import { CRAFT_NODES } from '../src/crafts/nodes.ts';
+import { valeStations } from '../src/crafts/stations.ts';
 
 /** Those of Briarvale. The regions have their own tests. */
 const TALE_IDS = VALE_TALES.map((t) => t.id);
@@ -16,21 +18,7 @@ const cellOf = (x: number, z: number) => Math.floor((z - VALE_BOUNDS.minZ) / CEL
  * On a one metre grid: everywhere a player can walk to from where they begin, cliffs stop them going up
  * but not down; and everywhere they can walk home from. A place in the first but not the second is a trap.
  */
-const [reachable, homeward] = (() => {
-  const open = new Uint8Array(cols * cols), high = new Float32Array(cols * cols);
-  for (let i = 0; i < open.length; i++) {
-    const x = VALE_BOUNDS.minX + (i % cols) + 0.5, z = VALE_BOUNDS.minZ + Math.floor(i / cols) + 0.5, p = resolveCollisions(world, x, z, PLAYER_RADIUS);
-    open[i] = Math.hypot(p.x - x, p.z - z) < 0.45 ? 1 : 0; high[i] = valeHeight(x, z);
-  }
-  // A little under what feet can do, for a grid is coarser than feet are.
-  const up = VALE_CLIMB * 0.95;
-  return [1, -1].map((way) => {
-    const seen = new Uint8Array(cols * cols), queue = [cellOf(VALE_SPAWN.x, VALE_SPAWN.z)];
-    seen[queue[0]!] = 1;
-    for (let i = queue.pop(); i !== undefined; i = queue.pop()) for (const n of [i - 1, i + 1, i - cols, i + cols]) if (open[n] && !seen[n] && (high[n]! - high[i]!) * way <= up) { seen[n] = 1; queue.push(n); }
-    return seen;
-  }) as [Uint8Array, Uint8Array];
-})();
+const { out: reachable, home: homeward } = walkOver({ ...VALE_BOUNDS, cell: CELL, world, free: (x, z) => { const p = resolveCollisions(world, x, z, PLAYER_RADIUS); return Math.hypot(p.x - x, p.z - z) < 0.45; } }, [VALE_SPAWN]);
 /** Can somebody get within `reach` metres of it? */
 const near = (x: number, z: number, reach: number): boolean => { for (let dx = -reach; dx <= reach; dx++) for (let dz = -reach; dz <= reach; dz++) { const c = cellOf(x + dx, z + dz); if (Math.hypot(dx, dz) <= reach && reachable[c] && homeward[c]) return true; } return false; };
 
@@ -56,12 +44,12 @@ describe('the lie of the land', () => {
       const x = VALE_BOUNDS.minX + (i % cols) + 0.5, z = VALE_BOUNDS.minZ + Math.floor(i / cols) + 0.5, h = valeHeight(x, z);
       n++; lo = Math.min(lo, h); hi = Math.max(hi, h);
       if (valeSlope(x, z) > VALE_CLIMB) steep++;
-      if (reachable[i]) { open++; if (!homeward[i]) { trapped++; if (trapped % 40 === 1) where += ` ${x},${z}`; } }
+      if (reachable[i]) { open++; if (!homeward[i] && !isWall(world, x, z)) { trapped++; if (trapped % 40 === 1) where += ` ${x},${z}`; } }
     }
     expect(hi - lo).toBeGreaterThan(50);
     expect(steep / n).toBeGreaterThan(0.015); expect(steep / n).toBeLessThan(0.08);
-    // Gaps between two trunks may be a metre too narrow on the grid. Nowhere is there a whole pit of them.
-    expect(open / n).toBeGreaterThan(0.75); expect(trapped, where).toBeLessThan(60);
+    // Whoever is on a wall slides off it by himself. Gaps between two trunks may be a metre too narrow on the grid, and a bank as high as a hop is none for feet. Nowhere is there a whole pit of them.
+    expect(open / n).toBeGreaterThan(0.75); expect(trapped, where).toBeLessThan(110);
   });
   it('the three countries lie one above the other, and none of them is a scrap', () => {
     const sum = { forest: 0, pine: 0, heath: 0 }, height = { forest: 0, pine: 0, heath: 0 };
@@ -166,6 +154,12 @@ describe('who and what is where', () => {
     expect(nets.length).toBeGreaterThanOrEqual(6); expect(kegs.length).toBe(8);
     for (const t of nets) for (const s of list) { const d = Math.hypot(t.x - s.x, t.z - s.z); if (s.enemy === 'mudwallow') expect(d).toBeGreaterThan(29); else if (size(s.camp) > 1) expect(d, `net at ${t.x.toFixed(0)}, ${t.z.toFixed(0)}`).toBeGreaterThan(12.5); }
     for (const s of list) if (quarryDistance(s.x, s.z) < -4 && Math.hypot(s.x - QUARRY.x - QUARRY.mouth[0], s.z - QUARRY.z - QUARRY.mouth[1]) < 28) expect(size(s.camp), `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(1);
+  });
+  it('veins, herbs and workbenches too, and every place that has a name', () => {
+    const cut: string[] = [], ask = (what: string, x: number, z: number, within: number): void => { if (!near(x, z, within)) cut.push(`${what} at ${x.toFixed(0)}, ${z.toFixed(0)}`); };
+    const nodes = CRAFT_NODES.filter((n) => n.country === 'briarvale'); expect(nodes.length).toBeGreaterThan(50);
+    for (const n of nodes) ask(n.id, n.x, n.z, 2); for (const t of valeStations()) ask(t.id, t.x, t.z, 3); for (const id of AREA_IDS) ask(id, AREAS[id].x, AREAS[id].z, 8);
+    expect(cut).toEqual([]);
   });
   it('things for quests can be reached', () => { for (const t of valeThings()) expect(near(t.x, t.z, 2), `${t.id} at ${t.x.toFixed(0)}, ${t.z.toFixed(0)}`).toBe(true); });
 });

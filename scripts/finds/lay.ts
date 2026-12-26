@@ -72,7 +72,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const sits = (k: FindKindId, n: number, x: number, z: number, yaw: number): boolean => sitsWell({ id: `find:${region}:${k}_${n}`, kind: k, region, n, x, z, yaw, level: 1, name: '', text: { name: '' } } as FindDef);
   /** Which basket hangs on the line of which. One without its other end is only a basket, and what lay beyond it is out of reach. */
   const hung = old.filter((r) => r[0] === 'rope' && (keep || (!shut(r[2], r[3]) && sits('rope', r[1], r[2], r[3], r[4])))), whole = hung.filter((r) => hung.some((o) => o[1] === r[6])), tied = new Map<number, number>(whole.map((r) => [r[1], r[6]!]));
-  const feet = (keep ? afoot : reachOf)(region, whole), reach = feet.any, before0 = new Map(findsOf(region).map((f) => [`${f.kind}_${f.n}`, f] as const)), why = new Map<string, string>();
+  const feet = (keep ? afoot : reachOf)(region, whole), reach = feet.any, before0 = new Map<string, FindDef>(findsOf(region).map((f) => [`${f.kind}_${f.n}`, f] as const)), why = new Map<string, string>();
   /** Nothing is wrong with it, as the test sees it. */
   const sound = (k: FindKindId, n: number): boolean => { const f = before0.get(`${k}_${n}`), bad = f ? faultOf(f, reach) : 'unknown'; if (bad) why.set(`${k}_${n}`, bad); return !bad; };
   const wantedBy = errands();

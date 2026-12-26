@@ -1,10 +1,10 @@
-import { ENEMIES, contHeight, structureColliders, waterAt, walkable, type HoldLayout, type HoldPlace } from './shared.ts';
+import { ENEMIES, contHeight, structureColliders, waterAt, walkable, holdLayout, type HoldPlace } from './shared.ts';
 
 /**
  * What is wrong with a hold on the ground it has: whether one gets on foot from its door to whoever commands it, and to everything else.
  * For scripts/host/lay.ts, which draws them, and scripts/settle/holds.ts, which moves them. `climb`: how steep a metre may be; 0.84 where the rule for walls holds.
  */
-export function troubles(def: HoldPlace, lay: HoldLayout, owner = 'host', climb = 1.1): { say: string[]; reached: boolean } {
+export function troubles(def: HoldPlace, lay: ReturnType<typeof holdLayout>, owner = 'host', climb = 1.1): { say: string[]; reached: boolean } {
   const out: string[] = [], say = (m: string): void => { out.push(m); }, solid = structureColliders(lay.structures), H = def.kind === 'kiln' ? 340 : Math.ceil(def.r * 1.7 + 26), n = H * 2 + 1;
   const free = (x: number, z: number, r = 0.45): boolean => solid.every((c) => { const dx = x - c.x, dz = z - c.z; if (c.k === 'circle') return dx * dx + dz * dz > (c.r + r) ** 2; const co = Math.cos(c.yaw), si = Math.sin(c.yaw); return Math.abs(dx * co - dz * si) > c.hx + r || Math.abs(dx * si + dz * co) > c.hz + r; });
   // From the door to the captain, on foot, a metre at a time.

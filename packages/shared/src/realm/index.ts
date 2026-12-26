@@ -12,7 +12,7 @@ export { printOfLand, printOfTowns, printed } from './print.ts';
 export { CAMP_LOOKS } from './camps.ts';
 export { WADE, depthAt, dry, fits as groundFits, siteNamed, sitesOf, surveyOf, unevenness, walkable } from './ground.ts';
 export { walkFrom } from './reach.ts';
-export { WALL, footing, onFoot, type Foot } from './foot.ts';
+export { footing, onFoot, type Foot } from './foot.ts';
 export { PINS, SHAPED, type Pins } from './pins.ts';
 export { type Door, type HubPlan } from './hubs.ts';
 export { BESIDE, builtOver, layTown, liftAt, surfaceIn, takeTown, tilledIn, townIsLaid, townOf } from './builtTown.ts';

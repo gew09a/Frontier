@@ -4,6 +4,7 @@ export * from './world.ts';
 export * from './caves/index.ts';
 export * from './caves/list.ts';
 export * from './movement.ts';
+export * from './walk.ts';
 export * from './flight.ts';
 export * from './diving.ts';
 export * from './pace.ts';

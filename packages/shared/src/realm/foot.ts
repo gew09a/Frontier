@@ -1,6 +1,7 @@
 import { contHeight, contRoadDistance, theLand, WATER_KINDS } from '../continent/index.ts';
 import type { RegionId } from '../continent/api.ts';
 import { siteNamed, surveyOf, type Spot } from './ground.ts';
+import { WALL } from '../world.ts';
 import { SHAPED } from './pins.ts';
 
 /**
@@ -9,7 +10,6 @@ import { SHAPED } from './pins.ts';
  * metres to the next, and only over squares that are no wall. What one could only slide down to does not count: it has to be a way back as
  * well. For whoever lays a country out; it takes a second, and no game waits for it: what comes of it is baked.
  */
-export const WALL = 0.84;
 const CELL = 2, SWIM = 1.3, BURNS = 0.15, LAVA = WATER_KINDS.indexOf('lava'), SEA = WATER_KINDS.indexOf('sea');
 export interface Foot { /** Can somebody from the country's town stand within so many metres of there? */ reach(x: number, z: number, within: number): boolean; /** One more place from which people set out: the far end of a basket's line. */ open(x: number, z: number): void; /** Rise over run of the land over a metre. */ steep(x: number, z: number): number }
 

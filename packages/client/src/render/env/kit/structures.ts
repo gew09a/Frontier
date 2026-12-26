@@ -1,3 +1,4 @@
+import { based } from './base.ts';
 import { plankBridge, springHead, stoneBridge } from './vale/bridges.ts';
 import { barrowDoor, boardwalk, broadStep, logStep, carpetRoof, doorWall, dryingSail, graveLight, lakeGate, menhir, outlook, sashMast, shieldRail, warTable, watchKettle } from './vale/borders.ts';
 import { cageWagon, chestStack, clamp, coalSacks, cordWood, drawnClamp, nameWall, payWagon, sodHut, waitingSail, windHurdle } from './vale/burners.ts';
@@ -42,8 +43,8 @@ import { barnRoom, chapelRoom, cottageRoom, cryptRoom, innRoom, lodgeRoom, longR
 import { armory, fountain, inn, mageTower, store } from './vale/town.ts';
 import { cityKit, type CityKitId } from './city/index.ts';
 import type { Harm } from './wreck.ts';
-import { DRESS_KIT, GROWTH_KIT } from './biomes/kinds.ts';
-import type { DressKind } from './biomes/types.ts';
+import { DRESS_KIT, GROWTH_KIT, WARM_KIT } from './biomes/kinds.ts';
+import type { DressKind, WarmKind } from './biomes/types.ts';
 import { FIND_KIT } from '../continent/finds/models/index.ts';
 import { PLACE_KIT } from './places/index.ts';
 import { HOST_KIT } from './host/index.ts';
@@ -52,10 +53,10 @@ import { highHouse, highOf, laneArch, merchantHouse, merchantOf } from './town/h
 import { cornerFront, outerStair } from './town/corners.ts';
 import { byre, gableHouse, titheBarn, tolbooth } from './town/houses.ts';
 import { greatGate, greatTower, minster, townHall } from './town/landmarks.ts';
-import { BITS, BIT_LOOKS, townBit, type BitKind } from './town/bits.ts';
+import { BITS, BIT_LOOKS, bitKind, townBit, type BitKind } from './town/bits.ts';
 
 /** Column of smoke or steam a structure gives off: local position, puff size, how dark. */
-export interface Plume { at: V3; size: number; soot: number; /** Column height factor; siege fires are seen across the map. */ tall?: number }
+export interface Plume { at: V3; size: number; soot: number; /** Column height factor; siege fires are seen across the map. */ tall?: number; /** Not smoke but spray: white, with a little of the sky in it. */ wet?: true }
 
 export interface KitEntry {
   /** How many looks the seed picks from. */
@@ -65,7 +66,7 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | PackId | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | 'metro_town_hall' | 'metro_minster' | 'metro_great_tower' | 'metro_great_gate' | CityKitId | /** Everything small in a town, in one box (town/bits.ts). */ 'town_bits';
+export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | PackId | 'ash_tower' | 'bush' | ScatterKind | DressKind | WarmKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | 'metro_town_hall' | 'metro_minster' | 'metro_great_tower' | 'metro_great_gate' | CityKitId | /** Everything small in a town, in one box (town/bits.ts). */ 'town_bits';
 export type OpenKitId = /** Over a brook, in a lane or a track. */ 'lane_bridge' | /** Hung up, never in anybody's way. */ 'bunting' | 'crook_light' | 'washing' | 'tree_lights' | 'shop_sign' | 'ivy' | 'planter' | 'rosette' | 'thorn_hall' | 'red_tower' | 'thorn_hall_in' | 'stook' | 'crop_row' | 'grain' | 'gallery_frame' | 'rails' | 'gallery_vault' | 'cottage_open' | 'cottage_room' | 'inn_open' | 'inn_room' | 'barn_open' | 'barn_room' | 'mill' | 'mill_room' | 'lodge_open' | 'lodge_room' | 'crypt_open' | 'crypt_room' | 'chapel_open' | 'chapel_room' | 'longhouse_open' | 'longhouse_room' | 'mage_base' | 'mage_top' | 'mage_room' | `${Shut}_open` | `${Shut}_room`;
 /** Houses of a town, which one can walk into wherever they stand. */
 type Shut = 'townhouse' | 'fine_house' | 'smithy' | 'store' | 'armory' | 'guildhall' | 'storehouse' | 'warehouse' | 'stables' | 'watch_house' | 'harbour_house';
@@ -137,8 +138,8 @@ const BUSHES: readonly Leaves[] = [BEECH, RUSSET, HEMLOCK, ['#4c3a47', '#725868'
 
 const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   // What grows on the continent, and the small things that lie about there.
-  ...GROWTH_KIT, ...DRESS_KIT, ...PLACE_KIT, ...HOST_KIT, ...FIND_KIT,
-  ...(Object.fromEntries((Object.keys(BITS) as BitKind[]).map((k) => [k, many(BITS[k][0], BITS[k][1])])) as Record<BitKind, KitEntry>), town_bits: many(BIT_LOOKS, townBit),
+  ...GROWTH_KIT, ...DRESS_KIT, ...WARM_KIT, ...PLACE_KIT, ...HOST_KIT, ...FIND_KIT,
+  ...(Object.fromEntries((Object.keys(BITS) as BitKind[]).map((k) => [k, many(BITS[k][0], BITS[k][1])])) as Record<BitKind, KitEntry>), town_bits: many(BIT_LOOKS, (i, d) => based(bitKind(i), townBit(i, d), d === 1)),
   gable_house: many(8, gableHouse, (v) => smoke(v % 2 ? -1.5 : 1.5, (v % 3 === 1 ? 7.1 : 4.7) + 3.7, -2.2, 0.5, 0.25)), byre: many(3, byre), tithe_barn: one(titheBarn), tolbooth: one(tolbooth), town_hall: one(townHall), minster: one(minster), great_tower: one(greatTower), great_gate: one(greatGate), merchant_house: many(4, merchantHouse, (v) => smoke(v % 2 ? -1.55 : 1.55, merchantOf(v) + 4.7 + (v % 3) * 0.3, -1.9, 0.5, 0.3)), high_house: many(8, highHouse, (v) => smoke(v % 2 ? -1.55 : 1.55, highOf(v) + 4.7 + (v % 3) * 0.3, -1.9, 0.5, 0.3)), corner_front: many(6, cornerFront), outer_stair: many(4, outerStair), lane_arch: many(3, laneArch),
   ...VALE_KIT, ...OPEN_KIT, ...PACK_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
@@ -185,7 +186,7 @@ function planted(id: string, v: number, p: Prop, near: boolean): Prop {
 }
 const seeing = (id: string, p: Prop, d: Detail): Prop => (hasEyes(id) ? [...p, ...eyes(id, p, d)] : p);
 /** What is seen close by is built finely; its silhouette is not. */
-const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => seeing(id, e.build(v, d), d))) : seeing(id, e.build(v, d), d), d === 0 && !plain) }])) as unknown as Record<KitId, KitEntry>;
+const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => based(id, planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => seeing(id, e.build(v, d), d))) : seeing(id, e.build(v, d), d), d === 0 && !plain), d === 1) }])) as unknown as Record<KitId, KitEntry>;
 /** What another way (materials/way.ts) builds by hand; everything else comes over through carpentry.ts, surfaces and palette. */
 const other = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => {
   const now = { ...kit } as Record<string, KitEntry>, put = (id: KitId, build: (v: number, d: Detail) => Prop): void => { now[id] = { ...kit[id], build }; };

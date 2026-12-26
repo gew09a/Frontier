@@ -3,6 +3,7 @@ import { contHeight } from '../continent/index.ts';
 import { setFloors } from '../continent/collision.ts';
 import { FOOTPRINTS, structureColliders, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { onFloor, roomColliders, roomOf, within, type Room } from '../vale/rooms.ts';
+import { restOf } from '../sense/lean.ts';
 import type { Collider } from '../world.ts';
 import type { RegionPlan } from './plan.ts';
 import { boardsAt } from './spans.ts';
@@ -101,8 +102,9 @@ export function insideHouse(x: number, z: number, spare = 0.4): Home | null {
   for (const h of near.get(keyOf(x, z)) ?? []) { const [u, v] = within(h.s, x, z); if (h.room.floor.some(([x0, x1, z0, z1]) => u > x0 - spare && u < x1 + spare && v > z0 - spare && v < z1 + spare)) return h; }
   return null;
 }
+const REST = restOf(contHeight);
 /** What one bumps into: walls and tables where one can go in, else the block that a house used to be. */
 export function solidOf(list: readonly Structure[]): Collider[] {
-  const open = list.filter((s) => homes.has(s)); if (!open.length) return structureColliders(list);
-  return [...structureColliders(list.filter((s) => !homes.has(s))), ...open.flatMap((s) => roomColliders(s, homes.get(s)!.room))];
+  const open = list.filter((s) => homes.has(s)); if (!open.length) return structureColliders(list, REST);
+  return [...structureColliders(list.filter((s) => !homes.has(s)), REST), ...open.flatMap((s) => roomColliders(s, homes.get(s)!.room))];
 }

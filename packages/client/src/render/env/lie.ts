@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { FOOTPRINTS, GROWN, growthDef, type ScatterKind, type StructureKind } from '@frontier/shared';
 
 /**
@@ -30,18 +31,15 @@ export function leaning(l: Lie, tall: boolean): readonly [number, number] {
   const k = Math.min(0.1, (g - 0.62) * 0.22) / g; return [l.gx * k, l.gz * k];
 }
 
-/** Wide things and what is taller than a man stay level: only a skewed crate goes unnoticed, a skewed notice board does not. */
-const STIFF = new Set<string>(['well', 'market', 'statue', 'fountain', 'banner', 'war_banner', 'lamp_post', 'signpost', 'notice_board', 'angel_statue', 'gibbet', 'scarecrow', 'dock', 'jetty', 'boardwalk', 'bridge', 'stone_bridge', 'plank_bridge', 'throne_ruin']);
-/** What lies flat on the ground and is wider than one thinks: metres from its middle to its edge. */
-const WIDE: Readonly<Partial<Record<StructureKind, number>>> = { char_ring: 4, leaf_drift: 2.6, tall_fern: 1.4 };
-/** Small things somebody has put down lie as the ground does, up to a slope on which they would slide away. */
+/** The turn of a thing that lies on a hill as one piece: first about its own middle, then until its up is the hill's. `right` and `front`: how much that rises per metre to each side of it. */
+export function turned(out: THREE.Quaternion, yaw: number, right: number, front: number): THREE.Quaternion { return out.setFromAxisAngle(Y, yaw).multiply(T.setFromUnitVectors(Y, N.set(-right, 1, -front).normalize())); }
+const Y = new THREE.Vector3(0, 1, 0), N = new THREE.Vector3(), T = new THREE.Quaternion();
+/** What has no trunk one could bump into: metres from its middle to its edge. */
+const WIDE: Readonly<Partial<Record<StructureKind, number>>> = { tall_fern: 1.4 };
+/** How the ground lies under what has grown somewhere; null for everything else (shared/sense/stand.ts). */
 export function lieOfThing(height: Height, kind: StructureKind, x: number, z: number, s: number): Lie | null {
-  const f = FOOTPRINTS[kind];
-  if (STIFF.has(kind) || !f) return null;
-  if (f.k === 'circle' && GROWN.test(kind)) return lieOf(height, x, z, Math.min(7, f.r * s * 1.9), 0.7);
-  if (f.k === 'none' && WIDE[kind]) return lieOf(height, x, z, WIDE[kind]! * s, 0.7);
-  const r = f.k === 'none' ? 0.7 : f.k === 'circle' ? f.r : f.k === 'box' ? Math.max(f.hx, f.hz) : 9, h = f.k === 'none' ? 1 : f.k === 'gate' ? 9 : f.h;
-  return r * s > 2.7 || h * s > 2.6 ? null : lieOf(height, x, z, Math.max(0.5, r * s), 0.36);
+  const f = FOOTPRINTS[kind]; if (!f || !GROWN.test(kind)) return null;
+  return f.k === 'circle' && f.h > 2.6 ? lieOf(height, x, z, Math.min(7, f.r * s * 1.9), 0.7) : lieOf(height, x, z, Math.max(0.5, (WIDE[kind] ?? (f.k === 'circle' ? f.r : 0.7)) * s), 0.7);
 }
 /** A piece of a wall or a fence along its own x: both ends on the ground, its posts upright. */
 export function lieOfRow(height: Height, x: number, z: number, yaw: number, hx: number): Lie {

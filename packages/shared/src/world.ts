@@ -19,6 +19,10 @@ export interface CollisionWorld {
   height(x: number, z: number): number;
   /** Steepest rise over run a person can walk up. Where it is set, cliffs stop feet and hills stop sight. */
   readonly climb?: number;
+  /** Rise over run from which on the ground is a wall: nobody gets higher on it, whichever way he goes, and whoever stands on it slides down (see movement.ts). Asked of the land alone (`under`), never of what was laid over it. */
+  readonly cliff?: number;
+  /** A land where that is not so everywhere yet: the limit at this place, infinite where there is none. Asked only where the ground is steeper than `cliff`. */
+  cliffAt?(x: number, z: number): number;
   /** See ZoneDef.storey. */
   readonly storey?: number;
   /** Rivers, lakes, the sea, lava. Left out: a world without any. */
@@ -47,10 +51,13 @@ export interface MutableCollisionWorld extends CollisionWorld {
   swap(remove: readonly Collider[], add: readonly Collider[]): void;
 }
 
+/** What nobody climbs, in the vale as on the continent: 40 degrees. */
+export const WALL = 0.84;
+
 const CELL = 8;
 
 /** Uniform-grid collider index. */
-export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number, storey?: number, wet: Pick<CollisionWorld, 'water' | 'under'> = {}): MutableCollisionWorld {
+export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number, storey?: number, rest: Pick<CollisionWorld, 'water' | 'under' | 'cliff'> = {}): MutableCollisionWorld {
   const cells = new Map<number, Collider[]>();
   const key = (cx: number, cz: number) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c: Collider, visit: (k: number) => void) => {
@@ -70,7 +77,7 @@ export function createCollisionWorld(bounds: Bounds, colliders: readonly Collide
     bounds,
     height,
     ...(climb === undefined ? {} : { climb }),
-    ...(storey === undefined ? {} : { storey }), ...wet,
+    ...(storey === undefined ? {} : { storey }), ...rest,
     query: (x, z) => cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none,
     swap(remove, fresh) {
       const gone = new Set(remove);

@@ -30,19 +30,19 @@ export function saltpillar(v: number, l: Level): Prop {
   return [part(join(...out), { c: (f) => (f.ny < -0.1 ? '#b89a8c' : f.g % 6 === 1 ? '#e8d2c4' : '#efe8dc'), v: 0.05, top: 0.1, fade: [0, 1, 0.8], surf: 'salt' })];
 }
 
-/** Lava with a skin on it. The skin is an inch thick. */
-export function lavarock(v: number, l: Level): Prop {
+/** A lump of lava gone cold long ago; `hot`: beside the stream it came from, and the skin is an inch thick. */
+export function lavarock(v: number, l: Level, hot = false): Prop {
   const r = mulberry32(9300 + v * 19), out = [stone(r, [0, [1.1, 0.8, 1.2][v]!, 0], [1.8, [1.6, 1.15, 1.95][v]!, 1.6], { detail: l === 2 ? 0 : l ? 1 : 2, cuts: 5, rough: 0.1, yaw: v })];
   if (l !== 2) out.push(stone(r, polar(1.3 + v, 1.3, 0.35), [0.85, 0.7, 0.75], { detail: 1, rough: 0.1 })); if (!l) for (let i = 0; i < 5; i++) { const z = 0.18 + r() * 0.3; out.push(stone(r, polar(r() * 6.28, 1.8 + r() * 0.5, z * 0.3), [z, z * 0.75, z], { detail: 0 })); }
-  return [part(join(...out), { c: (f) => (f.ny > 0.6 ? '#4c4544' : '#322c2e'), v: 0.08, top: 0.14, surf: 'lava', glow: l === 2 ? 0 : (f) => (f.y < 1.9 ? 0.2 : 0.1) })];
+  return [part(join(...out), { c: (f) => (f.ny > 0.6 ? '#4c4544' : '#322c2e'), v: 0.08, top: 0.14, surf: 'lava', glow: l === 2 || !hot ? 0 : (f) => (f.y < 1.1 ? 0.07 : 0.03) })];
 }
-/** A chimney the lava built for itself, spatter on spatter. It still breathes. */
-export function lavaspire(v: number, l: Level): Prop {
-  const r = mulberry32(9400 + v * 23), H = [9, 6.4, 7.6][v]!, lean = (v - 1) * 0.06, n = l === 2 ? 6 : l ? 8 : 14, body = pillar(r, { h: H, levels: l === 2 ? 3 : l ? 5 : 11, n, ledge: 0.08, lumps: 0.14, at: (t) => ({ x: lean * H * t, z: 0, r: mix(1.75, 0.62, t ** 0.62) }) }), top: V3 = [lean * H, H, 0], out: Prop = [part(body, { c: (f) => (f.ny > 0.5 ? '#5a4e4c' : f.g % 6 === 1 ? '#453b3c' : '#302a2c'), v: 0.08, top: 0.14, fade: [0, 2, 0.8], surf: 'lava', glow: l === 2 ? 0 : (f) => mix(0.08, 0.24, f.y / H) })];
+/** A chimney the lava built for itself, spatter on spatter. `hot`: it still breathes. */
+export function lavaspire(v: number, l: Level, hot = false): Prop {
+  const r = mulberry32(9400 + v * 23), H = [9, 6.4, 7.6][v]!, lean = (v - 1) * 0.06, n = l === 2 ? 6 : l ? 8 : 14, body = pillar(r, { h: H, levels: l === 2 ? 3 : l ? 5 : 11, n, ledge: 0.08, lumps: 0.14, at: (t) => ({ x: lean * H * t, z: 0, r: mix(1.75, 0.62, t ** 0.62) }) }), top: V3 = [lean * H, H, 0], out: Prop = [part(body, { c: (f) => (f.ny > 0.5 ? '#5a4e4c' : f.g % 6 === 1 ? '#453b3c' : '#302a2c'), v: 0.08, top: 0.14, fade: [0, 2, 0.8], surf: 'lava', glow: hot && l !== 2 ? 0.055 : 0 })];
   // The mouth, and what has run out of it.
-  out.push(part(xf(loft([{ y: -0.1, r: 0.6 }, { y: 0.1, r: 0.52 }, { y: 0.14, r: 0.2 }], { n: l ? 5 : 9 }), { p: top }), { c: (f) => (f.ny > 0.7 ? '#ffd070' : '#ff7a28'), glow: 0.95, v: 0, surf: 'none' }));
-  if (!l) out.push(part(join(...[0, 1, 2].map((i) => { const a = i * 2.2 + v, L = H * (0.35 + r() * 0.35), at = (u: number): V3 => { const y = H - L * u, t = y / H; return add([lean * y, y, 0], polar(a + 0.35 * Math.sin(u * 7 + i * 2), mix(1.75, 0.62, Math.max(0, t) ** 0.62) * 1.03)); }; return tube([0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].map(at), [0.13, 0.08, 0.1, 0.06, 0.09, 0.055, 0.1, 0.02], 5, 0.5); })), { c: '#ff6a20', glow: 0.85, v: 0.12, surf: 'none' }));
-  if (l !== 2) out.push(part(join(stone(r, polar(2 + v, 1.7, 0.2), [0.75, 0.6, 0.7]), stone(r, polar(4.6 + v, 1.7, 0.1), [0.6, 0.45, 0.55])), { c: '#332c2e', v: 0.08, surf: 'lava', glow: 0.16 }));
+  out.push(part(xf(loft([{ y: -0.1, r: 0.6 }, { y: 0.1, r: 0.52 }, { y: 0.14, r: 0.2 }], { n: l ? 5 : 9 }), { p: top }), { c: (f) => (hot ? (f.ny > 0.7 ? '#ffb050' : '#e8601c') : '#191618'), glow: hot ? 0.8 : 0, v: 0, surf: 'none' }));
+  if (!l) out.push(part(join(...[0, 1, 2].map((i) => { const a = i * 2.2 + v, L = H * (0.35 + r() * 0.35), at = (u: number): V3 => { const y = H - L * u, t = y / H; return add([lean * y, y, 0], polar(a + 0.35 * Math.sin(u * 7 + i * 2), mix(1.75, 0.62, Math.max(0, t) ** 0.62) * 1.03)); }; return tube([0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].map(at), [0.13, 0.08, 0.1, 0.06, 0.09, 0.055, 0.1, 0.02], 5, 0.5); })), { c: '#3b3233', glow: 0, v: 0.12, surf: 'stone' }));
+  if (l !== 2) out.push(part(join(stone(r, polar(2 + v, 1.7, 0.2), [0.75, 0.6, 0.7]), stone(r, polar(4.6 + v, 1.7, 0.1), [0.6, 0.45, 0.55])), { c: '#332c2e', v: 0.08, surf: 'lava', glow: hot ? 0.06 : 0 }));
   return out;
 }
 

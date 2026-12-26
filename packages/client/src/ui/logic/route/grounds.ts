@@ -1,5 +1,5 @@
 import {
-  AREAS, BOOKS, CONTINENT_BOUNDS, CONTINENT_CLIMB, DEEP, FOOTPRINTS, SPOTS, VALE_BOUNDS, VALE_CLIMB, VALE_ROADS, WATER_KINDS, areaAt, brookAt, contRoads, edgeAt, holdOn, lakeAt, planOf, theLand, troddenOf, valeHeight, valeLanes, valeStanding, wondersOf,
+  AREAS, BOOKS, CONTINENT_BOUNDS, CONTINENT_CLIMB, DEEP, FOOTPRINTS, SPOTS, VALE_BOUNDS, VALE_CLIMB, VALE_ROADS, WALL, wallIn, WATER_KINDS, areaAt, brookAt, contRoads, edgeAt, holdOn, lakeAt, planOf, theLand, troddenOf, valeHeight, valeLanes, valeStanding, wondersOf,
   type Bounds, type GroundSamples, type RegionPlan, type RoadLine, type Structure,
 } from '@frontier/shared';
 import { PRICE, ROAD, SHUT, TRACK, WILD, WORST, type Ground, type Point } from './search.ts';
@@ -22,15 +22,27 @@ interface Sheet extends Ground {
   /** Here and one square round it one keeps to the middle. */ tight(x: number, z: number): void;
   tread(x: number, z: number, what: number): void; line(l: readonly Point[], what: number): void; block(x: number, z: number, more: number): void; put(s: Structure): void;
 }
-interface Making { cell: number; bounds: Bounds; climb: number; rides?: ReadonlyMap<number, number>; /** Heights and depths of a block and one square round it, `BLOCK + 2` each way. */ look(x: number, z: number, high: Float32Array, wet: Float32Array): void; /** Not for longer than one sees it there. */ held?(x: number, z: number): boolean; /** Work to be done before anybody walks in there, in pieces of a millisecond or so. */ wanted(x0: number, z0: number, x1: number, z1: number): Iterator<void> | null }
+/** What the ground may be before it is a wall there, infinite where there are none yet; and heights at half the distance, from the same corner, `2 * (BLOCK + 2)` each way. */
+interface Walls { at(x: number, z: number): number; look(x: number, z: number, high: Float32Array): void }
+interface Making { cell: number; walls: Walls; bounds: Bounds; climb: number; rides?: ReadonlyMap<number, number>; /** Heights and depths of a block and one square round it, `BLOCK + 2` each way. */ look(x: number, z: number, high: Float32Array, wet: Float32Array): void; /** Not for longer than one sees it there. */ held?(x: number, z: number): boolean; /** Work to be done before anybody walks in there, in pieces of a millisecond or so. */ wanted(x0: number, z0: number, x1: number, z1: number): Iterator<void> | null }
 
 function sheetOf(m: Making): Sheet {
   const { cell, bounds: b } = m, w = Math.ceil((b.maxX - b.minX) / cell), h = Math.ceil((b.maxZ - b.minZ) / cell), n = w * h, side = BLOCK + 2;
   const feet = new Uint8Array(n), aside = new Int8Array(n * 2), level = new Uint8Array(n), price = new Uint8Array(n), high = new Int16Array(n), over = new Uint8Array(n), narrow = new Uint8Array(n), built = new Uint8Array(n), stands = new Set<number>(), H = new Float32Array(side * side), W = new Float32Array(side * side);
   const of = (x: number, z: number): number => { const i = Math.floor((x - b.minX) / cell), k = Math.floor((z - b.minZ) / cell); return i < 0 || k < 0 || i >= w || k >= h ? -1 : k * w + i; };
   let doing: Iterator<void> | null = null;
+  const sheer = new Uint8Array(n), twice = side * 2, F = new Float32Array(twice * twice), half = cell / 2;
+  /** Looked at every half square, for a scarp of five metres is narrower than one: is the ground between it and the next a wall, up or down? Down one would get, but nobody is sent over an edge. */
+  const wallsOf = (r: number, c: number, wall: number): number => {
+    const o = 2 * (r + 1) * twice + 2 * (c + 1); let bits = 0;
+    for (let d = 0; d < 4; d++) {
+      const dx = d === 3 ? -1 : d === 2 ? 0 : 1, by = dx + (d === 0 ? 0 : twice), l = dx !== 0 && d !== 0 ? half * Math.SQRT2 : half, m = o + by, a = F[o]!, b = F[m]!, e = F[m + by]!;
+      if (Math.max(Math.abs(b - a), Math.abs(e - b)) > wall * 0.95 * l || (Math.abs(e - a) > 0.24 * l && Math.hypot(F[m + 1]! - F[m - 1]!, F[m + twice]! - F[m - twice]!) > wall * 2 * half)) bits |= 1 << d;
+    }
+    return bits;
+  };
   const s: Sheet = {
-    cell, x: b.minX, z: b.minZ, w, h, feet, aside, level, price, high, over, narrow, built, climb: m.climb, rides: m.rides ?? new Map<number, number>(),
+    cell, x: b.minX, z: b.minZ, w, h, feet, aside, level, price, high, over, narrow, built, climb: m.climb, sheer, rides: m.rides ?? new Map<number, number>(),
     tread(x, z, what) {
       const at = of(x, z); if (at < 0 || feet[at]! > what) return; const dx = (x - b.minX - ((at % w) + 0.5) * cell) * 16, dz = (z - b.minZ - (Math.floor(at / w) + 0.5) * cell) * 16;
       // Of several steps in one square the one nearest to its middle is kept.
@@ -56,8 +68,10 @@ function sheetOf(m: Making): Sheet {
     open(ax, az, bx, bz) { const n = Math.ceil(Math.hypot(bx - ax, bz - az)); for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; if (stands.has(Math.floor((az + (bz - az) * t - b.minZ) / FINE) * FINES + Math.floor((ax + (bx - ax) * t - b.minX) / FINE))) return false; } return true; },
     survey(i) {
       const i0 = Math.floor((i % w) / BLOCK) * BLOCK, k0 = Math.floor(i / w / BLOCK) * BLOCK; m.look(b.minX + (i0 - 0.5) * cell, b.minZ + (k0 - 0.5) * cell, H, W);
+      const wallAt = (c: number, r: number): number => m.walls.at(b.minX + (i0 + c + 0.5) * cell, b.minZ + (k0 + r + 0.5) * cell), walls = [[0, 0], [BLOCK, 0], [0, BLOCK], [BLOCK, BLOCK], [BLOCK / 2, BLOCK / 2]].some(([c, r]) => wallAt(c!, r!) < Infinity); if (walls) m.walls.look(b.minX + (i0 - 0.5) * cell, b.minZ + (k0 - 0.5) * cell, F);
       for (let r = 0; r < BLOCK && k0 + r < h; r++) for (let c = 0; c < BLOCK && i0 + c < w; c++) {
         const at = (k0 + r) * w + i0 + c, q = (r + 1) * side + c + 1, f = feet[at]!, more = over[at]!, wet = W[q]!; high[at] = Math.round(H[q]! * 10);
+        if (walls) { const wall = wallAt(c, r); sheer[at] = wall < Infinity ? wallsOf(r, c, wall) : 0; }
         price[at] = f ? PRICE[f as 1] : wet === Infinity ? SHUT : more >= WORST ? WORST : Math.min(WORST - 1, WILD + 1 + (Math.hypot(H[q + 1]! - H[q - 1]!, H[q + side]! - H[q - side]!) / (2 * cell)) * STEEP + (wet > SWIM_M ? SWIM : wet * WET) + more + (m.held?.(b.minX + (i0 + c + 0.5) * cell, b.minZ + (k0 + r + 0.5) * cell) ? HOST : 0));
       }
       return price[i]!;
@@ -69,9 +83,11 @@ function sheetOf(m: Making): Sheet {
 
 /** The Aldermark: its roads and rivers at once, what people have made of a country when somebody first wants to walk there. Nothing is asked for that this client does not have already. */
 export function aldermarkGround(): Ground {
-  const rides = new Map<number, number>(), done = new Set<string>(), n = (BLOCK + 2) ** 2, seen: GroundSamples = { height: new Float32Array(n), waterKind: new Uint8Array(n), waterLevel: new Float32Array(n) }; let begun = false;
+  const rides = new Map<number, number>(), done = new Set<string>(), n = (BLOCK + 2) ** 2, seen: GroundSamples = { height: new Float32Array(n), waterKind: new Uint8Array(n), waterLevel: new Float32Array(n) }, fine: GroundSamples = { height: new Float32Array(4 * n) }; let begun = false;
   const s = sheetOf({
-    cell: 8, bounds: CONTINENT_BOUNDS, climb: CONTINENT_CLIMB * 0.9, rides, held: (x, z) => holdOn(x, z, HOST_M) !== null,
+    cell: 8, bounds: CONTINENT_BOUNDS, climb: CONTINENT_CLIMB * 0.9, rides,
+    // A hand beside the corners of the land, or it would work out all of it for a few heights.
+    walls: { at: wallIn, look(x, z, high) { fine.height = high; theLand().sampleGrid!(x + 0.5, z + 0.5, 4, 2 * (BLOCK + 2), fine); } }, held: (x, z) => holdOn(x, z, HOST_M) !== null,
     // From afar: point by point the land would work out every blade of ground on the way.
     look(x, z, high, wet) { seen.height = high; theLand().sampleGrid!(x, z, 8, BLOCK + 2, seen); for (let i = 0; i < n; i++) { const k = seen.waterKind![i]!; wet[i] = k ? (WATER_KINDS[k] === 'lava' ? Infinity : seen.waterLevel![i]! - high[i]!) : 0; } },
     wanted(x0, z0, x1, z1) {
@@ -114,7 +130,8 @@ export function aldermarkGround(): Ground {
 export function valeGround(): Ground {
   const cell = 4; let begun = false;
   const s = sheetOf({
-    cell, bounds: VALE_BOUNDS, climb: VALE_CLIMB * 0.9, wanted: () => (begun ? null : ((begun = true), write())),
+    cell, bounds: VALE_BOUNDS, climb: VALE_CLIMB * 0.9,
+    walls: { at: () => WALL, look(x, z, high) { for (let k = 0, i = 0; k < 2 * (BLOCK + 2); k++) for (let j = 0; j < 2 * (BLOCK + 2); j++, i++) high[i] = valeHeight(x + (j * cell) / 2, z + (k * cell) / 2); } }, wanted: () => (begun ? null : ((begun = true), write())),
     look(x, z, high, wet) { for (let k = 0, i = 0; k < BLOCK + 2; k++) for (let j = 0; j < BLOCK + 2; j++, i++) { const px = x + j * cell, pz = z + k * cell; high[i] = valeHeight(px, pz); wet[i] = lakeAt(px, pz) < DEEP ? 3 : brookAt(px, pz).d < 3 ? 0.6 : 0; } },
   });
   function* write(): Generator<void> {

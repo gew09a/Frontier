@@ -40,8 +40,8 @@ function cushion(): Prop {
 }
 function cinderweed(): Prop {
   const r = mulberry32(6), sway = (_x: number, y: number): number => Math.max(0, y) * 0.22, stalks: Poly[] = [], coals: Poly[] = [];
-  for (let i = 0; i < 5; i++) { const p = polar(i * 1.7 + r(), 0.05 + r() * 0.08), h = 0.32 + r() * 0.34, tip: V3 = [p[0] * 3, h, p[2] * 3]; stalks.push(tube([[p[0], -0.04, p[2]], [p[0] * 1.6, h * 0.6, p[2] * 1.6], tip], [0.02, 0.013, 0.006], 3)); if (i % 2 === 0) coals.push(tube([add(tip, [0, -0.02, 0]), [tip[0] * 1.15, h + 0.07, tip[2] * 1.15]], [0.024, 0.003], 4)); }
-  return [part(join(...stalks), { c: '#2c2628', sway, v: 0.1, surf: 'none' }), part(join(...coals), { c: '#ff6a24', glow: 0.8, sway, v: 0, surf: 'none' })];
+  for (let i = 0; i < 5; i++) { const p = polar(i * 1.7 + r(), 0.05 + r() * 0.08), h = 0.32 + r() * 0.34, tip: V3 = [p[0] * 3, h, p[2] * 3]; stalks.push(tube([[p[0], -0.04, p[2]], [p[0] * 1.6, h * 0.6, p[2] * 1.6], tip], [0.02, 0.013, 0.006], 3)); if (i === 2) coals.push(tube([add(tip, [0, -0.012, 0]), [tip[0] * 1.06, h + 0.028, tip[2] * 1.06]], [0.013, 0.004], 4)); }
+  return [part(join(...stalks), { c: '#2c2628', sway, v: 0.1, surf: 'none' }), part(join(...coals), { c: '#c04a1c', glow: 0.5, sway, v: 0, surf: 'none' })];
 }
 /** A few caps on thin stalks. `glow` lights the cap from below. */
 export function caps(seed: number, n: number, h: number, w: number, cap: Paint['c'], stalk: string, glow: number, sides = 6, plain = false): Prop {

@@ -36,7 +36,8 @@ function drawn(s: Structure, style: StyleId): Built {
   const h = homeOf(s), shell = h ? OPENED[s.kind]?.[0] : undefined, own = styledId((shell ?? s.kind) as StructureKind, style) as KitId, look = own in KIT ? own : shell;
   if (h && look) return { ...s, look, home: h, style };
   const as = look && look !== s.kind ? { ...s, look } : s;
-  return s.kind === 'field' ? { ...as, look: 'grain' } : as;
+  // In ash no corn stands: there they have low rows of whatever takes to it.
+  return s.kind === 'field' && regionAt(s.x, s.z) !== 'cinderlands' ? { ...as, look: 'grain' } : as;
 }
 
 /** Under a floor nothing grows, and round a house that people live in not much. */
