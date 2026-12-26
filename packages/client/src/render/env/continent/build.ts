@@ -2,6 +2,7 @@ import { FARMED, newBiomeMix, type GroundSamples, type Land, type RiverLine, typ
 import type { Steps } from '../../../steps.ts';
 import { noise2, smoothstep } from '../noise.ts';
 import { CELL, FLAT, ORIGIN, QUADS, RIM, SIDE, VERTS, cellOf, columnOf, levelOf, rimVertices, rowOf, sizeOf } from './grid.ts';
+import { falling } from './flows.ts';
 import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, TORN, WOOD, driftFar, driftNear, mixGround, mixGroundOf, till } from './grounds.ts';
 
 /**
@@ -191,6 +192,18 @@ export function createBuilder(land: BuildLand): Builder {
         const o = j * POND + i; if (T[o] !== 1 || K[o] !== 5) continue;
         for (let q = -2; q <= 2 && T[o] === 1; q++) for (let p = -2; p <= 2; p++) { const u = o + q * POND + p; if (T[u] === 99 && L[u]! < L[o]! - 1.5) { T[o] = 98; break; } }
       }
+      // Where a river goes down a face of rock its own skin lies on it, and the grid keeps out.
+      if (any && ribbons && !far) {
+        const step = SKIP * cell, bx = x0 - SPREAD * step, bz = z0 - SPREAD * step, wide = (POND - 1) * step, seen = new Set<Piece>();
+        for (let j = Math.floor(bz / PIECE_M); j <= Math.floor((bz + wide) / PIECE_M); j++) for (let i = Math.floor(bx / PIECE_M); i <= Math.floor((bx + wide) / PIECE_M); i++) for (const p of pieces.get(i * 4096 + j) ?? []) {
+          if (!p.fall || seen.has(p)) continue;
+          seen.add(p); const dx = p.bx - p.ax, dz = p.bz - p.az, len = dx * dx + dz * dz || 1, r = Math.max(p.ha, p.hb) + 2.5, m = Math.sqrt(len);
+          for (let q = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - r - bz) / step)); q <= Math.min(POND - 1, Math.floor((Math.max(p.az, p.bz) + r - bz) / step)); q++) for (let k = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - r - bx) / step)); k <= Math.min(POND - 1, Math.floor((Math.max(p.ax, p.bx) + r - bx) / step)); k++) {
+            const x = bx + k * step - p.ax, z = bz + q * step - p.az, t = (x * dx + z * dz) / len; if (t * m < -0.5 || t * m > m - 0.5 || Math.abs(x * dz - z * dx) / m > r) continue;
+            const o = q * POND + k; if (T[o] === 1 && K[o] === 3) T[o] = 99;
+          }
+        }
+      }
       out.sunk = all;
       if (any) for (let pass = 2; pass < 2 + SPREAD; pass++) for (let j = 0; j < POND; j++) for (let i = 0; i < POND; i++) {
         const o = j * POND + i;
@@ -280,13 +293,13 @@ export function createBuilder(land: BuildLand): Builder {
   }
 }
 
-interface Piece { lava: boolean; ax: number; az: number; bx: number; bz: number; la: number; lb: number; ha: number; hb: number }
+interface Piece { lava: boolean; /** Here the river goes down a face of rock and has a skin of its own (falls.ts). */ fall: boolean; ax: number; az: number; bx: number; bz: number; la: number; lb: number; ha: number; hb: number }
 const PIECE_M = 256;
 /** Stretches of river by the square they run through. */
 function riverPieces(rivers: readonly RiverLine[]): Map<number, Piece[]> {
   const out = new Map<number, Piece[]>();
   for (const r of rivers) for (let i = 0; i + 1 < r.points.length; i++) {
-    const a = r.points[i]!, b = r.points[i + 1]!, p: Piece = { lava: r.kind === 'lava', ax: a.x, az: a.z, bx: b.x, bz: b.z, la: a.level, lb: b.level, ha: a.half, hb: b.half }, w = Math.max(a.half, b.half) + 4;
+    const a = r.points[i]!, b = r.points[i + 1]!, p: Piece = { lava: r.kind === 'lava', fall: r.kind === 'river' && falling(a, b), ax: a.x, az: a.z, bx: b.x, bz: b.z, la: a.level, lb: b.level, ha: a.half, hb: b.half }, w = Math.max(a.half, b.half) + 4;
     for (let j = Math.floor((Math.min(a.z, b.z) - w) / PIECE_M); j <= Math.floor((Math.max(a.z, b.z) + w) / PIECE_M); j++) for (let k = Math.floor((Math.min(a.x, b.x) - w) / PIECE_M); k <= Math.floor((Math.max(a.x, b.x) + w) / PIECE_M); k++) { const key = k * 4096 + j, l = out.get(key); if (l) l.push(p); else out.set(key, [p]); }
   }
   return out;

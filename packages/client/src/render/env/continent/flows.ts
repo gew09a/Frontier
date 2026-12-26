@@ -62,3 +62,7 @@ export function shoresOf(f: Flow, height: (x: number, z: number) => number): { l
   };
   return { left: side(-1), right: side(1) };
 }
+
+/** A stretch counts as a fall from this slope and this drop on, metres. The grid leaves out what is between two such points (build.ts). */
+export const FALL = { slope: 0.8, drop: 1.6 } as const;
+export const falling = (a: RiverLine['points'][number], b: RiverLine['points'][number]): boolean => { const d = a.level - b.level; return d > FALL.drop && d > FALL.slope * Math.hypot(b.x - a.x, b.z - a.z); };
