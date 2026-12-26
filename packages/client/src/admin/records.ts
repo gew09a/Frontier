@@ -125,7 +125,7 @@ export function createTradesTab(desk: Desk, mount: HTMLElement): RecordTab {
     const top = div('fbk', li);
     h('span', 'fbk__n', top, { text: `${t.a.name} and ${t.b.name}` });
     if (t.own) h('span', 'st', top, { text: 'One account' });
-    if (isLopsided(t.a.worth, t.b.worth) || isLopsided(t.b.worth, t.a.worth)) h('span', 'st is-rejected', top, { text: 'A lot for nothing' });
+    if (isLopsided(t.a, t.b) || isLopsided(t.b, t.a)) h('span', 'st is-rejected', top, { text: 'A lot for nothing' });
     h('span', 'hr__s hr__w', top, { text: t.zone });
     h('span', 'hr__w', top, { text: clockTime(t.at) });
     const both = div('trd', li);

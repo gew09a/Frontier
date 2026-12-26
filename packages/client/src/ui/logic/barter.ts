@@ -1,4 +1,4 @@
-import { BARTER_PLACES, GOODS, INVENTORY_SIZE, coinText, isLopsided, keepsGood, keepsItem, stackOf, worthOfHalf, type InventoryState, type ItemInstance, type Offer, type WireBarter, type WireHalf, type WireThing } from '@frontier/shared';
+import { BARTER_PLACES, GOODS, INVENTORY_SIZE, coinText, isLopsided, keepsGood, keepsItem, stackOf, worthOfHalf, type InventoryState, type ItemInstance, type Offer, type Weight, type WireBarter, type WireHalf, type WireThing } from '@frontier/shared';
 
 /** What lies on the table between two players, seen from my side. Pure. */
 
@@ -51,7 +51,7 @@ export function noRoom(inv: InventoryState, gives: Offer, gets: WireHalf): strin
 }
 /** Whether one of the two is making a present of it. */
 export const present = (mine: WireHalf, theirs: WireHalf): 'mine' | 'theirs' | null => {
-  const a = worthOfHalf(mine), b = worthOfHalf(theirs);
+  const [a, b] = [mine, theirs].map((h) => ({ worth: worthOfHalf(h), coins: h.coins })) as [Weight, Weight];
   return isLopsided(a, b) ? 'mine' : isLopsided(b, a) ? 'theirs' : null;
 };
 

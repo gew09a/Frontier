@@ -95,7 +95,10 @@ it('a lot for nothing is seen, a fair trade and a small present are not', () => 
   const sword = item('s', { ilvl: 20 }), w = worthOfHalf({ things: [{ item: sword }], coins: 0 });
   expect(w).toBe(itemWorth(sword));
   expect(worthOfHalf({ things: [{ good: 'potion', n: 3 }], coins: 7 })).toBe(31);
-  expect(isLopsided(w, 0)).toBe(true); expect(isLopsided(0, w)).toBe(false); expect(isLopsided(w, w * 0.6)).toBe(false); expect(isLopsided(30, 0)).toBe(false);
+  const gear = (worth: number) => ({ worth, coins: 0 }), money = (coins: number) => ({ worth: coins, coins });
+  expect(isLopsided(gear(w), money(0))).toBe(true); expect(isLopsided(money(0), gear(w))).toBe(false); expect(isLopsided(gear(w), money(w * 0.6))).toBe(false); expect(isLopsided(gear(30), money(0))).toBe(false);
+  // Twice what a smith asks is dear, and still a sale. A fine thing for a few coins is not one.
+  expect(isLopsided(money(w * 10), gear(w))).toBe(false); expect(isLopsided(gear(w), money(w * 0.05))).toBe(true); expect(isLopsided(money(w * 60), gear(w))).toBe(true);
 });
 
 describe('the message', () => {

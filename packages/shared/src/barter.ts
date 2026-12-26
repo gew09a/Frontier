@@ -118,5 +118,12 @@ export const worthOfHalf = ({ things, coins }: { things: readonly WireThing[]; c
   things.reduce((sum, t) => sum + ('item' in t ? itemWorth(t.item) : (GOODS[t.good]?.worth ?? 0) * t.n), coins);
 /** Below this nobody minds. */
 const A_LOT = 100, FOR_NOTHING = 0.1;
-/** One gives a lot and gets next to nothing. A present is a fine thing, but one should know that it is one. */
-export const isLopsided = (gives: number, gets: number): boolean => gives >= A_LOT && gets < gives * FOR_NOTHING;
+/** A merchant asks five times what he pays (items/budget.ts), and between those two lies every fair price among players. */
+const ASKED = 5;
+/** `worth`: worthOfHalf; `coins`: how much of that is money, which is worth what it is. */
+export interface Weight { worth: number; coins: number }
+/**
+ * One gives a lot and gets next to nothing, even if what he gives is only worth what a merchant pays, and what he gets all that one
+ * asks. An ordinary sale is not meant. A present is a fine thing, but one should know that it is one.
+ */
+export const isLopsided = (gives: Weight, gets: Weight): boolean => gives.worth >= A_LOT && gets.coins + (gets.worth - gets.coins) * ASKED < gives.worth * FOR_NOTHING;
