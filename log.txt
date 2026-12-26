@@ -1,50 +1,14 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 18 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    ping 138 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 157 ms
-  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (14.8s)
-    moved locally after 39 ms, server confirmed after 218 ms
-  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (4.2s)
-  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (4.4s)
-  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (15.8s)
-  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.6s)
-  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (4.4s)
-  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.2s)
-  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (3.7s)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (5.9s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.8s)
-  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.5s)
-    roaming: {"moved":7,"frames":776,"reversals":0,"tooFast":0}
-  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.5s)
-    remote sprint: {"moved":1,"frames":308,"reversals":0,"tooFast":0}, drawn at 6.59 m/s
-  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.2s)
-  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (2.7s)
-  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (2.7s)
-  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (17.5s)
-within 90 m: hollowdown 1485, sallowfen 1378, elderwood 1078, skerrow 1342, dawnreach 1497, highmarch 1247, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1268, gloamwood 1562, palewaste 1182, cinderlands 1391, stormcrown 1328, wyrmspine 1195, riven 1445, founded 936
-  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (2.1m)
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5414ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1173ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1031ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1240ms
 
-  18 passed (4.6m)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:33:54
+   Duration  9.34s (tests 59%, transform 35%, import 7%)
+
