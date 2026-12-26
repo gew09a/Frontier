@@ -1,89 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 64359ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 58904ms
+     ✓ remembers who was killed, also while nobody is there 711ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3832ms
 
- ✓ packages/client/test/continent.test.ts (19 tests) 46379ms
-   ✓ a chunk (4)
-     ✓ near the eye is exactly the ground feet stand on 323ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11709ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 11989ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 20200ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1378ms
- ✓ packages/server/test/quests.test.ts (8 tests) 889ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 741ms
- ✓ packages/server/test/combat.test.ts (14 tests) 258ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2785ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 517ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 979ms
-     ✓ abbot kills whoever just stands there 320ms
- ✓ packages/client/test/living-world.test.ts (16 tests) 159ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 172ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 17ms
- ✓ packages/server/test/saving.test.ts (8 tests) 6452ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 6363ms
- ✓ packages/client/test/showers.test.ts (8 tests) 27ms
- ✓ packages/server/test/homes.test.ts (6 tests) 19079ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 11330ms
-     ✓ whoever has to appear where a house stands appears in the street before it 6103ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 532ms
- ✓ packages/client/test/actors.test.ts (3 tests) 18ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 18ms
- ✓ packages/shared/test/town.test.ts (6 tests) 22578ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1530ms
-     ✓ holds its rules whatever the land is like (stage 4) 2896ms
-     ✓ holds its rules whatever the land is like (stage 5) 5919ms
-     ✓ holds its rules whatever the land is like (stage 6) 9188ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2777ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 16188ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1126ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 754ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 902ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 607ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1098ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 977ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1094ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 950ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 874ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 755ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 703ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 762ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1072ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 718ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 474ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 608ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1770ms
- ✓ packages/client/test/places.test.ts (5 tests) 1625ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1569ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 14183ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 7218ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1539ms
-     ✓ one gets through on the road 3923ms
-     ✓ a browser, which knows less, lays out the same 559ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 8ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 153ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 678ms
-   ✓ telegraph geometry (3)
-     ✓ covers every enemy telegraph with its ground patch 475ms
- ✓ packages/client/test/body-follows.test.ts (2 tests) 134ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 6ms
-
- Test Files  21 passed (21)
-      Tests  200 passed (200)
-   Start at  21:47:20
-   Duration  158.38s (tests 85%, import 9%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  21:48:52
+   Duration  68.76s (tests 94%, transform 5%, import 1%)
 
