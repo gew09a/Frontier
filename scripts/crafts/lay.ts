@@ -14,8 +14,8 @@ const args = process.argv.slice(2), fresh = args.includes('--fresh'), asked = ar
 const tenth = (n: number): number => Math.round(n * 10) / 10, luck = (...k: (string | number)[]): number => (hashString(k.join(' ')) % 100_003) / 100_003;
 interface Spot { x: number; z: number }
 /** `likes`: how well this ground suits the material, from 0 (never) up. `apart`: from the next of its kind. */
-interface Wish { id: string; most: number; apart: number; likes(x: number, z: number): number }
-interface Country { bounds: { minX: number; maxX: number; minZ: number; maxZ: number }; step: number; /** Can one stand there, and does nobody need the ground? */ free(x: number, z: number): boolean; wishes: readonly Wish[]; yawAt(x: number, z: number): number }
+interface Wish { id: string; most: number; apart: number; /** So far around it there is nothing: a trunk is long, and whoever works has to be seen working. */ room?: number; likes(x: number, z: number): number }
+interface Country { bounds: { minX: number; maxX: number; minZ: number; maxZ: number }; step: number; /** Can one stand there, and does nobody need the ground? */ free(x: number, z: number, room?: number): boolean; wishes: readonly Wish[]; yawAt(x: number, z: number): number }
 /** Between any two, whatever they are. */
 const ANY_APART = 15;
 
@@ -33,14 +33,14 @@ function vale(): Country {
   const low = (x: number, z: number): boolean => levels(x, z)[1] <= 6, up = (x: number, z: number): boolean => levels(x, z)[0] >= 6;
   return {
     bounds: b, step: 5, yawAt: (x, z) => Math.atan2(valeHeight(x - 1.5, z) - valeHeight(x + 1.5, z), valeHeight(x, z - 1.5) - valeHeight(x, z + 1.5)),
-    free: (x, z) => Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z) > 24 && townDistance(x, z) > 3 && Math.hypot(x - TOWN.x, z - TOWN.z) > 30 && valeRoadDistance(x, z) > 3.4 && lakeAt(x, z) > 1.05 && brookAt(x, z).d > 3.7 && valeSlope(x, z) < 0.55 && clear(x, z, 1.25) && reach(x, z) && busy.every((o) => Math.hypot(o.x - x, o.z - z) > o.r),
+    free: (x, z, room = 1.25) => Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z) > 24 && townDistance(x, z) > 3 && Math.hypot(x - TOWN.x, z - TOWN.z) > 30 && valeRoadDistance(x, z) > 3.4 && lakeAt(x, z) > 1.05 && brookAt(x, z).d > 3.7 && valeSlope(x, z) < 0.55 && clear(x, z, room) && (room === 1.25 || VALE_STRUCTURES.every((s) => Math.hypot(s.x - x, s.z - z) > room)) && reach(x, z) && busy.every((o) => Math.hypot(o.x - x, o.z - z) > o.r),
     wishes: [
-      { id: 'bloom', most: 17, apart: 34, likes: (x, z) => { const d = brookAt(x, z).d, l = lakeAt(x, z); return !low(x, z) ? 0 : (d < 9 ? 3 : l < 1.3 ? 2 : steepNear(x, z) > 0.75 ? 1 : 0) * seen(x, z); } },
-      { id: 'lark_ash', most: 17, apart: 40, likes: (x, z) => (low(x, z) && valeSlope(x, z) < 0.32 ? Math.max(0, valeGround(x, z).forest - 0.3) * seen(x, z) : 0) },
-      { id: 'nettle', most: 22, apart: 32, likes: (x, z) => { const d = homely(x, z), t = townDistance(x, z); return low(x, z) ? (d > 4 && d < 11 ? 2 : t < 14 ? 2.4 : brookAt(x, z).d < 9 ? 1 : 0) * seen(x, z) : 0; } },
-      { id: 'candle_iron', most: 18, apart: 36, likes: (x, z) => (up(x, z) ? (valeGround(x, z).stone > 0.25 ? 3 : steepNear(x, z) > 0.8 ? 2 : 0) * seen(x, z) : 0) },
-      { id: 'ridge_fir', most: 15, apart: 42, likes: (x, z) => (up(x, z) && valeSlope(x, z) < 0.34 ? Math.max(0, valeGround(x, z).pine + valeGround(x, z).web * 0.5 - 0.3) * seen(x, z) : 0) },
-      { id: 'heath_flax', most: 16, apart: 38, likes: (x, z) => (up(x, z) ? Math.max(0, valeGround(x, z).heath - 0.25) * seen(x, z) + (homely(x, z) < 11 && homely(x, z) > 4 ? 0.6 : 0) : 0) },
+      { id: 'bloom', most: 17, apart: 34, room: 2, likes: (x, z) => { const d = brookAt(x, z).d, l = lakeAt(x, z); return !low(x, z) ? 0 : (d < 9 ? 3 : l < 1.3 ? 2 : steepNear(x, z) > 0.75 ? 1 : 0) * seen(x, z); } },
+      { id: 'lark_ash', most: 17, apart: 40, room: 2.5, likes: (x, z) => (low(x, z) && valeSlope(x, z) < 0.32 ? Math.max(0, valeGround(x, z).forest - 0.3) * seen(x, z) : 0) },
+      { id: 'nettle', most: 22, apart: 32, room: 2, likes: (x, z) => { const d = homely(x, z), t = townDistance(x, z); return low(x, z) ? (d > 4 && d < 11 ? 2 : t < 14 ? 2.4 : brookAt(x, z).d < 9 ? 1 : 0) * seen(x, z) : 0; } },
+      { id: 'candle_iron', most: 18, apart: 36, room: 2, likes: (x, z) => (up(x, z) ? (valeGround(x, z).stone > 0.25 ? 3 : steepNear(x, z) > 0.8 ? 2 : 0) * seen(x, z) : 0) },
+      { id: 'ridge_fir', most: 15, apart: 42, room: 2.5, likes: (x, z) => (up(x, z) && valeSlope(x, z) < 0.34 ? Math.max(0, valeGround(x, z).pine + valeGround(x, z).web * 0.5 - 0.3) * seen(x, z) : 0) },
+      { id: 'heath_flax', most: 16, apart: 38, room: 2, likes: (x, z) => (up(x, z) ? Math.max(0, valeGround(x, z).heath - 0.25) * seen(x, z) + (homely(x, z) < 11 && homely(x, z) > 4 ? 0.6 : 0) : 0) },
     ],
   };
 }
@@ -75,11 +75,11 @@ const out: Record<string, Record<string, NodeRow[]>> = Object.fromEntries(Object
 installRealLand();
 for (const name of todo) {
   const c = name === 'briarvale' ? vale() : region(name as RegionId), before = fresh ? {} : out[name] ?? {}, all: Spot[] = [], next: Record<string, NodeRow[]> = {};
-  for (const w of c.wishes) { const kept = (before[w.id] ?? []).filter((r) => c.free(r[1], r[2])); next[w.id] = kept; for (const r of kept) all.push({ x: r[1], z: r[2] }); if (kept.length < (before[w.id]?.length ?? 0)) console.log(`${name}: ${before[w.id]!.length - kept.length} of ${w.id} had to go`); }
+  for (const w of c.wishes) { const kept = (before[w.id] ?? []).filter((r) => c.free(r[1], r[2], w.room)); next[w.id] = kept; for (const r of kept) all.push({ x: r[1], z: r[2] }); if (kept.length < (before[w.id]?.length ?? 0)) console.log(`${name}: ${before[w.id]!.length - kept.length} of ${w.id} had to go`); }
   const spots: Spot[] = [];
   for (let x = c.bounds.minX; x < c.bounds.maxX; x += c.step) for (let z = c.bounds.minZ; z < c.bounds.maxZ; z += c.step) { const px = tenth(x + luck(name, x, z) * c.step), pz = tenth(z + luck(name, z, x, 1) * c.step); if (c.wishes.some((w) => w.likes(px, pz) > 0) && c.free(px, pz)) spots.push({ x: px, z: pz }); }
   // In turns, one of each at a time: whoever comes first would take the best ground from all others.
-  const want = c.wishes.map((w) => ({ w, spots: spots.map((s) => ({ ...s, v: w.likes(s.x, s.z) * (0.55 + 0.45 * luck(w.id, s.x, s.z)) })).filter((s) => s.v > 0).sort((a, b) => b.v - a.v), used: Math.max(0, ...(before[w.id] ?? []).map((r) => r[0])) }));
+  const want = c.wishes.map((w) => ({ w, spots: spots.map((s) => ({ ...s, v: w.likes(s.x, s.z) * (0.55 + 0.45 * luck(w.id, s.x, s.z)) })).filter((s) => s.v > 0 && (w.room === undefined || c.free(s.x, s.z, w.room))).sort((a, b) => b.v - a.v), used: Math.max(0, ...(before[w.id] ?? []).map((r) => r[0])) }));
   for (let more = true; more;) { more = false; for (const o of want) { const mine = next[o.w.id]!; if (mine.length >= o.w.most) continue; const i = o.spots.findIndex((s) => mine.every((r) => Math.hypot(r[1] - s.x, r[2] - s.z) > o.w.apart) && all.every((q) => Math.hypot(q.x - s.x, q.z - s.z) > ANY_APART)); if (i < 0) { o.spots.length = 0; continue; } const s = o.spots.splice(i, 1)[0]!; mine.push([++o.used, s.x, s.z, Math.round(c.yawAt(s.x, s.z) * 100) / 100]); all.push(s); more = true; } }
   out[name] = next;
   console.log(name, Object.entries(next).map(([k, v]) => `${k} ${v.length}`).join(', '), `from ${spots.length} spots`);
