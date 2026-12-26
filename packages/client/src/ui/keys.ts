@@ -13,6 +13,7 @@ export const UI_KEYS: readonly { label: string; codes: readonly string[] }[] = [
   { label: 'Quests', codes: ['KeyL'] },
   { label: 'Settlement', codes: ['KeyU'] },
   { label: 'Finds', codes: ['KeyJ'] },
+  { label: 'Trades and stores', codes: ['KeyK'] },
   { label: 'Chat', codes: ['Enter'] },
   { label: 'Rise again when dead', codes: ['KeyR', 'Enter'] },
   { label: 'Close window, open settings', codes: ['Escape'] },
@@ -27,6 +28,7 @@ export interface KeyTargets {
   dialogs: Readonly<Record<string, Dialog>>;
   map(): void;
   town(): void;
+  craft(): void;
 }
 
 /**
@@ -34,7 +36,7 @@ export interface KeyTargets {
  * from the outside in: close a window, else let the game stop the cast or drop the target, else
  * open settings.
  */
-export function installKeys(ui: Ui, { chat, death, dialogs, map, town }: KeyTargets): () => void {
+export function installKeys(ui: Ui, { chat, death, dialogs, map, town, craft }: KeyTargets): () => void {
   const { state } = ui.g, all = Object.values(dialogs);
   const talking = (): Dialog | undefined => { for (const d of all) if (d.open) return d; return undefined; };
   const handle = (e: KeyboardEvent): boolean => {
@@ -66,6 +68,7 @@ export function installKeys(ui: Ui, { chat, death, dialogs, map, town }: KeyTarg
       case 'KeyM': map(); return true;
       case 'KeyL': ui.windows.toggle('log'); return true;
       case 'KeyU': town(); return true;
+      case 'KeyK': craft(); return true;
       case 'KeyJ': if (state.zone !== 'continent') return false; ui.windows.toggle('finds'); return true;
       default: return false;
     }

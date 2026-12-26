@@ -10,7 +10,7 @@ import type { WeatherWish } from '../render/env/showers.ts';
  */
 export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'look'; to: Look } | { t: 'weather'; to: WeatherWish } | { t: 'say'; text: string; error?: boolean };
 
-const HELP = '/look f|before|a|b|c|d|e: how the game looks. /weather rain|clear|auto: over your own head, for this visit. /ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns, service, climb, offduty). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
+const HELP = '/look f|before|a|b|c|d|e: how the game looks. /weather rain|clear|auto: over your own head, for this visit. /ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns, service, climb, offduty). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /craft <1 to 50>: that good a hand in both trades, and sixty of every material. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
 const bad = (text: string): Slash => ({ t: 'say', text, error: true });
 
 /** Null: not a command, just something to say. */
@@ -30,6 +30,7 @@ export function readSlash(line: string): Slash | null {
     case 'event': case 'events': return { t: 'dev', cmd: { k: 'event', ...(rest ? { name: rest.toLowerCase().replace(/[^a-z]/g, '').slice(0, 30) || 'none' } : {}) } };
     case 'xp': return n >= 1 && n <= 100 ? { t: 'dev', cmd: { k: 'xp', factor: n } } : bad('/xp takes a number from 1 to 100');
     case 'coins': return Number.isInteger(n) && n > 0 && n <= 1_000_000 ? { t: 'dev', cmd: { k: 'coins', amount: n } } : bad('/coins takes a whole number of copper, a million at most: 10000 is one gold');
+    case 'craft': return Number.isInteger(n) && n >= 1 && n <= 50 ? { t: 'dev', cmd: { k: 'craft', hand: n, stores: 60 } } : bad('/craft takes how good a hand you want, from 1 to 50: /craft 5');
     case 'heal': return { t: 'dev', cmd: { k: 'heal' } };
     case 'god': return { t: 'dev', cmd: { k: 'god', on: rest !== 'off' } };
     case 'town': return readTown(words);

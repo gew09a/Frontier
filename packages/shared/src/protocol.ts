@@ -19,6 +19,7 @@ import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol
 import type { WarDevCommand, WarServerMsg } from './protocol/war.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
 import type { FindClientMsg, FindDevCommand, FindEvent, FindServerMsg } from './protocol/finds.ts';
+import type { CraftClientMsg, CraftDevCommand, CraftEvent, CraftServerMsg } from './protocol/crafts.ts';
 import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from './protocol/talents.ts';
 
 /**
@@ -68,7 +69,7 @@ export type ClientMsg =
   /** Refused unless the server runs with dev commands enabled. */
   | { t: 'dev'; cmd: DevCommand }
   | ContentClientMsg | TalentClientMsg
-  | FindClientMsg;
+  | FindClientMsg | CraftClientMsg;
 
 export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
@@ -106,7 +107,7 @@ export type DevCommand =
   /** Game days per real hour, from now on and across restarts. */
   | { k: 'clock'; scale: number }
   | TalentDevCommand
-  | FindDevCommand;
+  | FindDevCommand | CraftDevCommand;
 
 // ── Server → client ─────────────────────────────────────────────────────────────
 
@@ -141,6 +142,8 @@ export interface EntityFull {
   spd: number;
   /** This viewer can loot it. */
   loot?: boolean;
+  /** This viewer can take its hide, and has shown an interest in such things. */
+  hide?: boolean;
   /** Players: what they wear and is seen, slot → look. Replaced as a whole when any of it changes. */
   gear?: Readonly<Record<string, string>>;
   /** Object/NPC extras: interactable for this viewer, quest marker, structure level... Enemies: `affix` (MobAffix) while they have one. */
@@ -210,7 +213,7 @@ export type GameEvent =
   | { e: 'level'; id: number; lvl: number }
   | { e: 'xp'; amt: number; reason: 'kill' | 'quest' | 'objective' | 'discovery' }
   /** `from`: where it came from. Only what is there is listed. */
-  | { e: 'loot'; items: ItemInstance[]; coins?: number; goods?: Goods; from?: 'corpse' | 'quest' | 'shop' }
+  | { e: 'loot'; items: ItemInstance[]; coins?: number; goods?: Goods; from?: 'corpse' | 'quest' | 'shop' | /** A vein, a trunk, a bed of nettles; a beast. */ 'node' | 'hide' }
   /** Somebody has eaten or drunk something. */
   | { e: 'consume'; id: number; good: string }
   /** Learned from a trainer. For the one who learned it. */
@@ -219,7 +222,7 @@ export type GameEvent =
   | { e: 'discovered'; area: PlaceId }
   /** First time inside, or on top of, something of the vale (vale/nooks.ts). */
   | { e: 'nook'; id: string }
-  | FindEvent
+  | FindEvent | CraftEvent
   /** `leap`: a wind-up that ends in this leap. It lands when the warning does, so it starts before the `fire`. */
   | { e: 'dash'; id: number; leap?: { abil: string; x: number; z: number; yaw: number } }
   /** Something moves across a room (see HazardDef). Where it is follows from the time alone. */
@@ -309,7 +312,11 @@ export type InteractableId = /** A lever, a chest, a book or a way out in a dung
   /** Something a tale needs: `meta.thing` says what. `d` on the wire is its ThingId. */
   | 'thing'
   /** One of the finds between the places: `meta.find` says which. `d` is a Look where somebody stands there, else 'find', and there is nothing to draw. */
-  | 'find';
+  | 'find'
+  /** Where a material is taken: `meta.node` says which (crafts/nodes.ts). Nothing to draw. */
+  | 'node'
+  /** An anvil, a bench: `meta.station` says of which trade. Nothing to draw, it belongs to the house. */
+  | 'station';
 /** What `EntityFull.d` can be for people and things of Briarvale. */
 export type ValeBody = Look | ThingId;
 
@@ -319,7 +326,7 @@ export type SceneryId = 'war_tent' | 'ember_brazier';
 /** `EntityFull.meta` of npcs and objects, as this viewer sees them. */
 export interface InteractMeta {
   /** What F does here, or null when it does nothing for this player right now. */
-  use: /** A lever, a chest, a page to read. */ 'fixture' | 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | /** Work on something a tale needs. */ 'work' | /** A find: what comes of it is in FINDS. */ 'find' | null;
+  use: /** A lever, a chest, a page to read. */ 'fixture' | 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | /** Work on something a tale needs. */ 'work' | /** A find: what comes of it is in FINDS. */ 'find' | /** Take what grows or lies there. */ 'gather' | /** Work at it: opens the window of the trade. */ 'craft' | null;
   /** This viewer can do something with it right now. No prompt and no marker otherwise. */
   usable: boolean;
   /** Channel length; 0 = at once. */
@@ -340,6 +347,8 @@ export interface InteractMeta {
   fixture?: string;
   /** Finds: which one. `ghost`: only there to be pressed F on. */
   find?: string; ghost?: boolean;
+  /** Crafts: which node, or which trade is worked here. */
+  node?: string; station?: string;
 }
 
 export interface SnapMsg {
@@ -392,8 +401,9 @@ export type ServerMsg =
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { t: 'error'; code: string; message: string }
   | ContentServerMsg
-  | FindServerMsg;
+  | FindServerMsg | CraftServerMsg;
 
 export * from './protocol/content.ts';
 export type * from './protocol/finds.ts';
+export type * from './protocol/crafts.ts';
 export * from './protocol/talents.ts';

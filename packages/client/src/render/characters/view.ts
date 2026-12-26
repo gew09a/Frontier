@@ -7,7 +7,7 @@ import { outlineMaterial, SCHOOL_GLOW, tone, toonCharacterMaterial, viewFocus } 
 import { createAnimator } from './animator.ts';
 import type { RideMotion } from './clips/ride.ts';
 import { buildBody, type BuiltBody, type CharacterDefinition } from './body.ts';
-import { cancel, giveBack, order, rigOf, warmClassic, work, type Clothes, type Fitting } from './outfits/dress.ts';
+import { CLASSIC, cancel, giveBack, order, rigOf, warmClassic, work, type Clothes, type Fitting } from './outfits/dress.ts';
 import type { Looks } from './outfits/types.ts';
 import { B, instantiateRig } from './rig.ts';
 import { aired, tinted } from './tint.ts';
@@ -120,7 +120,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const carry = rig.index.carry === undefined ? null : inst.bones[rig.index.carry]!;
   let carryOn = false, carryT = 0;
 
-  let clothes: Clothes | null = null, fitting: Fitting | null = null, looks: Looks | null = desc.gear ?? null, packed = false;
+  let clothes: Clothes | null = null, fitting: Fitting | null = null, looks: Looks | null = desc.gear ?? null, packed = false, tool: string | null = null;
+  const bareLeft = ({ offhand: _, ...rest }: Looks): Looks => rest;
   const putOn = (c: Clothes): void => {
     const old = clothes;
     clothes = c; reach = c.reach; glows = glowing(c.reach.glows);
@@ -132,7 +133,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const tailor = (now: boolean): void => {
     if (!def.wears) return;
     cancel(fitting);
-    fitting = order(def.wears, desc.seed, looks, { pack: packed, now });
+    // With a tool in the right hand the left one is empty: nobody breaks rock with a shield on.
+    fitting = order(def.wears, desc.seed, tool ? bareLeft({ ...(looks ?? CLASSIC[def.wears]), mainhand: tool }) : looks, { pack: packed, now });
     if (fitting.clothes) { putOn(fitting.clothes); fitting = null; }
   };
   if (def.wears) { mesh.visible = ink.visible = false; tailor(!desc.later); }
@@ -156,6 +158,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     get triangles() { return clothes?.triangles ?? body?.triangles ?? 0; },
     get dressing() { return fitting !== null; },
     setGear(gear, now = false) { looks = gear; tailor(now); },
+    setTool(look) { if (look !== tool) { tool = look; tailor(false); } },
     get footfalls() { return anim.footfalls; }, get blows() { return anim.blows; }, get strokes() { return anim.strokes; },
     get wingbeats() { return anim.flight?.beats ?? 0; }, wings: desc.def,
     play(action: CharacterAction, ms?: number) { anim.play(action, ms); },

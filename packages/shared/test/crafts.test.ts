@@ -1,0 +1,131 @@
+import { ARMOR_WORTH, GOODS, INVENTORY_SIZE, ITEM_BASES, STYLES, clientMsgSafe, describeLook, itemPoints, itemWorth, levelNeeded, rollItem, mulberry32, statPoints } from './craftsHelp.ts';
+import { describe, expect, it } from 'vitest';
+import {
+  CRAFT_NODES, MATERIAL_LIST, NODE_GIVES, NO_CRAFTS, OPEN_TRADES, PATTERN_LIST, TEACHES, TRADE_IDS, billOf, craftProblem, craftsFrom, cutsFor, handIn, handOf, hideOf, isGrown, layDown, learnBy, levelOf, madeItem, materialOf, nodesNear, patternOf, pointsFor,
+  stuffOf, takeNode, takeUp, tradeProblem, valeStations, workshopFee, type CraftState,
+} from '../src/crafts/index.ts';
+import { ENEMIES } from '../src/index.ts';
+
+const everything = PATTERN_LIST.flatMap((p) => MATERIAL_LIST.filter((m) => m.family === p.bill[0]![0]).flatMap((m) => cutsFor(p).flatMap((c) => [m.needs, m.needs + 3, m.needs + 6, 50].map((hand) => ({ p, m, c, hand, item: madeItem(p, m, c.id, hand, 'Hild') })))));
+
+describe('what comes out', () => {
+  it('is worth what a rare find of its level is worth, never more', () => {
+    for (const { item, p } of everything) {
+      const budget = itemPoints(item.slot, item.ilvl, 'rare'), armor = (item.stats.armor ?? 0) * ARMOR_WORTH, spent = statPoints(item.stats) - armor;
+      // Whole numbers: half a point of power either way, and less for anything else.
+      expect(spent, item.name).toBeLessThanOrEqual(budget + 0.55);
+      expect(spent, item.name).toBeGreaterThan(budget - 0.75);
+      // The most armour a found one of that level has.
+      const best = Math.max(...Array.from({ length: 30 }, (_, i) => rollItem(p.base, item.ilvl, 'rare', mulberry32(i), 'x').stats.armor ?? 0));
+      expect(item.stats.armor ?? 0, item.name).toBeLessThanOrEqual(best);
+      expect(item.req).toBe(levelNeeded(item.ilvl, 'rare'));
+    }
+  });
+  it('is the same thing every time, and looks like something the wardrobe knows', () => {
+    for (const { item, p, m, c, hand } of everything) {
+      expect(madeItem(p, m, c.id, hand, 'Hild')).toEqual(item);
+      const [, style, palette] = item.look.split('/') as [string, string, string];
+      expect(STYLES[style]!.palettes, item.look).toContain(palette);
+      expect(describeLook(item.look).slot).toBe(item.look.split('/')[0]);
+      expect(item.name.length, item.name).toBeLessThanOrEqual(46);
+      expect(item.bind).toBe('equip');
+    }
+  });
+  it('grows with the hand, in two steps', () => {
+    for (const m of MATERIAL_LIST) { expect([0, 2, 3, 5, 6, 40].map((d) => levelOf(m, m.needs + d) - m.ilvl)).toEqual([0, 0, 1, 1, 2, 2]); expect(materialOf(m.id)).toBe(m); expect(GOODS[m.id]).toMatchObject({ kind: 'material', name: m.name }); }
+  });
+  it('does not pay for itself at a merchant\'s', () => {
+    for (const { item, p, m } of everything) {
+      const stuff = p.bill.reduce((n, [, k]) => n + k * GOODS[m.id]!.worth, 0);
+      expect(itemWorth(item) - workshopFee(item), item.name).toBeLessThanOrEqual(stuff + itemWorth(item) * 0.55);
+      // An hour of nothing but this is no better than an hour of anything else: a piece of the bill takes a quarter of a minute at best.
+      expect((itemWorth(item) - workshopFee(item)) / (p.bill.reduce((n, [, k]) => n + k, 0) * 0.25), item.name).toBeLessThan(8 + item.ilvl * 8);
+    }
+  });
+  it('has a use for whoever is there: every class finds a cut in what it can wear', () => {
+    for (const p of PATTERN_LIST) for (const c of ITEM_BASES[p.base]!.classes ?? (['warrior', 'mage', 'ranger'] as const)) expect(cutsFor(p, c).length, `${p.id} ${c}`).toBeGreaterThan(1);
+  });
+});
+
+describe('what it takes', () => {
+  const sword = patternOf('smith:sword')!, iron = materialOf('candle_iron')!, me = (hand: number): CraftState => ({ ...NO_CRAFTS, now: ['smith'], trades: { smith: pointsFor(hand) } });
+  const ask = (o: Partial<Parameters<typeof craftProblem>[0]> = {}) => craftProblem({ pattern: 'smith:sword', of: 'candle_iron', cut: 'whetstone', crafts: me(5), goods: { candle_iron: 7, sound_hide: 2 }, coins: 9999, room: 1, ...o });
+  it('is asked for in this order, and nothing is made without it', () => {
+    expect(ask()).toBeNull();
+    expect(ask({ pattern: 'smith:spoon' })).toBe('unknown'); expect(ask({ of: 'sound_hide' })).toBe('unknown'); expect(ask({ of: '__proto__' })).toBe('unknown'); expect(ask({ pattern: 'constructor' })).toBe('unknown');
+    expect(ask({ crafts: NO_CRAFTS })).toBe('trade'); expect(ask({ crafts: me(4) })).toBe('hand');
+    // Nobody makes a sword for a healer, and nobody an unheard-of one.
+    expect(ask({ cut: 'lantern' })).toBe('cut'); expect(ask({ cut: 'toString' })).toBe('cut');
+    expect(ask({ goods: { candle_iron: 6, sound_hide: 9 } })).toBe('short'); expect(ask({ goods: { candle_iron: 7, thin_hide: 9 } })).toBe('short');
+    expect(ask({ coins: 0 })).toBe('coins'); expect(ask({ room: 0 })).toBe('full');
+  });
+  it('takes the poorest thread that will do', () => {
+    expect(stuffOf(billOf(sword, iron, { candle_iron: 9, sound_hide: 1, heavy_hide: 5, thin_hide: 5 }))).toEqual({ candle_iron: 7, sound_hide: 1, heavy_hide: 1 });
+  });
+});
+
+describe('learning', () => {
+  it('counts what is new and what somebody asked for, and hardly anything else', () => {
+    const p = patternOf('smith:sword')!, m = materialOf('bloom')!, begun = takeUp(NO_CRAFTS, 'smith'), a = learnBy(begun, p, m, false), b = learnBy(a.state, p, m, false), c = learnBy(b.state, p, m, true);
+    expect([a.points, b.points, c.points]).toEqual([TEACHES.first, TEACHES.again, TEACHES.again + TEACHES.order]);
+    expect([a.first, b.first]).toEqual([true, false]);
+    expect(c.up).toBe(true); expect(handIn(c.state, 'smith')).toBe(3);
+    // A hundred daggers are not worth ten new things.
+    let s = a.state; for (let i = 0; i < 100; i++) s = learnBy(s, p, m, false).state;
+    expect(handIn(s, 'smith')).toBeLessThan(8);
+  });
+  it('goes from one to fifty, and every hand can be reached by what there is to make', () => {
+    expect(handOf(0)).toMatchObject({ hand: 1 }); expect(handOf(1e9)).toEqual({ hand: 50, into: 0, of: 0 });
+    for (const h of [1, 2, 5, 9, 30, 50]) expect(handOf(pointsFor(h)).hand).toBe(h);
+    for (const t of OPEN_TRADES) {
+      // Everything once with what one can work already, and the next material is within reach. No order is needed for it.
+      let points = 0;
+      for (const needs of [1, 5, 9]) { expect(handOf(points).hand, `${t} at ${needs}`).toBeGreaterThanOrEqual(needs); points += TEACHES.first * PATTERN_LIST.filter((p) => p.trade === t && MATERIAL_LIST.some((m) => m.family === p.bill[0]![0] && m.needs === needs)).length; }
+    }
+  });
+  it('is two at a time, and nothing is lost by changing', () => {
+    let s = takeUp(takeUp(NO_CRAFTS, 'smith'), 'leatherworker');
+    expect(tradeProblem(s, 'smith')).toBe('have'); expect(tradeProblem(NO_CRAFTS, 'weaver')).toBe('closed');
+    s = learnBy(s, patternOf('smith:sword')!, materialOf('bloom')!, true).state;
+    const had = s.trades.smith!; s = layDown(s, 'smith'); expect(handIn(s, 'smith')).toBe(0); s = takeUp(s, 'smith'); expect(s.trades.smith).toBe(had); expect(s.now).toHaveLength(2);
+  });
+  it('is read back as it was written, and rubbish is left out', () => {
+    const s: CraftState = { trades: { smith: 31 }, now: ['smith'], made: ['smith:sword/bloom'], taken: { 'briarvale:bloom_1': 5 } };
+    expect(craftsFrom(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    for (const raw of [null, 7, [], 'x', { trades: [], now: {}, made: 'x', taken: [1] }]) expect(craftsFrom(raw)).toEqual(NO_CRAFTS);
+    expect(craftsFrom({ trades: { smith: -3, king: 5, weaver: 2.7 }, now: ['smith', 'smith', 'king', 'weaver', 'leatherworker'], made: ['a', 'orc:axe/mithril', 5], taken: { x: 'y', 'far:gone_3': 9 } })).toEqual({ trades: { weaver: 2 }, now: ['smith', 'weaver'], made: ['orc:axe/mithril'], taken: { 'far:gone_3': 9 } });
+  });
+});
+
+describe('where it lies', () => {
+  it('has a number of its own for every spot, and enough of everything', () => {
+    expect(new Set(CRAFT_NODES.map((n) => n.id)).size).toBe(CRAFT_NODES.length);
+    for (const m of MATERIAL_LIST) if (m.region) expect(CRAFT_NODES.filter((n) => n.material === m && n.country === m.region).length, m.id).toBeGreaterThanOrEqual(12);
+    for (const n of CRAFT_NODES) expect(nodesNear(n.zone, n.x, n.z, 1)).toContain(n);
+    // Enough within a walk for the biggest thing there is, without waiting for any to grow again.
+    for (const m of MATERIAL_LIST) if (m.region) expect(CRAFT_NODES.filter((n) => n.material === m).length * NODE_GIVES, m.id).toBeGreaterThanOrEqual(Math.max(...PATTERN_LIST.flatMap((p) => (p.bill[0]![0] === m.family ? [p.bill[0]![1]] : [0]))) * 2);
+  });
+  it('is one\'s own when it is emptied, and forgotten when it has grown again', () => {
+    const [n, o] = CRAFT_NODES as [typeof CRAFT_NODES[0], typeof CRAFT_NODES[0]], a = takeNode(NO_CRAFTS, n!, 1000);
+    expect(isGrown(a, n!.id, 2000)).toBe(false); expect(isGrown(a, o!.id, 2000)).toBe(true); expect(isGrown(a, n!.id, a.taken[n!.id]!)).toBe(true);
+    expect(Object.keys(takeNode(a, o!, 1e9).taken)).toEqual([o!.id]);
+  });
+  it('comes off beasts that have some, and off nobody else', () => {
+    expect(hideOf(ENEMIES.boar, 2)).toEqual({ id: 'thin_hide', n: 1 }); expect(hideOf(ENEMIES.bear, 6)).toEqual({ id: 'sound_hide', n: 2 }); expect(hideOf(ENEMIES.wolf, 12)?.id).toBe('heavy_hide');
+    for (const id of ['bogling', 'cutthroat', 'skeleton', 'spinner', 'straw_man'] as const) expect(hideOf(ENEMIES[id], 5), id).toBeNull();
+  });
+  it('is worked where the houses for it stand', () => {
+    expect(valeStations().map((s) => s.trade).sort()).toEqual([...OPEN_TRADES].sort());
+    for (const t of OPEN_TRADES) expect(PATTERN_LIST.filter((p) => p.trade === t).length).toBeGreaterThanOrEqual(10);
+    expect(TRADE_IDS).toHaveLength(5); expect(INVENTORY_SIZE).toBeGreaterThan(0);
+  });
+});
+
+describe('the messages', () => {
+  it('cannot name a result', () => {
+    const make = { t: 'craft', do: 'make', npc: 5, pattern: 'smith:sword', of: 'bloom', cut: 'quarry' };
+    expect(clientMsgSafe(make)).toBe(true); expect(clientMsgSafe({ ...make, tale: 'tale:gloves' })).toBe(true); expect(clientMsgSafe({ t: 'skin', id: 7 })).toBe(true); expect(clientMsgSafe({ t: 'craft', do: 'take', npc: 5, trade: 'smith' })).toBe(true);
+    for (const more of [{ ilvl: 50 }, { rarity: 'epic' }, { hand: 50 }, { item: {} }, { n: 3 }, { do: 'forge' }, { npc: -1 }, { of: 'x'.repeat(80) }]) expect(clientMsgSafe({ ...make, ...more }), JSON.stringify(more)).toBe(false);
+    expect(clientMsgSafe({ t: 'craft', do: 'take', npc: 5, trade: 'king' })).toBe(false); expect(clientMsgSafe({ t: 'skin', id: 7, n: 9 })).toBe(false);
+  });
+});

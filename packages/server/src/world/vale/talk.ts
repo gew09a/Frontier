@@ -15,6 +15,7 @@ import { runningPieces, startPiece } from './pieces.ts';
 import { SUPPER } from './pieces/supper.ts';
 import { doForty } from './forty.ts';
 import { abandonTale, acceptTale, advance, answersTo, creditTalk, findTale, finishTale, hasHisSay, hasMark, isThereFor, openGoals, sayTo, taleForThing, talesAt } from './tales.ts';
+import { openWorkshop } from '../crafts/make.ts';
 import { closeShop, openShop } from './trade.ts';
 
 /** Talking to somebody with a name, asking them for something, and working on things that tales need. */
@@ -23,7 +24,7 @@ const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'no
 
 export const servicesOf = (zone: Zone, p: PlayerEntity, d: PersonDef): Service[] => [
   ...(openGoals(p, 'escort').some((o) => o.goal.who === d.id) ? ['lead' as const] : []),
-  ...(d.vendor ? ['trade' as const] : []), ...(teaches(d, p.classId) ? ['train' as const] : []), ...(d.inn ? ['rest' as const] : []), ...(d.coach || d.stable ? ['travel' as const] : []), ...(d.coach && zone.delve ? ['delve' as const] : []),
+  ...(d.vendor ? ['trade' as const] : []), ...(d.craft ? ['craft' as const] : []), ...(teaches(d, p.classId) ? ['train' as const] : []), ...(d.inn ? ['rest' as const] : []), ...(d.coach || d.stable ? ['travel' as const] : []), ...(d.coach && zone.delve ? ['delve' as const] : []),
 ];
 
 /** What somebody says when there is nothing to be done: what the last quest that touched them has left them with, if one has. */
@@ -76,6 +77,7 @@ export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): 
   if (!e || !d || p.state === 'dead' || !servicesOf(zone, p, d).includes(what)) return refuse(p, 'They cannot help you with that.');
   switch (what) {
     case 'trade': openShop(zone, p, e.id, d.vendor!); return;
+    case 'craft': openWorkshop(p, e, d.craft!); return;
     case 'train': p.trainerOpen = e.id; p.outbox.push({ t: 'trainer', npc: e.id, open: true }); return;
     case 'rest':
       if (p.self.combat) return refuse(p, 'Come back when nobody is chasing you.');

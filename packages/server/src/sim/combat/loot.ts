@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { INVENTORY_SIZE, RANGE_TOLERANCE, rollSpoils, rollTable } from '@frontier/shared';
 import { spoilsBonus } from '../../world/modifiers.ts';
+import { lingers } from '../../world/crafts/gather.ts';
 import { boonsAt } from '../../world/settlements/counter.ts';
 import { changePurse } from '../../world/purse.ts';
 import type { EnemyEntity, PlayerEntity } from '../entities.ts';
@@ -44,7 +45,7 @@ export function lootCorpse(zone: Zone, p: PlayerEntity, id: number, anywhere = f
   else e.loot.delete(p.id);
   if (e.loot.size === 0) {
     e.loot = null;
-    e.corpseUntil = Math.min(e.corpseUntil, zone.now + EMPTY_CORPSE_MS);
+    e.corpseUntil = Math.min(e.corpseUntil, lingers(zone, e, EMPTY_CORPSE_MS));
   }
   const plenty = Object.keys(goods).length > 0;
   if (taken.length === 0 && coins === 0 && !plenty) return;

@@ -1,4 +1,5 @@
 import { onSheet } from '@frontier/shared';
+import { nodeById } from '@frontier/shared/crafts';
 import {
   DIVING, DUNGEONS, FINDS, GOODS, HORSES, RIDE, STEEDS, THINGS, WORLD_ABILITIES, apart, arrivalMs, chargeAt, goodOf, isSteed, lineOfSightBlocked,
   type FindId, type Ability, type CastFailReason, type ClientMsg, type CollisionWorld,
@@ -11,6 +12,7 @@ import { reachTo, useOf } from './interaction.ts';
 import { WorldChannel } from './WorldChannel.ts';
 import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
+import { standAt, standAtWork, standBeside, type Spot } from './standing.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import { LOOKS, switchLook } from './looks.ts';
 import { wishWeather } from '../render/env/showers.ts';
@@ -22,6 +24,8 @@ import { toolFor, usedToolOn } from './tools.ts';
 const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(['lever', 'wheel', 'chest', 'shrine', 'bell'].map((k) => [`fixture_${k}`, 'use_fixture'])), ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])) };
 
 export interface GameIntents extends Intents {
+  /** The hide of a beast I have beaten. */
+  skin(id: number): void;
   targetPrevious(): void;
   /** F: whatever `state.interactId` points at. */
   interactNearest(): void;
@@ -57,6 +61,13 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
   const canFight = (e: GameEntity): boolean => e.hostile && e.state !== 'dead' && e.state !== 'evade';
   const isLiveEnemy = (e: GameEntity | null | undefined): e is GameEntity => !!e && canFight(e);
 
+  /** To where the hands are needed first, looking at it all the while; then the work. */
+  const stepUp = (id: number, to: Spot | null, work: () => void): void => {
+    const local = d.local(), now = performance.now();
+    if (channel.cast) return;
+    local.engage(id, now, 1100);
+    if (to) local.stepTo(to.x, to.z, now, work); else work();
+  };
   const distanceTo = (e: GameEntity): number => (state.me ? reachTo(e, state.me) : Infinity);
 
   const checkTarget = (def: Ability, id: number | null): CastFailReason | null => {
@@ -231,10 +242,15 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       d.local().engage(id, performance.now());
       // What it says is known on this side too; the server only has to know that it was read.
       if (e.def === 'fixture_book' && useOf(e, state) && reachTo(e, state.me!) < 4.5) { const f = state.dungeon ? DUNGEONS[state.dungeon.id].fixtures.find((x) => x.id === e.meta.fixture) : undefined; if (f?.text && !f.needs?.split('+').some((n) => !isDone(n))) bus.emit({ e: 'local:read', fixture: f.id }); }
-      const ms = Number(e.meta.ms ?? 0), spot = typeof e.meta.find === 'string' ? FINDS[e.meta.find as FindId] : undefined, abil = spot ? `use_find_${spot.kind}` : CHANNEL_OF[e.def];
-      if (ms > 0 && abil && useOf(e, state)) channel.press(id, abil, ms); else send({ t: 'interact', id });
+      const ms = Number(e.meta.ms ?? 0), spot = typeof e.meta.find === 'string' ? FINDS[e.meta.find as FindId] : undefined, node = typeof e.meta.node === 'string' ? nodeById(e.meta.node) : undefined, abil = node ? `use_gather_${node.material.family}` : spot ? `use_find_${spot.kind}` : CHANNEL_OF[e.def];
+      if (ms > 0 && node && useOf(e, state)) stepUp(id, standAt(node, state.me!, d.cameraYaw()), () => channel.press(id, abil!, ms));
+      else if (ms > 0 && abil && useOf(e, state)) channel.press(id, abil, ms); else send({ t: 'interact', id });
     },
     loot(id) { send({ t: 'loot', id }); },
+    skin(id) { const e = state.entities.get(id); stepUp(id, e ? standBeside(e, e.radius + 0.7, state.me!, d.cameraYaw()) : null, () => channel.press(id, WORLD_ABILITIES.use_gather_hide.id, WORLD_ABILITIES.use_gather_hide.castMs, () => { d.flush(); send({ t: 'skin', id }); })); },
+    craft({ trade, ...what }) { const e = state.entities.get(what.npc); stepUp(what.npc, e ? standAtWork(e, trade, state.me!, d.cameraYaw()) : null, () => channel.press(what.npc, `use_craft_${trade}`, WORLD_ABILITIES[`use_craft_${trade}`].castMs, () => { d.flush(); send({ t: 'craft', do: 'make', ...what }); })); },
+    takeTrade(npc, trade) { d.flush(); send({ t: 'craft', do: 'take', npc, trade }); },
+    leaveTrade(trade) { send({ t: 'craft', do: 'leave', trade }); },
     equip(uid, place) { send({ t: 'equip', uid, ...(place ? { place } : {}) }); },
     unequip(slot, at) { send({ t: 'unequip', slot, ...(at === undefined ? {} : { at }) }); },
     swapWorn(a, b) { send({ t: 'swapWorn', a, b }); },
@@ -301,15 +317,16 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     interactNearest() {
       const e = state.interactId === null ? undefined : state.entities.get(state.interactId);
       if (!e) return;
-      const tool = e.kind === 'enemy' && !e.lootable ? toolFor(e, distanceTo(e), state.tales) : null;
+      const tool = e.kind === 'enemy' && !e.lootable && !e.hide ? toolFor(e, distanceTo(e), state.tales) : null;
       if (tool) { if (tool.goal.when === 'dead') usedToolOn(e.id); intents.tool(tool.tale, e.id); return; }
-      if (e.lootable) intents.loot(e.id); else intents.interact(e.id);
+      if (e.lootable) intents.loot(e.id); else if (e.hide) intents.skin(e.id); else intents.interact(e.id);
     },
     useEntity(id) {
       const e = state.entities.get(id);
       if (!e || e.isSelf) return;
       intents.setTarget(id);
       if (e.lootable) intents.loot(id);
+      else if (e.hide) intents.skin(id);
       else if (canFight(e)) setAuto(true);
       else if (e.kind === 'npc' || e.kind === 'object') intents.interact(id);
       else if (e.kind === 'player') bus.emit({ e: 'local:person', id });

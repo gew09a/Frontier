@@ -103,7 +103,7 @@ export function timeline(ev: GameEvent, selfId: number): Line {
     case 'consume': return ev.id === selfId ? 'now' : 'past';
     // Mine lies there as soon as I have thrown it; somebody else's when their hand is seen to do it.
     case 'field': return ev.src === selfId ? 'now' : 'past';
-    case 'level': case 'xp': case 'loot': case 'say': case 'learned': case 'discovered': case 'nook': case 'found': case 'fieldStop': case 'proc': return 'now';
+    case 'level': case 'xp': case 'loot': case 'say': case 'learned': case 'discovered': case 'nook': case 'found': case 'fieldStop': case 'proc': case 'crafted': return 'now';
   }
 }
 

@@ -1,5 +1,5 @@
 import type { CollisionWorld, NodeId, WireNode, ZoneDef, ZoneId } from '@frontier/shared';
-import { WORLD_ABILITIES, isSteed } from '@frontier/shared';
+import { WORLD_ABILITIES, isSteed, lineOfSightBlocked } from '@frontier/shared';
 import type { Input } from '../input/Input.ts';
 import { createClockSync } from '../net/ClockSync.ts';
 import type { ConnectionStatus } from '../net/Connection.ts';
@@ -93,6 +93,8 @@ export function createCore(o: CoreOptions) {
   bus.on('heal', (ev) => state.showHealthChange(ev.dst, ev.amt));
   bus.on('local:rollback', (ev) => { director.rollback(ev.abil); state.unspend(); });
 
+  /** A wall, a house, a palisade between me and that place: nothing there is for my hands. */
+  const walled = (x: number, z: number): boolean => { const me = state.me, w = session.world; return !!me && !!w && lineOfSightBlocked(w, me.x, me.z, x, z); };
   const local = createLocalPlayer({ prediction, input: o.input, camera: o.camera, state, bus, flush: () => session.flushInput() });
   // Attack what you are looking at: the body turns with the first frame of the ability.
   bus.on('local:cast', (ev) => {
@@ -146,7 +148,7 @@ export function createCore(o: CoreOptions) {
         placeEntities(state, local, dt, renderTime, interp.latestSnap);
         state.locate();
         // With both hands on a crate F does nothing, so nothing may offer it.
-        state.interactId = state.connected && !channel.cast ? findInteractable(state, o.camera.yaw) : null;
+        state.interactId = state.connected && !channel.cast ? findInteractable(state, o.camera.yaw, walled) : null;
         director.update(renderTime);
         state.syncHealth(director.isHeld);
       }

@@ -100,6 +100,7 @@ describe('commands for trying gear out', () => {
   it('are reached from the chat, beside the others', () => {
     expect(readSlash('/Gear 20 epic')).toEqual({ t: 'dev', cmd: { k: 'giveSet', ilvl: 20, rarity: 'epic' } });
     expect(readSlash('/item nobodys_oath')).toMatchObject({ t: 'dev', cmd: { k: 'giveItem', base: 'nobodys_oath' } });
+    expect(readSlash('/craft 5')).toEqual({ t: 'dev', cmd: { k: 'craft', hand: 5, stores: 60 } }); expect(readSlash('/craft')).toMatchObject({ t: 'say', error: true });
     expect(readSlash('/heal')).toEqual({ t: 'dev', cmd: { k: 'heal' } });
     expect(readSlash('/nonsense')).toMatchObject({ t: 'say', error: true });
     expect(readSlash('/help')).toMatchObject({ text: expect.stringContaining('/gear') });

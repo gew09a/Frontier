@@ -1,3 +1,4 @@
+import type { CraftState, TradeId } from '@frontier/shared/crafts';
 /**
  * Seams between client modules. Each module implements or consumes these and nothing else of
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
@@ -35,6 +36,8 @@ export interface ClientEntity {
   cast: WireCast | null;
   auras: WireAura[];
   lootable: boolean;
+  /** I can take its hide. */
+  hide?: boolean;
   meta: Record<string, string | number | boolean | null>;
   isSelf: boolean;
   hostile: boolean;
@@ -123,6 +126,8 @@ export interface ClientState {
   readonly ways: ReadonlySet<string>;
   /** Finds of the continent I have been told of (0), found (1), done with (2), or brought word of (3), by id. */
   readonly finds: ReadonlyMap<string, FindState>;
+  /** What I know of making things. The same object until it changes. */
+  readonly crafts: CraftState;
   readonly towns: TownsView;
   readonly war: WarView;
   /** Id of the settlement I am in: between its houses, not only in its country. Sticky at the edge. */
@@ -194,6 +199,10 @@ export interface Intents {
   tool(tale: string, target: number): void;
   /** From the waystone I stand at to another one I know. */
   way(to: string): void;
+  /** At an anvil or bench: have this made of that. `tale`: for whoever asks for it in a quest. */
+  craft(what: { npc: number; trade: TradeId; pattern: string; of: string; cut: string; tale?: string }): void;
+  takeTrade(npc: number, trade: TradeId): void;
+  leaveTrade(trade: TradeId): void;
   /** At a find: do the nth thing one may do there. The answer is 'local:meet'. */
   find(npc: number, pick: number): void;
   /** Everything about settlements. Answers come as state.towns. */
@@ -290,6 +299,12 @@ export type ClientEvent =
   | { e: 'local:build' }
   /** state.bar has been replaced. */
   | { e: 'local:bar' }
+  /** state.crafts has been replaced. */
+  | { e: 'local:crafts' }
+  /** I stand at an anvil, or have asked whoever it belongs to. */
+  | { e: 'local:workshop'; npc: number; trade: TradeId }
+  /** Somebody's work has landed a blow: the nth of three. `node`: on what lies there to be taken. */
+  | { e: 'local:beat'; id: number; abil: string; n: number; x: number; y: number; z: number; node?: string }
   | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { e: 'local:chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' };
 
@@ -324,6 +339,8 @@ export interface CharacterView {
   setHighlight(on: boolean): void;
   /** A dungeon master's affix on this enemy; `roused` while its frenzy is up. Cheap to call every frame. */
   setAffix?(affix: MobAffix | null, roused?: boolean): void;
+  /** A tool in the hand instead of whatever is worn there, or null: a look of the wardrobe's own, `mainhand/tool_pick/iron`. */
+  setTool?(look: string | null): void;
   /** Show or hide a supply crate in the arms. */
   setCarrying?(on: boolean): void;
   /** Players: change clothes. What is worn stays on until the new things are ready. `now`: no waiting. */

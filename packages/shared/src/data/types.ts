@@ -85,7 +85,7 @@ export interface AbilityDef {
   /** Of no use without a companion at one's side. */
   needsPet?: boolean;
   /** Presentation hints. Server ignores these. */
-  fx: { cast: 'cut' | 'swing' | 'bash' | 'slam' | 'shout' | 'channel' | 'throw' | 'shoot' | 'nova' | 'dash' | 'bless'; tier: 'small' | 'medium' | 'large' };
+  fx: { cast: 'cut' | 'swing' | 'bash' | 'slam' | 'shout' | 'channel' | 'throw' | 'shoot' | 'nova' | 'dash' | 'bless' | /** Work with the hands (crafts/). */ 'mine' | 'hew' | 'reap' | 'flay' | 'forge' | 'stitch'; tier: 'small' | 'medium' | 'large' };
 }
 
 export interface PlayerAbilityDef extends AbilityDef {

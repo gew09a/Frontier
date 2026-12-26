@@ -1,3 +1,5 @@
+import { nodesNear } from '@frontier/shared/crafts';
+import { craftStore } from '../../game/craftStore.ts';
 import { CLASSES, NODE_IDS, NODES, PEOPLE, isDungeon, teaches, type ClassId, type PersonId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
@@ -112,6 +114,11 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       if (!look) continue;
       const at = s.to(e.x, e.z), pin = pins[p++]!;
       pin.look(look); pin.at(at.x * K, at.y * K); pin.shown(true);
+    }
+    // What there is to take: small, and only where it has grown.
+    for (const n of nodesNear(state.zone ?? '', me.x, me.z, HALF / K + 4)) {
+      if (d >= DOTS - 6 || !craftStore.grown(n.id)) continue;
+      const at = s.to(n.x, n.z), dot = dots[d++]!; dot.look(`mini__dot is-stuff is-${n.material.family}`); dot.at(at.x * K, at.y * K); dot.shown(true);
     }
     // Friends beyond what I can see stand at the rim.
     for (const m of state.party?.members ?? []) {

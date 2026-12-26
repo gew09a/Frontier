@@ -79,8 +79,10 @@ const LAST_LEVEL = 50;
 const RARITY_WORTH: Readonly<Record<Rarity, number>> = { common: 1, uncommon: 2.4, rare: 6, epic: 16, legendary: 40 };
 /** A ring is worth less than a greatsword, but not nothing. */
 const sizeWorth = (slot: ItemSlot): number => 0.4 + 3.6 * SLOT_SHARE[slot];
-interface Priced { ilvl: number; rarity: Rarity; slot: ItemSlot }
+interface Priced { ilvl: number; rarity: Rarity; slot: ItemSlot; made?: unknown }
+/** Merchants know what the stuff costs: for what somebody has made they give this much of what a found thing brings. */
+const MADE_WORTH = 0.2;
 /** What a merchant pays for a piece of gear, in copper. */
-export const itemWorth = (i: Priced): number => Math.max(1, Math.round((6 + 5 * i.ilvl + 0.9 * i.ilvl ** 2) * RARITY_WORTH[i.rarity] * sizeWorth(i.slot)));
+export const itemWorth = (i: Priced): number => Math.max(1, Math.round((6 + 5 * i.ilvl + 0.9 * i.ilvl ** 2) * RARITY_WORTH[i.rarity] * sizeWorth(i.slot) * (i.made ? MADE_WORTH : 1)));
 /** What they ask for the same piece. */
 export const itemPrice = (i: Priced): number => itemWorth(i) * 5;

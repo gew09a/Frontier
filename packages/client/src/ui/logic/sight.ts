@@ -1,5 +1,6 @@
 import { onSheet, ZONES, isDungeon, lineOfSightBlocked, type WireDungeon } from '@frontier/shared';
 import type { ClientEntity, ClientState } from '../../contracts.ts';
+import { landCollision } from '../../game/landCollision.ts';
 import { valeCollision } from '../../game/valeCollision.ts';
 import { createDungeonCollision, type DungeonCollision } from '../../game/party/dungeonCollision.ts';
 
@@ -45,5 +46,21 @@ export function createPlateSight(state: ClientState, indoors: (e: ClientEntity) 
     if (known.size > 300) known.clear();
     known.set(e.id, { at: now - (e.id % 7) * 12, missed });
     return missed < 2;
+  };
+}
+
+/** So many looks in a row without seeing it before a place is lost: a trunk one walks past is not a wall. */
+const LOST_AFTER = 4;
+/** The same for things that lie still, on the open land. Asked for each of them whenever somebody looks round, not in every picture. */
+export function createPlaceSight(state: ClientState): (id: string, x: number, z: number) => boolean {
+  const missed = new Map<string, number>();
+  return (id, x, z) => {
+    const me = state.me, world = state.zone === 'briarvale' ? valeCollision() : state.zone === 'continent' ? landCollision() : null;
+    if (!me || !world) return true;
+    if (!lineOfSightBlocked(world, me.x, me.z, x, z)) { missed.set(id, 0); return true; }
+    if (missed.size > 300) missed.clear();
+    const n = Math.min(LOST_AFTER, (missed.get(id) ?? LOST_AFTER) + 1);
+    missed.set(id, n);
+    return n < LOST_AFTER;
   };
 }

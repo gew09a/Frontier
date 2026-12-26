@@ -142,6 +142,8 @@ describe('tales in the log', () => {
     expect([...wantedBy(wire('code', 'active', [0]), tale('code')).foes]).toEqual(['levyman', 'levy_bow']);
     expect([...wantedBy(wire('eggs', 'active', [0]), tale('eggs')).things]).toEqual(['egg_sac']);
     expect(wantedBy(wire('boglings', 'ready', [10]), tale('boglings')).foes.size).toBe(0);
+    // Whoever has been sent for hides is after what is on them, not after a name.
+    expect([...wantedBy(wire('gloves', 'active', [1, 0, 0]), tale('gloves')).hides ?? []]).toEqual(['thin_hide']); expect(wantedBy(wire('gloves', 'active', [4, 0, 0]), tale('gloves')).hides).toBeUndefined();
   });
   it('picks the nearest of several places from where I am now', () => {
     const goals = [{ x: 100, z: 0, r: 5 }, { x: 0, z: 40, r: 5 }];
@@ -339,7 +341,7 @@ describe('a conversation', () => {
 });
 
 describe('first steps in Briarvale', () => {
-  const fresh = (): ValeView => ({ walked: 0, talked: false, tales: 0, ready: 0, hunts: 0, told: 0, kills: 0, foeNear: false, lootNear: false, looted: false, lessons: 0, learned: false, junk: 0, traded: false });
+  const fresh = (): ValeView => ({ walked: 0, talked: false, tales: 0, ready: 0, hunts: 0, told: 0, kills: 0, foeNear: false, lootNear: false, looted: false, lessons: 0, learned: false, junk: 0, traded: false, vein: null, took: false });
   it('leads from the first step to the first sale', () => {
     const v = fresh(), done = new Set<ValeStepId>(), seen: (ValeStepId | null)[] = [], say = () => { const s = nextValeStep(v, done); if (s !== seen.at(-1)) seen.push(s); };
     say(); v.walked = 9; say(); v.talked = true; say(); v.tales = 1; say(); v.told = 1; say();
@@ -369,9 +371,14 @@ describe('first steps in Briarvale', () => {
     const walk = TALES['tale:wolves']!, sat = [4, 1, 1, 1, 0, 0];
     expect(waitsForWord(wire('wolves', 'active', sat), walk)).toBe('Somebody\'s Dog'); expect(waitsForWord(wire('wolves', 'active', [2, 0, 0, 0, 0, 0]), walk)).toBeNull(); expect(waitsForWord(wire('wolves', 'ready', sat), walk)).toBeNull();
   });
+  it('says once what a vein is for, when one stands before it, and never to somebody who has taken from one', () => {
+    const v = { ...fresh(), walked: 9, talked: true, tales: 1, vein: 'Red Bloom' }, done = new Set<ValeStepId>();
+    expect(nextValeStep(v, done)).toBe('follow'); expect(nextValeStep({ ...v, told: 1 }, done)).toBe('take'); expect(nextValeStep({ ...v, told: 1, lootNear: true }, done)).toBe('loot'); expect(nextValeStep({ ...v, told: 1, vein: null }, done)).toBeNull();
+    expect(nextValeStep({ ...v, told: 1, took: true }, done)).toBeNull(); expect(nextValeStep({ ...v, told: 1 }, done)).toBeNull(); expect(valeHint('take', 'mage', 'Nettle Fibre').title).toBe('Nettle Fibre');
+  });
   it('does not explain accepting to somebody who has', () => { expect(nextValeStep({ ...fresh(), walked: 9, tales: 1 }, new Set())).toBe('follow'); });
   it('only mentions keys it knows how to draw, and names people as they are called', () => {
-    for (const s of ['walk', 'talk', 'accept', 'follow', 'fight', 'loot', 'handin', 'trainer', 'junk'] as const) for (const m of valeHint(s, 'mage').text.matchAll(/\{(\w+)\}/g)) expect(['walk', 'interact', 'targetNext', 'slots', 'map', 'enter']).toContain(m[1]);
+    for (const s of ['walk', 'talk', 'accept', 'follow', 'fight', 'loot', 'handin', 'trainer', 'junk', 'take'] as const) for (const m of valeHint(s, 'mage').text.matchAll(/\{(\w+)\}/g)) expect(['walk', 'interact', 'targetNext', 'slots', 'map', 'enter', 'stores']).toContain(m[1]);
     expect(valeHint('trainer', 'mage').text).toContain(PEOPLE.quillon.name);
   });
 });
