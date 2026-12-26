@@ -62,7 +62,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   drying_ground: {
     name: 'The Drying Ground', blurb: 'Pegs as long as an arm. Whatever hung here has been taken in, or has left.', levels: [43, 44], at: by('town', 'se', 190, { want: 'flat', within: 40 }), r: 160, every: 32,
     packs: [{ who: ['gale_harpy', 'gale_harpy'], share: 3 }, { who: ['cloud_moth', 'cloud_moth'], share: 2 }, { who: ['roc_chick', 'roc_chick'], share: 3 }, { who: ['fold_wall'], share: 1 }],
-    grounds: ['withies*4', 'clan_camp'],
+    grounds: ['withies*2', 'clan_camp'],
   },
   hanging_floors: {
     name: 'The Hanging Floors', blurb: 'Ledge above ledge, and on each of them somebody has hung up weather, and labelled it.', levels: [44, 45], at: by('cloud_vault'), r: 165, every: 38,
