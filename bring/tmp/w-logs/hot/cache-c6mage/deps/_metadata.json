@@ -1,0 +1,15 @@
+{
+  "hash": "5e330c4f",
+  "configHash": "6d0e58c3",
+  "lockfileHash": "e49e3603",
+  "browserHash": "af0b99f9",
+  "optimized": {
+    "three": {
+      "src": "../../../../../home/runner/work/Frontier/Frontier/node_modules/three/build/three.module.js",
+      "file": "three.js",
+      "fileHash": "d92db073",
+      "needsInterop": false
+    }
+  },
+  "chunks": {}
+}
