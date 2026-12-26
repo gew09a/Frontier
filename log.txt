@@ -1,3 +1,15 @@
-r-stormcrown {"calls":280,"triangles":1132470,"programs":28,"geometries":407,"x":505,"y":119,"z":-142,"fetchMs":464,"cre
-x-hollowdown {"calls":222,"triangles":908128,"spent":{"land":1158,"rivers":38,"lava":10,"bridges":34,"foliage":278,"thin
-o-wood {"calls":255,"triangles":1044673,"spent":{"land":1426,"rivers":43,"lava":10,"bridges":35,"foliage":282,"things":3
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5334ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 578ms
+     ✓ mage against one of its own level: wins, and notices 330ms
+     ✓ ranger against one of its own level: wins, and notices 308ms
+     ✓ the first enemy forgives everything, an elite does not 1291ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  18:17:33
+   Duration  9.06s (tests 59%, transform 34%, import 7%)
+
