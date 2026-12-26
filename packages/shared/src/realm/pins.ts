@@ -8,7 +8,7 @@ import type { RegionId } from '../continent/api.ts';
  */
 export interface Pins { readonly sites?: Readonly<Record<string, readonly [x: number, z: number]>>; readonly places?: Readonly<Record<string, readonly [x: number, z: number]>> }
 /** Countries whose land has its new shape (`STAGES` in scripts/worldgen/sculpt.py): there the rule for walls holds for everything that is laid out. */
-export const SHAPED: readonly RegionId[] = ['cinderlands', 'wyrmspine'];
+export const SHAPED: readonly RegionId[] = ['cinderlands', 'stormcrown', 'wyrmspine'];
 export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   hollowdown: {
     sites: { hollowdown_harbour_1: [-2432, 2048], hollowdown_ruin_4: [-2688, 2048] },
@@ -51,7 +51,8 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
     places: { old_mother: [2818, -3045], sweepings: [3614, -4282] },
   },
   stormcrown: {
-    sites: { stormcrown_bridge_1: [896, -1536], stormcrown_camp_4: [905, -662], stormcrown_gate_1: [1015, -497], stormcrown_harbour_1: [896, -1536], stormcrown_landmark_4: [1024, -1024], stormcrown_ruin_4: [1141, 257] },
+    sites: { stormcrown_bridge_1: [896, -1536], stormcrown_camp_4: [845, -658], stormcrown_gate_1: [987, -486], stormcrown_harbour_1: [896, -1536], stormcrown_landmark_4: [1036, -1024], stormcrown_ruin_4: [1132, 279] },
+    places: { dry_camp: [1076, 326], drying_ground: [812, -1728], iron_gate: [1107, -490], last_pitch: [1494, -1442], long_drive: [1587, -185], rod_ridge: [870, -176], widow_tarn: [935, -1557] },
   },
   wyrmspine: {
     sites: { wyrmspine_bridge_1: [1920, -3072], wyrmspine_camp_4: [1280, -3584], wyrmspine_gate_1: [1792, -1920], wyrmspine_harbour_1: [1920, -3072], wyrmspine_landmark_4: [2155, -2759], wyrmspine_ruin_4: [1360, -2473] },

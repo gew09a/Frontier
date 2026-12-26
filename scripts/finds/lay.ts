@@ -52,7 +52,7 @@ const numbers: Partial<Record<RegionId, Partial<Record<FindKindId, number>>>> = 
 interface Spot { x: number; z: number; gain: number; stamp: number; seen: Map<string, number>; road: number; biome: string }
 function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number; points: number } {
   // A country whose own land has not changed: is there one who has got a new neighbour over the border? If not, nothing is asked further.
-  if (look.has(region)) { const list = findsOf(region), reach = afoot(region, SPOTS[region]!).any, on = (f: FindDef): boolean => list.some((o) => o !== f && o.link !== f.id && Math.hypot(o.x - f.x, o.z - f.z) < 60); if (!list.some((f) => f.kind !== 'heart' && (faultOf(f, reach) || on(f)))) return { rows: [...SPOTS[region]!], have: list.length, covered: 1, points: 1 }; }
+  if (look.has(region)) { const list = findsOf(region), reach = reachOf(region, SPOTS[region]!).any, on = (f: FindDef): boolean => list.some((o) => o !== f && o.link !== f.id && Math.hypot(o.x - f.x, o.z - f.z) < 60); if (!list.some((f) => f.kind !== 'heart' && (faultOf(f, reach) || on(f)))) return { rows: [...SPOTS[region]!], have: list.length, covered: 1, points: 1 }; }
   const points: { x: number; z: number; done: boolean }[] = [], index = new Map<number, number[]>(), key = (i: number, k: number): number => (i + 512) * 1024 + k + 512, G = 64;
   for (let x = -5090; x < 5120; x += ASK) for (let z = -5090; z < 5120; z += ASK) if (counts(x, z, region)) { const c = key(Math.floor(x / G), Math.floor(z / G)), l = index.get(c); if (l) l.push(points.length); else index.set(c, [points.length]); points.push({ x, z, done: false }); }
   const within = (x: number, z: number, r: number): number[] => { const out: number[] = []; for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let k = Math.floor((z - r) / G); k <= Math.floor((z + r) / G); k++) for (const p of index.get(key(i, k)) ?? []) { const q = points[p]!; if ((q.x - x) ** 2 + (q.z - z) ** 2 < r * r) out.push(p); } return out; };
@@ -74,7 +74,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const hung = old.filter((r) => r[0] === 'rope' && (keep || (!shut(r[2], r[3]) && sits('rope', r[1], r[2], r[3], r[4])))), whole = hung.filter((r) => hung.some((o) => o[1] === r[6])), tied = new Map<number, number>(whole.map((r) => [r[1], r[6]!]));
   const feet = (keep ? afoot : reachOf)(region, whole), reach = feet.any, before0 = new Map<string, FindDef>(findsOf(region).map((f) => [`${f.kind}_${f.n}`, f] as const)), why = new Map<string, string>();
   /** Nothing is wrong with it, as the test sees it. */
-  const sound = (k: FindKindId, n: number): boolean => { const f = before0.get(`${k}_${n}`), bad = f ? faultOf(f, reach) : 'unknown'; if (bad) why.set(`${k}_${n}`, bad); return !bad; };
+  const stood = reachOf(region, whole).any, sound = (k: FindKindId, n: number): boolean => { const f = before0.get(`${k}_${n}`), bad = f ? faultOf(f, stood) : 'unknown'; if (bad) why.set(`${k}_${n}`, bad); return !bad; };
   const wantedBy = errands();
   /** What the next of a kind will be called. Pages and carved stones are parts of a set: a number that has become free is missing there. */
   const numberFor = (k: FindKindId): number => { if (k !== 'page' && k !== 'stone') return (next.get(k) ?? 0) + 1; for (let n = 1; ; n++) if (!rows.some((r) => r[0] === k && r[1] === n)) return n; };

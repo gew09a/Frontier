@@ -33,7 +33,7 @@ export function reachOf(region: RegionId, rows: readonly SpotRow[]): { any: Reac
   for (let more = true; more;) { more = false; for (const r of ropes) { const to = ropes.find((o) => o[1] === r[6]); if (to && any(r[2], r[3], 4) && !any(to[2], to[3], 4)) { open(to[2], to[3]); more = true; } } }
   return { any, open };
 }
-/** The same where the land has its new shape: under the rule for walls as well (shared/realm/foot.ts). */
+/** The same for whoever looks for a new spot: wherever feet are held to the rule for walls, by that rule there and back (shared/realm/foot.ts). */
 export function afoot(region: RegionId, rows: readonly SpotRow[]): { any: Reach; open(x: number, z: number): void } {
   const loose = reachOf(region, rows); if (!ruled(region)) return loose;
   const f = onFoot(region), ropes = rows.filter((r) => r[0] === 'rope');

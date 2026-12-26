@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BOOKS, HOLDS, REGIONS, WALL, contHeight, contRoadDistance, contRoads, contSites, contSlope, edgeAt, forgetLayouts, holdLayout, onFoot, planOf, regionAt, ruled, standOff, toRoad as nearest, waterAt, type HoldDef } from '@frontier/shared';
+import { BOOKS, HOLDS, REGIONS, SHAPED, SPOTS, WALL, contHeight, contRoadDistance, contRoads, contSites, contSlope, edgeAt, forgetLayouts, holdLayout, onFoot, planOf, regionAt, ruled, standOff, toRoad as nearest, waterAt, type HoldDef } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { troubles } from '../host/troubles.ts';
 
@@ -38,8 +38,9 @@ function watches(h: HoldDef, p: At): string | null {
   forgetLayouts(); return holdLayout({ ...h, ...p }, 'host', 3).spawns.some((s) => nearest(lanes, s.x, s.z) < standOff([s.enemy], s.level, s.roam)) ? 'its soldiers see whoever is on the road' : null;
 }
 /** Nobody gets in on foot, or not to whoever commands it. */
-function shut(h: HoldDef, p: At): string | null {
-  if (!ruled(h.region)) return null;
+function shut(h: HoldDef, p: At, old = false): string | null {
+  // Where only feet are held to the rule, whoever stands there has been looked at by tests/integration/reach.test.ts.
+  if (!ruled(h.region) || (old && !SHAPED.includes(h.region))) return null;
   forgetLayouts();
   const f = onFoot(h.region), def = { ...h, ...p }, l = holdLayout(def, 'host', 3), cap = l.spawns.find((s) => s.role === 'captain');
   if (!f.reach(l.door.x, l.door.z, 5)) return 'nobody gets to its door on foot';
@@ -62,9 +63,10 @@ function find(h: HoldDef): At | null {
     for (const less of [0, 0.15]) for (const p of near) { const yaw = round(Math.cos(p.yaw - h.yaw) >= 0 ? p.yaw : p.yaw + Math.PI), q = { x: Math.round(p.x), z: Math.round(p.z), yaw }, g = ground(q.x, q.z, h.r); if (g.good < 0.7 - less || g.rise > RISE.toll || simple(h, q, 8) || others(h, q.x, q.z) || shut(h, q)) continue; return q; }
     return null;
   }
-  for (const less of [0, 0.1, 0.2]) for (let d = 0; d <= 900; d += 10) for (let i = 0, n = Math.max(1, Math.round((d * 6.283) / 14)); i < n; i++) {
+  // Near by, and where no find has to make room for it; then near by all the same, and then further off.
+  for (const [less, most, alone] of [[0, 300, true], [0, 900, false], [0.1, 900, false], [0.2, 900, false]] as const) for (let d = 0; d <= most; d += 10) for (let i = 0, n = Math.max(1, Math.round((d * 6.283) / 14)); i < n; i++) {
     const a = (i / n) * 6.283, x = Math.round(h.x + Math.sin(a) * d), z = Math.round(h.z + Math.cos(a) * d), g = ground(x, z, h.r);
-    if (g.good < (h.kind === 'stronghold' ? 0.74 : 0.86) - less || g.rise > RISE[h.kind] * (1 + less) || contRoadDistance(x, z) < Math.min(36, h.r + 3) || (h.r > 36 && roads.some((p) => hyp(p.x - x, p.z - z) < h.r + 6)) || simple(h, { x, z, yaw: h.yaw }, 8) || others(h, x, z)) continue;
+    if (g.good < (h.kind === 'stronghold' ? 0.74 : 0.86) - less || g.rise > RISE[h.kind] * (1 + less) || contRoadDistance(x, z) < Math.min(36, h.r + 3) || (h.r > 36 && roads.some((p) => hyp(p.x - x, p.z - z) < h.r + 6)) || simple(h, { x, z, yaw: h.yaw }, 8) || others(h, x, z) || (alone && (SPOTS[h.region] ?? []).some((f) => hyp(f[2] - x, f[3] - z) < h.r + 59))) continue;
     for (const yaw of turns(h, x, z).slice(0, 2)) if (!shut(h, { x, z, yaw }) && !watches(h, { x, z, yaw })) return { x, z, yaw };
   }
   return null;
@@ -72,7 +74,7 @@ function find(h: HoldDef): At | null {
 let text = readFileSync(FILE, 'utf8'), moved = 0, left = 0;
 for (const h of HOLDS) {
   if (named.length && !named.includes(h.region)) continue;
-  const home = h.site ? sites.find((s) => s.id === h.site) : null, gone = home && hyp(home.x - h.x, home.z - h.z) > 1 ? 'its founding site has moved' : null, why = gone ?? simple(h, h) ?? shut(h, h) ?? watches(h, h);
+  const home = h.site ? sites.find((s) => s.id === h.site) : null, gone = home && hyp(home.x - h.x, home.z - h.z) > 1 ? 'its founding site has moved' : null, why = gone ?? simple(h, h) ?? shut(h, h, true) ?? watches(h, h);
   if (!why) continue;
   const to = h.kind === 'kiln' ? null : find(h);
   if (!to) { left++; console.log(`LEFT ${h.region}: ${h.id} ${why}, and there is no place for it${h.kind === 'kiln' ? ' but its valley' : ''}`); continue; }
