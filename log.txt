@@ -1,12 +1,5 @@
-{"crew":"warrior+mage","seed":1,"minutes":65.9,"deaths":87,"finished":true,"tries":[1,1,2,29,13],"items":26.5,
-{"crew":"warrior+mage","seed":2,"minutes":40.9,"deaths":51,"finished":true,"tries":[4,1,10,8,5],"items":28,"ra
-{"crew":"warrior+mage","seed":3,"minutes":27,"deaths":27,"finished":true,"tries":[1,3,1,5,6],"items":27,"rare"
-{"crew":"warrior+mage","seed":4,"minutes":19.3,"deaths":14,"finished":true,"tries":[1,1,1,2,3],"items":27.5,"r
-{"crew":"warrior+mage","seed":5,"minutes":50.7,"deaths":66,"finished":true,"tries":[1,1,2,22,10],"items":30,"r
-{"crew":"warrior+mage","seed":6,"minutes":25,"deaths":25,"finished":true,"tries":[1,1,7,2,2],"items":25,"rare"
-{"crew":"warrior+mage","seed":7,"minutes":35.7,"deaths":46,"finished":true,"tries":[1,1,4,12,6],"items":31.5,"
-{"crew":"warrior+mage","seed":8,"minutes":25.1,"deaths":21,"finished":true,"tries":[1,1,1,4,6],"items":28.5,"r
-{"crew":"warrior+mage","seed":9,"minutes":29.1,"deaths":36,"finished":true,"tries":[1,2,1,4,10],"items":30.5,"
-{"crew":"warrior+mage","seed":10,"minutes":26.6,"deaths":25,"finished":true,"tries":[2,2,7,2,1],"items":21.5,"
-{"crew":"warrior+mage","seed":11,"minutes":18.1,"deaths":15,"finished":true,"tries":[2,1,1,1,2],"items":26.5,"
-{"crew":"warrior+mage","seed":12,"minutes":31.8,"deaths":29,"finished":true,"tries":[2,1,1,10,3],"items":28,"r
+{"kind":"boss","name":"gudgeon","crew":"warrior+mage","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":47.07666666666
+{"kind":"boss","name":"scrivener","crew":"warrior+mage","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.03333333333333333,"
+{"kind":"boss","name":"precentor","crew":"warrior+mage","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.03333333333333333,"
+{"kind":"boss","name":"cellarer","crew":"warrior+mage","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":45.3933333333
+{"kind":"boss","name":"abbot","crew":"warrior+mage","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":65.3599999999999
