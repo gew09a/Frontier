@@ -26,6 +26,13 @@ describe('the real Aldermark', () => {
     }
   });
 
+  it('says of every line how it begins, how it ends and how wide its bed is, also where the file does not', () => {
+    for (const r of land.rivers) {
+      expect(r.head, r.name).toBeTruthy(); expect(r.mouth, r.name).toBeTruthy();
+      for (const p of r.points) { expect(Math.min(p.bedL, p.bedR)).toBeGreaterThanOrEqual(p.half - 0.1); expect(p.deep).toBeGreaterThan(0); expect(p.bank).toBeGreaterThanOrEqual(0); expect(p.crust).toBeGreaterThanOrEqual(0); expect(p.crust).toBeLessThanOrEqual(r.kind === 'lava' ? 1 : 0); }
+    }
+  });
+
   it('holds its water: no lake or river stands above the land beside it', () => {
     let hanging = 0, asked = 0;
     for (const r of land.rivers) for (let i = 2; i + 2 < r.points.length; i += 3) {
