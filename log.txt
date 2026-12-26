@@ -1,2 +1,29 @@
-v-dawnreach 14052 -> 14347 x 1.021
-x-jadewater 9549 -> 10849 x 1.136
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/settlementLayouts.test.ts (6 tests | 1 failed) 58569ms
+   ❯ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 6063ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 32666ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 4039ms
+     × shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 11392ms
+     ✓ is worked out in pieces that no tick feels 778ms
+     ✓ is the same every time, on both sides 789ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/settlementLayouts.test.ts > settlements on the real land > shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too
+AssertionError: expected 0.22983331988013145 to be greater than 0.25
+ ❯ packages/server/test/settlementLayouts.test.ts:100:182
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  18:24:38
+   Duration  61.31s (tests 96%, transform 4%, import 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/settlementLayouts.test.ts,title=packages/server/test/settlementLayouts.test.ts > settlements on the real land > shows whoever stands on its green what it has become%3A a belfry%2C a minster over the roofs%2C and then a great tower too,line=100,column=182::AssertionError: expected 0.22983331988013145 to be greater than 0.25%0A ❯ packages/server/test/settlementLayouts.test.ts:100:182%0A%0A

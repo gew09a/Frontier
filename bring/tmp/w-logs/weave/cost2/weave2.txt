@@ -1,2 +1,0 @@
-v-dawnreach 14052 -> 14347 x 1.021
-x-jadewater 9549 -> 10849 x 1.136
