@@ -1,93 +1,30 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 6 tests using 1 worker
 
- ✓ packages/server/test/combat.test.ts (14 tests) 129ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 1917ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 331ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 692ms
- ✓ packages/server/test/open.test.ts (52 tests) 28167ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 1028ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 385ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 371ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 391ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 315ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 326ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 302ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 335ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 314ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 340ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 380ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 362ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 353ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 1083ms
-     ✓ put nobody into a wall, a rock or a house 2172ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2069ms
-     ✓ leave the places of a much weaker neighbour in peace 13279ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 106ms
- ✓ packages/server/test/robust.test.ts (5 tests) 24275ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 6290ms
-     ✓ one address cannot take all places, nor sit on many without joining 10452ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1176ms
-     ✓ so is an enemy, and another one takes its place 1104ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5252ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 10ms
- ✓ packages/server/test/gates.test.ts (6 tests) 26819ms
-   ✓ the ways to a town (6)
-     ✓ reach every gate of the realm that one can get to 357ms
-     ✓ cross no water in a town that is too deep for a cart, except over boards 4808ms
-     ✓ lead away from the gates of what people found, too, over ground one can walk 20935ms
- ✓ packages/client/test/showers.test.ts (8 tests) 17ms
- ✓ packages/shared/test/town.test.ts (6 tests) 14764ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 981ms
-     ✓ holds its rules whatever the land is like (stage 4) 1817ms
-     ✓ holds its rules whatever the land is like (stage 5) 3763ms
-     ✓ holds its rules whatever the land is like (stage 6) 6163ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1849ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 63ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 6ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 2630ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 813ms
-     ✓ come out the same when they are worked out a second time 752ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 421ms
- ✓ packages/server/test/planter.test.ts (2 tests) 6231ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4031ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1571ms
- ✓ packages/server/test/whence.test.ts (3 tests) 53ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 393ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 7ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 743ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 741ms
- ✓ packages/client/test/flash.test.ts (4 tests) 3ms
- ✓ packages/client/test/larder.test.ts (1 test) 2799ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 2798ms
+(node:3055) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.3m)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (34.6s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (36.0s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (58.8s)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.3s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.4m)
 
- Test Files  20 passed (20)
-      Tests  179 passed (179)
-   Start at  22:20:16
-   Duration  122.48s (tests 90%, import 6%, transform 4%)
-
+  6 passed (5.6m)
