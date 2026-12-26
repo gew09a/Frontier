@@ -46,7 +46,7 @@ async function bake(): Promise<void> {
 const written = (): string => { const h = createHash('sha1'); for (const f of [PINS_FILE, HOLDS_FILE, FINDS_FILE, VEINS_FILE, WAYS_FILE, ...BOOKS.map((b) => PLAN(b.id))]) h.update(existsSync(`${ROOT}${f}`) ? readFileSync(`${ROOT}${f}`) : ''); return h.digest('hex'); };
 
 if (shapedNow().join() !== SHAPED.join()) console.log(`The rule for walls now holds in: ${shapedNow().join(', ')}`);
-let steady = false;
+let steady = false; const lost = new Set<string>();
 for (let round = 1; round <= 6 && !steady; round++) {
   const was = written(); console.log(`Round ${round}`);
   // Pins first: every place lies by one of them, and they by each other.
@@ -54,11 +54,14 @@ for (let round = 1; round <= 6 && !steady; round++) {
   await bake();
   const holds = await step('holds of the Host', 'settle/holds.ts', all ? [] : which); await bake();
   // A neighbour's find may have come to lie beside something this side of the border: so all are looked at, and what stands well stays.
-  await step('finds', 'finds/lay.ts', ['--keep', ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], (l) => /moved|drifted|nowhere|no room|no water|made way|there is none/.test(l)); await bake();
+  const finds = await step('finds', 'finds/lay.ts', ['--keep', ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], (l) => /moved|drifted|nowhere|no room|no water|made way|there is none/.test(l)); await bake();
   const veins = which.filter((r) => r in NODE_SPOTS); if (veins.length) await step('veins', 'crafts/lay.ts', veins);
   left.length = 0; left.push(...holds.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5)));
+  // A find that is gone does not come back in the next round, and is not asked for again: so these are kept.
+  for (const l of finds.split('\n')) if (/nowhere to go|there is none|no water for/.test(l)) lost.add(l.trim());
   steady = written() === was;
 }
+left.push(...lost);
 if (!steady) left.push('six rounds, and something still moves: somebody pushes somebody else to and fro');
 if (!args.includes('--no-ways')) await step('ways of the Host', 'war/ways.ts', []);
 
