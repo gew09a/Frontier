@@ -214,6 +214,15 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), the client's te
 
 Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns. Not measured: what cave and lava cost on a real graphics card.
 
+**Nobody climbs a wall in Briarvale any more, and water, rock and road grow into the land (M12, round six, twentieth part), 2026-12-26, midday.**
+- **The climbing limit, 40 degrees, first in the starter zone.** It is asked of the land itself and not of the way one takes, so slanting, jumping, dashing and riding do not help. Whoever stands on something steeper slides down; along a wall one is led by it instead of sticking. Enemies follow the same rule and look for a way round (up to 24 m); one who finds none goes home after about three seconds, whole again, so nobody shoots at leisure from a rock. In Briarvale nothing had to be moved and nothing is cut off. The rule is built for all countries and switched on per country (`shared/src/continent/walls.ts`): on the continent it is still OFF, because in the mountain countries half of what there is to do would be out of reach on today's land. New land for them is being made.
+- **Rivers** have banks of gravel and wet ground, stones, reeds, foam only where water breaks; waterfalls lie on the rock and throw spray. The white line along every shore is gone.
+- **Rock:** where two kinds of rock meet, the sawtooth of triangles is gone; walls show ledges and blocks and have rubble at their foot.
+- **Roads:** dry walls where the bank is steep, bridge heads, ruts, wider at villages. How all this is made: `docs/SURFACES.md`.
+- A new browser spec (`tests/e2e/shaders.spec.ts`) turns red if a shader of the land does not compile, in every world style.
+
+Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, the warrior, Briarvale, the commands, the first hour's journey, the sixteen towns and the shaders. Not measured on a real graphics card: rivers, falls and rock.
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.
