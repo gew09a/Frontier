@@ -1,25 +1,67 @@
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.22s
-[build] the server: 6.7 MB in packages/server/dist
 
-> frontier@0.1.0 smoke:production
-> node --import tsx tests/production/smoke.ts
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-  ok  refuses to run without a database (--ephemeral)
-  ok  refuses a database without tables, and says what to do
-  ok  npm run db:migrate prepares it
-  ok  serves the built client
-  ok  with its script, to be kept for ever
-  ok  the dashboard comes with a strict policy
-  ok  says that it saves and that there are no dev commands
-  ok  no admin API with a short token, and the log says why
-  ok  dev commands do nothing
-  ok  stops when asked, with everything saved
-  ok  with a strong token there is an admin API, for whoever has it
-  ok  the character is still there
-  ok  a new player gets from the front page into the world, in a real browser
-Production smoke FAILED after 13 checks. locator.waitFor: Timeout 30000ms exceeded.
-Call log:
-  - waiting for getByRole('button', { name: 'Ask the DM now' }) to be visible
+ ❯ tests/integration/reach.test.ts (8 tests | 2 failed) 257150ms
+   ❯ where nobody climbs any more (8)
+     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 34586ms
+     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 19087ms
+     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 31647ms
+     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 37450ms
+     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 43201ms
+     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 27560ms
+     × everything there is to do in stormcrown can be reached from its town on foot, and one gets back 42399ms
+     × the arrow on the map knows a way to every place, and none that is half as long again as it was 21216ms
 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/reach.test.ts > where nobody climbs any more > everything there is to do in stormcrown can be reached from its town on foot, and one gets back
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "camp dry_camp 50013 at 1132/284: cut, -1 s, before 29",
++ ]
+
+ ❯ tests/integration/reach.test.ts:13:64
+     11|   it.each(walled)('everything there is to do in %s can be reached from…
+     12|     const r = audit(id), wrong = faults(r).map((i) => `${i.kind} ${i.i…
+     13|     expect(r.items.length).toBeGreaterThan(300); expect(wrong).toEqual…
+       |                                                                ^
+     14|   }, 400_000);
+     15|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/reach.test.ts > where nobody climbs any more > the arrow on the map knows a way to every place, and none that is half as long again as it was
+AssertionError: expected [ …(5) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "cinderlands:cinderwell > cinderlands:long_acres: 590 m, now 1037",
++   "cinderlands:slagholm > cinderlands:glass_chapel: 1175 m, now 1982",
++   "wyrmspine:drakewatch > wyrmspine:red_terraces: 308 m, now 1492",
++   "wyrmspine:ribgate > wyrmspine:open_hand: none",
++   "wyrmspine:bonepickers > wyrmspine:open_hand: none",
++ ]
+
+ ❯ tests/integration/reach.test.ts:23:59
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  22:11:47
+   Duration  261.39s (tests 98%, transform 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/tests/integration/reach.test.ts,title=tests/integration/reach.test.ts > where nobody climbs any more > everything there is to do in stormcrown can be reached from its town on foot%2C and one gets back,line=13,column=64::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "camp dry_camp 50013 at 1132/284: cut, -1 s, before 29",%0A+ ]%0A%0A ❯ tests/integration/reach.test.ts:13:64%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/tests/integration/reach.test.ts,title=tests/integration/reach.test.ts > where nobody climbs any more > the arrow on the map knows a way to every place%2C and none that is half as long again as it was,line=23,column=59::AssertionError: expected [ …(5) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "cinderlands:cinderwell > cinderlands:long_acres: 590 m, now 1037",%0A+   "cinderlands:slagholm > cinderlands:glass_chapel: 1175 m, now 1982",%0A+   "wyrmspine:drakewatch > wyrmspine:red_terraces: 308 m, now 1492",%0A+   "wyrmspine:ribgate > wyrmspine:open_hand: none",%0A+   "wyrmspine:bonepickers > wyrmspine:open_hand: none",%0A+ ]%0A%0A ❯ tests/integration/reach.test.ts:23:59%0A%0A
