@@ -1,4 +1,10 @@
-c-riven {"calls":236,"triangles":965279,"programs":28,"geometries":297,"x":3809,"y":122,"z":-203,"fetchMs":317,"createMs
-x-dawnreach {"calls":320,"triangles":1073343,"spent":{"land":1056,"rivers":40,"lava":10,"bridges":52,"foliage":272,"thin
-x-jadewater {"calls":179,"triangles":1047104,"spent":{"land":1285,"rivers":28,"lava":10,"bridges":17,"foliage":284,"thin
-x-skerrow {"calls":190,"triangles":975232,"spent":{"land":1186,"rivers":20,"falls":1,"lava":10,"foliage":268,"things":22
+The Wyrmspine: 4671 buildings, 40 people, 198 spawns, 299 kB, for a browser 62.4 kB, 7461 ms
+  nobody knows a place called "wyrmspine_bridge_1"
+  nobody knows a place called "wyrmspine_bridge_1"
+  wyrmspine:marrow_run: room for 2 of 5 grounds
+The Cinderlands: 7980 buildings, 43 people, 330 spawns, 507 kB, for a browser 99.5 kB, 3651 ms
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
+c2-mouth {"calls":136,"triangles":535049,"programs":27,"geometries":212,"x":4230,"y":68,"z":-2670,"fetchMs":40810,"createMs":5792,"helped":false,"settleMs":234,"built":0,"updateMs":0.122,"slots":129,"kinds":141,"items":5333,"vertices":731620,"near":45,"far":23,"cards":14559,"portraits":49,"home":"cinderlands"}
+c3-bend {"calls":168,"triangles":668376,"spent":{"land":1172,"rivers":13,"lava":70,"bridges":8,"foliage":133,"things":69,"woods":17,"drift":12,"cloudsea":31,"streets":30,"air":1},"drawn":{"land":50,"lava":24,"woods":2,"things":43,"foliage":9,"air":1,"puffs":1,"finds":2,"drift":3},"x":3600,"y":131,"z":-2830,"fetchMs":40810,"createMs":5792,"helped":false,"settleMs":1653,"built":48,"updateMs":0.132,"slots":176,"kinds":166,"items":6565,"vertices":972373,"near":55,"far":27,"cards":19752,"portraits":55,"home":"cinderlands"}
+c7-fall {"calls":243,"triangles":862360,"spent":{"land":1388,"rivers":13,"lava":58,"bridges":8,"foliage":160,"things":98,"woods":25,"drift":12,"cloudsea":8,"streets":30,"air":1},"drawn":{"land":63,"lava":28,"woods":2,"streets":17,"bridges":1,"things":61,"foliage":12,"rest":1,"air":1,"rivers":16,"puffs":1,"cloudsea":2,"finds":2,"drift":3},"x":4330,"y":6,"z":-2702,"fetchMs":40810,"createMs":5792,"helped":false,"settleMs":189,"built":13,"updateMs":0.085,"slots":176,"kinds":168,"items":5620,"vertices":979045,"near":48,"far":26,"cards":16300,"portraits":55,"home":"cinderlands"}
