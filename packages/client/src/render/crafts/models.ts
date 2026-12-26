@@ -12,24 +12,60 @@ type Rnd = () => number;
 const TAU = Math.PI * 2;
 
 // ── Metal ──
-interface Rock { stone: string; shade: string; top: string; ore: string; glow: number }
+interface Rock { stone: string; shade: string; top: string; ore: string; /** Between the ore: what is darker in it. */ vein: string; glow: number }
 const ROCKS: Readonly<Record<string, Rock>> = {
-  bloom: { stone: '#6f6252', shade: '#5a4e42', top: '#6c7048', ore: '#a5492e', glow: 0.08 },
-  candle_iron: { stone: '#6a6a6c', shade: '#525357', top: '#7c7c74', ore: '#b8944f', glow: 0.12 },
-  ewe_iron: { stone: '#c2bca8', shade: '#9f9a88', top: '#8f9a68', ore: '#4f5b70', glow: 0.05 },
+  bloom: { stone: '#6f6252', shade: '#5a4e42', top: '#6c7048', ore: '#a5492e', vein: '#7d3626', glow: 0.08 },
+  candle_iron: { stone: '#6a6a6c', shade: '#525357', top: '#7c7c74', ore: '#b8944f', vein: '#8d6f3c', glow: 0.12 },
+  ewe_iron: { stone: '#c2bca8', shade: '#9f9a88', top: '#8f9a68', ore: '#4f5b70', vein: '#3b4456', glow: 0.05 },
 };
-function outcrop(r: Rnd, k: Rock, taken: boolean): Prop {
-  // Three slabs that lean on each other, and a seam that runs through all of them on one slant.
-  const slabs: readonly (readonly [number, number, number, number, number])[] = [[-0.42, 0.62, -0.08, 0.72, -0.16], [0.38, 0.46, 0.02, 0.58, 0.22], [0.02, 0.24, 0.42, 0.44, 0.1]], stone: Paint = { c: (f) => (f.ny > 0.72 ? k.top : f.g % 3 ? k.stone : k.shade), v: 0.07, top: 0.16, fade: [-0.2, 0.7, 0.62], surf: 'stone' };
-  const out: Prop = [part(join(...slabs.map(([x, y, z, s, lean]) => xf(rock(r, s, { detail: 1, cuts: 7, rough: 0.07, depth: 0.62 }), { s: [0.95, 1.12, 0.8], p: [x, y, z], r: [0.06, r() * TAU, lean] }))), stone)];
-  const seam: Poly[] = [], holes: Poly[] = [];
-  // It runs right through, so that it shows on both sides, and it stands out from the stone.
-  for (let i = 0; i < 28; i++) {
-    const back = i > 14, t = back ? (i - 15) / 12 : i / 14, x = -0.95 + 1.8 * t, y = 0.86 - 0.52 * t + (r() - 0.5) * 0.13, z = back ? -0.44 + Math.abs(x) * 0.16 + (y - 0.4) * 0.3 - (r() - 0.5) * 0.06 : 0.6 - Math.abs(x) * 0.18 - (y - 0.4) * 0.34 + (r() - 0.5) * 0.06, size = 0.1 + r() * 0.09;
-    if (taken) { if (i % 3 !== 1) holes.push(xf(rock(r, size, { detail: 0, cuts: 4 }), { s: [1.3, 0.7, 0.4], p: [x, y, z - (back ? -0.085 : 0.085)], r: [r() * 3, r() * 3, 0] })); } else seam.push(xf(rock(r, size, { detail: 0, cuts: 8, rough: 0.16 }), { s: [1.75, 0.62, 0.6], p: [x, y, z - (back ? -0.035 : 0.035)], r: [(r() - 0.5) * 0.5, (r() - 0.5) * 0.7, -0.3 + (r() - 0.5) * 0.5] }));
+/**
+ * The skin of a stone parted along an uneven slant: what lies on either side of it, and the line where it was cut. Nothing is laid on:
+ * both halves together are the stone they came from.
+ */
+function parted(a: Poly, field: (x: number, y: number, z: number) => number): { low: Poly; high: Poly; line: [V3, V3][] } {
+  const half = () => ({ q: { p: [], f: [], g: [], ...(a.crease !== undefined ? { crease: a.crease } : {}), ...(a.h ? { h: [] } : {}), ...(a.k ? { k: [] } : {}) } as Poly, had: new Map<string, number>() });
+  const low = half(), high = half(), line: [V3, V3][] = [], at = (i: number): V3 => [a.p[i * 3]!, a.p[i * 3 + 1]!, a.p[i * 3 + 2]!], s = Array.from({ length: a.p.length / 3 }, (_, i) => field(...at(i)));
+  const put = (o: ReturnType<typeof half>, key: string, v: V3): number => { let n = o.had.get(key); if (n === undefined) { n = o.q.p.length / 3; o.q.p.push(...v); o.had.set(key, n); } return n; };
+  for (let t = 0; t < a.g.length; t++) {
+    const c = [a.f[t * 3]!, a.f[t * 3 + 1]!, a.f[t * 3 + 2]!] as const, cut: V3[] = [];
+    for (const [o, side] of [[low, -1], [high, 1]] as const) {
+      const ring: number[] = [];
+      for (let e = 0; e < 3; e++) {
+        const i = c[e]!, k = c[(e + 1) % 3]!, si = s[i]! * side, sk = s[k]! * side;
+        if (si >= 0) ring.push(put(o, String(i), at(i)));
+        if (si >= 0 === sk >= 0) continue;
+        const [m, n] = i < k ? [i, k] : [k, i], u = s[m]! / (s[m]! - s[n]!), [x, y] = [at(m), at(n)], v: V3 = [x[0] + (y[0] - x[0]) * u, x[1] + (y[1] - x[1]) * u, x[2] + (y[2] - x[2]) * u];
+        ring.push(put(o, `${m}/${n}`, v)); if (side < 0) cut.push(v);
+      }
+      for (let k = 2; k < ring.length; k++) { o.q.f.push(ring[0]!, ring[k - 1]!, ring[k]!); o.q.g.push(a.g[t]!); if (a.h) o.q.h!.push(a.h[t]!); if (a.k) o.q.k!.push(a.k[t]!); }
+    }
+    if (cut.length === 2) line.push([cut[0]!, cut[1]!]);
   }
-  if (seam.length) out.push(part(join(...seam), { c: k.ore, glow: k.glow, v: 0.13, top: 0.32, surf: 'metal' }));
-  if (holes.length) out.push(part(join(...holes), { c: '#3a3129', v: 0.05, top: 0 }));
+  return { low: low.q, high: high.q, line };
+}
+/** The step from the broken face down into a hole, to be seen from either side. */
+function lip(line: readonly [V3, V3][], into: (v: V3) => V3): Poly {
+  const o: Poly = { p: [], f: [], g: [], crease: 20 };
+  line.forEach(([a, b], i) => { const n = o.p.length / 3; o.p.push(...a, ...b, ...into(b), ...into(a)); o.f.push(n, n + 1, n + 2, n, n + 2, n + 3, n + 2, n + 1, n, n + 3, n + 2, n); o.g.push(i, i, i, i); });
+  return o;
+}
+function outcrop(r: Rnd, k: Rock, taken: boolean): Prop {
+  // Three slabs that lean on each other, and a seam that runs through all of them on one slant: a broad band and a narrow one over it.
+  const slabs: readonly (readonly [number, number, number, number, number])[] = [[-0.42, 0.62, -0.08, 0.72, -0.16], [0.38, 0.46, 0.02, 0.58, 0.22], [0.02, 0.24, 0.42, 0.44, 0.1]], stone: Paint = { c: (f) => (f.ny > 0.72 ? k.top : f.g % 3 ? k.stone : k.shade), v: 0.07, top: 0.16, fade: [-0.2, 0.7, 0.62], surf: 'stone' };
+  const w = [r() * TAU, r() * TAU, r() * TAU], rest: Poly[] = [], seam: Poly[] = [], steps: Poly[] = [];
+  slabs.forEach(([x, y, z, s, lean], i) => {
+    // Each has slipped a little against the next, as a seam does where the rock has broken.
+    const slip = (i - 1) * 0.06, along = (px: number, py: number, pz: number): number => py + px * 0.34 + pz * 0.12 + slip + 0.045 * Math.sin(px * 6.1 + pz * 3.7 + w[0]!) + 0.035 * Math.sin(pz * 8.3 - px * 4.1 + w[1]!);
+    let left = xf(rock(r, s, { detail: 1, cuts: 7, rough: 0.07, depth: 0.62 }), { s: [0.95, 1.12, 0.8], p: [x, y, z], r: [0.06, r() * TAU, lean] });
+    const into = ([px, py, pz]: V3): V3 => [x + (px - x) * 0.84, y + (py - y) * 0.93, z + (pz - z) * 0.84];
+    for (const [from, wide] of [[0.44, 0.235], [0.8, 0.065]] as const) {
+      const below = parted(left, (px, py, pz) => along(px, py, pz) - from), above = parted(below.high, (px, py, pz) => along(px, py, pz) - from - wide * (1 + 0.3 * Math.sin(px * 4.7 - pz * 5.3 + w[2]!)));
+      rest.push(below.low); seam.push(taken ? warp(above.low, (px, py, pz) => into([px, py, pz])) : above.low); if (taken) steps.push(lip(below.line, into), lip(above.line, into)); left = above.high;
+    }
+    rest.push(left);
+  });
+  const some = (l: Poly[]): Poly[] => l.filter((q) => q.g.length > 0), out: Prop = [part(join(...some(rest)), stone), part(join(...some(seam)), taken ? { c: k.shade, v: 0.1, top: 0, fade: [-0.4, 1.6, 0.4], surf: 'stone' } : { c: (f) => (f.g % 4 === 1 ? k.vein : k.ore), glow: k.glow, v: 0.12, top: 0.2, surf: 'metal' })];
+  if (steps.length) out.push(part(join(...some(steps)), { c: k.shade, v: 0.08, top: 0.1, fade: [-0.4, 1.2, 0.55], surf: 'stone' }));
   const n = taken ? 11 : 4, rubble = Array.from({ length: n }, (): Poly => { const a = (r() - 0.5) * 2.2, d = 0.75 + r() * 0.6; return xf(rock(r, 0.06 + r() * (taken ? 0.11 : 0.07), { detail: 0, cuts: 4 }), { p: [Math.sin(a) * d, 0.04, Math.cos(a) * d], r: [r() * 3, r() * 3, 0] }); });
   out.push(part(join(...rubble), { c: taken ? k.shade : k.ore, v: 0.12, top: 0.2, surf: 'stone' }));
   return out;

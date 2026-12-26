@@ -11,7 +11,7 @@ import { simulate, spawnUnit } from './simulate.ts';
 /**
  * What there is to take and how one works at it: a row for each, first from ten metres off, then the blows one after the other, seen
  * past the shoulder as in the game, and last what is left. A white dot is where sparks and chips come from.
- *   ?mode=craft&list=bloom,lark_ash,nettle,hide,smith,leatherworker[&unit=warrior][&yaw=140][&side]   `side`: the blows from his left, to see what they land on
+ *   ?mode=craft&list=bloom,lark_ash,nettle,hide,smith,leatherworker[&unit=warrior][&yaw=140][&side]   `side`: the blows from his left, to see what they land on. `bare`: nobody in the way
  */
 const WORK: Readonly<Record<string, readonly [clip: string, tool: string, off: number, high: number, land: number]>> = {
   metal: ['mine', 'tool_pick/iron', 1.8, 0.62, 0.9], timber: ['hew', 'tool_hatchet/iron', 0.95, 0.46, 0.2], fibre: ['reap', 'tool_hook/iron', 1.6, 0.42, 0.8],
@@ -37,10 +37,10 @@ export function craftScene(q: URLSearchParams, renderer: THREE.WebGLRenderer): v
     rig.follow(new THREE.Vector3(0, 0.6, off / 2));
     const times = [-1, beats[0]! - 0.09, beats[0]!, beats[1]!, beats[2]!, 0.99];
     times.forEach((p, col) => {
-      const v = spawnUnit(unit); v.setTool?.(`mainhand/${tool}`); const far = col === 0, last = col === cols - 1, look = q.has('side') && !far ? (90 * Math.PI) / 180 : turn;
+      const v = spawnUnit(unit); v.object.visible = !q.has('bare'); v.setTool?.(`mainhand/${tool}`); const far = col === 0, last = col === cols - 1, look = q.has('side') && !far ? (90 * Math.PI) / 180 : turn;
       if (p < 0) simulate(v, unit, 'idle', 0); else simulate(v, unit, `cast:${clip}`, (p * ms) / 1000, ms);
       if (last && whole && rest) { scene.remove(whole); scene.add(rest); }
-      v.object.position.set(far ? -1.9 : 0, 0, far ? off - 0.6 : 0); dot.visible = !far; scene.add(v.object);
+      v.object.position.set(far ? -1.9 : 0, 0, far ? off - 0.6 : 0); dot.visible = !far && !q.has('bare'); scene.add(v.object);
       const at = new THREE.Vector3(0, 0.75, off * 0.55), d = far ? 11 : 5, pitch = 0.24;
       camera.position.set(Math.sin(look) * Math.cos(pitch) * d, 0.75 + Math.sin(pitch) * d, at.z + Math.cos(look) * Math.cos(pitch) * d); camera.lookAt(at); camera.updateMatrixWorld();
       finish.render(scene, camera);

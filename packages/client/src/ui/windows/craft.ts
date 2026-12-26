@@ -31,11 +31,17 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   const mid = div('craft__mid', work), name = textOf(h('h3', 'craft__name', mid)), what = textOf(div('craft__what', mid));
   div('craft__h', mid, 'Made of'); const stuff = div('craft__stuff', mid), said = textOf(div('craft__said', mid));
   div('craft__h', mid, 'It takes'); const bill = div('craft__bill', mid);
-  div('craft__h', mid, 'Cut for'); const aims = div('craft__aims', mid), cuts = div('craft__cuts', mid), more = h('button', 'craft__lay craft__more', mid, { type: 'button', tabindex: '-1' });
+  div('craft__h', mid, 'Cut for'); const aims = div('craft__aims', mid), cutBox = div('craft__cutBox', mid), cutList = div('craft__cutList', cutBox), cuts = div('craft__cuts', cutList), more = h('button', 'craft__lay craft__more', cutList, { type: 'button', tabindex: '-1' });
+  /** Is there more of them further down? Then the edge says so. */
+  const edge = (): void => { cutBox.classList.toggle('is-more', cutList.scrollHeight - cutList.scrollTop - cutList.clientHeight > 6); };
+  cutList.addEventListener('scroll', edge, { passive: true });
   // ── Right: the thing itself ──
-  const right = div('craft__right', work), shown = div('craft__thing', right), foot = div('craft__foot', right), make = h('button', 'btn btn--big craft__make', foot, { type: 'button', tabindex: '-1' }), makeText = textOf(h('span', '', make)), note = textOf(div('craft__note', foot)), wear = h('button', 'btn btn--plain craft__wear', foot, { type: 'button', tabindex: '-1', text: 'Put it on' });
+  const right = div('craft__right', work), shown = div('craft__thing', right), foot = div('craft__foot', right), make = h('button', 'btn btn--big craft__make', foot, { type: 'button', tabindex: '-1' }), makeText = textOf(h('span', '', make)), noteEl = div('craft__note', foot), note = textOf(noteEl), wear = h('button', 'btn btn--plain craft__wear', foot, { type: 'button', tabindex: '-1', text: 'Put it on' });
   /** What has just been made: it lies in the bag, and the next question is whether one wears it. */
-  let last: { uid: string; tale: boolean; until: number } | null = null;
+  let last: { uid: string; /** Whom it goes to, if it is not for me. */ to: string | null; until: number } | null = null;
+  /** The click is answered at once: he steps up to it first, and only then does the bar run. */
+  let begun = -1e9, waits: string | null = null;
+  const STEP_UP_MS = 1300, atWork = (): boolean => state.cast !== null || performance.now() - begun < STEP_UP_MS;
   wear.addEventListener('click', () => { if (last) intents.equip(last.uid); last = null; dirty = true; });
   for (const b of [make, lay, more, wear]) keepFocusOut(b);
   let all_ = false; more.addEventListener('click', () => { all_ = true; dirty = true; });
@@ -60,7 +66,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     if (page === 'stores' || performance.now() - sent < 400) return;
     const t = page, { p, m, cut, order: o } = pickOf(t), here = near(t), plan = planFor(t);
     if (plan.why || here === null) { ui.g.bus.emit({ e: 'local:notice', text: plan.words || `Step up to ${TRADES[t].place}`, kind: 'error' }); return; }
-    sent = performance.now(); ui.tips.hide();
+    sent = begun = performance.now(); waits = o ? o.goal.who.split(',')[0]! : null; last = null; dirty = true; ui.tips.hide();
     intents.craft({ npc: here, trade: t, pattern: p.id, of: m.id, cut: cut.id, ...(o ? { tale: o.tale } : {}) });
   };
   make.addEventListener('click', doIt);
@@ -127,10 +133,13 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     // The thing.
     shown.replaceChildren(); const pic = div('craft__big', shown); div(`craft__art ${itemIcon(plan.item)}`, pic); itemTip(shown, ui, plan.item, false, '');
     const v = verdictFor(ui, plan.item); pic.classList.toggle('is-better', v === 'better');
-    make.disabled = plan.why !== null || state.cast !== null; makeText(o ? 'Make it for them' : 'Make it');
+    const busy_ = atWork(), run = state.cast; make.disabled = plan.why !== null || busy_; makeText(o ? 'Make it for them' : 'Make it');
     const made = last && performance.now() < last.until ? last : null, mine = made ? state.inv?.bag.find((i) => i.uid === made.uid) : undefined;
     wear.hidden = !mine || verdictFor(ui, mine) === 'no';
-    note(made?.tale ? 'Made. It is on its way to them' : mine ? 'Made. It lies in your bag' : plan.words || 'As it stands here, to the last point');
+    note(busy_ ? `${TRADES[t].doing}${waits ? `, for ${waits}` : ''}` : made?.to ? `Made. It goes to ${made.to}` : mine ? 'Made. It lies in your bag' : plan.words || 'As it stands here, to the last point');
+    noteEl.classList.toggle('is-made', !busy_ && made !== null); noteEl.classList.toggle('is-busy', busy_ && run !== null);
+    if (run) noteEl.style.setProperty('--work', `${Math.round(run.end - run.start)}ms`);
+    edge();
   };
   const idOf = (n: string): string => storeIds.find((x) => materialOf(x)!.name === n) ?? '';
   const storeIds = Object.keys(WHERE);
@@ -154,9 +163,9 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   ui.on('local:workshop', ({ npc, trade }) => { const o = ordersFor(state.tales, trade)[0]; forOrder = o && state.crafts.now.includes(trade) ? o.tale : null; open(trade, npc); });
   for (const e of ['local:crafts', 'local:inventory', 'local:tales', 'level'] as const) ui.on(e, () => { dirty = true; });
   ui.on('local:crafts', () => { const o = page !== 'stores' && forOrder === null && state.crafts.now.includes(page) && state.crafts.trades[page] === 0 ? ordersFor(state.tales, page)[0] : undefined; if (o) forOrder = o.tale; });
-  ui.on('crafted', (ev) => { last = { uid: ev.item.uid, tale: ev.tale !== undefined, until: performance.now() + MADE_MS }; dirty = true; if (ev.tale) forOrder = null; if (win.open && !ui.calm) animate(shown, [{ filter: 'brightness(1.8)' }, { filter: 'none' }], 520); });
+  ui.on('crafted', (ev) => { begun = -1e9; last = { uid: ev.item.uid, to: ev.tale === undefined ? null : waits ?? 'them', until: performance.now() + MADE_MS }; dirty = true; if (ev.tale) forOrder = null; if (win.open && !ui.calm) animate(shown, [{ filter: 'brightness(1.8)' }, { filter: 'none' }], 520); });
 
-  let stood = false, busy = false;
+  let stood = false, busy = false, ran = false;
   return {
     get open() { return win.open; },
     pick() { return false; },
@@ -168,7 +177,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
       // Walked away from whoever let me in: the page stays, the leave to begin does not.
       if (at !== null) { const e = state.entities.get(at), me = state.me; if (!e || !me || Math.hypot(e.x - me.x, e.z - me.z) > 8) { ui.windows.toggle('craft', false); return; } }
       if (state.self?.combat && state.me?.state === 'combat') { ui.windows.toggle('craft', false); return; }
-      if (page !== 'stores') { const here = near(page) !== null, b = state.cast !== null; if (here !== stood || b !== busy) { stood = here; busy = b; dirty = true; } }
+      if (page !== 'stores') { const here = near(page) !== null, b = atWork(), c = state.cast !== null; if (c !== ran) { ran = c; dirty = true; } if (here !== stood || b !== busy) { stood = here; busy = b; dirty = true; } }
       if (last && performance.now() > last.until) { last = null; dirty = true; }
       if (!dirty) return;
       dirty = false;

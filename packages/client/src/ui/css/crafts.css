@@ -1,5 +1,5 @@
 /* Making things: the window of a trade, and the stores. Dark leather for the work, parchment only for words. */
-.win--craft { left: 50%; top: 50%; translate: -50% -50%; width: 968px; max-width: calc(100% - 24px); max-height: calc(100% - 96px); display: flex; flex-direction: column; }
+.win--craft { left: 50%; top: 50%; translate: -50% -50%; width: 968px; max-width: calc(100% - 24px); max-height: calc(100% - 60px); display: flex; flex-direction: column; }
 .win--craft .win__body { min-height: 0; display: flex; flex-direction: column; gap: 9px; padding: 11px; }
 .win--craft [hidden] { display: none; }
 .hud:has(.win--craft:not([hidden])) :is(.guide, .chat, .tracker) { visibility: hidden; }
@@ -28,6 +28,10 @@
 .craft__m.is-shut .cell__n { left: 0; right: 0; text-align: center; font-size: 12px; -webkit-text-stroke-width: 2.5px; }
 .craft__said { margin-top: 5px; font-size: 13.5px; line-height: 1.3; }
 .craft__aims { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.craft__cutBox { position: relative; flex: 1 1 auto; min-height: 92px; display: flex; }
+.craft__cutList { flex: 1; min-width: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #7a5a3c rgb(74 51 34 / .16); }
+/* More further down: the list goes under an edge and does not just stop. */
+.craft__cutBox.is-more::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 20px; border-bottom: 2.5px solid var(--ink); background: linear-gradient(transparent, rgb(74 51 34 / .5)); pointer-events: none; }
 .craft__cuts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .craft__best { display: inline-block; margin-left: 7px; padding: 0 5px; background: var(--ink-good, #3f6b2a); color: #fff6df; font: 700 11px/1.45 var(--sans); }
 .hud .craft__cut { padding: 5px 7px 6px; border: 2.5px solid transparent; background: rgb(74 51 34 / .1); text-align: left; cursor: pointer; font-family: var(--sans); color: var(--on-parch); }
@@ -50,6 +54,9 @@
 .craft__wear { width: 100%; margin-top: 7px; }
 .craft__note { min-height: 17px; margin-top: 6px; text-align: center; font-size: 13px; color: var(--bone-dim); }
 .craft__make:disabled + .craft__note { color: #ffb48a; }
+.craft__make + .craft__note.is-made { color: #ffdc7e; font-weight: 700; }
+.craft__make:disabled + .craft__note.is-busy { color: #fff6df; line-height: 17px; text-shadow: 0 0 2px #14101a, 0 1px 2px #14101a; background: linear-gradient(#c9812e, #a5641f) no-repeat #1b1322; background-size: 0 100%; animation: craft-work var(--work, 2400ms) linear forwards; }
+@keyframes craft-work { to { background-size: 100% 100%; } }
 .tip__maker { color: #ffdc7e; }
 .craft__order { display: flex; align-items: center; gap: 10px; padding: 7px 11px; border: 2.5px solid var(--ink); background: rgb(255 220 126 / .38); }
 .craft__order.is-on { background: #ffdc7e; }
