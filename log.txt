@@ -1,77 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 13576ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1756ms
-     ✓ only counts what happens in its own country 312ms
-     ✓ is one where nobody hostile walks about between the houses 435ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 309ms
-     ✓ plants a camp there, in one go with the coins it took 902ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 446ms
-     ✓ is for the steward, a little for helpers, and for nobody else 304ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 525ms
-     ✓ lets somebody run one place only 938ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 567ms
-     ✓ counts what is hostile in its country for a notice 301ms
-     ✓ is where one wakes up, once one has moved in 323ms
-     ✓ sends coaches between places that have stables 2023ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 813ms
-     ✓ leave something to mend when nobody holds them 398ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 608ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 252ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 14179ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 10496ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 580ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1775ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 355ms
- ✓ packages/server/test/combat.test.ts (14 tests) 166ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 13306ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5643ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1204ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 558ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 5602ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 615ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 574ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 110ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 22ms
- ✓ packages/shared/test/host.test.ts (3 tests) 805ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 789ms
- ✓ packages/client/test/climb.test.ts (18 tests) 61ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 55 ns, height 117 ns, water 252 ns, one movement step 7.2 us, planting a cell 1.8 ms (worst 263.3), wild cell 0.29 ms
+(node:2985) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (22.4s)
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 12323ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1737ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9146ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 12997ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 11982ms
- ✓ packages/client/test/animator.test.ts (8 tests) 130ms
- ✓ packages/client/test/stairs.test.ts (4 tests) 13ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 14ms
- ✓ packages/client/test/flash.test.ts (4 tests) 5ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 5315ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2142ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1568ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1603ms
-
- Test Files  18 passed (18)
-      Tests  197 passed (197)
-   Start at  00:54:03
-   Duration  99.71s (tests 76%, import 15%, transform 9%)
-
+  1 passed (43.2s)
