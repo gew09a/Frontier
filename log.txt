@@ -1,4 +1,5 @@
-v-dawnreach {"calls":291,"triangles":1464799,"programs":28,"geometries":418,"x":-1862,"y":59,"z":-861,"fetchMs":485,"cre
-v-amberveldt {"calls":225,"triangles":922062,"spent":{"land":1190,"rivers":24,"falls":1,"lava":10,"foliage":287,"things"
-v-skerrow {"calls":183,"triangles":1020497,"spent":{"land":1295,"rivers":20,"falls":1,"lava":10,"foliage":278,"things":5
-r-jadewater {"calls":225,"triangles":972755,"spent":{"land":1364,"rivers":28,"lava":10,"bridges":17,"foliage":279,"thing
+x-hollowdown {"calls":215,"triangles":914015,"programs":26,"geometries":373,"x":-2831,"y":70,"z":1096,"fetchMs":381,"cre
+x-palewaste {"calls":189,"triangles":890840,"spent":{"land":1199,"rivers":21,"falls":1,"lava":10,"bridges":5,"foliage":2
+x-cinderlands {"calls":212,"triangles":740918,"spent":{"land":1250,"rivers":13,"lava":45,"bridges":5,"foliage":129,"thin
+x-stormcrown {"calls":283,"triangles":1107301,"spent":{"land":1185,"rivers":40,"lava":10,"bridges":10,"foliage":291,"thi
+f-dawnreach {"calls":281,"triangles":1248119,"spent":{"land":1219,"rivers":42,"lava":10,"bridges":47,"foliage":274,"thin
