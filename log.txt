@@ -1,17 +1,27 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 3 tests using 1 worker
 
- ✓ packages/client/test/edges.test.ts (6 tests) 39403ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17995ms
-     ✓ ranger at 0 ms round trip 14340ms
-     ✓ mage at 120 ms round trip 19710ms
-     ✓ ranger at 120 ms round trip 15224ms
-     ✓ mage at 200 ms round trip 20721ms
-     ✓ ranger at 200 ms round trip 15434ms
+(node:3010) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Classic (32.8s)
+  ✓  2 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Rich (30.2s)
+  ✓  3 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: the first look (27.7s)
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  18:06:57
-   Duration  43.86s (tests 90%, transform 8%, import 2%)
-
+  3 passed (1.8m)
