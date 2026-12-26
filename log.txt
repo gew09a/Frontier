@@ -1,94 +1,148 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 11768ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1421ms
-     ✓ is one where nobody hostile walks about between the houses 382ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 320ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 316ms
-     ✓ plants a camp there, in one go with the coins it took 826ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 411ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 512ms
-     ✓ lets somebody run one place only 792ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 507ms
-     ✓ sends coaches between places that have stables 1567ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 657ms
-     ✓ leave something to mend when nobody holds them 366ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 600ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 179ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 11333ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 7955ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 497ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1774ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 5068ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 745ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 405ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 442ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 280ms
- ✓ packages/client/test/cards.test.ts (3 tests) 315ms
- ✓ packages/server/test/control.test.ts (10 tests) 14ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 11ms
- ✓ packages/client/test/sense.test.ts (9 tests) 13518ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 13504ms
- ✓ packages/client/test/stones.test.ts (5 tests) 714ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 5703ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1387ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2510ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 848ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 15ms
+ ❯ packages/server/test/crafts.test.ts (17 tests | 1 failed) 9516ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 3336ms
+     ✓ has grown again after a while, by the clock on the wall, and not by coming back 45ms
+     ✓ gives nothing from afar, on the move, dead, or twice for one bar 48ms
+     ✓ is not taken from across the road, nor through the palisade it grows along 44ms
+     ✓ a blow in between, and the work is for nothing 14ms
+     ✓ can be reached: somebody can stand beside every one of them 10ms
+   ❯ a hide (3)
+     × is not offered to whoever has never asked for one: then a body goes as it always went 5168ms
+     ✓ comes after the loot, one for everybody who fought, and the body waits for it 103ms
+     ✓ is not there on what has none, for strangers, or from afar 50ms
+   ✓ at the anvil (6)
+     ✓ makes what the window has shown, with the maker's name on it, for its price and once 33ms
+     ✓ takes nothing and makes nothing for whoever goes away, falls, or is hit in the middle of it 115ms
+     ✓ asks again when the hammer has come down: what has gone meanwhile is not there 38ms
+     ✓ a second wish while the first is on the anvil changes nothing 18ms
+     ✓ has rules, and says which 114ms
+     ✓ teaches whoever asks there, two trades at most 11ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 368ms
+   ✓ nothing of all this stands on the training ground, and every material is somewhere 1ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 46ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 483ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 451ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3036ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3021ms
+ ✓ packages/client/test/far-towns.test.ts (4 tests) 2757ms
+   ✓ towns seen from afar (4)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 895ms
+     ✓ end up the same whether one has come from afar or was there from the start 956ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 56013ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 11920ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 855ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1566ms
+     ✓ is complete, reachable, readable and fair 1562ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 567ms
+     ✓ is complete, reachable, readable and fair 1319ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1277ms
+     ✓ is complete, reachable, readable and fair 1225ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 749ms
+     ✓ is complete, reachable, readable and fair 1065ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2091ms
+     ✓ is complete, reachable, readable and fair 1774ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1957ms
+     ✓ is complete, reachable, readable and fair 1321ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2326ms
+     ✓ is complete, reachable, readable and fair 1640ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1856ms
+     ✓ is complete, reachable, readable and fair 1495ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1186ms
+     ✓ is complete, reachable, readable and fair 1196ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1766ms
+     ✓ is complete, reachable, readable and fair 1433ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 738ms
+     ✓ is complete, reachable, readable and fair 1069ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 839ms
+     ✓ is complete, reachable, readable and fair 983ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1521ms
+     ✓ is complete, reachable, readable and fair 1338ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1372ms
+     ✓ is complete, reachable, readable and fair 1068ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 747ms
+     ✓ is complete, reachable, readable and fair 1012ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1240ms
+     ✓ is complete, reachable, readable and fair 1231ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 17ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 814ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 802ms
+ ✓ packages/client/test/lanterns.test.ts (2 tests) 31943ms
+   ✓ lanterns (2)
+     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 30323ms
+     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1618ms
+ ✓ packages/client/test/waiting.test.ts (4 tests) 20ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 53ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 91ms
+ ✓ packages/client/test/party.test.ts (4 tests) 17ms
+ ✓ packages/server/test/env.test.ts (3 tests) 7ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 16ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 32ms
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+ FAIL  packages/server/test/crafts.test.ts > a hide > is not offered to whoever has never asked for one: then a body goes as it always went
+AssertionError: expected true to be false // Object.is equality
 
- ✓ packages/client/test/diving.test.ts (5 tests) 28210ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 1717ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 322ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 414ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 25494ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 407ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1487ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1485ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 10ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 41 ns, height 96 ns, water 198 ns, one movement step 5.6 us, planting a cell 1.4 ms (worst 188.4), wild cell 0.22 ms
+- Expected
++ Received
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 9232ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1301ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6878ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 9984ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9232ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 265ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 401ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 4117ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1693ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1225ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1197ms
+- false
++ true
 
- Test Files  19 passed (19)
-      Tests  365 passed (365)
-   Start at  14:50:04
-   Duration  116.52s (tests 85%, import 9%, transform 6%)
+ ❯ packages/server/test/crafts.test.ts:105:82
+    103|     const { a, s } = setup(); const e = slay(a, s, 'boar');
+    104|     expect(e.hides).toBeNull(); s.do({ t: 'skin', id: e.id }); a.run(G…
+    105|     s.do({ t: 'loot', id: e.id }); a.run(4600); expect(a.zone.enemies.…
+       |                                                                                  ^
+    106|   });
+    107|   it('comes after the loot, one for everybody who fought, and the body…
 
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 18 passed (19)
+      Tests  1 failed | 249 passed (250)
+   Start at  14:50:10
+   Duration  126.36s (tests 89%, import 6%, transform 5%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/crafts.test.ts,title=packages/server/test/crafts.test.ts > a hide > is not offered to whoever has never asked for one%3A then a body goes as it always went,line=105,column=82::AssertionError: expected true to be false // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- false%0A+ true%0A%0A ❯ packages/server/test/crafts.test.ts:105:82%0A%0A
