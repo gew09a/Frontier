@@ -7,6 +7,7 @@ import { hedgeCell } from './hedges.ts';
 import type { Workshop } from './labour.ts';
 import { thicketCell } from './thickets.ts';
 import { plantFar, plantNear, type TreesOf } from './planting.ts';
+import { wearOf } from './wear.ts';
 
 /** Bushes and flowers make way for what somebody has left there, or nobody would ever see it. */
 function clearOfFinds<T extends { x: number; z: number }>(list: readonly T[], cx: number, cz: number): readonly T[] { const { clearings } = findCell(cx, cz); return clearings.length ? list.filter((p) => !clearings.some((c) => (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < (c.r + 0.5) ** 2)) : list; }
@@ -26,6 +27,7 @@ export function createWorkshop(land: Land, trees: TreesOf = (cx, cz) => cellGrou
     builder: createBuilder(land),
     cell: (cx, cz, dress) => ({ ground: cellGround(cx, cz), hot: warm(land, trees(cx, cz)), dress: dress ? clearOfCaves([...cooled(land, clearOfTracks(clearOfTowns(clearOfFinds(dressCell(land, cx, cz, trees(cx, cz)), cx, cz), cx, cz), cx, cz)), ...clearOfTowns(clearOfWonders([...bankCell(land, cx, cz), ...footCell(land, cx, cz), ...roadsideCell(land, cx, cz)], cx, cz), cx, cz), ...clearOfWonders(hedgeCell(land, cx, cz), cx, cz).filter((p) => !builtOver(p.x, p.z)), ...clearOfTowns(thicketCell(land, cx, cz, trees), cx, cz)]) : null }),
     *town(id) { const { hub } = planOf(id.split(':')[0] as RegionId)!.places.get(id)!, steps = layTown(hub!); if (steps) while (!steps.next().done) yield 0.5; return townOf(hub!)!; },
+    wear: (o, out) => wearOf(land, trees, o, out),
     near: (i, j, out) => plantNear(land, trees, i, j, out),
     far: (i, j, out) => plantFar(land, i, j, out),
     chart: (o) => chartSteps(land, o),

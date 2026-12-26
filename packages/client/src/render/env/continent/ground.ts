@@ -9,6 +9,7 @@ import { CELL } from './grid.ts';
 import { lightUniforms } from './light.ts';
 import { BASALT_GLSL } from './melt.ts';
 import { NEAR_M, UNDER_N } from './planting.ts';
+import { WEAR_GLSL, wearUniforms } from './wearNear.ts';
 
 /**
  * How the land is painted. One material for every chunk: the paint travels in the vertices, the
@@ -109,6 +110,7 @@ ${BASALT_GLSL}
 vec3 landGlow = vec3( 0.0 );
 float mirror = 0.0;
 float ribAt( vec2 f, float blur ) { return texture( uSurfTint, vec3( f, float( SURF_EARTH ) ), blur ).a * 0.6 + texture( uSurfTint, vec3( f * vec2( 0.31, 0.22 ) + 0.4, float( SURF_STONE ) ), blur ).a * 0.4; }
+${WEAR_GLSL}
 vec4 wayAt( vec2 p ) {
   vec4 far = vec4( texture2D( uFar, ( p + 5120.0 ) / 10240.0 ).r, 0.0, 0.0, 0.0 );
   vec2 q = ( p - uNearAt.xy ) * uNearAt.w, e = abs( q - 0.5 );
@@ -141,9 +143,57 @@ const DRIFTS = /* glsl */`{
   }`;
 /** Tired grass and dust for a pace or two along every way. */
 const DUSTY = /* glsl */`{
-    float tired = ( smoothstep( 4.6, 2.2, road + ( n - 0.5 ) * 2.0 ) + smoothstep( 0.02, 0.45, way.g ) ) * 0.5 * near_ * ( 1.0 - 0.8 * vMore.x );
+    float tired = ( smoothstep( 4.6, 2.2, road + ( n - 0.5 ) * 2.0 ) + max( smoothstep( 0.02, 0.45, way.g ), smoothstep( 0.03, 0.40, wear.x ) ) ) * 0.5 * near_ * ( 1.0 - 0.8 * vMore.x );
     col = mix( col, col * vec3( 1.12, 1.03, 0.86 ), tired * 0.6 );
   }`;
+
+/**
+ * Under trees lies what has come down from them, on the turf in some places and through and through in others: the crowns' own shade (woods.ts) says where.
+ * It begins in tongues out in the meadow and has closed after a few trunks, so a wood has no line round it.
+ */
+const WOOD_FLOOR = /* glsl */`float canopy = 0.0;
+  if ( dist < uUnderEnd ) { vec2 sq_ = floor( wp / ${NEAR_M.toFixed(1)} ); canopy = texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq_, mod( sq_.x, ${UNDER_N.toFixed(1)} ) + ${UNDER_N.toFixed(1)} * mod( sq_.y, ${UNDER_N.toFixed(1)} ) ) ).r; }
+  if ( canopy > 0.05 && near_ > 0.0 ) {
+    float t = smoothstep( 0.24, 0.66, canopy * 1.15 + ( n - 0.5 ) * 0.62 + ( wide - 0.5 ) * 0.40 ) * near_ * ( 1.0 - 0.62 * snowy_ ) * ( 1.0 - 0.7 * crusty );
+    if ( t > 0.01 ) {
+      Surf leaf = groundFlat( GR_LITTER, wp ); float lum = dot( vTone, vec3( 0.30, 0.56, 0.14 ) ), k = surfEdge( s, leaf, t * 0.92, 0.42 );
+      // Last year's leaves and this year's needles, as light as the country's own soil, and damp where it is thickest.
+      vec3 mould = mix( vTone * vec3( 0.92, 0.76, 0.60 ), vec3( 1.42, 0.92, 0.48 ) * lum, 0.52 ) * ( 0.62 + 0.52 * leaf.h ) * ( 1.0 - 0.22 * smoothstep( 0.5, 1.0, canopy ) );
+      col = mix( col, mould, k * 0.86 ); s = surfOver( s, leaf, t * 0.92, 0.42 ); turfy *= 1.0 - 0.8 * k;
+    }
+  }`;
+/** What has fallen off a wall that nobody mends: broken stone in its own colour, thick at its foot, single pieces of it further out in the grass. */
+const FALLEN = /* glsl */`vec4 wear = dist < 240.0 ? wearAt( wp ) : vec4( 0.0 );
+  if ( wear.y > 0.03 ) {
+    float t = smoothstep( 0.26, 0.90, wear.y + ( n - 0.5 ) * 0.62 + ( drift.g - 0.5 ) * 0.55 );
+    if ( t > 0.01 ) {
+      Surf peb = groundFlat( GR_GRAVEL, wp ); float k = surfEdge( s, peb, t, 0.44 ) * ( 1.0 - 0.72 * snowy_ );
+      col = mix( col, mix( vRock * 1.10, vec3( dot( vRock, vec3( 0.36, 0.50, 0.14 ) ) ) * vec3( 1.10, 1.03, 0.92 ), 0.45 ) * ( 0.58 + 0.66 * peb.h ), k * 0.94 ); s = surfOver( s, peb, t * ( 1.0 - 0.72 * snowy_ ), 0.44 ); gloss = mix( gloss, 0.3, k ); turfy *= 1.0 - k;
+    }
+  }`;
+/** Ground that feet have worn round whatever stands here and between one thing and the next. Its rim is the noise's, of two sizes: tongues of grass reach in, and bare spots lie out in the grass. */
+const TREAD = /* glsl */`if ( wear.x > 0.02 ) {
+    float tuft_ = texture( uSurfTint, vec3( wp / 4.7 + 0.43, float( SURF_EARTH ) ) ).a;
+    settled = max( settled, 0.97 * smoothstep( 0.34, 0.72, wear.x + ( n - 0.5 ) * 0.44 + ( tuft_ - 0.5 ) * 0.40 + ( wide - 0.5 ) * 0.16 ) ); worn = max( worn, settled );
+  }
+  `;
+/** What fire has done, and what the wind has laid down since: soot and cinders, then snow, sand or dead leaves in the lee, whichever the country has to give. It lies on everything, on trodden ground a little less. */
+const DRIFTED = /* glsl */`if ( wear.z > 0.03 ) {
+    float k = smoothstep( 0.30, 0.86, wear.z + ( n - 0.5 ) * 0.46 + ( drift.g - 0.5 ) * 0.40 );
+    float fleck = texture( uSurfTint, vec3( wp / 1.3, float( SURF_EARTH ) ) ).a;
+    col = mix( col, mix( vec3( 0.026, 0.023, 0.022 ), vec3( 0.17, 0.16, 0.155 ), smoothstep( 0.60, 0.80, fleck ) * 0.75 ) + col * 0.16, k * 0.86 ); gloss *= 1.0 - k; landGlow *= 1.0 - k;
+  }
+  if ( wear.w > 0.03 ) {
+    float white = max( vA.w, vMore.x ), sandy = vA.z, gone_ = 1.0 - 0.72 * worn * ( 1.0 - 0.5 * white );
+    int of_ = white > 0.35 ? GR_SNOW : sandy > 0.30 ? GR_SAND : GR_LITTER;
+    float k = smoothstep( 0.36, 0.84, wear.w + ( n - 0.5 ) * 0.52 + ( drift.g - 0.5 ) * 0.44 ) * gone_ * ( 1.0 - 0.6 * smoothstep( 0.2, 0.6, vA.w * ( 1.0 - white ) ) );
+    if ( k > 0.01 ) {
+      Surf blown = groundFlat( of_, wp ); float e = surfEdge( s, blown, k, 0.40 ), lum = dot( vTone, vec3( 0.30, 0.56, 0.14 ) );
+      vec3 what = of_ == GR_LITTER ? mix( vTone * vec3( 0.94, 0.80, 0.62 ), vec3( 1.40, 0.90, 0.46 ) * lum, 0.5 ) * ( 0.62 + 0.60 * blown.h ) : vTone * ( of_ == GR_SNOW ? 1.0 : 1.10 );
+      col = mix( col, what, e * ( of_ == GR_LITTER ? 0.74 : 0.94 ) ); s = surfOver( s, blown, k, 0.40 ); gloss *= 1.0 - 0.5 * e;
+    }
+  }
+  `;
 
 const FRAG = /* glsl */`
 #include <color_fragment>
@@ -183,6 +233,7 @@ const FRAG = /* glsl */`
   // Bare soil where the grass has given up.
   float worn_ = turfy * smoothstep( 0.92, 1.25, n + wide * 0.72 ) * mid_;
   col = mix( col, col * vec3( 0.92, 0.72, 0.56 ), worn_ * 0.75 );
+  ${PAINTED ? WOOD_FLOOR : ''}
   // From above a wood is its crowns; beyond the last single tree, the ground itself wears them.
   float roof = vWood * smoothstep( 90.0, 420.0, dist );
   if ( roof > 0.0 ) {
@@ -251,6 +302,7 @@ const FRAG = /* glsl */`
     col = mix( col, mix( vRock * 1.12, vTone * 0.9, 0.30 ) * ( 0.66 + 0.60 * peb.h ), k ); s = surfOver( s, peb, t * ( 1.0 - 0.75 * smoothstep( 0.2, 0.7, vMore.x ) ), 0.34 ); gloss = mix( gloss, 0.3, k ); turfy *= 1.0 - k;
   }
 
+  ${PAINTED ? FALLEN : ''}
   // Rock wherever it is too steep to stand: whoever sees a hillside sees where he gets up (the limit is a slope of 0.84, an upward part of 0.766).
   float steep = smoothstep( 0.815, 0.735, vUp.y + ( n - 0.5 ) * 0.075 + ( wide - 0.5 ) * 0.05 );
   if ( steep > 0.0 ) {
@@ -299,7 +351,7 @@ const FRAG = /* glsl */`
   worn = max( wayShare( road + ( wide - 0.5 ) * 1.1, n ), settled );
   float back_ = ( 1.0 - smoothstep( 0.16, 0.52, road + ( drift.g - 0.5 ) * 0.5 ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.30, 0.45, grade ) ) * ( 1.0 - smoothstep( 35.0, 110.0, dist ) );
   worn *= 1.0 - 0.66 * back_ * smoothstep( 0.40, 0.58, n * 0.6 + wide * 0.4 );` : ''}
-  ${PAINTED ? DUSTY : ''}
+  ${PAINTED ? TREAD + DUSTY : ''}
   if ( worn > 0.0 ) {
     Surf soil = surfFlat( SURF_EARTH, wp, 1.2 );
     // Trodden earth has the colour of the country, darker, and a brown of its own.
@@ -320,7 +372,7 @@ const FRAG = /* glsl */`
     }
     col = mix( col, dirt, t ); s = surfOver( s, under, worn, ${inLook('0.34', '0.22')} ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
   }
-  ${PAINTED ? AT_FEET : ''}
+  ${PAINTED ? DRIFTED + AT_FEET : ''}
   // Chalk, where somebody has cut a picture into the hill. Asked only inside its box, so it costs nobody else anything.
   vec2 fig = abs( wp - uFigureBox.xy );
   if ( uFigureN > 0 && fig.x < uFigureBox.z && fig.y < uFigureBox.w ) {
@@ -339,8 +391,8 @@ const FRAG = /* glsl */`
   #endif` : ''}
   // Under trees less of the sky gets through. Beyond the player's surroundings this is all the shadow there is.
   if ( dist < uUnderEnd ) {
-    vec2 sq = floor( wp / ${NEAR_M.toFixed(1)} );
-    col *= 1.0 - 0.56 * texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq, mod( sq.x, ${UNDER_N.toFixed(1)} ) + ${UNDER_N.toFixed(1)} * mod( sq.y, ${UNDER_N.toFixed(1)} ) ) ).r * smoothstep( 8.0, 60.0, dist ) * ( 1.0 - smoothstep( uUnderEnd * 0.75, uUnderEnd, dist ) );
+    ${PAINTED ? '' : `vec2 sq = floor( wp / ${NEAR_M.toFixed(1)} ); float canopy = texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq, mod( sq.x, ${UNDER_N.toFixed(1)} ) + ${UNDER_N.toFixed(1)} * mod( sq.y, ${UNDER_N.toFixed(1)} ) ) ).r;`}
+    col *= 1.0 - 0.56 * canopy * smoothstep( 8.0, 60.0, dist ) * ( 1.0 - smoothstep( uUnderEnd * 0.75, uUnderEnd, dist ) );
   }
   // Lamps and fires: by day one hardly sees what they throw on the ground, at night it is all there is.
   col += ( col + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * way.a * way.a * ( ${OTHER ? '0.04 + 4.06' : '0.7 + 3.4'} * uNight );
@@ -359,7 +411,7 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
     key: 'continent-ground', surfaced: false,
     patch: (s) => {
-      Object.assign(s.uniforms, landUniforms, groundUniforms, PAINTED ? feetUniforms : {}, caveUniforms, { uNight: lightUniforms.uNight, uShimmer: lightUniforms.uShimmer, uSkyLow: lightUniforms.uSkyLow });
+      Object.assign(s.uniforms, landUniforms, groundUniforms, PAINTED ? { ...feetUniforms, ...wearUniforms } : {}, caveUniforms, { uNight: lightUniforms.uNight, uShimmer: lightUniforms.uShimmer, uSkyLow: lightUniforms.uSkyLow });
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
         // The shape first: normals are asked for before positions.
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = landN;`)
