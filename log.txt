@@ -1,5 +1,15 @@
-The Cinderlands: 7733 buildings, 43 people, 319 spawns, 488 kB, for a browser 96.2 kB, 8842 ms
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-c3-bend {"calls":180,"triangles":671754,"programs":25,"geometries":246,"x":3600,"y":131,"z":-2830,"fetchMs":41018,"createMs":5308,"helped":false,"settleMs":633,"built":0,"updateMs":0.107,"slots":125,"kinds":155,"items":5181,"vertices":891856,"near":52,"far":27,"cards":19624,"portraits":52,"home":"cinderlands"}
-c4-flank {"calls":203,"triangles":747219,"spent":{"land":1233,"rivers":16,"lava":48,"foliage":137,"things":139,"woods":16,"air":1,"drift":12,"cloudsea":31},"drawn":{"land":47,"lava":24,"woods":2,"things":66,"foliage":9,"rest":1,"air":1,"puffs":1,"cloudsea":2,"finds":2,"drift":3},"x":2790,"y":161,"z":-2980,"fetchMs":41018,"createMs":5308,"helped":false,"settleMs":1123,"built":56,"updateMs":0.113,"slots":176,"kinds":193,"items":6325,"vertices":1195513,"near":52,"far":33,"cards":22735,"portraits":63,"home":"cinderlands"}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5645ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 634ms
+     ✓ mage against one of its own level: wins, and notices 369ms
+     ✓ ranger against one of its own level: wins, and notices 335ms
+     ✓ the first enemy forgives everything, an elite does not 1365ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  15:03:11
+   Duration  10.74s (tests 53%, transform 39%, import 8%)
+
