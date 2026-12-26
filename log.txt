@@ -1,2 +1,2 @@
-c-amberveldt {"calls":194,"triangles":885665,"programs":25,"geometries":291,"x":2994,"y":107,"z":1599,"fetchMs":329,"cre
-x-gloamwood {"calls":258,"triangles":1325046,"spent":{"land":1218,"rivers":34,"lava":10,"bridges":15,"foliage":282,"thin
+c-elderwood {"calls":292,"triangles":1298382,"programs":29,"geometries":367,"x":-3797,"y":23,"z":792,"fetchMs":327,"crea
+h-sallowfen {"calls":279,"triangles":1040783,"spent":{"land":1598,"rivers":29,"lava":10,"bridges":36,"foliage":287,"thin
