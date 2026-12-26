@@ -1,78 +1,166 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 94516ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 383ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1161ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 914ms
-   ✓ the finds of sallowfen (4)
-     ✓ stand free: one can get to the spot, and no tree grows through them 397ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 554ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 762ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 437ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 354ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1181ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 844ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1129ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 924ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1345ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 491ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1016ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 2589ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 816ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 459ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1070ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 417ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 453ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 382ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 329ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 849ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 378ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 821ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 372ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 691ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 317ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 607ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2324ms
-     ✓ finds and settles everything there is in hollowdown 7051ms
-     ✓ finds and settles everything there is in sallowfen 2632ms
-     ✓ finds and settles everything there is in elderwood 4223ms
-     ✓ finds and settles everything there is in skerrow 2831ms
-     ✓ finds and settles everything there is in dawnreach 5765ms
-     ✓ finds and settles everything there is in highmarch 4743ms
-     ✓ finds and settles everything there is in amberveldt 5467ms
-     ✓ finds and settles everything there is in jadewater 8218ms
-     ✓ finds and settles everything there is in sunscar 3920ms
-     ✓ finds and settles everything there is in frostmere 4387ms
-     ✓ finds and settles everything there is in gloamwood 3422ms
-     ✓ finds and settles everything there is in palewaste 2614ms
-     ✓ finds and settles everything there is in cinderlands 3880ms
-     ✓ finds and settles everything there is in stormcrown 2634ms
-     ✓ finds and settles everything there is in wyrmspine 1620ms
-     ✓ finds and settles everything there is in riven 2631ms
-     ✓ is told by whoever knew the name on a stone, once 668ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 821ms
+ ✓ packages/server/test/pieces.test.ts (43 tests) 50485ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 11879ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 650ms
+     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 301ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 752ms
+     ✓ lets Agnes go home when nobody wants anything from her, and is off the board then 324ms
+   ✓ the count at the table (2)
+     ✓ comes out wrong when nobody does, and is over all the same 310ms
+   ✓ lanterns on the lake (1)
+     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 339ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 597ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 2691ms
+     ✓ let whoever walks on walk on, and have an answer to it 348ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 8931ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 4133ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 546ms
+ ✓ packages/shared/test/vale.test.ts (26 tests) 3592ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 472ms
+   ✓ who and what is where (11)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 2064ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 577ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 55895ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 980ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 658ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1405ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1401ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 4160ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 744ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 2049ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1765ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 689ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1672ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 1198ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 2084ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 2077ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1395ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1506ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 574ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1262ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1289ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2841ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 5420ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 4985ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 500ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 417ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 409ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 580ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 553ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 583ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 412ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 463ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 408ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 520ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 482ms
+     ✓ stay away by themselves where nobody has watched them yet 1506ms
+     ✓ leave somebody alone who stands about 1576ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 28ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2226ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1007ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46279ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 565ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9592ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 907ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  01:53:19
-   Duration  97.63s (tests 97%, transform 3%, import 1%)
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 18250ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1562ms
+     ✓ out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s 375ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 394ms
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 10484ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 456ms
+     ✓ a level 1 ranger who kites a brute perfectly still bleeds for it 313ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 592ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 649ms
+     ✓ Morghul beats most who come alone, whatever they play 1554ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 414ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 647ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 463ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2250ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 937ms
+     ✓ draws the whole of it as one well-formed picture 1286ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 24ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3634ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1306ms
+     ✓ keeps its distance across the borders of cells 2071ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 41100ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2712ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 461ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 576ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 719ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 36629ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 2154ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 783ms
+     ✓ wear the colours of their country, walls and roof 692ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 676ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 15ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 10174ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 10134ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 2512ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 2473ms
+ ✓ packages/client/test/party.test.ts (4 tests) 24ms
+
+ Test Files  19 passed (19)
+      Tests  375 passed (375)
+   Start at  01:50:38
+   Duration  270.65s (tests 89%, import 8%, transform 2%)
 
