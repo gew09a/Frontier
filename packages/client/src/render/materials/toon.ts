@@ -4,7 +4,7 @@ import { aroundUniforms, patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
 import { SHARE_GLSL } from './share.ts';
 import { FAR_GLSL, farUniforms, withFar } from './sunShade.ts';
-import { RICH_DECL, RICH_LIT, RICH_PARS, RICH_SHINE, richUniforms } from './lightSet.ts';
+import { FOLK_DECL, FOLK_MARK, FOLK_TONE, folkLights, folkUniforms, RICH_DECL, RICH_LIT, RICH_PARS, RICH_SHINE, richUniforms } from './lightSet.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms, thrift } from './surfaces.ts';
 
 /**
@@ -396,7 +396,7 @@ const STEPPED_LIGHTS = withFar(THREE.ShaderChunk.lights_fragment_begin).replace(
 const SOFT_LIGHTS = withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\? (\(? ?(?:getShadow|nearShade)\([^;]*\)(?: \+ [^;]*)?) : 1\.0;/g, '? mix( 1.0, $1, smoothstep( 0.02, 0.30, dot( geometryNormal, directLight.direction ) ) ) : 1.0;\nlitBySun = directLight.color;');
 
 function patchRamp(fragment: string, soft: boolean): string {
-  return fragment.replace('#include <gradientmap_pars_fragment>', RICH_DECL + (soft ? SOFT_LIGHT : PAINTED ? BROAD_RAMP : RAMP)).replace('#include <lights_fragment_begin>', soft || PAINTED ? SOFT_LIGHTS : STEPPED_LIGHTS).replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${FAR_GLSL}${RICH_PARS}`).replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${soft ? RICH_LIT : RICH_LIT.replace('GROWN', 'NEVER')}`);
+  return fragment.replace('#include <gradientmap_pars_fragment>', (soft ? RICH_DECL + SOFT_LIGHT : PAINTED ? BROAD_RAMP : RAMP)).replace('#include <lights_fragment_begin>', soft ? SOFT_LIGHTS : folkLights(PAINTED ? SOFT_LIGHTS : STEPPED_LIGHTS)).replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${FAR_GLSL}${soft ? RICH_PARS : FOLK_DECL}`).replace('#include <aomap_fragment>', soft ? `#include <aomap_fragment>\n${RICH_LIT}` : '#include <aomap_fragment>');
 }
 
 const SKIN_FOG = `if ( uSunk.w > 0.0 ) gl_FragColor.rgb = underWater( gl_FragColor.rgb, cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, clamp( ( vec4( normal, 0.0 ) * viewMatrix ).y * 0.8 + 0.35, 0.0, 1.0 ) );\n${THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 0.55;\n\tgl_FragColor.rgb = mix(')}`;
@@ -405,7 +405,7 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
   m.name = 'toon-character';
   m.onBeforeCompile = (s) => {
-    s.uniforms.uSunk = worldUniforms.uSunk; Object.assign(s.uniforms, farUniforms, richUniforms);
+    s.uniforms.uSunk = worldUniforms.uSunk; Object.assign(s.uniforms, farUniforms, folkUniforms);
     if (PAINTED) { s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uAround = aroundUniforms.uAround; }
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${SKIN_PARS}\nvoid main() {`)
@@ -413,10 +413,10 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
     s.fragmentShader = `${thrift.on ? '#define THRIFTY\n' : ''}${patchRamp(s.fragmentShader, false)}`
       .replace('void main() {', `${SKIN_FRAG_PARS}\n${SUNK_GLSL}${PAINTED ? 'uniform vec4 uAround;\n' : ''}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${SKIN_FRAG_COLOR}`)
-      .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`).replace('#include <tonemapping_fragment>', FOLK_TONE)
       .replace('#include <normal_fragment_maps>', PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.72 - 0.35 * uBodies.y ) );' : '#include <normal_fragment_maps>')
       // The air swallows a hill before it swallows whoever stands in front of it.
-      .replace('#include <fog_fragment>', SKIN_FOG);
+      .replace('#include <fog_fragment>', `${SKIN_FOG}\n${FOLK_MARK}`);
   };
   m.customProgramCacheKey = () => 'frontier-toon-character';
   return m;

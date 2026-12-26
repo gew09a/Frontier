@@ -8,7 +8,7 @@ import { forest, type Distant, type Placed } from '../frontier/woods.ts';
 import { stamp } from '../kit/index.ts';
 import { KIT } from '../kit/structures.ts';
 import { fbm, noise2, smoothstep } from '../noise.ts';
-import { throwsFar } from '../../materials/sunShade.ts';
+import { throwsRich } from '../../materials/sunShade.ts';
 
 /**
  * The hills around the vale: wooded shoulders first, then blue mountains. To the east they part for
@@ -46,7 +46,7 @@ export interface Hills { readonly object: THREE.Group; dispose(): void }
 export function* hillSteps(): Steps<Hills> {
   const object = new THREE.Group(), geos: THREE.BufferGeometry[] = [], mat = toonWorldMaterial();
   object.name = 'skyline';
-  const add = (g: THREE.BufferGeometry, name: string) => { geos.push(g); const m = new THREE.Mesh(g, mat); m.name = name; m.matrixAutoUpdate = false; m.castShadow = true; throwsFar(m); object.add(m); };
+  const add = (g: THREE.BufferGeometry, name: string) => { geos.push(g); const m = new THREE.Mesh(g, mat); m.name = name; m.matrixAutoUpdate = false; throwsRich(m); object.add(m); };
   const work = rangeSteps({
     bounds: B, extent: EXTENT, height, cell: VALE_CELL * 2,
     paint(x, y, z, slope, out) {

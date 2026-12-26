@@ -69,6 +69,8 @@ export function chooseLook(v: Look): boolean { try { localStorage.setItem(KEY, v
 
 /** The mood of the moment, for shaders and for whoever mixes light and air. */
 export const style: Style = { ...STYLES[LOOK === 'classic' ? 'a' : LOOK] };
+/** The same before a set of light has taken anything over: that is what people and beasts are seen in. */
+export const ownStyle: Style = { ...style };
 export const styleUniforms = { uPaint: { value: new THREE.Vector4() }, uLeaf: { value: new THREE.Vector2() }, uGrass: { value: new THREE.Vector4() }, uBodies: { value: new THREE.Vector4() }, /** How much of a line leaves and grass get where the picture is drawn in ink; kept in its alpha, which nobody else needs. */ uInkless: { value: 0 } };
 let worn: Look = LOOK;
 /** What a set of light takes over from the look: everything that is light, air or the finished picture. What things are made of stays, and people and beasts stay altogether as they are painted. */
@@ -88,7 +90,7 @@ export function setLight(id: LightId | null, on = id !== null): void {
 /** At once, without a new page. Does nothing in the classic world. */
 export function setStyle(v: Look): void {
   if (!PAINTED || v === 'classic') return;
-  Object.assign(style, STYLES[v]); worn = v; if (light.on) relit();
+  Object.assign(style, STYLES[v]); Object.assign(ownStyle, STYLES[v]); worn = v; if (light.on) relit();
   styleUniforms.uPaint.value.set(...style.paint); styleUniforms.uLeaf.value.set(...style.leaf); styleUniforms.uGrass.value.set(...style.grass); styleUniforms.uBodies.value.set(...style.bodies); styleUniforms.uInkless.value = style.ink;
 }
 setStyle(LOOK);

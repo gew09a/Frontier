@@ -9,7 +9,7 @@ import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
 import { createGrant, richByHand } from './rich.ts';
 import { beforePicture } from './richLight.ts';
-import { asked, light, USUAL_LIGHT } from './materials/lightSet.ts';
+import { asked, folkUniforms, light, USUAL_LIGHT } from './materials/lightSet.ts';
 import { setLight } from './materials/look.ts';
 import { farUniforms } from './materials/sunShade.ts';
 import { breathe } from '../steps.ts';
@@ -301,7 +301,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
         const lit = env.open === true && richly();
         // With shadows as far as one sees they may be as deep as they are; without, a dark ring round the player would show where they end.
         if (!thin.has(env.sun)) thin.set(env.sun, env.sun.shadow.intensity);
-        env.sun.shadow.intensity = lit ? DEEP_SHADE : thin.get(env.sun)!;
+        env.sun.shadow.intensity = lit ? DEEP_SHADE : thin.get(env.sun)!; folkUniforms.uOwnDeep.value = lit ? thin.get(env.sun)! / DEEP_SHADE : 1;
         shade.update(env.sun, lit, frameMs / 1000);
         background.copy(env.mood.sky);
         fog.color.copy(env.mood.fog);

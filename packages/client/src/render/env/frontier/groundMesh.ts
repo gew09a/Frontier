@@ -6,7 +6,7 @@ import { FEET_GLSL } from '../feet.ts';
 import { dist, jitter } from '../noise.ts';
 import type { GroundData } from './ground.ts';
 import { WAY_GLSL } from './way.ts';
-import { throwsFar } from '../../materials/sunShade.ts';
+import { throwsRich } from '../../materials/sunShade.ts';
 
 /** A piece of land as the mesh sees it: its shape, its soil, and how it is cut up for drawing. */
 export interface Land {
@@ -242,7 +242,7 @@ export function* groundMeshSteps(g: Pick<GroundData, 'uniforms'>, land: Land): S
       const levels: THREE.Mesh[] = [];
       for (const [i, [step]] of land.lods.entries()) {
         const m = new THREE.Mesh(chunkGeometry(land, corners, c0, r0, nc, nr, step), mat);
-        m.castShadow = m.receiveShadow = true; throwsFar(m); m.matrixAutoUpdate = false; m.name = 'terrain'; object.add(m); levels.push(m);
+        m.receiveShadow = true; throwsRich(m); m.matrixAutoUpdate = false; m.name = 'terrain'; object.add(m); levels.push(m);
         yield 0.6 + (0.4 * (chunks.length + (i + 1) / land.lods.length)) / total;
       }
       chunks.push({ levels, x0: minX + c0 * cell, x1: minX + (c0 + nc) * cell, z0: minZ + r0 * cell, z1: minZ + (r0 + nr) * cell });

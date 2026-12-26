@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { createFarShade, pieceFor } from '../src/render/farShade.ts';
 import { createGrant } from '../src/render/rich.ts';
 import { hourAt, newHour } from '../src/render/env/continent/day.ts';
-import { FAR_END_M, FAR_GLSL, farField, FAR_LAYER, MID_END_M, midField, throwsFar, withFar } from '../src/render/materials/sunShade.ts';
+import { setLight } from '../src/render/materials/look.ts';
+import { FAR_END_M, FAR_GLSL, farField, FAR_LAYER, MID_END_M, midField, throwsFar, throwsRich, withFar } from '../src/render/materials/sunShade.ts';
 
 /** What the renderer does with a lamp that casts a shadow, as far as this is about it. */
 interface Lamp extends THREE.Object3D { shadow: { needsUpdate: boolean; now: number[]; map: THREE.WebGLRenderTarget; cameras: THREE.OrthographicCamera[]; frustums: THREE.Frustum[]; viewports: THREE.Vector4[] } }
@@ -73,14 +74,18 @@ describe('shadows into the distance', () => {
     expect(pieceFor(1966, 16384)).toBe(2048); expect(pieceFor(1080, 16384)).toBe(1536); expect(pieceFor(1966, 4096)).toBe(1024);
     const still = throwsFar(new THREE.Mesh()), eye = new THREE.PerspectiveCamera(); expect(still.layers.test(eye.layers)).toBe(true);
     const far = new THREE.Layers(); far.set(FAR_LAYER); expect(still.layers.test(far)).toBe(true); expect(new THREE.Mesh().layers.test(far)).toBe(false);
+    // The land throws one only while there are far shadows at all: without, it costs what it always did.
+    const land = throwsRich(new THREE.Mesh()), s = setup(); land.castShadow = true; s.picture(1 / 60, false); expect(land.castShadow).toBe(false); s.picture(); expect(land.castShadow).toBe(true); s.picture(1 / 60, false); expect(land.castShadow).toBe(false); expect(land.layers.test(far)).toBe(true);
   });
   it('finds its place in the shader three.js brings', () => {
     expect(withFar(THREE.ShaderChunk.lights_fragment_begin)).toContain('nearShade( directionalShadowMap[ i ]');
     expect(FAR_GLSL.match(/textureLod/g)!.length).toBe(10);
   });
   it('the sun stands low enough for shadows by day, and changes places with the moon while there is no light', () => {
-    const h = newHour(); let was = new THREE.Vector3(), jumps = 0;
+    const h = newHour(), noon = (): number => (THREE.MathUtils.radToDeg(Math.asin(hourAt(0.5, h).light.y))); let was = new THREE.Vector3(), jumps = 0;
+    // Without rich light it goes the way it always went.
+    expect(noon()).toBeGreaterThan(58); setLight('painterly'); expect(noon()).toBeLessThan(50);
     for (let i = 0; i <= 4800; i++) { hourAt(i / 4800, h); const up = Math.asin(h.light.y); expect(up).toBeGreaterThan(0.33); if (h.sun.y >= -0.03) expect(up).toBeLessThan(0.88); if (i > 0 && was.angleTo(h.light) > 0.05) { jumps++; expect(h.whole).toBeLessThan(0.02); } was = h.light.clone(); }
-    expect(jumps).toBe(2);
+    expect(jumps).toBe(2); setLight(null);
   });
 });

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Land, ScatterProp } from '@frontier/shared';
 import { createWorldMaterial, worldUniforms } from '../../materials/index.ts';
 import { SHARE_GLSL } from '../../materials/share.ts';
-import { throwsFar } from '../../materials/sunShade.ts';
+import { throwsRich } from '../../materials/sunShade.ts';
 import { probe } from '../probe.ts';
 import { MODEL_SHARE, sight, sightUniforms } from '../sight.ts';
 import { landUniforms, SLIDE } from './ground.ts';
@@ -177,7 +177,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
     const mesh = new THREE.Mesh(geo, mats[far ? 1 : 0]);
     mesh.name = far ? 'groves' : 'trees'; mesh.matrixAutoUpdate = false; mesh.visible = false; mesh.receiveShadow = false;
     // Seen from the sun a card turns to the sun: what it shows there is what it keeps from the ground.
-    if (!far) { mesh.castShadow = true; mesh.customDepthMaterial = shadow; throwsFar(mesh); }
+    if (!far) { mesh.customDepthMaterial = shadow; throwsRich(mesh); }
     object.add(mesh);
     return { far, key: 0, i: 0, j: 0, mesh, geo, at, what, foot, owners: [], own: new Uint8Array(first.what.length / 4), count: 0, stale: true, busy: false, since: Infinity, gone: false };
   };

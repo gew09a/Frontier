@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FOLK_MARK, FOLK_TONE, folkUniforms } from './lightSet.ts';
 import { PAINTED, styleUniforms } from './look.ts';
 import { GONE_FRAG, GONE_STEPS, INK_M } from './toon.ts';
 
@@ -38,15 +39,16 @@ function createOutlineMaterial(): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
   m.name = 'outline';
   m.onBeforeCompile = (s) => {
-    s.uniforms.uBodies = styleUniforms.uBodies;
+    s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uOwnMark = folkUniforms.uOwnMark;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${PARS}\nvoid main() {`)
       // MeshBasicMaterial already builds skinMatrix when USE_SKINNING is defined.
       .replace('#include <project_vertex>', `#include <project_vertex>\n${BODY}`);
     s.fragmentShader = s.fragmentShader
-      .replace('void main() {', `varying vec4 vInk;\n${GONE_FRAG}\nvoid main() {\ncomeOrGo();`)
+      .replace('void main() {', `varying vec4 vInk;\nuniform float uOwnMark;\n#define OWN_LIT ( toneMappingExposure > 8.0 )\n${GONE_FRAG}\nvoid main() {\ncomeOrGo();`)
       // Ink is a very dark version of the paint underneath, not flat black.
-      .replace('#include <color_fragment>', 'diffuseColor.rgb = mix( vInk.rgb + vColor.rgb * 0.10, vInk.rgb, vInk.a );');
+      .replace('#include <color_fragment>', 'diffuseColor.rgb = mix( vInk.rgb + vColor.rgb * 0.10, vInk.rgb, vInk.a );')
+      .replace('#include <tonemapping_fragment>', FOLK_TONE).replace('#include <fog_fragment>', `#include <fog_fragment>\n${FOLK_MARK}`);
   };
   m.customProgramCacheKey = () => 'frontier-outline';
   return m;

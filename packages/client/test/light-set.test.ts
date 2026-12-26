@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
-import { filmic, kindle, light, LIGHTS, LIGHT_IDS, RICH_EXPOSURE, richUniforms, tellFires, tellLight } from '../src/render/materials/lightSet.ts';
+import { filmic, folkLights, folkUniforms, kindle, light, LIGHTS, LIGHT_IDS, RICH_EXPOSURE, richUniforms, tellFires, tellLight } from '../src/render/materials/lightSet.ts';
 import { setLight, setStyle, style, STYLES, styleUniforms, USUAL } from '../src/render/materials/look.ts';
+import { withFar } from '../src/render/materials/sunShade.ts';
+import { styled } from '../src/render/env/styled.ts';
 import { beforePicture } from '../src/render/richLight.ts';
 
 afterEach(() => { setLight(null); tellFires([], [], 0); });
@@ -37,6 +39,23 @@ describe('sets of light', () => {
     expect(beforePicture(o)).toBe(1); expect(fog.color.equals(raw)).toBe(true); expect(sun.shadow.intensity).toBe(0.7);
     setLight('painterly'); expect(beforePicture(o)).toBe(1 + RICH_EXPOSURE); const bent = fog.color.clone(); expect(bent.r).toBeLessThan(raw.r); beforePicture(o); expect(fog.color.equals(bent)).toBe(true); expect(sun.shadow.intensity).toBe(LIGHTS.painterly.shade);
     setLight(null); sun.shadow.intensity = 0.7; expect(beforePicture(o)).toBe(1); expect(sun.shadow.intensity).toBe(0.7);
+  });
+  it('leave people and beasts in the light they always had, by day and at night', () => {
+    const rig = new THREE.Group(), sun = new THREE.DirectionalLight(), hemi = new THREE.HemisphereLight(), fog = new THREE.Fog(0x9ab0c0, 1, 2); rig.add(sun, sun.target, hemi); sun.position.set(0, 50, 20);
+    /** Sun, sky and ground as three.js hands them on: colour times strength. */
+    const lit = (night: number, share: number): THREE.Color[] => {
+      sun.color.set('#ffe9c8'); sun.intensity = 4.1; hemi.color.set('#bcd2ee'); hemi.groundColor.set('#8f9a5c'); hemi.intensity = 2.4;
+      styled({ fog: new THREE.Color(), mid: new THREE.Color(), high: new THREE.Color() }, sun, hemi, night, share); beforePicture({ sun, open: true, fog, exposure: 1, time: 0 });
+      const { uOwnSun: { value: a }, uOwnSky: { value: b }, uOwnSoil: { value: c } } = folkUniforms, by = (q: THREE.Color, k: number, v: THREE.Vector3): THREE.Color => new THREE.Color(q.r * k * v.x, q.g * k * v.y, q.b * k * v.z);
+      return [by(sun.color, sun.intensity, a), by(hemi.color, hemi.intensity, b), by(hemi.groundColor, hemi.intensity, new THREE.Vector3(c, c, c))];
+    };
+    for (const [night, share] of [[0, 1], [0.5, 1], [1, 1], [0, 0.3]] as const) {
+      setLight(null); const was = lit(night, share), raw = sun.intensity;
+      for (const id of LIGHT_IDS) { setLight(id); const now = lit(night, share); expect(sun.intensity).not.toBeCloseTo(raw, 2); now.forEach((q, i) => { for (const k of ['r', 'g', 'b'] as const) expect(q[k] / was[i]![k]).toBeCloseTo(1, 4); }); }
+    }
+    // Under a vault nobody has changed the light, so nothing is to be taken back.
+    beforePicture({ sun, open: false, fog, exposure: 1, time: 0 }); expect(folkUniforms.uOwnSun.value.toArray()).toEqual([1, 1, 1]); expect(folkUniforms.uOwnSoil.value).toBe(1);
+    const glsl = folkLights(withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\) : 1\.0;/g, ') : 1.0;\nlitBySun = directLight.color;')); expect(glsl).not.toContain('litBySun'); expect(glsl).not.toContain('getHemisphereLightIrradiance');
   });
   it('let the six nearest fires shine, and none of them comes or goes at once', () => {
     const at: number[] = [], what: number[] = []; for (let i = 0; i < 40; i++) { at.push(i * 5, 1, (i % 3) * 4); what.push(1, i / 40, 1, 1); }

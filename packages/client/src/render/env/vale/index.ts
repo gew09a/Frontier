@@ -13,7 +13,8 @@ import { ASIDE, BASE_ASIDE, KIT, OPENED as OPEN, structureScale, type KitId } fr
 import { dayClock, hourAt, newHour } from '../continent/day.ts';
 import type { Closed } from '../../../contracts.ts';
 import { CANDLEPIT, closedHome, inMine, roundPit } from '../closed.ts';
-import { createLightRig, WIDE_M, WIDE_SIZE } from '../lights.ts';
+import { createLightRig, SUN_DIR, WIDE_M, WIDE_SIZE } from '../lights.ts';
+import { light } from '../../materials/lightSet.ts';
 import { FAR_END_M, farUniforms } from '../../materials/sunShade.ts';
 import { createFader } from '../kit/fade.ts';
 import { footOf, leaning, lieOf } from '../lie.ts';
@@ -209,7 +210,8 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       (puffs.mesh.material as THREE.MeshLambertMaterial).color.setScalar(1 - 0.62 * hours.night);
       life.update(dt, timeSec, x, z); probe.after?.('animals');
       sky.position.set(x, 0, z);
-      hourAt(dayClock.now(), hour); seen.copy(hour.sun.y < -0.03 ? hour.moon : hour.sun); lights.follow(focus, hour.light);
+      // In rich light it goes round with the hour, as over the continent; without, it stands where it always stood.
+      if (light.on) { hourAt(dayClock.now(), hour); seen.copy(hour.sun.y < -0.03 ? hour.moon : hour.sun); lights.follow(focus, hour.light); } else { hour.whole = 1; seen.copy(SUN_DIR); lights.follow(focus); }
       const w = weatherOver(dt, 'briarvale', home !== null || below !== 0);
       weather.update(dt, x, z, w);
       lights.sun.intensity *= hour.whole; lights.hemi.intensity *= 1.12 - 0.12 * hour.whole;

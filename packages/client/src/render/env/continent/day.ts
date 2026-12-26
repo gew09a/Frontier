@@ -38,8 +38,8 @@ export function hourAt(t: number, out: Hour): Hour {
   const s = (t - 0.5 + 1.5) % 1 - 0.5, half = UP / 2, a = Math.abs(s) < half ? (s / half) * (Math.PI / 2) : Math.sign(s) * (Math.PI / 2 + ((Math.abs(s) - half) / (0.5 - half)) * (Math.PI / 2));
   const x = -Math.sin(a), y = Math.cos(a);
   out.sun.set(x, y * 0.86, 0.36 + 0.14 * y).normalize(); const h = out.sun.y;
-  // It stays lower than that: 49 degrees at noon. Under a high sun everything lies flat; how light it is goes by the higher one.
-  out.sun.set(x, y * 0.66, 0.44 + 0.14 * y).normalize();
+  // In rich light it stays lower than that, 49 degrees at noon: under a high sun everything lies flat. How light it is goes by the higher one.
+  if (light.on) out.sun.set(x, y * 0.66, 0.44 + 0.14 * y).normalize();
   out.moon.set(-x, -y * 0.8, 0.45).normalize();
   out.day = smoothstep(-0.10, 0.20, h);
   out.glow = Math.exp(-(((h - 0.04) / 0.17) ** 2));

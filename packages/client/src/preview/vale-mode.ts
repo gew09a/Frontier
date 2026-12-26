@@ -9,7 +9,7 @@ import { KIT, type KitId } from '../render/env/kit/structures.ts';
 import { stamp } from '../render/env/kit/index.ts';
 import { createMeshBuilder } from '../render/materials/geo/index.ts';
 import { setStyle, STYLES, toonBatchMaterial, type Look } from '../render/materials/index.ts';
-import { createLightRig } from '../render/env/lights.ts';
+import { createLightRig, SUN_DIR } from '../render/env/lights.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createOrbitBefore } from '../../test/was/asBefore.ts';
 import { clearLens, updateSeeThrough } from '../render/seeThrough.ts';
@@ -127,10 +127,12 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
       updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers, orbit.closed, orbit.faded); smokeEye.copy(camera.position);
       Object.assign(window, { __walked: `${me.x.toFixed(1)},${me.z.toFixed(1)} back ${orbit.distance.toFixed(1)}` });
     }
-    fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
     // What the scenery costs per frame, without the drawing.
     const t1 = performance.now();
     for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
+    fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
+    // &sun=old: from where it always comes in Briarvale, whatever the hour; so two kinds of light can be compared on one and the same body.
+    if (s.get('sun') === 'old') env.sun.position.copy(env.sun.target.position).addScaledVector(SUN_DIR, 130);
     return { ...(seen ? { house: seen.name } : {}), createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };
   };
   const again = (query: string): object => {

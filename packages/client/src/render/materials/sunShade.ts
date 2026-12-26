@@ -83,3 +83,5 @@ export const withFar = (lights: string): string => {
 /** Things that stand still and throw a shadow one sees from afar are in this layer as well. */
 export const FAR_LAYER = 1;
 export const throwsFar = <T extends THREE.Object3D>(o: T): T => { o.layers.enable(FAR_LAYER); return o; };
+/** The land and the pictures of trees throw one only in rich light. Without, they cost what they always did, nothing. */
+export const throwsRich = <T extends THREE.Object3D>(o: T): T => Object.defineProperty(throwsFar(o), 'castShadow', { get: () => farField.of.value.y > 0, set: () => {}, configurable: true });

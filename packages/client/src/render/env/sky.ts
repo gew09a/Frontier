@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { worldUniforms } from '../materials/index.ts';
+import { richUniforms } from '../materials/lightSet.ts';
 import { SUN_DIR } from './lights.ts';
 
 /** A low, heavy sky: folds of cloud lit from behind, torn only near the horizon. Toward the enemy it turns to smoke over furnace light. */
@@ -14,6 +15,7 @@ void main() {
 const FRAG = /* glsl */`
 varying vec3 vDir;
 uniform float uTime, uFoe, uGloom, uCover, uFair, uNight;
+uniform vec4 uRich;
 uniform vec3 uPale, uSun, uZenith, uMid, uHorizon, uSmoke, uFurnace;
 float h2( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float n2( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1, 0 ) ), f.x ), mix( h2( i + vec2( 0, 1 ) ), h2( i + vec2( 1, 1 ) ), f.x ), f.y ); }
@@ -36,7 +38,8 @@ void main() {
   }
   float s = max( dot( d, uSun ), 0.0 ), shine = ( 1.0 - uGloom * 0.8 ) * ( 1.0 - 0.72 * uNight );
   col += vec3( 1.0, 0.92, 0.78 ) * ( pow( s, 5.0 ) * 0.10 + pow( s, 40.0 ) * 0.22 ) * shine;
-  col = mix( col, mix( mix( vec3( 1.0, 0.96, 0.88 ), vec3( 0.9, 0.38, 0.2 ), uGloom ), vec3( 0.86, 0.92, 1.0 ), uNight ), ( smoothstep( 0.99925, 0.99965, s ) + ( 1.0 - smoothstep( 0.99925, 0.99965, s ) ) * ( 0.34 * exp( ( s - 0.99965 ) * 900.0 ) + 0.10 * exp( ( s - 0.99965 ) * 130.0 ) ) ) * ( 1.0 - uCover ) );
+  // In rich light its edge is soft and it shines a little way into the air; without, it is a plain disc.
+  col = mix( col, mix( mix( vec3( 1.0, 0.96, 0.88 ), vec3( 0.9, 0.38, 0.2 ), uGloom ), vec3( 0.86, 0.92, 1.0 ), uNight ), ( uRich.x < 0.5 ? smoothstep( 0.9982, 0.9988, s ) : smoothstep( 0.99925, 0.99965, s ) + ( 1.0 - smoothstep( 0.99925, 0.99965, s ) ) * ( 0.34 * exp( ( s - 0.99965 ) * 900.0 ) + 0.10 * exp( ( s - 0.99965 ) * 130.0 ) ) ) * ( 1.0 - uCover ) );
 
   // Clouds lie on a plane overhead: big slow folds, and darker shreds that hurry by underneath.
   if ( d.y > 0.0 ) {
@@ -63,7 +66,7 @@ export function createSky(c: SkyColors): THREE.Mesh {
   const mat = new THREE.ShaderMaterial({
     name: 'sky', vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
-      uTime: worldUniforms.uTime, uFoe: { value: 1 }, uGloom: { value: 0 }, uCover: { value: c.cover ?? 0.9 }, uFair: { value: 0 }, uNight: { value: 0 }, uPale: { value: new THREE.Color('#ffffff') }, uSun: { value: SUN_DIR }, uZenith: { value: new THREE.Color(c.zenith) }, uMid: { value: new THREE.Color(c.mid) },
+      uTime: worldUniforms.uTime, uRich: richUniforms.uRich, uFoe: { value: 1 }, uGloom: { value: 0 }, uCover: { value: c.cover ?? 0.9 }, uFair: { value: 0 }, uNight: { value: 0 }, uPale: { value: new THREE.Color('#ffffff') }, uSun: { value: SUN_DIR }, uZenith: { value: new THREE.Color(c.zenith) }, uMid: { value: new THREE.Color(c.mid) },
       uHorizon: { value: new THREE.Color(c.horizon) }, uSmoke: { value: new THREE.Color(c.smoke) }, uFurnace: { value: new THREE.Color(c.furnace) },
     },
   });

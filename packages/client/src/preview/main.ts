@@ -4,6 +4,7 @@ import { createLightRig } from '../render/env/lights.ts';
 import { createFarShade, pieceFor } from '../render/farShade.ts';
 import { createFinish } from '../render/finish.ts';
 import { beforePicture } from '../render/richLight.ts';
+import { folkUniforms } from '../render/materials/lightSet.ts';
 import { applyRendererGrade, bePainted, loadSurfaces } from '../render/materials/index.ts';
 import { scaleOf, simulate, spawnUnit } from './simulate.ts';
 
@@ -182,7 +183,7 @@ if (!('__tiled' in window)) {
     // Rich light, and with `&poor` the light as it was.
     let sun: THREE.DirectionalLight | null = null; scene.traverse((o) => { if (o instanceof THREE.DirectionalLight && o.castShadow) sun ??= o; });
     let thin: number | null = null;
-    const draw = () => { if (sun && (mode === 'vale' || mode === 'continent')) { const on = !q.has('poor') && !(window as { __poor?: boolean }).__poor, own = (sun as THREE.DirectionalLight).shadow; thin ??= own.intensity; own.intensity = on ? 0.88 : thin; far.forget(); far.update(sun, on, 1); } if (sun && scene.fog instanceof THREE.Fog) { const e = renderer.toneMappingExposure; renderer.toneMappingExposure = beforePicture({ sun, open: mode === 'vale' || mode === 'continent', fog: scene.fog, exposure: e > 8 ? e - 16 : e, time: 10 }); } f.render(scene, camera); }; draw(); Object.assign(window, { __draw: draw }); }
+    const draw = () => { if (sun && (mode === 'vale' || mode === 'continent')) { const on = !q.has('poor') && !(window as { __poor?: boolean }).__poor, own = (sun as THREE.DirectionalLight).shadow; thin ??= own.intensity; own.intensity = on ? 0.88 : thin; folkUniforms.uOwnDeep.value = on ? thin / 0.88 : 1; far.forget(); far.update(sun, on, 1); } if (sun && scene.fog instanceof THREE.Fog) { const e = renderer.toneMappingExposure; renderer.toneMappingExposure = beforePicture({ sun, open: mode === 'vale' || mode === 'continent', fog: scene.fog, exposure: e > 8 ? e - 16 : e, time: 10 }); } f.render(scene, camera); }; draw(); Object.assign(window, { __draw: draw }); }
 }
 const info = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length ?? 0, geometries: renderer.info.memory.geometries, ...(window as { __extra?: object }).__extra };
 Object.assign(window, { __preview: info, __ready: true, __renderer: renderer, __camera: camera });

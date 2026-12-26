@@ -40,9 +40,9 @@ export const LIGHTS: Readonly<Record<LightId, LightSet>> = {
   },
   // Paint on canvas: a warm sun, open shade in blue and violet with the colour of the ground in it, green that stays green, and light in the leaves.
   painterly: {
-    name: 'Painterly', sun: [1.42, '#ffe4be', 0.64, 0.72, 0.12], sky: [1.02, '#9db9f0', 0.72, 0.32], bounce: 1.45, shade: 0.88, shine: [1.0, 0.9, 0.55, 0.08],
+    name: 'Painterly', sun: [1.42, '#ffe4be', 0.64, 0.86, 0.12], sky: [1.02, '#9db9f0', 0.72, 0.32], bounce: 1.45, shade: 0.88, shine: [1.0, 0.9, 0.55, 0.08],
     air: [0.95, 1.05, '#d3d8d6', 0.28], gloom: 0,
-    grade: [1.18, 0.32, 0], darks: '#eae8ff', lights: '#fff9ea', frame: 0.14, corners: 0.95, bloom: 0.7, paint: [0.35, 0.05],
+    grade: [1.18, 0.32, 0], darks: '#eae8ff', lights: '#fff9ea', frame: 0.18, corners: 0.95, bloom: 0.5, paint: [0.35, 0.05],
   },
 };
 /** What a strong card draws if nobody has chosen. */
@@ -58,6 +58,18 @@ export function asked(): LightId | 'off' | null {
   try { return read(new URLSearchParams(location.search).get('light')) ?? read(localStorage.getItem(KEY)); } catch { return null; }
 }
 export function keepLight(id: LightId | null): void { try { localStorage.setItem(KEY, id ?? 'off'); } catch { /* then for this visit */ } }
+
+/**
+ * People and beasts look as they always did, whatever light the land has: they are made for the light of the look, and they are what one knows best.
+ * So their shader takes the new light back to the old one: how much of the sun and of the sky the look alone would have given, by colour (env/styled.ts
+ * works it out, where it changes them), and how deep a shadow was on them (Renderer.ts).
+ */
+export const folkUniforms = {
+  uOwnSun: { value: new THREE.Vector3(1, 1, 1) }, uOwnSky: { value: new THREE.Vector3(1, 1, 1) }, uOwnSoil: { value: 1 },
+  /** Share of a shadow's depth that they get; and 1 while the picture goes on to be graded: then they leave a mark in its alpha (finish.ts). */
+  uOwnDeep: { value: 1 }, uOwnMark: { value: 0 },
+};
+export const ownLight = { sun: new THREE.Vector3(1, 1, 1), sky: new THREE.Vector3(1, 1, 1), soil: 1 };
 
 export const richUniforms = {
   /** On or not; how far light rolls round an edge; how full a leaf is with the sun behind it. */
@@ -100,6 +112,9 @@ const lum = (q: THREE.Color): number => q.r * 0.30 + q.g * 0.56 + q.b * 0.14;
 export function tellLight(sun: THREE.DirectionalLight, hemi: THREE.HemisphereLight | null, rim: THREE.Color, ground: THREE.Vector4, open = true): void {
   const u = richUniforms, s = light.set, on = light.on && hemi !== null;
   u.uRich.value.set(on ? 1 : 0, s.sun[4], s.shine[2], 0);
+  // Under a vault nobody has changed the light.
+  const own = on && open, f = folkUniforms;
+  if (own) { f.uOwnSun.value.copy(ownLight.sun); f.uOwnSky.value.copy(ownLight.sky); f.uOwnSoil.value = ownLight.soil; } else { f.uOwnSun.value.setScalar(1); f.uOwnSky.value.setScalar(1); f.uOwnSoil.value = 1; }
   if (!on) return;
   d.copy(sun.position).sub(sun.target.position).normalize();
   const sky = hemi.intensity, bright = lum(hemi.color), up = Math.max(0.15, d.y);
@@ -157,6 +172,40 @@ if ( uRich.x > 0.0 ) {
   }
   #endif
 }
+#endif
+`;
+/** People and beasts have none of that, but the light of the look: the sun, the sky and the depth of a shadow as they would be without a set. Only in the picture of the world: a portrait has lamps of its own. */
+export const FOLK_DECL = /* glsl */`
+uniform vec3 uOwnSun, uOwnSky;
+uniform float uOwnSoil, uOwnDeep, uOwnMark;
+#ifdef TONE_MAPPING
+#define OWN_LIT ( toneMappingExposure > 8.0 )
+#else
+#define OWN_LIT false
+#endif
+vec3 ownSky( const in HemisphereLight sky, const in vec3 n ) {
+  float up = 0.5 * dot( n, sky.direction ) + 0.5;
+  return OWN_LIT ? mix( sky.groundColor * uOwnSoil, sky.skyColor * uOwnSky, up ) : mix( sky.groundColor, sky.skyColor, up );
+}
+`;
+/** three.js's own loop over the lamps, with the sun and the sky of the look in it. */
+export function folkLights(lights: string): string {
+  const out = lights.replace('getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal )', 'ownSky( hemisphereLights[ i ], geometryNormal )')
+    .replace(/\( nearShade(\([^;]*?\)) \+ (farShade\([^;]*?geometryNormal \)) - 1\.0 \)/g, 'mix( 1.0, nearShade$1 + $2 - 1.0, OWN_LIT ? uOwnDeep : 1.0 )')
+    .replace(/litBySun = directLight\.color;/g, 'if ( OWN_LIT ) directLight.color *= uOwnSun;');
+  if (!out.includes('ownSky(') || !out.includes('uOwnDeep') || !out.includes('uOwnSun')) throw new Error('three.js lights in another way now: see lightSet.ts');
+  return out;
+}
+/** Without the bend in the bright tones, */
+export const FOLK_TONE = /* glsl */`
+#ifdef TONE_MAPPING
+gl_FragColor.rgb = clamp( gl_FragColor.rgb * ( OWN_LIT ? toneMappingExposure - 16.0 : toneMappingExposure ), 0.0, 1.0 );
+#endif
+`;
+/** and with a mark for what comes after (finish.ts). Whoever is half gone has none: his alpha is needed. */
+export const FOLK_MARK = /* glsl */`
+#ifdef OPAQUE
+if ( uOwnMark > 0.5 ) gl_FragColor.a = 0.5;
 #endif
 `;
 /** World things: after their own rain, before what glows. */
