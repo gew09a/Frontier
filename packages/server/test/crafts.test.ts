@@ -1,5 +1,5 @@
-import { AREAS, BRIARVALE, INVENTORY_SIZE, lineOfSightBlocked, SANDBOX, TALES, rollItem, type EnemyId, type ServerMsg } from '@frontier/shared';
-import { CRAFT_NODES, GATHER_MS, MATERIAL_LIST, NODE_GIVES, NODE_REST_MS, NO_CRAFTS, TRADES, WORK_REACH, handOf, madeItem, materialOf, patternOf, pointsFor, valeStations, workshopFee, type TradeId } from '@frontier/shared/crafts';
+import { AREAS, BRIARVALE, INVENTORY_SIZE, lineOfSightBlocked, SANDBOX, TALES, rollItem, type Collider, type EnemyId, type ServerMsg } from '@frontier/shared';
+import { CRAFT_NODES, GATHER_MS, MATERIAL_LIST, NODE_GIVES, NODE_REACH, NODE_REST_MS, REACH_SLACK, NO_CRAFTS, TRADES, WORK_REACH, handOf, madeItem, materialOf, patternOf, pointsFor, valeStations, workshopFee, type TradeId } from '@frontier/shared/crafts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { die } from '../src/sim/combat/death.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -76,16 +76,12 @@ describe('at a vein', () => {
   it('is not taken from across the road, nor through the palisade it grows along', () => {
     const { a, s } = setup(), n = nodeOf(a, 'bloom'); calm(a);
     put(a, s, n.move.x + 4.3, n.move.z); s.do({ t: 'interact', id: n.id }); a.run(GATHER_MS + 200); expect(s.p.inv.goods).toEqual({}); expect(notices(s).at(-1)).toMatch(/Too far/);
-    // Wherever a wall stands within reach of one: from the other side of it there is nothing to be had.
-    const walled = (x: number, z: number, e: NpcEntity): boolean => lineOfSightBlocked(a.zone.collision, x, z, e.move.x, e.move.z); let hid = 0;
-    for (const e of a.zone.npcs.values()) for (let i = 0; e.craft?.node && hid < 6 && i < 12; i++) {
-      const x = e.move.x + Math.sin(i * 0.524) * 2.4, z = e.move.z + Math.cos(i * 0.524) * 2.4;
-      if (!walled(x, z, e)) continue;
-      put(a, s, x, z); if (!walled(s.p.move.x, s.p.move.z, e) || Math.hypot(s.p.move.x - e.move.x, s.p.move.z - e.move.z) > 3.5) continue;
-      s.p.inv = { ...s.p.inv, goods: {} }; s.do({ t: 'interact', id: e.id }); a.run(GATHER_MS + 200); hid++;
-      expect(s.p.inv.goods).toEqual({}); expect(notices(s).at(-1)).toMatch(/something in the way/); break;
-    }
-    expect(hid).toBeGreaterThan(0);
+    // The test puts up a palisade of its own: where the map has one is the map's business. The same step with and without it.
+    const world = a.zone.collision, v = [...a.zone.npcs.values()].find((e) => e.craft?.node?.material.family === 'metal' && !lineOfSightBlocked(world, e.move.x + 2.3, e.move.z, e.move.x, e.move.z))!, wall: Collider = { k: 'box', x: v.move.x + 1.2, z: v.move.z, hx: 0.2, hz: 4, yaw: 0, h: 2.6 };
+    Object.assign(a.zone, { collision: { ...world, query: (x: number, z: number, r: number) => [...world.query(x, z, r), wall] } });
+    put(a, s, v.move.x + 2.3, v.move.z); expect(Math.hypot(s.p.move.x - v.move.x, s.p.move.z - v.move.z)).toBeLessThan(NODE_REACH + REACH_SLACK);
+    s.do({ t: 'interact', id: v.id }); a.run(GATHER_MS + 200); expect(s.p.inv.goods).toEqual({}); expect(notices(s).at(-1)).toMatch(/something in the way/);
+    Object.assign(a.zone, { collision: world }); s.do({ t: 'interact', id: v.id }); a.run(GATHER_MS + 200); expect(s.p.inv.goods).toEqual({ [v.craft!.node!.material.id]: NODE_GIVES });
   });
   it('a blow in between, and the work is for nothing', () => {
     const { a, s } = setup(), n = nodeOf(a, 'candle_iron'); calm(a);
