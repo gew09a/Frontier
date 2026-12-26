@@ -105,7 +105,8 @@ async function main(): Promise<void> {
     await same('after all that', 45);
     const mine = await lease();
     // The page has been through four servers of two versions by now, and may be loading itself anew once more.
-    await until('the browser to be there too, by itself', async () => (await health(two))?.players === 5, 120_000);
+    await s.inWorld();
+    await until('the browser to be there too, by itself', async () => (await health(two))?.players === 5, 20_000);
     await sleep(20_000);
     check('and there it stays', await lease() === mine && undone.restarts === 1 && two.restarts === 1 && (await health(two))?.players === 5, { players: (await health(two))?.players, undone: undone.restarts, two: two.restarts });
     await s.inWorld();

@@ -75,9 +75,12 @@ const game: Game = createGame({
 const notice = createConnectionNotice(uiRoot), travel = createCover(uiRoot);
 /** After an update an open page is the old game: see game/renewal.ts. */
 const RENEWED = 'frontier.renewed';
+const handedOut = async (): Promise<string> => { const r = await fetch(location.pathname, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); };
+/** Not into the arms of a server that has just gone: what a browser shows then does not try again by itself. */
+const loadAnew = (): void => { handedOut().then(() => location.reload(), () => { setTimeout(loadAnew, 2000); }); };
 const renewal = createRenewal({
   own: scriptOf(document.head.outerHTML + document.body.outerHTML), later: (fn, ms) => { setTimeout(fn, ms); },
-  page: async () => { const r = await fetch(location.pathname, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); },
+  page: handedOut,
   busy: () => {
     const box = document.activeElement, writing = (box instanceof HTMLInputElement || box instanceof HTMLTextAreaElement) && box.value !== '';
     return writing || (entered ? game.state.self?.combat === true : playing !== null && front !== null && share > 0 && share < 1);
@@ -86,7 +89,7 @@ const renewal = createRenewal({
   renew() {
     if (playing) comeBack();
     createCover(uiRoot).show('The game was updated', entered ? 'Loading the new version. You will be back where you stand.' : 'Loading the new version.');
-    setTimeout(() => location.reload(), 1200);
+    setTimeout(loadAnew, 1200);
   },
 });
 let share = 0;
