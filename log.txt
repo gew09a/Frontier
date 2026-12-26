@@ -1,85 +1,90 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/realm.test.ts (51 tests) 259979ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 9111ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3757ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3551ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 18720ms
-     ✓ has something for the other two classes as well 1508ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12832ms
-     ✓ has something for the other two classes as well 1961ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10832ms
-     ✓ has something for the other two classes as well 1242ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12209ms
-     ✓ has something for the other two classes as well 1526ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13827ms
-     ✓ has something for the other two classes as well 2261ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12243ms
-     ✓ has something for the other two classes as well 1605ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14522ms
-     ✓ has something for the other two classes as well 2408ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 19939ms
-     ✓ has something for the other two classes as well 1618ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9591ms
-     ✓ has something for the other two classes as well 1329ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13490ms
-     ✓ has something for the other two classes as well 1445ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10391ms
-     ✓ has something for the other two classes as well 1296ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9303ms
-     ✓ has something for the other two classes as well 1626ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14061ms
-     ✓ has something for the other two classes as well 1263ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9751ms
-     ✓ has something for the other two classes as well 1322ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8639ms
-     ✓ has something for the other two classes as well 1121ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11070ms
-     ✓ has something for the other two classes as well 1644ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3240ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 759ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 738ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 747ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1182ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1987ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1074ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 1255ms
-     ✓ a wave has somebody for each of those who are there 782ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1490ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 698ms
-     ✓ gives nobody the quest of another class 639ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 620ms
-     ✓ a stable takes one to every stone one has touched, its own included 781ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 739ms
+(node:3311) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke (1.3m)
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  22:17:36
-   Duration  264.92s (tests 98%, transform 2%)
 
+  1) tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke › the desk shows it as text, and keeps the state 
+
+    Error: (node:3343) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    [server] applied 001_accounts_characters.sql
+    [server] applied 002_living_world.sql
+    [server] applied 003_sieges.sql
+    [server] applied 004_dungeon_master.sql
+    [server] applied 005_bank_and_stalemate.sql
+    [server] applied 006_quarantine.sql
+    [server] applied 007_starting_zone.sql
+    [server] applied 008_talents.sql
+    [server] applied 009_gear.sql
+    [server] applied 010_regions.sql
+    [server] applied 012_settlements.sql
+    [server] applied 013_aldermark.sql
+    [server] applied 014_war.sql
+    [server] applied 015_finds.sql
+    [server] applied 016_crafts.sql
+    [server] applied 018_feedback.sql
+    [server] applied 019_friends.sql
+    [server] listening on http://127.0.0.1:8797 (ws at /ws), dev commands on, saving to the database
+    [server] Isolde joined as ranger
+    [feedback] {"id":"5f487133-7fc9-43c7-86c7-4737fbe4ffac","at":"2026-12-26T22:21:38.858Z","kind":"broken","name":"Isolde","level":1,"class":"ranger","where":"The Frontier, Dawnhold, at 0 / 215","text":"we want wolves, 1 bug: <img src=x onerror=alert(1)>","context":{"x":0,"z":215,"ping":4,"zone":"frontier","frame":{"mean":1318.9,"worst":4333.1},"place":"Dawnhold","quest":null,"style":"classic","width":1280,"height":720,"region":null,"browser":"Chrome 161","quality":"low","version":"8fd3c62f3"}}
+    [feedback] {"id":"dfd6e365-cf3d-432c-a62b-0bea69022567","at":"2026-12-26T22:21:42.993Z","kind":"like","name":null,"level":null,"class":null,"where":null,"text":"The view from the hill","context":null}
+    [feedback] {"id":"3a785d7c-93b4-49c7-a4f1-968325a7d5cc","at":"2026-12-26T22:22:14.568Z","kind":"broken","name":null,"level":null,"class":null,"where":null,"text":"Rrr","context":null}
+    [server] database unreachable (SET TRANSACTION ISOLATION LEVEL must be called before any query), retrying
+    [server] database is back after 0.0 s
+    [server] admin 127.0.0.1: feedback 5f487133-7fc9-43c7-86c7-4737fbe4ffac is planned
+
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    + ]
+
+      127 |     await expect.poll(async () => (await rows())[0]!.state).toBe('planned');
+      128 |     await desk.screenshot({ path: 'tests/e2e/screenshots/m13-desk.png' });
+    > 129 |     expect(wrong, game.said().slice(-2500)).toEqual([]);
+          |                                             ^
+      130 |     await desk.close();
+      131 |   });
+      132 |   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m13-feedback.spec.ts:129:45
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m13-feedback.spec.ts:117:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/error-context.md
+
+    Error Context: test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/error-context.md
+
+  1 failed
+    tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke 
