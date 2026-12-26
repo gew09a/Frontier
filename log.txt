@@ -1,25 +1,28 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 1735ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 573ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 303ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 22ms
- ✓ packages/client/test/localplayer.test.ts (17 tests) 17ms
- ✓ packages/client/test/sense.test.ts (9 tests) 11911ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 11898ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 7ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 11ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 5819ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 979ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 35ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 29ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 16068ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6624ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1545ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 630ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 6889ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 63ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 42ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3638ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1254ms
+     ✓ keeps its distance across the borders of cells 2113ms
+ ✓ packages/client/test/host.test.ts (4 tests) 872ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 833ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 7ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 12ms
 
  Test Files  8 passed (8)
-      Tests  105 passed (105)
-   Start at  20:15:38
-   Duration  27.13s (tests 74%, transform 15%, import 11%)
+      Tests  83 passed (83)
+   Start at  20:15:36
+   Duration  36.67s (tests 58%, import 24%, transform 18%)
 
