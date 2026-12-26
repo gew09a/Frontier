@@ -271,11 +271,6 @@ const FRAG = /* glsl */`
     if ( look_ > 0.004 ) rib += look_ * ribAt( vec2( ( vWorld.z + vWorld.x * 0.3 ) * 0.026 + shift, vWorld.y * 0.009 ), blur );
     if ( look_ < 0.996 ) rib += ( 1.0 - look_ ) * ribAt( vec2( ( vWorld.x + vWorld.z * 0.3 ) * 0.026 + shift, vWorld.y * 0.009 ), blur );
     vec3 rock = max( vRock * ( 1.0 - 0.15 * burnt ), vec3( 0.066, 0.056, 0.054 ) * burnt ) * fine * bold * mix( 1.0, 0.56 + 0.86 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) ) * ( 0.8 + 0.4 * n );
-    // Ledges: every few metres a harder bed stands out, with dust and a little of what grows above lying on it and its shadow below. They run on round every corner.
-    float lay3 = ( vWorld.y + dip * 0.55 + ( rib - 0.5 ) * 2.2 + wide * 5.0 ) * 0.235, bed3 = fract( lay3 ), wall_ = smoothstep( 0.70, 0.55, vUp.y ) * ( 1.0 - smoothstep( 260.0, 700.0, dist ) ), held3 = wall_ * ( 0.45 + 0.55 * fract( sin( floor( lay3 ) * 61.3 ) * 811.7 ) ) * smoothstep( 0.40, 0.60, n * 0.45 + texture( uSurfTint, vec3( wp.yx / 19.0 + 0.7, float( SURF_STONE ) ) ).a * 0.55 );
-    vec3 dust_ = vTone * min( 0.95, 2.1 * dot( vRock, vec3( 0.30, 0.56, 0.14 ) ) / max( dot( vTone, vec3( 0.30, 0.56, 0.14 ) ), 0.01 ) );
-    rock *= 1.0 - 0.42 * held3 * smoothstep( 0.62, 0.78, bed3 ) * ( 1.0 - smoothstep( 0.80, 0.83, bed3 ) );
-    rock = mix( rock, mix( rock * 1.45, dust_, 0.45 ), held3 * smoothstep( 0.80, 0.84, bed3 ) * ( 1.0 - smoothstep( 0.93, 1.0, bed3 ) ) * 0.72 );
     // Between two ledges it has come apart into blocks, each a little lighter or darker than the next, with a joint between them.
     float held3 = wall_ * ( 0.45 + 0.55 * dice3 ) * smoothstep( 0.36, 0.58, n * 0.45 + texture( uSurfTint, vec3( wp.yx / 19.0 + 0.7, float( SURF_STONE ) ) ).a * 0.55 ), seen3 = 1.0 - smoothstep( 260.0, 700.0, dist );
     if ( wall_ * seen3 > 0.01 ) {
