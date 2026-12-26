@@ -1,117 +1,111 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
-
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 8266ms
-   ✓ the army (3)
-     ✓ grows with the stage, stands outside the walls, and leaves when it is decided 359ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2305ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 2945ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1404ms
- ✓ packages/server/test/crafts.test.ts (17 tests) 13680ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 4784ms
-   ✓ a hide (3)
-     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 7405ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 564ms
- ✓ packages/client/test/route.test.ts (11 tests) 8085ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2393ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 923ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3567ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 814ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 702ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 658ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 4268ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4247ms
- ✓ packages/client/test/adaptive.test.ts (17 tests) 51ms
- ✓ packages/client/test/director.test.ts (13 tests) 12ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 16ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 80636ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 16353ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1093ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2358ms
-     ✓ is complete, reachable, readable and fair 2368ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 811ms
-     ✓ is complete, reachable, readable and fair 1960ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1794ms
-     ✓ is complete, reachable, readable and fair 1798ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1062ms
-     ✓ is complete, reachable, readable and fair 1588ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2972ms
-     ✓ is complete, reachable, readable and fair 2591ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2735ms
-     ✓ is complete, reachable, readable and fair 2047ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3283ms
-     ✓ is complete, reachable, readable and fair 2448ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2673ms
-     ✓ is complete, reachable, readable and fair 2246ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1741ms
-     ✓ is complete, reachable, readable and fair 1740ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2550ms
-     ✓ is complete, reachable, readable and fair 2126ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1057ms
-     ✓ is complete, reachable, readable and fair 1593ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1195ms
-     ✓ is complete, reachable, readable and fair 1527ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2176ms
-     ✓ is complete, reachable, readable and fair 2111ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1929ms
-     ✓ is complete, reachable, readable and fair 1623ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1032ms
-     ✓ is complete, reachable, readable and fair 1477ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1749ms
-     ✓ is complete, reachable, readable and fair 1869ms
- ✓ packages/client/test/stones.test.ts (5 tests) 1074ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 68ms
- ✓ packages/shared/test/host.test.ts (3 tests) 928ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 910ms
- ✓ packages/client/test/host.test.ts (4 tests) 861ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 827ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 702ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 654ms
- ✓ packages/server/test/validate.test.ts (7 tests) 91ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 632ms
-   ✓ telegraph geometry (3)
-     ✓ covers every enemy telegraph with its ground patch 467ms
- ✓ packages/server/test/env.test.ts (3 tests) 10ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 25ms
- ✓ packages/server/test/lists.test.ts (8 tests) 46ms
+ ✓ packages/server/test/pieces.test.ts (43 tests) 43710ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 8810ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 474ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 602ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 474ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 2092ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 7878ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 3329ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 361ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 42237ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 824ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 466ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1095ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1078ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3217ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 521ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1426ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1268ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 473ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1215ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 798ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1440ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1399ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1694ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1234ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 382ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 986ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 965ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2217ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4625ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2966ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 388ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 305ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 300ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 622ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 598ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 435ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 364ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 381ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 405ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 349ms
+     ✓ stay away by themselves where nobody has watched them yet 1108ms
+     ✓ leave somebody alone who stands about 792ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2182ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1006ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 19704ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 14337ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 5252ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1528ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1263ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46231ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 524ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9591ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 905ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 125ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3983ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1114ms
+ ✓ packages/client/test/closed.test.ts (8 tests) 82817ms
+   ✓ the camera under the open sky (2)
+     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 5154ms
+     ✓ and in Hollowdown 8497ms
+   ✓ the camera where there is rock round one (6)
+     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 1085ms
+     ✓ and in the mine of Briarvale 696ms
+     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 44223ms
+     ✓ and all through the abbey 10053ms
+     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 10790ms
+     ✓ nor from inside the rock of the mine, or of the pit before it 2315ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 21ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 194ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 247ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 7754ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7733ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1846ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1828ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 11ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 42ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 41ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 942ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 940ms
 
  Test Files  19 passed (19)
-      Tests  239 passed (239)
-   Start at  13:15:49
-   Duration  140.62s (tests 87%, import 7%, transform 6%)
+      Tests  571 passed (571)
+   Start at  13:13:34
+   Duration  278.48s (tests 92%, import 6%, transform 3%)
 
