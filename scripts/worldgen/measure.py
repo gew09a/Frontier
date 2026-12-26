@@ -146,6 +146,7 @@ def main():
             draw(os.path.join(maps, f'{name}.png'), h[win], slope[win], on[win], (region == i)[win], spots, real, win[1].start * CELL - HALF, win[0].start * CELL - HALF, about['sites'])
             where = lambda p: f"({(win[1].start + spots[p - 1][1]) * CELL - HALF:.0f}, {(win[0].start + spots[p - 1][0]) * CELL - HALF:.0f})"
             print('  longer than a minute:', '; '.join(f'{where(a)} to {where(b)} {v / PACE:.0f}s' for (a, b), v in sorted(real.items(), key=lambda e: -e[1]) if v / PACE > 60))
+            print('  45 to 60 s:', sum(45 < v / PACE <= 60 for v in real.values()))
             print('  one way in:', ' '.join(where(p + 1) for p in range(ours) if ways.get(p + 1, 0) < 2))
         climb = [v for k, v in real.items() if abs(height(k[0]) - height(k[1])) > 10]
         off = [s['id'] for s in about['sites'] if s['region'] == name and s['kind'] != 'bridge' and not on[at(s)[0] - 1:at(s)[0] + 2, at(s)[1] - 1:at(s)[1] + 2].any()]

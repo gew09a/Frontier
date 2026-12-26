@@ -122,12 +122,12 @@ def rivers(w, lines, floor, edge, sea, sites):
         others = [o for o in lines if o is not r]
         meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)
         fresh = r
-        if mine.mean() > 0.6:
+        if mine.mean() > 0.6 and not r.get('shaped'):
             fresh = shape(r, 200 + i)
             fresh['head'], fresh['mouth'] = 'spring', 'sea' if r['level'][-1] < 0.05 else 'river' if meets(-1) else 'sink'
         out.append(fresh)
-        bl, br = (fresh['bedL'], fresh['bedR']) if fresh is not r else (r['half'] * 1.24 + 2.2,) * 2
-        bank = fresh['bank'] if fresh is not r else np.full(len(r['x']), 0.6)
+        bl, br = (fresh['bedL'], fresh['bedR']) if 'bedL' in fresh else (r['half'] * 1.24 + 2.2,) * 2
+        bank = fresh['bank'] if 'bank' in fresh else np.full(len(r['x']), 0.6)
         k = np.flatnonzero(there)
         a, b = k[0], k[-1] + 1
         calm = H.ease(fresh['level'], 8)

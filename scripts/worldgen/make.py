@@ -122,9 +122,11 @@ def grows(done):
     a, b, wa = C.top_two(stack)
     # Which standing water could be here: lakes by number, 255 the sea. A little wider than the water itself.
     standing = np.zeros(h.shape, np.uint8)
-    grown = cv2.dilate(under, np.ones((5, 5), np.uint8))
+    grown, new_land = cv2.dilate(under, np.ones((5, 5), np.uint8)), done['sculpt']['new']['w']
+    # Where the shore has been made anew it is known to ten metres: water that reaches further would hang over what lies below the shelf.
+    close = cv2.dilate(under, np.ones((3, 3), np.uint8))
     for i, l in enumerate(w['lakes']):
-        standing[grown == i + 1] = i + 1
+        standing[np.where((new_land > 0) & (l['kind'] == 'lake'), close, grown) == i + 1] = i + 1
     sea = (coast <= 0) & (h < 0.2)
     standing[(cv2.dilate(sea.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0) & (standing == 0) & ((pool == 0) | (coast < 25))] = 255
     standing = np.where((standing == 0) & (pool > 0), pool, standing)

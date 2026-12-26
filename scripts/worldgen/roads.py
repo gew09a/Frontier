@@ -78,11 +78,11 @@ def crossings(line, rivers):
     return out
 
 
-def limit(lv, s, grade, fixed):
+def limit(lv, s, grade, fixed, rounds=60):
     """The profile bent until no part of it is steeper than `grade`; fixed points stay where they are."""
     v = lv.copy()
     ds = np.diff(s)
-    for _ in range(60):
+    for _ in range(rounds):
         g = np.diff(v)
         over = np.sign(g) * np.maximum(0, np.abs(g) - grade * ds)
         if np.abs(over).max() < 0.02:
