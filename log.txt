@@ -1,5 +1,26 @@
-{"kind":"boss","name":"gudgeon","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"fell":0.64,"secs":51.705555555555556,"
-{"kind":"boss","name":"scrivener","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":14,"fell":0.44,"secs":65.54285714285714
-{"kind":"boss","name":"precentor","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":12,"fell":0.52,"secs":60.79166666666666
-{"kind":"boss","name":"cellarer","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"fell":0.64,"secs":42.74444444444444,"
-{"kind":"boss","name":"abbot","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"fell":0.64,"secs":71.23333333333332,"low
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+(node:3025) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+within 90 m: hollowdown 1314, sallowfen 1351, elderwood 1039, skerrow 1304, dawnreach 1474, highmarch 1233, amberveldt 1400, jadewater 1228, sunscar 1169, frostmere 1238, gloamwood 1530, palewaste 1156, cinderlands 1363, stormcrown 1303, wyrmspine 1178, riven 1370, founded 894
+  ✓  1 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (2.6m)
+
+  1 passed (3.0m)
