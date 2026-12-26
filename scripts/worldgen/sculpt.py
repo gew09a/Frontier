@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 
 import beds as B
+import figures as G
 import fire as Y
 import ice as I2
 import places as P
@@ -29,22 +30,26 @@ CELL = 5.0
 # it hangs; grade: how the floors themselves rise; gap: half the width of a pass; open: share of the borders without any wall (over 1: all);
 # beds: how much ledges show in its walls; rain: how deep gullies have been cut into them;
 # crest: how high its rock stands over the floors at most, unless the old land stood higher; sunk: 1 where the ground between two places goes down instead of up (rift.py);
+# swing: how much its rivers leave the straight lines they were drawn with;
 # valley: how much the floors follow the whole land (1) and not only its valleys (0); soft: metres over which the old ground is evened out.
-MOUNTAIN = dict(space=252, big=112, thick=(46, 100), hang=(1.6, 2.9), grade=0.22, gap=(9, 19), open=0.0, valley=0.12, soft=60, beds=1.0, rain=1.0, sunk=0, crest=999)
-HILLS = dict(space=330, big=165, thick=(26, 84), hang=(1.6, 2.7), grade=0.26, gap=(13, 30), open=0.5, valley=0.7, soft=26, beds=0.7, rain=0.8, sunk=0, crest=22)
-PLAIN = dict(space=420, big=420, thick=(14, 40), hang=(1.5, 2.4), grade=0.34, gap=(18, 40), open=1.3, valley=1.0, soft=10, beds=1.0, rain=1.0, sunk=0, crest=999)
+MOUNTAIN = dict(space=252, big=112, thick=(46, 100), hang=(1.6, 2.9), grade=0.22, gap=(9, 19), open=0.0, valley=0.12, soft=60, beds=1.0, rain=1.0, sunk=0, crest=999, swing=0)
+HILLS = dict(space=330, big=165, thick=(26, 84), hang=(1.6, 2.7), grade=0.26, gap=(13, 30), open=0.5, valley=0.7, soft=26, beds=0.7, rain=0.8, sunk=0, crest=22, swing=0)
+PLAIN = dict(space=420, big=420, thick=(14, 40), hang=(1.5, 2.4), grade=0.34, gap=(18, 40), open=1.3, valley=1.0, soft=10, beds=1.0, rain=1.0, sunk=0, crest=999, swing=1)
 STYLE = {
     'cinderlands': dict(PLAIN, space=320, thick=(14, 48), hang=(1.7, 3.0), grade=0.20, gap=(16, 34), open=1.2, valley=0.5, soft=60),
     'wyrmspine': MOUNTAIN,
     # Not switched on yet. Tried in a copy: Stormcrown and the Highmarch; the others are first guesses.
     'stormcrown': dict(MOUNTAIN, hang=(1.7, 3.2), thick=(56, 120), space=270, beds=0.35, rain=0.45), 'highmarch': dict(HILLS, open=0.72, thick=(26, 80), crest=30, hang=(1.7, 3.0)), 'skerrow': dict(HILLS, open=0.86, thick=(22, 70), crest=17, hang=(1.8, 3.0)),
-    'frostmere': dict(PLAIN, open=1.1), 'gloamwood': dict(PLAIN, open=0.95), 'elderwood': dict(PLAIN, open=1.0), 'dawnreach': PLAIN, 'hollowdown': PLAIN, 'amberveldt': PLAIN,
+    'frostmere': dict(PLAIN, open=1.1, grade=0.46), 'gloamwood': dict(PLAIN, open=0.95), 'elderwood': dict(PLAIN, open=1.0), 'dawnreach': PLAIN, 'hollowdown': PLAIN, 'amberveldt': PLAIN,
     'riven': dict(MOUNTAIN, space=310, big=420, thick=(46, 100), hang=(2.0, 3.2), grade=0.16, gap=(9, 17), valley=1.0, soft=30, beds=0.8, rain=0.3, sunk=1),
     # The fen, the desert, the towers of Jadewater and the ice are shapes of their own (shape.py): they need a hand like fire.py first.
 }
+# Towards a mountain country a gentle one turns into its foothills: backs and scarps between the places. How much, and from which neighbour.
+FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big=190, gap=(13, 30))
+RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('the gap at Highanvil',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -58,6 +63,10 @@ JOINS = [((4136, -1080), (4568, -1048)), ((4456, 20), (4608, -88)), ((4548, 308)
 COMBES = [((460, 436), (408, 212)), ((560, 1124), (388, 1428)), ((-176, 308), (-120, 760)), ((392, 1436), (824, 1604))]
 LOOKOUTS = {'wyrmspine_landmark_2': 26, 'wyrmspine_ruin_2': 22, 'wyrmspine_landmark_1': 18}
 SEAM = (-170.0, 25.0)  # metres inside the border where nothing is changed yet, and where all is
+
+
+# These were made before there were foothills.
+FINISHED = {'cinderlands', 'wyrmspine', 'stormcrown', 'riven', 'skerrow', 'highmarch'}
 
 
 class Window:
@@ -81,6 +90,12 @@ class Window:
         done = self.ten(np.isin(region10, [P.REGIONS.index(r) + 1 for r in made]).astype(np.float32)) > 0.5
         self.w = np.where(done, np.minimum(self.w, smooth(-40, -4, self.inside)), self.w)
         self.on = on
+        self.foot = np.zeros(self.shape, np.float32)
+        if not FINISHED & set(on):
+            for r, much in RANGES.items():
+                if r not in on:
+                    away = self.ten(cv2.distanceTransform((region10 != P.REGIONS.index(r) + 1).astype(np.uint8), cv2.DIST_L2, 5) * 10)
+                    self.foot = np.maximum(self.foot, much * (1 - smooth(90, 480, away + 110 * fbm(self.xs, self.zs, SEED + 790, 260, 3))))
         share = {r: blur(self.ten((region10 == P.REGIONS.index(r) + 1).astype(np.float32)), 45, CELL) for r in on}
         total = sum(share.values()) + 1e-6
         # Countries that are not on lend nothing: near the border the nearest of ours has all the say.
@@ -92,7 +107,11 @@ class Window:
         return cv2.remap(a.astype(np.float32), q(self.xs), q(self.zs), cv2.INTER_LINEAR)
 
     def style(self, key, k=None):
-        return sum(self.share[r] * (STYLE[r][key] if k is None else STYLE[r][key][k]) for r in self.on).astype(np.float32)
+        v = sum(self.share[r] * (STYLE[r][key] if k is None else STYLE[r][key][k]) for r in self.on).astype(np.float32)
+        if key in FOOT and self.foot.any():
+            hills = FOOT[key] if k is None else FOOT[key][k]
+            v = np.where(self.foot > 0.12, np.minimum(v, hills), v) if key == 'crest' else v + (hills - v) * self.foot
+        return v
 
     def at(self, a, x, z):
         q = lambda v, o: ((np.asarray(v, float) - o) / CELL).astype(np.float32).reshape(1, -1)
@@ -491,6 +510,13 @@ def sculpt(done, say, on, made=()):
     fiery = w.share.get('cinderlands', np.zeros(w.shape, np.float32))
     # Where fire has built, begin with the ground as it was before.
     nature = raw + (done['grow']['h'][W] - raw) * fiery
+    if not FINISHED & set(on) and w.style('swing').max() > 0:
+        free = smooth(40, 130, w.inside) * smooth(24, 95, lakeside) * smooth(20, 90, coast)
+        for t in p['sites']:
+            if t['kind'] not in ('bridge', 'waystone'):
+                free = free * smooth(t['r'] + 22, t['r'] + 95, np.hypot(w.xs - t['x'], w.zs - t['z']))
+        lines, nature = B.swing(w, q['rivers'], nature, w.style('swing'), free)
+        q = dict(q, rivers=lines)
     low = blur(cv2.erode(nature.astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))), 40, CELL)
     v = w.style('valley')
     soft = w.style('soft')
@@ -704,13 +730,38 @@ def sculpt(done, say, on, made=()):
                 ground_ |= m
         full, _r, _o = flood(h, ground_, 0.05, 0)
         h = np.where(ground_, h, np.maximum(h, full)).astype(np.float32)
-    if 'highmarch' in on:
+    if 'highmarch' in on or w.foot.any():
         h = U.between(w, U.ways_up(w, h, still, w.inside > 0, say), still, COMBES, say)
+    if 'amberveldt' in on:
+        h = G.lion(w, h).astype(np.float32)
     say('rock')
     new = old + (h - old) * np.where(sea, 1, w.w)
     lines = Y.written(beds)
-    wishes = {**{k: v for k, v in WISHES.items() if w.at(w.w, [v[0]], [v[1]])[0] > 0.9}, **({'cinderlands_landmark_1': (3222, -3372)} if info else {}), **{k: v[0] for k, v in LANDINGS.items() if landing.any()}}
+    wishes = {**(dict([G.on_back()]) if 'amberveldt' in on else {}), **{k: v for k, v in WISHES.items() if w.at(w.w, [v[0]], [v[1]])[0] > 0.9}, **({'cinderlands_landmark_1': (3222, -3372)} if info else {}), **{k: v[0] for k, v in LANDINGS.items() if landing.any()}}
     return dict(w=w, wishes=wishes, h=new.astype(np.float32), edge=edge, floor=floor, lines=lines, streams=streams, beds=beds, sites=sites, coast=coast, standing=standing, puddles=puddles, plate=plate if sunk else None, lakeside=lakeside, table=table, away=away, shell=shell, cold=crust, info=info, places=pts, links=links)
+
+
+# Mended in finished countries afterwards, as stages of their own: a way along the ground as it lies, and how far to either side the rock is cut back.
+GAPS = {'the gap at Highanvil': ([(814, -1744), (816, -1728), (824, -1713), (836, -1703), (850, -1694), (862, -1688)], 11.0)}
+
+
+def widen(done, line, half):
+    """The rock beside a way that is too narrow. The way itself keeps its height, and nothing is banked up."""
+    h = done['people']['h'].copy()
+    x, z = B.way(line, 5, wild=0, step=4)
+    c, r = [slice(int((min(v) - 60 + HALF) / CELL), int((max(v) + 60 + HALF) / CELL) + 1) for v in (x, z)]
+    xs, zs = np.meshgrid(np.arange(c.start, c.stop) * CELL - HALF, np.arange(r.start, r.stop) * CELL - HALF)
+    d = np.hypot(xs[..., None] - x, zs[..., None] - z)
+    level = H.ease(np.minimum.reduce([H.sample(h, x + a, z + b, CELL) for a, b in ((0, 0), (4, 0), (-4, 0), (0, 4), (0, -4))]), 1.5)
+    s = H.along(x, z)
+    level = Road.limit(level, s, 0.36, np.isin(np.arange(len(s)), (0, len(s) - 1)), 400)
+    near, i = d.min(-1), d.argmin(-1)
+    end = np.minimum(s, s[-1] - s)[i]
+    wide = half * (0.55 + 0.45 * smooth(0, 16, end)) + 3 * fbm(xs.astype(np.float32), zs.astype(np.float32), SEED + 795, 30, 2)
+    cut = level[i] + 0.12 * near + 2.3 * np.maximum(near - wide, 0)
+    part = h[r, c]
+    h[r, c] = np.minimum(part, np.where(near < 45, cut, 1e9))
+    return dict(done, people=dict(done['people'], h=h))
 
 
 def anew(done, say):
@@ -721,6 +772,11 @@ def anew(done, say):
         if k < first and os.path.exists(path):
             with open(path, 'rb') as f:
                 out = pickle.load(f)
+        elif on[0] in GAPS:
+            say('stage', k, *on)
+            out = widen(out, *GAPS[on[0]])
+            with open(path, 'wb') as f:
+                pickle.dump(out, f, protocol=4)
         else:
             say('stage', k, *on)
             got = one(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}) if out else done, say, on, made)
@@ -735,7 +791,7 @@ def anew(done, say):
             out = got
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
-        made += tuple(on)
+        made += tuple(r for r in on if r not in GAPS)
     # The stages stay as they are in the cache; what follows is done to all of them together.
     clear = B.below_roads(out['water']['rivers'], out['people']['roads'])
     water = dict(out['water'], rivers=B.level_out(clear, out['people']['h'], np.isin(out['people']['region'], [P.REGIONS.index(r) + 1 for r in made]), say))

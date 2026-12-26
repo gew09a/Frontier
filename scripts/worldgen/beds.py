@@ -1,9 +1,10 @@
 """Lines of water and lava as parts of the land: how they step down, how wide they get, what bed they lie in, how they begin and end."""
+import cv2
 import numpy as np
 
 import water as H
 from native import fbm
-from relief import HALF, SEED, smooth
+from relief import HALF, SEED, blur, smooth
 
 
 def way(pts, seed, wild=16.0, step=8.0):
@@ -105,6 +106,55 @@ def worth(w, lines, sites):
     """All but the brooks that begin between houses and are gone after two hundred metres: those were never more than a stroke."""
     stroke = lambda r: r['kind'] == 'river' and len(r['x']) * 8 < 260 and any(np.hypot(r['x'][0] - q['x'], r['z'][0] - q['z']) < q['r'] + 40 for q in sites) and w.x0 < r['x'][0] < w.xs[0, -1] and w.z0 < r['z'][0] < w.zs[-1, 0]
     return [r for r in lines if not stroke(r)]
+
+
+def joined(w, lines):
+    """What flows into a larger river ends where it first touches it, and does not run on beside it in the same bed."""
+    out = list(lines)
+    for i, r in enumerate(out):
+        there = (r['x'] > w.x0) & (r['x'] < w.xs[0, -1]) & (r['z'] > w.z0) & (r['z'] < w.zs[-1, 0])
+        if r['kind'] != 'river' or not there.any():
+            continue
+        for o in out:
+            if o is r or o['kind'] != 'river' or np.hypot(o['x'] - r['x'][-1], o['z'] - r['z'][-1]).min() > 14:
+                continue
+            d = np.hypot(r['x'][:, None] - o['x'][None], r['z'][:, None] - o['z'][None])
+            j = d.argmin(1)
+            touch = np.flatnonzero((d.min(1) < 0.8 * o['half'][j] + 0.5 * r['half']) & there & (w.at(w.inside, r['x'], r['z']) > 0))
+            if not len(touch) or touch[0] < 6 or touch[0] >= len(r['x']) - 2 or o['half'][j[touch[0]]] < r['half'][touch[0]]:
+                continue
+            k = int(touch[0]) + 1
+            cut = {f: (v[:k].copy() if isinstance(v, np.ndarray) and v.ndim and len(v) == len(r['x']) else v) for f, v in r.items()}
+            cut['x'][-1], cut['z'][-1] = o['x'][j[k - 1]], o['z'][j[k - 1]]
+            out[i] = r = cut
+    return out
+
+
+def swing(w, lines, ground, much, free):
+    """No river runs straight for a kilometre. All of them are pushed aside by one and the same field, so that what met still meets; `free` is
+    0 where nothing may move. Returns the lines, and the ground without the beds they have left."""
+    px, pz = w.noise(120, 230, 2) * 84 * much * free, w.noise(121, 230, 2) * 84 * much * free
+    near = np.full(w.shape, 1e3, np.float32)
+    out = []
+    for r in lines:
+        there = (r['x'] > w.x0) & (r['x'] < w.xs[0, -1]) & (r['z'] > w.z0) & (r['z'] < w.zs[-1, 0])
+        if r['kind'] != 'river' or not there.any():
+            out.append(r)
+            continue
+        dx, dz = np.zeros(len(r['x'])), np.zeros(len(r['x']))
+        dx[there], dz[there] = w.at(px, r['x'][there], r['z'][there]), w.at(pz, r['x'][there], r['z'][there])
+        if np.hypot(dx, dz).max() < 2:
+            out.append(r)
+            continue
+        k = np.flatnonzero(there)
+        win, d, (hw, gone) = w.path(r['x'][k[0]:k[-1] + 1], r['z'][k[0]:k[-1] + 1], [v[k[0]:k[-1] + 1] for v in (r['half'], np.hypot(dx, dz))], 90)
+        near[win] = np.minimum(near[win], np.where(gone > 2, d - 1.5 * hw - 6, 1e3))
+        out.append(dict(r, x=r['x'] + dx, z=r['z'] + dz))
+    out = joined(w, out)
+    if near.min() < 500:
+        shut = blur(cv2.morphologyEx(ground.astype(np.float32), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))), 14, 5.0)
+        ground = ground + np.maximum(shut - ground, 0) * (1 - smooth(0, 22, near)) * (free > 0)
+    return out, ground
 
 
 def rivers(w, lines, floor, edge, sea, sites):
