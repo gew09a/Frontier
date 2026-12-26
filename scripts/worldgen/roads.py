@@ -95,7 +95,7 @@ def limit(lv, s, grade, fixed):
     return v
 
 
-def draw(paths, h5, rivers, d_river, half_river, level_river, d_still, l_still, cell=5.0):
+def draw(paths, h5, rivers, d_river, half_river, level_river, d_still, l_still, cell=5.0, steepest=STEEPEST):
     """Cell paths into roads with bends one can ride, a profile, bridges and fords."""
     out, bridges = [], []
     joints = {}
@@ -147,7 +147,7 @@ def draw(paths, h5, rivers, d_river, half_river, level_river, d_still, l_still, 
         lv = np.where(span, lr + 1.7 + 0.05 * hr, lv)
         flag[span] = 2
         fixed |= span
-        line['level'], line['flag'] = limit(lv, s, STEEPEST, fixed), flag
+        line['level'], line['flag'] = limit(lv, s, steepest, fixed), flag
         out.append(line)
     return out, bridges
 

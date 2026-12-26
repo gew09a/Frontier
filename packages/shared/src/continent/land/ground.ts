@@ -28,9 +28,12 @@ export interface Ground {
 }
 
 export function createGround(data: LandData): Ground {
-  const { height: H, heightN: hn, mapN: mn, meta, biomeA, biomeB, biomeW, calm, crag, rivers: riv, roads } = data, hc = (2 * HALF_M) / (hn - 1), mc = (2 * HALF_M) / (mn - 1), { low, step } = meta;
+  const { height: H, heightN: hn, mapN: mn, meta, biomeA, biomeB, biomeW, calm, crag, rivers: riv, roads, beds } = data, hc = (2 * HALF_M) / (hn - 1), mc = (2 * HALF_M) / (mn - 1), { low, step } = meta;
   const nearRiver = indexLines(riv, (h) => h + BANK), nearRoad = indexLines(roads, (h) => h + 40);
   const tex = meta.biomes.map((b) => TEXTURE[b]), rough = Float32Array.from(tex, (t) => t.rough), rock = Float32Array.from(tex, (t) => t.rock), tuft = Float32Array.from(tex, (t) => t.tuft), ripple = Float32Array.from(tex, (t) => t.ripple);
+
+  // 1 at the points of lava whose bed the map holds already.
+  const laid = new Uint8Array(riv.x.length); beds.shaped.forEach((s, k) => { if (s && riv.kinds[k] === 'lava') laid.fill(1, riv.start[k]!, riv.start[k + 1]!); });
 
   // Bound here once: these run thousands of times for every tile, and an import costs a call to look up in some loaders.
   const sway = swell, soft = smooth, nearest = nearestLine, deepOf = troughDepth, banksOf = troughBank;
@@ -89,7 +92,7 @@ export function createGround(data: LandData): Ground {
   }
 
   function cutRiver(tile: number, x: number, z: number, h: number): number {
-    const q = nearest(riv, nearRiver, tile, x, z); if (q.piece < 0) return h;
+    const q = nearest(riv, nearRiver, tile, x, z); if (q.piece < 0 || laid[q.piece]) return h;
     const out = q.d - q.half; if (out > BANK) return h;
     const w = q.half, depth = deepOf(w);
     if (out <= 0) { const t = q.d / (w + 1e-6), bed = q.level - depth * (1 - t * t) - 0.04; return bed < h || h > q.level - depth ? Math.min(bed, h) : h; }

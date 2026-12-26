@@ -1,0 +1,143 @@
+"""Lines of water and lava as parts of the land: how they step down, how wide they get, what bed they lie in, how they begin and end."""
+import numpy as np
+
+import water as H
+from native import fbm
+from relief import SEED, smooth
+
+
+def way(pts, seed, wild=16.0, step=8.0):
+    """Points of a drawing into a line that swings a little."""
+    x, z = np.array([p[0] for p in pts], float), np.array([p[1] for p in pts], float)
+    x, z = H.resample([x, z], step)
+    ends = x[0], z[0], x[-1], z[-1]
+    x, z = H.ease(x, 4), H.ease(z, 4)
+    s = H.along(x, z)
+    nx, nz = -np.gradient(z), np.gradient(x)
+    l = np.hypot(nx, nz) + 1e-9
+    fade = np.clip(np.minimum(s, s[-1] - s) / 60, 0, 1)
+    off = wild * fade * (2 * fbm(s, np.full(len(s), seed * 31.7), SEED + 760, 210, 2) + 0.8 * fbm(s, np.full(len(s), seed * 17.1), SEED + 761, 75, 2))
+    x, z = H.ease(x + nx / l * off, 1.2), H.ease(z + nz / l * off, 1.2)
+    x[0], z[0], x[-1], z[-1] = ends
+    return H.resample([x, z], step)
+
+
+def falls(lv, s, seed, storey=8.0, gentle=0.22):
+    """A steady slope into stretches that hardly fall and steps between them, none as high or as far apart as the next."""
+    slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 4)
+    k = lv / storey + 0.55 * fbm(s, np.full(len(s), seed * 9.3), SEED + 762, 260, 2)
+    f = k - np.floor(k)
+    bent = (np.floor(k) + gentle * f + (1 - gentle) * smooth(0.0, 0.16, f)) * storey - (k - lv / storey) * storey
+    out = lv + (bent - lv) * smooth(0.015, 0.05, slope)
+    return np.minimum.accumulate(out)
+
+
+def turning(x, z, over=5):
+    """How hard a line bends at every point, in radians over about eighty metres; to the right positive."""
+    dx, dz = H.ease(np.gradient(x), over), H.ease(np.gradient(z), over)
+    a = np.unwrap(np.arctan2(dz, dx))
+    n = len(x)
+    i = np.arange(n)
+    return a[np.minimum(i + over, n - 1)] - a[np.maximum(i - over, 0)]
+
+
+def widths(lv, s, middle, seed, room=None):
+    """Half the width: slow where it is flat, narrow where it falls, 0.6 to 1.8 times the middle."""
+    slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 1.5)
+    k = 0.75 + 0.75 * (1 - smooth(0.01, 0.07, slope)) - 0.25 * smooth(0.12, 0.5, slope) + 0.9 * fbm(s, np.full(len(s), seed * 5.9), SEED + 763, 130, 3)
+    half = middle * np.clip(H.ease(k, 1.5), 0.6, 1.8)
+    return half if room is None else np.minimum(half, np.maximum(room, middle * 0.6))
+
+
+def meet(floor, level, out, room, rise=0.14, wall=2.4):
+    """Ground that belongs to a line: it rises gently from the banks for as long as there is room, and beyond that stands a wall, or nothing."""
+    upper = level + rise * out + wall * np.maximum(out - room, 0)
+    lower = level - 0.30 * out
+    # What lies in the sea is no ground that comes to meet anything.
+    return np.where(floor < 0, floor, np.clip(floor, lower, upper))
+
+
+def shape(r, seed):
+    """What a river gets that so far was a line of one width in a plain trough: steps, pools, broad and narrow, a steep bank outside every bend and a bar inside."""
+    x, z = r['x'], r['z']
+    s, n = H.along(x, z), len(x)
+    middle = np.maximum(np.maximum.accumulate(r['half']) * 1.15, 2.1)
+    lv = falls(r['level'], s, seed, 6.0, 0.18)
+    ends = 1 - smooth(0, 40, np.minimum(s, s[-1] - s))
+    lv = np.minimum.accumulate(lv + (r['level'] - lv) * ends)
+    lv[-1] = r['level'][-1]
+    slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 1.2)
+    half = widths(lv, s, middle, seed)
+    # Under a fall it has dug itself a pool.
+    pool = np.zeros(n)
+    for i in np.flatnonzero((slope[:-1] > 0.35) & (slope[1:] <= 0.35)):
+        pool = np.maximum(pool, np.exp(-((s - s[i] - 9) / 9) ** 2))
+    half = np.minimum(half * (1 + 0.8 * pool), middle * 2.1)
+    to_sea = r['level'][-1] < 0.05
+    if to_sea:
+        half = half * (1 + 1.1 * (1 - smooth(10, 110, s[-1] - s)))
+    turn = np.clip(1.6 * turning(x, z), -1, 1)
+    bar = 1.2 + 0.9 * half * (1 - smooth(0.06, 0.3, slope)) + 1.5
+    # To the right positive: the left bank lies outside then, and is steep.
+    left, right = 1.3 + bar * np.clip(0.55 - 0.75 * turn, 0, 1.3), 1.3 + bar * np.clip(0.55 + 0.75 * turn, 0, 1.3)
+    bank = np.clip(0.55 + 0.06 * half + 0.5 * fbm(s, np.full(n, seed * 1.9), SEED + 764, 140, 2), 0.4, 1.4)
+    if to_sea:
+        bank = np.minimum(bank, 0.35 + 0.4 * lv)
+    return dict(r, level=lv, half=half, bedL=half + left, bedR=half + right, deep=0.35 + 0.14 * half + 1.1 * pool, bank=bank, crust=np.zeros(n), shaped=1, seed=seed)
+
+
+def rivers(w, lines, floor, edge, sea, sites):
+    """Rivers of the chosen countries: those that run mostly here get beds, the others only ground that fits them. Every head that lies here gets a rock face to come out of."""
+    out, faces, side_ = [], [], np.full(w.shape, 1e3, np.float32)
+    n1 = w.noise(80, 120, 3)
+    for i, r in enumerate(lines):
+        there = (r['x'] > w.x0 + 20) & (r['x'] < w.xs[0, -1] - 20) & (r['z'] > w.z0 + 20) & (r['z'] < w.zs[-1, 0] - 20)
+        mine = np.zeros(len(r['x']), bool)
+        if there.any():
+            mine[there] = w.at(w.inside, r['x'][there], r['z'][there]) > 0
+        if r['kind'] != 'river' or not mine.any():
+            out.append(r)
+            continue
+        others = [o for o in lines if o is not r]
+        meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)
+        fresh = r
+        if mine.mean() > 0.6:
+            fresh = shape(r, 200 + i)
+            fresh['head'], fresh['mouth'] = 'spring', 'sea' if r['level'][-1] < 0.05 else 'river' if meets(-1) else 'sink'
+        out.append(fresh)
+        bl, br = (fresh['bedL'], fresh['bedR']) if fresh is not r else (r['half'] * 1.24 + 2.2,) * 2
+        bank = fresh['bank'] if fresh is not r else np.full(len(r['x']), 0.6)
+        k = np.flatnonzero(there)
+        a, b = k[0], k[-1] + 1
+        calm = H.ease(fresh['level'], 8)
+        win, d, (lv, bL, bR, bk, cl), side = w.path(r['x'][a:b], r['z'][a:b], [v[a:b] for v in (fresh['level'], bl, br, bank, calm)], 200, True)
+        away = np.maximum(d - np.where(side > 0, bL, bR), 0)
+        lv = lv + (cl - lv) * smooth(3, 22, away)
+        side_[win] = np.minimum(side_[win], away)
+        room = 5 + 46 * np.clip(0.42 + 1.5 * n1[win], 0, 1)
+        k = smooth(0.1, 0.7, w.w[win])
+        fits = meet(floor[win], lv + bk, away, room)
+        fits = np.where(sea[win], floor[win], fits)
+        floor[win] += (fits - floor[win]) * np.maximum(k, 1 - smooth(20, 60, away))
+        edge[win] = np.where(k > 0.3, np.minimum(edge[win], away - room), edge[win])
+        if mine[0] and not meets(0):
+            faces.append((fresh, i))
+    for r, i in faces:
+        floor, edge = spring(w, r, floor, edge, i, sites)
+    return out, floor, edge, side_
+
+
+def spring(w, r, floor, edge, seed, sites):
+    """A rock face, bent like a hand, out of whose foot the water comes."""
+    x0, z0 = r['x'][0], r['z'][0]
+    j = min(5, len(r['x']) - 1)
+    a = np.arctan2(r['x'][0] - r['x'][j], r['z'][0] - r['z'][j])
+    dx, dz = w.xs - x0, w.zs - z0
+    ahead, across = dx * np.sin(a) + dz * np.cos(a), dx * np.cos(a) - dz * np.sin(a)
+    # Behind the spring and on both sides of it: rock, thirty metres thick and more; in front it is open.
+    bowl = np.hypot(ahead + 6, across * 0.72) * (1 + 0.5 * w.noise(81 + seed % 7, 40, 3)) - 9
+    behind = np.minimum(bowl, 34 - np.hypot(ahead - 22, across * 0.7) + 14 * w.noise(82, 45, 3))
+    rock = np.where((ahead > -10) & (np.hypot(dx, dz) < 90), behind, -1e3)
+    for q in sites:
+        rock = np.minimum(rock, np.hypot(w.xs - q['x'], w.zs - q['z']) - q['r'] - 26)
+    return floor, np.maximum(edge, rock)
