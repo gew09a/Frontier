@@ -4,6 +4,8 @@ import { valeScatter, valeStanding, ZONES } from '@frontier/shared';
 import { graphicsNow, PLAIN, PLAIN_NAME } from '../src/render/graphics.ts';
 import { FINESSE } from '../src/render/env/continent/detail.ts';
 import { cardFrom, MODELS_M } from '../src/render/env/continent/planting.ts';
+import { KIT, OPENED, type KitId } from '../src/render/env/kit/structures.ts';
+import { drawn, keepsShape, PLAIN_TRIS } from '../src/render/env/kit/plain.ts';
 import { createVale } from '../src/render/env/vale/index.ts';
 import { createWorldMaterial, LOOK, thrift, WAY } from '../src/render/materials/index.ts';
 import { SURFACE_GLSL } from '../src/render/materials/surfaces.ts';
@@ -28,6 +30,13 @@ describe('a page opened for a very weak machine', () => {
     expect(stands.some((t) => t.key.startsWith('bush'))).toBe(false);
     const names = new Set<string>(); vale.object.traverse((o) => names.add(o.name)); for (const gone of ['foliage']) expect(names).not.toContain(gone);
     vale.dispose();
+  });
+
+  it('shows big models as from far off, but never what one walks on, stands in or climbs', () => {
+    const size = (k: KitId, v: number, d: 0 | 1): number => drawn(k, v, d).reduce((n, q) => n + q.poly.f.length / 3, 0);
+    for (const k of ['mage_tower', 'oak_stair', 'broken_tower', 'stair_tower', 'keep', 'outlook', 'dock', 'boardwalk', 'tree_ring', 'stone_bridge', ...Object.values(OPENED).flat()]) if (k) expect(keepsShape(k), k).toBe(k !== 'burnt_frame');
+    expect(size('townhouse', 0, 0)).toBe(size('townhouse', 0, 1)); expect(size('stone_bridge', 0, 0)).toBeGreaterThan(5 * size('stone_bridge', 0, 1));
+    for (const k of ['cottage', 'oak', 'beech', 'willow', 'pine', 'cliff'] as const) for (let v = 0; v < KIT[k].variants; v++) { expect(size(k, v, 0), k).toBeLessThanOrEqual(PLAIN_TRIS); expect(size(k, v, 0), k).toBeGreaterThan(120); }
   });
 
   it('has every tree of the continent either as a model or as a card up to where the fog closes', () => {

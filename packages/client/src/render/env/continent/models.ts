@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Steps } from '../../../steps.ts';
+import { PLAIN } from '../../graphics.ts';
 import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index.ts';
 import type { Item } from '../frontier/batch.ts';
 import type { Finesse } from './detail.ts';
@@ -62,7 +63,9 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
   const pick = (t: Thing): void => {
     if (!t.mesh) return;
     const k = shares[t.sort]; t.told = t.hide; t.carded = t.card;
-    t.mesh.setRange(t.id, t.near, t.far, t.lod * k[0], t.hide * k[1], !quiet, t.card);
+    // A rock has no card that takes over from it: in Potato, where the shares are small, it would come up at one's feet.
+    const alone = PLAIN && t.sort === 'tree' && t.card === -Infinity;
+    t.mesh.setRange(t.id, t.near, t.far, t.lod * k[0], t.hide * (alone ? 0.8 : k[1]), !quiet, t.card);
   };
   const pose: Models['pose'] = (t, stretch, spread, sink, tilt) => {
     if (!t.mesh) return;

@@ -3,6 +3,7 @@ import { finish, type Steps } from '../../../steps.ts';
 import { PLAIN } from '../../graphics.ts';
 import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index.ts';
 import { KIT, type KitId, type Plume } from '../kit/structures.ts';
+import { drawn } from '../kit/plain.ts';
 import { propGeometry, propGeometrySliced } from '../kit/prop.ts';
 import { wreckSlices, type Harm } from '../kit/wreck.ts';
 import { turned, type Lie } from '../lie.ts';
@@ -81,10 +82,12 @@ export function* kitSteps(ids: readonly KitId[]): Steps<ReadonlyMap<string, Mode
       const key = `${id}:${v}`;
       let m = models.get(key);
       if (!m) {
-        const near = propGeometry(e.build(v, 0));
+        const near = propGeometry(drawn(id, v, 0));
         // A big model takes a few milliseconds each way: stop for breath in between.
         yield (i + (v + 0.5) / e.variants) / ids.length;
-        m = { near, far: propGeometry(e.build(v, 1)), plume: e.plume?.(v) ?? null };
+        const far = propGeometry(e.build(v, 1));
+        // Potato takes many a far shape for near as well (kit/plain.ts): once in the batch is enough.
+        m = { near: PLAIN && near.index!.count === far.index!.count ? far : near, far, plume: e.plume?.(v) ?? null };
         models.set(key, m);
         yield (i + (v + 1) / e.variants) / ids.length;
       }
@@ -126,14 +129,14 @@ export const createWorldBatch = (capacity: number, kinds: readonly KitId[], spar
 export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spare = 0): Steps<WorldBatch> {
   const kit = yield* kitSteps(kinds);
   let verts = 0, idx = 0;
-  for (const m of kit.values()) for (const g of [m.near, m.far]) { verts += g.getAttribute('position').count; idx += g.index!.count; }
+  for (const m of kit.values()) for (const g of new Set([m.near, m.far])) { verts += g.getAttribute('position').count; idx += g.index!.count; }
   const sizes = [...kit].map(([k, m]): [string, number, number] => [k, m.near.index!.count / 3, m.far.index!.count / 3]);
   const mesh = new QuickBatch(capacity, Math.ceil(verts * (1 + spare)), Math.ceil(idx * (1 + spare)), toonBatchMaterial());
   mesh.name = 'world';
   mesh.customDepthMaterial = structureDepthMaterial();
   mesh.castShadow = mesh.receiveShadow = true;
   const ids = new Map<string, { near: number; far: number; plume: Plume | null }>();
-  for (const [key, m] of kit) { ids.set(key, { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far), plume: m.plume }); if (ids.size % 12 === 0) yield ids.size / kit.size; }
+  for (const [key, m] of kit) { const far = m.near === m.far ? mesh.addGeometry(m.far) : -1; ids.set(key, far < 0 ? { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far), plume: m.plume } : { near: far, far, plume: m.plume }); if (ids.size % 12 === 0) yield ids.size / kit.size; }
 
   // A world that is never rebuilt needs its models once: they lie in the batch now.
   if (PLAIN && spare === 0) { models.clear(); mesh.complete(); }
