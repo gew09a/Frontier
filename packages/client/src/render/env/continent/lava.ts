@@ -148,7 +148,8 @@ function* rocksOf(f: Flow, rows: readonly Row[], lip: number, land: Pick<Land, '
       let foot = lip + 1; while (foot + 1 < rows.length && rows[foot]!.fall > 0.12 && foot < lip + 40) foot++;
       for (const s of [-1, 1]) for (let i = lip - 2, was: Row | null = null; i <= foot + 1; i++) { const q = rows[Math.max(0, i)]!, w = s < 0 ? q.left : q.right; if (was && Math.hypot(q.x - was.x, q.y - was.y, q.z - was.z) < 2.3) continue; was = q; for (const [d, up, big] of [[0.1, 0.5, 1.5], [2.3, 1.5, 1.9], [4.6, 0.9, 1.7]] as const) if (r() < 0.8) { const [x, z] = beside(i, s * (w + d + r()), (r() - 0.5) * 2); pile(x, z, Math.min(top + 0.3 + up * r(), q.y + 0.7 + up * (0.5 + r()) + (i <= lip + 1 ? 0.8 : 0)), big * (0.8 + 0.5 * r()), yaw); } }
       // In the fall: what is left of the rim.
-      const wide = rows[lip]!.left + rows[lip]!.right; for (let d = -rows[lip]!.left + 0.8; d < rows[lip]!.right - 0.4; d += wide * (0.24 + 0.2 * r())) { const [x, z] = beside(lip, d, 0.4 + r() * 1.6), w = 1.1 + 0.9 * r(); pile(x, z, top - 0.1 + 0.55 * r(), w, yaw + 1.57); pile(x + (r() - 0.5) * w * 1.6, z + (r() - 0.5) * w * 1.6, top - 0.7 + 0.5 * r(), w * 0.8, r() * 6); }
+      const wide = rows[lip]!.left + rows[lip]!.right; for (let d = -rows[lip]!.left + 0.8; d < rows[lip]!.right - 0.4; d += wide * (0.24 + 0.2 * r())) { // On the brow, not before it: there the ground is gone, and they would stand as towers.
+        const [x, z] = beside(lip, d, r() * 1.2 - 1.3), w = 1.1 + 0.9 * r(); pile(x, z, top - 0.1 + 0.55 * r(), w, yaw + 1.57); pile(x + (r() - 0.5) * w * 1.6, z + (r() - 0.5) * w * 1.6, top - 0.7 + 0.5 * r(), w * 0.8, r() * 6); }
       for (let k = 0; k < 4; k++) { const [x, z] = beside(foot, (r() - 0.5) * wide * 0.9, r() * 4); pile(x, z, rows[foot]!.y + 0.2 + 0.5 * r(), 0.7 + 0.7 * r(), yaw + 1); }
     } else for (let k = 0; k < 20; k++) {
       // Heaped highest behind it, and open to the side it leaves by.

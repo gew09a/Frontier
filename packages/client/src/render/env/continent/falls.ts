@@ -37,7 +37,9 @@ export function* fallSteps(land: Pick<Land, 'rivers' | 'height'>): Steps<Falls> 
     const flat = (k: number, way: 1 | -1, m: number, white: number): void => {
       for (let o = k; ; o += way) {
         const a = r.points[o]!, b = r.points[o + way], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0;
-        if (!b || falling(way > 0 ? a : b, way > 0 ? b : a)) return;
+        // Where the river itself begins or ends there, straight on for as far as its strip leaves room.
+        if (!b) { const c = r.points[o - way]; if (c && m < 3.2) { const [dx, dz] = way > 0 ? dir(c, a) : dir(a, c); row(a.x + dx * way * m, a.z + dz * way * m, dx, dz, a.half, a.level - 0.02, 0, white); } return; }
+        if (falling(way > 0 ? a : b, way > 0 ? b : a)) return;
         if (m > l) { m -= l; continue; }
         const t = m / (l || 1), [dx, dz] = way > 0 ? dir(a, b) : dir(b, a); row(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, dx, dz, a.half + (b.half - a.half) * t, a.level + (b.level - a.level) * t - 0.02, 0, white); return;
       }
