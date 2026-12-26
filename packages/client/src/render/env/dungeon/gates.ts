@@ -61,7 +61,7 @@ export function createGates(def: DungeonDef, g: DungeonGround, light: LightAt): 
   for (const d of def.gates) {
     const room = g.roomAt(d.x, d.z)?.id ?? def.rooms[0]!.id, where: Where = { style: styleOf(def.rooms.find((r) => r.id === room)!.style), tall: d.h, s: 1 }, y = g.height(d.x, d.z);
     const make = (prop: Prop, off: V3 = [0, 0, 0]): THREE.Mesh => {
-      const s = Math.sin(d.yaw), c = Math.cos(d.yaw), mesh = new THREE.Mesh(undefined, thingMaterial());
+      const s = Math.sin(d.yaw), c = Math.cos(d.yaw), mesh = new THREE.Mesh(undefined, thingMaterial()); mesh.name = `gate:${d.kind}`;
       mesh.position.set(d.x + off[0] * c + off[2] * s, y + off[1], d.z - off[0] * s + off[2] * c); mesh.rotation.y = d.yaw;
       mesh.updateMatrix(); m.copy(mesh.matrix);
       const raw = propGeometry(prop);
@@ -71,7 +71,7 @@ export function createGates(def: DungeonDef, g: DungeonGround, light: LightAt): 
       return mesh;
     };
     const f = frame(d, where);
-    if (f.length) frames.push({ mesh: make(f), room });
+    if (f.length) { const mesh = make(f); mesh.name = `frame:${d.kind}`; frames.push({ mesh, room }); }
     const leaves = leavesOf(d, where, make), open = d.open ? 1 : 0, gate: Gate = { def: d, leaves, open, want: open, room };
     for (const l of leaves) l.move(open, l.mesh);
     if (leaves.length) gates.push(gate);

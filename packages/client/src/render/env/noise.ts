@@ -17,7 +17,7 @@ export function pathDistance(path: readonly (readonly [number, number])[], x: nu
   for (let i = 0; i + 1 < path.length; i++) {
     const [ax, az] = path[i]!, [bx, bz] = path[i + 1]!, dx = bx - ax, dz = bz - az;
     const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+    best = Math.min(best, dist(x - ax - dx * t, z - az - dz * t));
   }
   return best;
 }

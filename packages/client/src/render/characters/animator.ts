@@ -364,7 +364,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
       const away = swimmer !== null && !deadOn && !ridePose ? swimmer.stowed * swimmer.w : 0;
       if (away > 0.002 || shown > 0) { shown = away > 0.002 ? away : 0; stow(inst, grips[0], B.padR, set.stowed?.R, shown); stow(inst, grips[1], B.padL, set.stowed?.L, shown); }
       secIn.dt = dt; secIn.fwd = ridePose ? Math.min(7, speed * 0.6) : speed * Math.cos(m.moveAngle) * (m.grounded ? gait.w : 1); secIn.side = speed * Math.sin(m.moveAngle) * gait.w;
-      secIn.vy = m.vy; secIn.yaw = m.yaw; secIn.dead = deadLevel; secIn.cast = castLevel; secIn.seated = ridePose !== null;
+      secIn.vy = m.vy; secIn.yaw = m.yaw; secIn.dead = deadLevel; secIn.cast = castLevel; secIn.seated = ridePose !== null; secIn.lying = swimmer?.lying ?? 0;
       updateSecondary(rig, inst, sec, pose, secIn);
     },
   };

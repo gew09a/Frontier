@@ -34,7 +34,7 @@ export interface Cells {
 const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 
 /** `trees`: what stands in a cell that is known already. `fine`: how much of it all to draw now. */
-export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleGrid'>, labour: Labour, trees: (cx: number, cz: number) => readonly ScatterProp[], fine: () => Pick<Finesse, 'dress' | 'trees' | 'strewn'>, /** Has nobody built there since? No fern comes up between the stones of a market place. */ free: (x: number, z: number, r: number) => boolean = () => true): Cells {
+export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleGrid'>, labour: Labour, trees: (cx: number, cz: number) => readonly ScatterProp[], fine: () => Pick<Finesse, 'dress' | 'trees' | 'strewn'>, /** Has nobody built there since? No fern comes up between the stones of a market place. */ free: (x: number, z: number, r: number) => boolean = () => true, /** Since when a tree has its card further out (woods.ts); Infinity while it has not. */ since: (p: ScatterProp) => number = () => -Infinity): Cells {
   const cells = new Map<number, Cell>(), queue: { c: Cell; dress: boolean; d: number }[] = [], eye = new THREE.Vector3(1e9, 0, 0);
   let under = 0, treesTo = TREES_M + AHEAD_M, dressTo = DRESS_M + AHEAD_M / 2;
   const ground = (x: number, z: number): number => heightFor(land, x, z);
@@ -45,12 +45,15 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
     const dy = Math.max(0, eye.y - 45 - heightFor(land, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M));
     return Math.sqrt(flat * flat + dy * dy);
   };
-  const clear = (list: Thing[] | null): null => { if (list) for (const t of list) models.remove(t); return null; };
+  /** Trees whose card is not there yet: they stay models until it is. */
+  const alone = new Map<Thing, ScatterProp>();
+  const clear = (list: Thing[] | null): null => { if (list) for (const t of list) { alone.delete(t); models.remove(t); } return null; };
   const plant = (c: Cell): void => {
     const out: Thing[] = [];
     for (const p of trees(c.cx, c.cz)) {
       const from = cardFrom(p), lie = lieOf(ground, p.x, p.z, footOf(p.kind, p.s));
-      out.push(models.add(p.kind, p.seed, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, levelsOf(p.kind, p.s)[0], from || LOW_M, 0.88 + ((p.seed >> 8) % 48) / 200, lie, leaning(lie, p.h > 5), 'tree'));
+      const card = from ? since(p) : -Infinity, t = models.add(p.kind, p.seed, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, levelsOf(p.kind, p.s)[0], from || LOW_M, 0.88 + ((p.seed >> 8) % 48) / 200, lie, leaning(lie, p.h > 5), 'tree', card);
+      out.push(t); if (card === Infinity) alone.set(t, p);
     }
     c.trees = out;
   };
@@ -63,6 +66,7 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
   return {
     get count() { return cells.size; }, get waiting() { return queue.length > 0 || under > 0; },
     look(e) {
+      for (const [t, p] of alone) { t.card = since(p); if (t.card !== Infinity) alone.delete(t); }
       eye.copy(e); treesTo = TREES_M * fine().trees[1] + AHEAD_M; dressTo = DRESS_M * fine().strewn + AHEAD_M / 2;
       const r = Math.ceil(treesTo / CELL_M), cx = Math.floor(e.x / CELL_M), cz = Math.floor(e.z / CELL_M);
       for (const [k, c] of cells) {

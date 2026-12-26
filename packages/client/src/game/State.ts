@@ -50,6 +50,8 @@ export interface GameEntity extends ClientEntity {
   view: FrontierCharacter | null;
   /** The mount its view sits on already; see Actors.seat. */
   seatedOn: string | null;
+  /** In a room of a dungeon that cannot be seen from where one is: not drawn. */
+  unseen: boolean;
   /** Too far away to have to do with: it is in `GameState.afar`, and only drawn. */
   isAfar: boolean;
   /** So much further in the past than the others it is drawn, ms: one hears less often of whoever is far away. */
@@ -359,7 +361,7 @@ export class GameState implements ClientState {
       x: full.x, y: 0, z: full.z, yaw: full.yaw, speed: 0, vx: 0, vz: 0, grounded: full.h <= 0.01, mode: ON_FOOT, mount: null,
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, hide: full.hide ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
-      net: { ...full }, view: null, seatedOn: null,
+      net: { ...full }, view: null, seatedOn: null, unseen: false,
       track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0, isAfar: false, lag: 0, beat: TICK_MS, there: 0, moved: true, placed: false,
     };

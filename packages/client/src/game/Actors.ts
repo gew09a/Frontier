@@ -52,6 +52,8 @@ export interface ActorsDeps {
   createCharacter(desc: CharacterDesc): FrontierCharacter;
   /** Hits on this entity have not been shown yet, so it must not react to them either. */
   isHeld(id: number): boolean;
+  /** Can somebody at this place be seen from where one is? In a dungeon whole rooms cannot, and are not drawn. */
+  sees?(x: number, z: number): boolean;
 }
 
 export function createActors(d: ActorsDeps): Actors {
@@ -85,6 +87,7 @@ export function createActors(d: ActorsDeps): Actors {
     return step;
   };
 
+  const formless = (e: GameEntity): boolean => (e.def === 'waystone' && state.zone === 'frontier') || e.meta.ghost === true;
   const build = (e: GameEntity): FrontierCharacter | null => {
     try {
       // Players keep their look across sessions; enemies vary per instance.
@@ -98,7 +101,8 @@ export function createActors(d: ActorsDeps): Actors {
       if (e.state === 'dead') { view.setDead(true, true); e.shownState = 'dead'; }
       if (e.meta.fixture !== undefined) { e.spent = e.meta.use === null; if (e.spent) view.setDead(true, true); }
       // In the frontier the waystone is a building already; this one is only there to be clicked.
-      if ((e.def === 'waystone' && state.zone === 'frontier') || e.meta.ghost === true) view.object.visible = false;
+      e.unseen = false;
+      if (formless(e)) view.object.visible = false;
       scene.add(view.object);
       e.moved = true;
       return view;
@@ -223,6 +227,7 @@ export function createActors(d: ActorsDeps): Actors {
     const k = animDt === 0 ? 1 : 0.5 ** (animDt / KNOCK_HALF_LIFE_S);
     e.knockX *= k; e.knockZ *= k;
     stand(e, v);
+    if (d.sees && !e.isSelf) { const unseen = !d.sees(e.x, e.z); if (unseen !== e.unseen) { e.unseen = unseen; v.object.visible = !unseen && !formless(e); } }
     applyState(e, v, serverNow);
     // Close by the effects see to that.
     if (e.isAfar) v.setAffix?.((e.meta.affix as MobAffix | undefined) ?? null);

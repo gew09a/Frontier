@@ -22,13 +22,13 @@ export function gripOf(classId: ClassId, main: WeaponType | undefined, off: Weap
 }
 
 const MAKE: Readonly<Record<Grip, (s: RigSpec) => AnimSet>> = { fists: fistAnims, one: oneHandAnims, shield: shieldAnims, pair: pairAnims, two: twoHandAnims, staff: staffAnims, wand: wandAnims, bow: bowAnims };
-/** Where things hang while somebody swims, `d` metres behind the middle of the chest: blades over the right shoulder and down across the back, staff and bow with the head up beside the neck, a shield flat between the shoulders, small things at the hips. */
+/** Where things hang while somebody swims, `d` metres behind the middle of the chest: blades over the right shoulder and down across the back, staff and bow with the head up beside the neck, a shield low on the back, where it hides neither head nor arms, small things at the hips. */
 const HALF = Math.PI / 2;
 const STOWED: Readonly<Record<Grip, (d: number) => NonNullable<AnimSet['stowed']>>> = (() => {
   const blade = (d: number, long: number): Stowed => ({ p: [-0.17 - long * 0.08, 0.3 + long * 0.1, -d], r: [1.08, HALF, HALF] }), other = (d: number): Stowed => ({ p: [0.17, 0.3, -d - 0.03], r: [1.08, -HALF, HALF] });
   const shaft = (d: number): Stowed => ({ p: [0.03, 0, -d], r: [-1.12, -HALF, HALF] }), hip = (side: number): Stowed => ({ p: [side * 0.2, -0.36, 0.02], r: [1.25, 0, 0] });
   return {
-    fists: () => ({}), one: (d) => ({ R: blade(d, 0), L: hip(1) }), shield: (d) => ({ R: blade(d - 0.02, 0), L: { p: [0, 0.02, -d - 0.05], r: [0, Math.PI, 0] } }), pair: (d) => ({ R: blade(d, 0), L: other(d) }), two: (d) => ({ R: blade(d + 0.02, 1) }),
+    fists: () => ({}), one: (d) => ({ R: blade(d, 0), L: hip(1) }), shield: (d) => ({ R: blade(d - 0.02, 0), L: { p: [0, -0.2, -d - 0.02], r: [0.12, Math.PI, 0] } }), pair: (d) => ({ R: blade(d, 0), L: other(d) }), two: (d) => ({ R: blade(d + 0.02, 1) }),
     staff: (d) => ({ R: shaft(d), L: hip(1) }), wand: () => ({ R: hip(-1), L: hip(1) }), bow: (d) => ({ L: { p: [0.02, 0.02, -d - 0.05], r: [-1.12, -HALF, HALF] } }),
   };
 })();
