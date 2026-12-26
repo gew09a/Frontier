@@ -1,13 +1,27 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/migrations.test.ts (10 tests) 3472ms
-   ✓ migration runner (8)
-     ✓ gives the same tables whether the continent comes before or after what was numbered below it 473ms
-     ✓ lets several servers start at the same moment 669ms
+ ✓ tests/integration/friends.test.ts (15 tests) 24493ms
+   ✓ friends (12)
+     ✓ are asked, accept, and see each other: who, what, where 1614ms
+     ✓ hear when the other comes and goes, but not of a line that was only lost for a moment 1588ms
+     ✓ are friends with every character of the other, and see the one that is played 1236ms
+     ✓ may refuse, and take back, without anybody being told 901ms
+     ✓ are friends at once when both ask in the same moment 2409ms
+     ✓ are asked while they are away, and find the request when they come, also after the server has started again 734ms
+     ✓ are not announced again when only the server has started anew 861ms
+     ✓ are taken off both lists 688ms
+     ✓ do not hear of a block, and reach nobody with it: no request, no whisper, no invitation 1156ms
+     ✓ are limited: ten requests in ten minutes, whether they find anybody or not 2946ms
+     ✓ are a hundred at most 1092ms
+     ✓ are never told anything about the account 1774ms
+   ✓ who is in the world (1)
+     ✓ is shown to whoever looks, without those who do not want to be seen by strangers 2585ms
+   ✓ whispers (2)
+     ✓ reach one, by the longest name that fits, and say so when somebody is not here 4493ms
 
  Test Files  1 passed (1)
-      Tests  10 passed (10)
-   Start at  21:30:53
-   Duration  7.64s (tests 46%, transform 44%, import 10%)
+      Tests  15 passed (15)
+   Start at  21:30:34
+   Duration  28.97s (tests 85%, transform 13%, import 3%)
 
