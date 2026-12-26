@@ -1,183 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/client/test/ui-vale.test.ts (47 tests) 6810ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6662ms
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+(node:3005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m16-trade.spec.ts:27:1 › two players trade: ask, offer, change, accept, and both still have it after a new login @smoke (1.9m)
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 5856ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1396ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 2625ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 873ms
- ✓ packages/server/test/crafts.test.ts (17 tests) 9138ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 3083ms
-   ✓ a hide (3)
-     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 4973ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 482ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 2799ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2784ms
- ✓ packages/client/test/cards.test.ts (3 tests) 288ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 37ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1536ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1513ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 44310ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 11410ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 758ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1476ms
-     ✓ is complete, reachable, readable and fair 891ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 535ms
-     ✓ is complete, reachable, readable and fair 660ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1203ms
-     ✓ is complete, reachable, readable and fair 579ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 703ms
-     ✓ is complete, reachable, readable and fair 494ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1967ms
-     ✓ is complete, reachable, readable and fair 978ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1855ms
-     ✓ is complete, reachable, readable and fair 806ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2191ms
-     ✓ is complete, reachable, readable and fair 925ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1771ms
-     ✓ is complete, reachable, readable and fair 816ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1155ms
-     ✓ is complete, reachable, readable and fair 671ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1726ms
-     ✓ is complete, reachable, readable and fair 760ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 705ms
-     ✓ is complete, reachable, readable and fair 528ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 791ms
-     ✓ is complete, reachable, readable and fair 502ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1480ms
-     ✓ is complete, reachable, readable and fair 597ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1326ms
-     ✓ is complete, reachable, readable and fair 529ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 715ms
-     ✓ is complete, reachable, readable and fair 400ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1163ms
-     ✓ is complete, reachable, readable and fair 585ms
- ❯ packages/client/test/frontier-live.test.ts (0 test)
- ✓ packages/client/test/town-houses.test.ts (3 tests) 1570ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 615ms
-     ✓ wear the colours of their country, walls and roof 460ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 494ms
- ❯ packages/client/test/looks.test.ts (0 test)
- ✓ packages/client/test/crowd.test.ts (4 tests) 8ms
- ✓ packages/client/test/ways.test.ts (3 tests) 50ms
- ✓ packages/server/test/validate.test.ts (7 tests) 57ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 248ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 12ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
- ✓ packages/client/test/slices.test.ts (4 tests) 4ms
- ✓ packages/server/test/env.test.ts (3 tests) 8ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 16ms
- ✓ packages/server/test/lists.test.ts (8 tests) 32ms
-
-⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/client/test/frontier-live.test.ts [ packages/client/test/frontier-live.test.ts ]
-Error: Transform failed with 1 error:
-
-[PARSE_ERROR] Encountered diff marker
-    ╭─[ packages/client/src/game/looks.ts:41:1 ]
-    │
- 41 │ <<<<<<< HEAD
-    │ ───┬───  
-    │    ╰───── between this marker and `=======` is the code that we're merging into
-    │ 
- 44 │ =======
-    │ ───┬───  
-    │    ╰───── between this marker and `>>>>>>>` is the incoming code
-    │ 
- 47 │ >>>>>>> big
-    │ ───┬───  
-    │    ╰───── this marker concludes the conflict region
-    │ 
-    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
-    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
-    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
-    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
-    │       If you have nested conflicts, resolve the outermost conflict first.
-────╯
-
-  Plugin: vite:oxc
-  File: /home/runner/work/Frontier/Frontier/packages/client/src/game/looks.ts
- ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
- ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
- ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
- ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/client/test/looks.test.ts [ packages/client/test/looks.test.ts ]
-Error: Transform failed with 1 error:
-
-[PARSE_ERROR] Encountered diff marker
-    ╭─[ packages/client/src/game/looks.ts:41:1 ]
-    │
- 41 │ <<<<<<< HEAD
-    │ ───┬───  
-    │    ╰───── between this marker and `=======` is the code that we're merging into
-    │ 
- 44 │ =======
-    │ ───┬───  
-    │    ╰───── between this marker and `>>>>>>>` is the incoming code
-    │ 
- 47 │ >>>>>>> big
-    │ ───┬───  
-    │    ╰───── this marker concludes the conflict region
-    │ 
-    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
-    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
-    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
-    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
-    │       If you have nested conflicts, resolve the outermost conflict first.
-────╯
-
-  Plugin: vite:oxc
-  File: /home/runner/work/Frontier/Frontier/packages/client/src/game/looks.ts
- ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
- ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
- ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
- ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
- ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:37626:15
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  2 failed | 19 passed (21)
-      Tests  244 passed (244)
-   Start at  21:45:53
-   Duration  88.12s (tests 85%, import 8%, transform 7%)
-
+  1 passed (2.4m)
