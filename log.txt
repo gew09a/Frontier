@@ -1,21 +1,50 @@
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[PLUGIN_TIMINGS] JavaScript callbacks ran for 2.3s of the 3.1s build (74%).
-
-  total  %build  calls  avg  max  callback
-      -       -     18    -    -  plugin vite:asset · load
-      -       -     28    -    -  plugin vite:css · transform
-      -       -      3    -    -  plugin vite:worker-import-meta-url · transform
-  … and 1 more callback without a time
-
-A "-" means calls of that hook overlapped, so their times include other work.
-To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
-
-Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
-
-  32.1 in
-  85.8 picture town 240 2079 0.55 -7 8 128
- 136.6 picture vwood 117 2107 0.55 149 17 240
+   0.0 building
+  26.8 in after 10.2 s; downloaded 5.23 MB
+  45.4 {"place":"town","frames":237,"rafs":460,"median":33.3,"worst":166.7,"script":3.51,"layout":0.16,"task":4.95,"ours":6.29,"own":{"sim":0.51,"actors":1.72,"env":0.49,"modules":0.86,"render":2.71},"calls":103,"ktris":418,"ratio":0.5,"passes":0,"upKB":6,"texMB":10,"bufMB":163,"msMB":0,"heapMB":547,"dom":4546,"people":65,"foes":5,"at":[-7,8,128]}
+  45.9 arrays held 290 MB
+   132.3 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < worldBatchSteps < worldBatchSteps.next < from < from.next
+    29.7 MB Heap$1.cut < propGeometry < kitSteps < kitSteps.next < from < from.next
+    27.1 MB Float32Array.slice < T.slice < Heap$1.cut < propGeometry < kitSteps < kitSteps.next
+    21.6 MB Heap$1.cut < propGeometry < kitSteps < from < from.next < valeSteps
+    19.5 MB Float32Array.slice < T.slice < Heap$1.cut < propGeometry < kitSteps < from
+    10.5 MB Array.map < forest < hillSteps < hillSteps.next < from < from.next
+     7.1 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
+     6.3 MB feetTexture < landSteps < landSteps.next < from < from.next < valeSteps
+     4.7 MB loadSmall
+     4.2 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < build < frame
+     4.0 MB landSteps < landSteps.next < from < from.next < valeSteps < valeSteps.next
+     2.3 MB Int16Array.slice < T.slice < Heap$1.cut < propGeometry < kitSteps < kitSteps.next
+     2.2 MB add < propGeometry < kitSteps < from < from.next < valeSteps
+     1.8 MB Int16Array.slice < T.slice < Heap$1.cut < propGeometry < kitSteps < from
+     1.5 MB f < build < build.next < villageSteps < villageSteps.next < from
+     1.2 MB Heap$1.cut < attempt < frame
+     1.2 MB Proxy.from < propGeometry < kitSteps < kitSteps.next < from < from.next
+     1.1 MB Float32Array.slice < T.slice < Heap$1.cut < attempt < frame
+     1.1 MB Proxy.from < propGeometry < kitSteps < from < from.next < valeSteps
+     1.1 MB lampSheet < lampSheet.next < from < from.next < valeSteps < runSteps
+     1.0 MB maskSteps < maskSteps.next < landSteps < landSteps.next < from < from.next
+     0.8 MB QuickBatch < worldBatchSteps < worldBatchSteps.next < from < from.next < valeSteps
+     0.7 MB Float32BufferAttribute < aired < createCharacterView < createCharacter < one < unready
+     0.7 MB forest < hillSteps < hillSteps.next < from < from.next < valeSteps
+     0.6 MB Heap$1.cut < hillSteps < hillSteps.next < from < from.next < valeSteps
+     0.6 MB room < add < propGeometry < kitSteps < from < from.next
+     0.5 MB QuickBatch._initMatricesTexture < BatchedMesh < QuickBatch < worldBatchSteps < worldBatchSteps.next < from
+     0.5 MB Float32Array.slice < T.slice < Heap$1.cut < hillSteps < hillSteps.next < from
+     0.4 MB Float32BufferAttribute < tinted < createCharacterView < createCharacter < one < unready
+     0.3 MB Float32BufferAttribute < aired < createCharacterView < createCharacter < one < frame
+     0.3 MB Int8Array.slice < T.slice < Heap$1.cut < propGeometry < kitSteps < from
+     0.3 MB Int8Array.slice < T.slice < Heap$1.cut < propGeometry < kitSteps < kitSteps.next
+     0.3 MB row < bake.next < landSteps < landSteps.next < from < from.next
+     0.2 MB Float32BufferAttribute < rangeSteps < rangeSteps.next < hillSteps < hillSteps.next < from
+     0.2 MB QuickBatch.viewOf < QuickBatch.onBeforeRender < renderObject < renderObjects < renderScene < WebGLRenderer.render
+     0.2 MB QuickBatch.viewOf < QuickBatch.intersectsFrustum < projectObject < projectObject < projectObject < WebGLRenderer.render
+     0.2 MB createParticles < createStage < createVfx < mountModules < enterWorld < onWelcome
+     0.1 MB InstancedMesh < Array.map < createSunkLife < createSunk < valeSteps < runSteps
+     0.1 MB Int16Array.slice < T.slice < Heap$1.cut < attempt < frame
+     0.1 MB Uint16BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
+     0.1 MB sheetOf < valeGround < guide < attempt < frame
+     0.1 MB createSearch < attempt < frame
+     0.1 MB merge < finish$1 < deliver < order < tailor < createCharacterView
+     0.1 MB createDecals < createStage < createVfx < mountModules < enterWorld < onWelcome
+     0.1 MB cloudOf < createFalling < valeSteps < runSteps < async < async
+  45.9 {"usedSize":87428092,"totalSize":91078656,"embedderHeapUsedSize":10433496,"backingStorageSize":475248069}
