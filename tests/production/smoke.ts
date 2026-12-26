@@ -40,7 +40,8 @@ const start = (env: Record<string, string> = {}): Run => run(['scripts/start.mjs
 async function up(r: Run): Promise<void> {
   for (let i = 0; i < 300; i++) {
     if (r.child.exitCode !== null) break;
-    if (await fetch(`${HTTP}/api/health`).then((x) => x.ok, () => false)) return;
+    // It answers before it has the world, and says so.
+    if (await fetch(`${HTTP}/api/health`).then(async (x) => x.ok && !(await x.json() as { waiting?: boolean }).waiting, () => false)) return;
     await new Promise((resolve) => { setTimeout(resolve, 200); });
   }
   throw new Error(`the server did not come up:\n${r.output()}`);

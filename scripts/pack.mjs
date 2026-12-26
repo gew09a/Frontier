@@ -13,7 +13,6 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { basename, dirname, join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { deflateRawSync, inflateRawSync, crc32 } from 'node:zlib';
@@ -71,30 +70,8 @@ mkdirSync(APP, { recursive: true });
 writeFileSync(join(APP, 'package.json'), '{ "name": "frontier-game", "private": true, "type": "module" }\n');
 
 say('Putting the server into one file...');
-const require = createRequire(import.meta.url);
-const esbuild = createRequire(require.resolve('tsx/package.json'))('esbuild');
-/** Files that look for other files beside them go on believing that they are where they were. */
-const inPlace = {
-  name: 'in-place',
-  setup(build) {
-    build.onLoad({ filter: /\.(ts|mjs)$/ }, (a) => {
-      if (a.path.includes('node_modules')) return null;
-      let contents = readFileSync(a.path, 'utf8');
-      if (!contents.includes('import.meta.url')) return null;
-      const here = relative(root, a.path).replaceAll('\\', '/');
-      // The second thread has a file of its own.
-      contents = contents.replace("new URL('./planterWorker.ts', import.meta.url)", "new URL('planter.mjs', __APP__)").replaceAll('import.meta.url', `new URL(${JSON.stringify(here)}, __APP__).href`);
-      return { contents, loader: a.path.endsWith('.ts') ? 'ts' : 'js' };
-    });
-  },
-};
-const built = await esbuild.build({
-  absWorkingDir: root,
-  entryPoints: { server: 'packages/server/src/main.ts', planter: 'packages/server/src/world/aldermark/planterWorker.ts', launch: 'scripts/pack/launch.mjs' },
-  outdir: APP, outExtension: { '.js': '.mjs' }, bundle: true, platform: 'node', format: 'esm', target: 'node22', external: ['pg-native'], legalComments: 'none', plugins: [inPlace], logLevel: 'warning', metafile: true,
-  banner: { js: "import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url), __APP__ = new URL('./', import.meta.url);" },
-});
-if (!readFileSync(join(APP, 'server.mjs'), 'utf8').includes('planter.mjs')) fail('The server no longer starts its second thread the way this script expects (packages/server/src/world/aldermark/planter.ts).');
+const { bundleServer } = await import('./bundle.mjs');
+const metafile = await bundleServer({ out: APP, app: './', more: { launch: 'scripts/pack/launch.mjs' } }).catch((err) => fail(err.message));
 
 put(join(root, 'packages', 'server', 'migrations'), join(APP, 'packages', 'server', 'migrations'));
 put(join(root, 'packages', 'shared', 'assets'), join(APP, 'packages', 'shared', 'assets'));
@@ -118,7 +95,7 @@ writeFileSync(join(APP, 'THIRD-PARTY.txt'), licences());
 
 /** The licences of everything that is inside, collected from the packages themselves. */
 function licences() {
-  const names = new Set(['three', ...Object.keys(built.metafile.inputs).map((f) => /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(f)?.[1]).filter((n) => n && !n.startsWith('@frontier'))]);
+  const names = new Set(['three', ...Object.keys(metafile.inputs).map((f) => /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(f)?.[1]).filter((n) => n && !n.startsWith('@frontier'))]);
   const texts = [...names].sort().map((n) => { const dir = join(root, 'node_modules', n), file = existsSync(dir) && readdirSync(dir).find((f) => /^licen[cs]e/i.test(f)); return `== ${n}\n\n${file ? readFileSync(join(dir, file), 'utf8').trim() : 'See the package on npmjs.com.'}\n`; });
   return ['Frontier contains these programs of others.\n', '== Node.js\n\nCopyright Node.js contributors. MIT license, and those of its parts: https://github.com/nodejs/node/blob/main/LICENSE\n',
     '== PostgreSQL\n\nPortions Copyright (c) 1996-2026, The PostgreSQL Global Development Group\nPortions Copyright (c) 1994, The Regents of the University of California\nPostgreSQL License: https://www.postgresql.org/about/licence/\n',

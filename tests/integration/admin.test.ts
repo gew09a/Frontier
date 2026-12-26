@@ -38,11 +38,15 @@ describe('getting in', () => {
   it('is impossible without a token, and in production with a short one', async () => {
     const none = await start({ adminToken: null });
     expect(code(await none.api.call('GET', '/api/admin/overview', undefined, ''))).toBe('404 not_found');
+    // A world has one server at a time, and in production the next one waits for its turn.
+    await none.close();
     const env = { DATABASE_URL: db, NODE_ENV: 'production', HOST: '127.0.0.1', AUTO_MIGRATE: '1' };
     const weak = spawnServer({ ...env, ADMIN_TOKEN: 'only-23-characters-long' });
     const { api } = await ready(weak);
     expect(code(await api.call('GET', '/api/admin/overview', undefined, 'only-23-characters-long'))).toBe('404 not_found');
     expect(weak.output()).toContain('the admin API stays off: ADMIN_TOKEN has fewer than 24 characters');
+    weak.process.send!('shutdown');
+    await weak.exited;
     const good = await ready(spawnServer({ ...env, ADMIN_TOKEN: TOKEN }));
     expect((await good.api.call('GET', '/api/admin/overview', undefined, TOKEN)).status).toBe(200);
   }, 60_000);

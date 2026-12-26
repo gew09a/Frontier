@@ -3,7 +3,7 @@ import {
   type AfarNews, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
-import { createConnection, type Connection, type ConnectionStatus } from '../net/Connection.ts';
+import { PASSING, createConnection, type Connection, type ConnectionStatus } from '../net/Connection.ts';
 import type { ClockSync } from '../net/ClockSync.ts';
 import type { InterpolationClock } from '../net/Interpolation.ts';
 import type { Prediction } from '../net/Prediction.ts';
@@ -52,7 +52,7 @@ export interface SessionDeps {
   onRemove(e: GameEntity, softly: boolean): void;
   /** It goes on out of reach: what only somebody near can have (a light round it, a cast, a mark) comes off. */
   onStepBack(e: GameEntity): void;
-  onStatus(status: ConnectionStatus, attempt: number): void;
+  onStatus(status: ConnectionStatus, attempt: number, renewing: boolean): void;
   /** The server refused to let us in, or ended the session; retrying will not help. */
   onRefused(message: string, code: string): void;
 }
@@ -84,6 +84,8 @@ const BURST_MS = 120;
 export function createSession(d: SessionDeps): Session {
   const { state, bus, clock, interp, prediction, director, impacts, caster, channel } = d;
   let who: JoinRequest | null = null;
+  /** Has been in the world with this request. */
+  let been = false;
   let world: CollisionWorld | null = null;
   /** Kept for good: it takes a moment to build and follows the map from then on. */
   let nodeCollision: NodeCollision | null = null;
@@ -252,7 +254,7 @@ export function createSession(d: SessionDeps): Session {
   const onMessage = (m: ServerMsg) => {
     switch (m.t) {
       case 'snap': onSnap(m); break;
-      case 'welcome': onWelcome(m); break;
+      case 'welcome': been = true; onWelcome(m); break;
       case 'zone': onZone(m); break;
       case 'castResult': caster.onCastResult(m.req, m.ok, m.reason, m.queued); break;
       case 'pong': clock.onPong(m.c, m.s, performance.now()); break;
@@ -301,6 +303,8 @@ export function createSession(d: SessionDeps): Session {
       case 'chat': bus.emit({ e: 'local:chat', from: m.from, text: m.text, ch: m.ch }); break;
       case 'notice': bus.emit({ e: 'local:notice', text: m.text, kind: m.kind }); break;
       case 'error':
+        // Thrown out, or not let in again, by a server that is just going or just coming: that passes. The connection goes on knocking.
+        if (been && PASSING.has(m.code)) break;
         if (state.connected && !FINAL.has(m.code)) bus.emit({ e: 'local:notice', text: m.message, kind: 'error' });
         else { connection.close(); d.onRefused(m.message, m.code); }
         break;
@@ -337,14 +341,14 @@ export function createSession(d: SessionDeps): Session {
       send('token' in who ? { t: 'join', token: who.token, characterId: who.characterId } : { t: 'join', name: who.name, classId: who.classId });
     },
     onMessage: receive,
-    onStatus(status, attempt) {
+    onStatus(status, attempt, _wait, renewing) {
       if (status !== 'open') state.connected = false;
-      d.onStatus(status, attempt);
+      d.onStatus(status, attempt, renewing);
     },
   });
 
   return {
-    join(req) { who = req; sceneSent = false; connection.open(); },
+    join(req) { who = req; been = false; sceneSent = false; connection.open(); },
     leave() {
       connection.close();
       who = null;

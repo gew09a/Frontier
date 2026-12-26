@@ -126,7 +126,7 @@ test('a player writes to the developer, and it arrives as it was written', { tag
     await list.nth(2).getByLabel('State').selectOption('planned');
     await expect.poll(async () => (await rows())[0]!.state).toBe('planned');
     await desk.screenshot({ path: 'tests/e2e/screenshots/m13-desk.png' });
-    expect(wrong).toEqual([]);
+    expect(wrong, game.said().slice(-2500)).toEqual([]);
     await desk.close();
   });
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);

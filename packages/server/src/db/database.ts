@@ -1,9 +1,13 @@
 import { performance } from 'node:perf_hooks';
 import pg from 'pg';
+import { FENCE, type Ownership } from './ownership.ts';
 
 /**
  * PostgreSQL access: a pool, short timeouts, and one opinion about whether the database is there.
  * Nothing in this file (or anywhere else) stands in for a missing database.
+ *
+ * With an owner (see ownership.ts), whatever writes only does so while this server owns the world.
+ * That is decided here and nowhere else, so nobody can forget it.
  */
 export interface Result<R> { rows: R[]; count: number }
 export type Sql = <R = Record<string, unknown>>(text: string, params?: readonly unknown[]) => Promise<Result<R>>;
@@ -12,6 +16,8 @@ export interface Database {
   query: Sql;
   /** Runs `fn` in one transaction: all of it is stored, or none of it. */
   tx<T>(fn: (sql: Sql) => Promise<T>): Promise<T>;
+  /** Several questions about one and the same moment. Nothing can be changed in there, so nobody has to own anything for it. */
+  look<T>(fn: (sql: Sql) => Promise<T>): Promise<T>;
   readonly up: boolean;
   /** How long it has been unreachable, 0 while it is up. */
   readonly downForMs: number;
@@ -25,6 +31,7 @@ export class DatabaseUnavailable extends Error {}
 /** Everything the server waits for has a limit: a hung database must look like a dead one, soon. */
 const CONNECT_MS = 3000, STATEMENT_MS = 5000, LOCK_MS = 3000;
 const CHECK_EVERY_MS = 3000;
+const TAKEN = 'another server runs this world now';
 const RETRY_MIN_MS = 200, RETRY_MAX_MS = 2000;
 
 /** Host and database only. Connection strings contain a password and never go into a log. */
@@ -50,9 +57,13 @@ const FAULTS = new Set(['0A', '21', '22', '23', '42']);
 /** Bad luck with other transactions. The database is fine. */
 const BUSY = new Set(['40', '55']);
 
-export function openDatabase(opts: { url: string; log(line: string): void }): Database {
+/** Everything that is not a plain question counts as writing. */
+const READS = /^\s*select\b/i;
+
+export function openDatabase(opts: { url: string; log(line: string): void; owner?: Ownership | null }): Database {
+  const owner = opts.owner ?? null;
   const pool = new pg.Pool({
-    connectionString: opts.url, max: 10, connectionTimeoutMillis: CONNECT_MS, idleTimeoutMillis: 30_000, keepAlive: true, application_name: 'frontier',
+    connectionString: opts.url, max: 10, connectionTimeoutMillis: CONNECT_MS, idleTimeoutMillis: 30_000, keepAlive: true, application_name: owner ? 'frontier-server' : 'frontier',
     statement_timeout: STATEMENT_MS, lock_timeout: LOCK_MS, idle_in_transaction_session_timeout: STATEMENT_MS,
     // Client side: covers a connection that has gone silent without closing.
     query_timeout: STATEMENT_MS + 1000,
@@ -108,31 +119,41 @@ export function openDatabase(opts: { url: string; log(line: string): void }): Da
     } catch (err) { throw translate(err); }
   };
 
-  return {
-    query: bind(pool),
+  const plain = bind(pool);
+  /** `begin` opens the transaction: with the fence, or in a way in which nothing can be written. */
+  const within = async <T>(begin: (sql: Sql) => Promise<void>, fn: (sql: Sql) => Promise<T>): Promise<T> => {
+    let client: pg.PoolClient;
+    try { client = await pool.connect(); } catch (err) { throw translate(err); }
+    // The pool stops listening while a client is checked out; the failing statement reports it anyway.
+    const ignore = (): void => {};
+    client.on('error', ignore);
+    const sql = bind(client);
+    let broken = false;
+    try {
+      await begin(sql);
+      const result = await fn(sql);
+      await sql('commit');
+      return result;
+    } catch (err) {
+      broken = true;
+      if (!(err instanceof DatabaseUnavailable)) await sql('rollback').then(() => { broken = false; }, () => {});
+      throw err;
+    } finally {
+      client.off('error', ignore);
+      // Destroying the connection also rolls back whatever it was in the middle of.
+      client.release(broken);
+    }
+  };
+  const db: Database = {
+    query: owner ? <R>(text: string, params?: readonly unknown[]) => (READS.test(text) ? plain<R>(text, params) : db.tx((sql) => sql<R>(text, params))) : plain,
     async tx(fn) {
-      let client: pg.PoolClient;
-      try { client = await pool.connect(); } catch (err) { throw translate(err); }
-      // The pool stops listening while a client is checked out; the failing statement reports it anyway.
-      const ignore = (): void => {};
-      client.on('error', ignore);
-      const sql = bind(client);
-      let broken = false;
-      try {
+      if (owner?.lost) throw new DatabaseUnavailable(TAKEN);
+      return within(async (sql) => {
         await sql('begin');
-        const result = await fn(sql);
-        await sql('commit');
-        return result;
-      } catch (err) {
-        broken = true;
-        if (!(err instanceof DatabaseUnavailable)) await sql('rollback').then(() => { broken = false; }, () => {});
-        throw err;
-      } finally {
-        client.off('error', ignore);
-        // Destroying the connection also rolls back whatever it was in the middle of.
-        client.release(broken);
-      }
+        if (owner && (await sql(FENCE, [owner.lease])).count !== 1) { owner.lose(false); throw new DatabaseUnavailable(TAKEN); }
+      }, fn);
     },
+    look: (fn) => within(async (sql) => { await sql('begin isolation level repeatable read, read only'); }, fn),
     get up() { return downSince === null; },
     get downForMs() { return downSince === null ? 0 : performance.now() - downSince; },
     onChange(listener) { listeners.add(listener); },
@@ -142,4 +163,5 @@ export function openDatabase(opts: { url: string; log(line: string): void }): Da
       await pool.end();
     },
   };
+  return db;
 }

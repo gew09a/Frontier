@@ -129,9 +129,10 @@ export function createSupervisor(tag) {
     /**
      * The program must end on the message 'shutdown', and when the channel closes: that is how it
      * learns that this script was killed. `patient`: milliseconds it may take to finish its work.
-     * `mute`: only errors are shown, and not the ones that begin like this.
+     * `mute`: only errors are shown, and not the ones that begin like this. `ends`: it is all there is, and its end is ours,
+     * with the same code: whoever has started us decides by that whether to start us again.
      */
-    start(name, args, { cwd = root, env = {}, mute = null, patient = 3000 } = {}) {
+    start(name, args, { cwd = root, env = {}, mute = null, patient = 3000, ends = false } = {}) {
       const child = spawn(process.execPath, args, { cwd, env: { ...process.env, ...env }, stdio: ['ignore', mute ? 'ignore' : 'inherit', mute ? 'pipe' : 'inherit', 'ipc'] });
       if (mute) {
         const errors = filtered(process.stderr, mute);
@@ -141,6 +142,7 @@ export function createSupervisor(tag) {
       child.once('error', (err) => { console.error(`[${tag}] could not start the ${name}: ${err.message}`); sup.stop(1); });
       child.once('exit', (code, signal) => {
         if (stopping) return;
+        if (ends && signal === null) { void sup.stop(code); return; }
         console.error(`[${tag}] the ${name} stopped unexpectedly (${signal ?? `exit code ${code}`}).`);
         sup.stop(1);
       });

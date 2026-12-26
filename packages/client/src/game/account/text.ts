@@ -19,6 +19,7 @@ export type FieldName = 'username' | 'password' | 'name';
 export interface Problem { text: string; field: FieldName | null }
 
 export const UNREACHABLE = 'The server is not answering. Try again in a moment.';
+export const BEING_RENEWED = 'The world is being renewed. Try again in a moment.';
 export const EXPIRED = 'Your login has ended. Log in again.';
 export const REPLACED = 'This character was opened somewhere else, so it was closed here.';
 
@@ -37,6 +38,7 @@ export function explain(err: unknown, doing: Doing, subject = ''): Problem {
     case 'rate_limited': return p('Too many tries. Wait a minute, then try again.');
     case 'invalid': return p(e.message || 'The server did not accept that.', doing === 'create' ? 'name' : doing === 'register' ? 'username' : null);
     case 'unavailable': return p(UNREACHABLE);
+    case 'renewing': return p(BEING_RENEWED);
   }
 }
 

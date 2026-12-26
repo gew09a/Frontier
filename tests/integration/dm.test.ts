@@ -33,8 +33,8 @@ const settle = (url: string, node: NodeId, tier: number): Promise<unknown> => sq
 
 /** A fingerprint of everything the database knows about the world. Tables added later are in it without anyone thinking of it. */
 async function fingerprint(url: string): Promise<Record<string, string>> {
-  // The papers of the dungeon master itself, and who logged in.
-  const papers = ['schema_migrations', 'telemetry_snapshots', 'dm_directives', 'admin_audit', 'accounts', 'sessions'];
+  // The papers of the dungeon master itself, who logged in, and the sign of life of the server.
+  const papers = ['schema_migrations', 'world_owner', 'telemetry_snapshots', 'dm_directives', 'admin_audit', 'accounts', 'sessions'];
   const tables = (await sql<{ name: string }>(url, `select table_name as name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE' and table_name <> all($1::text[]) order by 1`, [papers])).map((t) => t.name);
   expect(tables).toEqual(expect.arrayContaining(['nodes', 'sieges', 'siege_quests', 'siege_contributions', 'pending_rewards', 'world_modifiers', 'world_history', 'rumors', 'characters', 'character_items', 'character_quests', 'world_state', 'world_counters']));
   const out: Record<string, string> = {};
