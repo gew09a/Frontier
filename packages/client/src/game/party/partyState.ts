@@ -45,6 +45,7 @@ export function applyVitals(party: PartyView | null, msg: Extract<PartyServerMsg
 export type Slash =
   | { k: 'party'; cmd: import('@frontier/shared').PartyCommand }
   | { k: 'dungeon'; id: string } | { k: 'room'; room: string; clear: boolean }
+  | { k: 'whisper'; text: string } | { k: 'reply'; text: string } | { k: 'friend'; cmd: import('@frontier/shared').FriendCommand }
   | { k: 'help' } | { k: 'unknown'; word: string };
 export function slashOf(text: string): Slash | null {
   const m = /^\/(\S+)\s*(.*)$/.exec(text.trim());
@@ -56,6 +57,10 @@ export function slashOf(text: string): Slash | null {
     case 'accept': case 'join': return { k: 'party', cmd: { k: 'accept' } };
     case 'decline': return { k: 'party', cmd: { k: 'decline' } };
     case 'leave': return { k: 'party', cmd: { k: 'leave' } };
+    case 'w': case 'whisper': case 'tell': case 'msg': return rest ? { k: 'whisper', text: rest } : { k: 'help' };
+    case 'r': case 'reply': return { k: 'reply', text: rest };
+    case 'friend': return rest ? { k: 'friend', cmd: { k: 'ask', name: rest.slice(0, 32) } } : { k: 'help' };
+    case 'block': return rest ? { k: 'friend', cmd: { k: 'block', name: rest.slice(0, 32) } } : { k: 'help' };
     case 'reset': return { k: 'party', cmd: { k: 'reset' } };
     case 'dungeon': return { k: 'dungeon', id: rest || 'drowned_abbey' };
     case 'room': return { k: 'room', room: rest.split(/\s+/)[0] ?? '', clear: /\bclear\b/.test(rest) };
@@ -63,4 +68,4 @@ export function slashOf(text: string): Slash | null {
     default: return { k: 'unknown', word };
   }
 }
-export const SLASH_HELP = 'Party: /invite name, /p text, /accept, /decline, /leave, /reset';
+export const SLASH_HELP = 'To one: /w name text, /r text. Friends: /friend name, /block name. Party: /invite name, /p text, /accept, /decline, /leave, /reset';

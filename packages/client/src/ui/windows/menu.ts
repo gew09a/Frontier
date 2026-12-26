@@ -4,6 +4,8 @@ import { bookPages } from '../logic/book.ts';
 import { pointsLeft } from '../logic/talentView.ts';
 import type { Part, Ui } from '../ui.ts';
 import { tipText, tipTitle } from '../parts/tooltip.ts';
+import { FRIENDS_KEY } from './friends.ts';
+import { FEEDBACK_KEY } from './feedback.ts';
 
 /** Buttons in the corner, for people who have not learnt the keys yet. */
 export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): Part {
@@ -28,16 +30,21 @@ export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): P
   add('bag', 'bag', 'Bag', 'B', 'What you carry, and what is in your purse');
   const book = add('spellbook', 'book', 'Abilities', 'P', () => (lessons > 0 ? `All you can do. Your trainer has something new for you` : 'All you can do, and what is still to come'));
   const tree = add('talents', 'talents', 'Talents', 'N', () => (points > 0 ? `${points} ${points === 1 ? 'point' : 'points'} to spend` : 'What you have made of yourself'));
+  const friends = add('friends', 'friends', 'Friends', FRIENDS_KEY, () => (asks > 0 ? `${asks === 1 ? 'Somebody' : `${asks} people`} would like to be your friend` : 'Who of them is here, and who else is playing'));
+  add('feedback', 'letter', 'Feedback', FEEDBACK_KEY, 'Tell the developer what is broken, what feels wrong, or what you like');
   add('settings', 'cog', 'Settings', 'Esc', 'Sound, view, mouse and keys');
   // Something is waiting: a point, a lesson. Counted when it can have changed, not every frame.
   const badge = (b: HTMLElement) => { const el = div('menu__badge', b); return { text: textOf(el), shown: shownOf(el) }; };
-  const forLessons = badge(book), forPoints = badge(tree);
-  let points = 0, lessons = 0, seen: unknown = null, level = -1;
+  const forLessons = badge(book), forPoints = badge(tree), forAsks = badge(friends);
+  forAsks.shown(false);
+  let asks = 0, points = 0, lessons = 0, seen: unknown = null, level = -1;
   return {
     update() {
       const { state } = ui.g;
       town(state.zone === 'continent'); finds(state.zone === 'continent');
       map(state.world !== null || state.zone === 'briarvale' || state.zone === 'continent');
+      const waiting = state.friends?.asks.length ?? 0;
+      if (waiting !== asks) { asks = waiting; forAsks.text(String(asks)); forAsks.shown(asks > 0); }
       const b = state.build, lvl = state.me?.level ?? 1;
       if (!b || (b === seen && lvl === level)) return;
       seen = b; level = lvl;

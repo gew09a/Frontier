@@ -2,16 +2,11 @@ import type { ClientMsg, ServerMsg } from '@frontier/shared';
 
 export type ConnectionStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'closed';
 
-/** `soon`: a server is there, but does not have the world yet. `never`: this page is about to be replaced by a newer one. */
-export type Answer = 'now' | 'soon' | 'never';
-
 export interface ConnectionHandlers {
   onOpen(): void;
   onMessage(msg: ServerMsg): void;
-  /** `retryInMs` is set while waiting to reconnect. `renewing`: the old server has said goodbye, or the new one is not quite ready. */
+  /** `retryInMs` is set while waiting to reconnect. `renewing`: the old server has said goodbye, and the new one is not quite ready. */
   onStatus(status: ConnectionStatus, attempt: number, retryInMs: number, renewing: boolean): void;
-  /** Asked before every connection; see game/renewal.ts. */
-  ask?(): Promise<Answer>;
 }
 
 export interface Connection {
@@ -33,15 +28,15 @@ const RENEWING_MS = 1000, RENEWING_TRIES = 60;
 /** What the server closes our connection with when another one takes its place. */
 const RENEWING = 'renewing';
 
-/** Same origin on purpose: a link must never be able to point a logged-in player at another server. */
+/** Same origin on purpose: a link must never be able to point a logged-in player at another server. The page says that it looks after itself when the server is a newer one: see game/renewal.ts. */
 export function defaultSocketUrl(path = '/ws'): string {
-  return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}`;
+  return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}?renews=1`;
 }
 
 export function createConnection(url: string, h: ConnectionHandlers): Connection {
   let ws: WebSocket | null = null;
   let status: ConnectionStatus = 'idle';
-  let attempt = 0, turn = 0, renewing = false, answered = false;
+  let attempt = 0, renewing = false, answered = false;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let bytesIn = 0, messagesIn = 0;
   let rate = 0, windowStart = performance.now(), windowBytes = 0;
@@ -56,16 +51,6 @@ export function createConnection(url: string, h: ConnectionHandlers): Connection
   };
   const connect = () => {
     setStatus(attempt === 0 ? 'connecting' : 'reconnecting');
-    const mine = ++turn;
-    if (!h.ask) return dial();
-    void h.ask().then((answer) => {
-      if (mine !== turn || answer === 'never') return;
-      if (answer === 'now') return dial();
-      renewing = true;
-      later();
-    });
-  };
-  const dial = () => {
     const sock = new WebSocket(url);
     ws = sock;
     sock.onopen = () => {
@@ -107,7 +92,6 @@ export function createConnection(url: string, h: ConnectionHandlers): Connection
       clearTimeout(retry);
       const sock = ws;
       ws = null;
-      turn++;
       attempt = 0;
       renewing = false;
       setStatus('closed');

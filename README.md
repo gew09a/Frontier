@@ -93,6 +93,8 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 | F9 | Mount the wyvern and fly (dev servers only) |
 | Enter | Chat |
 | R | Rise again after death |
+| Y | Friends: which of them are here, requests, and everybody else who is playing. In the chat: `/w name text`, `/r text`, `/friend name`, `/block name` |
+| O | Write to the developer: also in the corner, in the settings and for the dead |
 | Esc | Stop casting, drop the target, close a window, open settings |
 | F8 | Numbers: frame rate, ping, corrections, where you are |
 
@@ -385,6 +387,8 @@ One server on port 8787 then serves everything: http://127.0.0.1:8787/. Set thes
 
 - `DATABASE_URL`: a PostgreSQL 16 of your own. Production never starts one.
 - `ADMIN_TOKEN`: at least 24 characters, or there is no dashboard. It is then at `/admin.html`.
+
+What players write to the developer (O in the game) lies in the table `feedback`, on the dashboard under **Feedback**, and in the server's log: one line for each that begins with `[feedback] {`, in the first column, and is JSON after the mark. It is text to be read. Nothing in the game acts on it or on the state you give it, and whatever reads the log must not either.
 
 In production one game day is one real day, and the DM proposes something every 7 days. **With an OpenAI key that means paid requests nobody asked for.** `DM_EVERY_DAYS=0` turns it off.
 

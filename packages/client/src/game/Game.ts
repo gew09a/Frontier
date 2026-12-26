@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { onSheet, BAR_ROW, BAR_SLOTS, ENEMIES, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
-import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
+import type { ClientSettings, EnvironmentView, FeedbackNote, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
-import { defaultSocketUrl, type Answer, type ConnectionStatus } from '../net/Connection.ts';
+import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
@@ -54,11 +54,11 @@ export interface GameOptions {
   /** On the way to a zone whose scenery is not ready yet: cover the view. Ends with `onEntered`. */
   onTravel(zone: ZoneDef, share: number): void;
   onStatus(status: ConnectionStatus, attempt: number, renewing: boolean): void;
-  /** See ConnectionHandlers.ask. */
-  ask?(): Promise<Answer>;
   onRefused(message: string, code: string): void;
   /** The player asked to go back to where they chose their character. */
   onLeaveWorld(): void;
+  /** See GameContext.tellDeveloper. */
+  onFeedback(note: FeedbackNote): Promise<string | null>;
   onToggleDebug(): void;
 }
 
@@ -112,7 +112,6 @@ export function createGame(o: GameOptions) {
       if (status !== 'open') input.releaseAll();
       o.onStatus(status, attempt, renewing);
     },
-    ...(o.ask ? { ask: o.ask } : {}),
     onRefused: o.onRefused,
     onRetime: (abil, at) => combat.retime(abil, at),
   });
@@ -193,6 +192,7 @@ export function createGame(o: GameOptions) {
     shake: (amount) => orbit.shake(amount),
     hitStop: (ids, ms) => actors.hitStop(ids, ms),
     leaveWorld: () => o.onLeaveWorld(),
+    tellDeveloper: (note) => o.onFeedback(note),
     project(x, y, z, out) {
       projected.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
       const depth = -projected.z;

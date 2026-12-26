@@ -68,6 +68,8 @@ const LIMITS: Readonly<Record<ClientMsg['t'], readonly [number, number]>> = {
   tool: [4, 8],
   chat: [1, 5],
   party: [3, 10],
+  friend: [3, 10],
+  whisper: [1, 5],
   ping: [5, 20],
   dev: [10, 40],
 };
@@ -134,6 +136,8 @@ export function createValidator(startedAt: number): Validator {
 
 /** What anybody may send. The longest legal body is a login: well under 1 KB. */
 export const MAX_BODY_BYTES = 4096;
+/** Something for the developer to read: a thousand characters in any script, and what goes with them. */
+export const MAX_FEEDBACK_BYTES = 8192;
 /** For administrators: a directive with every text at full length, in any script. */
 export const MAX_DIRECTIVE_BYTES = 64 * 1024;
 
@@ -141,8 +145,8 @@ export const MAX_DIRECTIVE_BYTES = 64 * 1024;
  * Reads and validates a JSON body. Every way it can be wrong ends in an ApiError that says how;
  * `codes` gives single fields an error code of their own.
  */
-export async function readBody<T>(req: IncomingMessage, schema: ZodType<T>, codes: Readonly<Record<string, ApiErrorCode>> = {}): Promise<T> {
-  const parsed = schema.safeParse(await readJson(req, MAX_BODY_BYTES));
+export async function readBody<T>(req: IncomingMessage, schema: ZodType<T>, codes: Readonly<Record<string, ApiErrorCode>> = {}, maxBytes = MAX_BODY_BYTES): Promise<T> {
+  const parsed = schema.safeParse(await readJson(req, maxBytes));
   if (parsed.success) return parsed.data;
   // The messages name the rule, never the value: it may be a password.
   const issue = parsed.error.issues[0];

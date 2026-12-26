@@ -1,33 +1,49 @@
-import type { Answer } from '../net/Connection.ts';
-import { comeBackAnew } from './looks.ts';
-
 /**
- * The server may have been replaced while this page was open. Then two things matter before anybody
- * joins: does the new one have the world already, and is this page still the client that belongs to it?
- * If not, the page loads itself anew, and whoever was in the world comes back into it by himself.
+ * After an update the server is a new one, but an open page is still the old game: it knocks again, is let in, and shows yesterday's
+ * faults for as long as nobody presses F5. So whoever comes back after a lost connection looks which game is handed out by now, and
+ * if it is another one, the page loads itself anew, once, and brings the player back to where he stood.
  */
-interface Build { build: string | null; ready: boolean }
-
-const TRIED = 'frontier.renewed', TIMEOUT_MS = 4000;
-
-/** The name of our main script, which changes with every change of the client. Null in development. */
-const ours = (): string | null => /\/assets\/([\w.-]+\.js)$/.exec(document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src ?? '')?.[1] ?? null;
-
-/** Once for each build: if that did not help, something keeps the old page (a proxy, a cache), and it may still do. */
-export function mayLoadAnew(mine: string | null, theirs: string | null, storage: Pick<Storage, 'getItem' | 'setItem'>): boolean {
-  if (!mine || !theirs || mine === theirs) return false;
-  // Without a memory of having done so, it might go on for ever.
-  try { if (storage.getItem(TRIED) === theirs) return false; storage.setItem(TRIED, theirs); return storage.getItem(TRIED) === theirs; } catch { return false; }
+export interface Renewal {
+  /** The connection was lost and is there again. */
+  look(): void;
+}
+export interface RenewalDeps {
+  /** The script this page runs, as its html names it. Null: nobody knows, so nothing ever happens. */
+  own: string | null;
+  /** The html that is handed out now. */
+  page(): Promise<string>;
+  /** In a fight, or in the middle of writing something: not now. */
+  busy(): boolean;
+  /** Says so, and loads the page. */
+  renew(): void;
+  /** What the last page of this tab loaded itself anew for. */
+  memory: { get(): string | null; set(script: string): boolean };
+  later(fn: () => void, ms: number): void;
 }
 
-/** `inWorld`: whether somebody is there, or on the way there. */
-export async function askServer(inWorld: boolean): Promise<Answer> {
-  let answer: Partial<Build>;
-  try {
-    const res = await fetch('/api/build', { cache: 'no-store', signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (!res.ok) return 'now';
-    answer = (await res.json()) as Partial<Build>;
-  } catch { return 'now'; /* Nobody there, or not one of ours: the connection itself will tell. */ }
-  if (mayLoadAnew(ours(), answer.build ?? null, sessionStorage)) { comeBackAnew(inWorld); return 'never'; }
-  return answer.ready === false ? 'soon' : 'now';
+/** With old and new side by side for a while, the first answer may still be the old one's. */
+const LOOKS_MS = [0, 15_000, 60_000] as const, WAIT_MS = 2000;
+
+/** The bundle a page starts with. In development it has the same name for ever, so nothing happens there. */
+export const scriptOf = (html: string): string | null => {
+  for (const [tag] of html.matchAll(/<script\b[^>]*>/gi)) if (/\btype=["']?module/i.test(tag)) { const src = /\bsrc=["']([^"']+)["']/i.exec(tag); if (src) return src[1]!; }
+  return null;
+};
+
+export function createRenewal(d: RenewalDeps): Renewal {
+  let turn = 0, going = false;
+  const go = (script: string): void => {
+    if (d.busy()) { d.later(() => go(script), WAIT_MS); return; }
+    // A browser that keeps nothing could not tell the second time from the first, and would load for ever.
+    if (d.memory.set(script)) d.renew();
+  };
+  const ask = async (mine: number): Promise<void> => {
+    if (going || mine !== turn) return;
+    let now: string | null;
+    try { now = scriptOf(await d.page()); } catch { return; }
+    // The same one twice: some copy on the way is old, and loading again would bring the same page.
+    if (going || mine !== turn || now === null || now === d.own || now === d.memory.get()) return;
+    going = true; go(now);
+  };
+  return { look() { if (d.own === null || going) return; const mine = ++turn; for (const ms of LOOKS_MS) d.later(() => void ask(mine), ms); } };
 }

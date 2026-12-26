@@ -9,13 +9,14 @@ import { DatabaseUnavailable } from './db/database.ts';
 import { pendingMigrations } from './db/migrate.ts';
 import { takeWorld } from './db/ownership.ts';
 import { openPersistence, upToDate } from './db/persistence.ts';
+import { rehearse } from './db/rehearsal.ts';
 import { createDungeonMaster } from './dm/dungeonMaster.ts';
 import { createMockProvider } from './dm/mock.ts';
 import { createOpenAiProvider } from './dm/openai.ts';
 import { addApiRoutes } from './http/api.ts';
 import { addFrameLog } from './http/frameLog.ts';
 import { ApiError, RENEWING, UNAVAILABLE } from './http/errors.ts';
-import { clientBuild, waitingRoom } from './http/renewal.ts';
+import { waitingRoom } from './http/renewal.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
 import { createGateway } from './net/gateway.ts';
@@ -25,6 +26,7 @@ import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
 import { saveWar } from './world/war/war.ts';
 import { surveyRealm } from './world/realm/settle.ts';
+import { whereabouts } from './world/whereabouts.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
 import { installRealLand } from './world/land.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
@@ -40,6 +42,8 @@ export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
   saveEveryMs?: number;
   /** Test hook: how long a character with something unfinished stays after its connection is gone. */
   lingerMs?: number;
+  /** Test hook: how long somebody may be away before his friends hear that he has gone. */
+  friendGraceMs?: number;
   /** Test hook: how often counters are stored. */
   flushCountersMs?: number;
   /** Test hook: after every tick, when everyone has been told about it. */
@@ -93,7 +97,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   if (!config.ephemeral) await (config.autoMigrate ? pendingMigrations(url!) : upToDate(url!));
 
   // Two servers may be on their way at once; until this one has the world, all it can say is that it is waiting.
-  const build = clientBuild(config.staticDir), room = waitingRoom(config.staticDir, build);
+  const room = waitingRoom(config.staticDir);
   let inside: ((req: IncomingMessage, res: ServerResponse, url: URL) => Promise<void>) | null = null;
   const http = createServer((req, res) => {
     void handleHttp(req, res).catch((err: unknown) => {
@@ -121,10 +125,15 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   // Everything on the continent hangs on the ground, so that comes first. And before the world is asked for: that much less do players wait.
   const onLand = zones.some((z) => z.id === 'continent');
   if (onLand && !landInstalled()) installRealLand();
+  // Without anybody saying so: the frontier for real characters, the training ground where nothing is saved.
+  const start = config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
   if (waits) {
     // What takes seconds and is the same in every world of these zones: laid out before anybody is asked to stop for it. It is remembered.
     if (onLand) surveyRealm();
     for (const z of zones) collisionForZone(z);
+    // And whether this one can play that world at all. If not, it ends here, the platform never hears that it is well, and the old one goes on.
+    const now = await rehearse(url!, log);
+    if (now) createWorld(zones, 1, startedAt, { start, dayMs: config.dayMs, snapshot: now, raids: config.townRaids });
     await listen();
   }
   const hangUp = async (): Promise<void> => { http.closeAllConnections(); if (http.listening) await new Promise<void>((resolve) => { http.close(() => resolve()); }); };
@@ -135,8 +144,6 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     // Only now: neither may the schema change under a server that is still playing, nor the world be read before it has stored the last of it.
     persistence = owner && await openPersistence({ databaseUrl: url!, owner, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, flushCountersMs: opts.flushCountersMs, log });
     if (onLand) dismissPlanter = startPlanter(log);
-    // Without anybody saying so: the frontier for real characters, the training ground where nothing is saved.
-    const start = config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
     world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
       start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null, raids: config.townRaids,
     });
@@ -151,20 +158,22 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   if (config.devCommands) openDelves(world.zones, 'drowned_abbey');
 
   const router = createRouter();
-  router.add('GET', '/api/build', ({ res }) => sendJson(res, 200, { build, ready: closing === undefined }));
   const enter = async (req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> => {
     if (await router.handle(req, res, url)) return;
     if (config.staticDir && await serveStatic(config.staticDir, req, res, url.pathname)) return;
     throw new ApiError('not_found', 'There is nothing here.');
   };
 
-  const gateway = createGateway(http, world, { ...config, persistence, log, lingerMs: opts.lingerMs });
+  const gateway = createGateway(http, world, { ...config, persistence, log, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs, renews: config.staticDir !== null });
   const { everyDays, openAiKey: key, openAiModel: model, openAiBaseUrl: baseUrl } = config.dm;
   // It works beside the simulation and can only propose: what it wants waits until an administrator approves it.
   const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
   addApiRoutes(router, {
     persistence, devCommands: config.devCommands, frames: config.frameLog !== null, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
     startZone: world.startZone.def.id, accepting: () => closing === undefined,
+    whereabouts: (id) => whereabouts(world, id),
+    // Without the name every other line begins with: these begin with a mark of their own, and no other line does.
+    told: opts.log ?? ((line) => console.log(line)),
     evict: (who, code, message) => {
       gateway.evict(who, code, message);
       // Deleted: nobody may go on running a town after that.

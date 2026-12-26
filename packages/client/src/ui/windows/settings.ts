@@ -90,8 +90,13 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   const mouse = group(left, 'Mouse');
   slider(mouse, 'Sensitivity', 0.2, 3, 0.1, () => s.mouseSensitivity, (v) => { s.mouseSensitivity = v; }, (v) => `${v.toFixed(1)}×`);
 
+  const out = group(left, 'Game'), company = div('set__leave', out), friends = h('button', 'btn btn--plain', company, { type: 'button', text: 'Friends' });
+  div('set__note', company, 'Who of them is here, who else is playing, and whether strangers may see you.');
+  friends.addEventListener('click', () => { ui.windows.toggle('settings', false); ui.windows.toggle('friends', true); });
+  const word = div('set__leave', out), write = h('button', 'btn btn--plain', word, { type: 'button', text: 'Feedback' });
+  div('set__note', word, 'Tell the developer what is broken, what feels wrong, or what you like.');
+  write.addEventListener('click', () => { ui.windows.toggle('settings', false); ui.windows.toggle('feedback', true); });
   if (ui.g.leaveWorld) {
-    const out = group(left, 'Game');
     const row = div('set__leave', out);
     const leave = h('button', 'btn btn--plain', row, { type: 'button', text: 'Leave world' });
     div('set__note', row, ui.g.state.ephemeral ? 'Back to the start. This sandbox forgets your character.' : 'Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds.');

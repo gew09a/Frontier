@@ -2,12 +2,11 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocketServer } from 'ws';
-import { createConnection, type Answer, type Connection, type ConnectionStatus } from '../../packages/client/src/net/Connection.ts';
+import { createConnection, type Connection, type ConnectionStatus } from '../../packages/client/src/net/Connection.ts';
 import { createSessionStore } from '../../packages/client/src/game/account/store.ts';
-import { mayLoadAnew } from '../../packages/client/src/game/renewal.ts';
 import { join } from '../../packages/client/test/headless.ts';
 
-/** The server is replaced under the feet of whoever plays (game/renewal.ts, net/Connection.ts). */
+/** The server is replaced under the feet of whoever plays (net/Connection.ts; that the page then loads itself anew is in packages/client/test/renewal.test.ts). */
 
 const open: (() => unknown)[] = [];
 afterEach(async () => { while (open.length > 0) await open.pop()!(); });
@@ -27,28 +26,28 @@ async function door(port: number, on: (say: (m: object) => void, close: (code: n
 }
 
 describe('the connection between two servers', () => {
-  const start = (port: number, ask?: () => Promise<Answer>): { c: Connection; seen: { status: ConnectionStatus; renewing: boolean }[] } => {
+  const start = (port: number): { c: Connection; seen: { status: ConnectionStatus; renewing: boolean }[] } => {
     const seen: { status: ConnectionStatus; renewing: boolean }[] = [];
-    const c = createConnection(`ws://127.0.0.1:${port}/`, { onOpen() {}, onMessage() {}, onStatus(status, _n, _w, renewing) { seen.push({ status, renewing }); }, ...(ask ? { ask } : {}) });
+    const c = createConnection(`ws://127.0.0.1:${port}/`, { onOpen() {}, onMessage() {}, onStatus(status, _n, _w, renewing) { seen.push({ status, renewing }); } });
     open.push(() => c.close());
     c.open();
     return { c, seen };
   };
 
-  it('knows a goodbye from a lost line, and asks before it knocks again', async () => {
-    let answer: Answer = 'now', asked = 0;
-    const d = await door(0, (say, close) => { say({ t: 'pong', c: 0, s: 0 }); setTimeout(() => close(1001, 'renewing'), 50); });
-    const { c, seen } = start(d.port, async () => { asked++; return answer; });
-    await until('the first connection', () => c.status === 'open');
-    answer = 'soon';
+  it('knows a goodbye from a lost line, and goes on knocking every second at a door that is not open yet', async () => {
+    const first = await door(0, (say, close) => { say({ t: 'pong', c: 0, s: 0 }); setTimeout(() => close(1001, 'renewing'), 50); });
+    const { c, seen } = start(first.port);
     await until('the goodbye', () => seen.at(-1)?.status === 'reconnecting');
     expect(seen.at(-1)).toEqual({ status: 'reconnecting', renewing: true });
-    await until('some questions', () => asked >= 4, 15_000);
-    // The new one is not ready: nobody has knocked.
-    expect(d.knocks).toHaveLength(1);
-    answer = 'now';
+    await first.shut();
+    // Nobody there for longer than the first few tries of a line that was only lost.
+    await nap(6000);
+    expect(seen.at(-1)).toMatchObject({ status: 'reconnecting', renewing: true });
+    const second = await door(first.port, (say) => { say({ t: 'pong', c: 0, s: 0 }); }), since = Date.now();
     await until('the second connection', () => c.status === 'open');
-    expect(seen.at(-1)).toMatchObject({ status: 'open' });
+    expect(Date.now() - since).toBeLessThan(2500);
+    await until('it to count as answered', () => second.knocks.length === 1);
+    await first.shut();
   }, 30_000);
 
   it('does not hammer at a server that opens and says no', async () => {
@@ -58,13 +57,6 @@ describe('the connection between two servers', () => {
     const waits = d.knocks.slice(1).map((t, i) => t - d.knocks[i]!);
     expect(waits.at(-1)!).toBeGreaterThan(waits[0]! * 2);
   }, 30_000);
-
-  it('is silent once a newer page is on its way', async () => {
-    const d = await door(0, () => {});
-    start(d.port, async () => 'never');
-    await nap(1500);
-    expect(d.knocks).toHaveLength(0);
-  });
 });
 
 describe('whoever was in the world', () => {
@@ -86,22 +78,8 @@ describe('whoever was in the world', () => {
   }, 60_000);
 });
 
-describe('a page that is older than the server', () => {
+describe('a page that is loaded anew', () => {
   const shelf = (): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
-
-  it('is loaded anew once for each build, and never where that could go on for ever', () => {
-    const s = shelf();
-    expect(mayLoadAnew('index-a.js', 'index-a.js', s)).toBe(false);
-    expect(mayLoadAnew('index-a.js', 'index-b.js', s)).toBe(true);
-    expect(mayLoadAnew('index-a.js', 'index-b.js', s)).toBe(false);
-    expect(mayLoadAnew('index-a.js', 'index-c.js', s)).toBe(true);
-    // Development has no builds.
-    expect(mayLoadAnew(null, 'index-b.js', s)).toBe(false);
-    expect(mayLoadAnew('index-a.js', null, s)).toBe(false);
-    const forgets = { getItem: () => null, setItem: () => {} }, refuses = { getItem: () => null, setItem: () => { throw new Error('full'); } };
-    expect(mayLoadAnew('index-a.js', 'index-b.js', forgets)).toBe(false);
-    expect(mayLoadAnew('index-a.js', 'index-b.js', refuses)).toBe(false);
-  });
 
   it('brings back in each tab whoever was in that tab', () => {
     const all = shelf(), left = shelf(), right = shelf();

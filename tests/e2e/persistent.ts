@@ -26,6 +26,10 @@ async function connectAdmin(): Promise<{ admin: pg.Client; url: string }> {
 export const BASE_URL = `http://127.0.0.1:${CLIENT_PORT}`;
 
 export interface PersistentGame {
+  /** Its database, for looking at what has been saved. */
+  database: string;
+  /** What the game server has said so far (the last pieces of it). */
+  said(): string;
   /** Start the game server again after a stop. The database is the same one. */
   startServer(): Promise<void>;
   /** SIGKILL: a crash, no goodbyes and no last save. */
@@ -62,10 +66,10 @@ export async function startPersistentGame(): Promise<PersistentGame> {
     return { child, log };
   };
 
-  let server: ChildProcess | null = null;
+  let server: ChildProcess | null = null, told: string[] = [];
   const startServer = async (): Promise<void> => {
     const s = run(['--import', 'tsx', 'packages/server/src/main.ts'], root, { PORT: SERVER_PORT, DATABASE_URL: url.href, REQUIRE_PERSISTENCE: '1', START_ZONE: 'frontier' });
-    server = s.child;
+    server = s.child; told = s.log;
     await answers(`http://127.0.0.1:${SERVER_PORT}/api/health`, s.child, s.log);
   };
   const end = async (signal: NodeJS.Signals): Promise<void> => {
@@ -83,5 +87,5 @@ export async function startPersistentGame(): Promise<PersistentGame> {
     await Promise.all([ended(client.child), killServer()]);
   };
   try { await Promise.all([startServer(), answers(`${BASE_URL}/`, client.child, client.log)]); } catch (err) { await close(); throw err; }
-  return { startServer, killServer, stopServer, close };
+  return { database: url.href, said: () => told.join(''), startServer, killServer, stopServer, close };
 }

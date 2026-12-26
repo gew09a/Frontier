@@ -8,6 +8,7 @@ import { createAccountFlow, type Front } from './game/account/flow.ts';
 import { createOfflineScreen } from './game/account/offline.ts';
 import { createShell } from './game/account/shell.ts';
 import { createSessionStore } from './game/account/store.ts';
+import { whyNotSent } from './game/account/text.ts';
 import { createArrival } from './game/arrival.ts';
 import { createConnectionNotice } from './game/connectionNotice.ts';
 import { adviseGraphics, createCover, hasWebGL2, RELOAD, watchGraphics } from './game/cover.ts';
@@ -15,11 +16,12 @@ import { createEntryScreen, rememberCharacter, type EntryScreen } from './game/e
 import { loadSurfaces } from './render/materials/index.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
-import { comingBack, WORLD_NAME } from './game/looks.ts';
+import { comeBack, comingBack, WORLD_NAME } from './game/looks.ts';
+import { createRenewal, scriptOf } from './game/renewal.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
-import { askServer } from './game/renewal.ts';
 import { loadSettings } from './game/settings.ts';
+import { GAME_VERSION } from './version.ts';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#view')!;
 const uiRoot = document.querySelector<HTMLElement>('#ui')!;
@@ -29,6 +31,10 @@ let front: Front | null = null;
 let backdrop: EntryScene | null = null;
 let overlay: DebugOverlay | null = null, devBar: DevBar | null = null;
 let entered = false;
+/** The line to the server is down, or was a moment ago. */
+let lost = false;
+/** Whose character is in the world, or on the way there. Null in the sandbox, where there are no accounts. */
+let playing: { token: string; characterId: string } | null = null;
 
 const DOWNLOAD_FAILED = 'Parts of the game could not be downloaded. Check your connection and try again.';
 
@@ -52,22 +58,43 @@ const game: Game = createGame({
     travel.show(zone.name, share < 0.12 ? 'On the road' : `On the road, ${Math.floor(share * 100)}% of the way`);
   },
   onStatus(status, attempt, renewing) {
+    if (status === 'reconnecting') lost = true; else if (status === 'open' && lost) { lost = false; renewal.look(); }
     notice.update(status, attempt, entered, renewing);
     if (!entered) front?.status(status, renewing);
   },
-  // Whoever connects is in the world or on the way there.
-  ask: () => askServer(true),
   onRefused(message, code) { leave(); front?.refused(message, code); },
   onLeaveWorld() { leave(); front?.open(); },
+  async onFeedback({ kind, text, about }) {
+    if (!playing) return 'This sandbox keeps nothing, so nothing can be sent from here.';
+    const { renderer } = game, { token, characterId: character } = playing;
+    const machine = { version: GAME_VERSION, browser: browserName(navigator.userAgent), width: renderer.width, height: renderer.height, quality: renderer.bears.quality, style: WORLD_NAME };
+    try { await api.feedback(token, { kind, text, about: about && { character, ...about, ...machine } }); return null; } catch (err) { return whyNotSent(err); }
+  },
   onToggleDebug: () => { if (overlay) devBar?.show(overlay.toggle()); },
 });
 const notice = createConnectionNotice(uiRoot), travel = createCover(uiRoot);
+/** After an update an open page is the old game: see game/renewal.ts. */
+const RENEWED = 'frontier.renewed';
+const renewal = createRenewal({
+  own: scriptOf(document.head.outerHTML + document.body.outerHTML), later: (fn, ms) => { setTimeout(fn, ms); },
+  page: async () => { const r = await fetch(location.pathname, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); },
+  busy: () => {
+    const box = document.activeElement, writing = (box instanceof HTMLInputElement || box instanceof HTMLTextAreaElement) && box.value !== '';
+    return writing || (entered ? game.state.self?.combat === true : playing !== null && front !== null && share > 0 && share < 1);
+  },
+  memory: { get() { try { return sessionStorage.getItem(RENEWED); } catch { return null; } }, set(s) { try { sessionStorage.setItem(RENEWED, s); return true; } catch { return false; } } },
+  renew() {
+    if (playing) comeBack();
+    createCover(uiRoot).show('The game was updated', entered ? 'Loading the new version. You will be back where you stand.' : 'Loading the new version.');
+    setTimeout(() => location.reload(), 1200);
+  },
+});
 let share = 0;
 const arrival = createArrival({ cover: createCover(uiRoot), stage: () => game.stage, share: () => share, hidden: () => document.hidden });
 window.addEventListener('error', (e) => arrival.failed(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => arrival.failed(e.reason));
 // A part of a client that is no longer handed out, because there is a newer one: then this page is out of date as a whole.
-window.addEventListener('vite:preloadError', () => void askServer(entered));
+window.addEventListener('vite:preloadError', () => renewal.look());
 setInterval(() => arrival.check(performance.now()), 1000);
 overlay = createDebugOverlay(uiRoot, installGameDebug(game));
 devBar = createDevBar(uiRoot, game);
@@ -76,6 +103,7 @@ const advice = adviseGraphics(uiRoot, game.renderer.software);
 
 function leave(): void {
   entered = false;
+  playing = null;
   arrival.end();
   travel.hide();
   game.leave();
@@ -130,7 +158,8 @@ const api = createAccountApi();
 let known = false;
 const createFront = (ephemeral: boolean, zone: ZoneId): Front => (ephemeral ? createSandboxFront(zone) : createAccountFlow({
   root: uiRoot, api, store: createSessionStore(() => localStorage, () => sessionStorage), cast,
-  enter: (who, where) => enter({ ...who, scene: params.scene }, where),
+  // Whoever has had the page open since before an update, choosing, gets the new one now, and goes on from here by himself.
+  enter: (who, where) => { playing = who; enter({ ...who, scene: params.scene }, where); renewal.look(); },
   prepare: (where) => { known = true; if (!params.scene) game.prepare(where); },
   abort: () => leave(), back: comingBack,
 }));

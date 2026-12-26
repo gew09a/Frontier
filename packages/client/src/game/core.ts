@@ -2,7 +2,7 @@ import type { CollisionWorld, NodeId, WireNode, ZoneDef, ZoneId } from '@frontie
 import { WORLD_ABILITIES, isSteed, lineOfSightBlocked } from '@frontier/shared';
 import type { Input } from '../input/Input.ts';
 import { createClockSync } from '../net/ClockSync.ts';
-import type { Answer, ConnectionStatus } from '../net/Connection.ts';
+import type { ConnectionStatus } from '../net/Connection.ts';
 import { InterpolationClock } from '../net/Interpolation.ts';
 import { Prediction } from '../net/Prediction.ts';
 import { createEventDirector } from './combat/EventDirector.ts';
@@ -48,8 +48,6 @@ export interface CoreOptions {
   onRemove(e: GameEntity, softly: boolean): void;
   onStepBack?(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number, renewing: boolean): void;
-  /** See ConnectionHandlers.ask. */
-  ask?(): Promise<Answer>;
   onRefused(message: string, code: string): void;
   /** An impact of mine moved; see EventDirector. */
   onRetime(abil: string, at: number): void;
@@ -118,7 +116,6 @@ export function createCore(o: CoreOptions) {
       if (status !== 'open') local.halt();
       o.onStatus(status, attempt, renewing);
     },
-    ...(o.ask ? { ask: o.ask } : {}),
     onRefused: o.onRefused,
   });
 
