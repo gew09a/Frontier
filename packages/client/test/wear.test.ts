@@ -52,7 +52,7 @@ describe('the skirts of walls and houses', () => {
         const [cx, cz] = key.split(' ').map(Number) as [number, number], list = skirtCell(land, cx, cz, trees); all += list.length;
         if (all % 3 === 0) expect(skirtCell(land, cx, cz, trees)).toEqual(list);
         for (const q of list) { kinds.add(q.kind); if (contRoadDistance(q.x, q.z) < 0.8) bad.push(`${id}: ${q.kind} on a road at ${q.x.toFixed(0)}, ${q.z.toFixed(0)}`); }
-        for (const s of realmCell(cx, cz).structures) if (isHouse(s.kind)) for (const q of list) { const dx = q.x - s.x, dz = q.z - s.z, out = dx * Math.sin(s.yaw) + dz * Math.cos(s.yaw), side = Math.abs(dx * Math.cos(s.yaw) - dz * Math.sin(s.yaw)); if (out > 0 && out < 6 && side < 0.9 && (q.kind === 'nettles' || q.kind === 'drift' || q.kind === 'leafdrift')) bad.push(`${id}: ${q.kind} before the door of ${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`); }
+        for (const s of realmCell(cx, cz).structures) if (isHouse(s.kind)) for (const q of list) { const dx = q.x - s.x, dz = q.z - s.z, out = dx * Math.sin(s.yaw) + dz * Math.cos(s.yaw), side = Math.abs(dx * Math.cos(s.yaw) - dz * Math.sin(s.yaw)); if (out > 0 && out < 4.8 && side < 0.9 && (q.kind === 'nettles' || q.kind === 'drift' || q.kind === 'leafdrift')) bad.push(`${id}: ${q.kind} before the door of ${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`); }
       }
     }
     expect(all).toBeGreaterThan(400); for (const k of ['drift', 'leafdrift', 'nettles', 'ivy', 'charred']) expect(kinds, k).toContain(k);

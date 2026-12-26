@@ -1,6 +1,5 @@
 import { CELL_M, FOOTPRINTS, findCell, holdOn, isHouse, plateOf, realmCell, roll, wornIn, type BiomeId, type Land, type ScatterProp, type Structure, type StructureKind } from '@frontier/shared';
 import type { DressKind, DressProp } from '../kit/biomes/index.ts';
-import { stoneFor } from './banks.ts';
 import { WIND } from './wear.ts';
 
 /**
@@ -16,7 +15,9 @@ const RANK: ReadonlySet<BiomeId> = new Set<BiomeId>(['meadow', 'downs', 'broadle
 /** What has a side that one can lean something against; what is broken; what has burnt; and of what ivy likes. */
 const SIDED = /wall|fence|hedge|palisade|^rubble$|hurdle|crypt|broken_tower|frozen_tower|abbey_tomb|temple_|wattle|peat_bank|cut_face|wagon_house|mine_entrance|quay/, BROKEN = /^(ruin_|abbey_wall|abbey_front|temple_wall|temple_face|tomb_wall|frozen_wall|broken_tower|frozen_tower|throne_ruin|colossus_head|chimney_stack|burnt_house|burnt_barn|burnt_frame|wall_broken|abbey_pillar|tomb_column|serpent_pillar|obelisk|fallen_bell)/, BURNT = /^burnt_(house|barn|frame)$/, CLIMBED = /^(abbey_wall|abbey_front|stone_wall|temple_wall|castle_wall|crypt|fold_wall|name_wall|quay_wall|cut_face|chapel|broken_tower)$/;
 const OPEN = /fence|hurdle|wattle|spike|gate|arch/;
-const MOST = 96;
+const MOST = 110;
+/** Of what a wall was built, for the stones that have come out of it (kit/biomes/gathered.ts). */
+const HEWN = (kind: string, b: BiomeId): number => (/frozen/.test(kind) ? 4 : /^burnt/.test(kind) || ASHY.has(b) ? 2 : /^tomb|^obelisk/.test(kind) || SANDY.has(b) ? 1 : RED.has(b) ? 3 : 0);
 
 export function skirtCell(land: Ground, cx: number, cz: number, trees: (cx: number, cz: number) => readonly ScatterProp[]): DressProp[] {
   const here = realmCell(cx, cz).structures; if (!here.length) return [];
@@ -40,15 +41,15 @@ export function skirtCell(land: Ground, cx: number, cz: number, trees: (cx: numb
         // The wind has lain down behind it, and a little round both corners.
         if (blown && !OPEN.test(o.kind) && high > 0.7 && lee > -0.25 && d(1) < 0.12 + 0.72 * Math.max(0, lee)) { const [x, z] = at(u, 0.02), s = (high < 1.4 ? 0.7 : 0.9) + 0.45 * d(2); put(o, blown[0], x, z, yaw + (d(3) - 0.5) * 0.24, s, blown[0] === 'drift' ? blown[1] + (d(4) < 0.45 && high > 1.4 ? 4 : 0) : Math.floor(d(4) * 1e6), 0.7); continue; }
         // Nobody mows here. Thicker behind a house than before it.
-        if (RANK.has(biome) && d(1) > 1 - (house ? (side === 0 ? 0.1 : 0.42) : broken ? 0.4 : 0.26)) { const [x, z] = at(u, house ? 0.12 : 0.05); put(o, 'nettles', x, z, yaw + (d(2) - 0.5) * 0.3, 0.72 + 0.5 * d(3), Math.floor(d(4) * 1e6), 0.5); }
+        if (RANK.has(biome) && !BURNT.test(o.kind) && d(1) > 1 - (house ? (side === 0 ? 0.1 : 0.42) : broken ? 0.4 : 0.26)) { const [x, z] = at(u, house ? 0.12 : 0.05); put(o, 'nettles', x, z, yaw + (d(2) - 0.5) * 0.3, 0.72 + 0.5 * d(3), Math.floor(d(4) * 1e6), 0.5); }
       }
       // Up the wall itself, sooner on the side the sun does not see.
       if (GREEN.has(biome) && CLIMBED.test(o.kind) && half > 1 && dice(200 + side) < (nz < 0.2 ? 0.5 : 0.24) && f && f.k === 'box') { const w = (flat ? f.hz : f.hx * o.s) - 0.02, u = (dice(210 + side) - 0.5) * half * 0.9; put(o, 'ivy', o.x + nx * w + nz * u, o.z + nz * w - nx * u, yaw, Math.min(1.35, Math.max(0.5, high / 2.6)) * (0.8 + 0.25 * dice(220 + side)), Math.floor(dice(230 + side) * 1e6), 0.15); }
     }
     if (broken) {
       // It has come down to the same side on which the ground is strewn with it (wear.ts), the large pieces near, the small ones further.
-      const side = roll(Math.round(o.x * 4), Math.round(o.z * 4), 311) < 0.5 ? 1 : -1, n = BURNT.test(o.kind) ? 3 : p.r > 2.4 ? 5 : 3;
-      for (let k = 0; k < n; k++) { const u = (dice(240 + k) - 0.5) * 2.1 * p.hx, d = 0.15 + dice(250 + k) ** 1.6 * 2.6, s = k % 3 === 2 ? -side : side, x = p.cx + p.n * s * (p.hz + d) + p.c * u, z = p.cz + p.c * s * (p.hz + d) - p.n * u, large = k === 0 && high > 2.6 && dice(260) < 0.5; put(o, large ? 'fallen' : RED.has(biome) || SANDY.has(biome) || BURNT.test(o.kind) ? stoneFor(land, x, z, dice(270 + k)) : 'stones', x, z, dice(280 + k) * 6.283, large ? 0.5 + 0.35 * dice(290) : 0.55 + 0.6 * dice(290 + k), large ? (RED.has(biome) ? 1 : ASHY.has(biome) || biome === 'gloam' ? 2 : 0) + 3 * Math.floor(dice(300) * 2) : Math.floor(dice(300 + k) * 1e6), 0.3); }
+      const side = roll(Math.round(o.x * 4), Math.round(o.z * 4), 311) < 0.5 ? 1 : -1, n = high > 5 || p.r > 3 ? 6 : 4, of = HEWN(o.kind, biome);
+      for (let k = 0; k < n; k++) { const u = (dice(240 + k) - 0.5) * 2.1 * p.hx, d = 0.25 + dice(250 + k) ** 1.5 * (1.4 + 0.3 * Math.min(high, 6)), s = k % 4 === 3 ? -side : side, x = p.cx + p.n * s * (p.hz + d) + p.c * u, z = p.cz + p.c * s * (p.hz + d) - p.n * u; put(o, 'masonry', x, z, dice(280 + k) * 6.283, (0.7 + 0.75 * dice(290 + k)) * (1.15 - 0.12 * d) * (high > 3 ? 1.15 : 0.9), of + (dice(300 + k) < 0.5 ? 5 : 0), 0.25); }
     }
     if (BURNT.test(o.kind)) for (let k = 0; k < 3; k++) { const a = dice(310 + k) * 6.283, x = p.cx + Math.sin(a) * (p.hx + 0.3 + dice(320 + k) * 1.3), z = p.cz + Math.cos(a) * (p.hz + 0.3 + dice(320 + k) * 1.3); put(o, 'charred', x, z, dice(330 + k) * 6.283, 0.75 + 0.4 * dice(340 + k), Math.floor(dice(350 + k) * 1e6), 0.4); }
   }

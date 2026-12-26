@@ -1,5 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
 import type { Leaves } from '../trees.ts';
+import { slab } from './rocks.ts';
 import { add, card, cards, crown, join, leaves, part, polar, soft, stone, tube, type Poly, type Prop, type V3 } from './shapes.ts';
 import type { DressKind, Level, WildEntry } from './types.ts';
 
@@ -44,15 +45,27 @@ function nettles(v: number, l: Level): Prop {
 }
 /** Up a wall that nobody has pointed for thirty years: thick at the foot, in tongues further up, its last runners by themselves. */
 function ivy(v: number, l: Level): Prop {
-  const r = mulberry32(12_560 + v), c = crown(), out: Prop = [], long = 2.1, tongues = 4 + (v % 2), n = l === 2 ? 5 : l ? 18 : 74, stalks: Poly[] = [];
+  const r = mulberry32(12_560 + v), c = crown(), out: Prop = [], long = 2.1, tongues = 4 + (v % 2), n = l === 2 ? 8 : l ? 46 : 78, stalks: Poly[] = [];
   for (let i = 0; i < n; i++) {
-    const t = Math.floor(r() * tongues), mid = ((t + 0.5) / tongues - 0.5) * long, high = 0.7 + 1.35 * ((t * 0.618 + v * 0.37) % 1), y = high * r() ** 1.5, wide = 0.40 * (1 - y / high) + 0.07, x = mid + (r() - 0.5) * 2 * wide, s = (l ? 0.66 : 0.40) * (0.75 + r() * 0.5) * (1 - 0.45 * (y / high)), a = r() * 6.283;
+    const t = Math.floor(r() * tongues), mid = ((t + 0.5) / tongues - 0.5) * long, high = 0.7 + 1.35 * ((t * 0.618 + v * 0.37) % 1), y = high * r() ** 1.5, wide = 0.40 * (1 - y / high) + 0.07, x = mid + (r() - 0.5) * 2 * wide, s = (l === 2 ? 0.7 : l ? 0.46 : 0.40) * (0.75 + r() * 0.5) * (1 - 0.45 * (y / high)), a = r() * 6.283;
     // Leaves lie on the wall like slates, each a little off it.
     card('clover', [x - Math.sin(a) * s * 0.5, y - Math.cos(a) * s * 0.5, 0.03 + r() * 0.1 * (1 - y / 2.6)], [Math.sin(a), Math.cos(a), (r() - 0.5) * 0.3], [(r() - 0.5) * 0.7, 0.15 + r() * 0.35, 1], s, s, y > high * 0.66 ? c.light : r() < 0.42 ? c.dark : c.mid);
   }
   if (!l) for (let t = 0; t < tongues; t++) { const x = ((t + 0.5) / tongues - 0.5) * long, h = 0.6 + 1.2 * ((t * 0.618 + v * 0.37) % 1); stalks.push(tube([[x, -0.1, 0.04], [x + (r() - 0.5) * 0.3, h * 0.5, 0.03], [x + (r() - 0.5) * 0.4, h, 0.02]], [0.032, 0.02, 0.007], 3)); }
   if (stalks.length) out.push(part(join(...stalks), { c: '#4c3f30', surf: 'none' }));
   return [...out, ...leaves(c, pick<Leaves>([['#22361f', '#385528', '#5c7a36'], ['#263a22', '#43602c', '#72843a'], ['#3a2c1e', '#5a4a26', '#8a5a2c']], v), { round: [0, 0.6, -1.4], sway: soft(0.01) })];
+}
+/** Hewn stone out of a wall that has come down: grey, sandstone, burnt, red, and what they build with in the ice. `seed % 5` says which. */
+const HEWN = [['#908c81', '#67645c'], ['#bb9d70', '#8c714e'], ['#524c4b', '#2d2927'], ['#a0664c', '#724430'], ['#a4c1d3', '#6a8ca4']] as const;
+function masonry(v: number, l: Level): Prop {
+  const r = mulberry32(12_600 + v), [light, dark] = HEWN[v % 5]!, out: Poly[] = [], n = l === 2 ? 1 : l ? 4 : 8;
+  for (let i = 0; i < n; i++) {
+    // The first few lie on a heap, the rest where they have rolled to; all of them a hand deep in the ground.
+    const w = (0.2 + r() * 0.16) * (i < 3 ? 1.15 : 1), h = w * (0.52 + r() * 0.16), a = i * 2.4 + r(), d = i === 0 ? 0 : i < 3 ? 0.42 : 0.6 + r() * 0.75, flat = i > 2 || i === 0;
+    out.push(slab(r, polar(a, d, flat ? h * 0.45 : h * 1.05), [w, h, w * (0.62 + r() * 0.2)], [(r() - 0.5) * (flat ? 0.4 : 0.9), r() * 6.28, (r() - 0.5) * (flat ? 0.4 : 0.9)], -1));
+  }
+  if (!l) for (let i = 0; i < 7; i++) { const z = 0.05 + r() * 0.07, a = r() * 6.28, m = 0.4 + r() * 1.1; out.push(slab(r, polar(a, m, z * 0.3), [z * 1.3, z * 0.7, z], [r(), r() * 6, r()], -1)); }
+  return [part(join(...out), { c: (f) => (f.ny > 0.6 ? light : f.g % 7 === 3 ? light : dark), v: 0.1, top: 0.12, fade: [-0.05, 0.3, 0.62], surf: l === 2 ? 'none' : 'stone' })];
 }
 /** Beams of a roof that has come down in flames, charcoal and a drift of ash between them. */
 function charred(v: number, l: Level): Prop {
@@ -62,4 +75,4 @@ function charred(v: number, l: Level): Prop {
   if (!l) { const bits: Poly[] = []; for (let i = 0; i < 9; i++) { const s = 0.05 + r() * 0.08; bits.push(stone(r, polar(r() * 6.28, 0.3 + r() * 1.0, s * 0.3), [s * 1.3, s, s], { detail: 0, cuts: 4 })); } out.push(part(join(...bits), { c: (f) => (f.ny > 0.5 ? '#565050' : '#1d1a1a'), v: 0.1, surf: 'none' })); }
   return out;
 }
-export const GATHERED = { drift: { variants: 8, build: drift }, leafdrift: { variants: 3, build: leafdrift }, nettles: { variants: 3, build: nettles }, ivy: { variants: 3, build: ivy }, charred: { variants: 3, build: charred } } satisfies Partial<Record<DressKind, WildEntry>>;
+export const GATHERED = { drift: { variants: 8, build: drift }, leafdrift: { variants: 3, build: leafdrift }, nettles: { variants: 3, build: nettles }, ivy: { variants: 3, build: ivy }, charred: { variants: 3, build: charred }, masonry: { variants: 10, build: masonry } } satisfies Partial<Record<DressKind, WildEntry>>;

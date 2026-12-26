@@ -109,7 +109,7 @@ const PLACE = /* glsl */`
   ${PAINTED ? `{
     float white = step( 0.58, min( soil.r, min( soil.g, soil.b ) ) ), fallen = smoothstep( 0.26, 0.90, wear.y + ( drift.a - 0.5 ) * 0.62 + ( drift.g - 0.5 ) * 0.55 ), burnt = smoothstep( 0.30, 0.70, wear.z + ( drift.a - 0.5 ) * 0.46 );
     // Shorter and thinner for a pace or two before it gives up; gone under rubble and cinders, but for the few that come up between the stones.
-    alive *= ( 1.0 - 0.42 * uGrassy * smoothstep( 0.03, 0.34, wear.x ) ) * mix( step( burnt * 1.05, dice ), 1.0, uStony ) * mix( step( fallen * 0.82, dice ), 1.0, uStony );
+    alive *= ( 1.0 - 0.42 * uGrassy * max( smoothstep( 0.03, 0.34, wear.x ), smoothstep( 0.03, 0.40, max( wear.y * 0.8, wear.z * 1.3 ) ) ) ) * mix( step( burnt * 1.05, dice ), 1.0, uStony ) * mix( step( fallen * 0.82, dice ), 1.0, uStony );
     // Where no scythe and no sheep gets at it, close to walls and fences and behind them, it stands higher; under a drift of snow it does not stand at all.
     float kept = max( ( 1.0 - smoothstep( 0.35, 1.9, foot.x ) ) * step( foot.y, 0.3 ), wear.w * 0.7 ) * ( 1.0 - worn ) * ( 1.0 - smoothstep( 0.03, 0.25, wear.x ) );
     alive *= ( 1.0 + kept * ( 0.18 + 0.30 * uGrassy ) * ( 0.6 + 0.8 * dice ) ) * ( 1.0 - white * smoothstep( 0.45, 0.8, wear.w ) * 0.8 );

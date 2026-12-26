@@ -48,8 +48,8 @@ const TRACES: readonly (readonly [RegExp, Trace])[] = [
   [/^(rubble|abbey_pillar|abbey_arch|tomb_column|serpent_pillar|obelisk|fallen_bell|f_cairn|cut_stones|cut_face|name_wall|door_wall|temple_face)$/, { rubble: [2.1, 0.9] }],
   [/^(old_stone|rune_stone|tor_stack|abbey_tomb|low_wall|fold_wall|crib_wall)$/, { rubble: [1.1, 0.5] }],
   [/^(low_wall|fold_wall|crib_wall|stone_wall|palisade|spike_wall|host_palisade|obsidian_wall|castle_wall|quay_wall|high_hedge|hedge|fruit_wall|wind_hurdle|thorn_wall|snow_wall|peat_bank)$/, { lee: 0.75 }],
-  [/^(burnt_|host_.*_burnt|host_slag|host_pots|host_dump|host_kiln|kiln_|lava_forge|host_forge|char_ring|coal_sacks)/, { soot: [4, 1], lee: 0.7 }],
-  [/^(burnt_house|burnt_barn|burnt_frame)$/, { rubble: [2.4, 0.8], front: [2.6, 1.4, 0.7] }],
+  [/^(burnt_|host_.*_burnt|host_slag|host_pots|host_dump|host_kiln|kiln_|lava_forge|host_forge|char_ring|coal_sacks)/, { soot: [3.6, 1], lee: 0.7 }],
+  [/^(burnt_house|burnt_barn|burnt_frame)$/, { rubble: [2.8, 0.9], front: [2.6, 1.4, 0.7], soot: [6.5, 1] }],
   [/^smithy$/, { soot: [0.9, 0.55] }],
 ];
 const NONE: Trace = {}, known = new Map<string, Trace>();
