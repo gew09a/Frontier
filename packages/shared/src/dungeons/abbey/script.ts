@@ -48,9 +48,9 @@ export const FIXTURES: readonly FixtureDef[] = [
   { id: 'wheel_bell', kind: 'wheel', name: 'Great Sluice', x: -38, z: -32, yaw: S, verb: 'Turn the wheel', ms: 3200 },
   { id: 'candlestick', kind: 'lever', name: 'Loose Candlestick', x: -4.6, z: -45.6, yaw: 0.6, verb: 'Straighten the candlestick', ms: 1200 },
   { id: 'chest_choir', kind: 'chest', name: 'Alms Chest', x: 4.6, z: -45.4, yaw: -0.6, verb: 'Open the alms chest', ms: 1600, loot: 'chest', needs: 'pack:choir_guard:down', else: 'Not while they are watching the plate.' },
-  { id: 'chest_reliquary', kind: 'chest', name: 'Saint Orla\'s Travelling Box', x: 0, z: -56.4, yaw: S, verb: 'Open the box', ms: 1600, loot: 'reliquary' },
+  { id: 'chest_reliquary', kind: 'chest', name: 'Saint Orla\'s Travelling Box', x: 0, z: -56.4, yaw: S, verb: 'Open the box', ms: 1600, loot: 'reliquary', needs: 'pack:choir_guard:down', else: 'Not with the choir still on its feet behind you.' },
   { id: 'shrine', kind: 'shrine', name: 'Saint Orla\'s Shoes', x: 2.6, z: -54, yaw: W, verb: 'Touch the shoes', ms: 1200, aura: 'dry_feet', again: true, text: 'A pair of plain shoes on a stone. They are dry. Everything else in this place is not.' },
-  { id: 'chest_tombs', kind: 'chest', name: 'Grave Goods', x: -47.4, z: -25.6, yaw: E, verb: 'Open the chest', ms: 1600, loot: 'chest' },
+  { id: 'chest_tombs', kind: 'chest', name: 'Grave Goods', x: -47.4, z: -25.6, yaw: E, verb: 'Open the chest', ms: 1600, loot: 'chest', needs: 'pack:rest_west:down', else: 'Not while its owners are looking.' },
   { id: 'chest_cellar', kind: 'chest', name: 'The Good Cupboard', x: 107.4, z: 42, yaw: W, verb: 'Open the cupboard', ms: 1600, loot: 'chest', needs: 'boss:cellarer:down', else: 'The Cellarer has the key, and is not done with it.' },
   { id: 'book_porter', kind: 'book', name: 'Porter\'s Slate', x: 24.6, z: 66.4, yaw: W, verb: 'Read the slate', ms: 0, again: true, text: 'Guests tonight: none. Guests yesterday: none. Water at the third step. Told the Abbot. He said the bell will hold it. Water at the fourth step.' },
   { id: 'book_cook', kind: 'book', name: 'Kitchen Book', x: 60.6, z: 45.4, yaw: E, verb: 'Read the kitchen book', ms: 0, again: true, text: 'If Brother Tunnock asks where the good barrels went, nobody knows. If Tunnock is asleep, turn the spit the wrong way and mind your head.' },
@@ -135,13 +135,16 @@ export const RULES: readonly Rule[] = [
 ];
 
 /** What lies in the bodies and boxes. The tables, and everything in them that has a name, are in items/tables.ts and items/uniques/abbey.ts. */
+const piecesOf = (...places: readonly string[]): string[] => ['abbey_choir', 'abbey_eel', 'abbey_warden'].flatMap((s) => places.map((p) => `${s}_${p}`));
+/** What each of them has of his own. Who sees how much of it: dungeons/spoils.ts. */
 export const LOOT: DungeonDef['loot'] = {
-  gudgeon: { table: 'abbey_boss_1', level: 12, coins: [240, 420], goods: [['pearl', 0.8], ['potion', 0.6]] },
-  scrivener: { table: 'abbey_boss_2', level: 12, coins: [260, 440], goods: [['potion', 0.6]] },
-  precentor: { table: 'abbey_boss_3', level: 13, coins: [280, 460], goods: [['potion', 0.7]] },
-  cellarer: { table: 'abbey_cellar', level: 13, coins: [420, 700], goods: [['stew', 1], ['might', 0.6], ['bark', 0.6]] },
-  abbot: { table: 'abbey_last', level: 14, coins: [600, 950], goods: [['coinage', 1], ['potion', 1]] },
-  chest: { table: 'abbey_chest', level: 11, coins: [120, 260], goods: [['potion', 0.7], ['trout', 0.6], ['trinket', 0.5]] },
-  hoard: { table: 'abbey_hoard', level: 14, coins: [500, 900], goods: [['coinage', 1], ['trinket', 1]] },
-  reliquary: { table: 'abbey_reliquary', level: 14, coins: [200, 300], goods: [['bark', 1], ['swift', 1]] },
+  abbey_trash: { kind: 'pack', named: ['gull_ring', 'verger_key', 'cold_votive'], level: 0, coins: [0, 0] },
+  gudgeon: { kind: 'boss', named: ['bilge_axe', 'penitent_drape', 'gull_ring', 'reed_quiver', 'cantor_wand', ...piecesOf('hands', 'waist', 'feet')], level: 12, coins: [240, 420], goods: [['pearl', 0.8], ['potion', 0.6]] },
+  scrivener: { kind: 'boss', named: ['sexton_spade', 'verger_key', 'drowned_rosary', 'cold_votive', ...piecesOf('legs', 'waist', 'hands')], level: 12, coins: [260, 440], goods: [['potion', 0.6]] },
+  precentor: { kind: 'boss', named: ['wet_psalter', 'compline', 'tidewrack', 'drowned_rosary', ...piecesOf('head', 'feet', 'legs')], level: 13, coins: [280, 460], goods: [['potion', 0.7]] },
+  cellarer: { kind: 'boss', named: ['bung_hammer', 'stave_bow', 'tapsters_staff', 'cellar_key', 'bilge_axe', 'penitent_drape'], level: 13, coins: [420, 700], goods: [['stew', 1], ['might', 0.6], ['bark', 0.6]] },
+  abbot: { kind: 'last', named: ['compline', 'drowned_shepherd', 'tidewrack', 'sanctuary_door', 'wet_psalter', 'drowned_rosary', ...piecesOf('head', 'legs', 'chest', 'shoulders')], level: 14, coins: [600, 950], goods: [['coinage', 1], ['potion', 1]] },
+  chest: { kind: 'chest', level: 11, coins: [120, 260], goods: [['potion', 0.7], ['trout', 0.6], ['trinket', 0.5]] },
+  hoard: { kind: 'hoard', named: ['orla_shoes', 'inkwell', 'cold_votive', 'gull_ring'], level: 14, coins: [500, 900], goods: [['coinage', 1], ['trinket', 1]] },
+  reliquary: { kind: 'hoard', named: ['orla_token'], level: 13, coins: [200, 300], goods: [['bark', 1], ['swift', 1]] },
 };

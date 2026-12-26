@@ -11,6 +11,7 @@ import { placePacks, pullPack, remeasure, someoneDied, someoneGaveUp, type PackR
 import type { LiveHazard } from './hazards.ts';
 import { lootOf } from './loot.ts';
 import { happen, runPending, type Pending } from './script.ts';
+import { countWork } from './share.ts';
 
 /**
  * One dungeon being played: what stands open, how high the water is, who is down. The simulation only
@@ -21,6 +22,7 @@ import { happen, runPending, type Pending } from './script.ts';
  *   bosses.ts    phases, seals, going where the script wants them
  *   hazards.ts   what moves across a room; traps
  *   waters.ts    pools rising and falling, wading, floods
+ *   share.ts     for how many a fight is measured, and who has earned what
  *   fixtures.ts  levers, chests, pages, the way out
  *   run.ts       all of it, once a tick
  */
@@ -42,6 +44,9 @@ export interface DungeonLife {
   /** Rooms somebody has been in. */
   readonly rooms: Set<string>;
   point: CheckpointDef;
+  /** Who did how much in the last fight that was won. */
+  before: ReadonlyMap<string, number>;
+  /** So many are inside. What nobody has touched yet is measured for them. */
   size: number;
   readonly startedAt: number;
   endedAt: number | null;
@@ -49,11 +54,12 @@ export interface DungeonLife {
   version: number;
 
   // ── What the simulation asks ──
-  readonly castScale: number;
+  /** Everything below goes by what the fight is measured for (share.ts), not by who is inside at the moment. */
+  castScale(e: EnemyEntity): number;
   /** Share of the usual rest between two abilities. */
-  readonly pace: number;
-  /** What a mistake costs this player that is written down as `share` of a life. */
-  cost(p: PlayerEntity, share: number): number;
+  pace(e: EnemyEntity): number;
+  /** What a mistake costs this player that is written down as `share` of a life, in a fight for so many. */
+  cost(p: PlayerEntity, share: number, size?: number): number;
   /** How it hits between its abilities: softer for few. */
   autoOf(e: EnemyEntity): EnemyEntity['def']['auto'];
   readonly entrance: { x: number; z: number; yaw: number };
@@ -65,7 +71,10 @@ export interface DungeonLife {
   pulled(e: EnemyEntity, playerId: number): void;
   died(e: EnemyEntity, earners: readonly PlayerEntity[]): void;
   gaveUp(e: EnemyEntity): void;
-  spoils(e: EnemyEntity, p: PlayerEntity): Drops | null;
+  /** Somebody has hurt it, or mended whoever it fights. */
+  worked(e: EnemyEntity, playerId: number, amount: number): void;
+  /** `instead`: of what its kind has anywhere else. */
+  spoils(e: EnemyEntity, p: PlayerEntity): (Drops & { instead: boolean }) | null;
   use(p: PlayerEntity, e: NpcEntity, at: number): void;
   finished(p: PlayerEntity, e: NpcEntity): boolean;
   meta(p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null>;
@@ -96,11 +105,11 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
 
   const life: DungeonLife = {
     zone, def, pools, open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], rooms: new Set(),
-    point: def.checkpoints[0]!, size: 1, startedAt: zone.now, endedAt: null, version: 1,
-    get castScale() { return interruptibleCastScale(life.size); },
-    get pace() { return paceScale(life.size); },
-    cost: (p, share) => dressedLife(p.classId, Math.min(p.level, def.levels[1])) * share * mistakeScale(life.size),
-    autoOf(e) { const a = e.def.auto, k = blowScale(life.size); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
+    point: def.checkpoints[0]!, before: new Map(), size: 1, startedAt: zone.now, endedAt: null, version: 1,
+    castScale: (e) => interruptibleCastScale(e.measuredFor || life.size),
+    pace: (e) => paceScale(e.measuredFor || life.size),
+    cost: (p, share, size) => dressedLife(p.classId, Math.min(p.level, def.levels[1])) * share * mistakeScale(size || life.size),
+    autoOf(e) { const a = e.def.auto, k = blowScale(e.measuredFor || life.size); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
     entrance: def.checkpoints[0]!,
     get checkpoint() { return life.point; },
     way(e, x, z) {
@@ -117,6 +126,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     pulled: (e, id) => pullPack(life, e, id),
     died: (e, earners) => someoneDied(life, e, earners),
     gaveUp: (e) => someoneGaveUp(life, e),
+    worked: (e, id, amount) => countWork(life, e, id, amount),
     spoils: (e, p) => lootOf(life, e, p),
     use: (p, e, at) => useFixture(life, p, e, at),
     finished: (p, e) => finishFixture(life, p, e),
@@ -166,7 +176,9 @@ function wireOf(life: DungeonLife, p: PlayerEntity): WireDungeon {
   const bosses: Record<string, BossState> = {}, pools: Record<string, WirePool> = {};
   for (const [id, b] of life.bosses) bosses[id] = b.state;
   for (const id in life.pools) { const { from, to, start, end } = life.pools[id]!; pools[id] = { from, to, start, end, ...(life.pools[id]!.alarm ? { alarm: life.pools[id]!.alarm } : {}) }; }
-  return { id: life.def.id, size: life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: life.point.id };
+  // In a fight: what that is measured for.
+  const going = [...life.bosses.values()].find((b) => b.state === 'fight');
+  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: life.point.id };
 }
 
 export const levelNow = (life: DungeonLife, pool: string): number => poolLevel(life.pools[pool]!, life.zone.now);

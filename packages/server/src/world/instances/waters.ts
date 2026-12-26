@@ -27,7 +27,7 @@ const ALONE_EXTRA_MS = 700;
 const HOLD_MS = 700;
 
 export function startFlood(life: DungeonLife, run: BossRun, boss: EnemyEntity, act: Flood): true {
-  const { now } = life.zone, def = ENEMY_ABILITIES[act.abil]!, ms = def.castMs + (life.size === 1 ? ALONE_EXTRA_MS : 0), strikesAt = now + ms;
+  const { now } = life.zone, def = ENEMY_ABILITIES[act.abil]!, ms = def.castMs + (run.fight.size === 1 ? ALONE_EXTRA_MS : 0), strikesAt = now + ms;
   forceCast(life, boss, def, ms);
   turnWater(life, act.pool, act.warn, (ms / 1000) * 0.82, [now, strikesAt]);
   const list = floods.get(life) ?? [];

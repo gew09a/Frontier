@@ -1,6 +1,7 @@
 import type { EnemyId } from '../data/enemies.ts';
 import type { TelegraphShape, School } from '../data/types.ts';
 import type { DungeonId } from './index.ts';
+import type { SpoilsKind } from './spoils.ts';
 
 /**
  * A dungeon as data. Nothing here is code: the server plays it, the client draws it, and both work out
@@ -75,7 +76,7 @@ export interface FixtureDef {
   ms: number;
   /** Does nothing until this has happened (see Rule.on), and says so. */
   needs?: string; else?: string;
-  /** Chests: a table in this dungeon's loot, for everyone by themselves. */
+  /** Chests: which of this dungeon's loot, for everyone by themselves. It belongs to whoever won the fight it `needs` or `waits` for. */
   loot?: string;
   /** Books and shrines: what is read. */
   text?: string;
@@ -219,7 +220,7 @@ export interface BossDef {
   phases: readonly PhaseDef[];
   /** After this long it stops being a fair fight. */
   enrageMs: PerPlayers;
-  /** Per named item: chance for each player by themselves. */
+  /** Which of this dungeon's loot, for everyone by themselves. */
   loot: string;
   /** Not there before this has happened. */
   waits?: string;
@@ -227,10 +228,15 @@ export interface BossDef {
   crash?: { abil: string; at: readonly string[]; within: number; aura: string; say?: string };
 }
 
-/** What one player finds in a box or on a boss: a table of items/tables.ts, coins, and things for the purse. */
+/**
+ * What one player finds in a box, on a boss, or on whoever stands about (under the name of the enemy's own table).
+ * How much of it, and how good, goes by how many have earned it: spoils.ts.
+ */
 export interface DungeonLoot {
-  table: string;
-  /** Item level the table works from. */
+  kind: SpoilsKind;
+  /** Things from items/uniques/ that are only found here. */
+  named?: readonly string[];
+  /** Item level it works from. For whoever stands about it is his own. */
   level: number;
   coins: readonly [number, number];
   goods?: readonly (readonly [string, number])[];

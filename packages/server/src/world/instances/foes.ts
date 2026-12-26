@@ -6,23 +6,24 @@ import { addEntity, removeEntity } from '../../sim/zone.ts';
 import { bossDown, resetBoss, startBoss, type BossRun } from './bosses.ts';
 import type { DungeonLife } from './life.ts';
 import { forceCast, happen } from './script.ts';
+import { beginFight, noFight, type Fight } from './share.ts';
 import { ENEMY_ABILITIES } from '@frontier/shared';
 
 /** Packs and adds, and how strong all of them are for so many players. */
-export interface PackRun { def: PackDef; alive: Set<number>; /** Somebody has laid hands on it: its members no longer come and go with the number of players. */ touched: boolean; /** Measured for. */ size: number }
+export interface PackRun { def: PackDef; fight: Fight; alive: Set<number>; /** Somebody has laid hands on it: its members no longer come and go with the number of players. */ touched: boolean; /** Measured for. */ size: number }
 
 /** Brings an enemy into line with the number of players, at the same share of health. */
-export function measure(life: DungeonLife, e: EnemyEntity): void {
-  const k = dungeonScale(life.size, e.def.rank), s = enemyStats(e.def, e.level), share = e.hp / e.stats.maxHp;
+export function measure(life: DungeonLife, e: EnemyEntity, size = life.size): void {
+  const k = dungeonScale(size, e.def.rank), s = enemyStats(e.def, e.level), share = e.hp / e.stats.maxHp;
   e.stats = { ...s, maxHp: Math.round(s.maxHp * k.health), power: s.power * k.power };
   e.hp = share * e.stats.maxHp;
-  e.measuredFor = life.size;
+  e.measuredFor = size;
 }
 
-export function makeFoe(life: DungeonLife, id: EnemyId, level: number, x: number, z: number, yaw: number, roam: number, post: NonNullable<EnemyEntity['post']>): EnemyEntity {
+export function makeFoe(life: DungeonLife, id: EnemyId, level: number, x: number, z: number, yaw: number, roam: number, post: NonNullable<EnemyEntity['post']>, size = life.size): EnemyEntity {
   const { zone } = life, def = ENEMIES[id], p = resolveCollisions(zone.collision, x, z, def.radius), e = createEnemy(zone.nextId(), def, level, p.x, p.z, yaw, roam, null, zone.collision);
   e.post = post;
-  measure(life, e);
+  measure(life, e, size);
   addEntity(zone, e);
   return e;
 }
@@ -31,7 +32,7 @@ export function placePacks(life: DungeonLife): void { for (const p of life.def.p
 
 export function placePack(life: DungeonLife, def: PackDef): void {
   if (life.packs.has(def.id)) return;
-  const run: PackRun = { def, alive: new Set(), touched: false, size: 0 };
+  const run: PackRun = { def, fight: noFight(), alive: new Set(), touched: false, size: 0 };
   life.packs.set(def.id, run);
   man(life, run);
 }
@@ -77,6 +78,10 @@ export function pullPack(life: DungeonLife, e: EnemyEntity, playerId: number): v
   const run = e.post?.pack ? life.packs.get(e.post.pack) : undefined;
   if (!run) return;
   run.touched = true;
+  const { enemies } = life.zone, living = (r: PackRun): EnemyEntity[] => [...r.alive].map((i) => enemies.get(i)).filter((x): x is EnemyEntity => !!x && x.state !== 'dead'), going = (r: PackRun): boolean => r.fight.size > 0 && living(r).some((x) => x !== e && x.threat.entries.size > 0);
+  // One of them who had lost interest, in the middle of it: that is no new fight.
+  if (going(run)) measure(life, e, run.fight.size);
+  for (const r of [run, ...(run.def.linked ?? []).map((l) => life.packs.get(l))]) if (r && !going(r)) beginFight(life, r.fight, e.move, null, living(r));
   let n = 0;
   for (const id of [run, ...(run.def.linked ?? []).map((l) => life.packs.get(l))].flatMap((r) => { if (!r) return []; r.touched = true; return [...r.alive]; })) {
     const mate = life.zone.enemies.get(id);
@@ -88,10 +93,10 @@ export function someoneDied(life: DungeonLife, e: EnemyEntity, earners: readonly
   void earners;
   const { post } = e;
   if (!post) return;
-  if (post.boss) { bossDown(life, life.bosses.get(post.boss)!); return; }
+  if (post.boss) { const run = life.bosses.get(post.boss)!; life.before = run.fight.work; bossDown(life, run); return; }
   if (post.pack) {
     const run = life.packs.get(post.pack);
-    if (run?.alive.delete(e.id) && run.alive.size === 0) happen(life, `pack:${post.pack}:down`);
+    if (run?.alive.delete(e.id) && run.alive.size === 0) { life.before = run.fight.work; happen(life, `pack:${post.pack}:down`); }
     return;
   }
   const boss = post.of ? life.bosses.get(post.of) : undefined;
@@ -108,7 +113,7 @@ export function callUp(life: DungeonLife, by: BossRun, boss: EnemyEntity, enemy:
   const { zone } = life, level = Math.max(1, ENEMIES[enemy].level + boss.level - boss.def.level);
   for (let i = 0; i < count; i++) {
     const m = life.def.marks[marks[i % marks.length]!]!, off = Math.floor(i / marks.length) * 1.4;
-    const e = makeFoe(life, enemy, level, m.x + off, m.z + off * 0.5, m.yaw ?? Math.atan2(boss.move.x - m.x, boss.move.z - m.z), 0, { of: by.def.id });
+    const e = makeFoe(life, enemy, level, m.x + off, m.z + off * 0.5, m.yaw ?? Math.atan2(boss.move.x - m.x, boss.move.z - m.z), 0, { of: by.def.id }, by.fight.size || life.size);
     e.summoner = boss.id;
     by.adds.add(e.id);
     for (const id of boss.threat.entries.keys()) { e.threat.entries.set(id, 1); e.credit.add(id); }
