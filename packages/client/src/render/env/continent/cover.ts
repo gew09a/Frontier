@@ -4,7 +4,7 @@ import { createWorldMaterial, PAINTED, styleUniforms } from '../../materials/ind
 import { BLOOM_LAYER, SURFACES } from '../../materials/surfaces.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { bladeShare, bladeUniforms } from '../blades.ts';
-import { createCrop, View, type Crop as Planted } from '../crop.ts';
+import { createCrop, spotted, View, type Crop as Planted } from '../crop.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { coverProp, LAWN_MOST, type CoverId } from '../kit/biomes/index.ts';
 import { propGeometry } from '../kit/prop.ts';
@@ -19,15 +19,15 @@ import { COARSE, COVERS, COVER_MOST, FINE, patchUniforms, type Patch } from './p
  */
 const focus = { value: new THREE.Vector2() };
 /** The full one round the player and the thin one beyond it; what stands high is, a few paces off, the same tufts of fewer and broader blades; what lies low is not seen as far; and of the lawn that at his feet, and larger tufts further out. */
-type Crop = 'full' | 'near' | 'mid' | 'low' | 'wide' | 'lawn' | 'yard';
+type Crop = 'full' | 'near' | 'mid' | 'low' | 'wide' | 'lawn' | 'yard' | 'edge';
 /** Side of the tile the full crop lives on, and of the wider one that thins out into the distance. */
-const TILE = 62, WIDE = 132;
+const TILE = 62, WIDE = 132, EDGE = 190;
 /** What is grass takes height, dryness and wind from the look. */
 const GRASSY: ReadonlySet<CoverId> = new Set<CoverId>(['lawn', 'grass', 'turfgrass', 'tallgrass', 'plumes']);
 /** Side of the tile, tufts on it, and the number the shader knows the crop by. */
-const CROPS: Readonly<Record<Crop, readonly [tile: number, mode: number]>> = { full: [TILE, 0], near: [TILE, 4], mid: [TILE, 5], low: [TILE, 6], wide: [WIDE, 1], lawn: [30, 2], yard: [84, 3] }, YARD_N = 7600;
+const CROPS: Readonly<Record<Crop, readonly [tile: number, mode: number]>> = { full: [TILE, 0], near: [TILE, 4], mid: [TILE, 5], low: [TILE, 6], wide: [WIDE, 1], lawn: [30, 2], yard: [84, 3], edge: [EDGE, 7] }, YARD_N = 7600;
 /** Between which distances one stands at all: the shader's own numbers, in PLACE. */
-const REACH: Readonly<Record<Crop, readonly [from: number, to: number]>> = { full: [0, 30.5], near: [0, 19], mid: [14, 30.5], low: [0, 24], wide: [18, 63], lawn: [0, 14.6], yard: [6, 41.5] };
+const REACH: Readonly<Record<Crop, readonly [from: number, to: number]>> = { full: [0, 30.5], near: [0, 19], mid: [14, 30.5], low: [0, 24], wide: [18, 63], lawn: [0, 14.6], yard: [6, 41.5], edge: [44, 92] };
 /** Everything of leaves and blades: a machine that cannot keep up gets less of it. */
 const STONY: ReadonlySet<CoverId> = new Set<CoverId>(['pebbles', 'moss', 'glowcaps']);
 /** What stands high enough to be seen from further off. */
@@ -46,6 +46,7 @@ uniform vec4 uPatchAt, uNearAt;
 uniform vec2 uCover;
 uniform vec4 uCrop; // side of the tile, least and greatest depth of water, first layer of its patches
 uniform float uWideCrop;
+uniform float uSpan; // so many times further out everything close by goes over into what is further off
 #define TILE uCrop.x
 #define WET uCrop.yz
 #define SLOT uCrop.w
@@ -99,20 +100,22 @@ const PLACE = /* glsl */`
   alive *= step( 0.05, foot.x ) * step( foot.z, 0.35 ) * ( glad < -0.5 ? step( wayShare( road, drift.a ), 0.6 ) * 0.85 : step( cHash( floor( b * 5.0 ) + 0.5 ) * 0.8 + 0.12, 1.0 - worn ) * ( 1.0 - 0.4 * worn ) * ( 1.0 + 0.25 * glad ) );` : 'alive *= step( way.g, 0.36 + 0.1 * dice ) * step( 2.7 + r * 0.8, road );'}
   alive *= step( 0.0, q.x ) * step( q.x, 1.0 ) * step( 0.0, q.y ) * step( q.y, 1.0 );
   ${PAINTED ? 'd /= uBlades.y;' : ''}
+  float e = d / uSpan, wider = ( uSpan - 1.0 ) / 0.7;
   // One tuft sinks where the other comes up, in the same place.
-  if ( uWideCrop > 5.5 ) alive *= 1.0 - smoothstep( 16.5, 24.0, d );
-  else if ( uWideCrop > 4.5 ) alive *= smoothstep( 14.0, 18.0, d ) * ( 1.0 - smoothstep( 23.0, 30.5, d ) );
-  else if ( uWideCrop > 3.5 ) alive *= 1.0 - smoothstep( 15.0, 19.0, d );
-  else if ( uWideCrop > 2.5 ) alive *= smoothstep( 7.0, 13.0, d ) * ( 1.0 - smoothstep( 31.0, 41.5, d ) );
-  else if ( uWideCrop > 1.5 ) alive *= 1.0 - smoothstep( 10.5, 14.6, d );
+  if ( uWideCrop > 6.5 ) alive *= smoothstep( 0.0, 0.2, smoothstep( 45.0 + 12.0 * wider, 60.0 + 14.0 * wider, d ) * ( 1.0 - smoothstep( 74.0, 91.0, d ) ) - dice * 0.8 ) * ( 1.75 + 0.45 * dice );
+  else if ( uWideCrop > 5.5 ) alive *= 1.0 - smoothstep( 16.5, 24.0, e );
+  else if ( uWideCrop > 4.5 ) alive *= smoothstep( 14.0, 18.0, e ) * ( 1.0 - smoothstep( 23.0, 30.5, e ) );
+  else if ( uWideCrop > 3.5 ) alive *= 1.0 - smoothstep( 15.0, 19.0, e );
+  else if ( uWideCrop > 2.5 ) alive *= smoothstep( 7.0, 13.0, e ) * ( 1.0 - smoothstep( 31.0, 41.5, e ) );
+  else if ( uWideCrop > 1.5 ) alive *= 1.0 - smoothstep( 10.5, 14.6, e );
   else if ( uWideCrop > 0.5 ) {
     // Where the full crop ends, fewer and larger ones carry it on.
-    float keep = smoothstep( 19.0, 27.0, d ) * ( 1.0 - smoothstep( 44.0, 63.0, d ) ), size = 1.35 + 0.35 * dice;
+    float keep = smoothstep( 19.0, 27.0, e ) * ( 1.0 - smoothstep( 44.0 + 13.0 * wider, 63.0 + 14.0 * wider, d ) ), size = 1.35 + 0.35 * dice;
     // Each one grows as he comes closer and sinks again behind him: none is there all at once.
     alive *= ${PAINTED ? 'smoothstep( 0.0, 0.16, keep - dice * 0.84 )' : 'step( dice, keep )'} * size;
   } else {
     // Shrink toward the edge of the tile, so nothing pops in.
-    alive *= 1.0 - smoothstep( 23.0, 30.5, d );
+    alive *= 1.0 - smoothstep( 23.0, 30.5, e );
   }
   ${PAINTED ? '// Along water the stones are larger ones.\n  alive *= 1.0 + uStony * 1.9 * dice * dice * smoothstep( -0.75, -0.2, deep );' : ''}
   vSpot = vec3( b, alive );
@@ -137,31 +140,34 @@ const PLACE = /* glsl */`
 export interface Cover {
   readonly object: THREE.Group;
   /** Call every frame. `share`: how much of it all to draw, 0..1. `most`: triangles it may cost; where ten kinds grow side by side, each has to give a little. */
-  update(x: number, z: number, share: number, most: number, camera: THREE.Camera | null): void;
+  update(x: number, z: number, share: number, most: number, camera: THREE.Camera | null, /** Share of what stands furthest out. */ outer?: number): void;
   /** Everything that grows here, at once and in its final number: for somebody who has just arrived. */
   ripen(): void;
+  /** For a card with room: so many times further out before the grass gets coarser, 1 to 1.7. Everything is planted anew for it. */
+  span(k: number): void;
   dispose(): void;
 }
 
 export function createGroundCover(patch: Patch): Cover {
-  const object = new THREE.Group(), view = new View(), made: { crop: Planted; mat: THREE.Material; n: number; slot: number; keep: { value: number }; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean; /** The same tufts once more: they cost nothing beyond the near ones. */ twin: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
+  const object = new THREE.Group(), view = new View(), made: { crop: Planted; mat: THREE.Material; n: number; slot: number; keep: { value: number }; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean; /** The same tufts once more: they cost nothing beyond the near ones. */ twin: boolean; edge: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
   object.name = 'foliage';
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), geos = new Map<string, THREE.BufferGeometry>();
-  COVERS.forEach((id, slot) => { for (const wide of (id === 'lawn' ? ['lawn', 'yard'] : TALL.has(id) ? (PAINTED ? ['near', 'mid', 'wide'] : ['full', 'wide']) : [PAINTED ? 'low' : 'full']) as Crop[]) missing.push({ slot, wide }); });
+  const geos = new Map<string, THREE.BufferGeometry>();
+  const plan = (): void => { COVERS.forEach((id, slot) => { for (const wide of (id === 'lawn' ? ['lawn', 'yard'] : TALL.has(id) ? (PAINTED ? ['near', 'mid', 'wide', 'edge'] : ['full', 'wide']) : [PAINTED ? 'low' : 'full']) as Crop[]) missing.push({ slot, wide }); }); };
+  plan();
 
-  let thin = 1, settled = false;
+  let thin = 1, settled = false, far = 1;
   /** Kinds are made when they first grow somewhere near. */
   const make = (slot: number, wide: Crop): void => {
-    const id = COVERS[slot]!, [tile, mode] = CROPS[wide], n = wide === 'lawn' ? LAWN_MOST : wide === 'yard' ? YARD_N : Math.round(COVER_MOST.get(id)! * (wide === 'wide' ? 1.5 : 1)), rnd = mulberry32(31337 + slot * 97 + (mode > 3 ? 0 : mode) * 11), [lo, hi] = SCALE[id];
+    const id = COVERS[slot]!, [side, mode] = CROPS[wide], outer = wide === 'edge' || wide === 'wide', k = wide === 'edge' ? 1 : wide === 'wide' ? 1 + (far - 1) * 0.26 : far, tile = side * k, n = Math.round((wide === 'lawn' ? LAWN_MOST : wide === 'yard' ? YARD_N : COVER_MOST.get(id)! * (wide === 'wide' ? 1.5 : wide === 'edge' ? 1.7 : 1)) * k * k), rnd = mulberry32(31337 + slot * 97 + (mode > 3 ? 0 : mode) * 11), [lo, hi] = SCALE[id];
     const keep = { value: 1 };
     const [dry, deep] = WET[id] ?? [-9, 0.02], crop = new THREE.Vector4(tile, dry, deep, slot * 3);
     const mat = createWorldMaterial({
       key: 'continent-cover', leafy: true,
       patch: (sh) => {
-        Object.assign(sh.uniforms, patchUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode } }, PAINTED ? { uKeep: keep, uStony: { value: STONY.has(id) ? 1 : 0 }, ...feetUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
+        Object.assign(sh.uniforms, patchUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode }, uSpan: { value: far } }, PAINTED ? { uKeep: keep, uStony: { value: STONY.has(id) ? 1 : 0 }, ...feetUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
         // Lit from above whichever side one sees: a blade of grass has no dark side.
         if (PAINTED) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;');
-        sh.vertexShader = sh.vertexShader
+        sh.vertexShader = spotted(sh.vertexShader)
           .replace('void main() {', `${PARS}\nvec3 vCoverPetal;\nvoid main() {`)
           .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE}`)
           .replace('vTex = aTex; vTexN = aTexN;', `vTex = aTex; vTexN = aTexN; if ( aTexN.w > ${(BLOOM_LAYER - 0.5).toFixed(1)} ) vTexN.xyz = max( vCoverPetal * 127.0, vec3( 1.0 ) );`)
@@ -172,36 +178,41 @@ export function createGroundCover(patch: Patch): Cover {
       },
     });
     if (PAINTED) mat.side = THREE.DoubleSide;
-    const far = PAINTED && (wide === 'yard' || wide === 'wide' || wide === 'mid'), model = `${id}${far ? ':far' : ''}`; let g = geos.get(model);
-    if (!g) { g = propGeometry(coverProp(id, MARK, far)); geos.set(model, g); }
-    const spots = new Float32Array(n * 16);
-    for (let i = 0; i < n; i++) m.compose(p.set((rnd() - 0.5) * tile, 0, (rnd() - 0.5) * tile), q.setFromAxisAngle(up, rnd() * 6.283), s.setScalar(lo + (hi - lo) * rnd() ** 1.5)).toArray(spots, i * 16);
-    const planted = createCrop(g, mat, spots, tile, ...REACH[wide]); planted.mesh.name = `cover-${id}`;
+    const plainer = PAINTED && (wide === 'yard' || wide === 'wide' || wide === 'mid' || wide === 'edge'), model = `${id}${plainer ? ':far' : ''}`; let g = geos.get(model);
+    if (!g) { g = propGeometry(coverProp(id, MARK, plainer)); geos.set(model, g); }
+    const spots = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) spots.set([(rnd() - 0.5) * tile, (rnd() - 0.5) * tile, rnd() * 6.283, lo + (hi - lo) * rnd() ** 1.5], i * 4);
+    const planted = createCrop(g, mat, spots, tile, REACH[wide][0] * (outer ? 1 : far), outer ? tile * 0.49 : REACH[wide][1] * far); planted.mesh.name = `cover-${id}`;
     object.add(planted.mesh);
-    made.push({ crop: planted, mat, n, slot, keep, tris: (g.index?.count ?? g.getAttribute('position').count) / 3, blades: PAINTED && !STONY.has(id), lawn: id === 'lawn', twin: wide === 'mid' });
+    made.push({ crop: planted, mat, n, slot, keep, tris: (g.index?.count ?? g.getAttribute('position').count) / 3, blades: PAINTED && !STONY.has(id), lawn: id === 'lawn', twin: wide === 'mid', edge: wide === 'edge' });
   };
 
   return {
     object,
-    update(x, z, share, most, camera) {
+    update(x, z, share, most, camera, outer = 1) {
       focus.value.set(x, z); view.look(x, z, camera);
       object.visible = share > 0.01;
       if (!object.visible) return;
-      for (let i = 0; i < missing.length; i++) if (patch.there[missing[i]!.slot]! > 0.02) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); break; }
+      for (let i = 0; i < missing.length; i++) if (patch.there[missing[i]!.slot]! > 0.02 && (missing[i]!.wide !== 'edge' || outer > 0)) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); break; }
       // Nobody submits what cannot stand here: of a kind that is rare in this country only the first few are looked at. Round trunks more grows than elsewhere.
       let sum = 0, bed = 0;
       const part = (f: (typeof made)[number]): number => { const t = patch.there[f.slot]!; return t <= 0.02 ? 0 : PAINTED ? Math.min(1, t * 1.9) : 1; };
-      for (const f of made) if (f.lawn) bed += f.n * f.tris * part(f); else if (!f.twin) sum += f.n * f.tris * part(f);
+      for (const f of made) if (f.lawn) bed += f.n * f.tris * part(f); else if (!f.twin) sum += f.n * f.tris * part(f) * (f.edge ? outer : 1);
       // Slowly, so that nobody sees a meadow blink when one more kind comes into reach.
       const want = Math.min(1, Math.max(most * 0.3, most - bed) / Math.max(1, sum));
-      if (!settled) { thin = want; settled = true; } else thin += (want - thin) * (thin > want ? 0.08 : 0.02);
+      if (!settled) { thin = want; settled = true; } else thin += Math.max(-0.012, Math.min(0.0025, want - thin));
       // Tufts are in random order, so drawing fewer thins evenly.
-      for (const f of made) { const k = share * (f.lawn ? Math.min(1, (most * 0.7) / Math.max(1, bed)) : thin) * (f.blades ? bladeShare() : 1); f.keep.value = k; f.crop.show(Math.round(f.n * part(f) * k), view); }
+      for (const f of made) { const k = share * (f.lawn ? Math.min(1, (most * 0.7) / Math.max(1, bed)) : thin) * (f.blades ? bladeShare() : 1) * (f.edge ? outer : 1); f.keep.value = k; f.crop.show(Math.round(f.n * part(f) * k), view); }
+    },
+    span(k) {
+      if (k === far || !PAINTED) return; far = k;
+      for (const f of made) { f.crop.dispose(); f.mat.dispose(); }
+      made.length = 0; missing.length = 0; plan(); this.ripen();
     },
     ripen() {
-      for (let i = missing.length - 1; i >= 0; i--) if (patch.there[missing[i]!.slot]! > 0.02) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); }
+      for (let i = missing.length - 1; i >= 0; i--) if (patch.there[missing[i]!.slot]! > 0.02 && (missing[i]!.wide !== 'edge' || far > 1)) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); }
       settled = false;
     },
-    dispose() { object.removeFromParent(); for (const f of made) { f.crop.mesh.dispose(); f.mat.dispose(); } for (const g of geos.values()) g.dispose(); },
+    dispose() { object.removeFromParent(); for (const f of made) { f.crop.dispose(); f.mat.dispose(); } for (const g of geos.values()) g.dispose(); },
   };
 }

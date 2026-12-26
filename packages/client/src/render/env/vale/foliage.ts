@@ -116,7 +116,7 @@ void gather( inout vec2 p, float near ) {
   p -= g / max( length( g ), 0.05 ) * ( d - near );
 }
 `;
-const OWN = `uniform sampler2D uCoverA, uCoverB, uCoverC;\nuniform float uDim;\n${PAINTED ? LIKE_GROUND : ''}`;
+const OWN = `uniform sampler2D uCoverA, uCoverB, uCoverC;\nuniform vec2 uDim;\n${PAINTED ? LIKE_GROUND : ''}`;
 const A = 'vec4 ca = texture2D( uCoverA, uv ), cb = texture2D( uCoverB, uv ), cc = texture2D( uCoverC, uv );';
 
 const SPOT = 'float road, grade, n, worn = wornAt( b, road, grade, n ); vec3 foot = feetAt( b );';
@@ -297,9 +297,11 @@ const CLASSIC: CoverKind[] = [
 ];
 /** Ferns are fronds, not swords. */
 const softer = (k: CoverKind): CoverKind => (k.name === 'fern' ? { ...k, prop: softFern(6, 6), count: 520, scale: [0.6, 1.25], thin: true } : k.name === 'bluebell' ? { ...k, prop: blossoms(61, 11, 1.3, 0.95), count: 1600, scale: [0.85, 1.3], thin: true } : k.name === 'bracken' ? { ...k, prop: softFern(14, 7, 0.8), count: 420, scale: [0.55, 1.2], thin: true } : k);
-export const COVER_KINDS: CoverKind[] = PAINTED ? [...CLASSIC.filter((k) => !GONE.has(k.name) && !LUSH.some((l) => l.name === k.name)).map(softer), ...LUSH] : CLASSIC;
+/** What is tall or bright enough to be missed further out, and how many of each: the tile there is seven times as large. */
+const FAR: Readonly<Record<string, number>> = { 'vale-grass': 9000, tussock: 5200, 'vale-flower': 1500, wheat: 5200, fern: 900, bracken: 800, heather: 3000, moorgrass: 2200, reeds: 1600 };
+export const COVER_KINDS: CoverKind[] = PAINTED ? [...CLASSIC.filter((k) => !GONE.has(k.name) && !LUSH.some((l) => l.name === k.name)).map(softer), ...LUSH].map((k) => ({ ...k, far: FAR[k.name] })) : CLASSIC;
 /** Where shade is laid down beforehand, plants stand in it as well. */
-for (const k of COVER_KINDS) k.tint += ' vColor.rgb *= 1.0 - uDim * 0.9 * cc.b;';
+for (const k of COVER_KINDS) k.tint += ' vColor.rgb *= 1.0 - max( uDim.x, 0.5 * smoothstep( uDim.y - 9.0, uDim.y + 7.0, distance( vPos, cameraPosition ) ) ) * 0.9 * cc.b;';
 const at = (name: string) => COVER_KINDS.findIndex((k) => k.name === name);
 const GRASS = at('vale-grass'), SWARD = at('sward'), FLOWER = at('vale-flower'), WHEAT = at('wheat'), FERN = at('fern'), MUSHROOM = at('mushroom'), REEDS = at('reeds'), GLOWCAP = at('glowcap'), COBWEB = at('cobweb'), BRAMBLE = at('bramble'), BRACKEN = at('bracken'), BLUEBELL = at('bluebell'), HEATHER = at('heather'), MOORGRASS = at('moorgrass');
 
@@ -308,22 +310,24 @@ const EXTRAS = ['clover', 'weed', 'footgrass', 'ringgrass', 'ringfern', 'ringbus
 export interface ValeFoliage extends Foliage { /** Which kinds are worth drawing from here. Call after a few metres, not every frame. */ survey(x: number, z: number): void; /** Half as much of it, for a machine without a proper card. */ sparse(on: boolean): void }
 
 export function createValeFoliage(cover: ValeCover): ValeFoliage {
-  const f = createCover(cover.uniforms, COVER_KINDS, OWN), here = new Float32Array(SHARES), most = new Float32Array(SHARES), on = (v: number) => (v > 0.05 ? 1 : 0);
+  const f = createCover(cover.uniforms, COVER_KINDS, OWN), here = new Float32Array(SHARES), most = new Float32Array(SHARES), close = new Float32Array(SHARES), on = (v: number) => (v > 0.05 ? 1 : 0);
   let half = false;
   return {
     ...f,
     sparse(v) { half = v; },
     survey(x, z) {
-      most.fill(0);
-      for (let i = 0; i < 9; i++) {
-        const a = i * 0.785, d = i === 8 ? 0 : 27;
+      most.fill(0); close.fill(0);
+      // As far as the furthest tuft stands, or a whole field of wheat would come up in front of somebody at once.
+      for (let i = 0; i < 25; i++) {
+        const a = i * 0.785 + (i > 7 && i < 16 ? 0.39 : 0), d = i === 24 ? 0 : i > 15 ? 25 : i > 7 ? 50 : 75;
         cover.shares(x + Math.sin(a) * d, z + Math.cos(a) * d, here);
-        for (let k = 0; k < SHARES; k++) if (here[k]! > most[k]!) most[k] = here[k]!;
+        for (let k = 0; k < SHARES; k++) { const v = here[k]!; if (v > most[k]!) most[k] = v; if (d < 60 && v > close[k]!) close[k] = v; }
       }
+      // What does not go on beyond its tile is not looked for any further.
       const m = most, dark = Math.max(here[SHARE.web]!, here[SHARE.blight]!, here[SHARE.stone]!);
       f.share(GRASS, 1 - 0.7 * dark); if (PAINTED) { const k = half ? 0.45 : 1; f.share(SWARD, half ? 0 : 1 - 0.7 * dark); f.share(GRASS, k * (1 - 0.7 * dark)); for (const i of EXTRAS) f.share(i, half ? 0.2 : 1); f.share(at('tussock'), half ? 0.5 : 1); } f.share(FLOWER, dark > 0.8 ? 0 : half ? 0.5 : 1);
-      f.share(WHEAT, on(m[SHARE.farm]!)); f.share(FERN, on(m[SHARE.forest]!)); f.share(MUSHROOM, on(m[SHARE.forest]!)); f.share(BLUEBELL, on(m[SHARE.forest]!));
-      f.share(REEDS, on(m[SHARE.shore]!)); f.share(GLOWCAP, on(m[SHARE.web]!)); f.share(COBWEB, on(m[SHARE.web]!)); f.share(BRAMBLE, on(m[SHARE.blight]!));
+      f.share(WHEAT, on(m[SHARE.farm]!)); f.share(FERN, on(m[SHARE.forest]!)); f.share(MUSHROOM, on(close[SHARE.forest]!)); f.share(BLUEBELL, on(close[SHARE.forest]!));
+      f.share(REEDS, on(m[SHARE.shore]!)); f.share(GLOWCAP, on(close[SHARE.web]!)); f.share(COBWEB, on(close[SHARE.web]!)); f.share(BRAMBLE, on(close[SHARE.blight]!));
       f.share(BRACKEN, on(Math.max(m[SHARE.forest]!, m[SHARE.pine]!))); f.share(HEATHER, on(m[SHARE.heath]!)); f.share(MOORGRASS, on(m[SHARE.heath]!));
     },
   };

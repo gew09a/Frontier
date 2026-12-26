@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mulberry32 } from '@frontier/shared';
 import { createWorldMaterial, PAINTED, styleUniforms } from '../../materials/index.ts';
 import { bladeShare, bladeUniforms } from '../blades.ts';
-import { createCrop, View, type Crop } from '../crop.ts';
+import { createCrop, spotted, View, type Crop } from '../crop.ts';
 import { flower, grassTuft, pebble, propGeometry, type Prop } from '../kit/index.ts';
 import type { GroundData } from './ground.ts';
 import { tube } from '../../materials/geo/index.ts';
@@ -22,7 +22,9 @@ uniform vec4 uRect;
 uniform vec2 uFocus;
 ${k.grass ? 'uniform vec4 uGrass;' : ''}
 uniform vec2 uBlades;
-const float TILE = ${k.tile.toFixed(1)};
+uniform float uMuch;
+uniform float uTile, uFrom;
+#define TILE uTile
 float hgt( vec2 p ) {
   // Exactly Heightfield.height(): same grid, same diagonal.
   vec2 g = clamp( ( p - uRect.xy ) / 2.5, vec2( 0.0 ), vec2( textureSize( uHeight, 0 ) ) - 1.0001 ), c = floor( g ), f = g - c;
@@ -49,8 +51,12 @@ const PLACE = (k: CoverKind) => /* glsl */`
   ${k.anywhere ? '' : 'alive *= step( m.g, 0.4 ) * step( ( 1.0 - m.r ) * 8.0, 60.0 ) * step( 2.7 + r * 0.8, ( 1.0 - m.r ) * 8.0 );'}
   alive *= step( 0.0, uv.x ) * step( uv.x, 1.0 ) * step( 0.0, uv.y ) * step( uv.y, 1.0 );
   ${k.grass ? 'alive *= step( h1( b * 1.7 + 11.0 ) * 1.25, uGrass.y );' : ''}
+  // Where less grows, the last ones in the list (their place in it stands in the matrix, see crop.ts) are small, and smaller, and then gone.
+  alive *= clamp( ( uMuch * 1.1 - instanceMatrix[3].y ) * 10.0, 0.0, 1.0 );
   // Shrink toward the edge of the tile, so nothing pops in.
-  float edge = 1.0 - smoothstep( 0.36 * uBlades.y, 0.49 * uBlades.y, length( b - uFocus ) / TILE );
+  float edge = 1.0 - smoothstep( ${k.from ? '0.32' : '0.36'} * uBlades.y, 0.49 * uBlades.y, length( b - uFocus ) / TILE );
+  ${k.from ? `// Each comes up at another moment where the thick of it ends, and sinks at another where nobody can tell a tuft from the ground any more.
+  edge = smoothstep( 0.0, 0.3, edge * smoothstep( 0.33 * uFrom, 0.47 * uFrom, length( b - uFocus ) / uBlades.y ) - 0.7 * h1( b * 2.3 + 7.0 ) ) * 1.5;` : ''}
   vSpot = vec3( b, alive * edge );
   vPos = vec3( b.x, hgt( b ), b.y );
   ${k.tint}
@@ -66,7 +72,7 @@ const PLACE = (k: CoverKind) => /* glsl */`
  * One sort of plant. `live` sets `alive` from `b` (where it stands), `r` (its dice), `gc` (ground colour,
  * grass density) and `m` (road, settled, rot, grade); `tint` may repaint it.
  */
-export interface CoverKind { name: string; prop: Prop; count: number; tile: number; scale: readonly [number, number]; live: string; tint: string; /** It says itself what it thinks of roads and yards. */ anywhere?: boolean; /** Single leaves, to be seen from below as well. */ thin?: boolean; /** Grass: as high, as thick and as dry as the mood wants it. */ grass?: boolean }
+export interface CoverKind { name: string; prop: Prop; count: number; tile: number; /** It goes on beyond its tile, sparser and in larger tufts: how many of them. */ far?: number; /** Side of the tile this one goes on from. */ from?: number; scale: readonly [number, number]; live: string; tint: string; /** It says itself what it thinks of roads and yards. */ anywhere?: boolean; /** Single leaves, to be seen from below as well. */ thin?: boolean; /** Grass: as high, as thick and as dry as the mood wants it. */ grass?: boolean }
 
 /** How far into the scorched north a tuft stands. */
 const ASH = 'float ashOf( vec2 p ) { float w = sin( p.x * 0.045 + 0.9 ) * 14.0 + sin( p.x * 0.013 - p.y * 0.02 ) * 12.0; return 1.0 - smoothstep( -95.0, 5.0, p.y + w ); }';
@@ -110,22 +116,36 @@ export interface Foliage {
   update(x: number, z: number, density: number, camera?: THREE.Camera | null): void;
   /** Share of one kind to draw from now on, on top of the density. 0 costs nothing at all. */
   share(kind: number, k: number): void;
+  /** Share of what stands beyond the tiles, for a machine that has room for it. */
+  beyond(k: number): void;
+  /** So many times larger tiles, as densely planted, up to SPAN_MOST metres: whatever sinks where they end does so further out. Planted anew for it. */
+  span(k: number): void;
   dispose(): void;
 }
+
+/** Side of the tile of what stands further out. */
+const FAR_TILE = 170;
+/** And of the largest near one. */
+const SPAN_MOST = 104;
+/** So much more or less of a kind from one picture to the next, at most. */
+const GROWS = 0.012;
 
 export const createFoliage = (g: GroundData): Foliage => createCover(g.uniforms, KINDS, ASH);
 
 /** `own`: GLSL the kinds may call, and whatever uniforms it needs are taken from `uniforms`. */
 export function createCover(uniforms: GroundData['uniforms'], kinds: readonly CoverKind[], own: string): Foliage {
-  const object = new THREE.Group(), view = new View(), made: { crop: Crop; mat: THREE.Material; n: number; k: number; thin: boolean }[] = [];
+  const object = new THREE.Group(), view = new View(), made: { crop: Crop; mat: THREE.Material; n: number; /** What share is wanted, and how far that is by now. */ k: number; now: number; much: { value: number }; thin: boolean; /** Goes on from the one of this number. */ of: number; side: number; geo: THREE.BufferGeometry; from: { value: number }; plant(by: number): { crop: Crop; n: number } }[] = [];
   object.name = 'foliage';
-  const rnd = mulberry32(31337), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
-  for (const k of kinds) {
+  const rnd = mulberry32(31337);
+  let further = 0, spanned = 1;
+  const all = [...kinds.map((k) => ({ k, of: -1 })), ...kinds.flatMap((k, i) => (k.far ? [{ k: { ...k, name: `${k.name}-far`, count: k.far, tile: FAR_TILE, from: k.tile }, of: i }] : []))];
+  for (const { k, of } of all) {
+    const much = { value: 1 }, tile = { value: k.tile }, from = { value: k.from ?? 0 };
     const mat = createWorldMaterial({
       key: `cover-${k.name}`, leafy: true,
       patch: (sh) => {
-        Object.assign(sh.uniforms, uniforms, { uFocus: focus }, bladeUniforms, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
-        sh.vertexShader = sh.vertexShader
+        Object.assign(sh.uniforms, uniforms, { uFocus: focus, uMuch: much, uTile: tile, uFrom: from }, bladeUniforms, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
+        sh.vertexShader = spotted(sh.vertexShader)
           .replace('void main() {', `${PARS(k, own)}\nvoid main() {`)
           .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE(k)}`)
           .replace('#include <project_vertex>', `vec3 wpos = mat3( instanceMatrix ) * transformed * vSpot.z${k.grass ? ' * vec3( uBlades.x, uGrass.x, uBlades.x )' : ''} + vPos;\nvec4 mvPosition = viewMatrix * vec4( wpos, 1.0 );\ngl_Position = projectionMatrix * mvPosition;`)
@@ -137,23 +157,34 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
       },
     });
     if (k.thin) mat.side = THREE.DoubleSide;
-    const spots = new Float32Array(k.count * 16);
-    for (let i = 0; i < k.count; i++) {
-      const size = k.scale[0] + (k.scale[1] - k.scale[0]) * rnd() ** 1.5;
-      m.compose(p.set((rnd() - 0.5) * k.tile, 0, (rnd() - 0.5) * k.tile), q.setFromAxisAngle(up, rnd() * 6.283), s.setScalar(size)).toArray(spots, i * 16);
-    }
-    const crop = createCrop(propGeometry(k.prop), mat, spots, k.tile, 0, k.tile * 0.49); crop.mesh.name = k.name;
-    object.add(crop.mesh);
-    made.push({ crop, mat, n: k.count, k: 1, thin: k.thin === true });
+    const geo = propGeometry(k.prop), plant = (by: number): { crop: Crop; n: number } => {
+      const n = Math.round(k.count * by * by), side = (tile.value = k.tile * by), spots = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) {
+        const size = k.scale[0] + (k.scale[1] - k.scale[0]) * rnd() ** 1.5;
+        spots.set([(rnd() - 0.5) * side, (rnd() - 0.5) * side, rnd() * 6.283, size], i * 4);
+      }
+      const crop = createCrop(geo, mat, spots, side, k.from ? k.from * 0.33 * 0.72 : 0, side * 0.49); crop.mesh.name = k.name; object.add(crop.mesh);
+      return { crop, n };
+    };
+    made.push({ ...plant(1), mat, k: 1, now: -1, much, thin: k.thin === true, of, side: k.tile, from, plant, geo });
   }
   return {
     object,
     update(x, z, density, camera) {
       focus.value.set(x, z); view.look(x, z, camera);
       // Instances are in random order, so drawing fewer thins evenly. Used inside walls, where little grows anyway.
-      for (const f of made) f.crop.show(Math.round(f.n * density * f.k * (f.thin ? bladeShare() : 1)), view);
+      for (const f of made) {
+        const want = f.of < 0 ? f.k : made[f.of]!.k * further;
+        f.now = f.now < 0 ? want : f.now + Math.max(-GROWS, Math.min(GROWS, want - f.now)); f.much.value = density * f.now * (f.thin ? bladeShare() : 1);
+        f.crop.show(Math.min(f.n, Math.round(f.n * f.much.value * 1.1)), view);
+      }
     },
     share(kind, k) { made[kind]!.k = k; },
-    dispose() { for (const f of made) { f.crop.mesh.geometry.dispose(); f.crop.mesh.dispose(); f.mat.dispose(); } },
+    beyond(k) { further = k; },
+    span(by) {
+      if (by === spanned) return; spanned = by; const of = (side: number): number => Math.max(1, Math.min(by, SPAN_MOST / side));
+      for (const f of made) if (f.of < 0) { f.crop.dispose(); Object.assign(f, f.plant(of(f.side))); } else f.from.value = made[f.of]!.side * of(made[f.of]!.side);
+    },
+    dispose() { for (const f of made) { f.crop.dispose(); f.geo.dispose(); f.mat.dispose(); } },
   };
 }

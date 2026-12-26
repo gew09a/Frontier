@@ -6,6 +6,8 @@ import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, foldOf, groveAt, growthDef, newBi
  */
 /** Side of a square of the inner and the outer ring, metres. */
 export const NEAR_M = 256, FAR_M = 1024;
+/** So many squares either way have a picture of the shade under their trees; then they begin again. Nobody may look so far that he sees one twice. */
+export const UNDER_N = 16;
 /** Points along a square in the picture of what lies in the shade. */
 export const SHADE_N = 192;
 /** Metres between two groves, before they are shaken. */
@@ -28,8 +30,10 @@ export interface Planted {
 }
 export const newPlanted = (far: boolean): Planted => ({ at: new Float32Array((far ? FAR_ROOM : NEAR_ROOM) * 4), what: new Uint8Array((far ? FAR_ROOM : NEAR_ROOM) * 4), foot: new Float32Array(far ? FAR_ROOM * 2 : 2), shade: new Uint8Array(far ? 1 : SHADE_N * SHADE_N), count: 0, lo: 0, hi: 0, subjects: [] });
 
-/** From how many metres on this is a card, in whole fours. 0: too low for one, it is simply gone by then. */
-export const cardFrom = (p: ScatterProp): number => (p.h > 17 ? 152 : p.h > 9 ? 124 : p.h > 5 ? 104 : p.h > 3 ? 92 : 0);
+/** The furthest at which any tree is still a model. */
+export const MODELS_M = 168;
+/** From how many metres on this is a card, in whole fours. 0: too low for one, it is simply gone by then. Every tree has its own distance, or one would walk through a wood with a ring round it in which all of them are changing. */
+export const cardFrom = (p: Pick<ScatterProp, 'h' | 'seed'>): number => { const far = p.h > 17 ? 152 : p.h > 9 ? 124 : p.h > 5 ? 104 : p.h > 3 ? 92 : 0; return Math.round((far * (0.9 + 0.2 * (((p.seed >>> 4) & 63) / 63))) / 4) * 4; };
 /** Looks per kind that are painted: at this distance nobody tells three of them apart. */
 export const LOOKS = 2;
 

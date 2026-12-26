@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ABILITIES, AURAS, DIVING, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type School } from '@frontier/shared';
+import { ABILITIES, AURAS, DIVING, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type MobAffix, type School } from '@frontier/shared';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { mountUp, type Mounted } from '../render/characters/mounted.ts';
@@ -10,6 +10,10 @@ import type { GameEntity, GameState } from './State.ts';
 
 /** Building a character takes a few ms; spread a crowd over several frames. */
 const VIEWS_PER_FRAME = 2;
+/** Behind a cover there is no picture to be late for: ms of building people in each. */
+const COVERED_MS = 40;
+/** Seconds to come into sight: out of a door, out of the air, and at the edge of what one can see; and to go again. */
+const COMES_S = 0.45, COMES_AFAR_S = 1.4, GOES_S = 0.5;
 const FOOTSTEP_RANGE = 24;
 /** Wings carry further than boots. */
 const WINGBEAT_RANGE = 45;
@@ -21,13 +25,16 @@ const MAX_POSE_S = 0.15;
 const ABILITY_LOOKS: Readonly<Record<string, AbilityDef>> = { ...ENEMY_ABILITIES, ...WORLD_ABILITIES, ...ABILITIES };
 
 export interface Actors {
-  /** Pose and animate every body where the core has placed it. */
-  update(dt: number): void;
+  /** Pose and animate every body where the core has placed it. `covered`: nobody sees the world yet, so nobody has to be woven into it. */
+  update(dt: number, covered?: boolean): void;
   hitStop(ids: readonly number[], ms: number): void;
-  remove(e: GameEntity): void;
+  /** `softly`: it was in sight a moment ago, and goes in half a second instead of at once. */
+  remove(e: GameEntity, softly?: boolean): void;
   clear(): void;
   /** Bodies inside the picture, in the last one. */
   readonly seen: number;
+  /** Everybody near has a body, and his clothes on. */
+  readonly complete: boolean;
 }
 
 export interface ActorsDeps {
@@ -38,6 +45,8 @@ export interface ActorsDeps {
   createCharacter(desc: CharacterDesc): FrontierCharacter;
   /** Hits on this entity have not been shown yet, so it must not react to them either. */
   isHeld(id: number): boolean;
+  /** Can somebody at this place be seen from where one is? In a dungeon whole rooms cannot, and are not drawn. */
+  sees?(x: number, z: number): boolean;
 }
 
 export function createActors(d: ActorsDeps): Actors {
@@ -61,15 +70,17 @@ export function createActors(d: ActorsDeps): Actors {
     if (!e.isSelf && e.id !== state.targetId) {
       bounds.center.set(e.x, e.y + v.height * 0.5, e.z);
       bounds.radius = v.height;
-      if (far2 > UNSEEN_MIN_M ** 2 && !frustum.intersectsSphere(bounds)) { counting--; due = unseenDue(e.poseDebt, frameNo, e.id); }
+      if (far2 > UNSEEN_MIN_M ** 2 && !frustum.intersectsSphere(bounds)) { counting--; due = !e.isAfar && unseenDue(e.poseDebt, frameNo, e.id); }
       else due = (frameNo + e.id) % poseEvery(far2, e.state === 'idle' && e.speed < 0.2 && !e.cast && !(e.shownDoing && BEATS[e.shownDoing]), frameS) === 0;
     }
-    if (!due) return 0;
+    // The clothes of somebody who is being dressed are made here, too.
+    if (!due && !v.dressing) return 0;
     const step = Math.min(MAX_POSE_S, e.poseDebt);
     e.poseDebt = 0;
     return step;
   };
 
+  const formless = (e: GameEntity): boolean => (e.def === 'waystone' && state.zone === 'frontier') || e.meta.ghost === true;
   const build = (e: GameEntity): FrontierCharacter | null => {
     try {
       // Players keep their look across sessions; enemies vary per instance.
@@ -83,8 +94,10 @@ export function createActors(d: ActorsDeps): Actors {
       if (e.state === 'dead') { view.setDead(true, true); e.shownState = 'dead'; }
       if (e.meta.fixture !== undefined) { e.spent = e.meta.use === null; if (e.spent) view.setDead(true, true); }
       // In the frontier the waystone is a building already; this one is only there to be clicked.
-      if ((e.def === 'waystone' && state.zone === 'frontier') || e.meta.ghost === true) view.object.visible = false;
+      e.unseen = false;
+      if (formless(e)) view.object.visible = false;
       scene.add(view.object);
+      e.moved = true;
       return view;
     } catch (err) {
       e.viewFailed = true;
@@ -96,17 +109,41 @@ export function createActors(d: ActorsDeps): Actors {
   /** Up on its mount, or down from it: from then on both are one view. */
   const seat = (e: GameEntity, v: FrontierCharacter): FrontierCharacter => {
     if (e.seatedOn !== null) v = (v as Mounted).dismount();
-    e.seatedOn = e.mount;
+    e.seatedOn = e.mount; e.moved = true;
+    // Whoever sits goes where the saddle goes.
+    v.object.matrixAutoUpdate = true;
     if (e.mount !== null) v = mountUp(v, e.def, d.createCharacter({ kind: 'enemy', def: e.mount, seed: hashString(`${e.mount} of ${e.name}`), scale: 1, level: 1 }));
     return (e.view = v);
   };
 
-  const drop = (e: GameEntity) => {
-    if (!e.view) return;
-    scene.remove(e.view.object);
-    e.view.dispose();
+  /** Bodies whose owners are gone, on their last few steps. */
+  const going = new Set<{ v: FrontierCharacter; left: number; vx: number; vz: number; speed: number; from: number }>();
+  const away = (v: FrontierCharacter): void => { scene.remove(v.object); v.dispose(); };
+  const drop = (e: GameEntity, softly = false) => {
+    const v = e.view;
+    if (!v) return;
     e.view = null;
     e.seatedOn = null;
+    // What has crumbled already is not to be seen once more.
+    if (!softly || e.there <= 0 || !v.object.visible || v.object.scale.y < 0.5) { away(v); return; }
+    v.setHighlight(false); v.setCasting(null); v.object.matrixAutoUpdate = true;
+    going.add({ v, left: GOES_S * e.there, vx: e.vx, vz: e.vz, speed: e.state === 'dead' ? 0 : e.speed, from: e.there });
+  };
+  const letGo = (dt: number): void => {
+    for (const g of going) {
+      g.left -= dt;
+      if (g.left <= 0) { going.delete(g); away(g.v); continue; }
+      g.v.object.position.x += g.vx * dt; g.v.object.position.z += g.vz * dt;
+      motion.speed = g.speed; motion.moveAngle = 0; motion.grounded = true; motion.vy = 0; motion.flying = false; motion.swim = 0;
+      g.v.update(dt, motion);
+      g.v.setThere(g.left / GOES_S);
+    }
+  };
+  /** Woven in from the first picture in which there is something to see of it. */
+  const arrive = (e: GameEntity, v: FrontierCharacter, dt: number, covered: boolean): void => {
+    if (e.there >= 1) return;
+    if (covered || e.isSelf) e.there = 1; else if (!v.dressing) e.there = Math.min(1, e.there + dt / (e.isAfar ? COMES_AFAR_S : COMES_S));
+    v.setThere(e.there);
   };
 
   /** Poses that follow from state. One-shot actions (swings, hits) come from events instead. */
@@ -160,40 +197,65 @@ export function createActors(d: ActorsDeps): Actors {
     bus.emit({ e: 'local:footstep', id: e.id, x: e.x, y: e.y, z: e.z });
   };
 
+  /** Most of a crowd stands where it stood: only whoever has moved is given a new place in the world. The dead shrink on their own (vfx/bodies.ts), so theirs is worked out every time. */
+  const stand = (e: GameEntity, v: FrontierCharacter): void => {
+    const o = v.object, x = e.x + e.knockX, z = e.z + e.knockZ;
+    o.matrixAutoUpdate = e.state === 'dead';
+    if (o.position.x === x && o.position.y === e.y && o.position.z === z && o.rotation.y === e.yaw && !e.moved) return;
+    o.position.set(x, e.y, z); o.rotation.y = e.yaw;
+    e.moved = false;
+    if (!o.matrixAutoUpdate) { o.updateMatrix(); o.matrixWorldNeedsUpdate = true; }
+  };
+  /** One body in one picture. */
+  const show = (e: GameEntity, dt: number, serverNow: number, meX: number, meZ: number, covered: boolean): void => {
+    let v = e.view;
+    if (!v) return;
+    if (e.mount !== e.seatedOn) { v = seat(e, v); if (e.there < 1) v.setThere(e.there); }
+    const until = frozen.get(e.id);
+    let animDt = dt;
+    if (until !== undefined) { if (performance.now() < until) animDt = 0; else frozen.delete(e.id); }
+    // The shove holds during the freeze and slides back after it.
+    const k = animDt === 0 ? 1 : 0.5 ** (animDt / KNOCK_HALF_LIFE_S);
+    e.knockX *= k; e.knockZ *= k;
+    stand(e, v);
+    if (d.sees && !e.isSelf) { const unseen = !d.sees(e.x, e.z); if (unseen !== e.unseen) { e.unseen = unseen; v.object.visible = !unseen && !formless(e); } }
+    applyState(e, v, serverNow);
+    // Close by the effects see to that.
+    if (e.isAfar) v.setAffix?.((e.meta.affix as MobAffix | undefined) ?? null);
+    arrive(e, v, dt, covered);
+    const pose = animDt === 0 ? 0 : poseStep(e, v, animDt, meX, meZ);
+    if (pose === 0 && animDt > 0) return;
+    motion.speed = e.speed;
+    motion.moveAngle = e.speed > 0.2 ? angleDelta(e.yaw, Math.atan2(e.vx, e.vz)) : 0;
+    motion.grounded = e.grounded;
+    motion.vy = e.vy;
+    motion.flying = e.mode === FLYING && !e.grounded;
+    motion.swim = e.mode === SWIMMING ? 1 : e.mode === DIVING ? 2 : 0;
+    v.update(pose, motion);
+    if (!e.isAfar) footsteps(e, v);
+  };
+
   return {
     get seen() { return seen; },
-    update(dt) {
+    get complete() { for (const e of state.entities.values()) if (e.view ? e.view.dressing : !e.viewFailed) return false; return true; },
+    update(dt, covered = false) {
       let budget = VIEWS_PER_FRAME;
-      const serverNow = state.serverNow();
+      const until = covered ? performance.now() + COVERED_MS : 0, serverNow = state.serverNow();
       const meX = state.me?.x ?? 0, meZ = state.me?.z ?? 0;
       frameNo++;
       frameS += (dt - frameS) * 0.05;
       frustum.setFromProjectionMatrix(toClip.multiplyMatrices(d.camera.projectionMatrix, d.camera.matrixWorldInverse));
       for (const e of state.entities.values()) {
-        if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0)) e.view = build(e);
-        let v = e.view;
-        if (!v) continue;
-        if (e.mount !== e.seatedOn) v = seat(e, v);
-        const until = frozen.get(e.id);
-        let animDt = dt;
-        if (until !== undefined) { if (performance.now() < until) animDt = 0; else frozen.delete(e.id); }
-        // The shove holds during the freeze and slides back after it.
-        const k = animDt === 0 ? 1 : 0.5 ** (animDt / KNOCK_HALF_LIFE_S);
-        e.knockX *= k; e.knockZ *= k;
-        v.object.position.set(e.x + e.knockX, e.y, e.z + e.knockZ);
-        v.object.rotation.y = e.yaw;
-        applyState(e, v, serverNow);
-        const pose = animDt === 0 ? 0 : poseStep(e, v, animDt, meX, meZ);
-        if (pose === 0 && animDt > 0) continue;
-        motion.speed = e.speed;
-        motion.moveAngle = e.speed > 0.2 ? angleDelta(e.yaw, Math.atan2(e.vx, e.vz)) : 0;
-        motion.grounded = e.grounded;
-        motion.vy = e.vy;
-        motion.flying = e.mode === FLYING && !e.grounded;
-        motion.swim = e.mode === SWIMMING ? 1 : e.mode === DIVING ? 2 : 0;
-        v.update(pose, motion);
-        footsteps(e, v);
+        if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0 || (covered && performance.now() < until))) e.view = build(e);
+        show(e, dt, serverNow, meX, meZ, covered);
       }
+      // Those far off when everybody near has a body: one at a time, nobody is waiting for them.
+      let spare = covered ? performance.now() < until : budget >= VIEWS_PER_FRAME;
+      for (const e of state.afar.values()) {
+        if (!e.view && !e.viewFailed && spare) { e.view = build(e); spare = covered && performance.now() < until; }
+        show(e, dt, serverNow, meX, meZ, covered);
+      }
+      letGo(dt);
       seen = counting; counting = 0;
     },
     hitStop(ids, ms) {
@@ -203,6 +265,9 @@ export function createActors(d: ActorsDeps): Actors {
     remove: drop,
     clear() {
       for (const e of state.entities.values()) drop(e);
+      for (const e of state.afar.values()) drop(e);
+      for (const g of going) away(g.v);
+      going.clear();
       frozen.clear();
     },
   };

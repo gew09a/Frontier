@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { QuickBatch } from '../src/render/env/quickBatch.ts';
+import { COMES_S, giveWay, goAway, sight, TURN_S } from '../src/render/env/sight.ts';
+import { NUMBER } from '../src/render/materials/share.ts';
 import { viewFocus } from '../src/render/materials/toon.ts';
 
 /** What the renderer would send: which piece of the geometry, how much of it, and whose matrix. */
@@ -119,5 +121,52 @@ describe('a batch that knows where its things are', () => {
     const [, b] = pair(2); for (const [i, x] of [-17, 24].entries()) { b.addInstance(1); b.setMatrixAt(i, new THREE.Matrix4().makeScale(20, 20, 20).setPosition(x, 0, 0)); } b.rougher.set(1, 0);
     sun.position.set(0, 60, 1); sun.lookAt(0, 0, 0); sun.updateMatrixWorld(true); Object.assign(viewFocus, { on: true, x: 0, z: 0 }); frame(b); /* Nothing has stirred since. */ const { shadow } = frame(b); Object.assign(viewFocus, { on: false });
     const count = (id: number): number | undefined => shadow!.find((q) => q[2] === id)?.[1]; expect(count(0)).toBe(SHAPES[1]!.index!.count); expect(count(1)).toBe(SHAPES[0]!.index!.count);
+  });
+
+  describe('with a plain shape for further off', () => {
+    const FULL = SHAPES[1]!.index!.count, PLAIN = SHAPES[2]!.index!.count, LOD = 40, HIDE = 100;
+    /** How much of its pixels each shape of the one thing has, as the shader reads it: 0 to 1 from below, or the rest from above. */
+    const parts = (b: QuickBatch): { full: [number, number] | null; plain: [number, number] | null } => {
+      const { picture } = frame(b), of = (n: number): [number, number] | null => { const q = picture?.find((x) => x[1] === n); if (!q) return null; const c = q[2]! >>> 24, s = (c & 127) / 127; expect(q[2]! & NUMBER).toBe(0); return c === 0 ? [0, 1] : c > 127 ? [s, 1] : [0, s]; };
+      expect((picture ?? []).length).toBeLessThan(3); return { full: of(FULL), plain: of(PLAIN) };
+    };
+    const one = (late = false): QuickBatch => { const [, b] = pair(4); b.setMatrixAt(b.addInstance(2), new THREE.Matrix4()); b.setRange(0, 1, 2, LOD, HIDE, late); return b; };
+    /** The camera stays, only the eye goes by which it is chosen: so nothing but the choice can change. */
+    const from = (d: number): void => { Object.assign(sight, { x: d, y: 0, z: 0 }); };
+    eye.position.set(0, 4, 20); eye.lookAt(0, 1, 0); eye.updateMatrixWorld(true);
+
+    it('is in full close by, plain further off and gone in the end, and while it turns one of the two is always whole', () => {
+      eye.position.set(0, 4, 20); eye.lookAt(0, 1, 0); eye.updateMatrixWorld(true); sight.covered = false; const b = one(); let mixed = 0, going = 0;
+      // At a horse's pace out and back again.
+      for (const out of [true, false]) for (let m = 0; m < 120; m += 0.18) {
+        const d = out ? m : 120 - m; from(d); sight.now += 0.18 / 10.6; const { full, plain } = parts(b), slack = TURN_S * 10.6 + 0.4;
+        if (out ? d < LOD : d < LOD - giveWay(LOD) - slack) { expect(full).toEqual([0, 1]); expect(plain).toBeNull(); }
+        else if (full && plain) { mixed++; expect(Math.max(full[1], plain[1])).toBe(1); expect(full[1] + plain[1]).toBeGreaterThan(1); expect(out ? d - LOD : LOD - giveWay(LOD) - d).toBeLessThan(slack); }
+        else if (d > (out ? LOD + slack : LOD - giveWay(LOD)) && d <= HIDE - goAway(HIDE)) { expect(full).toBeNull(); expect(plain).toEqual([0, 1]); }
+        else if (d > HIDE - goAway(HIDE) && d < HIDE && plain) { going++; expect(full).toBeNull(); expect(plain[1]).toBeCloseTo((HIDE - d) / goAway(HIDE), 1); }
+        else if (d >= HIDE) { expect(full).toBeNull(); expect(plain).toBeNull(); }
+      }
+      expect(mixed).toBeGreaterThan(100); expect(going).toBeGreaterThan(150);
+    });
+    it('is whole wherever somebody stops, and right at once for whoever turns round to it', () => {
+      sight.covered = false;
+      for (let d = 1; d <= HIDE - goAway(HIDE); d += 1.3) { const b = one(); from(d - 5); parts(b); from(d); parts(b); sight.now += TURN_S + 0.01; const { full, plain } = parts(b); expect([full, plain].filter((p) => p?.[1] === 1), `${d} m`).toHaveLength(1); expect(full && plain).toBeNull(); }
+      // Seen from far off, then from close by, and in between it was behind him.
+      const b = one(); from(80); parts(b); eye.lookAt(0, 4, 400); eye.updateMatrixWorld(true); from(60); sight.now += 1; frame(b); from(10); sight.now += 1; frame(b); eye.lookAt(0, 1, 0); eye.updateMatrixWorld(true); expect(parts(b)).toEqual({ full: [0, 1], plain: null });
+    });
+    it('never changes much in one step of a horse, whichever way it goes, not even if he turns back halfway', () => {
+      sight.covered = false; const b = one(), share = (p: [number, number] | null): number => (p ? p[1] - p[0] : 0); let was: number[] | null = null; const step = (d: number): void => { from(d); sight.now += 0.18 / 10.6; const p = parts(b), now = [share(p.full), share(p.plain)]; if (was) for (const k of [0, 1]) expect(Math.abs(now[k]! - was[k]!), `${d} m`).toBeLessThan(0.08); was = now; };
+      for (let d = 0; d < 46; d += 0.18) step(d); for (let d = 46; d > 24; d -= 0.18) step(d); for (let d = 24; d < 120; d += 0.18) step(d);
+    });
+    it('comes up if it comes late, and is there at once if nobody was looking', () => {
+      from(10); expect(parts(one()).full).toEqual([0, 1]);
+      const b = one(true); expect(parts(b).full).toBeNull(); sight.now += COMES_S / 2; expect(parts(b).full![1]).toBeCloseTo(0.5, 1); sight.now += COMES_S; expect(parts(b).full).toEqual([0, 1]);
+      // And it does not come up again because somebody asks for other distances.
+      b.setRange(0, 1, 2, LOD, HIDE * 2, true); expect(parts(b).full).toEqual([0, 1]);
+    });
+    it('is gone at once where it is told not to be seen at all, and shares nothing if it has one shape', () => {
+      from(10); const b = one(); b.setRange(0, 1, 2, LOD, -1); expect(parts(b)).toEqual({ full: null, plain: null });
+      const [, c] = pair(4); c.setMatrixAt(c.addInstance(1), new THREE.Matrix4()); from(500); expect(parts(c).full).toEqual([0, 1]); from(0);
+    });
   });
 });

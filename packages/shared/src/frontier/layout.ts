@@ -54,7 +54,10 @@ export type ValeStructureKind =
   | 'outlook' | 'sash_mast' | 'door_wall' | 'carpet_roof' | 'old_stone' | 'barrow_door' | 'grave_light' | 'shield_rail' | 'war_table' | 'watch_kettle' | 'boardwalk' | 'lake_gate' | 'drying_sail'
   // over the Lark, and where it comes from
   | 'stone_bridge' | 'plank_bridge' | 'spring_head' | 'broad_step' | 'log_step' | 'skull_gate'
-  | DownsStructureKind | FensStructureKind;
+  | DownsStructureKind | FensStructureKind | WoodsStructureKind;
+/** What only stands in the Elderwood. */
+export type WoodsStructureKind =
+  | 'ringed_trunk' | 'named_tree' | 'gold_tree' | 'leaf_drift' | 'tall_fern' | 'moss_gate' | 'root_throne' | 'oak_tower' | 'heart_oak' | 'barrel_stack' | 'resin_still' | 'spoon_table' | 'great_spoon' | 'ear_stone' | 'silk_bale' | 'moth_tree' | 'great_stump' | 'last_lamp' | 'char_ring';
 /** What only stands in the Sallowfen, in the same way. */
 export type FensStructureKind =
   | 'wreck_prow' | 'reed_stand' | 'reed_bittern' | 'lantern_tree' | 'peat_bank' | 'blind_light' | 'great_bell' | 'shear_legs' | 'sunk_coach' | 'face_post' | 'salt_arch' | 'root_plate' | 'string_house' | 'sunk_house' | 'open_shelf' | 'drowned_wheel' | 'sluice' | 'stopped_whirl';
@@ -105,6 +108,9 @@ export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
   quay_wall: { k: 'box', hx: 2.5, hz: 0.8, h: 3.6 }, aunt_stone: { k: 'circle', r: 1.35, h: 5 }, triple_tree: { k: 'gate', open: 2.8, hx: 3.6, hz: 0.35, h: 9 }, wheel_post: { k: 'circle', r: 0.25, h: 6 }, penny_hand: { k: 'circle', r: 1.75, h: 5.6 }, hay_cover: { k: 'box', hx: 2.6, hz: 2.6, h: 7 }, harvest_wagon: { k: 'box', hx: 1.55, hz: 3, h: 4 }, tread_crane: { k: 'box', hx: 1.7, hz: 2.5, h: 8 },
   wreck_prow: { k: 'box', hx: 1.9, hz: 2.6, h: 8 }, reed_stand: { k: 'box', hx: 2.5, hz: 0.4, h: 4.2 }, reed_bittern: { k: 'circle', r: 1.3, h: 7 }, lantern_tree: { k: 'circle', r: 0.35, h: 10 }, peat_bank: { k: 'box', hx: 3.7, hz: 1.7, h: 3.4 }, blind_light: { k: 'circle', r: 3.6, h: 25 }, great_bell: { k: 'circle', r: 2.1, h: 7 }, shear_legs: { k: 'gate', open: 2.3, hx: 3.4, hz: 0.4, h: 9 }, sunk_coach: { k: 'box', hx: 1.3, hz: 1.7, h: 2 }, face_post: { k: 'circle', r: 0.5, h: 4 }, salt_arch: { k: 'gate', open: 3.4, hx: 5, hz: 0.8, h: 13 },
   root_plate: { k: 'box', hx: 4.2, hz: 1.1, h: 9 }, string_house: { k: 'none' }, sunk_house: { k: 'box', hx: 3.1, hz: 2.55, h: 4.6 }, open_shelf: { k: 'box', hx: 2.45, hz: 0.42, h: 4.1 }, drowned_wheel: { k: 'box', hx: 7.8, hz: 1, h: 4.4 }, sluice: { k: 'box', hx: 3, hz: 0.45, h: 6.8 }, stopped_whirl: { k: 'none' },
+  ringed_trunk: { k: 'circle', r: 1.35, h: 9 }, named_tree: { k: 'circle', r: 1.15, h: 9 }, gold_tree: { k: 'circle', r: 1.3, h: 9 }, leaf_drift: { k: 'none' }, tall_fern: { k: 'none' }, moss_gate: { k: 'gate', open: 2.9, hx: 5.7, hz: 1.35, h: 11 }, root_throne: { k: 'box', hx: 2.1, hz: 1.05, h: 5 },
+  oak_tower: { k: 'circle', r: 3.9, h: 14 }, heart_oak: { k: 'circle', r: 6.2, h: 40 }, barrel_stack: { k: 'box', hx: 2.4, hz: 0.72, h: 2.9 }, resin_still: { k: 'box', hx: 2.85, hz: 1.2, h: 3.2 }, spoon_table: { k: 'box', hx: 3.8, hz: 1.65, h: 1.05 }, great_spoon: { k: 'circle', r: 0.35, h: 5 },
+  ear_stone: { k: 'circle', r: 1.35, h: 4.5 }, silk_bale: { k: 'box', hx: 1.42, hz: 0.9, h: 1.7 }, moth_tree: { k: 'circle', r: 1.15, h: 9 }, great_stump: { k: 'circle', r: 2.45, h: 1.2 }, last_lamp: { k: 'circle', r: 0.22, h: 4.6 }, char_ring: { k: 'none' },
   straw_king: { k: 'circle', r: 2.5, h: 8 }, drowned_spire: { k: 'circle', r: 3.4, h: 20 }, faceless_lord: { k: 'circle', r: 3, h: 9 }, watch_beacon: { k: 'circle', r: 2.9, h: 13 }, stair_tower: { k: 'none' }, oak_stair: { k: 'none' }, burnt_frame: { k: 'box', hx: 3.1, hz: 2.7, h: 7 }, chimney_stack: { k: 'circle', r: 0.95, h: 6 }, silk_tree: { k: 'circle', r: 2, h: 34 }, cut_stones: { k: 'circle', r: 1.35, h: 1.5 }, thorn_arch: { k: 'gate', open: 3.4, hx: 5.8, hz: 1.4, h: 8 },
   castle_wall: { k: 'box', hx: 3, hz: 0.9, h: 6 }, castle_tower: { k: 'circle', r: 2.8, h: 12 }, castle_gate: { k: 'gate', open: 3, hx: 4.8, hz: 1.4, h: 8 }, throne_ruin: { k: 'box', hx: 2.6, hz: 1, h: 5 }, thorn_wall: { k: 'circle', r: 1.6, h: 3 },
 };

@@ -3,7 +3,7 @@
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
  */
 import type * as THREE from 'three';
-import type { Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
+import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, PartyCommand, WireDungeon,
   FindServerMsg, FindState, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
 } from '@frontier/shared';
@@ -346,6 +346,16 @@ export interface CharacterDesc {
 /** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
 export type CreateCharacter = (desc: CharacterDesc) => CharacterView;
 
+/** What is round somebody, for the camera (render/env/closed.ts): one of these. */
+export interface Closed {
+  /** Rock and vaults, which stay where they are, and so the camera stays inside: how low and how high a lens of this thickness may be over a place. lo > hi: rock, wall. */
+  air?(world: CollisionWorld, x: number, z: number, thick: number, out: { lo: number; hi: number }): void;
+  /** A house, whose walls make way: how high the ceiling hangs over a place, minus infinity beyond the walls. The camera comes nearer as far as it helps. */
+  ceiling?(x: number, z: number): number;
+  /** The open sky, but a cliff stands right beside one. The lens hangs where it hangs outside, only it does not cut into the rock, not for one picture. */
+  firm?: true;
+}
+
 // ── Environment ─────────────────────────────────────────────────────────────────
 
 export interface EnvironmentView {
@@ -359,14 +369,18 @@ export interface EnvironmentView {
   setSieges?(sieges: readonly WireSiege[]): void;
   /** Dungeons: doors, water and bosses as they are now. `now` is the server's clock. */
   setDungeon?(state: WireDungeon | null, now: () => number): void;
-  /** Dungeons: how high the ceiling hangs over a place, for the camera. */
-  ceiling?(x: number, z: number): number;
+  /** Under a roof, in a cave: what is round somebody who stands there, for the camera. Null: the open sky. The same room is the same object every time. */
+  closed?(x: number, z: number): Closed | null;
+  /** Dungeons: can somebody at this place be seen at all from the room one is in? Left out: always. */
+  sees?(x: number, z: number): boolean;
   /** `focus` is where the player stands; `camera` what the picture is taken with, already in place for this frame. */
   update(dt: number, timeSec: number, focus: THREE.Vector3, camera?: THREE.PerspectiveCamera): void;
   /** Lands too big to be there as a whole: how much of them to draw, 0 as little as a slow machine needs, 2 all of it, 3 more than that. */
   setDetail?(level: 0 | 1 | 2 | 3): void;
   /** The same lands, when somebody turns up far from where they were a moment ago: how much of the place is there. Below 1 a cover should hide it. */
   readonly arrived?: number;
+  /** For tests and tools: how many things that somebody has built stand within r of a place and are drawn. */
+  standsWithin?(x: number, z: number, r: number): number;
   dispose(): void;
 }
 /** render/env/index.ts and render/env/frontier/index.ts each export one. */

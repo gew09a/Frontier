@@ -10,7 +10,7 @@ import type { Item } from './batch.ts';
  * constants; where it is now is worked out here, because blending needs the order anyway.
  */
 /** Chimneys need a few puffs; a burning roof needs a solid column. */
-const PER_PLUME = 7, PER_FIRE = 18, MAX_PLUMES = 34, LOOP = 460, DUST = 260, N = LOOP + DUST;
+const PER_PLUME = 7, PER_FIRE = 18, MAX_PLUMES = 34, LOOP = 460, DUST = 260, N = LOOP + DUST, /** Of an ordinary chimney; a large fire is seen from further off. */ REACH_M = 170;
 /** Floats per drawn puff: centre + size, alpha + seed + heat + turn, tint + spare. */
 const STRIDE = 12;
 
@@ -109,9 +109,12 @@ export function createPuffs(): Puffs {
   const now = new Float32Array(N * 7), depth = new Float32Array(N), order = new Uint16Array(N), mark = new Uint8Array(N);
   let loops = 0, next = 0, dustUntil = -1, listed = 0;
   const pale = tone('#efe6da'), soot = tone('#55495a'), dirt = tone('#c7a67c'), cinder = tone('#6f5f60'), c = new THREE.Color();
-  // Fixed-size insertion list: nearest plumes without allocating or sorting everything.
-  const best: (Item | null)[] = new Array(MAX_PLUMES).fill(null), bestD = new Float32Array(MAX_PLUMES);
-  const write = (j: number, x: number, y: number, z: number, born: number, secs: number, size: number, rise: number, kind: number): void => {
+  // Fixed-size insertion list: nearest plumes without allocating or sorting everything. The one after the last says how far they reach.
+  const LIST = MAX_PLUMES + 1, best: (Item | null)[] = new Array(LIST).fill(null), bestD = new Float32Array(LIST);
+  /** How thick each puff is: columns further off are thinner, and the furthest there is nothing of yet. */
+  const thick = new Float32Array(N).fill(1);
+  const write = (j: number, x: number, y: number, z: number, born: number, secs: number, size: number, rise: number, kind: number, much = 1): void => {
+    thick[j] = much;
     at[j * 4] = x; at[j * 4 + 1] = y; at[j * 4 + 2] = z; at[j * 4 + 3] = born;
     life[j * 4] = secs; life[j * 4 + 1] = size; life[j * 4 + 2] = rise; life[j * 4 + 3] = kind;
     tint[j * 3] = c.r; tint[j * 3 + 1] = c.g; tint[j * 3 + 2] = c.b;
@@ -130,7 +133,7 @@ export function createPuffs(): Puffs {
       ox = 0.55 * drift + Math.sin(seed + age) * wag; oz = 0.22 * drift + Math.cos(seed * 1.7 + age) * wag; up = age * rise;
       grow = (0.5 + 0.5 * smoothstep(0, 0.14, k)) * (heavy ? 1.15 + 2.5 * k : 1.0 + 1.7 * k);
       // Thins out as it spreads, instead of shrinking away.
-      alpha = smoothstep(0, 0.06, k) * (1 - smoothstep(heavy ? 0.42 : 0.25, 1, k)) * (heavy ? 0.80 : 0.50);
+      alpha = smoothstep(0, 0.06, k) * (1 - smoothstep(heavy ? 0.42 : 0.25, 1, k)) * (heavy ? 0.80 : 0.50) * thick[j]!;
     } else {
       const far = size * 2.1 * (1 - Math.exp(-age * 3.2));
       ox = Math.cos(seed) * far; oz = Math.sin(seed) * far; up = rise * (1 - Math.exp(-age * 2.4));
@@ -145,23 +148,28 @@ export function createPuffs(): Puffs {
     mesh,
     assign(items, x, z, extra = []) {
       let n = 0;
-      for (const list of [extra, items]) for (const it of list) {
-        if (!it.plume || it.quiet) continue;
+      const take = (it: Item): void => {
+        if (!it.plume || it.quiet) return;
         // Big columns count as closer: a burning citadel matters more than the next chimney.
         const d = dist(it.x - x, it.z - z) / Math.max(1, it.plume.size * 1.6);
-        if (d > 150 || (n === MAX_PLUMES && d >= bestD[n - 1]!)) continue;
-        let i = Math.min(n, MAX_PLUMES - 1);
+        if (d > REACH_M || (n === LIST && d >= bestD[n - 1]!)) return;
+        let i = Math.min(n, LIST - 1);
         while (i > 0 && bestD[i - 1]! > d) { best[i] = best[i - 1]!; bestD[i] = bestD[i - 1]!; i--; }
         best[i] = it; bestD[i] = d;
-        if (n < MAX_PLUMES) n++;
-      }
+        if (n < LIST) n++;
+      };
+      // Two loops, not one over both lists: a loop that meets lists of several sorts makes a new object for everybody it passes.
+      for (const it of extra) take(it);
+      for (const it of items) take(it);
       loops = 0;
+      const end = n === LIST ? bestD[--n]! : REACH_M;
       for (let i = 0; i < n; i++) {
+        const much = Math.min(1, (end - bestD[i]!) / (REACH_M * 0.3));
         const it = best[i]!, p = it.plume!, heavy = (p.tall ?? 1) > 1.5, count = Math.min(LOOP - loops, heavy ? PER_FIRE : PER_PLUME), cs = Math.cos(it.yaw), sn = Math.sin(it.yaw), px = p.at[0] * it.sx, pz = p.at[2] * it.sz;
         const wx = it.x + px * cs + pz * sn, wy = it.y + p.at[1] * it.sy, wz = it.z - px * sn + pz * cs, tall = p.tall ?? 1, secs = (4.6 + p.size * 2.4) * (0.6 + 0.4 * tall);
         c.copy(pale).lerp(soot, p.soot);
         const phase = Math.abs(it.x * 7.3 + it.z * 3.1) % secs;
-        for (let k = 0; k < count; k++) write(loops + k, wx, wy, wz, (k / count) * secs + phase, secs, p.size, (0.62 + p.size * 0.5) * (0.4 + 0.6 * tall), heavy ? 2 : 1);
+        for (let k = 0; k < count; k++) write(loops + k, wx, wy, wz, (k / count) * secs + phase, secs, p.size, (0.62 + p.size * 0.5) * (0.4 + 0.6 * tall), heavy ? 2 : 1, much);
         loops += count;
       }
       best.fill(null);

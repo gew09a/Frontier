@@ -6,7 +6,7 @@ import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
 import { affixOf, consider, rankOf, temperOf } from '../logic/levels.ts';
 import { markOf, servicesOf } from '../logic/quests.ts';
-import { plateFade, sortPlates, stackPlates, type PlateBox } from '../logic/plates.ts';
+import { createThinning, plateFade, sortPlates, stackPlates, type PlateBox } from '../logic/plates.ts';
 import { aggroCue } from '../logic/threat.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -21,6 +21,9 @@ const FOE_NEAR_M = 36, FOE_FAR_M = 54;
 /** Whoever only stands there is no news. */
 const STILL_NEAR_M = 13, STILL_FAR_M = 17;
 const SPEECH_MS = 4200;
+/** So many names of people, and of enemies nobody is fighting, can be told apart on a screen: with more of them only the nearest have one. */
+const MOST_FRIENDS = 14, MOST_FOES = 18;
+const FRIEND_NEAR_M = 22, FRIEND_FAR_M = 42;
 /** Effects worth a mark over the head: they change what the enemy can do, or are mine to refresh. */
 const MARKS = 3;
 
@@ -85,6 +88,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
   /** With friends around, "it is after me" deserves a mark. Alone, everything is after me. */
   const company = flagOf(layer, 'has-company');
   let frame = 0;
+  const friends = createThinning(MOST_FRIENDS, FRIEND_FAR_M), foes = createThinning(MOST_FOES, FOE_FAR_M);
+  const inParty = (id: number): boolean => state.party?.members.some((m) => m.id === id) ?? false;
 
   const make = (): Plate => {
     const el = div('np', layer);
@@ -191,7 +196,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     const calm = !isTarget && !isHover && !casting;
     const slim = calm && (over || !fighting && e.hp >= e.maxHp && dist > 9);
     p.over(calm && over);
-    const bare = e.kind === 'npc' || e.kind === 'object' || dead;
+    // In a throng a full bar says nothing.
+    const bare = e.kind === 'npc' || e.kind === 'object' || dead || (friends.crowded && e.kind === 'player' && !isTarget && !isHover && e.hp >= e.maxHp && !casting && !inParty(e.id));
     p.slim(slim);
     p.bare(bare);
     p.isSmall = slim || bare;
@@ -271,12 +277,16 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
       if (me) {
         company(hasCompany(state));
         findBoss();
+        friends.begin(); foes.begin();
         for (const e of state.entities.values()) {
           if (!wanted(e)) continue;
           const dist = Math.hypot(e.x - me.x, e.z - me.z);
           const isTarget = state.targetId === e.id;
+          // Whoever is after me or mine, or whom I have in mind, is not thinned out, and not counted.
+          const kept = isTarget || state.hoverId === e.id || (e.hostile ? e.target !== null && (e.target === me.id || inParty(e.target)) : inParty(e.id));
+          if (!kept && e.state !== 'dead' && (e.hostile || e.kind === 'player')) (e.hostile ? foes : friends).count(dist);
           // What I came for shows from across the town.
-          const sign = signOf(e), fade = isTarget ? 1 : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M, FOE_FAR_M)) : plateFade(dist);
+          const sign = signOf(e), fade = isTarget ? 1 : kept && (e.hostile || e.kind === 'player') ? plateFade(dist, FOE_NEAR_M, FOE_FAR_M) : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M * foes.share, FOE_FAR_M * foes.share)) : e.kind === 'player' ? plateFade(dist, FRIEND_NEAR_M * friends.share, FRIEND_FAR_M * friends.share) : plateFade(dist);
           if (fade <= 0 || !sight(e)) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;
@@ -296,6 +306,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           p.alpha((Math.round(fade * 20) / 20).toString());
         }
       }
+      friends.end(dt); foes.end(dt);
       for (const [id, p] of live) if (p.seen !== frame) drop(id, p);
       sortPlates(order);
       stackPlates(order);

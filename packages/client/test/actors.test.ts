@@ -9,7 +9,7 @@ import type { FrontierCharacter } from '../src/render/characters/index.ts';
 const DT = 1 / 60;
 
 /** A camera behind the player, looking north (-z), and bodies that only count what they are asked to do. */
-function stage(others: { id: number; z: number }[]) {
+function stage(others: { id: number; z: number }[], sees?: (x: number, z: number) => boolean) {
   const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 900);
   camera.position.set(0, 4, 9);
   camera.lookAt(0, 1, 0);
@@ -20,7 +20,7 @@ function stage(others: { id: number; z: number }[]) {
   const full = (id: number, z: number): EntityFull => ({ id, k: 'player', d: 'warrior', n: `E${id}`, lvl: 1, x: 0, z, h: 0, yaw: 0, hp: 1, mhp: 1, st: 'idle', tgt: null, cast: null, auras: [], spd: 0 });
   const asked = new Map<string, { calls: number; sec: number; longest: number }>(), dressed: { later: boolean; looks: unknown[] }[] = [];
   const actors = createActors({
-    scene: new THREE.Scene(), camera, state, bus: createEventBus(), isHeld: () => false,
+    scene: new THREE.Scene(), camera, state, bus: createEventBus(), isHeld: () => false, ...(sees ? { sees } : {}),
     createCharacter(desc) {
       const n = { calls: 0, sec: 0, longest: 0 };
       asked.set(`${desc.seed}`, n);
@@ -28,7 +28,7 @@ function stage(others: { id: number; z: number }[]) {
       dressed.push(worn);
       const noop = () => {};
       return {
-        object: new THREE.Group(), height: 1.8, radius: 0.45, footfalls: 0, setDead: noop, setCombat: noop, setStunned: noop, setCasting: noop, dispose: noop, setGear(g: unknown) { worn.looks.push(g); },
+        object: new THREE.Group(), height: 1.8, radius: 0.45, footfalls: 0, setDead: noop, setCombat: noop, setStunned: noop, setCasting: noop, setHighlight: noop, setThere: noop, dispose: noop, setGear(g: unknown) { worn.looks.push(g); },
         update(dt: number) { n.calls++; n.sec += dt; n.longest = Math.max(n.longest, dt); },
       } as unknown as FrontierCharacter;
     },
@@ -63,6 +63,18 @@ describe('animating a crowd', () => {
     far!.calls = 0;
     for (let i = 0; i < 30; i++) actors.update(DT);
     expect(far!.calls).toBe(30);
+  });
+});
+
+describe('whoever is in a room of a dungeon that cannot be seen from here', () => {
+  it('is not drawn, and is there again as soon as it can; one always sees oneself', () => {
+    let reach = 10;
+    const { actors, state } = stage([{ id: 2, z: -5 }, { id: 3, z: -20 }], (_x, z) => -z < reach && z !== 0);
+    for (let i = 0; i < 5; i++) actors.update(DT);
+    const shown = () => [1, 2, 3].map((id) => state.entities.get(id)!.view!.object.visible);
+    expect(shown()).toEqual([true, true, false]);
+    reach = 30; actors.update(DT); expect(shown()).toEqual([true, true, true]);
+    reach = 3; actors.update(DT); expect(shown()).toEqual([true, false, false]);
   });
 });
 

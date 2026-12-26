@@ -2,7 +2,7 @@ import { createLiveLamps } from '../src/render/env/dungeon/live.ts';
 import { createLightRig } from '../src/render/env/lights.ts';
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { DUNGEONS, DUNGEON_IDS, dungeonZone, groundOf, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, DUNGEON_IDS, collisionForZone, dungeonZone, groundOf, type WireDungeon } from '@frontier/shared';
 import { createDungeon } from '../src/render/env/dungeon/index.ts';
 import { roofOver, roofsOf } from '../src/render/env/dungeon/roofs.ts';
 import { sightSteps } from '../src/render/env/dungeon/sight.ts';
@@ -50,7 +50,13 @@ describe.each(DUNGEON_IDS)('the building of %s', (id) => {
     const camera = new THREE.PerspectiveCamera(); camera.position.copy(focus);
     for (now = 0; now < 2500; now += 50) env.update(0.05, now / 1000, focus, camera);
     for (const p of def.pools) { const m = env.object.getObjectByName(`water:${p.id}`)!; expect(m.position.y).toBeCloseTo(p.levels[p.start]! - 1, 3); }
-    expect(env.ceiling!(focus.x, focus.z)).toBeGreaterThan(3);
+    const air = { lo: 0, hi: 0 }; env.closed!(focus.x, focus.z)!.air!(collisionForZone(dungeonZone(def)), focus.x, focus.z, 0.3, air); expect(air.hi - air.lo).toBeGreaterThan(3 - 0.6);
+    // Seen from behind, floors, walls and vaults are there too, and dark. And whoever is in a room that is not drawn is not to be drawn either.
+    let sides = 0; env.object.traverse((o) => { if (o instanceof THREE.Mesh && /^(floor|walls|roof):/.test(o.name)) { sides++; expect((o.material as THREE.Material).side, o.name).toBe(THREE.DoubleSide); } }); expect(sides).toBeGreaterThan(def.rooms.length * 2);
+    for (const r of def.rooms) {
+      const s = def.floors.find((f) => f.room === r.id)!.shape, x = s.reduce((n, p) => n + p[0], 0) / s.length, z = s.reduce((n, p) => n + p[1], 0) / s.length, at = g.roomAt(x, z)?.id; if (at === undefined) continue;
+      const drawn = env.object.getObjectByName(`walls:${at}`) ?? env.object.getObjectByName(`floor:${at}`); expect(env.sees!(x, z), at).toBe(drawn!.visible);
+    }
     env.dispose();
     expect(env.object.parent).toBeNull();
   }, 60_000);
