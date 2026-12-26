@@ -1,14 +1,118 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 5929ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1303ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 1068ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1318ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  01:55:35
-   Duration  10.66s (tests 56%, transform 37%, import 7%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 5787ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1556ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2197ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 936ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 10012ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 3523ms
+   ✓ a hide (3)
+     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 5419ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 424ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 1894ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1741ms
+ ✓ packages/client/test/route.test.ts (11 tests) 6483ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1828ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 699ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2959ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 660ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 503ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 467ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3114ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3098ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 11ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 58799ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 12826ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 802ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1656ms
+     ✓ is complete, reachable, readable and fair 1682ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 587ms
+     ✓ is complete, reachable, readable and fair 1412ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1308ms
+     ✓ is complete, reachable, readable and fair 1283ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 773ms
+     ✓ is complete, reachable, readable and fair 1099ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2142ms
+     ✓ is complete, reachable, readable and fair 1832ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2001ms
+     ✓ is complete, reachable, readable and fair 1445ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2393ms
+     ✓ is complete, reachable, readable and fair 1677ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1928ms
+     ✓ is complete, reachable, readable and fair 1562ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1288ms
+     ✓ is complete, reachable, readable and fair 1231ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1883ms
+     ✓ is complete, reachable, readable and fair 1462ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 787ms
+     ✓ is complete, reachable, readable and fair 1108ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 868ms
+     ✓ is complete, reachable, readable and fair 1029ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1618ms
+     ✓ is complete, reachable, readable and fair 1412ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1456ms
+     ✓ is complete, reachable, readable and fair 1117ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 780ms
+     ✓ is complete, reachable, readable and fair 1010ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1272ms
+     ✓ is complete, reachable, readable and fair 1337ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 2074ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 516ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1533ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 817ms
+ ✓ packages/client/test/actors.test.ts (3 tests) 14ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 648ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 635ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 520ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 485ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 9ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 59ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 466ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 332ms
+ ✓ packages/server/test/env.test.ts (3 tests) 8ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 19ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 33ms
+
+ Test Files  19 passed (19)
+      Tests  231 passed (231)
+   Start at  01:54:21
+   Duration  106.44s (tests 87%, import 8%, transform 5%)
 
