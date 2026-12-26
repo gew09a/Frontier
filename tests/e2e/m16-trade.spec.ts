@@ -16,6 +16,13 @@ const inBag = (page: Page) => page.locator('.win--bag .bag:not(.bag--goods) .cel
 const line = (page: Page, text: string) => page.locator('.chat__line', { hasText: text });
 const owns = (page: Page) => read(page, (d) => ({ bag: d.inventory!.bag.map((i) => i.uid), coins: d.inventory!.coins, goods: { ...d.inventory!.goods } }));
 
+/** Both windows are in the picture whole, and neither hides anything of the other. */
+async function apart(page: Page): Promise<void> {
+  const [t, g] = [(await deal(page).boundingBox())!, (await page.locator('.win--bag').boundingBox())!], { width, height } = page.viewportSize()!;
+  for (const r of [t, g]) { expect(r.x).toBeGreaterThanOrEqual(0); expect(r.y).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(width); expect(r.y + r.height).toBeLessThanOrEqual(height); }
+  expect(t.x + t.width <= g.x || g.x + g.width <= t.x, `trade ${JSON.stringify(t)}, bag ${JSON.stringify(g)}`).toBe(true);
+}
+
 async function player(browser: Browser, user: string, cls: 'Warrior' | 'Mage', name: string, has: DevCommand[]): Promise<{ context: BrowserContext; page: Page; errors: string[] }> {
   const context = await browser.newContext({ baseURL: BASE_URL, viewport: { width: 1366, height: 768 } }), page = await context.newPage(), errors = watchErrors(page);
   await newPlayer(page, user, name, cls);
@@ -53,6 +60,7 @@ test('two players trade: ask, offer, change, accept, and both still have it afte
     await b.locator('.wants').getByRole('button', { name: 'Trade' }).click();
     for (const p of [a, b]) { await expect(deal(p)).toBeVisible(); await expect(p.locator('.win--bag')).toBeVisible(); }
     await expect(deal(a)).toContainText('Trade with Isolde');
+    for (const p of [a, b]) await apart(p);
     await expect(b.locator('.wants')).toBeHidden();
   });
 
@@ -100,6 +108,9 @@ test('two players trade: ask, offer, change, accept, and both still have it afte
     await expect(mine(b)).not.toHaveClass(/is-accepted/);
     await expect(theirs(b).locator('.deal__row.is-changed')).not.toHaveCount(0);
     await expect(theirs(b)).not.toHaveClass(/is-locked/);
+    // One out and one in: both are said, also when it goes quickly.
+    await expect(deal(b).locator('.deal__word')).toContainText(/Rowan has taken back .* and put in /);
+    await expect(deal(b).locator('.deal__word')).toHaveClass(/is-bad/);
     await snap(b, 'm16-changed');
     await go(a).click();
     await expect(go(b)).toBeDisabled();
@@ -125,6 +136,8 @@ test('two players trade: ask, offer, change, accept, and both still have it afte
     expect([now[0].goods.thin_hide, now[1].goods.thin_hide ?? 0]).toEqual([30, 0]);
     expect((now[1].goods.potion ?? 0) - (before[1].goods.potion ?? 0)).toBe(2);
     for (const [p, had] of [[a, now[0]], [b, now[1]]] as const) {
+      // The second time with the largest letters there are.
+      await p.evaluate(() => localStorage.setItem('frontier.ui', JSON.stringify({ scale: 1.4 })));
       await p.reload();
       await p.locator('.pick').first().waitFor();
       await p.keyboard.press('Enter');
@@ -138,6 +151,8 @@ test('two players trade: ask, offer, change, accept, and both still have it afte
     await expect(a.locator('.wants')).toContainText('Isolde would like to trade with you.');
     await a.keyboard.press('Enter'); await a.keyboard.type('/trade'); await a.keyboard.press('Enter');
     for (const p of [a, b]) await expect(deal(p)).toBeVisible();
+    await apart(a);
+    await snap(a, 'm16-large');
     await a.keyboard.press('Escape');
     for (const p of [a, b]) { await expect(deal(p)).toBeHidden(); await expect(p.locator('.win--bag')).toBeHidden(); }
     await expect(line(b, 'Rowan has ended the trade.')).toHaveCount(1);

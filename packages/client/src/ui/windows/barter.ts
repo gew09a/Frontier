@@ -38,6 +38,8 @@ interface Half { el: HTMLElement; rows: Row[]; name: (v: string) => void; what: 
 export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
   const { state, intents } = ui.g;
   let seen: WireBarter | null = null, draft: Offer = NOTHING, sent = 0, version = 0, mineBag = false, stale = false, markedUntil = 0, bothAt = 0, typedAt = 0, said: { text: string; bad: boolean } | null = null;
+  /** Their half as it was before the change that is being shown. One thing out and another one in is one change, however quickly it goes. */
+  let base: WireHalf | null = null;
   let marks: { things: ReadonlySet<number>; coins: boolean } = { things: new Set(), coins: false };
   const win = ui.windows.create({
     id: 'barter', title: 'Trade', group: 'left', modal: true,
@@ -197,7 +199,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
         stale = true;
         if (!b) { version++; ui.windows.toggle('barter', false); return; }
         if (!was) {
-          draft = NOTHING; sent = b.n; said = null; marks = { things: new Set(), coins: false }; bothAt = 0; typedAt = 0; version++;
+          draft = NOTHING; sent = b.n; said = null; base = null; marks = { things: new Set(), coins: false }; bothAt = 0; typedAt = 0; version++;
           win.setTitle(`Trade with ${b.name}`);
           face(mine, 'You give', state.classId ?? 'warrior', state.me?.level ?? 1, state.me?.name ?? '');
           face(theirs, b.name, b.classId, b.level, `Level ${b.level} ${CLASSES[b.classId].name.toLowerCase()}`);
@@ -208,8 +210,10 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
           ui.windows.toggle('bag', true);
           ui.windows.toggle('barter', true);
         } else {
-          const c = changeOf(was.theirs, b.theirs, b.name);
-          if (c.text) { marks = c; said = { text: c.text, bad: c.less }; markedUntil = now + MARK_MS; }
+          if (changeOf(was.theirs, b.theirs, b.name).text) {
+            const c = changeOf(base ??= was.theirs, b.theirs, b.name);
+            marks = c; said = c.text ? { text: c.text, bad: c.less } : null; markedUntil = now + MARK_MS;
+          }
           if (b.mine.locked && b.theirs.locked && !(was.mine.locked && was.theirs.locked)) bothAt = now;
         }
         // Nothing of mine is on its way: what the server has is what I have, also where it has said no.
@@ -220,7 +224,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
       }
       if (!seen || !win.open) return;
       if (typedAt > 0 && now - typedAt > TYPED_MS) money();
-      if (markedUntil > 0 && now > markedUntil) { markedUntil = 0; said = null; marks = { things: new Set(), coins: false }; stale = true; }
+      if (markedUntil > 0 && now > markedUntil) { markedUntil = 0; said = null; base = null; marks = { things: new Set(), coins: false }; stale = true; }
       if (stale) draw();
       const step = stepOf(seen, pause());
       mainText(step.text);

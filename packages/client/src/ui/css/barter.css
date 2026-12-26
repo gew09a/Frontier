@@ -2,6 +2,8 @@
 /* Higher up where there is little room, so that health and the bar stay in sight. */
 .win--barter { right: 74px; top: clamp(8px, calc(100% - 676px), 66px); width: 486px; }
 .hud__windows[data-open~=bag] .win--barter { right: 460px; }
+/* Beside the small map the bag stands further in (vale.css), where it would hide what the other one gives. For so long it lies over the map. */
+.hud:has(.mini:not([hidden])) .hud__windows[data-open~=barter] .win--bag { right: 16px; }
 .deal { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .deal__half { min-width: 0; padding: 6px 6px 5px; background: rgb(74 52 34 / .1); border: 2.5px solid var(--parch-lo); }
 .deal__half.is-locked { border-color: var(--brass-lo); background: rgb(255 243 216 / .3); }

@@ -74,7 +74,7 @@ export async function openPersistence(o: PersistenceOptions): Promise<Persistenc
   const sweeper = setInterval(() => { accounts.sweep().catch(() => {}); }, SWEEP_EVERY_MS).unref();
 
   return {
-    db, accounts, characters, saver, world, directives: createDirectiveRows(db), friends: createFriendRows(db), feedback: createFeedbackRows(db), trades: createTradeRows(db),
+    db, accounts, characters, saver, world, directives: createDirectiveRows(db), friends: createFriendRows(db), feedback: createFeedbackRows(db), trades: createTradeRows(db, log),
     get failingForMs() { return Math.max(db.downForMs, saver.stuckForMs, world.stuckForMs); },
     exclusive: createKeyedLock(),
     async close(drainMs) {
