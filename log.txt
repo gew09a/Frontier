@@ -1,17 +1,131 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 38415ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17880ms
-     ✓ ranger at 0 ms round trip 14330ms
-     ✓ mage at 120 ms round trip 19643ms
-     ✓ ranger at 120 ms round trip 15297ms
-     ✓ mage at 200 ms round trip 20557ms
-     ✓ ranger at 200 ms round trip 15460ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 276ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2695ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 459ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 974ms
+     ✓ abbot kills whoever just stands there 335ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 832ms
+   ✓ says the same to a server and to a browser that has every number off the wire 684ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5646ms
+   ✓ the bestiary (106)
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 333ms
+ ✓ packages/client/test/living-world.test.ts (16 tests) 153ms
+ ✓ packages/server/test/open.test.ts (52 tests) 40115ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1315ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 517ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 337ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 556ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 604ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 476ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 491ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 459ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 478ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 491ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 460ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 503ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 543ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 532ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 385ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 515ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1617ms
+     ✓ put nobody into a wall, a rock or a house 3032ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2961ms
+     ✓ leave the places of a much weaker neighbour in peace 18729ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 352ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 312ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 374ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 407ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 371ms
+ ✓ packages/client/test/flora.test.ts (11 tests) 1991ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1636ms
+ ✓ packages/client/test/closed.test.ts (9 tests) 102860ms
+   ✓ the camera under the open sky (2)
+     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 7924ms
+     ✓ and in Hollowdown 11770ms
+   ✓ the camera where there is rock round one (7)
+     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 1085ms
+     ✓ and in the mine of Briarvale 700ms
+     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 54391ms
+     ✓ and all through the abbey 7166ms
+     ✓ keeps him in the middle: he never leaves his place in the picture, and the picture never turns of itself 8102ms
+     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 11008ms
+     ✓ nor from inside the rock of the mine, or of the pit before it 710ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 26779ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7501ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6293ms
+     ✓ a rush at the target lands where the server says (0 ms) 4146ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3437ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4641ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5511ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7635ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6453ms
+     ✓ a rush at the target lands where the server says (140 ms) 4039ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3318ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4008ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5687ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 36ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 28610ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 8558ms
+     ✓ one address cannot take all places, nor sit on many without joining 12516ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1175ms
+     ✓ so is an enemy, and another one takes its place 1104ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5255ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 38633ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 437ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 6970ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 30171ms
+ ✓ packages/shared/test/dungeonSpoils.test.ts (4 tests) 15096ms
+   ✓ what a dungeon gives, by how many have earned it (4)
+     ✓ rolled ten thousand times it comes to the same 15050ms
+ ✓ packages/client/test/actors.test.ts (3 tests) 17ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1516ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1459ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3828ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 1207ms
+     ✓ come out the same when they are worked out a second time 1104ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 603ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 8974ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 5821ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 2259ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 94ms
+ ✓ packages/client/test/ui-mates.test.ts (4 tests) 7ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 636ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 471ms
+ ✓ packages/client/test/sight.test.ts (2 tests) 22ms
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  22:46:57
-   Duration  42.43s (tests 91%, transform 8%, import 2%)
+ Test Files  21 passed (21)
+      Tests  308 passed (308)
+   Start at  22:42:38
+   Duration  306.34s (tests 92%, import 5%, transform 3%)
 
