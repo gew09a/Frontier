@@ -1,91 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/vale.test.ts (28 tests) 11989ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 11074ms
- ✓ packages/server/test/server.test.ts (15 tests) 49382ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 5915ms
-     ✓ serves static files without ever leaving the folder 356ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4462ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3396ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21436ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4752ms
-     ✓ shows other players running, jumping and stopping 1312ms
-     ✓ bounds a client that sends commands 10x too fast 4315ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 575ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 649ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 463ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 520ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 473ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 256ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 13ms
- ✓ packages/server/test/land.test.ts (13 tests) 10942ms
-   ✓ the real Aldermark (13)
-     ✓ keeps what every land has to keep 1309ms
-     ✓ is the same land every time 545ms
-     ✓ holds its water: no lake or river stands above the land beside it 1174ms
-     ✓ has roads one can walk from end to end 812ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 3034ms
-     ✓ has no pit one falls into and never leaves 3103ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 146ms
- ✓ packages/client/test/cards.test.ts (3 tests) 409ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 51ms
- ✓ packages/server/test/control.test.ts (10 tests) 17ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 68995ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 7563ms
-     ✓ never disagrees with the server about a town that grows around a running player 21451ms
-     ✓ slides out from under a house that goes up right where I stand 6455ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2164ms
-     ✓ never disagrees with the server about a town that grows around a running player 23281ms
-     ✓ slides out from under a house that goes up right where I stand 8078ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 737ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 2165ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 858ms
-     ✓ wear the colours of their country, walls and roof 644ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 661ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 75795ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 6678ms
-     ✓ see garrisons only where a hold stands on them 1189ms
-     ✓ are crossed by the Host, and not used by it 672ms
-     ✓ are walked from end to end, and nobody goes for the traveller 38977ms
-     ✓ are ridden as well, and nobody goes for the rider 27425ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 3642ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 627ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 669ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 480ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1252ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 405ms
- ✓ packages/client/test/looks.test.ts (7 tests) 12ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 11ms
- ✓ packages/client/test/animator.test.ts (8 tests) 120ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5966ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5206ms
- ✓ packages/client/test/slices.test.ts (4 tests) 5ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 1038ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 1036ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 6838ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 987ms
+(node:3021) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke (42.5s)
 
- Test Files  21 passed (21)
-      Tests  219 passed (219)
-   Start at  22:37:55
-   Duration  262.40s (tests 92%, import 5%, transform 3%)
-
+  1 passed (1.2m)
