@@ -22,7 +22,7 @@ def brimhat(T, paint, band='#3a2c20', brim=.085, crown=.035, layer='wool', droop
 def tights(T, keep, pad, bones=None, fine=1):
     b = base(); P = T.P; f = [[c[0] for c in q] for q in b.group['helper-tights']]; f = [q for q in f if keep(P.v[q].mean(0))]; v, f, _, ids = subset(P.v, f, P.w); w = nearest_weights(T, v, bones); n = vnormals(v, f)
     for _ in range(fine): v, f, w = subdivide(v, f, w)
-    v = even_border(v, f); e = border(v, f) * 1.; v = relax(v, f, 24, .5, e * .85); n = vnormals(v, f); n *= np.sign((n * (v - v.mean(0))).sum()); p = pad(v) if callable(pad) else np.full(len(v), pad); v = v + n * p[:, None]; skin = BVHTree.FromPolygons([tuple(x) for x in P.v], [tuple(q) for q in P.faces])
+    v = even_border(v, f, 26); e = border(v, f) * 1.; v = relax(v, f, 24, .5, e * .85); n = vnormals(v, f); n *= np.sign((n * (v - v.mean(0))).sum()); p = pad(v) if callable(pad) else np.full(len(v), pad); v = v + n * p[:, None]; skin = BVHTree.FromPolygons([tuple(x) for x in P.v], [tuple(q) for q in P.faces])
     for i, x in enumerate(v):
         c, m, _, d = skin.find_nearest(Vector(x))
         if c is not None:
@@ -54,7 +54,7 @@ def shirt(T, paint, sleeve=1., wide=0., low=None, trim=None, trimr=.010, pad=.01
         return not (open_ and c[2] > 0 and abs(c[0]) < .016 + .5 * (c[1] - (ny - open_)) * (c[1] > ny - open_) and c[1] > ny - open_)
     P_ = pad
     if wide: d_ = unit(wr - el); pad = lambda v: P_ + wide * sm(((v * np.c_[np.sign(v[:, 0]), np.ones((len(v), 2))] - el) @ d_) / Lf, .05, 1.) * (abs(v[:, 0]) > sh[0])
-    v, f, w = tights(T, keep, pad); e = border(v, f)
+    v, f, w = tights(T, keep, pad); e = border(v, f); v[:, 1] = np.where(e & (abs(v[:, 1] - low) < .05) & (abs(v[:, 0]) < sh[0]), low, v[:, 1])
     if wide:
         # a wide sleeve hangs: its lower side falls away from the arm
         q_ = v * np.c_[np.sign(v[:, 0]), np.ones((len(v), 2))]; t_ = sm(((q_ - el) @ d_) / Lf, .0, 1.) * (abs(v[:, 0]) > sh[0]); ax_ = el + ((q_ - el) @ d_)[:, None] * d_; below = np.clip((ax_ - q_)[:, 1] / .06, 0, 1); v = v - np.c_[np.zeros(len(v)), t_ ** 1.5 * below * wide * 2.6, np.zeros(len(v))]
@@ -69,7 +69,7 @@ def band(T, paint, y0, y1, pad=.005, layer='linen', gloss=.10, name='band_', tri
     """A plain strip of linen round the trunk."""
     sx = abs(T.P.J['l-shoulder'][0]); v, f, w = tights(T, lambda c: y0 < c[1] < y1 and abs(c[0]) < sx * .92, pad, TRUNK); v, f, w = hem(v, f, w, .004, .01); return T.add(lighten(Piece(v, f, w, paint, layer, gloss, 0., 70, name), tris))
 def trousers(T, paint, end=.20, pad=.012, grow=.10, layer='wool', gloss=.12, tris=2000, top=None, frames=26):
-    P = T.P; top = P.at[BI['spine']][1] - .02 if top is None else top; keep = lambda c: end < c[1] < top and (abs(c[0]) < .30); v, f, w = tights(T, keep, pad); e = border(v, f); out = v if not frames else drape(v, f, e * 1., [body_mesh(T, lambda c: c[1] < top + .2 and abs(c[0]) < .32)], frames=frames, grow=grow, stiff=8, bend=.6, gap=.004, quality=5)
+    P = T.P; top = P.at[BI['spine']][1] - .02 if top is None else top; keep = lambda c: end < c[1] < top and (abs(c[0]) < .30); v, f, w = tights(T, keep, pad); e = border(v, f); v[:, 1] = np.where(e & (abs(v[:, 1] - end) < .06), end, np.where(e & (abs(v[:, 1] - top) < .06), top, v[:, 1])); out = v if not frames else drape(v, f, e * 1., [body_mesh(T, lambda c: c[1] < top + .2 and abs(c[0]) < .32)], frames=frames, grow=grow, stiff=8, bend=.6, gap=.004, quality=5)
     v2, f2, w2 = hem(relax(out, f, 1, .3), f, w, .004, .01); return T.add(lighten(Piece(v2, f2, w2, paint, layer, gloss, 0., 70, 'trousers'), tris))
 def leg_w(T, v, y0, y1, legs=.8, mid=.09, knees=True):
     """How a skirt follows two legs: not at all at the belt, more and more further down."""

@@ -4,4 +4,4 @@ warrior_bare-back 520x900 mode=vale&at=town&hero=warrior%2B-head&turn=-8&d=3.3&h
 warrior_bare-face 640x640 mode=vale&at=town&hero=warrior%2B-head&turn=205&d=1.15&h=1.82&pitch=-1&fov=30
 warrior_bare-9m 1100x620 mode=vale&at=town&hero=warrior%2B-head&orbit=1&back=9&fov=50
 warrior_bare-9mrun 1100x620 mode=vale&at=town&hero=warrior%2B-head&orbit=1&back=9&fov=50&act=run
-warrior_bare-moves 2000x620 mode=cells&mute=1&cols=8&sky=%23a4aca6&floor=%238f8d70&cells=warrior%2B-head~walk~0~62~4~1.22~ ~0.5;warrior%2B-head~walk~0.25~62~4~1.22~ ~0.5;warrior%2B-head~run~0.0~62;warrior%2B-head~run~0.1~62;warrior%2B-head~run~0.2~62;warrior%2B-head~attack~0.06~35;warrior%2B-head~attack~0.15~35;warrior%2B-head~attack~0.28~35
+warrior_bare-moves 2000x620 mode=vale&at=town&hero=0&d=9.4&h=1.25&pitch=-2&fov=24&gap=1.62&cast=warrior%2B-head~walk~0~118;warrior%2B-head~walk~0.25~118;warrior%2B-head~run~0.0~118;warrior%2B-head~run~0.1~118;warrior%2B-head~run~0.2~118;warrior%2B-head~attack~0.06~148;warrior%2B-head~attack~0.15~148;warrior%2B-head~attack~0.28~148

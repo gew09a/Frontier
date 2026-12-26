@@ -69,7 +69,12 @@ export function solvePose(rig: Rig, inst: SkeletonInstance, p: Pose, plant?: Flo
       qh.slerp(qHand, t);
     }
     // A hand with a wrist holds things in front of it: the arm reaches for the wrist.
-    if (s.palm) to.add(tmpDir.set(side * s.palm[0], s.palm[1], 0).applyQuaternion(qh));
+    if (s.palm) {
+      to.add(tmpDir.set(side * s.palm[0], s.palm[1], 0).applyQuaternion(qh));
+      // Its arms are as long as a person's: where the clips fold them double, the hand is held a little further off, and the elbow stays open.
+      const l = s.upperArm + s.foreArm, d = to.distanceTo(from), open = l * 0.70;
+      if (d < open * 1.25) { const x = d / (open * 1.25), far = open * (1 - 0.16 * (1 - x)) + (d - open) * x * x; to.sub(from).multiplyScalar(Math.max(d, far) / Math.max(d, 1e-4)).add(from); }
+    }
     // Elbow: hangs down-back by default; lifting swings it out to the side and up.
     const e = p[o + 6]!;
     front.set(-side * (0.35 + 0.75 * e), 0.62 - 1.0 * e, 0.62 - 0.3 * e);

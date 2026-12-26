@@ -83,9 +83,11 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); smokeEye.copy(camera.position);
     cast.clear();
-    const put = (unit: string, px: number, pz: number, a: number, doing?: string, act = 'idle') => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, doing ? `do:${doing}` : act, 0.3); u.object.position.set(px, valeHeight(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const put = (unit: string, px: number, pz: number, a: number, doing?: string, act = 'idle', secs = 0.3) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, doing ? `do:${doing}` : act, secs); u.object.position.set(px, valeHeight(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw + (num('turn', 0) * Math.PI) / 180, undefined, s.get('act') ?? 'idle'); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
+    // &cast=<unit>~<anim>~<seconds>~<turn>;…[&gap=1.4]: several of them in a row across the picture, each in his own moment.
+    if (s.has('cast')) s.get('cast')!.split(';').forEach((c, i, all) => { const [unit, act, t, turn] = c.split('~'), k = (i - (all.length - 1) / 2) * num('gap', 1.4); put(unit!, x - dz * k, z + dx * k, yaw + (Number(turn ?? 0) * Math.PI) / 180, undefined, act, Number(t ?? 0.3)); });
     if (s.has('folk')) {
       for (const id of PERSON_IDS) { const p = PEOPLE[id]; if (Math.hypot(p.x - x, p.z - z) < 45) put(s.get('folk') === '2' ? p.look : 'villager', p.x, p.z, p.yaw); }
       for (const g of VALE_GUARDS) if (Math.hypot(g.x - x, g.z - z) < 45) put('guard', g.x, g.z, g.yaw);

@@ -165,7 +165,10 @@ class Person:
             M = np.eye(4); tip = unit(q('finger-1-4') - q('finger-1-1'))
             for k, (a, c) in enumerate(((.34, .5), (.42, .1), (.55, 0)), 1):
                 p = (M @ np.r_[q(f'finger-1-{k}'), 1])[:3]; R = turn(M[:3, :3] @ np.cross(tip, palm), a * curl) @ turn(M[:3, :3] @ d, c * curl * (-1 if sd == 'l' else 1)); T = np.eye(4); T[:3, :3] = R; T[:3, 3] = p - R @ p; N = T @ M; s._move(f'finger1-{k}.{L}', N, W); M = N
-        v += s.__dict__.pop('_d', 0)
+        # some points carry less than a whole weight: they must not stay behind
+        t = np.zeros(len(v))
+        for i, w in W.values(): t[i] += w
+        v += s.__dict__.pop('_d', np.zeros_like(v)) / np.clip(t, .05, None)[:, None]
     def _move(s, bone, M, W):
         if '_d' not in s.__dict__: s._d = np.zeros_like(s.v)
         if bone not in W: return

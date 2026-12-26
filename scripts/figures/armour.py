@@ -31,7 +31,7 @@ class Tailor(Dressed):
     def round(s, n):
         if n not in s._r:
             P = s.P; F = lambda b: P.F[BI[b]]; J = P.J
-            if n == 'trunk': r = Round(s, TRUNK, [0, P.at[BI['hips'], 1] - .10, -.005], [0, J['l-clavicle'][1] + .02, -.005], ID, nt=44, far=.32, soft=3, keep=5)
+            if n == 'trunk': r = Round(s, TRUNK, [0, P.at[BI['hips'], 1] - .10, -.005], [0, J['l-clavicle'][1] + .02, -.005], ID, nt=44, far=.32, soft=5, keep=3.2)
             elif n == 'waist': r = Round(s, ('hips', 'spine', 'chest', 'legL', 'legR'), [0, P.at[BI['spine'], 1] - .02, -.005], [0, P.at[BI['hips'], 1] - .20, -.005], ID, nt=30, far=.32, soft=4, keep=4)
             elif n == 'neck': c = J['neck']; r = Round(s, ('chest', 'head'), [0, c[1] - .035, c[2] - .005], [0, c[1] + .07, c[2] + .012], ID, nt=16, far=.13, soft=2, keep=4)
             elif n == 'arm': a, e, f = J['l-shoulder'], J['l-elbow'], F('armL'); d = unit(e - a); r = Round(s, ('armL', 'padL'), a - d * .035, e, f, nt=36, far=.2, soft=3, keep=5)

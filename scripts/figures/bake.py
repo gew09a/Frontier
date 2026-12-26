@@ -57,7 +57,7 @@ def bake(D, path, body_faces=None, body_uv=None, body_col=None, grime=.25, dust=
     """body_faces: the faces of the skin that are drawn. Writes <path>.bin; returns what it weighs."""
     P = D.P; ps = list(D.pieces)
     # everything together casts the shade
-    vs, fs = [P.v], [tuple(f) for f in P.faces]; o = len(P.v)
+    vs, fs = [P.v], [tuple(f) for f in (body_faces if body_faces is not None else P.faces)]; o = len(P.v)
     for p in ps: vs.append(p.v); fs += [tuple(i + o for i in q) for q in p.f]; o += len(p.v)
     tree = BVHTree.FromPolygons([tuple(x) for x in np.concatenate(vs)], fs)
     def sky(v, n):

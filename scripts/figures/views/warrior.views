@@ -1,0 +1,7 @@
+S_warrior-front 520x900 mode=vale&people=S_warrior&at=town&hero=fig:S_warrior&turn=183&d=3.3&h=1.08&pitch=-1&fov=40
+S_warrior-side 520x900 mode=vale&people=S_warrior&at=town&hero=fig:S_warrior&turn=222&d=3.3&h=1.08&pitch=-1&fov=40
+S_warrior-back 520x900 mode=vale&people=S_warrior&at=town&hero=fig:S_warrior&turn=-8&d=3.3&h=1.08&pitch=-1&fov=40
+S_warrior-face 640x640 mode=vale&people=S_warrior&at=town&hero=fig:S_warrior&turn=205&d=1.15&h=1.82&pitch=-1&fov=30
+S_warrior-9m 1100x620 mode=vale&people=S_warrior&at=town&hero=fig:S_warrior&orbit=1&back=9&fov=50
+S_warrior-9mrun 1100x620 mode=vale&people=S_warrior&at=town&hero=fig:S_warrior&orbit=1&back=9&fov=50&act=run
+S_warrior-moves 2000x620 mode=vale&people=S_warrior&at=town&hero=0&d=9.4&h=1.25&pitch=-2&fov=24&gap=1.62&cast=fig:S_warrior~walk~0~118;fig:S_warrior~walk~0.25~118;fig:S_warrior~run~0.0~118;fig:S_warrior~run~0.1~118;fig:S_warrior~run~0.2~118;fig:S_warrior~attack~0.06~148;fig:S_warrior~attack~0.15~148;fig:S_warrior~attack~0.28~148
