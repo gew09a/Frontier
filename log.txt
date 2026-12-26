@@ -1,32 +1,101 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3319) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (32.8s)
-  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (18.9s)
-  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (2.3s)
-  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (33.3s)
-  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (30.6s)
-  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (25.8s)
-  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (3.8s)
-  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (29.9s)
+ ✓ packages/shared/test/talents.test.ts (39 tests) 225ms
+ ✓ packages/server/test/caves.test.ts (10 tests) 8228ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 2247ms
+     ✓ has everybody in it who should be there, on the floor, and nobody else, before one is inside 328ms
+     ✓ lets a fight go through its mouth: they come out after one, and go home again 485ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 429ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 760ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 2257ms
+     ✓ can be told from the notes to the scythe by a mage 514ms
+     ✓ can be told from the notes to the scythe by a ranger 497ms
+ ✓ packages/server/test/open.test.ts (52 tests) 30799ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1011ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 406ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 417ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 432ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 326ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 348ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 361ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 347ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 366ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 347ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 380ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 402ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 400ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 397ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1255ms
+     ✓ put nobody into a wall, a rock or a house 2314ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2291ms
+     ✓ leave the places of a much weaker neighbour in peace 14560ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 305ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1701ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1123ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 25334ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 6821ms
+     ✓ one address cannot take all places, nor sit on many without joining 10990ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1164ms
+     ✓ so is an enemy, and another one takes its place 1105ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5252ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 31384ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 346ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 5781ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 24450ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 15699ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 15684ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 841ms
+ ✓ packages/client/test/lanterns.test.ts (2 tests) 35110ms
+   ✓ lanterns (2)
+     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 33287ms
+     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1821ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 62ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 2989ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 911ms
+     ✓ come out the same when they are worked out a second time 881ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 486ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 6996ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4497ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1792ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2141ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2075ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 378ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 64ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 7ms
+ ✓ packages/client/test/party.test.ts (4 tests) 19ms
 
-  8 passed (3.6m)
+ Test Files  20 passed (20)
+      Tests  283 passed (283)
+   Start at  21:59:25
+   Duration  181.60s (tests 90%, import 6%, transform 4%)
+
