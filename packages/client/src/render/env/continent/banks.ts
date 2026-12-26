@@ -1,4 +1,4 @@
-import { CELL_M, roll, type Land, type RiverLine } from '@frontier/shared';
+import { CELL_M, roll, type BiomeId, type Land, type RiverLine } from '@frontier/shared';
 import type { DressKind, DressProp } from '../kit/biomes/index.ts';
 import { flowOf, type Flow } from './flows.ts';
 
@@ -6,7 +6,7 @@ import { flowOf, type Flow } from './flows.ts';
  * What lies along the banks of whatever runs, stone by stone, and in the first place exactly where the ground comes up through its surface: that is
  * where one would otherwise see a line. No colliders, and nothing higher than a knee where people walk.
  */
-type Ground = Pick<Land, 'height' | 'road' | 'rivers'>;
+type Ground = Pick<Land, 'height' | 'road' | 'rivers' | 'biome'>;
 const known = new WeakMap<readonly RiverLine[], { flows: Flow[]; cells: Map<number, number[]> }>();
 const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 /** Which rows of which stream reach into which cell. Worked out once for a land. */
@@ -23,36 +23,56 @@ function shore(land: Ground, x: number, z: number, ox: number, oz: number, level
   return null;
 }
 
+/** Stones as each country has them; the first are for the water's edge, the second for under trees and beside bogs. */
+const DARK: ReadonlySet<BiomeId> = new Set<BiomeId>(['gloam', 'blight', 'ashland', 'lavafield', 'stormrock', 'rift']), RED: ReadonlySet<BiomeId> = new Set<BiomeId>(['mesa', 'badlands', 'dunes', 'oasis', 'savanna', 'scrub']), GREEN: ReadonlySet<BiomeId> = new Set<BiomeId>(['broadleaf', 'oldgrowth', 'marsh', 'mangrove', 'jungle', 'conifer', 'meadow']);
+const stoneOf = (b: BiomeId, dice: number): DressKind => (DARK.has(b) ? 'blackstones' : RED.has(b) ? 'redstones' : b === 'glacier' ? (dice < 0.5 ? 'icechips' : 'stones') : GREEN.has(b) && dice < 0.45 ? 'mossstones' : 'stones');
+
 export function bankCell(land: Ground, cx: number, cz: number): DressProp[] {
   const out: DressProp[] = [], { flows, cells } = rowsBy(land), rows = cells.get(keyOf(cx, cz));
   if (!rows) return out;
+  const here = (x: number, z: number): boolean => Math.floor(x / CELL_M) === cx && Math.floor(z / CELL_M) === cz;
   for (const code of rows) {
-    const q = code >> 16, i = code & 65535, f = flows[q]!, lava = f.line.kind === 'lava'; if (!lava) continue;
-    const dice = (n: number): number => roll(q * 613 + i, 7 + q, n);
+    const q = code >> 16, i = code & 65535, f = flows[q]!, w = f.half[i]!, dice = (n: number): number => roll(q * 613 + i, 7 + q, n);
     /** `m` metres along from the row, `d` outwards from the middle to the side `s`. Lies along the stream and leans away from it, give or take `loose`. */
-    const put = (kind: DressKind, s: number, m: number, d: number, size: number, n: number, loose = 0.35): void => {
+    const put: Put = (kind, s, m, d, size, n, loose = 0.35) => {
       const x = f.x[i]! + f.dx[i]! * m - f.dz[i]! * s * d, z = f.z[i]! + f.dz[i]! * m + f.dx[i]! * s * d;
-      if (Math.floor(x / CELL_M) !== cx || Math.floor(z / CELL_M) !== cz || land.road(x, z) < 1.5) return;
-      out.push({ kind, x, z, yaw: Math.atan2(-f.dz[i]!, f.dx[i]!) + (s > 0 ? 0 : Math.PI) + (dice(n) - 0.5) * 2 * loose, s: size, seed: Math.floor(dice(n + 1) * 1e9) });
+      if (here(x, z) && land.road(x, z) > 1.5) out.push({ kind, x, z, yaw: Math.atan2(-f.dz[i]!, f.dx[i]!) + (s > 0 ? 0 : Math.PI) + (dice(n) - 0.5) * 2 * loose, s: size, seed: Math.floor(dice(n + 1) * 1e9) });
     };
     for (const s of [-1, 1]) {
-      const t = s > 0 ? 40 : 10, w = f.half[i]!, d = shore(land, f.x[i]!, f.z[i]!, -f.dz[i]! * s, f.dx[i]! * s, f.level[i]!, w * 0.35, w + 7); if (d === null) continue;
-      // At the brink itself plate leans on plate, and now and then a gap where one can look in.
-      for (const k of [0, 1]) if (dice(t + k) < 0.86) put(f.fall[i]! > 0.45 ? 'levee' : 'crustplates', s, k * 2 - 1 + dice(t + 2 + k) * 0.8, d + 0.15 + dice(t + 4 + k) * 0.7, 0.75 + 0.75 * dice(t + 6 + k) ** 2, t + 8 + k * 2);
-      if (dice(t + 12) < 0.34) put('levee', s, dice(t + 13) * 4 - 2, d + 1 + dice(t + 14) * 2.2, 0.55 + 0.7 * dice(t + 15), t + 16, 1);
-      if (dice(t + 18) < 0.4) put('crustplates', s, dice(t + 19) * 4 - 2, d + 2.2 + dice(t + 20) * 3.5, 0.5 + 0.6 * dice(t + 21), t + 22, 0.9);
-      // Further out what came over once: folds of it gone cold, and loose clinker.
-      if (dice(t + 24) < 0.2 && f.fall[i]! < 0.3) put('ropes', s, dice(t + 25) * 4 - 2, d + 4 + dice(t + 26) * 9, 0.9 + 1.1 * dice(t + 27), t + 28, 0.8);
-      if (dice(t + 30) < 0.3) put('blackstones', s, dice(t + 31) * 4 - 2, d + 3 + dice(t + 32) * 14, 0.6 + 1.1 * dice(t + 33), t + 34, 3.1);
+      const d = shore(land, f.x[i]!, f.z[i]!, -f.dz[i]! * s, f.dx[i]! * s, f.level[i]!, w * 0.35, w + 7); if (d === null) continue;
+      (f.line.kind === 'lava' ? besideLava : besideWater)(land, f, i, s, d, dice, s > 0 ? 40 : 10, put);
     }
-    // Where it comes out of the ground there is a rampart of what it has thrown up, open to the side it leaves by.
-    if (i === 0) for (let k = 0; k < 16; k++) {
-      const a = ((k + dice(60 + k)) / 16 - 0.5) * 4.4 + Math.PI, ox = Math.cos(a) * f.dx[0]! - Math.sin(a) * f.dz[0]!, oz = Math.cos(a) * f.dz[0]! + Math.sin(a) * f.dx[0]!, d = shore(land, f.x[0]!, f.z[0]!, ox, oz, f.level[0]!, 1.5, f.half[0]! + 9); if (d === null) continue;
-      for (const [o, kind, size] of [[0.2, 'crustplates', 1.35], [1.7, k % 3 ? 'crustplates' : 'levee', 1.5]] as const) {
-        const x = f.x[0]! + ox * (d + o), z = f.z[0]! + oz * (d + o); if (Math.floor(x / CELL_M) !== cx || Math.floor(z / CELL_M) !== cz) continue;
-        out.push({ kind, x, z, yaw: Math.atan2(ox, oz) + (dice(80 + k) - 0.5) * 0.6, s: size * (0.75 + 0.6 * dice(100 + k)), seed: Math.floor(dice(120 + k) * 1e9) });
+    if (i > 0 || (f.line.head !== 'spring' && f.line.head !== 'glacier' && f.line.kind !== 'lava')) continue;
+    // Where it comes out of the ground there is a rampart: of what lava has thrown up, or of the rocks a spring has washed bare. Open to the side it leaves by.
+    const lava = f.line.kind === 'lava', rocks = lava ? null : stoneOf(land.biome(f.x[0]!, f.z[0]!), 0.2);
+    for (let k = 0; k < 16; k++) {
+      const a = ((k + dice(60 + k)) / 16 - 0.5) * 4.4 + Math.PI, ox = Math.cos(a) * f.dx[0]! - Math.sin(a) * f.dz[0]!, oz = Math.cos(a) * f.dz[0]! + Math.sin(a) * f.dx[0]!, d = shore(land, f.x[0]!, f.z[0]!, ox, oz, f.level[0]!, lava ? 1.5 : 0.5, w + 9); if (d === null) continue;
+      for (const [o, kind, size] of [[lava ? 0.2 : -0.2, rocks ?? 'crustplates', lava ? 1.35 : 1.7], [lava ? 1.7 : 1.2, rocks ?? (k % 3 ? 'crustplates' : 'levee'), lava ? 1.5 : 2.2]] as const) {
+        const x = f.x[0]! + ox * (d + o), z = f.z[0]! + oz * (d + o); if (!here(x, z) || (!lava && dice(140 + k) < 0.3)) continue;
+        out.push({ kind, x, z, yaw: lava ? Math.atan2(ox, oz) + (dice(80 + k) - 0.5) * 0.6 : dice(80 + k) * 6.283, s: size * (0.75 + 0.6 * dice(100 + k)), seed: Math.floor(dice(120 + k) * 1e9) });
       }
     }
   }
   return out;
 }
+type Put = (kind: DressKind, s: number, m: number, d: number, size: number, n: number, loose?: number) => void;
+type Side = (land: Ground, f: Flow, i: number, s: number, /** Metres from the middle to where the ground comes up. */ d: number, dice: (n: number) => number, t: number, put: Put) => void;
+
+const besideLava: Side = (_land, f, i, s, d, dice, t, put) => {
+  // At the brink itself plate leans on plate, and now and then a gap where one can look in.
+  for (const k of [0, 1]) if (dice(t + k) < 0.86) put(f.fall[i]! > 0.45 ? 'levee' : 'crustplates', s, k * 2 - 1 + dice(t + 2 + k) * 0.8, d + 0.15 + dice(t + 4 + k) * 0.7, 0.75 + 0.75 * dice(t + 6 + k) ** 2, t + 8 + k * 2);
+  if (dice(t + 12) < 0.34) put('levee', s, dice(t + 13) * 4 - 2, d + 1 + dice(t + 14) * 2.2, 0.55 + 0.7 * dice(t + 15), t + 16, 1);
+  if (dice(t + 18) < 0.4) put('crustplates', s, dice(t + 19) * 4 - 2, d + 2.2 + dice(t + 20) * 3.5, 0.5 + 0.6 * dice(t + 21), t + 22, 0.9);
+  // Further out what came over once: folds of it gone cold, and loose clinker.
+  if (dice(t + 24) < 0.2 && f.fall[i]! < 0.3) put('ropes', s, dice(t + 25) * 4 - 2, d + 4 + dice(t + 26) * 9, 0.9 + 1.1 * dice(t + 27), t + 28, 0.8);
+  if (dice(t + 30) < 0.3) put('blackstones', s, dice(t + 31) * 4 - 2, d + 3 + dice(t + 32) * 14, 0.6 + 1.1 * dice(t + 33), t + 34, 3.1);
+};
+const besideWater: Side = (land, f, i, s, d, dice, t, put) => {
+  const biome = land.biome(f.x[i]!, f.z[i]!), kind = stoneOf(biome, dice(t)), quick = Math.min(1, f.fall[i]! / 0.25);
+  // They lie in companies, as the water has sorted them, and nowhere evenly.
+  const here = 0.5 + 0.5 * Math.sin(f.at[i]! * 0.043 + s * 1.9 + f.at[i]! * 0.0117), much = Math.max(quick, here * here);
+  for (const k of [0, 1]) if (dice(t + 1 + k) < 0.12 + 0.66 * much) put(kind, s, k * 2 - 1.4 + dice(t + 3 + k) * 1.6, d - 0.5 + dice(t + 5 + k) * 1.3, 0.45 + (0.55 + 0.6 * quick) * dice(t + 7 + k), t + 9 + k * 2, 3.1);
+  if (dice(t + 13) < 0.05 + 0.75 * quick) put(kind, s, dice(t + 14) * 4 - 2, d * (0.1 + 0.8 * dice(t + 15)), 1.5 + 1.1 * dice(t + 16) + 0.4 * quick, t + 17, 3.1);
+  if (dice(t + 19) < 0.16 * (1 - quick)) put(kind, s, dice(t + 20) * 4 - 2, d + 1.5 + dice(t + 21) * 4, 0.4 + 0.5 * dice(t + 22), t + 23, 3.1);
+  if (dice(t + 25) < 0.022) put('driftwood', s, 0, d + dice(t + 26) * 1.2, 0.8 + 0.5 * dice(t + 27), t + 28, 0.9);
+};

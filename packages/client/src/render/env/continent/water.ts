@@ -146,7 +146,7 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       foam = max( foam, ( 1.0 - smoothstep( 0.6, 2.6 + set_ * 2.0, lip ) ) * smoothstep( 0.18, 0.5, rag ) );
       // Out at sea a few crests break.
       foam = max( foam, smoothstep( 0.86, 0.97, w1.z ) * smoothstep( 0.55, 0.9, w0.z ) * smoothstep( 0.35, 0.65, rag ) * 0.75 * mid_ );
-    } else if ( ! swamp ) foam = ( 1.0 - smoothstep( 0.05, 0.55 + speed * 0.12, lip ) ) * smoothstep( 0.35, 0.6, rag ) * 0.7;
+    } else if ( ! swamp ) foam = ( 1.0 - smoothstep( 0.05, 0.55 + speed * 0.12, lip ) ) * smoothstep( 0.35, 0.6, rag ) * 0.7 * smoothstep( 0.6, 2.6, speed );
     float white = max( vRun.z, smoothstep( 2.2, 5.0, speed ) * 0.75 );
     if ( white > 0.01 ) {
       vec3 f1 = carried( p, vRun.xy * 1.3, 0.16 ), f2 = carried( p + 5.1, vRun.xy * 1.6, 0.47 );
@@ -172,6 +172,8 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       float aa = clamp( fwidth( lip ), 0.05, 1.5 ), torn = wNoise( p * 0.9 + uTime * 0.05 ) * 0.6 + wNoise( p * 2.7 - uTime * 0.07 ) * 0.4, lap = 0.5 + 0.5 * sin( uTime * 0.7 + wNoise( p * 0.07 ) * 9.0 ), much = sea ? 1.0 : 0.36;
       float brim = ( 0.45 + 0.8 * lap ) * much, line = lip + ( torn - 0.5 ) * 1.7 * much, next = brim + ( 1.7 + 1.5 * ( 1.0 - lap ) ) * much;
       float lace = max( 1.0 - smoothstep( brim - aa, brim + aa, line ), ( 1.0 - smoothstep( 0.0, aa + 0.05, abs( line - next ) - 0.16 * much ) ) * smoothstep( 0.40, 0.50, torn ) * ( 0.35 + 0.45 * lap ) );
+      // Beside a brook it stands only where the water hurries, and there not everywhere: a white line on both sides would be a drawing of a brook.
+      if ( ! sea ) lace *= clamp( smoothstep( 1.1, 3.0, speed ) + vRun.z, speed > 0.1 ? 0.0 : 0.5, 1.0 ) * smoothstep( 0.46, 0.60, wNoise( p * 0.31 + 3.0 ) + 0.25 * vRun.z );
       foam = max( foam * ( sea ? 0.8 : 1.0 ), lace * ( 1.0 - smoothstep( 90.0, 240.0, dist ) ) * ( 1.0 - fall ) );
       float steps = murk * 3.5; murk = mix( murk, ( floor( steps ) + smoothstep( 0.30, 0.70, fract( steps ) ) ) / 3.5, 0.65 );
       body = mix( shoal * vec3( 1.15, 1.45, 1.30 ), abyss * vec3( 0.95, 1.15, 1.15 ), murk ) * ( 0.92 + 0.16 * w1.z );

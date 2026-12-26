@@ -228,6 +228,17 @@ const FRAG = /* glsl */`
   // The picture of the crust has embers painted into its joints. Cold rock has none: what glows there glows by itself.
   s.tint = mix( s.tint, vec3( dot( s.tint, vec3( 0.34, 0.50, 0.16 ) ) ) * vec3( 1.03, 1.0, 0.98 ), crusty * 0.88 );
 
+  // ── Beside running water: shingle where it lies flat, wet earth above that, and the grass greener than anywhere else. ──
+  if ( vBank.y > 0.004 ) {
+    float off = ( 1.0 - vBank.y ) * ${BANKS_M.river.toFixed(1)}, icy = smoothstep( 0.2, 0.7, vMore.x ), out_ = off + ( wide - 0.5 ) * 10.0 + ( n - 0.5 ) * 3.6;
+    col = mix( col, col * vec3( 0.78, 0.98, 0.70 ), turfy * smoothstep( 16.0, 5.0, off ) * ( 1.0 - icy ) * 0.65 );
+    float mud = ( 1.0 - smoothstep( 1.4, 4.6, out_ ) ) * ( 1.0 - icy ); col = mix( col, vTone * vec3( 0.56, 0.49, 0.42 ), mud * 0.72 ); turfy *= 1.0 - mud;
+    float bar = 1.0 - smoothstep( 0.2, 2.2, out_ - 2.2 * smoothstep( 0.90, 0.985, vUp.y ) );
+    Surf peb; if ( bank ) peb = groundRound( GR_GRAVEL, vWorld, side ); else peb = groundFlat( GR_GRAVEL, wp );
+    float k = surfEdge( s, peb, bar, 0.30 );
+    col = mix( col, mix( mix( vRock * 1.3, vec3( 0.230, 0.212, 0.184 ), 0.5 ) * ( 0.70 + 0.55 * peb.h ), vTone * 0.8, icy * 0.75 ), k ); s = surfOver( s, peb, bar, 0.30 ); gloss = mix( gloss, 0.5, k );
+  }
+
   // Rock wherever it is too steep for anything to hold on.
   float steep = smoothstep( 0.80, 0.64, vUp.y + ( n - 0.5 ) * 0.14 + ( wide - 0.5 ) * 0.10 );
   if ( steep > 0.0 ) {
