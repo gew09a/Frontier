@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAIN } from '../../graphics.ts';
 import { createWorldMaterial, inLook, LAND_GLSL, OTHER, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { CAVE_PARS, caveHole, caveUniforms } from '../dungeon/material.ts';
@@ -441,6 +442,74 @@ const FRAG = /* glsl */`
 }
 `;
 
+/** The same for very weak machines (render/graphics.ts): the colours come with the corners, and there are six looks into pictures instead of forty. What one finds one's way by is all there: ways, yards and cobbles, snow, rock where it is too steep, the shore, embers. */
+const PLAIN_PARS = /* glsl */`
+varying vec3 vWorld;
+varying vec3 vUp, vFace;
+varying vec3 vTone, vRock, vCrown;
+varying vec4 vA, vB, vMore, vBank;
+varying float vWood, vTorn;
+uniform sampler2D uNear, uFar;
+uniform vec4 uNearAt, uFigureBox;
+uniform vec4 uFigure[ ${FIGURE_MOST} ];
+uniform int uFigureN;
+uniform float uHeat, uUnderEnd, uTime, uNight;
+uniform mediump sampler2DArray uUnder;
+uniform vec3 uSkyLow;
+${DIRT_GLSL}
+vec3 landGlow = vec3( 0.0 );
+const float mirror = 0.0;
+vec4 wayAt( vec2 p ) {
+  vec2 q = ( p - uNearAt.xy ) * uNearAt.w, e = abs( q - 0.5 );
+  return max( e.x, e.y ) < 0.495 ? texture2D( uNear, q ) : vec4( texture2D( uFar, ( p + 5120.0 ) / 10240.0 ).r, 0.0, 0.0, 0.0 );
+}
+`;
+const PLAIN_FRAG = /* glsl */`
+#include <color_fragment>
+{
+  vec2 wp = vWorld.xz; float dist = vViewPosition.z;
+  vec4 drift = texture( uSurfTint, vec3( wp / 31.0, float( SURF_EARTH ) ) );
+  float n = drift.a, snowy_ = landSnow( vTone );
+  Surf s = surfFlat( vA.z > 0.5 ? SURF_SAND : snowy_ > 0.5 ? SURF_SNOW : SURF_TURF, wp, 1.0 );
+  vec3 col = vTone * ( 0.72 + 0.56 * n ) * ( 1.0 - 0.11 * snowy_ );
+  if ( dist < uUnderEnd ) { vec2 sq_ = floor( wp / ${NEAR_M.toFixed(1)} ); float canopy = texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq_, mod( sq_.x, ${UNDER_N.toFixed(1)} ) + ${UNDER_N.toFixed(1)} * mod( sq_.y, ${UNDER_N.toFixed(1)} ) ) ).r; col = mix( col, col * vec3( 0.62, 0.56, 0.48 ), canopy ); }
+  col = mix( col, vCrown * 0.85, vWood * smoothstep( 90.0, 420.0, dist ) );
+  // Beside lava and where it is hot still: black rock, and embers in it.
+  float brink = ( 1.0 - vBank.x ) * ${BANKS_M.lava.toFixed(1)}, burnt = vBank.x > 0.004 ? 1.0 - smoothstep( 9.0, 34.0, brink + ( n - 0.5 ) * 12.0 ) : 0.0;
+  col = mix( col, vec3( 0.060, 0.055, 0.056 ) * ( 0.6 + 0.8 * n ), burnt * 0.9 );
+  landGlow = vec3( 0.42, 0.055, 0.006 ) * max( smoothstep( 0.35, 0.8, vMore.y ) * smoothstep( 0.60, 0.72, n ), ( 1.0 - smoothstep( 0.0, 5.0, brink ) ) * step( 0.004, vBank.x ) * 0.6 ) * uHeat * 0.7;
+  if ( vTorn > 0.02 ) { float beat = 0.62 + 0.38 * sin( uTime * 0.8 + wp.x * 0.05 ), rim = 1.0 - smoothstep( 0.0, 0.03, abs( n - 0.5 ) ); landGlow += smoothstep( 0.12, 0.55, vTorn ) * rim * beat * vec3( 0.40, 0.18, 0.70 ); }
+  // Along running water the shingle.
+  if ( vBank.y > 0.004 ) { float bar = 1.0 - smoothstep( 0.0, 4.5, ( 1.0 - vBank.y ) * ${BANKS_M.river.toFixed(1)} + ( n - 0.5 ) * 4.0 ); col = mix( col, mix( vRock * 1.2, vTone * 0.8, 0.35 ), bar * 0.8 ); }
+  col = mix( col, vRock * ( 0.66 + 0.60 * n ), clamp( vBank.z * 0.9, 0.0, 0.8 ) );
+  float steep = smoothstep( 0.815, 0.735, vUp.y + ( n - 0.5 ) * 0.075 );
+  if ( steep > 0.0 ) {
+    float lay = ( vWorld.y + vWorld.x * 0.045 - vWorld.z * 0.03 + n * 1.6 ) * 0.42, dice = fract( sin( floor( lay ) * 43.7 ) * 917.3 );
+    Surf crag = surfRound( SURF_STONE, vWorld, vUp, 2.6 );
+    col = mix( col, vRock * mix( 1.0, 0.70 + 0.52 * dice, vMore.w ) * ( 0.7 + 0.6 * n ), steep ); s = surfOver( s, crag, steep, 0.2 ); landGlow *= 1.0 - steep;
+  }
+  vec4 way = wayAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 2.0 );
+  float road = ( 1.0 - way.r ) * 8.0, settled = smoothstep( 0.12, 0.78, way.g ), grade = way.b, worn = max( wayShare( road, n ), settled );
+  if ( worn > 0.0 ) {
+    vec3 dirt = landDirt( vTone, n, snowy_, vMore.x, 0.35 * n ) * ( 1.0 - 0.32 * ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) );
+    float laid = smoothstep( 0.40, 0.64, grade ); bool cobbled = laid > 0.5;
+    Surf under = surfFlat( cobbled ? SURF_COBBLE : SURF_EARTH, wp, 1.2 );
+    dirt = mix( dirt, mix( vec3( 0.178, 0.160, 0.136 ), vec3( 0.262, 0.238, 0.203 ), smoothstep( 0.6, 1.0, grade ) ), laid );
+    float t = surfEdge( s, under, worn, 0.3 );
+    col = mix( col, dirt, t ); s = surfOver( s, under, worn, 0.3 ); landGlow *= 1.0 - t;
+  }
+  vec2 fig = abs( wp - uFigureBox.xy );
+  if ( uFigureN > 0 && fig.x < uFigureBox.z && fig.y < uFigureBox.w ) {
+    float best = 1e6;
+    for ( int i = 0; i < uFigureN; i ++ ) { vec4 g = uFigure[ i ]; vec2 ba = g.zw - g.xy, pa = wp - g.xy, q = pa - ba * clamp( dot( pa, ba ) / max( dot( ba, ba ), 0.001 ), 0.0, 1.0 ); best = min( best, dot( q, q ) ); }
+    col = mix( col, vec3( 0.80, 0.78, 0.70 ), 0.94 * ( 1.0 - smoothstep( 1.7, 2.3, sqrt( best ) ) ) );
+  }
+  col *= 1.0 - 0.46 * smoothstep( 0.15, 0.8, vMore.z );
+  col += ( col + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * way.a * way.a * ( 0.7 + 3.4 * uNight );
+  diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint, 0.30 + 0.55 * ( 1.0 - smoothstep( 40.0, 130.0, dist ) ) );
+}
+`;
+
 export function createLandMaterial(): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
     key: 'continent-ground', surfaced: false,
@@ -451,8 +520,8 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = landN;`)
         .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = ( viewMatrix * vec4( landN, 0.0 ) ).xyz;')
         .replace('#include <begin_vertex>', '');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL + FEET_NEAR_GLSL : ''}\n${CAVE_PARS}\nvoid main() {`)
-        .replace('#include <color_fragment>', `${caveHole('vWorld')}${FRAG}`)
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${PLAIN ? PLAIN_PARS + WAY_GLSL : `${GROUND_GLSL}\n${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL + FEET_NEAR_GLSL : ''}`}\n${CAVE_PARS}\nvoid main() {`)
+        .replace('#include <color_fragment>', `${caveHole('vWorld')}${PLAIN ? PLAIN_FRAG : FRAG}`)
         .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight + landGlow, uSkyLow * 0.96, mirror * 0.8 );\n#include <opaque_fragment>');
     },
   });
