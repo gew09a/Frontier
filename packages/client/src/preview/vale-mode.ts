@@ -141,6 +141,8 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     const { calls, triangles } = renderer.info.render;
     // The picture itself with everything that comes after the scene.
     (window as unknown as { __draw?: () => void }).__draw?.();
+    // &mask=1: only the body, on black, to know which points of the other picture are his.
+    if (new URLSearchParams(query).has('mask')) { const { background } = scene, lamp = new THREE.AmbientLight('#ffffff', 4); env.object.visible = false; scene.add(lamp); scene.background = new THREE.Color(0); fog.near = 1e4; fog.far = 1e5; renderer.setRenderTarget(null); renderer.render(scene, camera); env.object.visible = true; scene.remove(lamp); scene.background = background; }
     return { calls, triangles, pieces: JSON.stringify((window as { __cost?: { pieces: [number, number][] } }).__cost?.pieces ?? []), ...extra };
   };
   Object.assign(window, { __extra: look(q), __again: again });

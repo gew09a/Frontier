@@ -48,7 +48,7 @@ export function hourAt(t: number, out: Hour): Hour {
   // Between sunset and moonrise there is a moment without either: that is when the light changes sides.
   out.whole = smoothstep(0, 0.06, Math.abs(h + 0.03));
   out.strength = moonlit ? smoothstep(-0.03, -0.16, h) * 0.58 : smoothstep(-0.03, 0.16, h);
-  const q = Math.round(Math.atan2(from.x, from.z) / STEP) * STEP, e = Math.round(Math.max(0.34, Math.min(light.on && !moonlit ? light.set.sun[3] : 2, Math.asin(from.y))) / STEP) * STEP;
+  const q = Math.round(Math.atan2(from.x, from.z) / STEP) * STEP, e = Math.round(Math.max(light.on ? 0.42 : 0.34, Math.min(light.on && !moonlit ? light.set.sun[3] : 2, Math.asin(from.y))) / STEP) * STEP;
   out.light.set(Math.sin(q) * Math.cos(e), Math.sin(e), Math.cos(q) * Math.cos(e));
   return out;
 }

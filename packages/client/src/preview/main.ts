@@ -180,7 +180,7 @@ if (!('__tiled' in window)) {
   else {
     const f = createFinish(renderer); f.setSize(innerWidth, innerHeight);
     // Rich light, and with `&poor` the light as it was.
-    const lit = createLitDraw(renderer, scene, camera, f, mode === 'vale' || mode === 'continent'), draw = (): void => lit.draw(!q.has('poor') && !(window as { __poor?: boolean }).__poor); draw(); Object.assign(window, { __draw: draw, __cost: lit.cost });
+    const lit = createLitDraw(renderer, scene, camera, f, mode === 'vale' || mode === 'continent'), draw = (): void => lit.draw(!((window as { __poor?: boolean }).__poor ?? q.has('poor'))); draw(); Object.assign(window, { __draw: draw, __cost: lit.cost });
   }
 }
 const info = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length ?? 0, geometries: renderer.info.memory.geometries, ...(window as { __extra?: object }).__extra };

@@ -71,7 +71,7 @@ describe('sets of light', () => {
     tellFires(at, what, 40); setLight('painterly');
     const { uFire, uFireHue } = richUniforms, seen = (): Map<string, number> => new Map(uFire.value.flatMap((f, i) => (f.w > 0 ? [[`${f.x}`, uFireHue.value[i]!.x] as const] : [])));
     let was: Map<string, number> | null = null;
-    for (let x = 20; x < 170; x += 0.1) { kindle(x, 2, 1, 3); const now = seen(); expect(now.size).toBe(6); if (was) for (const [k, v] of [...now, ...was]) expect(Math.abs((now.get(k) ?? 0) - (was.get(k) ?? 0))).toBeLessThan(0.25 * 7); was = now; }
+    for (let x = 20; x < 170; x += 0.1) { kindle(x, 2, 1, 3); const now = seen(); expect(now.size).toBe(6); if (was) for (const [k, v] of [...now, ...was]) expect(Math.abs((now.get(k) ?? 0) - (was.get(k) ?? 0))).toBeLessThan(0.25 * 14); was = now; }
     // Under a vault there are none of them, and by day they hardly count.
     kindle(50, 2, -1, 3); expect(seen().size).toBe(0); kindle(50, 2, 0, 3); expect(Math.max(...seen().values())).toBeLessThan(1);
   });

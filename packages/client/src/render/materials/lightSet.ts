@@ -40,9 +40,9 @@ export const LIGHTS: Readonly<Record<LightId, LightSet>> = {
   },
   // Paint on canvas: a warm sun, open shade in blue and violet with the colour of the ground in it, green that stays green, and light in the leaves.
   painterly: {
-    name: 'Painterly', sun: [1.42, '#ffe4be', 0.64, 0.86, 0.12], sky: [1.02, '#9db9f0', 0.72, 0.32], bounce: 1.45, shade: 0.88, shine: [1.0, 0.9, 0.55, 0.08],
+    name: 'Painterly', sun: [1.70, '#ffdcaa', 0.66, 0.84, 0.12], sky: [1.10, '#b4c6ea', 0.55, 0.32], bounce: 1.7, shade: 0.88, shine: [1.0, 0.9, 0.42, 0.08],
     air: [0.95, 1.05, '#d3d8d6', 0.28], gloom: 0,
-    grade: [1.18, 0.32, 0], darks: '#eae8ff', lights: '#fff9ea', frame: 0.18, corners: 0.95, bloom: 0.5, paint: [0.35, 0.05],
+    grade: [1.12, 0.34, 0], darks: '#f4f1ff', lights: '#fff9ea', frame: 0.18, corners: 0.95, bloom: 0.5, paint: [0.35, 0.05],
   },
 };
 /** What a strong card draws if nobody has chosen. */
@@ -98,8 +98,8 @@ export function kindle(x: number, z: number, dark: number, time: number): void {
   for (let k = 0; k < FIRES; k++) {
     const { i, d } = best[k]!, to = uFire.value[k]!, hue = uFireHue.value[k]!; if (i < 0) { to.set(0, -1e3, 0, 0); hue.set(0, 0, 0); continue; }
     const size = known.what[i * 4]!, phase = known.what[i * 4 + 1]! * 30, warm = known.what[i * 4 + 2]!, much = known.what[i * 4 + 3]!;
-    const f = much * Math.min(1, Math.max(0, (end - d) / (end * 0.25))) * (0.10 + 0.90 * dark) * (0.90 + 0.10 * Math.sin(time * 9.1 + phase) * Math.sin(time * 5.3 + phase * 2)) * 7;
-    to.set(known.at[i * 3]!, known.at[i * 3 + 1]! + 0.25, known.at[i * 3 + 2]!, 6 + 5 * Math.min(2, size));
+    const f = much * Math.min(1, Math.max(0, (end - d) / (end * 0.25))) * (0.05 + 0.95 * dark) * (0.90 + 0.10 * Math.sin(time * 9.1 + phase) * Math.sin(time * 5.3 + phase * 2)) * 14;
+    to.set(known.at[i * 3]!, known.at[i * 3 + 1]! + 0.25, known.at[i * 3 + 2]!, 8 + 5 * Math.min(2, size));
     if (warm > 0.5) hue.set(f, f * 0.50, f * 0.17); else hue.set(f * 0.35, f * 0.50, f * 0.95);
   }
 }
@@ -168,7 +168,7 @@ if ( uRich.x > 0.0 ) {
   #ifdef GROWN
   if ( grown > 0.5 ) {
     float through = clamp( 0.35 - dot( worldN, uSunTo.xyz ), 0.0, 1.0 ), facing = pow( max( - dot( normalize( vViewPosition ), ( viewMatrix * vec4( uSunTo.xyz, 0.0 ) ).xyz ), 0.0 ), 3.0 );
-    reflectedLight.directDiffuse += litBySun * 0.3183 * diffuseColor.rgb * vec3( 0.98, 1.06, 0.62 ) * uRich.z * through * ( 0.35 + 0.75 * facing );
+    reflectedLight.directDiffuse += litBySun * 0.3183 * diffuseColor.rgb * vec3( 1.0, 1.02, 0.72 ) * uRich.z * through * ( 0.35 + 0.75 * facing );
   }
   #endif
 }
