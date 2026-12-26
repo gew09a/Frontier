@@ -1,15 +1,30 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/admin.test.ts (6 tests) 16433ms
-   ✓ getting in (3)
-     ✓ takes the right token, and nothing that merely looks like it 834ms
-     ✓ is impossible without a token, and in production with a short one 14468ms
-   ✓ changing the world (3)
-     ✓ declares, moves and ends a siege, and writes down what was before and after 616ms
+stdout | tests/integration/world-store.test.ts > a player and the world, in one moment > are stored together: no state of the database ever shows one without the other
+275 quests turned in, the database looked at 1635 times
+
+stdout | tests/integration/world-store.test.ts > a player and the world, in one moment > also when the connection breaks in the middle, over and over
+814 quests turned in, the database looked at 5943 times
+
+ ✓ tests/integration/world-store.test.ts (16 tests) 13511ms
+   ✓ the world in the database (6)
+     ✓ is created once, and continues where it stopped 721ms
+     ✓ belongs to one server: a second one takes it over, and the first one notices and writes nothing more 327ms
+   ✓ quests (1)
+     ✓ are stored with their definition, through every stage, and read back the same 314ms
+   ✓ a player and the world, in one moment (4)
+     ✓ are stored together: no state of the database ever shows one without the other 1059ms
+     ✓ also when the connection breaks in the middle, over and over 3064ms
+     ✓ a defect on one side does not take the other side down with it 456ms
+   ✓ counters (5)
+     ✓ add up over flushes, servers and outages, exactly once 1552ms
+     ✓ recognise a batch whose confirmation got lost 300ms
+     ✓ know who was there, for how long, and where 1702ms
+     ✓ do not hold up a shutdown for long after an outage, and are not mistaken for the map 1587ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  21:30:09
-   Duration  21.62s (tests 76%, transform 19%, import 4%)
+      Tests  16 passed (16)
+   Start at  21:30:19
+   Duration  19.08s (tests 71%, transform 24%, import 5%)
 
