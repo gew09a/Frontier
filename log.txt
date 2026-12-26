@@ -16,15 +16,35 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 4 tests using 1 worker
+Running 18 tests using 1 worker
 
-(node:3037) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  -  1 tests/e2e/m4-places.spec.ts:28:6 › every tier of a town has its own silhouette
-    outlines (width x height of the difference): level 1/level 2 29% x 9.7%, level 1/level 3 39% x 13.1%, level 1/none 14% x 8.3%, level 2/level 3 37% x 11.4%, level 2/none 33% x 11.5%, level 3/none 44% x 14.0%
-  ✓  2 tests/e2e/m4-places.spec.ts:50:1 › every stronghold level has its own silhouette (1.2m)
-  ✓  3 tests/e2e/m4-places.spec.ts:71:1 › the scenes put you where they say (33.3s)
-  ✓  4 tests/e2e/m4-places.spec.ts:101:1 › walls open up instead of pushing the camera into my back (21.3s)
+    ping 133 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 126 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (17.0s)
+    moved locally after 42 ms, server confirmed after 190 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (3.5s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (4.2s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (16.2s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.4s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (4.8s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.2s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (3.7s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.0s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.2s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.8s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.4s)
+    roaming: {"moved":6,"frames":781,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.6s)
+    remote sprint: {"moved":1,"frames":309,"reversals":0,"tooFast":0}, drawn at 6.59 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.4s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (2.6s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (2.7s)
+  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (17.1s)
+within 90 m: hollowdown 1485, sallowfen 1378, elderwood 1078, skerrow 1342, dawnreach 1497, highmarch 1247, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1268, gloamwood 1562, palewaste 1182, cinderlands 1391, stormcrown 1328, wyrmspine 1195, riven 1445, founded 819
+  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (1.8m)
 
-  1 skipped
-  3 passed (2.5m)
+  18 passed (4.4m)
