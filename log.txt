@@ -1,23 +1,108 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 8033ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 7861ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 6505ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1748ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2623ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1061ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 10640ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 3617ms
+   ✓ a hide (3)
+     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 5683ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 575ms
+ ✓ packages/client/test/living-world.test.ts (16 tests) 121ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 52ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3178ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3162ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 48818ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 12486ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 836ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1639ms
+     ✓ is complete, reachable, readable and fair 1004ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 618ms
+     ✓ is complete, reachable, readable and fair 746ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1303ms
+     ✓ is complete, reachable, readable and fair 632ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 786ms
+     ✓ is complete, reachable, readable and fair 565ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2158ms
+     ✓ is complete, reachable, readable and fair 1107ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1977ms
+     ✓ is complete, reachable, readable and fair 927ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2367ms
+     ✓ is complete, reachable, readable and fair 1053ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1954ms
+     ✓ is complete, reachable, readable and fair 937ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1259ms
+     ✓ is complete, reachable, readable and fair 737ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1848ms
+     ✓ is complete, reachable, readable and fair 860ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 770ms
+     ✓ is complete, reachable, readable and fair 596ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 866ms
+     ✓ is complete, reachable, readable and fair 567ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1588ms
+     ✓ is complete, reachable, readable and fair 681ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1440ms
+     ✓ is complete, reachable, readable and fair 621ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 753ms
+     ✓ is complete, reachable, readable and fair 464ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1261ms
+     ✓ is complete, reachable, readable and fair 679ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1157ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1120ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 514ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 369ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 2624ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 2622ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 57ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 65ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 5ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 271ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 9ms
+ ✓ packages/server/test/env.test.ts (3 tests) 8ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 21ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 37ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 49ms
 
- ✓ packages/client/test/aldermark.test.ts (8 tests) 88701ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 76628ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 11246ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 789ms
-
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  18:37:06
-   Duration  93.81s (tests 95%, transform 3%, import 2%)
+ Test Files  20 passed (20)
+      Tests  246 passed (246)
+   Start at  18:37:11
+   Duration  99.78s (tests 84%, import 10%, transform 6%)
 
