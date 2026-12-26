@@ -6,12 +6,14 @@ import { structureFeed, type Built } from '../feed.ts';
 const none: readonly Built[] = [];
 const seated = (s: Structure): Built => { const at = seatOf(s); return at ? { ...s, ...at } : s; };
 
+/** The furthest thing one sees of a find is the flag on its pole. Working out what stands there takes longer than everything else about an empty piece of land. */
+const FAR_M = 900;
 /** Where nobody treads: what grows, what has fallen from the sky, what lies in the water. */
 const UNTROD: ReadonlySet<FindKindId> = new Set(['herb', 'ore', 'fruit', 'bees', 'raft', 'fishing', 'snare', 'bones', 'hollow', 'cache', 'mound', 'eyrie', 'page', 'chart', 'heart']);
 /** Shows them until the returned function is called. */
 export function showFinds(): () => void {
   const yards = FIND_LIST.filter((f) => !UNTROD.has(f.kind)).map((f): Yard => ({ x: f.x, z: f.z, r: Math.min(FIND_KINDS[f.kind].calm ? 4.2 : 3, clearingOf(f) * 0.7), grade: 0.3 }));
-  structureFeed.add({ id: 'finds', yards: () => yards, structures: (cx, cz) => { const { structures } = findCell(cx, cz); return structures.length ? structures.map(seated) : none; } });
+  structureFeed.add({ id: 'finds', reach: FAR_M, yards: () => yards, structures: (cx, cz) => { const { structures } = findCell(cx, cz); return structures.length ? structures.map(seated) : none; } });
   return () => { structureFeed.remove('finds'); };
 }
 

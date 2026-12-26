@@ -39,7 +39,7 @@ const EDGE = 90;
 const onlyNear = (b: Built): boolean => (TINY.has(b.kind) || SMALL.has(b.kind)) && !FLAGS.has(b.kind) && !shines(b.look ?? b.kind);
 
 interface Standing { b: Built; t: Thing }
-interface Cell { cx: number; cz: number; things: Map<string, Standing>; /** The small things, too. */ whole: boolean; /** Put up from the plan alone; there is more to it (feed.ts). */ rough: boolean }
+interface Cell { cx: number; cz: number; things: Map<string, Standing>; /** The small things, too. */ whole: boolean; /** Put up from the plan alone; there is more to it (feed.ts). */ rough: boolean; /** How near it was when it was asked for: who is not seen from there has been left out. */ asked: number }
 interface Anim { t: Thing; k: number; dur: number; up: boolean; dusted: boolean; w: number; h: number; tilt: number }
 
 export interface BuiltView {
@@ -115,7 +115,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   /** Cells that were put up from the plan alone. */
   const owing = new Set<Cell>(), due: Cell[] = []; let again = false;
   let version = 0, trodden = structureFeed.trodden, reach = 0;
-  const near = (c: Cell): number => Math.hypot((c.cx + 0.5) * CELL_M - at.x, (c.cz + 0.5) * CELL_M - at.z);
+  const near = (c: Cell): number => { const dx = (c.cx + 0.5) * CELL_M - at.x, dz = (c.cz + 0.5) * CELL_M - at.z; return Math.sqrt(dx * dx + dz * dz); };
 
   const stand = (t: Thing): void => { standing.add(t); if (t.plume || shines(t.kind)) bright.add(t); version++; }, fall = (t: Thing): void => { standing.delete(t); bright.delete(t); version++; };
   const put = (b: Built): Thing => {
@@ -130,7 +130,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     stand(t);
     return t;
   };
-  const list = (c: Cell): Map<string, Built> => { const out = new Map<string, Built>(); for (const s of structureFeed.all()) for (const b of s.structures(c.cx, c.cz, true)) if (c.whole || !onlyNear(b)) out.set(nameOf(b), b); return out; };
+  const list = (c: Cell): Map<string, Built> => { const out = new Map<string, Built>(); for (const s of structureFeed.all()) if (s.reach === undefined || c.asked < s.reach) for (const b of s.structures(c.cx, c.cz, true)) if (c.whole || !onlyNear(b)) out.set(nameOf(b), b); return out; };
 
   const refill = (c: Cell, seen: boolean): void => {
     const want = list(c);
@@ -162,8 +162,10 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   };
   const drop = (c: Cell): void => { for (const s of c.things.values()) { fall(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); owing.delete(c); version++; };
 
+  /** Somebody was left out of it because he is only seen from nearer, and now one is that near. */
+  const missing = (c: Cell): boolean => { const d = near(c); for (const s of structureFeed.all()) if (s.reach !== undefined && c.asked >= s.reach && d < s.reach) return true; return false; };
   /** Put up everything of a cell that is known now. */
-  const set = (c: Cell): void => { c.whole ||= near(c) < CLOSE_M; c.rough = structureFeed.rough(c.cx, c.cz); if (c.rough) owing.add(c); else owing.delete(c); refill(c, false); };
+  const set = (c: Cell): void => { const d = near(c); c.asked = Math.min(c.asked, d); c.whole ||= d < CLOSE_M; c.rough = structureFeed.rough(c.cx, c.cz); if (c.rough) owing.add(c); else owing.delete(c); refill(c, false); };
 
   const stop = structureFeed.watch((change) => {
     if (!change) { for (const c of cells.values()) refill(c, false); self.onYards?.(); return; }
@@ -188,7 +190,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       const r = Math.ceil((BIG_M * wide + 50) / CELL_M), cx = Math.floor(eye.x / CELL_M), cz = Math.floor(eye.z / CELL_M);
       for (const c of [...cells.values()]) if ((c.cx - cx) ** 2 + (c.cz - cz) ** 2 > (r + 2) ** 2) drop(c);
       queue.length = 0;
-      for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r && Math.abs(cx + i) < EDGE && Math.abs(cz + j) < EDGE) { const k = keyOf(cx + i, cz + j), c = cells.get(k); if (!c || (!c.whole && near(c) < CLOSE_M)) queue.push(k); }
+      for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r && Math.abs(cx + i) < EDGE && Math.abs(cz + j) < EDGE) { const k = keyOf(cx + i, cz + j), c = cells.get(k); if (!c || (!c.whole && near(c) < CLOSE_M) || missing(c)) queue.push(k); }
       for (const c of cells.values()) if (c.whole && near(c) > CLOSE_M + AGAIN_M) { c.whole = false; refill(c, false); }
       queue.sort((a, b) => far(b, cx, cz) - far(a, cx, cz));
       again = owing.size > 0;
@@ -198,7 +200,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     work(until) {
       const late = (): boolean => performance.now() > until;
       while (queue.length) {
-        const k = queue.pop()!, c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false, rough: false };
+        const k = queue.pop()!, c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false, rough: false, asked: Infinity };
         cells.set(k, c); set(c); if (late()) return queue.length > 0;
       }
       // Whatever stood from the plan alone gets the rest as soon as its town is there, what is nearest first; by night one sees lamps from far off.

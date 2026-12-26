@@ -71,8 +71,8 @@ const STIR_M = 5;
 const STIR_S = 0.14;
 /** Nobody walks or flies this far between two pictures. Whoever does was put there. */
 const LEAP_M = 320;
-/** Whoever arrives may look round when this much is there, metres. The rest comes in behind the haze. */
-const ROUND_M = 420;
+/** Whoever arrives may look round when this much is there, metres. What comes up further out than that is as high as a finger's nail is broad. */
+const ROUND_M = 700;
 /** What one sees with one's head under water, by what kind it is. */
 /** What one frame may spend while a cover hides the picture: ms, or half of what a picture takes anyway where that is more. */
 const HASTE_MS = 26, HASTE_MOST = 400;
@@ -124,7 +124,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   woods.onReady = () => { anew = true; };
   cover.span(spanOf(level));
   air.sky.onBeforeRender = (gl) => { portraits.paint(gl, calm > 4); };
-  const yards = (): void => { ways.setYards(structureFeed.yards()); };
+  const yards = (): void => { ways.setYards(...structureFeed.grounds()); };
   yards();
   built.onYards = yards;
   built.onDust = (x, y, z, size) => puffs.dust(x, y, z, size, 0.2);
