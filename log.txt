@@ -1,26 +1,4 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 1 test using 1 worker
-
-(node:3273) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-within 90 m: hollowdown 1485, sallowfen 1378, elderwood 1078, skerrow 1342, dawnreach 1497, highmarch 1247, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1268, gloamwood 1562, palewaste 1182, cinderlands 1391, stormcrown 1328, wyrmspine 1195, riven 1445, founded 819
-  ✓  1 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (3.9m)
-
-  1 passed (4.4m)
+   0.0 building
+  27.0 in after 14.5 s; downloaded 5.58 MB
+  58.9 {"place":"town","frames":121,"rafs":115,"median":66.7,"worst":4039.8,"script":64.79,"layout":1.69,"task":76.29,"ours":54.53,"own":{"sim":3.71,"actors":10.41,"env":8.95,"modules":3.74,"render":27.72},"calls":220,"ktris":1289,"ratio":1,"passes":7.5,"upKB":48,"texMB":121,"bufMB":169,"msMB":32,"heapMB":614,"dom":4523,"people":64,"foes":5,"at":[-7,8,128]}
+  89.3 {"place":"fight","frames":282,"rafs":278,"median":33.3,"worst":521.97,"script":29.63,"layout":0.25,"task":33.79,"ours":28.52,"own":{"sim":1.58,"actors":2.93,"env":2.5,"modules":2.07,"render":19.44},"calls":101,"ktris":719,"ratio":1,"passes":2,"upKB":19,"texMB":121,"bufMB":177,"msMB":32,"heapMB":608,"dom":4523,"people":8,"foes":9,"at":[83,31,-150]}
