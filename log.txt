@@ -1,24 +1,18 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/outfits.test.ts (201 tests) 7041ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1102ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 467ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 600ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 315ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 12ms
- ✓ packages/client/test/flora.test.ts (11 tests) 1838ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1553ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 59ms
- ✓ packages/client/test/stairs.test.ts (5 tests) 353ms
-   ✓ the earth of a lane (1)
-     ✓ has the colour of the land it lies on, or one would see where the town begins 338ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 2278ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2094ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 64ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 676ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 628ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 57ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 5ms
 
  Test Files  5 passed (5)
-      Tests  243 passed (243)
-   Start at  16:52:53
-   Duration  19.37s (tests 49%, transform 32%, import 18%)
+      Tests  38 passed (38)
+   Start at  16:52:56
+   Duration  10.76s (transform 45%, tests 30%, import 25%)
 
