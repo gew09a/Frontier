@@ -1,0 +1,75 @@
+day-warrior-off {"calls":86,"triangles":1546137,"programs":51,"geometries":70,"createMs":6553,"updateMs":0.333}
+day-warrior-on {"calls":71,"triangles":1097819,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.332}
+[error] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Material Name: toon-character
+Material Type: MeshToonMaterial
+
+Program Info Log: Fragment shader is not compiled.
+
+FRAGMENT
+
+ERROR: 0:938: 'HemisphereLight' : syntax error
+
+  933: #ifdef TONE_MAPPING
+  934: #define OWN_LIT ( toneMappingExposure > 8.0 )
+  935: #else
+  936: #define OWN_LIT false
+  937: #endif
+> 938: vec3 ownSky( const in HemisphereLight sky, const in vec3 n ) {
+  939:   float up = 0.5 * dot( n, sky.direction ) + 0.5;
+  940:   return OWN_LIT ? mix( sky.groundColor * uOwnSoil, sky.skyColor * uOwnSky, up ) : mix( sky.groundColor, sky.skyColor, up );
+  941: }
+  942: 
+  943: #ifdef USE_BUMPMAP
+  944: 	uniform sampler2D bumpMap;
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-warrior-mask {"calls":88,"triangles":1213641,"pieces":"[]","createMs":6553,"updateMs":0.375}
+day-mage-off {"calls":71,"triangles":1096859,"pieces":"[]","createMs":6553,"updateMs":0.358}
+day-mage-on {"calls":71,"triangles":1097223,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.313}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-mage-mask {"calls":88,"triangles":1213369,"pieces":"[]","createMs":6553,"updateMs":0.3}
+day-villager-off {"calls":71,"triangles":1095647,"pieces":"[]","createMs":6553,"updateMs":0.297}
+day-villager-on {"calls":71,"triangles":1095519,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.297}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-villager-mask {"calls":88,"triangles":1212087,"pieces":"[]","createMs":6553,"updateMs":0.313}
+day-guard-off {"calls":71,"triangles":1096211,"pieces":"[]","createMs":6553,"updateMs":0.282}
+day-guard-on {"calls":71,"triangles":1096627,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.3}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-guard-mask {"calls":88,"triangles":1212199,"pieces":"[]","createMs":6553,"updateMs":0.3}
+day-cutthroat-off {"calls":71,"triangles":1097383,"pieces":"[]","createMs":6553,"updateMs":0.29}
+day-cutthroat-on {"calls":71,"triangles":1097117,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.315}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-cutthroat-mask {"calls":88,"triangles":1212787,"pieces":"[]","createMs":6553,"updateMs":0.3}
+day-brute-off {"calls":71,"triangles":1097857,"pieces":"[]","createMs":6553,"updateMs":0.282}
+day-brute-on {"calls":71,"triangles":1098575,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.317}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-brute-mask {"calls":88,"triangles":1214865,"pieces":"[]","createMs":6553,"updateMs":0.318}
+day-hound-off {"calls":71,"triangles":1095591,"pieces":"[]","createMs":6553,"updateMs":0.293}
+day-hound-on {"calls":71,"triangles":1095401,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.3}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-hound-mask {"calls":88,"triangles":1211859,"pieces":"[]","createMs":6553,"updateMs":0.303}
+tree-warrior-off {"calls":63,"triangles":1655317,"pieces":"[]","createMs":6553,"updateMs":0.213}
+tree-warrior-on {"calls":63,"triangles":1655305,"pieces":"[[19,205],[19,226],[21,221],[20,229],[22,287],[22,308],[30,362],[28,343]]","createMs":6553,"updateMs":0.217}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+tree-warrior-mask {"calls":79,"triangles":1767837,"pieces":"[]","createMs":6553,"updateMs":0.213}
+tree-villager-off {"calls":63,"triangles":1652453,"pieces":"[]","createMs":6553,"updateMs":0.207}
+tree-villager-on {"calls":63,"triangles":1653693,"pieces":"[[19,205],[19,226],[21,221],[20,229],[22,287],[22,308],[30,362],[28,343]]","createMs":6553,"updateMs":0.207}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+tree-villager-mask {"calls":79,"triangles":1764947,"pieces":"[]","createMs":6553,"updateMs":0.205}
+even-warrior-off {"calls":71,"triangles":1099309,"pieces":"[]","createMs":6553,"updateMs":0.447}
+even-warrior-on {"calls":71,"triangles":1098941,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.308}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+even-warrior-mask {"calls":88,"triangles":1216561,"pieces":"[]","createMs":6553,"updateMs":0.288}
+even-villager-off {"calls":71,"triangles":1098499,"pieces":"[]","createMs":6553,"updateMs":0.303}
+even-villager-on {"calls":71,"triangles":1098627,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.297}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+even-villager-mask {"calls":88,"triangles":1215221,"pieces":"[]","createMs":6553,"updateMs":0.295}
+night-warrior-off {"calls":71,"triangles":1101017,"pieces":"[]","createMs":6553,"updateMs":0.323}
+night-warrior-on {"calls":71,"triangles":1100973,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.312}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+night-warrior-mask {"calls":88,"triangles":1216523,"pieces":"[]","createMs":6553,"updateMs":0.303}
+night-villager-off {"calls":71,"triangles":1098319,"pieces":"[]","createMs":6553,"updateMs":0.305}
+night-villager-on {"calls":71,"triangles":1098113,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.315}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+night-villager-mask {"calls":88,"triangles":1214263,"pieces":"[]","createMs":6553,"updateMs":0.308}

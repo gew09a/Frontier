@@ -1,124 +1,82 @@
+day-warrior-off {"calls":86,"triangles":1546137,"programs":51,"geometries":70,"createMs":6553,"updateMs":0.333}
+day-warrior-on {"calls":71,"triangles":1097819,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.332}
+[error] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Material Name: toon-character
+Material Type: MeshToonMaterial
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 35332ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 6704ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 322ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 382ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 318ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1379ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 4737ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2209ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
- ✓ packages/server/test/talents.test.ts (116 tests) 295ms
- ✓ packages/shared/test/vale.test.ts (26 tests) 2054ms
-   ✓ who and what is where (11)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1203ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 332ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 29072ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 511ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 321ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 721ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 693ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2483ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 357ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1010ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 884ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 356ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 896ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 644ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1008ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1079ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 707ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 761ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 601ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 606ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1377ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 2708ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2554ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 327ms
-     ✓ stay away by themselves where nobody has watched them yet 848ms
-     ✓ leave somebody alone who stands about 876ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2165ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1007ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46199ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 498ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9585ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 906ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35104ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+Program Info Log: Fragment shader is not compiled.
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+FRAGMENT
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+ERROR: 0:938: 'HemisphereLight' : syntax error
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 9222ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 748ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 5389ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 303ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 318ms
-     ✓ Morghul beats most who come alone, whatever they play 760ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 386ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1371ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 594ms
-     ✓ draws the whole of it as one well-formed picture 760ms
- ✓ packages/client/test/showers.test.ts (8 tests) 16ms
- ✓ packages/client/test/far-towns.test.ts (3 tests) 2157ms
-   ✓ towns seen from afar (3)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 688ms
-     ✓ end up the same whether one has come from afar or was there from the start 758ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 2249ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 807ms
-     ✓ keeps its distance across the borders of cells 1301ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 1270ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 469ms
-     ✓ wear the colours of their country, walls and roof 398ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 402ms
- ✓ packages/client/test/climb.test.ts (18 tests) 45ms
- ✓ packages/server/test/roads.test.ts (3 tests) 5842ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 5827ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1429ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1401ms
- ✓ packages/client/test/animator.test.ts (8 tests) 81ms
- ✓ packages/client/test/party.test.ts (4 tests) 14ms
- ✓ packages/client/test/larder.test.ts (1 test) 2565ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 2564ms
-
- Test Files  19 passed (19)
-      Tests  362 passed (362)
-   Start at  01:48:32
-   Duration  163.85s (tests 87%, import 9%, transform 4%)
-
+  933: #ifdef TONE_MAPPING
+  934: #define OWN_LIT ( toneMappingExposure > 8.0 )
+  935: #else
+  936: #define OWN_LIT false
+  937: #endif
+> 938: vec3 ownSky( const in HemisphereLight sky, const in vec3 n ) {
+  939:   float up = 0.5 * dot( n, sky.direction ) + 0.5;
+  940:   return OWN_LIT ? mix( sky.groundColor * uOwnSoil, sky.skyColor * uOwnSky, up ) : mix( sky.groundColor, sky.skyColor, up );
+  941: }
+  942: 
+  943: #ifdef USE_BUMPMAP
+  944: 	uniform sampler2D bumpMap;
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-warrior-mask {"calls":88,"triangles":1213641,"pieces":"[]","createMs":6553,"updateMs":0.375}
+day-mage-off {"calls":71,"triangles":1096859,"pieces":"[]","createMs":6553,"updateMs":0.358}
+day-mage-on {"calls":71,"triangles":1097223,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.313}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-mage-mask {"calls":88,"triangles":1213369,"pieces":"[]","createMs":6553,"updateMs":0.3}
+day-villager-off {"calls":71,"triangles":1095647,"pieces":"[]","createMs":6553,"updateMs":0.297}
+day-villager-on {"calls":71,"triangles":1095519,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.297}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-villager-mask {"calls":88,"triangles":1212087,"pieces":"[]","createMs":6553,"updateMs":0.313}
+day-guard-off {"calls":71,"triangles":1096211,"pieces":"[]","createMs":6553,"updateMs":0.282}
+day-guard-on {"calls":71,"triangles":1096627,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.3}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-guard-mask {"calls":88,"triangles":1212199,"pieces":"[]","createMs":6553,"updateMs":0.3}
+day-cutthroat-off {"calls":71,"triangles":1097383,"pieces":"[]","createMs":6553,"updateMs":0.29}
+day-cutthroat-on {"calls":71,"triangles":1097117,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.315}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-cutthroat-mask {"calls":88,"triangles":1212787,"pieces":"[]","createMs":6553,"updateMs":0.3}
+day-brute-off {"calls":71,"triangles":1097857,"pieces":"[]","createMs":6553,"updateMs":0.282}
+day-brute-on {"calls":71,"triangles":1098575,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.317}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-brute-mask {"calls":88,"triangles":1214865,"pieces":"[]","createMs":6553,"updateMs":0.318}
+day-hound-off {"calls":71,"triangles":1095591,"pieces":"[]","createMs":6553,"updateMs":0.293}
+day-hound-on {"calls":71,"triangles":1095401,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.3}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+day-hound-mask {"calls":88,"triangles":1211859,"pieces":"[]","createMs":6553,"updateMs":0.303}
+tree-warrior-off {"calls":63,"triangles":1655317,"pieces":"[]","createMs":6553,"updateMs":0.213}
+tree-warrior-on {"calls":63,"triangles":1655305,"pieces":"[[19,205],[19,226],[21,221],[20,229],[22,287],[22,308],[30,362],[28,343]]","createMs":6553,"updateMs":0.217}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+tree-warrior-mask {"calls":79,"triangles":1767837,"pieces":"[]","createMs":6553,"updateMs":0.213}
+tree-villager-off {"calls":63,"triangles":1652453,"pieces":"[]","createMs":6553,"updateMs":0.207}
+tree-villager-on {"calls":63,"triangles":1653693,"pieces":"[[19,205],[19,226],[21,221],[20,229],[22,287],[22,308],[30,362],[28,343]]","createMs":6553,"updateMs":0.207}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+tree-villager-mask {"calls":79,"triangles":1764947,"pieces":"[]","createMs":6553,"updateMs":0.205}
+even-warrior-off {"calls":71,"triangles":1099309,"pieces":"[]","createMs":6553,"updateMs":0.447}
+even-warrior-on {"calls":71,"triangles":1098941,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.308}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+even-warrior-mask {"calls":88,"triangles":1216561,"pieces":"[]","createMs":6553,"updateMs":0.288}
+even-villager-off {"calls":71,"triangles":1098499,"pieces":"[]","createMs":6553,"updateMs":0.303}
+even-villager-on {"calls":71,"triangles":1098627,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.297}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+even-villager-mask {"calls":88,"triangles":1215221,"pieces":"[]","createMs":6553,"updateMs":0.295}
+night-warrior-off {"calls":71,"triangles":1101017,"pieces":"[]","createMs":6553,"updateMs":0.323}
+night-warrior-on {"calls":71,"triangles":1100973,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.312}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+night-warrior-mask {"calls":88,"triangles":1216523,"pieces":"[]","createMs":6553,"updateMs":0.303}
+night-villager-off {"calls":71,"triangles":1098319,"pieces":"[]","createMs":6553,"updateMs":0.305}
+night-villager-on {"calls":71,"triangles":1098113,"pieces":"[[21,240],[15,194],[21,234],[19,192],[25,319],[15,199],[33,376],[23,280]]","createMs":6553,"updateMs":0.315}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+night-villager-mask {"calls":88,"triangles":1214263,"pieces":"[]","createMs":6553,"updateMs":0.308}
+Traceback (most recent call last):
+  File "/tmp/w-logs/light/same.py", line 9, in <module>
+    ys,xs=np.where(m); m[int(ys.min()+0.80*(ys.max()-ys.min())):]=False; m=nd.binary_erosion(nd.binary_fill_holes(m),iterations=4)
+                             ~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/numpy/_core/_methods.py", line 45, in _amin
+    return umr_minimum(a, axis, None, out, keepdims, initial, where)
+ValueError: zero-size array to reduction operation minimum which has no identity
