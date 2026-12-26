@@ -1,8 +1,13 @@
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  27.0 in
-  54.2 picture slam 27 181 0.5 2 0 6
-  69.6 picture swim 22 172 0.5 -15 0 15
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4280ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 468ms
+     ✓ the first enemy forgives everything, an elite does not 1026ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  22:33:11
+   Duration  8.09s (tests 54%, transform 39%, import 7%)
+
