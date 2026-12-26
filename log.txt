@@ -1,32 +1,81 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 7 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3739) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (53.2s)
-gate run: slowest half seconds 6.6, 6.4, 6.3, 6.6, 6.4, 6.5 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (32.4s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (56.4s)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (25.0s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (10.8s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (22.1s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (14.0s)
+ ✓ packages/server/test/finds.test.ts (93 tests) 156944ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 650ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1957ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1594ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 462ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 702ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1003ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1260ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 753ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 631ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2078ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1423ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1987ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1579ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2271ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 955ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1784ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4253ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1346ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 806ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1839ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 716ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 774ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 633ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 537ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 415ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1448ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 658ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1456ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 433ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 535ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1134ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 522ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 964ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3497ms
+     ✓ finds and settles everything there is in hollowdown 10740ms
+     ✓ finds and settles everything there is in sallowfen 4283ms
+     ✓ finds and settles everything there is in elderwood 6862ms
+     ✓ finds and settles everything there is in skerrow 4856ms
+     ✓ finds and settles everything there is in dawnreach 9258ms
+     ✓ finds and settles everything there is in highmarch 7959ms
+     ✓ finds and settles everything there is in amberveldt 9185ms
+     ✓ finds and settles everything there is in jadewater 13950ms
+     ✓ finds and settles everything there is in sunscar 6859ms
+     ✓ finds and settles everything there is in frostmere 6844ms
+     ✓ finds and settles everything there is in gloamwood 5408ms
+     ✓ finds and settles everything there is in palewaste 4534ms
+     ✓ finds and settles everything there is in cinderlands 6728ms
+     ✓ finds and settles everything there is in stormcrown 4148ms
+     ✓ finds and settles everything there is in wyrmspine 2930ms
+     ✓ finds and settles everything there is in riven 4389ms
+     ✓ is told by whoever knew the name on a stone, once 909ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1541ms
 
-  7 passed (4.3m)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  00:50:36
+   Duration  161.90s (tests 97%, transform 2%)
+
