@@ -1,50 +1,82 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 18 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    ping 130 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 132 ms
-  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (15.3s)
-    moved locally after 65 ms, server confirmed after 203 ms
-  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (3.6s)
-  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (10.2s)
-  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (17.5s)
-  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.5s)
-  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (4.8s)
-  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.2s)
-  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (3.3s)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (5.8s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
-  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.5s)
-    roaming: {"moved":6,"frames":770,"reversals":0,"tooFast":0}
-  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.4s)
-    remote sprint: {"moved":1,"frames":314,"reversals":0,"tooFast":0}, drawn at 6.60 m/s
-  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.3s)
-  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (2.5s)
-  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (2.7s)
-  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (17.3s)
-within 90 m: hollowdown 1485, sallowfen 1378, elderwood 1078, skerrow 1342, dawnreach 1497, highmarch 1247, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1268, gloamwood 1562, palewaste 1182, cinderlands 1391, stormcrown 1328, wyrmspine 1195, riven 1445, founded 819
-  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (2.2m)
+ ✓ packages/server/test/settlements.test.ts (21 tests) 10853ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1516ms
+     ✓ is one where nobody hostile walks about between the houses 362ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 713ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 360ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 433ms
+     ✓ lets somebody run one place only 753ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 561ms
+     ✓ sends coaches between places that have stables 1521ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 580ms
+     ✓ leave something to mend when nobody holds them 321ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 490ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 215ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 11051ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 7695ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 468ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1775ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 331ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 9ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3712ms
+ ✓ packages/client/test/living-world.test.ts (16 tests) 93ms
+ ✓ packages/client/test/flora.test.ts (11 tests) 1342ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1025ms
+ ✓ packages/client/test/closed.test.ts (9 tests) 59555ms
+   ✓ the camera under the open sky (2)
+     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 4251ms
+     ✓ and in Hollowdown 7236ms
+   ✓ the camera where there is rock round one (7)
+     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 631ms
+     ✓ and in the mine of Briarvale 368ms
+     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 31383ms
+     ✓ and all through the abbey 4167ms
+     ✓ keeps him in the middle: he never leaves his place in the picture, and the picture never turns of itself 4603ms
+     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 6496ms
+     ✓ nor from inside the rock of the mine, or of the pit before it 416ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 46ms
+ ✓ packages/server/test/control.test.ts (10 tests) 12ms
+ ✓ packages/client/test/account.test.ts (15 tests) 24ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 6ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1115ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1076ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 67 ns, height 86 ns, water 186 ns, one movement step 7.4 us, planting a cell 1.4 ms (worst 190.8), wild cell 0.19 ms
 
-  18 passed (5.0m)
+ ✓ packages/server/test/realGround.test.ts (2 tests) 9280ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1378ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6786ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 9410ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 8721ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 12ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5047ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 998ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 3877ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1542ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1153ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1180ms
+
+ Test Files  21 passed (21)
+      Tests  320 passed (320)
+   Start at  20:58:35
+   Duration  135.57s (tests 87%, import 7%, transform 6%)
+
