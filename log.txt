@@ -1,88 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/client/test/ui-vale.test.ts (47 tests) 10656ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 10388ms
- ✓ packages/server/test/settlements.test.ts (21 tests) 15091ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2145ms
-     ✓ counts the quests of the regions, and the work from their boards 304ms
-     ✓ only counts what happens in its own country 323ms
-     ✓ is one where nobody hostile walks about between the houses 495ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 324ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 361ms
-     ✓ plants a camp there, in one go with the coins it took 1009ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 471ms
-     ✓ is for the steward, a little for helpers, and for nobody else 303ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 628ms
-     ✓ lets somebody run one place only 1043ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 603ms
-     ✓ counts what is hostile in its country for a notice 332ms
-     ✓ is where one wakes up, once one has moved in 387ms
-     ✓ sends coaches between places that have stables 2200ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 963ms
-     ✓ leave something to mend when nobody holds them 455ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 645ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 24ms
- ✓ packages/server/test/crafts.test.ts (17 tests) 13790ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 4740ms
-   ✓ a hide (3)
-     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 7298ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 778ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 361ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 16439ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 12053ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 882ms
-   ✓ lie down again (3)
-     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 345ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1781ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 478ms
- ✓ packages/client/test/graphics.test.ts (14 tests) 51ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 172ms
- ✓ packages/client/test/director.test.ts (13 tests) 14ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 18ms
- ✓ packages/shared/test/town.test.ts (6 tests) 21833ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1453ms
-     ✓ holds its rules whatever the land is like (stage 4) 2748ms
-     ✓ holds its rules whatever the land is like (stage 5) 5590ms
-     ✓ holds its rules whatever the land is like (stage 6) 9221ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2584ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 103 ns, height 154 ns, water 356 ns, one movement step 10.3 us, planting a cell 2.2 ms (worst 289.6), wild cell 0.32 ms
+(node:3140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (29.3s)
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 14034ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 2084ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 10185ms
- ✓ packages/client/test/ways.test.ts (3 tests) 69ms
- ✓ packages/client/test/priming.test.ts (2 tests) 15ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 14474ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13380ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 6ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 59ms
- ✓ packages/client/test/turns.test.ts (2 tests) 45ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 7607ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 3003ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2252ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2350ms
-
- Test Files  21 passed (21)
-      Tests  277 passed (277)
-   Start at  22:38:12
-   Duration  140.64s (tests 83%, import 8%, transform 8%)
-
+  1 passed (55.5s)
