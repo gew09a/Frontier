@@ -1,84 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 12922ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 11941ms
- ✓ packages/server/test/server.test.ts (15 tests) 49802ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 6686ms
-     ✓ serves static files without ever leaving the folder 443ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4521ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3467ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20471ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4814ms
-     ✓ shows other players running, jumping and stopping 1384ms
-     ✓ bounds a client that sends commands 10x too fast 4314ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 627ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 683ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 516ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 580ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 536ms
- ✓ packages/server/test/combat.test.ts (14 tests) 234ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 14421ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5863ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1349ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 621ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 6244ms
- ✓ packages/server/test/land.test.ts (12 tests) 11944ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1427ms
-     ✓ is the same land every time 587ms
-     ✓ holds its water: no lake or river stands above the land beside it 1309ms
-     ✓ has roads one can walk from end to end 914ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 3403ms
-     ✓ has no pit one falls into and never leaves 3455ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 134ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 27ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 832ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 661ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 478ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 72738ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7379ms
-     ✓ see garrisons only where a hold stands on them 1152ms
-     ✓ are crossed by the Host, and not used by it 612ms
-     ✓ are walked from end to end, and nobody goes for the traveller 36752ms
-     ✓ are ridden as well, and nobody goes for the rider 25952ms
- ✓ packages/shared/test/hops.test.ts (1 test) 2372ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 2370ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 3638ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 643ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 642ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 465ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1238ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 435ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 10ms
- ✓ packages/server/test/ready.test.ts (5 tests) 6532ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5622ms
-     ✓ makes a mage of 5, 20 and 50 351ms
-     ✓ makes a ranger of 5, 20 and 50 348ms
- ✓ packages/client/test/stairs.test.ts (4 tests) 17ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 16ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
- ✓ packages/client/test/flash.test.ts (4 tests) 5ms
+ ✓ packages/client/test/route.test.ts (11 tests) 7802ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2245ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 905ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3596ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 689ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 47ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 20058ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 20038ms
+ ✓ packages/client/test/host.test.ts (4 tests) 852ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 816ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 652ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 606ms
+ ✓ packages/client/test/looks.test.ts (7 tests) 13ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 301ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 53ms
 
- Test Files  18 passed (18)
-      Tests  157 passed (157)
-   Start at  01:56:12
-   Duration  201.07s (tests 89%, import 8%, transform 4%)
+ Test Files  8 passed (8)
+      Tests  51 passed (51)
+   Start at  01:58:50
+   Duration  43.72s (tests 69%, transform 17%, import 14%)
 
