@@ -91,9 +91,11 @@ describe('a house in a village', () => {
   it('has somebody in it who goes from one thing to the next and never leaves the floor', () => {
     const homes = zone.vale!.day.walkers.filter((w) => w.kind === 'home'); expect(homes.length).toBe(housefolk().length); expect(homes.length).toBeGreaterThan(9);
     for (const w of homes) {
-      const s = VALE_STRUCTURES.find((q) => { const r = roomOf(q); return r && onFloor(q, r, w.e.move.x, w.e.move.z, 0.1); })!, r = roomOf(s)!, been = new Set<unknown>(); teleportPlayer(zone, p, w.e.move.x + 14, w.e.move.z); unseen();
-      for (let i = 0; i < 1600; i++) { step(1); if (!w.to && w.at) been.add(w.at); if (i % 20 === 0) expect(onFloor(s, r, w.e.move.x, w.e.move.z, 0.15), `${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(true); }
-      expect(been.size, `${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBeGreaterThan(Math.min(w.own.length, 2) - 1); expect(w.e.doing !== null || w.e.spd > 0).toBe(true);
+      const s = VALE_STRUCTURES.find((q) => { const r = roomOf(q); return r && onFloor(q, r, w.e.move.x, w.e.move.z, 0.1); })!, r = roomOf(s)!, been = new Set<unknown>(); let empty = 0, longest = 0; teleportPlayer(zone, p, w.e.move.x + 14, w.e.move.z); unseen();
+      for (let i = 0; i < 1600; i++) { step(1); if (!w.to && w.at) been.add(w.at); empty = w.e.doing === null && w.e.spd <= 0 ? empty + 1 : 0; longest = Math.max(longest, empty); if (i % 20 === 0) expect(onFloor(s, r, w.e.move.x, w.e.move.z, 0.15), `${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(true); }
+      expect(been.size, `${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBeGreaterThan(Math.min(w.own.length, 2) - 1);
+      // Between two things there is one moment with neither, and which one the last look hits is chance: what must not be is that it lasts.
+      expect(longest, w.own.map((o) => o.doing).join(', ')).toBeLessThanOrEqual(2);
     }
   }, 60_000);
 });

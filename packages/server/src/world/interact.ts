@@ -12,6 +12,9 @@ import { townMeta, townTalk } from './settlements/counter.ts';
 import { climbOn } from './riding.ts';
 import { finishHold, gossip, holdMeta, useHold } from './war/hands.ts';
 import type { QuestEntry } from './types.ts';
+import { finishGather, finishSkin, gatherAt } from './crafts/gather.ts';
+import { finishCraft, openWorkshop } from './crafts/make.ts';
+import { craftMeta } from './crafts/settle.ts';
 import { findMeta } from './finds/settle.ts';
 import { finishFind, meetFind } from './finds/meet.ts';
 import { canWorkOn, finishThing, servicesOf, talkTo, workOn } from './vale/talk.ts';
@@ -55,6 +58,8 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
     case 'person': return talkTo(zone, p, e);
     case 'thing': return workOn(zone, p, e, at);
     case 'find': return meetFind(zone, p, e, at);
+    case 'node': return gatherAt(zone, p, e, at);
+    case 'station': return openWorkshop(p, e, e.craft!.station!.trade);
     case 'fixture': zone.dungeon?.use(p, e, at); return;
     case 'merchant': case 'villager': case 'guard': {
       const lines = SMALL_TALK[e.role], news = e.role === 'guard' ? null : gossip(zone, e.move.x, e.move.z, e.id + Math.floor(zone.now / 4000));
@@ -95,8 +100,12 @@ function setOnFire(zone: Zone, p: PlayerEntity, engine: NpcEntity, at: number): 
 export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
   // Nobody else is needed for that.
   if (id === p.id) return climbOn(zone, p);
+  const beast = zone.enemies.get(id);
+  if (beast) return finishSkin(zone, p, beast);
   const e = zone.npcs.get(id);
   if (!e || !inReach(p, e)) return false;
+  if (e.role === 'node') return finishGather(zone, p, e);
+  if (e.role === 'station') return finishCraft(zone, p, e);
   if (e.hold) return finishHold(zone, p, e);
   if (e.role === 'thing') return finishThing(zone, p, e);
   if (e.role === 'find') return finishFind(zone, p, e);
@@ -176,6 +185,7 @@ function metaFor(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta {
     case 'person': { const d = e.person; if (!d) return NOTHING; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(zone, p, d).join(), ...(d.board ? { prompt: 'Read what is posted' } : {}) }); }
     case 'thing': return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
     case 'find': return findMeta(zone, p, e);
+    case 'node': case 'station': return craftMeta(p, e);
     case 'fixture': return zone.dungeon?.meta(p, e) ?? NOTHING;
     case 'companion': { let m = leads.get(e); if (!m) leads.set(e, m = { ...NOTHING, owner: e.pack!.owner }); return m; }
     default: return NOTHING;

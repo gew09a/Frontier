@@ -47,6 +47,7 @@ export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boo
     for (const p of set.pieces) div(p.worn ? 'is-worn' : 'is-dim', box, p.name);
     for (const b of set.bonuses) div(b.on ? 'is-up' : 'is-dim', box, `With ${b.pieces}: ${b.text}`);
   }
+  if (item.made) tipText(into, `Made by ${item.made.by}`, 'tip__maker');
   if (item.bound) tipText(into, 'Yours alone', 'is-dim'); else if (item.bind === 'equip') tipText(into, 'Becomes yours alone when you wear it', 'is-dim');
   if (item.req > 1) tipText(into, `Needs level ${item.req}`, why === 'level' ? 'is-warn' : 'is-dim');
   if (why === 'class') tipText(into, 'Your class cannot use this', 'is-warn');

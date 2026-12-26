@@ -7,6 +7,7 @@ import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
 import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
+import { NO_CRAFTS, type CraftNode, type CraftState, type Station } from '@frontier/shared/crafts';
 import { NO_FINDS, type FindLog } from '../world/finds/log.ts';
 import type { TownRole } from '../world/settlements/people.ts';
 import type { HoldRole } from '../world/war/types.ts';
@@ -89,6 +90,8 @@ export interface PlayerEntity extends EntityBase {
   tales: TaleLog;
   /** What they know of the finds of the continent. Replaced, never mutated; saved (see world/finds/log.ts). */
   finds: FindLog;
+  /** Their trades, what they have made, and what they have emptied. The same (see world/crafts/). */
+  crafts: CraftState;
   /** What a trainer has taught them; null for those who never met one (see world/vale/training.ts). Replaced, never mutated. */
   skills: Known | null;
   /** Points put into talents (see world/talents.ts). Replaced, never mutated. */
@@ -165,6 +168,8 @@ export interface EnemyEntity extends EntityBase {
   lockedUntil: number;
   /** Corpse only: undistributed drops per player, and when the body disappears. */
   loot: Map<number, Drops> | null;
+  /** Corpse only: who may still take its hide. Everybody has one of his own. */
+  hides: Set<number> | null;
   corpseUntil: number;
   /** Summoned by this enemy; such adds vanish instead of running home. */
   summoner: number | null;
@@ -204,6 +209,8 @@ export interface NpcEntity extends EntityBase {
   thing: ThingDef | null;
   /** The continent: which find one meets here. */
   find: FindDef | null;
+  /** Where a material is taken, or a trade is worked (see world/crafts/). */
+  craft: { node?: CraftNode; station?: Station } | null;
   /** Dungeons: a lever, a chest, a page. */
   fixture: FixtureDef | null;
   backAt: number;
@@ -258,7 +265,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
       stats: shownStats(stats), threat: 0, queued: null, known, talents: NO_TALENTS, bar: defaultBar(known), pet: null,
     },
     inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} },
-    bank: [], bankOpen: null, tales: NO_TALES, finds: NO_FINDS, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
+    bank: [], bankOpen: null, tales: NO_TALES, finds: NO_FINDS, crafts: NO_CRAFTS, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
     zoneId: 'sandbox', zoneKey: 'sandbox', outside: null, party: null, quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
@@ -269,15 +276,15 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
     kind: 'enemy', id, name: def.name, level, def, slot, hp: stats.maxHp, stats, radius: def.radius,
     move: createMoveState(x, z, yaw, world), home: { x, z }, roam, mild: slot?.spawn.mild === true, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
-    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null, post: null,
+    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, hides: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null, post: null,
     wire: blankWire(id, 'enemy', def.id),
   };
 }
 
-export function createNpc(id: number, role: NpcEntity['role'], name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'find' | 'to' | 'pack' | 'way' | 'fixture'>> & { body?: string } = {}): NpcEntity {
+export function createNpc(id: number, role: NpcEntity['role'], name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'find' | 'craft' | 'to' | 'pack' | 'way' | 'fixture'>> & { body?: string } = {}): NpcEntity {
   const kind = role === 'person' || o.body !== undefined || role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
   return {
-    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, find: o.find ?? null, fixture: o.fixture ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, doing: null, town: null, hold: null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
+    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, find: o.find ?? null, craft: o.craft ?? null, fixture: o.fixture ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, doing: null, town: null, hold: null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
     move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, o.body ?? o.person?.look ?? o.thing?.id ?? (o.fixture ? `fixture_${o.fixture.kind}` : role)),
   };
 }

@@ -18,6 +18,7 @@ import { createDungeonCollision, type DungeonCollision } from './party/dungeonCo
 import { applyVitals, partyView } from './party/partyState.ts';
 import type { GameEntity, GameState } from './State.ts';
 import { holdGround } from './holdGround.ts';
+import { craftStore } from './craftStore.ts';
 import { findStore } from './findStore.ts';
 import { townGround } from './townGround.ts';
 import { setWall } from '../wallClock.ts';
@@ -276,6 +277,8 @@ export function createSession(d: SessionDeps): Session {
       case 'townfolk': bus.emit({ e: 'local:townfolk', npc: m.npc, town: m.town, name: m.name, title: m.title, text: m.text, services: m.services, fares: m.fares ?? [] }); break;
       case 'finds': state.finds = new Map([...(m.full ? [] : state.finds), ...Object.entries(m.known)]); findStore.set(state.finds, m.full ? {} : m.known); bus.emit({ e: 'local:finds' }); break;
       case 'meet': bus.emit({ e: 'local:meet', m }); break;
+      case 'crafts': craftStore.set(m, m.taken); state.crafts = craftStore.state; bus.emit({ e: 'local:crafts' }); break;
+      case 'workshop': bus.emit({ e: 'local:workshop', npc: m.npc, trade: m.trade }); break;
       case 'ways': state.ways = new Set(m.known); bus.emit({ e: 'local:ways', open: m.open ?? null }); break;
       case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback, rate: m.rate ?? 1 } : null; bus.emit({ e: 'local:shop' }); break;
       case 'trainer': state.trainer = m.open ? m.npc : null; bus.emit({ e: 'local:trainer' }); break;

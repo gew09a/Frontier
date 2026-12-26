@@ -1,8 +1,8 @@
 import { HORSES, PEOPLE, RIDE, STEEDS, trainerOf, type ClassId } from '@frontier/shared';
 
 /** The first quarter of an hour in Briarvale, one hint at a time. Like logic/guide.ts: whatever has been done, in whatever way, is behind us. */
-export type ValeStepId = 'walk' | 'talk' | 'accept' | 'follow' | 'fight' | 'loot' | 'handin' | 'trainer' | 'junk';
-export const VALE_GUIDE: readonly ValeStepId[] = ['walk', 'talk', 'accept', 'follow', 'fight', 'loot', 'handin', 'trainer', 'junk'];
+export type ValeStepId = 'walk' | 'talk' | 'accept' | 'follow' | 'fight' | 'loot' | 'handin' | 'trainer' | 'junk' | 'take';
+export const VALE_GUIDE: readonly ValeStepId[] = ['walk', 'talk', 'accept', 'follow', 'fight', 'loot', 'handin', 'trainer', 'junk', 'take'];
 
 export interface ValeView {
   /** Metres walked since arriving. */
@@ -19,6 +19,8 @@ export interface ValeView {
   lessons: number; learned: boolean;
   /** Odds and ends in the bag, and whether I have ever stood at a counter. */
   junk: number; traded: boolean;
+  /** Something to take lies there in front of me, and whether I have ever taken any. */
+  vein: string | null; took: boolean;
 }
 
 const over = (s: ValeStepId, v: ValeView): boolean => {
@@ -33,6 +35,7 @@ const over = (s: ValeStepId, v: ValeView): boolean => {
     case 'handin': return v.told > 0 && v.kills > 0 && v.ready === 0 && v.hunts === 0;
     case 'trainer': return v.learned;
     case 'junk': return v.traded;
+    case 'take': return v.took;
   }
 };
 /** Enough of it to be worth the walk. */
@@ -48,12 +51,13 @@ export function nextValeStep(v: ValeView, done: Set<ValeStepId>): ValeStepId | n
   if (open('fight', v.hunts > 0 && v.foeNear)) return 'fight';
   if (open('handin', v.ready > 0 && v.kills > 0)) return 'handin';
   if (open('trainer', v.lessons > 0)) return 'trainer';
+  if (open('take', v.vein !== null && v.told > 0)) return 'take';
   if (open('junk', v.junk >= JUNK_ENOUGH)) return 'junk';
   return null;
 }
 
 /** Text with keys in it: "{walk}" is replaced by key caps. */
-export const valeHint = (s: ValeStepId, c: ClassId): { title: string; text: string } => {
+export const valeHint = (s: ValeStepId, c: ClassId, vein = 'Red Bloom'): { title: string; text: string } => {
   switch (s) {
     case 'walk': return { title: 'Look around', text: 'Walk with {walk} or the arrow keys. Hold the right mouse button and move the mouse to turn.' };
     case 'talk': return { title: 'Somebody needs you', text: `${PEOPLE.alda.name} stands under a golden mark. Go to her and press {interact}.` };
@@ -63,6 +67,7 @@ export const valeHint = (s: ValeStepId, c: ClassId): { title: string; text: stri
     case 'loot': return { title: 'Search the dead', text: 'A beam of light marks what is yours. Stand close and press {interact}.' };
     case 'handin': return { title: 'Collect what you are owed', text: 'The work is done. Follow the arrow back.' };
     case 'trainer': return { title: 'Learn something', text: `You can pay for a lesson. ${PEOPLE[trainerOf(c)].name} teaches your trade in Larkwell.` };
+    case 'take': return { title: vein, text: 'Things are made of this. Stand before it and press {interact}. It goes to your stores and takes no room in your bag. {stores} shows them.' };
     case 'junk': return { title: 'Sell what you carry', text: 'Tusks and rags are worth coin. Talk to any merchant and ask to see their wares.' };
   }
 };

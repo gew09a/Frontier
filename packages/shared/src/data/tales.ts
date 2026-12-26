@@ -225,9 +225,22 @@ tale('pelts', 4, 'Measured Twice', 'jory', {
   text: 'Greta Ashhand wants wolf. Six hides, and the necks whole. I asked who it was for, and she went on measuring something very small.',
   calls: 'Mind the neck when you cut! It\'s the only piece that turns a blade!',
   wait: 'Six necks, with wolf on them. Then take them in to Greta, by the anvil.',
-  done: 'I\'m making them small. The big ones have all got something by now.',
+  done: 'I\'m making them small. The big ones have all got something by now.\n\nThese two are smaller still. Keep them. I\'d only look at them.',
   cheers: 'So he\'s alive, is he? Good!\n\nThat one\'s worn a collar, poor thing.',
-  goals: [{ t: 'collect', from: ['wolf'], chance: 0.6, count: 6, label: 'Wolf hides', area: 'southwood' }], pay: { gear: { slot: 'chest', ilvl: 5, rarity: 'uncommon' } },
+  goals: [{ t: 'collect', from: ['wolf'], chance: 0.6, count: 6, label: 'Wolf hides', area: 'southwood' }], pay: { gear: { slot: 'chest', ilvl: 5, rarity: 'uncommon' }, goods: { thin_hide: 2 } },
+});
+// How one makes something: two hides are left over from the wolves, the nettles grow under the wall, and the bench stands behind her.
+tale('gloves', 4, 'Hands Up His Sleeves', 'greta', {
+  weight: 0.7, minLevel: 3, after: ['pelts'],
+  text: 'There\'s a boy on the north gate with his hands up his sleeves. Wat. He tells you that he\'s sixteen before you\'ve asked him. The watch gloves come up to his elbows, and he can\'t feel the bolt.\n\nYou\'ll make him a pair. I\'ll show you how, and I\'ll keep my hands behind my back.',
+  calls: 'Nettles, for the thread! They\'re all along the wall! Nobody\'s had the heart to pull them!',
+  wait: 'Four thin hides, and you\'ve two already. Anything young with hair on it. Two armfuls of nettles. Then the bench, behind me.',
+  done: 'Turn it over. Hm. That seam will hold, and that one thinks it will.\n\nHe won\'t see it. He\'ll be looking at the bolt. What\'s left over is yours. Make something that fits you.',
+  cheers: 'My brother does the iron! You have to shout!',
+  goals: [
+    { t: 'gather', of: ['thin_hide'], count: 4, label: 'Thin hides', area: 'southwood' }, { t: 'gather', of: ['nettle'], count: 2, label: 'Nettles for thread', area: 'larkwell' },
+    { t: 'make', patterns: ['leatherworker:leather_hands'], count: 1, label: 'Make a pair of gloves at Greta\'s bench', area: 'larkwell', who: 'Wat, on the north gate', stage: 1 },
+  ], pay: { goods: { thin_hide: 4, nettle: 3 } },
 });
 tale('greymaw', 5, 'The One That Taught Them', 'jory', {
   weight: 1.5, hard: true, after: ['snares'],

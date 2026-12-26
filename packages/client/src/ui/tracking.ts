@@ -1,4 +1,5 @@
-import { byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { hideOf } from '@frontier/shared/crafts';
+import { ENEMIES, byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
@@ -27,7 +28,7 @@ const NOWHERE: Goal = { x: 0, z: 0, r: Infinity };
 export type Task = {
   readonly id: string; readonly name: string; readonly ready: boolean;
   /** Enemies and things that count. Empty when it is not about any. */
-  readonly foes: ReadonlySet<string>; readonly things: ReadonlySet<string>;
+  readonly foes: ReadonlySet<string>; readonly things: ReadonlySet<string>; readonly hides?: ReadonlySet<string>;
 } & ({ readonly kind: 'quest'; readonly q: WireQuest } | { readonly kind: 'tale'; readonly t: WireTale; readonly d: TaleDef; /** Nobody has asked me yet: this is who has the next page of the bounds. */ readonly asks?: true });
 
 /** Which task the arrows follow. Shared by the compass, the tracker, the plates and the maps. */
@@ -159,7 +160,7 @@ export function createTracking(ui: Ui): Tracking {
     if (!e) return false;
     if (e.kind === 'object') return task.things.has(e.def) && e.meta.use === 'work';
     if (!e.hostile || e.state === 'dead') return false;
-    return task.kind === 'quest' ? questWants(task.q, e) : task.foes.has(e.def) && isMeant(task.d, e.def as EnemyId, e.level);
+    return task.kind === 'quest' ? questWants(task.q, e) : (task.foes.has(e.def) && isMeant(task.d, e.def as EnemyId, e.level)) || (task.hides?.has(hideOf(ENEMIES[e.def as EnemyId], e.level)?.id ?? '') ?? false);
   };
   /** F asks a stone only from close by (game/interaction.ts). */
   const STONE_M = 2.4, stone: Goal = { x: 0, z: 0, r: STONE_M };

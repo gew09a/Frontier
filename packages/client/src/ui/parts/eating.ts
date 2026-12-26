@@ -13,7 +13,7 @@ export interface Eating {
 export function createEating(ui: Ui): Eating {
   const { state, intents } = ui.g;
   const wait = (kind: GoodKind): number => {
-    if (kind === 'junk' || kind === 'horse') return 0;
+    if (kind === 'junk' || kind === 'horse' || kind === 'material') return 0;
     const { key } = GOOD_COOLDOWN[kind];
     return Math.max(0, Math.max(state.cooldownEnd(key), state.self?.cds[key] ?? 0) - state.serverNow());
   };

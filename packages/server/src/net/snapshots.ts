@@ -1,4 +1,5 @@
 import { AOI_ENTER, AOI_LEAVE, FLYING, ON_FOOT, packFeet, type EntityFull, type SelfMove, type SelfState } from '@frontier/shared';
+import { canSkin } from '../world/crafts/gather.ts';
 import { canLoot } from '../sim/combat/loot.ts';
 import { round2, type Entity, type NpcEntity, type PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
@@ -19,6 +20,7 @@ interface Known {
   seen: number;
   /** Loot rights are personal, so this one field is tracked per viewer. */
   loot: boolean;
+  hide?: boolean;
   /** So is what an object or a person can do for you. */
   meta: EntityFull['meta'];
 }
@@ -119,6 +121,8 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): s
       }
       const loot = e.kind === 'enemy' && canLoot(e, me.id);
       if (loot !== known.loot) { known.loot = loot; upd += `,{"id":${e.id},"loot":${loot}}`; }
+      const hide = e.kind === 'enemy' && canSkin(e, me.id);
+      if (hide !== (known.hide ?? false)) { known.hide = hide; upd += `,{"id":${e.id},"hide":${hide}}`; }
       if (!isNpc(e) || ((e.role === 'elder' || e.role === 'person') && (tick + me.id) % ELDER_EVERY_TICKS !== 0)) continue;
       const meta = interactMeta(zone, me, e);
       if (meta !== known.meta) { known.meta = meta; upd += `,{"id":${e.id},"meta":${JSON.stringify(meta)}}`; }

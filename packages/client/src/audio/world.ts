@@ -80,6 +80,14 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       if (ev.goods && ev.from !== 'quest') mix.play('goods_take', { delay: ev.items.length ? 0.12 : 0 });
       if ((ev.coins ?? 0) > 0) mix.play('coin_clink', { delay: ev.from === 'quest' ? 0.5 : ev.items.length || ev.goods ? 0.14 : 0 });
     }),
+    // Every blow where it lands; my own a little louder than those of others.
+    bus.on('local:beat', (ev) => {
+      const what = ev.abil.replace(/^use_(gather|craft)_/, ''), last = ev.n === 2, own = ev.id === state.me?.id;
+      const name: SoundName = what === 'metal' ? last ? 'pick_last' : 'pick' : what === 'timber' ? last ? 'axe_last' : 'axe' : what === 'hide' ? 'flay' : what === 'smith' ? 'forge' : ev.abil.startsWith('use_craft_') ? 'stitch' : 'reap';
+      spot.x = ev.x; spot.y = ev.y; spot.z = ev.z;
+      mix.play(name, { at: spot, gain: (own ? 1 : 0.55) * (last ? 1.1 : 0.9), rate: 1 + ev.n * 0.035 });
+    }),
+    bus.on('crafted', (ev) => { mix.play('quench', { delay: 0.05 }); if (ev.up) mix.play('mastered', { delay: 0.75 }); }),
     bus.on('consume', (ev) => {
       const e = state.entities.get(ev.id), name: SoundName = GOODS[ev.good]?.kind === 'food' ? 'eat' : 'drink';
       if (!e) return;

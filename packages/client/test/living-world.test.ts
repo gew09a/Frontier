@@ -110,6 +110,12 @@ describe('what F acts on', () => {
     expect([...seen]).toEqual([first]);
   });
 
+  it('offers work only to somebody who stands before it, and not through a wall', () => {
+    const vein = (z: number) => at(thing(2, 0, z, 'gather', { k: 'object', d: 'node' })), anvil = (z: number) => at(thing(2, 0, z, 'craft', { k: 'object', d: 'station' }));
+    expect(findInteractable(vein(4), 0)).toBeNull(); expect(findInteractable(vein(2.2), 0)).toBe(2); expect(findInteractable(vein(2.2), 0, () => true)).toBeNull();
+    expect(findInteractable(anvil(2.6), 0)).toBeNull(); expect(findInteractable(anvil(1.6), 0, () => true)).toBe(2);
+  });
+
   it('stops offering a crate the moment I carry one', () => {
     const s = at(thing(2, 0, 2, 'take', { k: 'object', d: 'supply_crate' }));
     expect(findInteractable(s, 0)).toBe(2);

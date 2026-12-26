@@ -84,7 +84,9 @@ export const BANK = {
   // Hands and things
   coin_clink: def(L.coinClink, 0.36, -21, 3), goods_take: def(L.goodsTake, 0.24, -19, 2), eat: def(L.eat, 0.85, -18.5, 2, { takes: 2, reach: 7 }), drink: def(L.drink, 0.7, -19, 3, { takes: 2, reach: 7 }), learned: def(L.learned, 2.0, -15, 5, one), discovered: def(L.discovered, 2.2, -16, 4, one), tale_paid: def(L.talePaid, 1.4, -15.5, 5, one),
   hen: def(L.hen, 0.6, -20, 3, { takes: 2 }), snare: def(L.snare, 0.4, -14.5, 3, one), douse: def(L.douse, 1.1, -19, 3, one), petal: def(L.petal, 1.1, -22, 3, one), eggs_burn: def(L.eggsBurn, 1.0, -17, 3, { takes: 2 }), crate: def(L.crate, 0.45, -15, 3, { takes: 2 }), grave_rest: def(L.graveRest, 1.9, -18, 4, one),
-  // People at work, and after it
+  // People at work, and after it; and one's own hands
+  pick: def(K.pick, 0.42, -15, 3, { takes: 4 }), pick_last: def(K.pickLast, 0.78, -14, 3, { takes: 3 }), axe_last: def(K.axeLast, 0.7, -14.5, 3, { takes: 3 }), reap: def(K.reap, 0.42, -18.5, 3, { takes: 4 }), flay: def(K.flay, 0.28, -19, 3, { takes: 4 }),
+  forge: def(K.forge, 0.95, -14, 3, { takes: 4, reach: 24 }), stitch: def(K.stitch, 0.42, -19.5, 3, { takes: 4 }), quench: def(K.quench, 1.3, -15.5, 4, { takes: 1 }), mastered: def(K.mastered, 1.7, -14.5, 4, { takes: 1 }),
   anvil: def(K.anvil, 0.9, -17, 1, { takes: 4, reach: 24 }), axe: def(K.axe, 0.45, -18, 1, { takes: 4, reach: 18 }), broom: def(K.broom, 0.42, -27, 0, { takes: 4, reach: 8 }), inn_song: def(K.innSong, K.INN_SONG_S, -21, 1, { takes: 1, loop: 0.12, bus: 'ambience' }),
   // Putting things on
   wear_cloth: def(G.wearCloth, 0.5, -24, 2), wear_leather: def(G.wearLeather, 0.45, -21.5, 2), wear_mail: def(G.wearMail, 0.5, -20.5, 2), wear_blade: def(G.wearBlade, 0.75, -20.5, 2, { takes: 2 }), wear_wood: def(G.wearWood, 0.3, -20, 2), wear_jewel: def(G.wearJewel, 0.5, -24, 2, { takes: 2 }), wear_off: def(G.wearOff, 0.35, -24, 1),

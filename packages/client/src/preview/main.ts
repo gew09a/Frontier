@@ -19,6 +19,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=vale&at=town|farm|…, ?mode=valekit&list=inn:0   Briarvale; see vale-mode.ts
  *   ?mode=cells&cells=unit~anim~t~yaw~pitch~size;…  contact sheets and motion strips; see cells-mode.ts
  *   ?mode=close&list=barrels:0~35~14~1.2;…        close-ups of models and people; see close-mode.ts
+ *   ?mode=craft[&list=bloom,smith]                what there is to take and how one works at it; see craft-mode.ts
  *   ?mode=slope&deg=12,27,40                     trees, a rock and a fence on a hillside; see slope-mode.ts
  *   ?mode=continent&at=hollowdown[&h=300]        the big land; see continent-mode.ts
  *   ?mode=wear&kind=mail, ?mode=wear&who=…        what players wear; see wear-mode.ts
@@ -143,6 +144,9 @@ if (mode === 'unit') {
   Object.assign(window, { __tiled: true });
 } else if (mode === 'slope') {
   (await import('./slope-mode.ts')).slopeScene(q, renderer);
+  Object.assign(window, { __tiled: true });
+} else if (mode === 'craft') {
+  (await import('./craft-mode.ts')).craftScene(q, renderer);
   Object.assign(window, { __tiled: true });
 } else if (mode === 'vale' || mode === 'valekit') {
   const { valeKitScene, valeScene } = await import('./vale-mode.ts');

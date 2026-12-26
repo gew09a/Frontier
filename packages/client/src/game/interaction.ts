@@ -1,4 +1,5 @@
 import { apart } from '@frontier/shared';
+import { NODE_REACH, WORK_NEAR } from '@frontier/shared/crafts';
 import type { InteractMeta } from '@frontier/shared';
 import type { GameEntity, GameState } from './State.ts';
 import { toolFor } from './tools.ts';
@@ -14,7 +15,7 @@ const TARGET_M = 1.2;
  * What matters more counts as this much nearer: loot despawns, a quest is why I am here, and small
  * talk can wait. Without it a trader leaning on the crates would swallow the key press meant for them.
  */
-const WORTH_M: Readonly<Record<string, number>> = { loot: 3, deliver: 2.5, take: 2, travel: 0, talk: 0, bank: 0, fixture: 1, find: 0.6 };
+const WORTH_M: Readonly<Record<string, number>> = { loot: 3, deliver: 2.5, take: 2, travel: 0, talk: 0, bank: 0, fixture: 1, find: 0.6, /* Behind whatever is looted, before whatever is said. */ skin: 1.5, gather: 0.6, craft: 0.2 };
 /** Anything else that can be used is there for a quest: an engine to burn, a standard to tear down. */
 const WORTH_QUEST_M = 2;
 const MARK_M = 1.5;
@@ -28,8 +29,9 @@ const MARKED_NEAR_M = 14;
 const TRAVEL_RANGE = 2;
 
 /** What using this thing would do for me, or null when F should ignore it. */
-export function useOf(e: GameEntity, state: Pick<GameState, 'quests'>): 'loot' | NonNullable<InteractMeta['use']> | null {
+export function useOf(e: GameEntity, state: Pick<GameState, 'quests'>): 'loot' | 'skin' | NonNullable<InteractMeta['use']> | null {
   if (e.lootable) return 'loot';
+  if (e.hide) return 'skin';
   if (e.kind !== 'npc' && e.kind !== 'object') return null;
   const use = (e.meta as Partial<InteractMeta>).use ?? null;
   // The quest log can be a moment ahead of the crate: while I hold one, it must not offer itself again.
@@ -42,7 +44,7 @@ export function reachTo(e: GameEntity, me: GameEntity): number {
 }
 
 /** The one thing F would act on now. The prompt shows the same answer. `facing` is where the camera looks. */
-export function findInteractable(state: GameState, facing: number): number | null {
+export function findInteractable(state: GameState, facing: number, /** Is there a wall between me and that place? */ walled: (x: number, z: number) => boolean = () => false): number | null {
   const me = state.me;
   if (!me || me.state === 'dead') return null;
   const fx = Math.sin(facing), fz = Math.cos(facing);
@@ -51,12 +53,14 @@ export function findInteractable(state: GameState, facing: number): number | nul
   let bestScore = Infinity;
   for (const e of state.entities.values()) {
     if (e.isSelf || e.kind === 'player') continue;
-    const reach = reachTo(e, me), tool = e.kind === 'enemy' && !e.lootable ? toolFor(e, reach, state.tales) : null;
-    if (!tool && (reach > INTERACT_RANGE || (e.kind === 'enemy' && !e.lootable))) continue;
+    const reach = reachTo(e, me), tool = e.kind === 'enemy' && !e.lootable && !e.hide ? toolFor(e, reach, state.tales) : null;
+    if (!tool && (reach > INTERACT_RANGE || (e.kind === 'enemy' && !e.lootable && !e.hide))) continue;
     const use = tool ? 'tool' : useOf(e, state);
     if (!use || (use === 'travel' && reach > TRAVEL_RANGE)) continue;
     if (use === 'talk' && !e.meta.who && !e.meta.mark && (awaited || reach > NOBODY_RANGE || (e.x - me.x) * fx + (e.z - me.z) * fz < 0)) continue;
     const dx = e.x - me.x, dz = e.z - me.z, len = Math.hypot(dx, dz) || 1;
+    // Work is done with the hands: one stands before it, and on the same side of the wall.
+    if ((use === 'gather' || use === 'craft') && (len > (use === 'craft' ? WORK_NEAR : NODE_REACH) || (use === 'gather' && walled(e.x, e.z)))) continue;
     let score = reach - ((dx * fx + dz * fz) / len) * FACING_M * 0.5;
     score -= WORTH_M[use] ?? WORTH_QUEST_M;
     if (use === 'talk') score += e.meta.mark ? -MARK_M : e.meta.who ? 0 : NOBODY_M;

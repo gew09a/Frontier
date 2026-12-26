@@ -190,7 +190,7 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
     const kind = lies.def?.kind ?? 'junk', left = lies.def ? eating.wait(kind) : 0, on = left > 0;
     s.sweeping(on);
     s.cooling(on);
-    if (on && kind !== 'junk' && kind !== 'horse') s.sweep(1 - Math.min(1, left / GOOD_COOLDOWN[kind].ms));
+    if (on && kind !== 'junk' && kind !== 'horse' && kind !== 'material') s.sweep(1 - Math.min(1, left / GOOD_COOLDOWN[kind].ms));
     s.count(on ? cooldownText(left) : '');
     s.poor(kind === 'food' && state.self!.combat);
   };

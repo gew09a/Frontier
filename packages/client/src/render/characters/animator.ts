@@ -10,6 +10,7 @@ import { crawlerMotor } from './motors/crawler.ts';
 import { motorMore } from './motors/more.ts';
 import type { Motor } from './motors/motor.ts';
 import { B, type Rig, type SkeletonInstance } from './rig.ts';
+import { workClip } from './clips/works.ts';
 import { BEATS, pastimeClips } from './clips/pastimes.ts';
 import { sitting, type RideMotion } from './clips/ride.ts';
 import { createSwimmer } from './clips/swim.ts';
@@ -208,7 +209,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
         castClip = null;
         transition(0.13);
         // A finished cast always reads as released, even if nobody asks for an action.
-        if (castP > 0.95 && !action && !deadOn) {
+        if (castP > 0.95 && !action && !deadOn && !workClip(rig.spec, castKind)) {
           const rel = (castSchool && set.clips[`${castKind as CharacterAction}:${castSchool}`]) ?? set.clips[castKind as CharacterAction] ?? set.clips.throw;
           if (rel?.length) { action = rel[0]!; actionDur = action.dur / 1000; actionT = Math.max(0, action.entry); }
         }
@@ -217,7 +218,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
       castP = clamp01(progress);
       if (castClip && castKind === kind) return;
       castKind = kind; castAge = 0; castSchool = school ?? null;
-      castClip = (school && set.casts[`${kind}:${school}`]) ?? set.casts[kind] ?? set.casts.channel ?? null;
+      castClip = workClip(rig.spec, kind) ?? (school && set.casts[`${kind}:${school}`]) ?? set.casts[kind] ?? set.casts.channel ?? null;
       action = null;
       transition(0.12);
     },
@@ -242,7 +243,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
       set.fidgets = undefined; set.beast = undefined; set.saddle = undefined; set.stowed = undefined;
       Object.assign(set, next);
       fidget = null;
-      if (castClip) castClip = (castSchool && set.casts[`${castKind}:${castSchool}`]) ?? set.casts[castKind] ?? set.casts.channel ?? null;
+      if (castClip) castClip = workClip(rig.spec, castKind) ?? (castSchool && set.casts[`${castKind}:${castSchool}`]) ?? set.casts[castKind] ?? set.casts.channel ?? null;
       transition(0.22);
     },
     dead(on, instant) {

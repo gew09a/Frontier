@@ -1,3 +1,4 @@
+import type { Made } from '../crafts/types.ts';
 import type { ClassId } from '../data/types.ts';
 
 /** The words everything about gear is written in. No rules here, and no numbers: those are in equip.ts and budget.ts. */
@@ -60,6 +61,8 @@ export interface ItemInstance {
   bound?: boolean;
   /** Made by hand: a key of UNIQUES, which knows its story. */
   unique?: string;
+  /** Somebody has made it: who, of what, and to what purpose (crafts/). */
+  made?: Made;
 }
 
 export type WornGear = Readonly<Record<GearSlot, ItemInstance | null>>;

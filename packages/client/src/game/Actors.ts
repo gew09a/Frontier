@@ -24,6 +24,13 @@ const MAX_POSE_S = 0.15;
 
 const ABILITY_LOOKS: Readonly<Record<string, AbilityDef>> = { ...ENEMY_ABILITIES, ...WORLD_ABILITIES, ...ABILITIES };
 
+/** What one works with, by the work. */
+const TOOL_FOR: Readonly<Record<string, string>> = {
+  use_gather_metal: 'mainhand/tool_pick/iron', use_gather_timber: 'mainhand/tool_hatchet/iron', use_gather_fibre: 'mainhand/tool_hook/iron', use_gather_herb: 'mainhand/tool_hook/iron', use_gather_hide: 'mainhand/tool_knife/iron',
+  use_craft_smith: 'mainhand/tool_hammer/iron', use_craft_leatherworker: 'mainhand/tool_awl/walnut', use_craft_weaver: 'mainhand/tool_awl/walnut', use_craft_woodwright: 'mainhand/tool_knife/iron', use_craft_apothecary: 'mainhand/tool_knife/iron',
+};
+const TOOL_STAYS_MS = 700;
+
 export interface Actors {
   /** Pose and animate every body where the core has placed it. `covered`: nobody sees the world yet, so nobody has to be woven into it. */
   update(dt: number, covered?: boolean): void;
@@ -165,7 +172,9 @@ export function createActors(d: ActorsDeps): Actors {
     // The server sends the whole outfit anew when any of it changes, so comparing the object is enough.
     if (e.net.gear !== e.shownGear) { e.shownGear = e.net.gear; v.setGear?.(e.net.gear ?? null); }
     // My own cast bar is the predicted one; it starts with the key press.
-    const cast = e.isSelf ? state.cast : e.cast;
+    const cast = e.isSelf ? state.cast : e.cast, tool = cast && e.kind === 'player' ? TOOL_FOR[cast.abil] : undefined;
+    // It stays in the hand for a moment: the next vein is often the next step.
+    if (tool) { e.toolUntil = serverNow + TOOL_STAYS_MS; if (e.shownTool !== tool) { e.shownTool = tool; v.setTool?.(tool); } } else if (e.shownTool && (serverNow > e.toolUntil! || e.state === 'combat' || cast)) { e.shownTool = null; v.setTool?.(null); }
     const def = cast ? ABILITY_LOOKS[cast.abil] : undefined;
     if (cast && def) {
       castPose.school = def.school;

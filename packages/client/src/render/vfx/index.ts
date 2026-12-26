@@ -15,6 +15,7 @@ import { boltFor, breakBits, fadeBits, fxFor, TIER_SCALE } from './data/index.ts
 import { COINS, consumeSeq, DISCOVERED, GOODS_TAKEN, LEARNED, TALE_PAID } from './data/moments.ts';
 import * as W from './data/world.ts';
 import { useDirector, type FireEvent, type Hit } from './director.ts';
+import { createHandiwork } from './handiwork.ts';
 import { createHazards } from './hazards.ts';
 import { createMatter } from './matter.ts';
 import { createPlace, heft } from './place.ts';
@@ -62,6 +63,7 @@ export const createVfx: CreateModule = (ctx) => {
   const fields = createFields(ctx, stage, rng);
   const auras = createAuraLoops(ctx, stage, place, rng);
   const bodies = createBodies(ctx, stage, place, rng);
+  const hands = createHandiwork(ctx, stage, shake, rng);
   const beckon = createBeckon(ctx, stage, place, rng), hazards = createHazards(ctx, stage);
 
   /** Alternates mirrored swings per attacker, in step with the animation's own alternation. */
@@ -259,11 +261,13 @@ export const createVfx: CreateModule = (ctx) => {
       if (!state.me) return;
       if (ev.items.length > 0 && ev.from !== 'shop') at(W.LOOT_TAKEN, place.under(state.me.id));
       if ((ev.coins ?? 0) > 0) at(COINS, place.under(state.me.id));
-      if (ev.goods && ev.from !== 'quest') at(GOODS_TAKEN, place.under(state.me.id));
+      if (ev.goods && (ev.from === 'node' || ev.from === 'hide')) hands.got(ev.goods, hands.at.x, hands.at.z);
+      else if (ev.goods && ev.from !== 'quest') at(GOODS_TAKEN, place.under(state.me.id));
       if (ev.from === 'quest') followed(TALE_PAID, state.me.id);
     }),
     bus.on('consume', (ev) => followed(consumeSeq(ev.good), ev.id)),
     bus.on('learned', () => { if (state.me) followed(LEARNED, state.me.id); }),
+    bus.on('crafted', (ev) => { if (!state.me) return; at(W.LOOT_TAKEN, place.under(state.me.id)); if (ev.up) followed(LEARNED, state.me.id); }),
     bus.on('discovered', () => { if (state.me) at(DISCOVERED, place.under(state.me.id)); }),
     bus.on('nook', () => { if (state.me) at(DISCOVERED, place.under(state.me.id)); }),
     bus.on('local:footstep', (ev) => {
@@ -281,7 +285,7 @@ export const createVfx: CreateModule = (ctx) => {
     }),
     bus.on('local:jump', () => { if (state.me) at(W.JUMP_DUST, place.under(state.me.id)); }),
     bus.on('local:land', (ev) => { const p = state.me ? place.under(state.me.id) : null; if (p) { p.scale = 0.6 + 0.5 * clamp01(ev.speed / 12); stage.play(W.LAND_DUST, p); } }),
-    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); fields.clear(); wakes.clear(); waters.clear(); bodies.clear(); beckon.clear(); hazards.clear(); swings.clear(); }),
+    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); fields.clear(); wakes.clear(); waters.clear(); bodies.clear(); beckon.clear(); hands.clear(); hazards.clear(); swings.clear(); }),
   ];
 
   let time = 0;
@@ -306,6 +310,7 @@ export const createVfx: CreateModule = (ctx) => {
       auras.update(dt, time);
       bodies.update(dt, time);
       beckon.update(dt, time);
+      hands.update(dt);
       stage.flush();
     },
     dispose() {

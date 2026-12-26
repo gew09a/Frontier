@@ -1,3 +1,4 @@
+import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
   AFAR_EVERY_TICKS, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
   ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type FindState, type ZoneDef, type ZoneId,
@@ -27,6 +28,8 @@ export interface GameEntity extends ClientEntity {
   /** Fixtures: used up, as far as I am concerned. */
   spent: boolean;
   shownCarry: boolean;
+  /** The tool in its hand, and when it may be put away. */
+  shownTool?: string | null; toolUntil?: number;
   shownDoing: Doing | null;
   /** The outfit the view has been told about; compared by reference. */
   shownGear: EntityFull['gear'];
@@ -125,6 +128,7 @@ export class GameState implements ClientState {
   scenes: ReadonlyMap<string, SceneView> = NO_SCENES;
   ways: ReadonlySet<string> = new Set();
   finds: ReadonlyMap<string, FindState> = new Map();
+  crafts: CraftState = NO_CRAFTS;
   towns: TownsView = NO_TOWNS;
   war: WarView = PEACE;
   town: string | null = null;
@@ -356,7 +360,7 @@ export class GameState implements ClientState {
       id: full.id, kind: full.k, def: full.d, name: full.n, level: full.lvl,
       x: full.x, y: 0, z: full.z, yaw: full.yaw, speed: 0, vx: 0, vz: 0, grounded: full.h <= 0.01, mode: ON_FOOT, mount: null,
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
-      lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
+      lootable: full.loot ?? false, hide: full.hide ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null, seatedOn: null, unseen: false,
       track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0, isAfar: false, lag: 0, beat: TICK_MS, there: 0, moved: true, placed: false,
@@ -437,6 +441,7 @@ export class GameState implements ClientState {
     if (d.cast !== undefined) e.cast = d.cast;
     if (d.auras !== undefined) e.auras = d.auras;
     if (d.loot !== undefined) e.lootable = d.loot;
+    if (d.hide !== undefined) e.hide = d.hide;
     if (d.meta !== undefined) e.meta = d.meta;
   }
 }

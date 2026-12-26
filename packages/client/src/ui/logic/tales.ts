@@ -55,15 +55,16 @@ export function goalWhere(g: TaleGoal, d: TaleDef, c: ClassId): { name: string; 
 }
 
 /** Enemies that still count for this tale, and things that still do. */
-export function wantedBy(t: WireTale, d: TaleDef): { foes: ReadonlySet<string>; things: ReadonlySet<string> } {
-  const foes = new Set<string>(), things = new Set<string>();
+export function wantedBy(t: WireTale, d: TaleDef): { foes: ReadonlySet<string>; things: ReadonlySet<string>; /** Materials that come off a beast: whoever wears one of these counts. */ hides?: ReadonlySet<string> } {
+  const foes = new Set<string>(), things = new Set<string>(), hides = new Set<string>();
   if (t.status === 'active') d.goals.forEach((g, i) => {
     if (!goalOpen(d, t.parts, i)) return;
     if (g.t === 'kill' || g.t === 'useOn') for (const e of g.enemies) foes.add(e);
     else if (g.t === 'collect') for (const e of g.from) foes.add(e);
     else if (g.t === 'use' || g.t === 'defend') things.add(g.thing);
+    else if (g.t === 'gather') for (const m of g.of) if (m.endsWith('_hide')) hides.add(m);
   });
-  return { foes, things };
+  return { foes, things, ...(hides.size ? { hides } : {}) };
 }
 
 /** Which of its open goals somebody or something like this counts for. */

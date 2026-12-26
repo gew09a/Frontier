@@ -9,7 +9,7 @@ import { MAX_BANKED_COMMANDS, COMMANDS_PER_TICK, INPUT_RATE, PLAYER_SPEED, creat
  * is caught up instead of being lost, but nobody can ever out-run the clock.
  */
 export type CastIntent = Extract<ClientMsg, { t: 'cast' }>;
-export type ActionIntent = Extract<ClientMsg, { t: 'answer' | 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'swapWorn' | 'destroyItem' | 'moveItem' | 'sortBag' | 'bank' | 'interact' | 'quest' | 'service' | 'trade' | 'sellJunk' | 'train' | 'useGood' | 'way' | 'find' | 'tool' | 'talents' | 'respec' | 'bar' | 'civic' }>
+export type ActionIntent = Extract<ClientMsg, { t: 'answer' | 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'swapWorn' | 'destroyItem' | 'moveItem' | 'sortBag' | 'bank' | 'interact' | 'quest' | 'service' | 'trade' | 'sellJunk' | 'train' | 'useGood' | 'way' | 'find' | 'craft' | 'skin' | 'tool' | 'talents' | 'respec' | 'bar' | 'civic' }>
   /** Dev: up on a mount, or down from it. Comes in as a dev command (see net/intents.ts), and waits for its step like a cast. */
   | { t: 'fly'; on: boolean | null; seq: number };
 

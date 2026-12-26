@@ -9,6 +9,7 @@ import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
 import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
 import { warDevSchemas } from './validation/war.ts';
 import { contentMsgs } from './validation/content.ts';
+import { craftDev, craftMsgs } from './validation/crafts.ts';
 import { findDev, findMsgs } from './validation/finds.ts';
 import { worldClientSchemas, worldDevSchemas } from './validation/worldserver.ts';
 import { gearDev, gearMsgs } from './validation/gear.ts';
@@ -62,6 +63,7 @@ const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('clock'), scale: z.number().min(0.001).max(10_000) }),
   ...talentDevSchemas,
   ...findDev,
+  ...craftDev,
 ]);
 
 export const clientMsgSchema = z.discriminatedUnion('t', [
@@ -79,8 +81,8 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('bank'), action: z.enum(['deposit', 'withdraw']), uid: key }),
   z.strictObject({ t: z.literal('quest'), action: z.enum(['accept', 'abandon', 'turnin']), questId: key, rewardChoice: z.number().int().min(0).max(9).optional() }),
   z.strictObject({ t: z.literal('answer'), npc: id, tale: z.string().max(64), goal: z.number().int().min(0).max(15) }),
-  z.strictObject({ t: z.literal('service'), npc: id, what: z.enum(['trade', 'train', 'rest', 'travel', 'lead', 'delve']) }),
-  z.strictObject({ t: z.literal('trade'), action: z.enum(['buy', 'sell', 'buyback']), id: key, n: z.number().int().min(1).max(99).optional() }),
+  z.strictObject({ t: z.literal('service'), npc: id, what: z.enum(['trade', 'train', 'rest', 'travel', 'lead', 'delve', 'craft']) }),
+  z.strictObject({ t: z.literal('trade'), action: z.enum(['buy', 'sell', 'buyback']), id: key, n: z.number().int().min(1).max(999).optional() }),
   z.strictObject({ t: z.literal('sellJunk') }),
   z.strictObject({ t: z.literal('train'), abil: key }),
   z.strictObject({ t: z.literal('useGood'), id: key }),
@@ -92,6 +94,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   ...contentMsgs,
   ...talentMsgSchemas,
   ...findMsgs,
+  ...craftMsgs,
 ]);
 
 // Compile-time proof that the schema and the protocol type agree.

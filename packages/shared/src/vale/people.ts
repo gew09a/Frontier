@@ -1,3 +1,4 @@
+import type { TradeId } from '../crafts/types.ts';
 import type { ClassId } from '../data/types.ts';
 import type { VendorId } from '../data/vendors.ts';
 import type { RealmId, TaleId } from '../realm/ids.ts';
@@ -15,7 +16,7 @@ export type ValePersonId =
 /** Everybody with a name, the people of the regions included (see realm/tables.ts). */
 export type PersonId = ValePersonId | RealmId;
 
-export type Service = 'trade' | 'train' | 'rest' | /** The coach. */ 'travel' | /** Straight to a dungeon: only on servers that take dev commands. */ 'delve' | /** Somebody who has to be taken somewhere: go now. */ 'lead';
+export type Service = 'trade' | 'train' | 'rest' | /** The coach. */ 'travel' | /** Straight to a dungeon: only on servers that take dev commands. */ 'delve' | /** Somebody who has to be taken somewhere: go now. */ 'lead' | /** His anvil, her bench. */ 'craft';
 /** Body to draw. The client knows these ids; see render/characters. */
 export type Look =
   | 'folk_reeve' | 'folk_sergeant' | 'folk_knight' | 'folk_magister' | 'folk_huntress' | 'folk_smith' | 'folk_armorer' | 'folk_innkeeper' | 'folk_grocer' | 'folk_priestess' | 'folk_child'
@@ -32,6 +33,8 @@ export interface PersonDef {
   /** Worked out from the land when it is first asked for, outside Briarvale. */
   readonly x: number; readonly z: number; readonly yaw: number;
   vendor?: VendorId;
+  /** Whose workshop is this: one can work there, and ask to be taught. */
+  craft?: TradeId;
   trainer?: ClassId | 'all';
   inn?: boolean;
   coach?: boolean;
@@ -49,7 +52,7 @@ export interface PersonDef {
 
 const NORTH = Math.PI, EAST = Math.PI / 2, SOUTH = 0;
 const list: PersonDef[] = [];
-const person = (id: ValePersonId, name: string, title: string, look: Look, area: AreaId, dx: number, dz: number, yaw: number, extra: Pick<PersonDef, 'vendor' | 'trainer' | 'inn' | 'coach' | 'seen'>, ...lines: string[]): void => {
+const person = (id: ValePersonId, name: string, title: string, look: Look, area: AreaId, dx: number, dz: number, yaw: number, extra: Pick<PersonDef, 'vendor' | 'craft' | 'trainer' | 'inn' | 'coach' | 'seen'>, ...lines: string[]): void => {
   const c = area === 'larkwell' ? TOWN : AREAS[area];
   list.push({ id, name, title, look, area, x: c.x + dx, z: c.z + dz, yaw, ...extra, lines });
 };
@@ -61,8 +64,8 @@ person('hobb', 'Sergeant Hobb', 'Town Watch', 'folk_sergeant', 'larkwell', 3.4, 
 person('ysolde', 'Dame Ysolde Kerr', 'Warrior Trainer', 'folk_knight', 'larkwell', 34, 5.2, NORTH, { trainer: 'warrior' }, 'Feet first, then the shield. The sword\'s for whoever\'s still standing after that.', 'Don\'t look at the scar, look at my hands. That\'s how I got the scar.');
 person('quillon', 'Magister Quillon', 'Mage Trainer', 'folk_magister', 'larkwell', -17.5, 20.5, 2.5, { trainer: 'mage' }, 'Don\'t touch the third shelf. My last apprentice is on the third shelf.', 'Any fool can start a fire. I had a colleague who couldn\'t stop one. This tower used to have a twin.');
 person('tamsin', 'Tamsin Vale', 'Ranger Trainer', 'folk_huntress', 'larkwell', -34.5, -14.5, EAST, { trainer: 'ranger' }, 'Breathe out, then let go. If your hands shake afterwards, good. Worry when they stop.', 'You walk like a cart. Things out there have been listening to carts all their lives.');
-person('borin', 'Borin Ashhand', 'Weaponsmith', 'folk_smith', 'larkwell', 14.2, -13, -0.8, { vendor: 'weapons' }, 'If it breaks, bring me both halves. IF YOU BREAK, bring me the sword.', 'Greta says I shout. It\'s so I can\'t hear the gate.');
-person('greta', 'Greta Ashhand', 'Armourer', 'folk_armorer', 'larkwell', 23, -6.2, -0.9, { vendor: 'armor' }, 'My brother makes the holes. I patch what comes back, and I scrub it first.', 'Stand straight. The last one I measured slouched, and it went in under the arm.');
+person('borin', 'Borin Ashhand', 'Weaponsmith', 'folk_smith', 'larkwell', 14.2, -13, -0.8, { vendor: 'weapons', craft: 'smith' }, 'If it breaks, bring me both halves. IF YOU BREAK, bring me the sword.', 'Greta says I shout. It\'s so I can\'t hear the gate.');
+person('greta', 'Greta Ashhand', 'Armourer', 'folk_armorer', 'larkwell', 23, -6.2, -0.9, { vendor: 'armor', craft: 'leatherworker' }, 'My brother makes the holes. I patch what comes back, and I scrub it first.', 'Stand straight. The last one I measured slouched, and it went in under the arm.');
 // Behind her bar. Whoever moves the inn (built.ts) moves her with it.
 person('posy', 'Posy Larkin', 'Innkeeper', 'folk_innkeeper', 'larkwell', -21.05, -21.55, 0.89, { vendor: 'inn', inn: true }, 'Boots off, blades down, bowls up. If you\'re bleeding, bleed near the fire where I can see it.', 'The stew\'s been going since spring. Don\'t ask, just be glad it\'s hot.');
 person('nell', 'Nell Barrowby', 'General Goods', 'folk_grocer', 'larkwell', -20.2, 7.2, EAST, { vendor: 'general' }, 'I take coin, tusks and teeth. Not your own, love, not yet.', 'Half this stock belonged to somebody. They\'d want it used.');
