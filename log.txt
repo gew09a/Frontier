@@ -1,17 +1,88 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 101212ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 11387ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 58820ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6667ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 20554ms
-     ✓ is worked out in pieces that no tick feels 1440ms
-     ✓ is the same every time, on both sides 1425ms
+ ✓ packages/shared/test/vale.test.ts (27 tests) 2747ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 374ms
+   ✓ who and what is where (12)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1555ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 465ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 11842ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1691ms
+     ✓ is one where nobody hostile walks about between the houses 380ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 791ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 389ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 470ms
+     ✓ lets somebody run one place only 815ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 499ms
+     ✓ sends coaches between places that have stables 1767ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 675ms
+     ✓ leave something to mend when nobody holds them 365ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 526ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
+ ✓ packages/client/test/continent.test.ts (19 tests) 36901ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10819ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 9109ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 15061ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1057ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 237ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 12948ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 9258ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 597ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1777ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 369ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 57ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 40ms
+ ✓ packages/server/test/control.test.ts (10 tests) 14ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 21ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 484ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 353ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2875ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1033ms
+     ✓ keeps its distance across the borders of cells 1656ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 83 ns, height 119 ns, water 257 ns, one movement step 8.2 us, planting a cell 1.7 ms (worst 221.2), wild cell 0.29 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 11167ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1634ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 8145ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 11120ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 10274ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 120ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 5ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 11ms
+ ✓ packages/client/test/body-follows.test.ts (2 tests) 134ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5983ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 991ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 5139ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2025ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1520ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1592ms
+
+ Test Files  21 passed (21)
+      Tests  238 passed (238)
    Start at  21:59:08
-   Duration  105.96s (tests 96%, transform 4%, import 1%)
+   Duration  126.20s (tests 82%, import 11%, transform 7%)
 
