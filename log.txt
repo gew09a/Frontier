@@ -1,2 +1,3 @@
-briarvale bloom 17, lark_ash 17, nettle 22, candle_iron 18, ridge_fir 15, heath_flax 16 from 4286 spots
-hollowdown candle_iron 22, ridge_fir 16, heath_flax 20, ewe_iron 44, hedge_elm 38, down_wool 44 from 11914 spots
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+vein2 {"calls":357,"triangles":320532,"programs":15,"geometries":14}
+veinb2 {"calls":288,"triangles":47040,"programs":9,"geometries":10}
