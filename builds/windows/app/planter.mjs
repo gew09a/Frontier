@@ -43937,7 +43937,7 @@ function buildGround(def, solid) {
       open3 = subtract(open3, c2);
       along2.push(c2);
       const mine = rooms.get(p.def.room), theirs = rooms.get(q.def.room);
-      if (mine.top <= theirs.top + 0.3) continue;
+      if (mine.top <= theirs.top + 0.3 && !(mine !== theirs && theirs.roof === "barrel" && mine.top > theirs.top - 0.3)) continue;
       const n2 = Math.max(1, Math.round((c2[1] - c2[0]) * e.len / 0.5));
       let since = -1;
       for (let k = 0; k <= n2; k++) {
