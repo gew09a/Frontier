@@ -1,102 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/aldermark.test.ts (12 tests | 12 failed) 62379ms
-   ❯ life on the continent (5)
-     × is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 36586ms
-     × remembers who was killed, also while nobody is there 2072ms
-     × follows what its sources say, and lets nobody vanish out of a fight 2073ms
-     × a source with a mistake in it costs only itself 2103ms
-     × nobody stands in a wall that has just gone up 2041ms
-   ❯ getting about (4)
-     × waystones know whoever has been there, take them to the others, and wake them up when they die 2227ms
-     × there is a way in and a way out: Briarvale, the continent, the frontier, and back 4834ms
-     × goto finds regions and places by id, by name and by part of it 2075ms
-     × whoever travels waits until the ground there is planted, though not for ever, and only once 2056ms
-   ❯ riding (3)
-     × takes off, is seen by others, and is left alone up there 2163ms
-     × racing over the land wakes nothing, and stopping does 2143ms
-     × water is swum in, and the dead are carried out of it 2002ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4327ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 524ms
+     ✓ the first enemy forgives everything, an elite does not 1026ms
 
-⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  18:25:34
+   Duration  8.54s (tests 51%, transform 40%, import 9%)
 
- FAIL  packages/server/test/aldermark.test.ts > life on the continent > is only where somebody is: it comes, stays a while, and goes, and the same is there the next time
-TypeError: theLand(...).sampleGrid is not a function
- ❯ onFoot packages/shared/src/realm/foot.ts:23:13
-     21|   // Corners of the squares; the middle of a square has the mean of it…
-     22|   const height = new Float32Array(n * n), waterLevel = new Float32Arra…
-     23|   theLand().sampleGrid!(x0, z0, CELL, n, { height, waterLevel, waterKi…
-       |             ^
-     24|   const mid = (i: number): number => (height[i]! + height[i + 1]! + he…
-     25|   const slope = (i: number): number => Math.hypot(height[i + 1]! + hei…
- ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36
- ❯ settle packages/shared/src/realm/plan.ts:396:17
- ❯ freshPlan packages/shared/src/realm/plan.ts:104:102
- ❯ planOf packages/shared/src/realm/plan.ts:98:37
- ❯ packages/shared/src/realm/install.ts:34:34
- ❯ settleRealm packages/shared/src/realm/install.ts:34:23
- ❯ createWorld packages/server/src/sim/world.ts:82:5
- ❯ start packages/server/test/aldermark.test.ts:30:17
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/server/test/aldermark.test.ts > life on the continent > remembers who was killed, also while nobody is there
- FAIL  packages/server/test/aldermark.test.ts > life on the continent > follows what its sources say, and lets nobody vanish out of a fight
- FAIL  packages/server/test/aldermark.test.ts > life on the continent > a source with a mistake in it costs only itself
- FAIL  packages/server/test/aldermark.test.ts > life on the continent > nobody stands in a wall that has just gone up
- FAIL  packages/server/test/aldermark.test.ts > getting about > waystones know whoever has been there, take them to the others, and wake them up when they die
- FAIL  packages/server/test/aldermark.test.ts > getting about > there is a way in and a way out: Briarvale, the continent, the frontier, and back
- FAIL  packages/server/test/aldermark.test.ts > getting about > goto finds regions and places by id, by name and by part of it
- FAIL  packages/server/test/aldermark.test.ts > getting about > whoever travels waits until the ground there is planted, though not for ever, and only once
- FAIL  packages/server/test/aldermark.test.ts > riding > takes off, is seen by others, and is left alone up there
- FAIL  packages/server/test/aldermark.test.ts > riding > racing over the land wakes nothing, and stopping does
- FAIL  packages/server/test/aldermark.test.ts > riding > water is swum in, and the dead are carried out of it
-TypeError: theLand(...).sampleGrid is not a function
- ❯ onFoot packages/shared/src/realm/foot.ts:23:13
-     21|   // Corners of the squares; the middle of a square has the mean of it…
-     22|   const height = new Float32Array(n * n), waterLevel = new Float32Arra…
-     23|   theLand().sampleGrid!(x0, z0, CELL, n, { height, waterLevel, waterKi…
-       |             ^
-     24|   const mid = (i: number): number => (height[i]! + height[i + 1]! + he…
-     25|   const slope = (i: number): number => Math.hypot(height[i + 1]! + hei…
- ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36
- ❯ settle packages/shared/src/realm/plan.ts:396:17
- ❯ freshPlan packages/shared/src/realm/plan.ts:104:102
- ❯ planOf packages/shared/src/realm/plan.ts:98:37
- ❯ packages/server/src/world/realm/settle.ts:56:54
- ❯ moveIn packages/server/src/world/realm/settle.ts:56:39
- ❯ createWorld packages/server/src/sim/world.ts:94:5
- ❯ start packages/server/test/aldermark.test.ts:30:17
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  1 failed (1)
-      Tests  12 failed (12)
-   Start at  18:24:40
-   Duration  65.65s (tests 95%, transform 4%, import 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > life on the continent > is only where somebody is%3A it comes%2C stays a while%2C and goes%2C and the same is there the next time,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/shared/src/realm/install.ts:34:34%0A ❯ settleRealm packages/shared/src/realm/install.ts:34:23%0A ❯ createWorld packages/server/src/sim/world.ts:82:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > life on the continent > remembers who was killed%2C also while nobody is there,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > life on the continent > follows what its sources say%2C and lets nobody vanish out of a fight,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > life on the continent > a source with a mistake in it costs only itself,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > life on the continent > nobody stands in a wall that has just gone up,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > getting about > waystones know whoever has been there%2C take them to the others%2C and wake them up when they die,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > getting about > there is a way in and a way out%3A Briarvale%2C the continent%2C the frontier%2C and back,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > getting about > goto finds regions and places by id%2C by name and by part of it,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > getting about > whoever travels waits until the ground there is planted%2C though not for ever%2C and only once,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > riding > takes off%2C is seen by others%2C and is left alone up there,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > riding > racing over the land wakes nothing%2C and stopping does,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/realm/foot.ts,title=packages/server/test/aldermark.test.ts > riding > water is swum in%2C and the dead are carried out of it,line=23,column=13::TypeError: theLand(...).sampleGrid is not a function%0A ❯ onFoot packages/shared/src/realm/foot.ts:23:13%0A ❯ aloftIn packages/shared/src/realm/aloft.ts:14:36%0A ❯ settle packages/shared/src/realm/plan.ts:396:17%0A ❯ freshPlan packages/shared/src/realm/plan.ts:104:102%0A ❯ planOf packages/shared/src/realm/plan.ts:98:37%0A ❯ packages/server/src/world/realm/settle.ts:56:54%0A ❯ moveIn packages/server/src/world/realm/settle.ts:56:39%0A ❯ createWorld packages/server/src/sim/world.ts:94:5%0A ❯ start packages/server/test/aldermark.test.ts:30:17%0A%0A
