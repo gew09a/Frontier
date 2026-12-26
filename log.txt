@@ -1,28 +1,34 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 29ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 16068ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 6624ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1545ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 630ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 6889ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 63ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 42ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 3638ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1254ms
-     ✓ keeps its distance across the borders of cells 2113ms
- ✓ packages/client/test/host.test.ts (4 tests) 872ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 833ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 7ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 12ms
+ ✓ packages/shared/test/vale.test.ts (27 tests) 2034ms
+   ✓ who and what is where (12)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1159ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 349ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 15460ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 11247ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 4122ms
+ ✓ packages/client/test/living-world.test.ts (16 tests) 91ms
+ ✓ packages/client/test/route.test.ts (11 tests) 5670ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1447ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 570ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2775ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 575ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 567ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 549ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 678ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 666ms
+ ✓ packages/client/test/waiting.test.ts (4 tests) 16ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 35ms
 
  Test Files  8 passed (8)
-      Tests  83 passed (83)
-   Start at  20:15:36
-   Duration  36.67s (tests 58%, import 24%, transform 18%)
+      Tests  82 passed (82)
+   Start at  20:15:38
+   Duration  33.21s (tests 75%, import 15%, transform 10%)
 
