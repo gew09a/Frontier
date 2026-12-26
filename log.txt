@@ -1,32 +1,74 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 7 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:2986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (31.1s)
-gate run: slowest half seconds 6.3, 6.4, 6.2, 6.4, 6.4, 6.3 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (24.2s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (48.3s)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (17.7s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (6.4s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (11.7s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (9.5s)
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 15ms
+ ✓ packages/server/test/caves.test.ts (10 tests) 5740ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 1460ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 330ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 492ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 1572ms
+     ✓ can be told from the notes to the scythe by a mage 416ms
+     ✓ can be told from the notes to the scythe by a ranger 376ms
+ ✓ packages/server/test/open.test.ts (52 tests) 20534ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 712ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 874ms
+     ✓ put nobody into a wall, a rock or a house 1557ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 1604ms
+     ✓ leave the places of a much weaker neighbour in peace 9554ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 95ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 27ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 2956ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1287ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1024ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 22123ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 4987ms
+     ✓ one address cannot take all places, nor sit on many without joining 9600ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1164ms
+     ✓ so is an enemy, and another one takes its place 1114ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5256ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 21308ms
+   ✓ the ways to a town (6)
+     ✓ cross no water in a town that is too deep for a cart, except over boards 3906ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 16528ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1348ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 332ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 999ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 51ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 174ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 2195ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 693ms
+     ✓ come out the same when they are worked out a second time 698ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 7ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 4ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 4998ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 3184ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1306ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2103ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2052ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 393ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 389ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 41ms
+ ✓ packages/client/test/standing.test.ts (3 tests) 3ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 638ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 636ms
 
-  7 passed (2.9m)
+ Test Files  20 passed (20)
+      Tests  283 passed (283)
+   Start at  15:24:33
+   Duration  98.30s (tests 88%, import 8%, transform 5%)
+
