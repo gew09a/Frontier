@@ -1,107 +1,76 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 1859ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 566ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 344ms
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+ ✓ packages/server/test/finds.test.ts (93 tests) 89561ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 395ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1068ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 889ms
+   ✓ the finds of sallowfen (4)
+     ✓ stand free: one can get to the spot, and no tree grows through them 387ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 520ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 738ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 420ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 351ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1128ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 821ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1095ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 935ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1217ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 478ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 985ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 2484ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 805ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 432ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1028ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 442ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 429ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 351ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 303ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 777ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 359ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 774ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 689ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 302ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 577ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2161ms
+     ✓ finds and settles everything there is in hollowdown 6357ms
+     ✓ finds and settles everything there is in sallowfen 2478ms
+     ✓ finds and settles everything there is in elderwood 3928ms
+     ✓ finds and settles everything there is in skerrow 2789ms
+     ✓ finds and settles everything there is in dawnreach 5297ms
+     ✓ finds and settles everything there is in highmarch 4538ms
+     ✓ finds and settles everything there is in amberveldt 5055ms
+     ✓ finds and settles everything there is in jadewater 7881ms
+     ✓ finds and settles everything there is in sunscar 3651ms
+     ✓ finds and settles everything there is in frostmere 4152ms
+     ✓ finds and settles everything there is in gloamwood 3151ms
+     ✓ finds and settles everything there is in palewaste 2552ms
+     ✓ finds and settles everything there is in cinderlands 3946ms
+     ✓ finds and settles everything there is in stormcrown 2453ms
+     ✓ finds and settles everything there is in wyrmspine 1539ms
+     ✓ finds and settles everything there is in riven 2714ms
+     ✓ is told by whoever knew the name on a stone, once 582ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 743ms
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 4923ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1334ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 1830ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 838ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 31342ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9854ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 7475ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 12060ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1325ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 70ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 2803ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2789ms
- ✓ packages/server/test/control.test.ts (10 tests) 13ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 53385ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 11490ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 713ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1487ms
-     ✓ is complete, reachable, readable and fair 1509ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 527ms
-     ✓ is complete, reachable, readable and fair 1283ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1202ms
-     ✓ is complete, reachable, readable and fair 1177ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 707ms
-     ✓ is complete, reachable, readable and fair 990ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1963ms
-     ✓ is complete, reachable, readable and fair 1633ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1850ms
-     ✓ is complete, reachable, readable and fair 1319ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2193ms
-     ✓ is complete, reachable, readable and fair 1526ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1781ms
-     ✓ is complete, reachable, readable and fair 1471ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1159ms
-     ✓ is complete, reachable, readable and fair 1125ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1718ms
-     ✓ is complete, reachable, readable and fair 1416ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 710ms
-     ✓ is complete, reachable, readable and fair 1017ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 791ms
-     ✓ is complete, reachable, readable and fair 947ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1462ms
-     ✓ is complete, reachable, readable and fair 1316ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1334ms
-     ✓ is complete, reachable, readable and fair 1005ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 727ms
-     ✓ is complete, reachable, readable and fair 894ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1149ms
-     ✓ is complete, reachable, readable and fair 1153ms
- ✓ packages/client/test/steering.test.ts (15 tests) 7ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 10ms
- ✓ packages/server/test/validate.test.ts (7 tests) 54ms
- ✓ packages/client/test/priming.test.ts (2 tests) 10ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 101ms
- ✓ packages/client/test/looks.test.ts (4 tests) 8ms
- ✓ packages/server/test/env.test.ts (3 tests) 8ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 17ms
- ✓ packages/server/test/lists.test.ts (8 tests) 32ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 38ms
-
- Test Files  18 passed (18)
-      Tests  265 passed (265)
-   Start at  01:45:30
-   Duration  106.63s (tests 90%, import 5%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  01:46:13
+   Duration  92.74s (tests 97%, transform 3%, import 1%)
 
