@@ -1,26 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/walls.test.ts (12 tests) 3699ms
-   ✓ ground one may walk on (2)
-     ✓ on the ground of Briarvale too, wherever nothing near is a wall 2701ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 753ms
-   ✓ says the same to a server and to a browser that has every number off the wire 614ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 120ms
- ✓ packages/client/test/director.test.ts (13 tests) 9ms
- ✓ packages/client/test/showers.test.ts (8 tests) 23ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 8ms
- ✓ packages/client/test/ways.test.ts (3 tests) 70ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 1233ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1228ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 108ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 55ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 1450ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 1317ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 2399ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 614ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1747ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 1107ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 84ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 14ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1247ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1244ms
 
  Test Files  8 passed (8)
-      Tests  75 passed (75)
-   Start at  20:15:39
-   Duration  15.95s (tests 39%, transform 32%, import 28%)
+      Tests  82 passed (82)
+   Start at  20:15:36
+   Duration  17.93s (tests 38%, import 32%, transform 30%)
 
-     Import  771 modules were evaluated 2439 times · 4.31s total, 28% of tracked time
-             ~2.94s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+     Import  769 modules were evaluated 1172 times · 5.45s total, 32% of tracked time
+             ~1.87s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
              learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
