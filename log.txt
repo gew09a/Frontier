@@ -1,114 +1,85 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (26 tests) 3583ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 481ms
-   ✓ who and what is where (11)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 2071ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 582ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 472ms
- ✓ packages/server/test/casting.test.ts (20 tests) 141ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 14475ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5992ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1353ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 634ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 6142ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5876ms
-   ✓ the bestiary (106)
-     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 341ms
- ✓ packages/server/test/open.test.ts (52 tests) 39850ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 1340ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 529ms
-   ✓ the open country of elderwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 348ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 539ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 562ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 435ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 472ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 486ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 455ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 490ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 469ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 509ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 552ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 577ms
-   ✓ the open country of wyrmspine (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 391ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 521ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 1441ms
-     ✓ put nobody into a wall, a rock or a house 3018ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2890ms
-     ✓ leave the places of a much weaker neighbour in peace 18755ms
-     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 339ms
-     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 304ms
-     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 370ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 405ms
-     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 383ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 130ms
- ✓ packages/server/test/robust.test.ts (5 tests) 28421ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 8515ms
-     ✓ one address cannot take all places, nor sit on many without joining 12373ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1174ms
-     ✓ so is an enemy, and another one takes its place 1104ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5253ms
- ✓ packages/client/test/account.test.ts (15 tests) 34ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 659ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 480ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 3660ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1293ms
-     ✓ keeps its distance across the borders of cells 2119ms
- ✓ packages/server/test/gates.test.ts (4 tests) 39029ms
-   ✓ the ways to a town (4)
-     ✓ reach every gate of the realm that one can get to 518ms
-     ✓ cross no water in a town that is too deep for a cart, except over boards 7199ms
-     ✓ lead away from the gates of what people found, too, over ground one can walk 30296ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 4043ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 1234ms
-     ✓ come out the same when they are worked out a second time 1122ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 688ms
- ✓ packages/server/test/planter.test.ts (2 tests) 8717ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 5685ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 2134ms
- ✓ packages/server/test/door.test.ts (2 tests) 2175ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2091ms
- ✓ packages/server/test/whence.test.ts (3 tests) 98ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 8ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
- ✓ packages/client/test/crests.test.ts (1 test) 434ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 432ms
- ✓ packages/client/test/stall.test.ts (1 test) 407ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 405ms
+ ✓ packages/server/test/realm.test.ts (51 tests) 167374ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5615ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2103ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1890ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12288ms
+     ✓ has something for the other two classes as well 1068ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7932ms
+     ✓ has something for the other two classes as well 1408ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7284ms
+     ✓ has something for the other two classes as well 862ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6639ms
+     ✓ has something for the other two classes as well 1154ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9237ms
+     ✓ has something for the other two classes as well 1644ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8010ms
+     ✓ has something for the other two classes as well 1161ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9785ms
+     ✓ has something for the other two classes as well 1808ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13782ms
+     ✓ has something for the other two classes as well 1112ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5856ms
+     ✓ has something for the other two classes as well 933ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8351ms
+     ✓ has something for the other two classes as well 977ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6576ms
+     ✓ has something for the other two classes as well 972ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5708ms
+     ✓ has something for the other two classes as well 968ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8079ms
+     ✓ has something for the other two classes as well 898ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6179ms
+     ✓ has something for the other two classes as well 949ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4736ms
+     ✓ has something for the other two classes as well 1026ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6949ms
+     ✓ has something for the other two classes as well 1211ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2509ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 558ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 537ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 550ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 819ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1415ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 742ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 835ms
+     ✓ a wave has somebody for each of those who are there 565ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 827ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 523ms
+     ✓ gives nobody the quest of another class 689ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 438ms
+     ✓ a stable takes one to every stone one has touched, its own included 576ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 471ms
 
- Test Files  20 passed (20)
-      Tests  303 passed (303)
-   Start at  13:36:16
-   Duration  181.47s (tests 85%, import 10%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  51 passed (51)
+   Start at  13:36:30
+   Duration  170.95s (tests 98%, transform 2%)
 
