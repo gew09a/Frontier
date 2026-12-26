@@ -12,6 +12,7 @@ export interface Ground {
   /** Nothing one would have to walk through stands between these two points. */ open(ax: number, az: number, bx: number, bz: number): boolean;
   /** Height above the sea in tenths of a metre. */ readonly high: Int16Array;
   /** Rise a metre that feet still go up. */ readonly climb: number;
+  /** Bit by bit towards +x, +x+z, +z, -x+z: a wall lies between this square and the one there. Written by `survey`. */ readonly sheer?: Uint8Array;
   /** Baskets on a line: from this square one gets to that one. */ readonly rides: ReadonlyMap<number, number>;
   /** Has a look at this square and those around it, and says what this one costs. */ survey(i: number): number;
   /** Somebody wants to walk about in here: what is written down about it goes onto the sheet, a piece with every call. False: nothing is left to do. */ write(x0: number, z0: number, x1: number, z1: number): boolean;
@@ -58,6 +59,8 @@ export function createSearch(g: Ground): Search {
   /** From where the one track really runs to the other. */
   const free = (i: number, k: number): boolean => { const a = point(i), b = point(k); return g.open(a.x, a.z, b.x, b.z); };
 
+  /** Between two squares beside each other: the one of them that has its bit says so for both. */
+  const sheer = (i: number, k: number, d: number): boolean => g.sheer !== undefined && ((d < 4 ? g.sheer[i]! >> d : g.sheer[k]! >> (d - 4)) & 1) === 1;
   /** One square, and what one gets to from it. */
   function visit(i: number): void {
     const x = i % g.w, z = (i - x) / g.w, c = cost[i]!, here = price[i]! || g.survey(i), y = high[i]!;
@@ -66,7 +69,7 @@ export function createSearch(g: Ground): Search {
       const k = nz * g.w + nx, old = seen[k] === run; if (old && back[k]! & DONE) continue;
       const p = price[k]! || g.survey(k), across = (d & 1) === 1, long = across ? g.cell * 1.4142 : g.cell; if (p === SHUT) continue;
       // Along a road it goes up as steeply as it likes: there are steps.
-      if (p >= WILD || here >= WILD) { if (Math.abs(high[k]! - y) > rise * long) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
+      if (p >= WILD || here >= WILD) { if (Math.abs(high[k]! - y) > rise * long || sheer(i, k, d)) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
       if (strict && (built[i] || built[k]) && i !== start && k !== goal && !free(i, k)) continue;
       const e = c + ((p + (levels[k]! >= over ? THERE[feet[k] as 0]! : 0)) / 8) * long; if (old && e >= cost[k]!) continue;
       seen[k] = run; cost[k] = e; back[k] = d; push(e + left(nx, nz), k);

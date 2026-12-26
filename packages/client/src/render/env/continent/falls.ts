@@ -24,9 +24,10 @@ export function* fallSteps(land: Pick<Land, 'rivers' | 'height'>): Steps<Falls> 
     const from = i - 1; while (i + 1 < r.points.length && falling(r.points[i]!, r.points[i + 1]!)) i++;
     const pos: number[] = [], level: number[] = [], deep: number[] = [], flow: number[] = [], idx: number[] = [], box = new THREE.Box3(), v = new THREE.Vector3();
     const row = (x: number, z: number, dx: number, dz: number, half: number, on: number | null, below: number, white: number): void => {
-      const o = pos.length / 3;
+      const o = pos.length / 3, mid = land.height(x, z) + 0.44;
       for (const k of ACROSS) {
-        const u = x - dz * k * half, w = z + dx * k * half, ground = land.height(u, w), lies = ground + 0.10 + 0.34 * Math.max(0, 1 - k * k) - (Math.abs(k) > 1 ? 0.35 : 0), y = on === null ? lies : on + (lies - on) * below;
+        // Its sides follow the middle, or on a wall that runs aslant one of them would climb it and the other hang in the air. In the bed above it lies as deep as the bed is.
+        const u = x - dz * k * half, w = z + dx * k * half, rim = Math.abs(k) > 1, ground = land.height(u, w), lies = Math.max(mid - 1.7, Math.min(mid + 1.1, ground + 0.10 + 0.34 * Math.max(0, 1 - k * k))) - (rim ? 0.35 : 0), y = on === null ? lies : Math.min(on + (lies - on) * below, ground + (rim ? 0.2 : 1.3));
         pos.push(u, 0.01, w); level.push(y, y); deep.push(y - 0.45, y - 0.45); flow.push((dx * 4.5 * 127) / 8, (dz * 4.5 * 127) / 8, 40, 1 + white * 126); box.expandByPoint(v.set(u, y, w));
       }
       if (o) for (let q = 1; q < n; q++) idx.push(o - n + q - 1, o + q - 1, o + q, o - n + q - 1, o + q, o - n + q);
@@ -37,7 +38,7 @@ export function* fallSteps(land: Pick<Land, 'rivers' | 'height'>): Steps<Falls> 
     for (let k = from; k < i; k++) {
       const a = r.points[k]!, b = r.points[k + 1]!, [dx, dz] = dir(a, b), l = Math.hypot(b.x - a.x, b.z - a.z), rows = Math.min(40, Math.max(3, Math.ceil(Math.hypot(l, a.level - b.level) / ROW)));
       // Narrower in the air than above and below it.
-      for (let q = k === from ? 0 : 1; q <= rows; q++) { const t = q / rows, whole = (k - from + t) / (i - from), slim = 1 - 0.32 * smoothstep(0, 0.22, whole) * (1 - 0.7 * smoothstep(0.8, 1, whole)); row(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, dx, dz, (a.half + (b.half - a.half) * t) * slim, k === i - 1 && q === rows ? last.level + 0.05 : null, 0.3, 0.7); }
+      for (let q = k === from ? 0 : 1; q <= rows; q++) { const t = q / rows, whole = (k - from + t) / (i - from), slim = 1 - 0.32 * smoothstep(0, 0.22, whole) * (1 - 0.7 * smoothstep(0.8, 1, whole)); row(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, dx, dz, (a.half + (b.half - a.half) * t) * slim, k === i - 1 && q === rows ? last.level + 0.05 : null, 0, 0.7); }
     }
     for (const m of [1.6, BEYOND]) row(last.x + bx * m, last.z + bz * m, bx, bz, last.half, last.level - 0.03, 0, m < 2 ? 1 : 0.5);
     const g = new THREE.BufferGeometry();

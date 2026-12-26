@@ -1,6 +1,7 @@
+import { getsUp } from '@frontier/shared';
 import type { EnemyEntity, Entity } from '../entities.ts';
 import { nearbySafe } from '../safe.ts';
-import { girth, type Zone } from '../zone.ts';
+import { girth, terrain, type Zone } from '../zone.ts';
 import { herdStep, stirs, takeUp } from './pastime.ts';
 import { isClear, steerToward } from './steering.ts';
 import { stopMoving, type AiState } from './types.ts';
@@ -59,6 +60,8 @@ function pickGoal(zone: Zone, e: EnemyEntity): boolean {
     const x = e.home.x + (herd?.x ?? 0) + Math.sin(a) * d, z = e.home.z + (herd?.z ?? 0) + Math.cos(a) * d;
     if (Math.hypot(x - e.move.x, z - e.move.z) < minTravel) continue;
     if (!isClear(zone.collision, x, z, e.radius + 0.15, safe)) continue;
+    // There and back again: nobody strolls down a wall he does not get up.
+    const land = terrain(zone, e); if (!getsUp(land, e.move.x, e.move.z, x, z) || !getsUp(land, x, z, e.move.x, e.move.z)) continue;
     e.ai.goalX = x;
     e.ai.goalZ = z;
     return true;

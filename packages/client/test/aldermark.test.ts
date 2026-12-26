@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTINENT, FLYING, installLand, landInstalled, type Land, ON_FOOT, SWIMMING, collisionForZone, REGION_IDS, contSlope, mulberry32, regionAt, waterAt, type CollisionWorld, type SelfMove, type WireCommand } from '@frontier/shared';
+import { CONTINENT, FLYING, WALL, isWall, installLand, landInstalled, type Land, ON_FOOT, SWIMMING, collisionForZone, REGION_IDS, contSlope, mulberry32, regionAt, waterAt, type CollisionWorld, type SelfMove, type WireCommand } from '@frontier/shared';
 import { climbAngle } from '../src/input/steering.ts';
 import { EntityTrack, type InterpolatedPose } from '../src/net/Interpolation.ts';
 import { Prediction } from '../src/net/Prediction.ts';
@@ -12,15 +12,15 @@ if (!landInstalled()) installLand(readLand());
 
 const wire = (v: number): number => Math.round(v * 1e5) / 1e5;
 
-interface Walk { client: Prediction; server: FakeServer; frame(cmd: { x: number; z: number; yaw: number; jump?: boolean; my?: number; fast?: boolean }): void; ride(on: boolean): void; leap(dx: number, dz: number): void; metres: number; worst: number; /** Corrections one might see, over 5 cm. */ seen: number; swum: number; climbed: number }
+interface Walk { land: CollisionWorld; client: Prediction; server: FakeServer; frame(cmd: { x: number; z: number; yaw: number; jump?: boolean; my?: number; fast?: boolean }): void; ride(on: boolean): void; leap(dx: number, dz: number): void; metres: number; worst: number; /** Corrections one might see, over 5 cm. */ seen: number; swum: number; climbed: number }
 /** Client and server with a land of their own each, worked out by themselves, and `frames` of 1/60 s between them in each direction. */
-function walk(x: number, z: number, frames: number): Walk {
-  const here: CollisionWorld = collisionForZone(CONTINENT), there: CollisionWorld = collisionForZone(CONTINENT), client = new Prediction(here, x, z, 0), server = new FakeServer(x, z, 0, there);
+function walk(x: number, z: number, frames: number, walls = false): Walk {
+  const land = (): CollisionWorld => ({ ...collisionForZone(CONTINENT), ...(walls ? { cliffAt: () => WALL } : {}) }), here = land(), there = land(), client = new Prediction(here, x, z, 0), server = new FakeServer(x, z, 0, there);
   server.round = wire;
   const up = pipe<WireCommand[]>(frames, (c) => server.input(c)), down = pipe<SelfMove>(frames, (m) => { const off = client.reconcile(m); if (off > 0.05) w.seen++; w.worst = Math.max(w.worst, off); });
   let n = 0;
   const w: Walk = {
-    client, server, metres: 0, worst: 0, seen: 0, swum: 0, climbed: 0,
+    land: here, client, server, metres: 0, worst: 0, seen: 0, swum: 0, climbed: 0,
     frame(c) {
       const { x: x0, y: y0, z: z0 } = client.state;
       client.step(c.x, c.z, c.yaw, c.jump ?? false, c.my ?? 0, c.fast ?? false);
@@ -82,6 +82,22 @@ describe('prediction on the continent', () => {
     });
     console.log(`${(metres / 1000).toFixed(1)} km, ${climbed.toFixed(0)} m up, ${swum.toFixed(0)} m swum, worst correction ${(worst * 1000).toFixed(3)} mm`);
     expect(seen).toBeLessThanOrEqual(2); expect(metres).toBeGreaterThan(20_000); expect(swum).toBeGreaterThan(200); expect(climbed).toBeGreaterThan(500);
+  }, 400_000);
+
+  it('with walls in every country: sliding down them, along their foot and off their edges both sides say the same', () => {
+    let metres = 0, slid = 0, seen = 0, worst = 0;
+    STARTS.forEach(([x, z], i) => {
+      const w = walk(x, z, i % 7, true), rng = mulberry32(500 + i); let a = rng() * 6.28, left = 0;
+      for (let n = 0; n < 60 * 100; n++) {
+        // Towards the steepest ground about: that is where it is decided on a hair.
+        if (left-- <= 0) { left = 40 + rng() * 160; const s = w.client.state; let most = 0; a = rng() * 6.28; if (rng() < 0.7) for (let k = 0; k < 12; k++) { const g = contSlope(s.x + Math.sin(k * 0.524) * 14, s.z + Math.cos(k * 0.524) * 14); if (g > most) { most = g; a = k * 0.524 + (rng() - 0.5) * 1.6; } } }
+        const y = w.client.state.y; w.frame({ x: Math.sin(a), z: Math.cos(a), yaw: a, jump: rng() < 0.02 }); if (w.client.state.grounded && isWall(w.land, w.client.state.x, w.client.state.z)) slid += Math.max(0, y - w.client.state.y);
+        if (rng() < 0.003) w.leap(Math.sin(a), Math.cos(a));
+      }
+      metres += w.metres; worst = Math.max(worst, w.worst); seen += w.seen;
+    });
+    console.log(`${(metres / 1000).toFixed(1)} km, slid down ${slid.toFixed(0)} m, worst correction ${(worst * 1000).toFixed(3)} mm, more than 5 cm ${seen} times`);
+    expect(slid).toBeGreaterThan(100); expect(worst).toBeLessThan(0.2); expect(seen).toBeLessThanOrEqual(3);
   }, 400_000);
 
   it('flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms', () => {
