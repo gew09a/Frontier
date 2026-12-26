@@ -1,11 +1,41 @@
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  23.4 in
-  65.7 picture elder 72 179 0.5 -3157 57 -690
-  92.0 picture air 29 121 0.5 752 593 -1893
- 109.8 picture pass 115 381 0.5 1158 326 -2467
- 130.8 picture cinder 72 230 0.5 2791 178 -3774
- 147.2 picture dawnhold 119 411 0.5 -1276 33 -124
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.2s of the 3.1s build (69%).
+[WebServer] 
+[WebServer]   total  %build  calls  avg  max  callback
+[WebServer]       -       -     18    -    -  plugin vite:asset · load
+[WebServer]       -       -      3    -    -  plugin vite:worker-import-meta-url · transform
+[WebServer]       -       -      2    -    -  plugin vite:build-html · transform
+[WebServer] 
+[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
+[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+[WebServer] 
+[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[WebServer] 
+
+Running 5 tests using 1 worker
+
+(node:3293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (1.6s)
+  ✓  2 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (28.4s)
+  ✓  3 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (38.1s)
+  ✓  4 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (4.9s)
+  ✓  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (38.7s)
+
+  5 passed (2.5m)
