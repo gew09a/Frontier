@@ -16,14 +16,75 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 5 tests using 1 worker
+Running 1 test using 1 worker
 
-(node:3042) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3289) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (1.6s)
-  ✓  2 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (23.5s)
-  ✓  3 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (37.2s)
-  ✓  4 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (4.2s)
-  ✓  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (34.8s)
+  ✘  1 tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke (1.2m)
 
-  5 passed (2.2m)
+
+  1) tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke › the desk shows it as text, and keeps the state 
+
+    Error: (node:3325) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    [server] applied 001_accounts_characters.sql
+    [server] applied 002_living_world.sql
+    [server] applied 003_sieges.sql
+    [server] applied 004_dungeon_master.sql
+    [server] applied 005_bank_and_stalemate.sql
+    [server] applied 006_quarantine.sql
+    [server] applied 007_starting_zone.sql
+    [server] applied 008_talents.sql
+    [server] applied 009_gear.sql
+    [server] applied 010_regions.sql
+    [server] applied 012_settlements.sql
+    [server] applied 013_aldermark.sql
+    [server] applied 014_war.sql
+    [server] applied 015_finds.sql
+    [server] applied 016_crafts.sql
+    [server] applied 018_feedback.sql
+    [server] applied 019_friends.sql
+    [server] listening on http://127.0.0.1:8797 (ws at /ws), dev commands on, saving to the database
+    [server] Isolde joined as ranger
+    [feedback] {"id":"c6769042-e64a-413f-bd94-60f52e1c7431","at":"2026-12-26T22:22:39.743Z","kind":"broken","name":"Isolde","level":1,"class":"ranger","where":"The Frontier, Dawnhold, at 0 / 215","text":"we want wolves, 1 bug: <img src=x onerror=alert(1)>","context":{"x":0,"z":215,"ping":2,"zone":"frontier","frame":{"mean":988.1,"worst":3833.1},"place":"Dawnhold","quest":null,"style":"classic","width":1280,"height":720,"region":null,"browser":"Chrome 161","quality":"low","version":"8fd3c62f3"}}
+    [feedback] {"id":"05d27916-899a-43e3-b5ec-4df1ae1dbc0c","at":"2026-12-26T22:22:43.899Z","kind":"like","name":null,"level":null,"class":null,"where":null,"text":"The view from the hill","context":null}
+    [feedback] {"id":"5995acb8-480f-47e4-b8de-b76f689be55f","at":"2026-12-26T22:23:03.785Z","kind":"broken","name":null,"level":null,"class":null,"where":null,"text":"Rrr","context":null}
+    [server] database unreachable (SET TRANSACTION ISOLATION LEVEL must be called before any query), retrying
+    [server] database is back after 0.0 s
+    [server] admin 127.0.0.1: feedback c6769042-e64a-413f-bd94-60f52e1c7431 is planned
+
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    + ]
+
+      127 |     await expect.poll(async () => (await rows())[0]!.state).toBe('planned');
+      128 |     await desk.screenshot({ path: 'tests/e2e/screenshots/m13-desk.png' });
+    > 129 |     expect(wrong, game.said().slice(-2500)).toEqual([]);
+          |                                             ^
+      130 |     await desk.close();
+      131 |   });
+      132 |   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m13-feedback.spec.ts:129:45
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m13-feedback.spec.ts:117:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/error-context.md
+
+    Error Context: test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/error-context.md
+
+  1 failed
+    tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke 
