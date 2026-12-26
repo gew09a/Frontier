@@ -1,0 +1,116 @@
+{
+ "name": "ps-potato",
+ "quality": "potato",
+ "rate": 6,
+ "downloadMB": 4.285919,
+ "rows": [
+  {
+   "place": "town",
+   "frames": 218,
+   "rafs": 263,
+   "median": 33.4,
+   "worst": 366.5,
+   "script": 21.4,
+   "layout": 1.26,
+   "task": 29.29,
+   "ours": 23.98,
+   "own": {
+    "sim": 2.46,
+    "actors": 6.13,
+    "env": 2.1,
+    "modules": 3.59,
+    "render": 9.7
+   },
+   "calls": 102,
+   "things": 0,
+   "ktris": 377,
+   "ratio": 0.5,
+   "passes": 0,
+   "upKB": 6,
+   "texMB": 10,
+   "bufMB": 73,
+   "msMB": 0,
+   "heapMB": 269,
+   "dom": 4612,
+   "people": 64,
+   "foes": 5,
+   "at": [
+    -7,
+    8,
+    128
+   ]
+  },
+  {
+   "place": "street",
+   "frames": 256,
+   "rafs": 479,
+   "median": 33.3,
+   "worst": 141,
+   "script": 10.77,
+   "layout": 0.03,
+   "task": 13.09,
+   "ours": 18.96,
+   "own": {
+    "sim": 3.27,
+    "actors": 3.57,
+    "env": 2.01,
+    "modules": 2.21,
+    "render": 7.9
+   },
+   "calls": 68,
+   "things": 0,
+   "ktris": 299,
+   "ratio": 0.5,
+   "passes": 0,
+   "upKB": 1,
+   "texMB": 10,
+   "bufMB": 76,
+   "msMB": 0,
+   "heapMB": 270,
+   "dom": 4612,
+   "people": 67,
+   "foes": 5,
+   "at": [
+    0,
+    8,
+    92
+   ]
+  },
+  {
+   "place": "fight",
+   "frames": 284,
+   "rafs": 554,
+   "median": 33.3,
+   "worst": 127.77,
+   "script": 8.33,
+   "layout": 0.19,
+   "task": 11.2,
+   "ours": 15.42,
+   "own": {
+    "sim": 2.1,
+    "actors": 2.9,
+    "env": 1.1,
+    "modules": 2.36,
+    "render": 6.96
+   },
+   "calls": 63,
+   "things": 0,
+   "ktris": 287,
+   "ratio": 0.5,
+   "passes": 0,
+   "upKB": 2,
+   "texMB": 10,
+   "bufMB": 80,
+   "msMB": 0,
+   "heapMB": 253,
+   "dom": 4613,
+   "people": 8,
+   "foes": 10,
+   "at": [
+    83,
+    31,
+    -150
+   ]
+  }
+ ]
+}
