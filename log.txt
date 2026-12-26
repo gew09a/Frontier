@@ -1,5 +1,5 @@
-c-riven {"calls":240,"triangles":969705,"programs":28,"geometries":299,"x":3809,"y":122,"z":-203,"fetchMs":283,"createMs
-x-dawnreach {"calls":327,"triangles":1106093,"spent":{"land":1056,"rivers":40,"lava":10,"bridges":52,"foliage":276,"thin
-x-gloamwood {"calls":246,"triangles":1145086,"spent":{"land":1218,"rivers":34,"lava":10,"bridges":15,"foliage":282,"thin
-x-jadewater {"calls":189,"triangles":1077531,"spent":{"land":1285,"rivers":28,"lava":10,"bridges":17,"foliage":286,"thin
-x-skerrow {"calls":192,"triangles":979635,"spent":{"land":1186,"rivers":20,"falls":1,"lava":10,"foliage":268,"things":23
+d-hollowdown {"calls":261,"triangles":1342261,"programs":28,"geometries":420,"x":-3253,"y":42,"z":1759,"fetchMs":366,"cr
+d-frostmere {"calls":257,"triangles":1079628,"spent":{"land":1401,"rivers":28,"lava":10,"bridges":20,"foliage":287,"thin
+d-sunscar {"calls":147,"triangles":744875,"spent":{"land":1046,"rivers":14,"lava":10,"foliage":258,"things":378,"woods":
+d-wyrmspine {"calls":249,"triangles":912440,"spent":{"land":1225,"rivers":24,"falls":4,"lava":10,"bridges":5,"foliage":2
+d-cinderlands {"calls":238,"triangles":873006,"spent":{"land":1051,"rivers":13,"lava":25,"foliage":267,"things":134,"woo
