@@ -201,6 +201,11 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), and in the brow
 
 Checked on GitHub's machines: all tests green (19 of 19 groups), the client's tests once more in Rich, and in the browser the first milestone, Briarvale, the commands, the first hour's journey and the sixteen towns. Nobody has played either of them on a real graphics card.
 
+**He is the middle everything turns round, one volley hits once, and less to see being built (M12, round six, eighteenth part), 2026-12-26, morning.**
+- **Camera in the Abbey and the mine:** whoever is followed stays at the same place of the picture, and the picture never turns of itself. Before, the lens slipped aside round corners and the aim swung after it, up to 48 degrees; now it hangs behind him on a rod that only gets shorter. In 57,000 pictures of a measured walk through the Abbey his neck is not half a degree beside the middle in 99 of 100 (as long as there is room for his body in the picture at all: with one's back to a wall one sees ahead from one's own eyes). It still never stands behind a wall. New measure: `packages/client/test/closedFocus.ts`.
+- **The Abbey:** "Mouthful of Silt" and "Corked" throw four circles, and two of them could hit the same man within a third of a second; in a dungeon one volley hits once now. Measured again, alone, at 14, in common clothes: 55, 57 and 58 of 100 attempts at a boss end in death (warrior, mage, ranger), every boss between 50 and 64; in rare clothes 43 to 47.
+- **Arriving:** the cover waits until 700 m around one stand (420 before), and the land uses the idle part of a picture. In the Elderwood the last house in front of one is there after 3.4 s, all round after 8 (13 before). The cover stays about a second longer. Counted without a graphics card.
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.

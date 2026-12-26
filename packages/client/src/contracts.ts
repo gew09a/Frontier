@@ -369,6 +369,8 @@ export type CreateCharacter = (desc: CharacterDesc) => CharacterView;
 export interface Closed {
   /** Rock and vaults, which stay where they are, and so the camera stays inside: how low and how high a lens of this thickness may be over a place. lo > hi: rock, wall. */
   air?(world: CollisionWorld, x: number, z: number, thick: number, out: { lo: number; hi: number }): void;
+  /** A passage that climbs and sinks: so much may the line to the lens lie under level, or steeper than the hand holds it, before the lens comes nearer (metres up per metre back). Left out: not at all; then the picture never tilts of itself except under a low roof. */
+  leans?: number;
   /** A house, whose walls make way: how high the ceiling hangs over a place, minus infinity beyond the walls. The camera comes nearer as far as it helps. */
   ceiling?(x: number, z: number): number;
   /** The open sky, but a cliff stands right beside one. The lens hangs where it hangs outside, only it does not cut into the rock, not for one picture. */

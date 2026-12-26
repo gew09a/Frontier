@@ -5,10 +5,24 @@ import { growBlades } from './blades.ts';
  * drawn. Everything that has a plain shape for further off, or none at all beyond some distance, goes by this one eye: only so do two shapes
  * of the same tree give way to each other in the same place (quickBatch.ts, continent/woods.ts).
  */
-export const sight = { x: 0, y: 0, z: 0, /** Seconds. */ now: 0, /** A cover hides the land: nobody sees what comes now. */ covered: true };
+export const sight = { x: 0, y: 0, z: 0, /** Seconds. */ now: 0, /** A cover hides the land: nobody sees what comes now. */ covered: true, /** Where the lens looks, over the ground. */ fx: 0, fz: -1, /** How it moves over the ground, m/s, without the shaking. */ vx: 0, vz: 0 };
 /** The same clock for shaders. */
 export const sightUniforms = { uNow: { value: 0 } };
-export function lookFrom(p: { readonly x: number; readonly y: number; readonly z: number }, dt: number): void { sight.x = p.x; sight.y = p.y; sight.z = p.z; sight.now += dt; sightUniforms.uNow.value = sight.now; growBlades(dt); }
+export function lookFrom(p: { readonly x: number; readonly y: number; readonly z: number }, dt: number): void {
+  // Who is put somewhere else has not flown there.
+  const dx = p.x - sight.x, dz = p.z - sight.z, k = Math.min(1, dt * 4), far = dt <= 0 || dx * dx + dz * dz > 100 * 100; sight.vx = far ? 0 : sight.vx + (dx / dt - sight.vx) * k; sight.vz = far ? 0 : sight.vz + (dz / dt - sight.vz) * k;
+  sight.x = p.x; sight.y = p.y; sight.z = p.z; sight.now += dt; sightUniforms.uNow.value = sight.now; growBlades(dt);
+}
+/** The lens has turned: `e` is its place in the world as the renderer has it (matrixWorld). Whoever looks straight down keeps the way he looked before. */
+export function lookAlong(e: ArrayLike<number>): void { const x = -e[8]!, z = -e[10]!, l = Math.sqrt(x * x + z * z); if (l > 0.05) { sight.fx = x / l; sight.fz = z / l; } }
+/**
+ * How early somebody waits for what is still missing at (dx, dz) from him, the smaller the sooner. Close round him by distance alone, for he turns round
+ * faster than anything can be built; further out first what he is looking at, and what lies behind his back when that is there.
+ */
+export const ROUND_FIRST_M = 900;
+export function waitsFor(dx: number, dz: number): number { const d = Math.sqrt(dx * dx + dz * dz); return d < ROUND_FIRST_M || dx * sight.fx + dz * sight.fz > d * 0.45 ? d : d + 5000; }
+/** Has he turned so far since then that the order is another one? Takes note of where he looks now. */
+export function hasTurned(was: { fx: number; fz: number }): boolean { if (was.fx * sight.fx + was.fz * sight.fz > 0.9) return false; was.fx = sight.fx; was.fz = sight.fz; return true; }
 
 /**
  * Between so many metres before `lod` and `lod` itself a thing keeps the shape it has: whoever goes away leaves it whole up to `lod`, and whoever

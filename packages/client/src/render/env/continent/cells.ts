@@ -5,6 +5,7 @@ import type { Finesse } from './detail.ts';
 import type { Labour } from './labour.ts';
 import type { Models, Thing } from './models.ts';
 import { footOf, leaning, lieOf } from '../lie.ts';
+import { sight } from '../sight.ts';
 import { cardFrom, heightFor, MODELS_M } from './planting.ts';
 
 /**
@@ -14,6 +15,8 @@ import { cardFrom, heightFor, MODELS_M } from './planting.ts';
  * before they are seen: somebody on a horse is ten metres further on by the time they are there.
  */
 const DRESS_M = 90, AHEAD_M = 22;
+/** Faster than any horse, m/s; so many seconds of the way are fetched beforehand then, and at most so many metres. */
+const SWIFT = 14, LEAD_S = 1.3, LEAD_MOST = 200;
 /** What has no card: how far it is seen. */
 const LOW_M = 120;
 /** Cells under way at once. */
@@ -39,8 +42,11 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
   let under = 0, treesTo = MODELS_M + AHEAD_M, dressTo = DRESS_M + AHEAD_M / 2;
   const ground = (x: number, z: number): number => heightFor(land, x, z);
 
-  const reach = (cx: number, cz: number): number => {
-    const dx = Math.max(cx * CELL_M - eye.x, 0, eye.x - (cx + 1) * CELL_M), dz = Math.max(cz * CELL_M - eye.z, 0, eye.z - (cz + 1) * CELL_M), flat = Math.sqrt(dx * dx + dz * dz);
+  /** On a wyvern in a hurry the usual margin is gone in the fifth part of a second: whoever flies has the trees put up as if he were a little further on already, too. */
+  let lead = 0, leadX = 0, leadZ = 0;
+  const reach = (cx: number, cz: number): number => (lead ? Math.min(from(cx, cz, eye.x, eye.z), from(cx, cz, leadX, leadZ)) : from(cx, cz, eye.x, eye.z));
+  const from = (cx: number, cz: number, x: number, z: number): number => {
+    const dx = Math.max(cx * CELL_M - x, 0, x - (cx + 1) * CELL_M), dz = Math.max(cz * CELL_M - z, 0, z - (cz + 1) * CELL_M), flat = Math.sqrt(dx * dx + dz * dz);
     if (flat > treesTo) return flat;
     const dy = Math.max(0, eye.y - 45 - heightFor(land, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M));
     return Math.sqrt(flat * flat + dy * dy);
@@ -68,7 +74,8 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
     look(e) {
       for (const [t, p] of alone) { t.card = since(p); if (t.card !== Infinity) alone.delete(t); }
       eye.copy(e); treesTo = MODELS_M * fine().trees[1] + AHEAD_M; dressTo = DRESS_M * fine().strewn + AHEAD_M / 2;
-      const r = Math.ceil(treesTo / CELL_M), cx = Math.floor(e.x / CELL_M), cz = Math.floor(e.z / CELL_M);
+      const speed = Math.sqrt(sight.vx ** 2 + sight.vz ** 2); lead = speed > SWIFT ? Math.min(LEAD_MOST, speed * LEAD_S) : 0; leadX = e.x + (sight.vx / (speed || 1)) * lead; leadZ = e.z + (sight.vz / (speed || 1)) * lead;
+      const r = Math.ceil((treesTo + lead) / CELL_M), cx = Math.floor(e.x / CELL_M), cz = Math.floor(e.z / CELL_M);
       for (const [k, c] of cells) {
         const d = reach(c.cx, c.cz);
         if (c.dress && d > dressTo + 24) c.dress = clear(c.dress);

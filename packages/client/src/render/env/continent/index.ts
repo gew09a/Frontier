@@ -38,10 +38,11 @@ import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
 import { createSkyline } from './war/skyline.ts';
 import { createSmalls } from './smalls.ts';
+import { createSlices } from './slices.ts';
 import { createStreets } from './streets.ts';
 import { createSurveyor } from './surveyor.ts';
 import { probe } from '../probe.ts';
-import { lookFrom, sight } from '../sight.ts';
+import { lookAlong, lookFrom, sight } from '../sight.ts';
 import { createWays } from './ways.ts';
 import { createWeather } from './weather.ts';
 import { createWoods, woodUniforms, type Woods } from './woods.ts';
@@ -59,10 +60,6 @@ export interface ContinentEnvironment extends EnvironmentView {
   /** Work until everything one sees from here is there, for pictures; or with `near`, until everything within so many metres is, for people. */
   settle(focus: THREE.Vector3, eye: THREE.Vector3, near?: number): Steps<void>;
 }
-/** What one frame may spend on new land, ms. */
-const SLICE_MS = 1.8;
-/** Where a picture takes long anyway, a twentieth of it: with two milliseconds out of a hundred one would walk into a town that is not there yet. Milliseconds per second of the last picture. */
-const SLICE_SHARE = 50, SLICE_MOST = 16;
 /** So many times further out the grass at one's feet gets coarser where there is a card for it. */
 const spanOf = (l: FinesseLevel): number => (l > 2 ? 1.6 : 1);
 /** So many seconds it takes from one step of detail to another. */
@@ -75,8 +72,8 @@ const STIR_M = 5;
 const STIR_S = 0.14;
 /** Nobody walks or flies this far between two pictures. Whoever does was put there. */
 const LEAP_M = 320;
-/** Whoever arrives may look round when this much is there, metres. The rest comes in behind the haze. */
-const ROUND_M = 420;
+/** Whoever arrives may look round when this much is there, metres. What comes up further out than that is as high as a finger's nail is broad. */
+const ROUND_M = 700;
 /** What one sees with one's head under water, by what kind it is. */
 /** What one frame may spend while a cover hides the picture: ms, or half of what a picture takes anyway where that is more. */
 const HASTE_MS = 26, HASTE_MOST = 400;
@@ -131,13 +128,14 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   woods.onReady = () => { anew = true; };
   cover.span(spanOf(level));
   air.sky.onBeforeRender = (gl) => { portraits.paint(gl, calm > 4); };
-  const yards = (): void => { ways.setYards(structureFeed.yards()); };
+  const yards = (): void => { ways.setYards(...structureFeed.grounds()); };
   yards();
   built.onYards = yards;
   built.onDust = (x, y, z, size) => puffs.dust(x, y, z, size, 0.2);
   built.onClear = (cx, cz) => { feet?.stale(); cells.stir(cx, cz); woods.stir((cx + 0.5) * 64, (cz + 0.5) * 64); };
 
   const eye = new THREE.Vector3(), stood = new THREE.Vector3();
+  const slices = createSlices(); let busy = false;
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
   /** Models and cards go by the same eye, in every picture: a tree is the one in so far as it is not the other. */
   const from = (dt: number): void => { lookFrom(eye, dt); woodUniforms.uWoodEye.value.copy(eye); };
@@ -169,6 +167,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       worldUniforms.uTime.value = timeSec;
       viewFocus.on = true; viewFocus.x = focus.x; viewFocus.z = focus.z;
       if (camera) eye.copy(camera.position); else eye.set(focus.x, focus.y + 3, focus.z);
+      if (camera) lookAlong(camera.matrixWorld.elements);
       finely(dt); from(dt); calm += dt; probe.after?.('things');
       terrain.look(eye); ways.update(focus.x, focus.z); probe.after?.('land');
       rested += dt;
@@ -187,7 +186,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       if (PAINTED) feelGround(focus.x, focus.z, dt);
       if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
       stood.copy(focus);
-      if (!coming) work(performance.now() + Math.max(SLICE_MS, Math.min(SLICE_MOST, dt * SLICE_SHARE)), false);
+      if (!coming) { const slice = slices.next(dt, busy), until = performance.now() + slice; work(until, false); busy = performance.now() >= until; }
       else for (const stop = performance.now() + Math.min(HASTE_MOST, Math.max(HASTE_MS, dt * 500)); performance.now() < stop;) {
         const s = coming.next();
         if (s.done) { coming = null; arrived = 1; break; }
