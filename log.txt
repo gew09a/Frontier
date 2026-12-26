@@ -1,73 +1,83 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 9 begun, 5 caught, 4 got away
+ ✓ packages/server/test/settlements.test.ts (21 tests) 10409ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1426ms
+     ✓ is one where nobody hostile walks about between the houses 344ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 675ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 337ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 419ms
+     ✓ lets somebody run one place only 705ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 483ms
+     ✓ sends coaches between places that have stables 1473ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 559ms
+     ✓ leave something to mend when nobody holds them 306ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 493ms
+ ✓ packages/client/test/quick-batch.test.ts (13 tests) 257ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 10973ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 7688ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 467ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1777ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 319ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 112ms
+ ✓ packages/client/test/wear.test.ts (8 tests) 6443ms
+   ✓ the edge of a wood (1)
+     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 604ms
+   ✓ the skirts of walls and houses (1)
+     ✓ are the same for everybody, keep off the roads, and never stand before a door 5573ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 266ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 66441ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 5668ms
+     ✓ never disagrees with the server about a town that grows around a running player 21322ms
+     ✓ slides out from under a house that goes up right where I stand 6341ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2040ms
+     ✓ never disagrees with the server about a town that grows around a running player 23121ms
+     ✓ slides out from under a house that goes up right where I stand 7948ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1533ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 655ms
+     ✓ draws the whole of it as one well-formed picture 857ms
+ ✓ packages/shared/test/feedback.test.ts (6 tests) 12ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 228ms
+ ✓ packages/client/test/stairs.test.ts (5 tests) 243ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 72 ns, height 98 ns, water 200 ns, one movement step 6.7 us, planting a cell 1.5 ms (worst 196.5), wild cell 0.20 ms
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 15915ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 6730ms
-     ✓ wolves hunt, and now and then they really catch something 944ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 498ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2423ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 537ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 869ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1937ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 94ms
- ✓ packages/server/test/casting.test.ts (20 tests) 110ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2202ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1007ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3530ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 760ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 302ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2129ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 42ms
- ✓ packages/server/test/footing.test.ts (5 tests) 42576ms
-   ✓ a saved place (3)
-     ✓ on a wall, in a river, in lava or in something solid: the nearest ground one gets away from, in every country 30775ms
-     ✓ where nothing is wrong stays what it is: at the stones, in the streets, in the woods, in the houses 6221ms
-   ✓ a saved character (2)
-     ✓ comes back beside the river that is there now, alive, and on his own feet 499ms
- ✓ packages/client/test/sense.test.ts (9 tests) 16227ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 16211ms
- ✓ packages/client/test/stones.test.ts (5 tests) 898ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 546ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 398ms
- ✓ packages/client/test/lanterns.test.ts (2 tests) 37706ms
-   ✓ lanterns (2)
-     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 35683ms
-     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 2022ms
- ✓ packages/client/test/climb.test.ts (18 tests) 72ms
- ✓ packages/shared/test/hops.test.ts (1 test) 2976ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 2974ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 13ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 8ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 10297ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1334ms
-     ✓ keep out of towns and off waystones, and out of deep water 8141ms
- ✓ packages/client/test/party.test.ts (5 tests) 22ms
- ✓ packages/client/test/finds.test.ts (3 tests) 8ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 307ms
- ✓ packages/server/test/loop.test.ts (1 test) 1203ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 53ms
+ ✓ packages/server/test/realGround.test.ts (2 tests) 9040ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1351ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6549ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 8ms
+ ✓ packages/server/test/danger.test.ts (3 tests) 54304ms
+   ✓ the danger of a dungeon (3)
+     ✓ beats a person about every other time, and nobody who makes no mistakes 28528ms
+     ✓ beats two, three, four and five as often as one 25772ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 8813ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 8124ms
+ ✓ packages/client/test/ui-feedback.test.ts (6 tests) 5ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 74ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
+ ✓ packages/server/test/env.test.ts (3 tests) 6ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 3878ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1520ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1140ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1215ms
 
  Test Files  21 passed (21)
-      Tests  173 passed (173)
-   Start at  22:46:35
-   Duration  161.03s (tests 85%, import 10%, transform 5%)
+      Tests  181 passed (181)
+   Start at  22:46:10
+   Duration  191.01s (tests 92%, import 5%, transform 3%)
 
