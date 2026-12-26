@@ -1,4 +1,4 @@
-g-wethercross {"calls":300,"triangles":1222593,"programs":29,"geometries":439,"x":-2666,"y":35,"z":1482,"fetchMs":488,"c
-g-long_quern {"calls":303,"triangles":1356178,"spent":{"land":1308,"rivers":48,"lava":10,"bridges":52,"foliage":269,"thi
-g-wethercross {"calls":314,"triangles":1236607,"programs":29,"geometries":447,"x":-2666,"y":35,"z":1482,"fetchMs":536,"c
-g-long_quern {"calls":318,"triangles":1396749,"spent":{"land":1308,"rivers":48,"lava":10,"bridges":52,"foliage":271,"thi
+g-fairlode {"calls":272,"triangles":1172377,"programs":27,"geometries":403,"x":-1961,"y":37,"z":485,"fetchMs":647,"creat
+g-aldercote {"calls":272,"triangles":1049895,"spent":{"land":1368,"rivers":42,"lava":10,"bridges":36,"foliage":287,"thin
+g-fairlode {"calls":287,"triangles":1205990,"programs":27,"geometries":412,"x":-1961,"y":37,"z":485,"fetchMs":620,"creat
+g-aldercote {"calls":290,"triangles":1100692,"spent":{"land":1368,"rivers":42,"lava":10,"bridges":36,"foliage":291,"thin
