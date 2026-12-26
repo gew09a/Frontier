@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { BOOKS, boardsAt, contHeight, contRoadDistance, contRoads, planOf, townOf, waterAt } from '@frontier/shared';
+import { BOOKS, FOOTPRINTS, boardsAt, contHeight, contRoadDistance, contRoads, gateSeat, planOf, townOf, waterAt } from '@frontier/shared';
 import { foundingSites, layoutOf, newSettlement, setStage } from '@frontier/shared/settlements';
 import { installRealLand } from '../src/world/land.ts';
 import { surveyRealm } from '../src/world/realm/settle.ts';
@@ -39,6 +39,29 @@ describe('the ways to a town', () => {
       for (let d = 0; d < l; d += 0.7) { const x = p.x + ((q.x - p.x) * d) / l, z = p.z + ((q.z - p.z) * d) / l, up = boardsAt([s], x, z) - contHeight(x, z); if (up > 0.45) { shut.push(`${b.id}: ${up.toFixed(1)} m up at ${x.toFixed(0)}, ${z.toFixed(0)}`); break; } }
     }
     expect(shut).toEqual([]);
+  }, 100_000);
+
+  it('are such that nobody stands a post in the water, digs a pond into a hillside or lays a lane up a rock', () => {
+    const wrong: string[] = [];
+    for (const b of BOOKS) for (const p of planOf(b.id)!.places.values()) {
+      if (!p.hub?.town) continue; const t = townOf(p.hub)!;
+      for (const s of [...t.structures, ...t.small]) {
+        if ((s.kind === 'signpost' || s.kind === 'garden_bush') && (waterAt(s.x, s.z)?.depth ?? 0) > 0.15) wrong.push(`${p.row.id}: ${s.kind} in the water at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`);
+        if (s.kind === 'pond') { const hs = Array.from({ length: 12 }, (_, i) => contHeight(s.x + Math.sin(i * 0.5236) * 3.4 * s.s, s.z + Math.cos(i * 0.5236) * 3 * s.s)), fall = Math.max(...hs) - Math.min(...hs); if (fall > 0.8) wrong.push(`${p.row.id}: a pond on ground that falls ${fall.toFixed(1)} m`); }
+      }
+      for (const s of t.streets) if (s.kind !== 'main' && !t.plots.some((q) => q.street === s.id)) { let face = 0; for (let d = 1.5; d < s.line.length - 1.5; d++) { const a = s.line.on(d - 1.5), c = s.line.on(d + 1.5); if (Math.abs(contHeight(a.x, a.z) - contHeight(c.x, c.z)) > 3) face++; } if (face > 2) wrong.push(`${p.row.id}: a ${s.kind} nobody lives on goes up a rock face for ${face} m`); }
+    }
+    expect(wrong).toEqual([]);
+  }, 100_000);
+
+  it('go through gates that stand level, neither buried nor in the air', () => {
+    const wrong: string[] = []; let all = 0;
+    for (const b of BOOKS) for (const p of planOf(b.id)!.places.values()) for (const s of p.hub?.town ? townOf(p.hub)!.structures : []) {
+      const f = FOOTPRINTS[s.kind]; if (f.k !== 'gate' || !/^(stone|palisade|great)_gate$/.test(s.kind)) continue; all++; const seat = gateSeat(s.kind, s.x, s.z, s.yaw, contHeight), mid = contHeight(s.x, s.z);
+      // One steps over a threshold as high as a hand; and the piers reach down to the lowest ground under them.
+      if (mid - seat.y > 0.55 && seat.foot < 3.85) wrong.push(`${p.row.id}: ${s.kind} ${(mid - seat.y).toFixed(1)} m deep in the ground`); if (seat.y > mid + 0.01) wrong.push(`${p.row.id}: ${s.kind} in the air`); if (seat.foot > 3.95) wrong.push(`${p.row.id}: ${s.kind} on piers of ${seat.foot.toFixed(1)} m`);
+    }
+    expect(all).toBeGreaterThan(60); expect(wrong).toEqual([]);
   }, 100_000);
 
   it('lead away from the gates of what people found, too, over ground one can walk', () => {
