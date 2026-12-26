@@ -1,44 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/path.test.ts > the way on foot > in the regions > leads everybody who is walked somewhere there: not through deep water, not up a cliff, and not by way of the moon
-tale:hollowdown:ninety_three: 246 m straight, 249 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
-tale:hollowdown:third_step: 114 m straight, 118 m on foot, 7 corners, 0 m swimming, 0 steep, 0 touching
-tale:hollowdown:at_the_door: 388 m straight, 444 m on foot, 18 corners, 0 m swimming, 0 steep, 0 touching
-tale:sallowfen:bearers: 335 m straight, 348 m on foot, 20 corners, 19 m swimming, 0 steep, 0 touching
-tale:sallowfen:by_daylight: 625 m straight, 677 m on foot, 31 corners, 0 m swimming, 0 steep, 0 touching
-tale:elderwood:clerk: 187 m straight, 190 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
-tale:skerrow:last_boat: 307 m straight, 332 m on foot, 14 corners, 0 m swimming, 0 steep, 0 touching
-tale:skerrow:up_the_cape: 255 m straight, 265 m on foot, 13 corners, 0 m swimming, 1 steep, 0 touching
-tale:dawnreach:home: 300 m straight, 327 m on foot, 18 corners, 22 m swimming, 0 steep, 0 touching
-tale:highmarch:say_it: 634 m straight, 687 m on foot, 28 corners, 0 m swimming, 30 steep, 0 touching
-tale:amberveldt:last_of_nine: 253 m straight, 265 m on foot, 11 corners, 0 m swimming, 0 steep, 1 touching
-tale:jadewater:old_measure: 256 m straight, 274 m on foot, 11 corners, 0 m swimming, 0 steep, 0 touching
-tale:jadewater:late: 434 m straight, 459 m on foot, 22 corners, 0 m swimming, 29 steep, 0 touching
-tale:sunscar:out_of_step: 524 m straight, 588 m on foot, 22 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:see_to_stove: 712 m straight, 801 m on foot, 29 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:first_round: 307 m straight, 312 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:where_they_stop: 140 m straight, 144 m on foot, 7 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:downstairs: 244 m straight, 247 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
-tale:gloamwood:barnaby: 356 m straight, 364 m on foot, 17 corners, 0 m swimming, 0 steep, 0 touching
-tale:palewaste:airing_them: 693 m straight, 709 m on foot, 24 corners, 0 m swimming, 0 steep, 0 touching
-tale:cinderlands:sanna_home: 135 m straight, 140 m on foot, 7 corners, 0 m swimming, 0 steep, 2 touching
-tale:cinderlands:kettle_home: 594 m straight, 716 m on foot, 29 corners, 0 m swimming, 23 steep, 0 touching
-tale:cinderlands:walk_back: 343 m straight, 352 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
-tale:stormcrown:one_short: 140 m straight, 145 m on foot, 6 corners, 0 m swimming, 0 steep, 0 touching
-tale:stormcrown:nettie: 125 m straight, 179 m on foot, 12 corners, 0 m swimming, 44 steep, 0 touching
-tale:wyrmspine:pressed_coat: 307 m straight, 308 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
-tale:wyrmspine:third_door: 576 m straight, 1046 m on foot, 52 corners, 0 m swimming, 15 steep, 0 touching
-tale:riven:new_line: 229 m straight, 257 m on foot, 12 corners, 0 m swimming, 0 steep, 0 touching
-tale:riven:triplicate: 295 m straight, 437 m on foot, 22 corners, 0 m swimming, 11 steep, 0 touching
-
- ✓ packages/server/test/path.test.ts (3 tests) 9093ms
-   ✓ the way on foot (3)
-     ✓ in the regions (1)
-       ✓ leads everybody who is walked somewhere there: not through deep water, not up a cliff, and not by way of the moon 8442ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 2969ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2243ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 666ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  14:36:58
-   Duration  11.66s (tests 79%, transform 18%, import 4%)
+      Tests  11 passed (11)
+   Start at  14:36:45
+   Duration  6.69s (tests 45%, transform 45%, import 10%)
 
