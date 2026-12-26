@@ -87,6 +87,11 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); smokeEye.copy(camera.position);
     cast.clear();
     const put = (unit: string, px: number, pz: number, a: number, doing?: string) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, doing ? `do:${doing}` : 'idle', 0.3); u.object.position.set(px, valeHeight(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
+    // &put=cart:0~2.5~1~40~1;well:0~-3~2: models set down on the ground before the camera: metres to the right, metres further off, degrees, size.
+    for (const w of (s.get('put') ?? '').split(';').filter(Boolean)) {
+      const [k, a = '0', b = '0', c = '0', e = '1'] = w.split('~'), [kind, look = '0'] = k!.split(':'), mb = createMeshBuilder(false), px = x + dx * +b - dz * +a, pz = z + dz * +b + dx * +a;
+      stamp(mb, KIT[kind as KitId].build(+look, 0), { p: [0, 0, 0], yaw: 0, scale: +e }); const m = new THREE.Mesh(mb.build(false), toonBatchMaterial()); m.castShadow = m.receiveShadow = true; m.position.set(px, valeHeight(px, pz), pz); m.rotation.y = yaw + Math.PI + (+c * Math.PI) / 180; cast.add(m);
+    }
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (s.has('folk')) {

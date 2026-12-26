@@ -1,3 +1,4 @@
+import { GROWS } from '../../../materials/way.ts';
 import { mulberry32 } from '@frontier/shared';
 import type { Leaves } from '../trees.ts';
 import { above, add, bole, card, cards, crown, evenly, join, leaves, mix, part, polar, pole, puff, ridges, roots, stone, tube, type Girth, type Poly, type Prop, type V3 } from './shapes.ts';
@@ -67,7 +68,7 @@ export const fieldelm = (v: number, l: Level): Prop => leafy({
 
 /** Poplar: planted in a row by somebody who wanted to see the road from far off. */
 export function poplar(v: number, l: Level): Prop {
-  const r = mulberry32(3500 + v * 7), h = 24, leaf: Leaves = v === 1 ? ['#5a5a26', '#a19a3c', '#d6c65e'] : ['#3c5330', '#6f8a44', '#aab868'], c = crown(), lean = (y: number): V3 => [Math.sin(y * 0.1 + v) * 0.18 + y * 0.012 * (v - 1), y, 0], round: V3 = [0, 9, 0], n = l === 2 ? 5 : 10;
+  const r = mulberry32(3500 + v * 7), h = 24, leaf: Leaves = v === 1 ? ['#5a5a26', '#a19a3c', '#d6c65e'] : ['#3c5330', '#6f8a44', '#aab868'], c = crown(), lean = (y: number): V3 => [Math.sin(y * 0.1 + v) * 0.18 + y * 0.012 * (v - 1), y, 0], round: V3 = [0, GROWS ? -2 : 9, 0], n = l === 2 ? 5 : 10;
   if (l === 2) { for (let i = 0; i < n; i++) { const y = 3.6 + i * 3.7, q = 3.6 - Math.abs(i - 1.4) * 0.55; card('bough', lean(y), [0, 1, 0], polar(i * 1.3 + r(), 1), q, 6.4, i > 2 ? c.light : c.mid); } return [pole(20, 0.4, '#5c5648'), ...leaves(c, leaf, { round })]; }
   for (let i = 0; i < n; i++) { const t = i / (n - 1), y = mix(5.2, h - 2.4, t), q = 1.75 * Math.sin(Math.PI * (0.2 + 0.72 * t)) ** 0.8 + 0.25; puff(c, r, lean(y), [q, 2.1, q], { card: 'bough', n: l ? 5 : 26, size: l ? 3.1 : 1.8, lay: 'up', heart: 0.55, from: -1, deep: 0.6 }); }
   const stem = tube([[0, -0.4, 0], [0, 0.4, 0], lean(5), lean(14), lean(23)], [0.72, 0.5, 0.38, 0.24, 0.02], l ? 5 : 8);
@@ -84,7 +85,7 @@ export const hawthorn = (v: number, l: Level): Prop => leafy({
 export const appletree = (v: number, l: Level): Prop => leafy({
   h: 6.4, girth: 0.3, from: 0.43, top: 0.62, limbs: 9, reach: 0.38, rise: [0.42, 0.95], crook: 0.85, sub: 1, cone: 0.15, flare: 0.7, leaf: ['#3d5226', '#64803a', '#97a754'],
   bark: bark('#574a3e', '#74665a', '#6d7347', 1.5), card: 'bough', ...(v === 2 ? {} : { bloom: v === 0 ? ['#f7e4e2', 0.85] as const : ['#eeb4bc', 0.7] as const }), clump: 1.05, flat: 0.62, n: 17, size: 1.0, fill: 2, heart: 0.32, sway: 0.03,
-  ...(v === 2 ? { extra: (b: Bones, r: () => number) => [part(join(...b.tips.flatMap((t) => [0, 1].map(() => stone(r, add(t.at, [(r() - 0.5) * 1.7, -0.3 - r() * 0.4, (r() - 0.5) * 1.7]), [0.11, 0.11, 0.11], { detail: 0, cuts: 0, rough: 0.02 })))), { c: (f) => (f.nx > 0 ? '#b8322a' : '#c9862f'), v: 0.1, surf: 'none', crease: 80 })] } : {}),
+  ...(v === 2 ? { extra: (b: Bones, r: () => number) => [part(join(...b.tips.flatMap((t) => (GROWS ? [0, 1, 2] : [0, 1]).map(() => stone(r, add(t.at, [(r() - 0.5) * 1.7, -0.3 - r() * 0.4, (r() - 0.5) * 1.7]), GROWS ? [0.05, 0.05, 0.05] : [0.11, 0.11, 0.11], { detail: 0, cuts: 0, rough: 0.02 })))), { c: (f) => (f.nx > 0 ? '#b8322a' : '#c9862f'), v: 0.1, surf: 'none', crease: 80 })] } : {}),
 }, 3700 + v * 29, l);
 
 /** Rowan: thin, tough, on stones where nothing else will. The berries are the brightest thing up there. */

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PAINTED } from '../look.ts';
+import { drifted, LAMP, OTHER, PANE } from '../way.ts';
 import { tone } from '../palette.ts';
 import { BLOOM_LAYER, CARD_LAYER, COURSED, GRAINED, surfaceId, surfaceOfPaint, type Surface } from '../surfaces.ts';
 import type { Facet, MeshBuilder, Paint } from './mesh.ts';
@@ -87,11 +88,13 @@ function courseAxes(n: V3): readonly [V3, V3, V3] {
 /** A paint as numbers: hue, saturation, lightness, and what it is made of. */
 const tins = new Map<string, readonly [number, number, number, Surface, number, number, number]>();
 const pot = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
-function tin(hex: string): readonly [number, number, number, Surface, number, number, number] {
-  let t = tins.get(hex);
-  if (!t) { pot.copy(tone(hex)); pot.getHSL(hsl); t = [hsl.h, hsl.s, hsl.l, surfaceOfPaint(hex), pot.r, pot.g, pot.b]; tins.set(hex, t); }
+function tin(hex: string, on = ''): readonly [number, number, number, Surface, number, number, number] {
+  const key = OTHER ? hex + on : hex; let t = tins.get(key);
+  if (!t) { pot.copy(tone(hex)); if (OTHER && on !== 'glass') drifted(pot, on || surfaceOfPaint(hex)); pot.getHSL(hsl); t = [hsl.h, hsl.s, hsl.l, surfaceOfPaint(hex), pot.r, pot.g, pot.b]; tins.set(key, t); }
   return t;
 }
+/** Panes of windows, and the glass of lamps. */
+const PANES: ReadonlySet<string> = new Set(['#ffc766', '#ffd27a', '#ffcf74', '#7fd3c8']), LAMPS: ReadonlySet<string> = new Set(['#ffb457', '#ffc070', '#ffb765', '#ffd98a']);
 const rgb = [0, 0, 0];
 const shade = (p: number, q: number, t: number): number => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * 6 * (2 / 3 - t) : p; };
 /** As THREE.Color does it, without the object. */
@@ -145,11 +148,11 @@ export function createWorldMeshBuilder(): MeshBuilder {
       F[e + NX]! += nx; F[e + NY]! += ny; F[e + NZ]! += nz;
       F[e + X]! += (ax + bx + dx) / 3; F[e + Y]! += (ay + by + dy) / 3; F[e + Z]! += (az + bz + dz) / 3;
     }
-    const votes = new Map<Surface, number>(), v = paint.v ?? 0.05, top = paint.top ?? 0.13;
+    const cards = poly.uv, votes = new Map<Surface, number>(), v = paint.v ?? 0.05, top = paint.top ?? 0.13;
     for (let l = 0; l < facets; l++) {
       const e = l * ROW, len = Math.hypot(F[e]!, F[e + 1]!, F[e + 2]!) || 1, n = count[l]!, id = paintOf[l]!;
       seen.g = id; seen.nx = F[e] = F[e]! / len; seen.ny = F[e + 1] = F[e + 1]! / len; seen.nz = F[e + 2] = F[e + 2]! / len; seen.x = F[e + 3] = F[e + 3]! / n; seen.y = F[e + 4] = F[e + 4]! / n; seen.z = F[e + 5] = F[e + 5]! / n; F[e + AREA] = len / 2;
-      const [h, s, li, made0, r0, g0, b0] = tin(typeof paint.c === 'string' ? paint.c : paint.c(seen)), glow = typeof paint.glow === 'function' ? paint.glow(seen) : paint.glow ?? 0;
+      let hexed = ''; const was = typeof paint.glow === 'function' ? paint.glow(seen) : paint.glow ?? 0, [h, s, li, made0, r0, g0, b0] = tin(hexed = typeof paint.c === 'string' ? paint.c : paint.c(seen), was >= 0.3 ? 'glass' : cards ? 'leaf' : paint.surf), glow = !OTHER || was < 0.3 ? was : PANES.has(hexed) ? PANE + 0.9 * hash(Math.round(seen.x * 0.7) * 3.1 + Math.round(seen.y * 0.7) * 7.7 + Math.round(seen.z * 0.7) * 1.3) : LAMPS.has(hexed) ? LAMP : was;
       F[e + GLOW] = glow;
       // A faint glow is still painted stone; only real lights are flat.
       if (glow < 0.3) {
@@ -164,7 +167,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
     if (!paint.surf) for (const [s, a] of votes) if (a > big) { surf = s; big = a; }
 
     // ── Where each facet lies in its texture ──
-    const cards = poly.uv, layer = cards ? 0 : surfaceId(surf), frames: Frame[] = [], coursed = COURSED.has(surf), grained = GRAINED.has(surf);
+    const layer = cards ? 0 : surfaceId(surf), frames: Frame[] = [], coursed = COURSED.has(surf), grained = GRAINED.has(surf);
     if (surf !== 'none' && !cards) {
       const byWay = new Map<number, number>();
       framed.fill(-1, 0, verts);
@@ -190,7 +193,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
         frameOf[l] = i;
       }
     } else frameOf.fill(0, 0, facets);
-    const bloom = paint.bloom ? tone(paint.bloom) : null, petal = bloom ? [bloom.r, bloom.g, bloom.b].map((k) => Math.max(1, Math.round(Math.sqrt(k) * 127))) : null;
+    const bloom = paint.bloom ? (OTHER ? drifted(new THREE.Color(paint.bloom), 'bloom').multiplyScalar(0.82) : tone(paint.bloom)) : null, petal = bloom ? [bloom.r, bloom.g, bloom.b].map((k) => Math.max(1, Math.round(Math.sqrt(k) * 127))) : null;
 
     // ── Which facets meet at each vertex ──
     start.fill(0, 0, verts + 1);

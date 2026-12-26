@@ -116,6 +116,9 @@
 .set__look span { display: block; padding: 5px 8px; border: 2px solid var(--parch-lo); background: var(--dip); font-size: 14px; line-height: 1.2; }
 .set__look:hover span { border-color: var(--on-parch-dim); }
 .set__look input:checked + span { border-color: var(--ink); background: linear-gradient(var(--brass-hi) 0 45%, var(--brass-mid) 45%); color: var(--ink); font-weight: 700; }
+.set__look input:disabled + span { opacity: 0.5; cursor: default; }
+.set__ask { display: flex; gap: 8px; margin: 6px 0 4px; }
+.set__ask[hidden] { display: none; }
 .set__look input:focus-visible + span { outline: 3px solid var(--on-parch); outline-offset: 2px; }
 .set__leave { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
 .set__note { font-size: 13px; line-height: 1.2; color: var(--on-parch-dim); }

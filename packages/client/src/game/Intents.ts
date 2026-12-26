@@ -11,7 +11,7 @@ import { WorldChannel } from './WorldChannel.ts';
 import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
-import { LOOKS, switchLook } from './looks.ts';
+import { LOOKS, switchLook, switchWorld, worldNow } from './looks.ts';
 import { wishWeather } from '../render/env/showers.ts';
 import { readSlash } from './slash.ts';
 import type { GameEntity, GameState } from './State.ts';
@@ -288,7 +288,12 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       const s = text.trim().slice(0, 200), slash = readSlash(s);
       if (!s) return;
       if (!slash) return send({ t: 'chat', text: s });
-      if (slash.t === 'look') { if (switchLook(slash.to, true)) bus.emit({ e: 'local:chat', from: '', text: `Look: ${LOOKS.find((l) => l.id === slash.to)!.name}`, ch: 'system' }); }
+      if (slash.t === 'style') {
+        if (slash.to === worldNow()) bus.emit({ e: 'local:chat', from: '', text: `This is the ${slash.to} world already.`, ch: 'system' });
+        else if (switchWorld(slash.to, true)) bus.emit({ e: 'local:chat', from: '', text: 'The world is built anew, about ten seconds.', ch: 'system' });
+        else bus.emit({ e: 'local:notice', text: 'This browser keeps nothing, so it cannot remember the other world', kind: 'error' });
+      } else if (slash.t === 'look' && worldNow() === 'rich') bus.emit({ e: 'local:notice', text: 'The looks belong to the classic world: /style classic', kind: 'error' });
+      else if (slash.t === 'look') { if (switchLook(slash.to, true)) bus.emit({ e: 'local:chat', from: '', text: `Look: ${LOOKS.find((l) => l.id === slash.to)!.name}`, ch: 'system' }); }
       else if (slash.t === 'weather') { wishWeather(slash.to); bus.emit({ e: 'local:chat', from: '', text: { rain: 'It draws in. Whatever falls in this country falls in a few seconds.', clear: 'It clears.', auto: 'The weather does what it likes again.' }[slash.to], ch: 'system' }); }
       else if (!state.dev) bus.emit({ e: 'local:notice', text: 'This server takes no commands', kind: 'error' });
       else if (slash.t === 'fly') intents.fly(slash.on ?? undefined);

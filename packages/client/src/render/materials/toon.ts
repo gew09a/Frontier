@@ -425,6 +425,9 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
  * hot centre to orange edge; pushed past 1.0 they would all clip to the same flat yellow.
  */
 const GLOW = /* glsl */`
+#if NUM_HEMI_LIGHTS > 0
+if ( paned > 0.0 ) outgoingLight += paned * hemisphereLights[ 0 ].skyColor * ( 0.012 + 0.16 * pow( 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 ), 3.0 ) );
+#endif
 #ifdef GLOW_SHAPED
   outgoingLight = mix( outgoingLight, diffuseColor.rgb * mix( vec3( 0.92, 0.72, 0.62 ), vec3( 1.12, 1.08, 1.0 ), pow( max( dot( normal, normalize( vViewPosition ) ), 0.0 ), 1.5 ) ), min( glowing, 1.0 ) );
 #else
@@ -436,8 +439,13 @@ const GLOW = /* glsl */`
 const WEAR = /* glsl */`
 glowing = vGlow;
 ${PAINTED ? 'grown = GROWN;' : ''}
+// More than three: a window in somebody's wall, or a lamp (way.ts). By day a pane is the darkest thing in a street and shows a little of the sky.
+if ( vGlow > 2.5 ) {
+  float lamp = step( 4.2, vGlow ), on = mix( smoothstep( 0.04, 0.30, uDark ) * step( vGlow, 3.34 ), smoothstep( 0.01, 0.16, uDark ), lamp );
+  diffuseColor.rgb = mix( mix( vec3( 0.016, 0.018, 0.020 ), vec3( 0.110, 0.088, 0.058 ), lamp ), diffuseColor.rgb, on ); glowing = on * mix( 0.26 + 0.9 * fract( vGlow * 7.0 ), 1.0, lamp ); paned = ( 1.0 - lamp ) * ( 1.0 - on );
+}
 // More than one: glass with the day behind it. When that has gone, it is a dark pane with a candle in it.
-if ( vGlow > 1.5 ) { glowing = vGlow - 1.0; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.030, 0.045, 0.095 ) + diffuseColor.rgb * 0.10, uDark ); }
+else if ( vGlow > 1.5 ) { glowing = vGlow - 1.0; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.030, 0.045, 0.095 ) + diffuseColor.rgb * 0.10, uDark ); }
 #ifdef SURFACED
 if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
   if ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) {
@@ -555,7 +563,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0, paned = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)

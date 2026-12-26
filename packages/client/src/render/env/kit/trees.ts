@@ -2,6 +2,7 @@ import { mulberry32, type Rng } from '@frontier/shared';
 import { card, finely, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { skin, type Detail } from './carpentry.ts';
 import { vine } from './curve.ts';
+import { byGrown, GROWS } from '../../materials/way.ts';
 import { part, type Prop } from './prop.ts';
 
 /**
@@ -25,18 +26,26 @@ const between = (a: string, b: string): string => `#${[1, 3, 5].map((i) => Math.
 
 interface Clump { at: V3; r: number; flat: number }
 
+/** What one sees of leaves behind leaves. */
+const deep = (c: string): string => `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.8).toString(16).padStart(2, '0')).join('')}`;
+/** The masses of a crown stand apart from each other. */
+const LOBED = GROWS && byGrown(false, false, true);
 /** Leaves of one clump: many small sprays at every angle, darker underneath, over a heart that only stops the sky from showing through. */
 function leafage(r: Rng, c: Clump, middle: V3, leaf: Leaves, d: Detail, sway: Paint['sway'], thin = 1, old = false): Prop {
+  // Painted: every mass of leaves has its own light on top and its own dark underneath. Otherwise a crown is one thing, and quiet.
+  if (GROWS) { if (LOBED) middle = [middle[0] * 0.45 + c.at[0] * 0.55, middle[1] * 0.45 + (c.at[1] - c.r * 0.5) * 0.55, middle[2] * 0.45 + c.at[2] * 0.55]; leaf = LOBED ? [leaf[0], leaf[1], between(leaf[1], leaf[2])] : [between(leaf[0], leaf[1]), leaf[1], between(leaf[1], leaf[2])]; thin *= byGrown(1, 0.62, 1.05); }
   const size = c.r * (d ? 1.05 : 0.8) * (old ? 1.16 : 1), n = Math.max(4, Math.round((d ? 13 : 27) * thin)), ry = c.r * c.flat, kind = old ? 'canopy' : thin < 0.6 ? 'twigs' : 'broadleaf', out: Prop = [], tones: Poly[] = [0, 1, 2].map(() => ({ p: [], f: [], g: [], uv: [], crease: 0 }));
-  if (thin > 0.85 && !d) out.push(part(xf(rock(r, c.r * 0.5, { detail: 0, cuts: 0, rough: 0.14, squash: [1, c.flat, 1] }), { p: c.at }), { c: leaf[1], v: 0.02, top: 0.08, sway, round: middle, surf: 'leaf' }));
+  // The dark inside: dense sprays of its own colour gone dark, never a body with an outline.
+  if (GROWS && !d) { const dim: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }; for (let i = 0; i < 3; i++) { const a = i * 1.05 + r(), w = c.r * 1.25; card('canopy', [c.at[0], c.at[1] - w * c.flat * 0.5, c.at[2]], [(r() - 0.5) * 0.7, 1, (r() - 0.5) * 0.7], [Math.sin(a), 0, Math.cos(a)], w, w * c.flat, dim); } out.push(part(dim, { c: deep(leaf[0]), v: 0.05, top: 0, sway, round: middle })); }
+  else if (thin > 0.85 && !d) out.push(part(xf(rock(r, c.r * 0.5, { detail: 0, cuts: 0, rough: 0.14, squash: [1, c.flat, 1] }), { p: c.at }), { c: leaf[1], v: 0.02, top: 0.08, sway, round: middle, surf: 'leaf' }));
   const turn = r() * TAU;
   for (let i = 0; i < n; i++) {
     const y = 1 - (1.8 * (i + 0.5)) / n, q = Math.sqrt(Math.max(0, 1 - y * y)), a = turn + i * 2.39996 + r() * 0.7, k = 0.5 + r() * 0.42, X = Math.sin(a) * q, Z = Math.cos(a) * q, s = size * (0.7 + r() * 0.6);
     // Tilted every way, so that none of them ever faces the eye as one flat leaf.
-    const up: V3 = [X + (r() - 0.5) * 1.5, y * 0.7 + (r() - 0.35) * 1.1, Z + (r() - 0.5) * 1.5], face: V3 = [r() - 0.5, (r() - 0.5) * 1.2, r() - 0.5], light = y + (r() - 0.5) * 0.8;
+    const up: V3 = [X + (r() - 0.5) * 1.5, y * 0.7 + (r() - 0.35) * 1.1, Z + (r() - 0.5) * 1.5], face: V3 = [r() - 0.5, (r() - 0.5) * 1.2, r() - 0.5], light = y + (r() - 0.5) * (LOBED ? 0.35 : 0.8);
     card(kind, [c.at[0] + X * c.r * k, c.at[1] + y * ry * k - s * 0.18, c.at[2] + Z * c.r * k], up, face, s, s, tones[light > 0.35 ? 2 : light > -0.45 ? 1 : 0]);
   }
-  tones.forEach((t, i) => { if (t.f.length) out.push(part(t, { c: i === 0 ? leaf[1] : leaf[i as 1]!, v: i === 0 ? 0.08 : 0.2, top: 0, sway, round: middle })); });
+  tones.forEach((t, i) => { if (t.f.length) out.push(part(t, { c: i === 0 ? leaf[1] : leaf[i as 1]!, v: GROWS ? 0.07 : i === 0 ? 0.08 : 0.2, top: 0, sway, round: middle })); });
   return out;
 }
 
@@ -51,6 +60,8 @@ function footed(path: readonly V3[], rad: readonly number[], trunk: number, feet
   return skin(n, line.length - 1, (i, j) => {
     const a = ((i % n) / n) * TAU, c = line[j]!, y = Math.max(0, c[1]) / trunk, foot = Math.exp(-y / 1.1);
     let k = 1 + 0.035 * Math.sin(a * 2 + y * 0.5) + 0.03 * Math.sin(a * 3 - y * 0.35);
+    // Grown, not turned: it swells where a limb once was, and one side is flatter than the other.
+    if (GROWS) k += (0.055 * Math.sin(a * 2 + y * 1.35 + 1.1) + 0.045 * Math.sin(a * 3 - y * 0.9) + 0.03 * Math.sin(a * 5 + y * 2.3)) * Math.min(1, 0.35 + y * 0.2);
     for (const [at] of feet) { const o = Math.abs(((a - at + Math.PI * 7) % TAU) - Math.PI); k += foot * (0.42 * Math.exp(-((o / 0.3) ** 2)) - 0.07); }
     return [c[0] + Math.sin(a) * thick[j]! * k, c[1], c[2] + Math.cos(a) * thick[j]! * k];
   }, 75);
@@ -124,7 +135,7 @@ function growing(o: Growth, seed: number, d: Detail): Prop {
   const on = (t: number): V3 => { const q = Math.min(path.length - 1.001, t * (path.length - 1)), i = Math.floor(q), a = path[i]!, b = path[i + 1]!, k = q - i; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
   const clumps: Clump[] = [], spin = r() * TAU;
   for (let i = 0; i < o.limbs; i++) {
-    const t = o.from + ((1 - o.from) * i) / Math.max(1, o.limbs - 1), top = i === o.limbs - 1, dead = r() < (o.bare ?? 0), a = spin + i * 2.4 + (r() - 0.5) * 0.7, L = h * o.reach * (top ? 0.45 : 1.15 - 0.5 * t) * (0.8 + r() * 0.4), X = Math.sin(a), Z = Math.cos(a), s = on(t), rise = top ? 1.1 : 0.42 + r() * 0.5;
+    const t = o.from + ((1 - o.from) * i) / Math.max(1, o.limbs - 1), top = i === o.limbs - 1, dead = r() < (o.bare ?? 0) + (GROWS ? byGrown(0.04, 0.34, 0) : 0), a = spin + i * 2.4 + (r() - 0.5) * 0.7, L = h * o.reach * (top ? 0.45 : 1.15 - 0.5 * t) * (0.8 + r() * 0.4), X = Math.sin(a), Z = Math.cos(a), s = on(t), rise = top ? 1.1 : 0.42 + r() * 0.5;
     // From afar a crown hides its own limbs; only the bare ones are drawn.
     const seen = !d || dead || top || i < 2;
     const k1 = 0.42 + r() * 0.16, bend = gnarl * L * 0.3 * (r() - 0.5), m: V3 = [s[0] + X * L * k1 + Z * bend, s[1] + L * rise * 0.34, s[2] + Z * L * k1 - X * bend], e: V3 = [s[0] + X * L * 0.92, s[1] + L * rise * 0.85, s[2] + Z * L * 0.92], thick = o.trunk * (0.56 - 0.3 * t);
@@ -166,11 +177,11 @@ function needled(h: number, seed: number, leaf: Leaves, d: Detail, bare: number,
   const mast = d ? tube([[0, -DEEP, 0], [0, h * 0.06, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [g, g * 0.64, g * 0.4, 0.01], 5)
     : join(footed([[0, -DEEP, 0], [0, 0, 0], [0, h * 0.022, 0], [lean * 0.04, h * 0.07, 0], [lean * 0.16, h * 0.25, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [g * 0.95, g * 0.98, g * 0.78, g * 0.64, g * 0.54, g * 0.4, 0.01], g * 0.64, feet));
   for (let i = 0; i < N; i++) {
-    const t = i / (N - 1), y = h * (o.from + (0.92 - o.from) * t), R = h * (o.wide - (o.wide - 0.06 * (o.wide / 0.27)) * t) * (0.86 + r() * 0.28), x = lean * t, n = d ? 4 : Math.round(8 - 3 * t);
+    const t = i / (N - 1), y = h * (o.from + (0.92 - o.from) * t), R = h * (o.wide - (o.wide - 0.06 * (o.wide / 0.27)) * t) * (0.86 + r() * 0.28), x = lean * t, n = d ? (GROWS ? 5 : 4) : Math.round((GROWS ? 11 : 8) - (GROWS ? 4 : 3) * t);
     // A dark skirt inside, so that no sky shows through the middle.
-    if (i > 0 || !o.stubs) dark.push(xf(loft([{ y: -R * (o.stubs ? 0.16 : 0.42), r: R * (o.stubs ? 0.27 : 0.5 - bare * 0.6) }, { y: R * 0.7, r: R * 0.06 }], { n: d ? 5 : 8, capTop: false, capBot: false, phase: r() }), { p: [x, y, 0] }));
+    if (i > 0 || !o.stubs) dark.push(xf(loft([{ y: -R * (o.stubs ? 0.16 : 0.42), r: R * (o.stubs ? 0.27 : 0.5 - bare * 0.6) * (GROWS ? 0.62 : 1) }, { y: R * 0.7, r: R * 0.06 }], { n: d ? 5 : 8, capTop: false, capBot: false, phase: r() }), { p: [x, y, 0] }));
     for (let k = 0; k < n; k++) {
-      const a = ((k + (r() - 0.5) * 0.6) / n) * TAU + i * 0.9, L = R * (0.95 + r() * 0.5), X = Math.sin(a), Z = Math.cos(a), y0 = y + R * 0.36, sag = 0.34 + r() * 0.34;
+      const a = ((k + (r() - 0.5) * 0.6) / n) * TAU + i * 0.9, L = R * (0.95 + r() * 0.5), X = Math.sin(a), Z = Math.cos(a), y0 = y + R * (GROWS ? 0.16 + 0.42 * r() : 0.36), sag = (GROWS ? 0.42 : 0.34) + r() * 0.34;
       if (r() < bare * (1.4 - t)) { if (!d) snags.push(tube([[x, y0, 0], [x + X * L * 0.6, y0 - L * 0.1, Z * L * 0.6]], [0.035, 0.006], 4)); continue; }
       // The bough hangs outward and down; its flat side looks at the sky.
       card('conifer', [x + X * L * 0.06, y0, Z * L * 0.06], [X, -sag, Z], [X * sag, 1, Z * sag], L * (d ? 1.6 : 0.95), L * (d ? 1.12 : 1), k % 2 ? light : inner);
@@ -181,8 +192,8 @@ function needled(h: number, seed: number, leaf: Leaves, d: Detail, bare: number,
   if (!d) for (let i = 0; i < o.stubs; i++) { const y = h * (0.2 + (o.from - 0.18) * ((i + r()) / o.stubs)), a = i * 2.4 + r(), L = 0.7 + r() * 1.6, X = Math.sin(a), Z = Math.cos(a), k = h * o.girth * 0.7; snags.push(tube([[X * k * 0.6, y, Z * k * 0.6], [X * (k + L * 0.6), y - 0.05 * L, Z * (k + L * 0.6)], [X * (k + L), y - 0.3 * L, Z * (k + L)]], [0.07, 0.04, 0.008], 4)); }
   const round: V3 = [0, h * 0.3, 0];
   return [
-    part(join(mast, ...snags), { c: BARK_DARK, v: 0.05, fade: [0, h * 0.2, 0.7], surf: 'bark' }), part(join(...dark), { c: o.stubs ? between(leaf[0], leaf[1]) : leaf[0], v: 0.05, top: 0.05, sway, surf: 'leaf' }),
-    part(light, { c: leaf[2], v: 0.16, top: 0, sway, round }), part(inner, { c: leaf[1], v: 0.14, top: 0, sway, round }),
+    part(join(mast, ...snags), { c: BARK_DARK, v: 0.05, fade: [0, h * 0.2, 0.7], surf: 'bark' }), part(join(...dark), { c: GROWS ? deep(leaf[0]) : o.stubs ? between(leaf[0], leaf[1]) : leaf[0], v: 0.05, top: 0.05, sway, surf: 'leaf' }),
+    part(light, { c: GROWS ? between(leaf[1], leaf[2]) : leaf[2], v: GROWS ? 0.08 : 0.16, top: 0, sway, round }), part(inner, { c: leaf[1], v: GROWS ? 0.07 : 0.14, top: 0, sway, round }),
     ...(d ? [] : ground(g * 0.64, feet, BARK_DARK, true)),
   ];
 }

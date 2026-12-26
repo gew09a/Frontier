@@ -9,7 +9,7 @@ import { FRAME_LOG_BYTES } from '../src/http/frameLog.ts';
 import { startServer, type RunningServer } from '../src/server.ts';
 
 const report: FrameReport = {
-  card: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060)', browser: 'Chrome 143', width: 2560, height: 1440, dpr: 1, ratio: 0.85, quality: 'auto', blades: 0.75, shadows: true, finish: true, detail: 3, wantsShadows: true,
+  card: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060)', browser: 'Chrome 143', width: 2560, height: 1440, dpr: 1, ratio: 0.85, quality: 'auto', blades: 0.75, shadows: true, finish: true, detail: 3, wantsShadows: true, style: 'rich',
   seconds: 60, frames: 3600, median: 16.7, worst: 31, longest: 80, hitchIn: 'env', hitchPart: 61, own: { sim: 0.4, actors: 0.9, env: 0.6, modules: 0.8, render: 2.2 }, peak: { sim: 2, actors: 8, env: 61, modules: 5, render: 12 }, gpu: { median: 9, longest: 14 },
   triangles: 900_000, calls: 420, living: 61, players: 2, seen: 23, zone: 'briarvale', place: 'larkwell', x: 12, z: -40,
 };
