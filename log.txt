@@ -1,5 +1,108 @@
-{"kind":"boss","name":"gudgeon","crew":"mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":6,"fell":0.78,"secs":52.691666666666
-{"kind":"boss","name":"scrivener","crew":"mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":12,"fell":0.64,"secs":73.233333333
-{"kind":"boss","name":"precentor","crew":"mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.68,"secs":76.854545454
-{"kind":"boss","name":"cellarer","crew":"mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":13,"fell":0.64,"secs":47.6115384615
-{"kind":"boss","name":"abbot","crew":"mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":15,"fell":0.6,"secs":69.66666666666667
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/vale.test.ts (28 tests) 13977ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 12818ms
+ ✓ packages/server/test/server.test.ts (15 tests) 50249ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 6512ms
+     ✓ serves static files without ever leaving the folder 440ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4508ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3441ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21420ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 753ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4811ms
+     ✓ shows other players running, jumping and stopping 1345ms
+     ✓ bounds a client that sends commands 10x too fast 4322ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 589ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 616ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 471ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 527ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 488ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 2513ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2309ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 75ms
+ ✓ packages/server/test/land.test.ts (13 tests) 12269ms
+   ✓ the real Aldermark (13)
+     ✓ keeps what every land has to keep 1414ms
+     ✓ is the same land every time 568ms
+     ✓ holds its water: no lake or river stands above the land beside it 1291ms
+     ✓ has roads one can walk from end to end 919ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3442ms
+     ✓ has no pit one falls into and never leaves 3525ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 54ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 9007ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5075ms
+     ✓ predicts Disengage to the centimetre 1873ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 26586ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7645ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6192ms
+     ✓ a rush at the target lands where the server says (0 ms) 4101ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3528ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4704ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5511ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7648ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6482ms
+     ✓ a rush at the target lands where the server says (140 ms) 4053ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3438ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4003ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5677ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 33ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 662ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 474ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 963ms
+   ✓ enemy spawning and roaming (7)
+     ✓ wanders for ten minutes without touching rocks, leaving home or crowding the spawn (seed 1) 304ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3747ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1318ms
+     ✓ keeps its distance across the borders of cells 2171ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 86232ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7944ms
+     ✓ see garrisons only where a hold stands on them 1349ms
+     ✓ are crossed by the Host, and not used by it 786ms
+     ✓ are walked from end to end, and nobody goes for the traveller 42578ms
+     ✓ are ridden as well, and nobody goes for the rider 32589ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 3956ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 673ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 714ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 485ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1345ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 503ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 373ms
+ ✓ packages/client/test/waiting.test.ts (4 tests) 26ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 7422ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 6446ms
+     ✓ makes a mage of 5, 20 and 50 370ms
+     ✓ makes a ranger of 5, 20 and 50 360ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 7ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 17ms
+ ✓ packages/client/test/crests.test.ts (1 test) 469ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 467ms
+ ✓ packages/client/test/sight.test.ts (2 tests) 21ms
+
+ Test Files  21 passed (21)
+      Tests  195 passed (195)
+   Start at  21:49:07
+   Duration  248.02s (tests 89%, import 8%, transform 3%)
+
