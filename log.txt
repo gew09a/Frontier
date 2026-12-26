@@ -1,15 +1,125 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 78997ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 72352ms
-     ✓ remembers who was killed, also while nobody is there 694ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4849ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  13:06:40
-   Duration  84.20s (tests 94%, transform 5%, import 1%)
+ ✓ packages/server/test/sieges.test.ts (14 tests) 545ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1518ms
+   ✓ private copies (10)
+     ✓ show whoever has left the party the door 304ms
+     ✓ leave nothing behind 755ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 650ms
+   ✓ says the same to a server and to a browser that has every number off the wire 539ms
+ ✓ packages/shared/test/crafts.test.ts (16 tests) 427ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 329ms
+ ❯ packages/client/test/talents-live.test.ts (12 tests | 1 failed) 29455ms
+   ❯ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7050ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5865ms
+     ✓ a rush at the target lands where the server says (0 ms) 3752ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3099ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4464ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5272ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7070ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6029ms
+     ✓ a rush at the target lands where the server says (140 ms) 3773ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3023ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3997ms
+     × talents learned and a bar laid out come back from the server as they were sent (140 ms) 11701ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 30ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2015ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1005ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 838ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 18ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 30894ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2011ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 338ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 410ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 529ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 27604ms
+ ✓ packages/server/test/login.test.ts (6 tests) 11ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 938ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 501ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 4047ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 3608ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 55ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 275ms
+ ✓ packages/client/test/party.test.ts (4 tests) 18ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/client/test/talents-live.test.ts > talents, client and server > talents learned and a bar laid out come back from the server as they were sent (140 ms)
+Error: timed out waiting for peace
+
+ ❯ packages/client/test/talents-live.test.ts:127:27
+    125|       await play(p, rtt);
+    126|       agreed(p);
+    127|     } catch (err) { throw new Error(`${err instanceof Error ? err.mess…
+       |                           ^
+    128|   }, 60_000);
+    129| });
+
+Caused by: Error: timed out waiting for peace
+ ❯ Object.until packages/client/test/headless.ts:94:35
+ ❯ PLAYS packages/client/test/talents-live.test.ts:94:5
+ ❯ packages/client/test/talents-live.test.ts:125:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 18 passed (19)
+      Tests  1 failed | 169 passed (170)
+   Start at  13:06:46
+   Duration  88.96s (tests 82%, import 11%, transform 8%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/talents-live.test.ts,title=packages/client/test/talents-live.test.ts > talents%2C client and server > talents learned and a bar laid out come back from the server as they were sent (140 ms),line=127,column=27::Error: timed out waiting for peace%0A%0A ❯ packages/client/test/talents-live.test.ts:127:27%0A%0ACaused by: Caused by: Error: timed out waiting for peace%0A ❯ Object.until packages/client/test/headless.ts:94:35%0A ❯ PLAYS packages/client/test/talents-live.test.ts:94:5%0A ❯ packages/client/test/talents-live.test.ts:125:7%0A%0A
