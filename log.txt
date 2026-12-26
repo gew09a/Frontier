@@ -1,138 +1,89 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 2105ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 700ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 382ms
- ✓ packages/server/test/casting.test.ts (20 tests) 110ms
- ✓ packages/client/test/caves.test.ts (13 tests) 26001ms
-   ✓ the cave underfold (13)
-     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 19283ms
-     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 571ms
-     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 3096ms
-     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 449ms
-     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2400ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2179ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1007ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 79ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 2455ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1749ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 606ms
- ✓ packages/client/test/route.test.ts (11 tests) 7665ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1871ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 786ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3910ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 721ms
- ✓ packages/server/test/riding.test.ts (8 tests) 5336ms
-   ✓ horses (8)
-     ✓ are sold in Larkwell and in Wethercross to whoever is ten, one of each, for what one of ten has 3460ms
-     ✓ are seen by everybody 1711ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 40ms
-stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
-way round: 1.28 ms at worst
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
- ✓ packages/server/test/wayRound.test.ts (7 tests) 7126ms
-   ✓ getting round what stands in the way (7)
-     ✓ the wolves Greymaw calls come round his log 5519ms
-     ✓ nobody in the Barrowfield is a prisoner in his own crypt 351ms
-     ✓ nobody on a rock has a target that stands still: it comes, or bites, or goes home, whatever the dice say 964ms
- ✓ packages/client/test/steering.test.ts (15 tests) 9ms
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
-Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
+ ✓ packages/client/test/continent.test.ts (19 tests) 46379ms
+   ✓ a chunk (4)
+     ✓ near the eye is exactly the ground feet stand on 323ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11709ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 11989ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 20200ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1378ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 889ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 741ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 258ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2785ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 517ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 979ms
+     ✓ abbot kills whoever just stands there 320ms
+ ✓ packages/client/test/living-world.test.ts (16 tests) 159ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 172ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 17ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 6452ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 6363ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 27ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 19079ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 11330ms
+     ✓ whoever has to appear where a house stands appears in the street before it 6103ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 532ms
+ ✓ packages/client/test/actors.test.ts (3 tests) 18ms
+ ✓ packages/shared/test/feedback.test.ts (6 tests) 18ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 22578ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1530ms
+     ✓ holds its rules whatever the land is like (stage 4) 2896ms
+     ✓ holds its rules whatever the land is like (stage 5) 5919ms
+     ✓ holds its rules whatever the land is like (stage 6) 9188ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2777ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 16188ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1126ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 754ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 902ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 607ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1098ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 977ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1094ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 950ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 874ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 755ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 703ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 762ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1072ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 718ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 474ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 608ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1770ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1625ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1569ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 14183ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 7218ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1539ms
+     ✓ one gets through on the road 3923ms
+     ✓ a browser, which knows less, lays out the same 559ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 8ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 153ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 678ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 475ms
+ ✓ packages/client/test/body-follows.test.ts (2 tests) 134ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 6ms
 
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
-Bulwark lasts +37%
-
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
-a healer mends 18% of a warrior a second at 5, 36% at 50
-
-stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
-4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
-
- ✓ packages/server/test/talentPower.test.ts (5 tests) 3001ms
-   ✓ the power of a finished tree (4)
-     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 1158ms
-     ✓ grows with the points: little at 10, a good part at 30, never backwards 1058ms
-     ✓ makes a guard last a third to a half longer, and hit no softer 324ms
-   ✓ enemies answer above level 10 (1)
-     ✓ an everyday fight takes about five seconds at 8 and six from the teens on, at every level 338ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 31779ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2117ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 377ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 450ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 581ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 28252ms
- ✓ packages/client/test/host.test.ts (4 tests) 665ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 639ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 556ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 520ms
- ✓ packages/server/test/frameLog.test.ts (3 tests) 96ms
-stdout | packages/server/test/path.test.ts > the way on foot > in the regions > leads everybody who is walked somewhere there: not through deep water, not up a cliff, and not by way of the moon
-tale:hollowdown:ninety_three: 246 m straight, 249 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
-tale:hollowdown:third_step: 114 m straight, 118 m on foot, 7 corners, 0 m swimming, 0 steep, 0 touching
-tale:hollowdown:at_the_door: 388 m straight, 444 m on foot, 18 corners, 0 m swimming, 0 steep, 0 touching
-tale:sallowfen:bearers: 335 m straight, 348 m on foot, 20 corners, 19 m swimming, 0 steep, 0 touching
-tale:sallowfen:by_daylight: 625 m straight, 677 m on foot, 31 corners, 0 m swimming, 0 steep, 0 touching
-tale:elderwood:clerk: 187 m straight, 190 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
-tale:skerrow:last_boat: 307 m straight, 332 m on foot, 14 corners, 0 m swimming, 0 steep, 0 touching
-tale:skerrow:up_the_cape: 255 m straight, 264 m on foot, 12 corners, 0 m swimming, 1 steep, 0 touching
-tale:dawnreach:home: 300 m straight, 327 m on foot, 18 corners, 22 m swimming, 0 steep, 0 touching
-tale:highmarch:say_it: 634 m straight, 687 m on foot, 28 corners, 0 m swimming, 30 steep, 0 touching
-tale:amberveldt:last_of_nine: 253 m straight, 265 m on foot, 11 corners, 0 m swimming, 0 steep, 1 touching
-tale:jadewater:old_measure: 256 m straight, 274 m on foot, 11 corners, 0 m swimming, 0 steep, 0 touching
-tale:jadewater:late: 434 m straight, 459 m on foot, 22 corners, 0 m swimming, 29 steep, 0 touching
-tale:sunscar:out_of_step: 524 m straight, 588 m on foot, 22 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:see_to_stove: 712 m straight, 801 m on foot, 29 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:first_round: 307 m straight, 310 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:where_they_stop: 140 m straight, 144 m on foot, 7 corners, 0 m swimming, 0 steep, 0 touching
-tale:frostmere:downstairs: 244 m straight, 247 m on foot, 10 corners, 0 m swimming, 0 steep, 0 touching
-tale:gloamwood:barnaby: 356 m straight, 364 m on foot, 17 corners, 0 m swimming, 0 steep, 0 touching
-tale:palewaste:airing_them: 693 m straight, 709 m on foot, 24 corners, 0 m swimming, 0 steep, 0 touching
-tale:cinderlands:sanna_home: 135 m straight, 140 m on foot, 7 corners, 0 m swimming, 0 steep, 2 touching
-tale:cinderlands:kettle_home: 594 m straight, 716 m on foot, 29 corners, 0 m swimming, 23 steep, 0 touching
-tale:cinderlands:walk_back: 343 m straight, 352 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
-tale:stormcrown:one_short: 140 m straight, 145 m on foot, 6 corners, 0 m swimming, 0 steep, 0 touching
-tale:stormcrown:nettie: 125 m straight, 179 m on foot, 13 corners, 0 m swimming, 44 steep, 0 touching
-tale:wyrmspine:pressed_coat: 307 m straight, 308 m on foot, 13 corners, 0 m swimming, 0 steep, 0 touching
-tale:wyrmspine:third_door: 576 m straight, 1085 m on foot, 56 corners, 0 m swimming, 7 steep, 0 touching
-tale:riven:new_line: 229 m straight, 257 m on foot, 12 corners, 0 m swimming, 0 steep, 0 touching
-tale:riven:triplicate: 295 m straight, 437 m on foot, 22 corners, 0 m swimming, 11 steep, 0 touching
-
- ✓ packages/server/test/path.test.ts (3 tests) 15067ms
-   ✓ the way on foot (3)
-     ✓ in the regions (1)
-       ✓ leads everybody who is walked somewhere there: not through deep water, not up a cliff, and not by way of the moon 14316ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
- ✓ packages/server/test/names.test.ts (4 tests) 141ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 5ms
-
- Test Files  20 passed (20)
-      Tests  218 passed (218)
-   Start at  21:47:44
-   Duration  126.44s (tests 84%, import 11%, transform 5%)
+ Test Files  21 passed (21)
+      Tests  200 passed (200)
+   Start at  21:47:20
+   Duration  158.38s (tests 85%, import 9%, transform 7%)
 
