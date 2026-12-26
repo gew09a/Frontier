@@ -7,7 +7,7 @@ import './css/world.css';
 import { createDesk, type Desk } from './desk.ts';
 import { createInbox } from './inbox.ts';
 import { button, div, h, icon, labelled, p } from './kit.ts';
-import { createAuditTab, createFeedbackTab, createHistoryTab, createTelemetryTab } from './records.ts';
+import { createAuditTab, createFeedbackTab, createHistoryTab, createTelemetryTab, createTradesTab } from './records.ts';
 import { dropToken, keepToken, takeToken } from './token.ts';
 import { createWorldTab } from './world.ts';
 
@@ -65,7 +65,7 @@ function waiting(f: ApiFailure, again: () => void): void {
   button('Try again', 'b--go', el, again).focus();
 }
 
-const TABS = [['inbox', 'Inbox'], ['world', 'World'], ['history', 'History'], ['telemetry', 'Telemetry'], ['feedback', 'Feedback'], ['audit', 'Audit log']] as const;
+const TABS = [['inbox', 'Inbox'], ['world', 'World'], ['history', 'History'], ['telemetry', 'Telemetry'], ['feedback', 'Feedback'], ['trades', 'Trades'], ['audit', 'Audit log']] as const;
 type TabId = (typeof TABS)[number][0];
 
 function shell(desk: Desk): void {
@@ -83,7 +83,7 @@ function shell(desk: Desk): void {
   const panes = Object.fromEntries(TABS.map(([id]) => { const el = div(`pane pane--${id}`, main); el.hidden = true; return [id, el]; })) as unknown as Record<TabId, HTMLElement>;
 
   const inbox = createInbox(desk, panes.inbox), world = createWorldTab(desk, panes.world);
-  const records = { history: createHistoryTab(desk, panes.history), telemetry: createTelemetryTab(desk, panes.telemetry), feedback: createFeedbackTab(desk, panes.feedback), audit: createAuditTab(desk, panes.audit) };
+  const records = { history: createHistoryTab(desk, panes.history), telemetry: createTelemetryTab(desk, panes.telemetry), feedback: createFeedbackTab(desk, panes.feedback), trades: createTradesTab(desk, panes.trades), audit: createAuditTab(desk, panes.audit) };
   let at: TabId = 'inbox';
   const show = (id: TabId) => {
     at = id;

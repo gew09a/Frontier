@@ -1,5 +1,5 @@
-import { FEEDBACK_NAMES, FEEDBACK_STATES, STRONGHOLD_NAMES, TIER_NAMES, type FeedbackRecord, type FeedbackState } from '@frontier/shared';
-import type { AuditEntry, DirectiveRecord, Json } from '@frontier/shared/admin';
+import { FEEDBACK_NAMES, FEEDBACK_STATES, GOODS, STRONGHOLD_NAMES, TIER_NAMES, coinText, isLopsided, type FeedbackRecord, type FeedbackState } from '@frontier/shared';
+import type { AuditEntry, DirectiveRecord, Json, TradedHalf, TradeRecord } from '@frontier/shared/admin';
 import type { DirectiveStatus, WorldTelemetrySnapshot } from '@frontier/shared/dm';
 import { failure } from './api.ts';
 import { drawDecision } from './decision.ts';
@@ -105,6 +105,32 @@ export function createFeedbackTab(desk: Desk, mount: HTMLElement): RecordTab {
     h('summary', '', det, { text: 'What went along' });
     h('pre', 'raw', det, { text: pretty(f.context), tabindex: 0 });
   }, 'Nobody has written anything yet.');
+  return { open() { list.reload(); } };
+}
+
+/** Who gave what to whom. Something handed to another character of the same account is said, and so is a lot for nothing. */
+export function createTradesTab(desk: Desk, mount: HTMLElement): RecordTab {
+  const head = div('tabh', mount);
+  h('h2', 'sec', head, { text: 'What players have given each other' });
+  h('span', 'hr__w', head, { text: 'Worth is what a merchant would pay for all of it.' });
+  const half = (into: HTMLElement, x: TradedHalf): void => {
+    const el = div('trd__h', into);
+    div('trd__n', el, `${x.name}, level ${x.level}, gave`);
+    for (const i of x.items) div(`trd__i is-${i.rarity}`, el, `${i.name} (${i.rarity}, item level ${i.ilvl})`).title = i.uid;
+    for (const [id, n] of Object.entries(x.goods)) div('trd__i', el, `${n} ${GOODS[id]?.name ?? id}`);
+    if (x.coins > 0) div('trd__i', el, coinText(x.coins));
+    div('hr__w', el, x.worth > 0 ? `Worth ${coinText(x.worth)}` : 'Nothing');
+  };
+  const list = pages<TradeRecord>(mount, (before) => desk.api.trades({ limit: PAGE, ...(before ? { before } : {}) }), (t) => t.at, (t, li) => {
+    const top = div('fbk', li);
+    h('span', 'fbk__n', top, { text: `${t.a.name} and ${t.b.name}` });
+    if (t.own) h('span', 'st', top, { text: 'One account' });
+    if (isLopsided(t.a.worth, t.b.worth) || isLopsided(t.b.worth, t.a.worth)) h('span', 'st is-rejected', top, { text: 'A lot for nothing' });
+    h('span', 'hr__s hr__w', top, { text: t.zone });
+    h('span', 'hr__w', top, { text: clockTime(t.at) });
+    const both = div('trd', li);
+    half(both, t.a); half(both, t.b);
+  }, 'Nobody has traded yet.');
   return { open() { list.reload(); } };
 }
 

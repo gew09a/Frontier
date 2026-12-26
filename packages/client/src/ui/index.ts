@@ -35,6 +35,7 @@ import './css/finds.css';
 import './css/crafts.css';
 import './css/friends.css';
 import './css/feedback.css';
+import './css/barter.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
@@ -93,6 +94,7 @@ import type { Part, Ui } from './ui.ts';
 import { createCraftWindow } from './windows/craft.ts';
 import { createBagWindow } from './windows/bag.ts';
 import { createBankWindow } from './windows/bank.ts';
+import { createBarterWindow } from './windows/barter.ts';
 import { createCharacterWindow } from './windows/character.ts';
 import { createDrag } from './windows/drag.ts';
 import { createLogWindow } from './windows/log.ts';
@@ -176,7 +178,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const moments = createMoments(ui, column, toaster, announcer, tracking, calendar, () => boss.shown);
   const siege = createSiege(ui, siegeAt, stack, () => boss.shown, () => moments.ending, () => ui.windows.toggle('map', true));
   const sign = createSign(ui, signAt, stack, announcer, () => siege.here || boss.shown || moments.ending);
-  const player = createPlayerFrame(ui), bank = createBankWindow(ui, drag);
+  const player = createPlayerFrame(ui), bank = createBankWindow(ui, drag), barter = createBarterWindow(ui, drag);
   // The hand for what goes on the bar; pieces of gear have their own (windows/drag.ts). Dropped beside the bar, what came from it is taken off.
   const toBar = createBarDrag(layers.over, () => size.scale, (held, to) => { if (to !== null || held.from !== null) g.intents.setBar(moved(g.state.bar, held.entry, held.from ?? (g.state.bar.includes(held.entry) ? g.state.bar.indexOf(held.entry) : null), to)); }, tips.hide);
   const eating = createEating(ui), bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt, toBar, eating);
@@ -187,10 +189,10 @@ export const createHud: CreateModule = (g): GameModule => {
     tracking, interrupt, createScreenEdge(ui), createVeins(ui), createNameplates(ui, interrupt, tracking, () => boss.id, createPlateSight(g.state, sight)), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, createXpBar(ui), createCastBar(ui), createBreathBar(ui),
     createPrompt(ui), createVoice(ui), announcer, createFeats(ui, column), compass, boss, siege, sign, townSign, warSign, eventSign, createAreaSign(ui, signAt, stack, announcer, () => townSign.shown || warSign.shown || eventSign.shown), createMinimap(ui, corner, tracking, openMap, sight), createHalls(ui, corner), createTracker(ui, questList, tracking), createTownWork(ui, questList, town.open), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui, (name) => chat.begin(`/w ${name} `)), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createFriendsWindow(ui, chat), feedback, createMenu(ui, openMap, town.open),
+    createCharacterWindow(ui, drag), /* These open the bag, and it must not stand there empty for a frame. */ bank, shop, barter, createBagWindow(ui, bank, shop, barter, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createFriendsWindow(ui, chat), feedback, createMenu(ui, openMap, town.open),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
-  off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer, ways, folk, meet, craft }, map: openMap, town: town.open, craft: craft.toggle }));
+  off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer, ways, folk, meet, craft }, map: openMap, town: town.open, craft: craft.toggle, barter }));
 
   const online = flagOf(root, 'is-offline'), calm = flagOf(root, 'is-calm'), deadFlag = flagOf(root, 'is-dead');
   return {

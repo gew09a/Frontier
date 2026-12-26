@@ -4,7 +4,7 @@ import type { TownChange } from '../world/settlements/types.ts';
 import type { WarChange } from '../world/war/types.ts';
 import type { WorldSnapshot } from '../world/types.ts';
 import { ConfigError } from '../config.ts';
-import { writeCharacter, type CharacterSave } from './characters.ts';
+import { writeCharacter, writeCircle, type CharacterSave, type SaveCircle } from './characters.ts';
 import type { Database, Sql } from './database.ts';
 import { sqlState } from './database.ts';
 import { readSettlements, writeSettlements } from './settlements.ts';
@@ -28,13 +28,17 @@ export interface WorldSave extends SiegeChanges {
   online: number;
   /** Characters whose changes belong to the same moment and must not be stored without the nodes, or the other way round. */
   characters: readonly CharacterSave[];
+  /** The same for those who have exchanged something, who are stored together or not at all. */
+  circles?: readonly SaveCircle[];
 }
 export interface WorldSaveResult {
   /** False: another server runs this world now. Nothing was stored, the characters included. */
   world: boolean;
-  /** Per character: stored, no longer ours, or refused by the database for what it contains. */
-  characters: ('stored' | 'superseded' | { refused: unknown })[];
+  /** Per character, and then per character of every circle: stored, no longer ours, or refused by the database for what it contains. */
+  characters: SaveOutcome[];
 }
+/** `torn`: it was fine, but one it has exchanged something with is no longer ours. */
+export type SaveOutcome = 'stored' | 'superseded' | 'torn' | { refused: unknown };
 
 export interface CounterRow { hour: number; counter: string; node: string; detail: string; value: number }
 export interface CounterBatch {
@@ -85,7 +89,7 @@ export function createWorldRows(db: Database, log: (line: string) => void = () =
       return { day: w.day, clockMs: w.clock_ms, dayMs: w.day_ms, nodes: nodes.map(fromRow), ...(await readSieges(sql, log)), settlements: await readSettlements(sql, log), war: await readWar(sql, log), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
     }),
 
-    save: ({ lease, version, day, clockMs, dayMs, nodes, settlements, war, online, characters, ...sieges }) => db.tx(async (sql) => {
+    save: ({ lease, version, day, clockMs, dayMs, nodes, settlements, war, online, characters, circles = [], ...sieges }) => db.tx(async (sql) => {
       const world = await sql('update world_state set save_version = $2, day = $3, clock_ms = $4, day_ms = $5, online = $6, updated_at = now() where lease = $1 and save_version < $2', [lease, version, day, clockMs, dayMs, online]);
       if (world.count !== 1) return { world: false, characters: [] };
       if (nodes.length > 0) {
@@ -99,6 +103,7 @@ export function createWorldRows(db: Database, log: (line: string) => void = () =
       if (war) await writeWar(sql, war);
       const results: WorldSaveResult['characters'] = [];
       for (const c of characters) results.push(await guarded(sql, c));
+      for (const c of circles) results.push(...await guardedCircle(sql, c));
       return { world: true, characters: results };
     }),
 
@@ -133,5 +138,20 @@ async function guarded(sql: Sql, c: CharacterSave): Promise<WorldSaveResult['cha
     if (sqlState(err) === null) throw err;
     await sql('rollback to savepoint one_character');
     return { refused: err };
+  }
+}
+
+/** The same for a circle: one of them who cannot be stored takes the others with him, and nobody else. */
+async function guardedCircle(sql: Sql, c: SaveCircle): Promise<WorldSaveResult['characters']> {
+  await sql('savepoint one_circle');
+  try {
+    const lost = await writeCircle(sql, c);
+    if (lost.length === 0) return c.saves.map(() => 'stored');
+    await sql('rollback to savepoint one_circle');
+    return c.saves.map((s) => (lost.includes(s.id) ? 'superseded' : 'torn'));
+  } catch (err) {
+    if (sqlState(err) === null) throw err;
+    await sql('rollback to savepoint one_circle');
+    return c.saves.map(() => ({ refused: err }));
   }
 }

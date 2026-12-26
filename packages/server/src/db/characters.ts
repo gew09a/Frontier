@@ -8,6 +8,7 @@ import { questLogFrom, type QuestChanges, type QuestRow } from './quests.ts';
 import { earningsProblem, itemProblem, quarantine, questProblem, sift } from './rows.ts';
 import { actionBarFrom, talentsFrom } from './talents.ts';
 import { coinsFrom, findsFrom, goodsFrom, seenFrom, skillsFrom, taleLogFrom, waysFrom, type TaleChanges, type TaleRow } from './tales.ts';
+import { writeTrades, type NewTrade } from './trades.ts';
 import { belongingsFrom, hasGaps, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter, type WaitingReward } from './state.ts';
 
 /** A character as the selection screen sees it. */
@@ -25,13 +26,42 @@ export interface CharacterSave {
   claims: readonly string[];
 }
 
+/** Ends a transaction in which somebody was found to be gone. */
+class Torn extends Error { readonly lost: string[]; constructor(lost: string[]) { super('no longer ours'); this.lost = lost; } }
+
 const isEmpty = (c: ItemChanges | QuestChanges | TaleChanges): boolean => typeof c.remove !== 'string' && c.remove.length === 0 && c.put.length === 0;
+
+/** Characters that have exchanged something: all of them are written, with what they have exchanged, or none. */
+export interface SaveCircle { saves: readonly CharacterSave[]; trades: readonly NewTrade[] }
 
 /**
  * Everything one save has to say, on a connection that is already in a transaction. False: the row
  * was not ours to write any more, and nothing was written.
  */
-export async function writeCharacter(sql: Sql, { id, lease, version, state, items, quests, tales, claims }: CharacterSave): Promise<boolean> {
+export async function writeCharacter(sql: Sql, save: CharacterSave): Promise<boolean> {
+  if (!(await takeRow(sql, save))) return false;
+  await putRest(sql, save);
+  return true;
+}
+
+/**
+ * The same for several at once. What leaves a bag leaves it before anything is put into another: a thing has one row in the whole
+ * game, and two that change places would be in each other's way. Whoever is not ours any more is named, and then nothing of this may
+ * stay: the caller rolls back.
+ */
+export async function writeCircle(sql: Sql, { saves, trades }: SaveCircle): Promise<string[]> {
+  const lost: string[] = [];
+  // Always in the same order, so that two servers cannot stand in each other's way for ever.
+  const all = [...saves].sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (const s of all) if (!(await takeRow(sql, s))) lost.push(s.id);
+  if (lost.length > 0) return lost;
+  for (const s of all) await putRest(sql, s);
+  await writeTrades(sql, trades);
+  return [];
+}
+
+/** The row itself, and out with what is no longer there. */
+async function takeRow(sql: Sql, { id, lease, version, state, items }: CharacterSave): Promise<boolean> {
   const row = await sql(
     `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, crafts = $20, last_played_at = now()
      where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
@@ -41,6 +71,10 @@ export async function writeCharacter(sql: Sql, { id, lease, version, state, item
   if (row.count !== 1) return false;
   if (items.remove === 'all') await sql('delete from character_items where character_id = $1', [id]);
   else if (items.remove.length > 0) await sql('delete from character_items where character_id = $1 and uid = any($2::uuid[])', [id, items.remove]);
+  return true;
+}
+
+async function putRest(sql: Sql, { id, items, quests, tales, claims }: CharacterSave): Promise<void> {
   if (items.put.length > 0) {
     await sql(
       `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, made, location, bag_pos, gear_place)
@@ -73,7 +107,6 @@ export async function writeCharacter(sql: Sql, { id, lease, version, state, item
   }
   // With the character who got them, so a reward is paid exactly once whatever happens.
   if (claims.length > 0) await sql('update pending_rewards set claimed_at = now() where character_id = $1 and id = any($2::uuid[]) and claimed_at is null', [id, claims]);
-  return true;
 }
 
 export interface CharacterStore {
@@ -87,6 +120,8 @@ export interface CharacterStore {
   open(accountId: string, id: string): Promise<LoadedCharacter | null>;
   /** One transaction: the row, its items and its quests, or nothing. False: superseded by a newer save or a newer lease. */
   save(save: CharacterSave): Promise<boolean>;
+  /** One transaction for all of them, or nothing. Answers with those that are no longer ours: then nothing was written. */
+  saveCircle(circle: SaveCircle): Promise<string[]>;
   remove(accountId: string, id: string): Promise<boolean>;
 }
 
@@ -174,6 +209,15 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
 
     // The usual save is a single statement, and that is a transaction by itself.
     save: (save) => (isEmpty(save.items) && isEmpty(save.quests) && isEmpty(save.tales) && save.claims.length === 0 ? writeCharacter(db.query, save) : db.tx((sql) => writeCharacter(sql, save))),
+
+    async saveCircle(circle) {
+      try {
+        return await db.tx(async (sql) => { const lost = await writeCircle(sql, circle); if (lost.length > 0) throw new Torn(lost); return lost; });
+      } catch (err) {
+        if (err instanceof Torn) return err.lost;
+        throw err;
+      }
+    },
 
     async remove(accountId, id) {
       if (!valid(id)) return false;

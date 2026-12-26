@@ -1,0 +1,42 @@
+/* Two players exchange things: beside the bag, clear of the chat, because that is where one haggles. */
+.win--barter { right: 74px; top: 66px; width: 486px; }
+.hud__windows[data-open~=bag] .win--barter { right: 460px; }
+.deal { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.deal__half { min-width: 0; padding: 6px 6px 5px; background: rgb(74 52 34 / .1); border: 2.5px solid var(--parch-lo); }
+.deal__half.is-locked { border-color: var(--brass-lo); background: rgb(255 243 216 / .3); }
+.deal__half.is-accepted { border-color: var(--ink-good); background: rgb(80 140 50 / .22); }
+.deal__head { display: grid; grid-template-columns: 30px 1fr auto auto; align-items: center; gap: 0 7px; margin-bottom: 5px; }
+.deal__art { width: 30px; height: 30px; }
+.deal__who { min-width: 0; }
+.deal__name { font: 700 15.5px/1.15 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deal__what { font-size: 12px; line-height: 1.2; color: var(--on-parch-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deal__state { grid-column: 4; grid-row: 1; font-size: 12px; font-weight: 700; color: var(--on-parch-dim); }
+.is-locked .deal__state { color: #5a3a08; } .is-accepted .deal__state { color: var(--ink-good); }
+.deal__odd { grid-column: 3; grid-row: 1; width: 20px; height: 20px; }
+.deal__list { display: grid; gap: 2px; }
+.deal__row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 0 7px; height: 37px; padding-right: 3px; }
+.deal__row:not(.has-thing) { opacity: .5; }
+.hud .deal__row .cell { width: 34px; height: 34px; }
+.deal__row .cell__art { inset: 3px; } .deal__row .cell__n { display: none; } .deal__row .cell__mark { width: 15px; height: 15px; }
+.deal__text { min-width: 0; }
+.deal__thing { font: 700 13.5px/1.12 var(--serif); color: var(--rd, var(--on-parch)); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+.deal__sub { font-size: 11.5px; line-height: 1.2; color: var(--on-parch-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deal__row.is-foreign .deal__sub { color: var(--ink-bad); }
+.deal__n { font: 700 14px/1 var(--sans); }
+input.deal__n, .deal__money { width: 38px; height: 25px; padding: 0 4px; text-align: center; font: 700 14px/1 var(--sans); color: var(--on-parch); background: var(--parch-hi); border: 2px solid var(--ink); border-radius: 0; pointer-events: auto; user-select: text; }
+.hud .deal input:focus-visible { outline: 2.5px solid var(--brass-mid); outline-offset: 0; }
+.deal__coins { display: flex; align-items: center; gap: 5px; height: 33px; margin-top: 5px; padding: 4px 3px 0; border-top: 2px solid var(--parch-lo); }
+.deal__coins .coins { font-size: 16px; } .deal__coins .coins__c { width: 17px; height: 17px; flex: none; }
+.deal__coin { display: flex; align-items: center; gap: 3px; } .deal__coin:first-child .deal__money { width: 54px; }
+.deal__none { font-size: 13px; color: var(--on-parch-dim); }
+/* Put in, taken out, or another number: it glows until one has had time to see it. */
+.deal .is-changed { background: linear-gradient(90deg, #ffd27a, rgb(255 210 122 / .35)); box-shadow: 0 0 0 2px var(--ink-bad); }
+.hud:not(.is-calm) .deal .is-changed { animation: deal-changed .5s ease-in-out 3 alternate; }
+@keyframes deal-changed { to { background-color: #ffb53a; } }
+.deal__word { min-height: 38px; padding: 6px 2px 0; font-size: 13.5px; line-height: 1.3; }
+.deal__word.is-bad { font-weight: 700; color: var(--ink-bad); }
+.deal__foot { display: flex; gap: 8px; margin-top: 5px; }
+.deal__go { flex: 1; }
+.hud .deal__foot .btn:disabled { filter: grayscale(.7) brightness(.86); cursor: default; }
+.bag .cell.is-offered { outline: 3px solid var(--brass-mid); outline-offset: -1px; } .bag .cell.is-offered .cell__art { opacity: .35; }
+.asked.asked--barter { top: calc(var(--top-y, 60px) + 142px); }
