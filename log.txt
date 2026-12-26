@@ -1,23 +1,112 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
+ ✓ packages/server/test/pieces.test.ts (43 tests) 36502ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 6726ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 373ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 478ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 347ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1480ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5321ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 2372ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 308ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 1561ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 505ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+ ✓ packages/client/test/continent.test.ts (19 tests) 28926ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9412ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 6837ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 11245ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 805ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 33264ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 539ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 370ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 931ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 822ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2636ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 436ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1139ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1044ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 388ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1118ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 681ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 973ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 954ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1142ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1162ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 361ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 736ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 714ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1724ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3389ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2962ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 346ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 303ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 302ms
+     ✓ stay away by themselves where nobody has watched them yet 991ms
+     ✓ leave somebody alone who stands about 566ms
+ ✓ packages/server/test/caves.test.ts (10 tests) 6445ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 1690ms
+     ✓ lets a fight go through its mouth: they come out after one, and go home again 363ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 368ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 600ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 1711ms
+     ✓ can be told from the notes to the scythe by a mage 427ms
+     ✓ can be told from the notes to the scythe by a ranger 401ms
+ ✓ packages/client/test/living-world.test.ts (16 tests) 97ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 60ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 1860ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1336ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 447ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46198ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 498ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9584ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 905ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 59ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 9ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 24ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1097ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1066ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 4ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 5729ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 5714ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2119ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2061ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1443ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1428ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 104ms
+ ✓ packages/client/test/body-follows.test.ts (2 tests) 100ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 61345ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 53124ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7736ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 460ms
-
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  22:38:02
-   Duration  65.10s (tests 94%, transform 3%, import 2%)
+ Test Files  21 passed (21)
+      Tests  411 passed (411)
+   Start at  22:36:16
+   Duration  186.45s (tests 90%, import 6%, transform 4%)
 
