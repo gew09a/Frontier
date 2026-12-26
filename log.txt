@@ -1,2 +1,15 @@
-r-elderwood {"calls":225,"triangles":947983,"programs":25,"geometries":291,"x":-4158,"y":17,"z":241,"fetchMs":364,"creat
-w-highmarch {"calls":314,"triangles":1171534,"spent":{"land":1228,"rivers":40,"lava":10,"bridges":52,"foliage":267,"thin
+c-amberveldt 4404 -> 4508 x 1.024
+c-elderwood 8221 -> 8561 x 1.041
+x-gloamwood 5707 -> 6261 x 1.097
+w-dawnreach 7355 -> 7723 x 1.050
+v-dawnreach 7743 -> 8092 x 1.045
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at /tmp/w-logs/weave/perf.mjs:9:123 {
+  log: []
+}
+
+Node.js v22.23.5
