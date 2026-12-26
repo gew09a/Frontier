@@ -1,10 +1,4 @@
    0.0 building
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  21.2 in after 11.4 s; downloaded 4.63 MB
-  48.1 {"place":"vwood","frames":277,"rafs":276,"median":33.3,"worst":199.7,"script":23.61,"layout":0.29,"task":26.92,"ours":22.66,"own":{"sim":0.89,"actors":2.08,"env":2.01,"modules":1.88,"render":15.8},"calls":133,"ktris":917,"ratio":0.7224999999999999,"passes":19.2,"upKB":56,"texMB":225,"bufMB":165,"msMB":72,"heapMB":588,"dom":4256,"people":12,"foes":16,"at":[149,17,240]}
-  95.8 {"place":"elder","frames":192,"rafs":191,"median":50,"worst":388.2,"script":42.41,"layout":0.26,"task":46.79,"ours":41.4,"own":{"sim":1.3,"actors":2.01,"env":2.38,"modules":1.66,"render":34.05},"calls":254,"ktris":720,"ratio":0.6141249999999999,"passes":1,"upKB":18,"texMB":247,"bufMB":395,"msMB":72,"heapMB":1071,"dom":4264,"people":3,"foes":14,"at":[-3157,57,-690]}
- 142.2 {"place":"air","frames":193,"rafs":192,"median":50,"worst":299.5,"script":35.11,"layout":3.92,"task":45.82,"ours":33.35,"own":{"sim":1.61,"actors":1.12,"env":9.73,"modules":2.44,"render":18.45},"calls":161,"ktris":333,"ratio":0.6141249999999999,"passes":0,"upKB":111,"texMB":245,"bufMB":287,"msMB":72,"heapMB":1066,"dom":4265,"people":1,"foes":0,"at":[752,629,-4742]}
+  27.9 in after 15.6 s; downloaded 5.58 MB
+ 104.4 {"place":"elder","frames":154,"rafs":151,"median":50,"worst":516.6,"script":53.85,"layout":0.38,"task":59.33,"ours":52.26,"own":{"sim":1.42,"actors":2.73,"env":3.39,"modules":2.94,"render":41.78},"calls":253,"ktris":720,"ratio":1,"passes":0.9,"upKB":19,"texMB":344,"bufMB":393,"msMB":32,"heapMB":1066,"dom":4861,"people":3,"foes":14,"at":[-3157,57,-690]}
+ 161.1 {"place":"air","frames":172,"rafs":168,"median":50,"worst":1757.7,"script":40.42,"layout":4.02,"task":52.52,"ours":38.48,"own":{"sim":1.31,"actors":1.24,"env":11.34,"modules":2.9,"render":21.69},"calls":162,"ktris":332,"ratio":1,"passes":0,"upKB":91,"texMB":342,"bufMB":280,"msMB":32,"heapMB":1073,"dom":4862,"people":1,"foes":0,"at":[752,631,-4762]}
