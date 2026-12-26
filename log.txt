@@ -1,13 +1,13 @@
-[11s] ready
-S_ranger RED
+[13s] ready
+S_mage RED
 Traceback (most recent call last):
   File "/home/runner/work/Frontier/Frontier/scripts/figures/people.py", line 277, in <module>
     for n in sys.argv[1:]: CAST[n.replace('_helm', '')](**({'helm': True} if n.endswith('_helm') else {}))
                            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-KeyError: 'S_ranger'
-[13s] baked
-grep: /home/runner/work/Frontier/Frontier/scripts/figures/views/ranger.views: No such file or directory
-[14s] pictures
+KeyError: 'S_mage'
+[15s] baked
+grep: /home/runner/work/Frontier/Frontier/scripts/figures/views/mage.views: No such file or directory
+[15s] pictures
 total 8
 drwxr-xr-x 2 runner runner 4096 Dec 26 00:14 .
 drwxr-xr-x 4 runner runner 4096 Dec 26 00:14 ..
