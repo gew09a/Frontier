@@ -1,15 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 68632ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 62865ms
-     ✓ remembers who was killed, also while nobody is there 553ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4306ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5051ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1112ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 904ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1172ms
 
  Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  13:13:14
-   Duration  73.14s (tests 94%, transform 5%, import 1%)
+      Tests  7 passed (7)
+   Start at  13:14:34
+   Duration  9.04s (tests 57%, transform 36%, import 7%)
 
