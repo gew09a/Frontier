@@ -77,9 +77,12 @@ vec3 outgoingLight;
   float k = max( HALL_FORM + bump * 0.85, 0.12 );
   #if NUM_DIR_LIGHT_SHADOWS > 0
     float shade = receiveShadow ? getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1.0, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] ) : 1.0;
-    k *= mix( 0.42, 1.0, shade );
+    k *= mix( HALL_DIM, 1.0, shade );
   #endif
   outgoingLight = diffuseColor.rgb * k;
+  #ifdef HALL_DAY
+    outgoingLight += diffuseColor.rgb * vDay * uCaveDay * max( HALL_FORM + bump * 0.85, 0.12 );
+  #endif
   vec3 eye = normalize( vViewPosition ), glint = vec3( 0.0 ), extra = vec3( 0.0 );
   float gloss = sGloss * 0.9 + 0.05;
   for ( int i = 0; i < ${LAMPS}; i ++ ) {
@@ -99,10 +102,10 @@ vec3 outgoingLight;
 }
 `;
 
-function hall(o: { form: string; near: string; open?: { value: number }; roof?: boolean; /** Drawn from inside only: 1 floors, 2 walls and vaults. */ shell?: 1 | 2 }): (s: THREE.WebGLProgramParametersWithUniforms) => void {
+function hall(o: { form: string; near: string; open?: { value: number }; roof?: boolean; /** Drawn from inside only: 1 floors, 2 walls and vaults. */ shell?: 1 | 2; /** How dark a shadow is. */ dim?: string }): (s: THREE.WebGLProgramParametersWithUniforms) => void {
   return (s) => {
     Object.assign(s.uniforms, lampUniforms, o.open ? { uOpen: o.open, uSeeThrough: seeThroughUniforms.uSeeThrough } : {}, o.shell ? { uSeeIn: seeThroughUniforms.uSeeIn } : {});
-    const defines = `#define HALL_FORM ${o.form}\n#define HALL_NEAR ${o.near}\n${o.open ? '#define HALL_OPEN\n' : ''}${o.roof ? '#define HALL_ROOF\n' : ''}${o.shell ? `#define HALL_SHELL ${o.shell}\n` : ''}`;
+    const defines = `#define HALL_FORM ${o.form}\n#define HALL_NEAR ${o.near}\n#define HALL_DIM ${o.dim ?? '0.42'}\n${o.open ? '#define HALL_OPEN\n' : ''}${o.roof ? '#define HALL_ROOF\n' : ''}${o.shell ? `#define HALL_SHELL ${o.shell}\n` : ''}`;
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vHallAt;\nvoid main() {').replace('#include <project_vertex>', `${VERT}\n#include <project_vertex>`);
     const cut = s.fragmentShader.replace(/vec3 outgoingLight = [^;]+;/, LIT);
     if (cut === s.fragmentShader) throw new Error('three.js has changed: the hall material does not find its place');
@@ -115,7 +118,7 @@ function hall(o: { form: string; near: string; open?: { value: number }; roof?: 
  * hill does. `uCaveCut`: floor and roof of the cave and the height of the land, all over uCaveBase.x, and metres behind the line; `uCaveBox`: corner of that sheet, one over its size, and 1 if there is any.
  */
 const NOTHING = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType);
-export const caveUniforms = { uCaveCut: { value: NOTHING as THREE.Texture }, uCaveBox: { value: new THREE.Vector4(0, 0, 1, 0) }, uCaveBase: { value: new THREE.Vector2() } };
+export const caveUniforms = { uCaveCut: { value: NOTHING as THREE.Texture }, uCaveBox: { value: new THREE.Vector4(0, 0, 1, 0) }, uCaveBase: { value: new THREE.Vector2() }, /** Daylight as it is in the mouths now. */ uCaveDay: { value: new THREE.Vector3() }, /** 1: shadows are those of people. 0: the land above is drawn too, and its trees must not darken the rock under them. */ uCaveShade: { value: 0 } };
 export const CAVE_PARS = 'uniform sampler2D uCaveCut;\nuniform vec4 uCaveBox;\nuniform vec2 uCaveBase;\nbool caveAt( vec3 p, out vec4 c ) { vec2 q = ( p.xz - uCaveBox.xy ) * uCaveBox.z; if ( uCaveBox.w < 0.5 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0 ) return false; c = texture2D( uCaveCut, q ); return true; }\n';
 /** For the land: `p` is the place in the world. */
 export const caveHole = (p: string): string => `{ vec4 cv; if ( caveAt( ${p}, cv ) && cv.a > -0.35 && ${p}.y - uCaveBase.x < cv.g && ${p}.y - uCaveBase.x > cv.r - 0.6 ) discard; }\n`;
@@ -135,19 +138,26 @@ const FLINT = /* glsl */`
   sGloss = mix( sGloss, 0.75, flint );
 }
 `;
-let rock: THREE.MeshToonMaterial | null = null;
+/** Daylight comes and goes, so it is not in the paint: `aDay` says how much brighter than its paint a corner is by it. */
+const daylit = (s: THREE.WebGLProgramParametersWithUniforms): void => {
+  Object.assign(s.uniforms, caveUniforms);
+  s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec3 aDay;\nvarying vec3 vDay;\nvarying float vHallUp;\nvoid main() {').replace('#include <project_vertex>', 'vDay = aDay; vHallUp = objectNormal.y;\n#include <project_vertex>');
+  s.fragmentShader = s.fragmentShader.replace('void main() {', `#define HALL_DAY\nvarying vec3 vDay;\nvarying float vHallUp;\nuniform vec3 uCaveDay;\nuniform float uCaveShade;\n${CAVE_PARS}\nvoid main() {`);
+};
+const CAVE_DIM = '( 1.0 - 0.58 * uCaveShade )';
+let rock: THREE.MeshToonMaterial | null = null, left: THREE.MeshToonMaterial | null = null;
 /** The rock of a cave, from inside. Its light is painted on, as in the halls. */
 export const caveMaterial = (): THREE.MeshToonMaterial => {
   if (rock) return rock;
   rock = createWorldMaterial({ key: 'cave-rock', pall: false, patch: (s) => {
-    hall({ form: '1.0', near: '0.45', shell: 2 })(s);
-    Object.assign(s.uniforms, caveUniforms);
-    s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vHallUp;\nvoid main() {').replace('#include <project_vertex>', 'vHallUp = objectNormal.y;\n#include <project_vertex>');
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying float vHallUp;\n${CAVE_PARS}\nvoid main() {`).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${CAVE_ROCK}`).replace('vec3 outgoingLight;', `${FLINT}\nvec3 outgoingLight;`);
+    hall({ form: '1.0', near: '0.45', shell: 2, dim: CAVE_DIM })(s); daylit(s);
+    s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${CAVE_ROCK}`).replace('vec3 outgoingLight;', `${FLINT}\nvec3 outgoingLight;`);
   } });
   rock.side = THREE.DoubleSide;
   return rock;
 };
+/** What has been left in it. */
+export const caveThings = (): THREE.MeshToonMaterial => (left ??= createWorldMaterial({ key: 'cave-things', pall: false, patch: (s) => { hall({ form: '( 0.80 + 0.26 * dot( nonPerturbedNormal, key ) )', near: '0.45', dim: CAVE_DIM })(s); daylit(s); s.fragmentShader = `#define GLOW_SHAPED\n${s.fragmentShader}`; } }));
 
 /** Floors, walls or vaults of one room. `open` 0..1: how far it has made way for the camera. */
 export function shellMaterial(open: { value: number } | null, roof = false): THREE.MeshToonMaterial {

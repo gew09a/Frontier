@@ -1,3 +1,4 @@
+import type { Collider } from '../world.ts';
 import type { CaveDef, CaveSpot, Knot } from './index.ts';
 
 /**
@@ -16,6 +17,13 @@ const FLOOR = [-3834, 2338, 3.6] as const, FOLD = [-3861, 2378, 6.2] as const;
 export const HEART = { x: -3917, z: 2437 } as const;
 export const POOL = { x: -3931, z: 2446, r: 4.6, under: 10.95 } as const;
 
+/** What one walks round. Drawn in client/src/render/env/caves/dress.ts, at the same places. */
+const box = (x: number, z: number, hx: number, hz: number, yaw: number, h: number): Collider => ({ k: 'box', x, z, hx, hz, yaw, h, tag: 'cave' });
+const STANDS: readonly Collider[] = [
+  box(-3861.6, 2372.6, 1, 0.1, Math.PI / 2 - 0.12, 1.1), box(-3861.9, 2374.6, 1, 0.1, Math.PI / 2 + 0.05, 1.1), box(-3864.4, 2378.7, 1, 0.1, 0.16, 1.1), box(-3866.3, 2379, 1, 0.1, 0.05, 1.1), box(-3866.4, 2375.3, 0.85, 0.3, Math.PI / 2 + 0.3, 0.6),
+  box(-3841.6, 2330.9, 0.3, 0.6, 0.9, 0.6), { k: 'circle', x: -3839.6, z: 2330.4, r: 0.5, h: 0.5, tag: 'cave' },
+];
+
 const at = (x: number, z: number, yaw?: number): CaveSpot => ({ x, z, ...(yaw === undefined ? {} : { yaw }) });
 const E = 'hollowdown:';
 
@@ -25,6 +33,7 @@ export const UNDERFOLD: CaveDef = {
     const y = land(MOUTH.x, MOUTH.z);
     return {
       mouths: [{ id: 'underfold', x: MOUTH.x, z: MOUTH.z, yaw: Math.PI / 2, half: 1.7, from: 0, to: 1 }],
+      colliders: STANDS,
       shape: {
         rough: 0.85, seed: 41,
         arms: [

@@ -151,7 +151,7 @@ export function createGame(o: GameOptions) {
     onZoom: (steps) => { if (state.connected) orbit.zoom(steps); },
   });
 
-  const actors = createActors({ scene, camera, state, bus, createCharacter, isHeld: (id) => director.isHeld(id), sees: (x, z) => env?.sees?.(x, z) ?? true });
+  const actors = createActors({ scene, camera, state, bus, createCharacter, isHeld: (id) => director.isHeld(id), sees: (x, z, sheet) => env?.sees?.(x, z, sheet) ?? true });
   const combat = createCombatActions({ state, bus, clock: impacts, settings, hitStop: (ids, ms) => actors.hitStop(ids, ms) });
   const deathFlow = createDeathFlow({ state, bus, intents, camera: orbit });
   const ring = createTargetRing(groundHeight);
@@ -317,6 +317,7 @@ export function createGame(o: GameOptions) {
       orbit.setFlight(me.mode === FLYING, Math.hypot(me.vx, me.vy, me.vz));
       if (me.mode === DIVING) orbit.setDiving(zone.under?.water(me.x, me.z)?.level ?? null); else orbit.setDiving(null);
       watchProps();
+      env?.setSheet?.(me.sheet ?? 0);
       orbit.update(dt, me.x, me.y, me.z);
       updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers, orbit.closed, orbit.faded);
       // Looking up from the ground pulls the camera into the body; first person beats seeing teeth.

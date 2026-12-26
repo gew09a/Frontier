@@ -1,0 +1,50 @@
+import { HEART, POOL } from '@frontier/shared';
+import type { Prop } from '../kit/prop.ts';
+import { bench, cups, flintHeap, frame, hurdle, litter, picks, roots, rubble, rush, rushWall, scythes, trough } from './pieces.ts';
+
+/**
+ * What stands in the caves and what shines there. Only a flame gives light, and it stands where somebody goes on: whoever follows the
+ * rushes finds the way in and the way out. Where it is dark nobody has gone for a long time.
+ */
+export interface Stood { make(): Prop; x: number; z: number; yaw?: number; /** Hangs on the wall one meets going that way from there, so high. */ wall?: number; /** Leans against the nearest wall. */ aside?: true; /** Hangs from the roof. */ hang?: true; /** What shines: where in its own measure, and how strong. */ glim?: { at: readonly [number, number, number]; k: number; reach: number } }
+export interface Dress {
+  things: readonly Stood[];
+  /** Daylight that comes down through a crack. */
+  rays: readonly { x: number; z: number; s: number }[];
+  /** Standing water: `under` the middle of the first mouth. */
+  pools: readonly { id: string; x: number; z: number; r: number; under: number }[];
+  /** Beams across a passage, for the lens: so high over its floor, so wide to each side. */
+  beams: readonly { x: number; z: number; yaw: number; half: number; h: number }[];
+}
+
+const E = Math.PI / 2;
+const lit = (x: number, z: number, v = 0): Stood => ({ make: () => rush(v), x, z, aside: true, glim: { at: [0.16, 1.5, 0.1], k: 1.5, reach: 10.5 } });
+const pinned = (x: number, z: number, dir: number, v = 0): Stood => ({ make: () => rushWall(v), x, z, yaw: dir, wall: 1.75, glim: { at: [0.1, 0.3, 0.35], k: 1.45, reach: 10 } });
+const low = (x: number, z: number, v = 0): Stood => ({ make: () => cups(v), x, z, glim: { at: [0, 0.25, 0], k: 1.1, reach: 7 } });
+
+const UNDERFOLD: Dress = {
+  things: [
+    { make: () => frame(1.7, 2.75, 0), x: -3837.9, z: 2298, yaw: E }, { make: () => frame(1.55, 2.6, 1), x: -3834.2, z: 2298.2, yaw: E }, { make: () => roots(0), x: -3837.2, z: 2297.6, yaw: E, hang: true }, { make: () => roots(1), x: -3835.6, z: 2298.6, yaw: E, hang: true }, { make: () => rubble(0), x: -3836.2, z: 2300.2 },
+    lit(-3821.5, 2309.5), pinned(-3822.5, 2322, -E, 1), { make: () => rubble(1), x: -3823.6, z: 2303.6, aside: true },
+    // The floor where they knap.
+    lit(-3840.5, 2333.5, 2), lit(-3828.5, 2340.5, 3), { make: bench, x: -3841.6, z: 2330.9, yaw: 0.9 }, { make: () => flintHeap(0), x: -3839.6, z: 2330.4 }, { make: () => flintHeap(1), x: -3828.2, z: 2334, aside: true }, { make: () => flintHeap(2), x: -3835.6, z: 2343.6, aside: true }, { make: () => picks(1), x: -3827.6, z: 2336.4, yaw: 0.6 },
+    // Along the flint.
+    pinned(-3846, 2349.8, -E, 4), { make: () => picks(0), x: -3850.6, z: 2355.4, yaw: 2.2 },
+    // The long way.
+    pinned(-3828.6, 2353, E, 5), lit(-3825.6, 2360.4, 6), pinned(-3835.5, 2376.6, Math.PI, 7), { make: () => rubble(2), x: -3827.6, z: 2369, aside: true }, { make: () => picks(2), x: -3829.2, z: 2371.4, yaw: 1.1 },
+    // Where they gave it up.
+    { make: () => rubble(3), x: -3806.6, z: 2375.8 }, { make: () => rubble(4), x: -3805.6, z: 2373.4 }, { make: () => picks(1), x: -3807.8, z: 2376.4, yaw: 2.7 },
+    // The fold.
+    lit(-3852.6, 2373.6, 8), pinned(-3866.5, 2382.2, -E, 9), { make: () => hurdle(0), x: -3861.6, z: 2372.6, yaw: E - 0.12 }, { make: () => hurdle(1), x: -3861.9, z: 2374.6, yaw: E + 0.05 }, { make: () => hurdle(2), x: -3864.4, z: 2378.7, yaw: 0.16 }, { make: () => hurdle(3), x: -3866.3, z: 2379.0, yaw: 0.05 },
+    { make: trough, x: -3866.4, z: 2375.3, yaw: E + 0.3 }, { make: () => litter(0), x: -3864.4, z: 2374.6 }, { make: () => litter(1), x: -3863.6, z: 2377 }, { make: () => litter(2), x: -3858.6, z: 2380.6 },
+    // Down.
+    pinned(-3873, 2391.2, E, 10), pinned(-3880, 2403.6, E, 11), pinned(-3891.5, 2411.4, Math.PI, 12), { make: () => rubble(5), x: -3881, z: 2405.6, aside: true },
+    // The heart.
+    { make: scythes, x: -3914, z: 2428, yaw: Math.PI, wall: 0 }, lit(-3902.5, 2421, 13), pinned(-3921.5, 2447, 0, 14), low(-3927.6, 2441.7), low(-3933.6, 2441.6, 1), low(-3926, 2446.6, 2), { make: () => flintHeap(3), x: -3921, z: 2428.8 }, { make: () => rubble(6), x: -3899.4, z: 2431, aside: true },
+  ],
+  rays: [{ x: HEART.x, z: HEART.z, s: 0.8 }],
+  pools: [{ id: 'eye', x: POOL.x, z: POOL.z, r: POOL.r + 3, under: POOL.under }],
+  beams: [{ x: -3837.9, z: 2298, yaw: E, half: 1.9, h: 2.6 }, { x: -3834.2, z: 2298.2, yaw: E, half: 1.75, h: 2.45 }],
+};
+export const DRESS: Readonly<Record<string, Dress>> = { underfold: UNDERFOLD };
+export const BARE: Dress = { things: [], rays: [], pools: [], beams: [] };

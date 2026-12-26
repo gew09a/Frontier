@@ -374,7 +374,9 @@ export interface EnvironmentView {
   /** Under a roof, in a cave: what is round somebody who stands there, for the camera. Null: the open sky. The same room is the same object every time. */
   closed?(x: number, z: number): Closed | null;
   /** Dungeons: can somebody at this place be seen at all from the room one is in? Left out: always. */
-  sees?(x: number, z: number): boolean;
+  sees?(x: number, z: number, /** Which sheet of the map it is on (shared/src/caves/under.ts). */ sheet?: number): boolean;
+  /** Which sheet one is on oneself: 0 the land, above that a cave. Every picture, before `closed` is asked. */
+  setSheet?(sheet: number): void;
   /** `focus` is where the player stands; `camera` what the picture is taken with, already in place for this frame. */
   update(dt: number, timeSec: number, focus: THREE.Vector3, camera?: THREE.PerspectiveCamera): void;
   /** Lands too big to be there as a whole: how much of them to draw, 0 as little as a slow machine needs, 2 all of it, 3 more than that. */

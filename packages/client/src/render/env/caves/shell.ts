@@ -16,30 +16,32 @@ const ROUGH = 0.09;
 const CHALK = [tone('#c9c3b2').clone(), tone('#b3ac9b').clone(), tone('#dcd7c9').clone()] as const, TRODDEN = tone('#8d8573').clone(), DAMP = tone('#6f6a5e').clone();
 const lump = (x: number, y: number, z: number): number => Math.sin(x * 2.3 + y * 1.1) * 0.4 + Math.sin(z * 2.9 - y * 1.7 + x * 0.6) * 0.35 + Math.sin((x - z) * 4.3 + y * 2.2) * 0.25;
 
-export function* shellSteps(cave: Cave, light: LightAt, mouths: readonly Mouth[]): Steps<THREE.BufferGeometry[]> {
+/** `light`: what is painted on. `day`: what daylight gives on top of it while it is day. */
+export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: readonly Mouth[]): Steps<THREE.BufferGeometry[]> {
   const { sheet: c } = cave, wide = (c.cols - 1) / 2, deep = (c.rows - 1) / 2, cols = Math.round(wide / FINE) + 1, rows = Math.round(deep / FINE) + 1, out: THREE.BufferGeometry[] = [];
   const gap = (x: number, z: number): number => caveRoof(c, x, z) - caveFloor(c, x, z);
   // By pieces of the map, so that what is behind one's back is not drawn.
-  const CHUNK = 72, L = new Float32Array(3), paint = new THREE.Color();
+  const CHUNK = 72, L = new Float32Array(3), D = new Float32Array(3), paint = new THREE.Color();
+  const total = Math.ceil((rows - 1) / CHUNK) * Math.ceil((cols - 1) / CHUNK) + 1;
   let done = 0;
   for (let cj = 0; cj < rows - 1; cj += CHUNK) for (let ci = 0; ci < cols - 1; ci += CHUNK) {
-    const pos: number[] = [], nor: number[] = [], col: number[] = [], texN: number[] = [], idx: number[] = [], known = new Map<number, number>();
+    const pos: number[] = [], nor: number[] = [], col: number[] = [], sun: number[] = [], texN: number[] = [], idx: number[] = [], known = new Map<number, number>();
     /** A corner of the skin: `up` the floor, else the roof. `key` tells the same one again. */
     const corner = (x: number, z: number, up: boolean, key: number): number => {
       const k = key * 2 + (up ? 1 : 0), was = known.get(k); if (was !== undefined) return was;
       const f = up ? caveFloor : caveRoof, g = Math.max(0, gap(x, z)), e = 0.22, dx = (f(c, x + e, z) - f(c, x - e, z)) / (2 * e), dz = (f(c, x, z + e) - f(c, x, z - e)) / (2 * e), s = Math.min(1, 3.2 / (Math.hypot(dx, dz) || 1)), l = Math.hypot(dx * s, 1, dz * s), n = up ? 1 : -1;
       const nx = (-dx * s * n) / l, ny = n / l, nz = (-dz * s * n) / l, raw = f(c, x, z), keep = Math.min(1, g / 0.9), r = up ? 0 : ROUGH * keep * lump(x, raw, z), px = x + nx * r, py = raw + ny * r, pz = z + nz * r;
-      light(px, py, pz, nx, ny, nz, '', L);
+      light(px, py, pz, nx, ny, nz, '', L); day(px, py, pz, nx, ny, nz, '', D);
       const q = chance(Math.round(x * 1.3), Math.round(z * 1.3)), m = drift(x * 0.9 + py, z * 0.9 - py * 0.6);
       paint.copy(CHALK[0]).lerp(q > 0.5 ? CHALK[2] : CHALK[1], Math.abs(q - 0.5) * 1.3);
       if (up) paint.lerp(TRODDEN, 0.35 + 0.5 * Math.min(1, g / 2.4)); else paint.lerp(DAMP, Math.max(0, m - 0.6) * 1.1);
       // Dirt and shade where floor and wall meet, and in every hollow.
       const shade = (0.62 + 0.38 * Math.min(1, g / 1.3)) * (1 - 0.16 * Math.max(0, up ? 0 : -lump(x, raw, z)));
-      const i = pos.length / 3; known.set(k, i); pos.push(px, py, pz); nor.push(nx, ny, nz); col.push(paint.r * L[0]! * shade, paint.g * L[1]! * shade, paint.b * L[2]! * shade);
+      const i = pos.length / 3; known.set(k, i); pos.push(px, py, pz); nor.push(nx, ny, nz); col.push(paint.r * L[0]! * shade, paint.g * L[1]! * shade, paint.b * L[2]! * shade); sun.push(D[0]! / L[0]!, D[1]! / L[1]!, D[2]! / L[2]!);
       texN.push(Math.round(nx * 127), Math.round(ny * 127), Math.round(nz * 127), surfaceId(up ? 'earth' : 'stone'));
       return i;
     };
-    for (let j = cj; j < Math.min(rows - 1, cj + CHUNK); j++) for (let i = ci; i < Math.min(cols - 1, ci + CHUNK); i++) {
+    for (let j = cj; j < Math.min(rows - 1, cj + CHUNK); j++, yield done / total) for (let i = ci; i < Math.min(cols - 1, ci + CHUNK); i++) {
       const at = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]] as const, x = (a: number): number => c.minX + a * FINE, z = (b: number): number => c.minZ + b * FINE, g = at.map(([a, b]) => gap(x(a), z(b)));
       if (g.every((v) => v <= 0)) continue;
       if (mouths.every((m) => m.from === 0) && mouths.some((m) => { const b = behind(m, x(i), z(j)); return b < -1.4 && b > -40 && Math.abs(x(i) - m.x) < 30 && Math.abs(z(j) - m.z) < 30; })) continue;
@@ -54,11 +56,11 @@ export function* shellSteps(cave: Cave, light: LightAt, mouths: readonly Mouth[]
       const lo = ring.map((p) => corner(p.x, p.z, true, p.key)), hi = ring.map((p) => corner(p.x, p.z, false, p.key));
       for (let k = 1; k + 1 < ring.length; k++) { idx.push(lo[0]!, lo[k + 1]!, lo[k]!); idx.push(hi[0]!, hi[k]!, hi[k + 1]!); }
     }
-    done++; yield Math.min(0.99, (done * CHUNK * CHUNK) / (cols * rows));
+    done++;
     if (!idx.length) continue;
     const geo = new THREE.BufferGeometry(), n = pos.length / 3, p = new THREE.Float32BufferAttribute(pos, 3);
     geo.setAttribute('position', p); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    geo.setAttribute('aFx', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('aTex', p); geo.setAttribute('aTexN', new THREE.Int8BufferAttribute(texN, 4));
+    geo.setAttribute('aDay', new THREE.Float32BufferAttribute(sun, 3)); geo.setAttribute('aFx', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('aTex', p); geo.setAttribute('aTexN', new THREE.Int8BufferAttribute(texN, 4));
     geo.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); geo.computeBoundingSphere();
     out.push(geo);
   }

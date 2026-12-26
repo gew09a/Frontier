@@ -59,3 +59,8 @@ export function frame(half: number, h: number, v: number): Prop {
 }
 /** A stool and a block, and a leather to hold the stone in. */
 export function bench(): Prop { return [part(join(xf(loft([{ y: 0, r: 0.21 }, { y: 0.4, r: 0.19 }], { n: 9 }), { p: [0, 0, -0.35] }), xf(loft([{ y: 0, r: 0.17 }, { y: 0.52, r: 0.2 }], { n: 9 }), { p: [0.1, 0, 0.42] })), old), part(xf(block(0.4, 0.02, 0.36), { p: [0.1, 0.53, 0.42], r: [0, 0.4, 0] }), { c: '#6d543c', v: 0.1, surf: 'cloth' }), part(xf(rock(q(9), 0.12, { detail: 1, cuts: 8 }), { p: [0.1, 0.62, 0.42] }), flint)]; }
+/** Lumps of chalk with a hollow in them, a little fat and a wick: the oldest lamps there are. */
+export function cups(v: number): Prop {
+  const r = q(v + 360), at = Array.from({ length: 3 + (v % 2) }, (_, i): V3 => { const a = (i * TAU) / 3.4 + r(), d = 0.12 + r() * 0.24; return [Math.sin(a) * d, 0, Math.cos(a) * d]; });
+  return [part(join(...at.map((p) => xf(loft([{ y: -0.05, r: 0.085 }, { y: 0.05, r: 0.1 }, { y: 0.1, r: 0.085 }, { y: 0.085, r: 0.05 }], { n: 8 }), { p, r: [0, r() * 3, 0], s: 0.8 + r() * 0.5 }))), chalk), ...at.map((p) => flame([p[0], 0.085, p[2]], 0.75))];
+}
