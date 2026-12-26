@@ -1,102 +1,40 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 16 tests using 1 worker
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 40441ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 7823ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 430ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 550ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 421ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 2022ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6428ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2972ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/server/test/talents.test.ts (116 tests) 332ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 38073ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 706ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 434ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1098ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 962ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2927ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 506ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1371ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1287ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 477ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1277ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 814ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1199ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1170ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1503ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1595ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 444ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 837ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 835ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2211ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3449ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3138ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 373ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 327ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 301ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 326ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 302ms
-     ✓ stay away by themselves where nobody has watched them yet 912ms
-     ✓ leave somebody alone who stands about 659ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 193ms
- ✓ packages/server/test/caves.test.ts (10 tests) 6912ms
-   ✓ the Underfold (7)
-     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 1856ms
-     ✓ lets a fight go through its mouth: they come out after one, and go home again 360ms
-     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 341ms
-     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 667ms
-   ✓ its two quests (3)
-     ✓ can be told from the notes to the scythe by a warrior 1980ms
-     ✓ can be told from the notes to the scythe by a mage 440ms
-     ✓ can be told from the notes to the scythe by a ranger 422ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46228ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 527ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9586ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 906ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35104ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 1578ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1069ms
- ✓ packages/client/test/sense.test.ts (9 tests) 13489ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 13475ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 8ms
- ✓ packages/client/test/stones.test.ts (5 tests) 755ms
- ✓ packages/client/test/lanterns.test.ts (2 tests) 30964ms
-   ✓ lanterns (2)
-     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 29368ms
-     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1595ms
- ✓ packages/client/test/climb.test.ts (18 tests) 55ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 10ms
- ✓ packages/server/test/roads.test.ts (3 tests) 6924ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 6892ms
- ✓ packages/server/test/door.test.ts (2 tests) 2122ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2064ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 324ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1649ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1618ms
- ✓ packages/client/test/finds.test.ts (3 tests) 7ms
- ✓ packages/client/test/party.test.ts (4 tests) 16ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 38ms
+(node:3287) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (44.2s)
+  ✓   2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (4.0s)
+  ✓   3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (3.4s)
+  ✓   4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (3.5s)
+  ✓   5 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (3.5s)
+  ✓   6 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (4.1s)
+  ✓   7 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (3.8s)
+  ✓   8 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (3.1s)
+  ✓   9 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (3.4s)
+  ✓  10 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (28.6s)
+  ✓  11 tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke (1.4m)
+  ✓  12 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (1.1s)
+  ✓  13 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (21.7s)
+  ✓  14 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (37.5s)
+  ✓  15 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (4.4s)
+  ✓  16 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (34.2s)
 
- Test Files  20 passed (20)
-      Tests  428 passed (428)
-   Start at  22:15:31
-   Duration  212.46s (tests 90%, import 7%, transform 3%)
-
+  16 passed (5.7m)
