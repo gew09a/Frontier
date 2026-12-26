@@ -1,0 +1,148 @@
+0:00  L24  level   level 24
+0:00  L24  place   Haysend
+0:00  L24  person  Lubin Tenter
+0:01  L24          -> a golden mark: Lubin Tenter (3 m)
+0:28  L24  quest   Turn Out Your Pockets
+        offered at level 24, meant for 24
+0:30  L24          -> to Lorne Tedder with Turn Out Your Pockets (77 m)
+0:34  L24  person  Olwen Damp
+0:36  L24  person  Joss Tilt
+0:40  L24  person  Nessa Wisp
+0:42  L24  person  Petronel Sedge
+0:42  L24  person  Hettie Coldwell
+0:43  L24  person  Exchange Board
+0:44  L24  person  Lorne Tedder
+1:01  L24  done    Turn Out Your Pockets
+1:26  L24  quest   Torches in the Ricks
+        offered at level 24, meant for 25
+1:28  L24          -> a golden mark: Hettie Coldwell (9 m)
+1:57  L24  quest   One Onion
+        offered at level 24, meant for 24
+2:00  L24          -> a golden mark: Petronel Sedge (7 m)
+2:26  L24  quest   Applause
+        offered at level 24, meant for 24
+2:28  L24          -> a golden mark: Exchange Board (13 m)
+2:40  L24  quest   Beetle: Per Ton of Hay Saved
+        offered at level 24, meant for 24
+2:47  L24  quest   Ladders Wanted, Any Length
+        offered at level 24, meant for 25
+2:49  L24          -> a golden mark: Berrin Clout (33 m)
+2:52  L24  person  Berrin Clout
+3:19  L24  quest   Wood
+        offered at level 24, meant for 26
+3:21  L24          -> a golden mark: Ketta, with Biscuit (116 m)
+3:28  L24  person  Ketta, with Biscuit
+3:52  L24  quest   A Letter for a Horse
+        offered at level 24, meant for 26
+3:54  L24          -> Torches in the Ricks: Night runners slain (112 m)
+4:03  L24  foe     Night Runner
+4:03  L24  foe     Night Runner Archer
+4:03  L24  place   The Ricks
+4:53  L24  foe     Rick Beetle
+6:24  L24          -> Ladders Wanted, Any Length: Hay thieves slain (15 m)
+6:25  L24  foe     Hay Thief
+8:38  L24          -> One Onion: Onion fried (226 m)
+9:02  L24  foe     Laugher
+9:06  L24  place   The Kettles
+9:20  L24  foe     Tuesday
+9:24  L24  foe     Gold Runner
+9:59  L24          -> to Lorne Tedder with Torches in the Ricks (379 m)
+12:31  stuck at 2631, 1055
+13:08  L24  done    Torches in the Ricks
+13:30  L24  quest   Whose Stick Is This
+        offered at level 24, meant for 25
+13:32  L24          -> to Hettie Coldwell with One Onion (8 m)
+13:50  L24  done    One Onion
+13:53  L24          -> to Exchange Board with Ladders Wanted, Any Length (12 m)
+14:00  L24          -> a golden mark: Theodric Swathe (112 m)
+14:16  L24  person  Theodric Swathe
+14:37  L24  quest   By the Ton
+        offered at level 24, meant for 25
+14:39  L24          -> a golden mark: Dorrit Lane (41 m)
+14:44  L24  person  Dorrit Lane
+15:07  L24  quest   Who's Last
+        offered at level 24, meant for 25
+15:09  L24          -> Applause: Sparks smothered (184 m)
+16:01  L24  place   The Lie
+16:07  L24  foe     Stray Spark
+16:23  something in the way at 2370.7, 960.2 towards 2372.1, 960.9
+16:25  something in the way at 2369.0, 963.3 towards 2370.5, 964.1
+16:27  something in the way at 2365.8, 967.9 towards 2367.3, 968.9
+16:29  something in the way at 2364.5, 969.4 towards 2365.7, 970.5
+16:31  something in the way at 2362.9, 971.0 towards 2364.1, 972.1
+16:34  something in the way at 2361.4, 972.5 towards 2362.5, 973.7
+16:36  something in the way at 2359.7, 973.9 towards 2360.9, 975.3
+16:38  something in the way at 2358.0, 975.3 towards 2359.3, 976.9
+16:40  something in the way at 2353.5, 978.9 towards 2354.5, 980.1
+16:42  something in the way at 2351.7, 980.4 towards 2352.9, 981.7
+16:44  something in the way at 2350.0, 981.8 towards 2351.3, 983.3
+18:34  L24  foe     Handprint Pike
+18:34  L24  foe     Twice-Fired
+18:35  L24  foe     Host Crossbow
+19:18  L24          -> Beetle: Per Ton of Hay Saved: Rick beetles slain (0 m)
+21:42  L24          -> to Petronel Sedge with Applause (257 m)
+21:46  L24  foe     The One That Got Away
+23:12  L24  done    Applause
+23:33  L24  quest   Sit Up With It
+        offered at level 24, meant for 25
+23:35  L24          -> to Exchange Board with Beetle: Per Ton of Hay Saved (10 m)
+23:45  L24          -> a golden mark: Exchange Board (2 m)
+23:54  L24  quest   Incidents, Please
+        offered at level 24, meant for 24
+23:56  L24          -> Incidents, Please: Sparks smothered (157 m)
+24:59  something in the way at 2372.4, 957.0 towards 2373.7, 957.7
+25:02  something in the way at 2373.1, 955.2 towards 2375.3, 956.1
+25:05  something in the way at 2373.7, 953.8 towards 2375.3, 954.5
+25:08  something in the way at 2375.0, 950.5 towards 2376.9, 951.3
+25:14  something in the way at 2379.9, 959.7 towards 2381.7, 960.9
+25:17  something in the way at 2375.5, 968.1 towards 2376.9, 968.9
+25:19  something in the way at 2372.2, 972.7 towards 2373.7, 973.7
+25:21  something in the way at 2370.9, 974.2 towards 2372.1, 975.3
+25:23  something in the way at 2369.3, 975.8 towards 2370.5, 976.9
+27:34  L24          -> to Exchange Board with Incidents, Please (211 m)
+28:25  L24          -> a golden mark: Una Slake (280 m)
+28:54  stuck at 2583, 897
+29:02  L24          -> a golden mark: Una Slake (282 m)
+29:09  L24  foe     Smith's Crane
+29:13  L24  place   The Cold Forge
+29:22  L24  person  Una Slake
+29:38  L24  quest   Charcoal, Floating
+        offered at level 24, meant for 24
+29:41  L24          -> Charcoal, Floating: Sacks fished out (0 m)
+track 2479,967 2479,966 2479,966 2479,966 2479,966 2479,966 2479,966 2509,971 2540,981 2570,993 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2571,984 2571,984 2571,984 2571,984 2571,984 2571,984 2571,984 2569,988 2569,988 2569,988 2569,988 2569,988 2573,991 2574,997 2574,997 2574,997 2575,1002 2574,1028 2574,1028 2574,1028 2574,1028 2574,1028 2574,1028 2597,1028 2620,1051 2622,1054 2622,1054 2622,1054 2622,1054 2623,1055 2647,1079 2672,1098 2693,1106 2693,1106 2698,1103 2700,1106 2703,1099 2703,1099 2712,1102 2712,1105 2717,1106 2731,1108 2731,1108 2731,1108 2731,1108 2747,1127 2749,1131 2749,1131 2739,1144 2739,1144 2739,1144 2739,1144 2757,1148 2762,1151 2765,1139 2767,1128 2767,1131 2767,1131 2767,1131 2773,1131 2798,1127 2798,1127 2809,1118 2810,1118 2810,1118 2810,1118 2809,1120 2806,1153 2817,1179 2829,1186 2829,1186 2827,1193 2827,1193 2827,1193 2827,1193 2835,1183 2838,1178 2838,1178 2841,1158 2841,1158 2841,1158 2841,1158 2842,1160 2855,1190 2858,1197 2858,1197 2864,1192 2887,1169 2911,1146 2908,1136 2908,1136 2917,1135 2927,1131 2931,1122 2960,1115 2993,1115 3026,1115 3057,1117 3053,1116 3053,1116 3062,1114 3068,1113 3064,1113 3031,1113 3025,1108 3025,1108 3025,1108 3025,1108 3025,1108 3022,1108 2989,1111 2956,1113 2923,1113 2915,1113 2915,1113 2905,1112 2901,1121 2880,1129 2865,1126 2840,1126 2808,1128 2805,1127 2805,1127 2774,1124 2773,1121 2773,1121 2773,1121 2773,1121 2740,1121 2707,1121 2679,1103 2656,1080 2632,1056 2635,1076 2622,1056 2600,1031 2579,1006 2578,989 2578,989 2578,989 2578,989 2578,989 2578,989 2578,989 2578,989 2571,984 2571,984 2571,984 2571,984 2574,995 2574,998 2585,980 2581,987 2586,961 2576,946 2576,946 2576,946 2576,946 2580,946 2600,922 2602,918 2602,918 2602,918 2602,918 2601,923 2586,952 2565,966 2561,973 2576,969 2588,981 2561,992 2531,979 2499,972 2468,962 2436,952 2406,940 2378,931 2364,943 2365,947 2369,963 2364,970 2360,974 2353,979 2348,983 2374,977 2379,973 2378,979 2375,1001 2375,1001 2375,1001 2379,1001 2411,1005 2422,1009 2422,1009 2419,1027 2419,1027 2419,1027 2419,1027 2419,1027 2421,996 2423,984 2422,986 2422,986 2426,974 2419,943 2393,922 2369,900 2347,875 2322,883 2322,883 2322,883 2322,883 2297,887 2297,887 2303,893 2313,907 2313,907 2315,910 2334,891 2337,891 2337,891 2337,891 2337,891 2336,878 2335,869 2335,869 2326,864 2301,859 2301,860 2301,860 2303,859 2303,859 2289,871 2265,894 2253,923 2253,926 2253,926 2243,935 2228,951 2228,951 2228,950 2228,949 2228,949 2242,948 2273,940 2302,931 2302,931 2302,931 2302,931 2313,930 2345,924 2378,924 2410,932 2440,945 2471,958 2502,969 2533,979 2564,984 2569,988 2569,988 2569,988 2569,988 2569,988 2569,988 2569,988 2569,988 2574,998 2574,998 2574,998 2574,998 2553,990 2523,978 2492,967 2460,960 2429,949 2399,935 2373,936 2366,942 2369,950 2371,955 2371,955 2371,955 2372,956 2374,954 2377,947 2378,962 2371,973 2371,977 2379,972 2376,994 2376,996 2376,996 2376,996 2376,996 2403,1003 2419,1012 2419,1012 2419,1027 2419,1027 2419,1027 2419,1027 2416,1000 2414,986 2412,985 2413,985 2407,958 2392,929 2369,905 2348,880 2322,881 2320,881 2320,881 2320,881 2325,881 2355,890 2380,912 2406,931 2436,945 2467,956 2498,967 2529,978 2559,991 2574,998 2574,998 2590,973 2589,940 2601,911 2595,904 2589,900 2583,897 2607,917 2609,902 2606,870 2596,839 2596,806 2594,781 2594,781 2594,781 2594,781 2615,787 2633,791 2651,795
+
+warrior: level 24 after 30 min, 0 deaths, 70 kills, 4 quests, 35940 coins; xp discovery 2920, quest 17035, kill 12967
+levels: 24 at 0:00  24 at 0:00
+more than 3 min without news: 9:24-13:08 after Gold Runner; 18:35-21:46 after Host Crossbow; 23:54-29:09 after Incidents, Please
+time: walk 40%, fight 23%, read 20%, rest 12%, work 2%, idle 3%, dead 0%; words 17% of it all, the rest of the reading is buttons and lessons (offers 13.6%, rewards 3.4%, buttons 2.5%, shops 0.2%); walking with nobody and nothing near 49 s
+min  walk fight read rest work  alone  where | new
+  0    18    0   38    0    0     0  Haysend | level level 24; place Haysend; person Lubin Tenter; quest Turn Out Your Pockets; person Olwen Damp; person Joss Tilt; person Nessa Wisp; person Petronel Sedge; person Hettie Coldwell; person Exchange Board; person Lorne Tedder
+  1     1    0   56    0    0     0  Haysend | done Turn Out Your Pockets; quest Torches in the Ricks; quest One Onion
+  2     9    0   46    0    0     0  Haysend | quest Applause; quest Beetle: Per Ton of Hay Saved; quest Ladders Wanted, Any Length; person Berrin Clout
+  3    15    0   42    0    0     5  Haysend | quest Wood; person Ketta, with Biscuit; quest A Letter for a Horse
+  4    10   39    0    9    2     3  Haysend, The Ricks | foe Night Runner; foe Night Runner Archer; place The Ricks; foe Rick Beetle
+  5     9   30    0   19    2     0  The Ricks | 
+  6     9   28    0   20    2     1  The Ricks | foe Hay Thief
+  7    16   31    0   11    2     0  The Ricks | 
+  8    18   27    0   12    1     0  The Ricks | 
+  9    36   15    0    0    8     0  The Ricks, The Kettles | foe Laugher; place The Kettles; foe Tuesday; foe Gold Runner
+ 10    22   20    0   18    0     0  The Kettles | 
+ 11    32   22    0    4    2     0  The Kettles, The Ricks | 
+ 12    48    0    7    5    0    10  The Ricks, Haysend | 
+ 13     4    0   52    0    0     0  Haysend | done Torches in the Ricks; quest Whose Stick Is This; done One Onion
+ 14    24    0   34    0    0     1  Haysend | person Theodric Swathe; quest By the Ton; person Dorrit Lane
+ 15    51    0    7    0    0     2  Haysend | quest Who's Last
+ 16    45   13    0    0    2     0  The Lie | place The Lie; foe Stray Spark
+ 17    12   21    0   23    4     0  The Lie | 
+ 18    37   18    0    4    2     6  The Lie | foe Handprint Pike; foe Twice-Fired; foe Host Crossbow
+ 19    10   33    0   14    2     0  The Lie | 
+ 20    20   25    0   13    1     1  The Lie | 
+ 21    16   31    0   11    1     3  The Lie | foe The One That Got Away
+ 22    43    2    4   11    0     6  The Lie, Haysend | 
+ 23     6    0   48    0    0     0  Haysend | done Applause; quest Sit Up With It; quest Incidents, Please
+ 24    36    8    0   14    2     2  Haysend, The Lie | 
+ 25    34   11    0   14    1     0  The Lie | 
+ 26    23   25    0   10    2     0  The Lie | 
+ 27    40    6    0   11    1     2  The Lie, Haysend | 
+ 28    52    0    6    0    0     6  Haysend | 
+ 29    34    0   16    0    6     3  Haysend, The Cold Forge | foe Smith's Crane; place The Cold Forge; person Una Slake; quest Charcoal, Floating
