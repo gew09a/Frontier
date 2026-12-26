@@ -1,17 +1,102 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 73746ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 8722ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 43369ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5136ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 13691ms
-     ✓ is worked out in pieces that no tick feels 1039ms
-     ✓ is the same every time, on both sides 1049ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 300ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 249ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2759ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 479ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 993ms
+     ✓ abbot kills whoever just stands there 318ms
+ ✓ packages/server/test/open.test.ts (52 tests) 41084ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1453ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 523ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 367ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 602ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 601ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 436ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 492ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 468ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 470ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 515ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 468ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 511ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 536ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 564ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 378ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 529ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1572ms
+     ✓ put nobody into a wall, a rock or a house 3143ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2902ms
+     ✓ leave the places of a much weaker neighbour in peace 19293ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 351ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 319ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 386ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 417ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 389ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 2184ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1448ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 28910ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 8870ms
+     ✓ one address cannot take all places, nor sit on many without joining 12485ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1178ms
+     ✓ so is an enemy, and another one takes its place 1121ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5254ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 16ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 39173ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 448ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 7141ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 30545ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 23ms
+ ✓ packages/client/test/lanterns.test.ts (2 tests) 46455ms
+   ✓ lanterns (2)
+     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 44083ms
+     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 2370ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 81ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 7ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 4173ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 1369ms
+     ✓ come out the same when they are worked out a second time 1259ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 540ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 8977ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 5805ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 2245ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 481ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 96ms
+ ✓ packages/client/test/party.test.ts (5 tests) 24ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 640ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 470ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 9ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 64ms
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  21:43:45
-   Duration  77.78s (tests 95%, transform 4%, import 1%)
+ Test Files  20 passed (20)
+      Tests  300 passed (300)
+   Start at  21:41:45
+   Duration  201.64s (tests 88%, import 8%, transform 4%)
 
