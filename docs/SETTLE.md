@@ -21,6 +21,9 @@ turns until a round changes nothing (two rounds as a rule, six at most; then som
 | 6 | `war/ways.ts` | `shared/assets/war/ways.json` | **Ways of the Host** and beside the roads, all of them, once at the end: two minutes. `--no-ways` leaves them out while one is trying things |
 | 7 | `settle/who.ts`, `realm/check.ts`, `realm/ways.ts`, `settle/towns.ts` | nothing | **Looking at it**: who cannot be reached, what the region's check says, whether everybody who is walked home finds a way, whether a founded town has a door nobody gets to |
 
+The ways of the Host begin and end before the doors of its holds and go round its walls; where the door lies in the lee of a cliff and there is no
+other way, the script says "over their own ground".
+
 Encounters, the second layer of enemies, small things and planting are worked out from land and plan when somebody comes near, and need no step.
 
 ## The rule for walls
@@ -32,7 +35,8 @@ questions are asked, so that nothing moves there before its time.
 Whether feet are held to the rule in the game itself is another list, `WALLED` in `shared/src/continent/walls.ts`. The order is: new land, this command, and
 when its list names nobody who is out of reach any more, the country's line in `WALLED`.
 
-`npx tsx scripts/settle/who.ts <country>` says who would be out of reach in any country, before it has its new shape. `npx tsx scripts/realm/map.ts
+`npx tsx scripts/settle/who.ts <country>` says who would be out of reach in any country, before it has its new shape: three seconds, land only. `npx tsx
+scripts/reach.ts <country>` is the audit with real feet, houses and seconds; the last word belongs to that one. `npx tsx scripts/realm/map.ts
 <country> <file.png> --feet` draws it: blue lies what nobody gets to, pink dots are finds that lie there.
 `npx tsx scripts/settle/moved.ts <commit> <country ...>` gives the list alone.
 
