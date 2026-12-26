@@ -216,7 +216,7 @@ export function createBuilder(land: BuildLand): Builder {
           for (let q = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - r - back - bz) / step)); q <= Math.min(POND - 1, Math.floor((Math.max(p.az, p.bz) + r + back - bz) / step)); q++) for (let k = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - r - back - bx) / step)); k <= Math.min(POND - 1, Math.floor((Math.max(p.ax, p.bx) + r + back - bx) / step)); k++) {
             const x = bx + k * step - p.ax, z = bz + q * step - p.az, t = (x * dx + z * dz) / len, above = t * m <= -0.5 && t * m > -back;
             // Where the wall already goes down beside the bed above, nothing stands at the height of the river there.
-            if (above) { const o = q * POND + k; if (T[o] === 1 && K[o] === 3 && L[o]! - ponds.height[o]! > 2.4) T[o] = 99; continue; }
+            if (above) { const o = q * POND + k; if (T[o] === 1 && K[o] === 3 && (t * m > -3 || L[o]! - ponds.height[o]! > 2.4)) T[o] = 99; continue; }
             if (t * m < -0.5 || t * m > m - 0.5 || Math.abs(x * dz - z * dx) / m > r) continue;
             const o = q * POND + k; if (T[o] === 1 && K[o] === 3) T[o] = 99;
           }
