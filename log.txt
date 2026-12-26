@@ -1,10 +1,3 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-smith {"frames":2,"avgMs":0,"maxMs":0,"nodes":3223}
-leather {"frames":2,"avgMs":0,"maxMs":0,"nodes":3204}
-new {"frames":2,"avgMs":0,"maxMs":0,"nodes":3119}
-order {"frames":56,"avgMs":0.545098039214602,"maxMs":1.8999999999941792,"nodes":3204}
-stores {"frames":3,"avgMs":0,"maxMs":0,"nodes":3274}
-bagst {"frames":3,"avgMs":0,"maxMs":0,"nodes":3106}
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-smith_low {"frames":2,"avgMs":0,"maxMs":0,"nodes":3223}
-order_low {"frames":57,"avgMs":0.7173076923066289,"maxMs":16.39999999999418,"nodes":3204}
+mage: level 16 after 30 min, 0 deaths, 41 kills, 6 quests, 22679 coins; xp discovery 2315, quest 15130, kill 7534
+mage: level 17 after 30 min, 0 deaths, 33 kills, 7 quests, 21201 coins; xp discovery 3960, quest 18640, kill 6037
+mage: level 17 after 30 min, 1 deaths, 34 kills, 7 quests, 23845 coins; xp discovery 3715, quest 18640, kill 5858
