@@ -1,32 +1,74 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 7 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:2996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (30.1s)
-gate run: slowest half seconds 6.6, 6.4, 6.5, 6.4, 6.4, 6.2 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (24.6s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (45.7s)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (17.6s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (6.7s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (12.3s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (10.4s)
+ ✓ packages/server/test/vale.test.ts (28 tests) 6946ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 6384ms
+ ✓ packages/server/test/server.test.ts (15 tests) 44815ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 3643ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4276ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3278ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20266ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4667ms
+     ✓ shows other players running, jumping and stopping 1211ms
+     ✓ bounds a client that sends commands 10x too fast 4323ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 461ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 522ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 373ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 439ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 364ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 1691ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 497ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 30ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3168ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 927ms
+ ✓ packages/server/test/land.test.ts (12 tests) 6430ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 796ms
+     ✓ is the same land every time 330ms
+     ✓ holds its water: no lake or river stands above the land beside it 692ms
+     ✓ has roads one can walk from end to end 492ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 1836ms
+     ✓ has no pit one falls into and never leaves 1814ms
+ ✓ packages/client/test/director.test.ts (13 tests) 7ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 149ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 15ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 53ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 394ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 44012ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 3964ms
+     ✓ see garrisons only where a hold stands on them 634ms
+     ✓ are crossed by the Host, and not used by it 348ms
+     ✓ are walked from end to end, and nobody goes for the traveller 22737ms
+     ✓ are ridden as well, and nobody goes for the rider 15768ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1280ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1278ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2138ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 355ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 364ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 752ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 9ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 3907ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3296ms
+ ✓ packages/client/test/party.test.ts (4 tests) 14ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 37ms
 
-  7 passed (3.0m)
+ Test Files  18 passed (18)
+      Tests  386 passed (386)
+   Start at  00:38:14
+   Duration  129.15s (tests 90%, import 6%, transform 4%)
+
