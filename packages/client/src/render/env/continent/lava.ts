@@ -43,6 +43,8 @@ const FRAG = /* glsl */`
   // It comes up through a crack that widens, and dies under a crust that closes from the banks.
   float head = 1.0 - smoothstep( 2.0, 26.0, vEnd.x ), tail = 1.0 - smoothstep( 4.0, 60.0, vEnd.y ), open = vEnd.w * smoothstep( 0.62, 0.70, texture2D( uRafts, p / 31.0 + 0.13 ).a );
   float rim = 0.35 + 0.19 * vLine.z + vLine.w * 0.17 * vLine.z + vLine.z * ( 0.42 * head + 0.50 * tail + 0.7 * vEnd.w * ( 1.0 - open ) );
+  // Down a face it keeps to the middle of a groove, between walls of its own crust.
+  rim += smoothstep( 0.55, 0.95, vEnd.z ) * 0.20 * vLine.z;
   Melt m = melt( p, vec2( vLine.x - uTime * ${SPEED.toFixed(2)}, vLine.y ), shore, rim, clamp( vLine.w + 0.7 * tail - 0.4 * head, 0.0, 1.0 ), vEnd.z, dist );
   float breath = 0.90 + 0.10 * sin( uTime * 0.6 + vLine.x * 0.09 );
   diffuseColor = vec4( m.col, 1.0 );
@@ -176,7 +178,7 @@ export function* lavaSteps(land: Pick<Land, 'rivers' | 'height' | 'water'>): Ste
         for (let k = 0; k < wide; k++) {
           const o = r * wide + k, rim = k === 0 || k === wide - 1, w = k < wide / 2 ? q.left : q.right, m = rim ? (k ? 1 : -1) * (w + SHOULDER) : ACROSS[k - 1]! * w, lean = rim ? 0.3 * Math.sign(m) : 0;
           // Spread out it lies in heaps and has no even edge.
-          const x = q.x - q.dz * m, z = q.z + q.dx * m, rough = q.loose * (noise2(x * 0.21, z * 0.21) - 0.45) * 1.5, y = q.cling ? Math.max(mid - 1.9, Math.min(mid + 1, land.height(x, z) + 0.25 + 0.6 * (1 - Math.min(1, (m / w) ** 2)))) - (rim ? 0.9 : 0) : q.y + (rim ? -SINK : 0.16 * (1 - (m / w) ** 2)) + rough;
+          const x = q.x - q.dz * m, z = q.z + q.dx * m, rough = q.loose * (noise2(x * 0.21, z * 0.21) - 0.45) * 1.5, y = q.cling ? Math.max(mid - 1.9, Math.min(mid + 1, land.height(x, z) + 0.2 + 0.85 * (1 - Math.min(1, (m / w) ** 2)))) - (rim ? 0.9 : 0) : q.y + (rim ? -SINK : 0.16 * (1 - (m / w) ** 2)) + rough;
           pos.set([x, y, z], o * 3); nor.set([q.dx * q.fall * up - q.dz * lean, up, q.dz * q.fall * up + q.dx * lean], o * 3); line.set([q.run, m, w, q.crust], o * 4); end.set([q.at, q.to, q.fall, q.loose], o * 4); box.expandByPoint(v.set(x, y, z));
         }
       }
