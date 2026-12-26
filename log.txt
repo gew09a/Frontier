@@ -1,17 +1,92 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 39647ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17972ms
-     ✓ ranger at 0 ms round trip 14425ms
-     ✓ mage at 120 ms round trip 19538ms
-     ✓ ranger at 120 ms round trip 15266ms
-     ✓ mage at 200 ms round trip 20675ms
-     ✓ ranger at 200 ms round trip 15460ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 9962ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 9175ms
+ ✓ packages/server/test/server.test.ts (15 tests) 47653ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4933ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4381ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3350ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21336ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4685ms
+     ✓ shows other players running, jumping and stopping 1259ms
+     ✓ bounds a client that sends commands 10x too fast 4326ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 505ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 560ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 407ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 461ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 407ms
+ ✓ packages/client/test/caves.test.ts (13 tests) 25450ms
+   ✓ the cave underfold (13)
+     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 18902ms
+     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 580ms
+     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 3008ms
+     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 477ms
+     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2279ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 53ms
+ ✓ packages/server/test/land.test.ts (13 tests) 9265ms
+   ✓ the real Aldermark (13)
+     ✓ keeps what every land has to keep 1077ms
+     ✓ is the same land every time 483ms
+     ✓ holds its water: no lake or river stands above the land beside it 984ms
+     ✓ has roads one can walk from end to end 729ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2566ms
+     ✓ has no pit one falls into and never leaves 2580ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8991ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5068ms
+     ✓ predicts Disengage to the centimetre 1866ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/far-towns.test.ts (4 tests) 2876ms
+   ✓ towns seen from afar (4)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 896ms
+     ✓ end up the same whether one has come from afar or was there from the start 1028ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 18ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 646ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
+ ✓ packages/client/test/lanterns.test.ts (2 tests) 34585ms
+   ✓ lanterns (2)
+     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 32821ms
+     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1763ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 60489ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5581ms
+     ✓ see garrisons only where a hold stands on them 1004ms
+     ✓ are crossed by the Host, and not used by it 559ms
+     ✓ are walked from end to end, and nobody goes for the traveller 30376ms
+     ✓ are ridden as well, and nobody goes for the rider 22256ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2852ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 495ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 505ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 364ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 975ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 339ms
+ ✓ packages/client/test/waiting.test.ts (4 tests) 20ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 14ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5036ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4383ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
+ ✓ packages/client/test/party.test.ts (4 tests) 16ms
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  18:17:56
-   Duration  43.72s (tests 91%, transform 7%, import 2%)
+ Test Files  20 passed (20)
+      Tests  160 passed (160)
+   Start at  18:15:03
+   Duration  226.12s (tests 93%, import 5%, transform 2%)
 
