@@ -1,65 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/shared/test/hops.test.ts (1 test | 1 failed) 4607ms
-   ❯ hopping all over Briarvale (1)
-     × leaves nobody where nobody should be, and nobody stuck 4606ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1580ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1067ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  14:37:00
+   Duration  4.18s (transform 50%, tests 39%, import 11%)
 
- FAIL  packages/shared/test/hops.test.ts > hopping all over Briarvale > leaves nobody where nobody should be, and nobody stuck
-AssertionError: expected [ '-195.0/42.2', '-195.0/42.2', …(26) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "-195.0/42.2",
-+   "-195.0/42.2",
-+   "184.7/274.0",
-+   "184.7/274.0",
-+   "184.7/274.0",
-+   "184.7/274.0",
-+   "184.7/274.0",
-+   "184.7/274.0",
-+   "-235.5/-15.5",
-+   "-235.5/-15.5",
-+   "-235.5/-15.5",
-+   "-235.5/-15.5",
-+   "-235.5/-15.5",
-+   "-195.0/42.2",
-+   "-195.0/42.2",
-+   "-195.0/42.2",
-+   "-195.0/42.2",
-+   "-195.0/42.2",
-+   "-194.2/56.3",
-+   "-194.2/56.3",
-+   "-194.2/56.3",
-+   "-194.2/56.3",
-+   "-194.2/56.3",
-+   "-235.5/-15.5",
-+   "-235.5/-15.5",
-+   "-235.5/-15.5",
-+   "-235.5/-15.5",
-+   "-235.5/-15.5",
-+ ]
-
- ❯ packages/shared/test/hops.test.ts:62:19
-     60|     }
-     61|     expect([...new Set(bad)].slice(0, 12)).toEqual([]);
-     62|     expect(stuck).toEqual([]);
-       |                   ^
-     63|     expect(far).toBeLessThan(0.6);
-     64|     expect(onThings).toBeGreaterThan(2000);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed (1)
-   Start at  14:36:47
-   Duration  8.79s (tests 53%, transform 26%, import 21%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/hops.test.ts,title=packages/shared/test/hops.test.ts > hopping all over Briarvale > leaves nobody where nobody should be%2C and nobody stuck,line=62,column=19::AssertionError: expected [ '-195.0/42.2', '-195.0/42.2', …(26) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "-195.0/42.2",%0A+   "-195.0/42.2",%0A+   "184.7/274.0",%0A+   "184.7/274.0",%0A+   "184.7/274.0",%0A+   "184.7/274.0",%0A+   "184.7/274.0",%0A+   "184.7/274.0",%0A+   "-235.5/-15.5",%0A+   "-235.5/-15.5",%0A+   "-235.5/-15.5",%0A+   "-235.5/-15.5",%0A+   "-235.5/-15.5",%0A+   "-195.0/42.2",%0A+   "-195.0/42.2",%0A+   "-195.0/42.2",%0A+   "-195.0/42.2",%0A+   "-195.0/42.2",%0A+   "-194.2/56.3",%0A+   "-194.2/56.3",%0A+   "-194.2/56.3",%0A+   "-194.2/56.3",%0A+   "-194.2/56.3",%0A+   "-235.5/-15.5",%0A+   "-235.5/-15.5",%0A+   "-235.5/-15.5",%0A+   "-235.5/-15.5",%0A+   "-235.5/-15.5",%0A+ ]%0A%0A ❯ packages/shared/test/hops.test.ts:62:19%0A%0A
