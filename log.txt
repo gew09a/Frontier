@@ -1,4 +1,4 @@
-The Wyrmspine: 4400 buildings, 40 people, 194 spawns, 291 kB, for a browser 60.4 kB, 7165 ms
+The Wyrmspine: 4400 buildings, 40 people, 194 spawns, 291 kB, for a browser 60.4 kB, 9705 ms
   nobody knows a place called "wyrmspine_bridge_1"
   no room for wyrmspine:tallow_alderman in wyrmspine:marrow_run
   room for 5 of 9 "Loose Scale" in counterpane
@@ -6,8 +6,8 @@ The Wyrmspine: 4400 buildings, 40 people, 194 spawns, 291 kB, for a browser 60.4
   nobody knows a place called "wyrmspine_bridge_1"
   wyrmspine:marrow_run: room for 3 of 5 grounds
   wyrmspine:counterpane: room for 3 of 5 grounds
-The Cinderlands: 7840 buildings, 43 people, 328 spawns, 495 kB, for a browser 97.6 kB, 3186 ms
+The Cinderlands: 7840 buildings, 43 people, 328 spawns, 495 kB, for a browser 97.6 kB, 4366 ms
 [warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
 [warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
-w1-spring {"calls":268,"triangles":1126318,"programs":28,"geometries":339,"x":1612,"y":173,"z":-2158,"fetchMs":37484,"createMs":5374,"helped":false,"settleMs":947,"built":4,"updateMs":0.157,"slots":133,"kinds":224,"items":6641,"vertices":1510673,"near":46,"far":38,"cards":25762,"portraits":84,"home":"wyrmspine"}
-w2-gorge {"calls":227,"triangles":997101,"spent":{"land":1331,"rivers":24,"falls":4,"lava":23,"bridges":15,"foliage":266,"things":257,"woods":13,"drift":12,"cloudsea":31,"finds":2,"streets":15,"smalls":4,"air":1},"drawn":{"land":68,"lava":12,"woods":2,"smalls":1,"bridges":3,"things":61,"foliage":17,"rest":1,"air":1,"falls":9,"rivers":1,"puffs":1,"finds":4,"cloudsea":2,"drift":3},"x":1868,"y":87,"z":-2790,"fetchMs":37484,"createMs":5374,"helped":false,"settleMs":1550,"built":60,"updateMs":0.122,"slots":176,"kinds":251,"items":7584,"vertices":1805782,"near":53,"far":39,"cards":26291,"portraits":
+w3-pass {"calls":236,"triangles":1043331,"programs":32,"geometries":346,"x":1837,"y":35,"z":-3087,"fetchMs":51029,"createMs":9829,"helped":false,"settleMs":190,"built":0,"updateMs":0.212,"slots":125,"kinds":221,"items":6272,"vertices":1491977,"near":51,"far":35,"cards":22482,"portraits":69,"home":"wyrmspine"}
+w6-long {"calls":167,"triangles":509499,"spent":{"land":1368,"rivers":23,"lava":14,"bridges":26,"things":158,"woods":17,"drift":12,"cloudsea":31,"streets":22,"air":1},"drawn":{"land":42,"lava":36,"woods":2,"streets":12,"bridges":3,"things":41,"air":1,"rivers":2,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":640,"y":213,"z":-3280,"fetchMs":51029,"createMs":9829,"helped":false,"settleMs":2558,"built":76,"updateMs":0.082,"slots":176,"kinds":288,"items":6896,"vertices":2052087,"near":53,"far":35,"cards":26444,"portraits":86,"home":"frostmere"}
