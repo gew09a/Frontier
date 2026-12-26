@@ -1,21 +1,25 @@
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.56s
+✓ built in 1.95s
 [build] the server: 6.8 MB in packages/server/dist
-before: 6c01ce4 The owner's own tools on a public server: level, gear and money for one account, in a window, checked and written down by the server
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.32s
-  ok  five play on the server from before
-  ok  the new server waits, also for one that does not know that it is waited for
-  ok  asked to stop, the old one ends for good
-      the world was away for 0.9 s
-  ok  from the old to the new: everybody is there again, where he was and with what he had
-  ok  the browser has loaded the new page, once, and is back in the world by itself
-      port 8983 has ended with 1, so the platform starts it again
-      port 8983 has ended with 1, so the platform starts it again
-      port 8983 has ended with 1, so the platform starts it again
-      port 8983 has ended with 1, so the platform starts it again
-  ok  the old one does not know the migration, and disturbs nobody however often it is started
-  ok  the last one stops cleanly
-From before (migration): 7 checks passed
+
+> frontier@0.1.0 smoke:production
+> node --import tsx tests/production/smoke.ts
+
+  ok  refuses to run without a database (--ephemeral)
+  ok  refuses a database without tables, and says what to do
+  ok  npm run db:migrate prepares it
+  ok  serves the built client
+  ok  with its script, to be kept for ever
+  ok  the dashboard comes with a strict policy
+  ok  says that it saves and that there are no dev commands
+  ok  no admin API with a short token, and the log says why
+  ok  dev commands do nothing
+  ok  stops when asked, with everything saved
+  ok  with a strong token there is an admin API, for whoever has it
+  ok  the character is still there
+  ok  a new player gets from the front page into the world, in a real browser
+  ok  the dashboard opens under its policy
+  ok  neither of them has anything to complain about
+  ok  no key in the log
+Production smoke: 16 checks passed
