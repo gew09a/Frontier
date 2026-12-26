@@ -189,7 +189,7 @@ const ROWS: readonly Row[] = [
   hold('stormcrown', 'camp', 'thin_air', 'Thin Air', 1570, -70, 2.35, 26, 45, 'fort_harness', { site: 'stormcrown_founding_1' }),
   hold('stormcrown', 'camp', 'tied_down', 'Tied Down', 1360, -1960, 0.63, 26, 45, 'rodhouse', { site: 'stormcrown_founding_2' }),
   hold('stormcrown', 'stronghold', 'rodhouse', 'The Rodhouse', 1057, -188, -0.29, 50, 47, 'kiln'),
-  hold('stormcrown', 'watch', 'cloud_foot_beacon', 'Cloud Foot Beacon', 647, -2261, 1.83, 16, 44, 'fort_mitten'),
+  hold('stormcrown', 'watch', 'cloud_foot_beacon', 'Cloud Foot Beacon', 587, -2264, 1.83, 16, 44, 'fort_mitten'),
   hold('stormcrown', 'watch', 'first_step_beacon', 'First Step Beacon', 545, -32, -2.74, 16, 43, 'rodhouse'),
   hold('stormcrown', 'works', 'chisel_meadow', 'Chisel Meadow', 1112, 466, -0.74, 34, 43, 'waterhole_fort', { trade: 'quarry' }),
   hold('stormcrown', 'works', 'windfall_yard', 'Windfall Yard', 1284, 594, 0.64, 34, 44, 'waterhole_fort', { trade: 'timber' }),
