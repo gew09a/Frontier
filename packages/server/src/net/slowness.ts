@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { Session } from 'node:inspector/promises';
+import { cpus, loadavg } from 'node:os';
 import type { World } from '../sim/world.ts';
 import type { LoopStats } from '../sim/loop.ts';
 
@@ -12,8 +14,11 @@ export interface Slowness { stop(): void }
 
 export function watchSlowness(o: { world: World; loop: { duration(): LoopStats; interval(): LoopStats }; log(line: string): void; lookEveryMs?: number; slowMs?: number; profileMs?: number }): Slowness {
   let last = -Infinity, slow = 0, busy = false;
+  /** How long the same small sum took while all was well. */
+  let sum = Infinity;
   const look = async (): Promise<void> => {
     const d = o.loop.duration();
+    if (d.mean < (o.slowMs ?? SLOW_MS) / 2) sum = Math.min(sum, doSum());
     slow = d.mean > (o.slowMs ?? SLOW_MS) ? slow + 1 : 0;
     // Twice in a row: a town being laid out or an old server beside this one are over by then.
     if (slow < 2 || busy || performance.now() - last < AGAIN_MS) return;
@@ -21,13 +26,26 @@ export function watchSlowness(o: { world: World; loop: { duration(): LoopStats; 
     try {
       o.log(`[slow] a step takes ${d.mean.toFixed(0)} ms on average, one in twenty ${d.p95.toFixed(0)}, the longest ${d.max.toFixed(0)}; heap ${mb(process.memoryUsage().heapUsed)} of ${mb(process.memoryUsage().heapTotal)}, resident ${mb(process.memoryUsage().rss)} MB`);
       for (const line of goingsOn(o.world)) o.log(`[slow] ${line}`);
-      for (const line of await profile(o.profileMs ?? PROFILE_MS)) o.log(`[slow] ${line}`);
+      const now = doSum(), before = machine();
+      const lines = await profile(o.profileMs ?? PROFILE_MS);
+      o.log(`[slow] the machine: the same sum takes ${now.toFixed(1)} ms${Number.isFinite(sum) ? `, ${sum.toFixed(1)} when all was well` : ''}; ${since(before)}; load ${loadavg().map((v) => v.toFixed(1)).join(' ')} on ${cpus().length} cores`);
+      for (const line of lines) o.log(`[slow] ${line}`);
     } catch (err) { o.log(`[slow] could not look closer: ${err instanceof Error ? err.message : String(err)}`); } finally { busy = false; }
   };
   const timer = setInterval(() => void look(), o.lookEveryMs ?? LOOK_EVERY_MS);
   timer.unref();
   return { stop() { clearInterval(timer); } };
 }
+/** The same work every time: if that has become slow, it is the machine and not the game. */
+function doSum(): number { const t = performance.now(); let x = 0; for (let i = 1; i < 2_000_000; i++) x += Math.sqrt(i) / (x + 1); return x > 0 ? performance.now() - t : 0; }
+/** What Linux knows about time somebody else has taken from us: `steal` by other machines on the same iron, and the brake of our own container. */
+interface Taken { steal: number; all: number; braked: number }
+const read = (path: string): string => { try { return readFileSync(path, 'utf8'); } catch { return ''; } };
+function machine(): Taken {
+  const t = (/^cpu +(.*)$/m.exec(read('/proc/stat'))?.[1] ?? '').split(' ').map(Number);
+  return { steal: t[7] ?? 0, all: t.slice(0, 8).reduce((a, b) => a + (b || 0), 0), braked: Number(/^throttled_usec (\d+)/m.exec(read('/sys/fs/cgroup/cpu.stat'))?.[1] ?? 0) };
+}
+function since(a: Taken): string { const b = machine(); return `${b.all > a.all ? (((b.steal - a.steal) / (b.all - a.all)) * 100).toFixed(0) : '?'}% of the time stolen by others, ${((b.braked - a.braked) / 1000).toFixed(0)} ms braked`; }
 const mb = (v: number): string => (v / 1e6).toFixed(0);
 
 /** Where people are and how much is awake round them. Places and numbers, no names. */
