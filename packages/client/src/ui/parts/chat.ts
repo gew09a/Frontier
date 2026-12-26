@@ -9,7 +9,7 @@ const KEEP = 60;
 /** Lines fade from the world view after this long; opening the box brings them back. */
 const FRESH_MS = 11_000;
 
-export interface Chat extends Part { focus(): void; line(text: string, ch: 'say' | 'system' | 'crier' | 'party' | 'rumor', from?: string): void }
+export interface Chat extends Part { focus(): void; line(text: string, ch: 'say' | 'system' | 'crier' | 'party', from?: string): void }
 
 export function createChat(ui: Ui): Chat {
   const { state, intents } = ui.g;
@@ -62,13 +62,9 @@ export function createChat(ui: Ui): Chat {
   input.addEventListener('blur', () => open(false));
 
   ui.on('local:chat', (ev) => {
-    if (ev.ch === 'crier') line(ev.text, ev.from === RUMOR ? 'rumor' : 'crier', ev.from === RUMOR ? 'A rumor' : 'Crier');
+    // The log is for people. What enemies and townsfolk say hangs over their heads (nameplates.ts), what they call after one stands where one looks (voice.ts), a rumor has a card of its own (rumor.ts).
+    if (ev.ch === 'crier') { if (ev.from !== RUMOR) line(ev.text, 'crier', 'World news'); }
     else line(ev.text, ev.ch, (ev.ch === 'say' || ev.ch === 'party') && ev.from ? ev.from : undefined);
-  });
-  ui.on('say', (ev) => {
-    const e = state.entities.get(ev.id);
-    // Players' words also arrive as chat; what enemies and townsfolk shout only comes this way.
-    if (e && e.kind !== 'player' && !ev.aside) line(ev.text, 'say', e.name);
   });
   ui.on('local:notice', (ev) => { if (ev.kind !== 'error' && ev.kind !== 'zone') line(ev.text, 'system'); });
 

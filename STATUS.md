@@ -223,6 +223,15 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), and in the brow
 
 Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, the warrior, Briarvale, the commands, the first hour's journey, the sixteen towns and the shaders. Not measured on a real graphics card: rivers, falls and rock.
 
+**Things grow into the ground they stand on, in every country (M12, round six, twenty-first part), 2026-12-26, afternoon.**
+- **Worn ground:** earth is trodden before doors, tents, fires, wells and gates; ways lead out of camps; before the forts of the Host the meadow is mud with ruts and stumps. Paths run from villages out into the fields, unpaved roads have two ruts near a village, paved ones end stone by stone.
+- **Ruins** have their fallen stones at the foot of the wall, thinning outwards, with ivy, roots and burnt beams; nothing hard that one walks through is higher than a shin.
+- **Woods** have an edge: long grass, ferns, bushes, young trees, then the trunks, with leaves on the floor. Whatever is taller than a chest keeps four metres off roads.
+- All of it is worked out by rule in the helper thread, as one picture of the ground round the player, with no draw call for each thing. How: `docs/SURFACES.md`.
+- **The game is online** (Railway, branch `live` of the owner's repository, built by the platform itself): production server and PostgreSQL. An update goes online only when nobody is playing.
+
+Checked on GitHub's machines: all tests green (19 of 19 groups), in the browser the first milestone, Briarvale, the commands, the first hour's journey, the sixteen towns and the shaders. Costs, measured without a graphics card: 1.06 to 1.16 of a picture before; waterfalls and lava falls 1.3 since this morning. Not measured on the owner's card.
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.

@@ -156,7 +156,8 @@ test.describe.serial('M6 the human gate', () => {
     await expect(player.locator('.rumor__t')).toHaveText(EVIL);
     // Right away: it is only there as long as it takes to read.
     await shoot(player, 'm6-game-rumor');
-    await expect(player.locator('.ch-rumor')).toContainText('A rumor: <img src=x');
+    // It has a card of its own; the chat log is for people.
+    await expect(player.locator('.chat')).not.toContainText('<img src=x');
     expect(await player.locator('.rumor img, .chat img').count()).toBe(0);
     expect(await player.evaluate(() => (window as { __xss?: number }).__xss)).toBeUndefined();
 
