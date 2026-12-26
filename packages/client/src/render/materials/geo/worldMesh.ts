@@ -204,7 +204,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
 
     // ── Painted look: a flat four-cornered face that ends in hard corners on all sides knows how far it is to its own edges, so that the
     // shader can round them off and let them catch the light. Faces with a real bevel do without: there the light finds the bevel itself. ──
-    const painted = PAINTED && !cards && !paint.flatUp, rimmed = painted && surf !== 'none';
+    const painted = PAINTED && !cards && !paint.flatUp, rimmed = painted && !PLAIN && surf !== 'none';
     if (rimmed) {
       if (two.length < facets * 2) { two = room(facets * 2, two); half = new Float32Array(two.length); }
       two.fill(-1, 0, facets * 2); half.fill(0, 0, facets * 2);

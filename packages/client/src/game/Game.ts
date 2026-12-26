@@ -222,11 +222,13 @@ export function createGame(o: GameOptions) {
   let arriving = 0, coveredAt = 0, covered = 0;
   const cover = (on: boolean): void => { if (on && arriving === 0) { coveredAt = performance.now(); covered = 0; } arriving = on ? COVERED_PICTURES : 0; };
   const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind) => createCharacter({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1 }).dispose());
+  /** Bodies of whoever lives here are made beforehand, except where there is no room to keep any that may never be met. */
+  const stocked = (ms: number): boolean => PLAIN || larder.work(ms);
   /** Not worth a picture yet: people are being dressed, or the card has not got everything. */
   const unready = (): boolean => {
     const since = performance.now() - coveredAt;
     if (!renderer.ahead || since > COVER_MOST_MS) return false;
-    return renderer.building || (!larder.work(KINDS_MS) && since < KINDS_MOST_MS) || (!actors.complete && since < DRESSED_MOST_MS) || !renderer.prime(PRIME_MS);
+    return renderer.building || (!stocked(KINDS_MS) && since < KINDS_MOST_MS) || (!actors.complete && since < DRESSED_MOST_MS) || !renderer.prime(PRIME_MS);
   };
   /** The last picture was drawn behind the cover, so its length is nobody's business. */
   let hidden = true;
@@ -327,7 +329,7 @@ export function createGame(o: GameOptions) {
       deathFlow.update(now);
       hurryTailors(arriving > 0);
       actors.update(dt, arriving > 0);
-      if (arriving === 0) larder.idle();
+      if (arriving === 0 && !PLAIN) larder.idle();
       spent('actors');
       focus.set(me.x, me.y, me.z);
       orbit.setGiant(giantNear(me));

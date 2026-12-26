@@ -50,6 +50,8 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 const ROOM_M = 30;
 /** How much sooner everything turns into its silhouette where the computer is slow; and how far small things are seen there. */
 const PLAIN_LOD = PLAIN ? 0.4 : 0.62, PLAIN_HIDE = 0.85;
+/** Benches, barrels and signs on a very weak machine: every single one is a call of its own for the card, and in the fog of a hundred metres nobody counts them. Trees and rocks stay. */
+const BARE_HIDE = 0.6;
 /** And how much further out where the card has room to spare; so many seconds from the one to the other. */
 const RICH_LOD = 1.4, RICH_HIDE = 1.7, SLIDES_S = 3;
 /** From one end of the vale one sees to the other. */
@@ -161,7 +163,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
         for (const [it, o] of was) {
           const o0 = full.get(it) ?? o, less = poor.get(it) ?? o0; full.set(it, o0);
           const lod = level === 0 ? less.lod * PLAIN_LOD : level === 3 && o0.hide !== ROOM_M ? o0.lod * RICH_LOD : o0.lod;
-          const small = (h: number): boolean => h < 200 && h !== ROOM_M, hide = level === 0 ? less.hide * (small(less.hide) ? PLAIN_HIDE : 1) : o0.hide * (level === 3 && small(o0.hide) ? RICH_HIDE : 1);
+          const small = (h: number): boolean => h < 200 && h !== ROOM_M, hide = level === 0 ? less.hide * (small(less.hide) ? (PLAIN && !poor.has(it) ? BARE_HIDE : PLAIN_HIDE) : 1) : o0.hide * (level === 3 && small(o0.hide) ? RICH_HIDE : 1);
           sliding.set(it, { from: o, to: { lod, hide } });
         }
         step = level; slid = begun ? 0 : 1; if (!begun) slide();

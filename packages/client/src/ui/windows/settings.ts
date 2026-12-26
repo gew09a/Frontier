@@ -71,9 +71,9 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   rest();
   check(view, 'Camera shake', '', () => s.shake, (v) => { s.shake = v; });
   check(view, 'Reduce flashing', 'Softer hits, steady warnings', () => s.reduceFlashing, (v) => { s.reduceFlashing = v; });
-  check(view, 'Shadows', graphicsNow() === 'auto' ? 'Turn off for more speed' : 'Only with graphics quality on Auto', () => s.shadows, (v) => { s.shadows = v; });
-  check(view, 'Soft shade and glow', graphicsNow() === 'auto' ? 'Turn off for more speed' : 'Only with graphics quality on Auto', () => s.effects, (v) => { s.effects = v; });
-  check(view, 'Weather', graphicsNow() === 'potato' ? 'Not with graphics quality on Potato' : 'Showers, snow and dust that come and go', () => s.weather, (v) => { s.weather = v; });
+  check(view, 'Shadows', 'Turn off for more speed. Low and Potato have none', () => s.shadows, (v) => { s.shadows = v; });
+  check(view, 'Soft shade and glow', 'Turn off for more speed. Low and Potato have none', () => s.effects, (v) => { s.effects = v; });
+  check(view, 'Weather', 'Showers, snow and dust that come and go. None on Potato', () => s.weather, (v) => { s.weather = v; });
   const size = slider(view, 'HUD size', SCALE_MIN, SCALE_MAX, 0.05, () => ui.prefs.scale, (v) => { ui.prefs.scale = v; }, pct);
   // Resizing under the cursor would drag the slider away from the mouse: apply on release.
   size.addEventListener('change', () => o.rescale());
