@@ -1,106 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/caves.test.ts (10 tests) 8198ms
-   ✓ the Underfold (7)
-     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 2273ms
-     ✓ has everybody in it who should be there, on the floor, and nobody else, before one is inside 303ms
-     ✓ lets a fight go through its mouth: they come out after one, and go home again 447ms
-     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 432ms
-     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 702ms
-   ✓ its two quests (3)
-     ✓ can be told from the notes to the scythe by a warrior 2268ms
-     ✓ can be told from the notes to the scythe by a mage 527ms
-     ✓ can be told from the notes to the scythe by a ranger 517ms
- ✓ packages/server/test/open.test.ts (52 tests) 30837ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 1025ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 382ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 415ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 426ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 334ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 369ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 365ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 343ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 376ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 364ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 378ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 407ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 416ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 392ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 1236ms
-     ✓ put nobody into a wall, a rock or a house 2371ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2312ms
-     ✓ leave the places of a much weaker neighbour in peace 14423ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 352ms
- ✓ packages/client/test/route.test.ts (11 tests) 7552ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1833ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 789ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3880ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 673ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 126ms
- ✓ packages/client/test/cards.test.ts (3 tests) 319ms
- ✓ packages/client/test/director.test.ts (13 tests) 8ms
- ✓ packages/server/test/robust.test.ts (5 tests) 25221ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 6626ms
-     ✓ one address cannot take all places, nor sit on many without joining 11062ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1170ms
-     ✓ so is an enemy, and another one takes its place 1103ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5259ms
- ✓ packages/server/test/gates.test.ts (6 tests) 30954ms
-   ✓ the ways to a town (6)
-     ✓ reach every gate of the realm that one can get to 349ms
-     ✓ cross no water in a town that is too deep for a cart, except over boards 5698ms
-     ✓ lead away from the gates of what people found, too, over ground one can walk 24083ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 10ms
- ✓ packages/client/test/steering.test.ts (15 tests) 9ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 257ms
- ✓ packages/client/test/host.test.ts (4 tests) 608ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 578ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 583ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 533ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 3070ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 919ms
-     ✓ come out the same when they are worked out a second time 914ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 497ms
- ✓ packages/server/test/planter.test.ts (2 tests) 7001ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4488ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1802ms
- ✓ packages/server/test/door.test.ts (2 tests) 2138ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2071ms
- ✓ packages/server/test/whence.test.ts (3 tests) 69ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 273ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 925ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 922ms
+(node:3292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (33.8s)
 
- Test Files  20 passed (20)
-      Tests  192 passed (192)
-   Start at  19:24:57
-   Duration  137.54s (tests 87%, import 8%, transform 5%)
-
+  1 passed (1.2m)
