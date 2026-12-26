@@ -1,4 +1,5 @@
-  24.4 in
-  64.7 zone drowned_abbey
- 122.1 leg 0: 205 frames, a body drawn elsewhere in 0, my own in 0, furthest 0 m, who {}; my head out of the picture in 0; lens nearest 1.47 m; auras 
- 172.2 leg 1: 197 frames, a body drawn elsewhere in 0, my own in 0, furthest 0 m, who {}; my head out of the picture in 22; lens nearest 0.23 m; auras 
+   0.0 without the repair
+  19.0 in
+  73.3 zone drowned_abbey
+ 131.4 leg 0: 171 frames, a body drawn elsewhere in 171, my own in 0, furthest 42.45 m, who {"drowned_novice":12,"drowned_brother":46,"drowned_cantor":113}; my head out of the picture in 0; lens nearest 1.47 m; auras  / defensive_stance / defensive_stance+roused / roused
+ 183.3 leg 1: 169 frames, a body drawn elsewhere in 169, my own in 0, furthest 57.95 m, who {"drowned_brother":4,"bell_thrall":141,"drowned_cantor":24}; my head out of the picture in 27; lens nearest 0.4 m; auras defensive_stance+roused / roused /  / roused+defensive_stance / defensive_stance

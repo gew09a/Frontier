@@ -7,7 +7,7 @@
     "three": {
       "src": "../../../../../home/runner/work/Frontier/Frontier/node_modules/three/build/three.module.js",
       "file": "three.js",
-      "fileHash": "e4958602",
+      "fileHash": "477c579f",
       "needsInterop": false
     }
   },

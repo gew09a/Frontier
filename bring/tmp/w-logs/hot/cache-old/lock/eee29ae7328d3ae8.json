@@ -3,8 +3,8 @@
   "root": "/home/runner/work/Frontier/Frontier/packages/client",
   "configFile": "/home/runner/work/Frontier/Frontier/packages/client/vite.config.ts",
   "mode": "development",
-  "pid": 2758,
-  "startTime": "linux:1798289943:4216",
+  "pid": 2790,
+  "startTime": "linux:1798289943:4573",
   "urls": {
     "local": [
       "http://127.0.0.1:5461/"
