@@ -1,105 +1,50 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 18 tests using 1 worker
 
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 21ms
- ✓ packages/server/test/caves.test.ts (10 tests) 8008ms
-   ✓ the Underfold (7)
-     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 2289ms
-     ✓ lets a fight go through its mouth: they come out after one, and go home again 397ms
-     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 390ms
-     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 666ms
-   ✓ its two quests (3)
-     ✓ can be told from the notes to the scythe by a warrior 2321ms
-     ✓ can be told from the notes to the scythe by a mage 526ms
-     ✓ can be told from the notes to the scythe by a ranger 474ms
- ✓ packages/server/test/open.test.ts (52 tests) 31033ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 1039ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 406ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 440ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 467ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 339ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 360ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 358ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 353ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 386ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 362ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 396ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 446ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 435ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 395ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 1256ms
-     ✓ put nobody into a wall, a rock or a house 2419ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 1994ms
-     ✓ leave the places of a much weaker neighbour in peace 14668ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 307ms
-     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 326ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 128ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 38ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4203ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1804ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1485ms
- ✓ packages/server/test/robust.test.ts (5 tests) 25417ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 6809ms
-     ✓ one address cannot take all places, nor sit on many without joining 11073ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1175ms
-     ✓ so is an enemy, and another one takes its place 1105ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5254ms
- ✓ packages/server/test/gates.test.ts (6 tests) 32118ms
-   ✓ the ways to a town (6)
-     ✓ reach every gate of the realm that one can get to 348ms
-     ✓ cross no water in a town that is too deep for a cart, except over boards 5935ms
-     ✓ lead away from the gates of what people found, too, over ground one can walk 25014ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1885ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 482ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1380ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 63ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 249ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 3078ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 960ms
-     ✓ come out the same when they are worked out a second time 981ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 421ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 9ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
- ✓ packages/server/test/planter.test.ts (2 tests) 7106ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4536ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1841ms
- ✓ packages/server/test/door.test.ts (2 tests) 2142ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2075ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 552ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 547ms
- ✓ packages/server/test/whence.test.ts (3 tests) 63ms
- ✓ packages/client/test/standing.test.ts (3 tests) 5ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 971ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 968ms
+(node:3042) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    ping 147 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 144 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (15.9s)
+    moved locally after 39 ms, server confirmed after 280 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (3.5s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (4.6s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (20.9s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.9s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (4.8s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.8s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (4.1s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.2s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.1s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.8s)
+    roaming: {"moved":7,"frames":670,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.9s)
+    remote sprint: {"moved":1,"frames":255,"reversals":0,"tooFast":0}, drawn at 6.59 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.5s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (2.8s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (3.3s)
+  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (20.6s)
+within 90 m: hollowdown 1486, sallowfen 1378, elderwood 1079, skerrow 1342, dawnreach 1498, highmarch 1249, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1269, gloamwood 1561, palewaste 1182, cinderlands 1393, stormcrown 1332, wyrmspine 1191, riven 1445, founded 938
+  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (2.6m)
 
- Test Files  20 passed (20)
-      Tests  283 passed (283)
-   Start at  15:07:07
-   Duration  136.26s (tests 87%, import 8%, transform 5%)
-
+  18 passed (5.4m)
