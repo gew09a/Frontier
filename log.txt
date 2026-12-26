@@ -1,19 +1,11 @@
+  20.2 in
+  21.8 to cutthroat|bandit|brute|poacher|raider {"x":95.863,"z":-96.189,"def":"cutthroat","px":0,"pz":131}
+  40.1 light fight-on {"on":true,"pieces":18,"deep":0.88,"sun":32,"triangles":2172001,"calls":113}
+  61.0 picture fight-on 94,23.1,-93 people 0 foes 11
+  61.0 light after fight-on {"on":true,"pieces":24,"deep":0.88,"sun":33}
+  70.7 light fight-off {"on":false,"pieces":24,"deep":0,"sun":33,"triangles":2011430,"calls":113}
+  85.6 picture fight-off 94,23.1,-93 people 0 foes 11
+  85.6 light after fight-off {"on":false,"pieces":24,"deep":0,"sun":34}
+  85.7 | [server] Una left
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (7 tests) 84467ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 73546ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 10884ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  00:39:57
-   Duration  89.48s (tests 95%, transform 3%, import 2%)
-
+pair fight darker by more than 5 %: 0.206, brighter: 0.037
