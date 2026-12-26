@@ -1,5 +1,32 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior+mage+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":78
-{"kind":"boss","name":"scrivener","crew":"warrior+mage+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.0166666
-{"kind":"boss","name":"precentor","crew":"warrior+mage+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.0666666
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.03333333
-{"kind":"boss","name":"abbot","crew":"warrior+mage+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":111.
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 8 tests using 1 worker
+
+(node:3051) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (31.8s)
+  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (9.6s)
+  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (1.6s)
+  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (24.5s)
+  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (18.8s)
+  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (17.7s)
+  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (2.8s)
+  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (15.7s)
+
+  8 passed (2.6m)
