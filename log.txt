@@ -1,5 +1,21 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":12.806521739130435,"
-{"kind":"pack","name":"wheel_guard","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":22,"fell":0.12,"secs":24.031818181818185
-{"kind":"pack","name":"rest_walk","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":16.40434782608695,"l
-{"kind":"pack","name":"rest_west","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":15.456521739130439,"
-{"kind":"pack","name":"rest_guard","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":22,"fell":0.12,"secs":25.425,"low":0.5010
+[9s] ready
+S_ranger triangles 37187 corners 26287 pieces 85 6.0s
+[22s] baked
+S_ranger-9m {"calls":78,"triangles":1791357,"programs":37,"geometries":63,"createMs":4809,"updateMs":0.217}
+S_ranger-9mrun {"calls":64,"triangles":1322978,"createMs":4809,"updateMs":0.218}
+S_ranger-moves {"calls":90,"triangles":2241441,"programs":37,"geometries":61,"createMs":4656,"updateMs":0.232}
+S_ranger-front {"calls":63,"triangles":1155248,"programs":37,"geometries":48,"createMs":4596,"updateMs":0.235}
+S_ranger-side {"calls":49,"triangles":685345,"createMs":4596,"updateMs":0.223}
+S_ranger-back {"calls":49,"triangles":684831,"createMs":4596,"updateMs":0.233}
+S_ranger-face {"calls":63,"triangles":1199515,"programs":37,"geometries":48,"createMs":4706,"updateMs":0.262}
+[135s] pictures
+total 680
+drwxr-xr-x 2 runner runner   4096 Dec 26 00:18 .
+drwxr-xr-x 4 runner runner   4096 Dec 26 00:15 ..
+-rw-r--r-- 1 runner runner 156227 Dec 26 00:16 S_ranger-9m.jpg
+-rw-r--r-- 1 runner runner 156255 Dec 26 00:17 S_ranger-9mrun.jpg
+-rw-r--r-- 1 runner runner  62102 Dec 26 00:17 S_ranger-back.jpg
+-rw-r--r-- 1 runner runner  79236 Dec 26 00:18 S_ranger-face.jpg
+-rw-r--r-- 1 runner runner  68863 Dec 26 00:17 S_ranger-front.jpg
+-rw-r--r-- 1 runner runner  81737 Dec 26 00:17 S_ranger-moves.jpg
+-rw-r--r-- 1 runner runner  69540 Dec 26 00:17 S_ranger-side.jpg
