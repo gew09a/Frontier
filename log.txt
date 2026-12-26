@@ -1,15 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/feel.test.ts (4 tests) 25527ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24847ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25087ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25272ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 25524ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  00:54:14
-   Duration  29.92s (tests 86%, transform 12%, import 3%)
-
+{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.05
+{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.
+{"kind":"pack","name":"rest_walk","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.02
+{"kind":"pack","name":"rest_west","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.14
+{"kind":"pack","name":"rest_guard","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.4
