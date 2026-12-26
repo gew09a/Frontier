@@ -1,5 +1,4 @@
-{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.16,"secs":20.283333333333328,
-{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.2,"secs":29.9075,"low":0.57
-{"kind":"pack","name":"rest_walk","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":22,"fell":0.12,"secs":19.259090909090904,
-{"kind":"pack","name":"rest_west","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":19,"fell":0.24,"secs":17.43421052631579,"
-{"kind":"pack","name":"rest_guard","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":19,"fell":0.24,"secs":29.13157894736842,
+{"kind":"boss","name":"abbot","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":67.54800000000002,"low":
+{"kind":"boss","name":"abbot","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":68.97399999999999,"low":
+{"kind":"boss","name":"abbot","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":68.96,"low":0.6533304709
+{"kind":"boss","name":"abbot","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":69.40599999999999,"low":
