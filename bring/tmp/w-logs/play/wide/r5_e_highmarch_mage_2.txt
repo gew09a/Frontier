@@ -1,0 +1,182 @@
+0:00  L20  level   level 20
+0:00  L20  place   Stanmoor
+0:00  L20  person  Morrit Varrick
+0:00  L20  person  Hedda Brask
+0:00  L20  person  Stig Half-Ear
+0:00  L20  person  Perrock
+0:00  L20  person  The Boasting Post
+0:01  L20          -> a golden mark: Morrit Varrick (1 m)
+0:12  L20  quest   Sit! Are You Sitting?
+        offered at level 20, meant for 20
+0:14  L20          -> Sit! Are You Sitting?: Ask Stig how it ended (1 m)
+0:25  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (3 m)
+0:26  L20  person  Jutta Pell-Mell
+0:41  L20          -> Sit! Are You Sitting?: Ask Perrock how it ended (7 m)
+0:51  L20          -> a golden mark: The Boasting Post (0 m)
+1:00  L20  quest   Said: "I Could Take Eight"
+        offered at level 20, meant for 20
+1:08  L20  quest   Said: "What Wolves?"
+        offered at level 20, meant for 21
+1:10  L20          -> to Morrit Varrick with Sit! Are You Sitting? (9 m)
+1:23  L20  done    Sit! Are You Sitting?
+1:31  L20  quest   Nine Cows
+        offered at level 20, meant for 20
+1:33  L20          -> a golden mark: Stig Half-Ear (4 m)
+1:46  L20  quest   Three Ways to Lose an Ear
+        offered at level 20, meant for 20
+1:48  L20          -> a golden mark: Hedda Brask (7 m)
+2:04  L20  quest   Said on a Table
+        offered at level 20, meant for 21
+2:07  L20          -> a golden mark: Hask Varrick (49 m)
+2:13  L20  person  Hask Varrick
+2:26  L20  quest   With a SPOON?
+        offered at level 20, meant for 23
+2:27  L20          -> Said: "I Could Take Eight": Rams argued with (262 m)
+3:08  L20  foe     Tolm Raider
+3:09  L20  foe     Scree Wolf
+3:12  L20  place   The Home Grass
+3:28  L20  foe     March Ram
+3:31  L20  foe     Tolm Slinger
+3:45  something in the way at -248.5, 846.5 towards -250.0, 847.8
+3:47  something in the way at -247.0, 848.2 towards -248.4, 849.4
+3:50  something in the way at -255.0, 838.6 towards -256.4, 839.8
+3:53  something in the way at -256.5, 836.9 towards -258.0, 838.2
+4:25  L20  foe     Old Argument
+4:29  L20  foe     Ash Levy
+4:29  L20  foe     Host Crossbow
+   4:06 67% life 45% to spend, at -264,835: highmarch:hill_ram20 2 m 8%
+   4:08 56% life 44% to spend, at -264,835: nobody
+   4:10 56% life 52% to spend, at -264,835: nobody
+   4:12 57% life 60% to spend, at -264,835: nobody
+   4:14 69% life 83% to spend, at -264,835: nobody
+   4:16 81% life 100% to spend, at -264,835: nobody
+   4:18 93% life 100% to spend, at -258,832: nobody
+   4:20 100% life 100% to spend, at -245,831: nobody
+   4:22 100% life 100% to spend, at -231,830: nobody
+   4:24 100% life 100% to spend, at -218,829: nobody
+   4:26 100% life 100% to spend, at -206,825: nobody
+   4:28 100% life 100% to spend, at -193,821: nobody
+   4:30 100% life 100% to spend, at -180,819: nobody
+   4:32 100% life 88% to spend, at -172,818: host:levy22 16 m 100%, host:levy22 17 m 100%, host:crossbow22 18 m 68%
+   4:34 69% life 72% to spend, at -172,818: host:levy22 2 m 100%, host:levy22 2 m 100%, host:crossbow22 18 m 68%
+   4:36 44% life 71% to spend, at -172,818: host:levy22 2 m 100%, host:levy22 2 m 100%, host:crossbow22 18 m 4%
+   4:38 59% life 60% to spend, at -172,818: host:levy22 2 m 90%, host:levy22 2 m 92%
+   4:40 47% life 59% to spend, at -172,818: host:levy22 2 m 92%, host:levy22 2 m 75%
+   4:42 35% life 33% to spend, at -172,818: host:levy22 2 m 92%, host:levy22 2 m 5%
+   4:44 19% life 33% to spend, at -172,818: host:levy22 2 m 92%
+   4:46 7% life 23% to spend, at -172,818: host:levy22 2 m 48%
+   4:48 1% life 23% to spend, at -172,818: host:levy22 2 m 31%
+        began at 100%, 18 s, most at once 3, potions 10: Host Crossbow 22 after 0 s dead, Ash Levy 22 after 0 s dead, Ash Levy 22 after 0 s dead
+4:49  fell at -172, 818, beside highmarch:tolm_slinger 20
+4:49  L20  event   died
+4:59  L20          -> Said: "I Could Take Eight": Rams argued with (0 m)
+10:13  L20          -> Nine Cows: Cows led home (0 m)
+12:21  L20          -> Said on a Table: Old Argument won (87 m)
+13:09  L20  gear    Redhanded Ring (rare finger 23)
+13:17  L20          -> to Hedda Brask with Said on a Table (260 m)
+14:21  L20  person  Tobi Rasp
+14:27  L20  person  Urs Holloway-Up
+14:52  L20  done    Said on a Table
+14:52  L20  gear    Oxblood Cape (rare back 22)
+14:54  L20  gear    Oxblood Cape (rare back 22)
+14:57  L20          -> to The Boasting Post with Said: "I Could Take Eight" (7 m)
+15:05  L20          -> to Morrit Varrick with Nine Cows (9 m)
+15:18  L20  done    Nine Cows
+15:26  L20  quest   One Point
+        offered at level 20, meant for 21
+15:34  L20  quest   The Goat Is Still Disputed
+        offered at level 20, meant for 21
+15:36  L20          -> a golden mark: The Boasting Post (10 m)
+15:47  L20  quest   Cows, Those Cows
+        offered at level 20, meant for 20
+15:49  L20          -> Cows, Those Cows: Cows led home (262 m)
+18:55  L20          -> Said: "What Wolves?": Scree wolves slain (228 m)
+20:03  L20  foe     Beacon Keeper
+20:03  L20  foe     Handprint Pike
+20:04  L20  foe     Ash Hound
+20:06  L20  place   The Broken Broch
+20:08  L20  foe     Roof Crow
+22:35  L20          -> Three Ways to Lose an Ear: Nooks felt about in (14 m)
+23:58  L20          -> One Point: The Broch held till daylight (81 m)
+24:23  L20  event   One Point: They are coming
+24:25  L20  event   One Point: Wave 1 of 3
+24:32  L20  event   One Point: It has gone quiet. Sit down for a moment
+24:53  L20  event   One Point: Wave 2 of 3
+25:17  L20  event   One Point: Wave 3 of 3
+25:36  L20          -> to Stig Half-Ear with Three Ways to Lose an Ear (409 m)
+26:18  L20  foe     Shaggy Bull
+27:08  stuck at -482, 644
+27:42  L20  person  Fenn Brask
+28:07  L20  done    Three Ways to Lose an Ear
+28:09  L20          -> to The Boasting Post with Said: "What Wolves?" (5 m)
+28:20  L20          -> to The Boasting Post with Said: "What Wolves?" (1 m)
+28:26  L20          -> to Morrit Varrick with One Point (9 m)
+28:39  L20  done    One Point
+28:41  L20          -> a golden mark: The Boasting Post (10 m)
+28:52  L20  quest   The Broch, Contested
+        offered at level 20, meant for 21
+28:53  L20          -> The Broch, Contested: The Broch held till daylight (552 m)
+   28:58 100% life 100% to spend, at -402,615: nobody
+   29:00 100% life 100% to spend, at -391,622: nobody
+   29:02 100% life 100% to spend, at -386,634: nobody
+   29:04 100% life 100% to spend, at -383,647: nobody
+   29:06 100% life 100% to spend, at -382,660: nobody
+   29:08 100% life 100% to spend, at -380,672: nobody
+   29:10 100% life 100% to spend, at -380,685: nobody
+   29:12 100% life 100% to spend, at -387,695: nobody
+   29:14 100% life 100% to spend, at -395,705: nobody
+   29:16 100% life 100% to spend, at -397,718: nobody
+   29:18 100% life 100% to spend, at -397,731: nobody
+   29:20 100% life 100% to spend, at -397,745: nobody
+   29:22 100% life 100% to spend, at -397,758: nobody
+   29:24 100% life 100% to spend, at -399,771: nobody
+   29:26 100% life 87% to spend, at -400,781: host:crossbow21 17 m 71%, host:pike21 20 m 100%
+   29:28 100% life 71% to spend, at -400,781: host:pike21 8 m 100%, host:crossbow21 17 m 67%
+   29:30 90% life 79% to spend, at -398,780: host:pike21 5 m 100%, host:levy21 17 m 73%, host:crossbow21 18 m 34%
+   29:32 48% life 68% to spend, at -398,780: host:pike21 2 m 70%, highmarch:hill_ram21 2 m 95%, host:levy21 2 m 69%, host:crossbow21 18 m 30%
+   29:34 51% life 67% to spend, at -396,781: host:levy21 2 m 67%, host:pike21 3 m 38%, highmarch:hill_ram21 3 m 95%, host:crossbow21 8 m 27% hidden at -396.6,789.3
+   29:36 45% life 49% to spend, at -396,781: host:levy21 2 m 65%, highmarch:hill_ram21 3 m 95%, host:crossbow21 6 m 25%
+   29:38 18% life 40% to spend, at -396,781: host:levy21 2 m 65%, highmarch:hill_ram21 3 m 95%, host:crossbow21 10 m 5%
+   29:40 1% life 39% to spend, at -396,781: host:levy21 2 m 47%, highmarch:hill_ram21 3 m 95%
+        began at 100%, 15 s, most at once 4, potions 8: Host Crossbow 21 after 0 s dead, Handprint Pike 21 after 0 s dead, Ash Levy 21 after 3 s 47%, March Ram 21 after 5 s 95%
+29:40  fell at -396, 781, beside highmarch:hill_ram 21, host:levy 21
+29:40  L20  event   died
+29:46  L20  foe     Old Draught
+29:50  L20          -> The Broch, Contested: The Broch held till daylight (457 m)
+track -395,594 -395,594 -395,594 -397,598 -401,597 -401,597 -406,599 -405,603 -405,603 -407,594 -407,594 -407,594 -407,594 -407,594 -407,594 -397,592 -397,592 -397,592 -397,592 -401,599 -401,597 -401,597 -396,595 -405,603 -405,603 -405,603 -407,586 -415,559 -417,557 -417,557 -406,566 -407,598 -391,622 -372,647 -350,669 -358,673 -369,679 -358,692 -334,714 -310,736 -286,759 -262,782 -241,807 -236,833 -236,833 -248,846 -255,839 -265,836 -266,837 -264,835 -264,835 -264,835 -245,831 -212,827 -180,819 -172,818 -172,818 -172,818 -172,818 -172,818 -263,776 -241,800 -220,826 -207,856 -184,879 -160,902 -136,925 -111,914 -101,903 -101,903 -83,881 -66,861 -66,862 -67,865 -67,865 -67,865 -86,876 -95,885 -100,889 -126,909 -153,926 -179,929 -179,929 -192,939 -224,945 -227,947 -224,948 -224,948 -224,948 -228,953 -235,961 -236,958 -236,959 -236,959 -242,962 -239,962 -237,965 -237,965 -237,965 -219,977 -221,978 -221,978 -221,978 -217,979 -211,982 -198,994 -166,1002 -135,1010 -133,1010 -128,1003 -128,1004 -125,1009 -125,1009 -125,1009 -125,1001 -127,969 -130,936 -134,904 -135,876 -135,878 -135,881 -135,880 -135,880 -124,877 -107,879 -105,881 -96,880 -98,856 -119,833 -116,815 -116,808 -119,789 -123,793 -123,793 -123,793 -123,793 -124,784 -141,781 -139,789 -131,792 -132,813 -137,826 -129,829 -134,848 -118,868 -115,868 -109,876 -109,876 -105,881 -127,873 -155,856 -169,849 -166,852 -166,855 -166,858 -164,860 -163,863 -161,862 -161,854 -161,854 -169,843 -187,824 -197,828 -197,819 -216,799 -236,773 -259,749 -282,726 -290,717 -290,713 -299,687 -322,663 -320,641 -329,618 -360,608 -388,591 -406,600 -405,603 -405,603 -405,603 -407,595 -407,595 -397,592 -397,592 -397,592 -397,592 -397,592 -397,592 -407,591 -407,591 -407,594 -395,620 -374,644 -352,667 -355,671 -366,678 -365,690 -346,703 -322,726 -302,750 -283,777 -279,797 -279,797 -278,818 -277,836 -284,859 -272,862 -277,862 -273,869 -249,891 -219,904 -200,916 -196,918 -194,922 -192,926 -191,930 -189,939 -190,931 -186,950 -184,983 -183,994 -193,996 -186,1008 -185,1009 -185,1009 -185,1009 -185,1009 -185,1010 -199,986 -199,986 -199,986 -199,986 -211,987 -242,992 -275,995 -297,996 -294,996 -294,996 -294,996 -297,996 -330,999 -361,1012 -388,1030 -415,1047 -425,1043 -425,1043 -425,1043 -444,1051 -445,1051 -448,1049 -448,1050 -448,1050 -448,1050 -465,1067 -466,1068 -466,1068 -466,1068 -468,1080 -474,1098 -474,1098 -474,1098 -474,1098 -475,1099 -481,1119 -481,1119 -481,1119 -481,1119 -497,1123 -494,1123 -494,1123 -494,1123 -494,1123 -479,1121 -494,1145 -504,1161 -504,1162 -504,1162 -505,1159 -495,1142 -479,1122 -479,1100 -469,1068 -462,1036 -468,1044 -489,1069 -501,1099 -502,1131 -504,1156 -513,1148 -537,1125 -556,1112 -554,1123 -556,1112 -556,1112 -550,1105 -550,1105 -550,1105 -550,1105 -550,1105 -551,1110 -544,1104 -544,1104 -544,1104 -544,1104 -544,1107 -544,1108 -546,1121 -546,1121 -544,1097 -525,1070 -524,1037 -523,1004 -520,972 -519,939 -518,906 -513,873 -509,842 -489,816 -467,792 -458,761 -454,729 -438,701 -447,689 -459,677 -474,664 -476,648 -494,642 -492,636 -493,613 -489,599 -486,577 -482,544 -463,540 -434,555 -405,568 -397,598 -401,597 -401,597 -400,600 -407,592 -407,592 -407,592 -397,592 -397,592 -397,592 -407,591 -407,591 -407,599 -391,622 -382,654 -380,685 -397,712 -397,745 -400,777 -398,780 -396,781 -396,781 -396,781 -264,774 -285,798
+
+mage: level 20 after 30 min, 2 deaths, 46 kills, 5 quests, 32097 coins; xp discovery 2025, quest 19840, kill 14508
+levels: 20 at 0:00  20 at 0:00
+more than 3 min without news: 4:49-13:09 after died; 15:47-20:03 after Cows, Those Cows; 20:08-24:23 after Roof Crow
+time: walk 44%, fight 22%, read 11%, rest 14%, work 4%, idle 4%, dead 1%; words 8% of it all, the rest of the reading is buttons and lessons (offers 4.6%, rewards 2.8%, buttons 2.5%, scenes 1.0%, shops 0.2%, clothes 0.2%); walking with nobody and nothing near 155 s
+min  walk fight read rest work  alone  where | new
+  0     9    0   42    0    0     0  Stanmoor | level level 20; place Stanmoor; person Morrit Varrick; person Hedda Brask; person Stig Half-Ear; person Perrock; person The Boasting Post; quest Sit! Are You Sitting?; person Jutta Pell-Mell
+  1    10    0   45    0    0     0  Stanmoor | quest Said: "I Could Take Eight"; quest Said: "What Wolves?"; done Sit! Are You Sitting?; quest Nine Cows; quest Three Ways to Lose an Ear
+  2    40    0   16    0    0    20  Stanmoor | quest Said on a Table; person Hask Varrick; quest With a SPOON?
+  3    48   11    0    0    1     8  Stanmoor, The Home Grass | foe Tolm Raider; foe Scree Wolf; place The Home Grass; foe March Ram; foe Tolm Slinger
+  4    15   25    0    9    1     1  The Home Grass | foe Old Argument; foe Ash Levy; foe Host Crossbow; event died
+  5    46   14    0    0    1     0  The Home Grass | 
+  6    29   20    0   10    2     2  The Home Grass | 
+  7     5   35    0   20    1     0  The Home Grass | 
+  8    18   18    0   23    1     0  The Home Grass | 
+  9    20   29    0    9    1     2  The Home Grass | 
+ 10    26   17    0   10    6     0  The Home Grass | 
+ 11    28   11    0   15    5     0  The Home Grass | 
+ 12    14   33    0    0    8     0  The Home Grass | 
+ 13    41    9    2    6    1     3  The Home Grass | gear Redhanded Ring (rare finger 23)
+ 14    37    4   17    0    1     9  The Home Grass, Stanmoor | person Tobi Rasp; person Urs Holloway-Up; done Said on a Table; gear Oxblood Cape (rare back 22); gear Oxblood Cape (rare back 22)
+ 15    15    0   40    0    0     4  Stanmoor | done Nine Cows; quest One Point; quest The Goat Is Still Disputed; quest Cows, Those Cows
+ 16    50    8    0    0    3    26  Stanmoor, The Home Grass | 
+ 17    23   22    0    3   10     0  The Home Grass | 
+ 18    18   15    0   19    5     0  The Home Grass | 
+ 19    21   14    0   25    1     2  The Home Grass | 
+ 20    20   18    0   20    2     0  The Home Grass, The Broken Broch | foe Beacon Keeper; foe Handprint Pike; foe Ash Hound; place The Broken Broch; foe Roof Crow
+ 21    12   22    0   25    1     0  The Broken Broch | 
+ 22    12   15    0   27    4     0  The Broken Broch | 
+ 23    43    0    0    4   10     4  The Broken Broch | 
+ 24    12   21    0   20    4     1  The Broken Broch | event One Point: They are coming; event One Point: Wave 1 of 3; event One Point: It has gone quiet. Sit down for a moment; event One Point: Wave 2 of 3
+ 25    29    9    0    5    1     0  The Broken Broch | event One Point: Wave 3 of 3
+ 26    60    0    0    0    0    16  The Broken Broch, Stanmoor | foe Shaggy Bull
+ 27    56    0    4    0    0    41  Stanmoor | person Fenn Brask
+ 28    14    0   37    0    0     0  Stanmoor | done Three Ways to Lose an Ear; done One Point; quest The Broch, Contested
+ 29    31   20    0    0    0    16  Stanmoor, The Home Grass | event died; foe Old Draught
