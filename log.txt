@@ -1,15 +1,12 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/aldermark.test.ts (12 tests) 62528ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 57182ms
-     ✓ remembers who was killed, also while nobody is there 675ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3765ms
-
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  21:39:10
-   Duration  66.46s (tests 94%, transform 5%, import 1%)
-
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1200 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+  24.5 in
+  40.4 picture town 105 383 0.5 -7 8 128
+  56.1 picture street 69 288 0.5 0 8 92
+  71.5 picture vwood 46 186 0.5 149 17 240
+  87.1 picture cliff 57 256 0.5 112 31 -157
+ 113.8 picture elder 73 182 0.5 -3157 57 -690
+ 134.6 picture dawnhold 120 392 0.5 -1276 33 -124
