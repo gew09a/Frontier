@@ -1,4 +1,4 @@
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.68,"secs":96.73
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":5,"fell":0.8666666666666667
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.693333333333333
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"fell":0.7466666666666666
+{"kind":"boss","name":"cellarer","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"fell":0.64,"secs":53.33888888888889,"
+{"kind":"boss","name":"cellarer","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":6,"fell":0.76,"secs":43.074999999999996,
+{"kind":"boss","name":"cellarer","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"fell":0.64,"secs":44.02777777777777,"
+{"kind":"boss","name":"cellarer","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":8,"fell":0.68,"secs":50.037499999999994,
