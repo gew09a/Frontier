@@ -171,12 +171,19 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
       // Rather a little closer to its neighbours than gone: whoever has it in the book finds it again.
       for (const [r, apart] of [[900, 68], [1800, 62], [3200, 62]] as const) if (!to && KNOWN.has(region)) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, apart) && fit(FIND_KINDS[k], s, 0.3) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
       if (keep) for (const r of [1600, 4000]) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, 62) && plain(FIND_KINDS[k], s) && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
-      // And before it is lost: any spot at all that the test would let pass, the nearest first.
+      // Who fishes needs a bank, and that is looked for by itself.
+      if (keep && self && k === 'fishing') {
+        const bank = [...around(was[2], was[3], 3000)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).filter(hasBank).map((s) => bankAt(s.x, s.z)).find((b) => b !== null && !faultOf({ ...self, ...b }, reach));
+        if (bank && put(k, bank.x, bank.z, Number(n), bank.yaw)) { console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(bank.x - was[2], bank.z - was[3]))} m (${why.get(name) ?? 'beside another'})`); continue; }
+        to = undefined;
+      }
+      // And before it is lost: any spot at all that the test would let pass, the nearest first; a wagon may have strayed from its road.
       if (keep && self) for (let d = 90; d <= 3000 && !to; d += 14) for (let i = 0, m = Math.round((d * 6.283) / 24); i < m && !to; i++) {
         const x = tenth(was[2] + Math.sin((i / m) * 6.283) * d), z = tenth(was[3] + Math.cos((i / m) * 6.283) * d); if (regionAt(x, z) !== region || waterAt(x, z) || contSlope(x, z, 3) > 0.5 || !far(x, z, 61)) continue;
-        const s: Spot = { x, z, gain: 0, stamp: -1, seen: new Map(), road: contRoadDistance(x, z), biome: biomeAt(x, z) }; if (s.road >= 1 && plain(FIND_KINDS[k], s) && reach(x, z, 2) && !faultOf({ ...self, x, z, yaw: frontOf(k, x, z) }, reach)) to = s;
+        const s: Spot = { x, z, gain: 0, stamp: -1, seen: new Map(), road: contRoadDistance(x, z), biome: biomeAt(x, z) }; if (s.road >= 1 && plain(FIND_KINDS[k], s, true) && reach(x, z, 2) && !faultOf({ ...self, x, z, yaw: frontOf(k, x, z) }, reach)) to = s;
       }
       if (args.includes('--why')) { const n0 = { spots: 0, near: 0, unfit: 0, hangs: 0 }; for (const s of around(was[2], was[3], 300)) { n0.spots++; if (!far(s.x, s.z, APART)) n0.near++; else if (!(fit(FIND_KINDS[k], s, 0.3) > 0)) n0.unfit++; else if (!sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z))) n0.hangs++; } console.log(`  ${name} within 300 m of ${was[2]} ${was[3]}: ${JSON.stringify(n0)}`); }
+      if (!to && self && args.includes('--why')) { const c: Record<string, number> = {}; for (let d = 0; d <= 3000; d += 14) for (let i = 0, m = Math.max(1, Math.round((d * 6.283) / 24)); i < m; i++) { const x = tenth(was[2] + Math.sin((i / m) * 6.283) * d), z = tenth(was[3] + Math.cos((i / m) * 6.283) * d), K = FIND_KINDS[k]; if (regionAt(x, z) !== region) continue; const s: Spot = { x, z, gain: 0, stamp: -1, seen: new Map(), road: contRoadDistance(x, z), biome: biomeAt(x, z) }; const w = waterAt(x, z) ? 'water' : contSlope(x, z, 3) > 0.5 ? 'steep' : K.road && (s.road < K.road[0] * 0.6 || s.road > K.road[1] * 2 + 8) ? 'road' : !far(x, z, 61) ? 'near another' : !far(x, z, K.apart * 0.35, k) ? 'its like' : !plain(K, s) ? 'rough' : !reach(x, z, 2) ? 'reach' : (faultOf({ ...self, x, z, yaw: frontOf(k, x, z) }, reach) ?? 'fine').replace(/[\d.-]+/g, '#'); c[w] = (c[w] ?? 0) + 1; } console.log(`  ${name}: ${JSON.stringify(c)}`); }
       if (to && put(k, to.x, to.z, Number(n))) { console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m${why.has(name) ? ` (${why.get(name)})` : ''}${wantedBy.has(name) ? ', a quest names it' : keep ? '' : ', to make room'}`); } else console.log(`  ${region}: ${name}${wantedBy.has(name) ? ', which a quest names,' : ''} has nowhere to go`);
     }
   }
@@ -240,7 +247,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     return (sum / all) * (0.9 + luck(region, k.id, Math.round(s.x), Math.round(s.z)) * 0.2);
   };
   /** Not what it would wish for, but nothing against it either: a country it lives in, about as far from a road, and level enough. */
-  const plain = (k: FindKind, s: Spot): boolean => k.id !== 'raft' && (k.id !== 'fishing' || hasBank(s)) && !(k.in && !k.in.includes(s.biome as never)) && !k.not?.includes(s.biome as never) && !(k.road && (s.road < k.road[0] * 0.6 || s.road > k.road[1] * 2 + 8)) && far(s.x, s.z, k.apart * 0.35, k.id) && rough(s, k.room) <= (0.8 + k.room * 0.26) * 1.3;
+  const plain = (k: FindKind, s: Spot, strayed = false): boolean => k.id !== 'raft' && (k.id !== 'fishing' || hasBank(s)) && !(k.in && !k.in.includes(s.biome as never)) && !k.not?.includes(s.biome as never) && !(k.road && (s.road < k.road[0] * 0.6 || s.road > k.road[1] * (strayed ? 8 : 2) + 8)) && far(s.x, s.z, k.apart * 0.35, k.id) && rough(s, k.room) <= (0.8 + k.room * 0.26) * 1.3;
   const hasBank = (s: Spot): boolean => { let v = s.seen.get('bank'); if (v === undefined) s.seen.set('bank', v = bankAt(s.x, s.z, 0) ? 1 : 0); return v === 1; };
   const stands = (k: FindKindId, s: Spot): boolean => { const n = numberFor(k), w = `on ${k} ${n}`; let v = s.seen.get(w); if (v === undefined) s.seen.set(w, v = (k !== 'fishing' || hasBank(s)) && sits(k, n, s.x, s.z, frontOf(k, s.x, s.z)) ? 1 : 0); return v === 1; };
   const place = (want: readonly FindKindId[], from: readonly Spot[], best: number, closer = 1): boolean => {
