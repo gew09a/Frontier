@@ -23,7 +23,7 @@ KEPT = [(-3865, 2370, 170)]
 
 
 # Halfway along a stretch that would be too long: a shelf where one can stand, camp and choose.
-SHELVES = [(1600, 1330, 125), (1262, 1860, 60), (1850, -190, 60), (3190, 0, 60), (828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
+SHELVES = [(1228, 1830, 58), (1262, 2080, 58), (1100, 2540, 58), (1600, 1330, 125), (1262, 1860, 60), (1850, -190, 60), (3190, 0, 60), (828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
 
 
 def shelf(w, h, x, z, r):
@@ -54,11 +54,11 @@ def swallow(w, r, h, seed):
     return dict(r, level=lv, half=half, mouth='sink', **more), h
 
 
-def plain(w, h, lines, wet, keep):
-    """Two marks of the first drawing go: the steps that ran off sideways from every fall of a river, and in the steppe the round heaps."""
-    if 'amberveldt' in w.on:
+def plain(w, h, lines, wet, coast, keep):
+    """Two marks of the first drawing go: the steps that ran off sideways from every fall of a river, and in the steppe and by the Hest the round heaps."""
+    if 'amberveldt' in w.on or 'jadewater' in w.on:
         under = blur(cv2.morphologyEx(h.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))), 16, CELL)
-        h = np.where(wet, h, h - np.maximum(h - under - 1, 0) * smooth(1.5, 4, h - under) * smooth(20, 70, w.inside) * (1 - smooth(16, 30, h - under)) * (1 - smooth(0.12, 0.26, U.slope(blur(h, 45, CELL)))))
+        h = np.where(wet, h, h - np.maximum(h - under - 1, 0) * smooth(1.5, 4, h - under) * smooth(20, 70, w.inside) * smooth(40, 110, coast) * (1 - smooth(*((16, 30) if 'amberveldt' in w.on else (90, 120)), h - under)) * (1 - smooth(*((0.12, 0.26) if 'amberveldt' in w.on else (0.3, 0.5)), U.slope(blur(h, 45, CELL)))))
     even = np.zeros(w.shape, np.float32)
     for r in lines:
         near = (r['x'] > w.x0) & (r['x'] < w.xs[0, -1]) & (r['z'] > w.z0) & (r['z'] < w.zs[-1, 0])
@@ -149,7 +149,7 @@ def land(done, w, say, style, pairs, wishes):
         lower = table + 0.7 - 0.25 * np.maximum(lakeside - 16, 0) - 1.6 * np.maximum(lakeside - 50, 0)
         k = (w.w > 0.4) & ~water & ~sea & (lakeside < 160)
         h = np.where(k, np.clip(h, lower, upper), h).astype(np.float32)
-    h = plain(w, h, lines, water | sea, keep)
+    h = plain(w, h, lines, water | sea, coast, keep)
     none = np.full(w.shape, -1e3, np.float32)
     brooks = lines if keep else B.worth(w, lines, sites)
     before = h.copy()

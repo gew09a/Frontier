@@ -662,5 +662,77 @@
 "amberveldt_landmark_2": [
 1585.0,
 1335.0
+],
+"jadewater_town": [
+-20.0,
+4140.0
+],
+"lantern_steps": [
+650.0,
+3130.0
+],
+"low_palms": [
+-680.0,
+3980.0
+],
+"temple_of_rain": [
+870.0,
+3790.0
+],
+"serpent_stair": [
+-180.0,
+3400.0
+],
+"jadewater_landmark_2": [
+900.0,
+2790.0
+],
+"jadewater_camp_1": [
+-420.0,
+3950.0
+],
+"jadewater_camp_2": [
+440.0,
+4000.0
+],
+"jadewater_camp_3": [
+-80.0,
+3880.0
+],
+"jadewater_ruin_1": [
+-570.0,
+4680.0
+],
+"jadewater_ruin_2": [
+870.0,
+4480.0
+],
+"jadewater_ruin_3": [
+280.0,
+4180.0
+],
+"jadewater_founding_1": [
+1310.0,
+4180.0
+],
+"jadewater_founding_2": [
+300.0,
+2540.0
+],
+"jadewater_founding_3": [
+1870.0,
+3120.0
+],
+"jadewater_landmark_1": [
+1000.0,
+1805.0
+],
+"jadewater_landmark_3": [
+255.0,
+3565.0
+],
+"jadewater_town_harbour": [
+110.0,
+4260.0
 ]
 }

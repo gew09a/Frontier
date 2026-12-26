@@ -19,7 +19,7 @@ STANDS = {
                    dict(kind='kopje', many=2.6, least=78, high=(10, 27), long=(28, 84), slim=(0.42, 0.72), turn=None)],
     'foot': [dict(kind='whaleback', many=12, least=52, high=(12, 28), long=(46, 100), slim=(0.34, 0.5), turn=None)],
     'elderwood': [dict(kind='whaleback', many=10, least=52, high=(6, 13), long=(34, 70), slim=(0.36, 0.55), turn=None), dict(kind='dell', many=3, least=66, high=(6, 10), long=(46, 76), slim=(0.36, 0.5), turn=None)],
-    'jadewater': [dict(kind='tower', many=9, least=60, high=(26, 74), long=(26, 48), slim=(0.55, 0.85), turn=None)],
+    'jadewater': [dict(kind='tower', many=15, least=38, high=(20, 84), long=(20, 62), slim=(0.42, 0.8), turn=None, patch=0.02)],
     'sunscar': [dict(kind='butte', many=5, least=80, high=(16, 38), long=(34, 80), slim=(0.36, 0.6), turn=(20, 30))],
 }
 
@@ -36,6 +36,9 @@ def spots(w, clear, s, area, seed):
     """Where they stand: always in the middle of the emptiest ground there still is, though not strictly."""
     clear, out = clear.copy(), []
     taste = 0.62 + 0.9 * np.clip(0.5 + 1.2 * w.noise(140 + seed, 420, 2), 0, 1)
+    if 'patch' in s:
+        # In herds, and between them none.
+        clear = np.where(w.noise(145 + seed, 520, 2) < s['patch'], -1e3, clear)
     for _ in range(int(s['many'] * area)):
         score = np.minimum(clear, 170) * taste
         score[clear < s['least']] = -1
@@ -108,7 +111,7 @@ def shape(w, q):
         return win, np.maximum(up, 0), np.where(up > 2, np.maximum(s, 2), s)
     if q['kind'] == 'tower':
         # Eaten away from below: a wall all round, green on top.
-        up = np.minimum(q['high'] * (1 - 0.22 * v * v) * (1 + 0.18 * fbm(X, Z, SEED + 804, 26, 3)), 4.6 * np.maximum(s, 0) + 10 * (s > 0))
+        up = np.minimum(q['high'] * (1 - 0.34 * v * v - 0.30 * t * t) * (1 + 0.45 * fbm(X, Z, SEED + 804, 30, 3)), 4.6 * np.maximum(s, 0) + 10 * (s > 0)) * (s > 0)
         return win, up, s
     # A butte: hard bed on soft, a flat top, a wall, and below it an apron of what has come down.
     cap = np.minimum(q['high'], 4.0 * np.maximum(s - 0.30 * q['wide'], 0) + 0.30 * q['high'] * (s > 0.30 * q['wide']))
@@ -202,6 +205,14 @@ def crisp(w, h, hold, calm, grade=0.46):
     face = np.hypot(x2, z2)
     wall = np.clip(wall, was - 11, was + 11)
     ledge = smooth(16, 30, gap) * (1 - smooth(0.45, 0.62, face))
-    wall = wall + (was - wall) * np.maximum(cliff * smooth(0.75, 1.0, face), ledge)
+    # A tall hillside that is steep all the way up goes up in storeys: a step one can stand on, a wall, the next step.
+    storey = 17 * (1 + 0.45 * w.noise(155, 240, 2))
+    lean = 7 * w.noise(156, 90, 3) + 0.05 * w.xs
+    k = (was + lean) / storey
+    f = k - np.floor(k)
+    beds = (np.floor(k) + 0.34 * f + 0.66 * smooth(0.56, 0.80, f)) * storey - lean
+    tall = smooth(18, 28, gap) * smooth(0.50, 0.60, face) * (1 - smooth(1.2, 1.4, face))
+    wall = wall + (beds - wall) * tall
+    wall = wall + (was - wall) * np.maximum((1 - tall) * cliff * smooth(0.75, 1.0, face), ledge)
     out = ramp + (wall - ramp) * stands
     return np.where(hold, h, out).astype(np.float32), low, gap * stands
