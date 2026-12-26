@@ -1,25 +1,16 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 1 test using 1 worker
-
-(node:3331) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (33.2s)
-
-  1 passed (1.2m)
+  32.7 in
+  50.3 picture candle_iron_road1
+  63.6 picture candle_iron_road2
+  74.3 picture candle_iron_near
+  77.2 strip candle_iron_work 1 pictures
+  83.5 picture candle_iron_taken
+  93.5 picture ridge_fir_road1
+ 105.0 picture ridge_fir_road2
+ 114.4 picture ridge_fir_near
+ 117.2 strip ridge_fir_work 2 pictures
+ 122.2 picture ridge_fir_taken
+ 131.9 picture heath_flax_road1
+ 141.7 picture heath_flax_road2
+ 151.7 picture heath_flax_near
+ 154.5 strip heath_flax_work 1 pictures
+ 158.9 picture heath_flax_taken
