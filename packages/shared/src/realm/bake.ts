@@ -12,6 +12,7 @@ import { sizeOf } from './boxes.ts';
 import type { RegionContent } from './author.ts';
 import { landKey } from './ground.ts';
 import type { Door, HubPlan } from './hubs.ts';
+import { realmId } from './ids.ts';
 import type { Outline } from './outline.ts';
 import { isBuilt } from './builtTown.ts';
 import { spreads } from './grow.ts';
@@ -99,7 +100,7 @@ function digest(text: string): string {
   return (a >>> 0).toString(36) + (b >>> 0).toString(36);
 }
 /** What an author can change without moving anything: what is said, what is paid, what is sold. */
-const WORDS: ReadonlySet<string> = new Set(['tales', 'tasks', 'vendors', 'goods', 'spoils', 'abilities', 'enemies', 'title', 'blurb', 'lines', 'after', 'verb', 'doing']);
+const WORDS: ReadonlySet<string> = new Set(['tales', 'tasks', 'vendors', 'goods', 'spoils', 'abilities', 'enemies', 'title', 'blurb', 'lines', 'after', 'verb', 'doing', 'below']);
 const keys = new Map<RegionId, string>();
 let keysFor: unknown = null;
 /** Nothing is built beside a find, so a plan is out of date when one has moved: scripts/finds/lay.ts and this take turns until both agree. */
@@ -112,7 +113,7 @@ export function planKey(region: RegionId): string {
   if (known) return known;
   // The land says itself which one it is. Asking it for heights would lay down half a country, only to find out that nothing has changed.
   const book = bookOf(region), land = theLand(), ground = land.hash ?? land.roads.map((r) => [r.points.length, r.points[0], r.points.at(-1)]);
-  const levels = book && Object.values(book.enemies).map((e) => [e.id, e.level]);
+  const below = new Set<string>(Object.keys(book?.draft.below?.enemies ?? {}).map((n) => realmId(region, n))), levels = book && Object.values(book.enemies).filter((e) => !below.has(e.id)).map((e) => [e.id, e.level]);
   const key = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : []), ...(book && Object.values(book.draft.hubs).some(isBuilt) ? [TOWN_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v)));
   keys.set(region, key);
   return key;

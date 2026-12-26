@@ -22,7 +22,7 @@ import { BEASTS } from './registryBeasts.ts';
 import { REALM_THINGS } from './bodies/realmThings.ts';
 import { skirmisher } from './bodies/skirmisher.ts';
 import { silkmother, spiderling, spinner } from './bodies/spiders.ts';
-import { blaze, cookPot, dampBracken, eggSac, fishingNet, fortyPuffs, goose, lakeLantern, lostHen, lyingCoat, practiceDummy, moonpetal, powderKeg, restlessGrave, seedSack, smallFire, stolenCrate, wolfSnare } from './bodies/things.ts';
+import { blaze, cookPot, dampBracken, eggSac, fishingNet, fortyPuffs, goose, lakeLantern, looseLeaf, lostHen, lyingCoat, practiceDummy, moonpetal, powderKeg, restlessGrave, seedSack, smallFire, stolenCrate, wolfSnare } from './bodies/things.ts';
 import { HEROES } from './outfits/heroes.ts';
 import { warFire, warWagon } from './bodies/warThings.ts';
 import { greymaw, wolf } from './bodies/wolves.ts';
@@ -36,7 +36,7 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   skeleton, wight, barrow_guard: barrowGuard, barrow_cook: barrowCook, hollow_king: hollowKing,
   folk_reeve: Town.reeve, folk_sergeant: Town.sergeant, folk_knight: Town.knight, folk_magister: Town.magister, folk_huntress: Town.huntress, folk_smith: Town.smith, folk_armorer: Town.armorer, folk_innkeeper: Town.innkeeper, folk_grocer: Town.grocer, folk_priestess: Town.priestess, folk_child: Town.child,
   folk_farmer: Out.farmer, folk_farmwife: Out.farmwife, folk_trapper: Out.trapper, folk_webbed: Out.webbed, folk_fisher: Out.fisher, folk_miner: Out.miner, folk_warden: Out.warden, folk_corporal: Out.corporal, folk_monk: Out.monk, folk_peddler: Out.peddler, folk_carter: Out.carter,
-  practice_dummy: practiceDummy, heath_fire: smallFire, heath_blaze: blaze, goose, lake_lantern: lakeLantern, lying_coat: lyingCoat, cook_pot: cookPot, damp_bracken: dampBracken, forty_puffs: fortyPuffs, seed_sack: seedSack, lost_hen: lostHen, wolf_snare: wolfSnare, fishing_net: fishingNet, powder_keg: powderKeg, moonpetal, egg_sac: eggSac, stolen_crate: stolenCrate, restless_grave: restlessGrave,
+  practice_dummy: practiceDummy, heath_fire: smallFire, heath_blaze: blaze, goose, lake_lantern: lakeLantern, lying_coat: lyingCoat, loose_leaf: looseLeaf, cook_pot: cookPot, damp_bracken: dampBracken, forty_puffs: fortyPuffs, seed_sack: seedSack, lost_hen: lostHen, wolf_snare: wolfSnare, fishing_net: fishingNet, powder_keg: powderKeg, moonpetal, egg_sac: eggSac, stolen_crate: stolenCrate, restless_grave: restlessGrave,
   /** Finds: what one sees is a building of the land; this is only there to be pressed F on. */
   find: moonpetal,
   supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone, war_fire: warFire, war_wagon: warWagon,

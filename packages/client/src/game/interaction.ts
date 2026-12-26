@@ -1,4 +1,4 @@
-import { apart } from '@frontier/shared';
+import { trueX, apart } from '@frontier/shared';
 import { NODE_REACH, WORK_NEAR } from '@frontier/shared/crafts';
 import type { InteractMeta } from '@frontier/shared';
 import type { GameEntity, GameState } from './State.ts';
@@ -40,7 +40,7 @@ export function useOf(e: GameEntity, state: Pick<GameState, 'quests'>): 'loot' |
 
 /** Closest of what is drawn and what the server last said: being generous here only costs a refusal. */
 export function reachTo(e: GameEntity, me: GameEntity): number {
-  return Math.min(apart(e, me), apart({ x: e.net.x, y: e.net.alt ?? e.y, z: e.net.z, mode: e.mode }, me)) - e.radius;
+  return Math.min(apart(e, me), apart({ x: trueX(e.net.x), y: e.net.alt ?? e.y, z: e.net.z, mode: e.mode }, me)) - e.radius;
 }
 
 /** The one thing F would act on now. The prompt shows the same answer. `facing` is where the camera looks. */

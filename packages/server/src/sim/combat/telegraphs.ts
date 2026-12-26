@@ -1,4 +1,4 @@
-import { insideShape, type EnemyAbilityDef, type TelegraphShape } from '@frontier/shared';
+import { insideShape, isUnder, type EnemyAbilityDef, type TelegraphShape } from '@frontier/shared';
 import { isAloft, round2, round3, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { everySince } from '../trail.ts';
 import { takeOut } from '../faults.ts';
@@ -26,7 +26,7 @@ export function startTelegraphs(zone: Zone, src: EnemyEntity, def: EnemyAbilityD
       // One under every fighter first, then around them: standing still is always wrong.
       const p = players[i % Math.max(1, players.length)] ?? target;
       const a = zone.rng() * Math.PI * 2, d = i < Math.max(1, players.length) ? 0 : 2 + zone.rng() * (SCATTER_RADIUS - 2);
-      const b = zone.def.bounds; y = heightOf(p);
+      const b = (isUnder(p.move.x) ? zone.collision.deep : undefined) ?? zone.def.bounds; y = heightOf(p);
       x = Math.max(b.minX, Math.min(b.maxX, p.move.x + Math.sin(a) * d));
       z = Math.max(b.minZ, Math.min(b.maxZ, p.move.z + Math.cos(a) * d));
     }

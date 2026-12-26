@@ -1,4 +1,4 @@
-import { NODES, NODE_IDS, VALE_RESPAWNS, nodePoints, planOf, regionAt } from '@frontier/shared';
+import { NODES, NODE_IDS, VALE_RESPAWNS, nodePoints, planOf, regionAt, trueX } from '@frontier/shared';
 import { beforeStone, nearestKnown } from '../world/aldermark/ways.ts';
 import { wakeUpAt } from '../world/settlements/counter.ts';
 import { openAir } from './openAir.ts';
@@ -19,7 +19,9 @@ export function spawnPoint(zone: Zone, n: number): { x: number; z: number; yaw: 
 }
 
 /** Where the dead come back: the nearest waystone that is neither in enemy hands nor in ruins. `ways`: those of the continent this character knows. `level`: nobody wakes up among what they cannot fight. */
-export function respawnPoint(zone: Zone, x: number, z: number, n: number, ways: readonly string[] = [], home: string | null = null, level = Infinity): { x: number; z: number; yaw: number } {
+export function respawnPoint(zone: Zone, at0: number, z: number, n: number, ways: readonly string[] = [], home: string | null = null, level = Infinity): { x: number; z: number; yaw: number } {
+  // Whoever dies in a cave wakes up where he would have over it.
+  const x = trueX(at0);
   const { living } = zone;
   if (zone.dungeon) { const c = zone.dungeon.checkpoint; return fanOut(zone, c.x, c.z, c.yaw, n); }
   if (zone.vale) {

@@ -1,4 +1,4 @@
-import { FLYING, FLYING_MOUNT, HORSES, ON_FOOT, RIDE, WORLD_ABILITIES, endFlight, insideHouse, insideValeHouse, isSteed, startFlight, type GoodDef } from '@frontier/shared';
+import { FLYING, FLYING_MOUNT, HORSES, ON_FOOT, RIDE, WORLD_ABILITIES, endFlight, insideHouse, insideValeHouse, isSteed, isUnder, startFlight, type GoodDef } from '@frontier/shared';
 import { clearQueue, startWork } from '../sim/combat/playerCasts.ts';
 import { stopCasting } from '../sim/combat/stopCasting.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
@@ -14,6 +14,7 @@ import { dropCrate } from './questLog.ts';
  */
 export function mountUp(zone: Zone, p: PlayerEntity, body: string = FLYING_MOUNT): void {
   if (p.state === 'dead' || p.mods.stunned || p.move.mode === FLYING) return;
+  if (isUnder(p.move.x)) { refuse(p, 'There is no sky down here.'); return; }
   // Both hands are for the reins.
   clearQueue(p, 'mounted');
   stopCasting(zone, p, 'cancelled');
@@ -50,7 +51,7 @@ function whyNot(zone: Zone, p: PlayerEntity): string | null {
   if (!HORSES) return 'There are no horses here.';
   if (p.self.combat) return 'Not with that on your heels.';
   if (p.carrying !== null) return 'Your hands are full.';
-  if (zone.dungeon) return 'It takes one look down there, and no.';
+  if (zone.dungeon || isUnder(p.move.x)) return 'It takes one look down there, and no.';
   if (p.move.mode !== ON_FOOT) return 'It can swim. It would rather not.';
   return isIndoors(zone, p) ? 'Not in here. Think of the floor.' : null;
 }
@@ -92,5 +93,5 @@ export function runRiders(zone: Zone): void { if (zone.tick % LOOK_EVERY_TICKS =
 function ride(zone: Zone, p: PlayerEntity): void {
   if (!isSteed(p.mount)) return;
   if (!p.self.combat) blows.delete(p);
-  if (p.move.mode !== ON_FOOT || zone.dungeon || isIndoors(zone, p)) dismount(zone, p);
+  if (p.move.mode !== ON_FOOT || zone.dungeon || isUnder(p.move.x) || isIndoors(zone, p)) dismount(zone, p);
 }

@@ -21,6 +21,8 @@ export interface ClientEntity {
   level: number;
   /** Rendered transform: interpolated for remotes, predicted + smoothed for self. y is world height. */
   x: number; y: number; z: number; yaw: number;
+  /** 0 on the land, 1 and more in a cave below it. x is where he truly is, either way (shared/caves/under.ts); on the wire and for the collision world it is `onSheet`. */
+  sheet?: number;
   /** Rendered horizontal speed (m/s) and velocity direction, for locomotion. */
   speed: number; vx: number; vz: number;
   grounded: boolean;
@@ -391,7 +393,9 @@ export interface EnvironmentView {
   /** Under a roof, in a cave: what is round somebody who stands there, for the camera. Null: the open sky. The same room is the same object every time. */
   closed?(x: number, z: number): Closed | null;
   /** Dungeons: can somebody at this place be seen at all from the room one is in? Left out: always. */
-  sees?(x: number, z: number): boolean;
+  sees?(x: number, z: number, /** Which sheet of the map it is on (shared/src/caves/under.ts). */ sheet?: number): boolean;
+  /** Which sheet one is on oneself: 0 the land, above that a cave. Every picture, before `closed` is asked. */
+  setSheet?(sheet: number): void;
   /** `focus` is where the player stands; `camera` what the picture is taken with, already in place for this frame. */
   update(dt: number, timeSec: number, focus: THREE.Vector3, camera?: THREE.PerspectiveCamera): void;
   /** Lands too big to be there as a whole: how much of them to draw, 0 as little as a slow machine needs, 2 all of it, 3 more than that. */

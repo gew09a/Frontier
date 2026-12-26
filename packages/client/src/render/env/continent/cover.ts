@@ -1,3 +1,4 @@
+import { CAVE_PARS, caveUniforms } from '../dungeon/material.ts';
 import * as THREE from 'three';
 import { mulberry32 } from '@frontier/shared';
 import { createWorldMaterial, PAINTED, styleUniforms } from '../../materials/index.ts';
@@ -40,6 +41,9 @@ const MARK = '#ff00ff';
 
 /** One program for all kinds: what differs is in uniforms, or every new country would cost a shader in the middle of a ride. */
 const PARS = /* glsl */`
+${CAVE_PARS}
+// Where the hill is cut open nothing grows in the air.
+float caveOpen( vec2 b ) { vec4 cv; return caveAt( vec3( b.x, 0.0, b.y ), cv ) && cv.a > -0.5 && cv.b < cv.g && cv.b > cv.r - 0.9 ? 0.0 : 1.0; }
 uniform sampler2D uPatchH, uPatchC, uNear;
 uniform mediump sampler2DArray uPatchK;
 uniform vec4 uPatchAt, uNearAt;
@@ -118,6 +122,7 @@ const PLACE = /* glsl */`
     alive *= 1.0 - smoothstep( 23.0, 30.5, e );
   }
   ${PAINTED ? '// Along water the stones are larger ones.\n  alive *= 1.0 + uStony * 1.9 * dice * dice * smoothstep( -0.75, -0.2, deep );' : ''}
+  alive *= caveOpen( b );
   vSpot = vec3( b, alive );
   vPos = vec3( b.x, coverH( b ), b.y );
   float shade = cHash( floor( b * 3.0 ) + 4.5 );
@@ -166,7 +171,7 @@ export function createGroundCover(patch: Patch): Cover {
     const mat = createWorldMaterial({
       key: 'continent-cover', leafy: true,
       patch: (sh) => {
-        Object.assign(sh.uniforms, patchUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode }, uSpan: { value: far } }, PAINTED ? { uKeep: keep, uStony: { value: STONY.has(id) ? 1 : 0 }, ...feetUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
+        Object.assign(sh.uniforms, patchUniforms, caveUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode }, uSpan: { value: far } }, PAINTED ? { uKeep: keep, uStony: { value: STONY.has(id) ? 1 : 0 }, ...feetUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
         // Lit from above whichever side one sees: a blade of grass has no dark side.
         if (PAINTED) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;');
         sh.vertexShader = spotted(sh.vertexShader)

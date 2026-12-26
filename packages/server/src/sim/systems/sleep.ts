@@ -1,5 +1,6 @@
-import { AOI_LEAVE } from '@frontier/shared';
+import { AOI_LEAVE, trueDx } from '@frontier/shared';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
+import { acrossFrom } from '../combat/rules.ts';
 import { rouse, type Zone } from '../zone.ts';
 
 /** How often the neighbourhood of every player is woken, and how long that lasts. */
@@ -20,7 +21,7 @@ const ROUND_MS = WAKE_EVERY_TICKS * 50 + 25;
 
 /** Keeps `nearest` up to date; true if it only stands about, too far away for this player to notice. */
 function farOff(zone: Zone, e: EnemyEntity, p: PlayerEntity): boolean {
-  const d = Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z);
+  const d = Math.hypot(trueDx(p.move.x, e.move.x), e.move.z - p.move.z);
   if (d < e.nearest || zone.now - e.nearestAt > ROUND_MS) { e.nearest = d; e.nearestAt = zone.now; }
   return d > LIVELY_M && e.ai.state === 'idle' && e.state === 'idle' && e.ai.since >= 0;
 }
@@ -40,17 +41,22 @@ export function wakeNeighbourhoods(zone: Zone): void {
   }
 }
 
+function wakeRound(zone: Zone, p: PlayerEntity, x: number, until: number): void {
+  for (const e of zone.grid.query(x, p.move.z, WAKE_RADIUS, near)) {
+    if (e.kind === 'player') continue;
+    if (e.kind === 'enemy' && farOff(zone, e, p)) continue;
+    if (e.awakeUntil < zone.now) rouse(zone, e);
+    e.awakeUntil = until;
+  }
+}
 /** The same where most are not even looked at while they sleep. A tenth of the players each tick, so that no tick does it all. */
 function wakeLand(zone: Zone): void {
   const until = zone.now + STAY_AWAKE_MS;
   for (const p of zone.players.values()) {
     if ((zone.tick + p.id) % WAKE_EVERY_TICKS !== 1) continue;
-    for (const e of zone.grid.query(p.move.x, p.move.z, WAKE_RADIUS, near)) {
-      if (e.kind === 'player') continue;
-      if (e.kind === 'enemy' && farOff(zone, e, p)) continue;
-      if (e.awakeUntil < zone.now) rouse(zone, e);
-      e.awakeUntil = until;
-    }
+    wakeRound(zone, p, p.move.x, until);
+    // Near the mouth of a cave also those on the other side of it.
+    const off = zone.underland ? acrossFrom(p.move.x, p.move.z) : 0; if (off !== 0) wakeRound(zone, p, p.move.x + off, until);
   }
   if (zone.tick % WAKE_EVERY_TICKS !== 6) return;
   for (const e of zone.lively.values()) {

@@ -1,3 +1,4 @@
+import { UNDER_M, joined, xFor } from './caves/under.ts';
 import type { WaterAt } from './continent/api.ts';
 import { ROUND_OUT, isRound, topShare } from './tops.ts';
 
@@ -24,6 +25,14 @@ export interface CollisionWorld {
   water?(x: number, z: number): WaterAt | null;
   /** The bed and the water as if nobody had laid boards over them: whoever dives swims on under a jetty or a bridge. Left out: there are none. */
   readonly under?: Beneath;
+  /** Lands with caves: what a step from here to there adds to x (caves/under.ts). Nearly always nothing. */
+  seam?(x0: number, z0: number, x1: number, z1: number): number;
+  /** Rock: nobody gets in there, not in a jump either. The ground is a cliff there as well, for eyes. */
+  rock?(x: number, z: number): boolean;
+  /** At the edge of such rock: which way it is out of it, a metre long. Whoever runs along it slides, however it bends. */
+  wall?(x: number, z: number): { readonly x: number; readonly z: number } | null;
+  /** And where those lie: the edges of the world for whoever is below. */
+  readonly deep?: Bounds;
 }
 /** See CollisionWorld.under. */
 export interface Beneath { height(x: number, z: number): number; water(x: number, z: number): WaterAt | null }
@@ -90,7 +99,7 @@ export const wentOver = (): boolean => steppedOver;
  * Returns a shared object; copy the values out.
  */
 export function resolveCollisions(world: CollisionWorld, x: number, z: number, r: number, feet = -Infinity, hold = -Infinity): { x: number; z: number } {
-  const b = world.bounds;
+  const b = world.deep !== undefined && x > (world.bounds.maxX + world.deep.minX) / 2 ? world.deep : world.bounds;
   steppedOver = false;
   for (let pass = 0; pass < 2; pass++) {
     for (const c of world.query(x, z, r)) {
@@ -230,6 +239,11 @@ function bedBetween(world: CollisionWorld, ax: number, ya: number, az: number, b
 /** True when a tall collider, or a hill in country that has them, sits between two points. Low props never block. */
 /** `ya`, `yb`: how high the feet of the two are; given only when one of them is under water, and then hills and rocks count by their height. */
 export function lineOfSightBlocked(world: CollisionWorld, ax: number, az: number, bx: number, bz: number, ya?: number, yb?: number): boolean {
+  if (world.seam !== undefined && Math.abs(bx - ax) > UNDER_M / 2) {
+    // Through the mouth of a cave: one looks from the sheet below, where the land before the mouth is there once more.
+    if (!joined(ax, az, bx, bz)) return true;
+    if (ax < bx) ax = xFor(bx, ax); else bx = xFor(ax, bx);
+  }
   const dx = bx - ax, dz = bz - az;
   const len = Math.hypot(dx, dz);
   if (len < 0.01) return false;

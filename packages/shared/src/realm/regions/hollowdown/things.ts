@@ -34,12 +34,13 @@ export const GOODS: Readonly<Record<string, GoodDraft>> = {
   rosette: { name: 'Rosette, Slightly Eaten', kind: 'junk', desc: '"Second." It has been chewed, and not by a goat.', worth: 46 },
   river_weed: { name: 'Hank of River Weed', kind: 'junk', desc: 'Or hair. Weed, let us say.', worth: 30 },
   bead: { name: 'Prayer Bead', kind: 'junk', desc: 'Bone. One of a string of forty-one.', worth: 58 },
+  whetstone: { name: 'Whetstone, Worn Hollow', kind: 'junk', desc: 'Ninety paces a night have gone into it.', worth: 44 },
   ogre_button: { name: 'Ogre\'s Button', kind: 'junk', desc: 'It was a saucer. He has sewn it on neatly.', worth: 80 },
 };
 export const SPOILS: Readonly<Record<string, SpoilsDraft>> = {
   flock: { coins: 'none', goods: [['wool', 0.6], ['horn', 0.4]] }, prize: { coins: 'none', goods: [['rosette', 0.5], ['horn', 0.2]] }, tollman: { coins: 'more', goods: [['toll_token', 0.45], ['dice', 0.15], ['trinket', 0.06], ['potion', 0.05]] }, harpy: { coins: 'none', goods: [['feather', 0.6], ['trinket', 0.05]] },
   wrecker: { coins: 'more', goods: [['lamp_oil', 0.4], ['smoked_eel', 0.12], ['trinket', 0.07], ['potion', 0.05]] }, ghoul: { coins: 'none', goods: [['long_tooth', 0.5], ['bone', 0.4]] }, drowned: { coins: 'some', goods: [['river_weed', 0.45], ['blank_penny', 0.3]] },
-  shade: { coins: 'some', goods: [['blank_penny', 0.6]] }, abbey: { coins: 'some', goods: [['bead', 0.45], ['river_weed', 0.3]] }, ogre: { coins: 'more', goods: [['ogre_button', 0.7], ['wool', 0.5]] },
+  shade: { coins: 'some', goods: [['blank_penny', 0.6]] }, abbey: { coins: 'some', goods: [['bead', 0.45], ['river_weed', 0.3]] }, ogre: { coins: 'more', goods: [['ogre_button', 0.7], ['wool', 0.5]] }, mower: { coins: 'some', goods: [['whetstone', 0.45], ['wool', 0.3], ['trinket', 0.06], ['potion', 0.05]] },
 };
 
 const BODY = ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet'] as const;
