@@ -166,7 +166,7 @@ function frame(w: number, y0: number, y1: number, face: number, holes: readonly 
 const DEEP = 0.9;
 /** Timber-framed building, door on +z, body inside w x d: the measures of carpentry.ts, built by somebody who has built one before. */
 export function house(o: HouseSpec, d: Detail): Prop {
-  const out: Prop = [], foot = Math.max(0.28, (o.footing ?? 0.55) * HAND.foot * 0.8), jet = (o.jetty ?? 0) * 0.9, floor = o.floor ?? o.wall, W = o.w - 0.3, D = o.d - 0.3, W2 = W + jet * 1.2, D2 = D + jet * 2, two = floor < o.wall;
+  const out: Prop = [], foot = Math.max(0.28, (o.footing ?? 0.55) * HAND.foot * 0.8), jet = (o.jetty ?? 0) * 0.9, floor = o.floor ?? o.wall, W = o.w - byBuilt(0.3, 0.3, 0.2), D = o.d - byBuilt(0.3, 0.3, 0.2), W2 = W + jet * 1.2, D2 = D + jet * 2, two = floor < o.wall;
   const die = dice(o.w, o.d, o.wall, o.doorX ?? 0), rubble = o.gableFront === undefined && !two ? die < HAND.rubble * 0.7 : die < HAND.rubble, boards = dice(die, 7) < HAND.boards, plaster = PAINTS ? coat('loam', o.plaster ?? '#a2977f', dice(die, 11), 0.78) : o.plaster ?? '#a2977f', roof = PAINTS && o.roof.kind !== 'thatch' ? { ...o.roof, color: coat('roof', o.roof.color, dice(die, 13), 0.74) } : o.roof;
   const sh = o.shutter === undefined ? (PAINTS ? coat('wood', PAL.teal, dice(die, 17), 0.85) : PAL.teal) : o.shutter !== null && PAINTS ? coat('wood', o.shutter, dice(die, 17), 0.8) : o.shutter;
   leafTone = PAINTS && sh && dice(die, 19) < 0.62 ? blend(sh, DOOR, 0.35) : DOOR;
