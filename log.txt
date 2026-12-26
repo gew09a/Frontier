@@ -1,67 +1,85 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 5 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (2.0s)
-  ✓  2 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (28.5s)
-  ✓  3 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (38.1s)
-  ✓  4 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (4.8s)
-  ✘  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (35.0s)
+ ✓ packages/server/test/realm.test.ts (51 tests) 157791ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5431ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2064ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1958ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12062ms
+     ✓ has something for the other two classes as well 1053ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8446ms
+     ✓ has something for the other two classes as well 1355ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6760ms
+     ✓ has something for the other two classes as well 803ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7308ms
+     ✓ has something for the other two classes as well 1047ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7902ms
+     ✓ has something for the other two classes as well 1350ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6817ms
+     ✓ has something for the other two classes as well 1002ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8169ms
+     ✓ has something for the other two classes as well 1410ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11662ms
+     ✓ has something for the other two classes as well 973ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5327ms
+     ✓ has something for the other two classes as well 864ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8527ms
+     ✓ has something for the other two classes as well 945ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6814ms
+     ✓ has something for the other two classes as well 908ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5746ms
+     ✓ has something for the other two classes as well 975ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8496ms
+     ✓ has something for the other two classes as well 914ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5484ms
+     ✓ has something for the other two classes as well 833ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5190ms
+     ✓ has something for the other two classes as well 713ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6386ms
+     ✓ has something for the other two classes as well 1033ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 1971ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 470ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 451ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 474ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 732ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1316ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 701ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 860ms
+     ✓ a wave has somebody for each of those who are there 565ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 784ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 486ms
+     ✓ gives nobody the quest of another class 446ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 410ms
+     ✓ a stable takes one to every stone one has touched, its own included 522ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 724ms
 
+ Test Files  1 passed (1)
+      Tests  51 passed (51)
+   Start at  22:36:06
+   Duration  161.33s (tests 98%, transform 2%)
 
-  1) tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-
-    Error: expect(received).toEqual(expected) // deep equality
-
-    - Expected  - 3
-    + Received  + 1
-
-      Object {
-        "gear": undefined,
-        "level": 1,
-    -   "quests": Array [
-    -     "cull:dawnhold",
-    -   ],
-    +   "quests": Array [],
-        "x": 0,
-        "z": 0,
-      }
-
-      158 |     const after = await keep();
-      159 |     expect(Math.hypot(after.x - before.x, after.z - before.z), 'metres from where I was').toBeLessThan(1);
-    > 160 |     expect({ ...after, x: 0, z: 0 }).toEqual({ ...before, x: 0, z: 0 });
-          |                                      ^
-      161 |     expect(Math.hypot(after.x - NODES.dawnhold.x, after.z - NODES.dawnhold.z)).toBeLessThan(NODES.dawnhold.influence);
-      162 |     expect(await step(page, 'KeyD')).toBeGreaterThan(1);
-      163 |     await expect(page.locator('.hud')).toHaveCount(1);
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:160:38
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were/error-context.md
-
-    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were/error-context.md
-
-  1 failed
-    tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
-  4 passed (2.5m)
