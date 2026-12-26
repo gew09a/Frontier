@@ -175,6 +175,11 @@ export function createBuilder(land: BuildLand): Builder {
         const x = x0 + ((o % POND) - SPREAD) * SKIP * cell, z = z0 + (Math.floor(o / POND) - SPREAD) * SKIP * cell;
         if (!wet || K[o] === 5 || (!outside(x) && !outside(z) && L[o]! - ponds.height[o]! < DEEP_M)) all = false;
       }
+      // Where a stream leaves a lake of lava over its rim the lake ends at the rim, or a sheet of it would stand out into the air over the fall.
+      if (any && ribbons) for (let j = 2; j < POND - 2; j++) for (let i = 2; i < POND - 2; i++) {
+        const o = j * POND + i; if (T[o] !== 1 || K[o] !== 5) continue;
+        for (let q = -2; q <= 2 && T[o] === 1; q++) for (let p = -2; p <= 2; p++) { const u = o + q * POND + p; if (T[u] === 99 && L[u]! < L[o]! - 1.5) { T[o] = 98; break; } }
+      }
       out.sunk = all;
       if (any) for (let pass = 2; pass < 2 + SPREAD; pass++) for (let j = 0; j < POND; j++) for (let i = 0; i < POND; i++) {
         const o = j * POND + i;
@@ -182,7 +187,7 @@ export function createBuilder(land: BuildLand): Builder {
         let sum = 0, y = 0, x = 0, z = 0, k = 0;
         for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) {
           const ii = i + p, jj = j + q, u = jj * POND + ii;
-          if (ii < 0 || jj < 0 || ii >= POND || jj >= POND || !T[u] || T[u]! >= pass) continue; // (99 as well)
+          if (ii < 0 || jj < 0 || ii >= POND || jj >= POND || !T[u] || T[u]! >= pass) continue;
           sum++; y += L[u]!; x += V[u * 2]!; z += V[u * 2 + 1]!; k = K[u]!;
         }
         // Where the ground drops away behind a bank it does not go on through the air, but lays itself down on it.
@@ -235,11 +240,11 @@ export function createBuilder(land: BuildLand): Builder {
     for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) {
       const v = j * SIDE + i, i0 = (i >> 1) + SPREAD, j0 = (j >> 1) + SPREAD, i1 = i0 + (i & 1), j1 = j0 + (j & 1);
       let sum = 0, y = 0, x = 0, z = 0, k = 0, best = 9, top = -Infinity, low = Infinity;
-      for (let c = 0; c < 4; c++) { const o = (c & 2 ? j1 : j0) * POND + (c & 1 ? i1 : i0); if (!T[o] || T[o] === 99) continue; sum++; y += L[o]!; x += V[o * 2]!; z += V[o * 2 + 1]!; if (T[o]! < best) { best = T[o]!; k = K[o]! - 1; } }
+      for (let c = 0; c < 4; c++) { const o = (c & 2 ? j1 : j0) * POND + (c & 1 ? i1 : i0); if (!T[o] || T[o]! > 90) continue; sum++; y += L[o]!; x += V[o * 2]!; z += V[o * 2 + 1]!; if (T[o]! < best) { best = T[o]!; k = K[o]! - 1; } }
       if (!sum) { flow[v * 4 + 3] = -1; level[v * 2] = level[v * 2 + 1] = h[v * 2]! - 4; flow[v * 4] = flow[v * 4 + 1] = flow[v * 4 + 2] = 0; continue; }
       y /= sum;
       // How much it falls over the next few metres: that is where it runs white.
-      for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const o = (j0 + q) * POND + i0 + p; if (T[o] && T[o] !== 99) { top = Math.max(top, L[o]!); low = Math.min(low, L[o]!); } }
+      for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const o = (j0 + q) * POND + i0 + p; if (T[o] && T[o]! < 90) { top = Math.max(top, L[o]!); low = Math.min(low, L[o]!); } }
       const white = K[j0 * POND + i0] === 1 ? 0 : smoothstep(0.05, 0.3, (top - low) / (cell * SKIP * 2));
       level[v * 2] = level[v * 2 + 1] = y;
       flow[v * 4] = Math.max(-127, Math.min(127, (x / sum / 8) * 127)); flow[v * 4 + 1] = Math.max(-127, Math.min(127, (z / sum / 8) * 127)); flow[v * 4 + 2] = k * 20;
