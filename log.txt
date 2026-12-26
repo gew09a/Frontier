@@ -1,8 +1,4 @@
-The Wyrmspine: 4671 buildings, 40 people, 198 spawns, 299 kB, for a browser 62.4 kB, 6667 ms
-  nobody knows a place called "wyrmspine_bridge_1"
-  nobody knows a place called "wyrmspine_bridge_1"
-  wyrmspine:marrow_run: room for 2 of 5 grounds
-The Cinderlands: 7980 buildings, 43 people, 330 spawns, 507 kB, for a browser 99.5 kB, 3176 ms
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
-w4-road {"calls":207,"triangles":966625,"spent":{"land":1426,"rivers":21,"falls":3,"lava":19,"bridges":23,"foliage":286,"things":149,"woods":11,"drift":12,"cloudsea":31,"finds":2,"streets":28,"smalls":10,"air":1},"drawn":{"land":62,"woods":2,"streets":13,"things":55,"foliage":17,"air":1,"rivers":3,"puffs":1,"finds":4,"cloudsea":2,"drift":3},"x":1646,"y":129,"z":-2765,"fetchMs":37139,"createMs":6906,"helped":false,"settleMs":541,"built":24,"updateMs":0.102,"slots":157,"kinds":244,"items":8486,"vertices":1699839,"near":54,"far":38,"cards":24663,"portraits":82,"home":"wyrmspine"}
+c-riven {"calls":236,"triangles":965279,"programs":28,"geometries":297,"x":3809,"y":122,"z":-203,"fetchMs":317,"createMs
+x-dawnreach {"calls":320,"triangles":1073343,"spent":{"land":1056,"rivers":40,"lava":10,"bridges":52,"foliage":272,"thin
+x-jadewater {"calls":179,"triangles":1047104,"spent":{"land":1285,"rivers":28,"lava":10,"bridges":17,"foliage":284,"thin
+x-skerrow {"calls":190,"triangles":975232,"spent":{"land":1186,"rivers":20,"falls":1,"lava":10,"foliage":268,"things":22
