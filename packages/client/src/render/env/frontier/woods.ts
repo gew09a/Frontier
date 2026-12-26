@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { AUTUMN, OAK, NEEDLES, SICKLY, distantPine, distantTree } from '../kit/trees.ts';
 import { propGeometry } from '../kit/prop.ts';
+import { loosened } from '../../materials/geo/loose.ts';
 
 /**
  * Forests nobody will ever walk in. Every tree is one of a dozen little models of a few cards each,
@@ -12,7 +13,7 @@ const models = new Map<string, THREE.BufferGeometry>();
 function model(kind: Distant, v: number): THREE.BufferGeometry {
   const key = `${kind}:${v}`;
   let g = models.get(key);
-  if (!g) { g = propGeometry(kind === 'pine' ? distantPine(NEEDLES, 500 + v) : distantTree(kind === 'broad' ? OAK : kind === 'autumn' ? AUTUMN : SICKLY, 520 + v, kind === 'snag')); models.set(key, g); }
+  if (!g) { g = loosened(propGeometry(kind === 'pine' ? distantPine(NEEDLES, 500 + v) : distantTree(kind === 'broad' ? OAK : kind === 'autumn' ? AUTUMN : SICKLY, 520 + v, kind === 'snag'))); models.set(key, g); }
   return g;
 }
 

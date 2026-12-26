@@ -55,6 +55,12 @@ test('a very weak machine: Potato chosen before the world, a fight with every wa
     expect(canvas).toEqual([683, 1366]);
   });
 
+  await test.step('the abbey under the lake opens as well', async () => {
+    await dev(page, { k: 'dungeon', id: 'drowned_abbey' });
+    await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'drowned_abbey' && window.__GAME_DEBUG__!.ready && !document.querySelector('.cover:not([hidden])'), null, { timeout: 120_000 });
+    await settle(page); await snap(page, 'm15-abbey');
+  });
+
   await test.step('no more than thirty pictures a second, and a key is heard at once all the same', async () => {
     const drawn = await page.evaluate(async () => { const gl = WebGL2RenderingContext.prototype as unknown as { clear: (m: number) => void }, real = gl.clear; let n = 0; gl.clear = function (m) { n++; real.call(this, m); }; const t = performance.now(); await new Promise((r) => setTimeout(r, 4000)); gl.clear = real; return (n * 1000) / (performance.now() - t); });
     expect(drawn).toBeLessThan(33);
