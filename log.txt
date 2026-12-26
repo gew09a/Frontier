@@ -1,32 +1,85 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3041) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (37.2s)
-  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (8.3s)
-  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (1.7s)
-  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (25.1s)
-  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (22.8s)
-  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (17.9s)
-  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (3.1s)
-  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (16.5s)
+ ✓ packages/server/test/realm.test.ts (51 tests) 212274ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 6853ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2846ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2675ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14911ms
+     ✓ has something for the other two classes as well 1278ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10425ms
+     ✓ has something for the other two classes as well 1747ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8841ms
+     ✓ has something for the other two classes as well 1022ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10070ms
+     ✓ has something for the other two classes as well 1338ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11589ms
+     ✓ has something for the other two classes as well 1850ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9928ms
+     ✓ has something for the other two classes as well 1342ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11698ms
+     ✓ has something for the other two classes as well 2147ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16127ms
+     ✓ has something for the other two classes as well 1245ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7128ms
+     ✓ has something for the other two classes as well 1084ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11363ms
+     ✓ has something for the other two classes as well 1177ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8779ms
+     ✓ has something for the other two classes as well 1098ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7598ms
+     ✓ has something for the other two classes as well 1144ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11274ms
+     ✓ has something for the other two classes as well 1087ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7867ms
+     ✓ has something for the other two classes as well 1086ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7221ms
+     ✓ has something for the other two classes as well 1206ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9773ms
+     ✓ has something for the other two classes as well 1364ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2652ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 629ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 608ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 619ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 987ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1699ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 906ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1108ms
+     ✓ a wave has somebody for each of those who are there 666ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1004ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 816ms
+     ✓ gives nobody the quest of another class 528ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 501ms
+     ✓ a stable takes one to every stone one has touched, its own included 630ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 558ms
 
-  8 passed (2.8m)
+ Test Files  1 passed (1)
+      Tests  51 passed (51)
+   Start at  20:54:52
+   Duration  216.24s (tests 98%, transform 1%)
+
