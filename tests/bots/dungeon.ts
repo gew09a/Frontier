@@ -35,9 +35,9 @@ export const BLIND: Player = { dodge: false, interrupt: false, reactionMs: 600, 
 
 /** So long before it moves something that rolls or turns is to be seen (script.ts of the abbey). */
 const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, procession: 2200, keg: 1300, toll: 1700 };
-/** What each of them made of themselves. Whoever goes first in a crew takes the blows, and its mage mends. */
+/** What each of them made of themselves. Two go as each of them would go alone. From three on whoever goes first takes the blows, and the mage after him mends. */
 const SOLO_TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
-const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew === 1 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
+const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew <= 2 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
 
 /** Gear of that level in every place, all lessons, all points. */
 export function dress(a: Arena, s: SimPlayer, level: number, rarity: 'common' | 'uncommon' | 'rare', seed: number, tree: TreeId = SOLO_TREE[s.p.classId]): void {
@@ -176,7 +176,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       // Whoever can mend others can mend themselves, given a moment.
       if (team.length === 1 && p.classId === 'mage' && p.hp < p.stats.maxHp * 0.55 && !p.casting && !p.queued && p.self.gcdEnd <= a.now + 300 && (p.skills?.arcane_mend ?? 0) > 0 && p.self.res >= ABILITIES.arcane_mend!.cost) { s.halt(); s.cast('arcane_mend', p.id); return; }
       const careful = { ...skill, led: true, misses: (what: string) => slips(p.id, what) };
-      PLAY[p.classId](a, s, { target: () => target, ...(team.length > 1 ? { friends: () => team, tank: i === 0 } : {}) }, careful);
+      PLAY[p.classId](a, s, { target: () => target, ...(team.length > 1 ? { friends: () => team, tank: i === 0 && team.length > 2 } : {}) }, careful);
       // Straight at somebody behind a pew one gets nowhere: round it.
       const { mx, mz } = s.input;
       if (far > 3 && (mx * (target.move.x - p.move.x) + mz * (target.move.z - p.move.z)) / far > 0.99) toward(s, target.move.x, target.move.z, 0.8);

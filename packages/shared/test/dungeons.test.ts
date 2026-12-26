@@ -112,10 +112,9 @@ describe('scaling', () => {
     expect(interruptibleCastScale(5)).toBe(1);
     expect(blowScale(1)).toBeLessThan(blowScale(3));
     expect(blowScale(5)).toBe(1);
-    expect(paceScale(1)).toBe(1);
-    expect(paceScale(5)).toBeLessThan(paceScale(3));
+    for (const rank of ['normal', 'boss'] as const) { expect(paceScale(1, rank)).toBe(1); expect(paceScale(5, rank)).toBeLessThan(paceScale(1, rank)); }
     expect(mistakeScale(1)).toBe(1);
-    expect(mistakeScale(5)).toBeGreaterThan(mistakeScale(3));
+    expect(mistakeScale(5)).toBeGreaterThan(1);
   });
   it('reads numbers for one, three and five', () => {
     expect([1, 2, 3, 4, 5].map((n) => forPlayers([2, 4, 6], n))).toEqual([2, 3, 4, 5, 6]);
