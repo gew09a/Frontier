@@ -32,7 +32,7 @@ import { headsOf, sensible } from './sense.ts';
 import { avenuesOf, wondersOf } from './wonders.ts';
 import { aloftIn } from './aloft.ts';
 import { afootIn } from './foot.ts';
-import { PINS } from './pins.ts';
+import { PINS, SHAPED } from './pins.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
 import type { PlaceId } from './tale.ts';
 import { evenly, wayBetween } from './ways.ts';
@@ -306,7 +306,9 @@ function settle(book: RegionContent): RegionPlan {
   for (const n of book.named) {
     const rng = mulberry32(hashString(`${region} named ${n.enemy}`)), spots: Spot[] = [];
     for (let i = 0; i < (n.places ?? 1); i++) {
-      const at = n.at && i === 0 ? find.find(n.at, (x, z) => steady(x, z) && outOfTown(x, z, 16) && roomy(x, z, 8)) : somewhere(n.area, rng, 14, { deep: n.places ? 0.9 : 0.5, peace: true, flat: true });
+      const at = n.at && i === 0 ? find.find(n.at, (x, z) => steady(x, z) && outOfTown(x, z, 16) && roomy(x, z, 8)) : somewhere(n.area, rng, 14, { deep: n.places ? 0.9 : 0.5, peace: true, flat: true })
+        // Between walls there may be no such spot: then anywhere in the place, on ground that is less of a floor.
+        ?? (SHAPED.includes(region) ? somewhere(n.area, rng, 10, { deep: 0.92, peace: true }) : null);
       if (!at) { complain(`no room for ${n.enemy} in ${n.area}`); continue; }
       build(n.look ?? 'bare', at, rng, 18);
       spots.push(at);
