@@ -1,85 +1,50 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 18 tests using 1 worker
 
- ✓ packages/shared/test/vale.test.ts (27 tests) 3677ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 477ms
-   ✓ who and what is where (12)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 2118ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 587ms
- ✓ packages/server/test/quests.test.ts (8 tests) 908ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 767ms
- ✓ packages/server/test/combat.test.ts (14 tests) 252ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2774ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 500ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 1011ms
-     ✓ abbot kills whoever just stands there 324ms
- ✓ packages/client/test/route.test.ts (11 tests) 14652ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2616ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 5210ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 5404ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 944ms
- ✓ packages/client/test/cards.test.ts (3 tests) 428ms
- ✓ packages/client/test/director.test.ts (13 tests) 11ms
- ✓ packages/server/test/saving.test.ts (8 tests) 10521ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 10429ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 653ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 456ms
- ✓ packages/client/test/steering.test.ts (15 tests) 11ms
- ✓ packages/server/test/homes.test.ts (6 tests) 22982ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 11098ms
-     ✓ whoever has to appear where a house stands appears in the street before it 6138ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 517ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 3587ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1267ms
-     ✓ keeps its distance across the borders of cells 2064ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 19992ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1115ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 778ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 874ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 609ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1063ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 994ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1083ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 945ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 884ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 731ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 702ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 744ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1035ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 707ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 469ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 570ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1660ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 18357ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 7243ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1633ms
-     ✓ one gets through on the road 3842ms
-     ✓ a browser, which knows less, lays out the same 580ms
- ✓ packages/client/test/host.test.ts (4 tests) 875ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 836ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 733ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 680ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 16ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 377ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 5ms
+(node:2955) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    ping 134 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 142 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (13.7s)
+    moved locally after 27 ms, server confirmed after 158 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (3.2s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (6.9s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (14.3s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.3s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (4.1s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (6.8s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (2.9s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (5.5s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.0s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.5s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.0s)
+    roaming: {"moved":7,"frames":807,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.2s)
+    remote sprint: {"moved":1,"frames":340,"reversals":0,"tooFast":0}, drawn at 6.60 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.0s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (2.2s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (2.3s)
+  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (15.9s)
+within 90 m: hollowdown 1485, sallowfen 1378, elderwood 1078, skerrow 1342, dawnreach 1497, highmarch 1247, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1268, gloamwood 1562, palewaste 1182, cinderlands 1391, stormcrown 1328, wyrmspine 1195, riven 1445, founded 819
+  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (1.5m)
 
- Test Files  20 passed (20)
-      Tests  190 passed (190)
-   Start at  18:24:41
-   Duration  129.44s (tests 79%, import 13%, transform 7%)
-
+  18 passed (3.8m)
