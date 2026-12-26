@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BROOK, LAKE, WATER_Y, lakeAt, mulberry32 } from '@frontier/shared';
 import { join, loft, xf, type Poly } from '../../materials/geo/index.ts';
+import { PLAIN } from '../../graphics.ts';
 import { createWorldMaterial, PAINTED } from '../../materials/index.ts';
 import { part, propGeometry } from '../kit/prop.ts';
 import type { ValeCover } from './land.ts';
@@ -110,6 +111,22 @@ const PAINT = /* glsl */`
 }
 `;
 
+/** The same for very weak machines: bands of depth, one ripple, the sky, a pale edge. */
+const PLAIN_PAINT = /* glsl */`
+#include <color_fragment>
+{
+  vec2 p = vWater.xz; float depth = vWater.y - hgt( p ); bool runs = vFlow.z > 0.0;
+  float ripple = runs ? wave( vec2( vFlow.x * 0.95 - uTime * ( 0.55 + 9.0 * vFlow.z ), vFlow.y * 2.2 ) ) : wave( vec2( p.x * 0.55 + uTime * 0.16, p.y * 2.1 - uTime * 0.10 ) );
+  vec3 col = mix( mix( vec3( 0.110, 0.150, 0.125 ), vec3( 0.038, 0.073, 0.077 ), smoothstep( 0.3, 1.0, depth ) ), vec3( 0.014, 0.034, 0.044 ), smoothstep( 1.0, 2.6, depth ) );
+  float graze = 1.0 - clamp( dot( normalize( vViewPosition ), ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), 0.0, 1.0 ), sky = 0.75 * smoothstep( 0.45, 0.95, graze + ( ripple - 0.5 ) * 0.2 );
+  col = mix( col, uSkyTint, sky * 0.86 );
+  float foam = max( 1.0 - smoothstep( 0.03, 0.13, depth + ( ripple - 0.5 ) * 0.06 ), runs ? 0.8 * smoothstep( 0.72 - 1.1 * vFlow.z, 0.84 - 0.8 * vFlow.z, ripple ) * smoothstep( 0.04, 0.12, vFlow.z ) : 0.0 );
+  diffuseColor.rgb = mix( col, vec3( 0.62, 0.66, 0.63 ), foam * 0.7 );
+  float shallow = smoothstep( 0.0, 0.34, depth );
+  diffuseColor.a = max( max( mix( 0.18, 0.95, smoothstep( 0.0, 1.6, depth ) ), foam * 0.85 ), sky * mix( 0.2, 1.0, shallow ) );
+}
+`;
+
 export interface Water { readonly object: THREE.Group; /** Colour the surface mirrors. */ readonly sky: THREE.Color; dispose(): void }
 
 export function createWater(cover: ValeCover): Water {
@@ -120,7 +137,7 @@ export function createWater(cover: ValeCover): Water {
     patch: (s) => {
       s.uniforms.uHeight = cover.uniforms.uHeight; s.uniforms.uRect = cover.uniforms.uRect; s.uniforms.uSkyTint = { value: sky };
       s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec3 aFlow;\nvarying vec3 vFlow;\nvarying vec3 vWater;\nvoid main() {').replace('#include <project_vertex>', 'transformed.y += 0.035 * sin( uTime * 0.7 + position.x * 0.16 ) * sin( uTime * 0.53 + position.z * 0.19 );\n#include <project_vertex>\nvWater = position; vFlow = aFlow;');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${PARS}\nvoid main() {`).replace('#include <color_fragment>', PAINT);
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${PARS}\nvoid main() {`).replace('#include <color_fragment>', PLAIN ? PLAIN_PAINT : PAINT);
     },
   });
   mat.transparent = true;

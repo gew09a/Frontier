@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAIN } from '../graphics.ts';
 import { PAINTED, styleUniforms } from './look.ts';
 import { aroundUniforms, patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
@@ -225,7 +226,7 @@ attribute vec4 aTexN;
 varying vec3 vTex;
 varying vec4 vTexN;
 varying float vEarth;
-${PAINTED ? 'attribute vec4 aEdge;\nvarying vec4 vEdge;' : ''}
+${PAINTED && !PLAIN ? 'attribute vec4 aEdge;\nvarying vec4 vEdge;' : ''}
 #endif
 varying float vGlow;
 varying float vFogLift;
@@ -285,7 +286,7 @@ if ( aFx.y >= 10.0 ) {
   transformed.x += sin( uTime * 9.0 - transformed.y * 2.6 + ph ) * amp;
   transformed.z += cos( uTime * 7.3 - transformed.y * 2.2 + ph * 1.3 ) * amp;
   transformed.y += ( sin( uTime * 6.1 + ph ) * 0.6 + sin( uTime * 13.7 + ph * 2.1 ) * 0.4 ) * amp * 1.5;
-} else if ( aFx.y > 0.0 ) {
+}${PLAIN ? '' : ` else if ( aFx.y > 0.0 ) {
   #if defined( USE_INSTANCING )
     vec3 wp = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;
   #elif defined( USE_BATCHING )
@@ -303,7 +304,7 @@ if ( aFx.y >= 10.0 ) {
     push = ( push * im ) / vec3( dot( im[0], im[0] ), max( dot( im[1], im[1] ), 0.01 ), dot( im[2], im[2] ) );
   #endif
   transformed += push;
-}
+}`}
 `;
 
 /**
@@ -370,10 +371,15 @@ float underClouds( vec2 at ) {
   return 1.0 - uShade.x * smoothstep( 0.04, 0.20, c - 0.80 + uShade.y * 0.62 );
 }
 `;
-const SHADE = /* glsl */`
+const SHADE = PLAIN ? '' : /* glsl */`
 if ( uShade.x > 0.0 ) reflectedLight.directDiffuse *= underClouds( ( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ).xz );
 `;
-const FOG_FRAG = `#ifdef USE_FOG
+/** Where one sees a hundred and fifty metres the plain fog of the scene says it all (render/graphics.ts). */
+const PLAIN_AIR = `#ifdef USE_FOG
+if ( uSunk.w > 0.0 ) gl_FragColor.rgb = underWater( gl_FragColor.rgb, cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, clamp( ( vec4( normal, 0.0 ) * viewMatrix ).y * 0.8 + 0.35, 0.0, 1.0 ) );
+#endif
+${THREE.ShaderChunk.fog_fragment}`;
+const FOG_FRAG = PLAIN ? PLAIN_AIR : `#ifdef USE_FOG
 if ( uHaze.x > 0.0 ) {
   vec3 hazeWay = - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
   if ( uSunk.w > 0.0 ) gl_FragColor.rgb = underWater( gl_FragColor.rgb, hazeWay + cameraPosition, clamp( ( vec4( normal, 0.0 ) * viewMatrix ).y * 0.8 + 0.35, 0.0, 1.0 ) );
@@ -397,7 +403,7 @@ function patchRamp(fragment: string, soft: boolean): string {
   return fragment.replace('#include <gradientmap_pars_fragment>', soft ? SOFT_LIGHT : PAINTED ? BROAD_RAMP : RAMP).replace('#include <lights_fragment_begin>', soft || PAINTED ? SOFT_LIGHTS : STEPPED_LIGHTS);
 }
 
-const SKIN_FOG = `if ( uSunk.w > 0.0 ) gl_FragColor.rgb = underWater( gl_FragColor.rgb, cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, clamp( ( vec4( normal, 0.0 ) * viewMatrix ).y * 0.8 + 0.35, 0.0, 1.0 ) );\n${THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 0.55;\n\tgl_FragColor.rgb = mix(')}`;
+const SKIN_FOG = `if ( uSunk.w > 0.0 ) gl_FragColor.rgb = underWater( gl_FragColor.rgb, cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, clamp( ( vec4( normal, 0.0 ) * viewMatrix ).y * 0.8 + 0.35, 0.0, 1.0 ) );\n${THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', `${PLAIN ? 'fogFactor = mix( fogFactor * 0.55, 1.0, smoothstep( 0.80, 1.0, fogFactor ) );' : 'fogFactor *= 0.55;'}\n\tgl_FragColor.rgb = mix(`)}`;
 
 function createCharacterMaterial(): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
@@ -425,7 +431,7 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
  * hot centre to orange edge; pushed past 1.0 they would all clip to the same flat yellow.
  */
 const GLOW = /* glsl */`
-#if NUM_HEMI_LIGHTS > 0
+#if NUM_HEMI_LIGHTS > 0 && ! defined( THRIFTY )
 if ( paned > 0.0 ) outgoingLight += paned * hemisphereLights[ 0 ].skyColor * ( 0.012 + 0.16 * pow( 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 ), 3.0 ) );
 #endif
 #ifdef GLOW_SHAPED
@@ -436,7 +442,7 @@ if ( paned > 0.0 ) outgoingLight += paned * hemisphereLights[ 0 ].skyColor * ( 0
 `;
 
 /** Paint, then what it is painted on, then the pall over the land. */
-const WEAR = /* glsl */`
+const FULL_WEAR = /* glsl */`
 glowing = vGlow;
 ${PAINTED ? 'grown = GROWN;' : ''}
 // More than three: a window in somebody's wall, or a lamp (way.ts). By day a pane is the darkest thing in a street and shows a little of the sky.
@@ -499,8 +505,41 @@ diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) 
 #endif
 `;
 
+/** For very weak machines: paint, one picture of what it is painted on, windows by day and by night, the pall. */
+const PLAIN_WEAR = /* glsl */`
+glowing = vGlow;
+if ( vGlow > 2.5 ) {
+  float lamp = step( 4.2, vGlow ), on = mix( smoothstep( 0.04, 0.30, uDark ) * step( vGlow, 3.34 ), smoothstep( 0.01, 0.16, uDark ), lamp ); on = max( on, ( 1.0 - lamp ) * 0.62 * ( 1.0 - step( 3.065, vGlow ) ) );
+  diffuseColor.rgb = mix( mix( vec3( 0.016, 0.018, 0.020 ), vec3( 0.110, 0.088, 0.058 ), lamp ), diffuseColor.rgb, on ); glowing = on * mix( 0.26 + 0.9 * fract( vGlow * 7.0 ), 1.0, lamp );
+} else if ( vGlow > 1.5 ) { glowing = vGlow - 1.0; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.030, 0.045, 0.095 ) + diffuseColor.rgb * 0.10, uDark ); }
+#ifdef SURFACED
+if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
+  if ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) {
+    vec3 k = cardAt( vTex );
+    if ( k.y < 0.0 ) discard;
+    ${PAINTED ? 'grown = 1.0; k.x = mix( 1.0, k.x, uLeaf.x );' : ''}
+    diffuseColor.rgb *= k.x;
+    if ( vTexN.w > ${(BLOOM_LAYER - 0.5).toFixed(1)} ) { vec3 b = vTexN.xyz / 127.0; diffuseColor.rgb = mix( diffuseColor.rgb, b * b * ( 0.35 + 0.5 * k.x ), k.z ); glowing *= k.z; }
+  } else {
+    int l = int( vTexN.w - 0.5 );
+    ${PAINTED ? 'if ( l == SURF_LEAF || l == SURF_MOSS ) grown = 1.0;' : ''}
+    Surf f = surfRound( l, vTex, vTexN.xyz, 1.0 );
+    #ifdef EARTHY
+    if ( vEarth > 0.0 && f.h * 0.85 + 0.1 > vEarth * 1.7 ) discard;
+    #endif
+    diffuseColor.rgb *= f.tint;
+    if ( l == SURF_LAVA ) { float heat = smoothstep( 0.02, 0.18, vGlow ), deep = 1.0 - smoothstep( 0.05, 0.30, f.h ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.55, 0.045, 0.012 ), vec3( 1.0, 0.36, 0.05 ), deep * deep ), deep * heat ); glowing = deep * heat; }
+  }
+}
+#endif
+#ifndef NO_PALL
+diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );
+#endif
+`;
+const WEAR = PLAIN ? PLAIN_WEAR : FULL_WEAR;
+
 /** Wet stone, slate and iron catch the sky. Never a hard spot: there is no clear sun to make one. */
-const SHINE = /* glsl */`
+const SHINE = PLAIN ? '' : /* glsl */`
 #if NUM_DIR_LIGHTS > 0
 ${PAINTED ? `#ifdef THRIFTY
 outgoingLight *= 1.0 - 0.17 * uRained.x;
@@ -559,18 +598,18 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
       .replace('#include <batching_vertex>', SLOPE)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );\n${SLOPE_NORMAL}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN; vEarth = aFx.z - 1.0;\n${PAINTED ? 'vEdge = aEdge * 0.001;' : ''}\n#endif\n${SLOPE_BODY}\n${SWAY_BODY}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN; vEarth = aFx.z - 1.0;\n${PAINTED && !PLAIN ? 'vEdge = aEdge * 0.001;' : ''}\n#endif\n${SLOPE_BODY}\n${SWAY_BODY}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0, paned = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0, paned = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED && !PLAIN ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
       .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
       .replace('#include <fog_fragment>', PAINTED ? `${FOG_FRAG}\n#ifdef SURFACED\nif ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) gl_FragColor.a = 1.0 - 0.8 * uInkless;\n#endif${v.leafy ? '\ngl_FragColor.a = 1.0 - uInkless;' : v.seeThrough ? '\n// No line round every pixel of what is coming or going.\nif ( vShare < 1.5 ) gl_FragColor.a = 1.0 - uInkless;' : ''}` : FOG_FRAG);
     if (v.seeThrough) s.fragmentShader = s.fragmentShader.replace('void main() {', `void main() {\n${SHARE_GLSL}`);
-    if (v.grounded) patchContact(s);
+    if (v.grounded && !PLAIN) patchContact(s);
     if (v.seeThrough) patchSeeThrough(s);
     v.patch?.(s);
   };

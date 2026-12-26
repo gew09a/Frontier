@@ -10,6 +10,7 @@ import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
+import { rules } from '../render/graphics.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import { clearLens, closeSeeThrough, updateSeeThrough } from '../render/seeThrough.ts';
 import { createTargetRing, ringColor } from '../render/targeting.ts';
@@ -39,6 +40,8 @@ const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000,
 const ARRIVAL_M = 160, LAY_MS = 40;
 /** A picture of the scene behind a form that takes longer than this is followed by a rest of so many times its length. */
 const SLOW_SCENE_MS = 120, SCENE_RESTS = 4, ASLEEP_MS = 6000;
+/** With so many pictures a second at most, is it too early for the next? A screen's own beat is never exact, so a few ms before the time count as on time. */
+export const tooSoon = (now: number, last: number, fps: number): boolean => fps > 0 && now - last < 1000 / fps - 4 && now >= last;
 /** All at once it takes a third of a second: too long for a picture that has not said yet that one is on the road. */
 async function laid(at: { x: number; z: number }): Promise<void> {
   for (;;) { const stop = performance.now() + LAY_MS; if (layTownsAt(at.x, at.z, ARRIVAL_M, () => performance.now() >= stop)) return; await breathe(); }
@@ -67,7 +70,7 @@ export function createGame(o: GameOptions) {
   const { settings } = o;
   const renderer = createRenderer(o.canvas, { quality: o.params.quality, settings, prime: o.params.prime });
   const { scene, camera } = renderer;
-  allowWeather(() => settings.weather); spareWeather(() => (state.me?.level ?? 1) < FAIR_UNTIL_LEVEL);
+  allowWeather(() => settings.weather && rules().air); spareWeather(() => (state.me?.level ?? 1) < FAIR_UNTIL_LEVEL);
   const orbit = createOrbitCamera(camera, settings);
   // A war standard or a raider behind my back must not fill the screen.
   clearLens(toonCharacterMaterial());
@@ -286,8 +289,13 @@ export function createGame(o: GameOptions) {
   const poke = (): void => { rests = 0; };
   window.addEventListener('click', poke, true);
 
+  /** When the last picture was begun, by the browser's own clock. */
+  let drawnAt = 0;
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
+    // A steady thirty is better to play with than anything between twenty and fifty. Keys do not wait for it: they are heard when they are pressed (input/).
+    if (tooSoon(now, drawnAt, rules().fps)) return;
+    drawnAt = now;
     if (frozen) { renderer.render(0); return; }
     if (painted > 0) {
       const at = performance.now(), took = at - painted; painted = 0;

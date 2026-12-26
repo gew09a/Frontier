@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAIN } from '../graphics.ts';
 import { PAINTED, styleUniforms } from './look.ts';
 import { BUILDS, BUILT, GROWS } from './way.ts';
 import { PAL } from './palette.ts';
@@ -82,7 +83,7 @@ export function surfaceOfPaint(hex: string): Surface {
  * every pixel, and pays for each picture it looks into. So there: no water on the ground, things are looked at from one side instead of
  * three, and pictures are not sharpened towards the horizon. Said once, before the first shader is made; shaders ask for THRIFTY.
  */
-export const thrift = { on: false };
+export const thrift = { on: PLAIN };
 export function bePainted(): void { thrift.on = true; for (const u of [surfaceUniforms.uSurfTint, surfaceUniforms.uSurfBump, surfaceUniforms.uCards]) { u.value.anisotropy = 1; u.value.needsUpdate = true; } }
 
 const SIZE = 512, LAYERS = SURFACES.length;
@@ -112,10 +113,11 @@ export const surfaceUniforms = {
   uPaint: styleUniforms.uPaint,
 };
 
-async function pixels(url: string, width: number, height: number): Promise<Uint8ClampedArray> {
+async function pixels(url: string, width: number, height: number, less = 1): Promise<Uint8ClampedArray> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  const image = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const image = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...(less > 1 ? { resizeWidth: width / less, resizeHeight: height / less, resizeQuality: 'medium' as const } : {}) });
+  width /= less; height /= less;
   if (image.width !== width || image.height !== height) throw new Error(`${url} is ${image.width} x ${image.height}`);
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
@@ -163,7 +165,23 @@ export async function surfaceArrays(colourUrl: string, heightUrl: string, layers
   return { tint: arrayTexture(tint, SIZE, layers), bump: arrayTexture(bump, SIZE, layers) };
 }
 
+/** How many times smaller the pictures are where they are looked at on a coarse screen: a sixteenth of the room on the card for the leaves, less for the rest, and no heights at all. */
+const LESS = 4, LESS_CARDS = 2;
+async function loadSmall(): Promise<void> {
+  const size = SIZE / LESS, leaf = SIZE / LESS_CARDS;
+  const [colour, few, wild] = await Promise.all([pixels(new URL('./surfaces/painted/colour.webp', import.meta.url).href, SIZE, SIZE * LAYERS, LESS), pixels(new URL('./surfaces/cards.webp', import.meta.url).href, SIZE * 2, SIZE * FIRST_CARDS, LESS_CARDS), pixels(new URL('./surfaces/cards-wild.webp', import.meta.url).href, SIZE * 2, SIZE * (CARDS.length - FIRST_CARDS), LESS_CARDS)]);
+  const tint = new Uint8Array(colour), sprays = new Uint8Array(leaf * leaf * CARDS.length * 2);
+  // Where one surface goes over into another its own light and dark stand for its height.
+  for (let i = 0; i < tint.length; i += 4) tint[i + 3] = (tint[i]! * 77 + tint[i + 1]! * 143 + tint[i + 2]! * 36) >> 8;
+  let i = 0; for (const [part, n] of [[few, FIRST_CARDS], [wild, CARDS.length - FIRST_CARDS]] as const) for (let y = 0; y < leaf * n; y++) for (let x = 0; x < leaf; x++, i += 2) { sprays[i] = part[(y * leaf * 2 + leaf + x) * 4]!; sprays[i + 1] = part[(y * leaf * 2 + x) * 4]!; }
+  const old = [surfaceUniforms.uSurfTint.value, surfaceUniforms.uCards.value];
+  surfaceUniforms.uSurfTint.value = arrayTexture(tint, size, LAYERS); surfaceUniforms.uCards.value = arrayTexture(sprays, leaf, CARDS.length);
+  surfaceUniforms.uCards.value.wrapS = surfaceUniforms.uCards.value.wrapT = THREE.ClampToEdgeWrapping;
+  for (const t of old) t.dispose();
+}
+
 async function load(): Promise<void> {
+  if (PLAIN) return loadSmall();
   const [{ tint, bump }, cards] = await Promise.all([
     BUILDS ? (BUILT === 'paint' ? surfaceArrays(new URL('./surfaces/brushed/colour.webp', import.meta.url).href, new URL('./surfaces/brushed/height.webp', import.meta.url).href, LAYERS) : surfaceArrays(new URL('./surfaces/true/colour.webp', import.meta.url).href, new URL('./surfaces/true/height.webp', import.meta.url).href, LAYERS)) : PAINTED ? surfaceArrays(new URL('./surfaces/painted/colour.webp', import.meta.url).href, new URL('./surfaces/painted/height.webp', import.meta.url).href, LAYERS) : surfaceArrays(new URL('./surfaces/colour.webp', import.meta.url).href, new URL('./surfaces/height.webp', import.meta.url).href, LAYERS,
       { colour: new URL('./surfaces/colour-wild.webp', import.meta.url).href, height: new URL('./surfaces/height-wild.webp', import.meta.url).href, from: FIRST }),
@@ -199,7 +217,7 @@ const steep = SURFACES.map((s) => ((LOOK[s][1] * SIZE * SLOPE_RANGE) / LOOK[s][0
  * After <color_fragment> a material sets sPos and sSlope (and sGloss); the bump itself is applied
  * where the normal is ready. World materials do both by themselves from the vertex attributes.
  */
-export const SURFACE_GLSL = /* glsl */`
+const FULL_GLSL = /* glsl */`
 uniform sampler2DArray uSurfTint;
 uniform sampler2DArray uSurfBump;
 uniform sampler2DArray uCards;
@@ -275,6 +293,43 @@ vec3 surfBend( vec3 n, float face ) {
   return normalize( abs( det ) * n - sign( det ) * ( dh.x * r1 + dh.y * r2 ) );
 }
 `;
+/**
+ * The same names for very weak machines (render/graphics.ts): one look into one picture, no bumps, no wet, and shorter to translate, which on
+ * two slow cores takes longer than anything else before the first picture.
+ */
+const PLAIN_GLSL = /* glsl */`
+uniform sampler2DArray uSurfTint;
+uniform sampler2DArray uCards;
+uniform float uWet;
+uniform vec2 uRained;
+float sPuddle = 0.0, sSplash = 0.0;
+const float SURF_TILE[${LAYERS}] = float[]( ${numbers(0)} );
+const float SURF_COLOUR[${LAYERS}] = float[]( ${numbers(2)} );
+const float SURF_GLOSS[${LAYERS}] = float[]( ${numbers(3)} );
+${SURFACES.map((s, i) => `#define SURF_${s.toUpperCase()} ${i}`).join('\n')}
+struct Surf { vec3 tint; float h; float open; vec3 slope; };
+vec3 sPos = vec3( 0.0 ), sSlope = vec3( 0.0 );
+float sGloss = 0.0;
+vec2 sFall = vec2( 0.0 );
+vec3 surfTint( vec3 c, int l ) { return mix( vec3( 1.0 ), c * 2.0, SURF_COLOUR[ l ] ); }
+vec3 cardAt( vec3 uvc ) {
+  vec2 t = texture( uCards, uvc ).rg;
+  float blurred = clamp( log2( max( max( fwidth( uvc.x ), fwidth( uvc.y ) ) * 512.0, 1.0 ) ) / 5.0, 0.0, 1.0 );
+  return vec3( 0.62 + 0.76 * t.r, t.g - mix( 0.5, 0.24, blurred ), smoothstep( mix( 0.70, 0.50, blurred ), mix( 0.80, 0.72, blurred ), t.r ) );
+}
+Surf surfFlat( int l, vec2 p, float k ) { vec4 c = texture( uSurfTint, vec3( p / ( SURF_TILE[ l ] * k ), float( l ) ) ); return Surf( surfTint( c.rgb, l ), c.a, 1.0, vec3( 0.0 ) ); }
+Surf surfRound( int l, vec3 p, vec3 n, float k ) {
+  vec3 w = abs( n ), q = p / ( SURF_TILE[ l ] * k ), dx = dFdx( q ), dy = dFdy( q );
+  bool top = w.y >= max( w.x, w.z ), side = w.x > w.z; vec3 m = top ? vec3( 1.0 ) : vec3( 1.0, -1.0, 1.0 );
+  q *= m; dx *= m; dy *= m;
+  vec4 c = textureGrad( uSurfTint, vec3( top ? q.xz : side ? q.zy : q.xy, float( l ) ), top ? dx.xz : side ? dx.zy : dx.xy, top ? dy.xz : side ? dy.zy : dy.xy );
+  return Surf( surfTint( c.rgb, l ), c.a, 1.0, vec3( 0.0 ) );
+}
+float surfEdge( Surf a, Surf b, float t, float soft ) { return smoothstep( -soft, soft, ( b.h - a.h ) * 0.5 + ( t - 0.5 ) * ( 1.0 + soft * 2.0 ) ); }
+Surf surfOver( Surf a, Surf b, float t, float soft ) { float k = surfEdge( a, b, t, soft ); return Surf( mix( a.tint, b.tint, k ), mix( a.h, b.h, k ), 1.0, vec3( 0.0 ) ); }
+vec3 surfBend( vec3 n, float face ) { return n; }
+`;
+export const SURFACE_GLSL = PLAIN ? PLAIN_GLSL : FULL_GLSL;
 
 /** For grounds: where rain stands, 0..1, and in `sSplash` the rings that drops make in it. After SURFACE_GLSL. `worn`: feet and wheels have made it hollow. */
 export const PUDDLE_GLSL = /* glsl */`

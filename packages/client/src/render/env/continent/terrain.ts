@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { newArrays, type ChunkArrays } from './build.ts';
+import { PLAIN, SIGHT_MOST } from '../../graphics.ts';
 import { LEVELS, NODES, ORIGIN, QUADS, VERTS, chunkGrid, chunkIndex, columnOf, levelOf, rowOf, sizeOf } from './grid.ts';
 import { createLandMaterial, landUniforms } from './ground.ts';
 import type { Labour } from './labour.ts';
@@ -51,7 +52,7 @@ export interface Terrain {
 }
 
 export function createTerrain(labour: Labour): Terrain {
-  const object = new THREE.Group(), mat = createLandMaterial(), wet = createWaterMaterial(), select = createSelection(() => landUniforms.uReach.value);
+  const object = new THREE.Group(), mat = createLandMaterial(), wet = createWaterMaterial(), select = createSelection(() => landUniforms.uReach.value, PLAIN ? SIGHT_MOST + 60 : Infinity);
   object.name = 'land';
   const index = new THREE.BufferAttribute(chunkIndex(), 1), grids = Array.from({ length: LEVELS }, (_, l) => new THREE.BufferAttribute(chunkGrid(l), 3));
   const slots: Slot[] = [], ponds: Pond[] = [], slotOf = new Int16Array(NODES).fill(-1), last = new THREE.Vector3(1e9, 0, 0), eye = new THREE.Vector3();

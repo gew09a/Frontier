@@ -1,6 +1,7 @@
 import { lights } from '../kit/ways/things.ts';
 import { OTHER } from '../../materials/way.ts';
 import * as THREE from 'three';
+import { PLAIN } from '../../graphics.ts';
 import { AREAS, LAKE, VALE_BOUNDS as B, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeHeight, type Rng, type StructureKind } from '@frontier/shared';
 import { PAINTED, worldUniforms } from '../../materials/index.ts';
 import { HOST_LIT } from '../kit/host/lit.ts';
@@ -156,6 +157,7 @@ void main() {
 }`;
 /** Where the wood has a hole in its roof with crowns all around it. */
 function sunbeams(cover: ValeCover): THREE.InstancedBufferGeometry {
+  if (PLAIN) return new THREE.InstancedBufferGeometry();
   const r = mulberry32(5521), at: number[] = [], look: number[] = [], share = new Float32Array(SHARES);
   for (let i = 0; i < 9000 && look.length < 3 * 420; i++) {
     const x = B.minX + 20 + r() * (B.maxX - B.minX - 40), z = B.minZ + 20 + r() * (B.maxZ - B.minZ - 40), size = r(), phase = r();
@@ -245,7 +247,7 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
   const beam = { value: new THREE.Color('#ffe9a8') }, beamU = { value: 1 };
   const beams = new THREE.Mesh(sunbeams(cover), new THREE.ShaderMaterial({ name: 'vale-beams', vertexShader: SHAFT_VERT, fragmentShader: SHAFT_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uBeams: beamU, uSunDir: { value: SUN_DIR }, uTint: beam } }));
 
-  for (const [i, m] of [mist, lamps, motes, beams].entries()) { m.frustumCulled = false; m.renderOrder = 9 + i; m.matrixAutoUpdate = false; object.add(m); }
+  for (const [i, m] of [mist, lamps, motes, beams].entries()) { m.frustumCulled = false; m.renderOrder = 9 + i; m.matrixAutoUpdate = false; if (!PLAIN || m === lamps) object.add(m); }
   mist.renderOrder = 8;
   return {
     object,

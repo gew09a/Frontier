@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Steps } from '../../../steps.ts';
 import type { Heightfield } from '@frontier/shared';
+import { PLAIN } from '../../graphics.ts';
 import { createWorldMaterial, inLook, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
 import { FEET_GLSL } from '../feet.ts';
 import { dist, jitter } from '../noise.ts';
@@ -150,6 +151,50 @@ const FRAG = /* glsl */`
 }
 `;
 
+/**
+ * The same land for very weak machines (render/graphics.ts): the soil's own colour, one picture of turf, one of trodden earth or cobbles where
+ * people walk, one of stone where it is steep. Roads and yards lie exactly where they lie for everybody else.
+ */
+const PLAIN_FRAG = /* glsl */`
+#include <color_fragment>
+{
+  vec2 wp = vWorld.xz;
+  float dist = vViewPosition.z;
+  vec4 drift = texture( uSurfTint, vec3( wp / 29.0, float( SURF_EARTH ) ) );
+  float n = drift.a, wide = texture( uSurfTint, vec3( wp.yx / 87.0 + 0.37, float( SURF_STONE ) ) ).a, gloss = 0.0;
+  vec4 m = maskAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 2.2 );
+  vec3 side = vUp; const bool bank = false;
+  Surf s = surfFlat( SURF_TURF, wp, 1.0 );
+  vec3 col = diffuseColor.rgb * ( 0.72 + 0.56 * wide );
+  float rot = smoothstep( 0.24, 0.50, m.b );
+  col = mix( col, vec3( 0.098, 0.089, 0.102 ), rot * 0.94 );
+  // SOIL
+  float road = ( 1.0 - m.r ) * 8.0, settled = smoothstep( 0.12, 0.78, m.g ), grade = m.a, worn = max( ${PAINTED ? 'wayShare( road, n )' : '1.0 - smoothstep( 1.75, 3.15, road )'}, settled );
+  if ( worn > 0.0 ) {
+    vec3 dirt = mix( vec3( 0.135, 0.096, 0.066 ), vec3( 0.228, 0.168, 0.118 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) );
+    // DIRT
+    dirt *= 1.0 - 0.20 * ( 1.0 - smoothstep( 0.04, 0.50, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled );
+    float laid = smoothstep( 0.42, 0.66, grade );
+    Surf under = surfFlat( laid > 0.5 ? SURF_COBBLE : SURF_EARTH, wp, laid > 0.5 ? ( grade > 0.84 ? 1.25 : 1.0 ) : 1.2 );
+    dirt = mix( dirt, mix( vec3( 0.178, 0.160, 0.136 ), vec3( 0.262, 0.238, 0.203 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.84 + 0.32 * wide ), laid );
+    float t = surfEdge( s, under, worn, 0.3 );
+    col = mix( col, dirt, t ); s = surfOver( s, under, worn, 0.3 );
+  }
+  float steep = smoothstep( 0.80, 0.66, vUp.y + ( n - 0.5 ) * 0.12 );
+  if ( steep > 0.0 ) {
+    // Beds of paler and darker stone, dipping a little.
+    float lay = vWorld.y * 0.85 + vWorld.x * 0.030 - vWorld.z * 0.018 + n * 0.9, dice = fract( sin( floor( lay ) * 43.7 ) * 917.3 );
+    Surf crag = surfRound( SURF_STONE, vWorld, vUp, 2.5 );
+    col = mix( col, mix( vec3( 0.150, 0.138, 0.120 ), vec3( 0.330, 0.290, 0.232 ), dice * 0.7 ) * ( 0.7 + 0.5 * n ), steep ); s = surfOver( s, crag, steep, 0.2 );
+  }
+  col += col * vec3( 2.6, 1.15, 0.24 ) * vGround.z * vGround.z * LAMPS;
+  // LAMPWARM
+  float near_ = 1.0 - smoothstep( 40.0, 110.0, dist );
+  diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint, ( 0.45 + 0.55 * near_ ) * BITE );
+  sPos = vWorld;
+}
+`;
+
 export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: Land['paint']): THREE.MeshToonMaterial {
   return createWorldMaterial({
     key: paint ? `ground-${paint.key}` : 'ground',
@@ -159,9 +204,9 @@ export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: La
       // aFx.y carries ash here, not sway: read it, then blank the wind code's input.
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', 'attribute vec3 aGround;\nvarying vec3 vWorld;\nvarying vec3 vUp;\nvarying float vAsh;\nvarying vec3 vGround;\nconst vec3 aFx = vec3( 0.0 );').replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = position; vUp = normal; vAsh = aGround.x; vGround = aGround;');
       if (paint?.lamps) s.uniforms.uLampK = paint.lamps;
-      if (PAINTED && paint?.feet) s.uniforms.uFeet = (g.uniforms as unknown as Record<string, THREE.IUniform>).uFeet!;
-      const frag = FRAG.replace('// LAMPWARM', paint?.lamps ? 'col.gb *= 1.0 - vec2( 0.10, 0.80 ) * clamp( vGround.z * uLampK * 0.55, 0.0, 1.0 );' : '').replace('LAMPS', paint?.lamps ? 'uLampK' : '1.5').replace('KIND', (paint?.kind ?? 0).toFixed(2)).replace('BITE', (paint?.bite ?? 1).toFixed(2)).replace('WETNESS', (1 - (paint?.dry ?? 0)).toFixed(2)).replace('// SOIL', paint?.soil ?? '').replace('// FEET', PAINTED && paint?.feet ? AT_FEET : '').replace('// DIRT', paint?.dirt ?? '').replace('// CRAG', paint?.crag ?? '').replace('CRAG_AS', `vec3( 1.0, ${(paint?.bed?.[1] ?? 1).toFixed(2)}, 1.0 )`).replace('CRAG_TILE', (paint?.bed?.[0] ?? 1.6).toFixed(2));
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL : ''}\n${PAINTED && paint?.feet ? FEET_GLSL : ''}\n${paint?.dim ? 'uniform sampler2D uDimMap;\nuniform vec2 uDim;' : ''}${paint?.lamps ? '\nuniform float uLampK;' : ''}\nvoid main() {`).replace('#include <color_fragment>', paint?.dim ? frag.replace('  sPos = vWorld;', '  float dim_ = max( uDim.x, 0.5 * smoothstep( uDim.y - 9.0, uDim.y + 7.0, distance( vWorld, cameraPosition ) ) ); if ( dim_ > 0.0 ) diffuseColor.rgb *= 1.0 - dim_ * texture2D( uDimMap, ( wp - uRect.xy ) / uRect.zw ).b * vec3( 1.0, 0.92, 0.78 );\n  sPos = vWorld;') : frag);
+      if (PAINTED && !PLAIN && paint?.feet) s.uniforms.uFeet = (g.uniforms as unknown as Record<string, THREE.IUniform>).uFeet!;
+      const frag = (PLAIN ? PLAIN_FRAG : FRAG).replace('// LAMPWARM', paint?.lamps ? 'col.gb *= 1.0 - vec2( 0.10, 0.80 ) * clamp( vGround.z * uLampK * 0.55, 0.0, 1.0 );' : '').replace('LAMPS', paint?.lamps ? 'uLampK' : '1.5').replace('KIND', (paint?.kind ?? 0).toFixed(2)).replace('BITE', (paint?.bite ?? 1).toFixed(2)).replace('WETNESS', (1 - (paint?.dry ?? 0)).toFixed(2)).replace('// SOIL', paint?.soil ?? '').replace('// FEET', PAINTED && paint?.feet ? AT_FEET : '').replace('// DIRT', paint?.dirt ?? '').replace('// CRAG', paint?.crag ?? '').replace('CRAG_AS', `vec3( 1.0, ${(paint?.bed?.[1] ?? 1).toFixed(2)}, 1.0 )`).replace('CRAG_TILE', (paint?.bed?.[0] ?? 1.6).toFixed(2));
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\n${PLAIN ? WAY_GLSL : PAINTED ? PUDDLE_GLSL + WAY_GLSL : ''}\n${PAINTED && !PLAIN && paint?.feet ? FEET_GLSL : ''}\n${paint?.dim ? 'uniform sampler2D uDimMap;\nuniform vec2 uDim;' : ''}${paint?.lamps ? '\nuniform float uLampK;' : ''}\nvoid main() {`).replace('#include <color_fragment>', paint?.dim ? frag.replace('  sPos = vWorld;', '  float dim_ = max( uDim.x, 0.5 * smoothstep( uDim.y - 9.0, uDim.y + 7.0, distance( vWorld, cameraPosition ) ) ); if ( dim_ > 0.0 ) diffuseColor.rgb *= 1.0 - dim_ * texture2D( uDimMap, ( wp - uRect.xy ) / uRect.zw ).b * vec3( 1.0, 0.92, 0.78 );\n  sPos = vWorld;') : frag);
     },
   });
 }

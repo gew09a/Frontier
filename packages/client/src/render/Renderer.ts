@@ -3,6 +3,7 @@ import type { ClientSettings, EnvironmentView } from '../contracts.ts';
 import { createAdaptive } from './adaptive.ts';
 import { wantBlades } from './env/blades.ts';
 import { expected } from './env/continent/detail.ts';
+import { FOG_FROM, FOG_TO, graphicsNow, PLAIN, rules, sightFrom, type Graphics } from './graphics.ts';
 import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
@@ -143,7 +144,7 @@ export interface Renderer {
   readonly software: boolean;
   readonly card: string;
   /** What the machine has been found to bear, and what was asked for. */
-  readonly bears: { quality: RenderQuality; blades: number; shadows: boolean; finish: boolean; detail: 0 | 1 | 2 | 3; wantsShadows: boolean };
+  readonly bears: { /** What the player has asked for, or `auto`. */ quality: RenderQuality | Graphics; blades: number; shadows: boolean; finish: boolean; detail: 0 | 1 | 2 | 3; wantsShadows: boolean };
   /** Hear how long the graphics card takes for a picture now and then. */
   onGpuTime(fn: ((ms: number) => void) | null): void;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
@@ -153,10 +154,10 @@ export interface Renderer {
 
 export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions): Renderer {
   let quality = opts.quality;
-  const backend = createWebGLBackend(canvas, quality !== 'low');
+  const backend = createWebGLBackend(canvas, quality !== 'low' && rules().smooth);
   if (backend.software) bePainted();
   // To the graphics card at once, not in the middle of the first step into the world.
-  void loadSurfaces().then((ok) => { if (ok && !lost) backend.upload([surfaceUniforms.uSurfTint.value, surfaceUniforms.uSurfBump.value, surfaceUniforms.uCards.value]); });
+  void loadSurfaces().then((ok) => { if (ok && !lost) backend.upload([surfaceUniforms.uSurfTint.value, ...(PLAIN ? [] : [surfaceUniforms.uSurfBump.value]), surfaceUniforms.uCards.value]); });
   const scene = new THREE.Scene();
   // It never moves. Left on, it would tell everything below it in every picture that it has, and all of that would be worked out again.
   scene.matrixAutoUpdate = false;
@@ -183,6 +184,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     width = Math.max(1, window.innerWidth);
     height = Math.max(1, window.innerHeight);
     ratio = quality === 'low' ? 0.5 : Math.max(0.5, Math.min(MAX_DPR, window.devicePixelRatio || 1) * fit.scale);
+    // How coarse the picture may be at most is for the player to say; the page over it stays as sharp as it is.
+    ratio = Math.min(ratio, PLAIN ? rules().sharp : Math.max(0.5, rules().sharp * fit.scale));
     backend.setSize(width, height, ratio);
     camera.aspect = width / height;
     // Keep the horizontal view on narrow windows: seeing flankers matters more than seeing sky.
@@ -200,24 +203,28 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   canvas.addEventListener('webglcontextrestored', onContextRestored);
 
   const ahead = !backend.software || opts.prime === true;
-  const shadowed = (): boolean => opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
+  const shadowed = (): boolean => opts.settings.shadows && rules().shadows && quality !== 'low' && (fit.shadows || quality === 'high');
+  const finished = (): boolean => opts.settings.effects && rules().finish && quality !== 'low' && (fit.finish || quality === 'high');
+  const blades = (): number => Math.min(rules().blades, quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1);
+  /** The rules the picture was last measured by. */
+  let asked = rules();
   /** What the shaders on the card were built for, and whether new ones are being built. */
   let builtFor: boolean | null = null, building = false;
-  const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' ? 0 : quality === 'high' ? 3 : fit.slow ? 0 : fit.rich ? 3 : fit.finish ? 2 : 1);
+  const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' || rules().detail === 0 ? 0 : quality === 'high' ? 3 : fit.slow ? 0 : fit.rich ? 3 : fit.finish ? 2 : 1);
   expected.level = detail();
   const mood = (e: EnvironmentView) => {
     const shadows = shadowed();
     backend.setShadows(shadows);
     e.sun.castShadow = shadows;
-    backend.setFinish(opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'));
+    backend.setFinish(finished());
     // Asked for by name it is all there; found out by itself, as much as the machine bears, and never more than two thirds without the finish.
-    wantBlades(quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1);
+    wantBlades(blades());
     expected.level = detail(); e.setDetail?.(expected.level);
   };
 
   const self: Renderer = {
     scene, camera, onLost: null, software: backend.software, card: backend.card,
-    get bears() { return { quality, blades: quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1, shadows: shadowed(), finish: opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'), detail: detail(), wantsShadows: opts.settings.shadows }; },
+    get bears() { return { quality: graphicsNow() === 'auto' ? quality : graphicsNow(), blades: blades(), shadows: shadowed(), finish: finished(), detail: detail(), wantsShadows: opts.settings.shadows }; },
     onGpuTime(fn) { told = fn; },
     get lost() { return lost; },
     stats: backend.stats,
@@ -265,6 +272,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
       // The last picture stays up meanwhile, and the game goes on behind it.
       if (building) return;
       if (quality === 'auto' && fit.frame(frameMs)) { applySize(); remember(); }
+      if (asked !== rules()) { asked = rules(); applySize(); }
       if (env) {
         if (builtFor !== null && builtFor !== shadowed()) {
           // With or without shadows is another shader for everything there is: all of them at once, and not one by one in the middle of drawing.
@@ -283,7 +291,10 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
         fog.near = env.mood.fogNear;
         fog.far = env.mood.fogFar;
         backend.setExposure(env.mood.exposure);
-        const far = env.mood.viewFar ?? VIEW_FAR, near = env.mood.viewNear ?? VIEW_NEAR;
+        // Where sight is short, fog has closed before the last thing there is ends.
+        const sight = sightFrom(rules(), env.mood.viewHigh ?? 0);
+        if (sight < Infinity) { fog.near = Math.min(fog.near, sight * FOG_FROM); fog.far = Math.min(fog.far, sight * FOG_TO); }
+        const far = Math.min(sight, env.mood.viewFar ?? VIEW_FAR), near = env.mood.viewNear ?? VIEW_NEAR;
         if (camera.far !== far || camera.near !== near) { camera.far = far; camera.near = near; camera.updateProjectionMatrix(); }
       }
       backend.render(scene, camera);

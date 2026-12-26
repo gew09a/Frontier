@@ -150,7 +150,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
 
   const v = new THREE.Vector3();
   const q = new URLSearchParams(location.search);
-  const settings: ClientSettings = { master: 0.8, sfx: 1, shake: true, reduceFlashing: q.get('calm') === '1', shadows: true, effects: true, weather: false, mouseSensitivity: 1 };
+  const settings: ClientSettings = { master: 0.8, sfx: 1, shake: true, reduceFlashing: q.get('calm') === '1', shadows: true, effects: true, weather: false, mouseSensitivity: 1, graphics: 'auto' };
   const ctx: GameContext = {
     state, intents, bus, scene: new THREE.Scene(), camera, uiRoot, settings, shake() {}, hitStop() {}, leaveWorld() {}, groundHeight: () => 0,
     project(x, y, z, out) {

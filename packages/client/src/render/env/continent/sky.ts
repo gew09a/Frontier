@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import { PLAIN } from '../../graphics.ts';
 import { PAINTED, thrift, worldUniforms } from '../../materials/index.ts';
+import { plainSky } from '../plainSky.ts';
 import { lightUniforms } from './light.ts';
 
 /**
@@ -154,7 +156,7 @@ export interface Sky { readonly mesh: THREE.Mesh; readonly u: Record<string, THR
 export function createContinentSky(calm = false): Sky {
   const colour = (c: string): THREE.IUniform => ({ value: new THREE.Color(c) }), num = (v = 0): THREE.IUniform => ({ value: v }), dir = (): THREE.IUniform => ({ value: new THREE.Vector3(0, 1, 0) });
   const mat = new THREE.ShaderMaterial({
-    name: 'continent-sky', vertexShader: VERT, fragmentShader: `${calm ? '#define CALM\n' : ''}${thrift.on ? '#define THRIFTY\n' : ''}#define FIRST_ROW ${thrift.on ? 1 : 0}\n${FRAG}`, side: THREE.BackSide, depthWrite: false, fog: false,
+    name: 'continent-sky', vertexShader: VERT, fragmentShader: PLAIN ? plainSky('uHigh') : `${calm ? '#define CALM\n' : ''}${thrift.on ? '#define THRIFTY\n' : ''}#define FIRST_ROW ${thrift.on ? 1 : 0}\n${FRAG}`, side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
       uTime: worldUniforms.uTime, uHazeSun: worldUniforms.uHazeSun, uHazeDir: worldUniforms.uHazeDir, uSunCol: lightUniforms.uSunCol, uNight: lightUniforms.uNight,
       uCover: num(0.4), uAurora: num(), uWild: num(), uStorm: num(), uGlow: num(), uFlash: num(), uDusk: num(), uEmber: num(),

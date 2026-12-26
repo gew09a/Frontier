@@ -3,6 +3,7 @@ import { AFFIX_LOOK, FOE, GONE_STEPS, INK_M } from '../materials/toon.ts';
 import type { Doing, MobAffix } from '@frontier/shared';
 import { ENEMIES, hashString, PLAYER_RADIUS, type EnemyId, type School } from '@frontier/shared';
 import type { AnchorName, CharacterAction, CharacterDesc, CharacterView } from '../../contracts.ts';
+import { PLAIN } from '../graphics.ts';
 import { outlineMaterial, SCHOOL_GLOW, tone, toonCharacterMaterial, viewFocus } from '../materials/index.ts';
 import { createAnimator } from './animator.ts';
 import type { RideMotion } from './clips/ride.ts';
@@ -71,7 +72,9 @@ const ANCHOR_BONE: Record<Exclude<AnchorName, 'muzzle' | 'feet'>, number> = { he
 
 const AFFIX_RIM: Readonly<Record<MobAffix, string>> = { swift: '#b4fff2', burning: '#ff6a1e', armored: '#a9c3e6', frenzied: '#ff1f1a' };
 /** Past this, a player's buckles and stitches are not drawn any more. */
-const FINE_M = 24;
+const FINE_M = PLAIN ? 9 : 24;
+/** Every body with a line round it is drawn twice. A very weak machine draws it round whoever can be fought and is near, and round whoever is meant (setHighlight). */
+const PLAIN_INK_M = 18;
 /** Before the first clothes are ready there is nothing to draw. */
 const NOBODY = new THREE.BufferGeometry();
 /** Burning Death goes off this long after the body falls; see the ability's castMs. */
@@ -230,7 +233,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
         // Past ~35 m the ink line is thinner than a pixel. What a body stands on may have been moved instead.
         const at = object.parent?.position, d = Math.sqrt((object.position.x + (at?.x ?? 0) - viewFocus.x) ** 2 + (object.position.z + (at?.z ?? 0) - viewFocus.z) ** 2) - def.height * scale;
         // An enemy keeps its line much longer: in front of bright grass it is what one sees of him.
-        ink.visible = d < (foe ? INK_M.foe : INK_M.folk) && mesh.visible;
+        ink.visible = (PLAIN ? highlight > 0.02 || highlightTarget > 0 || (foe > 0 && d < PLAIN_INK_M) : d < (foe ? INK_M.foe : INK_M.folk)) && mesh.visible;
         mesh.castShadow = d < viewFocus.shade && missing < GONE_STEPS / 2;
         if (clothes) { const g = d < (mesh.geometry === clothes.near ? FINE_M + 2 : FINE_M) ? clothes.near : clothes.far; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
       }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Land, ScatterProp } from '@frontier/shared';
+import { PLAIN } from '../../graphics.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { SHARE_GLSL } from '../../materials/share.ts';
 import { probe } from '../probe.ts';
@@ -18,7 +19,7 @@ import { FAR_M, FAR_ROOM, LOOKS, NEAR_M, NEAR_ROOM, SHADE_N, UNDER_N, heightFor,
 /** Squares under way at once, and how many metres before one of them is seen it is asked for. */
 const ROOM = 4, AHEAD_M = 90;
 /** For so many cards there is room from the start: a great wood at the best step has a hundred thousand. */
-const NEAR_CARDS = 65536, FAR_CARDS = 16384;
+const NEAR_CARDS = PLAIN ? 16384 : 65536, FAR_CARDS = PLAIN ? 64 : 16384;
 
 export const woodUniforms = {
   /** The eye by which models end and cards begin (sight.ts). */
@@ -208,7 +209,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
       landUniforms.uUnderEnd.value = woodUniforms.uWoodEnd.value.x * 0.94;
       for (const s of [...squares.values()]) if (!s.busy && reach(s.far ? FAR_M : NEAR_M, s.i, s.j) > (s.far ? end : mid) + (s.far ? 300 : 90)) drop(s);
       wanted = [];
-      for (const far of [false, true]) {
+      for (const far of PLAIN ? [false] : [false, true]) {
         const size = far ? FAR_M : NEAR_M, r = far ? end : mid, i0 = Math.floor((eye.x - r) / size), i1 = Math.floor((eye.x + r) / size), j0 = Math.floor((eye.z - r) / size), j1 = Math.floor((eye.z + r) / size), edge = 5120 / size;
         for (let j = Math.max(-edge, j0); j <= Math.min(edge - 1, j1); j++) for (let i = Math.max(-edge, i0); i <= Math.min(edge - 1, i1); i++) {
           const d = reach(size, i, j), s = squares.get(keyOf(far, i, j));

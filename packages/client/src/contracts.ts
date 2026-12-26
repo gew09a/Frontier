@@ -4,6 +4,7 @@ import type { CraftState, TradeId } from '@frontier/shared/crafts';
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
  */
 import type * as THREE from 'three';
+import type { Graphics } from './render/graphics.ts';
 import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
@@ -402,7 +403,7 @@ export interface EnvironmentView {
   readonly object: THREE.Object3D;
   readonly sun: THREE.DirectionalLight;
   /** Fog/background/ambient mood; may be sampled by the renderer each frame. */
-  readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number; /** How far the camera sees, metres. Left out: 900. */ viewFar?: number; /** And from where on. Left out: 0.1. */ viewNear?: number };
+  readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number; /** How far the camera sees, metres. Left out: 900. */ viewFar?: number; /** And from where on. Left out: 0.1. */ viewNear?: number; /** Metres from the ground up to the eye: from above one sees further, also where sight is short (render/graphics.ts). */ viewHigh?: number };
   /** Zones with nodes: build or rebuild what changed. Called with the full map every time it changes. */
   setNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
   /** Running sieges: sky, haze and camp smoke. Call whenever the list changes. */
@@ -453,7 +454,7 @@ export interface GameContext {
 /** `about`: what the HUD knows and the server does not. Null when nothing is to go along. */
 export interface FeedbackNote { kind: FeedbackKind; text: string; about: { quest: string | null; frame: FrameTimes | null } | null }
 
-export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; /** Showers, snow and dust that come and go. */ weather: boolean; mouseSensitivity: number }
+export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; /** Showers, snow and dust that come and go. */ weather: boolean; mouseSensitivity: number; /** How much of the picture this machine is asked for (render/graphics.ts). */ graphics: Graphics }
 
 export interface GameModule {
   update(dt: number, nowMs: number): void;

@@ -5,6 +5,7 @@ import type { FrontierCharacter } from '../render/characters/index.ts';
 import { mountUp, type Mounted } from '../render/characters/mounted.ts';
 import { BEATS } from '../render/characters/clips/pastimes.ts';
 import { angleDelta } from '../input/steering.ts';
+import { rules } from '../render/graphics.ts';
 import { UNSEEN_MIN_M, poseEvery, unseenDue } from './poseRate.ts';
 import type { GameEntity, GameState } from './State.ts';
 
@@ -15,6 +16,8 @@ const COVERED_MS = 40;
 /** Seconds to come into sight: out of a door, out of the air, and at the edge of what one can see; and to go again. */
 const COMES_S = 0.45, COMES_AFAR_S = 1.4, GOES_S = 0.5;
 const FOOTSTEP_RANGE = 24;
+/** Whoever fights this near is posed as often as for everybody, however weak the machine: one reads a blow before it lands. */
+const REACH_M = 20;
 /** Wings carry further than boots. */
 const WINGBEAT_RANGE = 45;
 /** A shove is over in a blink; longer and it reads as the server moving the body. */
@@ -78,7 +81,7 @@ export function createActors(d: ActorsDeps): Actors {
       bounds.center.set(e.x, e.y + v.height * 0.5, e.z);
       bounds.radius = v.height;
       if (far2 > UNSEEN_MIN_M ** 2 && !frustum.intersectsSphere(bounds)) { counting--; due = !e.isAfar && unseenDue(e.poseDebt, frameNo, e.id); }
-      else due = (frameNo + e.id) % poseEvery(far2, e.state === 'idle' && e.speed < 0.2 && !e.cast && !(e.shownDoing && BEATS[e.shownDoing]), frameS) === 0;
+      else due = (frameNo + e.id) % poseEvery(far2, e.state === 'idle' && e.speed < 0.2 && !e.cast && !(e.shownDoing && BEATS[e.shownDoing]), frameS, e.state === 'combat' && far2 < REACH_M * REACH_M ? 1 : rules().poses) === 0;
     }
     // The clothes of somebody who is being dressed are made here, too.
     if (!due && !v.dressing) return 0;

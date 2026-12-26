@@ -31,7 +31,8 @@ export const LEAST_DETAIL = 64;
 
 const MOST = 1024;
 
-export function createSelection(detail: () => number): Selection {
+/** `most`: nobody sees further than this, metres; what lies beyond is neither split nor asked for. */
+export function createSelection(detail: () => number, most = Infinity): Selection {
   const lo = new Float32Array(NODES), hi = new Float32Array(NODES), there = new Uint8Array(NODES), touched = new Uint32Array(NODES), far = new Float32Array(NODES);
   const drawn = new Int32Array(MOST), wanted = new Int32Array(MOST), urgency = new Float32Array(MOST);
   let count = 0, missing = 0, run = 0, ex = 0, ey = 0, ez = 0, reach = 0;
@@ -52,6 +53,7 @@ export function createSelection(detail: () => number): Selection {
   };
 
   const visit = (level: number, i: number, j: number, id: number): void => {
+    if (far[id]! > most) return;
     if (level > 0 && far[id]! < reachOf(level - 1, reach)) {
       let whole = true;
       const y0 = lo[id]!, y1 = hi[id]!;
@@ -60,7 +62,7 @@ export function createSelection(detail: () => number): Selection {
         touched[c] = run;
         // Not built yet: it cannot be much higher or lower than what it is a part of.
         far[c] = there[c] ? measure(level - 1, ci, cj, lo[c]!, hi[c]!) : measure(level - 1, ci, cj, y0, y1);
-        if (!there[c]) { whole = false; want(c, level - 1, far[c]!); }
+        if (!there[c] && far[c]! <= most) { whole = false; want(c, level - 1, far[c]!); }
       }
       if (whole) { for (let k = 0; k < 4; k++) { const ci = i * 2 + (k & 1), cj = j * 2 + (k >> 1); visit(level - 1, ci, cj, nodeId(level - 1, ci, cj)); } return; }
     }
@@ -80,7 +82,7 @@ export function createSelection(detail: () => number): Selection {
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
         const id = nodeId(top, i, j);
         touched[id] = run; far[id] = measure(top, i, j, lo[id]!, hi[id]!);
-        if (there[id]) visit(top, i, j, id); else want(id, top, 0);
+        if (there[id]) visit(top, i, j, id); else if (far[id]! <= most) want(id, top, 0);
       }
     },
   };

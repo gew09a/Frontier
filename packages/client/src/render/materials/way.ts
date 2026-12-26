@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAIN } from '../graphics.ts';
 
 /**
  * Four ways to a world that is not a toy, to be held against each other and against today's (`?look=l|s|h|p`): only colour and light,
@@ -15,7 +16,8 @@ const WAYS: Readonly<Record<string, Way>> = { l: 'light', s: 'sober', h: 'harsh'
 export type World = 'classic' | 'rich';
 const KEY = 'frontier.world', ask = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
 export function chooseWorld(v: World): boolean { try { localStorage.setItem(KEY, v); return true; } catch { return false; } }
-const kept = (): Way => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(KEY) === 'rich' ? 'paint' : 'today'; } catch { return 'today'; } };
+/** For very weak machines there is one look, the cheapest. */
+const kept = (): Way => { if (PLAIN) return 'today'; try { return typeof localStorage !== 'undefined' && localStorage.getItem(KEY) === 'rich' ? 'paint' : 'today'; } catch { return 'today'; } };
 /** A helper thread cannot see how the page was opened: whoever hires it gives it a name that says so (env/continent/foundry.ts). */
 const told = typeof document === 'undefined' && typeof self !== 'undefined' ? / way=(\w+),(\w+),(\w+)/.exec(self.name ?? '') : null;
 const asked = (k: string): Way | null => WAYS[ask(k) ?? ''] ?? null;
