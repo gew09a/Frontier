@@ -1,4 +1,4 @@
-import { ENEMIES, clampPlayers, dungeonScale, enemyStats, groundOf, resolveCollisions, type EnemyId, type PackDef } from '@frontier/shared';
+import { ENEMIES, clampPlayers, dungeonScale, enemyStats, groundOf, membersFor, postOf, resolveCollisions, type EnemyId, type PackDef } from '@frontier/shared';
 import { stopMoving, requestState } from '../../sim/ai/types.ts';
 import { joinFight } from '../../sim/combat/threat.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
@@ -43,10 +43,8 @@ function man(life: DungeonLife, run: PackRun): void {
   run.alive.clear();
   run.size = life.size;
   const path = def.path?.map(([x, z]) => ({ x, z }));
-  def.members.filter((m) => (m.from ?? 1) <= life.size).forEach((m, i, all) => {
-    // On patrol they walk in twos, one behind the other.
-    const aside = path ? (all.length === 1 ? 0 : i % 2 ? 0.9 : -0.9) : 0, yaw = path ? Math.atan2(path[1]!.x - path[0]!.x, path[1]!.z - path[0]!.z) : def.yaw ?? 0;
-    const x = path ? path[0]!.x - Math.sin(yaw) * Math.floor(i / 2) * 2 + Math.cos(yaw) * aside : def.x + m.dx, z = path ? path[0]!.z - Math.cos(yaw) * Math.floor(i / 2) * 2 - Math.sin(yaw) * aside : def.z + m.dz;
+  membersFor(def, life.size).forEach((m, i, all) => {
+    const { x, z, yaw, aside } = postOf(def, i, all);
     const e = makeFoe(life, m.enemy, m.level ?? ENEMIES[m.enemy].level, x, z, yaw, path ? 0 : def.roam ?? 0, { pack: def.id });
     if (path) e.march = { path, next: 1, aside, arrived: false, siege: `pack:${def.id}`, patrol: true, gate: 0, yard: null, prowlAt: 0 };
     run.alive.add(e.id);
