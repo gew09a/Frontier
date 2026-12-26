@@ -1,25 +1,79 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3294) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m16-trade.spec.ts:34:1 › two players trade: ask, offer, change, accept, and both still have it after a new login @smoke (3.9m)
+ ✓ packages/server/test/finds.test.ts (93 tests) 116851ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 439ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1472ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1058ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 341ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 466ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 764ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 834ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 563ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 400ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1534ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 933ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1459ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1029ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1684ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 583ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1324ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 2687ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 991ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 519ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1363ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 466ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 565ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 413ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 405ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1060ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 436ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1037ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 400ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 873ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 355ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 737ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2690ms
+     ✓ finds and settles everything there is in hollowdown 7983ms
+     ✓ finds and settles everything there is in sallowfen 3349ms
+     ✓ finds and settles everything there is in elderwood 5071ms
+     ✓ finds and settles everything there is in skerrow 3691ms
+     ✓ finds and settles everything there is in dawnreach 6987ms
+     ✓ finds and settles everything there is in highmarch 6067ms
+     ✓ finds and settles everything there is in amberveldt 7081ms
+     ✓ finds and settles everything there is in jadewater 10025ms
+     ✓ finds and settles everything there is in sunscar 5124ms
+     ✓ finds and settles everything there is in frostmere 5309ms
+     ✓ finds and settles everything there is in gloamwood 4513ms
+     ✓ finds and settles everything there is in palewaste 3656ms
+     ✓ finds and settles everything there is in cinderlands 5237ms
+     ✓ finds and settles everything there is in stormcrown 3209ms
+     ✓ finds and settles everything there is in wyrmspine 2113ms
+     ✓ finds and settles everything there is in riven 3633ms
+     ✓ is told by whoever knew the name on a stone, once 722ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 938ms
 
-  1 passed (4.7m)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  21:53:58
+   Duration  120.41s (tests 97%, transform 2%)
+
