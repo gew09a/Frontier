@@ -1,90 +1,119 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 14ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ✓ packages/server/test/pieces.test.ts (43 tests) 54207ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 12158ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 710ms
+     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 390ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 909ms
+     ✓ lets Agnes go home when nobody wants anything from her, and is off the board then 393ms
+   ✓ the count at the table (2)
+     ✓ comes out wrong when nobody does, and is over all the same 318ms
+   ✓ lanterns on the lake (1)
+     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 374ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 703ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 3060ms
+     ✓ let whoever walks on walk on, and have an answer to it 397ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 10483ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 4817ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5308ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 573ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 65585ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 1156ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 742ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1786ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1583ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 4367ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 838ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 2335ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 2067ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 797ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1962ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 1234ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1943ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1941ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 2449ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 2627ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 775ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1401ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1415ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 3702ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 7229ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 6001ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 681ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 606ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 508ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 506ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 569ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 634ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 552ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 594ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 677ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 581ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 598ms
+     ✓ stay away by themselves where nobody has watched them yet 1956ms
+     ✓ leave somebody alone who stands about 1170ms
+ ✓ packages/server/test/caves.test.ts (10 tests) 10971ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 2993ms
+     ✓ has everybody in it who should be there, on the floor, and nobody else, before one is inside 415ms
+     ✓ lets a fight go through its mouth: they come out after one, and go home again 597ms
+     ✓ shows those on one side to those on the other, both ways, and to nobody through the hill 372ms
+     ✓ leads everybody out: from every place in it there is a way to the mouth, and through the crawl as well 316ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 545ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 963ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 3124ms
+     ✓ can be told from the notes to the scythe by a mage 725ms
+     ✓ can be told from the notes to the scythe by a ranger 698ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 830ms
+   ✓ says the same to a server and to a browser that has every number off the wire 677ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46268ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 551ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9594ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 908ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 52ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 20129ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 20108ms
+ ✓ packages/shared/test/dungeonSpoils.test.ts (4 tests) 14997ms
+   ✓ what a dungeon gives, by how many have earned it (4)
+     ✓ rolled ten thousand times it comes to the same 14953ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 13ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 1113ms
+ ✓ packages/client/test/lanterns.test.ts (2 tests) 47425ms
+   ✓ lanterns (2)
+     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 44999ms
+     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 2424ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 84ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 17ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 10860ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 10834ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2182ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2093ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 2539ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 2512ms
+ ✓ packages/client/test/party.test.ts (5 tests) 30ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 11ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 66ms
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 497ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 18ms
- ✓ packages/server/test/party.test.ts (17 tests) 1204ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 594ms
- ✓ packages/shared/test/caves.test.ts (8 tests) 428ms
- ✓ packages/client/test/vale-bodies.test.ts (232 tests) 3555ms
-   ✓ everybody in Briarvale has a body of their own (227)
-     ✓ stays inside the triangle budget 1088ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 3407ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1501ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1156ms
- ✓ packages/client/test/director.test.ts (13 tests) 7ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13877ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9566ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1003ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 354ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1534ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 362ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1152ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 1624ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 808ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 672ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 455ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 324ms
- ✓ packages/server/test/login.test.ts (6 tests) 10ms
- ✓ packages/shared/test/hops.test.ts (1 test) 2016ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 2014ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 786ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 413ms
- ✓ packages/server/test/diving.test.ts (4 tests) 3352ms
-   ✓ under water (4)
-     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 3020ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 443ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 438ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 217ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
- ✓ packages/server/test/filenames.test.ts (1 test) 7ms
-
- Test Files  21 passed (21)
-      Tests  508 passed (508)
-   Start at  22:06:22
-   Duration  51.76s (tests 68%, import 19%, transform 13%)
+ Test Files  20 passed (20)
+      Tests  330 passed (330)
+   Start at  22:02:10
+   Duration  312.17s (tests 90%, import 7%, transform 3%)
 
