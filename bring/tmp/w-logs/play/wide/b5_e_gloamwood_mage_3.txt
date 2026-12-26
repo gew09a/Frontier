@@ -1,0 +1,173 @@
+0:00  L35  level   level 35
+0:00  L35  place   Lastlight
+0:00  L35  place   Candlecross
+0:00  L35  person  Corrie Latimer
+0:01  L35          -> a golden mark: Corrie Latimer (7 m)
+0:14  L35  quest   Signed For
+        offered at level 35, meant for 35
+0:15  L35          -> a golden mark: Noon Board (130 m)
+0:27  L35  person  Hoskin Tarn
+0:27  L35  person  Noon Board
+0:38  L35  quest   Seating, Obstruction Of
+        offered at level 35, meant for 35
+0:40  L35          -> Seating, Obstruction Of: Soot moths slain (102 m)
+0:52  L35  person  Garret Vine
+1:02  L35  foe     Soot Moth
+1:02  L35  place   The Noon Slope
+2:06  L35  foe     Eyeless Boar
+3:36  L35          -> Signed For: Ellis carried up the slope (67 m)
+3:59  L35  foe     Host Crossbow
+4:00  L35  foe     Sapper
+4:01  L35          -> to Noon Board with Seating, Obstruction Of (195 m)
+5:03  L35          -> to Corrie Latimer with Signed For (57 m)
+5:26  L35  done    Signed For
+5:35  L35  quest   Tell Them About Your Aunt
+        offered at level 35, meant for 35
+5:37  L35          -> a golden mark: Drusilla Moor (129 m)
+5:46  L35  person  Drusilla Moor
+5:58  L35  quest   It Smells Like Sunday
+        offered at level 35, meant for 35
+6:01  L35          -> a golden mark: Hoskin Tarn (12 m)
+6:14  L35  quest   Daily, One Hour
+        offered at level 35, meant for 35
+6:16  L35          -> It Smells Like Sunday: Lumps of tallow (99 m)
+6:16  L35  person  Nell Tarn
+7:30  L35  foe     Gloam Stalker
+13:15  L35          -> Daily, One Hour: Soot moths taken off the noon (0 m)
+15:26  L35          -> Daily, One Hour: Benches wiped (116 m)
+16:15  L35          -> to Drusilla Moor with It Smells Like Sunday (219 m)
+16:51  L35  person  Rennick Stubbs
+17:11  L35  done    It Smells Like Sunday
+17:14  L35          -> to Hoskin Tarn with Daily, One Hour (9 m)
+17:28  L35  done    Daily, One Hour
+17:30  L35          -> a golden mark: Noon Board (7 m)
+17:41  L35  quest   Pig, for Lamps
+        offered at level 35, meant for 35
+17:48  L35  quest   The Film
+        offered at level 35, meant for 36
+17:49  L35          -> a golden mark: Nell Tarn (15 m)
+18:02  L35  quest   Is It Really Fish
+        offered at level 35, meant for 35
+18:05  L35          -> Pig, for Lamps: Lumps of tallow (87 m)
+19:39  L35  foe     Twice-Fired
+   19:18 78% life 100% to spend, at -1735,-1974: nobody
+   19:20 90% life 100% to spend, at -1732,-1977: nobody
+   19:22 100% life 100% to spend, at -1722,-1986: nobody
+   19:24 100% life 100% to spend, at -1713,-1996: nobody
+   19:26 100% life 100% to spend, at -1703,-2005: nobody
+   19:28 100% life 100% to spend, at -1694,-2014: nobody
+   19:30 100% life 100% to spend, at -1683,-2021: nobody
+   19:32 100% life 100% to spend, at -1672,-2028: nobody
+   19:34 100% life 100% to spend, at -1659,-2032: nobody
+   19:36 100% life 95% to spend, at -1659,-2032: gloamwood:eyeless_boar35 12 m 83%
+   19:38 78% life 60% to spend, at -1659,-2032: gloamwood:eyeless_boar35 3 m 68%
+   19:40 78% life 60% to spend, at -1661,-2031: gloamwood:eyeless_boar35 3 m 66%
+   19:42 78% life 68% to spend, at -1658,-2025: gloamwood:eyeless_boar35 5 m 56%
+   19:44 68% life 42% to spend, at -1658,-2025: gloamwood:eyeless_boar35 3 m 30%, host:sapper37 8 m 100%
+   19:46 62% life 51% to spend, at -1658,-2016: host:sapper37 2 m 100%, gloamwood:eyeless_boar35 6 m 18%
+   19:48 39% life 50% to spend, at -1658,-2016: host:veteran37 2 m 100%, host:sapper37 2 m 100%, host:crossbow37 12 m 100%
+   19:50 58% life 51% to spend, at -1656,-2014: host:veteran37 2 m 100%, host:sapper37 2 m 82%, host:crossbow37 11 m 100% hidden at -1648.0,-2022.1
+   19:52 41% life 30% to spend, at -1655,-2014: host:veteran37 3 m 94%, host:sapper37 3 m 47%, host:crossbow37 3 m 92%
+   19:54 61% life 23% to spend, at -1648,-2009: host:veteran37 7 m 94%, host:crossbow37 8 m 92%, host:sapper37 9 m 22%
+   19:56 56% life 22% to spend, at -1648,-2009: host:veteran37 2 m 94%, host:sapper37 4 m 7%, host:crossbow37 8 m 92%
+   19:58 25% life 13% to spend, at -1648,-2009: host:veteran37 2 m 94%, host:crossbow37 8 m 92%
+   20:00 6% life 20% to spend, at -1646,-2011: host:veteran37 2 m 94%, host:crossbow37 8 m 76%
+        began at 100%, 29 s, most at once 3, potions 12: Eyeless Boar 35 after 2 s dead, Sapper 37 after 11 s dead, Twice-Fired 37 after 15 s 94%, Host Crossbow 37 after 16 s 60%
+20:00  fell at -1646, -2011, beside host:crossbow 37, host:veteran 37
+20:00  L35  event   died
+20:06  L35  person  Elke Brand
+20:09  L35          -> Pig, for Lamps: Lumps of tallow (0 m)
+24:18  L35          -> The Film: Benches wiped (28 m)
+24:47  L35          -> to Noon Board with Pig, for Lamps (222 m)
+25:41  L35          -> to Noon Board with The Film (2 m)
+25:48  L35          -> to Hesper Quill, Number Three with Tell Them About Your Aunt (472 m)
+26:06  L35  foe     Snuffer
+26:08  L35  place   The Round
+26:12  L35  foe     Thin Traveller
+26:33  L35  foe     Knocker
+26:34  L35  place   The High Numbers
+26:44  L35  foe     Dead Spark
+27:15  L35  foe     Watchman, Not Relieved
+   26:58 100% life 68% to spend, at -2240,-2106: nobody
+   27:00 100% life 80% to spend, at -2251,-2113: nobody
+   27:02 100% life 100% to spend, at -2260,-2123: nobody
+   27:04 100% life 100% to spend, at -2270,-2132: nobody
+   27:06 100% life 100% to spend, at -2280,-2141: nobody
+   27:08 100% life 91% to spend, at -2281,-2142: gloamwood:knocker36 9 m 68%
+   27:10 82% life 76% to spend, at -2281,-2142: gloamwood:knocker36 2 m 52%
+   27:12 82% life 65% to spend, at -2276,-2141: gloamwood:knocker36 8 m 25%
+   27:14 82% life 64% to spend, at -2276,-2141: gloamwood:knocker36 4 m 11%
+   27:16 72% life 63% to spend, at -2281,-2145: nobody
+   27:18 72% life 71% to spend, at -2291,-2155: nobody
+   27:20 72% life 63% to spend, at -2292,-2159: gloamwood:thin_traveller36 17 m 81%
+   27:22 72% life 72% to spend, at -2286,-2158: gloamwood:old_watch36 13 m 100%, gloamwood:thin_traveller36 18 m 80%
+   27:24 72% life 50% to spend, at -2286,-2158: gloamwood:old_watch36 5 m 100%, gloamwood:thin_traveller36 18 m 78%
+   27:26 72% life 57% to spend, at -2288,-2159: gloamwood:old_watch36 2 m 100%, gloamwood:thin_traveller36 17 m 59%
+   27:28 64% life 31% to spend, at -2287,-2157: gloamwood:old_watch36 2 m 100%, gloamwood:thin_traveller36 19 m 29%
+   27:30 55% life 29% to spend, at -2288,-2153: gloamwood:old_watch36 5 m 91%, gloamwood:thin_traveller36 23 m 16%
+   27:32 54% life 20% to spend, at -2288,-2153: gloamwood:old_watch36 2 m 69%, gloamwood:thin_traveller36 19 m 14%
+   27:34 46% life 19% to spend, at -2288,-2153: gloamwood:old_watch36 2 m 58%, gloamwood:thin_traveller36 19 m 14%
+   27:36 56% life 20% to spend, at -2286,-2154: gloamwood:old_watch36 3 m 46%, gloamwood:thin_traveller36 17 m 14%
+   27:38 29% life 11% to spend, at -2285,-2152: gloamwood:old_watch36 4 m 36%, gloamwood:thin_traveller36 18 m 14%
+   27:40 21% life 10% to spend, at -2284,-2151: gloamwood:old_watch36 2 m 14%, gloamwood:thin_traveller36 19 m 14%
+        began at 72%, 23 s, most at once 2, potions 10: Thin Traveller 36 after 0 s 14%, Watchman, Not Relieved 36 after 4 s 3%
+27:41  fell at -2284, -2150, beside gloamwood:thin_traveller 36, gloamwood:thin_traveller 36, gloamwood:old_watch 36
+27:41  L35  event   died
+27:47  L35  person  Hesper Quill, Number Three
+27:47  L35  person  Tilda Grew, Number One
+27:48  L35  person  Door With No House
+28:01  L35  done    Tell Them About Your Aunt
+28:10  L35  quest   Not One Chink
+        offered at level 35, meant for 36
+28:12  L35          -> a golden mark: Cress Abel, Number Forty (128 m)
+28:13  L35  person  Lettice Hollin, Number Eighty
+28:14  L35  person  Osbert Pomfret, Number Ninety
+28:19  L35  person  Vesper Lanyon, Number Seventy
+28:21  L35  person  Granny Ure, Number Eleven
+28:23  L35  person  Cress Abel, Number Forty
+28:24  L35  person  Ferris Loam, Number Nineteen
+28:36  L35  quest   Low Down on the Door
+        offered at level 35, meant for 36
+28:37  L35          -> a golden mark: Ferris Loam, Number Nineteen (6 m)
+28:48  L35  quest   The Eleventh of His Line
+        offered at level 35, meant for 36
+28:50  L35          -> Low Down on the Door: What they had in their hands (139 m)
+29:10  stuck at -2509, -2212
+29:22  L35  person  Mercy Tallis, Number Twenty
+track -1967,-2056 -1970,-2059 -1968,-2057 -1967,-2055 -1944,-2059 -1927,-2055 -1900,-2044 -1900,-2044 -1900,-2044 -1884,-2021 -1866,-1994 -1841,-1972 -1811,-1960 -1782,-1953 -1780,-1949 -1780,-1949 -1780,-1946 -1769,-1944 -1769,-1944 -1768,-1941 -1766,-1922 -1763,-1921 -1763,-1921 -1756,-1916 -1760,-1918 -1760,-1918 -1753,-1914 -1754,-1916 -1754,-1916 -1754,-1916 -1745,-1926 -1718,-1944 -1707,-1947 -1705,-1947 -1705,-1947 -1705,-1947 -1703,-1968 -1703,-1975 -1701,-1975 -1693,-1983 -1687,-1987 -1687,-1984 -1687,-1984 -1687,-1984 -1671,-2001 -1648,-2026 -1652,-2020 -1652,-2018 -1638,-2033 -1636,-2009 -1644,-1990 -1673,-1974 -1698,-1953 -1729,-1943 -1761,-1943 -1793,-1953 -1823,-1966 -1852,-1981 -1875,-2004 -1893,-2032 -1897,-2041 -1909,-2045 -1939,-2059 -1969,-2062 -1969,-2062 -1969,-2062 -1969,-2062 -1969,-2062 -1952,-2062 -1920,-2058 -1902,-2060 -1902,-2060 -1902,-2060 -1897,-2050 -1897,-2050 -1897,-2050 -1888,-2030 -1873,-2001 -1849,-1979 -1820,-1965 -1789,-1952 -1757,-1943 -1745,-1951 -1748,-1947 -1742,-1962 -1737,-1974 -1736,-1974 -1733,-1975 -1733,-1975 -1724,-1985 -1700,-2008 -1674,-2027 -1659,-2040 -1664,-2038 -1664,-2038 -1663,-2038 -1663,-2038 -1657,-2042 -1646,-2049 -1650,-2048 -1650,-2048 -1650,-2048 -1645,-2047 -1637,-2045 -1639,-2036 -1639,-2036 -1639,-2036 -1639,-2036 -1630,-2036 -1632,-2036 -1635,-2037 -1634,-2037 -1634,-2037 -1629,-2047 -1611,-2070 -1603,-2070 -1612,-2072 -1625,-2069 -1648,-2059 -1647,-2052 -1650,-2042 -1640,-2032 -1617,-2008 -1604,-1995 -1609,-1999 -1608,-1984 -1608,-1972 -1607,-1979 -1607,-1979 -1607,-1979 -1607,-1979 -1608,-1976 -1608,-1974 -1608,-1972 -1608,-1972 -1608,-1972 -1608,-1972 -1607,-1971 -1606,-1972 -1607,-1972 -1607,-1972 -1618,-2000 -1630,-2031 -1635,-2063 -1635,-2095 -1646,-2112 -1644,-2107 -1644,-2107 -1644,-2108 -1644,-2108 -1650,-2082 -1664,-2066 -1664,-2063 -1664,-2063 -1664,-2063 -1664,-2063 -1656,-2061 -1643,-2054 -1644,-2053 -1643,-2053 -1661,-2053 -1661,-2049 -1659,-2049 -1659,-2049 -1659,-2049 -1681,-2031 -1679,-2029 -1678,-2030 -1678,-2030 -1678,-2030 -1676,-2012 -1676,-1997 -1683,-1995 -1684,-1991 -1684,-1984 -1691,-1974 -1691,-1970 -1691,-1970 -1691,-1970 -1667,-1970 -1674,-1972 -1673,-1971 -1665,-1962 -1665,-1962 -1664,-1957 -1664,-1957 -1656,-1977 -1635,-2001 -1624,-2032 -1609,-2055 -1606,-2059 -1607,-2082 -1608,-2100 -1620,-2110 -1617,-2136 -1620,-2146 -1648,-2142 -1675,-2124 -1708,-2123 -1739,-2115 -1772,-2113 -1805,-2113 -1836,-2103 -1860,-2081 -1887,-2062 -1898,-2060 -1898,-2060 -1898,-2060 -1897,-2050 -1897,-2050 -1897,-2050 -1898,-2045 -1898,-2045 -1898,-2045 -1898,-2045 -1885,-2045 -1885,-2045 -1885,-2045 -1881,-2016 -1862,-1990 -1836,-1970 -1805,-1959 -1774,-1947 -1750,-1947 -1750,-1947 -1746,-1947 -1746,-1947 -1746,-1957 -1738,-1973 -1734,-1973 -1735,-1974 -1735,-1974 -1732,-1977 -1708,-2000 -1683,-2021 -1659,-2032 -1661,-2031 -1658,-2020 -1656,-2014 -1648,-2009 -1646,-2011 -1646,-2011 -1612,-1931 -1610,-1939 -1611,-1933 -1611,-1933 -1611,-1933 -1611,-1933 -1611,-1935 -1611,-1931 -1612,-1934 -1612,-1934 -1612,-1942 -1612,-1941 -1612,-1938 -1612,-1939 -1612,-1939 -1612,-1939 -1613,-1969 -1603,-1983 -1606,-1979 -1606,-1979 -1606,-1979 -1606,-1979 -1587,-2001 -1566,-2026 -1559,-2057 -1553,-2087 -1554,-2085 -1554,-2082 -1566,-2079 -1564,-2075 -1564,-2075 -1564,-2075 -1564,-2075 -1564,-2075 -1590,-2075 -1596,-2076 -1593,-2073 -1593,-2073 -1593,-2073 -1596,-2066 -1602,-2053 -1600,-2048 -1600,-2048 -1600,-2048 -1600,-2048 -1606,-2043 -1603,-2044 -1603,-2044 -1603,-2043 -1603,-2043 -1605,-2053 -1605,-2058 -1604,-2091 -1615,-2104 -1617,-2120 -1620,-2145 -1634,-2146 -1662,-2132 -1692,-2124 -1725,-2121 -1756,-2113 -1789,-2113 -1822,-2110 -1848,-2091 -1873,-2071 -1895,-2046 -1897,-2044 -1897,-2044 -1907,-2044 -1937,-2058 -1969,-2063 -2001,-2059 -2034,-2054 -2063,-2040 -2094,-2033 -2127,-2038 -2144,-2047 -2170,-2068 -2200,-2080 -2218,-2090 -2227,-2101 -2228,-2103 -2251,-2113 -2275,-2136 -2281,-2142 -2276,-2141 -2292,-2159 -2288,-2159 -2288,-2153 -2288,-2153 -2284,-2151 -2284,-2150 -2510,-2191 -2510,-2191 -2510,-2191 -2510,-2191 -2510,-2191 -2519,-2201 -2528,-2232 -2560,-2234 -2562,-2234 -2562,-2234 -2566,-2235 -2566,-2235 -2566,-2235 -2535,-2234 -2516,-2211 -2509,-2212 -2509,-2212 -2518,-2191 -2491,-2185 -2463,-2202 -2430,-2207 -2397,-2210 -2393,-2211 -2394,-2211 -2390,-2215 -2390,-2215
+
+mage: level 35 after 30 min, 2 deaths, 48 kills, 4 quests, 51206 coins; xp discovery 4070, kill 22568, quest 23420
+levels: 35 at 0:00  35 at 0:00
+more than 3 min without news: 7:30-16:51 after Gloam Stalker; 20:06-26:06 after Elke Brand
+time: walk 37%, fight 30%, read 10%, rest 17%, work 2%, idle 3%, dead 1%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.9%, rewards 2.3%, buttons 2.2%, shops 0.2%); walking with nobody and nothing near 130 s
+min  walk fight read rest work  alone  where | new
+  0    34    0   20    0    0    16  Lastlight | level level 35; place Lastlight; place Candlecross; person Corrie Latimer; quest Signed For; person Hoskin Tarn; person Noon Board; quest Seating, Obstruction Of; person Garret Vine
+  1     7   37    0   15    1     2  Lastlight, The Noon Slope | foe Soot Moth; place The Noon Slope
+  2    13   20    0   26    1     3  The Noon Slope | foe Eyeless Boar
+  3    17   29    0   10    1     0  The Noon Slope | foe Host Crossbow
+  4    55    0    3    0    0    17  The Noon Slope, Lastlight | foe Sapper
+  5    22    0   35    0    0     9  Lastlight | done Signed For; quest Tell Them About Your Aunt; person Drusilla Moor; quest It Smells Like Sunday
+  6    35   10   11    0    1    10  Lastlight, The Noon Slope | quest Daily, One Hour; person Nell Tarn
+  7    17   23    0   19    1     0  The Noon Slope | foe Gloam Stalker
+  8     6   27    0   26    1     0  The Noon Slope | 
+  9    16   33    0   10    1     3  The Noon Slope | 
+ 10    15   30    0   14    1     4  The Noon Slope | 
+ 11    21   18    0   20    1     8  The Noon Slope | 
+ 12    12   25    0   22    1     0  The Noon Slope | 
+ 13    10   33    0   14    1     1  The Noon Slope | 
+ 14    10   32    0   17    1     0  The Noon Slope | 
+ 15    30   13    0    8    6     2  The Noon Slope | 
+ 16    54    0    0    0    4    16  The Noon Slope, Lastlight | person Rennick Stubbs
+ 17     6    0   49    0    0     0  Lastlight | done It Smells Like Sunday; done Daily, One Hour; quest Pig, for Lamps; quest The Film
+ 18    33   12    4   10    0    10  Lastlight, The Noon Slope | quest Is It Really Fish
+ 19    15   34    0   10    1     0  The Noon Slope | foe Twice-Fired
+ 20     4   24    0   22    1     0  The Noon Slope | event died; person Elke Brand
+ 21    12   26    0   21    1     3  The Noon Slope | 
+ 22    21   24    0   14    1     1  The Noon Slope | 
+ 23     5   34    0   19    1     0  The Noon Slope | 
+ 24    29    6    0   10   10     0  The Noon Slope | 
+ 25    47    0   10    0    0    19  The Noon Slope, Lastlight | 
+ 26    52    7    0    0    1     2  Lastlight, The Round, The High Numbers | foe Snuffer; place The Round; foe Thin Traveller; foe Knocker; place The High Numbers; foe Dead Spark
+ 27    13   29   10    0    1     0  The High Numbers, Candlecross | foe Watchman, Not Relieved; event died; person Hesper Quill, Number Three; person Tilda Grew, Number One; person Door With No House
+ 28    23    0   32    0    0     0  Candlecross | done Tell Them About Your Aunt; quest Not One Chink; person Lettice Hollin, Number Eighty; person Osbert Pomfret, Number Ninety; person Vesper Lanyon, Number Seventy; person Granny Ure, Number Eleven; person Cress Abel, Number Forty; person Ferris Loam, Number Nineteen; quest Low Down on the Door; quest The Eleventh of His Line
+ 29    38   19    0    3    1     6  Candlecross, The High Numbers | person Mercy Tallis, Number Twenty

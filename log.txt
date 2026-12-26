@@ -1,15 +1,3 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/feel.test.ts (4 tests) 23109ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 22440ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 22677ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 22832ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 23106ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  01:43:44
-   Duration  25.76s (tests 90%, transform 8%, import 2%)
-
+mage: level 35 after 30 min, 4 deaths, 40 kills, 4 quests, 49777 coins; xp discovery 4070, kill 18552, quest 19835
+mage: level 35 after 30 min, 2 deaths, 50 kills, 4 quests, 51569 coins; xp discovery 4070, kill 22969, quest 23420
+mage: level 35 after 30 min, 2 deaths, 48 kills, 4 quests, 51206 coins; xp discovery 4070, kill 22568, quest 23420
