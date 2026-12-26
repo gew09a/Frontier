@@ -1,5 +1,23 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.68,"secs":92.636
-{"kind":"boss","name":"scrivener","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":13,"fell":0.54666666666666
-{"kind":"boss","name":"precentor","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.70666666666666
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":7,"fell":0.8133333333333335
-{"kind":"boss","name":"abbot","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.28,"secs":114.8724
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 80303ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 69357ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 10288ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 624ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  21:55:04
+   Duration  85.23s (tests 94%, transform 3%, import 2%)
+
