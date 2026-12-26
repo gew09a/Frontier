@@ -1,6 +1,105 @@
-The Riven: 5869 buildings, 42 people, 220 spawns, 339 kB, for a browser 74.3 kB, 5831 ms
-  riven:arches: room for 2 of 4 grounds
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
-r3-long {"calls":154,"triangles":510072,"programs":25,"geometries":283,"x":3150,"y":108,"z":-250,"fetchMs":31592,"createMs":5398,"helped":false,"settleMs":96,"built":0,"updateMs":0.037,"slots":117,"kinds":213,"items":7435,"vertices":1322069,"near":50,"far":33,"cards":22224,"portraits":91,"home":"riven"}
-r4-plate {"calls":194,"triangles":863471,"spent":{"land":1324,"rivers":13,"lava":16,"foliage":232,"things":105,"woods":16,"drift":12,"cloudsea":8,"air":1},"drawn":{"land":66,"woods":2,"things":65,"foliage":13,"rest":1,"air":1,"rivers":7,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":4315,"y":78,"z":-405,"fetchMs":31592,"createMs":5398,"helped":false,"settleMs":725,"built":64,"updateMs":0.047,"slots":176,"kinds":226,"items":3609,"vertices":1402818,"near":46,"far":30,"cards":19333,"portraits":92,"home":"riven"}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/caves.test.ts (10 tests) 7933ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 2041ms
+     ✓ lets a fight go through its mouth: they come out after one, and go home again 437ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 426ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 738ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 2306ms
+     ✓ can be told from the notes to the scythe by a mage 517ms
+     ✓ can be told from the notes to the scythe by a ranger 499ms
+ ✓ packages/server/test/open.test.ts (52 tests) 31016ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1025ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 391ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 409ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 429ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 340ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 367ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 353ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 356ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 364ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 351ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 373ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 404ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 413ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 387ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1238ms
+     ✓ put nobody into a wall, a rock or a house 2282ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2296ms
+     ✓ leave the places of a much weaker neighbour in peace 14810ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 308ms
+ ✓ packages/client/test/route.test.ts (11 tests) 7463ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1889ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 767ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3734ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 686ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 128ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 326ms
+ ✓ packages/client/test/director.test.ts (13 tests) 8ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 25165ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 6665ms
+     ✓ one address cannot take all places, nor sit on many without joining 10974ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1165ms
+     ✓ so is an enemy, and another one takes its place 1107ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5252ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 31134ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 357ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 5624ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 24346ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 10ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 8ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 274ms
+ ✓ packages/client/test/host.test.ts (4 tests) 667ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 642ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 570ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 530ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3102ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 938ms
+     ✓ come out the same when they are worked out a second time 925ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 508ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 7134ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4638ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1776ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2148ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2071ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 77ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 282ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 953ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 950ms
+
+ Test Files  20 passed (20)
+      Tests  192 passed (192)
+   Start at  18:37:08
+   Duration  137.82s (tests 87%, import 8%, transform 5%)
+
