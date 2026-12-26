@@ -37,4 +37,6 @@ The same player as in the other three (`tests/bots/valeHour.ts`), dressed for th
 
 Nobody dies more than four times an hour any more; before, it was six and more in fifteen of twenty-six cases. He is no master and no beginner: he steps out of most things, sits down when he is hurt, and never runs away.
 
+**Again on the evening of the 25th,** on plans of version 35, with pairs that let people pass standing apart as well: the warrior dies 0.6 times an hour, the mage 2.1 times, and both get 8.8 quests done. The hardest is the Riven for the mage, with 5.3; in Sunscar neither of them died.
+
 **Not measured:** the ranger; the later hours of each country; two players together.
