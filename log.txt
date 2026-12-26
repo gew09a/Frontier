@@ -1,3 +1,3 @@
-c-elderwood {"calls":292,"triangles":1303294,"programs":29,"geometries":367,"x":-3797,"y":23,"z":792,"fetchMs":310,"crea
-x-gloamwood {"calls":259,"triangles":1274610,"spent":{"land":1218,"rivers":34,"lava":10,"bridges":15,"foliage":278,"thin
-h-hollowdown {"calls":283,"triangles":1084157,"spent":{"land":1326,"rivers":43,"lava":10,"bridges":35,"foliage":275,"thi
+c-amberveldt {"calls":169,"triangles":505309,"programs":25,"geometries":279,"x":2994,"y":107,"z":1599,"fetchMs":378,"cre
+x-stormcrown {"calls":267,"triangles":709876,"spent":{"land":979,"rivers":40,"lava":10,"bridges":10,"foliage":42,"things
+h-sallowfen {"calls":231,"triangles":536550,"spent":{"land":1073,"rivers":29,"lava":10,"bridges":36,"foliage":41,"things
