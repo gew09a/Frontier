@@ -1,79 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/quests.test.ts (8 tests) 483ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 392ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 43ms
- ✓ packages/server/test/dungeonShare.test.ts (9 tests) 677ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 48ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8994ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5065ms
-     ✓ predicts Disengage to the centimetre 1872ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 1240ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 834ms
- ✓ packages/server/test/saving.test.ts (8 tests) 3639ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 3572ms
- ✓ packages/client/test/potato.test.ts (8 tests) 8981ms
-   ✓ a page opened for a very weak machine (8)
-     ✓ keeps in Briarvale everything one can run into, as far as the fog, and leaves out what covers the ground 5127ms
-     ✓ builds the old Frontier with colours and directions that make sense 2657ms
-     ✓ builds drowned_abbey with colours and directions that make sense 957ms
- ✓ packages/server/test/homes.test.ts (6 tests) 11175ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 6678ms
-     ✓ whoever has to appear where a house stands appears in the street before it 3545ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 50ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 8892ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 581ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 396ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 456ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 333ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 562ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 555ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 585ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 499ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 478ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 402ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 378ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 411ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 607ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 407ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 367ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 320ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 992ms
- ✓ packages/client/test/crop.test.ts (4 tests) 568ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 550ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 8279ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 4321ms
-     ✓ is not where anybody lives, sells, guards or wakes up 913ms
-     ✓ one gets through on the road 2167ms
-     ✓ a browser, which knows less, lays out the same 339ms
- ✓ packages/client/test/waiting.test.ts (4 tests) 15ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 258ms
- ✓ packages/client/test/friends.test.ts (5 tests) 9ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 227ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 715ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 711ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 3ms
- ✓ packages/shared/test/surface-quick.test.ts (1 test) 666ms
-   ✓ what one walks on in a market place (1)
-     ✓ is the same height whether one asks quickly or asks every corner of its rim 665ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
 
- Test Files  21 passed (21)
-      Tests  209 passed (209)
-   Start at  22:37:24
-   Duration  72.29s (tests 78%, import 13%, transform 9%)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 89730ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 77516ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 11488ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 691ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  22:37:03
+   Duration  94.85s (tests 95%, transform 3%, import 2%)
 
