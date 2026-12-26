@@ -3,7 +3,7 @@ import numpy as np
 
 import water as H
 from native import fbm
-from relief import SEED, smooth
+from relief import HALF, SEED, smooth
 
 
 def way(pts, seed, wild=16.0, step=8.0):
@@ -162,3 +162,47 @@ def spring(w, r, floor, edge, seed, sites):
     for q in sites:
         rock = np.minimum(rock, np.hypot(w.xs - q['x'], w.zs - q['z']) - q['r'] - 26)
     return floor, np.maximum(edge, rock)
+
+
+def level_out(lines, h, mine, say):
+    """In countries made anew no river runs over ground that has been laid lower since, and where two meet they lie at one height: the lower one's."""
+    out = [dict(r) for r in lines]
+    here = lambda x, z: mine[np.clip(((z + HALF) / 10).round().astype(int), 0, mine.shape[0] - 1), np.clip(((x + HALF) / 10).round().astype(int), 0, mine.shape[1] - 1)]
+    for _round in range(3):
+        X, Z, Y, K = (np.concatenate([np.asarray(f(k, r), float) for k, r in enumerate(out) if r['kind'] == 'river']) for f in (lambda k, r: r['x'], lambda k, r: r['z'], lambda k, r: r['level'], lambda k, r: np.full(len(r['x']), k)))
+        changed = 0
+        for k, r in enumerate(out):
+            if r['kind'] != 'river' or not here(r['x'], r['z']).any():
+                continue
+            inside = here(r['x'], r['z'])
+            deep = r['deep'] if 'deep' in r else 0.4 + 0.13 * np.minimum(r['half'], 28)
+            cap = np.maximum(H.sample(h, r['x'], r['z'], 5.0), -0.4) + deep + 0.7
+            near = np.flatnonzero((X > r['x'].min() - 9) & (X < r['x'].max() + 9) & (Z > r['z'].min() - 9) & (Z < r['z'].max() + 9) & (K != k))
+            if len(near):
+                d = np.hypot(r['x'][:, None] - X[near][None], r['z'][:, None] - Z[near][None])
+                cap = np.minimum(cap, np.where(d < 7, Y[near][None] + 0.3, 1e9).min(1))
+            low = np.maximum(np.minimum.accumulate(np.minimum(r['level'], np.where(inside, cap, 1e9))), 0)
+            by = float((r['level'] - low).max())
+            if by > 0.05:
+                changed += 1
+                r['level'] = low
+                if by > 1:
+                    say(f"  {r.get('name') or 'a brook'} comes down by {by:.1f} m near {r['x'][int(np.argmax(r['level'] - low))]:.0f}, {r['z'][int(np.argmax(r['level'] - low))]:.0f}")
+        if not changed:
+            break
+    return out
+
+
+def below_roads(lines, roads):
+    """A brook that would rise on a road or a few steps above it begins on the lower side of it."""
+    X, Z = (np.concatenate([np.asarray(r[k], float) for r in roads]) for k in 'xz')
+    out = []
+    for r in lines:
+        if r['kind'] == 'river' and r.get('head') == 'spring' and len(r['x']) > 12:
+            near = np.hypot(r['x'][:8, None] - X[None], r['z'][:8, None] - Z[None]).min(1) < 9
+            if near.any():
+                k = int(np.flatnonzero(near).max()) + 1
+                n = len(r['x'])
+                r = {f: (v[k:] if isinstance(v, np.ndarray) and v.ndim and len(v) == n else v) for f, v in r.items()}
+        out.append(r)
+    return out
