@@ -1,17 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/client/test/edges.test.ts (6 tests) 37456ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17996ms
-     ✓ ranger at 0 ms round trip 14396ms
-     ✓ mage at 120 ms round trip 19665ms
-     ✓ ranger at 120 ms round trip 15197ms
-     ✓ mage at 200 ms round trip 20736ms
-     ✓ ranger at 200 ms round trip 15478ms
+(node:3008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (22.1s)
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  20:54:34
-   Duration  41.44s (tests 91%, transform 8%, import 2%)
-
+  1 passed (46.6s)
