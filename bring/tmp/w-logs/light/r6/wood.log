@@ -1,0 +1,10 @@
+wood-0 {"calls":62,"triangles":2138845,"programs":47,"geometries":46,"createMs":6456,"updateMs":0.18}
+leaves-0 {"calls":89,"triangles":2382288,"pieces":"[]","createMs":6456,"updateMs":0.237}
+leaves-d {"calls":73,"triangles":2310918,"pieces":"[[22,238],[23,284],[27,264],[25,262],[26,299],[26,321],[32,392],[29,354]]","createMs":6456,"updateMs":0.232}
+leaves-e {"calls":92,"triangles":2433414,"pieces":"[[22,238],[23,284],[27,264],[25,262],[26,299],[26,321],[32,392],[29,354]]","createMs":6456,"updateMs":0.265}
+camp-0 {"calls":62,"triangles":1777244,"pieces":"[]","createMs":6456,"updateMs":0.16}
+camp-d {"calls":45,"triangles":1663140,"pieces":"[[20,201],[14,137],[22,222],[16,146],[29,341],[15,139],[29,357],[16,144]]","createMs":6456,"updateMs":0.22}
+camp-e {"calls":60,"triangles":1746260,"pieces":"[[20,201],[14,137],[22,222],[16,146],[29,341],[15,139],[29,357],[16,144]]","createMs":6456,"updateMs":0.16}
+nightTown-0 {"calls":95,"triangles":1708887,"pieces":"[]","createMs":6456,"updateMs":0.31}
+nightTown-d {"calls":78,"triangles":1583247,"pieces":"[[15,188],[20,205],[18,205],[20,216],[16,197],[24,270],[21,320],[32,375]]","createMs":6456,"updateMs":0.318}
+nightTown-e {"calls":94,"triangles":1693729,"pieces":"[[15,188],[20,205],[18,205],[20,216],[16,197],[24,270],[21,320],[32,375]]","createMs":6456,"updateMs":0.36}
