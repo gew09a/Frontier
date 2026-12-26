@@ -102,4 +102,11 @@ export function simulate(v: FrontierCharacter, unit: string, anim: string, t: nu
 }
 
 /** `&light=sober|grim|painterly|off` in any view: another light on the same page. */
-export function litBy(s: URLSearchParams): void { const v = s.get('light'); if (v !== null) setLight(v in LIGHTS ? (v as LightId) : null); }
+export function litBy(s: URLSearchParams): void {
+  const v = s.get('light'); if (v === null) return;
+  // `&with=sun:1.7,ffdda8,0.7,0.86,0.12;bounce:1.6`: other numbers for this set, to try them against each other. A colour is six letters and digits.
+  const own = { ...SETS[v as LightId] }; for (const part of (s.get('with') ?? '').split(';')) { const [k, n] = part.split(':'); if (!k || !n) continue; const q = n.split(',').map((x) => (/^[0-9a-f]{6}$/.test(x) ? `#${x}` : Number(x))); Object.assign(own, { [k]: q.length > 1 ? q : q[0] }); }
+  setLight(null); if (!(v in LIGHTS)) return;
+  Object.assign(LIGHTS[v as LightId], own); setLight(v as LightId);
+}
+const SETS = Object.fromEntries(Object.entries(LIGHTS).map(([k, o]) => [k, { ...o }])) as Record<LightId, (typeof LIGHTS)[LightId]>;

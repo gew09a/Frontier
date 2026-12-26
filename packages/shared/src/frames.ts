@@ -16,6 +16,8 @@ export interface FrameReport {
   detail: number; wantsShadows: boolean;
   /** Whether rich light was drawn, and whether it is wanted. */
   light: boolean; wantsLight: boolean;
+  /** What a picture has cost the graphics card with it and without, milliseconds, if both have been seen since the game was opened. */
+  lightCost: { on: number; off: number } | null;
   seconds: number; frames: number;
   /** Milliseconds from one picture to the next: the middle one, the mean of the slowest hundredth, the longest of all. */
   median: number; worst: number; longest: number;

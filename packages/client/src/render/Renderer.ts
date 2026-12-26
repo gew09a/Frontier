@@ -7,7 +7,7 @@ import { createFarShade, pieceFor } from './farShade.ts';
 import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
-import { createGrant, richByHand } from './rich.ts';
+import { createGrant, richByHand, scales, type LightCost } from './rich.ts';
 import { beforePicture } from './richLight.ts';
 import { asked, folkUniforms, light, USUAL_LIGHT } from './materials/lightSet.ts';
 import { setLight } from './materials/look.ts';
@@ -153,7 +153,7 @@ export interface Renderer {
   readonly software: boolean;
   readonly card: string;
   /** What the machine has been found to bear, and what was asked for. */
-  readonly bears: { quality: RenderQuality; blades: number; shadows: boolean; finish: boolean; detail: 0 | 1 | 2 | 3; wantsShadows: boolean; light: boolean; wantsLight: boolean };
+  readonly bears: { quality: RenderQuality; blades: number; shadows: boolean; finish: boolean; detail: 0 | 1 | 2 | 3; wantsShadows: boolean; light: boolean; wantsLight: boolean; lightCost: LightCost | null };
   /** For tests and tools: is rich light drawn, how many pieces of the far shadows have been, how deep is their shade, and how high does the sun stand, degrees. */
   readonly lightNow: { on: boolean; pieces: number; deep: number; sun: number };
   /** Hear how long the graphics card takes for a picture now and then. */
@@ -193,7 +193,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   /** A country that has just been entered loads for so long, and what is built anew is built for so long. */
   const ARRIVING_MS = 14_000, BUILDING_MS = 4000;
   let told: ((ms: number) => void) | null = null;
-  if (backend.clock) backend.clock.onTime = (ms) => { fit.gpu(ms); told?.(ms); };
+  if (backend.clock) backend.clock.onTime = (ms) => { fit.gpu(ms); scales.weigh(ms, rich); told?.(ms); };
 
   const applySize = () => {
     width = Math.max(1, window.innerWidth);
@@ -236,7 +236,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
 
   const self: Renderer = {
     scene, camera, onLost: null, software: backend.software, card: backend.card,
-    get bears() { return { quality, blades: quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1, shadows: shadowed(), finish: opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'), detail: detail(), wantsShadows: opts.settings.shadows, light: rich, wantsLight: opts.settings.light }; },
+    get bears() { return { quality, blades: quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1, shadows: shadowed(), finish: opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'), detail: detail(), wantsShadows: opts.settings.shadows, light: rich, wantsLight: opts.settings.light, lightCost: scales.answer }; },
     onGpuTime(fn) { told = fn; },
     get lightNow() { const s = env?.sun, d = s ? s.position.clone().sub(s.target.position).normalize() : null; return { on: rich, pieces: shade.drawn, deep: farUniforms.uFarOf.value.y, sun: d ? Math.round((Math.asin(d.y) * 180) / Math.PI) : 0 }; },
     get lost() { return lost; },

@@ -4,6 +4,7 @@ import { filmic, folkLights, folkUniforms, kindle, light, LIGHTS, LIGHT_IDS, RIC
 import { setLight, setStyle, style, STYLES, styleUniforms, USUAL } from '../src/render/materials/look.ts';
 import { withFar } from '../src/render/materials/sunShade.ts';
 import { styled } from '../src/render/env/styled.ts';
+import { createScales, richBook, scales, tryLight } from '../src/render/rich.ts';
 import { beforePicture } from '../src/render/richLight.ts';
 
 afterEach(() => { setLight(null); tellFires([], [], 0); });
@@ -56,6 +57,14 @@ describe('sets of light', () => {
     // Under a vault nobody has changed the light, so nothing is to be taken back.
     beforePicture({ sun, open: false, fog, exposure: 1, time: 0 }); expect(folkUniforms.uOwnSun.value.toArray()).toEqual([1, 1, 1]); expect(folkUniforms.uOwnSoil.value).toBe(1);
     const glsl = folkLights(withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\) : 1\.0;/g, ') : 1.0;\nlitBySun = directLight.color;')); expect(glsl).not.toContain('litBySun'); expect(glsl).not.toContain('getHemisphereLightIrradiance');
+  });
+  it('say what they cost the card, from its own answers, and leave the switch as it was', async () => {
+    let t = 0, wish = true; const s = createScales(() => t), said: string[] = [];
+    for (let i = 0; i < 400; i++) { t += 200; const lit = (i % 50) < 25, late = (i % 25) < 2; s.weigh(late ? (lit ? 5 : 8) : lit ? 8 + (i % 3) : 5 + (i % 3), lit); if (i === 10) expect(s.answer).toBeNull(); }
+    expect(s.answer).toEqual({ on: 9, off: 6 }); s.weigh(0, true); s.empty(); expect(s.answer).toBeNull();
+    richBook({ get: () => wish, set: (v) => { wish = v; } }); const seen: boolean[] = [];
+    await tryLight((x) => said.push(x), async () => { seen.push(wish); for (let i = 0; i < 30; i++) scales.weigh(wish ? 7.5 : 6, wish); });
+    expect(seen).toEqual([true, false, true, false, true, false, true, false]); expect(wish).toBe(true); expect(said).toHaveLength(2);
   });
   it('let the six nearest fires shine, and none of them comes or goes at once', () => {
     const at: number[] = [], what: number[] = []; for (let i = 0; i < 40; i++) { at.push(i * 5, 1, (i % 3) * 4); what.push(1, i / 40, 1, 1); }

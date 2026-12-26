@@ -3,6 +3,7 @@ import type { ClientEvent } from '../contracts.ts';
 import type { Game } from '../game/Game.ts';
 import type { DebugEntity, GameDebug } from './types.ts';
 import { wishRich } from '../render/rich.ts';
+import { dayClock } from '../render/env/continent/day.ts';
 
 const EVENT_LOG = 800;
 
@@ -116,6 +117,7 @@ export function installGameDebug(game: Game): GameDebug {
     get drawCalls() { return renderer.stats.drawCalls; },
     get light() { return renderer.lightNow; },
     wishLight(on) { wishRich(on); },
+    holdHour(share) { dayClock.fixed = share; },
     get triangles() { return renderer.stats.triangles; },
     get pixelRatio() { return renderer.pixelRatio; },
     skyline: (columns) => renderer.skyline(columns),
