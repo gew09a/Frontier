@@ -22,14 +22,31 @@ def way(pts, seed, wild=16.0, step=8.0):
     return H.resample([x, z], step)
 
 
-def falls(lv, s, seed, storey=8.0, gentle=0.22):
+def falls(lv, s, seed, storey=14.0, gentle=0.20):
     """A steady slope into stretches that hardly fall and steps between them, none as high or as far apart as the next."""
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 4)
     k = lv / storey + 0.55 * fbm(s, np.full(len(s), seed * 9.3), SEED + 762, 260, 2)
     f = k - np.floor(k)
-    bent = (np.floor(k) + gentle * f + (1 - gentle) * smooth(0.0, 0.16, f)) * storey - (k - lv / storey) * storey
+    bent = (np.floor(k) + gentle * f + (1 - gentle) * smooth(0.0, 0.07, f)) * storey - (k - lv / storey) * storey
     out = lv + (bent - lv) * smooth(0.015, 0.05, slope)
     return np.minimum.accumulate(out)
+
+
+def headwall(lv, calm, out, side):
+    """How high a stream counts for the ground `out` metres from its bank. Over a fall the rock stands as wide as a row of houses on one
+    side, so that the fall comes over a wall and not down a post; on the other side the ground goes round it as a slope, and so do people."""
+    return lv + (calm - lv) * np.where(side > 0, smooth(42, 95, out), smooth(7, 30, out))
+
+
+def pools(lv, s, half, least=4.0):
+    """0..1: how much of a pool there is at every point because a fall of `least` metres or more comes down just above it."""
+    drop = np.r_[0, -np.diff(lv)]
+    out = np.zeros(len(s))
+    for i in np.flatnonzero(drop > 0.35):
+        high = drop[max(0, i - 1):i + 2].sum()
+        after = s - s[i]
+        out = np.maximum(out, smooth(least * 0.5, least * 2, high) * smooth(-6, 4, after) * np.exp(-np.maximum(after - 6, 0) / (10 + 1.2 * half[i])))
+    return out
 
 
 def turning(x, z, over=5):
@@ -52,7 +69,7 @@ def widths(lv, s, middle, seed, room=None):
 def meet(floor, level, out, room, rise=0.14, wall=2.4):
     """Ground that belongs to a line: it rises gently from the banks for as long as there is room, and beyond that stands a wall, or nothing."""
     upper = level + rise * out + wall * np.maximum(out - room, 0)
-    lower = level - 0.30 * out
+    lower = level - 0.30 * out - 1.8 * np.maximum(out - 60, 0)
     # What lies in the sea is no ground that comes to meet anything.
     return np.where(floor < 0, floor, np.clip(floor, lower, upper))
 
@@ -62,17 +79,15 @@ def shape(r, seed):
     x, z = r['x'], r['z']
     s, n = H.along(x, z), len(x)
     middle = np.maximum(np.maximum.accumulate(r['half']) * 1.15, 2.1)
-    lv = falls(r['level'], s, seed, 6.0, 0.18)
+    lv = falls(r['level'], s, seed, 10.0, 0.18)
     ends = 1 - smooth(0, 40, np.minimum(s, s[-1] - s))
     lv = np.minimum.accumulate(lv + (r['level'] - lv) * ends)
     lv[-1] = r['level'][-1]
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 1.2)
     half = widths(lv, s, middle, seed)
     # Under a fall it has dug itself a pool.
-    pool = np.zeros(n)
-    for i in np.flatnonzero((slope[:-1] > 0.35) & (slope[1:] <= 0.35)):
-        pool = np.maximum(pool, np.exp(-((s - s[i] - 9) / 9) ** 2))
-    half = np.minimum(half * (1 + 0.8 * pool), middle * 2.1)
+    pool = pools(lv, s, half, 3.0)
+    half = np.minimum(half * (1 + 1.1 * pool), middle * 2.4)
     to_sea = r['level'][-1] < 0.05
     if to_sea:
         half = half * (1 + 1.1 * (1 - smooth(10, 110, s[-1] - s)))
@@ -84,6 +99,12 @@ def shape(r, seed):
     if to_sea:
         bank = np.minimum(bank, 0.35 + 0.4 * lv)
     return dict(r, level=lv, half=half, bedL=half + left, bedR=half + right, deep=0.35 + 0.14 * half + 1.1 * pool, bank=bank, crust=np.zeros(n), shaped=1, seed=seed)
+
+
+def worth(w, lines, sites):
+    """All but the brooks that begin between houses and are gone after two hundred metres: those were never more than a stroke."""
+    stroke = lambda r: r['kind'] == 'river' and len(r['x']) * 8 < 260 and any(np.hypot(r['x'][0] - q['x'], r['z'][0] - q['z']) < q['r'] + 40 for q in sites) and w.x0 < r['x'][0] < w.xs[0, -1] and w.z0 < r['z'][0] < w.zs[-1, 0]
+    return [r for r in lines if not stroke(r)]
 
 
 def rivers(w, lines, floor, edge, sea, sites):
@@ -112,7 +133,7 @@ def rivers(w, lines, floor, edge, sea, sites):
         calm = H.ease(fresh['level'], 8)
         win, d, (lv, bL, bR, bk, cl), side = w.path(r['x'][a:b], r['z'][a:b], [v[a:b] for v in (fresh['level'], bl, br, bank, calm)], 200, True)
         away = np.maximum(d - np.where(side > 0, bL, bR), 0)
-        lv = lv + (cl - lv) * smooth(3, 22, away)
+        lv = headwall(lv, cl, away, side * (1 if i % 2 else -1))
         side_[win] = np.minimum(side_[win], away)
         room = 5 + 46 * np.clip(0.42 + 1.5 * n1[win], 0, 1)
         k = smooth(0.1, 0.7, w.w[win])

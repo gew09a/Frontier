@@ -32,8 +32,10 @@ export function createGround(data: LandData): Ground {
   const nearRiver = indexLines(riv, (h) => h + BANK), nearRoad = indexLines(roads, (h) => h + 40);
   const tex = meta.biomes.map((b) => TEXTURE[b]), rough = Float32Array.from(tex, (t) => t.rough), rock = Float32Array.from(tex, (t) => t.rock), tuft = Float32Array.from(tex, (t) => t.tuft), ripple = Float32Array.from(tex, (t) => t.ripple);
 
-  // 1 at the points of lava whose bed the map holds already.
-  const laid = new Uint8Array(riv.x.length); beds.shaped.forEach((s, k) => { if (s && riv.kinds[k] === 'lava') laid.fill(1, riv.start[k]!, riv.start[k + 1]!); });
+  // What lies under each point of a line of water: 0 a plain trough, 1 lava whose bed the map holds already, 2 a bed with banks of its own.
+  const bedKind = new Uint8Array(riv.x.length); beds.shaped.forEach((s, k) => { if (s) bedKind.fill(riv.kinds[k] === 'lava' ? 1 : 2, riv.start[k]!, riv.start[k + 1]!); });
+  // Roads that are cut into the hill instead of lying on a broad ramp.
+  const { left: bedL, right: bedR, deep: bedDeep, bank: bedBank } = beds, dug = new Uint8Array(roads.x.length); for (const k of data.dug) dug.fill(1, roads.start[k]!, roads.start[k + 1]!);
 
   // Bound here once: these run thousands of times for every tile, and an import costs a call to look up in some loaders.
   const sway = swell, soft = smooth, nearest = nearestLine, deepOf = troughDepth, banksOf = troughBank;
@@ -91,8 +93,21 @@ export function createGround(data: LandData): Ground {
     return h;
   }
 
+  /** A bed with a deep side and a flat one: the water swings within `half`, gravel lies as far as the bank, and there the land begins. */
+  function bed(i: number, t: number, d: number, half: number, level: number, x: number, z: number, h: number): number {
+    const ax = riv.x[i]!, az = riv.z[i]!, side = (x - ax) * (riv.z[i + 1]! - az) - (z - az) * (riv.x[i + 1]! - ax) >= 0 ? bedL : bedR, edge = side[i]! + (side[i + 1]! - side[i]!) * t;
+    if (d > edge + 14) return h;
+    const shore = half * (0.82 + 0.18 * sway(x * 0.075, z * 0.075, 61)), rough = 0.10 * sway(x * 0.33, z * 0.33, 62);
+    if (d < shore) { const u = d / shore; return level - 0.05 - (bedDeep[i]! + (bedDeep[i + 1]! - bedDeep[i]!) * t) * (1 - u * u) + rough * (1 - u); }
+    const bank = bedBank[i]! + (bedBank[i + 1]! - bedBank[i]!) * t, u = (d - shore) / (edge - shore + 1e-6), low = level + (u < 1 ? bank * u : bank) + rough * soft(0, 0.5, u);
+    // Never lower than the water beside it; out in the sea there is nothing to hold it.
+    const least = level + 0.25 - (level < 0.8 ? 1.6 * (1 - soft(-1.2, 0, h)) : 0), land = h > least ? h : h + (least - h) * (1 - soft(edge + 6, edge + 14, d));
+    return low + (land - low) * soft(edge - 0.5, edge + 4, d);
+  }
+
   function cutRiver(tile: number, x: number, z: number, h: number): number {
-    const q = nearest(riv, nearRiver, tile, x, z); if (q.piece < 0 || laid[q.piece]) return h;
+    const q = nearest(riv, nearRiver, tile, x, z); if (q.piece < 0) return h;
+    const kind = bedKind[q.piece]!; if (kind) return kind === 1 ? h : bed(q.piece, q.t, q.d, q.half, q.level, x, z, h);
     const out = q.d - q.half; if (out > BANK) return h;
     const w = q.half, depth = deepOf(w);
     if (out <= 0) { const t = q.d / (w + 1e-6), bed = q.level - depth * (1 - t * t) - 0.04; return bed < h || h > q.level - depth ? Math.min(bed, h) : h; }
@@ -110,10 +125,14 @@ export function createGround(data: LandData): Ground {
     if (bridge) return out < 0.9 ? lv : h;
     if (a !== b && (a === ROAD_FLAG.bridge || b === ROAD_FLAG.bridge)) return out < 0.9 ? lv : lv + (h - lv) * soft(0.9, 5, out);
     if (a === ROAD_FLAG.ford || b === ROAD_FLAG.ford) return lv + (h - lv) * soft(0.4, 4, out);
-    let w = 1 - soft(0.6, SHOULDER, out);
+    // All of `q` is asked before the river is: both answers lie in the same place.
+    const across = q.d / q.half;
+    // Dug: as far into the hill as the hill is high there, and a ditch where its water comes down.
+    const high = h - lv, cut = dug[q.piece]! === 1;
+    let w = 1 - (cut ? soft(0.4, Math.min(SHOULDER, 2.4 + 2.6 * Math.abs(high)), out) : soft(0.6, SHOULDER, out));
     // A bank of earth beside a river ends where the river begins.
     const r = nearest(riv, nearRiver, tile, x, z); if (r.piece >= 0) w *= soft(0.5, 5, r.d - r.half);
-    const crown = out < 0 ? 0.06 : 0;
+    const crown = cut ? (out < 0 ? 0.12 * (1 - across * across) : high > 0.4 && out < 1.8 ? -0.22 : 0) : out < 0 ? 0.06 : 0;
     return h + (lv + crown - h) * w;
   }
 

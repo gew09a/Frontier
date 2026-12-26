@@ -93,7 +93,7 @@ def stand(sc, sites, h, coast, wet, say):
     return [m[0] for m in moved]
 
 
-def lay(h, w, gates, sites, away, rivers, coast, say):
+def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say):
     """Roads between the ends at the border and the settlements; lava is crossed where it has gone under its crust."""
     ten = lambda a: a[::2, ::2]
     big = np.full(h.shape, 1e3, np.float32)
@@ -112,7 +112,9 @@ def lay(h, w, gates, sites, away, rivers, coast, say):
     # Nobody drew it with a ruler: it goes round what is only a little in its way.
     xs, zs = np.meshgrid(np.linspace(-HALF, HALF, h10.shape[1], dtype=np.float32), np.linspace(-HALF, HALF, h10.shape[0], dtype=np.float32))
     extra = extra + 5.0 * np.clip(0.35 + 1.6 * fbm(xs, zs, SEED + 780, 140, 3), 0, 1)
-    extra[(a10 < 0) | (ten(coast) < 14)] = 1e7
+    lake = np.full(h.shape, 1e3, np.float32)
+    lake[w.win] = lakeside
+    extra[(a10 < 0) | (ten(coast) < 14) | (ten(lake) < 14)] = 1e7
     extra[in10 < -14] = 1e7
     at = {s['id']: s for s in sites if s['kind'] in ('town', 'village')}
     links = [(a, b, c) for a, b, c in P.LINKS if a in at and b in at]
@@ -134,7 +136,25 @@ def lay(h, w, gates, sites, away, rivers, coast, say):
                 fixed = np.zeros(len(l['x']), bool)
                 fixed[[0, -1]] = True
                 l['level'] = W.limit(l['level'], H.along(l['x'], l['z']), STEEP, fixed)
+    edge = np.full(h.shape, -1e3, np.float32)
+    edge[w.win] = rock
+    homes = [(q['x'], q['z'], q['r']) for q in sites if q['kind'] in ('town', 'village', 'camp', 'harbour')]
+    for i, l in enumerate(lines):
+        s = H.along(l['x'], l['z'])
+        near = np.min([np.hypot(l['x'] - x, l['z'] - z) - r for x, z, r in homes], 0)
+        tight = H.sample(edge, l['x'], l['z'], 5.0)
+        k = 1 + 0.55 * fbm(s, np.full(len(s), i * 4.7), SEED + 781, 60, 2) + 0.30 * (1 - smooth(0, 70, near)) - 0.18 * smooth(-16, -8, tight)
+        l['half'] = np.where(l['flag'] == 2, l['half'], l['half'] * np.clip(H.ease(k, 1.5), 0.75, 1.5))
+        l['dug'] = 1
     return lines, bridges
+
+
+def dig(h, lines, d_river, half_river):
+    """A road takes from the hill on one side and gives to the other, no more than it needs."""
+    d, (level, half) = H.paint(lines, h.shape, 5.0)
+    high = np.abs(h - level)
+    k = 1 - smooth(half + 1.2, half + 2.5 + np.minimum(2.6 * high, 13.5), d)
+    return (h + (level - h) * k * smooth(0, 5, d_river - half_river)).astype(np.float32)
 
 
 def waystones(sites, lines, w):
