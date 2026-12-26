@@ -4,14 +4,15 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { BOOKS, SHAPED, bookOf, type RegionId } from '@frontier/shared';
 import { NODE_SPOTS } from '../packages/shared/src/crafts/spots.ts';
 import { shapedNow } from './settle/ground.ts';
-import { FINDS_FILE, HOLDS_FILE, PINS_FILE, PLAN, ROOT, VEINS_FILE, WAYS_FILE, tell } from './settle/moved.ts';
+import { FINDS_FILE, HOLDS_FILE, PINS_FILE, PLAN, ROOT, VEINS_FILE, WAYS_FILE, tell, textAt } from './settle/moved.ts';
 
 /**
  * After every change of the land: everything that lies on it goes along. docs/BIG_WORLD.md, "When the land changes", says what moves how.
- *   npx tsx scripts/settle.ts <country ...|all> [--since <commit>] [--list <file>] [--jobs <n>] [--no-ways]
+ *   npx tsx scripts/settle.ts <country ...|all> [--since <commit>] [--afresh] [--list <file>] [--jobs <n>] [--no-ways]
  * Its steps depend on each other (nothing is built beside a find, no find lies beside a building), so they take turns until a round changes
  * nothing. What stands well stays to the millimetre; what does not goes to the nearest spot that suits it. `--since`: what the list at the
- * end is held against; the last commit if left out. A second run changes nothing. Briarvale has its own land and is not touched.
+ * end is held against; the last commit if left out. `--afresh`: holds, finds and veins begin where they lay in that commit: for the second
+ * attempt at a piece of land, or everything would carry the first one's detours with it. A second run changes nothing. Briarvale has its own land and is not touched.
  */
 const args = process.argv.slice(2), after = (name: string): string | undefined => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1]; };
 const since = after('--since') ?? 'HEAD', listTo = after('--list'), jobs = Number(after('--jobs') ?? 1), values = new Set([after('--since'), after('--list'), after('--jobs')]);
@@ -46,6 +47,7 @@ async function bake(): Promise<void> {
 const written = (): string => { const h = createHash('sha1'); for (const f of [PINS_FILE, HOLDS_FILE, FINDS_FILE, VEINS_FILE, WAYS_FILE, ...BOOKS.map((b) => PLAN(b.id))]) h.update(existsSync(`${ROOT}${f}`) ? readFileSync(`${ROOT}${f}`) : ''); return h.digest('hex'); };
 
 if (shapedNow().join() !== SHAPED.join()) console.log(`The rule for walls now holds in: ${shapedNow().join(', ')}`);
+if (args.includes('--afresh')) { console.log(`Holds, finds and veins as they lay in ${since}`); for (const f of [HOLDS_FILE, FINDS_FILE, VEINS_FILE]) writeFileSync(`${ROOT}${f}`, textAt(f, since)); }
 let steady = false; const lost = new Set<string>();
 for (let round = 1; round <= 6 && !steady; round++) {
   const was = written(); console.log(`Round ${round}`);

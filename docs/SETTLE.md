@@ -1,11 +1,12 @@
 # When the land changes: everything on it goes along
 
-    npx tsx scripts/settle.ts <country ...|all> [--since <commit>] [--list <file>] [--jobs <n>] [--no-ways]
+    npx tsx scripts/settle.ts <country ...|all> [--since <commit>] [--afresh] [--list <file>] [--jobs <n>] [--no-ways]
 
 One command after every change of `packages/shared/assets/continent`. Name the countries whose land has changed, or say `all`. What stands well
 stays to the millimetre; what does not goes to the nearest spot that suits it, with its name, its number, its story and its level. A second run
 changes nothing. At the end comes a list: what has moved and how far (held against `--since`, the last commit if left out), and what has found no
-place and why. Exit code 1 as long as there is something of the second kind. Then commit what it has written, and run the tests below.
+place and why. When a country's land comes in several attempts, add `--since big --afresh`: holds, finds and veins then begin where they lay in
+`big`, and do not carry the detours of the last attempt with them. Exit code 1 as long as there is something of the second kind. Then commit what it has written, and run the tests below.
 
 ## The order, and why
 Its steps depend on each other: nothing is built beside a find, no find lies beside a building, a hold keeps away from a village. So they take
@@ -24,7 +25,8 @@ turns until a round changes nothing (two rounds as a rule, six at most; then som
 The ways of the Host begin and end before the doors of its holds and go round its walls; where the door lies in the lee of a cliff and there is no
 other way, the script says "over their own ground".
 
-Encounters, the second layer of enemies, small things and planting are worked out from land and plan when somebody comes near, and need no step.
+Encounters, the wild layers of enemies, small things and planting are worked out from land and plan when somebody comes near, and need no step. Under the rule
+for walls the plan also says where the wild ones would stand on tops nobody gets up to (`realm/aloft.ts`), and there nobody stands.
 
 ## The rule for walls
 A country gets it with its new shape: the list `ON` in `scripts/worldgen/sculpt.py`; the first step brings it over into `SHAPED` in `pins.ts`. There
