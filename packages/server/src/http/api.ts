@@ -6,7 +6,7 @@ import { createLoginGuard } from '../auth/loginGuard.ts';
 import type { Persistence } from '../db/persistence.ts';
 import { createRateLimiter, type RateLimiter } from '../net/rateLimit.ts';
 import { bearerToken, clientAddress, networkOf, readBody } from '../net/validate.ts';
-import { ApiError, UNAVAILABLE } from './errors.ts';
+import { ApiError, RENEWING, UNAVAILABLE } from './errors.ts';
 import { sendJson, type RouteContext, type Router } from './router.ts';
 
 export interface ApiOptions {
@@ -44,7 +44,8 @@ export function addApiRoutes(router: Router, o: ApiOptions): void {
   const route = (method: 'GET' | 'POST' | 'DELETE', path: string, handler: (ctx: RouteContext, p: Persistence) => Promise<void>): void => {
     router.add(method, path, async (ctx) => {
       if (!o.persistence) throw new ApiError('unavailable', 'This is a sandbox without accounts. Nothing is saved here.');
-      if (!o.persistence.db.up || !o.accepting()) throw new ApiError('unavailable', UNAVAILABLE);
+      if (!o.persistence.db.up) throw new ApiError('unavailable', UNAVAILABLE);
+      if (!o.accepting()) throw new ApiError('renewing', RENEWING, 2);
       await handler(ctx, o.persistence);
     });
   };

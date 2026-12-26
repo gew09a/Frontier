@@ -53,6 +53,9 @@ export interface WorldSaver extends WorldStore {
   readonly stuckForMs: number;
   /** Another server runs this world now. This one must stop. */
   readonly lost: boolean;
+  onLost(listener: () => void): void;
+  /** We have learned in another way that it does. */
+  lose(): void;
 }
 
 export type AuditEntry = Omit<AuditRecord, 'id' | 'at'>;
@@ -162,12 +165,15 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
     seen = new Map();
   };
 
+  const losers = new Set<() => void>();
   const loseWorld = (): void => {
+    if (lost) return;
     lost = true;
     pending = null;
     batch = null;
     for (const w of [...waiters.splice(0), ...expecting.splice(0)]) w.reject(new DatabaseUnavailable('another server runs this world now'));
     log('another server has taken this world over; this one no longer saves it');
+    for (const l of losers) l();
   };
 
   const fail = (err: unknown, what: string): void => {
@@ -351,5 +357,7 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
     stop() { stopped = true; clearTimeout(retry); },
     get stuckForMs() { return failingSince === null ? 0 : performance.now() - failingSince; },
     get lost() { return lost; },
+    onLost(listener) { losers.add(listener); },
+    lose: loseWorld,
   };
 }

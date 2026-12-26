@@ -51,8 +51,8 @@ export interface Gateway {
   broadcast(msg: ServerMsg): void;
   /** Take a character, or everyone who joined with a login, out of the world. */
   evict(who: { characterId: string } | { session: string }, code: string, message: string): void;
-  /** Everyone leaves the world before this returns; the promise is about their sockets. */
-  close(): Promise<void>;
+  /** Everyone leaves the world before this returns; the promise is about their sockets. `why` is the reason their connections are closed with. */
+  close(why: string): Promise<void>;
   readonly connections: number;
 }
 
@@ -413,14 +413,14 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     },
     broadcast(msg) { for (const s of sessions) if (s.joined) send(s, msg); },
     evict,
-    async close() {
+    async close(why) {
       closing = true;
       clearInterval(heartbeat);
       http.off('upgrade', onUpgrade);
       for (const s of sessions) {
         // Now, not when the socket gets around to it: this is what hands the final state to the saver.
         leave(s, true);
-        s.ws.close(GOING_AWAY, 'server shutting down');
+        s.ws.close(GOING_AWAY, why);
         setTimeout(() => s.ws.terminate(), 250).unref();
       }
       for (const { player } of [...lingering.values()]) depart(player);

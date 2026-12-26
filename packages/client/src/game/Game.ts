@@ -5,7 +5,7 @@ import { createFrameMeter } from '../debug/frameLog.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
-import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
+import { defaultSocketUrl, type Answer, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
@@ -53,7 +53,9 @@ export interface GameOptions {
   onEntered(): void;
   /** On the way to a zone whose scenery is not ready yet: cover the view. Ends with `onEntered`. */
   onTravel(zone: ZoneDef, share: number): void;
-  onStatus(status: ConnectionStatus, attempt: number): void;
+  onStatus(status: ConnectionStatus, attempt: number, renewing: boolean): void;
+  /** See ConnectionHandlers.ask. */
+  ask?(): Promise<Answer>;
   onRefused(message: string, code: string): void;
   /** The player asked to go back to where they chose their character. */
   onLeaveWorld(): void;
@@ -106,10 +108,11 @@ export function createGame(o: GameOptions) {
     },
     onRemove: (e, softly) => actors.remove(e, softly),
     onStepBack: (e) => { e.view?.setHighlight(false); if (highlighted === e.id) highlighted = null; },
-    onStatus(status, attempt) {
+    onStatus(status, attempt, renewing) {
       if (status !== 'open') input.releaseAll();
-      o.onStatus(status, attempt);
+      o.onStatus(status, attempt, renewing);
     },
+    ...(o.ask ? { ask: o.ask } : {}),
     onRefused: o.onRefused,
     onRetime: (abil, at) => combat.retime(abil, at),
   });

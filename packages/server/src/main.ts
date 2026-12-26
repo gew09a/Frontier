@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { ConfigError, loadConfig, loadEnvFile, type ServerConfig } from './config.ts';
 import { DatabaseUnavailable } from './db/database.ts';
 import { MigrationError } from './db/migrate.ts';
+import { StoppedWaiting } from './db/ownership.ts';
 import { DRAIN_MS, startServer } from './server.ts';
 
 const BANNER = `
@@ -21,26 +22,35 @@ async function main(): Promise<void> {
   // Development is for one person on one machine: the admin API is always there, with a new key every time.
   const madeUp = !config.adminToken && !config.production && !config.ephemeral;
   if (madeUp) config.adminToken = randomBytes(24).toString('base64url');
-  const server = await startServer({
+  const waiting = new AbortController();
+  let owning = false;
+  const starting = startServer({
     ...config,
+    stopWaiting: waiting.signal, onOwner: () => { owning = config.production; },
     // Everything that could be done has been done by now. A supervisor should see a failure.
     onGiveUp: () => process.exit(1),
   });
+  // Asked to stop before it has the world: there is nothing to store. After that, in production, it finishes starting and is closed like any other.
+  handleShutdown(async () => {
+    waiting.abort();
+    if (!owning) return null;
+    return (await starting).close();
+  }, config.ephemeral);
+  const server = await starting;
   console.log(`[server] listening on http://${config.host}:${server.port} (ws at /ws), dev commands ${config.devCommands ? 'on' : 'off'}, ${config.ephemeral ? 'saving nothing' : 'saving to the database'}`);
   if (madeUp) console.log(`[server] admin token of this run (development only): ${config.adminToken}`);
   if (config.simLatencyMs > 0 || config.simJitterMs > 0) console.log(`[server] simulating ${config.simLatencyMs} ms RTT + 0-${config.simJitterMs} ms jitter each way`);
-  handleShutdown(server.close, config.ephemeral);
 }
 
 /**
- * Save everyone, then exit. Exit code 0 means nothing was lost.
+ * Save everyone, then exit (`close` resolves to null if there was nobody to save yet). Exit code 0 means nothing was lost.
  *
  * Windows has no SIGTERM: whatever "kills" a process there ends it on the spot, like kill -9. So
  * there are three ways in: Ctrl+C and Ctrl+Break (SIGINT, SIGBREAK) in the console, closing the
  * console window (SIGHUP, after which Windows allows a few seconds), and the message 'shutdown'
  * from a parent process that started us with an IPC channel, which is how scripts/dev.mjs does it.
  */
-function handleShutdown(close: () => Promise<string[]>, ephemeral: boolean): void {
+function handleShutdown(close: () => Promise<string[] | null>, ephemeral: boolean): void {
   let since = 0;
   const shutdown = (why: string, code = 0): void => {
     if (since > 0) {
@@ -52,8 +62,8 @@ function handleShutdown(close: () => Promise<string[]>, ephemeral: boolean): voi
     console.log(`[server] ${why}, ${ephemeral ? '' : 'saving and '}shutting down`);
     setTimeout(() => { console.error('[server] shutdown took too long'); process.exit(1); }, DRAIN_MS + 5000).unref();
     close().then((unsaved) => {
-      if (!ephemeral && unsaved.length === 0) console.log('[server] everything saved, bye');
-      process.exit(unsaved.length > 0 ? 1 : code);
+      if (!ephemeral && unsaved?.length === 0) console.log('[server] everything saved, bye');
+      process.exit(unsaved && unsaved.length > 0 ? 1 : code);
     }, (err: unknown) => { console.error('[server] shutdown failed:', err); process.exit(1); });
   };
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(signal, () => shutdown(signal));
@@ -64,6 +74,8 @@ function handleShutdown(close: () => Promise<string[]>, ephemeral: boolean): voi
 }
 
 main().catch((err: unknown) => {
+  // Whoever asked for that ends the process.
+  if (err instanceof StoppedWaiting) return;
   if (err instanceof ConfigError || err instanceof MigrationError || err instanceof DatabaseUnavailable) console.error(`[server] refusing to start: ${err.message}`);
   else if ((err as NodeJS.ErrnoException)?.code === 'EADDRINUSE') console.error(`[server] refusing to start: port already in use (${(err as Error).message})`);
   else console.error('[server] failed to start:', err);

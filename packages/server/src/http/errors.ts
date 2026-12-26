@@ -19,6 +19,7 @@ const STATUS = {
   internal: 500,
   provider_failed: 502,
   unavailable: 503,
+  renewing: 503,
 } as const;
 export type ApiErrorCode = keyof typeof STATUS;
 
@@ -39,3 +40,5 @@ export class ApiError extends Error {
 }
 
 export const UNAVAILABLE = 'The server cannot reach its database right now. Please try again in a moment.';
+/** Between two servers: the old one has stopped, the new one does not have the world yet. */
+export const RENEWING = 'The world is being renewed, back in a moment.';

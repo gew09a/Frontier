@@ -1,9 +1,13 @@
 import { performance } from 'node:perf_hooks';
 import pg from 'pg';
+import { FENCE, type Ownership } from './ownership.ts';
 
 /**
  * PostgreSQL access: a pool, short timeouts, and one opinion about whether the database is there.
  * Nothing in this file (or anywhere else) stands in for a missing database.
+ *
+ * With an owner (see ownership.ts), whatever writes only does so while this server owns the world.
+ * That is decided here and nowhere else, so nobody can forget it.
  */
 export interface Result<R> { rows: R[]; count: number }
 export type Sql = <R = Record<string, unknown>>(text: string, params?: readonly unknown[]) => Promise<Result<R>>;
@@ -25,6 +29,7 @@ export class DatabaseUnavailable extends Error {}
 /** Everything the server waits for has a limit: a hung database must look like a dead one, soon. */
 const CONNECT_MS = 3000, STATEMENT_MS = 5000, LOCK_MS = 3000;
 const CHECK_EVERY_MS = 3000;
+const TAKEN = 'another server runs this world now';
 const RETRY_MIN_MS = 200, RETRY_MAX_MS = 2000;
 
 /** Host and database only. Connection strings contain a password and never go into a log. */
@@ -50,7 +55,11 @@ const FAULTS = new Set(['0A', '21', '22', '23', '42']);
 /** Bad luck with other transactions. The database is fine. */
 const BUSY = new Set(['40', '55']);
 
-export function openDatabase(opts: { url: string; log(line: string): void }): Database {
+/** Everything that is not a plain question counts as writing. */
+const READS = /^\s*select\b/i;
+
+export function openDatabase(opts: { url: string; log(line: string): void; owner?: Ownership | null }): Database {
+  const owner = opts.owner ?? null;
   const pool = new pg.Pool({
     connectionString: opts.url, max: 10, connectionTimeoutMillis: CONNECT_MS, idleTimeoutMillis: 30_000, keepAlive: true, application_name: 'frontier',
     statement_timeout: STATEMENT_MS, lock_timeout: LOCK_MS, idle_in_transaction_session_timeout: STATEMENT_MS,
@@ -108,9 +117,11 @@ export function openDatabase(opts: { url: string; log(line: string): void }): Da
     } catch (err) { throw translate(err); }
   };
 
-  return {
-    query: bind(pool),
+  const plain = bind(pool);
+  const db: Database = {
+    query: owner ? <R>(text: string, params?: readonly unknown[]) => (READS.test(text) ? plain<R>(text, params) : db.tx((sql) => sql<R>(text, params))) : plain,
     async tx(fn) {
+      if (owner?.lost) throw new DatabaseUnavailable(TAKEN);
       let client: pg.PoolClient;
       try { client = await pool.connect(); } catch (err) { throw translate(err); }
       // The pool stops listening while a client is checked out; the failing statement reports it anyway.
@@ -120,6 +131,7 @@ export function openDatabase(opts: { url: string; log(line: string): void }): Da
       let broken = false;
       try {
         await sql('begin');
+        if (owner && (await sql(FENCE, [owner.lease])).count !== 1) { owner.lose(); throw new DatabaseUnavailable(TAKEN); }
         const result = await fn(sql);
         await sql('commit');
         return result;
@@ -142,4 +154,5 @@ export function openDatabase(opts: { url: string; log(line: string): void }): Da
       await pool.end();
     },
   };
+  return db;
 }

@@ -13,8 +13,14 @@ export interface SessionStore {
 
 const SESSION_KEY = 'frontier.session', CHARACTER_KEY = 'frontier.character';
 
-/** Storage can be missing or refuse (private windows, full disk). Then the login lasts for this visit. */
-export function createSessionStore(storage: () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>): SessionStore {
+type Shelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+/**
+ * Storage can be missing or refuse (private windows, full disk). Then the login lasts for this visit.
+ * `tab` belongs to this tab alone and outlives a reload: whoever plays two characters side by side gets
+ * each of them back where it was.
+ */
+export function createSessionStore(storage: () => Shelf, tab: (() => Shelf) | null = null): SessionStore {
   let session: SavedSession | null = null;
   let character: string | null = null;
   const parse = (raw: string | null): SavedSession | null => {
@@ -23,16 +29,18 @@ export function createSessionStore(storage: () => Pick<Storage, 'getItem' | 'set
       return v && typeof v.token === 'string' && v.token ? { token: v.token, username: typeof v.username === 'string' ? v.username : '' } : null;
     } catch { return null; /* not ours, or damaged: ask for a login */ }
   };
-  const attempt = <T>(fn: (s: ReturnType<typeof storage>) => T): T | null => { try { return fn(storage()); } catch { return null; } };
+  const attempt = <T>(fn: (s: Shelf) => T, where = storage): T | null => { try { return fn(where()); } catch { return null; } };
+  const mine = <T>(fn: (s: Shelf) => T): T | null => (tab ? attempt(fn, tab) : null);
 
   return {
-    load: () => (session = attempt((s) => parse(s.getItem(SESSION_KEY))) ?? session),
-    save(s) { session = s; attempt((st) => st.setItem(SESSION_KEY, JSON.stringify(s))); },
+    load: () => (session = mine((s) => parse(s.getItem(SESSION_KEY))) ?? attempt((s) => parse(s.getItem(SESSION_KEY))) ?? session),
+    save(s) { session = s; const put = (st: Shelf): void => st.setItem(SESSION_KEY, JSON.stringify(s)); attempt(put); mine(put); },
     clear(token) {
       if (session?.token === token) session = null;
-      attempt((s) => { if (parse(s.getItem(SESSION_KEY))?.token === token) s.removeItem(SESSION_KEY); });
+      const drop = (s: Shelf): void => { if (parse(s.getItem(SESSION_KEY))?.token === token) s.removeItem(SESSION_KEY); };
+      attempt(drop); mine(drop);
     },
-    lastCharacter: () => character ?? attempt((s) => s.getItem(CHARACTER_KEY)),
-    rememberCharacter(id) { character = id; attempt((s) => s.setItem(CHARACTER_KEY, id)); },
+    lastCharacter: () => character ?? mine((s) => s.getItem(CHARACTER_KEY)) ?? attempt((s) => s.getItem(CHARACTER_KEY)),
+    rememberCharacter(id) { character = id; const put = (s: Shelf): void => s.setItem(CHARACTER_KEY, id); attempt(put); mine(put); },
   };
 }

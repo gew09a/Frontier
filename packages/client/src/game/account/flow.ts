@@ -9,7 +9,7 @@ import { createRemoveScreen } from './remove.ts';
 import { accountCorner, createRosterScreen, type RosterScreen } from './roster.ts';
 import { createShell, type Shell } from './shell.ts';
 import type { SavedSession, SessionStore } from './store.ts';
-import { EXPIRED, explain, preselect, REPLACED, UNREACHABLE, type Problem } from './text.ts';
+import { BEING_RENEWED, EXPIRED, explain, preselect, REPLACED, UNREACHABLE, type Problem } from './text.ts';
 
 export type Note = { text: string; bad: boolean } | null;
 
@@ -20,7 +20,7 @@ export interface Front {
   entered(): void;
   /** The server refused to let us in, or threw us out. */
   refused(message: string, code: string): void;
-  status(status: ConnectionStatus): void;
+  status(status: ConnectionStatus, renewing: boolean): void;
   /** Play has been pressed and the world is not ready yet: 0..1. */
   loading(share: number): void;
 }
@@ -116,7 +116,7 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
         if (offline) return;
         const s = front();
         d.cast('everyone');
-        const screen = createOfflineScreen(() => load(note));
+        const screen = createOfflineScreen(() => load(note), err instanceof ApiError && err.code === 'renewing');
         offline = screen;
         s.show(screen);
       }, 'load');
@@ -193,12 +193,13 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
     },
     refused(message, code) {
       if (code === 'unauthorized') { session ??= store.load(); signedOut({ text: EXPIRED, bad: false }); return; }
-      const text = code === 'replaced' ? REPLACED : code === 'not_found' ? 'That character no longer exists.' : code === 'unavailable' ? UNREACHABLE : message;
+      const text = code === 'replaced' ? REPLACED : code === 'not_found' ? 'That character no longer exists.' : code === 'unavailable' ? UNREACHABLE : code === 'renewing' ? BEING_RENEWED : message;
       void load({ text, bad: true });
     },
     loading(share) { entering?.progress(share); },
-    status(status) {
-      if (!entering || status !== 'reconnecting') return;
+    status(status, renewing) {
+      // Between two servers there is nothing to decide: the connection goes on trying, and Play stays pressed.
+      if (!entering || status !== 'reconnecting' || renewing) return;
       const screen = entering;
       entering = null;
       d.abort();

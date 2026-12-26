@@ -33,11 +33,14 @@ export function switchLook(v: Look, inWorld = false): boolean {
   return false;
 }
 /** The page once more, and whoever was in the world comes back into it. */
-function anew(inWorld: boolean): void {
+export function comeBackAnew(inWorld: boolean): void {
   try { if (inWorld) sessionStorage.setItem(BACK, '1'); } catch { /* then he picks his character himself */ }
+  location.reload();
+}
+function anew(inWorld: boolean): void {
   // What the address asks for would win over what has just been chosen.
   const url = new URL(location.href); for (const k of ['look', 'built', 'grown']) url.searchParams.delete(k); history.replaceState(null, '', url);
-  location.reload();
+  comeBackAnew(inWorld);
 }
 
 /** The two worlds, for the settings and for `/style`: the same places, built and painted by other hands. */
@@ -56,5 +59,5 @@ export function switchWorld(v: World, inWorld = false): boolean {
   anew(inWorld);
   return true;
 }
-/** Once after such a change: straight back to where one was. */
+/** Once after such a change, or when a newer client has been fetched (renewal.ts): straight back to where one was. */
 export function comingBack(): boolean { try { const yes = sessionStorage.getItem(BACK) === '1'; sessionStorage.removeItem(BACK); return yes; } catch { return false; } }

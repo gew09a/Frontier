@@ -3,7 +3,7 @@ import { installGameDebug } from './debug/gameDebug.ts';
 import { createDevBar, type DevBar } from './debug/devBar.ts';
 import { browserName, reportFrames } from './debug/frameLog.ts';
 import { createDebugOverlay, type DebugOverlay } from './debug/overlay.ts';
-import { createAccountApi } from './game/account/api.ts';
+import { ApiError, createAccountApi } from './game/account/api.ts';
 import { createAccountFlow, type Front } from './game/account/flow.ts';
 import { createOfflineScreen } from './game/account/offline.ts';
 import { createShell } from './game/account/shell.ts';
@@ -18,6 +18,7 @@ import { createGame, type Game } from './game/Game.ts';
 import { comingBack, WORLD_NAME } from './game/looks.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
+import { askServer } from './game/renewal.ts';
 import { loadSettings } from './game/settings.ts';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#view')!;
@@ -50,10 +51,12 @@ const game: Game = createGame({
   onTravel(zone, share) {
     travel.show(zone.name, share < 0.12 ? 'On the road' : `On the road, ${Math.floor(share * 100)}% of the way`);
   },
-  onStatus(status, attempt) {
-    notice.update(status, attempt, entered);
-    if (!entered) front?.status(status);
+  onStatus(status, attempt, renewing) {
+    notice.update(status, attempt, entered, renewing);
+    if (!entered) front?.status(status, renewing);
   },
+  // Whoever connects is in the world or on the way there.
+  ask: () => askServer(true),
   onRefused(message, code) { leave(); front?.refused(message, code); },
   onLeaveWorld() { leave(); front?.open(); },
   onToggleDebug: () => { if (overlay) devBar?.show(overlay.toggle()); },
@@ -63,6 +66,8 @@ let share = 0;
 const arrival = createArrival({ cover: createCover(uiRoot), stage: () => game.stage, share: () => share, hidden: () => document.hidden });
 window.addEventListener('error', (e) => arrival.failed(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => arrival.failed(e.reason));
+// A part of a client that is no longer handed out, because there is a newer one: then this page is out of date as a whole.
+window.addEventListener('vite:preloadError', () => void askServer(entered));
 setInterval(() => arrival.check(performance.now()), 1000);
 overlay = createDebugOverlay(uiRoot, installGameDebug(game));
 devBar = createDevBar(uiRoot, game);
@@ -116,7 +121,7 @@ function createSandboxFront(zone: ZoneId): Front {
     entered() { entry?.dispose(); entry = null; },
     refused(message) { open(); entry!.fail(message); },
     loading(share) { entry?.busy(true, share); },
-    status(status) { if (status === 'reconnecting') entry?.fail('Cannot reach the server. Trying again…'); },
+    status(status, renewing) { if (status === 'reconnecting' && !renewing) entry?.fail('Cannot reach the server. Trying again…'); },
   };
 }
 
@@ -124,7 +129,7 @@ const api = createAccountApi();
 /** Somebody has a character, and it is there. Then nobody has to guess any more. */
 let known = false;
 const createFront = (ephemeral: boolean, zone: ZoneId): Front => (ephemeral ? createSandboxFront(zone) : createAccountFlow({
-  root: uiRoot, api, store: createSessionStore(() => localStorage), cast,
+  root: uiRoot, api, store: createSessionStore(() => localStorage, () => sessionStorage), cast,
   enter: (who, where) => enter({ ...who, scene: params.scene }, where),
   prepare: (where) => { known = true; if (!params.scene) game.prepare(where); },
   abort: () => leave(), back: comingBack,
@@ -148,6 +153,7 @@ function tellFrames(): void {
 
 /** Which kind of server is this? Everything after depends on it, so keep asking until it answers. */
 async function start(): Promise<void> {
+  let renewing = false;
   const ask = async (): Promise<boolean> => {
     try {
       const { ephemeral, startZone, frames } = await api.config();
@@ -156,13 +162,13 @@ async function start(): Promise<void> {
       // While the player finds their password, the world gets built.
       setTimeout(() => { if (params.scene || !known) game.prepare(params.scene ? SCENE_ZONE[params.scene] ?? 'frontier' : startZone); }, 300);
       return true;
-    } catch { return false; }
+    } catch (err) { renewing = err instanceof ApiError && err.code === 'renewing'; return false; }
   };
   if (!(await ask())) {
     cast('everyone');
     const shell = createShell(uiRoot);
     await new Promise<void>((through) => {
-      const screen = createOfflineScreen(async () => { const ok = await ask(); if (ok) { screen.dispose(); through(); } return ok; });
+      const screen = createOfflineScreen(async () => { const ok = await ask(); if (ok) { screen.dispose(); through(); } return ok; }, renewing);
       shell.show(screen);
     });
     shell.dispose();

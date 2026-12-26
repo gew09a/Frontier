@@ -5,6 +5,7 @@ import { createCharacterStore, type CharacterStore } from './characters.ts';
 import { createDirectiveRows, type DirectiveRows } from './directives.ts';
 import { DatabaseUnavailable, describeUrl, openDatabase, reason, type Database } from './database.ts';
 import { migrate, pendingMigrations } from './migrate.ts';
+import type { Ownership } from './ownership.ts';
 import { createSaver, type Saver } from './saver.ts';
 import { createWorldRows } from './world.ts';
 import { createWorldSaver, type WorldSaver } from './worldSaver.ts';
@@ -29,6 +30,8 @@ export interface Persistence {
 
 export interface PersistenceOptions {
   databaseUrl: string;
+  /** Whoever has none writes without asking: for tests of the parts. A server always has one. */
+  owner?: Ownership | null;
   autoMigrate: boolean;
   giveUpMs: number;
   saveEveryMs?: number;
@@ -40,14 +43,13 @@ const SWEEP_EVERY_MS = 3_600_000;
 
 /** Fails instead of returning something that cannot save. */
 export async function openPersistence(o: PersistenceOptions): Promise<Persistence> {
-  const { databaseUrl: url, log } = o;
+  const { databaseUrl: url, log } = o, owner = o.owner ?? null;
   if (o.autoMigrate) {
     await migrate(url, { log });
   } else {
-    const missing = await pendingMigrations(url);
-    if (missing.length > 0) throw new ConfigError(`the database at ${describeUrl(url)} is not up to date (missing ${missing.join(', ')}). Run \`npm run db:migrate\`, or start with AUTO_MIGRATE=1.`);
+    await upToDate(url);
   }
-  const db = openDatabase({ url, log });
+  const db = openDatabase({ url, log, owner });
   const accounts = createAccounts(db);
   const store = createCharacterStore(db, log);
   const rows = createWorldRows(db, log);
@@ -60,6 +62,11 @@ export async function openPersistence(o: PersistenceOptions): Promise<Persistenc
   }
   const saver = createSaver({ db, store, log, giveUpMs: o.giveUpMs, saveEveryMs: o.saveEveryMs });
   const world = createWorldSaver({ db, rows, saver, world: opened, log, flushCountersMs: o.flushCountersMs });
+  if (owner) {
+    // One loses the world, all stop: the characters on the map are not ours without it.
+    world.onLost(() => owner.lose());
+    owner.onLost(() => { world.lose(); saver.abandon(); });
+  }
   /** Whoever enters the world must find every reward they have been promised, also one from a second ago. */
   const characters: CharacterStore = { ...store, open: async (accountId, id) => { await world.rewardsSettled(id); return store.open(accountId, id); } };
   const sweeper = setInterval(() => { accounts.sweep().catch(() => {}); }, SWEEP_EVERY_MS).unref();
@@ -75,11 +82,18 @@ export async function openPersistence(o: PersistenceOptions): Promise<Persistenc
       if (!whole) lost.push('the world');
       saver.stop();
       world.stop();
+      await owner?.release();
       // Connections stuck in a hung statement would hold this up for seconds; everything worth waiting for is done.
       await Promise.race([db.close(), new Promise((resolve) => { setTimeout(resolve, 1000).unref(); })]);
       return lost;
     },
   };
+}
+
+/** Production is told when to migrate. If it has not been, it does not start. */
+export async function upToDate(url: string): Promise<void> {
+  const missing = await pendingMigrations(url);
+  if (missing.length > 0) throw new ConfigError(`the database at ${describeUrl(url)} is not up to date (missing ${missing.join(', ')}). Run \`npm run db:migrate\`, or start with AUTO_MIGRATE=1.`);
 }
 
 export function createKeyedLock(): Persistence['exclusive'] {

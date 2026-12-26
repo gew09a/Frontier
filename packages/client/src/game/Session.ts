@@ -3,7 +3,7 @@ import {
   type AfarNews, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
-import { createConnection, type Connection, type ConnectionStatus } from '../net/Connection.ts';
+import { createConnection, type Answer, type Connection, type ConnectionStatus } from '../net/Connection.ts';
 import type { ClockSync } from '../net/ClockSync.ts';
 import type { InterpolationClock } from '../net/Interpolation.ts';
 import type { Prediction } from '../net/Prediction.ts';
@@ -52,7 +52,9 @@ export interface SessionDeps {
   onRemove(e: GameEntity, softly: boolean): void;
   /** It goes on out of reach: what only somebody near can have (a light round it, a cast, a mark) comes off. */
   onStepBack(e: GameEntity): void;
-  onStatus(status: ConnectionStatus, attempt: number): void;
+  onStatus(status: ConnectionStatus, attempt: number, renewing: boolean): void;
+  /** See ConnectionHandlers.ask. */
+  ask?(): Promise<Answer>;
   /** The server refused to let us in, or ended the session; retrying will not help. */
   onRefused(message: string, code: string): void;
 }
@@ -331,10 +333,11 @@ export function createSession(d: SessionDeps): Session {
       send('token' in who ? { t: 'join', token: who.token, characterId: who.characterId } : { t: 'join', name: who.name, classId: who.classId });
     },
     onMessage: receive,
-    onStatus(status, attempt) {
+    onStatus(status, attempt, _wait, renewing) {
       if (status !== 'open') state.connected = false;
-      d.onStatus(status, attempt);
+      d.onStatus(status, attempt, renewing);
     },
+    ...(d.ask ? { ask: d.ask } : {}),
   });
 
   return {

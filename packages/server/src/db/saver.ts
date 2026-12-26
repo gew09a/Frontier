@@ -51,6 +51,8 @@ export interface Saver {
   drain(timeoutMs: number): Promise<string[]>;
   /** Drop all timers. Nothing is saved after this. */
   stop(): void;
+  /** The world is somebody else's: nothing here will ever be stored, and nobody should wait for it. */
+  abandon(): void;
   /** Characters with changes the database does not have yet. */
   readonly unsaved: number;
   /** How long saving has been failing for reasons that are not the data's fault. */
@@ -108,7 +110,7 @@ export function createSaver(o: SaverOptions): Saver {
   const { db, store, log } = o;
   const every = o.saveEveryMs ?? SAVE_EVERY_MS;
   const entries = new Map<string, Entry>();
-  let stopped = false;
+  let stopped = false, abandoned = false;
   /** Shutting down: somebody is waiting, so failures are repeated quickly. */
   let hurry = false;
 
@@ -206,7 +208,7 @@ export function createSaver(o: SaverOptions): Saver {
     }
   });
 
-  const isUnsaved = (e: Entry): boolean => e.next !== null || e.running || e.linked;
+  const isUnsaved = (e: Entry): boolean => !abandoned && (e.next !== null || e.running || e.linked);
 
   const saver: Saver = {
     onLost: null,
@@ -289,7 +291,7 @@ export function createSaver(o: SaverOptions): Saver {
     settled(id) {
       const e = entries.get(id);
       if (!e || e.confirmed === e.captured) return Promise.resolve();
-      if (!db.up || e.failingSince !== null) return Promise.reject(new DatabaseUnavailable('a save is waiting for the database'));
+      if (abandoned || !db.up || e.failingSince !== null) return Promise.reject(new DatabaseUnavailable('a save is waiting for the database'));
       return new Promise((resolve, reject) => { e.waiters.push({ upTo: e.captured, resolve, reject }); });
     },
     async drain(timeoutMs) {
@@ -302,6 +304,13 @@ export function createSaver(o: SaverOptions): Saver {
     stop() {
       stopped = true;
       for (const e of entries.values()) clearTimeout(e.retry);
+    },
+    abandon() {
+      const late = [...entries.values()].filter(isUnsaved).length;
+      if (late > 0) log(`the latest changes of ${late} characters are not stored: they belong to another server now`);
+      abandoned = true;
+      saver.stop();
+      for (const e of entries.values()) for (const w of e.waiters.splice(0)) w.reject(new DatabaseUnavailable('another server runs this world now'));
     },
     get unsaved() { let n = 0; for (const e of entries.values()) if (isUnsaved(e)) n++; return n; },
     get stuckForMs() {
