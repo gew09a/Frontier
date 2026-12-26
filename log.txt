@@ -1,23 +1,107 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 10690ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 10433ms
+ ✓ packages/shared/test/vale.test.ts (27 tests) 3643ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 459ms
+   ✓ who and what is where (12)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 2083ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 630ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 15689ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2178ms
+     ✓ counts the quests of the regions, and the work from their boards 352ms
+     ✓ only counts what happens in its own country 342ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 305ms
+     ✓ is one where nobody hostile walks about between the houses 494ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 401ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 343ms
+     ✓ plants a camp there, in one go with the coins it took 1056ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 497ms
+     ✓ is for the steward, a little for helpers, and for nobody else 333ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 628ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 333ms
+     ✓ lets somebody run one place only 1052ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 328ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 630ms
+     ✓ counts what is hostile in its country for a notice 323ms
+     ✓ is where one wakes up, once one has moved in 380ms
+     ✓ sends coaches between places that have stables 2209ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 962ms
+     ✓ leave something to mend when nobody holds them 506ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 768ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 13928ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 4771ms
+   ✓ a hide (3)
+     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 7402ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 774ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 342ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 16498ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 12096ms
+   ✓ red sashes (8)
+     ✓ those who are shown the shirt get up and walk home, and leave behind what they had 300ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 835ms
+   ✓ lie down again (3)
+     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 352ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1782ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 474ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 2571ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2377ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 52ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 59ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 656ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 476ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3579ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1277ms
+     ✓ keeps its distance across the borders of cells 2067ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 2262ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 866ms
+     ✓ wear the colours of their country, walls and roof 681ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 713ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 96 ns, height 185 ns, water 373 ns, one movement step 10.9 us, planting a cell 2.3 ms (worst 301.3), wild cell 0.33 ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+ ✓ packages/server/test/realGround.test.ts (2 tests) 14460ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 2190ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 10473ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 71ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 14471ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13364ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
+ ✓ packages/client/test/crests.test.ts (1 test) 414ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 411ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1219ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1212ms
+ ✓ packages/client/test/slices.test.ts (4 tests) 6ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 7649ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 3031ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2263ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2353ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 80303ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 69357ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 10288ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 624ms
-
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  21:55:04
-   Duration  85.23s (tests 94%, transform 3%, import 2%)
+ Test Files  21 passed (21)
+      Tests  259 passed (259)
+   Start at  21:54:23
+   Duration  135.66s (tests 82%, import 13%, transform 6%)
 
