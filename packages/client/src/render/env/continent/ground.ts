@@ -255,6 +255,9 @@ const FRAG = /* glsl */`
   float steep = smoothstep( 0.815, 0.735, vUp.y + ( n - 0.5 ) * 0.075 + ( wide - 0.5 ) * 0.05 );
   if ( steep > 0.0 ) {
     Surf crag = surfRound( SURF_STONE, vWorld * vec3( 1.0, 1.35, 1.0 ), side, 2.6 );
+    // From close by the same stone again, four times finer: with one's nose at it a crack is a finger wide and not a ditch.
+    float by = ( 1.0 - smoothstep( 7.0, 20.0, dist ) ) * 0.8;
+    if ( by > 0.01 ) { Surf grit = surfRound( SURF_STONE, vWorld.yxz * 1.13 + 3.7, side.yxz, 0.62 ); crag.tint = mix( crag.tint, mix( vec3( 1.0 ), crag.tint, 0.55 ) * grit.tint, by ); crag.open = mix( crag.open, mix( 1.0, crag.open, 0.6 ) * grit.open, by ); crag.slope = mix( crag.slope, crag.slope * 0.6 + grit.slope.yxz * 0.9, by ); }
     float k = surfEdge( s, crag, steep, 0.2 ), beds = vMore.w;
     // Beds of paler and darker stone, dipping a little, with a dark seam under every one. Large ones far away, or they would only flicker.
     float dip = vWorld.x * 0.045 - vWorld.z * 0.03 + ( n - 0.5 ) * 1.6 + wide * 3.0;
@@ -264,15 +267,24 @@ const FRAG = /* glsl */`
     float bold = mix( 1.0, ( 0.72 + 0.56 * dice2 ) * ( 0.74 + 0.26 * smoothstep( 0.0, 0.16, bed2 ) ), beds );
     // Water has run down it since before there were people: ribs, and dark clefts between them.
     // Which way the wall looks is asked of the rounded slope, and where it looks between the two the one picture fades into the other.
-    float look_ = smoothstep( 0.30, 0.70, abs( vUp.x ) / max( abs( vUp.x ) + abs( vUp.z ), 1e-4 ) ), blur = 1.4 * near_, rib = 0.0;
-    if ( look_ > 0.004 ) rib += look_ * ribAt( vec2( ( vWorld.z + vWorld.x * 0.3 ) * 0.026, vWorld.y * 0.009 ), blur );
-    if ( look_ < 0.996 ) rib += ( 1.0 - look_ ) * ribAt( vec2( ( vWorld.x + vWorld.z * 0.3 ) * 0.026, vWorld.y * 0.009 ), blur );
-    vec3 rock = max( vRock * ( 1.0 - 0.15 * burnt ), vec3( 0.066, 0.056, 0.054 ) * burnt ) * fine * bold * mix( 1.0, 0.45 + 1.05 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) ) * ( 0.8 + 0.4 * n );
-    // Ledges: every few metres a harder bed stands out, with dust and a little of what grows above lying on it and its shadow below. They run on round every corner.
-    float lay3 = ( vWorld.y + dip * 0.55 + ( rib - 0.5 ) * 2.2 + wide * 5.0 ) * 0.235, bed3 = fract( lay3 ), wall_ = smoothstep( 0.70, 0.55, vUp.y ) * ( 1.0 - smoothstep( 260.0, 700.0, dist ) ), held3 = wall_ * ( 0.45 + 0.55 * fract( sin( floor( lay3 ) * 61.3 ) * 811.7 ) ) * smoothstep( 0.40, 0.60, n * 0.45 + texture( uSurfTint, vec3( wp.yx / 19.0 + 0.7, float( SURF_STONE ) ) ).a * 0.55 );
+    float look_ = smoothstep( 0.30, 0.70, abs( vUp.x ) / max( abs( vUp.x ) + abs( vUp.z ), 1e-4 ) ), blur = 1.4 * near_, rib = 0.0, wall_ = smoothstep( 0.72, 0.56, vUp.y );
+    // Every few metres a harder bed stands out. They run on round every corner, and what has been washed out of the wall below one is not what has been washed out above it:
+    // the clefts begin anew at every ledge, or they would hang down the whole mountain like a curtain.
+    float lay3 = ( vWorld.y + dip * 0.55 + wide * 7.0 + ( drift.g - 0.5 ) * 2.4 ) * 0.215, bed3 = fract( lay3 ), dice3 = fract( sin( floor( lay3 ) * 61.3 ) * 811.7 ), shift = ( dice3 - 0.5 ) * 0.52 * wall_ * ( 1.0 - smoothstep( 1800.0, 3200.0, dist ) );
+    if ( look_ > 0.004 ) rib += look_ * ribAt( vec2( ( vWorld.z + vWorld.x * 0.3 ) * 0.026 + shift, vWorld.y * 0.009 ), blur );
+    if ( look_ < 0.996 ) rib += ( 1.0 - look_ ) * ribAt( vec2( ( vWorld.x + vWorld.z * 0.3 ) * 0.026 + shift, vWorld.y * 0.009 ), blur );
+    vec3 rock = max( vRock * ( 1.0 - 0.15 * burnt ), vec3( 0.066, 0.056, 0.054 ) * burnt ) * fine * bold * mix( 1.0, 0.56 + 0.86 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) ) * ( 0.8 + 0.4 * n );
+    // Between two ledges it has come apart into blocks, each a little lighter or darker than the next, with a joint between them.
+    float held3 = wall_ * ( 0.45 + 0.55 * dice3 ) * smoothstep( 0.36, 0.58, n * 0.45 + texture( uSurfTint, vec3( wp.yx / 19.0 + 0.7, float( SURF_STONE ) ) ).a * 0.55 ), seen3 = 1.0 - smoothstep( 260.0, 700.0, dist );
+    if ( wall_ * seen3 > 0.01 ) {
+      float u = ( look_ > 0.5 ? vWorld.z + vWorld.x * 0.3 : vWorld.x + vWorld.z * 0.3 ) + ( drift.g - 0.5 ) * 2.6 + ( n - 0.5 ) * 2.0, one = ( u + dice3 * 23.0 ) / ( 3.2 + 5.5 * fract( dice3 * 7.7 ) ), side_ = fract( one ), lot = fract( sin( floor( one ) * 37.1 + floor( lay3 ) * 11.9 ) * 437.5 ), sure = wall_ * seen3 * smoothstep( 0.0, 0.5, abs( look_ * 2.0 - 1.0 ) );
+      rock *= 1.0 + ( lot - 0.5 ) * 0.46 * sure;
+      rock *= 1.0 - 0.40 * sure * ( 1.0 - smoothstep( 0.0, 0.045 + 0.05 * lot, min( side_, 1.0 - side_ ) ) ) * smoothstep( 0.30, 0.55, lot * 0.6 + n * 0.5 );
+    }
+    // Dust and a little of what grows above lie on every ledge, and below it is its shadow.
     vec3 dust_ = vTone * min( 0.95, 2.1 * dot( vRock, vec3( 0.30, 0.56, 0.14 ) ) / max( dot( vTone, vec3( 0.30, 0.56, 0.14 ) ), 0.01 ) );
-    rock *= 1.0 - 0.42 * held3 * smoothstep( 0.62, 0.78, bed3 ) * ( 1.0 - smoothstep( 0.80, 0.83, bed3 ) );
-    rock = mix( rock, mix( rock * 1.45, dust_, 0.45 ), held3 * smoothstep( 0.80, 0.84, bed3 ) * ( 1.0 - smoothstep( 0.93, 1.0, bed3 ) ) * 0.72 );
+    rock *= 1.0 - 0.46 * held3 * seen3 * smoothstep( 0.60, 0.78, bed3 ) * ( 1.0 - smoothstep( 0.80, 0.83, bed3 ) );
+    rock = mix( rock, mix( rock * 1.45, dust_, 0.45 ), held3 * seen3 * smoothstep( 0.80, 0.84, bed3 ) * ( 1.0 - smoothstep( 0.93, 1.0, bed3 ) ) * 0.72 );
     // In a wood moss sits on every ledge of it and comes down in the damp clefts.
     rock = mix( rock, vTone * vec3( 0.62, 0.86, 0.40 ), smoothstep( 0.25, 0.7, vWood ) * smoothstep( 0.42, 0.66, vUp.y + ( rib - 0.5 ) * 0.5 ) * smoothstep( 0.45, 0.62, n * 0.6 + wide * 0.4 ) * 0.7 * ( 1.0 - vMore.x ) );
     // Whatever leans back far enough holds a little of what grows above, or a little snow.
@@ -292,9 +304,9 @@ const FRAG = /* glsl */`
     Surf soil = surfFlat( SURF_EARTH, wp, 1.2 );
     // Trodden earth has the colour of the country, darker, and a brown of its own.
     vec3 dirt = mix( vTone * vec3( 0.80, 0.70, 0.60 ), mix( vec3( 0.150, 0.108, 0.074 ), vec3( 0.262, 0.196, 0.138 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) ), 0.62 * ( 1.0 - vMore.x * 0.7 ) );
-    float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 60.0, dist ) );
+    float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 26.0, 90.0, dist ) );
     ${PAINTED ? 'dirt = landDirt( vTone, clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ), snowy_, vMore.x, rut * 0.6 + 0.35 * n );' : ''}
-    dirt *= 1.0 - ${inLook('0.20', '0.34')} * rut;
+    dirt *= 1.0 - ${inLook('0.32', '0.34')} * rut;
     ${PAINTED ? `// Small stones thrown to the side, along both rims.
     float thrown = smoothstep( 1.35, 2.2, road + ( n - 0.5 ) * 1.2 ) * smoothstep( 0.44, 0.62, drift.g * 0.5 + wide * 0.5 ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 30.0, 90.0, dist ) ) * ( 1.0 - snowy_ );
     if ( thrown > 0.01 ) { Surf peb = groundFlat( GR_GRAVEL, wp ); float g = surfEdge( soil, peb, thrown * 0.8, 0.3 ); dirt = mix( dirt, mix( dirt, vRock * 1.2, 0.55 ) * ( 0.70 + 0.55 * peb.h ), g ); soil = surfOver( soil, peb, thrown * 0.8, 0.3 ); }` : ''}

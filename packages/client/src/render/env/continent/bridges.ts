@@ -45,9 +45,16 @@ export function bridgeProp(length: number, half: number, road: number, deep: num
   // The slabs one walks on, three in a row and no joint in line with the next. Towards both ends more and more of them are gone, and the last lie singly in the earth of the road.
   for (let k = 0, m = Math.round(length / 1.3), w = road * 2; k < m; k++) {
     const a = -road + w * (0.3 + ((k * 7) % 5) * 0.035), b = a + w * (0.32 + ((k * 3) % 4) * 0.03), l = length / m, end = Math.min(k, m - 1 - k);
-    [[-road, a], [a, b], [b, road]].forEach(([x0, x1], q) => { if (end < 3 && ((k * 7 + q * 5) % 6) < 4 - end) return; const sunk = end < 3 ? 0.028 * (3 - end) : 0; top.push(xf(block(x1! - x0! - 0.04, 0.2, l - 0.04, { bev: 0.035, y0: -0.2 }), { p: [(x0! + x1!) / 2, 0.035 - sunk - ((k * 5 + (x0! > 0 ? 2 : 0)) % 4) * 0.007, ((k + 0.5) / m - 0.5) * length], r: [0, end < 3 ? (((k * 3 + q) % 3) - 1) * 0.07 * (3 - end) : 0, end < 2 ? (((k + q) % 3) - 1) * 0.03 : 0] })); });
+    [[-road, a], [a, b], [b, road]].forEach(([x0, x1], q) => {
+      const wide = x1! - x0! - 0.04, mid = (x0! + x1!) / 2, z = ((k + 0.5) / m - 0.5) * length, low = ((k * 5 + (x0! > 0 ? 2 : 0)) % 4) * 0.007;
+      if (end > 2) { top.push(xf(block(wide, 0.2, l - 0.04, { bev: 0.035, y0: -0.2 }), { p: [mid, 0.035 - low, z] })); return; }
+      // The last three rows: pieces of slabs, hardly out of the ground, and none at the side, where the earth of the road is lower.
+      if (q !== 1 && end < 2) return;
+      const part_ = 0.42 + 0.12 * end + 0.1 * ((k + q) % 2); if ((k * 7 + q * 5) % 5 > end + 1) return;
+      top.push(xf(block(wide * part_, 0.2, l * (0.5 + 0.12 * end), { bev: 0.07, y0: -0.2 }), { p: [mid + (((k * 3 + q) % 3) - 1) * wide * 0.16, 0.012 + 0.006 * end, z], r: [0, (((k * 5 + q * 2) % 5) - 2) * 0.16, 0] }));
+    });
   }
-  for (const e of [-1, 1]) for (let q = 0; q < 6; q++) { const t = (q * 0.37 + (e > 0 ? 0.13 : 0.5)) % 1; top.push(xf(block(0.6 + 0.6 * t, 0.2, 0.5 + 0.5 * ((q * 0.61) % 1), { bev: 0.05, y0: -0.2 }), { p: [(((q * 0.618 + (e > 0 ? 0.2 : 0)) % 1) - 0.5) * road * 1.7, -0.01 - 0.011 * q, e * (length / 2 - 0.4 + q * 0.7)], r: [0.03 * e, t * 1.2 - 0.6, (t - 0.5) * 0.08] })); }
+  for (const e of [-1, 1]) for (let q = 0; q < 6; q++) { const t = (q * 0.37 + (e > 0 ? 0.13 : 0.5)) % 1; top.push(xf(block(0.42 + 0.4 * t, 0.2, 0.36 + 0.3 * ((q * 0.61) % 1), { bev: 0.07, y0: -0.2 }), { p: [(((q * 0.618 + (e > 0 ? 0.2 : 0)) % 1) - 0.5) * road, 0.012 - 0.004 * q, e * (length / 2 - 0.4 + q * 0.7)], r: [0, t * 1.2 - 0.6, 0] })); }
   return [part(join(...wall), masonry), part(join(...ring, ...top), ashlar), part(join(...dark), { c: '#0b0c0e', surf: 'none', v: 0, top: 0 })];
 }
 

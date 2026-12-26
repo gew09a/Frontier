@@ -112,6 +112,21 @@ export function createBuilder(land: BuildLand): Builder {
       bank[v + 2] = 255 * smoothstep(0.62, 1.25, most) * smoothstep(0.5, 0.72, up);
     }
   }
+  /**
+   * How much open sea lies round about, 0..1, at the corners of a coarse grid: waves come in from there, and into a lagoon behind a bank none do. The grid
+   * lies on the same multiples everywhere, so that two chunks agree at their border.
+   */
+  const OPEN_M = 32, ROUND = 3;
+  function* swell(x0: number, z0: number, size: number): Steps<(x: number, z: number) => number> {
+    const c0 = Math.floor(x0 / OPEN_M), r0 = Math.floor(z0 / OPEN_M), n = Math.ceil(size / OPEN_M) + 2, wide = n + ROUND * 2, H2 = new Float32Array(wide * wide), open = new Float32Array(n * n), at = (v: number): number => (v - ROUND) * OPEN_M;
+    if (land.sampleGrid) land.sampleGrid(c0 * OPEN_M + at(0), r0 * OPEN_M + at(0), OPEN_M, wide, { height: H2 }); else for (let j = 0; j < wide; j++) for (let i = 0; i < wide; i++) H2[j * wide + i] = land.height(clamp(c0 * OPEN_M + at(i)), clamp(r0 * OPEN_M + at(j)));
+    yield 0.72;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      let all = 0, sea = 0; for (let q = -ROUND; q <= ROUND; q++) for (let p = -ROUND; p <= ROUND; p++) { if (p * p + q * q > ROUND * ROUND + 1) continue; const x = (c0 + i + p) * OPEN_M, z = (r0 + j + q) * OPEN_M; all++; if (outside(x) || outside(z) || H2[(j + ROUND + q) * wide + i + ROUND + p]! < -3.2) sea++; }
+      open[j * n + i] = smoothstep(0.10, 0.34, sea / all);
+    }
+    return (x, z) => { const u = Math.max(0, Math.min(n - 1.001, x / OPEN_M - c0)), v = Math.max(0, Math.min(n - 1.001, z / OPEN_M - r0)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, o = j * n + i; return (open[o]! * (1 - a) + open[o + 1]! * a) * (1 - b) + (open[o + n]! * (1 - a) + open[o + n + 1]! * a) * b; };
+  }
   /** How near every vertex lies to the brink of what runs there. */
   function brinks(out: ChunkArrays, x0: number, z0: number, cell: number): void {
     const size = QUADS * cell, seen = new Set<Piece>(), { bank } = out, most = Math.max(BANKS_M.lava, BANKS_M.river) + 24;
@@ -197,9 +212,12 @@ export function createBuilder(land: BuildLand): Builder {
         const step = SKIP * cell, bx = x0 - SPREAD * step, bz = z0 - SPREAD * step, wide = (POND - 1) * step, seen = new Set<Piece>();
         for (let j = Math.floor(bz / PIECE_M); j <= Math.floor((bz + wide) / PIECE_M); j++) for (let i = Math.floor(bx / PIECE_M); i <= Math.floor((bx + wide) / PIECE_M); i++) for (const p of pieces.get(i * 4096 + j) ?? []) {
           if (!p.fall || seen.has(p)) continue;
-          seen.add(p); const dx = p.bx - p.ax, dz = p.bz - p.az, len = dx * dx + dz * dz || 1, r = Math.max(p.ha, p.hb) + 2.5, m = Math.sqrt(len);
-          for (let q = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - r - bz) / step)); q <= Math.min(POND - 1, Math.floor((Math.max(p.az, p.bz) + r - bz) / step)); q++) for (let k = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - r - bx) / step)); k <= Math.min(POND - 1, Math.floor((Math.max(p.ax, p.bx) + r - bx) / step)); k++) {
-            const x = bx + k * step - p.ax, z = bz + q * step - p.az, t = (x * dx + z * dz) / len; if (t * m < -0.5 || t * m > m - 0.5 || Math.abs(x * dz - z * dx) / m > r) continue;
+          seen.add(p); const dx = p.bx - p.ax, dz = p.bz - p.az, len = dx * dx + dz * dz || 1, r = Math.max(p.ha, p.hb) + 2.5, m = Math.sqrt(len), back = 12;
+          for (let q = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - r - back - bz) / step)); q <= Math.min(POND - 1, Math.floor((Math.max(p.az, p.bz) + r + back - bz) / step)); q++) for (let k = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - r - back - bx) / step)); k <= Math.min(POND - 1, Math.floor((Math.max(p.ax, p.bx) + r + back - bx) / step)); k++) {
+            const x = bx + k * step - p.ax, z = bz + q * step - p.az, t = (x * dx + z * dz) / len, above = t * m <= -0.5 && t * m > -back;
+            // Where the wall already goes down beside the bed above, nothing stands at the height of the river there.
+            if (above) { const o = q * POND + k; if (T[o] === 1 && K[o] === 3 && L[o]! - ponds.height[o]! > 2.4) T[o] = 99; continue; }
+            if (t * m < -0.5 || t * m > m - 0.5 || Math.abs(x * dz - z * dx) / m > r) continue;
             const o = q * POND + k; if (T[o] === 1 && K[o] === 3) T[o] = 99;
           }
         }
@@ -217,9 +235,11 @@ export function createBuilder(land: BuildLand): Builder {
         // Where the ground drops away behind a bank it does not go on through the air, but lays itself down on it.
         // (Lava ends there instead: what goes on down is a stream's, and those have their own ribbon.)
         const deep = ponds.height[o]!, dry = K[o] === 0; y /= sum || 1;
-        if (sum && !(dry && k === 5 && deep < y - 1.2)) { L[o] = dry && k === 5 ? Math.min(y, deep + 0.25) : dry && k === 3 && deep < y - 0.3 ? deep - 0.15 : y; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
+        if (sum && !(dry && k === 5 && deep < y - 1.2)) { L[o] = dry && k === 5 ? Math.min(y, deep + 0.25) : dry && k === 3 && deep < y - 0.3 ? deep - 1.2 : y; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
       }
       out.wet = any ? pool(out, cell) : 0;
+      // What is white in a river is for the sea how open it lies.
+      if (out.wet && level < 3) { const open = yield* swell(x0, z0, size); for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) { const o = (j * SIDE + i) * 4; if (out.flow[o + 3]! > 0 && out.flow[o + 2] === 0) out.flow[o + 3] = 1 + 126 * open(x0 + i * cell, z0 + j * cell); } } else if (out.wet) for (let o = 0; o < FLAT * 4; o += 4) if (out.flow[o + 3]! > 0 && out.flow[o + 2] === 0) out.flow[o + 3] = 127;
       if (out.wet) for (let v = 0; v < FLAT; v++) if (out.level[v * 2]! > hi && out.flow[v * 4 + 3]! >= 0) hi = Math.max(hi, out.level[v * 2]!);
       yield 0.8;
 

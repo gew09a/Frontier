@@ -61,6 +61,8 @@ type Put = (kind: DressKind, s: number, m: number, d: number, size: number, n: n
 type Side = (land: Ground, f: Flow, i: number, s: number, /** Metres from the middle to where the ground comes up. */ d: number, dice: (n: number) => number, t: number, put: Put) => void;
 
 const besideLava: Side = (_land, f, i, s, d, dice, t, put) => {
+  // Down a face of rock nothing holds on beside it: its own crust is its bank there.
+  if (f.fall[i]! > 0.8) return;
   // At the brink itself plate leans on plate, and now and then a gap where one can look in.
   for (const k of [0, 1]) if (dice(t + k) < 0.86) put(f.fall[i]! > 0.45 ? 'levee' : 'crustplates', s, k * 2 - 1 + dice(t + 2 + k) * 0.8, d + 0.15 + dice(t + 4 + k) * 0.7, 0.75 + 0.75 * dice(t + 6 + k) ** 2, t + 8 + k * 2);
   if (dice(t + 12) < 0.34) put('levee', s, dice(t + 13) * 4 - 2, d + 1 + dice(t + 14) * 2.2, 0.55 + 0.7 * dice(t + 15), t + 16, 1);
@@ -70,6 +72,8 @@ const besideLava: Side = (_land, f, i, s, d, dice, t, put) => {
   if (dice(t + 30) < 0.3) put('blackstones', s, dice(t + 31) * 4 - 2, d + 3 + dice(t + 32) * 14, 0.6 + 1.1 * dice(t + 33), t + 34, 3.1);
 };
 const besideWater: Side = (land, f, i, s, d, dice, t, put) => {
+  // On a face of rock no stone lies in the water, and hardly one beside it.
+  if (f.fall[i]! > 0.75) { if (dice(t) < 0.3) put(stoneOf(land.biome(f.x[i]!, f.z[i]!), dice(t + 1), redLand(f.x[i]!, f.z[i]!)), s, 0, d + 0.9 + dice(t + 2), 0.5 + 0.5 * dice(t + 3), t + 4, 3.1); return; }
   const biome = land.biome(f.x[i]!, f.z[i]!), kind = stoneOf(biome, dice(t), redLand(f.x[i]!, f.z[i]!)), quick = Math.min(1, f.fall[i]! / 0.25);
   // They lie in companies, as the water has sorted them, and nowhere evenly.
   const here = 0.5 + 0.5 * Math.sin(f.at[i]! * 0.043 + s * 1.9 + f.at[i]! * 0.0117), much = Math.max(quick, here * here);
@@ -93,7 +97,8 @@ export function footCell(land: Ground & Pick<Land, 'sampleGrid' | 'water'>, cx: 
     for (let k = 0; k < 3; k++) {
       if (roll(ix, iz, 160 + k) > (near ? 0.5 : 0.3) * much) continue;
       const x = x0 + (i + roll(ix, iz, 163 + k)) * GRID, z = z0 + (j + roll(ix, iz, 166 + k)) * GRID, big = near && k === 0; if (land.road(x, z) < 2 || land.water(x, z)) continue;
-      out.push({ kind: stoneOf(land.biome(x, z), roll(ix, iz, 169 + k), redLand(x, z)), x, z, yaw: roll(ix, iz, 172 + k) * 6.283, s: (big ? 1.1 : 0.5) + (big ? 1.5 : 0.7) * roll(ix, iz, 175 + k) ** 2, seed: Math.floor(roll(ix, iz, 178 + k) * 1e9) });
+      const biome = land.biome(x, z), block = big && wall > 1.1 && roll(ix, iz, 181) < 0.3; if (block) { out.push({ kind: 'fallen', x, z, yaw: roll(ix, iz, 182) * 6.283, s: 0.8 + 0.7 * roll(ix, iz, 183), seed: (DARK.has(biome) ? 2 : RED.has(biome) || redLand(x, z) ? 1 : 0) + (roll(ix, iz, 184) < 0.5 ? 3 : 0) }); continue; }
+      out.push({ kind: stoneOf(biome, roll(ix, iz, 169 + k), redLand(x, z)), x, z, yaw: roll(ix, iz, 172 + k) * 6.283, s: (big ? 1.1 : 0.5) + (big ? 1.5 : 0.7) * roll(ix, iz, 175 + k) ** 2, seed: Math.floor(roll(ix, iz, 178 + k) * 1e9) });
     }
   }
   return out;

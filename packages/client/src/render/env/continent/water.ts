@@ -151,10 +151,12 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
         foam = max( foam, ( 1.0 - smoothstep( 0.0, wide, abs( lip - at ) ) ) * smoothstep( 0.0, 0.25, t ) * ( 0.35 + 0.65 * set_ ) * smoothstep( 0.95 - t * 0.7, 1.0 - t * 0.25, rag + t * 0.45 ) );
       }
       foam = max( foam, ( 1.0 - smoothstep( 0.6, 2.6 + set_ * 2.0, lip ) ) * smoothstep( 0.18, 0.5, rag ) );
+      // No wave comes into a lagoon, nor to the side of a bank that looks away from the sea.
+      foam *= vRun.z;
       // Out at sea a few crests break.
       foam = max( foam, smoothstep( 0.88, 0.99, w1.z ) * smoothstep( ${PAINTED ? '0.74, 0.96' : '0.55, 0.9'}, w0.z ) * smoothstep( 0.35, 0.65, rag ) * 0.75 * mid_ );
     } else if ( ! swamp ) foam = ( 1.0 - smoothstep( 0.05, 0.55 + speed * 0.12, lip ) ) * smoothstep( 0.35, 0.6, rag ) * 0.7 * smoothstep( 0.6, 2.6, speed );
-    float white = max( vRun.z, smoothstep( 2.2, 5.0, speed ) * 0.75 ), strand = 0.0;
+    float white = sea ? 0.0 : max( vRun.z, smoothstep( 2.2, 5.0, speed ) * 0.75 ), strand = 0.0;
     if ( max( white, fall ) > 0.01 ) {
       strand = strands( p, speed > 0.05 ? vRun.xy : hang.xz, vWater.y );
       // Rapids: torn along the stream, more water than white until it goes down in earnest.
@@ -177,7 +179,7 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       float brim = ( 0.45 + 0.8 * lap ) * much, line = lip + ( torn - 0.5 ) * 1.7 * much, next = brim + ( 1.7 + 1.5 * ( 1.0 - lap ) ) * much;
       float lace = max( 1.0 - smoothstep( brim - aa, brim + aa, line ), ( 1.0 - smoothstep( 0.0, aa + 0.05, abs( line - next ) - 0.16 * much ) ) * smoothstep( 0.40, 0.50, torn ) * ( 0.35 + 0.45 * lap ) );
       // Along a shore it comes in torn: long stretches with nothing but wet sand between them.
-      if ( sea ) lace *= smoothstep( 0.40, 0.56, wNoise( p * 0.13 + vec2( 0.0, uTime * 0.03 ) ) * 0.55 + wNoise( p * 0.47 - uTime * 0.05 ) * 0.45 );
+      if ( sea ) lace *= vRun.z * smoothstep( 0.40, 0.56, wNoise( p * 0.13 + vec2( 0.0, uTime * 0.03 ) ) * 0.55 + wNoise( p * 0.47 - uTime * 0.05 ) * 0.45 );
       // Beside a brook it stands only where the water hurries, and there not everywhere: a white line on both sides would be a drawing of a brook.
       if ( ! sea ) lace *= clamp( smoothstep( 1.1, 3.0, speed ) + vRun.z, speed > 0.1 ? 0.0 : 0.5, 1.0 ) * smoothstep( 0.46, 0.60, wNoise( p * 0.31 + 3.0 ) + 0.25 * vRun.z );
       foam = max( foam * ( sea ? 0.8 : 1.0 ), lace * ( 1.0 - smoothstep( 90.0, 240.0, dist ) ) * ( 1.0 - fall ) );
