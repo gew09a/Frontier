@@ -1,13 +1,14 @@
-bfall 10328 -> 12857 x 1.245
-dfall 9844 -> 12882 x 1.309
-river 12665 -> 13811 x 1.090
-node:internal/modules/run_main:123
-    triggerUncaughtException(
-    ^
 
-page.evaluate: Target page, context or browser has been closed
-    at /tmp/w-logs/weave/perf.mjs:8:34 {
-  log: []
-}
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Node.js v22.23.5
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5222ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1109ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 979ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1341ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  18:03:57
+   Duration  9.06s (tests 58%, transform 35%, import 7%)
+
