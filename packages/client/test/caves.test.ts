@@ -3,6 +3,7 @@ import {
   CAVES, CONTINENT, UNDER_M, before, beside, behind, buildNav, caveFloor, caveRoof, collisionForZone, contHeight, createMoveState, installLand, landInstalled, livesBelow, liesBelow, navField, sheetOf, stepMovement, trueX, underlandOf, wayLength, type Land,
 } from '@frontier/shared';
 import { DRESS } from '../src/render/env/caves/dress.ts';
+import { createCaves } from '../src/render/env/caves/index.ts';
 import { alongRock, caveOf, edge } from './closedEdge.ts';
 
 /** On the real ground. The files are read by server code, which the client must not be compiled against. */
@@ -65,6 +66,11 @@ describe.each(CAVES.filter((c) => c.zone === 'continent').map((c) => [c.id, c] a
       expect(Math.abs(trueX(s.x) - trueX(last.x))).toBeLessThan(0.3); expect(Math.abs(s.y - last.y)).toBeLessThan(0.25); last = { x: s.x, y: s.y, z: s.z };
     }
     expect(crossed).toBe(1);
+  });
+  it('is there in the end also where nobody has any time for it: whoever arrives beside one waits for that', () => {
+    const view = createCaves(contHeight), m = mouths[0]!; view.look(m.x, m.z); expect(view.wants(m.x, m.z)).toBe(true);
+    let n = 0; while (view.work(0) && n < 20_000) n++;
+    expect(n).toBeGreaterThan(50); expect(view.wants(m.x, m.z)).toBe(false); view.dispose();
   });
   it('has a flame in sight wherever somebody is meant to go on, and all of them in the open', () => {
     const flames = (DRESS[id]?.things ?? []).filter((t) => t.glim); expect(flames.length).toBeGreaterThan(5);

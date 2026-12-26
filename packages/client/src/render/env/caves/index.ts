@@ -178,10 +178,11 @@ export function createCaves(land: (x: number, z: number) => number, known: () =>
       }
     },
     work(until) {
+      // One step at least, however little time there is: whoever arrives waits for it.
       while (making) {
-        if (performance.now() >= until) return true;
-        const s = making.steps.next(); if (!s.done) continue;
-        up.set(making.cave, s.value); object.add(s.value.group); making = null; asked = 1;
+        const s = making.steps.next();
+        if (s.done) { up.set(making.cave, s.value); object.add(s.value.group); making = null; asked = 1; }
+        if (performance.now() >= until) return making !== null;
       }
       return false;
     },

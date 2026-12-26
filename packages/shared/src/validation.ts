@@ -1,3 +1,4 @@
+import { UNDER_M } from './caves/under.ts';
 import { z } from 'zod';
 import { MAX_LEVEL } from './constants.ts';
 import { NODE_IDS, type NodeId } from './data/nodes.ts';
@@ -24,7 +25,7 @@ const finite = z.number().refine(Number.isFinite);
 const unit = z.number().min(-1.001).max(1.001);
 const key = z.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
 /** The largest zone reaches 5120 m from its middle. */
-const world = z.number().min(-5120).max(5120);
+const world = z.number().min(-5120).max(5120), below = z.number().min(UNDER_M - 5120).max(2 * UNDER_M + 5120);
 const NAME_RULE = 'Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.';
 const characterName = z.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE)
   .refine((name) => !isReservedName(name), 'That name belongs to the world, or to whoever runs it. Please pick another.');
@@ -39,7 +40,7 @@ const dev = z.discriminatedUnion('k', [
   ...civicDevSchemas,
   ...warDevSchemas,
   z.strictObject({ k: z.literal('scene'), id: z.enum(['briarvale', 'combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold']) }),
-  z.strictObject({ k: z.literal('teleport'), x: world, z: world }),
+  z.strictObject({ k: z.literal('teleport'), x: z.union([world, below]), z: world }),
   z.strictObject({ k: z.literal('level'), level: z.number().int().min(1).max(MAX_LEVEL) }),
   z.strictObject({ k: z.literal('heal') }),
   z.strictObject({ k: z.literal('resetZone') }),
