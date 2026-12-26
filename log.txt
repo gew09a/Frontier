@@ -1,2 +1,15 @@
-x-cinderlands {"calls":212,"triangles":746648,"spent":{"land":1250,"rivers":13,"lava":45,"bridges":5,"foliage":129,"thin
-h-hollowdown {"calls":283,"triangles":1080861,"spent":{"land":1326,"rivers":43,"lava":10,"bridges":35,"foliage":275,"thi
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 27128ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26557ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26690ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26875ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27125ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  18:15:41
+   Duration  31.31s (tests 87%, transform 11%, import 2%)
+
