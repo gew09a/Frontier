@@ -41,7 +41,7 @@ export function defaultSocketUrl(path = '/ws'): string {
 export function createConnection(url: string, h: ConnectionHandlers): Connection {
   let ws: WebSocket | null = null;
   let status: ConnectionStatus = 'idle';
-  let attempt = 0, turn = 0, renewing = false;
+  let attempt = 0, turn = 0, renewing = false, answered = false;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let bytesIn = 0, messagesIn = 0;
   let rate = 0, windowStart = performance.now(), windowBytes = 0;
@@ -70,8 +70,7 @@ export function createConnection(url: string, h: ConnectionHandlers): Connection
     ws = sock;
     sock.onopen = () => {
       if (ws !== sock) return;
-      attempt = 0;
-      renewing = false;
+      answered = false;
       setStatus('open');
       h.onOpen();
     };
@@ -87,6 +86,8 @@ export function createConnection(url: string, h: ConnectionHandlers): Connection
       }
       let msg: ServerMsg;
       try { msg = JSON.parse(ev.data) as ServerMsg; } catch { return; }
+      // Only now: a server that opens the door and says no straight away must not be asked three times a second.
+      if (!answered && msg.t !== 'error') { answered = true; attempt = 0; renewing = false; }
       h.onMessage(msg);
     };
     sock.onclose = (ev) => {

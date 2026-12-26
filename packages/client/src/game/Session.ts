@@ -28,6 +28,8 @@ export type JoinRequest = { scene: SceneId | null } & ({ token: string; characte
 
 /** Said to someone already playing, these end the session: joining again would only be refused, or throw out whoever took over. */
 const FINAL: ReadonlySet<string> = new Set(['replaced', 'unauthorized', 'not_found']);
+/** Said by a server that is stopping, starting or out of reach of its database. Whoever was in the world already need not decide anything: he gets back in as soon as it can be done. */
+const PASSING: ReadonlySet<string> = new Set(['unavailable', 'renewing', 'join_timeout']);
 
 export interface SessionDeps {
   url: string;
@@ -86,6 +88,8 @@ const BURST_MS = 120;
 export function createSession(d: SessionDeps): Session {
   const { state, bus, clock, interp, prediction, director, impacts, caster, channel } = d;
   let who: JoinRequest | null = null;
+  /** Has been in the world with this request. */
+  let been = false;
   let world: CollisionWorld | null = null;
   /** Kept for good: it takes a moment to build and follows the map from then on. */
   let nodeCollision: NodeCollision | null = null;
@@ -254,7 +258,7 @@ export function createSession(d: SessionDeps): Session {
   const onMessage = (m: ServerMsg) => {
     switch (m.t) {
       case 'snap': onSnap(m); break;
-      case 'welcome': onWelcome(m); break;
+      case 'welcome': been = true; onWelcome(m); break;
       case 'zone': onZone(m); break;
       case 'castResult': caster.onCastResult(m.req, m.ok, m.reason, m.queued); break;
       case 'pong': clock.onPong(m.c, m.s, performance.now()); break;
@@ -297,6 +301,8 @@ export function createSession(d: SessionDeps): Session {
       case 'chat': bus.emit({ e: 'local:chat', from: m.from, text: m.text, ch: m.ch }); break;
       case 'notice': bus.emit({ e: 'local:notice', text: m.text, kind: m.kind }); break;
       case 'error':
+        // Thrown out, or not let in again, by a server that is just going or just coming: that passes. The connection goes on knocking.
+        if (been && PASSING.has(m.code)) break;
         if (state.connected && !FINAL.has(m.code)) bus.emit({ e: 'local:notice', text: m.message, kind: 'error' });
         else { connection.close(); d.onRefused(m.message, m.code); }
         break;
@@ -341,7 +347,7 @@ export function createSession(d: SessionDeps): Session {
   });
 
   return {
-    join(req) { who = req; sceneSent = false; connection.open(); },
+    join(req) { who = req; been = false; sceneSent = false; connection.open(); },
     leave() {
       connection.close();
       who = null;

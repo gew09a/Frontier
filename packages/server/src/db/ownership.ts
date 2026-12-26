@@ -15,6 +15,9 @@ import { DatabaseUnavailable, describeUrl, reason } from './database.ts';
  * the world over waits for all of them to end. So from the moment a new owner has the world, nothing
  * of the old one can arrive any more, however late it wakes up.
  *
+ * Of several who wait, the one with the youngest build gets it. A platform may start an old server again that has
+ * just made room for a new one; that one then waits for as long as a younger one plays or wants to.
+ *
  * Development and tests do not wait: there the last one started takes the world, as it always was.
  */
 export interface Ownership {
@@ -23,6 +26,11 @@ export interface Ownership {
   /** Somebody else has it. Never becomes false again. */
   readonly lost: boolean;
   onLost(listener: () => void): void;
+  /**
+   * A younger build has been waiting for longer than any platform takes to stop the old server. Nobody else is going to decide this, so
+   * the older one makes room.
+   */
+  onOutlived(listener: () => void): void;
   /** We have learned in another way that it is no longer ours. */
   lose(): void;
   /** Let go, so that the next one need not wait. Everything must be stored by now: nothing can be, afterwards. */
@@ -33,14 +41,19 @@ export interface OwnershipOptions {
   url: string;
   /** Whether a living owner is waited for. If not, the world is taken from it. */
   wait: boolean;
+  /** When this server was built, in milliseconds. Left out: it is as old as can be. */
+  build?: number;
   log(line: string): void;
   /** Ends the waiting. */
   stop?: AbortSignal;
   staleMs?: number;
   beatMs?: number;
+  yieldMs?: number;
 }
 
 export const STALE_MS = 15_000;
+/** Whoever waits says so with every question. Not heard of for this long, he does not wait any more. */
+const HEIR_STALE_MS = 3000, YIELD_MS = 60_000;
 const BEAT_MS = 2000, ASK_EVERY_MS = 250, CONNECT_MS = 3000, STATEMENT_MS = 5000, RELEASE_MS = 3000;
 
 /** Waiting was ended from outside, and the world is not ours. */
@@ -55,16 +68,22 @@ export const FENCE = 'select 1 from world_owner where lease = $1 for key share';
  */
 const TABLE = [
   `create table if not exists world_owner (
-     id boolean primary key default true check (id), lease uuid, seen_at timestamptz not null default to_timestamp(0), let_go_at timestamptz not null default to_timestamp(0))`,
+     id boolean primary key default true check (id), lease uuid, seen_at timestamptz not null default to_timestamp(0), let_go_at timestamptz not null default to_timestamp(0),
+     heir uuid, heir_build double precision not null default 0, heir_seen_at timestamptz not null default to_timestamp(0))`,
   'insert into world_owner default values on conflict do nothing',
 ];
 /** Free: nobody has it, or whoever has it has not been seen for $1 milliseconds. */
 const FREE = "select (lease is null or seen_at < clock_timestamp() - $1 * interval '1 millisecond') as free from world_owner for update";
+/** One waits at the head of the line: whoever has the youngest build, and among equals whoever was there first. $1 is me, $2 my build, $3 how long the one at the head may be silent. */
+const HEIR = `update world_owner set heir = $1, heir_build = $2, heir_seen_at = clock_timestamp()
+  where heir is null or heir = $1 or heir_build < $2 or heir_seen_at < clock_timestamp() - $3 * interval '1 millisecond'`;
 /**
- * Builds from before this table know nothing of it. They store the clock of the world every five
- * seconds, and that is how they are seen: a world stored after the last owner was there has another one.
+ * Builds from before this table know nothing of it. They are seen by their connections, and by the clock of the
+ * world, which they store every five seconds: one that is newer than the last sign of an owner is not an owner's.
+ * Both, because a connection can seem to live on when its machine has long been gone.
  */
-const STRANGER = `select exists (select 1 from world_state s, world_owner o where s.updated_at > clock_timestamp() - $1 * interval '1 millisecond' and s.updated_at > greatest(o.seen_at, o.let_go_at)) as there`;
+const STRANGER = `select exists (select 1 from world_state s, world_owner o where s.updated_at > clock_timestamp() - $1 * interval '1 millisecond' and s.updated_at > greatest(o.seen_at, o.let_go_at))
+  and exists (select 1 from pg_stat_activity where datname = current_database() and application_name = 'frontier') as there`;
 
 const later = (ms: number, stop?: AbortSignal): Promise<void> => new Promise((resolve) => {
   const done = (): void => { clearTimeout(timer); stop?.removeEventListener('abort', done); resolve(); };
@@ -103,8 +122,9 @@ export async function takeWorld(o: OwnershipOptions): Promise<Ownership> {
       // Locks out every transaction that is still writing for the owner, and waits for those under way.
       const free = (await c.query<{ free: boolean }>(FREE, [staleMs])).rows[0]!.free;
       const world = (await c.query<{ there: boolean }>("select to_regclass('world_state') is not null as there")).rows[0]!.there;
-      const mine = !o.wait || (free && !(world && (await c.query<{ there: boolean }>(STRANGER, [staleMs])).rows[0]!.there));
-      if (mine) await c.query('update world_owner set lease = $1, seen_at = clock_timestamp()', [lease]);
+      const next = (await c.query(HEIR, [lease, o.build ?? 0, HEIR_STALE_MS])).rowCount === 1;
+      const mine = !o.wait || (free && next && !(world && (await c.query<{ there: boolean }>(STRANGER, [staleMs])).rows[0]!.there));
+      if (mine) await c.query('update world_owner set lease = $1, seen_at = clock_timestamp(), heir = null, heir_build = 0', [lease]);
       await c.query('commit');
       return mine;
     } catch (err) { drop(); throw err; }
@@ -134,10 +154,15 @@ export async function takeWorld(o: OwnershipOptions): Promise<Ownership> {
   }
   if (waited) o.log('the world is ours now');
 
+  let outlived: (() => void) | null = null, youngerSince: number | null = null;
   const beat = async (): Promise<void> => {
     try {
       const c = await connected();
-      if ((await c.query('update world_owner set seen_at = clock_timestamp() where lease = $1', [lease])).rowCount !== 1) lose();
+      const r = await c.query<{ younger: boolean }>(`update world_owner set seen_at = clock_timestamp() where lease = $1
+        returning (heir is not null and heir_build > $2 and heir_seen_at > clock_timestamp() - $3 * interval '1 millisecond') as younger`, [lease, o.build ?? 0, HEIR_STALE_MS]);
+      if (!r.rows[0]) return lose();
+      youngerSince = r.rows[0].younger ? youngerSince ?? performance.now() : null;
+      if (youngerSince !== null && performance.now() - youngerSince > (o.yieldMs ?? YIELD_MS)) { outlived?.(); outlived = null; }
     } catch {
       // The connection is gone; the world is not, as long as nobody has taken it. The next beat makes a new one.
       drop();
@@ -150,6 +175,7 @@ export async function takeWorld(o: OwnershipOptions): Promise<Ownership> {
     lease,
     get lost() { return lost; },
     onLost(listener) { if (lost) listener(); else listeners.add(listener); },
+    onOutlived(listener) { outlived = listener; },
     lose,
     async release() {
       if (done) return;

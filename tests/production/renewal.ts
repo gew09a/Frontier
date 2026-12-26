@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from '@playwright/test';
 import pg from 'pg';
-import { AREAS, areaAt } from '@frontier/shared';
-import { accountApi, createBot } from '../bots/client.ts';
+import { AREAS } from '@frontier/shared';
+import { accountApi, createBot, type Bot } from '../bots/client.ts';
 
 /**
  * A new version goes online while people play: two production servers on one database, behind something
@@ -39,14 +39,18 @@ const seconds = (since: number): string => `${((Date.now() - since) / 1000).toFi
 interface Run { child: ChildProcess; port: number; output(): string; exited: Promise<number | null> }
 const running = new Set<Run>();
 let url: URL;
-function start(port: number): Run {
-  const env = { ...process.env, NODE_ENV: '', OPENAI_API_KEY: '', DM_EVERY_DAYS: '', START_ZONE: 'briarvale', AUTO_MIGRATE: '1', ADMIN_TOKEN: '', HOST: '127.0.0.1', PORT: String(port), DATABASE_URL: url.href };
+/** The platform's rule, ON_FAILURE: whoever ends with another code than 0 is started again. */
+const revived: Run[] = [];
+const watch = (r: Run, env: Record<string, string>): void => { void r.exited.then((code) => { if (code !== 0 && code !== null) { console.log(`      ended with ${code}, so the platform starts it again:\n${r.output().slice(-300)}`); revived.push(start(r.port, env)); } }); };
+function start(port: number, more: Record<string, string> = {}): Run {
+  const env = { ...process.env, NODE_ENV: '', OPENAI_API_KEY: '', DM_EVERY_DAYS: '', START_ZONE: 'briarvale', AUTO_MIGRATE: '1', ADMIN_TOKEN: '', HOST: '127.0.0.1', PORT: String(port), DATABASE_URL: url.href, ...more };
   // A group of its own, so that it can be killed whole.
   const child = spawn(process.execPath, ['scripts/start.mjs'], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   let text = '';
   for (const s of [child.stdout!, child.stderr!]) s.on('data', (d) => { text += d; });
   const r: Run = { child, port, output: () => text, exited: new Promise((resolve) => { child.once('exit', (code) => { running.delete(r); setTimeout(() => resolve(code), 50); }); }) };
   running.add(r);
+  watch(r, more);
   return r;
 }
 const kill = async (r: Run): Promise<void> => { try { process.kill(-r.child.pid!, 'SIGKILL'); } catch { /* gone already */ } await r.exited; };
@@ -71,6 +75,8 @@ const edge = createServer((req, res) => {
   if (path === '/' || path.startsWith('/?')) pagesServed++;
   const up = request({ host: '127.0.0.1', port: target, method: req.method, path: as ? path.replace(as.to, as.from) : path, headers: { ...req.headers, connection: 'close' } }, (from: IncomingMessage) => {
     const type = from.headers['content-type'] ?? '';
+    // A real build gives a new name to whatever has changed. Here only one name does, so nothing with the old one in it may be kept.
+    from.headers['cache-control'] = 'no-store';
     if (!as || from.headers['content-encoding'] || !/html|javascript|json/.test(type)) { res.writeHead(from.statusCode!, from.headers); from.pipe(res); return; }
     const parts: Buffer[] = [];
     from.on('data', (d: Buffer) => parts.push(d)).on('end', () => {
@@ -90,14 +96,16 @@ edge.on('upgrade', (req, socket, head) => {
     if (head.length > 0) to.write(head);
     to.pipe(socket); socket.pipe(to);
   });
-  for (const [a, b] of [[to, socket], [socket, to]] as const) { a.on('error', () => b.destroy()); a.on('close', () => b.destroy()); }
+  // What one side has said last still has to reach the other.
+  for (const [a, b] of [[to, socket], [socket, to]] as const) { a.on('error', () => b.destroy()); a.on('close', () => { if (!b.destroyed) b.end(); }); }
 });
 
 // ── Somebody plays in a real browser ────────────────────────────────────────────
 
-const inWorld = (page: Page): Promise<unknown> => page.waitForFunction(() => { const d = window.__GAME_DEBUG__; return d?.ready && d.zone === 'briarvale' && d.player && d.entities.some((e) => e.hasView); }, null, { timeout: 240_000 });
+const inWorld = (page: Page): Promise<unknown> => page.waitForFunction(() => { const d = window.__GAME_DEBUG__; return d?.ready && d.zone === 'briarvale' && d.player && d.entities.some((e) => e.hasView); }, null, { timeout: 240_000 })
+  .catch(async (err: unknown) => { await snap(page, 'not-there'); throw new Error(`not in the world: ${await page.evaluate(() => `${document.querySelector('#ui')?.textContent?.slice(0, 300)} | ${JSON.stringify((window as { told?: string[] }).told)}`)}\n${String(err)}`); });
 const where = (page: Page): Promise<{ name: string; x: number; z: number }> => page.evaluate(() => { const p = window.__GAME_DEBUG__!.player!; return { name: p.name, x: p.x, z: p.z }; });
-const covered = (page: Page): Promise<string | null> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.cover')].find((c) => !c.hidden)?.textContent ?? null);
+const covered = async (page: Page): Promise<string | null> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.cover')].find((c) => !c.hidden)?.textContent ?? null);
 const snap = async (page: Page, name: string): Promise<void> => { if (pictures) { mkdirSync(pictures, { recursive: true }); await page.screenshot({ path: join(pictures, `${name}.jpg`), type: 'jpeg', quality: 80 }).catch(() => {}); } };
 
 async function main(): Promise<void> {
@@ -123,6 +131,11 @@ async function main(): Promise<void> {
     page.setDefaultTimeout(120_000);
     const said: string[] = [];
     page.on('pageerror', (e) => said.push(e.message));
+    // Everything a cover has said, however short it was there: this machine may take longer for a picture than the world is away.
+    await page.addInitScript(() => {
+      const told: string[] = (window as { told?: string[] }).told = [];
+      new MutationObserver(() => { for (const c of document.querySelectorAll<HTMLElement>('.cover')) if (!c.hidden && c.textContent && told.at(-1) !== c.textContent) told.push(c.textContent); }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+    });
     await page.goto(`${HTTP}/?q=low`);
     await page.getByRole('button', { name: 'Create an account' }).click();
     await page.getByLabel('Username').fill('renewed.browser');
@@ -137,20 +150,18 @@ async function main(): Promise<void> {
     check('somebody plays in a browser', true);
 
     // And one without, who is about to find a place: that is worth experience.
-    const api = accountApi(HTTP), { token } = await api.register('renewed.bot'), hero = await api.create(token, 'Wayfarer', 'warrior');
-    const goal = AREAS.orchard, angle = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i * Math.PI) / 4);
-    let edgeAt = 0, dir = 0;
-    for (const w of angle) { let r = 0; while (areaAt(goal.x + Math.sin(w) * r, goal.z + Math.cos(w) * r) === 'orchard') r += 0.5; if (areaAt(goal.x + Math.sin(w) * (r + 4), goal.z + Math.cos(w) * (r + 4)) === null) { edgeAt = r + 4; dir = w; break; } }
-    await db.query('update characters set x = $2, z = $3, yaw = 0 where id = $1', [hero.id, goal.x + Math.sin(dir) * edgeAt, goal.z + Math.cos(dir) * edgeAt]);
+    const api = accountApi(HTTP), { token } = await api.register('renewed.bot'), hero = await api.create(token, 'Wayfarer', 'warrior'), goal = AREAS.northwatch;
+    await db.query('update characters set x = 60.7, z = -117.3, yaw = 0, last_played_at = now() where id = $1', [hero.id]);
     const socket = { url: `${HTTP.replace('http', 'ws')}/ws`, token, characterId: hero.id, joinTimeoutMs: 60_000 };
-    let bot = await createBot(socket);
-    await bot.waitFor('a first look', () => bot.server !== null);
+    let bot: Bot | null = null;
 
     const change = async (what: string, ask: 'politely' | 'not at all', meanwhile: () => Promise<void> = async () => {}): Promise<Run> => {
       const old = a, next = start(old.port + 1);
       if (ask === 'politely') {
         await up(next, true);
         check(`${what}: the new server answers "waiting" while the old one plays`, (await health(old))?.ok === true);
+        await page.evaluate(() => { (window as { told?: string[] }).told!.length = 0; });
+        // From here on nothing is asked of the browser, which may take seconds to answer: whatever happened last has happened just now.
         await meanwhile();
         const since = Date.now();
         target = next.port;
@@ -159,7 +170,7 @@ async function main(): Promise<void> {
         let ended = '', upAgain = '';
         void old.exited.then(() => { ended = seconds(since); });
         const back = up(next, false).then(() => { upAgain = seconds(since); });
-        await page.waitForFunction((line) => [...document.querySelectorAll<HTMLElement>('.cover')].some((c) => !c.hidden && c.textContent!.includes(line)), LINE, { timeout: 30_000 }).catch(async (err: unknown) => { await snap(page, 'no-line'); throw new Error(`the player does not read it, but: ${await covered(page)}\n${old.output().slice(-900)}\n${String(err)}`); });
+        await page.waitForFunction((line) => (window as { told?: string[] }).told?.some((t) => t.includes(line)), LINE, { timeout: 60_000 }).catch(async (err: unknown) => { await snap(page, 'no-line'); throw new Error(`the player does not read it, but: ${JSON.stringify(await page.evaluate(() => (window as { told?: string[] }).told))}\n${old.output().slice(-900)}\n${String(err)}`); });
         check(`${what}: the player reads "${LINE}"`, true);
         await snap(page, `${what}-line`);
         check(`${what}: the old one ends by itself, with everything saved`, await old.exited === 0 && /everything saved, bye/.test(old.output()), old.output().slice(-600));
@@ -180,20 +191,19 @@ async function main(): Promise<void> {
     // 1. The same client. Whoever walks has the last step, whoever finds something has found it.
     await page.evaluate(() => { (window as { kept?: boolean }).kept = true; });
     await page.locator('#view').focus();
-    let steps: NodeJS.Timeout | undefined;
-    let atLast = { x: 0, z: 0, xp: 0 }, before = await where(page);
+    let atLast = { x: 0, z: 0, xp: 0 }, steps: NodeJS.Timeout | undefined, before = await where(page);
     await change('same client', 'politely', async () => {
       await page.keyboard.down('w');
-      const xp = bot.self.xp;
-      steps = setInterval(() => { if (!bot.closed) bot.moveToward(goal.x, goal.z); }, 50);
-      await bot.waitFor('something found', () => bot.self.xp > xp, 60_000);
-      atLast = { x: bot.server!.x, z: bot.server!.z, xp: bot.self.xp };
       before = await where(page);
+      const b = bot = await createBot(socket), xp = b.self.xp;
+      steps = setInterval(() => { if (!b.closed) b.moveToward(goal.x, goal.z); }, 50);
+      await b.waitFor('something found', () => b.self.xp > xp, 60_000);
+      atLast = { x: b.server!.x, z: b.server!.z, xp: b.self.xp };
       check('the one on foot has just earned something', atLast.xp > xp, atLast);
     });
     clearInterval(steps);
     // It has gone on walking until the old server said goodbye.
-    Object.assign(atLast, { x: bot.server!.x, z: bot.server!.z });
+    Object.assign(atLast, { x: bot!.server!.x, z: bot!.server!.z });
     await page.keyboard.up('w').catch(() => {});
     const again = Date.now();
     await until('the picture to come back', async () => (await covered(page)) === null);
@@ -204,16 +214,19 @@ async function main(): Promise<void> {
     check('where it was', Math.hypot(now.x - before.x, now.z - before.z) < 4, { before, now });
     await snap(page, 'same client-back');
     bot = await createBot(socket);
-    await bot.waitFor('a first look', () => bot.server !== null);
+    await bot!.waitFor('a first look', () => bot!.server !== null);
     check('the other one has what it earned in the last moment', bot.self.xp === atLast.xp, { was: atLast, is: bot.self.xp });
-    check('and stands where it was in the last picture from the old server', Math.hypot(bot.server!.x - atLast.x, bot.server!.z - atLast.z) < 0.5, { was: atLast, is: bot.server });
+    check('and stands where it was in the last picture from the old server', Math.hypot(bot.server!.x - atLast.x, bot.server!.z - atLast.z) < 0.5, { was: atLast, is: bot.server, state: bot.me });
 
     // 2. With a newer client: the page has to be fetched anew, once.
     const main = (await (await fetch(`${HTTP}/api/build`)).json() as { build: string }).build;
     check('the server says which client it has', /^index-[\w-]+\.js$/.test(main), main);
     before = await where(page);
     await change('newer client', 'politely', async () => { renamed = { from: main, to: main.replace('index-', 'index-newer-') }; });
-    await until('the newer client', () => page.evaluate(() => (window as { kept?: boolean }).kept === undefined && document.querySelector<HTMLScriptElement>('script[type="module"]')?.src.includes('newer')).catch(() => false));
+    await until('the newer client', () => page.evaluate(() => (window as { kept?: boolean }).kept === undefined && document.querySelector<HTMLScriptElement>('script[type="module"]')?.src.includes('newer')).catch(() => false), 300_000).catch(async (err: unknown) => {
+      await snap(page, 'no-newer');
+      throw new Error(`${String(err)}; pages ${pagesServed}, cover ${await covered(page)}, build ${JSON.stringify(await (await fetch(`${HTTP}/api/build`)).json())}, page ${await page.evaluate(() => `${document.querySelector<HTMLScriptElement>('script[type="module"]')?.src} ${JSON.stringify({ ...sessionStorage, 'frontier.session': '' })}`)}, said ${said.join('; ')}`);
+    });
     await inWorld(page);
     now = await where(page);
     check('the browser has fetched the newer client, once, and is back by itself', now.name === 'Emberlyn' && pagesServed === 2, { now, pagesServed });
@@ -230,6 +243,24 @@ async function main(): Promise<void> {
     check('after a crash the browser comes back by itself too', now.name === 'Emberlyn' && Math.hypot(now.x - before.x, now.z - before.z) < 4, { before, now });
     await sleep(5000);
     check('and where an old page keeps coming, it is fetched once and not for ever', pagesServed === 3 && (await covered(page)) === null, pagesServed);
+
+    // 4. What happened at the first change online: a server that knows nothing of owners takes the world by force, from one with people in it.
+    //    The loser must not come up again and take it back, and everybody thrown out has to be back by himself. And a moment later once more.
+    stale = null;
+    await page.evaluate(() => { (window as { kept?: boolean }).kept = true; });
+    bot = await createBot(socket);
+    const served = pagesServed, loser = a, forced = start(loser.port + 1, { WAIT_FOR_WORLD: '0' });
+    await up(forced, false);
+    target = forced.port;
+    check('whoever loses the world ends, and as if nothing were wrong: or the platform would start it again', await loser.exited === 0 && /another server plays this world now/.test(loser.output()), loser.output().slice(-500));
+    a = forced;
+    await change('twice in a row', 'politely');
+    await until('the picture to come back', async () => (await covered(page)) === null);
+    await inWorld(page);
+    now = await where(page);
+    check('thrown out twice within a moment, the browser is back by itself, without a new page and without a login', now.name === 'Emberlyn' && pagesServed === served && await page.evaluate(() => (window as { kept?: boolean }).kept === true), { now, pagesServed, served });
+    bot = await createBot(socket);
+    check('and nobody was started again', revived.length === 0, revived.length);
     check('the page has no complaints', said.length === 0, said);
     await bot.close();
     a.child.kill('SIGTERM');

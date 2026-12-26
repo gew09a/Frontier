@@ -44,8 +44,8 @@ export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
   flushCountersMs?: number;
   /** Test hook: after every tick, when everyone has been told about it. */
   onTicked?: () => void;
-  /** The server has stopped itself because it could no longer save. */
-  onGiveUp?: (unsaved: readonly string[]) => void;
+  /** The server has stopped itself: because it could no longer save, or (`replaced`) because the world is another server's now. */
+  onGiveUp?: (unsaved: readonly string[], replaced: boolean) => void;
   /** Test hook: after how long without a sign of life the world is taken from its owner. */
   staleMs?: number;
   /** Ends the waiting. */
@@ -78,7 +78,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const production = opts.production ?? process.env.NODE_ENV === 'production';
   const config: ServerConfig = {
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
-    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production, waitForWorld: opts.waitForWorld ?? production,
+    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production, waitForWorld: opts.waitForWorld ?? production, builtAt: opts.builtAt ?? 0,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production,
     simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, frameLog: opts.frameLog ?? null, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
@@ -127,7 +127,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const hangUp = async (): Promise<void> => { http.closeAllConnections(); if (http.listening) await new Promise<void>((resolve) => { http.close(() => resolve()); }); };
   let owner, persistence, world: World, dismissPlanter: () => void = () => {};
   try {
-    owner = config.ephemeral ? null : await takeWorld({ url: url!, wait: waits, log, stop: opts.stopWaiting, staleMs: opts.staleMs });
+    owner = config.ephemeral ? null : await takeWorld({ url: url!, wait: waits, build: config.builtAt, log, stop: opts.stopWaiting, staleMs: opts.staleMs });
     opts.onOwner?.();
     // Only now: neither may the schema change under a server that is still playing, nor the world be read before it has stored the last of it.
     persistence = owner && await openPersistence({ databaseUrl: url!, owner, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, flushCountersMs: opts.flushCountersMs, log });
@@ -174,7 +174,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const giveUpOnWorld = (err: unknown): void => {
     log(`the simulation has failed ${GIVE_UP_AFTER_TICKS} times in a row, stopping the server: ${tell(err)}`);
     gateway.broadcast({ t: 'notice', text: 'Something is broken in this world, and the server has to restart. Your progress is saved.', kind: 'error' });
-    void close(STOPPED).then((unsaved) => opts.onGiveUp?.(unsaved));
+    void close(STOPPED).then((unsaved) => opts.onGiveUp?.(unsaved, false));
   };
   let failedInARow = 0;
   let errorsSinceLog = 0, lastErrorLog = -Infinity, lastFailedTick = -1;
@@ -250,7 +250,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     if (!persistence || closing) return;
     if (persistence.world.lost) {
       gateway.broadcast({ t: 'notice', text: 'This world continues on another server. You will be back in a moment.', kind: 'error' });
-      void close().then((unsaved) => opts.onGiveUp?.(unsaved));
+      void close().then((unsaved) => opts.onGiveUp?.(unsaved, true));
       return;
     }
     const failing = persistence.failingForMs;
@@ -262,12 +262,17 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     if (failing > config.dbDownLimitMs) {
       log(`nothing could be saved for ${Math.round(failing / 1000)} s, stopping the server`);
       gateway.broadcast({ t: 'notice', text: 'The server still cannot save and is closing now, so that nobody plays for nothing. Please come back later.', kind: 'error' });
-      void close(STOPPED).then((unsaved) => opts.onGiveUp?.(unsaved));
+      void close(STOPPED).then((unsaved) => opts.onGiveUp?.(unsaved, false));
     } else if (!warned && failing > Math.min(WARN_AFTER_MS, config.dbDownLimitMs / 2)) {
       warned = true;
       gateway.broadcast({ t: 'notice', text: `The server cannot save right now. If that lasts, it will close in about ${Math.ceil((config.dbDownLimitMs - failing) / 1000)} seconds.`, kind: 'error' });
     }
   }, 250);
+
+  owner?.onOutlived(() => {
+    log('a newer server has been waiting for a minute; making room for it');
+    void close().then((unsaved) => opts.onGiveUp?.(unsaved, true));
+  });
 
   inside = enter;
   try {

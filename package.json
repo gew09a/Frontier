@@ -29,7 +29,7 @@
     "verify:m5": "node scripts/verify-m5.mjs",
     "verify:m6": "node scripts/verify-m6.mjs",
     "verify:m7": "node scripts/verify-all.mjs",
-    "build": "npm run build -w @frontier/client",
+    "build": "npm run build -w @frontier/client && node scripts/build-server.mjs",
     "dev:server": "tsx watch packages/server/src/main.ts",
     "dev:client": "npm run dev -w @frontier/client"
   },

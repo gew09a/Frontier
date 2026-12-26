@@ -90,6 +90,15 @@ describe('a new server beside the old one', () => {
     expect((await sql(db, 'select lease from world_owner'))[0]!.lease).toBe(owner.lease);
   }, 120_000);
 
+  it('ends as if nothing were wrong when another one has taken its world, so that nobody starts it again', async () => {
+    const db = await createDatabase('renewal_loser');
+    const child = spawnServer({ DATABASE_URL: db, NODE_ENV: 'production', HOST: '127.0.0.1', AUTO_MIGRATE: '1' });
+    await ready(child);
+    await boot(db);
+    expect((await child.exited).code).toBe(0);
+    expect(child.output()).toMatch(/another server plays this world now, bye/);
+  }, 200_000);
+
   it('gets the world from a server that was killed, after a while; and what that one had said is there', async () => {
     const db = await createDatabase('renewal_kill');
     await migrate(db);
@@ -189,9 +198,9 @@ describe('the world has one owner', () => {
   it('a build that knows nothing of owners is waited for as well', async () => {
     const db = await createDatabase('owner_before');
     await migrate(db);
-    const client = new pg.Client({ connectionString: db });
+    const client = new pg.Client({ connectionString: db, application_name: 'frontier' });
     await client.connect();
-    cleanup(() => client.end());
+    cleanup(() => client.end().catch(() => {}));
     await client.query('insert into world_state default values on conflict do nothing');
     // The clock of its world, stored every few seconds.
     const store = (): Promise<unknown> => client.query('update world_state set updated_at = now()');
@@ -200,8 +209,49 @@ describe('the world has one owner', () => {
     const next = take(db, { staleMs: 1000 });
     expect(await pending(next, 2000)).toBe(true);
     clearInterval(timer);
-    const since = Date.now();
-    await next;
+    let since = Date.now();
+    await (await next).release();
     expect(Date.now() - since).toBeLessThan(5000);
+    // Its connections close when it ends, and then nobody has to wait until its last word is old.
+    await store();
+    const last = take(db, { staleMs: 60_000 });
+    expect(await pending(last, 700)).toBe(true);
+    since = Date.now();
+    await client.end();
+    await last;
+    expect(Date.now() - since).toBeLessThan(3000);
+  }, 60_000);
+
+  it('the younger build goes first, however long the older one has been waiting', async () => {
+    const db = await createDatabase('owner_age');
+    const a = await take(db, { build: 200 });
+    // Started again by the platform, although its place has been taken.
+    const got: string[] = [], old = takeWorld({ url: db, wait: true, log: () => {}, build: 100 }).then((o) => { got.push('old'); return o; });
+    await sleep(600);
+    const young = take(db, { build: 300 }).then((o) => { got.push('young'); return o; });
+    await sleep(600);
+    await a.release();
+    const b = await young;
+    await sleep(4000);
+    expect(got).toEqual(['young']);
+    // Nobody younger is left: better an old one than none.
+    await b.release();
+    await (await old).release();
+    expect(got).toEqual(['young', 'old']);
+  }, 60_000);
+
+  it('and an older owner makes room for a younger one that nobody else makes room for', async () => {
+    const db = await createDatabase('owner_yields');
+    let asked = 0;
+    const a = await take(db, { build: 100, beatMs: 100, yieldMs: 800 });
+    a.onOutlived(() => { asked++; void a.release(); });
+    // One that is as old as itself is no reason.
+    const stop = new AbortController(), same = takeWorld({ url: db, wait: true, log: () => {}, build: 100, stop: stop.signal });
+    void same.catch(() => {});
+    await sleep(1500);
+    expect(asked).toBe(0);
+    stop.abort();
+    await take(db, { build: 200 });
+    expect(asked).toBe(1);
   }, 60_000);
 });

@@ -3,6 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import { ZONES, type ZoneId } from '@frontier/shared';
 
+/** Put in by scripts/bundle.mjs. */
+declare const __BUILT_AT__: number | undefined;
+
 /** Everything the process needs to know at boot. Parsed once, here; nothing else reads env. */
 export interface ServerConfig {
   port: number;
@@ -18,6 +21,8 @@ export interface ServerConfig {
   autoMigrate: boolean;
   /** Wait for a server that is already playing this world, instead of taking the world from it. See db/ownership.ts. */
   waitForWorld: boolean;
+  /** When this server was built (scripts/bundle.mjs), in milliseconds. 0 when it runs from its sources. */
+  builtAt: number;
   /** How long play may go on without being able to save before the server gives up. */
   dbDownLimitMs: number;
   /** Behind a reverse proxy: take the client address from X-Forwarded-For. */
@@ -134,6 +139,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     startZone: zone(env, 'START_ZONE', 'briarvale'),
     databaseUrl: ephemeral ? null : env.DATABASE_URL || null,
     autoMigrate: flag(env, 'AUTO_MIGRATE', !production),
+    builtAt: typeof __BUILT_AT__ === 'number' ? __BUILT_AT__ : 0,
     waitForWorld: flag(env, 'WAIT_FOR_WORLD', production),
     dbDownLimitMs: int(env, 'DB_DOWN_LIMIT_MS', 60_000, 3_600_000, 1000),
     trustProxy: flag(env, 'TRUST_PROXY', false),

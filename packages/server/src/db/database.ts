@@ -61,7 +61,7 @@ const READS = /^\s*select\b/i;
 export function openDatabase(opts: { url: string; log(line: string): void; owner?: Ownership | null }): Database {
   const owner = opts.owner ?? null;
   const pool = new pg.Pool({
-    connectionString: opts.url, max: 10, connectionTimeoutMillis: CONNECT_MS, idleTimeoutMillis: 30_000, keepAlive: true, application_name: 'frontier',
+    connectionString: opts.url, max: 10, connectionTimeoutMillis: CONNECT_MS, idleTimeoutMillis: 30_000, keepAlive: true, application_name: owner ? 'frontier-server' : 'frontier',
     statement_timeout: STATEMENT_MS, lock_timeout: LOCK_MS, idle_in_transaction_session_timeout: STATEMENT_MS,
     // Client side: covers a connection that has gone silent without closing.
     query_timeout: STATEMENT_MS + 1000,

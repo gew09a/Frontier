@@ -27,8 +27,9 @@ async function main(): Promise<void> {
   const starting = startServer({
     ...config,
     stopWaiting: waiting.signal, onOwner: () => { owning = config.waitForWorld; },
-    // Everything that could be done has been done by now. A supervisor should see a failure.
-    onGiveUp: () => process.exit(1),
+    // Everything that could be done has been done by now. A supervisor should see a failure and start us again. But not if another server has
+    // our place: started again, we would only be in its way.
+    onGiveUp: (_unsaved, replaced) => { if (replaced) console.log('[server] another server plays this world now, bye'); process.exit(replaced ? 0 : 1); },
   });
   // Asked to stop before it has the world: there is nothing to store. After that it finishes starting and is closed like any other.
   handleShutdown(async () => {
