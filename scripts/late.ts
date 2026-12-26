@@ -2,9 +2,10 @@
  * How late the land comes while somebody runs, rides or flies through it: without a browser and without a graphics card, on the real land. The
  * helper thread is played by a clock of its own: every order takes as long as the processor really needed for it, one after the other.
  *
- *   node --import tsx scripts/late.ts [--level=3] [--speed=10.6] [--metres=700] [--helpers=1] [--quick=1] [route ...]
+ *   node --import tsx scripts/late.ts [--level=3] [--speed=10.6] [--metres=700] [--helpers=1] [--quick=1] [--up=0] [route ...]
  *
  * --waste: who has thrown away how much memory on the way; every collection of it stops the picture.
+ * `up`: so many metres over the ground, on the back of a wyvern (30 m/s, in a hurry 120).
  * `quick`: so many times faster than this machine is his. Late is what is not there although it ought to be seen already.
  */
 import { Session } from 'node:inspector';
@@ -24,43 +25,55 @@ const { createFoundry, pack, shape } = await import('../packages/client/src/rend
 
 interface Node { callFrame: { functionName: string; url: string }; selfSize: number; children: Node[] }
 const args = process.argv.slice(2), opt = (k: string, d: number): number => Number(args.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d);
-const level = opt('level', 3) as 0 | 1 | 2 | 3, speed = opt('speed', 10.6), metres = opt('metres', 700), helpers = opt('helpers', 1), quick = opt('quick', 1), FPS = 60;
-const ROUTES: Readonly<Record<string, readonly [x: number, z: number, x1: number, z1: number]>> = { hollowdown: [-2560, 1640, -2900, 2300], wood: [-1500, -2300, -900, -2000], steppe: [3350, 1368, 3700, 760], town: [-1950, 900, -2090, 390] };
+const level = opt('level', 3) as 0 | 1 | 2 | 3, speed = opt('speed', 10.6), metres = opt('metres', 700), helpers = opt('helpers', 1), quick = opt('quick', 1), up = opt('up', 0), FPS = 60;
+const ROUTES: Readonly<Record<string, readonly [x: number, z: number, x1: number, z1: number]>> = { hollowdown: [-2560, 1640, -2900, 2300], wood: [-1500, -2300, -900, -2000], steppe: [3350, 1368, 3700, 760], flight: [-3000, 1900, 600, 900], town: [-1950, 900, -2090, 390] };
 const cpu = (): number => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
 // The land gives itself so many milliseconds of a picture; here they are the processor's, whoever else is using it.
-const CLOCK = performance; Object.defineProperty(globalThis, 'performance', { value: Object.assign(Object.create(CLOCK) as object, { now: () => cpu() / quick }), configurable: true });
+/** What the helpers have worked in the middle of our pictures, for here they live in the same thread. It is not ours. */
+let lent = 0;
+const own = (): number => cpu() - lent;
+const CLOCK = performance; Object.defineProperty(globalThis, 'performance', { value: Object.assign(Object.create(CLOCK) as object, { now: () => own() / quick }), configurable: true });
 
 const land = installRealLand();
 for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter((a) => !a.startsWith('--')) : Object.keys(ROUTES)) {
-  const [x0, z0, x1, z1] = ROUTES[route]!, shop = createWorkshop(land, (cx, cz) => cellGround(cx, cz).scatter), box: { at: number; m: Labour.FromWorker }[] = [], free = new Array<number>(helpers).fill(0), took = new Map<string, { n: number; ms: number }>();
+  const [x0, z0, x1, z1] = ROUTES[route]!, shop = createWorkshop(land, (cx, cz) => cellGround(cx, cz).scatter), box: { at: number; h: number; first: boolean; m: Labour.FromWorker }[] = [], free = new Array<number>(helpers).fill(0), soon = new Array<number>(helpers).fill(0), took = new Map<string, { n: number; ms: number }>();
   let now = 0, busy = 0;
   const worker = { onmessage: null as ((e: { data: Labour.FromWorker }) => void) | null, onerror: null, terminate() { box.length = 0; }, postMessage(m: Labour.ToWorker) {
     const t = cpu(), steps = doTask(shop, m.t); let s = steps.next(); while (!s.done) s = steps.next();
-    const ms = (cpu() - t) / quick, k = took.get(m.t.k) ?? { n: 0, ms: 0 }; k.n++; k.ms += ms; took.set(m.t.k, k); busy += ms;
-    const h = free.indexOf(Math.min(...free)); free[h] = Math.max(free[h]!, now) + ms; box.push({ at: free[h]!, m: { n: m.n, a: s.value } });
+    const real = cpu() - t, ms = real / quick, k = took.get(m.t.k) ?? { n: 0, ms: 0 }; k.n++; k.ms += ms; took.set(m.t.k, k); busy += ms; lent += real;
+    // Ground and trees go before whatever it has begun of other work, as in worker.ts.
+    const h = free.indexOf(Math.min(...free)), first = m.t.k === 'chunk' || m.t.k === 'cell'; if (first) { soon[h] = Math.max(soon[h]!, now) + ms; free[h] = Math.max(free[h]!, now) + ms; for (const q of box) if (q.h === h && !q.first) q.at += ms; } else free[h] = Math.max(free[h]!, now) + ms;
+    box.push({ at: first ? soon[h]! : free[h]!, h, first, m: { n: m.n, a: s.value } });
   } };
   // And the one that casts models, on a clock of its own.
   const casts: { at: number; m: Foundry.FromFoundry }[] = []; let castFree = 0, castBusy = 0;
-  const caster = { onmessage: null as ((e: { data: Foundry.FromFoundry }) => void) | null, onerror: null, terminate() { casts.length = 0; }, postMessage(o: Foundry.ToFoundry) { const t = cpu(), c = pack(finish(shape(o.kind, o.v, o.d))), ms = (cpu() - t) / quick; castBusy += ms; castFree = Math.max(castFree, now) + ms; casts.push({ at: castFree, m: { n: o.n, c } }); } };
+  const caster = { onmessage: null as ((e: { data: Foundry.FromFoundry }) => void) | null, onerror: null, terminate() { casts.length = 0; }, postMessage(o: Foundry.ToFoundry) { const t = cpu(), c = pack(finish(shape(o.kind, o.v, o.d))), real = cpu() - t, ms = real / quick; castBusy += ms; lent += real; castFree = Math.max(castFree, now) + ms; casts.push({ at: castFree, m: { n: o.n, c } }); } };
   const foundry = createFoundry(() => caster as unknown as Worker);
   const labour = createLabour(shop, () => worker as unknown as Worker); worker.onmessage!({ data: { ready: true } });
   const answer = (to: number): void => { for (;;) { let b: (typeof box)[number] | null = null; for (const q of box) if (q.at <= to && (!b || q.at < b.at)) b = q; if (!b) break; box.splice(box.indexOf(b), 1); worker.onmessage!({ data: b.m }); } while (casts.length && casts[0]!.at <= to) caster.onmessage!({ data: casts.shift()!.m }); };
   expected.level = opt('arrive', level) as typeof level;
   const c0 = cpu(), steps = continentSteps({ ...ZONES.continent, spawn: { x: x0, z: z0, yaw: 0 } }, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, labour, foundry });
-  let s = steps.next(); while (!s.done) { now += 0.1; answer(now); const t = cpu(); s = steps.next(); now += (cpu() - t) / quick; }
+  let s = steps.next(); while (!s.done) { now += 0.1; answer(now); const t = own(); s = steps.next(); now += (own() - t) / quick; }
   const env = s.value, camera = new THREE.PerspectiveCamera(58, 1.95, 0.2, 14000), focus = new THREE.Vector3(), way = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / way, uz = (z1 - z0) / way;
-  let mark = 0;
+  let mark = 0, high = NaN;
+  const smoothly = (y: number): number => (high = Number.isNaN(high) ? y : high + (y - high) * 0.02);
   const frame = (d: number): number => {
-    const x = x0 + ux * d, z = z0 + uz * d, y = Math.max(-0.8, contHeight(x, z)); focus.set(x, y, z);
-    camera.position.set(x - ux * 9, Math.max(y + 3.8, contHeight(x - ux * 9, z - uz * 9) + 0.6), z - uz * 9); camera.lookAt(x + ux, y + 1.9, z + uz); camera.updateMatrixWorld();
-    now += 1000 / FPS; answer(now); const t = cpu(); mark = t; env.update(1 / FPS, now / 1000, focus, camera); return (cpu() - t) / quick;
+    const x = x0 + ux * d, z = z0 + uz * d, y = up ? smoothly(Math.max(0, contHeight(x, z)) + up) : Math.max(-0.8, contHeight(x, z)); focus.set(x, y, z);
+    camera.position.set(x - ux * 9, Math.max(y + 3.8, contHeight(x - ux * 9, z - uz * 9) + 0.6), z - uz * 9); camera.lookAt(x + ux, y + (up ? 1.2 : 1.9), z + uz); camera.updateMatrixWorld();
+    now += 1000 / FPS; answer(now); const t = own(); mark = t; env.update(1 / FPS, now / 1000, focus, camera); return (own() - t) / quick;
   };
-  const ready = now, loaded = cpu() - c0; env.setDetail!(level); for (let i = 0; i < 60 * 25; i++) frame(0);
+  const ready = now, loaded = cpu() - c0; env.setDetail!(level);
+  // The cover is gone and he looks round; half of the land is still on its way.
+  const first: number[] = [], whose: string[] = []; let worst = 0, who = '-';
+  probe.after = (layer) => { const t = own(), ms = (t - mark) / quick; if (ms > worst) { worst = ms; who = layer; } mark = t; };
+  for (let i = 0; i < 60 * 25; i++) { worst = 0; first.push(frame(0)); whose.push(`${who} after ${(i / FPS).toFixed(1)} s`); }
+  probe.after = null;
+  const over = (ms: number): number => first.filter((f) => f > ms).length, lastLong = first.findLastIndex((f) => f > 8);
   const late = new Map<string, { n: number; least: number; share: number }>(); busy = castBusy = 0; took.clear();
   probe.late = (what, m, seen) => { const l = late.get(what) ?? { n: 0, least: Infinity, share: 1 }; l.n++; if (m < l.least) l.least = m; l.share = Math.min(l.share, m / seen); late.set(what, l); };
   /** Which part of our own side it was, and in its slowest pictures. */
   const parts = new Map<string, { all: number; most: number; slow: number }>();
-  probe.after = (layer) => { const t = cpu(), ms = (t - mark) / quick, p = parts.get(layer) ?? { all: 0, most: 0, slow: 0 }; p.all += ms; p.most = Math.max(p.most, ms); if (ms > 8) p.slow++; parts.set(layer, p); mark = t; };
+  probe.after = (layer) => { const t = own(), ms = (t - mark) / quick, p = parts.get(layer) ?? { all: 0, most: 0, slow: 0 }; p.all += ms; p.most = Math.max(p.most, ms); if (ms > 8) p.slow++; parts.set(layer, p); mark = t; };
   const spent: number[] = [], going = Math.min(metres, way), n = Math.round((going / speed) * FPS), heap = process.memoryUsage();
   const wasteful = args.includes('--waste') ? new Session() : null; wasteful?.connect();
   if (wasteful) await new Promise<void>((ok) => { wasteful.post('HeapProfiler.startSampling', { samplingInterval: 8192, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }, () => { ok(); }); });
@@ -73,6 +86,7 @@ for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter
   }); });
   probe.late = probe.after = null; spent.sort((a, b) => a - b); const st = env.models.stats, sel = env.terrain.selection;
   console.log(`\n${route}, step ${level}, ${speed} m/s over ${Math.round(going)} m, ${helpers} helper${helpers > 1 ? 's' : ''}: the foundry ${Math.round((castBusy / ((n / FPS) * 1000)) * 100)} %, the helpers at work ${Math.round((busy / helpers / ((n / FPS) * 1000)) * 100)} % of the time; this side ${(spent.reduce((a, b) => a + b, 0) / spent.length).toFixed(2)} ms a picture, 99 of 100 under ${spent[Math.floor(spent.length * 0.99)]!.toFixed(1)}, longest ${spent.at(-1)!.toFixed(1)}; ready to look round after ${(ready / 1000).toFixed(1)} s, ${(loaded / 1000).toFixed(1)} s of processor time in all`);
+  console.log(`  the first 25 s after the cover, standing: ${(first.reduce((a, b) => a + b, 0) / first.length).toFixed(1)} ms a picture, ${over(16)} over 16 ms, ${over(50)} over 50, ${over(200)} over 200, the longest ${first.map((f, i) => ({ f, i })).sort((a, b) => b.f - a.f).slice(0, 6).map(({ f, i }) => `${f.toFixed(0)} (${whose[i]})`).join(', ')}; the last over 8 ms after ${(lastLong / FPS).toFixed(0)} s`);
   console.log(`  there: ${st.items} things of ${st.kinds} kinds (${(st.vertices / 1e6).toFixed(2)} M vertices), ${env.woods.stats.cards} cards in ${env.woods.stats.near}+${env.woods.stats.far} squares, ${env.terrain.stats.slots} chunks (${sel.count} drawn, ${sel.wantedCount} still wanted); ${Math.round(heap.heapUsed / 1e6)} MB heap, ${Math.round(heap.arrayBuffers / 1e6)} MB arrays`);
   // How often the card is spoken to: for the picture, and for the shadow of the sun. Four ways round.
   env.object.updateMatrixWorld(true); env.sun.shadow.updateMatrices(env.sun); const lit = env.sun.shadow.getFrustum(), sees = new THREE.Frustum(), from = camera.quaternion.clone(), turn = new THREE.Quaternion();

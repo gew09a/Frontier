@@ -1,4 +1,5 @@
 import type { CellGround } from '@frontier/shared';
+import type { Town } from '@frontier/shared/town';
 import type { Steps } from '../../../steps.ts';
 import type { DressProp } from '../kit/biomes/index.ts';
 import type { Chart, ChartOrder } from '../../../ui/map/land/chart.ts';
@@ -13,17 +14,20 @@ import type { Planted } from './planting.ts';
 export type Task =
   | { k: 'chunk'; id: number; out: ChunkArrays }
   | { k: 'cell'; cx: number; cz: number; dress: boolean }
+  | { k: 'town'; id: string }
   | { k: 'near'; i: number; j: number; out: Planted }
   | { k: 'far'; i: number; j: number; out: Planted }
   | { k: 'chart'; o: ChartOrder };
 export interface CellAnswer { ground: CellGround | null; dress: DressProp[] | null }
-export interface Answers { chunk: ChunkArrays; cell: CellAnswer; near: Planted; far: Planted; chart: Chart }
-type Answer = ChunkArrays | CellAnswer | Planted | Chart;
+export interface Answers { chunk: ChunkArrays; cell: CellAnswer; town: Town; near: Planted; far: Planted; chart: Chart }
+type Answer = ChunkArrays | CellAnswer | Town | Planted | Chart;
 
 /** The same work for both: the worker runs it to the end, this side in slices. */
 export interface Workshop {
   builder: Builder;
   cell(cx: number, cz: number, dress: boolean): CellAnswer;
+  /** The town of this name, laid out: some two hundred kilobytes instead of half a second. */
+  town(id: string): Steps<Town>;
   near(i: number, j: number, out: Planted): Steps<Planted>;
   far(i: number, j: number, out: Planted): Steps<Planted>;
   chart(o: ChartOrder): Steps<Chart>;
@@ -31,11 +35,12 @@ export interface Workshop {
 export function* doTask(w: Workshop, t: Task): Steps<Answer> {
   if (t.k === 'chunk') return yield* w.builder.build(t.id, t.out);
   if (t.k === 'cell') { yield 0; return w.cell(t.cx, t.cz, t.dress); }
+  if (t.k === 'town') return yield* w.town(t.id);
   if (t.k === 'chart') return yield* w.chart(t.o);
   return yield* (t.k === 'near' ? w.near(t.i, t.j, t.out) : w.far(t.i, t.j, t.out));
 }
 /** What somebody sees first is done first; maps are drawn when there is nothing better to do. */
-export const RANK: Readonly<Record<Task['k'], number>> = { chunk: 0, cell: 1, near: 2, far: 3, chart: 4 };
+export const RANK: Readonly<Record<Task['k'], number>> = { chunk: 0, cell: 1, town: 2, near: 3, far: 4, chart: 5 };
 /** Everything in an answer that can be handed over instead of copied. */
 export function goods(a: Answer): ArrayBuffer[] {
   const out: ArrayBuffer[] = [];
@@ -65,7 +70,7 @@ interface Order { n: number; t: Task; done: (a: never) => void; sent: boolean; /
 const AHEAD = 3;
 
 export function createLabour(shop: Workshop, hire: (() => Worker) | null): Labour {
-  const orders = new Map<number, Order>(), count: Record<Task['k'], number> = { chunk: 0, cell: 0, near: 0, far: 0, chart: 0 };
+  const orders = new Map<number, Order>(), count: Record<Task['k'], number> = { chunk: 0, cell: 0, town: 0, near: 0, far: 0, chart: 0 };
   let next = 1, out = 0, worker: Worker | null = null, up = false, job: { o: Order; steps: Steps<Answer> } | null = null;
 
   const finish = (o: Order, a: Answer): void => { orders.delete(o.n); count[o.t.k]--; o.done(a as never); };
