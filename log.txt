@@ -1,122 +1,32 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 7 tests using 1 worker
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 43522ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 8992ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 458ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 605ms
-     ✓ lets Agnes go home when nobody wants anything from her, and is off the board then 311ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 523ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 2211ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 7431ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2878ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/server/test/talents.test.ts (116 tests) 389ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 327ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 41623ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 890ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 430ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1200ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 1175ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3255ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 538ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1286ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1194ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 460ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1084ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 827ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1224ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1097ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1147ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1142ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 408ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1141ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1052ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2650ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4176ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3701ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 369ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 444ms
-     ✓ leave the road to whoever travels, and him alone: taken_along 386ms
-     ✓ leave the road to whoever travels, and him alone: carried_home 434ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 460ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 332ms
-     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 358ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 387ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 345ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 335ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 338ms
-     ✓ stay away by themselves where nobody has watched them yet 901ms
-     ✓ leave somebody alone who stands about 638ms
- ✓ packages/server/test/casting.test.ts (20 tests) 96ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2193ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1007ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 12771ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5543ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1226ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 442ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 5284ms
- ✓ packages/client/test/camera.test.ts (17 tests) 1996ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1839ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46235ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 529ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9586ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 905ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
- ✓ packages/client/test/adaptive.test.ts (17 tests) 41ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 122ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 1811ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1207ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 93ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 67493ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 6635ms
-     ✓ never disagrees with the server about a town that grows around a running player 21283ms
-     ✓ slides out from under a house that goes up right where I stand 6357ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2042ms
-     ✓ never disagrees with the server about a town that grows around a running player 23148ms
-     ✓ slides out from under a house that goes up right where I stand 8026ms
- ✓ packages/shared/test/town.test.ts (6 tests) 17293ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1112ms
-     ✓ holds its rules whatever the land is like (stage 4) 2284ms
-     ✓ holds its rules whatever the land is like (stage 5) 4524ms
-     ✓ holds its rules whatever the land is like (stage 6) 7015ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2186ms
- ✓ packages/client/test/crop.test.ts (4 tests) 751ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 728ms
- ✓ packages/server/test/roads.test.ts (3 tests) 7891ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7858ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1832ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1802ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
+(node:3528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (44.7s)
+gate run: slowest half seconds 6.3, 6.2, 6.3, 6.4, 6.6, 6.2 m/s
+  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (29.3s)
+  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (45.7s)
+  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (24.3s)
+  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (9.3s)
+  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (19.5s)
+  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (13.7s)
 
- Test Files  20 passed (20)
-      Tests  376 passed (376)
-   Start at  17:28:38
-   Duration  271.07s (tests 92%, import 6%, transform 2%)
-
+  7 passed (3.7m)
