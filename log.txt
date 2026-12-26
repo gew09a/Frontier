@@ -1,3 +1,14 @@
-d-frostmere {"calls":269,"triangles":1157930,"programs":26,"geometries":412,"x":-1147,"y":96,"z":-2329,"fetchMs":418,"cr
-r-elderwood {"calls":225,"triangles":895767,"spent":{"land":1177,"rivers":24,"lava":10,"bridges":5,"foliage":269,"things
-w-highmarch {"calls":314,"triangles":1170984,"spent":{"land":1228,"rivers":40,"lava":10,"bridges":52,"foliage":267,"thin
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6732ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1417ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1343ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1640ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  18:16:34
+   Duration  11.65s (tests 58%, transform 35%, import 7%)
+
