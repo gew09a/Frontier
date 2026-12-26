@@ -1,4 +1,4 @@
-The Sallowfen: 9933 buildings, 41 people, 224 spawns, 582 kB, for a browser 124.0 kB, 12952 ms
-The Highmarch: 7038 buildings, 39 people, 226 spawns, 428 kB, for a browser 91.7 kB, 4066 ms
-Frostmere: 7031 buildings, 43 people, 235 spawns, 440 kB, for a browser 90.6 kB, 3878 ms
-Stormcrown: 3660 buildings, 40 people, 195 spawns, 275 kB, for a browser 56.3 kB, 2456 ms
+The Elderwood: 7275 buildings, 40 people, 196 spawns, 449 kB, for a browser 94.2 kB, 8430 ms
+The Amberveldt: 9445 buildings, 40 people, 218 spawns, 536 kB, for a browser 115.1 kB, 3621 ms
+The Gloam: 8254 buildings, 41 people, 309 spawns, 462 kB, for a browser 96.1 kB, 2373 ms
+The Wyrmspine: 3767 buildings, 40 people, 194 spawns, 260 kB, for a browser 52.5 kB, 1602 ms
