@@ -1,50 +1,79 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 18 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:2955) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    ping 134 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 142 ms
-  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (13.7s)
-    moved locally after 27 ms, server confirmed after 158 ms
-  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (3.2s)
-  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (6.9s)
-  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (14.3s)
-  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.3s)
-  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (4.1s)
-  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (6.8s)
-  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (2.9s)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (5.5s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.0s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.5s)
-  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.0s)
-    roaming: {"moved":7,"frames":807,"reversals":0,"tooFast":0}
-  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.2s)
-    remote sprint: {"moved":1,"frames":340,"reversals":0,"tooFast":0}, drawn at 6.60 m/s
-  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.0s)
-  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (2.2s)
-  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (2.3s)
-  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (15.9s)
-within 90 m: hollowdown 1485, sallowfen 1378, elderwood 1078, skerrow 1342, dawnreach 1497, highmarch 1247, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1268, gloamwood 1562, palewaste 1182, cinderlands 1391, stormcrown 1328, wyrmspine 1195, riven 1445, founded 819
-  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (1.5m)
+ ✓ packages/server/test/finds.test.ts (93 tests) 132346ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 3411ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1468ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1149ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 367ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 498ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 716ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 926ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 552ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 440ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1552ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1054ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1539ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1131ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1784ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 598ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1372ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 3012ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1102ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 549ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1420ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 518ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 593ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 456ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 426ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1061ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 458ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1065ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 399ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 883ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 388ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 735ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2948ms
+     ✓ finds and settles everything there is in hollowdown 8703ms
+     ✓ finds and settles everything there is in sallowfen 3739ms
+     ✓ finds and settles everything there is in elderwood 5662ms
+     ✓ finds and settles everything there is in skerrow 4151ms
+     ✓ finds and settles everything there is in dawnreach 7764ms
+     ✓ finds and settles everything there is in highmarch 6971ms
+     ✓ finds and settles everything there is in amberveldt 7763ms
+     ✓ finds and settles everything there is in jadewater 11633ms
+     ✓ finds and settles everything there is in sunscar 5729ms
+     ✓ finds and settles everything there is in frostmere 5941ms
+     ✓ finds and settles everything there is in gloamwood 4805ms
+     ✓ finds and settles everything there is in palewaste 3941ms
+     ✓ finds and settles everything there is in cinderlands 6252ms
+     ✓ finds and settles everything there is in stormcrown 3881ms
+     ✓ finds and settles everything there is in wyrmspine 2484ms
+     ✓ finds and settles everything there is in riven 3875ms
+     ✓ is told by whoever knew the name on a stone, once 1004ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1081ms
 
-  18 passed (3.8m)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  18:24:38
+   Duration  136.64s (tests 97%, transform 3%)
+
