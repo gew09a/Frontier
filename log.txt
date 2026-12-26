@@ -1,19 +1,87 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+ ✓ packages/server/test/sieges.test.ts (14 tests) 402ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1106ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 520ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 149ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 38ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 1629ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1204ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 392ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 2914ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1232ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1029ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
- ✓ packages/client/test/aldermark.test.ts (7 tests) 67189ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 58450ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 8713ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  12:59:53
-   Duration  71.24s (tests 94%, transform 3%, import 2%)
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1308ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 649ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 545ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 65699ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 5040ms
+     ✓ never disagrees with the server about a town that grows around a running player 21220ms
+     ✓ slides out from under a house that goes up right where I stand 6287ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2001ms
+     ✓ never disagrees with the server about a town that grows around a running player 23238ms
+     ✓ slides out from under a house that goes up right where I stand 7911ms
+ ✓ packages/client/test/actors.test.ts (3 tests) 9ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 512ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 494ms
+ ✓ packages/server/test/login.test.ts (6 tests) 9ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 685ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 375ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 2815ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 2546ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 4ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 251ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 408ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 404ms
+ ✓ packages/client/test/body-follows.test.ts (2 tests) 101ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 4344ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 990ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 6ms
+
+ Test Files  19 passed (19)
+      Tests  326 passed (326)
+   Start at  12:59:50
+   Duration  94.35s (tests 88%, import 7%, transform 5%)
 
