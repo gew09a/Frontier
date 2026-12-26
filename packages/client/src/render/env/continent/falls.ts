@@ -10,7 +10,7 @@ import { createWaterMaterial } from './water.ts';
  * drops steeply it leaves the grid and gets a skin of its own, which lies on the rock point by point: over the edge, down the face, over every ledge.
  */
 /** Across, as shares of half the width; metres it begins before the edge and goes on beyond the foot; metres of rock between two rows. */
-const ACROSS = [-1.15, -0.62, 0, 0.62, 1.15] as const, BEFORE = 4, BEYOND = 3.5, ROW = 1.2;
+const ACROSS = [-1.15, -0.62, 0, 0.62, 1.15] as const, BEFORE = [8, 5.5, 3, 1.4], BEYOND = [1.4, 3, 5], ROW = 1.2;
 /** Farther off the river's ribbon does for it. */
 const SEEN_M = 900;
 
@@ -32,15 +32,25 @@ export function* fallSteps(land: Pick<Land, 'rivers' | 'height'>): Steps<Falls> 
       }
       if (o) for (let q = 1; q < n; q++) idx.push(o - n + q - 1, o + q - 1, o + q, o - n + q - 1, o + q, o - n + q);
     };
-    const first = r.points[from]!, second = r.points[from + 1]!, last = r.points[i]!, before = r.points[i - 1]!, dir = (a: typeof first, b: typeof first): [number, number] => { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return [(b.x - a.x) / l, (b.z - a.z) / l]; };
-    const [ax, az] = dir(from ? r.points[from - 1]! : first, second), [bx, bz] = dir(before, r.points[i + 1] ?? last);
-    for (const m of [BEFORE, 1.6]) row(first.x - ax * m, first.z - az * m, ax, az, first.half, first.level - 0.03, 0, 0.1);
+    const first = r.points[from]!, last = r.points[i]!, dir = (a: typeof first, b: typeof first): [number, number] => { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return [(b.x - a.x) / l, (b.z - a.z) / l]; };
+    /** So many metres along the river from point `k`, up it or down it, round its bends; never as far as the next fall. */
+    const flat = (k: number, way: 1 | -1, m: number, white: number): void => {
+      for (let o = k; ; o += way) {
+        const a = r.points[o]!, b = r.points[o + way], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0;
+        // Where the river itself begins or ends there, straight on for as far as its strip leaves room.
+        if (!b) { const c = r.points[o - way]; if (c && m < 3.2) { const [dx, dz] = way > 0 ? dir(c, a) : dir(a, c); row(a.x + dx * way * m, a.z + dz * way * m, dx, dz, a.half, a.level - 0.02, 0, white); } return; }
+        if (falling(way > 0 ? a : b, way > 0 ? b : a)) return;
+        if (m > l) { m -= l; continue; }
+        const t = m / (l || 1), [dx, dz] = way > 0 ? dir(a, b) : dir(b, a); row(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, dx, dz, a.half + (b.half - a.half) * t, a.level + (b.level - a.level) * t - 0.02, 0, white); return;
+      }
+    };
+    for (const m of BEFORE) flat(from, -1, m, m < 2 ? 0.5 : 0.1);
     for (let k = from; k < i; k++) {
       const a = r.points[k]!, b = r.points[k + 1]!, [dx, dz] = dir(a, b), l = Math.hypot(b.x - a.x, b.z - a.z), rows = Math.min(40, Math.max(3, Math.ceil(Math.hypot(l, a.level - b.level) / ROW)));
       // Narrower in the air than above and below it.
       for (let q = k === from ? 0 : 1; q <= rows; q++) { const t = q / rows, whole = (k - from + t) / (i - from), slim = 1 - 0.32 * smoothstep(0, 0.22, whole) * (1 - 0.7 * smoothstep(0.8, 1, whole)); row(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, dx, dz, (a.half + (b.half - a.half) * t) * slim, k === i - 1 && q === rows ? last.level + 0.05 : null, 0, 0.7); }
     }
-    for (const m of [1.6, BEYOND]) row(last.x + bx * m, last.z + bz * m, bx, bz, last.half, last.level - 0.03, 0, m < 2 ? 1 : 0.5);
+    for (const m of BEYOND) flat(i, 1, m, m < 4 ? 0.8 : 0.3);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('aLevel', new THREE.BufferAttribute(new Float32Array(level), 2)); g.setAttribute('aH', new THREE.BufferAttribute(new Float32Array(deep), 2)); g.setAttribute('aFlow', new THREE.BufferAttribute(Int8Array.from(flow, (f) => Math.max(-127, Math.min(127, f))), 4));
     g.setIndex(idx); g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
