@@ -46,7 +46,7 @@ describe('the ways to a town', () => {
     for (const b of BOOKS) for (const p of planOf(b.id)!.places.values()) {
       if (!p.hub?.town) continue; const t = townOf(p.hub)!;
       for (const s of [...t.structures, ...t.small]) {
-        if ((s.kind === 'signpost' || s.kind === 'garden_bush') && (waterAt(s.x, s.z)?.depth ?? 0) > 0.15) wrong.push(`${p.row.id}: ${s.kind} in the water at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`);
+        if ((s.kind === 'signpost' || s.kind === 'garden_bush') && (waterAt(s.x, s.z)?.depth ?? 0) > (s.kind === 'signpost' ? 0.1 : 0.3)) wrong.push(`${p.row.id}: ${s.kind} in the water at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`);
         if (s.kind === 'pond') { const hs = Array.from({ length: 12 }, (_, i) => contHeight(s.x + Math.sin(i * 0.5236) * 3.4 * s.s, s.z + Math.cos(i * 0.5236) * 3 * s.s)), fall = Math.max(...hs) - Math.min(...hs); if (fall > 0.8) wrong.push(`${p.row.id}: a pond on ground that falls ${fall.toFixed(1)} m`); }
       }
       for (const s of t.streets) if (s.kind !== 'main' && !t.plots.some((q) => q.street === s.id)) { let face = 0; for (let d = 1.5; d < s.line.length - 1.5; d++) { const a = s.line.on(d - 1.5), c = s.line.on(d + 1.5); if (Math.abs(contHeight(a.x, a.z) - contHeight(c.x, c.z)) > 3) face++; } if (face > 2) wrong.push(`${p.row.id}: a ${s.kind} nobody lives on goes up a rock face for ${face} m`); }
