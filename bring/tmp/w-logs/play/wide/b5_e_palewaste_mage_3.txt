@@ -1,0 +1,177 @@
+0:00  L36  level   level 36
+0:00  L36  place   Rimewatch
+0:00  L36  person  Crispin Tray
+0:00  L36  person  Wick
+0:00  L36  person  The Order of the Day
+0:00  L36  person  Mabyn Parsley
+0:01  L36          -> a golden mark: Crispin Tray (2 m)
+0:13  L36  quest   Are You Expected?
+        offered at level 36, meant for 36
+0:15  L36          -> a golden mark: The Order of the Day (8 m)
+0:15  L36  person  Tansy Backsoon
+0:24  L36  quest   Before Seven
+        offered at level 36, meant for 36
+0:33  L36  quest   Air the Frames
+        offered at level 36, meant for 36
+0:40  L36  quest   Not at the Front Door
+        offered at level 36, meant for 37
+0:42  L36          -> Before Seven: Table wolves turned away (213 m)
+0:45  L36  person  Linnet Shawl
+0:46  L36  person  Rufus Boots
+0:53  L36  person  Fenn Muffle
+1:00  L36  foe     Rime Hog
+1:05  L36  foe     Shore Wolf
+1:13  L36  foe     Gut Crow
+1:23  L36  foe     Rag Elk
+1:44  L36  foe     Table Wolf
+1:46  L36  place   The Kitchen Garden
+2:16  L36  foe     Shawl Ram
+2:59  L36  foe     Chandelier Moth
+3:51  L36          -> Air the Frames: Frames aired (48 m)
+4:24  L36  foe     Bald Skua
+5:01  L36          -> Not at the Front Door: Footmen stood down (295 m)
+6:07  L36  foe     Lake Bear
+   5:48 84% life 94% to spend, at -1510,-4078: palewaste:table_wolf36 2 m 74%
+   5:50 52% life 68% to spend, at -1514,-4078: palewaste:table_wolf36 2 m 57%, palewaste:table_wolf36 3 m 25%
+   5:52 74% life 67% to spend, at -1520,-4080: palewaste:table_wolf36 7 m 53%
+   5:54 53% life 68% to spend, at -1521,-4080: palewaste:table_wolf36 2 m 36%
+   5:56 53% life 50% to spend, at -1516,-4079: nobody
+   5:58 53% life 58% to spend, at -1518,-4079: nobody
+   6:00 55% life 68% to spend, at -1518,-4079: nobody
+   6:02 67% life 91% to spend, at -1518,-4079: nobody
+   6:04 79% life 100% to spend, at -1518,-4079: nobody
+   6:06 91% life 100% to spend, at -1513,-4083: nobody
+   6:08 100% life 100% to spend, at -1503,-4092: nobody
+   6:10 100% life 100% to spend, at -1493,-4101: nobody
+   6:12 100% life 89% to spend, at -1490,-4105: frostmere:lake_bear33 5 m 90%
+   6:14 100% life 97% to spend, at -1490,-4104: frostmere:lake_bear33 6 m 90%
+   6:16 89% life 76% to spend, at -1491,-4100: frostmere:lake_bear33 6 m 69%
+   6:18 89% life 85% to spend, at -1490,-4096: frostmere:lake_bear33 7 m 68%
+   6:20 89% life 92% to spend, at -1488,-4095: frostmere:lake_bear33 5 m 68%
+   6:22 54% life 85% to spend, at -1488,-4095: frostmere:lake_bear33 3 m 57%
+   6:24 44% life 76% to spend, at -1488,-4095: frostmere:lake_bear33 3 m 44%
+   6:26 22% life 85% to spend, at -1488,-4095: frostmere:lake_bear33 3 m 43%
+   6:28 22% life 76% to spend, at -1488,-4095: frostmere:lake_bear33 3 m 31%
+   6:30 11% life 75% to spend, at -1487,-4095: frostmere:lake_bear33 3 m 25%
+        began at 100%, 19 s, most at once 1, potions 7: Lake Bear 33 after 0 s 25%
+6:30  fell at -1487, -4095, beside frostmere:lake_bear 33!
+6:30  L36  event   died
+6:39  L36          -> Not at the Front Door: Footmen stood down (288 m)
+8:00  L36  place   Outside the Walls
+8:01  L36  foe     Frozen Footman
+9:51  L36  foe     Stove Crab
+10:48  L36          -> Are You Expected?: The basket let down, and up (62 m)
+11:03  L36          -> to Crispin Tray with Are You Expected? (324 m)
+12:18  L36  person  Orrin Airing
+12:33  L36  done    Are You Expected?
+12:43  L36  quest   It Has Five Legs
+        offered at level 36, meant for 36
+12:45  L36          -> to The Order of the Day with Before Seven (7 m)
+12:51  L36          -> to The Order of the Day with Air the Frames (2 m)
+12:58  L36          -> to The Order of the Day with Not at the Front Door (2 m)
+13:05  L36          -> to Wick with It Has Five Legs (7 m)
+13:18  L36  done    It Has Five Legs
+13:28  L36  quest   There Was a Big One Before Me
+        offered at level 36, meant for 38
+13:30  L36          -> a golden mark: Mabyn Parsley (15 m)
+13:43  L36  quest   Sow in March
+        offered at level 36, meant for 36
+13:46  L36          -> a golden mark: Linnet Shawl (34 m)
+14:02  L36  quest   Have You Got Your Ticket?
+        offered at level 36, meant for 37
+14:05  L36          -> a golden mark: Rufus Boots (12 m)
+14:18  L36  quest   Eleven Buckles
+        offered at level 36, meant for 37
+14:21  L36          -> a golden mark: Barnabas Grace (134 m)
+14:31  L36  person  Barnabas Grace
+14:34  L36  person  Averil Latch
+14:47  L36  quest   The Other Way About
+        offered at level 36, meant for 38
+14:49  L36          -> a golden mark: Averil Latch (8 m)
+15:05  L36  quest   Due at Eight
+        offered at level 36, meant for 37
+15:06  L36          -> a golden mark: Osmund Thaw (24 m)
+15:08  L36  person  Osmund Thaw
+15:20  L36  quest   It Ought to Melt
+        offered at level 36, meant for 38
+15:30  L36  quest   Out of Politeness
+        offered at level 36, meant for 37
+15:32  L36          -> Eleven Buckles: Silver, for a buckle (177 m)
+15:41  L36  person  Jory Sleighbell
+16:53  L36          -> Eleven Buckles: Something flat to wrap them in (326 m)
+17:43  L36  place   The King's Road
+17:44  L36  foe     Bone Buyer
+17:46  L36  foe     Bone Buyer's Boy
+18:18  L36  foe     Court Archer
+18:53  L36          -> Have You Got Your Ticket?: Cloakroom tickets (93 m)
+   19:36 65% life 40% to spend, at -1244,-4051: nobody
+   19:38 76% life 62% to spend, at -1244,-4051: nobody
+   19:40 88% life 85% to spend, at -1244,-4051: nobody
+   19:42 100% life 100% to spend, at -1256,-4053: nobody
+   19:44 100% life 100% to spend, at -1264,-4060: nobody
+   19:46 100% life 78% to spend, at -1263,-4066: palewaste:footman37 8 m 77%
+   19:48 100% life 79% to spend, at -1262,-4067: palewaste:footman37 5 m 65%
+   19:50 100% life 78% to spend, at -1261,-4066: palewaste:footman37 3 m 54%
+   19:52 82% life 69% to spend, at -1261,-4066: palewaste:footman37 2 m 33%
+   19:54 74% life 68% to spend, at -1261,-4066: palewaste:footman37 2 m 22%
+   19:56 66% life 43% to spend, at -1261,-4066: nobody
+   19:58 66% life 50% to spend, at -1267,-4077: nobody
+   20:00 66% life 58% to spend, at -1268,-4090: nobody
+   20:02 76% life 78% to spend, at -1269,-4097: nobody
+   20:04 84% life 73% to spend, at -1269,-4097: palewaste:footman37 7 m 84%, palewaste:footman37 11 m 69% hidden at -1272.5,-4106.6
+   20:06 84% life 54% to spend, at -1269,-4092: palewaste:bald_skua37 2 m 95%, palewaste:footman37 8 m 63%, palewaste:footman37 9 m 54%
+   20:08 60% life 47% to spend, at -1269,-4091: palewaste:bald_skua37 2 m 95%, palewaste:footman37 5 m 61%, palewaste:footman37 7 m 33%
+   20:10 49% life 46% to spend, at -1269,-4087: palewaste:bald_skua37 3 m 95%, palewaste:footman37 6 m 21%, palewaste:footman37 8 m 59%
+   20:12 39% life 45% to spend, at -1269,-4087: palewaste:bald_skua37 2 m 95%, palewaste:footman37 2 m 10%, palewaste:footman37 2 m 59%
+   20:14 57% life 36% to spend, at -1269,-4087: palewaste:bald_skua37 2 m 95%, palewaste:footman37 2 m 39%
+   20:16 40% life 10% to spend, at -1269,-4087: palewaste:bald_skua37 2 m 95%, palewaste:footman37 2 m 1%
+   20:18 8% life 19% to spend, at -1269,-4087: palewaste:bald_skua37 2 m 95%
+        began at 66%, 23 s, most at once 3, potions 6: Frozen Footman 37 after 7 s dead, Frozen Footman 37 after 7 s dead, Bald Skua 37 after 9 s 82%
+20:19  fell at -1269, -4087, beside palewaste:bald_skua 37, palewaste:bald_skua 37
+20:19  L36  event   died
+20:28  L36          -> Have You Got Your Ticket?: Cloakroom tickets (31 m)
+23:42  L36          -> Out of Politeness: Chimneys listened at (35 m)
+25:13  L36          -> to Osmund Thaw with Out of Politeness (313 m)
+27:07  L36  done    Out of Politeness
+27:09  L36          -> to Linnet Shawl with Have You Got Your Ticket? (54 m)
+27:47  L36  done    Have You Got Your Ticket?
+27:50  L36          -> to Rufus Boots with Eleven Buckles (8 m)
+28:03  L36  done    Eleven Buckles
+28:06  L36          -> Sow in March: Labels read (365 m)
+track -1272,-3801 -1272,-3801 -1272,-3801 -1272,-3801 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1283,-3781 -1305,-3756 -1334,-3741 -1363,-3753 -1392,-3769 -1416,-3791 -1443,-3811 -1467,-3833 -1490,-3856 -1513,-3880 -1541,-3897 -1573,-3902 -1600,-3918 -1625,-3915 -1618,-3921 -1618,-3921 -1618,-3921 -1618,-3921 -1618,-3921 -1639,-3904 -1640,-3901 -1640,-3901 -1640,-3901 -1647,-3896 -1643,-3899 -1643,-3899 -1643,-3899 -1663,-3907 -1662,-3900 -1662,-3900 -1662,-3900 -1662,-3900 -1679,-3920 -1684,-3924 -1684,-3924 -1684,-3924 -1684,-3924 -1684,-3924 -1684,-3945 -1686,-3973 -1686,-3959 -1686,-3959 -1686,-3959 -1686,-3969 -1687,-3983 -1693,-3996 -1714,-4022 -1710,-4027 -1680,-4019 -1653,-4000 -1637,-3974 -1638,-3962 -1617,-3974 -1593,-3996 -1570,-4020 -1550,-4039 -1552,-4035 -1552,-4035 -1552,-4035 -1537,-4051 -1513,-4075 -1514,-4078 -1520,-4080 -1518,-4079 -1518,-4079 -1493,-4101 -1490,-4104 -1488,-4095 -1488,-4095 -1487,-4095 -1487,-4095 -1662,-4025 -1637,-4046 -1610,-4065 -1584,-4084 -1555,-4099 -1522,-4099 -1494,-4099 -1501,-4099 -1502,-4099 -1506,-4101 -1503,-4100 -1503,-4100 -1500,-4102 -1475,-4124 -1451,-4146 -1425,-4167 -1397,-4182 -1373,-4183 -1374,-4184 -1369,-4178 -1364,-4174 -1364,-4176 -1364,-4176 -1364,-4176 -1347,-4196 -1325,-4210 -1326,-4209 -1323,-4210 -1318,-4213 -1319,-4214 -1319,-4214 -1319,-4214 -1325,-4217 -1325,-4216 -1339,-4224 -1338,-4222 -1338,-4222 -1338,-4222 -1346,-4222 -1377,-4221 -1373,-4210 -1350,-4189 -1322,-4174 -1313,-4174 -1314,-4175 -1311,-4176 -1310,-4177 -1311,-4176 -1311,-4176 -1311,-4176 -1309,-4186 -1297,-4216 -1285,-4233 -1285,-4224 -1286,-4191 -1289,-4158 -1289,-4125 -1290,-4093 -1290,-4061 -1290,-4033 -1291,-4000 -1291,-3979 -1299,-3947 -1302,-3914 -1302,-3881 -1306,-3849 -1287,-3826 -1281,-3824 -1266,-3805 -1272,-3802 -1272,-3802 -1272,-3802 -1272,-3802 -1272,-3802 -1273,-3795 -1273,-3795 -1273,-3795 -1273,-3795 -1266,-3793 -1266,-3793 -1266,-3793 -1266,-3793 -1266,-3793 -1278,-3796 -1278,-3796 -1278,-3796 -1285,-3775 -1290,-3766 -1290,-3766 -1290,-3766 -1299,-3761 -1299,-3761 -1299,-3761 -1280,-3779 -1251,-3794 -1231,-3798 -1229,-3792 -1229,-3792 -1228,-3791 -1223,-3790 -1223,-3790 -1223,-3790 -1219,-3771 -1218,-3768 -1218,-3768 -1218,-3768 -1218,-3768 -1212,-3783 -1202,-3803 -1179,-3820 -1151,-3804 -1127,-3781 -1111,-3764 -1116,-3766 -1116,-3766 -1116,-3766 -1107,-3755 -1082,-3733 -1058,-3711 -1054,-3695 -1054,-3694 -1053,-3704 -1053,-3704 -1053,-3714 -1071,-3739 -1085,-3767 -1098,-3797 -1107,-3828 -1110,-3861 -1111,-3893 -1109,-3901 -1109,-3901 -1109,-3901 -1123,-3919 -1146,-3942 -1152,-3948 -1152,-3948 -1152,-3948 -1152,-3948 -1168,-3965 -1194,-3985 -1202,-3992 -1202,-3991 -1200,-3986 -1200,-3986 -1207,-3997 -1202,-3989 -1213,-3991 -1222,-3998 -1222,-3997 -1233,-4021 -1236,-4035 -1236,-4033 -1244,-4053 -1244,-4052 -1244,-4051 -1244,-4051 -1267,-4063 -1261,-4066 -1261,-4066 -1268,-4090 -1269,-4097 -1269,-4087 -1269,-4087 -1269,-4087 -1269,-4087 -1299,-4046 -1298,-4045 -1298,-4045 -1298,-4045 -1298,-4045 -1298,-4019 -1296,-4024 -1297,-4019 -1297,-4014 -1294,-4022 -1294,-4022 -1294,-4022 -1292,-4029 -1292,-4059 -1298,-4069 -1298,-4068 -1313,-4067 -1313,-4067 -1312,-4066 -1312,-4066 -1312,-4066 -1304,-4090 -1283,-4112 -1268,-4131 -1272,-4133 -1272,-4133 -1272,-4133 -1262,-4144 -1265,-4143 -1265,-4143 -1265,-4143 -1250,-4160 -1227,-4183 -1229,-4199 -1229,-4201 -1228,-4217 -1228,-4215 -1228,-4215 -1228,-4215 -1241,-4221 -1239,-4218 -1239,-4218 -1247,-4221 -1252,-4189 -1262,-4183 -1282,-4184 -1277,-4184 -1288,-4184 -1283,-4192 -1259,-4215 -1251,-4224 -1252,-4191 -1255,-4186 -1254,-4188 -1254,-4188 -1254,-4188 -1258,-4182 -1258,-4173 -1257,-4141 -1243,-4112 -1242,-4079 -1239,-4081 -1239,-4081 -1239,-4081 -1239,-4081 -1239,-4081 -1238,-4053 -1222,-4026 -1220,-4012 -1220,-4012 -1220,-3983 -1217,-3951 -1212,-3919 -1192,-3893 -1191,-3860 -1183,-3828 -1201,-3805 -1217,-3777 -1218,-3768 -1218,-3768 -1221,-3763 -1246,-3759 -1273,-3761 -1273,-3760 -1273,-3743 -1290,-3762 -1290,-3762 -1290,-3762 -1290,-3762 -1298,-3761 -1298,-3761 -1298,-3761 -1321,-3747 -1350,-3746 -1379,-3762 -1405,-3781 -1432,-3800 -1457,-3822 -1480,-3845 -1502,-3869 -1530,-3887 -1562,-3892 -1594,-3899 -1627,-3899 -1639,-3900 -1639,-3933 -1638,-3965 -1652,-3969 -1678,-3969 -1689,-3989 -1693,-3973 -1704,-3952 -1687,-3934 -1677,-3924
+
+mage: level 36 after 30 min, 2 deaths, 47 kills, 5 quests, 64336 coins; xp discovery 5960, kill 23358, quest 36015
+levels: 36 at 0:00  36 at 0:00
+more than 3 min without news: 20:19-27:07 after died
+time: walk 42%, fight 24%, read 12%, rest 14%, work 4%, idle 3%, dead 1%; words 9% of it all, the rest of the reading is buttons and lessons (offers 5.8%, rewards 3.0%, buttons 2.5%, shops 0.3%); walking with nobody and nothing near 64 s
+min  walk fight read rest work  alone  where | new
+  0    19    0   36    0    0     1  Rimewatch | level level 36; place Rimewatch; person Crispin Tray; person Wick; person The Order of the Day; person Mabyn Parsley; quest Are You Expected?; person Tansy Backsoon; quest Before Seven; quest Air the Frames; quest Not at the Front Door; person Linnet Shawl; person Rufus Boots; person Fenn Muffle
+  1    49   11    0    0    0     0  The Kitchen Garden | foe Rime Hog; foe Shore Wolf; foe Gut Crow; foe Rag Elk; foe Table Wolf; place The Kitchen Garden
+  2     9   18    0   32    1     0  The Kitchen Garden | foe Shawl Ram; foe Chandelier Moth
+  3    13   23    0   20    2     0  The Kitchen Garden | 
+  4    30    9    0    9   11     0  The Kitchen Garden | foe Bald Skua
+  5    29   16    0   12    1     0  The Kitchen Garden | 
+  6    27   19    0    5    0     0  The Kitchen Garden | foe Lake Bear; event died
+  7    30   19    0   11    1     0   | 
+  8    15   32    0   10    2     0  Outside the Walls | place Outside the Walls; foe Frozen Footman
+  9    15   23    0   20    1     2  Outside the Walls | foe Stove Crab
+ 10    23   22    0   10    3     1  Outside the Walls | 
+ 11    56    0    0    0    2     6  Outside the Walls, Rimewatch | 
+ 12    22    0   32    0    0    13  Rimewatch | person Orrin Airing; done Are You Expected?; quest It Has Five Legs
+ 13     8    0   46    0    0     0  Rimewatch | done It Has Five Legs; quest There Was a Big One Before Me; quest Sow in March
+ 14    22    0   33    0    0     0  Rimewatch | quest Have You Got Your Ticket?; quest Eleven Buckles; person Barnabas Grace; person Averil Latch; quest The Other Way About
+ 15    30    2   25    0    0     6  Rimewatch | quest Due at Eight; person Osmund Thaw; quest It Ought to Melt; quest Out of Politeness; person Jory Sleighbell
+ 16    21   16    0   11    4     0   | 
+ 17    36   15    0    9    1     0  The King's Road | place The King's Road; foe Bone Buyer; foe Bone Buyer's Boy
+ 18    18   23    0   15    2     0  The King's Road, Outside the Walls | foe Court Archer
+ 19    18   31    0    8    2     0  Outside the Walls | 
+ 20     7   34    0   10    1     1  Outside the Walls | event died
+ 21    12   36    0   10    2     1  Outside the Walls | 
+ 22    15   15    0   29    1     2  Outside the Walls | 
+ 23    18   25    0   10    5     0  Outside the Walls | 
+ 24    27   19    0    4   10     0  Outside the Walls | 
+ 25    22   16    0   16    4     0  Outside the Walls | 
+ 26    46   10    4    0    1    16  Outside the Walls, Rimewatch | 
+ 27    27    0   30    0    0    12  Rimewatch | done Out of Politeness; done Have You Got Your Ticket?
+ 28    54    0    4    0    0     3  Rimewatch | done Eleven Buckles
+ 29    40    8    0    0   12     0  The Kitchen Garden | 
