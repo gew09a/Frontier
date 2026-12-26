@@ -1,5 +1,5 @@
 import {
-  buildNav, cellAt, gateColliderOf, groundOf, blowScale, dressedLife, interruptibleCastScale, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, wayLength, wayPoint,
+  buildNav, cellAt, forPlayers, gateColliderOf, groundOf, blowScale, dressedLife, interruptibleCastScale, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, wayLength, wayPoint,
   type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireDungeon, type WirePool,
 } from '@frontier/shared';
 import type { Drops, EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -107,7 +107,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     zone, def, pools, open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], rooms: new Set(),
     point: def.checkpoints[0]!, before: new Map(), size: 1, startedAt: zone.now, endedAt: null, version: 1,
     castScale: (e) => interruptibleCastScale(e.measuredFor || life.size),
-    pace: (e) => paceScale(e.measuredFor || life.size, e.def.rank),
+    pace(e) { const n = e.measuredFor || life.size, own = e.post?.boss ? life.bosses.get(e.post.boss)?.def.pace : undefined; return paceScale(n, e.def.rank) * (own === undefined ? 1 : forPlayers(own, n)); },
     cost: (p, share, size) => dressedLife(p.classId, Math.min(p.level, def.levels[1])) * share * mistakeScale(size || life.size),
     autoOf(e) { const a = e.def.auto, k = blowScale(e.measuredFor || life.size); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
     entrance: def.checkpoints[0]!,

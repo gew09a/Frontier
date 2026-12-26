@@ -31,7 +31,7 @@ export const COMPANY_M = 60;
 /** Friends who come running a moment later still belong to it. After that they make it harder, but no richer. */
 const LATE_MS = 10_000;
 /** Of what would be everybody's even share, this much makes somebody one of those who fought. */
-export const WORK_SHARE = 0.2;
+export const WORK_SHARE = 0.1;
 
 const isNear = (p: PlayerEntity, at: { x: number; z: number }): boolean => Math.hypot(p.move.x - at.x, p.move.z - at.z) < COMPANY_M;
 

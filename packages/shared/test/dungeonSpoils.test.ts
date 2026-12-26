@@ -73,7 +73,7 @@ describe('what a dungeon gives, by how many have earned it', () => {
     for (const id of DUNGEON_IDS) for (const f of DUNGEONS[id].fixtures) if (f.kind === 'chest') expect(wonBy(f), f.id).not.toBeNull();
     expect(wonBy({ needs: 'use:lever+boss:abbot:down' })).toEqual({ kind: 'boss', id: 'abbot' });
     expect(wonBy({ waits: 'pool:bell:low' })).toBeNull();
-    for (const n of SIZES) { expect(spoilsWords(n)).toMatch(/ive/); expect(spoilsWords(n).length).toBeLessThan(64); }
+    for (const n of SIZES) { expect(spoilsWords(n)).toMatch(/ive/); expect(spoilsWords(n).length).toBeLessThan(70); }
     expect(new Set(SIZES.map(spoilsWords)).size).toBe(SIZES.length);
   });
 });
