@@ -1,0 +1,4 @@
+{"kind":"boss","name":"cellarer","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":15,"fell":0.4,"secs":40.00666666666667,"low
+{"kind":"boss","name":"cellarer","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":14,"fell":0.44,"secs":40.76428571428571,"lo
+{"kind":"boss","name":"cellarer","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":20,"fell":0.2,"secs":40.93000000000001,"low
+{"kind":"boss","name":"cellarer","crew":"warrior","skill":"person","level":14,"rarity":"rare","n":25,"won":12,"fell":0.52,"secs":41.766666666666666,"l
