@@ -16,12 +16,15 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 3 tests using 1 worker
+Running 4 tests using 1 worker
 
-(node:2993) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3037) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Classic (34.2s)
-  ✓  2 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Rich (30.6s)
-  ✓  3 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: the first look (28.5s)
+  -  1 tests/e2e/m4-places.spec.ts:28:6 › every tier of a town has its own silhouette
+    outlines (width x height of the difference): level 1/level 2 29% x 9.7%, level 1/level 3 39% x 13.1%, level 1/none 14% x 8.3%, level 2/level 3 37% x 11.4%, level 2/none 33% x 11.5%, level 3/none 44% x 14.0%
+  ✓  2 tests/e2e/m4-places.spec.ts:50:1 › every stronghold level has its own silhouette (1.2m)
+  ✓  3 tests/e2e/m4-places.spec.ts:71:1 › the scenes put you where they say (33.3s)
+  ✓  4 tests/e2e/m4-places.spec.ts:101:1 › walls open up instead of pushing the camera into my back (21.3s)
 
-  3 passed (2.0m)
+  1 skipped
+  3 passed (2.5m)
