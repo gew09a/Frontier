@@ -1,26 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/outfits.test.ts (201 tests) 6585ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1054ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 486ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 632ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 330ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 12ms
- ✓ packages/client/test/flora.test.ts (11 tests) 1798ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1380ms
- ✓ packages/client/test/cards.test.ts (3 tests) 381ms
- ✓ packages/client/test/stairs.test.ts (5 tests) 327ms
-   ✓ the earth of a lane (1)
-     ✓ has the colour of the land it lies on, or one would see where the town begins 315ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 5ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 54ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 24594ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24003ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24169ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 24300ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24591ms
 
- Test Files  7 passed (7)
-      Tests  250 passed (250)
-   Start at  20:15:44
-   Duration  20.49s (tests 46%, transform 30%, import 23%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:15:38
+   Duration  28.09s (tests 88%, transform 10%, import 2%)
 
