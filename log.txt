@@ -1,25 +1,11 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 1 test using 1 worker
-
-(node:3035) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (27.1s)
-
-  1 passed (56.3s)
+The Wyrmspine: 4454 buildings, 40 people, 193 spawns, 278 kB, for a browser 58.6 kB, 9500 ms
+  room for 5 of 10 "Goat, Belled" in counterpane
+  room for 2 of 9 "Loose Scale" in counterpane
+  room for 6 of 9 "Loose Scale" in counterpane
+  wyrmspine:counterpane: room for 1 of 5 grounds
+The Cinderlands: 8063 buildings, 43 people, 322 spawns, 529 kB, for a browser 103.3 kB, 4205 ms
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
+c2-mouth {"calls":108,"triangles":526249,"programs":25,"geometries":195,"x":4230,"y":61,"z":-2670,"fetchMs":50447,"createMs":6074,"helped":false,"settleMs":103,"built":0,"updateMs":0.192,"slots":129,"kinds":129,"items":4564,"vertices":652131,"near":45,"far":23,"cards":14490,"portraits":50,"home":"cinderlands"}
+c4-flank {"calls":180,"triangles":746272,"spent":{"land":1323,"rivers":22,"bridges":7,"foliage":129,"things":149,"woods":16,"air":1,"drift":12,"cloudsea":31},"drawn":{"land":51,"woods":2,"things":66,"foliage":9,"rest":1,"air":1,"rivers":3,"puffs":1,"cloudsea":2,"finds":2,"drift":3},"x":2790,"y":161,"z":-2980,"fetchMs":50447,"createMs":6074,"helped":false,"settleMs":3039,"built":76,"updateMs":0.155,"slots":176,"kinds":189,"items":5979,"vertices":1217312,"near":52,"far":33,"cards":22415,"portraits":62,"home":"cinderlands"}
+c5-long {"calls":121,"triangles":522197,"spent":{"land":1182,"rivers":30,"bridges":7,"things":187,"woods":19,"air":1,"drift":12,"cloudsea":31},"drawn":{"land":47,"woods":2,"bridges":1,"things":45,"air":1,"rivers":4,"puffs":1,"cloudsea":2,"finds":2,"drift":3},"x":2500,"y":208,"z":-2400,"fetchMs":50447,"createMs":6074,"helped":false,"settleMs":1413,"built":44,"updateMs":0.053,"slots":176,"kinds":229,"items":5658,"vertices":1499021,"near":48,"far":35,"cards":23394,"portraits":72,"home":"cinderlands"}
