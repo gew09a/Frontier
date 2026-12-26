@@ -5,6 +5,8 @@ import { LOOT_TABLES } from '../items/tables.ts';
 import { createCollisionWorld, resolveCollisions, type CollisionWorld } from '../world.ts';
 import { DUNGEON_CLIMB, DUNGEON_STOREY, gateColliderOf, groundOf } from './index.ts';
 import { buildNav, cellAt, navField, wayLength } from './nav.ts';
+import { membersFor, postOf } from './packs.ts';
+import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
 import type { Act, DungeonDef, Rule } from './types.ts';
 
 /**
@@ -40,7 +42,8 @@ export function checkDungeon(def: DungeonDef): string[] {
   for (const c of def.checkpoints) stands(`checkpoint ${c.id}`, c.x, c.z);
   for (const p of def.packs) {
     if (!rooms.has(p.room)) say(`pack ${p.id} is in unknown room ${p.room}`);
-    for (const m of p.members) { if (!Object.hasOwn(ENEMIES, m.enemy)) say(`pack ${p.id}: unknown enemy ${m.enemy}`); else if (!p.path) stands(`${m.enemy} of pack ${p.id}`, p.x + m.dx, p.z + m.dz, ENEMIES[m.enemy].radius); }
+    for (const m of p.members) { if (!Object.hasOwn(ENEMIES, m.enemy)) say(`pack ${p.id}: unknown enemy ${m.enemy}`); }
+    for (let n = 1; n <= DUNGEON_MAX_PLAYERS; n++) membersFor(p, n).forEach((m, i, all) => { const at = postOf(p, i, all); stands(`${m.enemy} of pack ${p.id} for ${n}`, at.x, at.z, ENEMIES[m.enemy]?.radius); });
     for (const [x, z] of p.path ?? []) stands(`the path of ${p.id}`, x, z);
     for (const l of p.linked ?? []) if (!packs.has(l)) say(`pack ${p.id} is linked to unknown ${l}`);
   }

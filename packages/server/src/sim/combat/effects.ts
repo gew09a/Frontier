@@ -183,7 +183,8 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
     switch (f.t) {
       case 'damage': {
         const mult = (wasHelpless || interrupted ? f.vsStunned ?? 1 : 1) * against(dst, f.vs) * by.skill;
-        dealt += damage(zone, by, dst, { base: f.base * mult, coeff: f.coeff * mult, school: payload.school, abil: payload.abil, kind: payload.kind, threat: f.threat });
+        const cost = f.life !== undefined && dst.kind === 'player' ? zone.dungeon?.cost(dst, f.life) : undefined;
+        dealt += damage(zone, by, dst, { ...(cost === undefined ? { base: f.base * mult, coeff: f.coeff * mult } : { base: cost * mult, coeff: 0, sure: true }), school: payload.school, abil: payload.abil, kind: payload.kind, threat: f.threat });
         break;
       }
       case 'reap': {
