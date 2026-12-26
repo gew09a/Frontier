@@ -1,0 +1,8 @@
+hollowdownT: off 304 calls 1.66 M | on 341 calls 1.99 M | worst with a piece +87 calls +0.62 M | pieces [[43,181],[47,165],[45,198],[45,186],[50,250],[48,255],[44,277],[43,280]]
+sunscarT: off 236 calls 1.44 M | on 251 calls 1.52 M | worst with a piece +59 calls +0.30 M | pieces [[26,116],[33,115],[30,123],[36,133],[32,206],[33,203],[37,223],[44,210]]
+amberveldt1: off 267 calls 1.69 M | on 296 calls 1.91 M | worst with a piece +68 calls +0.46 M | pieces [[30,110],[25,99],[25,110],[25,109],[39,215],[33,205],[34,233],[33,229]]
+jadewater1: off 298 calls 2.56 M | on 308 calls 2.64 M | worst with a piece +49 calls +0.45 M | pieces [[22,173],[21,166],[24,198],[23,192],[39,351],[38,328],[37,372],[34,363]]
+sallowfenT: off 362 calls 2.80 M | on 372 calls 2.88 M | worst with a piece +64 calls +0.46 M | pieces [[45,207],[36,180],[47,229],[44,207],[54,390],[47,330],[54,360],[46,352]]
+frostmereT: off 392 calls 2.92 M | on 399 calls 2.93 M | worst with a piece +58 calls +0.40 M | pieces [[43,195],[44,181],[41,198],[40,188],[50,387],[49,354],[51,346],[48,338]]
+cinderlands1: off 265 calls 1.63 M | on 278 calls 1.72 M | worst with a piece +63 calls +0.44 M | pieces [[21,138],[29,164],[26,174],[49,243],[34,275],[32,259],[29,256],[50,344]]
+palewaste1: off 229 calls 1.69 M | on 239 calls 1.76 M | worst with a piece +68 calls +0.36 M | pieces [[35,118],[21,110],[27,117],[24,112],[58,295],[34,219],[51,243],[44,239]]
