@@ -16,12 +16,19 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 3 tests using 1 worker
+Running 10 tests using 1 worker
 
-(node:3173) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3299) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Classic (29.0s)
-  ✓  2 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Rich (26.3s)
-  ✓  3 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: the first look (24.0s)
+  ✓   1 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (9.6s)
+  ✓   2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (4.0s)
+  ✓   3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (4.1s)
+  ✓   4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (4.4s)
+  ✓   5 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (5.3s)
+  ✓   6 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (4.3s)
+  ✓   7 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (3.3s)
+  ✓   8 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (3.5s)
+  ✓   9 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (28.7s)
+  ✓  10 tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke (1.4m)
 
-  3 passed (1.7m)
+  10 passed (3.2m)
