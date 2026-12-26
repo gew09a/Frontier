@@ -1,27 +1,112 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 3 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3019) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Classic (27.5s)
-  ✓  2 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Rich (22.9s)
-  ✓  3 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: the first look (20.8s)
+ ✓ packages/shared/test/vale.test.ts (27 tests) 3551ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 477ms
+   ✓ who and what is where (12)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 2033ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 577ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 6831ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 1015ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 541ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 594ms
+     ✓ is shared by everybody who looks the same, and thrown away in the end 369ms
+ ✓ packages/client/test/caves.test.ts (13 tests) 33575ms
+   ✓ the cave underfold (13)
+     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 24979ms
+     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 805ms
+     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 3914ms
+     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 691ms
+     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2930ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 980ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 833ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 248ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2712ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 502ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 957ms
+     ✓ abbot kills whoever just stands there 317ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 15ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 6270ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 6179ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 19369ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 19349ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 638ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 462ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 1049ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 17937ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 10451ms
+     ✓ whoever has to appear where a house stands appears in the street before it 5916ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 501ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3634ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1308ms
+     ✓ keeps its distance across the borders of cells 2069ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
 
-  3 passed (1.4m)
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 40553ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2735ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 461ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 589ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 784ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 35982ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 16336ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1112ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 785ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 888ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 632ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1123ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 1074ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1108ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 959ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 910ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 772ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 727ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 759ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1110ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 722ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 481ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 592ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1685ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 13475ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 6727ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1544ms
+     ✓ one gets through on the road 3701ms
+     ✓ a browser, which knows less, lays out the same 576ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 15ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 623ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 461ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 6ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 5ms
+
+ Test Files  20 passed (20)
+      Tests  386 passed (386)
+   Start at  20:54:30
+   Duration  194.88s (tests 87%, import 8%, transform 4%)
+
