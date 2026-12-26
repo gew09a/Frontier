@@ -24,6 +24,20 @@ def predicted(a, kind):
     return (left & 255).astype(np.uint8).tobytes()
 
 
+def read():
+    """The file that is there: heights, maps and what it says of them. What nobody has touched is taken from here."""
+    with open(os.path.join(OUT, 'land.json')) as f:
+        meta = json.load(f)
+    with open(os.path.join(OUT, 'land.bin'), 'rb') as f:
+        blob = f.read()
+    maps = {}
+    for l in meta['layers']:
+        if l['type'] in ('u8', 'd8'):
+            a = np.frombuffer(zlib.decompress(blob[l['at']:l['at'] + l['bytes']]), np.uint8).reshape(l['n'], l['n'])
+            maps[l['name']] = a if l['type'] == 'u8' else np.cumsum(np.cumsum(a.astype(np.int64), 0), 1).astype(np.uint8)
+    return meta, maps
+
+
 def write(h, maps, rivers, roads, sites, lakes, meta):
     os.makedirs(OUT, exist_ok=True)
     layers, blob = [], b''
@@ -51,6 +65,11 @@ def write(h, maps, rivers, roads, sites, lakes, meta):
         rows = [line(l) for l in ls]
         flat = np.concatenate(rows) if rows else np.zeros((0, 4), np.int16)
         add(name, flat.T.astype('<i2').tobytes(), type='lines', counts=[len(r) for r in rows], kinds=[l.get('kind', 'paved' if l.get('paved') else 'dirt') for l in ls], names=[l.get('name', '') for l in ls])
+    # The beds of lines whose bed is part of the land: banks in decimetres, depth and height of the banks in 2 cm, crust in thousandths.
+    of = [i for i, l in enumerate(rivers) if l.get('shaped')]
+    if of:
+        k = lambda name, step: np.concatenate([np.round(np.asarray(rivers[i][name]) / step) for i in of]).astype('<i2')
+        add('beds', np.stack([k('bedL', 0.1), k('bedR', 0.1), k('deep', 0.02), k('bank', 0.02), k('crust', 0.001)]).tobytes(), type='lines', of=of, counts=[len(rivers[i]['x']) for i in of], heads=[rivers[i]['head'] for i in of], mouths=[rivers[i]['mouth'] for i in of])
     with open(os.path.join(OUT, 'land.bin'), 'wb') as f:
         f.write(blob)
     with open(os.path.join(OUT, 'land.json'), 'w') as f:

@@ -11,8 +11,8 @@ export interface LayerMeta {
   /** Points along a side, corner to corner over the whole map. */
   n?: number;
   counts?: number[]; kinds?: string[]; names?: string[];
-  /** Of the layer `beds`: how each line begins and ends, and 1 where the map of heights holds its bed already. */
-  heads?: LineHead[]; mouths?: LineMouth[]; shaped?: number[];
+  /** Of the layer `beds`: the rivers it speaks of, by number, and how each of them begins and ends. */
+  of?: number[]; heads?: LineHead[]; mouths?: LineMouth[];
 }
 export interface LakeDef { name: string; kind: 'lake' | 'swamp' | 'lava'; level: number }
 export interface LandMeta {
@@ -57,11 +57,18 @@ function linesOf(raw: Uint8Array, meta: LayerMeta): LineSet {
   return { x: pick((i) => at(0, i) / 5), z: pick((i) => at(1, i) / 5), level: pick((i) => at(2, i) * 0.025), half: pick((i) => (at(3, i) % 10000) * 0.02), flag, start, kinds: meta.kinds!, names: meta.names! };
 }
 
-/** The layer `beds`, five numbers for every point of `rivers`: banks in decimetres, depth and height of the banks in 2 cm, crust in thousandths. */
-function bedsOf(raw: Uint8Array, meta: LayerMeta, n: number): Beds {
-  const v = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), col = (q: number, k: number): Float32Array => Float32Array.from({ length: n }, (_, i) => v.getInt16((q * n + i) * 2, true) * k);
-  if (raw.length !== n * 10) throw new Error('the beds do not fit the rivers');
-  return { left: col(0, 0.1), right: col(1, 0.1), deep: col(2, 0.02), bank: col(3, 0.02), crust: col(4, 0.001), heads: meta.heads!, mouths: meta.mouths!, shaped: Uint8Array.from(meta.shaped!) };
+/** The layer `beds`, five numbers for every point of the lines it speaks of: banks in decimetres, depth and height of the banks in 2 cm, crust in thousandths. The other lines keep the plain trough. */
+function shapeBeds(beds: Beds, raw: Uint8Array, meta: LayerMeta, l: LineSet): Beds {
+  const v = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), m = meta.counts!.reduce((a, b) => a + b, 0); let i = 0;
+  meta.of!.forEach((k, q) => {
+    if (l.start[k + 1]! - l.start[k]! !== meta.counts![q]) throw new Error('the beds do not fit the rivers');
+    beds.heads[k] = meta.heads![q]!; beds.mouths[k] = meta.mouths![q]!; beds.shaped[k] = 1;
+    for (let p = l.start[k]!; p < l.start[k + 1]!; p++, i++) {
+      const at = (c: number): number => v.getInt16((c * m + i) * 2, true);
+      beds.left[p] = at(0) * 0.1; beds.right[p] = at(1) * 0.1; beds.deep[p] = at(2) * 0.02; beds.bank[p] = at(3) * 0.02; beds.crust[p] = at(4) * 0.001;
+    }
+  });
+  return beds;
 }
 /** In the map of standing water: the sea. Everything else is the number of a lake. */
 export const SEA = 255;
@@ -77,9 +84,10 @@ export function decodeLand(meta: LandMeta, layers: Layers): LandData {
   const [hm, hraw] = layer('height'), [rm, rraw] = layer('rivers'), [wm, wraw] = layer('roads');
   const rivers = linesOf(rraw, rm), lake = map('lake'), mapN = layer('region')[0].n!, bm = meta.layers.find((l) => l.name === 'beds');
   const cell = (v: number): number => Math.min(mapN - 1, Math.max(0, Math.round(((v + 5120) / 10240) * (mapN - 1)))), lakeAt = (x: number, z: number): number => lake[cell(z) * mapN + cell(x)]!;
+  const plain = plainBeds(rivers, meta, lakeAt, SEA);
   return {
     meta, height: guess16(hraw, hm.n!), heightN: hm.n!, mapN,
     biomeA: map('biomeA'), biomeB: map('biomeB'), biomeW: map('biomeW'), region: map('region'), lake, calm: map('calm'), crag: map('crag'),
-    rivers, roads: linesOf(wraw, wm), beds: bm ? bedsOf(layer('beds')[1], bm, rivers.x.length) : plainBeds(rivers, meta, lakeAt, SEA),
+    rivers, roads: linesOf(wraw, wm), beds: bm ? shapeBeds(plain, layer('beds')[1], bm, rivers) : plain,
   };
 }
