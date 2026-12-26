@@ -1,2 +1,2 @@
-d-frostmere {"calls":271,"triangles":1158200,"programs":26,"geometries":413,"x":-1147,"y":96,"z":-2329,"fetchMs":412,"cr
-x-jadewater {"calls":198,"triangles":1206266,"spent":{"land":1285,"rivers":28,"lava":10,"bridges":17,"foliage":283,"thin
+r-jadewater {"calls":232,"triangles":1018622,"programs":27,"geometries":293,"x":-630,"y":16,"z":3869,"fetchMs":396,"crea
+x-gloamwood {"calls":258,"triangles":1352352,"spent":{"land":1218,"rivers":34,"lava":10,"bridges":15,"foliage":278,"thin
