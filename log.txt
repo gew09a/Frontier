@@ -1,3 +1,15 @@
-mage: level 24 after 30 min, 0 deaths, 61 kills, 6 quests, 37359 coins; xp discovery 2285, quest 21080, kill 13407
-mage: level 24 after 30 min, 2 deaths, 69 kills, 4 quests, 35595 coins; xp discovery 2980, quest 17155, kill 13661
-mage: level 24 after 30 min, 0 deaths, 74 kills, 5 quests, 35003 coins; xp discovery 1620, quest 18475, kill 13599
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 28888ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 28258ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 28443ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 28583ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 28885ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:36:54
+   Duration  33.81s (tests 86%, transform 12%, import 3%)
+
