@@ -1,113 +1,79 @@
 
-> frontier@0.1.0 build
-> npm run build -w @frontier/client
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
+ ✓ packages/server/test/finds.test.ts (93 tests) 119655ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 462ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1479ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1061ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 366ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 479ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 735ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 882ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 571ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 418ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1533ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 981ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1457ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1090ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1693ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 587ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1327ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 2940ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1002ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 529ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1349ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 478ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 569ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 428ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 413ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1073ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 439ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1068ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 406ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 852ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 349ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 731ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2741ms
+     ✓ finds and settles everything there is in hollowdown 8350ms
+     ✓ finds and settles everything there is in sallowfen 3285ms
+     ✓ finds and settles everything there is in elderwood 5062ms
+     ✓ finds and settles everything there is in skerrow 3671ms
+     ✓ finds and settles everything there is in dawnreach 6985ms
+     ✓ finds and settles everything there is in highmarch 6129ms
+     ✓ finds and settles everything there is in amberveldt 7189ms
+     ✓ finds and settles everything there is in jadewater 10857ms
+     ✓ finds and settles everything there is in sunscar 5515ms
+     ✓ finds and settles everything there is in frostmere 5742ms
+     ✓ finds and settles everything there is in gloamwood 4473ms
+     ✓ finds and settles everything there is in palewaste 3644ms
+     ✓ finds and settles everything there is in cinderlands 5481ms
+     ✓ finds and settles everything there is in stormcrown 3237ms
+     ✓ finds and settles everything there is in wyrmspine 2120ms
+     ✓ finds and settles everything there is in riven 3449ms
+     ✓ is told by whoever knew the name on a stone, once 736ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 928ms
 
-> @frontier/client@0.1.0 build
-> vite build
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  22:35:02
+   Duration  123.29s (tests 97%, transform 2%)
 
-vite v8.4.5 building client environment for production...
-transforming...
-✓ 1515 modules transformed.
-rendering chunks...
-computing gzip size...
-dist/admin.html                             0.94 kB │ gzip:     0.51 kB
-dist/index.html                             0.96 kB │ gzip:     0.56 kB
-dist/assets/land-DpLgkYvQ.json             52.17 kB │ gzip:    10.83 kB
-dist/assets/wyrmspine-GkykbjZs.bin         53.90 kB
-dist/assets/stormcrown-Cl004cPf.bin        58.74 kB
-dist/assets/colour-BSAIkZBL.webp           72.91 kB
-dist/assets/skerrow-dj8LUINO.bin           75.13 kB
-dist/assets/riven-BMEWt5ks.bin             79.60 kB
-dist/assets/palewaste-BXSknDFP.bin         89.12 kB
-dist/assets/frostmere-CeP_XYa7.bin         93.19 kB
-dist/assets/cinderlands-DZBRg3x-.bin       93.68 kB
-dist/assets/sunscar-ICm0QecL.bin           94.09 kB
-dist/assets/highmarch-CBzLBadb.bin         94.46 kB
-dist/assets/jadewater-Ud3udhp-.bin         94.80 kB
-dist/assets/elderwood-14V6SW9d.bin         97.86 kB
-dist/assets/gloamwood-DYE4vlNT.bin         99.88 kB
-dist/assets/amberveldt-FpqVavW_.bin       119.03 kB
-dist/assets/sallowfen-CC5I7pYM.bin        127.02 kB
-dist/assets/hollowdown-CqJ8u-VI.bin       139.39 kB
-dist/assets/dawnreach-BpKk_wrc.bin        147.22 kB
-dist/assets/height-Dh-bVKWO.webp          161.24 kB
-dist/assets/colour-B4ZwbLXx.webp          186.54 kB
-dist/assets/colour-Be2jU5U_.webp          192.17 kB
-dist/assets/colour-D1nqiwtT.webp          248.51 kB
-dist/assets/cards-BVh9CYeE.webp           353.05 kB
-dist/assets/height-BUr7XdUK.webp          353.07 kB
-dist/assets/cards-BzRbluQ0.webp           362.40 kB
-dist/assets/colour-wild-D5N0KCUo.webp     382.18 kB
-dist/assets/colour-nHCSbGD_.webp          384.83 kB
-dist/assets/height-LskwS8Gc.webp          391.35 kB
-dist/assets/colour-Cj7JtHJT.webp          392.16 kB
-dist/assets/height-CgV2UBOu.webp          426.10 kB
-dist/assets/height-BrUau_1w.webp          505.01 kB
-dist/assets/height-wild-CcSsEyab.webp     517.35 kB
-dist/assets/height-DJ1d4IYt.webp          685.04 kB
-dist/assets/colour-MDuD4KE1.webp          733.59 kB
-dist/assets/height-CH05xQv6.webp          993.18 kB
-dist/assets/cards-wild-DeyaTnZv.webp    1,024.08 kB
-dist/assets/cards-wild-2udOkN5Z.webp    1,172.12 kB
-dist/assets/render.worker-OoI-JXC_.js   3,406.28 kB
-dist/assets/worker-BqM0XSm2.js          3,438.83 kB
-dist/assets/land-DysCRf_w.bin           4,148.05 kB
-dist/assets/foundry.worker-C4VVyzhc.js  4,419.17 kB
-dist/assets/admin-BzSZFmiZ.css             23.03 kB │ gzip:     6.25 kB
-dist/assets/index-QPSeyl0n.css             25.12 kB │ gzip:     6.93 kB
-dist/assets/modules-BZK5TlQ1.css          126.05 kB │ gzip:    28.13 kB
-dist/assets/feed-BHoiuvWR.js                1.37 kB │ gzip:     0.78 kB
-dist/assets/closed-CD571OtH.js              1.50 kB │ gzip:     0.81 kB
-dist/assets/feet-BbOSojdn.js                2.52 kB │ gzip:     1.37 kB
-dist/assets/portrait-DuDH_5Mm.js            2.80 kB │ gzip:     1.62 kB
-dist/assets/source-BRpeWO5B.js              2.80 kB │ gzip:     1.27 kB
-dist/assets/quickBatch-DEU6k1ws.js          6.85 kB │ gzip:     3.13 kB
-dist/assets/material-BD9hbkOM.js            7.27 kB │ gzip:     2.79 kB
-dist/assets/realm-9IcxoV0_.js              10.53 kB │ gzip:     4.79 kB
-dist/assets/crop-0CYwRP63.js               10.77 kB │ gzip:     5.18 kB
-dist/assets/skyline-CPyzrSf_.js            12.94 kB │ gzip:     5.67 kB
-dist/assets/frontier-CqhaibIv.js           13.77 kB │ gzip:     6.79 kB
-dist/assets/sunk-COAx1Dbu.js               15.26 kB │ gzip:     6.62 kB
-dist/assets/paper-9zG391q7.js              22.84 kB │ gzip:     9.51 kB
-dist/assets/woods-8m_shIUU.js              25.40 kB │ gzip:    10.53 kB
-dist/assets/shared-labour-Bu1tBP95.js      32.26 kB │ gzip:    13.77 kB
-dist/assets/common-D_5TAkQ7.js             32.31 kB │ gzip:    13.18 kB
-dist/assets/wear-DFW2XlHK.js               35.67 kB │ gzip:    15.89 kB
-dist/assets/dungeon-Bszel9El.js            53.77 kB │ gzip:    20.93 kB
-dist/assets/vale-syf9r2j5.js               55.13 kB │ gzip:    20.62 kB
-dist/assets/admin-CmfoXoyd.js              59.89 kB │ gzip:    23.01 kB
-dist/assets/weather-BScfZ4_a.js            71.94 kB │ gzip:    30.28 kB
-dist/assets/streets-BJ-xDllZ.js            83.23 kB │ gzip:    30.27 kB
-dist/assets/continent-BmnXp_tN.js         164.37 kB │ gzip:    66.54 kB
-dist/assets/modules-V5x5hrK6.js           755.65 kB │ gzip:   266.76 kB
-dist/assets/index-B0Ok0bux.js           3,017.21 kB │ gzip: 1,001.37 kB
-dist/assets/icons-B5XXD2Bk.js           3,615.75 kB │ gzip: 1,277.26 kB
-
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.76s
-
-> frontier@0.1.0 smoke:production
-> node --import tsx tests/production/smoke.ts
-
-  ok  refuses to run without a database (--ephemeral)
-  ok  refuses a database without tables, and says what to do
-  ok  npm run db:migrate prepares it
-  ok  serves the built client
-  ok  with its script, to be kept for ever
-  ok  the dashboard comes with a strict policy
-  ok  says that it saves and that there are no dev commands
-  ok  no admin API with a short token, and the log says why
-  ok  dev commands do nothing
-  ok  stops when asked, with everything saved
-  ok  with a strong token there is an admin API, for whoever has it
-  ok  the character is still there
-  ok  a new player gets from the front page into the world, in a real browser
-  ok  the dashboard opens under its policy
-  ok  neither of them has anything to complain about
-  ok  no key in the log
-Production smoke: 16 checks passed
