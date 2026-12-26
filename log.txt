@@ -1,30 +1,109 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:2981) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-warrior.spec.ts:17:3 › M2 warrior › Savage Strike: answers inside the key event, then hurts, bleeds and builds rage @smoke (2.1s)
-  ✓  2 tests/e2e/m2-warrior.spec.ts:37:3 › M2 warrior › Cleave hits everything in front @smoke (3.5s)
-  ✓  3 tests/e2e/m2-warrior.spec.ts:58:3 › M2 warrior › Shield Bash interrupts the Cultist and stuns it (2.7s)
-  ✓  4 tests/e2e/m2-warrior.spec.ts:84:3 › M2 warrior › Taunt pulls an enemy off a friend (5.5s)
-  ✓  5 tests/e2e/m2-warrior.spec.ts:112:3 › M2 warrior › Defensive Stance switches on and off (2.2s)
-  ✓  6 tests/e2e/m2-warrior.spec.ts:121:3 › M2 warrior › picture: the blow, the number and the flash share one frame (6.8s)
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
 
-  6 passed (48.4s)
+ ✓ packages/server/test/dm.test.ts (24 tests) 1232ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 469ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 11 begun, 7 caught, 4 got away
+
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 12489ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 5499ms
+     ✓ wolves hunt, and now and then they really catch something 818ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 412ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1945ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 407ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 616ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1245ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 70ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 9ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 1668ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1541ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2488ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 556ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1472ms
+ ✓ packages/client/test/route.test.ts (11 tests) 6381ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1785ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 732ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2980ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 563ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 38ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 115ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1543ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1041ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 23026ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 6953ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5871ms
+     ✓ a rush at the target lands where the server says (0 ms) 3831ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3118ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4345ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4928ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 6853ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5945ms
+     ✓ a rush at the target lands where the server says (140 ms) 3531ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3066ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4023ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5681ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1815ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 504ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1288ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 14773ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1030ms
+     ✓ holds its rules whatever the land is like (stage 4) 1950ms
+     ✓ holds its rules whatever the land is like (stage 5) 3671ms
+     ✓ holds its rules whatever the land is like (stage 6) 6112ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1871ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 4105ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3411ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 447ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 434ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 403ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 7465ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 839ms
+     ✓ keep out of towns and off waystones, and out of deep water 6006ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 8ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 50ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1203ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1201ms
+
+ Test Files  19 passed (19)
+      Tests  198 passed (198)
+   Start at  13:01:06
+   Duration  93.27s (tests 86%, import 9%, transform 5%)
+
