@@ -1,85 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 14770ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1980ms
-     ✓ counts the quests of the regions, and the work from their boards 334ms
-     ✓ only counts what happens in its own country 369ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 316ms
-     ✓ is one where nobody hostile walks about between the houses 524ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 341ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 330ms
-     ✓ plants a camp there, in one go with the coins it took 987ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 486ms
-     ✓ is for the steward, a little for helpers, and for nobody else 328ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 546ms
-     ✓ lets somebody run one place only 974ms
-     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 301ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 594ms
-     ✓ counts what is hostile in its country for a notice 313ms
-     ✓ is where one wakes up, once one has moved in 357ms
-     ✓ sends coaches between places that have stables 2070ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 914ms
-     ✓ leave something to mend when nobody holds them 437ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 689ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 24ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 15785ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 11556ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 753ms
-   ✓ lie down again (3)
-     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 334ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1786ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 398ms
- ✓ packages/server/test/combat.test.ts (14 tests) 232ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 14128ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5743ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1285ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 620ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 6140ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 153ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 699ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 656ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 129ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 839ms
- ✓ packages/client/test/places.test.ts (5 tests) 1501ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1448ms
- ✓ packages/shared/test/host.test.ts (3 tests) 905ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 887ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 57 ns, height 155 ns, water 314 ns, one movement step 8.7 us, planting a cell 2.1 ms (worst 292.3), wild cell 0.32 ms
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 54001ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 49178ms
+     ✓ remembers who was killed, also while nobody is there 472ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3585ms
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 13387ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1970ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9846ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 14166ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13128ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 349ms
- ✓ packages/client/test/finds.test.ts (3 tests) 9ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 64ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 7069ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2806ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2067ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2194ms
-
- Test Files  18 passed (18)
-      Tests  200 passed (200)
-   Start at  01:01:04
-   Duration  111.79s (tests 77%, import 15%, transform 8%)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  01:02:14
+   Duration  58.09s (tests 93%, transform 6%, import 1%)
 
