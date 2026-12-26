@@ -100,6 +100,8 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 
 You can change most keys in the settings (Esc).
 
+**On a weak machine**, a school Chromebook for example, choose **Graphics: Potato**, in the corner of the screen where you log in or later under Esc, View. The picture gets coarse, one sees about a hundred and fifty metres and no grass, and the game asks for a fraction of what it otherwise would; warnings on the ground, enemies, bars and everything you can run into stay as they are. **Low** lies in between, for modest laptops. If the game crawls on Auto it offers Potato by itself, once.
+
 ## Play at once
 
 ```
@@ -339,7 +341,7 @@ The first deletes the built-in database, the second the one in Docker. Both ask 
 | Packages are not installed, or made on another system | Delete the folder `node_modules` if there is one, then `npm install`. |
 | Settings in `.env` have no effect | The file may be called `.env.txt`, or be saved as UTF-16. The doctor says which. |
 | "The world does not open" | The message says where it stopped and why, if known. Reload once. If it comes back, the browser console (F12) has the details. |
-| The game is slow or the picture is coarse | Check that the browser uses the graphics card: type `chrome://gpu` in the address bar. Settings (Esc): turning **Shadows** off helps most. `?q=low` at the end of the address is the fastest the game can be. |
+| The game is slow or the picture is coarse | Check that the browser uses the graphics card: type `chrome://gpu` in the address bar. Settings (Esc), **Graphics quality**: Low or Potato. `?q=low` at the end of the address is the fastest the game can be. |
 | "The server cannot save right now" | The database is gone. Bring it back within a minute, or the server stops by itself. |
 
 ## Tests

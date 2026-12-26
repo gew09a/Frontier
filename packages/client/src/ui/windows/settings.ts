@@ -92,6 +92,9 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   yes.addEventListener('click', () => { about.textContent = switchWorld(wanted, true) ? 'One moment…' : 'This browser keeps nothing, so it could not remember the other world.'; question.hidden = true; });
   no.addEventListener('click', settle);
   settle();
+  // The cheapest picture there is comes in one style only.
+  const bare = graphicsNow() === 'potato', only = 'Potato graphics have one look of their own.';
+  if (bare) { for (const b of boxes.values()) b.disabled = true; about.textContent = only; }
 
   const looks = group(left, worldNow() === 'rich' ? 'Look of the classic world' : 'Look');
   const tiles = div('set__looks', looks), said = div('set__note', looks);
@@ -99,10 +102,10 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   for (const l of LOOKS) {
     const row = h('label', 'set__look', tiles, { title: l.note }), input = h('input', '', row, { type: 'radio', name: 'look' });
     h('span', '', row, { text: l.name });
-    input.checked = worldNow() === 'classic' && l.id === lookNow(); input.disabled = worldNow() === 'rich';
+    input.checked = worldNow() === 'classic' && l.id === lookNow(); input.disabled = bare || worldNow() === 'rich';
     input.addEventListener('change', () => { if (switchLook(l.id, true)) tell(); else said.textContent = 'One moment…'; });
   }
-  if (worldNow() === 'rich') said.textContent = 'The rich world has a light of its own.'; else tell();
+  if (worldNow() === 'rich') said.textContent = 'The rich world has a light of its own.'; else if (bare) said.textContent = only; else tell();
   const mouse = group(left, 'Mouse');
   slider(mouse, 'Sensitivity', 0.2, 3, 0.1, () => s.mouseSensitivity, (v) => { s.mouseSensitivity = v; }, (v) => `${v.toFixed(1)}×`);
 

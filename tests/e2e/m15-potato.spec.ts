@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { dev } from './frontier.ts';
-import { mark, photograph, pick, read, settle, snap, stage, waitEvent, watchErrors } from './helpers.ts';
+import { mark, photograph, pick, pull, read, settle, snap, stage, waitEvent, watchErrors } from './helpers.ts';
 import { BASE_URL, startPersistentGame, type PersistentGame } from './persistent.ts';
 
 /** Made up for this run and only ever sent to the server started below. */
@@ -58,7 +58,7 @@ test('a very weak machine: Potato chosen before the world, a fight with every wa
   await test.step('no more than thirty pictures a second, and a key is heard at once all the same', async () => {
     const drawn = await page.evaluate(async () => { const gl = WebGL2RenderingContext.prototype as unknown as { clear: (m: number) => void }, real = gl.clear; let n = 0; gl.clear = function (m) { n++; real.call(this, m); }; const t = performance.now(); await new Promise((r) => setTimeout(r, 4000)); gl.clear = real; return (n * 1000) / (performance.now() - t); });
     expect(drawn).toBeLessThan(33);
-    await dev(page, { k: 'scene', id: 'combat_sandbox' });
+    await dev(page, { k: 'scene', id: 'combat_sandbox' }); await dev(page, { k: 'level', level: 10 }); await dev(page, { k: 'learnAll', rank: 9 });
     await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'sandbox', null, { timeout: 90_000 });
     await stage(page, 2, 6, { level: 10 });
     await pick(page, 'skirmisher');
@@ -74,7 +74,7 @@ test('a very weak machine: Potato chosen before the world, a fight with every wa
     const self = await read(page, (d) => d.player!.id), foe = await pick(page, 'brute'), t = await mark(page);
     await snap(page, 'm15-before');
     const before = await ember(page, await page.screenshot());
-    await photograph(page, 'm15-warning', 'tele', async () => { await page.keyboard.press('Digit4'); await page.keyboard.press('Digit1'); }, 'e_ground_slam', 900);
+    await photograph(page, 'm15-warning', 'tele', async () => { await pull(page, 'brute', 1); await page.evaluate((id) => window.__GAME_DEBUG__!.setTarget(id), foe); await page.keyboard.press('KeyT'); }, 'e_ground_slam', 900);
     await waitEvent(page, t, 'my blow', (e) => e.e === 'dmg' && e.src === self && e.dst === foe, 30_000);
     const { readFileSync } = await import('node:fs');
     expect(await ember(page, readFileSync('tests/e2e/screenshots/m15-warning.png'))).toBeGreaterThan(Math.max(0.01, before * 2));

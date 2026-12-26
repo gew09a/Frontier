@@ -10,7 +10,7 @@ import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
-import { graphicsNow, rules } from '../render/graphics.ts';
+import { graphicsNow, PLAIN, rules } from '../render/graphics.ts';
 import { createRescue, isSpent } from '../render/rescue.ts';
 import { offeredBefore } from './graphicsChoice.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
@@ -41,7 +41,7 @@ const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000,
 /** What is seen of a town from where one is set down, and how long the picture may stand still for laying it out. */
 const ARRIVAL_M = 160, LAY_MS = 40;
 /** A picture of the scene behind a form that takes longer than this is followed by a rest of so many times its length. */
-const SLOW_SCENE_MS = 120, SCENE_RESTS = 4, ASLEEP_MS = 6000;
+const SLOW_SCENE_MS = PLAIN ? 30 : 120, SCENE_RESTS = 4, ASLEEP_MS = 6000;
 /** With so many pictures a second at most, is it too early for the next? A screen's own beat is never exact, so a few ms before the time count as on time. */
 export const tooSoon = (now: number, last: number, fps: number): boolean => fps > 0 && now - last < 1000 / fps - 4 && now >= last;
 /** All at once it takes a third of a second: too long for a picture that has not said yet that one is on the road. */
