@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { BOOKS, PINS, SHAPED, contSites, contSlope, createLocator, dry, holdOn, onFoot, planOf, regionAt, sitesOf, type Pins, type RegionId } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
+import { arrowIn } from './arrow.ts';
 import { shapedNow } from './ground.ts';
 
 /**
@@ -38,12 +39,23 @@ for (const b of BOOKS) {
   // Where somebody is walked to, the way must not be three times as long as the crow flies (packages/server/test/path.test.ts).
   const walked = new Map<string, { from: { x: number; z: number }; metres: (x: number, z: number) => number }[]>();
   for (const t of b.tales) for (const g of t.goals) if (g.t === 'escort') { const to = g.to.slice(id.length + 1), from = planOf(id)!.people.get(g.who); if (from && b.draft.areas[to]) walked.set(to, [...walked.get(to) ?? [], { from, metres: foot.walk(from) }]); }
+  // And the arrow on the map has to find it well from every settlement within a kilometre. It follows tracks, and they run elsewhere once a place lies elsewhere; so somewhere new
+  // the way on foot is asked, which is the land's alone, and the arrow only where that is long: then it has to be a fifth better than it must.
+  const arrow = arrowIn(id), feetFrom = new Map([...planOf(id)!.places.values()].filter((p) => p.hub).map((p) => [p.hub!.square as Spot, foot.walk(p.hub!.square)] as const));
+  const short = (x: number, z: number) => (from: Spot): boolean => feetFrom.get(from)!(x, z) <= Math.max(760, 1.5 * Math.hypot(x - from.x, z - from.z)), found = (x: number, z: number): boolean => arrow.wrong({ x, z }) === null;
   const near2 = (name: string, x: number, z: number): boolean => (walked.get(name) ?? []).every(({ from, metres }) => metres(x, z) <= Math.hypot(x - from.x, z - from.z) * 2.2 + 110);
   for (const [name, a] of Object.entries(b.draft.areas)) {
     const p = rule.area(name), ok = (least: number) => (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === id && contSlope(x, z, 3) < 0.5 && foot.reach(x, z, 1.5) && !holdOn(x, z, 4) && apart(name, x, z) && near2(name, x, z) && share(x, z, a.r) >= least;
-    if (foot.reach(p.x, p.z, 4) && near2(name, p.x, p.z) && share(p.x, p.z, a.r) >= 0.38) continue;
-    const had = was.places?.[name], to = had && ok(0.36)(had[0], had[1]) ? { x: had[0], z: had[1] } : near(p, ok(0.5), 220) ?? near(p, ok(0.4), 400) ?? (foot.reach(p.x, p.z, 4) && near2(name, p.x, p.z) ? null : near(p, ok(0.25), 500) ?? near(p, ok(0), 900));
-    if (!to && foot.reach(p.x, p.z, 4)) continue;
+    const had = was.places?.[name], good = foot.reach(p.x, p.z, 4) && near2(name, p.x, p.z) && found(p.x, p.z);
+    // Back to where its rule puts it only if that is good whatever the tracks do: or it goes to and fro.
+    if (good && share(p.x, p.z, a.r) >= 0.38 && (!had || [...feetFrom.keys()].every((h) => Math.hypot(h.x - p.x, h.z - p.z) > 1010 || short(p.x, p.z)(h)))) continue;
+    // First where the way on foot is short from everywhere. If there is no such ground, one stays where one is and the end of the command says so; only what lies nowhere yet asks the arrow.
+    // Where that finds no good way it finds none twenty metres on either: it takes its time.
+    const homes = [...feetFrom.keys()], sure = (least: number) => (x: number, z: number): boolean => ok(least)(x, z) && homes.every((h) => Math.hypot(h.x - x, h.z - z) > 1010 || short(x, z)(h));
+    const lost: Spot[] = [], maybe = (least: number) => (x: number, z: number): boolean => { if (lost.some((l) => Math.hypot(l.x - x, l.z - z) < 20) || !ok(least)(x, z)) return false; if (arrow.wrong({ x, z }, 0.8, short(x, z)) === null) return true; lost.push({ x, z }); return false; };
+    const stays = had && ok(0.36)(had[0], had[1]) ? { x: had[0], z: had[1] } : null;
+    const to = stays && found(stays.x, stays.z) ? stays : near(p, sure(0.5), 220) ?? near(p, sure(0.4), 400) ?? near(p, sure(0.36), 600) ?? stays ?? (good ? near(p, maybe(0.4), 400) : near(p, maybe(0.4), 400) ?? near(p, maybe(0.25), 500) ?? near(p, maybe(0), 900));
+    if (!to && good) continue;
     if (!to) { console.log(`${id}: nobody gets to ${name}, and there is nothing near ${Math.round(p.x)}, ${Math.round(p.z)}`); continue; }
     now.places[name] = [to.x, to.z]; lies.set(name, { ...to, r: a.r });
     if (!had || had[0] !== to.x || had[1] !== to.z) console.log(`${id}: ${name} lies ${Math.round(Math.hypot(to.x - p.x, to.z - p.z))} m from where its rule puts it (${Math.round(p.x)}, ${Math.round(p.z)}), at ${to.x}, ${to.z}: ${Math.round(share(to.x, to.z, a.r) * 100)} % of it can be used`);

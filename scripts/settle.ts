@@ -70,6 +70,7 @@ if (!args.includes('--no-ways')) await step('ways of the Host', 'war/ways.ts', [
 
 console.log(`Looking at it (${clock()})`);
 for (const r of which) for (const c of complaints.get(r) ?? []) if (/nobody knows|no fit ground|leads back|no way on foot|nothing could be built/.test(c)) left.push(`${r}: ${c}`); else console.log(`    ${r}: ${c}`);
+{ const r = await run('settle/judge.ts', ...which); show(r.out); left.push(...r.out.split('\n').filter((l) => l.startsWith('  ')).map((l) => l.trim())); }
 { const r = await run('settle/who.ts', ...which); show(r.out); left.push(...r.out.split('\n').filter((l) => l.startsWith('  ')).map((l) => `out of reach: ${l.trim()}`)); }
 for (const r of which) { const c = await run('realm/check.ts', r); left.push(...c.out.split('\n').filter((l) => /^\s+ERROR/.test(l)).map((l) => `${r}: ${l.trim().slice(6)}`)); }
 { const c = await run('realm/ways.ts', ...which); left.push(...c.out.split('\n').filter((l) => l.startsWith('NO WAY')).map((l) => `nobody can be walked there: ${l.slice(7)}`)); }

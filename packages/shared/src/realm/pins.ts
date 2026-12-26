@@ -48,15 +48,15 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   },
   cinderlands: {
     sites: { cinderlands_bridge_1: [3135, -2519], cinderlands_camp_4: [3607, -4014], cinderlands_gate_1: [4000, -4453], cinderlands_landmark_4: [4515, -3680], cinderlands_ruin_4: [4121, -3320] },
-    places: { old_mother: [2818, -3045], sweepings: [3614, -4282] },
+    places: { looking_glass: [3149, -3842], old_mother: [2714, -3428], sweepings: [3614, -4282] },
   },
   stormcrown: {
-    sites: { stormcrown_bridge_1: [896, -1536], stormcrown_camp_4: [845, -658], stormcrown_gate_1: [987, -486], stormcrown_harbour_1: [896, -1536], stormcrown_landmark_4: [1036, -1024], stormcrown_ruin_4: [1132, 279] },
-    places: { dry_camp: [1076, 326], drying_ground: [812, -1728], iron_gate: [1107, -490], last_pitch: [1494, -1442], long_drive: [1474, -295], near_cloud: [1352, -191], rod_ridge: [870, -176], widow_tarn: [935, -1557] },
+    sites: { stormcrown_bridge_1: [896, -1536], stormcrown_camp_4: [930, -513], stormcrown_gate_1: [987, -486], stormcrown_harbour_1: [896, -1536], stormcrown_landmark_4: [1036, -1024], stormcrown_ruin_4: [1132, 309] },
+    places: { dry_camp: [1076, 326], drying_ground: [812, -1728], folds: [1175, -856], iron_gate: [1107, -490], last_pitch: [1494, -1442], ledges: [1339, -1980], long_drive: [1128, -277], near_cloud: [1227, -127], overdue: [1129, 62], rod_ridge: [870, -176], stone_choir: [1149, -635], widow_tarn: [595, -1852] },
   },
   wyrmspine: {
     sites: { wyrmspine_bridge_1: [1920, -3072], wyrmspine_camp_4: [1280, -3584], wyrmspine_gate_1: [1792, -1920], wyrmspine_harbour_1: [1920, -3072], wyrmspine_landmark_4: [2155, -2759], wyrmspine_ruin_4: [1360, -2473] },
-    places: { counterpane: [927, -3549], long_jaw: [2002, -2784], marrow_run: [1929, -3064], small_of_back: [1417, -2706], the_table: [1475, -3227] },
+    places: { counterpane: [927, -3549], knobs: [2038, -1866], long_jaw: [2002, -2784], marrow_run: [1929, -3064], open_hand: [1502, -2744], red_terraces: [1308, -2255], rope_walk: [1575, -2619], small_of_back: [1417, -2706], the_ribs: [2088, -2452], the_table: [1354, -3063] },
   },
   riven: {
     sites: { riven_bridge_1: [4737, 224], riven_camp_4: [4096, -256], riven_gate_1: [4229, 250], riven_harbour_1: [2944, -1024], riven_landmark_4: [4480, 128], riven_ruin_4: [3461, -92] },
