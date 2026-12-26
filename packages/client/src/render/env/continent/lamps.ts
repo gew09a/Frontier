@@ -27,6 +27,8 @@ const LIT: Readonly<Record<string, { at: readonly [number, number, number]; size
 export const shineOf = (kind: string): { x: number; z: number; r: number } | null => { const l = litAs(kind); return l && l.warm && l.reach ? { x: l.at[0], z: l.at[2], r: l.reach } : null; };
 /** `ash.inn_open` shines like an inn. */
 const litAs = (kind: string): (typeof LIT)[string] | undefined => { const own = kind.slice(kind.indexOf('.') + 1); return LIT[own] ?? (own.endsWith('_open') ? LIT[own.slice(0, -5)] : undefined); };
+/** A light of its own, that one sees at night from very far. */
+export const shines = (kind: string): boolean => litAs(kind) !== undefined;
 const VERT = /* glsl */`
 attribute vec4 aLamp; // size, phase, warm 1 .. cold 0, strength
 uniform float uTime, uNight;
@@ -47,7 +49,7 @@ void main() {
   gl_FragColor = vec4( vGlow.rgb, a * vGlow.a );
   #include <colorspace_fragment>
 }`;
-const ROOM = 1200;
+const ROOM = 2000;
 
 export interface Lamps { readonly object: THREE.Points; /** Look again at what stands. Hands back what lights the ground. */ light(things: Iterable<Thing>): Lamp[]; dispose(): void }
 

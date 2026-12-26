@@ -41,7 +41,9 @@ function tread(back: Uint8Array, y: Yard, x0: number, z0: number, c0: number, c1
       if (k * 255 > back[i + 1]!) back[i + 1] = k * 255; if (k > 0.02) back[i + 2] = Math.max(back[i + 2]!, 255 * y.grade);
       continue;
     }
-    const rag = ((noise2(x * 0.14, z * 0.14) - 0.5) * 7 + (noise2(x * 0.45, z * 0.45) - 0.5) * 2) * Math.min(1, y.r / 10), on = smoothstep(2.5, -2.5, d - y.r + rag);
+    // Only the frayed edge asks the noise; what lies well inside or outside of it is clear without.
+    const off = d - y.r; if (off > 7) continue;
+    const rag = off < -7 ? 0 : ((noise2(x * 0.14, z * 0.14) - 0.5) * 7 + (noise2(x * 0.45, z * 0.45) - 0.5) * 2) * Math.min(1, y.r / 10), on = smoothstep(2.5, -2.5, off + rag);
     if (on * 255 > back[i + 1]!) back[i + 1] = on * 255;
     if (on > 0.02) back[i + 2] = Math.max(back[i + 2]!, 255 * y.grade);
   }

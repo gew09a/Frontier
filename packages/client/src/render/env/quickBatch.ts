@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { codeOf } from '../materials/share.ts';
 import { viewFocus } from '../materials/toon.ts';
 import { sendRows, type Card } from '../straight.ts';
-import { COMES_S, giveWay, goAway, modelShare, sight } from './sight.ts';
+import { COMES_S, giveWay, goAway, modelShare, partOf, sight, toCard, TURN_S } from './sight.ts';
 
 /**
  * A batch that knows where its things are. three.js works out the world sphere of every single instance anew in every pass, from a
@@ -15,8 +15,8 @@ import { COMES_S, giveWay, goAway, modelShare, sight } from './sight.ts';
  * at all is answered with that list: a batch of which nothing is seen is not drawn, with everything that drawing nothing costs.
  *
  * A thing may have two shapes, one in full and a plain one for further off, and a distance beyond which it is not seen at all (setRange).
- * Which of them it shows is asked anew for every picture, from the eye in sight.ts, and nothing swaps: over some metres both shapes stand in
- * the list, each with its share of the pixels (materials/share.ts), and what goes away goes pixel by pixel.
+ * Which of them it shows is asked anew for every picture, from the eye in sight.ts, and nothing swaps: for a second both shapes stand in
+ * the list (partOf in sight.ts), the one that is on its way with a share of its pixels (materials/share.ts), and what goes away goes pixel by pixel.
  *
  * What is drawn, and in which order, is the same as before (test/quick-batch.test.ts holds the two against each other). Not for
  * sorted or see-through batches: nobody has any.
@@ -33,8 +33,8 @@ const OTHER = new THREE.Sphere(), SPHERE = new THREE.Sphere(), M = new THREE.Mat
 const ROUGH_M = 14, BROAD_M = 5;
 /** Over so many metres one shadow gives way to the other. */
 const ROUGH_BAND = 4;
-/** Of every thing with two shapes: which they are, up to where each is seen, when it came, and since when something else can stand in for it further out. */
-const HAS = 6;
+/** Of every thing with two shapes: which they are, up to where each is seen, when it came, since when something else can stand in for it further out; then which it shows (1 the full one), since when, and when it was last in the picture. */
+const HAS = 9;
 
 export class QuickBatch extends THREE.BatchedMesh {
   /** Middle and radius of every thing, in the frame of the batch. A radius of -1: not to be drawn. */
@@ -43,7 +43,7 @@ export class QuickBatch extends THREE.BatchedMesh {
   private most: number;
   /** One list for each frustum that has asked: the renderer has one, the sun's shadow another. */
   private views = new Map<object, View>();
-  /** Full shape, plain shape, lod, hide, time of coming, time from which its card is there (-Infinity: it has none and needs none); -1 for a full shape: a thing with one shape. */
+  /** Full shape, plain shape, lod, hide, time of coming, time from which its card is there (-Infinity: it has none and needs none), what it shows, since when, last seen; -1 for a full shape: a thing with one shape. */
   private ranges: Float64Array;
   private ranged = false;
   /** Until then something is still coming up. */
@@ -73,7 +73,7 @@ export class QuickBatch extends THREE.BatchedMesh {
     const other = r[o] !== full || r[o + 1] !== plain;
     r[o] = full; r[o + 1] = plain; r[o + 2] = lod; r[o + 3] = hide; r[o + 5] = card;
     if (card !== Infinity) this.busy = Math.max(this.busy, card + COMES_S);
-    if (fresh) { r[o + 4] = late ? sight.now : -Infinity; if (late) this.busy = Math.max(this.busy, sight.now + COMES_S); }
+    if (fresh) { r[o + 6] = r[o + 8] = -1; r[o + 7] = -Infinity; r[o + 4] = late ? sight.now : -Infinity; if (late) this.busy = Math.max(this.busy, sight.now + COMES_S); }
     this.ranged = true; if (other) this.note(id); else this.state++;
   }
   /** For a model with all its detail the plainer one of the same thing: what stands further off than ROUGH_M throws its shadow with that. Nobody can count the shingles in a shadow. */
@@ -169,9 +169,9 @@ export class QuickBatch extends THREE.BatchedMesh {
       for (let j = o; j < o + 4; j++) if (v.from[j] !== P[j]) { v.from[j] = P[j]!; same = false; }
     }
     if (same) return;
-    v.state = this.state; v.x = sight.x; v.y = sight.y; v.z = sight.z; v.now = sight.now;
+    const before = v.now; v.state = this.state; v.x = sight.x; v.y = sight.y; v.z = sight.z; v.now = sight.now;
     const { _instanceInfo: things, _geometryInfo: shapes } = this.inner, b = this.balls, { starts, counts } = v, ids = v.ids.image.data as unknown as Uint32Array, m = this.inner._matricesTexture.image.data as unknown as Float32Array, bytes = this.geometry.getIndex()?.array.BYTES_PER_ELEMENT ?? 1;
-    const ranges = this.ranges, shadow = v.use === 'shadow' && viewFocus.on, { x: sx, y: sy, z: sz, now } = sight;
+    const ranges = this.ranges, shadow = v.use === 'shadow' && viewFocus.on, own = v.use !== 'shadow', { x: sx, y: sy, z: sz, now, covered } = sight;
     let n = 0;
     const put = (shape: number, i: number, code: number): void => {
       const g = shapes[shape]!, id = (i | code) >>> 0;
@@ -193,13 +193,21 @@ export class QuickBatch extends THREE.BatchedMesh {
       for (let k = 0; k < 24; k += 4) if (P[k]! * x + P[k + 1]! * y + P[k + 2]! * z + P[k + 3]! < -r) continue next;
       let shape = things[i]!.geometryIndex;
       if (full >= 0) {
-        const plain = ranges[q + 1]!, lod = ranges[q + 2]!, hide = ranges[q + 3]!, go = goAway(hide), way = giveWay(lod); d = Math.sqrt(d);
-        const card = ranges[q + 5]!, here = Math.min(1, card === -Infinity ? (hide - d) / go : modelShare(d, hide, card === Infinity ? -1 : now - card), (now - ranges[q + 4]!) / COMES_S);
-        // How much of it is the full shape: by distance, and for a shadow sooner.
-        let part = lod >= hide ? 1 : Math.min(1, Math.max(0, (Math.min(lod, hide - go) - d) / way));
+        const plain = ranges[q + 1]!, lod = ranges[q + 2]!, hide = ranges[q + 3]!, card = ranges[q + 5]!, go = card === -Infinity ? goAway(hide) : toCard(hide), way = giveWay(lod); d = Math.sqrt(d);
+        const here = Math.min(1, card === -Infinity ? (hide - d) / go : partOf(modelShare(d, hide, card === Infinity ? -1 : now - card)), (now - ranges[q + 4]!) / COMES_S);
+        // How much of it is the full shape: it turns where the distance says so and takes its time over it. What has not been in the picture just now has nobody to hide it from.
+        let part = 1; const to = Math.min(lod, hide - go);
+        if (lod < hide && !own) part = d < to ? 1 : 0;
+        else if (lod < hide) {
+          let on = ranges[q + 6]!, since = ranges[q + 7]!;
+          if (on < 0 || covered || ranges[q + 8] !== before) { on = d < (on === 1 ? to : on === 0 ? to - way : to - way / 2) ? 1 : 0; since = -Infinity; }
+          else if (on ? d > to : d < to - way) { since = now - TURN_S * (1 - Math.min(1, (now - since) / TURN_S)); on = 1 - on; if (since + TURN_S > this.busy) this.busy = since + TURN_S; }
+          ranges[q + 6] = on; ranges[q + 7] = since; ranges[q + 8] = now;
+          const done = Math.min(1, (now - since) / TURN_S); part = on ? done : 1 - done;
+        }
         if (shadow && part > 0) { const dx = x - viewFocus.x, dz = z - viewFocus.z; part = Math.min(part, Math.max(0, (ROUGH_M + Math.min(r, BROAD_M) - Math.sqrt(dx * dx + dz * dz)) / ROUGH_BAND)); }
         if (here < 0.996) { if (here > 0.004) put(part > 0.5 ? full : plain, i, codeOf(here, false)); }
-        else if (part > 0.996) put(full, i, 0); else if (part < 0.004) put(plain, i, 0); else { put(full, i, codeOf(part, false)); put(plain, i, codeOf(part, true)); }
+        else { const a = partOf(part), b = partOf(1 - part); if (a > 0.004) put(full, i, a > 0.996 ? 0 : codeOf(a, false)); if (b > 0.004) put(plain, i, b > 0.996 ? 0 : codeOf(b, false)); }
         continue;
       }
       if (v.use === 'shadow' && viewFocus.on) { const plain = this.rougher.get(shape), dx = x - viewFocus.x, dz = z - viewFocus.z; if (plain !== undefined && dx * dx + dz * dz > (ROUGH_M + Math.min(r, BROAD_M)) ** 2) shape = plain; }
@@ -208,4 +216,4 @@ export class QuickBatch extends THREE.BatchedMesh {
     v.n = n; this.inner._multiDrawBytesPerElement = bytes;
   }
 }
-const seenBy = (c: THREE.Camera): THREE.Frustum => FRUSTUM.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.coordinateSystem, (c as unknown as { reversedDepth?: boolean }).reversedDepth);
+export const seenBy = (c: THREE.Camera): THREE.Frustum => FRUSTUM.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.coordinateSystem, (c as unknown as { reversedDepth?: boolean }).reversedDepth);

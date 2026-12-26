@@ -10,6 +10,8 @@ import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
 import { ASIDE, BASE_ASIDE, KIT, OPENED as OPEN, structureScale, type KitId } from '../kit/structures.ts';
+import type { Closed } from '../../../contracts.ts';
+import { CANDLEPIT, closedHome, inMine, roundPit } from '../closed.ts';
 import { createLightRig, WIDE_M, WIDE_SIZE } from '../lights.ts';
 import { createFader } from '../kit/fade.ts';
 import { footOf, leaning, lieOf } from '../lie.ts';
@@ -90,7 +92,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + valeSmall().length + trees.length + DRESSING.length + valeLanterns().length + low.length + about.length, kinds));
   yield 0.95;
 
-  const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number; /** What hangs on its walls, and how far each of them is seen while the walls are there. */ hung: { it: Item; hide: number }[]; bare: boolean }[] = [];
+  const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number; /** What hangs on its walls, and how far each of them is seen while the walls are there. */ hung: { it: Item; hide: number }[]; bare: boolean; closed: Closed }[] = [];
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
   for (const s of valeStanding()) {
     structureScale(s, scale);
@@ -101,7 +103,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     if (s.kind === 'mage_tower') batch.add('mage_base', 0, s.x + BASE_ASIDE * Math.cos(s.yaw), y, s.z - BASE_ASIDE * Math.sin(s.yaw), s.yaw, 1, 1, 1, lod, hide);
     // The hall of Thornkeep has no roof to take off.
     if (room && s.kind === 'keep') batch.add('thorn_hall_in', 0, s.x - Math.cos(s.yaw) * ASIDE, y, s.z + Math.sin(s.yaw) * ASIDE, s.yaw, 1, 1, 1, 60, 130);
-    else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 15, ROOM_M), y, hung: [], bare: false });
+    else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 15, ROOM_M), y, hung: [], bare: false, closed: closedHome(s, room, y, s.kind === 'windmill' ? 2 : 1) });
   }
   [...DRESSING, ...valeLanterns()].forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front); if (HUNG.has(q.kind)) houses.find((h) => Math.abs(h.s.x - q.x) < 9 && Math.abs(h.s.z - q.z) < 9 && onFloor(h.s, h.room, q.x, q.z, HUNG_M))?.hung.push({ it, hide: it.hide }); });
   for (const q of about) { const seat = lying(q.kind, q.x, q.z, q.yaw, q.s); batch.lean(batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, seat.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78), seat.right, seat.front); }
@@ -160,19 +162,19 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
         step = level; slid = begun ? 0 : 1; if (!begun) slide();
       }
       if (plain !== (level === 0)) { foliage.sparse(level === 0); lastX = Infinity; }
-      foliage.beyond(level > 2 ? 1 : level > 1 ? 0.6 : 0);
+      foliage.beyond(level > 2 ? 1 : level > 1 ? 0.6 : 0); foliage.span(level > 2 ? 1.5 : 1);
       if (level > 0) lights.reach(level > 1 ? WIDE_M : 30, level > 1 ? WIDE_SIZE : undefined);
       // Shadows may be switched off where everything else is there.
       const bare = level === 0 || !lights.sun.castShadow; plain = level === 0; DIM.value.set(bare ? 0.62 : 0, level > 1 ? 48 : 28); mood.exposure = bare ? 0.88 : 1; },
-    // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
-    ceiling: (x, z) => (home === null ? (below ? (galleryDistance(x, z) < -0.2 ? below + 4.5 : -Infinity) : Infinity) : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
+    // Under somebody's roof and down in the mine the camera stays inside.
+    closed: (x, z) => (home !== null ? home.closed : below ? CANDLEPIT : roundPit(x, z)),
     update(dt, timeSec, focus, camera) {
       const { x, z } = focus;
       begun = true; if (sliding.size) { slid = Math.min(1, slid + dt / SLIDES_S); slide(); }
       lookFrom(camera?.position ?? focus, dt); probe.after?.('things');
       // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
       if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { fader.back(home.shell); home = null; noRoof(); }
-      below = galleryDistance(x, z) < -0.8 && x < -260 ? valeHeight(x, z) : 0;
+      below = inMine(below !== 0, x, z) ? valeHeight(x, z) : 0;
       if (home === null) for (const h of houses) if (Math.abs(h.s.x - x) < 8 && Math.abs(h.s.z - z) < 8 && onFloor(h.s, h.room, x, z, -0.35)) { home = h; underRoof(h.s, h.room, h.y, h.s.kind === 'windmill' ? 2 : 1); fader.away(h.shell); break; }
       // A house between the camera and whoever stands behind it opens up (seeThrough.ts). Then its room has to go as well, or one would look at the wallpaper.
       if (camera) for (const h of houses) {

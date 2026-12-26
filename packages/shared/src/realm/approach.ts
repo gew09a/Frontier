@@ -22,7 +22,7 @@ import { evenly } from './ways.ts';
  * beans, holds or a camp. What is left without a track gets one, with boards where there is a brook, and a post with arms where
  * it leaves the road.
  */
-const G = 6, /** Shorter than this one sees where it goes on. */ LEAST_M = 13, TREAD_M = 1.7, /** Farther apart than this two places are no neighbours. */ NEXT_M = 750, /** More than this, in metres of road, nobody treads round a town to get from a gate to the next track. */ OUT_M = 2600, /** From the wall of a hold: so far its guards notice who passes. */ SIGHT_M = 46;
+const G = 6, /** Shorter than this one sees where it goes on. */ LEAST_M = 13, TREAD_M = 1.7, /** Farther apart than this two places are no neighbours. */ NEXT_M = 750, /** More than this, in metres of road, nobody treads round a town to get from a gate to the next track. */ OUT_M = 2600, /** A bridge that runs along a street as near as this is none. */ SHORE_M = 16, /** From the wall of a hold: so far its guards notice who passes. */ SIGHT_M = 46;
 const ROAD = 2, TRODDEN = 1, /** Rise a metre that one still walks, along the track; and how steep the hillside may be that it goes across. */ CLIMB = CONTINENT_CLIMB * 0.92, /** Where people live a child can walk it, unless there is no other way up. */ EASY = [CONTINENT_CLIMB * 0.72, CONTINENT_CLIMB * 0.84], CLIFF = 3.2, STEEP = 0.75;
 
 export interface Joining {
@@ -153,8 +153,14 @@ export function joinPlaces(o: Joining): Spot[][] {
       for (const i of own) shut(i);
       for (const g of lone) {
         const door = { x: g.x + sin(g.yaw) * 1.5, z: g.z + cos(g.yaw) * 1.5 }, start = [7, 10, 13, 17].map((d) => of(g.x + sin(g.yaw) * d, g.z + cos(g.yaw) * d)).find((i) => i >= 0 && !own.has(i)); if (start === undefined) continue;
-        search([start]); let best = -1; for (let i = 0; i < what.length; i++) { if (!what[i] || !(cost[i]! < (best < 0 ? OUT_M : cost[best]!))) continue; const p = at(i); if (hypot(p.x - g.x, p.z - g.z) > 15 && !own.has(i)) best = i; }
-        if (best < 0) continue; const path = pathTo(best), way = [door, ...path.map(at)].reverse(); if (!tread(way, what[best] === ROAD, `${h.square.x} gate ${Math.round(g.x)} ${Math.round(g.z)}`)) continue; for (const i of path) if (!what[i]) { what[i] = TRODDEN; again(i); }
+        // Not on boards along his own shore, beside the street he could have walked on: then another way, or none.
+        for (let go = 0; go < 4; go++) {
+          search([start]); let best = -1; for (let i = 0; i < what.length; i++) { if (!what[i] || !(cost[i]! < (best < 0 ? OUT_M : cost[best]!))) continue; const p = at(i); if (hypot(p.x - g.x, p.z - g.z) > 15 && !own.has(i)) best = i; }
+          if (best < 0) break; const path = pathTo(best), way = [door, ...path.map(at)].reverse(), wrong = bridged(evenly(smooth(way), 4), o.spans)?.spans.find((s) => t.streets.some((q) => evenly(q.line.points, 4).some((p, i, l) => { const n = l[i + 1]; return !!n && hypot(p.x - s.x, p.z - s.z) < SHORE_M && Math.abs((n.x - p.x) * sin(s.yaw) + (n.z - p.z) * cos(s.yaw)) > 0.7 * hypot(n.x - p.x, n.z - p.z); })));
+          if (wrong) { for (const i of path) { const p = at(i); if (hypot(p.x - wrong.x, p.z - wrong.z) < wrong.long && deep(i)) shut(i); } continue; }
+          if (tread(way, what[best] === ROAD, `${h.square.x} gate ${Math.round(g.x)} ${Math.round(g.z)}`)) for (const i of path) if (!what[i]) { what[i] = TRODDEN; again(i); }
+          break;
+        }
       }
     }
   }

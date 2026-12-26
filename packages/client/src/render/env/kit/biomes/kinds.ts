@@ -1,4 +1,4 @@
-import { GROWTH, isGrowth, mulberry32, type GrowthKind, type HomeScatterKind } from '@frontier/shared';
+import { growthDef, isGrowth, mulberry32, type GrowthDef, type GrowthKind, type HomeScatterKind, type ScatterKind } from '@frontier/shared';
 import { AUTUMN, BEECH, HEMLOCK, NEEDLES, OAK, SICKLY, distantPine, distantTree, type Leaves } from '../trees.ts';
 import type { Prop } from '../prop.ts';
 import { BONES } from './bones.ts';
@@ -31,6 +31,7 @@ export const HOME_FAR: Readonly<Record<HomeScatterKind, (v: number) => Prop>> = 
 export const wildEntry = (k: WildKind): WildEntry | undefined => (isGrowth(k) ? GROWTH_KIT[k] : (DRESS_KIT as Partial<Record<string, WildEntry>>)[k]);
 /**
  * Up to which distance the near model is worth its triangles, and from where the horizon's will do. Goes
- * with the size of the thing: a sea stack turned into a box at 150 m would be the first thing one sees.
+ * with the size of the thing: a sea stack turned into a box at 150 m would be the first thing one sees. What lies about counts as two metres high;
+ * for a time oaks and birches did, too, and changed their shape right before one's nose.
  */
-export function levelsOf(k: WildKind, s = 1): readonly [near: number, far: number] { const h = isGrowth(k) ? GROWTH[k].h * s : 2; return [Math.min(62, Math.max(34, 24 + h * 1.4)), Math.min(420, Math.max(70, 60 + h * 6.5))]; }
+export function levelsOf(k: WildKind, s = 1): readonly [near: number, far: number] { const h = ((growthDef(k as ScatterKind) as GrowthDef | undefined)?.h ?? 2) * s; return [Math.min(62, Math.max(34, 24 + h * 1.4)), Math.min(420, Math.max(70, 60 + h * 6.5))]; }
