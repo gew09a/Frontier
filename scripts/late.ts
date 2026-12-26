@@ -36,7 +36,10 @@ const swept = (): number => bin.takeRecords().reduce((n, e) => n + e.duration, 0
 /** What the helpers have worked in the middle of our pictures, for here they live in the same thread. It is not ours. */
 let lent = 0;
 const own = (): number => cpu() - lent;
-const CLOCK = performance; Object.defineProperty(globalThis, 'performance', { value: Object.assign(Object.create(CLOCK) as object, { now: () => own() / quick }), configurable: true });
+const CLOCK = performance;
+/** The land looks at the clock after every fence it has put up, and the processor's clock takes longer to read than that: so it is read anew ten times in a millisecond at most. */
+let read = -1, then = 0; const glance = (): number => { const w = CLOCK.now(); if (read < 0 || w - then > 0.1 || w < then) { read = own(); then = w; } return read + (w - then); };
+ Object.defineProperty(globalThis, 'performance', { value: Object.assign(Object.create(CLOCK) as object, { now: () => glance() / quick }), configurable: true });
 
 const land = installRealLand();
 for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter((a) => !a.startsWith('--')) : Object.keys(ROUTES)) {
