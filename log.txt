@@ -1,74 +1,12 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
-
- ✓ packages/server/test/sieges.test.ts (14 tests) 530ms
- ✓ packages/server/test/party.test.ts (17 tests) 1314ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 736ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 191ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 2148ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1616ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 490ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1442ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1126ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 39ms
- ✓ packages/server/test/control.test.ts (10 tests) 13ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
- ✓ packages/client/test/steering.test.ts (15 tests) 8ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 1794ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 896ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 745ms
- ✓ packages/server/test/login.test.ts (6 tests) 11ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 878ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 467ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 11ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 328ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 918ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 914ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 748ms
-
- Test Files  18 passed (18)
-      Tests  272 passed (272)
-   Start at  00:36:55
-   Duration  23.48s (tests 47%, import 31%, transform 22%)
-
-     Import  961 modules were evaluated 2382 times · 6.86s total, 31% of tracked time
-             ~4.09s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+  27.5 in
+ 227.7 FAILED in page.waitForFunction: Timeout 200000ms exceeded.
+ 249.8 light down-on {"on":true,"pieces":149,"deep":0.88,"sun":19,"triangles":2591798,"calls":631}
+ 263.9 picture down-on -1219,50.7,1927 people 0 foes 4
+ 269.3 light down-off {"on":true,"pieces":153,"deep":0.88,"sun":19,"triangles":2589924,"calls":634}
+ 286.7 picture down-off -1219,50.7,1927 people 0 foes 4
+ 292.1 light back-off {"on":false,"pieces":153,"deep":0,"sun":19,"triangles":2311528,"calls":550}
+ 316.2 picture back-off -1219,50.7,1927 people 0 foes 4
+ 321.6 light back-on {"on":false,"pieces":153,"deep":0,"sun":19,"triangles":2101111,"calls":494}
+ 341.0 picture back-on -1219,50.7,1927 people 0 foes 5
+ 341.1 | [server] Una left
 

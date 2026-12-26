@@ -1,0 +1,12 @@
+  27.5 in
+ 227.7 FAILED in page.waitForFunction: Timeout 200000ms exceeded.
+ 249.8 light down-on {"on":true,"pieces":149,"deep":0.88,"sun":19,"triangles":2591798,"calls":631}
+ 263.9 picture down-on -1219,50.7,1927 people 0 foes 4
+ 269.3 light down-off {"on":true,"pieces":153,"deep":0.88,"sun":19,"triangles":2589924,"calls":634}
+ 286.7 picture down-off -1219,50.7,1927 people 0 foes 4
+ 292.1 light back-off {"on":false,"pieces":153,"deep":0,"sun":19,"triangles":2311528,"calls":550}
+ 316.2 picture back-off -1219,50.7,1927 people 0 foes 4
+ 321.6 light back-on {"on":false,"pieces":153,"deep":0,"sun":19,"triangles":2101111,"calls":494}
+ 341.0 picture back-on -1219,50.7,1927 people 0 foes 5
+ 341.1 | [server] Una left
+
