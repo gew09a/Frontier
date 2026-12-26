@@ -1,94 +1,89 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 2296ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 708ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 342ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 423ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ✓ packages/server/test/settlements.test.ts (21 tests) 10051ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1509ms
+     ✓ is one where nobody hostile walks about between the houses 318ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 627ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 319ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 394ms
+     ✓ lets somebody run one place only 675ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 411ms
+     ✓ sends coaches between places that have stables 1438ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 572ms
+     ✓ leave something to mend when nobody holds them 327ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 545ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 179ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 10436ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 7280ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 422ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1773ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 297ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 15248ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 11062ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 4093ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 8ms
+ ✓ packages/shared/test/walls.test.ts (12 tests) 2520ms
+   ✓ ground one may walk on (2)
+     ✓ on the ground of Briarvale too, wherever nothing near is a wall 1904ms
+ ✓ packages/server/test/control.test.ts (10 tests) 11ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 22026ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7033ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5922ms
+     ✓ a rush at the target lands where the server says (0 ms) 3803ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3623ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4574ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4955ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7100ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5768ms
+     ✓ a rush at the target lands where the server says (140 ms) 3541ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3053ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3984ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5670ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1451ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1429ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 51ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 59ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 68 ns, height 93 ns, water 181 ns, one movement step 7.5 us, planting a cell 1.3 ms (worst 179.6), wild cell 0.18 ms
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 532ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 36371ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10733ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 8993ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 14827ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1024ms
- ✓ packages/server/test/party.test.ts (17 tests) 1518ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 304ms
-     ✓ leave nothing behind 759ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4283ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 75ms
- ✓ packages/client/test/vale-bodies.test.ts (232 tests) 3971ms
-   ✓ everybody in Briarvale has a body of their own (227)
-     ✓ stays inside the triangle budget 1138ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 43ms
- ✓ packages/client/test/account.test.ts (15 tests) 26ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13874ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9564ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1004ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2125ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1061ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 886ms
- ✓ packages/server/test/login.test.ts (6 tests) 11ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 943ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 497ms
- ✓ packages/server/test/diving.test.ts (4 tests) 4016ms
-   ✓ under water (4)
-     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 3569ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 111ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 46ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 902ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 897ms
- ✓ packages/client/test/turns.test.ts (2 tests) 39ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 45ms
- ✓ packages/server/test/filenames.test.ts (1 test) 8ms
+ ✓ packages/server/test/realGround.test.ts (2 tests) 8659ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1318ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6260ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 8477ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 7813ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 6ms
+ ✓ packages/client/test/sight.test.ts (2 tests) 13ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 4795ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 978ms
+ ✓ packages/client/test/larder.test.ts (1 test) 2461ms
+   ✓ bodies made ahead of time (1)
+     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 2460ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 3695ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1494ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1083ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1116ms
 
  Test Files  20 passed (20)
-      Tests  523 passed (523)
-   Start at  18:17:31
-   Duration  89.93s (tests 81%, import 11%, transform 8%)
+      Tests  210 passed (210)
+   Start at  18:17:12
+   Duration  108.53s (tests 85%, import 10%, transform 5%)
 
