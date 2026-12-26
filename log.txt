@@ -1,39 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ tests/integration/friends.test.ts (15 tests) 22661ms
-   ✓ friends (12)
-     ✓ are asked, accept, and see each other: who, what, where 1107ms
-     ✓ hear when the other comes and goes, but not of a line that was only lost for a moment 1788ms
-     ✓ are friends with every character of the other, and see the one that is played 1239ms
-     ✓ may refuse, and take back, without anybody being told 803ms
-     ✓ are friends at once when both ask in the same moment 2247ms
-     ✓ are asked while they are away, and find the request when they come, also after the server has started again 692ms
-     ✓ are not announced again when only the server has started anew 758ms
-     ✓ are taken off both lists 696ms
-     ✓ do not hear of a block, and reach nobody with it: no request, no whisper, no invitation 1137ms
-     ✓ are limited: ten requests in ten minutes, whether they find anybody or not 3045ms
-     ✓ are a hundred at most 750ms
-     ✓ are never told anything about the account 998ms
-   ✓ who is in the world (1)
-     ✓ is shown to whoever looks, without those who do not want to be seen by strangers 2650ms
-   ✓ whispers (2)
-     ✓ reach one, by the longest name that fits, and say so when somebody is not here 4383ms
- ✓ tests/integration/feedback.test.ts (6 tests) 9269ms
-   ✓ writing to the developer (4)
-     ✓ stores it with who and where that is, and writes one line without any account 612ms
-     ✓ sends nothing but the words when somebody wants that 303ms
-     ✓ refuses strangers, other people's characters, wrong forms and long bodies, and keeps nothing of them 484ms
-     ✓ takes five in ten minutes and thirty in a day from one account, also all at once and after a new start 565ms
-   ✓ reading it on the desk (1)
-     ✓ lists the newest first, page by page, and keeps a state that nothing else looks at 376ms
-   ✓ a server of its own, as it runs for everybody (1)
-     ✓ writes the line from its first column in production, where the names of all other lines stand 6821ms
- ✓ packages/client/test/friends.test.ts (5 tests) 11ms
- ✓ packages/client/test/ui-feedback.test.ts (6 tests) 6ms
+(node:3299) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m14-friends.spec.ts:39:1 › two players become friends, see each other come and go, and whisper @smoke (2.2m)
 
- Test Files  4 passed (4)
-      Tests  32 passed (32)
-   Start at  20:46:44
-   Duration  38.19s (tests 84%, transform 10%, import 6%)
-
+  1 passed (3.0m)
