@@ -1,2 +1,13 @@
-g-oxcombe 13625 -> 14491 x 1.064
-x-gloamwood 13378 -> 15563 x 1.163
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4583ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 489ms
+     ✓ the first enemy forgives everything, an elite does not 1131ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  19:24:53
+   Duration  8.68s (tests 53%, transform 39%, import 8%)
+
