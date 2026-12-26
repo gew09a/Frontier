@@ -27,7 +27,7 @@ export function task(def: QuestDef): string {
 export const goalCount = (def: QuestDef): number => def.objective.count;
 export const progressText = (q: WireQuest): string => (goalCount(q.def) > 1 ? `${Math.min(q.progress, goalCount(q.def))} of ${goalCount(q.def)}` : '');
 
-export interface Goal { x: number; z: number; /** Inside this you have arrived. */ r: number }
+export interface Goal { x: number; z: number; /** Inside this you have arrived. */ r: number; /** It lies in a cave: on which sheet (shared/caves/under.ts). */ under?: number }
 /** Where to go. Without a point from the server, the whole node is the goal. */
 export function goalOf(q: WireQuest): Goal {
   if (q.goal) return q.goal;

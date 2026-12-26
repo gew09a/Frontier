@@ -11,7 +11,7 @@ import { cos, sin } from '../exact.ts';
  */
 export const UNDER_M = 12288;
 /** Which sheet of the map: 0 the land, 1 the caves, 2 the passages under or over those. */
-export const sheetOf = (x: number): number => Math.round(x / UNDER_M);
+export const sheetOf = (x: number): number => Math.round(x / UNDER_M) + 0;
 export const isUnder = (x: number): boolean => x > UNDER_M / 2;
 /** Where it is on the map, whichever sheet it is on. */
 export const trueX = (x: number): number => (x > UNDER_M / 2 ? x - Math.round(x / UNDER_M) * UNDER_M : x);

@@ -41,7 +41,7 @@ export const UNDERFOLD: CaveDef = {
           // Down to the heart.
           down(y, [[FOLD[0], FOLD[1], FOLD[2], 4, 4], [-3872, 2390, 7.3, 1.9, 3], [-3879, 2402, 8.4, 2.1, 3.2], [-3891, 2411, 9.4, 1.9, 3], [-3904, 2424, 10.1, 7.5, 6.6], [HEART.x, HEART.z, 10.4, 11, 9.4], [-3930, 2445, 10.5, 7.4, 6.6]]),
         ],
-        pillars: [[-3909, 2440, 1.5], [-3838, 2341, 0.9], [-3858.5, 2372.5, 0.8]],
+        pillars: [[-3909, 2440, 1.5], [-3839.5, 2340, 0.9], [-3855.5, 2385, 0.9]],
         shelves: [
           { x: POOL.x, z: POOL.z, r: POOL.r, y: y - 11.4, slope: 2.6 },
           // Where they stood to reach the upper band.

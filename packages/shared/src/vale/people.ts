@@ -29,7 +29,7 @@ export interface PersonDef {
   title: string;
   look: Look;
   area: PlaceId;
-  /** Worked out from the land when it is first asked for, outside Briarvale. */
+  /** Worked out from the land when it is first asked for, outside Briarvale. Whoever lives in a cave has his x on its sheet (caves/under.ts): `trueX` says where that is. */
   readonly x: number; readonly z: number; readonly yaw: number;
   vendor?: VendorId;
   trainer?: ClassId | 'all';

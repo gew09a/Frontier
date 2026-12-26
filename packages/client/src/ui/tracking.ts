@@ -1,9 +1,10 @@
-import { byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
 import { goalAbout, isErrand, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
 import { aldermarkGround, valeGround } from './logic/route/grounds.ts';
+import { goalFrom, leadBelow } from './logic/route/below.ts';
 import { createGuide, type Guide, type Lead } from './logic/route/guide.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
 import type { Ui } from './ui.ts';
@@ -74,7 +75,7 @@ const questTask = (q: WireQuest): Task => ({ kind: 'quest', q, id: q.def.id, nam
 const taleTask = (t: WireTale): Task[] => { const d = TALES[t.id]; return d ? [{ kind: 'tale', t, d, id: t.id, name: d.name, ready: t.status === 'ready', ...wantedBy(t, d) }] : []; };
 
 /** The way to whoever has the next page: an errand that nobody has given me, so that the arrow does not stop where the work does. */
-const pageTask = (d: TaleDef): Task => { const who = PEOPLE[d.giver], id = `next:${d.id}` as TaleDef['id']; return { kind: 'tale', asks: true, id, name: d.name, ready: true, foes: NONE, things: NONE, t: { id, status: 'ready', parts: [0], goals: [{ x: who.x, z: who.z, r: 4 }] }, d: { ...d, id, ender: d.giver, goals: [{ t: 'talk', label: `See ${who.name}` }] } }; };
+const pageTask = (d: TaleDef): Task => { const who = PEOPLE[d.giver], id = `next:${d.id}` as TaleDef['id']; return { kind: 'tale', asks: true, id, name: d.name, ready: true, foes: NONE, things: NONE, t: { id, status: 'ready', parts: [0], goals: [{ x: trueX(who.x), under: sheetOf(who.x), z: who.z, r: 4 }] }, d: { ...d, id, ender: d.giver, goals: [{ t: 'talk', label: `See ${who.name}` }] } }; };
 
 /** Nobody asks for this either: the vale is done, and the coach stands there. */
 const COACH: TaleDef = { ...TALES['tale:road']!, id: 'tale:coach' as TaleDef['id'], name: 'The Coach to Hollowdown', giver: 'bram' };
@@ -163,8 +164,8 @@ export function createTracking(ui: Ui): Tracking {
   };
   /** F asks a stone only from close by (game/interaction.ts). */
   const STONE_M = 2.4, stone: Goal = { x: 0, z: 0, r: STONE_M };
-  const way = (g: Goal): ReturnType<typeof byStone> => { const me = state.me; return me && zone === 'continent' && Number.isFinite(g.r) ? byStone(me, g, (id) => state.ways.has(id)) : null; };
-  const aim = (task: Task): Goal => { const g = goalNow(task), w = way(g); if (!w) return g; const at = waystoneAt(w.from); stone.x = at.x; stone.z = at.z; return stone; };
+  const way = (g: Goal): ReturnType<typeof byStone> => { const me = state.me; return me && !me.sheet && zone === 'continent' && Number.isFinite(g.r) ? byStone(me, g, (id) => state.ways.has(id)) : null; };
+  const aim = (task: Task): Goal => { const g = goalFrom(state.me ?? NOWHERE, goalNow(task)), w = way(g); if (!w) return g; const at = waystoneAt(w.from); stone.x = at.x; stone.z = at.z; return stone; };
   const goalNow = (task: Task): Goal => {
     const me = state.me, goal = task.kind === 'quest' ? goalOf(task.q) : nearestGoal(task.t.goals, me?.x ?? 0, me?.z ?? 0) ?? NOWHERE;
     if (task.ready || !me) return goal;
@@ -184,7 +185,7 @@ export function createTracking(ui: Ui): Tracking {
   };
 
   const lead = (task: Task): Lead => {
-    const g = aim(task), me = state.me, by = me && Number.isFinite(g.r) && g !== near && me.mode !== FLYING ? guide() : null; if (by) return by.lead(task.id, me!, me!.level, g, performance.now());
+    const g = aim(task), me = state.me, by = me && Number.isFinite(g.r) && g !== near && me.mode !== FLYING ? guide() : null, below = me?.sheet ? leadBelow(me, g) : null; if (below) return below; if (by && !me?.sheet) return by.lead(task.id, me!, me!.level, g, performance.now());
     straight.x = g.x; straight.z = g.z; straight.away = me ? Math.hypot(g.x - me.x, g.z - me.z) : 0; return straight;
   };
 
@@ -207,7 +208,7 @@ export function createTracking(ui: Ui): Tracking {
       const g = goalNow(task) as Goal & { g?: number }, who = g === near ? state.entities.get(prey.get(task.id)?.id ?? -1) : undefined;
       return who ? goalAbout(task.t, task.d, who.def) : g.g;
     },
-    by: (task) => way(goalNow(task))?.to ?? null,
+    by: (task) => way(goalFrom(state.me ?? NOWHERE, goalNow(task)))?.to ?? null,
     wants(e) { for (let i = 0; i < tasks.length; i++) if (counts(tasks[i]!, e)) return true; return false; },
     get pinned() { fresh(); return pinned; },
     pin(which, on) { pinned = on ? pin(pinned, which, id) : unpin(pinned, which); savePins(store, pinsOf, pinned); },

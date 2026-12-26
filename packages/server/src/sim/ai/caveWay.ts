@@ -8,7 +8,7 @@ import type { Zone } from '../zone.ts';
  */
 interface Ways { grid: NavGrid; fields: Map<number, NavField> }
 const known = new WeakMap<Cave, Ways>();
-const GOALS = 24, REACH_M = 160;
+const GOALS = 24, REACH_M = 600;
 /** So far behind the line it has to go to be over it. */
 const OVER_M = 1.2;
 const to = { x: 0, z: 0 };

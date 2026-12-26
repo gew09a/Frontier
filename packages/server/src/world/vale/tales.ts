@@ -1,5 +1,5 @@
 import {
-  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
+  ENEMIES, FINDS, liesBelow, livesBelow, trueDx, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -228,12 +228,12 @@ const things = new Map<ThingId, readonly { x: number; z: number }[]>();
 /** Where all the things of a kind lie, near or far. */
 function thingsOf(t: TaleDef, thing: ThingId): readonly { x: number; z: number }[] {
   let list = things.get(thing);
-  if (!list) things.set(thing, list = ((t.region ? planOf(t.region)?.things : valeThings()) ?? []).filter((x) => x.id === thing).map((x) => ({ x: round(x.x), z: round(x.z) })));
+  if (!list) things.set(thing, list = [...((t.region ? planOf(t.region)?.things : valeThings()) ?? []), ...liesBelow].filter((x) => x.id === thing).map((x) => ({ x: round(x.x), z: round(x.z) })));
   return list;
 }
 /** Somebody there is only one of. */
 function lairOf(t: TaleDef, enemy: EnemyId): { x: number; z: number } | undefined {
-  return t.region ? planOf(t.region)?.spawns.find((s) => s.enemy === enemy && s.named) : valeSpawns().find((s) => s.enemy === enemy);
+  return t.region ? planOf(t.region)?.spawns.find((s) => s.enemy === enemy && s.named) ?? livesBelow.find((s) => s.enemy === enemy) : valeSpawns().find((s) => s.enemy === enemy);
 }
 
 /** Where a goal is that has one place only: a lair, a hill, the end of a walk, the way into a dungeon. */
@@ -290,7 +290,7 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
     return e ? [{ x: e.x, z: e.z, r: 4 }] : [];
   }
   if (zone.def.id !== zoneOfTale(def)) return [];
-  const out: Place[] = [], gone: { x: number; z: number }[] = [], d = (g: { x: number; z: number; r?: number }) => Math.max(0, Math.hypot(g.x - p.move.x, g.z - p.move.z) - (g.r ?? 0));
+  const out: Place[] = [], gone: { x: number; z: number }[] = [], d = (g: { x: number; z: number; r?: number }) => Math.max(0, Math.hypot(trueDx(p.move.x, g.x), g.z - p.move.z) - (g.r ?? 0));
   def.goals.forEach((g, i) => {
     if (!goalOpen(def, t.parts, i)) return;
     if (g.t === 'use' || g.t === 'defend') {

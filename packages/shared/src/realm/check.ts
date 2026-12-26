@@ -2,6 +2,7 @@ import { hypot, sq } from '../exact.ts';
 import { FINDS } from '../finds/defs.ts';
 import { contSlope, regionAt, siteById, waterAt, waystoneAt, waystoneSites } from '../continent/index.ts';
 import { liesBelow, livesBelow } from '../caves/list.ts';
+import { trueX } from '../caves/under.ts';
 import { AURAS } from '../data/auras.ts';
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { GOODS, SPOILS } from '../data/goods.ts';
@@ -174,7 +175,8 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
   function tales(): void {
     const spot = (id: PlaceId): Spot & { r: number } => PLACES[id], stones = waystoneSites().filter((s) => s.region === book.id).map(waystoneAt), toStone = (a: Spot): number => Math.min(...stones.map((s) => hypot(s.x - a.x, s.z - a.z)));
     // On foot, or by way of two waystones where that is shorter.
-    const away = (a: Spot, b: Spot & { r?: number }): number => Math.max(0, Math.min(lengthOf(wayBetween(a, b)), toStone(a) + toStone(b) + 60) - (b.r ?? 0) * 0.8);
+    // Down in a cave is as far as over it.
+    const away = (p: Spot, q: Spot & { r?: number }): number => { const a = { x: trueX(p.x), z: p.z }, b = { x: trueX(q.x), z: q.z }; return Math.max(0, Math.min(lengthOf(wayBetween(a, b)), toStone(a) + toStone(b) + 60) - (q.r ?? 0) * 0.8); };
     const killsOnly = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'kill' && g.count > 1), order: TaleDef[] = [], done = new Set<string>();
     for (const t of book.tales) {
       const w = short(t.id), giver = PEOPLE[t.giver];
