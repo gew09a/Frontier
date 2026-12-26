@@ -92,6 +92,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   object.add(model);
   // Whoever has not moved need not be asked again in every picture where he is, he and all that he is made of. (A rider moves with the saddle, though.)
   object.updateMatrixWorld = (force) => { if (force || object.matrixAutoUpdate || object.matrixWorldNeedsUpdate || object.children.length > 1) THREE.Object3D.prototype.updateMatrixWorld.call(object, force); };
+  // Whoever asks in between where a hand is (sparks, stars round a head) gets the whole body moved, not the hand alone: else the body would count as done for this picture and stay behind.
+  object.updateWorldMatrix = (parents, _children, force) => THREE.Object3D.prototype.updateWorldMatrix.call(object, parents, true, force);
 
   const mesh = new THREE.SkinnedMesh(geometry, toonCharacterMaterial());
   const ink = new THREE.SkinnedMesh(geometry, outlineMaterial());
