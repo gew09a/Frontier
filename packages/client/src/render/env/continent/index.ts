@@ -105,7 +105,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const high = (x: number, z: number): number => heightFor(land, x, z);
   const labour = source.labour ?? createLabour(createWorkshop(land, source.trees), null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), lava = yield* lavaSteps(land), falls = yield* fallSteps(land), bridges = createBridges(land.sites, land.roads, high);
   yield 0.02;
-  const ways = createWays(land.roads);
+  const ways = createWays(land.roads, land.sites);
   yield 0.05;
   const caves = createCaves(land.height), air = createAtmosphere(() => homes.inside || caves.inside), foundry = source.foundry ?? createFoundry(null), models = createModels(foundry), portraits = createPortraits(CARD_LAYER - 0.5, foundry), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
   air.shadows(level > 1); landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); woodUniforms.uWoodFrom.value = fine.trees[1]; models.finesse(fine);

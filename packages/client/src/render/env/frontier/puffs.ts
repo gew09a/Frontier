@@ -108,7 +108,7 @@ export function createPuffs(): Puffs {
   const at = new Float32Array(N * 4), life = new Float32Array(N * 4), tint = new Float32Array(N * 3);
   const now = new Float32Array(N * 7), depth = new Float32Array(N), order = new Uint16Array(N), mark = new Uint8Array(N);
   let loops = 0, next = 0, dustUntil = -1, listed = 0;
-  const pale = tone('#efe6da'), soot = tone('#55495a'), dirt = tone('#c7a67c'), cinder = tone('#6f5f60'), c = new THREE.Color();
+  const pale = tone('#efe6da'), spray = tone('#e4eef0'), soot = tone('#55495a'), dirt = tone('#c7a67c'), cinder = tone('#6f5f60'), c = new THREE.Color();
   // Fixed-size insertion list: nearest plumes without allocating or sorting everything. The one after the last says how far they reach.
   const LIST = MAX_PLUMES + 1, best: (Item | null)[] = new Array(LIST).fill(null), bestD = new Float32Array(LIST);
   /** How thick each puff is: columns further off are thinner, and the furthest there is nothing of yet. */
@@ -167,7 +167,7 @@ export function createPuffs(): Puffs {
         const much = Math.min(1, (end - bestD[i]!) / (REACH_M * 0.3));
         const it = best[i]!, p = it.plume!, heavy = (p.tall ?? 1) > 1.5, count = Math.min(LOOP - loops, heavy ? PER_FIRE : PER_PLUME), cs = Math.cos(it.yaw), sn = Math.sin(it.yaw), px = p.at[0] * it.sx, pz = p.at[2] * it.sz;
         const wx = it.x + px * cs + pz * sn, wy = it.y + p.at[1] * it.sy, wz = it.z - px * sn + pz * cs, tall = p.tall ?? 1, secs = (4.6 + p.size * 2.4) * (0.6 + 0.4 * tall);
-        c.copy(pale).lerp(soot, p.soot);
+        c.copy(p.wet ? spray : pale).lerp(soot, p.soot);
         const phase = Math.abs(it.x * 7.3 + it.z * 3.1) % secs;
         for (let k = 0; k < count; k++) write(loops + k, wx, wy, wz, (k / count) * secs + phase, secs, p.size, (0.62 + p.size * 0.5) * (0.4 + 0.6 * tall), heavy ? 2 : 1, much);
         loops += count;

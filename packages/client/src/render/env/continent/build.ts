@@ -112,6 +112,21 @@ export function createBuilder(land: BuildLand): Builder {
       bank[v + 2] = 255 * smoothstep(0.62, 1.25, most) * smoothstep(0.5, 0.72, up);
     }
   }
+  /**
+   * How much open sea lies round about, 0..1, at the corners of a coarse grid: waves come in from there, and into a lagoon behind a bank none do. The grid
+   * lies on the same multiples everywhere, so that two chunks agree at their border.
+   */
+  const OPEN_M = 32, ROUND = 3;
+  function* swell(x0: number, z0: number, size: number): Steps<(x: number, z: number) => number> {
+    const c0 = Math.floor(x0 / OPEN_M), r0 = Math.floor(z0 / OPEN_M), n = Math.ceil(size / OPEN_M) + 2, wide = n + ROUND * 2, H2 = new Float32Array(wide * wide), open = new Float32Array(n * n), at = (v: number): number => (v - ROUND) * OPEN_M;
+    if (land.sampleGrid) land.sampleGrid(c0 * OPEN_M + at(0), r0 * OPEN_M + at(0), OPEN_M, wide, { height: H2 }); else for (let j = 0; j < wide; j++) for (let i = 0; i < wide; i++) H2[j * wide + i] = land.height(clamp(c0 * OPEN_M + at(i)), clamp(r0 * OPEN_M + at(j)));
+    yield 0.72;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      let all = 0, sea = 0; for (let q = -ROUND; q <= ROUND; q++) for (let p = -ROUND; p <= ROUND; p++) { if (p * p + q * q > ROUND * ROUND + 1) continue; const x = (c0 + i + p) * OPEN_M, z = (r0 + j + q) * OPEN_M; all++; if (outside(x) || outside(z) || H2[(j + ROUND + q) * wide + i + ROUND + p]! < -3.2) sea++; }
+      open[j * n + i] = smoothstep(0.10, 0.34, sea / all);
+    }
+    return (x, z) => { const u = Math.max(0, Math.min(n - 1.001, x / OPEN_M - c0)), v = Math.max(0, Math.min(n - 1.001, z / OPEN_M - r0)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, o = j * n + i; return (open[o]! * (1 - a) + open[o + 1]! * a) * (1 - b) + (open[o + n]! * (1 - a) + open[o + n + 1]! * a) * b; };
+  }
   /** How near every vertex lies to the brink of what runs there. */
   function brinks(out: ChunkArrays, x0: number, z0: number, cell: number): void {
     const size = QUADS * cell, seen = new Set<Piece>(), { bank } = out, most = Math.max(BANKS_M.lava, BANKS_M.river) + 24;
@@ -220,6 +235,8 @@ export function createBuilder(land: BuildLand): Builder {
         if (sum && !(dry && k === 5 && deep < y - 1.2)) { L[o] = dry && k === 5 ? Math.min(y, deep + 0.25) : dry && k === 3 && deep < y - 0.3 ? deep - 0.15 : y; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
       }
       out.wet = any ? pool(out, cell) : 0;
+      // What is white in a river is for the sea how open it lies.
+      if (out.wet && level < 3) { const open = yield* swell(x0, z0, size); for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) { const o = (j * SIDE + i) * 4; if (out.flow[o + 3]! > 0 && out.flow[o + 2] === 0) out.flow[o + 3] = 1 + 126 * open(x0 + i * cell, z0 + j * cell); } } else if (out.wet) for (let o = 0; o < FLAT * 4; o += 4) if (out.flow[o + 3]! > 0 && out.flow[o + 2] === 0) out.flow[o + 3] = 127;
       if (out.wet) for (let v = 0; v < FLAT; v++) if (out.level[v * 2]! > hi && out.flow[v * 4 + 3]! >= 0) hi = Math.max(hi, out.level[v * 2]!);
       yield 0.8;
 
@@ -266,6 +283,8 @@ export function createBuilder(land: BuildLand): Builder {
       const v = j * SIDE + i, i0 = (i >> 1) + SPREAD, j0 = (j >> 1) + SPREAD, i1 = i0 + (i & 1), j1 = j0 + (j & 1);
       let sum = 0, y = 0, x = 0, z = 0, k = 0, best = 9, top = -Infinity, low = Infinity;
       for (let c = 0; c < 4; c++) { const o = (c & 2 ? j1 : j0) * POND + (c & 1 ? i1 : i0); if (!T[o] || T[o]! > 90) continue; sum++; y += L[o]!; x += V[o * 2]!; z += V[o * 2 + 1]!; if (T[o]! < best) { best = T[o]!; k = K[o]! - 1; } }
+      // Above a fall and below it: this corner belongs to the one its ground belongs to, and never to something in between.
+      if (sum > 1) { let up = -Infinity, down = Infinity, own = 0, off = Infinity; for (let c = 0; c < 4; c++) { const o = (c & 2 ? j1 : j0) * POND + (c & 1 ? i1 : i0); if (!T[o] || T[o]! > 90) continue; const l = L[o]!, d = Math.abs(l - h[v * 2]! - 0.4); up = Math.max(up, l); down = Math.min(down, l); if (d < off) { off = d; own = l; } } if (up - down > 1.5) y = own * sum; }
       if (!sum) { flow[v * 4 + 3] = -1; level[v * 2] = level[v * 2 + 1] = h[v * 2]! - 4; flow[v * 4] = flow[v * 4 + 1] = flow[v * 4 + 2] = 0; continue; }
       y /= sum;
       // How much it falls over the next few metres: that is where it runs white.
@@ -284,9 +303,11 @@ export function createBuilder(land: BuildLand): Builder {
     }
     let n = 0;
     const wet = (v: number): boolean => flow[v * 4 + 3]! > 0 && level[v * 2]! > h[v * 2]!, dry = (v: number): boolean => flow[v * 4 + 3]! < 0;
+    /** Between two levels no sheet hangs in the air: what goes down there has a skin of its own (falls.ts, lava.ts). */
+    const torn = cell > 4 ? 1e9 : 1.35 * cell;
     for (let j = 0; j < QUADS; j++) for (let i = 0; i < QUADS; i++) {
       const a = j * SIDE + i, b = a + 1, d = a + SIDE, e = d + 1;
-      if (!(wet(a) || wet(b) || wet(d) || wet(e)) || dry(a) || dry(b) || dry(d) || dry(e)) continue;
+      if (!(wet(a) || wet(b) || wet(d) || wet(e)) || dry(a) || dry(b) || dry(d) || dry(e) || Math.max(level[a * 2]!, level[b * 2]!, level[d * 2]!, level[e * 2]!) - Math.min(level[a * 2]!, level[b * 2]!, level[d * 2]!, level[e * 2]!) > torn) continue;
       pools[n++] = a; pools[n++] = e; pools[n++] = b; pools[n++] = a; pools[n++] = d; pools[n++] = e;
     }
     return n;

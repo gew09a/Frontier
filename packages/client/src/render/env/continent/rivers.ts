@@ -52,7 +52,7 @@ export function createRivers(lines: readonly RiverLine[]): Rivers {
     const a = r.points[i - 1]!, b = r.points[i]!, falls = (p: typeof a, q: typeof a): boolean => p.level - q.level > 0.42 * Math.hypot(q.x - p.x, q.z - p.z);
     if (!falls(a, b)) { top = b.level; continue; }
     const c = r.points[i + 1]; if (c && falls(b, c)) continue;
-    const drop = top - b.level; if (drop > 2.2) mists.push({ id: -2 - mists.length, near: 0, far: 0, x: b.x, y: b.level + 0.1, z: b.z, yaw: 0, sx: 1, sy: 1, sz: 1, gx: 0, gz: 0, lx: 0, lz: 0, lod: 0, hide: 0, plume: { at: [0, 0, 0], size: Math.min(1.5, 0.45 + 0.09 * drop + 0.05 * b.half), soot: 0, tall: 0.45 }, key: 'mist', harm: 0, quiet: false });
+    const drop = top - b.level; if (drop > 2.2) mists.push({ id: -2 - mists.length, near: 0, far: 0, x: b.x, y: b.level + 0.1, z: b.z, yaw: 0, sx: 1, sy: 1, sz: 1, gx: 0, gz: 0, lx: 0, lz: 0, lod: 0, hide: 0, plume: { at: [0, 0, 0], size: Math.min(1.5, 0.45 + 0.09 * drop + 0.05 * b.half), soot: 0, tall: 0.45, wet: true }, key: 'mist', harm: 0, quiet: false });
   }
   const squares: { mesh: THREE.Mesh; near: THREE.BufferGeometry; far: THREE.BufferGeometry; box: THREE.Box3 }[] = [];
   for (const { pos, level, height, flow, idx, plain, box } of beds.values()) {
