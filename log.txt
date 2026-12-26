@@ -1,85 +1,148 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (51 tests) 202589ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 6341ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2432ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2285ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14280ms
-     ✓ has something for the other two classes as well 1244ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9434ms
-     ✓ has something for the other two classes as well 1612ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9238ms
-     ✓ has something for the other two classes as well 1119ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10082ms
-     ✓ has something for the other two classes as well 1343ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11251ms
-     ✓ has something for the other two classes as well 1904ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9506ms
-     ✓ has something for the other two classes as well 1527ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11516ms
-     ✓ has something for the other two classes as well 2019ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15688ms
-     ✓ has something for the other two classes as well 1335ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6985ms
-     ✓ has something for the other two classes as well 1112ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10060ms
-     ✓ has something for the other two classes as well 1198ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8045ms
-     ✓ has something for the other two classes as well 1075ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6937ms
-     ✓ has something for the other two classes as well 1192ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9702ms
-     ✓ has something for the other two classes as well 1116ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7691ms
-     ✓ has something for the other two classes as well 1126ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6796ms
-     ✓ has something for the other two classes as well 1005ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8988ms
-     ✓ has something for the other two classes as well 1364ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2626ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 620ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 613ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 646ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1187ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1663ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 887ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 1085ms
-     ✓ a wave has somebody for each of those who are there 653ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 963ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 601ms
-     ✓ gives nobody the quest of another class 562ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 528ms
-     ✓ a stable takes one to every stone one has touched, its own included 662ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 577ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 28ms
+ ✓ packages/server/test/open.test.ts (52 tests) 39570ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1327ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 537ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 333ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 553ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 565ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 442ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 484ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 461ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 480ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 494ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 462ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 506ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 538ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 532ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 394ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 504ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1490ms
+     ✓ put nobody into a wall, a rock or a house 3023ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2889ms
+     ✓ leave the places of a much weaker neighbour in peace 18513ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 350ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 305ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 379ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 395ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 363ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  01:15:14
-   Duration  206.78s (tests 98%, transform 2%)
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 16946ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1565ms
+     ✓ out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s 371ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 375ms
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 9352ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 447ms
+     ✓ a level 1 ranger who kites a brute perfectly still bleeds for it 314ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 599ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 642ms
+     ✓ Morghul beats most who come alone, whatever they play 1518ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 420ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 27916ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 8112ms
+     ✓ one address cannot take all places, nor sit on many without joining 12248ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1185ms
+     ✓ so is an enemy, and another one takes its place 1112ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5257ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2258ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 933ms
+     ✓ draws the whole of it as one well-formed picture 1296ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 28ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 10ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 40513ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2627ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 500ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 564ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 716ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 36103ms
+ ✓ packages/server/test/gates.test.ts (4 tests) 37708ms
+   ✓ the ways to a town (4)
+     ✓ reach every gate of the realm that one can get to 506ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 6890ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 29336ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 2092ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 749ms
+     ✓ wear the colours of their country, walls and roof 669ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 672ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 14ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3833ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 1218ms
+     ✓ come out the same when they are worked out a second time 1186ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 502ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 8455ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 5531ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 2041ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2164ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2083ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 110ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 18ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 6ms
+ ✓ packages/client/test/party.test.ts (4 tests) 25ms
+
+ Test Files  19 passed (19)
+      Tests  179 passed (179)
+   Start at  01:15:20
+   Duration  202.49s (tests 91%, import 6%, transform 3%)
 
