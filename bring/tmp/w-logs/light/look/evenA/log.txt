@@ -1,0 +1,15 @@
+  33.0 in
+  40.3 light hill-on {"on":true,"pieces":9,"deep":0.88,"sun":24,"triangles":1878829,"calls":126}
+  65.5 picture hill-on 1,7.5,34 people 3 foes 3
+  70.9 light hill-off {"on":true,"pieces":12,"deep":0.88,"sun":22,"triangles":2054897,"calls":150}
+  93.7 picture hill-off 1,7.5,34 people 3 foes 2
+ 100.5 light square-off {"on":false,"pieces":12,"deep":0,"sun":21,"triangles":1809635,"calls":134}
+ 127.9 picture square-off -7,8.1,128 people 51 foes 4
+ 133.3 light square-on {"on":false,"pieces":12,"deep":0,"sun":19,"triangles":1469000,"calls":129}
+ 166.8 picture square-on -7,8.1,128 people 52 foes 4
+ 173.6 light meadow-on {"on":true,"pieces":24,"deep":0.88,"sun":19,"triangles":1857303,"calls":173}
+ 223.6 picture meadow-on -110,6.7,230 people 0 foes 9
+ 229.0 light meadow-off {"on":true,"pieces":37,"deep":0.88,"sun":19,"triangles":2131105,"calls":172}
+ 265.4 picture meadow-off -110,6.7,230 people 0 foes 9
+ 265.6 | [server] Una left
+
