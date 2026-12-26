@@ -32,12 +32,14 @@ const BIG_M = 1650, PLAIN_M = 1000, SMALL_M = 210, TINY_M = 115;
  * it again. What shines at night is there from the first, for a light is seen further than its lamp.
  */
 const CLOSE_M = 520, AGAIN_M = 160;
+/** At night the lamp of a street is seen from so far (lamps.ts). */
+const LIGHTS_M = 1500;
 /** Cells from the middle of the land to beyond its shores. Further out nobody builds, and a cell's number would be that of another. */
 const EDGE = 90;
 const onlyNear = (b: Built): boolean => (TINY.has(b.kind) || SMALL.has(b.kind)) && !FLAGS.has(b.kind) && !shines(b.look ?? b.kind);
 
 interface Standing { b: Built; t: Thing }
-interface Cell { cx: number; cz: number; things: Map<string, Standing>; /** The small things, too. */ whole: boolean }
+interface Cell { cx: number; cz: number; things: Map<string, Standing>; /** The small things, too. */ whole: boolean; /** Put up from the plan alone; there is more to it (feed.ts). */ rough: boolean }
 interface Anim { t: Thing; k: number; dur: number; up: boolean; dusted: boolean; w: number; h: number; tilt: number }
 
 export interface BuiltView {
@@ -106,6 +108,8 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
   /** What a house on a slope stands on. */
   const feet = new Map<Thing, Thing>(), off = (t: Thing): void => { const f = feet.get(t); if (f) { models.remove(f); feet.delete(t); } };
+  /** Cells that were put up from the plan alone. */
+  const owing = new Set<Cell>();
   let version = 0, trodden = structureFeed.trodden, reach = 0;
   const near = (c: Cell): number => Math.hypot((c.cx + 0.5) * CELL_M - at.x, (c.cz + 0.5) * CELL_M - at.z);
 
@@ -121,7 +125,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     standing.add(t); version++;
     return t;
   };
-  const list = (c: Cell): Map<string, Built> => { const out = new Map<string, Built>(); for (const s of structureFeed.all()) for (const b of s.structures(c.cx, c.cz)) if (c.whole || !onlyNear(b)) out.set(nameOf(b), b); return out; };
+  const list = (c: Cell): Map<string, Built> => { const out = new Map<string, Built>(); for (const s of structureFeed.all()) for (const b of s.structures(c.cx, c.cz, !c.whole)) if (c.whole || !onlyNear(b)) out.set(nameOf(b), b); return out; };
 
   const refill = (c: Cell, seen: boolean): void => {
     const want = list(c);
@@ -137,7 +141,12 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       anims.push({ t: s.t, k: -((s.b.seed % 100) / 160), dur: 0.8 + Math.min(1.5, h * 0.05), up: false, dusted: false, w, h, tilt: ((s.b.seed % 7) - 3) * 0.06 });
     }
     for (const [k, b] of want) {
-      if (c.things.has(k)) continue;
+      const had = c.things.get(k);
+      if (had) {
+        // Nobody knew the height of the street before its door when it was put up. It stands a hand higher now, and that is no reason to blink.
+        if (had.b.y !== b.y || (had.b.lift ?? 0) !== (b.lift ?? 0)) { const quiet = models.hush(true); standing.delete(had.t); homes?.drop(had.t); off(had.t); models.remove(had.t); c.things.set(k, { b, t: put(b) }); models.hush(quiet); }
+        continue;
+      }
       const t = put(b), { w, h } = sizeOfBuilt(b);
       c.things.set(k, { b, t });
       if (!seen) continue;
@@ -146,7 +155,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       anims.push({ t, k: -(0.2 + (b.seed % 100) / 90), dur: 0.6 + Math.min(1.4, h * 0.05), up: true, dusted: false, w, h, tilt: 0 });
     }
   };
-  const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); version++; };
+  const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); owing.delete(c); version++; };
 
   const stop = structureFeed.watch((change) => {
     if (!change) { for (const c of cells.values()) refill(c, false); self.onYards?.(); return; }
@@ -177,13 +186,21 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     // The nearest is asked for first, and stands last in the queue.
     wants(within) { const k = queue[queue.length - 1]; return k !== undefined && Math.sqrt(far(k, Math.floor(at.x / CELL_M), Math.floor(at.z / CELL_M))) * CELL_M < within; },
     work(until) {
+      const late = (): boolean => performance.now() > until;
       while (queue.length) {
         const k = queue[queue.length - 1]!;
-        if (!structureFeed.prepare(Math.floor(k / 256) - 128, (k % 256) - 128, () => performance.now() > until)) return true;
-        queue.pop();
-        const c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false };
-        c.whole ||= near(c) < CLOSE_M; cells.set(k, c); refill(c, false);
-        if (performance.now() > until) return queue.length > 0;
+        const c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false, rough: false }, whole = c.whole || near(c) < CLOSE_M;
+        if (whole && !structureFeed.prepare(c.cx, c.cz, late)) return true;
+        queue.pop(); c.whole = whole; c.rough = !whole && structureFeed.rough(c.cx, c.cz); cells.set(k, c); refill(c, false);
+        if (c.rough) owing.add(c); else owing.delete(c);
+        if (late()) return queue.length > 0;
+      }
+      // Everything stands. Now the towns further off get what was left out of them, the nearest first: their lamps are seen by night.
+      while (owing.size) {
+        let c: Cell | null = null, d = LIGHTS_M; for (const q of owing) { const e = near(q); if (e < d) { d = e; c = q; } }
+        if (!c) break;
+        if (!structureFeed.prepare(c.cx, c.cz, late)) return true;
+        c.rough = false; owing.delete(c); refill(c, false); if (late()) return true;
       }
       if (trodden !== structureFeed.trodden) { trodden = structureFeed.trodden; self.onYards?.(); }
       return false;

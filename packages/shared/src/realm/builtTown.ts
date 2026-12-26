@@ -62,6 +62,9 @@ export function layTown(hub: Pick<HubPlan, 'town'>): Steps<void> | null {
   return (function* () { const t = yield* townSteps(o, realmLand(o.id, o.x, o.z), lookOf(o)); if (!made.has(key)) made.set(key, t); })();
 }
 
+/** Whether it has been worked out already, or is none that would have to be. */
+export const townIsLaid = (hub: Pick<HubPlan, 'town'>): boolean => { if (!hub.town) return true; fresh(); return made.has(keyOfTown(hub.town)); };
+
 const solids = new WeakMap<Town, Grid<Placed>>();
 /** Metres from a point to the next thing between the houses that one would bump into; nine if there is none, nothing if one is indoors there. For whoever puts people there. */
 function roomOf(t: Town, x: number, z: number): number {
