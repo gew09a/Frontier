@@ -1,5 +1,72 @@
-{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":20,"fell":0.2,"secs":19.075,"low":0.414305083
-{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":24,"fell":0.04,"secs":24.57083333333333,"lo
-{"kind":"pack","name":"rest_walk","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":24,"fell":0.04,"secs":18.0125,"low":0.4029698
-{"kind":"pack","name":"rest_west","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":21,"fell":0.16,"secs":16.53333333333333,"low"
-{"kind":"pack","name":"rest_guard","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":21,"fell":0.16,"secs":26.473809523809525,"lo
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlements.test.ts (21 tests) 9157ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1249ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 642ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 310ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 369ms
+     ✓ lets somebody run one place only 602ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 404ms
+     ✓ sends coaches between places that have stables 1224ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 487ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 440ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 13ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 9191ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 6273ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 345ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1770ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 16ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 220ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 111ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10031ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 4259ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1116ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 348ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4089ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 86ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 382ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 354ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 73ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 423ms
+ ✓ packages/client/test/places.test.ts (5 tests) 926ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 895ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 501ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 491ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 35 ns, height 82 ns, water 169 ns, one movement step 4.7 us, planting a cell 1.3 ms (worst 166.8), wild cell 0.18 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 7976ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1149ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 5886ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 8178ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 7541ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 6ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 34ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 3353ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1351ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 977ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1024ms
+
+ Test Files  18 passed (18)
+      Tests  220 passed (220)
+   Start at  00:29:10
+   Duration  67.01s (tests 77%, import 14%, transform 8%)
+
