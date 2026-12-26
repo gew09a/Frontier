@@ -1,18 +1,27 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/camera.test.ts (17 tests) 2278ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2094ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 64ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 676ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 628ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 57ms
- ✓ packages/client/test/flash.test.ts (4 tests) 5ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 1806ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 689ms
+     ✓ wear the colours of their country, walls and roof 567ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 548ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 537ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 532ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 517ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 386ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 98ms
+ ✓ packages/client/test/crests.test.ts (1 test) 350ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 349ms
+ ✓ packages/client/test/larder.test.ts (1 test) 3333ms
+   ✓ bodies made ahead of time (1)
+     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 3332ms
 
- Test Files  5 passed (5)
-      Tests  38 passed (38)
-   Start at  16:52:56
-   Duration  10.76s (transform 45%, tests 30%, import 25%)
+ Test Files  6 passed (6)
+      Tests  21 passed (21)
+   Start at  16:52:54
+   Duration  16.03s (tests 43%, transform 33%, import 24%)
 
