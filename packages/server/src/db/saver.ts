@@ -156,6 +156,8 @@ export function createSaver(o: SaverOptions): Saver {
     for (const m of all) for (const b of m.bonds) for (const o of b.between) all.add(o);
     return [...all];
   };
+  /** Whoever waits for the world, and whoever they are bound to. */
+  const linked = (): Entry[] => [...new Set([...entries.values()].flatMap((e) => (e.linked ? circleOf(e) : [])))];
 
   const lose = (e: Entry, why: LossReason): void => {
     // Somebody else has taken it along already.
@@ -286,10 +288,7 @@ export function createSaver(o: SaverOptions): Saver {
     }
   });
 
-  const isUnsaved = (e: Entry): boolean => e.next !== null || e.running || e.linked || e.bonds.size > 0;
-
-  /** Whoever waits for the world, and whoever they are bound to. */
-  const linked = (): Entry[] => [...new Set([...entries.values()].flatMap((e) => (e.linked ? circleOf(e) : [])))];
+  const isUnsaved = (e: Entry): boolean => e.next !== null || e.running || e.linked;
 
   const saver: Saver = {
     onLost: null,
