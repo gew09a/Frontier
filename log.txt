@@ -1,5 +1,21 @@
-SyntaxError: Unexpected end of JSON input
-    at JSON.parse (<anonymous>)
-    at <anonymous> (/tmp/w-logs/spoils/hundred.mts:12:42)
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1200 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 2.3s of the 3.1s build (74%).
 
-Node.js v22.23.5
+  total  %build  calls  avg  max  callback
+      -       -     18    -    -  plugin vite:asset · load
+      -       -     28    -    -  plugin vite:css · transform
+      -       -      3    -    -  plugin vite:worker-import-meta-url · transform
+  … and 1 more callback without a time
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+
+  32.1 in
+  85.8 picture town 240 2079 0.55 -7 8 128
+ 136.6 picture vwood 117 2107 0.55 149 17 240
