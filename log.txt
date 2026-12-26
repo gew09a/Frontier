@@ -1,113 +1,87 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- ✓ packages/server/test/dm.test.ts (24 tests) 2150ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 870ms
-     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 469ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 11 begun, 7 caught, 4 got away
+ ✓ packages/server/test/sieges.test.ts (14 tests) 524ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1372ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 716ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 195ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3623ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 48ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 2034ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1529ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 463ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 3654ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1581ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1240ms
+ ✓ packages/client/test/account.test.ts (15 tests) 23ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 19512ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 7820ms
-     ✓ wolves hunt, and now and then they really catch something 1253ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 701ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 3415ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 600ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 984ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 2338ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 117ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 19ms
- ✓ packages/client/test/camera.test.ts (17 tests) 2467ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2253ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3931ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 902ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 369ms
-   ✓ safe ground (3)
-     ✓ no enemy ever stands in a town, and players inside are never noticed 325ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2262ms
- ✓ packages/client/test/route.test.ts (11 tests) 7932ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2368ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 937ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3428ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 812ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 161ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 2152ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1431ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 27118ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7465ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6240ms
-     ✓ a rush at the target lands where the server says (0 ms) 4068ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3313ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4626ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5460ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7450ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6293ms
-     ✓ a rush at the target lands where the server says (140 ms) 3950ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3119ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3953ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5680ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 2316ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 589ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1694ms
- ✓ packages/client/test/actors.test.ts (3 tests) 18ms
- ✓ packages/shared/test/town.test.ts (6 tests) 21574ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1489ms
-     ✓ holds its rules whatever the land is like (stage 4) 2721ms
-     ✓ holds its rules whatever the land is like (stage 5) 5468ms
-     ✓ holds its rules whatever the land is like (stage 6) 8962ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2667ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 6592ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 5500ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 732ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 699ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 653ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 11031ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1332ms
-     ✓ keep out of towns and off waystones, and out of deep water 8790ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 12ms
- ✓ packages/client/test/ways.test.ts (3 tests) 67ms
- ✓ packages/server/test/loop.test.ts (1 test) 1205ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1203ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1720ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 864ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 713ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 67052ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 6011ms
+     ✓ never disagrees with the server about a town that grows around a running player 21375ms
+     ✓ slides out from under a house that goes up right where I stand 6409ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2100ms
+     ✓ never disagrees with the server about a town that grows around a running player 23201ms
+     ✓ slides out from under a house that goes up right where I stand 7952ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 644ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 622ms
+ ✓ packages/server/test/login.test.ts (6 tests) 11ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 859ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 465ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 3586ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 3238ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 335ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 438ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 433ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5361ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 994ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 7ms
 
  Test Files  19 passed (19)
-      Tests  184 passed (184)
-   Start at  01:51:46
-   Duration  131.08s (tests 85%, import 10%, transform 5%)
+      Tests  449 passed (449)
+   Start at  01:52:24
+   Duration  106.07s (tests 87%, import 7%, transform 5%)
 
