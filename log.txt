@@ -1,111 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 40737ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 8185ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 435ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 576ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 432ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1929ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6344ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2962ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/server/test/talents.test.ts (116 tests) 329ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 41223ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 730ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 430ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1092ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 958ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3096ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 519ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1443ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1304ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 498ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1313ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 840ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1236ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1200ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1547ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1624ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 464ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 801ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 805ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2091ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4375ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3760ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 422ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 357ms
-     ✓ leave the road to whoever travels, and him alone: taken_along 311ms
-     ✓ leave the road to whoever travels, and him alone: carried_home 303ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 340ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 401ms
-     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 346ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 366ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 433ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 361ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 374ms
-     ✓ stay away by themselves where nobody has watched them yet 1154ms
-     ✓ leave somebody alone who stands about 665ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 5081ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 759ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 401ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 441ms
- ✓ packages/server/test/casting.test.ts (20 tests) 87ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2180ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1006ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1057ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 549ms
-   ✓ says the same to a server and to a browser that has every number off the wire 443ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 2133ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1546ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 489ms
- ✓ packages/client/test/route.test.ts (11 tests) 6940ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1694ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 702ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3562ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 622ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46254ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 548ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9589ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 905ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 35ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 30ms
- ✓ packages/client/test/far-towns.test.ts (4 tests) 2690ms
-   ✓ towns seen from afar (4)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 848ms
-     ✓ end up the same whether one has come from afar or was there from the start 923ms
- ✓ packages/client/test/steering.test.ts (15 tests) 7ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
- ✓ packages/server/test/roads.test.ts (3 tests) 7239ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7201ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1699ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1665ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 38ms
- ✓ packages/client/test/chat-log.test.ts (1 test) 2ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5092ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 576ms
+     ✓ mage against one of its own level: wins, and notices 312ms
+     ✓ the first enemy forgives everything, an elite does not 1237ms
 
- Test Files  20 passed (20)
-      Tests  565 passed (565)
-   Start at  22:00:12
-   Duration  178.49s (tests 89%, import 7%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  22:03:02
+   Duration  8.82s (tests 58%, transform 35%, import 7%)
 
