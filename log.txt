@@ -1,17 +1,21 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 100794ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 11961ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 58429ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6952ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 19720ms
-     ✓ is worked out in pieces that no tick feels 1401ms
-     ✓ is the same every time, on both sides 1423ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 7854ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 899ms
+     ✓ mage against one of its own level: wins, and notices 506ms
+     ✓ ranger against one of its own level: wins, and notices 483ms
+     ✓ the first enemy forgives everything, an elite does not 1920ms
+     ✓ greymaw can be beaten alone two levels late, and lasts longer than a moment against three 316ms
+     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 351ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 389ms
+     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 355ms
+     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 351ms
+     ✓ the Hollow King falls to two who know what they are doing 365ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  22:46:41
-   Duration  105.51s (tests 96%, transform 4%, import 1%)
+      Tests  20 passed (20)
+   Start at  22:48:52
+   Duration  12.68s (tests 63%, transform 31%, import 6%)
 
