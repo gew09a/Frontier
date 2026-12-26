@@ -18,6 +18,8 @@ export interface Tidying {
   others: readonly Structure[];
   /** Whether something that has to move may stand here: on dry ground, on nobody's feet. */
   room(s: Structure): boolean;
+  /** Too steep for it: then it looks for a better spot round about, and stays if there is none. */
+  bears?(s: Structure): boolean;
 }
 /** What comes in pieces: a piece that crosses a road is left out, because that is where one goes through. */
 const ROWS = /wall|fence|hedge$|_rail|barricade|stakes|red_thread|web_veil|hurdle/;
@@ -75,8 +77,10 @@ export function tidy(list: readonly Structure[], o: Tidying): Structure[] {
       const by = Math.min(w.deep + 0.04, 1.6); s = { ...s, x: s.x + w.x * by, z: s.z + w.z * by }; p = plateOf(s);
       if (hypot(s.x - from.x, s.z - from.z) > most) break;
     }
+    const steep = ok && !row && o.bears !== undefined && !o.bears(s) ? s : null; if (steep) ok = false;
     // Between a rock and a hard place: anywhere round about where there is room.
-    if (!ok && !row) for (let r = 0.8; r <= most && !ok; r += 0.8) for (let k = 0; k < 10 && !ok; k++) { const a = (k / 10) * Math.PI * 2 + r; s = { ...from, x: from.x + sin(a) * r, z: from.z + cos(a) * r }; p = plateOf(s); ok = !inWay(p) && !inside(p) && o.room(s); }
+    if (!ok && !row) for (let r = 0.8; r <= most && !ok; r += 0.8) for (let k = 0; k < 10 && !ok; k++) { const a = (k / 10) * Math.PI * 2 + r; s = { ...from, x: from.x + sin(a) * r, z: from.z + cos(a) * r }; p = plateOf(s); ok = !inWay(p) && !inside(p) && o.room(s) && (!o.bears || o.bears(s)); }
+    if (!ok && steep) { s = steep; p = plateOf(s); ok = true; }
     if (ok && s !== from && !o.room(s)) ok = false;
     out[i] = ok ? s : null; if (ok) add(p);
   }

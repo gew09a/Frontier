@@ -4,7 +4,7 @@ import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index
 import type { Item } from '../frontier/batch.ts';
 import type { Finesse } from './detail.ts';
 import { createFoundry, type Foundry } from './foundry.ts';
-import type { Lie } from '../lie.ts';
+import { turned, type Lie } from '../lie.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
 import { probe } from '../probe.ts';
 import { QuickBatch } from '../quickBatch.ts';
@@ -15,7 +15,7 @@ import { sight, waitsFor } from '../sight.ts';
  * first of its kind comes near and given up when nobody has needed it for a while: the whole land
  * has far more kinds than would fit on a card at once, any one place has a dozen.
  */
-export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: QuickBatch | null; /** Which of the shares in detail.ts holds for it. */ readonly sort: Sort; /** Since when its card is there to stand in for it (sight.ts). -Infinity: it has none. */ card: number; /** `hide` and `card` as its batch knows them. */ told: number; carded: number }
+export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; /** Turned that way as one piece, not skewed. */ stiff: boolean; mesh: QuickBatch | null; /** Which of the shares in detail.ts holds for it. */ readonly sort: Sort; /** Since when its card is there to stand in for it (sight.ts). -Infinity: it has none. */ card: number; /** `hide` and `card` as its batch knows them. */ told: number; carded: number }
 export interface Models {
   readonly object: THREE.Group;
   /** Whether a kind that stands somewhere has no model yet. */
@@ -66,8 +66,8 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
   };
   const pose: Models['pose'] = (t, stretch, spread, sink, tilt) => {
     if (!t.mesh) return;
-    M.compose(P.set(t.x, t.y - sink, t.z), Q.setFromEuler(E.set(tilt, t.yaw, tilt * 0.6)), S.set(t.sx * spread, Math.max(0.001, t.sy * stretch), t.sz * spread));
-    if (t.lean || t.tilt) { M.elements[1] += t.lean * t.sx * spread; M.elements[9] += t.tilt * t.sz * spread; }
+    M.compose(P.set(t.x, t.y - sink, t.z), t.stiff ? turned(Q, t.yaw, t.lean, t.tilt) : Q.setFromEuler(E.set(tilt, t.yaw, tilt * 0.6)), S.set(t.sx * spread, Math.max(0.001, t.sy * stretch), t.sz * spread));
+    if (!t.stiff && (t.lean || t.tilt)) { M.elements[1] += t.lean * t.sx * spread; M.elements[9] += t.tilt * t.sz * spread; }
     if (t.lx || t.lz) { M.elements[4]! += t.lx * t.sy; M.elements[6]! += t.lz * t.sy; }
     t.mesh.setMatrixAt(t.id, M, t);
   };
@@ -118,7 +118,7 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1, lie, leans, sort = kind === 'home_rooms' ? 'room' : hide < SMALL ? 'built' : 'large', card = -Infinity) {
       let b = batches.get(kind);
       if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0 }; batches.set(kind, b); queue.push(b); }
-      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, sort, card, told: NaN, carded: NaN };
+      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, stiff: false, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, sort, card, told: NaN, carded: NaN };
       b.items.add(t); items.add(t); stats.items = items.size;
       if (b.mesh) stand(b, t);
       return t;

@@ -134,6 +134,13 @@ work the other way round (`vale/dress.ts`): the houses are given, and what belon
 - **Where a cart does not get up there are steps** between kerbstones, a hand and a half high each, as deep as the hill lets them be; and where the ground
   breaks off there is no street: it goes on above (`client/render/env/continent/stairs.ts`). The picture asks the ground for that. No plan changes. A lane
   up a rock face on which nobody lives is not there at all.
+- **Everything has one way to stand**, said once for every kind in `sense/stand.ts`, and a kind that is missing there does not compile. *Level*: whatever has a
+  plinth, a floor, legs, water or a flame in it is upright, on a base that goes down to the ground (`client/render/env/kit/base.ts`; how wide it is says
+  `sense/base.ts`, written by `scripts/sense/base.ts` from the models of both worlds: run that after a change to a model). No more than 0.4 m of the base
+  shows, the rest of the hill goes in on the upper side. *Along*: walls, fences, racks, beds and paving follow the ground. *Lies*: carts, crates, logs, tents
+  are turned with the hill as one piece. *Grown*: upright, with roots that go along. Nothing else is ever skewed. Where it is steeper than 20 percent nobody
+  digs a well or sets up a table or an oven, but a few paces on (`mostUnder` in `realm/sense.ts`). `tests/integration/landStands.test.ts` measures it on
+  everything that stands on the continent.
 - **A gate stands level**, on two piers, and the hill rises beside it (`gateSeat` in `sense/lean.ts`); walls and fences follow the hill. The post with the
   arms beside it stands on dry ground, on whichever side that is. A pond lies only where the green is level.
 - **One earth, one edge.** Lanes, yards and trodden paths in a town are made of the country's own dust, the same as its roads and tracks (`landDirt` in

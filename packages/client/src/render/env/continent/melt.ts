@@ -71,7 +71,7 @@ Melt melt( vec2 p, vec2 q, float shore, float rim, float crust, float fall, floa
   float gob = smoothstep( 0.30, 0.36 + sharp, texture2D( uRafts, vec2( q.x / 19.0, q.y / 11.0 ) + 0.3 ).r ) * smoothstep( 0.42, 0.62, texture2D( uRafts, vec2( q.x / 43.0, q.y / 23.0 ) ).a ), rope = thread;
   skin = mix( skin, max( smoothstep( 0.50, 0.53 + sharp, thread ), gob ), drop );
   // ── Heat: whitest in the middle of what is open, and in the middle of the stream. ──
-  float heat = clamp( ( gap - edge ) / max( gap, 0.12 ), 0.0, 1.0 ) * 0.75 + ( small.a - 0.5 ) * 0.55 + smoothstep( 0.5, 7.0, in_ ) * 0.24 - 0.30 * shut + by * ( ( grain.a - 0.5 ) * 0.34 - 0.20 * ( 1.0 - smoothstep( 0.0, 0.10, grain.r ) ) * ( 1.0 - drop ) ) + drop * ( 0.52 - rope ) * 1.7;
+  float heat = clamp( ( gap - edge ) / max( gap, 0.12 ), 0.0, 1.0 ) * 0.75 + ( small.a - 0.5 ) * 0.55 + smoothstep( 0.5, 7.0, in_ ) * 0.24 - 0.30 * shut + by * ( ( grain.a - 0.5 ) * 0.34 + ( grain.b - 0.5 ) * 0.16 ) + drop * ( 0.52 - rope ) * 1.7;
   vec3 hot = ember( clamp( heat, 0.06, 1.0 ) );
   vec3 glow = hot * ( 1.0 - skin );
   // The rims of the rafts are still red.

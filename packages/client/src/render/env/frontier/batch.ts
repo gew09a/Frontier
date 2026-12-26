@@ -4,7 +4,7 @@ import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index
 import { KIT, type KitId, type Plume } from '../kit/structures.ts';
 import { propGeometry, propGeometrySliced } from '../kit/prop.ts';
 import { wreckSlices, type Harm } from '../kit/wreck.ts';
-import type { Lie } from '../lie.ts';
+import { turned, type Lie } from '../lie.ts';
 import { dist } from '../noise.ts';
 import { QuickBatch } from '../quickBatch.ts';
 
@@ -19,7 +19,7 @@ export interface Item {
   near: number; far: number;
   x: number; y: number; z: number; yaw: number;
   /** By how much it rises per metre to its right and to its front: whatever stands on a slope follows it (shared/sense/lean.ts). */
-  right?: number; front?: number;
+  right?: number; front?: number; /** Turned that way as one piece, not skewed. */ stiff?: boolean;
   sx: number; sy: number; sz: number;
   /** How the ground rises under it, per metre towards +x and +z, and how it leans, metres sideways per metre up. */
   gx: number; gz: number; lx: number; lz: number;
@@ -98,8 +98,8 @@ export interface WorldBatch {
   readonly items: ReadonlySet<Item>;
   add(id: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number, lie?: Pick<Lie, 'gx' | 'gz'> | null, lean?: readonly [number, number]): Item;
   remove(item: Item): void;
-  /** Let it follow the ground. */
-  lean(item: Item, right: number, front: number): void;
+  /** Let it follow the ground; `stiff`: as one piece. */
+  lean(item: Item, right: number, front: number, stiff?: boolean): void;
   /** Is this damaged model already in the batch? */
   has(key: string, harm: Harm): boolean;
   /** Work on it for a couple of milliseconds; once a frame until `has` says it is there. */
@@ -150,7 +150,7 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
   const pick = (it: Item): void => mesh.setRange(it.id, it.near, it.far, it.lod + BEHIND_M, it.hide < 0 ? -1 : it.hide + BEHIND_M);
   const pose: WorldBatch['pose'] = (it, stretch, spread, sink, tilt) => {
     if (it.id < 0) return;
-    M.compose(P.set(it.x, it.y - sink, it.z), Q.setFromEuler(E.set(tilt, it.yaw, tilt * 0.6)), S.set(it.sx * spread, Math.max(0.001, it.sy * stretch), it.sz * spread));
+    M.compose(P.set(it.x, it.y - sink, it.z), it.stiff ? turned(Q, it.yaw, it.right ?? 0, it.front ?? 0) : Q.setFromEuler(E.set(tilt, it.yaw, tilt * 0.6)), S.set(it.sx * spread, Math.max(0.001, it.sy * stretch), it.sz * spread));
     if (it.lx || it.lz) { M.elements[4]! += it.lx * it.sy; M.elements[6]! += it.lz * it.sy; }
     mesh.setMatrixAt(it.id, M, it);
   };
@@ -174,7 +174,7 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
       pick(it);
       return it;
     },
-    lean(it, right, front) { it.right = right; it.front = front; const c = Math.cos(it.yaw), n = Math.sin(it.yaw); it.gx = right * c + front * n; it.gz = front * c - right * n; pose(it, 1, 1, 0, 0); },
+    lean(it, right, front, stiff = false) { it.right = right; it.front = front; it.stiff = stiff; if (stiff) { it.gx = it.gz = 0; pose(it, 1, 1, 0, 0); return; } const c = Math.cos(it.yaw), n = Math.sin(it.yaw); it.gx = right * c + front * n; it.gz = front * c - right * n; pose(it, 1, 1, 0, 0); },
     remove(it) {
       if (it.id < 0) return;
       mesh.deleteInstance(it.id);
