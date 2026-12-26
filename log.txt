@@ -1,4 +1,4 @@
-g-fairlode {"calls":272,"triangles":1172377,"programs":27,"geometries":403,"x":-1961,"y":37,"z":485,"fetchMs":647,"creat
-g-aldercote {"calls":272,"triangles":1049895,"spent":{"land":1368,"rivers":42,"lava":10,"bridges":36,"foliage":287,"thin
-g-fairlode {"calls":287,"triangles":1205990,"programs":27,"geometries":412,"x":-1961,"y":37,"z":485,"fetchMs":620,"creat
-g-aldercote {"calls":290,"triangles":1100692,"spent":{"land":1368,"rivers":42,"lava":10,"bridges":36,"foliage":291,"thin
+g-high_fold {"calls":280,"triangles":1237369,"programs":26,"geometries":422,"x":-3247,"y":42,"z":1658,"fetchMs":677,"cre
+g-oxcombe {"calls":265,"triangles":1060519,"spent":{"land":1259,"rivers":43,"lava":10,"bridges":29,"foliage":258,"things
+g-high_fold {"calls":297,"triangles":1300407,"programs":26,"geometries":435,"x":-3247,"y":42,"z":1658,"fetchMs":562,"cre
+g-oxcombe {"calls":286,"triangles":1093881,"spent":{"land":1259,"rivers":43,"lava":10,"bridges":29,"foliage":259,"things
