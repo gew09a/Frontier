@@ -109,3 +109,18 @@ describe('two people on both sides of the line', () => {
     expect(apart(a, b)).toBe(Infinity); expect(lineOfSightBlocked(world, a.x, a.z, b.x, b.z)).toBe(true);
   });
 });
+
+describe('two caves in one empty land', () => {
+  // The land hands out one and the same empty list for every place where nothing stands: each mouth must still have its own walls.
+  it('have each their own walls, on both sheets', () => {
+    const second: CaveDef = { ...TRIAL, id: 'other', plan: (high) => { const p = TRIAL.plan(high); return { mouths: p.mouths.map((m) => ({ ...m, id: 'other', x: m.x + 64 })), shape: { ...p.shape, arms: p.shape.arms.map((arm) => arm.map(([x, z, y, w, h]) => [x + 64, z, y, w, h] as const)) } }; } };
+    const flat = createCollisionWorld({ minX: -100, maxX: 200, minZ: -100, maxZ: 100 }, [], land, 1.1), world = joinUnderland(flat, createUnderland([digCave(TRIAL, land), digCave(second, land)], land));
+    for (const off of [0, UNDER_M]) for (const x of [0, 64, 0, 64]) {
+      const cheeks = world.query(off + x + 2, -1, 1).filter((c) => c.tag === 'cave_mouth');
+      expect(cheeks.length, `${off + x}`).toBeGreaterThan(0);
+      for (const c of cheeks) expect(Math.abs(c.x - off - x), `${off + x}`).toBeLessThan(4);
+      // And where neither of them is: nothing.
+      expect(world.query(off + 32, 40, 1).length).toBe(0);
+    }
+  });
+});

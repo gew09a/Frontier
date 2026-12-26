@@ -118,7 +118,11 @@ export function createUnderland(caves: readonly Cave[], land: (x: number, z: num
 /** The caves of a land become part of its collision world: their ground, their walls, and the lines in their mouths. */
 export function joinUnderland<W extends CollisionWorld>(world: W, under: Underland): W {
   if (under.caves.length === 0) return world;
-  const { height, query, water } = world, both = new WeakMap<readonly Collider[], readonly Collider[]>(), below = new WeakMap<readonly Collider[], readonly Collider[]>();
+  const { height, query, water } = world;
+  // Lists put together from two, remembered by both: the land hands out one and the same empty list wherever nothing stands.
+  type Joined = WeakMap<readonly Collider[], WeakMap<readonly Collider[], readonly Collider[]>>;
+  const above: Joined = new WeakMap(), below: Joined[] = [];
+  const join = (by: Joined, a: readonly Collider[], b: readonly Collider[], make: () => readonly Collider[]): readonly Collider[] => { let m = by.get(a); if (!m) by.set(a, m = new WeakMap()); let l = m.get(b); if (!l) m.set(b, l = make()); return l; };
   knowMouths(under.mouths);
   const own = createUnderland(under.caves, (x, z) => height.call(world, x, z));
   const b = world.bounds, deep: Bounds = { minX: UNDER_M + b.minX, maxX: UNDER_M * Math.max(...under.caves.map((c) => c.def.sheet)) + b.maxX, minZ: b.minZ, maxZ: b.maxZ };
@@ -131,15 +135,10 @@ export function joinUnderland<W extends CollisionWorld>(world: W, under: Underla
         const tx = trueX(x), m = own.mouths.find((q) => q.from === 0 && sheetOf(x) === q.to && behind(q, tx, z) < 1 && Math.abs(tx - q.x) < MOUTH_REACH && Math.abs(z - q.z) < MOUTH_REACH);
         if (!m) return mine ?? NOTHING;
         const theirs = query.call(world, tx, z, r), off = x - tx;
-        let all = below.get(theirs);
-        if (!all) below.set(theirs, all = [...(mine ?? NOTHING), ...theirs.filter((c) => c.tag !== 'cave_mouth').map((c) => ({ ...c, x: c.x + off }))]);
-        return all;
+        return join(below[sheetOf(x)] ??= new WeakMap(), theirs, mine ?? NOTHING, () => [...(mine ?? NOTHING), ...theirs.filter((c) => c.tag !== 'cave_mouth').map((c) => ({ ...c, x: c.x + off }))]);
       }
       const theirs = query.call(world, x, z, r);
-      if (!mine) return theirs;
-      let all = both.get(theirs);
-      if (!all) both.set(theirs, all = [...theirs, ...mine]);
-      return all;
+      return mine ? join(above, theirs, mine, () => [...theirs, ...mine]) : theirs;
     },
     ...(water ? { water: (x: number, z: number) => (isUnder(x) ? null : water.call(world, x, z)) } : {}),
   });
