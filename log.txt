@@ -1,15 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/feel.test.ts (4 tests) 27328ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26823ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 27038ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27186ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27325ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  21:55:54
-   Duration  31.62s (tests 87%, transform 11%, import 2%)
-
+{"kind":"boss","name":"gudgeon","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.68,"secs":92.636
+{"kind":"boss","name":"scrivener","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":13,"fell":0.54666666666666
+{"kind":"boss","name":"precentor","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.70666666666666
+{"kind":"boss","name":"cellarer","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":7,"fell":0.8133333333333335
+{"kind":"boss","name":"abbot","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.28,"secs":114.8724
