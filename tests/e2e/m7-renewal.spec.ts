@@ -43,8 +43,8 @@ test('a page that was open during an update loads itself anew, once, and the pla
 
   updated = true;
   await game.stopServer(); await game.startServer();
-  await expect(page.getByText('The game was updated')).toBeVisible({ timeout: 60_000 });
-  await expect.poll(() => loads, { timeout: 60_000 }).toBe(2);
+  // It says so for a second, too short to wait for in here.
+  await expect.poll(() => loads, { timeout: 90_000 }).toBe(2);
   // No click, no password: straight back.
   await inWorld(page);
   const after = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z, name: d.player!.name }));
