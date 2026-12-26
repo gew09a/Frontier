@@ -1,25 +1,107 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3781) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (34.3s)
+ ✓ packages/server/test/vale.test.ts (28 tests) 8776ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 8090ms
+ ✓ packages/server/test/server.test.ts (15 tests) 46558ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4678ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4354ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3365ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20375ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4713ms
+     ✓ shows other players running, jumping and stopping 1264ms
+     ✓ bounds a client that sends commands 10x too fast 4313ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 524ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 575ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 423ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 490ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 429ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 18ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 22ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 93ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 1995ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 356ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 706ms
+ ✓ packages/server/test/land.test.ts (12 tests) 8164ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 996ms
+     ✓ is the same land every time 409ms
+     ✓ holds its water: no lake or river stands above the land beside it 882ms
+     ✓ has roads one can walk from end to end 624ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2305ms
+     ✓ has no pit one falls into and never leaves 2340ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 318ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
 
-  1 passed (1.2m)
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 881ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 810ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 27937ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 1959ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 311ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 375ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 474ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 24816ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 519ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 382ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 52801ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5002ms
+     ✓ see garrisons only where a hold stands on them 784ms
+     ✓ are crossed by the Host, and not used by it 430ms
+     ✓ are walked from end to end, and nobody goes for the traveller 27097ms
+     ✓ are ridden as well, and nobody goes for the rider 18828ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1630ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1628ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2617ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 443ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 437ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 326ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 919ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 342ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 64ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 5ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4621ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3926ms
+ ✓ packages/client/test/larder.test.ts (1 test) 2930ms
+   ✓ bodies made ahead of time (1)
+     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 2928ms
+
+ Test Files  18 passed (18)
+      Tests  190 passed (190)
+   Start at  01:01:39
+   Duration  179.41s (tests 90%, import 6%, transform 4%)
+
