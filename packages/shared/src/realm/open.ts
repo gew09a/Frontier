@@ -148,7 +148,7 @@ function settle(n: Node, gx: number, gz: number): RealmSpawn[] {
   const camp = OPEN_CAMPS + (hashString(`open ${gx} ${gz}`) % 800_000_000);
   return who.map((enemy, i): RealmSpawn => {
     // Closer together where the ground falls away or the water begins, and at the worst shoulder to shoulder.
-    const a = turn + (i / who.length) * Math.PI * 2, firm = (r: number): boolean => { const x = n.x + sin(a) * r, z = n.z + cos(a) * r; return dry(x, z) && contSlope(x, z, 3) <= 0.8; }, d = [wide, wide * 0.6, wide * 0.35].find(firm) ?? Math.min(wide, 0.5);
+    const a = turn + (i / who.length) * Math.PI * 2, firm = (r: number): boolean => { const x = n.x + sin(a) * r, z = n.z + cos(a) * r; return dry(x, z) && contSlope(x, z, 3) <= 0.8; }, d = [wide, wide * 0.6, wide * 0.35].find(firm) ?? (dry(n.x + sin(a) * 0.5, n.z + cos(a) * 0.5) ? Math.min(wide, 0.5) : 0);
     return { enemy, x: n.x + sin(a) * d, z: n.z + cos(a) * d, level, roam: pack.roam ?? (mild ? 6 : 5), camp, area: n.area?.row.id ?? null, ...(mild ? { mild: true } : {}) };
   });
 }
