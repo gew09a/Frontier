@@ -6,8 +6,8 @@ import { structureFeed, type Built } from '../feed.ts';
 const none: readonly Built[] = [];
 const seated = (s: Structure): Built => { const at = seatOf(s); return at ? { ...s, ...at } : s; };
 
-/** The furthest thing one sees of a find is the flag on its pole. Working out what stands there takes longer than everything else about an empty piece of land. */
-const FAR_M = 900;
+/** From here on a hut that belongs to a find is smaller than a letter on this screen. Working out what stands there takes longer than everything else about an empty piece of land. */
+const FAR_M = 1500;
 /** Where nobody treads: what grows, what has fallen from the sky, what lies in the water. */
 const UNTROD: ReadonlySet<FindKindId> = new Set(['herb', 'ore', 'fruit', 'bees', 'raft', 'fishing', 'snare', 'bones', 'hollow', 'cache', 'mound', 'eyrie', 'page', 'chart', 'heart']);
 /** Shows them until the returned function is called. */

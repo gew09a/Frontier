@@ -8,7 +8,7 @@ import type { Lie } from '../lie.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
 import { probe } from '../probe.ts';
 import { QuickBatch } from '../quickBatch.ts';
-import { sight } from '../sight.ts';
+import { sight, waitsFor } from '../sight.ts';
 
 /**
  * Everything one can walk up to: trees, rocks, houses, barrels. One batch per kind, made when the
@@ -86,8 +86,8 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     const n = KIT[b.kind].variants, near: THREE.BufferGeometry[] = [], far: THREE.BufferGeometry[] = []; let left = n * 2; casting.add(b);
     for (let v = 0; v < n; v++) for (const d of [0, 1] as const) foundry.cast(b.kind, v, d, (g) => { (d ? far : near)[v] = g; if (--left === 0) { casting.delete(b); ready.push({ b, near, far }); } });
   };
-  /** How far off the nearest of a kind stands, as a share of how far it is seen: who is missed most is made first. */
-  const missed = (b: Batch): number => { let best = Infinity; for (const t of b.items) { const d = ((t.x - sight.x) ** 2 + (t.z - sight.z) ** 2) / (t.hide * t.hide || 1); if (d < best) best = d; } return best; };
+  /** How far off the nearest of a kind stands, as a share of how far it is seen: who is missed most is made first, and what he looks at before what lies behind him. */
+  const missed = (b: Batch): number => { let best = Infinity; for (const t of b.items) { const d = waitsFor(t.x - sight.x, t.z - sight.z) / (Math.abs(t.hide) || 1); if (d < best) best = d; } return best; };
   function* make(b: Batch, near: THREE.BufferGeometry[], far: THREE.BufferGeometry[]): Steps<void> {
     const n = KIT[b.kind].variants; let verts = 0, idx = 0;
     for (const g of [...near, ...far]) { verts += g.getAttribute('position').count; idx += g.index!.count; }
