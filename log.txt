@@ -1,33 +1,27 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 3 tests using 1 worker
 
- ✓ packages/client/test/caves.test.ts (13 tests) 23403ms
-   ✓ the cave underfold (13)
-     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 17569ms
-     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 496ms
-     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 2665ms
-     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 374ms
-     ✓ takes no picture from outside its rock, however somebody turns with his back to it 2124ms
- ✓ packages/client/test/vale-bodies.test.ts (232 tests) 3618ms
-   ✓ everybody in Briarvale has a body of their own (227)
-     ✓ stays inside the triangle budget 1052ms
- ✓ packages/client/test/account.test.ts (15 tests) 23ms
- ✓ packages/client/test/steering.test.ts (15 tests) 8ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 67900ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 6914ms
-     ✓ never disagrees with the server about a town that grows around a running player 21335ms
-     ✓ slides out from under a house that goes up right where I stand 6364ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2063ms
-     ✓ never disagrees with the server about a town that grows around a running player 23176ms
-     ✓ slides out from under a house that goes up right where I stand 8046ms
- ✓ packages/client/test/places.test.ts (5 tests) 1128ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1084ms
+(node:2993) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Classic (34.2s)
+  ✓  2 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Rich (30.6s)
+  ✓  3 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: the first look (28.5s)
 
- Test Files  6 passed (6)
-      Tests  286 passed (286)
-   Start at  16:53:01
-   Duration  104.62s (tests 92%, transform 5%, import 3%)
-
+  3 passed (2.0m)
