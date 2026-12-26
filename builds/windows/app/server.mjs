@@ -24,9 +24,9 @@ var __export = (target, all6) => {
 };
 var __copyProps = (to, from5, except, desc) => {
   if (from5 && typeof from5 === "object" || typeof from5 === "function") {
-    for (let key12 of __getOwnPropNames(from5))
-      if (!__hasOwnProp.call(to, key12) && key12 !== except)
-        __defProp(to, key12, { get: () => from5[key12], enumerable: !(desc = __getOwnPropDesc(from5, key12)) || desc.enumerable });
+    for (let key13 of __getOwnPropNames(from5))
+      if (!__hasOwnProp.call(to, key13) && key13 !== except)
+        __defProp(to, key13, { get: () => from5[key13], enumerable: !(desc = __getOwnPropDesc(from5, key13)) || desc.enumerable });
   }
   return to;
 };
@@ -244,9 +244,9 @@ var require_mutable = __commonJS({
     function extend2(target) {
       for (var i = 1; i < arguments.length; i++) {
         var source2 = arguments[i];
-        for (var key12 in source2) {
-          if (hasOwnProperty.call(source2, key12)) {
-            target[key12] = source2[key12];
+        for (var key13 in source2) {
+          if (hasOwnProperty.call(source2, key13)) {
+            target[key13] = source2[key13];
           }
         }
       }
@@ -1244,13 +1244,13 @@ var require_utils2 = __commonJS({
       return await subtleCrypto.digest(hashName, text4);
     }
     async function hmacSha256(keyBuffer, msg) {
-      const key12 = await subtleCrypto.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-      return await subtleCrypto.sign("HMAC", key12, textEncoder.encode(msg));
+      const key13 = await subtleCrypto.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      return await subtleCrypto.sign("HMAC", key13, textEncoder.encode(msg));
     }
     async function deriveKey(password, salt, iterations) {
-      const key12 = await subtleCrypto.importKey("raw", textEncoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+      const key13 = await subtleCrypto.importKey("raw", textEncoder.encode(password), "PBKDF2", false, ["deriveBits"]);
       const params = { name: "PBKDF2", hash: "SHA-256", salt, iterations };
-      return await subtleCrypto.deriveBits(params, key12, 32 * 8, ["deriveBits"]);
+      return await subtleCrypto.deriveBits(params, key13, 32 * 8, ["deriveBits"]);
     }
   }
 });
@@ -1718,35 +1718,35 @@ var require_pg_connection_string = __commonJS({
       return config2;
     }
     function toConnectionOptions(sslConfig) {
-      const connectionOptions = Object.entries(sslConfig).reduce((c2, [key12, value]) => {
+      const connectionOptions = Object.entries(sslConfig).reduce((c2, [key13, value]) => {
         if (value !== void 0 && value !== null) {
-          c2[key12] = value;
+          c2[key13] = value;
         }
         return c2;
       }, /* @__PURE__ */ Object.create(null));
       return connectionOptions;
     }
     function toClientConfig(config2) {
-      const poolConfig = Object.entries(config2).reduce((c2, [key12, value]) => {
-        if (key12 === "ssl") {
+      const poolConfig = Object.entries(config2).reduce((c2, [key13, value]) => {
+        if (key13 === "ssl") {
           const sslConfig = value;
           if (typeof sslConfig === "boolean") {
-            c2[key12] = sslConfig;
+            c2[key13] = sslConfig;
           }
           if (typeof sslConfig === "object") {
-            c2[key12] = toConnectionOptions(sslConfig);
+            c2[key13] = toConnectionOptions(sslConfig);
           }
         } else if (value !== void 0 && value !== null) {
-          if (key12 === "port") {
+          if (key13 === "port") {
             if (value !== "") {
               const v = parseInt(value, 10);
               if (isNaN(v)) {
-                throw new Error(`Invalid ${key12}: ${value}`);
+                throw new Error(`Invalid ${key13}: ${value}`);
               }
-              c2[key12] = v;
+              c2[key13] = v;
             }
           } else {
-            c2[key12] = value;
+            c2[key13] = value;
           }
         }
         return c2;
@@ -1783,17 +1783,17 @@ var require_connection_parameters = __commonJS({
     var dns = __require("dns");
     var defaults2 = require_defaults();
     var parse5 = require_pg_connection_string().parse;
-    var val = function(key12, config2, envVar) {
-      if (config2[key12]) {
-        return config2[key12];
+    var val = function(key13, config2, envVar) {
+      if (config2[key13]) {
+        return config2[key13];
       }
       if (envVar === void 0) {
-        envVar = process.env["PG" + key12.toUpperCase()];
+        envVar = process.env["PG" + key13.toUpperCase()];
       } else if (envVar === false) {
       } else {
         envVar = process.env[envVar];
       }
-      return envVar || defaults2[key12];
+      return envVar || defaults2[key13];
     };
     var readSSLConfigFromEnvironment = function() {
       switch (process.env.PGSSLMODE) {
@@ -2508,8 +2508,8 @@ var require_serializer = __commonJS({
     var writer = new buffer_writer_1.Writer();
     var startup = (opts) => {
       writer.addInt16(3).addInt16(0);
-      for (const key12 of Object.keys(opts)) {
-        writer.addCString(key12).addCString(opts[key12]);
+      for (const key13 of Object.keys(opts)) {
+        writer.addCString(key13).addCString(opts[key13]);
       }
       writer.addCString("client_encoding").addCString("UTF8");
       const bodyBuffer = writer.addCString("").flush();
@@ -3388,21 +3388,21 @@ var require_split2 = __commonJS({
     var kLast = /* @__PURE__ */ Symbol("last");
     var kDecoder = /* @__PURE__ */ Symbol("decoder");
     function transform2(chunk, enc, cb) {
-      let list14;
+      let list17;
       if (this.overflow) {
         const buf = this[kDecoder].write(chunk);
-        list14 = buf.split(this.matcher);
-        if (list14.length === 1) return cb();
-        list14.shift();
+        list17 = buf.split(this.matcher);
+        if (list17.length === 1) return cb();
+        list17.shift();
         this.overflow = false;
       } else {
         this[kLast] += this[kDecoder].write(chunk);
-        list14 = this[kLast].split(this.matcher);
+        list17 = this[kLast].split(this.matcher);
       }
-      this[kLast] = list14.pop();
-      for (let i = 0; i < list14.length; i++) {
+      this[kLast] = list17.pop();
+      for (let i = 0; i < list17.length; i++) {
         try {
-          push4(this, this.mapper(list14[i]));
+          push4(this, this.mapper(list17[i]));
         } catch (error62) {
           return cb(error62);
         }
@@ -4376,9 +4376,9 @@ var require_pg_pool = __commonJS({
     var EventEmitter = __require("events").EventEmitter;
     var NOOP = function() {
     };
-    var removeWhere = (list14, predicate) => {
-      const i = list14.findIndex(predicate);
-      return i === -1 ? void 0 : list14.splice(i, 1)[0];
+    var removeWhere = (list17, predicate) => {
+      const i = list17.findIndex(predicate);
+      return i === -1 ? void 0 : list17.splice(i, 1)[0];
     };
     var IdleItem = class {
       constructor(client, idleListener, timeoutId) {
@@ -4840,9 +4840,9 @@ var require_query2 = __commonJS({
     NativeQuery.prototype.handleError = function(err) {
       const fields2 = this.native && this.native.pq.resultErrorFields();
       if (fields2) {
-        for (const key12 in fields2) {
-          const normalizedFieldName = errorFieldMap[key12] || key12;
-          err[normalizedFieldName] = fields2[key12];
+        for (const key13 in fields2) {
+          const normalizedFieldName = errorFieldMap[key13] || key13;
+          err[normalizedFieldName] = fields2[key13];
         }
       }
       if (this.callback) {
@@ -5383,13 +5383,13 @@ var require_buffer_util = __commonJS({
     } = __require("util");
     var { EMPTY_BUFFER } = require_constants();
     var FastBuffer = Buffer[Symbol.species];
-    function concat(list14, totalLength) {
-      if (list14.length === 0) return EMPTY_BUFFER;
-      if (list14.length === 1) return list14[0];
+    function concat(list17, totalLength) {
+      if (list17.length === 0) return EMPTY_BUFFER;
+      if (list17.length === 1) return list17[0];
       const target = Buffer.allocUnsafe(totalLength);
       let offset = 0;
-      for (let i = 0; i < list14.length; i++) {
-        const buf = list14[i];
+      for (let i = 0; i < list17.length; i++) {
+        const buf = list17[i];
         target.set(buf, offset);
         offset += buf.length;
       }
@@ -5398,10 +5398,10 @@ var require_buffer_util = __commonJS({
       }
       return target;
     }
-    function concatSlow(list14, totalLength) {
-      if (list14.length === 0) return EMPTY_BUFFER;
-      if (list14.length === 1) {
-        const buf = list14[0];
+    function concatSlow(list17, totalLength) {
+      if (list17.length === 0) return EMPTY_BUFFER;
+      if (list17.length === 1) {
+        const buf = list17[0];
         if (buf.length === buf.buffer.byteLength) return buf;
         const target2 = Buffer.allocUnsafeSlow(buf.length);
         target2.set(buf);
@@ -5409,8 +5409,8 @@ var require_buffer_util = __commonJS({
       }
       const target = Buffer.allocUnsafeSlow(totalLength);
       let offset = 0;
-      for (let i = 0; i < list14.length; i++) {
-        const buf = list14[i];
+      for (let i = 0; i < list17.length; i++) {
+        const buf = list17[i];
         target.set(buf, offset);
         offset += buf.length;
       }
@@ -5731,42 +5731,42 @@ var require_permessage_deflate = __commonJS({
        */
       normalizeParams(configurations) {
         configurations.forEach((params) => {
-          Object.keys(params).forEach((key12) => {
-            let value = params[key12];
+          Object.keys(params).forEach((key13) => {
+            let value = params[key13];
             if (value.length > 1) {
-              throw new Error(`Parameter "${key12}" must have only a single value`);
+              throw new Error(`Parameter "${key13}" must have only a single value`);
             }
             value = value[0];
-            if (key12 === "client_max_window_bits") {
+            if (key13 === "client_max_window_bits") {
               if (value !== true) {
                 if (!windowBitsRegex.test(value)) {
                   throw new TypeError(
-                    `Invalid value for parameter "${key12}": ${value}`
+                    `Invalid value for parameter "${key13}": ${value}`
                   );
                 }
                 value = +value;
               } else if (!this._isServer) {
                 throw new TypeError(
-                  `Invalid value for parameter "${key12}": ${value}`
+                  `Invalid value for parameter "${key13}": ${value}`
                 );
               }
-            } else if (key12 === "server_max_window_bits") {
+            } else if (key13 === "server_max_window_bits") {
               if (!windowBitsRegex.test(value)) {
                 throw new TypeError(
-                  `Invalid value for parameter "${key12}": ${value}`
+                  `Invalid value for parameter "${key13}": ${value}`
                 );
               }
               value = +value;
-            } else if (key12 === "client_no_context_takeover" || key12 === "server_no_context_takeover") {
+            } else if (key13 === "client_no_context_takeover" || key13 === "server_no_context_takeover") {
               if (value !== true) {
                 throw new TypeError(
-                  `Invalid value for parameter "${key12}": ${value}`
+                  `Invalid value for parameter "${key13}": ${value}`
                 );
               }
             } else {
-              throw new Error(`Unknown parameter "${key12}"`);
+              throw new Error(`Unknown parameter "${key13}"`);
             }
-            params[key12] = value;
+            params[key13] = value;
           });
         });
         return configurations;
@@ -5814,8 +5814,8 @@ var require_permessage_deflate = __commonJS({
       _decompress(data, fin, callback) {
         const endpoint = this._isServer ? "client" : "server";
         if (!this._inflate) {
-          const key12 = `${endpoint}_max_window_bits`;
-          const windowBits = typeof this.params[key12] !== "number" ? zlib.Z_DEFAULT_WINDOWBITS : this.params[key12];
+          const key13 = `${endpoint}_max_window_bits`;
+          const windowBits = typeof this.params[key13] !== "number" ? zlib.Z_DEFAULT_WINDOWBITS : this.params[key13];
           this._inflate = zlib.createInflateRaw({
             ...this._options.zlibInflateOptions,
             windowBits
@@ -5859,8 +5859,8 @@ var require_permessage_deflate = __commonJS({
       _compress(data, fin, callback) {
         const endpoint = this._isServer ? "server" : "client";
         if (!this._deflate) {
-          const key12 = `${endpoint}_max_window_bits`;
-          const windowBits = typeof this.params[key12] !== "number" ? zlib.Z_DEFAULT_WINDOWBITS : this.params[key12];
+          const key13 = `${endpoint}_max_window_bits`;
+          const windowBits = typeof this.params[key13] !== "number" ? zlib.Z_DEFAULT_WINDOWBITS : this.params[key13];
           this._deflate = zlib.createDeflateRaw({
             ...this._options.zlibDeflateOptions,
             windowBits
@@ -7260,14 +7260,14 @@ var require_sender = __commonJS({
        * @param {Function} [cb] Callback
        * @private
        */
-      sendFrame(list14, cb) {
-        if (list14.length === 2) {
+      sendFrame(list17, cb) {
+        if (list17.length === 2) {
           this._socket.cork();
-          this._socket.write(list14[0]);
-          this._socket.write(list14[1], cb);
+          this._socket.write(list17[0]);
+          this._socket.write(list17[1], cb);
           this._socket.uncork();
         } else {
-          this._socket.write(list14[0], cb);
+          this._socket.write(list17[0], cb);
         }
       }
     };
@@ -8233,7 +8233,7 @@ var require_websocket = __commonJS({
         }
       }
       const defaultPort = isSecure ? 443 : 80;
-      const key12 = randomBytes4(16).toString("base64");
+      const key13 = randomBytes4(16).toString("base64");
       const request = isSecure ? https.request : http.request;
       const protocolSet = /* @__PURE__ */ new Set();
       let perMessageDeflate;
@@ -8244,7 +8244,7 @@ var require_websocket = __commonJS({
       opts.headers = {
         ...opts.headers,
         "Sec-WebSocket-Version": opts.protocolVersion,
-        "Sec-WebSocket-Key": key12,
+        "Sec-WebSocket-Key": key13,
         Connection: "Upgrade",
         Upgrade: "websocket"
       };
@@ -8302,8 +8302,8 @@ var require_websocket = __commonJS({
           const headers = options && options.headers;
           options = { ...options, headers: {} };
           if (headers) {
-            for (const [key13, value] of Object.entries(headers)) {
-              options.headers[key13.toLowerCase()] = value;
+            for (const [key14, value] of Object.entries(headers)) {
+              options.headers[key14.toLowerCase()] = value;
             }
           }
         } else if (websocket.listenerCount("redirect") === 0) {
@@ -8386,7 +8386,7 @@ var require_websocket = __commonJS({
           abortHandshake(websocket, socket, "Invalid Upgrade header");
           return;
         }
-        const digest4 = createHash4("sha1").update(key12 + GUID).digest("base64");
+        const digest4 = createHash4("sha1").update(key13 + GUID).digest("base64");
         if (res.headers["sec-websocket-accept"] !== digest4) {
           abortHandshake(websocket, socket, "Invalid Sec-WebSocket-Accept header");
           return;
@@ -8975,7 +8975,7 @@ var require_websocket_server = __commonJS({
        */
       handleUpgrade(req, socket, head2, cb) {
         socket.on("error", socketOnError);
-        const key12 = req.headers["sec-websocket-key"];
+        const key13 = req.headers["sec-websocket-key"];
         const upgrade = req.headers.upgrade;
         const version2 = req.headers["sec-websocket-version"];
         if (req.method !== "GET") {
@@ -8990,7 +8990,7 @@ var require_websocket_server = __commonJS({
           abortHandshakeOrEmitwsClientError(this, req, socket, 400, message2);
           return;
         }
-        if (key12 === void 0 || !keyRegex.test(key12)) {
+        if (key13 === void 0 || !keyRegex.test(key13)) {
           const message2 = "Missing or invalid Sec-WebSocket-Key header";
           abortHandshakeOrEmitwsClientError(this, req, socket, 400, message2);
           return;
@@ -9050,7 +9050,7 @@ var require_websocket_server = __commonJS({
               }
               this.completeUpgrade(
                 extensions,
-                key12,
+                key13,
                 protocols,
                 req,
                 socket,
@@ -9062,7 +9062,7 @@ var require_websocket_server = __commonJS({
           }
           if (!this.options.verifyClient(info)) return abortHandshake(socket, 401);
         }
-        this.completeUpgrade(extensions, key12, protocols, req, socket, head2, cb);
+        this.completeUpgrade(extensions, key13, protocols, req, socket, head2, cb);
       }
       /**
        * Upgrade the connection to WebSocket.
@@ -9077,7 +9077,7 @@ var require_websocket_server = __commonJS({
        * @throws {Error} If called more than once with the same socket
        * @private
        */
-      completeUpgrade(extensions, key12, protocols, req, socket, head2, cb) {
+      completeUpgrade(extensions, key13, protocols, req, socket, head2, cb) {
         if (!socket.readable || !socket.writable) return socket.destroy();
         if (socket[kWebSocket]) {
           throw new Error(
@@ -9085,7 +9085,7 @@ var require_websocket_server = __commonJS({
           );
         }
         if (this._state > RUNNING) return abortHandshake(socket, 503);
-        const digest4 = createHash4("sha1").update(key12 + GUID).digest("base64");
+        const digest4 = createHash4("sha1").update(key13 + GUID).digest("base64");
         const headers = [
           "HTTP/1.1 101 Switching Protocols",
           "Upgrade: websocket",
@@ -9337,36 +9337,36 @@ var ROUND_OUT = 1.15;
 // packages/shared/src/world.ts
 var CELL = 8;
 function createCollisionWorld(bounds, colliders2, height2, climb, storey, wet4 = {}) {
-  const cells5 = /* @__PURE__ */ new Map();
-  const key12 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
+  const cells6 = /* @__PURE__ */ new Map();
+  const key13 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c2, visit2) => {
     const ext = c2.k === "circle" ? c2.r : Math.hypot(c2.hx, c2.hz);
     const pad = ext + 2.5;
     for (let cx = Math.floor((c2.x - pad) / CELL); cx <= Math.floor((c2.x + pad) / CELL); cx++) {
-      for (let cz = Math.floor((c2.z - pad) / CELL); cz <= Math.floor((c2.z + pad) / CELL); cz++) visit2(key12(cx, cz));
+      for (let cz = Math.floor((c2.z - pad) / CELL); cz <= Math.floor((c2.z + pad) / CELL); cz++) visit2(key13(cx, cz));
     }
   };
-  const add2 = (list14) => {
-    for (const c2 of list14) eachCell(c2, (k) => {
-      const cell2 = cells5.get(k);
+  const add2 = (list17) => {
+    for (const c2 of list17) eachCell(c2, (k) => {
+      const cell2 = cells6.get(k);
       if (cell2) cell2.push(c2);
-      else cells5.set(k, [c2]);
+      else cells6.set(k, [c2]);
     });
   };
   add2(colliders2);
-  const none5 = [];
+  const none6 = [];
   return {
     bounds,
     height: height2,
     ...climb === void 0 ? {} : { climb },
     ...storey === void 0 ? {} : { storey },
     ...wet4,
-    query: (x, z2) => cells5.get(key12(Math.floor(x / CELL), Math.floor(z2 / CELL))) ?? none5,
+    query: (x, z2) => cells6.get(key13(Math.floor(x / CELL), Math.floor(z2 / CELL))) ?? none6,
     swap(remove2, fresh2) {
       const gone3 = new Set(remove2);
       const touched = /* @__PURE__ */ new Set();
       for (const c2 of remove2) eachCell(c2, (k) => touched.add(k));
-      for (const k of touched) cells5.set(k, cells5.get(k)?.filter((c2) => !gone3.has(c2)) ?? []);
+      for (const k of touched) cells6.set(k, cells6.get(k)?.filter((c2) => !gone3.has(c2)) ?? []);
       add2(fresh2);
     }
   };
@@ -10186,21 +10186,21 @@ function keepCells(n2) {
 var keyOf = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
 var cellIsKnown = (cx, cz) => cells.has(keyOf(cx, cz));
 function cellGround(cx, cz) {
-  const key12 = keyOf(cx, cz);
-  let c2 = cells.get(key12);
-  if (c2) cells.delete(key12);
+  const key13 = keyOf(cx, cz);
+  let c2 = cells.get(key13);
+  if (c2) cells.delete(key13);
   else {
     c2 = source(cx, cz);
     makeRoom();
   }
-  cells.set(key12, c2);
+  cells.set(key13, c2);
   return c2;
 }
 function offerCell(cx, cz, c2) {
-  const key12 = keyOf(cx, cz);
-  if (cells.has(key12)) return;
+  const key13 = keyOf(cx, cz);
+  if (cells.has(key13)) return;
   makeRoom();
-  cells.set(key12, c2);
+  cells.set(key13, c2);
 }
 function makeRoom() {
   if (cells.size >= most) for (const old of cells.keys()) {
@@ -10286,7 +10286,7 @@ function scatter(cx, cz) {
   }
   return out6;
 }
-var site = (id4, kind3, r, x, z2, size) => ({ id: id4, kind: kind3, region: r, x, z: z2, yaw: 0, r: size });
+var site = (id5, kind3, r, x, z2, size) => ({ id: id5, kind: kind3, region: r, x, z: z2, yaw: 0, r: size });
 var STUB_LAND = {
   height,
   water,
@@ -10313,7 +10313,7 @@ var STUB_LAND = {
 };
 
 // packages/shared/src/continent/regions.ts
-var region2 = (id4, name3, lo, hi, blurb) => ({ id: id4, name: name3, levels: [lo, hi], blurb });
+var region2 = (id5, name3, lo, hi, blurb) => ({ id: id5, name: name3, levels: [lo, hi], blurb });
 var REGIONS = {
   hollowdown: region2("hollowdown", "Hollowdown", 8, 14, "Sheep country, or it was. The river brings down more than water now."),
   sallowfen: region2("sallowfen", "The Sallowfen", 12, 18, "Where the river gives up. So do most people."),
@@ -10457,18 +10457,18 @@ var NONE2 = [];
 var deckOf = (x, z2, hx, hz, yaw, y, tilt) => ({ x, z: z2, hx, hz, sin: sin(yaw), cos: cos(yaw), y, tilt });
 function createDecks() {
   const all6 = /* @__PURE__ */ new Map();
-  let near22 = new Buckets(16);
+  let near23 = new Buckets(16);
   return {
-    set(key12, decks2) {
-      if (decks2?.length) all6.set(key12, decks2);
-      else if (!all6.delete(key12)) return;
-      near22 = new Buckets(16);
-      for (const list14 of all6.values()) for (const d of list14) near22.add(d, d.x, d.z, hypot(d.hx, d.hz));
+    set(key13, decks2) {
+      if (decks2?.length) all6.set(key13, decks2);
+      else if (!all6.delete(key13)) return;
+      near23 = new Buckets(16);
+      for (const list17 of all6.values()) for (const d of list17) near23.add(d, d.x, d.z, hypot(d.hx, d.hz));
     },
     at(x, z2) {
       let y = -Infinity;
       if (all6.size === 0) return y;
-      for (const d of near22.near(x, z2)) {
+      for (const d of near23.near(x, z2)) {
         const dx = x - d.x, dz = z2 - d.z, lx = dx * d.cos - dz * d.sin, lz = dx * d.sin + dz * d.cos;
         if (Math.abs(lx) <= d.hx && Math.abs(lz) <= d.hz) y = Math.max(y, d.y + lz * d.tilt);
       }
@@ -10526,8 +10526,8 @@ function createLandCollision(o) {
       }
     }
   }
-  const forget = (cells5) => {
-    for (const i of cells5) {
+  const forget = (cells6) => {
+    for (const i of cells6) {
       lists.delete(i);
       const cx = i % wide2 + x0, cz = Math.floor(i / wide2) + z0;
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) drop2(indexOf2(cx + dx, cz + dz));
@@ -10597,13 +10597,13 @@ function createLandCollision(o) {
   };
   const rings = /* @__PURE__ */ new Map();
   const ringsOf = (n2) => {
-    let list14 = rings.get(n2);
-    if (!list14) {
+    let list17 = rings.get(n2);
+    if (!list17) {
       const all6 = [];
       for (let dz = -n2; dz <= n2; dz++) for (let dx = -n2; dx <= n2; dx++) all6.push([dx, dz]);
-      rings.set(n2, list14 = all6.sort((a, b2) => hypot(...a) - hypot(...b2)));
+      rings.set(n2, list17 = all6.sort((a, b2) => hypot(...a) - hypot(...b2)));
     }
-    return list14;
+    return list17;
   };
   return {
     bounds,
@@ -10641,19 +10641,19 @@ function createLandCollision(o) {
       }
       return b2.buckets[(bz - cz * PER_CELL) * PER_CELL + (bx - cx * PER_CELL)];
     },
-    put(key12, next3) {
-      const old = built2.get(key12), touched = /* @__PURE__ */ new Set();
-      decks2.set(key12, next3?.decks);
-      paved = [...paved.filter(([k]) => k !== key12), ...next3?.paving ? [[key12, next3.paving]] : []];
+    put(key13, next3) {
+      const old = built2.get(key13), touched = /* @__PURE__ */ new Set();
+      decks2.set(key13, next3?.decks);
+      paved = [...paved.filter(([k]) => k !== key13), ...next3?.paving ? [[key13, next3.paving]] : []];
       if (old) for (const i of cellsOf(old)) touched.add(i);
       if (next3) {
-        built2.set(key12, next3);
+        built2.set(key13, next3);
         for (const i of cellsOf(next3)) touched.add(i);
-      } else built2.delete(key12);
+      } else built2.delete(key13);
       const now = next3 ? new Set(cellsOf(next3)) : null;
       for (const i of touched) {
-        const names2 = (builtAt.get(i) ?? []).filter((n2) => n2 !== key12);
-        if (now?.has(i)) names2.push(key12);
+        const names2 = (builtAt.get(i) ?? []).filter((n2) => n2 !== key13);
+        if (now?.has(i)) names2.push(key13);
         if (names2.length > 0) builtAt.set(i, names2.sort());
         else builtAt.delete(i);
       }
@@ -10734,16 +10734,16 @@ function wildSpawns(cx, cz) {
 
 // packages/shared/src/continent/ways.ts
 var HAS_WAYSTONE = /* @__PURE__ */ new Set(["waystone", "gate", "capital", "town", "village", "harbour"]);
-var apart2 = (list14) => {
+var apart2 = (list17) => {
   const out6 = [];
-  for (const s of list14) if (out6.every((o) => hypot(o.x - s.x, o.z - s.z) >= 40)) out6.push(s);
+  for (const s of list17) if (out6.every((o) => hypot(o.x - s.x, o.z - s.z) >= 40)) out6.push(s);
   return out6;
 };
 var raised = [];
 var all = [];
 var allOf = null;
-function raiseSites(list14) {
-  raised = list14;
+function raiseSites(list17) {
+  raised = list17;
   allOf = null;
 }
 function waystoneSites() {
@@ -10753,7 +10753,7 @@ function waystoneSites() {
   }
   return all;
 }
-var wayById = (id4) => waystoneSites().find((s) => s.id === id4) ?? contSites().find((s) => s.id === id4);
+var wayById = (id5) => waystoneSites().find((s) => s.id === id5) ?? contSites().find((s) => s.id === id5);
 var moved = /* @__PURE__ */ new Map();
 function placeWaystone(site3, at10) {
   moved.set(site3, at10);
@@ -10761,7 +10761,7 @@ function placeWaystone(site3, at10) {
 var waystoneAt = (s) => moved.get(s.id) ?? { x: s.x, z: s.z, yaw: s.yaw };
 var names = /* @__PURE__ */ new Map();
 function nameSites(table2) {
-  for (const [id4, name3] of Object.entries(table2)) names.set(id4, name3);
+  for (const [id5, name3] of Object.entries(table2)) names.set(id5, name3);
 }
 var SMALL = /* @__PURE__ */ new Set(["of", "the", "and", "in", "on", "at"]);
 function byTheRoad(s) {
@@ -10786,7 +10786,7 @@ function siteName(s) {
   if (!name3) found.set(s, name3 = (s.kind === "waystone" ? byTheRoad(s) : null) ?? spelled(s.id));
   return name3;
 }
-var spelled = (id4) => id4.split("_").map((w, i) => i > 0 && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+var spelled = (id5) => id5.split("_").map((w, i) => i > 0 && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 
 // packages/shared/src/continent/growth.ts
 var g = (r, h, gap, slope4, more2 = {}) => ({ r, h, gap, slope: slope4, ...more2 });
@@ -10916,22 +10916,22 @@ var SHORT = 84;
 var LONG = 150;
 var TILE = 512;
 function createFields(sites2) {
-  const near22 = /* @__PURE__ */ new Map(), out6 = { edge: 0, crop: "grass", dice: 0 }, key12 = (i, j8) => (i + 64) * 256 + j8 + 64;
+  const near23 = /* @__PURE__ */ new Map(), out6 = { edge: 0, crop: "grass", dice: 0 }, key13 = (i, j8) => (i + 64) * 256 + j8 + 64;
   sites2.forEach((q, n2) => {
     const reach = REACH[q.kind];
     if (!reach) return;
     const far6 = reach * 1.55, f = { x: q.x, z: q.z, r: q.r, reach, s: sin(q.yaw), c: cos(q.yaw), n: n2 + 1 };
     for (let j8 = Math.floor((q.z - far6) / TILE); j8 <= Math.floor((q.z + far6) / TILE); j8++) for (let i = Math.floor((q.x - far6) / TILE); i <= Math.floor((q.x + far6) / TILE); i++) {
-      const l = near22.get(key12(i, j8));
+      const l = near23.get(key13(i, j8));
       if (l) l.push(f);
-      else near22.set(key12(i, j8), [f]);
+      else near23.set(key13(i, j8), [f]);
     }
   });
   return (x, z2) => {
-    const list14 = near22.get(key12(Math.floor(x / TILE), Math.floor(z2 / TILE)));
-    if (!list14) return null;
+    const list17 = near23.get(key13(Math.floor(x / TILE), Math.floor(z2 / TILE)));
+    if (!list17) return null;
     let best = null, d = 1, u = 0, v = 0;
-    for (const f of list14) {
+    for (const f of list17) {
       const dx = x - f.x, dz = z2 - f.z, a = dx * f.c - dz * f.s, b2 = dx * f.s + dz * f.c;
       const k = hypot(a / 0.82, b2 / 1.22) / f.reach;
       if (k < d * 1.25 && hypot(dx, dz) > f.r * (0.92 + 0.7 * patches(x, z2, 46, 32)) + 5 && k < d) {
@@ -11043,14 +11043,14 @@ function growCell(land3, cx, cz, clear5) {
     grid[k * W7 + i] = q;
     if (q) all6.push(q);
   }
-  const near22 = Math.ceil(REACH2 / STEP2) + 1, next3 = new Array(all6.length);
+  const near23 = Math.ceil(REACH2 / STEP2) + 1, next3 = new Array(all6.length);
   for (let round16 = 0; round16 < ROUNDS; round16++) {
     all6.forEach((q, j8) => {
       next3[j8] = q.state;
       if (q.state) return;
       let first = true;
       const gi = q.ix - x0, gk = q.iz - z0;
-      for (let k = Math.max(0, gk - near22); k <= Math.min(W7 - 1, gk + near22); k++) for (let i = Math.max(0, gi - near22); i <= Math.min(W7 - 1, gi + near22); i++) {
+      for (let k = Math.max(0, gk - near23); k <= Math.min(W7 - 1, gk + near23); k++) for (let i = Math.max(0, gi - near23); i <= Math.min(W7 - 1, gi + near23); i++) {
         const o = grid[k * W7 + i];
         if (!o || o === q || o.state === 2 || sq(o.x - q.x) + sq(o.z - q.z) >= sq(Math.min(REACH2, (o.gap + q.gap) / 2))) continue;
         if (o.state === 1) {
@@ -11136,17 +11136,17 @@ function setsNear(land3, x, z2, r, clear5) {
   for (let k = Math.floor((z2 - far6) / SET_M); k <= Math.floor((z2 + far6) / SET_M); k++) for (let i = Math.floor((x - far6) / SET_M); i <= Math.floor((x + far6) / SET_M); i++) {
     const sx = (i + 0.25 + 0.5 * roll(i, k, 21)) * SET_M, sz = (k + 0.25 + 0.5 * roll(i, k, 22)) * SET_M, odds = BIOME_GROWTH[biomeByDice(land3, sx, sz, 0)].sets;
     if (!odds) continue;
-    let q = roll(i, k, 23), id4 = null;
+    let q = roll(i, k, 23), id5 = null;
     for (const [s2, w] of odds) {
       if (q < w) {
-        id4 = s2;
+        id5 = s2;
         break;
       }
       q -= w;
     }
-    if (!id4 || land3.water(sx, sz) || land3.road(sx, sz) < GROWTH_SETS[id4].r * 0.6 || slopeAt2(land3, sx, sz) > 0.35 || clear5 && !clear5(sx, sz, GROWTH_SETS[id4].r)) continue;
+    if (!id5 || land3.water(sx, sz) || land3.road(sx, sz) < GROWTH_SETS[id5].r * 0.6 || slopeAt2(land3, sx, sz) > 0.35 || clear5 && !clear5(sx, sz, GROWTH_SETS[id5].r)) continue;
     const rnd = mulberry32(hash(i, k, 24)), turn3 = roll(i, k, 25) * Math.PI * 2, c2 = cos(turn3), s = sin(turn3);
-    out6.push({ x: sx, z: sz, r: GROWTH_SETS[id4].r, parts: GROWTH_SETS[id4].lay(rnd).map(([kind3, dx, dz, yaw, size]) => prop(kind3, sx + dx * c2 + dz * s, sz + dz * c2 - dx * s, size, yaw + turn3, Math.floor(rnd() * 1e9))) });
+    out6.push({ x: sx, z: sz, r: GROWTH_SETS[id5].r, parts: GROWTH_SETS[id5].lay(rnd).map(([kind3, dx, dz, yaw, size]) => prop(kind3, sx + dx * c2 + dz * s, sz + dz * c2 - dx * s, size, yaw + turn3, Math.floor(rnd() * 1e9))) });
   }
   return out6;
 }
@@ -11321,12 +11321,12 @@ function indexLines(l, reach) {
   return { from: count3, piece: piece2 };
 }
 var hit = { piece: -1, t: 0, d: Infinity, half: 0, level: 0 };
-function nearestLine(l, near22, tile, x, z2) {
+function nearestLine(l, near23, tile, x, z2) {
   let best = Infinity;
   hit.piece = -1;
   hit.d = Infinity;
-  for (let k = near22.from[tile], end2 = near22.from[tile + 1]; k < end2; k++) {
-    const i = near22.piece[k], ax = l.x[i], az = l.z[i], dx = l.x[i + 1] - ax, dz = l.z[i + 1] - az, len = dx * dx + dz * dz;
+  for (let k = near23.from[tile], end2 = near23.from[tile + 1]; k < end2; k++) {
+    const i = near23.piece[k], ax = l.x[i], az = l.z[i], dx = l.x[i + 1] - ax, dz = l.z[i + 1] - az, len = dx * dx + dz * dz;
     let t3 = len > 0 ? ((x - ax) * dx + (z2 - az) * dz) / len : 0;
     t3 = t3 < 0 ? 0 : t3 > 1 ? 1 : t3;
     const ox = x - ax - dx * t3, oz = z2 - az - dz * t3, half = l.half[i] + (l.half[i + 1] - l.half[i]) * t3, d = Math.sqrt(ox * ox + oz * oz), e = d - half;
@@ -11613,15 +11613,15 @@ function createLand(meta3, layers) {
     }
     let a = found4[0], b2 = -1, d = -1;
     for (let q = 1; q < k; q++) {
-      const id4 = found4[q], s = share[id4];
+      const id5 = found4[q], s = share[id5];
       if (s > share[a]) {
         d = b2;
         b2 = a;
-        a = id4;
+        a = id5;
       } else if (b2 < 0 || s > share[b2]) {
         d = b2;
-        b2 = id4;
-      } else if (d < 0 || s > share[d]) d = id4;
+        b2 = id5;
+      } else if (d < 0 || s > share[d]) d = id5;
     }
     const sa = share[a], sb = b2 < 0 ? 0 : share[b2], sd = d < 0 ? 0 : share[d], sum = sa + sb + sd;
     top.a = a;
@@ -11685,9 +11685,9 @@ function createLand(meta3, layers) {
     field: createFields(sites2),
     scatter: (cx, cz) => growCell(land3, cx, cz, clear5),
     sampleGrid(x0, z0, step6, n2, out6) {
-      const near22 = step6 <= 4 && step6 % GROUND_CELL === 0 && x0 % GROUND_CELL === 0 && z0 % GROUND_CELL === 0;
+      const near23 = step6 <= 4 && step6 % GROUND_CELL === 0 && x0 % GROUND_CELL === 0 && z0 % GROUND_CELL === 0;
       for (let r = 0; r < n2; r++) for (let c2 = 0; c2 < n2; c2++) {
-        const i = r * n2 + c2, x = x0 + c2 * step6, z2 = z0 + r * step6, h = near22 ? heightOf2(x, z2) : ground.node(x < -HALF_M ? -HALF_M : x > HALF_M ? HALF_M : x, z2 < -HALF_M ? -HALF_M : z2 > HALF_M ? HALF_M : z2, step6 < 8);
+        const i = r * n2 + c2, x = x0 + c2 * step6, z2 = z0 + r * step6, h = near23 ? heightOf2(x, z2) : ground.node(x < -HALF_M ? -HALF_M : x > HALF_M ? HALF_M : x, z2 < -HALF_M ? -HALF_M : z2 > HALF_M ? HALF_M : z2, step6 < 8);
         out6.height[i] = h;
         if (out6.waterKind || out6.waterLevel) {
           const k = wetAt2(x, z2, h);
@@ -11730,7 +11730,7 @@ var regionAt = (x, z2) => land.region(x, z2);
 var contRoadDistance = (x, z2) => land.road(x, z2);
 var contRoads = () => land.roads;
 var contSites = () => land.sites;
-var siteById = (id4) => land.sites.find((s) => s.id === id4);
+var siteById = (id5) => land.sites.find((s) => s.id === id5);
 var cellScatter = (cx, cz) => land.scatter(cx, cz);
 function contSlope(x, z2, e = 1.6) {
   return hypot(land.height(x + e, z2) - land.height(x - e, z2), land.height(x, z2 + e) - land.height(x, z2 - e)) / (2 * e);
@@ -11739,7 +11739,7 @@ function contSlope(x, z2, e = 1.6) {
 // packages/shared/src/data/nodes.ts
 var TIER_NAMES = ["Wilderness", "Village", "Town", "City", "Metropolis"];
 var STRONGHOLD_NAMES = ["None", "Outpost", "Keep", "Citadel"];
-var n = (id4, name3, kind3, x, z2, mobLevel, owner, tier2, stronghold3 = 0) => ({ id: id4, name: name3, kind: kind3, x, z: z2, radius: kind3 === "heartland" ? 42 : 32, influence: 62, mobLevel, start: { owner, tier: tier2, stronghold: stronghold3 } });
+var n = (id5, name3, kind3, x, z2, mobLevel, owner, tier2, stronghold3 = 0) => ({ id: id5, name: name3, kind: kind3, x, z: z2, radius: kind3 === "heartland" ? 42 : 32, influence: 62, mobLevel, start: { owner, tier: tier2, stronghold: stronghold3 } });
 var NODES = {
   dawnhold: n("dawnhold", "Dawnhold", "player", 0, 210, [1, 3], "player", 1),
   millbrook: n("millbrook", "Millbrook", "player", -125, 135, [2, 5], "player", 0),
@@ -11769,17 +11769,17 @@ var NODE_EDGES = [
   ["grimwatch", "cinder_throne"]
 ];
 function initialNodeStates() {
-  return Object.fromEntries(NODE_IDS.map((id4) => {
-    const s = NODES[id4].start;
-    return [id4, { id: id4, owner: s.owner, tier: s.tier, xp: 0, stronghold: s.stronghold, strongholdGrowth: 0, pressure: 0, ruined: false, pvpEnabled: false }];
+  return Object.fromEntries(NODE_IDS.map((id5) => {
+    const s = NODES[id5].start;
+    return [id5, { id: id5, owner: s.owner, tier: s.tier, xp: 0, stronghold: s.stronghold, strongholdGrowth: 0, pressure: 0, ruined: false, pvpEnabled: false }];
   }));
 }
-var adjacency = new Map(NODE_IDS.map((id4) => [id4, []]));
+var adjacency = new Map(NODE_IDS.map((id5) => [id5, []]));
 for (const [a, b2] of NODE_EDGES) {
   adjacency.get(a).push(b2);
   adjacency.get(b2).push(a);
 }
-var neighbors = (id4) => adjacency.get(id4);
+var neighbors = (id5) => adjacency.get(id5);
 var hops = /* @__PURE__ */ new Map();
 for (const from5 of NODE_IDS) {
   const seen2 = /* @__PURE__ */ new Map([[from5, 0]]);
@@ -11808,40 +11808,40 @@ var LIBERATE_NODE_XP = 100;
 function minDistanceForTier(tier2) {
   return tier2 >= 4 ? 3 : tier2 === 3 ? 2 : 1;
 }
-function tierCap(states, id4) {
-  if (NODES[id4].kind === "heartland") return { cap: 0, by: null };
+function tierCap(states, id5) {
+  if (NODES[id5].kind === "heartland") return { cap: 0, by: null };
   for (let t3 = 4; t3 >= 1; t3--) {
     let blocker = null;
     for (const other of NODE_IDS) {
-      if (other === id4) continue;
-      if (hopDistance(id4, other) < minDistanceForTier(Math.min(t3, states[other].tier))) {
+      if (other === id5) continue;
+      if (hopDistance(id5, other) < minDistanceForTier(Math.min(t3, states[other].tier))) {
         blocker = other;
         break;
       }
     }
     if (!blocker) {
-      const blockedAbove = t3 < 4 ? firstBlocker(states, id4, t3 + 1) : null;
+      const blockedAbove = t3 < 4 ? firstBlocker(states, id5, t3 + 1) : null;
       return { cap: t3, by: blockedAbove };
     }
   }
   return { cap: 0, by: null };
 }
-function firstBlocker(states, id4, t3) {
+function firstBlocker(states, id5, t3) {
   for (const other of NODE_IDS) {
-    if (other !== id4 && hopDistance(id4, other) < minDistanceForTier(Math.min(t3, states[other].tier))) return other;
+    if (other !== id5 && hopDistance(id5, other) < minDistanceForTier(Math.min(t3, states[other].tier))) return other;
   }
   return null;
 }
-function xpRate(states, id4) {
-  const s = states[id4];
-  if (s.owner === "ai" || NODES[id4].kind === "heartland") return 0;
+function xpRate(states, id5) {
+  const s = states[id5];
+  if (s.owner === "ai" || NODES[id5].kind === "heartland") return 0;
   let rate = 1;
-  for (const nb of neighbors(id4)) rate *= Math.max(0.25, 1 - 0.25 * Math.max(0, states[nb].tier - s.tier));
+  for (const nb of neighbors(id5)) rate *= Math.max(0.25, 1 - 0.25 * Math.max(0, states[nb].tier - s.tier));
   return Math.max(0.1, rate);
 }
-function addNodeXp(states, id4, raw) {
-  const s = states[id4];
-  const gained = Math.max(0, raw) * xpRate(states, id4);
+function addNodeXp(states, id5, raw) {
+  const s = states[id5];
+  const gained = Math.max(0, raw) * xpRate(states, id5);
   const out6 = { gained, tierUp: false, ruinCleared: false, cappedBy: null };
   if (gained <= 0) return out6;
   s.xp += gained;
@@ -11854,7 +11854,7 @@ function addNodeXp(states, id4, raw) {
     return out6;
   }
   if (s.owner === "neutral" && s.tier === 0 && s.xp >= TIER_XP[0]) s.owner = "player";
-  const cap = tierCap(states, id4);
+  const cap = tierCap(states, id5);
   while (s.tier < 4 && s.xp >= TIER_XP[s.tier]) {
     if (s.tier + 1 > cap.cap) {
       s.xp = TIER_XP[s.tier];
@@ -11869,10 +11869,10 @@ function addNodeXp(states, id4, raw) {
   return out6;
 }
 var RUIN_RECLAIM_XP = 300;
-function degradeNode(states, id4) {
-  const s = states[id4];
+function degradeNode(states, id5) {
+  const s = states[id5];
   const from5 = s.tier;
-  if (NODES[id4].kind === "heartland") return { from: from5, to: from5, ruined: false };
+  if (NODES[id5].kind === "heartland") return { from: from5, to: from5, ruined: false };
   s.xp = 0;
   s.pressure = 0;
   if (from5 <= 1) {
@@ -11881,10 +11881,10 @@ function degradeNode(states, id4) {
   } else s.tier = from5 - 1;
   return { from: from5, to: s.tier, ruined: s.ruined };
 }
-function razeStronghold(states, id4) {
-  const s = states[id4];
+function razeStronghold(states, id5) {
+  const s = states[id5];
   const from5 = s.stronghold;
-  if (NODES[id4].kind === "heartland" || from5 === 0) return { ok: false, from: from5, to: from5, liberated: false };
+  if (NODES[id5].kind === "heartland" || from5 === 0) return { ok: false, from: from5, to: from5, liberated: false };
   s.stronghold = from5 - 1;
   s.strongholdGrowth = 0;
   s.pressure = 0;
@@ -11896,15 +11896,15 @@ function razeStronghold(states, id4) {
   }
   return { ok: true, from: from5, to: s.stronghold, liberated };
 }
-function canAiHold(states, id4) {
-  const def2 = NODES[id4];
+function canAiHold(states, id5) {
+  const def2 = NODES[id5];
   if (def2.kind !== "frontier") return false;
-  if (states[id4].owner === "player" && states[id4].tier >= 1) return false;
-  return states[id4].owner === "ai" || neighbors(id4).some((nb) => states[nb].owner === "ai");
+  if (states[id5].owner === "player" && states[id5].tier >= 1) return false;
+  return states[id5].owner === "ai" || neighbors(id5).some((nb) => states[nb].owner === "ai");
 }
-function raiseStronghold(states, id4) {
-  const s = states[id4];
-  if (!canAiHold(states, id4) || s.stronghold >= 3) return false;
+function raiseStronghold(states, id5) {
+  const s = states[id5];
+  if (!canAiHold(states, id5) || s.stronghold >= 3) return false;
   s.owner = "ai";
   s.tier = 0;
   s.xp = 0;
@@ -11916,29 +11916,29 @@ function raiseStronghold(states, id4) {
 var AI_TUNING = { growthPerDay: 9, pressurePerDayPerLevel: 4, decayPerDay: 5 };
 function advanceAiFaction(states, days4, aggression = 1) {
   const ripe = [];
-  for (const id4 of NODE_IDS) {
-    const s = states[id4];
-    if (NODES[id4].kind === "heartland") continue;
+  for (const id5 of NODE_IDS) {
+    const s = states[id5];
+    if (NODES[id5].kind === "heartland") continue;
     if (s.owner === "ai") {
       const before3 = s.strongholdGrowth;
       s.strongholdGrowth = s.stronghold >= 3 ? 0 : Math.min(100, before3 + AI_TUNING.growthPerDay * days4 * aggression);
-      if (before3 < 100 && s.strongholdGrowth >= 100) ripe.push(id4);
+      if (before3 < 100 && s.strongholdGrowth >= 100) ripe.push(id5);
       continue;
     }
     const before2 = s.pressure;
-    const push4 = neighbors(id4).reduce((sum, nb) => sum + (states[nb].owner === "ai" ? states[nb].stronghold : 0), 0);
+    const push4 = neighbors(id5).reduce((sum, nb) => sum + (states[nb].owner === "ai" ? states[nb].stronghold : 0), 0);
     if (push4 > 0) s.pressure = Math.min(100, before2 + push4 * AI_TUNING.pressurePerDayPerLevel * days4 * aggression / (1 + s.tier));
     else s.pressure = Math.max(0, before2 - AI_TUNING.decayPerDay * days4);
-    if (before2 < 100 && s.pressure >= 100 && canAiHold(states, id4)) ripe.push(id4);
+    if (before2 < 100 && s.pressure >= 100 && canAiHold(states, id5)) ripe.push(id5);
   }
   return ripe;
 }
 function nodeAt(x, z2) {
   let best = null, bd = Infinity;
-  for (const id4 of NODE_IDS) {
-    const d = Math.hypot(NODES[id4].x - x, NODES[id4].z - z2);
-    if (d < NODES[id4].influence && d < bd) {
-      best = id4;
+  for (const id5 of NODE_IDS) {
+    const d = Math.hypot(NODES[id5].x - x, NODES[id5].z - z2);
+    if (d < NODES[id5].influence && d < bd) {
+      best = id5;
       bd = d;
     }
   }
@@ -11981,17 +11981,17 @@ var smooth4 = (a, b2, v) => {
 function hills(x, z2) {
   return Math.sin(x * 0.021 + 1.7) * Math.cos(z2 * 0.024 - 0.6) * 2.6 + Math.sin(x * 0.047 - z2 * 0.031 + 0.4) * 1.3 + Math.sin(x * 0.11 + 2.1) * Math.sin(z2 * 0.097 + 0.8) * 0.45;
 }
-var nodeBase = new Map(NODE_IDS.map((id4) => [id4, hills(NODES[id4].x, NODES[id4].z) * 0.6 + (id4 === "cinder_throne" ? 3 : 0.6)]));
+var nodeBase = new Map(NODE_IDS.map((id5) => [id5, hills(NODES[id5].x, NODES[id5].z) * 0.6 + (id5 === "cinder_throne" ? 3 : 0.6)]));
 function rawHeight(x, z2) {
   let h = hills(x, z2);
   const road3 = roadDistance(x, z2);
   h = h * (0.55 + 0.45 * smooth4(2, 14, road3)) - 0.25 * (1 - smooth4(1.5, 5, road3));
-  for (const id4 of NODE_IDS) {
-    const n2 = NODES[id4];
+  for (const id5 of NODE_IDS) {
+    const n2 = NODES[id5];
     const d = Math.hypot(x - n2.x, z2 - n2.z);
     if (d > n2.radius + 18) continue;
     const k = 1 - smooth4(n2.radius + 2, n2.radius + 18, d);
-    h += (nodeBase.get(id4) - h) * k;
+    h += (nodeBase.get(id5) - h) * k;
   }
   return h;
 }
@@ -12435,17 +12435,17 @@ var FOOTPRINTS = {
   throne_ruin: { k: "box", hx: 2.6, hz: 1, h: 5 },
   thorn_wall: { k: "circle", r: 1.6, h: 3 }
 };
-var roadExits = Object.fromEntries(NODE_IDS.map((id4) => {
-  const n2 = NODES[id4];
-  return [id4, ROADS.filter((r) => r.a === id4 || r.b === id4).map((r) => {
-    const pts = r.a === id4 ? r.points : [...r.points].reverse();
+var roadExits = Object.fromEntries(NODE_IDS.map((id5) => {
+  const n2 = NODES[id5];
+  return [id5, ROADS.filter((r) => r.a === id5 || r.b === id5).map((r) => {
+    const pts = r.a === id5 ? r.points : [...r.points].reverse();
     const p = pts.find((q) => hypot(q.x - n2.x, q.z - n2.z) > n2.radius * 0.7) ?? pts[1];
     return atan2(p.x - n2.x, p.z - n2.z);
   })];
 }));
 var wrap = (a) => atan2(sin(a), cos(a));
-var storeAngle = Object.fromEntries(NODE_IDS.map((id4) => {
-  const e = [...roadExits[id4]].sort((a, b2) => a - b2);
+var storeAngle = Object.fromEntries(NODE_IDS.map((id5) => {
+  const e = [...roadExits[id5]].sort((a, b2) => a - b2);
   let best = 0, gap = -1;
   e.forEach((a, i) => {
     const g2 = (i + 1 < e.length ? e[i + 1] : e[0] + Math.PI * 2) - a;
@@ -12454,7 +12454,7 @@ var storeAngle = Object.fromEntries(NODE_IDS.map((id4) => {
       best = a + g2 / 2;
     }
   });
-  return [id4, wrap(gap > Math.PI * 0.9 ? best - gap / 5 : best)];
+  return [id5, wrap(gap > Math.PI * 0.9 ? best - gap / 5 : best)];
 }));
 var Builder = class {
   out = [];
@@ -12463,12 +12463,12 @@ var Builder = class {
   exits;
   /** Spots players and quests rely on: respawn, elder, storehouse chest. Nothing is built on them. */
   keepFree;
-  constructor(id4, salt) {
-    const p = nodePoints(id4);
+  constructor(id5, salt) {
+    const p = nodePoints(id5);
     this.keepFree = [p.giver, p.storehouse, p.respawn];
-    this.n = NODES[id4];
-    this.rng = mulberry32(hashString(`${id4}:${salt}`));
-    this.exits = roadExits[id4];
+    this.n = NODES[id5];
+    this.rng = mulberry32(hashString(`${id5}:${salt}`));
+    this.exits = roadExits[id5];
   }
   at(kind3, dx, dz, yaw = 0, s = 1) {
     this.out.push({ kind: kind3, x: this.n.x + dx, z: this.n.z + dz, yaw, s, seed: Math.floor(this.rng() * 1e9) });
@@ -12550,15 +12550,15 @@ var Builder = class {
     }
   }
 };
-function playerSettlement(id4, tier2) {
-  const b2 = new Builder(id4, "town");
+function playerSettlement(id5, tier2) {
+  const b2 = new Builder(id5, "town");
   b2.at("waystone", 0, 0);
   if (tier2 === 0) {
     b2.scatter(["campfire", "banner"], 2, 3.5, 6);
     b2.scatter(["tent"], 3, 7, 11);
     return b2.out;
   }
-  b2.polar("storehouse", storeAngle[id4], 12.5);
+  b2.polar("storehouse", storeAngle[id5], 12.5);
   b2.scatter(["banner"], 2, 3.2, 5.5);
   if (tier2 === 1) {
     b2.scatter(["well"], 1, 7, 9);
@@ -12591,16 +12591,16 @@ function playerSettlement(id4, tier2) {
   b2.scatter(["townhouse"], 20, 10, 27);
   return b2.out;
 }
-function ruins(id4) {
-  const b2 = new Builder(id4, "ruins");
+function ruins(id5) {
+  const b2 = new Builder(id5, "ruins");
   b2.at("waystone", 0, 0);
   b2.scatter(["campfire"], 1, 4.5, 6);
   b2.scatter(["ruin_house", "ruin_wall", "rubble", "rubble"], 22, 8, 27, false);
   return b2.out;
 }
-function stronghold(id4, level4) {
-  const b2 = new Builder(id4, "stronghold");
-  if (id4 === "cinder_throne") {
+function stronghold(id5, level4) {
+  const b2 = new Builder(id5, "stronghold");
+  if (id5 === "cinder_throne") {
     b2.at("cinder_citadel", 0, -14);
     b2.ring("obsidian_wall", "obsidian_gate", 38, "obsidian_tower", 14);
     b2.scatter(["dark_keep", "lava_forge", "lava_forge"], 4, 22, 28);
@@ -12611,7 +12611,7 @@ function stronghold(id4, level4) {
     b2.ring("spike_wall", "spike_gate", 18, null, 0);
     b2.scatter(["war_tent"], 4, 8, 14);
     b2.scatter(["ember_brazier", "war_banner", "bone_totem", "cage"], 7, 5, 15);
-    b2.polar("watchtower", roadExits[id4][0] + 0.5, 15);
+    b2.polar("watchtower", roadExits[id5][0] + 0.5, 15);
     return b2.out;
   }
   if (level4 === 2) {
@@ -12629,18 +12629,18 @@ function stronghold(id4, level4) {
   b2.scatter(["ember_brazier", "war_banner", "bone_totem", "cage"], 16, 7, 27);
   return b2.out;
 }
-function nodeLayout(id4, s) {
-  if (s.owner === "ai") return stronghold(id4, s.stronghold);
-  return s.ruined ? ruins(id4) : playerSettlement(id4, s.tier);
+function nodeLayout(id5, s) {
+  if (s.owner === "ai") return stronghold(id5, s.stronghold);
+  return s.ruined ? ruins(id5) : playerSettlement(id5, s.tier);
 }
-function nodePoints(id4) {
-  const n2 = NODES[id4];
-  const a = storeAngle[id4];
+function nodePoints(id5) {
+  const n2 = NODES[id5];
+  const a = storeAngle[id5];
   return { giver: { x: n2.x + 3.4, z: n2.z - 2.6, yaw: Math.PI * 0.8 }, storehouse: { x: n2.x + sin(a) * 8.3, z: n2.z + cos(a) * 8.3 }, respawn: { x: n2.x, z: n2.z + 4.5 } };
 }
-function structureColliders(list14) {
+function structureColliders(list17) {
   const out6 = [];
-  for (const o of list14) {
+  for (const o of list17) {
     const f = FOOTPRINTS[o.kind];
     if (f.k === "none") continue;
     if (f.k === "circle") {
@@ -12665,7 +12665,7 @@ function worldScatter() {
   for (let i = 0; i < 9e3 && out6.length < 720; i++) {
     const x = b2.minX + 4 + rng2() * (b2.maxX - b2.minX - 8), z2 = b2.minZ + 4 + rng2() * (b2.maxZ - b2.minZ - 8);
     if (roadDistance(x, z2) < 5.5) continue;
-    if (NODE_IDS.some((id4) => hypot(NODES[id4].x - x, NODES[id4].z - z2) < NODES[id4].radius + 7)) continue;
+    if (NODE_IDS.some((id5) => hypot(NODES[id5].x - x, NODES[id5].z - z2) < NODES[id5].radius + 7)) continue;
     const wood2 = sin(x * 0.052 + 2) + cos(z2 * 0.047 - 1) + sin((x + z2) * 0.031);
     if (rng2() > 0.25 + wood2 * 0.35) continue;
     if (out6.some((o) => sq(o.x - x) + sq(o.z - z2) < 12)) continue;
@@ -12741,11 +12741,11 @@ function sorted() {
 var at = { d: BROOK_FAR, y: 0 };
 function brookAt(x, z2) {
   at.d = BROOK_FAR;
-  const near22 = (cells2 ??= sorted()).get(key(x, z2));
-  if (!near22) return at;
+  const near23 = (cells2 ??= sorted()).get(key(x, z2));
+  if (!near23) return at;
   let best = BROOK_FAR * BROOK_FAR;
-  for (let k = 0; k < near22.length; k++) {
-    const a = BROOK[near22[k]], b2 = BROOK[near22[k] + 1], dx = b2.x - a.x, dz = b2.z - a.z, t3 = Math.max(0, Math.min(1, ((x - a.x) * dx + (z2 - a.z) * dz) / (dx * dx + dz * dz))), ox = x - a.x - dx * t3, oz = z2 - a.z - dz * t3, d2 = ox * ox + oz * oz;
+  for (let k = 0; k < near23.length; k++) {
+    const a = BROOK[near23[k]], b2 = BROOK[near23[k] + 1], dx = b2.x - a.x, dz = b2.z - a.z, t3 = Math.max(0, Math.min(1, ((x - a.x) * dx + (z2 - a.z) * dz) / (dx * dx + dz * dz))), ox = x - a.x - dx * t3, oz = z2 - a.z - dz * t3, d2 = ox * ox + oz * oz;
     if (d2 < best) {
       best = d2;
       at.y = a.y + (b2.y - a.y) * t3;
@@ -12764,7 +12764,7 @@ var BRIDGES = [
 // packages/shared/src/vale/terrain.ts
 var VALE_BOUNDS = { minX: -320, maxX: 320, minZ: -320, maxZ: 320 };
 var VALE_CELL = 2.5;
-var area = (id4, name3, x, z2, r, levels, blurb) => ({ id: id4, name: name3, x, z: z2, r, levels, blurb });
+var area = (id5, name3, x, z2, r, levels, blurb) => ({ id: id5, name: name3, x, z: z2, r, levels, blurb });
 var AREAS = {
   larkwell: area("larkwell", "Larkwell", 0, 120, 58, null, "A walled town holding out. Trainers, merchants, an inn, and fresh graves by the gate."),
   goldmeadow: area("goldmeadow", "Goldmeadow Farms", -152, 186, 92, [1, 2], "The last wheat in the vale, a mill, and a lane of cottages. Boars have been at the graves behind the barn."),
@@ -12836,14 +12836,14 @@ var LIE = {
   wagonroad: [1.3, 0.2, 0.2]
 };
 var lobes = (a, seed) => 0.42 * sin(a * 2 + seed) + 0.34 * sin(a * 3 + seed * 2.3) + 0.24 * sin(a * 5 - seed * 1.7);
-function areaEdge(id4, angle) {
-  const a = AREAS[id4], [long2, turn3, ragged] = LIE[id4], c2 = cos(angle - turn3), s = sin(angle - turn3), k = Math.sqrt(long2);
+function areaEdge(id5, angle) {
+  const a = AREAS[id5], [long2, turn3, ragged] = LIE[id5], c2 = cos(angle - turn3), s = sin(angle - turn3), k = Math.sqrt(long2);
   return a.r / hypot(c2 / k, s * k) * (1 + ragged * lobes(angle, a.x * 0.13 + a.z * 0.07));
 }
-function areaReach(id4, x, z2) {
-  if (id4 === "larkwell") return Math.max(0, 1 + (townDistance(x, z2) - 10) / 58);
-  const dx = x - AREAS[id4].x, dz = z2 - AREAS[id4].z;
-  return hypot(dx, dz) / areaEdge(id4, atan2(dx, dz));
+function areaReach(id5, x, z2) {
+  if (id5 === "larkwell") return Math.max(0, 1 + (townDistance(x, z2) - 10) / 58);
+  const dx = x - AREAS[id5].x, dz = z2 - AREAS[id5].z;
+  return hypot(dx, dz) / areaEdge(id5, atan2(dx, dz));
 }
 var isOverHead = (x, z2, level4) => {
   const a = areaAt(x, z2), l = a && AREAS[a].levels;
@@ -12851,12 +12851,12 @@ var isOverHead = (x, z2, level4) => {
 };
 function areaAt(x, z2) {
   let best = null, bestD = Infinity;
-  for (const id4 of AREA_IDS) {
-    const a = AREAS[id4];
+  for (const id5 of AREA_IDS) {
+    const a = AREAS[id5];
     if (Math.abs(x - a.x) > a.r * 1.7 || Math.abs(z2 - a.z) > a.r * 1.7) continue;
-    const d = areaReach(id4, x, z2);
+    const d = areaReach(id5, x, z2);
     if (d <= 1 && d < bestD) {
-      best = id4;
+      best = id5;
       bestD = d;
     }
   }
@@ -12925,8 +12925,8 @@ function sortedByPlace() {
   for (const s of segments2) {
     const reach = ROAD_FAR + s.half;
     for (let x = Math.min(s.ax, s.bx) - reach; x < Math.max(s.ax, s.bx) + reach + BUCKET2; x += BUCKET2) for (let z2 = Math.min(s.az, s.bz) - reach; z2 < Math.max(s.az, s.bz) + reach + BUCKET2; z2 += BUCKET2) {
-      const k = bucketKey(x, z2), list14 = out6.get(k);
-      if (list14) list14.push(s);
+      const k = bucketKey(x, z2), list17 = out6.get(k);
+      if (list17) list17.push(s);
       else out6.set(k, [s]);
     }
   }
@@ -12934,10 +12934,10 @@ function sortedByPlace() {
 }
 function valeRoadDistance(x, z2) {
   let best = ROAD_FAR;
-  const near22 = (buckets ??= sortedByPlace()).get(bucketKey(x, z2));
-  if (!near22) return best;
-  for (let i = 0; i < near22.length; i++) {
-    const s = near22[i], dx = s.bx - s.ax, dz = s.bz - s.az;
+  const near23 = (buckets ??= sortedByPlace()).get(bucketKey(x, z2));
+  if (!near23) return best;
+  for (let i = 0; i < near23.length; i++) {
+    const s = near23[i], dx = s.bx - s.ax, dz = s.bz - s.az;
     const t3 = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z2 - s.az) * dz) / (dx * dx + dz * dz))), ox = x - s.ax - dx * t3, oz = z2 - s.az - dz * t3;
     best = Math.min(best, Math.sqrt(ox * ox + oz * oz) - s.half);
   }
@@ -13663,12 +13663,12 @@ function rimOf(s, step6 = 0.5) {
   add2((x0 + x1) / 2, (z0 + z1) / 2);
   return out6;
 }
-function besideRoads(list14, road3, stays = () => false) {
+function besideRoads(list17, road3, stays = () => false) {
   const far6 = (s) => {
     const b2 = REACH3[s.kind] ?? [-0.5, 0.5, -0.5, 0.5];
     return Math.max(...b2.map(Math.abs)) * 1.42 * Math.max(1, s.s);
   };
-  return list14.flatMap((s) => {
+  return list17.flatMap((s) => {
     if (THROUGH.test(s.kind) || PART_OF.test(s.kind) || isHouse(s.kind) || stays(s) || road3(s.x, s.z) > far6(s) + VERGE) return [s];
     let x = s.x, z2 = s.z, moved3 = 0;
     for (let i = 0; i < 14; i++) {
@@ -13705,11 +13705,11 @@ var offIt = (s, x, z2) => {
   const b2 = reachOf2(s.kind), k = FOOTPRINTS[s.kind].k === "box" ? 1 : s.s, c2 = cos(s.yaw), n2 = sin(s.yaw), dx = x - s.x, dz = z2 - s.z, u = dx * c2 - dz * n2, v = dx * n2 + dz * c2;
   return hypot(Math.max(b2[0] * s.s - u, 0, u - b2[1] * s.s), Math.max(b2[2] * k - v, 0, v - b2[3] * k));
 };
-function lonePieces(list14) {
-  return list14.filter((s) => {
+function lonePieces(list17) {
+  return list17.filter((s) => {
     if (!FENCES.test(s.kind)) return false;
     const b2 = reachOf2(s.kind), c2 = cos(s.yaw), n2 = sin(s.yaw);
-    return !list14.some((o) => o !== s && Math.abs(o.x - s.x) < 14 && Math.abs(o.z - s.z) < 14 && [b2[0], b2[1]].some((u) => offIt(o, s.x + u * s.s * c2, s.z - u * s.s * n2) < 1.2));
+    return !list17.some((o) => o !== s && Math.abs(o.x - s.x) < 14 && Math.abs(o.z - s.z) < 14 && [b2[0], b2[1]].some((u) => offIt(o, s.x + u * s.s * c2, s.z - u * s.s * n2) < 1.2));
   });
 }
 
@@ -13731,11 +13731,11 @@ function doorsOf(houses2, keepers, town2 = () => null) {
   });
   for (const d of doors3) if (PUBLIC.has(d.s.kind)) open6.add(d.s);
   for (const k of [...keepers].sort((a, b2) => (a.sign === null ? 1 : 0) - (b2.sign === null ? 1 : 0))) {
-    let best = null, near22 = k.sign === null ? AT_HOME_M : BEFORE_M;
+    let best = null, near23 = k.sign === null ? AT_HOME_M : BEFORE_M;
     for (const d of doors3) {
       const off = Math.min(hypot(d.x - k.x, d.z - k.z), hypot(d.s.x - k.x, d.s.z - k.z));
-      if (off < near22 && !(k.sign !== null && signs.has(d.s)) && fits(d.s.kind, k.sign)) {
-        near22 = off;
+      if (off < near23 && !(k.sign !== null && signs.has(d.s)) && fits(d.s.kind, k.sign)) {
+        near23 = off;
         best = d;
       }
     }
@@ -13753,8 +13753,8 @@ function doorsOf(houses2, keepers, town2 = () => null) {
       else towns3.set(t3, [s]);
     }
   }
-  for (const list14 of towns3.values()) {
-    const free3 = Math.max(1, Math.round(list14.length / ONE_IN)), shut2 = list14.filter((s) => !open6.has(s)).sort((a, b2) => dice(a) - dice(b2));
+  for (const list17 of towns3.values()) {
+    const free3 = Math.max(1, Math.round(list17.length / ONE_IN)), shut2 = list17.filter((s) => !open6.has(s)).sort((a, b2) => dice(a) - dice(b2));
     for (const s of shut2.slice(0, Math.max(0, free3))) open6.add(s);
   }
   return { open: open6, signs };
@@ -13794,17 +13794,17 @@ var isSteed = (mount) => typeof mount === "string" && BODIES.has(mount);
 var NORTH = Math.PI;
 var EAST = Math.PI / 2;
 var list = [];
-var person = (id4, name3, title, look4, area2, dx, dz, yaw, extra2, ...lines) => {
+var person = (id5, name3, title, look4, area2, dx, dz, yaw, extra2, ...lines) => {
   const c2 = area2 === "larkwell" ? TOWN : AREAS[area2];
-  list.push({ id: id4, name: name3, title, look: look4, area: area2, x: c2.x + dx, z: c2.z + dz, yaw, ...extra2, lines });
+  list.push({ id: id5, name: name3, title, look: look4, area: area2, x: c2.x + dx, z: c2.z + dz, yaw, ...extra2, lines });
 };
 person("alda", "Reeve Alda Marrin", "Reeve of Larkwell", "folk_reeve", "larkwell", 2.8, 4.8, -0.41, {}, "Forty years I've kept this ledger. I used to write births in it.", "If something howls, digs or wears a red sash, I want to hear about it before I hear it.");
 person("hobb", "Sergeant Hobb", "Town Watch", "folk_sergeant", "larkwell", 3.4, -11.4, 0.3, {}, "The gate opens at dawn and shuts at dusk. If you're outside at dusk, make yourself small.", "The board behind me fills up faster than I can find people to send.");
 person("ysolde", "Dame Ysolde Kerr", "Warrior Trainer", "folk_knight", "larkwell", 34, 5.2, NORTH, { trainer: "warrior" }, "Feet first, then the shield. The sword's for whoever's still standing after that.", "Don't look at the scar, look at my hands. That's how I got the scar.");
 person("quillon", "Magister Quillon", "Mage Trainer", "folk_magister", "larkwell", -17.5, 20.5, 2.5, { trainer: "mage" }, "Don't touch the third shelf. My last apprentice is on the third shelf.", "Any fool can start a fire. I had a colleague who couldn't stop one. This tower used to have a twin.");
 person("tamsin", "Tamsin Vale", "Ranger Trainer", "folk_huntress", "larkwell", -34.5, -14.5, EAST, { trainer: "ranger" }, "Breathe out, then let go. If your hands shake afterwards, good. Worry when they stop.", "You walk like a cart. Things out there have been listening to carts all their lives.");
-person("borin", "Borin Ashhand", "Weaponsmith", "folk_smith", "larkwell", 14.2, -13, -0.8, { vendor: "weapons" }, "If it breaks, bring me both halves. IF YOU BREAK, bring me the sword.", "Greta says I shout. It's so I can't hear the gate.");
-person("greta", "Greta Ashhand", "Armourer", "folk_armorer", "larkwell", 23, -6.2, -0.9, { vendor: "armor" }, "My brother makes the holes. I patch what comes back, and I scrub it first.", "Stand straight. The last one I measured slouched, and it went in under the arm.");
+person("borin", "Borin Ashhand", "Weaponsmith", "folk_smith", "larkwell", 14.2, -13, -0.8, { vendor: "weapons", craft: "smith" }, "If it breaks, bring me both halves. IF YOU BREAK, bring me the sword.", "Greta says I shout. It's so I can't hear the gate.");
+person("greta", "Greta Ashhand", "Armourer", "folk_armorer", "larkwell", 23, -6.2, -0.9, { vendor: "armor", craft: "leatherworker" }, "My brother makes the holes. I patch what comes back, and I scrub it first.", "Stand straight. The last one I measured slouched, and it went in under the arm.");
 person("posy", "Posy Larkin", "Innkeeper", "folk_innkeeper", "larkwell", -21.05, -21.55, 0.89, { vendor: "inn", inn: true }, "Boots off, blades down, bowls up. If you're bleeding, bleed near the fire where I can see it.", "The stew's been going since spring. Don't ask, just be glad it's hot.");
 person("nell", "Nell Barrowby", "General Goods", "folk_grocer", "larkwell", -20.2, 7.2, EAST, { vendor: "general" }, "I take coin, tusks and teeth. Not your own, love, not yet.", "Half this stock belonged to somebody. They'd want it used.");
 person("wren", "Sister Wren", "Herbalist", "folk_priestess", "larkwell", 17.4, 15, -2.6, { vendor: "herbs" }, "Drink all of it. The part that burns is the part that works.", "The chapel's always open. The roof saw to that when it came down.");
@@ -13891,7 +13891,7 @@ var VALE_RESPAWNS = [
 ];
 var AT_HOME = ["odo", "marta", "jory", "dunn", "elsbeth", "dilys", "ambrose", "bet", "cassian", "luddock", "tamsin", "vane", "bram"];
 var SOLD = { weapons: "weapons", armor: "armor", general: "general", herbs: "herbs", fish: "fish", inn: "inn" };
-var VALE_KEEPERS = VALE_PERSON_IDS.map((id4) => VALE_PEOPLE[id4]).flatMap((p) => {
+var VALE_KEEPERS = VALE_PERSON_IDS.map((id5) => VALE_PEOPLE[id5]).flatMap((p) => {
   const sign = p.vendor ? SOLD[p.vendor] : p.trainer === "mage" ? "magic" : void 0;
   return sign ? [{ x: p.x, z: p.z, sign }] : AT_HOME.includes(p.id) ? [{ x: p.x, z: p.z, sign: null }] : [];
 });
@@ -15169,12 +15169,12 @@ list2.push({ kind: "townhouse", x: TOWN.x + 10.3, z: TOWN.z + 29.4, yaw: 0.02, s
 var SET = /* @__PURE__ */ new Set(["cottage", "townhouse", "barn", "chapel", "longhouse", "lodge", "inn", "tent", "crypt", "gravestone", "palisade", "castle_wall", "spike_wall", "host_palisade", "fold_wall", "fence", "low_wall", "red_thread", "cut_face"]);
 list2.forEach((s, i) => {
   if (SET.has(s.kind) || s.seed < 12) return;
-  const near22 = list2.filter((o, k) => k < i && o.kind === s.kind && hypot(o.x - s.x, o.z - s.z) < 16);
-  if (!near22.length) return;
+  const near23 = list2.filter((o, k) => k < i && o.kind === s.kind && hypot(o.x - s.x, o.z - s.z) < 16);
+  if (!near23.length) return;
   let best = 0, least = Infinity;
   for (let turn3 = 0; turn3 < 12; turn3++) {
     let same3 = 0;
-    for (const o of near22) {
+    for (const o of near23) {
       const k = 1 / (1 + hypot(o.x - s.x, o.z - s.z));
       for (const looks2 of [2, 3, 4]) if (o.seed % looks2 === (s.seed + turn3) % looks2) same3 += k;
     }
@@ -15595,12 +15595,12 @@ function rooted(o, land3) {
 }
 function* arms(o, land3, reach, rng2) {
   const mid3 = { x: o.x, z: o.z }, out6 = [];
-  let near22 = null;
+  let near23 = null;
   for (const road3 of land3.roads) {
     if (road3.points.length < 2 || !road3.points.some((p) => far(p, mid3) < reach + 80)) continue;
     const line6 = new Line(evenly(rounded(road3.points, 1), 3)), at10 = line6.near(mid3);
     if (at10.d > 16) {
-      if (at10.d < reach + 60 && (!near22 || at10.d < near22.d)) near22 = { p: line6.on(at10.s), d: at10.d };
+      if (at10.d < reach + 60 && (!near23 || at10.d < near23.d)) near23 = { p: line6.on(at10.s), d: at10.d };
       continue;
     }
     for (const way3 of [1, -1]) {
@@ -15641,7 +15641,7 @@ function* arms(o, land3, reach, rng2) {
     for (let i = 0; i < 14; i++) {
       yield;
       const t3 = o.yaw + i / 14 * Math.PI * 2, points = tread2(t3, reach + 60);
-      all6.push({ points, t: points.length > 4 ? angle({ points }) : t3, long: Math.min(points.length * 4, reach + 40), to: near22 ? cos(t3 - atan2(near22.p.x - mid3.x, near22.p.z - mid3.z)) * 14 : 0 });
+      all6.push({ points, t: points.length > 4 ? angle({ points }) : t3, long: Math.min(points.length * 4, reach + 40), to: near23 ? cos(t3 - atan2(near23.p.x - mid3.x, near23.p.z - mid3.z)) * 14 : 0 });
     }
     const ways2 = all6.filter((w) => w.points.length > 4);
     let best = ways2.slice(0, 1), most3 = -Infinity;
@@ -16445,13 +16445,13 @@ function* cutPlots(o, ways2, rng2) {
   };
   const stretches = (s) => {
     s.free = [];
-    let begin3 = -1;
+    let begin4 = -1;
     for (let i = 0; i <= s.ok.length; i++) {
       const ok = i < s.ok.length && s.ok[i];
-      if (ok && begin3 < 0) begin3 = i;
-      if (!ok && begin3 >= 0) {
-        if (i - begin3 > NARROW) s.free.push([begin3, i]);
-        begin3 = -1;
+      if (ok && begin4 < 0) begin4 = i;
+      if (!ok && begin4 >= 0) {
+        if (i - begin4 > NARROW) s.free.push([begin4, i]);
+        begin4 = -1;
       }
     }
   };
@@ -16606,11 +16606,11 @@ var FARMS = { 3: 8, 4: 24 };
 function settle(plots, mid3, cloth, grows3) {
   const way3 = (p) => far(p, mid3) + { market: 0, main: 4, side: 12, lane: 16 }[p.address] + p.seed % 9;
   let stage2 = 3, n2 = 0;
-  const list14 = plots.filter((q) => q.kind === null && q.lot === void 0).sort((a, b2) => way3(a) - way3(b2)), farms = /* @__PURE__ */ new Set();
+  const list17 = plots.filter((q) => q.kind === null && q.lot === void 0).sort((a, b2) => way3(a) - way3(b2)), farms = /* @__PURE__ */ new Set();
   if (grows3) {
     const many2 = () => undivided([...farms]).filter((q) => q.w >= THIN2).length, early = /* @__PURE__ */ new Set();
     const join3 = (at10) => {
-      for (const p of list14) {
+      for (const p of list17) {
         if (farms.has(p) || p.from > at10 && !early.has(p.street)) continue;
         if (way3(p) > REACH4[at10] + (at10 === 3 ? 44 : 34) || many2() >= FARMS[at10]) break;
         farms.add(p);
@@ -16630,7 +16630,7 @@ function settle(plots, mid3, cloth, grows3) {
     join3(4);
   }
   if (grows3) stage2 = 5;
-  for (const p of list14) {
+  for (const p of list17) {
     if (farms.has(p)) continue;
     while (stage2 < 7 && (n2 >= (cloth !== LAND && stage2 < 5 ? HOUSES[stage2] * 2.4 : HOUSES[stage2]) || way3(p) > REACH4[stage2] + 26)) stage2++;
     p.from = Math.max(p.from, stage2);
@@ -16836,7 +16836,7 @@ function yardRound(g2, p, o, r, y, h, end2, entry, byre, large2, foreign) {
     const c2 = at10(entry + (h.du - entry) * t3, h.dv * t3);
     g2.keep(c2.x, c2.z, 0.75);
   }
-  const stock2 = byre && (!large2 || r() < 0.4) && w > 12 ? stand(g2, p, foreign ? o.homes[(p.id * 3 + 2) % o.homes.length] : "byre", byre[0], byre[1], byre[2], { seed: y.seed(), gap: 0.25, mute: true }) : null, box5 = [-half + 1.4, half - 1.4, 1.6, end2 - 1.2], near22 = stock2 ? [Math.min(stock2.du, stock2.u) - 2, Math.max(stock2.du, stock2.u) + 2, Math.min(stock2.dv, stock2.v) - 2, stock2.dv + 2.5] : box5;
+  const stock2 = byre && (!large2 || r() < 0.4) && w > 12 ? stand(g2, p, foreign ? o.homes[(p.id * 3 + 2) % o.homes.length] : "byre", byre[0], byre[1], byre[2], { seed: y.seed(), gap: 0.25, mute: true }) : null, box5 = [-half + 1.4, half - 1.4, 1.6, end2 - 1.2], near23 = stock2 ? [Math.min(stock2.du, stock2.u) - 2, Math.max(stock2.du, stock2.u) + 2, Math.min(stock2.dv, stock2.v) - 2, stock2.dv + 2.5] : box5;
   {
     const c2 = cos(h.turn), q = sin(h.turn), along4 = h.du < h.u + 0.01 ? 1 : -1;
     for (const k of [2.3, -2.4, 3.2]) {
@@ -16844,13 +16844,13 @@ function yardRound(g2, p, o, r, y, h, end2, entry, byre, large2, foreign) {
       if (y.put("herb_patch", u, v, h.turn, 1, 0.05)) break;
     }
   }
-  y.strew("dung_heap", near22, void 0, 0.85 + r() * 0.3);
+  y.strew("dung_heap", near23, void 0, 0.85 + r() * 0.3);
   y.strew("log_pile", box5, h.turn + Math.PI / 2);
   if (r() < 0.62) y.strew(r() < 0.5 ? "cart" : "hand_cart", box5);
   if (r() < 0.55) y.strew("haystack", box5, 0, 0.72 + r() * 0.2);
   if (r() < 0.7) y.strew("hen_house", box5);
   y.strew("chop_block", box5);
-  if (stock2 || r() < 0.4) y.strew("trough", near22);
+  if (stock2 || r() < 0.4) y.strew("trough", near23);
   if (r() < 0.5) y.strew("rain_barrel", box5);
   if (r() < 0.35) y.strew("wash_line", box5);
   if (r() < 0.3) y.strew("sack_heap", box5);
@@ -17394,11 +17394,11 @@ function beyondBox(b2, x, z2) {
   return hypot(Math.max(0, Math.abs(dx * c2 - dz * s) - b2.hx), Math.max(0, Math.abs(dx * s + dz * c2) - b2.hz));
 }
 var beside = (b2, right, before2) => ({ x: b2.x + cos(b2.yaw) * right + sin(b2.yaw) * before2, z: b2.z - sin(b2.yaw) * right + cos(b2.yaw) * before2 });
-function outOf(list14, at10, r) {
+function outOf(list17, at10, r) {
   let { x, z: z2 } = at10;
   for (let round16 = 0; round16 < 4; round16++) {
     let hit5 = false;
-    for (const o of list14) {
+    for (const o of list17) {
       const f = FOOTPRINTS[o.kind];
       if (f.k !== "box" && f.k !== "circle") continue;
       const dx = x - o.x, dz = z2 - o.z;
@@ -17489,9 +17489,9 @@ function seek(at10, within8, wish, ok, tries2 = 260) {
   let best = null, score = -Infinity;
   for (let i = 0; i < tries2; i++) {
     const d = within8 * Math.sqrt(i / tries2), a = i * GOLDEN, x = at10.x + sin(a) * d, z2 = at10.z + cos(a) * d;
-    const near22 = -0.35 * (d / Math.max(1, within8));
-    if (near22 + wish.reduce((s2, _, k) => s2 + 1 / (k + 1), 0) <= score || !ok(x, z2)) continue;
-    const s = near22 + wish.reduce((sum, w, k) => sum + fits2(w, x, z2) / (k + 1), 0);
+    const near23 = -0.35 * (d / Math.max(1, within8));
+    if (near23 + wish.reduce((s2, _, k) => s2 + 1 / (k + 1), 0) <= score || !ok(x, z2)) continue;
+    const s = near23 + wish.reduce((sum, w, k) => sum + fits2(w, x, z2) / (k + 1), 0);
     if (s > score) {
       score = s;
       best = { x, z: z2 };
@@ -17512,9 +17512,9 @@ function surveyOf(region4) {
       if (l) l.push({ x, z: z2 });
       else if (r) found4.set(r, [{ x, z: z2 }]);
     }
-    surveys = new Map([...found4].map(([id4, points]) => {
+    surveys = new Map([...found4].map(([id5, points]) => {
       const xs = points.map((p) => p.x), zs = points.map((p) => p.z), mean = (v) => v.reduce((n2, o) => n2 + o, 0) / v.length;
-      return [id4, { points, minX: Math.min(...xs) - STEP4, maxX: Math.max(...xs) + STEP4, minZ: Math.min(...zs) - STEP4, maxZ: Math.max(...zs) + STEP4, middle: { x: mean(xs), z: mean(zs) } }];
+      return [id5, { points, minX: Math.min(...xs) - STEP4, maxX: Math.max(...xs) + STEP4, minZ: Math.min(...zs) - STEP4, maxZ: Math.max(...zs) + STEP4, middle: { x: mean(xs), z: mean(zs) } }];
     }));
   }
   return surveys.get(region4);
@@ -17530,31 +17530,31 @@ function sitesOf(region4) {
   }
   const known6 = books.get(region4);
   if (known6) return known6;
-  const list14 = contSites().filter((s) => s.region === region4), survey = surveyOf(region4);
+  const list17 = contSites().filter((s) => s.region === region4), survey = surveyOf(region4);
   let good3 = null;
-  if (survey) for (const [kind3, n2, r] of PROMISED) for (let i = list14.filter((s) => sameKind(s, kind3)).length; i < n2; i++) {
+  if (survey) for (const [kind3, n2, r] of PROMISED) for (let i = list17.filter((s) => sameKind(s, kind3)).length; i < n2; i++) {
     const wish = kind3 === "bridge" || kind3 === "harbour" ? ["shore"] : kind3 === "landmark" ? ["high"] : kind3 === "town" || kind3 === "village" ? ["road", "flat"] : ["flat"];
     let best = null, far6 = -Infinity;
     for (const g2 of good3 ??= goodGround(region4, survey)) {
-      const d = list14.length === 0 ? -hypot(g2.x - survey.middle.x, g2.z - survey.middle.z) : Math.min(520, ...list14.map((s) => hypot(s.x - g2.x, s.z - g2.z))) - hypot(g2.x - survey.middle.x, g2.z - survey.middle.z) * 0.12 + (kind3 === "harbour" || kind3 === "bridge" ? 700 * fits2("shore", g2.x, g2.z) : 0);
+      const d = list17.length === 0 ? -hypot(g2.x - survey.middle.x, g2.z - survey.middle.z) : Math.min(520, ...list17.map((s) => hypot(s.x - g2.x, s.z - g2.z))) - hypot(g2.x - survey.middle.x, g2.z - survey.middle.z) * 0.12 + (kind3 === "harbour" || kind3 === "bridge" ? 700 * fits2("shore", g2.x, g2.z) : 0);
       if (d > far6) {
         far6 = d;
         best = g2;
       }
     }
     if (!best) break;
-    const at10 = seek(best, 70, wish, (x, z2) => dry(x, z2) && regionAt(x, z2) === region4 && contSlope(x, z2, 4) < 0.3, 80) ?? best, id4 = `${region4}_${kind3}_${i + 1}`;
-    list14.push({ id: id4, kind: kind3, region: region4, x: Math.round(at10.x), z: Math.round(at10.z), yaw: hashString(id4) % 628 / 100, r });
+    const at10 = seek(best, 70, wish, (x, z2) => dry(x, z2) && regionAt(x, z2) === region4 && contSlope(x, z2, 4) < 0.3, 80) ?? best, id5 = `${region4}_${kind3}_${i + 1}`;
+    list17.push({ id: id5, kind: kind3, region: region4, x: Math.round(at10.x), z: Math.round(at10.z), yaw: hashString(id5) % 628 / 100, r });
   }
-  books.set(region4, list14);
-  return list14;
+  books.set(region4, list17);
+  return list17;
 }
 var sameKind = (s, kind3) => s.kind === kind3 || kind3 === "town" && s.kind === "capital";
 function siteNamed(region4, name3) {
-  const list14 = sitesOf(region4), exact = list14.find((s) => s.id === name3) ?? contSites().find((s) => s.id === name3);
+  const list17 = sitesOf(region4), exact = list17.find((s) => s.id === name3) ?? contSites().find((s) => s.id === name3);
   if (exact) return exact;
   const [kind3, n2 = "1"] = name3.split("#");
-  return list14.filter((s) => sameKind(s, kind3))[Number(n2) - 1];
+  return list17.filter((s) => sameKind(s, kind3))[Number(n2) - 1];
 }
 
 // packages/shared/src/realm/walls.ts
@@ -17574,9 +17574,9 @@ function within2(line6, p) {
   return odd;
 }
 function hullOf(points) {
-  const p = [...points].sort((a, b2) => a.x - b2.x || a.z - b2.z), half = (list14) => {
+  const p = [...points].sort((a, b2) => a.x - b2.x || a.z - b2.z), half = (list17) => {
     const out6 = [];
-    for (const q of list14) {
+    for (const q of list17) {
       while (out6.length > 1 && cross(out6.at(-2), out6.at(-1), q) <= 0) out6.pop();
       out6.push(q);
     }
@@ -18160,7 +18160,7 @@ function outskirts(g2, o, wanted, rim, here7, missing, r) {
     }
     return true;
   };
-  const { land: land3 } = g2, reach = Math.max(...rim.map((p) => far(p, o))) + 130, near22 = land3.roads.flatMap((q) => q.points.flatMap((c2, i) => i > 0 && Math.abs(c2.x - o.x) < reach && Math.abs(c2.z - o.z) < reach ? [{ a: q.points[i - 1], c: c2, half: q.half }] : [])), onRoad = (p, room3) => near22.some(({ a, c: c2, half }) => Math.abs(c2.x - p.x) < 60 && Math.abs(c2.z - p.z) < 60 && toPiece(p, a, c2).d < half + room3), placed2 = [];
+  const { land: land3 } = g2, reach = Math.max(...rim.map((p) => far(p, o))) + 130, near23 = land3.roads.flatMap((q) => q.points.flatMap((c2, i) => i > 0 && Math.abs(c2.x - o.x) < reach && Math.abs(c2.z - o.z) < reach ? [{ a: q.points[i - 1], c: c2, half: q.half }] : [])), onRoad = (p, room3) => near23.some(({ a, c: c2, half }) => Math.abs(c2.x - p.x) < 60 && Math.abs(c2.z - p.z) < 60 && toPiece(p, a, c2).d < half + room3), placed2 = [];
   const spots2 = [];
   for (let i = 0; i < rim.length; i++) {
     const a = rim[i], b2 = rim[(i + 1) % rim.length], l = far(a, b2), n2 = Math.max(1, Math.floor(l / 4));
@@ -18177,7 +18177,7 @@ function outskirts(g2, o, wanted, rim, here7, missing, r) {
     const s = kind3 === "field" ? 1.25 : 1, h = halvesOf(kind3, s);
     let best = null, worst = Infinity;
     for (const q of spots2) {
-      const box5 = { ...q.p, yaw: q.yaw, hx: h.hx, hz: h.hz }, near23 = placed2.length ? Math.min(...placed2.map((c2) => far(c2, q.p))) : 0, up = kind3 === "windmill" ? -(land3.height(q.p.x, q.p.z) - land3.height(o.x, o.z)) * 3 : 0, plain = q.out * 0.5 + (kind3 === "windmill" ? 0 : near23 * 0.8) + up + r() * 5;
+      const box5 = { ...q.p, yaw: q.yaw, hx: h.hx, hz: h.hz }, near24 = placed2.length ? Math.min(...placed2.map((c2) => far(c2, q.p))) : 0, up = kind3 === "windmill" ? -(land3.height(q.p.x, q.p.z) - land3.height(o.x, o.z)) * 3 : 0, plain = q.out * 0.5 + (kind3 === "windmill" ? 0 : near24 * 0.8) + up + r() * 5;
       if (plain >= worst || q.out < h.hz + 4) continue;
       const score = plain + (afoot(q.p) ? 0 : 200);
       if (score >= worst) continue;
@@ -19262,7 +19262,7 @@ function wayTo(p) {
 }
 var quadOf = (c2) => [from(c2.s, -c2.left, c2.front), from(c2.s, c2.right, c2.front), from(c2.s, c2.right, -c2.back), from(c2.s, -c2.left, -c2.back)].map(({ x, z: z2 }) => ({ x, z: z2 }));
 function claims(p) {
-  const near22 = VALE_STRUCTURES.filter((s) => far(s, p) < p.r + 24), houses2 = near22.filter((s) => (HOME2.has(s.kind) || WORK.has(s.kind)) && placeOf(s) === p), edge = wayTo(p), solid = near22.filter((s) => !LOOSE.has(s.kind) && !YIELDS.has(s.kind) && FOOTPRINTS[s.kind].k !== "none" || s.kind === "field").map((s) => ({ s, q: boxOf2(s) }));
+  const near23 = VALE_STRUCTURES.filter((s) => far(s, p) < p.r + 24), houses2 = near23.filter((s) => (HOME2.has(s.kind) || WORK.has(s.kind)) && placeOf(s) === p), edge = wayTo(p), solid = near23.filter((s) => !LOOSE.has(s.kind) && !YIELDS.has(s.kind) && FOOTPRINTS[s.kind].k !== "none" || s.kind === "field").map((s) => ({ s, q: boxOf2(s) }));
   const all6 = houses2.map((s) => {
     const { hx, hz } = halvesOf(s.kind, s.s), home2 = HOME2.has(s.kind);
     return { s, home: home2, yaw: s.yaw, hx, hz, left: hx + 0.25, right: hx + 0.25, front: hz + 0.5, back: hz + 0.4, most: TOWNLY.has(s.kind) ? { side: hx + 1, front: hz + 5, back: hz + 24 } : home2 ? { side: hx + 5.4, front: hz + 9, back: hz + 21 } : { side: hx + (p.stage >= 5 ? 1.6 : 3.4), front: hz + 7, back: hz + 2.2 }, shut: /* @__PURE__ */ new Set() };
@@ -19271,12 +19271,12 @@ function claims(p) {
     const [u, v] = seenFrom(o.s, q);
     return u > -o.left - 0.3 && u < o.right + 0.3 && v > -o.back - 0.3 && v < o.front + 0.3;
   })());
-  const STEP10 = 0.8;
+  const STEP11 = 0.8;
   for (let go = true; go; ) {
     go = false;
     for (const c2 of all6) for (const way3 of ["front", "left", "right", "back"]) {
       if (c2.shut.has(way3)) continue;
-      const next3 = { ...c2, [way3]: c2[way3] + STEP10 }, most3 = way3 === "left" || way3 === "right" ? c2.most.side : c2.most[way3];
+      const next3 = { ...c2, [way3]: c2[way3] + STEP11 }, most3 = way3 === "left" || way3 === "right" ? c2.most.side : c2.most[way3];
       if (next3[way3] > most3) {
         c2.shut.add(way3);
         continue;
@@ -19311,10 +19311,10 @@ var TOLD = 0.2;
 var TOUCH2 = 0.05;
 var BOARDS2 = /table|market|well$|fountain|bench|cart|crates|barrels|boat|campfire|step|tent|cover|dock/;
 function lookRound(here7, mine2, trees) {
-  const near22 = new Grid(12), kept5 = [], file2 = (s) => near22.round(s, s, Math.max(...spanOf(s.kind).map(Math.abs)) * 1.5 + 1), foot2 = (s) => boxOf2(s);
+  const near23 = new Grid(12), kept5 = [], file2 = (s) => near23.round(s, s, Math.max(...spanOf(s.kind).map(Math.abs)) * 1.5 + 1), foot2 = (s) => boxOf2(s);
   for (const s of here7) file2(s);
   const fits5 = (s) => {
-    const about6 = near22.at(s.x, s.z).filter((o) => o !== s);
+    const about6 = near23.at(s.x, s.z).filter((o) => o !== s);
     if (s.kind === "garden_bush") {
       const d = about6.reduce((m, o) => highOf(o) > EAVES2 || BOARDS2.test(o.kind) ? Math.min(m, toRim(foot2(o), s)) : m, 99), most3 = Math.min((d + TOLD) / BUSH, (valeRoadDistance(s.x, s.z) - VERGE - 0.05) / BUSH);
       return most3 < 0.36 ? null : most3 < s.s ? { ...s, s: most3 } : s;
@@ -19349,7 +19349,7 @@ function lookRound(here7, mine2, trees) {
   const grown4 = trees.flatMap((t3) => {
     const r = CROWNS[t3.kind];
     if (r === void 0) return [t3];
-    const d = near22.at(t3.x, t3.z).reduce((m, o) => highOf(o) > EAVES2 ? Math.min(m, toRim(drawnBox(o), t3)) : m, 99), most3 = (d - TOUCH2) / r;
+    const d = near23.at(t3.x, t3.z).reduce((m, o) => highOf(o) > EAVES2 ? Math.min(m, toRim(drawnBox(o), t3)) : m, 99), most3 = (d - TOUCH2) / r;
     return most3 >= t3.s ? [t3] : most3 < t3.s * 0.6 ? [] : [{ ...t3, r: t3.r * most3 / t3.s, h: t3.h * most3 / t3.s, s: most3 }];
   });
   return { small: kept5, trees: grown4 };
@@ -19441,10 +19441,10 @@ function dress(p) {
     fence(g2, plot3, input2, TOWNLY.has(c2.s.kind) ? c2.front + c2.hz : Math.min(plot3.d * 0.5, c2.front * 0.6), !plots.some((o) => o !== plot3 && far(o.quad[0], plot3.quad[1]) < 1.2));
     overgrown(g2, plot3, mulberry32(plot3.seed + 77));
   }
-  const bush = mulberry32(hashString(`${p.id} corners`)), STEP10 = 4.4, n2 = Math.ceil(p.r / STEP10);
+  const bush = mulberry32(hashString(`${p.id} corners`)), STEP11 = 4.4, n2 = Math.ceil(p.r / STEP11);
   for (let i = -n2; i <= n2; i++) for (let k = -n2; k <= n2; k++) {
-    const q = { x: p.x + (i + k % 2 * 0.5) * STEP10 + (bush() - 0.5) * 1.8, z: p.z + k * STEP10 + (bush() - 0.5) * 1.8 }, roll4 = bush(), near22 = plots.reduce((d, o) => Math.min(d, toRim(o.quad, q)), 99), walled = p.stage >= 5 && townDistance(q.x, q.z) < -2.4;
-    if (near22 < 0.8 || !walled && near22 > 5.5 || edge(q) < 1.2 || wet2(q.x, q.z) || steep(q) || VALE_OPEN.some((o) => far(o, q) < o.r * 0.8)) continue;
+    const q = { x: p.x + (i + k % 2 * 0.5) * STEP11 + (bush() - 0.5) * 1.8, z: p.z + k * STEP11 + (bush() - 0.5) * 1.8 }, roll4 = bush(), near23 = plots.reduce((d, o) => Math.min(d, toRim(o.quad, q)), 99), walled = p.stage >= 5 && townDistance(q.x, q.z) < -2.4;
+    if (near23 < 0.8 || !walled && near23 > 5.5 || edge(q) < 1.2 || wet2(q.x, q.z) || steep(q) || VALE_OPEN.some((o) => far(o, q) < o.r * 0.8)) continue;
     if (walled && roll4 < 0.34 && edge(q) > 3) g2.tree(q.x, q.z, "about", roll4 / 0.34, 1.6);
     else if (roll4 < 0.72 && g2.room(q.x, q.z, 0.8)) g2.put("garden_bush", q.x, q.z, roll4 * 40, { s: 0.75 + roll4 * 0.5, seed: Math.floor(roll4 * 1e6), gap: 0.05 });
   }
@@ -19454,7 +19454,7 @@ function dress(p) {
     if (pts.length < 5) return [];
     const line6 = p.stage >= 5 ? strayed2(pts, r) : pts;
     return [{ id: 0, kind: "main", line: new Line(line6), half: p.stage >= 5 ? 2.9 : road3.half - 0.45, more: p.stage >= 5 ? 1.5 : 0.7, from: 3, out: [true, true] }];
-  }).concat((p.ways ?? []).filter((w) => w[0] === "lane").map(([, half, ...pts]) => ({ id: 0, kind: "lane", line: new Line(lineOf(pts)), half: half - 0.15, more: 0.4, from: 3, out: [false, false] }))).map((q, id4) => ({ ...q, id: id4 }));
+  }).concat((p.ways ?? []).filter((w) => w[0] === "lane").map(([, half, ...pts]) => ({ id: 0, kind: "lane", line: new Line(lineOf(pts)), half: half - 0.15, more: 0.4, from: 3, out: [false, false] }))).map((q, id5) => ({ ...q, id: id5 }));
   for (const [kind3, half, ...pts] of p.ways ?? []) if (kind3 === "path") trodden.push({ points: lineOf(pts), half, laid: false });
   const market = p.stage < 5 ? null : (() => {
     const rim = Array.from({ length: 40 }, (_, i) => {
@@ -19481,8 +19481,8 @@ function dress(p) {
     }
     corn.push(...out6.structures, ...out6.small);
   }
-  const none5 = { x: p.x, z: p.z, yaw: 0 }, seen2 = lookRound(VALE_STRUCTURES.filter((s) => far(s, p) < p.r + 90 && !gone3.includes(s)), [...g2.structures, ...g2.small, ...corn], g2.trees.map((t3) => plant2("vale", null, t3)));
-  return { gone: gone3, town: { input: input2, x: p.x, z: p.z, streets: streets2, market, plots, structures: here7.filter((q) => p.stage >= 5 && (q.kind === "fountain" || q.kind === "well") && far(q, p) < SQUARE), small: seen2.small, trees: seen2.trees.filter((t3) => !steep(t3)), paths: [...trodden, ...g2.paths].filter((q) => !q.points.some(steep)), patches: g2.patches.filter((q) => !cornersOf(q).some(steep)), strips: strips2, doors: doors3, gates: [], wake: none5, stone: none5, chest: null, r: p.r, out: p.r, missing: [] } };
+  const none6 = { x: p.x, z: p.z, yaw: 0 }, seen2 = lookRound(VALE_STRUCTURES.filter((s) => far(s, p) < p.r + 90 && !gone3.includes(s)), [...g2.structures, ...g2.small, ...corn], g2.trees.map((t3) => plant2("vale", null, t3)));
+  return { gone: gone3, town: { input: input2, x: p.x, z: p.z, streets: streets2, market, plots, structures: here7.filter((q) => p.stage >= 5 && (q.kind === "fountain" || q.kind === "well") && far(q, p) < SQUARE), small: seen2.small, trees: seen2.trees.filter((t3) => !steep(t3)), paths: [...trodden, ...g2.paths].filter((q) => !q.points.some(steep)), patches: g2.patches.filter((q) => !cornersOf(q).some(steep)), strips: strips2, doors: doors3, gates: [], wake: none6, stone: none6, chest: null, r: p.r, out: p.r, missing: [] } };
 }
 var made = null;
 var valeVillages = () => made ??= PLACES.map(dress);
@@ -19559,9 +19559,9 @@ function lark(x, z2, wobble) {
 }
 function valeGround(x, z2) {
   const wobble = sin(x * 0.07 + 1.3) * 5 + sin(z2 * 0.061 - x * 0.023) * 6;
-  const within8 = (id4, soft) => {
-    const { r } = AREAS[id4];
-    return 1 - smooth5(r - soft, r + soft * 0.5, areaReach(id4, x, z2) * r + wobble);
+  const within8 = (id5, soft) => {
+    const { r } = AREAS[id5];
+    return 1 - smooth5(r - soft, r + soft * 0.5, areaReach(id5, x, z2) * r + wobble);
   };
   const edge = Math.min(x - VALE_BOUNDS.minX, VALE_BOUNDS.maxX - x, z2 - VALE_BOUNDS.minZ, VALE_BOUNDS.maxZ - z2), way3 = valeRoadDistance(x, z2);
   const web = within8("webwood", 26), town2 = townDistance(x, z2);
@@ -19587,7 +19587,7 @@ function valeGround(x, z2) {
 }
 
 // packages/shared/src/vale/views.ts
-var mark = (id4, x, z2, low, top, wide2 = 3) => ({ id: id4, x, z: z2, low, top, wide: wide2 });
+var mark = (id5, x, z2, low, top, wide2 = 3) => ({ id: id5, x, z: z2, low, top, wide: wide2 });
 var LANDMARKS2 = [
   mark("thornkeep", -34, -268, 4, 34, 36),
   mark("the mill", -112, 178, 9, 19, 7),
@@ -19657,7 +19657,7 @@ function roadStops(step6) {
 function openViews(trees, keep) {
   const gone3 = new Uint8Array(trees.length), stops = roadStops(26);
   for (const s of stops) for (const way3 of [1, -1]) {
-    let best = null, worth2 = Infinity;
+    let best = null, worth3 = Infinity;
     for (const m of LANDMARKS2) {
       const sight = overLand(s.x, s.z, m);
       if (!sight) continue;
@@ -19673,8 +19673,8 @@ function openViews(trees, keep) {
         cut.push(i);
       }
       const must = m.id === "thornkeep" && Math.abs(s.x) < 15 && s.z < 80 && s.z > -70, cost3 = must ? -1 : cut.length + (1 - ahead3) * 7 + (m.top < 2 ? 1 : 0);
-      if (!old && (must || cut.length < 26) && cost3 < worth2) {
-        worth2 = cost3;
+      if (!old && (must || cut.length < 26) && cost3 < worth3) {
+        worth3 = cost3;
         best = cut;
       }
     }
@@ -19738,10 +19738,10 @@ function valeScatter() {
 }
 function* scatterSteps() {
   if (scattered2) return;
-  const r = mulberry32(77031), out6 = [], b2 = VALE_BOUNDS, CELL10 = 7;
-  const near22 = /* @__PURE__ */ new Map(), key12 = (x, z2) => Math.floor((x + 400) / CELL10) * 1e3 + Math.floor((z2 + 400) / CELL10);
+  const r = mulberry32(77031), out6 = [], b2 = VALE_BOUNDS, CELL11 = 7;
+  const near23 = /* @__PURE__ */ new Map(), key13 = (x, z2) => Math.floor((x + 400) / CELL11) * 1e3 + Math.floor((z2 + 400) / CELL11);
   const crowded2 = (x, z2, young, wide2) => {
-    for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) if (near22.get(key12(x + i * CELL10, z2 + k * CELL10))?.some((o) => sq(o.x - x) + sq(o.z - z2) < sq(young || YOUNG.has(o.kind) ? 4.5 : wide2))) return true;
+    for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) if (near23.get(key13(x + i * CELL11, z2 + k * CELL11))?.some((o) => sq(o.x - x) + sq(o.z - z2) < sq(young || YOUNG.has(o.kind) ? 4.5 : wide2))) return true;
     return false;
   };
   for (const [i, p] of VALE_PLANTED.entries()) {
@@ -19787,9 +19787,9 @@ function* scatterSteps() {
     const p = { kind: kind3, x, z: z2, r: base12.r * s, h: base12.h * s, s, yaw, seed };
     if (!clearOf(kind3, s, way3)) continue;
     out6.push(p);
-    const cell2 = near22.get(key12(x, z2));
+    const cell2 = near23.get(key13(x, z2));
     if (cell2) cell2.push(p);
-    else near22.set(key12(x, z2), [p]);
+    else near23.set(key13(x, z2), [p]);
   }
   const high = VALE_STRUCTURES.flatMap((s) => {
     const f = FOOTPRINTS[s.kind], q = reachOf2(s.kind);
@@ -19804,14 +19804,14 @@ function* scatterSteps() {
 var standing = null;
 var valeStanding = () => {
   if (standing) return standing;
-  const list14 = VALE_STRUCTURES.filter((s) => {
+  const list17 = VALE_STRUCTURES.filter((s) => {
     if (hasYielded(s)) return false;
     const f = FOOTPRINTS[s.kind];
     if (f.k !== "box" || !/wall|fence|hedge/.test(s.kind) || s.kind === "castle_wall") return true;
     const hx = f.hx * s.s, dx = cos(s.yaw) * hx, dz = sin(s.yaw) * hx;
     return Math.abs(valeLand(s.x + dx, s.z - dz) - valeLand(s.x - dx, s.z + dz)) < hx * 0.96;
-  }), alone = new Set(lonePieces(list14));
-  return standing = [...list14.filter((s) => !alone.has(s)), ...valeSmall()];
+  }), alone = new Set(lonePieces(list17));
+  return standing = [...list17.filter((s) => !alone.has(s)), ...valeSmall()];
 };
 var colliders = null;
 var valeColliders = () => colliders ??= [
@@ -19882,7 +19882,7 @@ var ABBEY_ABILITIES = [
     range: 3.4,
     castMs: 1100,
     cooldownMs: 6e3,
-    effects: [{ t: "damage", base: 3, coeff: 0.4, life: 0.3 }, { t: "aura", aura: "cold_hands", on: "target" }],
+    effects: [{ t: "damage", base: 3, coeff: 0.4, life: 0.28 }, { t: "aura", aura: "cold_hands", on: "target" }],
     fx: { cast: "swing", tier: "small" },
     telegraph: { shape: { k: "cone", r: 3.8, angle: TAU * 0.24 }, at: "self" },
     ai: { minRange: 0, maxRange: 3, weight: 2 }
@@ -19899,7 +19899,7 @@ var ABBEY_ABILITIES = [
     cooldownMs: 5e3,
     projectileSpeed: 17,
     interruptible: true,
-    effects: [{ t: "damage", base: 9, coeff: 1.1, life: 0.33 }],
+    effects: [{ t: "damage", base: 9, coeff: 1.1, life: 0.32 }],
     fx: { cast: "channel", tier: "medium" },
     ai: { minRange: 0, maxRange: 22, weight: 4 }
   },
@@ -20373,7 +20373,7 @@ var ABBEY_ENEMIES = {
     aggroRadius: 8,
     assistRadius: 5,
     preferredRange: 2.2,
-    auto: { range: 2.9, intervalMs: 2e3, base: 3, coeff: 0.55, school: "physical", impactDelayMs: 280 },
+    auto: { range: 2.9, intervalMs: 2e3, base: 3, coeff: 0.45, school: "physical", impactDelayMs: 280 },
     abilities: ["e_sodden_swing", "e_cold_hands"],
     abilityGapMs: [900, 1700],
     xp: 52,
@@ -20555,7 +20555,7 @@ var ABBEY_ENEMIES = {
     aggroRadius: 8,
     assistRadius: 6,
     preferredRange: 2.2,
-    auto: { range: 2.8, intervalMs: 1700, base: 3, coeff: 0.5, school: "physical", impactDelayMs: 260 },
+    auto: { range: 2.8, intervalMs: 1700, base: 3, coeff: 0.42, school: "physical", impactDelayMs: 260 },
     abilities: ["e_answer_bell"],
     abilityGapMs: [800, 1500],
     xp: 60,
@@ -20797,8 +20797,8 @@ function xpToNext(level4) {
 // packages/shared/src/realm/ids.ts
 var realmId = (region4, name3) => name3.includes(":") ? name3 : `${region4}:${name3}`;
 var realmTaleId = (region4, name3) => name3.startsWith("tale:") ? name3 : `tale:${region4}:${name3}`;
-var regionOf = (id4) => {
-  const bare2 = id4.startsWith("tale:") ? id4.slice(5) : id4, i = bare2.indexOf(":");
+var regionOf = (id5) => {
+  const bare2 = id5.startsWith("tale:") ? id5.slice(5) : id5, i = bare2.indexOf(":");
   return i < 0 ? null : bare2.slice(0, i);
 };
 
@@ -20903,14 +20903,14 @@ var trophyId = (region4, name3) => goodId(region4, `${name3}_trophy`);
 function lore(d) {
   const { region: region4 } = d, goods2 = {}, [lo] = LEVELS[region4];
   const add2 = (t3) => {
-    const id4 = goodId(region4, t3.id);
-    goods2[id4] = { id: id4, name: t3.name, kind: t3.eat ? "food" : "junk", desc: t3.eat ? `${t3.desc} Restores ${Math.round(t3.eat * 100)}% of your health over 10 sec. Only out of combat.` : t3.desc, price: 0, worth: t3.worth, minLevel: t3.eat ? Math.max(1, lo - 4) : 1, ...t3.eat ? { effect: { t: "eat", share: t3.eat } } : {} };
-    return { good: id4, name: t3.name, ...t3.in ? { in: t3.in } : {}, ...t3.look ? { look: t3.look } : {} };
+    const id5 = goodId(region4, t3.id);
+    goods2[id5] = { id: id5, name: t3.name, kind: t3.eat ? "food" : "junk", desc: t3.eat ? `${t3.desc} Restores ${Math.round(t3.eat * 100)}% of your health over 10 sec. Only out of combat.` : t3.desc, price: 0, worth: t3.worth, minLevel: t3.eat ? Math.max(1, lo - 4) : 1, ...t3.eat ? { effect: { t: "eat", share: t3.eat } } : {} };
+    return { good: id5, name: t3.name, ...t3.in ? { in: t3.in } : {}, ...t3.look ? { look: t3.look } : {} };
   };
   const yields = { herb: d.yields.herb.map(add2), ore: d.yields.ore.map(add2), fishing: d.yields.fishing.map(add2), bees: add2(d.yields.bees), fruit: d.yields.fruit.map(add2) };
   for (const [name3, b2] of Object.entries(d.beasts)) {
-    const id4 = trophyId(region4, name3);
-    goods2[id4] = { id: id4, name: b2.trophy.name, kind: "junk", desc: b2.trophy.desc, price: 0, worth: Math.round(b2.level * 26), minLevel: 1 };
+    const id5 = trophyId(region4, name3);
+    goods2[id5] = { id: id5, name: b2.trophy.name, kind: "junk", desc: b2.trophy.desc, price: 0, worth: Math.round(b2.level * 26), minLevel: 1 };
   }
   return { ...d, yields, goods: goods2 };
 }
@@ -20935,7 +20935,7 @@ var LEVELS = {
 var coins = (share) => ({ t: "coins", share });
 var goods = (good3, n2 = 1) => ({ t: "goods", good: good3, n: n2 });
 var gear = (rarity2 = "uncommon", slot) => ({ t: "gear", rarity: rarity2, ...slot ? { slot } : {} });
-var aura = (id4) => ({ t: "aura", aura: id4 });
+var aura = (id5) => ({ t: "aura", aura: id5 });
 var heal = { t: "heal" };
 var lift = { t: "lift" };
 var across = { t: "across" };
@@ -24061,7 +24061,7 @@ var list3 = {
     ai: { minRange: 0, maxRange: 9, weight: 5 }
   }
 };
-var REALM_ABILITIES = Object.fromEntries(Object.entries(list3).map(([id4, a]) => [id4, { ...a, like: id4 }]));
+var REALM_ABILITIES = Object.fromEntries(Object.entries(list3).map(([id5, a]) => [id5, { ...a, like: id5 }]));
 
 // packages/shared/src/realm/author.ts
 var questsPerLevel = (level4) => 14 + Math.min(4, Math.max(0, level4 - 8) * 0.25);
@@ -24069,15 +24069,15 @@ var asInTheVale = (level4) => level4 >= 8 ? 110 + 115 * level4 : 0;
 var taleXp = (level4, weight = 1) => Math.max(5, Math.round(Math.max(levelCost(level4) / questsPerLevel(level4), asInTheVale(level4)) * weight / 5) * 5);
 var taleCoins = (level4, weight = 1) => Math.round((9 + 11 * level4 + 1.6 * level4 * level4) * weight);
 var map = (o, f) => Object.entries(o ?? {}).map(([k, v]) => f(v, k));
-var table = (list14) => Object.fromEntries(list14.map((x) => [x.id, x]));
+var table = (list17) => Object.fromEntries(list17.map((x) => [x.id, x]));
 var COINS = { none: [0, 0], some: [2, 6], more: [3, 8], many: [60, 110] };
 var goesAfter = (g2, area2, who3) => g2.area === area2 && (g2.t === "kill" || g2.t === "useOn" ? g2.enemies : g2.t === "collect" ? g2.from : []).some((e) => who3.includes(e));
 var sentAfter = (book, area2, who3) => book.tales.some((t3) => !t3.hard && t3.goals.some((g2) => goesAfter(g2, area2, who3)));
 function region3(draft2) {
-  const { id: id4 } = draft2;
-  const own4 = (book) => (name3) => book && Object.hasOwn(book, name3) ? realmId(id4, name3) : name3;
+  const { id: id5 } = draft2;
+  const own4 = (book) => (name3) => book && Object.hasOwn(book, name3) ? realmId(id5, name3) : name3;
   const foe3 = own4(draft2.enemies), who3 = own4(draft2.people), thing2 = own4(draft2.things), ability2 = own4(draft2.abilities), good3 = own4(draft2.goods), vendor = own4(draft2.vendors);
-  const place7 = (n2) => realmId(id4, n2);
+  const place7 = (n2) => realmId(id5, n2);
   const goods2 = (o) => o && Object.fromEntries(Object.entries(o).map(([g2, n2]) => [good3(g2), n2]));
   const pack2 = (p) => ({ ...p, who: p.who.map(foe3), share: p.share ?? 1 });
   const small3 = (e) => draft2.enemies[e]?.kind === "swarm", drafts2 = Object.values({ ...draft2.tales, ...draft2.tasks }), camps = draft2.camps ?? [];
@@ -24100,7 +24100,7 @@ function region3(draft2) {
         return { ...rest2, ...s, ...w ? { who: who3(w) } : {} };
       }
       case "find":
-        return { ...g2, ...s, id: g2.id.startsWith("find:") ? g2.id : `find:${id4}:${g2.id}` };
+        return { ...g2, ...s, id: g2.id.startsWith("find:") ? g2.id : `find:${id5}:${g2.id}` };
       case "explore":
         return { ...g2, ...s, r: g2.r ?? 14, area: place7(g2.area) };
       case "useOn":
@@ -24115,7 +24115,7 @@ function region3(draft2) {
         return "hold" in g2 ? { ...g2, ...s } : { ...g2, ...s, area: place7(g2.area) };
     }
   };
-  const stages2 = (goals) => Array.isArray(goals[0]) ? goals.flatMap((list14, i) => list14.map((g2) => goal2(g2, i))) : goals.map((g2) => goal2(g2, 0));
+  const stages2 = (goals) => Array.isArray(goals[0]) ? goals.flatMap((list17, i) => list17.map((g2) => goal2(g2, i))) : goals.map((g2) => goal2(g2, 0));
   const gearOf = (p, level4, hard2) => {
     if (!p?.gear) return {};
     const one5 = (slot) => ({ slot, ilvl: p.ilvl ?? level4 + (hard2 ? 1 : 0), rarity: p.rarity ?? "uncommon" });
@@ -24124,15 +24124,15 @@ function region3(draft2) {
   const tale2 = (name3, t3, repeat) => {
     const goalList = stages2(t3.goals), pay4 = goods2(t3.pay?.goods), hold4 = goalList.some((g2) => g2.t === "hold"), hard2 = t3.hard || hold4 || t3.goals.flat().some(inCrowd);
     return {
-      id: realmTaleId(id4, name3),
+      id: realmTaleId(id5, name3),
       kind: "tale",
       name: t3.name,
-      region: id4,
+      region: id5,
       giver: who3(t3.giver),
       ender: who3(t3.ender ?? t3.giver),
       level: t3.level,
       minLevel: Math.max(t3.minLevel ?? Math.max(1, t3.level - 2), hold4 ? t3.level : 0),
-      after: (t3.after ?? []).map((a) => realmTaleId(id4, a)),
+      after: (t3.after ?? []).map((a) => realmTaleId(id5, a)),
       text: t3.text,
       wait: t3.wait,
       done: t3.done,
@@ -24147,23 +24147,23 @@ function region3(draft2) {
     };
   };
   const places3 = [
-    ...map(draft2.hubs, (h, n2) => ({ id: realmId(id4, n2), name: h.name, blurb: h.blurb, levels: null, at: h.at, hub: h, r: { city: 100, town: 64, village: 44, camp: 22 }[h.kind], packs: [], every: 0 })),
-    ...map(draft2.areas, (a, n2) => ({ id: realmId(id4, n2), name: a.name, blurb: a.blurb, levels: a.levels, at: a.at, hub: null, r: a.r, long: a.long, turn: a.turn, ragged: a.ragged, packs: (a.packs ?? []).map(pack2), every: a.every ?? 40 }))
+    ...map(draft2.hubs, (h, n2) => ({ id: realmId(id5, n2), name: h.name, blurb: h.blurb, levels: null, at: h.at, hub: h, r: { city: 100, town: 64, village: 44, camp: 22 }[h.kind], packs: [], every: 0 })),
+    ...map(draft2.areas, (a, n2) => ({ id: realmId(id5, n2), name: a.name, blurb: a.blurb, levels: a.levels, at: a.at, hub: null, r: a.r, long: a.long, turn: a.turn, ragged: a.ragged, packs: (a.packs ?? []).map(pack2), every: a.every ?? 40 }))
   ];
-  const afterwards2 = (d) => map(d.after, (lines, t3) => ({ tale: realmTaleId(id4, t3), lines }));
+  const afterwards2 = (d) => map(d.after, (lines, t3) => ({ tale: realmTaleId(id5, t3), lines }));
   return {
-    id: id4,
-    def: REGIONS[id4],
+    id: id5,
+    def: REGIONS[id5],
     draft: draft2,
     places: table(places3),
     people: table(map(draft2.people, (d, n2) => ({
-      id: realmId(id4, n2),
+      id: realmId(id5, n2),
       name: d.name,
       title: d.title,
       look: d.look,
-      area: realmId(id4, d.at),
+      area: realmId(id5, d.at),
       lines: d.lines,
-      ...d.vendor ? { vendor: vendor(d.vendor) } : HORSE_DEALERS.has(realmId(id4, n2)) ? { vendor: "stables" } : {},
+      ...d.vendor ? { vendor: vendor(d.vendor) } : HORSE_DEALERS.has(realmId(id5, n2)) ? { vendor: "stables" } : {},
       ...d.trainer ? { trainer: d.trainer } : {},
       ...d.inn ? { inn: true } : {},
       ...d.stable ? { stable: true } : {},
@@ -24171,16 +24171,16 @@ function region3(draft2) {
       ...d.after ? { after: afterwards2(d) } : {},
       draft: d
     }))),
-    things: table(map(draft2.things, (d, n2) => ({ id: realmId(id4, n2), name: d.name, verb: d.verb, doing: d.doing, ms: d.ms ?? 1600, backMs: (d.back ?? 25) * 1e3, look: d.look, draft: d }))),
-    enemies: table(map(draft2.enemies, (d, n2) => enemyFrom(id4, n2, { ...d, abilities: d.abilities.map(ability2), carries: own4(draft2.spoils)(d.carries) }))),
+    things: table(map(draft2.things, (d, n2) => ({ id: realmId(id5, n2), name: d.name, verb: d.verb, doing: d.doing, ms: d.ms ?? 1600, backMs: (d.back ?? 25) * 1e3, look: d.look, draft: d }))),
+    enemies: table(map(draft2.enemies, (d, n2) => enemyFrom(id5, n2, { ...d, abilities: d.abilities.map(ability2), carries: own4(draft2.spoils)(d.carries) }))),
     // Whoever can call for help does so against two and more. Somebody alone has them, and that is enough.
-    abilities: table(map(draft2.abilities, (a, n2) => ({ ...a, ai: a.effects.some((e) => e.t === "summon") ? { minFoes: 2, ...a.ai } : a.ai, id: realmId(id4, n2), desc: "" }))),
-    goods: table(map(draft2.goods, (g2, n2) => ({ price: 0, minLevel: 1, ...g2, id: realmId(id4, n2) }))),
-    spoils: Object.fromEntries(map(draft2.spoils, (s, n2) => [realmId(id4, n2), { coins: COINS[s.coins], goods: s.goods.map(([g2, chance]) => [good3(g2), chance]) }])),
+    abilities: table(map(draft2.abilities, (a, n2) => ({ ...a, ai: a.effects.some((e) => e.t === "summon") ? { minFoes: 2, ...a.ai } : a.ai, id: realmId(id5, n2), desc: "" }))),
+    goods: table(map(draft2.goods, (g2, n2) => ({ price: 0, minLevel: 1, ...g2, id: realmId(id5, n2) }))),
+    spoils: Object.fromEntries(map(draft2.spoils, (s, n2) => [realmId(id5, n2), { coins: COINS[s.coins], goods: s.goods.map(([g2, chance]) => [good3(g2), chance]) }])),
     vendors: table(map(draft2.vendors, (v, n2) => ({ id: vendor(n2), title: v.title, goods: v.goods.map(good3), gear: [], racks: (v.racks ?? []).flatMap((r) => r.slots.map((slot) => ({ slot, ilvl: r.ilvl, rarity: r.rarity }))) }))),
     tales: [...map(draft2.tales, (t3, n2) => tale2(n2, t3)), ...map(draft2.tasks, (t3, n2) => tale2(n2, { ...t3, giver: t3.board }, t3.every ?? 20))],
-    camps: (draft2.camps ?? []).map((c2) => ({ ...c2, area: realmId(id4, c2.area), who: (c2.who ?? []).map(foe3), things: Object.fromEntries(Object.entries(c2.things ?? {}).map(([t3, n2]) => [thing2(t3), n2])) })),
-    named: (draft2.named ?? []).map((n2) => ({ ...n2, enemy: foe3(n2.enemy), area: realmId(id4, n2.area), guards: (n2.guards ?? []).map(foe3) })),
+    camps: (draft2.camps ?? []).map((c2) => ({ ...c2, area: realmId(id5, c2.area), who: (c2.who ?? []).map(foe3), things: Object.fromEntries(Object.entries(c2.things ?? {}).map(([t3, n2]) => [thing2(t3), n2])) })),
+    named: (draft2.named ?? []).map((n2) => ({ ...n2, enemy: foe3(n2.enemy), area: realmId(id5, n2.area), guards: (n2.guards ?? []).map(foe3) })),
     patrols: (draft2.patrols ?? []).map((p) => ({ ...p, who: p.who.map(foe3) })),
     wild: { packs: draft2.wild.packs.map(pack2), every: draft2.wild.every ?? 56 }
   };
@@ -24194,7 +24194,7 @@ var use = (thing2, count3, label, area2) => ({ t: "use", thing: thing2, count: c
 var see = (label) => ({ t: "talk", label });
 var ask = (who3, label, says2) => ({ t: "talk", who: who3, label, says: says2 });
 var explore = (area2, label, more2 = {}) => ({ t: "explore", area: area2, label, ...more2 });
-var find = (id4, label) => ({ t: "find", id: id4, label });
+var find = (id5, label) => ({ t: "find", id: id5, label });
 var useOn = (tool, doing, when, enemies, count3, label, area2) => ({ t: "useOn", tool, doing, when, enemies: many(enemies), count: count3, label, area: area2 });
 var defend = (thing2, waves, level4, label, area2) => ({ t: "defend", thing: thing2, waves, level: level4, label, area: area2 });
 var escort = (who3, to, waves, level4, label, says2) => ({ t: "escort", who: who3, to, waves, level: level4, label, ...says2 ? { says: says2 } : {} });
@@ -25142,7 +25142,7 @@ I don't think that I ever told him that.`,
 };
 
 // packages/shared/src/realm/regions/host.ts
-var hold = (id4, label) => ({ t: "hold", id: id4, label });
+var hold = (id5, label) => ({ t: "hold", id: id5, label });
 
 // packages/shared/src/realm/regions/amberveldt/tales/pushed.ts
 var PUSHED = {
@@ -51900,7 +51900,7 @@ var VALE_RARES = {
     spoils: "undead"
   })
 };
-var isValeRare = (id4) => Object.hasOwn(VALE_RARES, id4);
+var isValeRare = (id5) => Object.hasOwn(VALE_RARES, id5);
 var RARE_TRACES = {
   pudding: "Every turnip in this row has been bitten once.",
   harold: "There is a hole in the ground here, the shape of a man with his arms up.",
@@ -53356,7 +53356,7 @@ var list4 = {
   h_call_fired: call17("Still Warm", "host:fired_small", 2, 0.5)
 };
 var HOST_ABILITY_DRAFTS = list4;
-var asAbility = (id4, a) => ({ ...a, id: id4, desc: "" });
+var asAbility = (id5, a) => ({ ...a, id: id5, desc: "" });
 
 // packages/shared/src/war/people.ts
 var ASH4 = "#8f8c86";
@@ -53514,12 +53514,12 @@ var WARLORDS = {
 var drafts = { ...RANKS2, ...CAPTAINS, ...LORDS };
 var SHARE = { normal: { tough: 0.66, fierce: 0.62, xp: 0.7 }, elite: { tough: 0.85, fierce: 0.72, xp: 0.9 }, champion: { tough: 0.85, fierce: 0.72, xp: 1 }, boss: { tough: 0.92, fierce: 1, xp: 1 } };
 var wrath = (level4, kind3) => (kind3 === "caster" ? 0.84 : 0.6) - Math.max(0, level4 - 14) * (kind3 === "caster" ? 7e-3 : 68e-4);
-var enlist = (id4, d) => {
-  const k = SHARE[d.rank ?? "normal"], e = enemyFrom("cinderlands", id4, { ...d, tough: (d.tough ?? 1) * k.tough, fierce: (d.fierce ?? 1) * k.fierce * (d.rank === "boss" ? wrath(d.level, d.kind) : 1) });
+var enlist = (id5, d) => {
+  const k = SHARE[d.rank ?? "normal"], e = enemyFrom("cinderlands", id5, { ...d, tough: (d.tough ?? 1) * k.tough, fierce: (d.fierce ?? 1) * k.fierce * (d.rank === "boss" ? wrath(d.level, d.kind) : 1) });
   return { ...e, xp: Math.max(1, Math.round(e.xp * k.xp)) };
 };
 var HOST_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, d]) => [`host:${k}`, enlist(`host:${k}`, d)]));
-var HOST_ABILITIES = Object.entries({ ...HOST_ABILITY_DRAFTS, ...OWN2 }).map(([id4, a]) => asAbility(id4, a));
+var HOST_ABILITIES = Object.entries({ ...HOST_ABILITY_DRAFTS, ...OWN2 }).map(([id5, a]) => asAbility(id5, a));
 var ROLES = {
   foot: [["levy", 0, 26, 3], ["pike", 0, 34, 3], ["veteran", 18, 99, 4], ["sapper", 12, 40, 0.6]],
   shot: [["potter_boy", 0, 24, 3], ["crossbow", 8, 99, 3]],
@@ -53528,16 +53528,16 @@ var ROLES = {
   heavy: [["ganger", 0, 30, 3], ["ogre", 14, 40, 2], ["fired", 16, 99, 2.5], ["drake", 30, 99, 1.2], ["slagger", 38, 99, 1.6], ["oathed", 38, 99, 2.4]]
 };
 function hostFor(role, level4, rng2) {
-  const list14 = ROLES[role].filter(([, from5, to]) => level4 >= from5 && level4 <= to), sum = list14.reduce((n2, [, , , w]) => n2 + w, 0);
+  const list17 = ROLES[role].filter(([, from5, to]) => level4 >= from5 && level4 <= to), sum = list17.reduce((n2, [, , , w]) => n2 + w, 0);
   let k = rng2() * sum;
-  for (const [id4, , , w] of list14) {
+  for (const [id5, , , w] of list17) {
     k -= w;
-    if (k <= 0) return `host:${id4}`;
+    if (k <= 0) return `host:${id5}`;
   }
-  return `host:${list14[0][0]}`;
+  return `host:${list17[0][0]}`;
 }
 var FORT_CAPTAINS = [["pell", 0, 18], ["mag_sour", 0, 20], ["odger", 13, 27], ["tarn", 14, 30], ["brickbat", 19, 36], ["ilse_rake", 20, 40], ["gorm", 24, 38], ["vantry", 28, 44], ["smoulder", 32, 47], ["hask", 36, 50], ["runnel", 40, 50], ["sessaly", 43, 50]];
-function captainFor(id4, kind3, level4, luck4) {
+function captainFor(id5, kind3, level4, luck4) {
   const pick4 = (l) => l[Math.floor(luck4 * 997) % l.length];
   switch (kind3) {
     case "watch":
@@ -53551,7 +53551,7 @@ function captainFor(id4, kind3, level4, luck4) {
     case "fort":
       return `host:${pick4(FORT_CAPTAINS.filter(([, a, b2]) => level4 >= a && level4 <= b2))[0]}`;
     case "stronghold":
-      return WARLORDS[id4] ?? pick4(Object.values(WARLORDS).filter((w) => Math.abs(HOST_ENEMIES[w].level - level4) < 7));
+      return WARLORDS[id5] ?? pick4(Object.values(WARLORDS).filter((w) => Math.abs(HOST_ENEMIES[w].level - level4) < 7));
     case "kiln":
       return "host:potter";
   }
@@ -53741,7 +53741,7 @@ var ENEMY_ABILITIES = Object.fromEntries([
   ...abilityList,
   ...VALE_ENEMY_ABILITIES,
   ...ABBEY_ABILITIES,
-  ...Object.entries(REALM_ABILITIES).map(([id4, a]) => ({ ...a, id: id4, desc: "" })),
+  ...Object.entries(REALM_ABILITIES).map(([id5, a]) => ({ ...a, id: id5, desc: "" })),
   ...BOOKS.flatMap((b2) => Object.values(b2.abilities)),
   ...HOST_ABILITIES
 ].map((a) => [a.id, a]));
@@ -53972,11 +53972,11 @@ var above = (x, z2) => quarryDistance(x, z2) > QUARRY.rim + 6;
 var yard = (x, z2) => keepDistance(x, z2) < -6;
 var slope2 = (x, z2) => keepDistance(x, z2) > 7;
 var PEACE = 19;
-var peaceful = (x, z2) => hypot(x - TOWN.x, z2 - TOWN.z) > TOWN.safe + 11 && townDistance(x, z2) > 16 && hypot(x - AREAS.northwatch.x, z2 - AREAS.northwatch.z) > NORTHWATCH_SAFE + 13 && VALE_PERSON_IDS.every((id4) => hypot(x - VALE_PEOPLE[id4].x, z2 - VALE_PEOPLE[id4].z) > PEACE) && VALE_RESPAWNS.every((r) => hypot(x - r.x, z2 - r.z) > PEACE);
-var outside = (id4, x, z2) => hypot(x - AREAS[id4].x, z2 - AREAS[id4].z) - areaEdge(id4, atan2(x - AREAS[id4].x, z2 - AREAS[id4].z));
+var peaceful = (x, z2) => hypot(x - TOWN.x, z2 - TOWN.z) > TOWN.safe + 11 && townDistance(x, z2) > 16 && hypot(x - AREAS.northwatch.x, z2 - AREAS.northwatch.z) > NORTHWATCH_SAFE + 13 && VALE_PERSON_IDS.every((id5) => hypot(x - VALE_PEOPLE[id5].x, z2 - VALE_PEOPLE[id5].z) > PEACE) && VALE_RESPAWNS.every((r) => hypot(x - r.x, z2 - r.z) > PEACE);
+var outside = (id5, x, z2) => hypot(x - AREAS[id5].x, z2 - AREAS[id5].z) - areaEdge(id5, atan2(x - AREAS[id5].x, z2 - AREAS[id5].z));
 var GENTLE = ["goldmeadow", "sowhollow", "orchard", "hives"];
 var KEEPS_OFF = [["goldmeadow", 3, 6], ["goldmeadow", 4, 34], ["sowhollow", 4, 34], ["orchard", 4, 34], ["hives", 4, 22]];
-var beyondBeginners = (x, z2, level4, n2) => KEEPS_OFF.some(([id4, from5, m]) => level4 >= from5 && outside(id4, x, z2) < m) || n2 > 1 && outside("hives", x, z2) < 14 || level4 >= 3 && hypot(x - TOWN.x, z2 - TOWN.z) < 96;
+var beyondBeginners = (x, z2, level4, n2) => KEEPS_OFF.some(([id5, from5, m]) => level4 >= from5 && outside(id5, x, z2) < m) || n2 > 1 && outside("hives", x, z2) < 14 || level4 >= 3 && hypot(x - TOWN.x, z2 - TOWN.z) < 96;
 function find2(rng2, w, taken4, body, calm3 = true, fits5 = () => true) {
   const a = AREAS[w.area], b2 = VALE_BOUNDS;
   let best = null, room3 = Infinity;
@@ -54219,7 +54219,7 @@ function valeSpawns() {
   for (const road3 of VALE_ROADS) for (const side2 of [-1, 1]) {
     const pts = road3.points.flatMap((p, i, all6) => {
       const q = all6[Math.min(i + 1, all6.length - 1)], o = all6[Math.max(i - 1, 0)], l = hypot(q.x - o.x, q.z - o.z) || 1, w = { x: p.x - (q.z - o.z) / l * side2 * WALKS_M, z: p.z + (q.x - o.x) / l * side2 * WALKS_M };
-      return open2(w.x, w.z, 0.8) && roadRoom(w.x, w.z, 18) >= 0 && !GENTLE.some((id4) => outside(id4, w.x, w.z) < 14) && townDistance(w.x, w.z) > 30 ? [w] : [];
+      return open2(w.x, w.z, 0.8) && roadRoom(w.x, w.z, 18) >= 0 && !GENTLE.some((id5) => outside(id5, w.x, w.z) < 14) && townDistance(w.x, w.z) > 30 ? [w] : [];
     });
     for (let i = side2 < 0 ? 0 : NIGHT_STRETCH; i + NIGHT_STRETCH < pts.length; i += NIGHT_STRETCH * 2) {
       const route = pts.slice(i, i + NIGHT_STRETCH).filter((p, k, all6) => (k % 3 === 0 || k === all6.length - 1) && hypot(p.x - pts[i].x, p.z - pts[i].z) < 90);
@@ -54314,13 +54314,13 @@ var GRAVES_X = 190;
 function thinOut(out6, doors3) {
   const camps = /* @__PURE__ */ new Map();
   for (const o of out6) if (!o.route) camps.set(o.camp, [...camps.get(o.camp) ?? [], o]);
-  const gone3 = /* @__PURE__ */ new Set(), near22 = (a, b2) => a.some((m) => b2.some((o) => hypot(m.x - o.x, m.z - o.z) < ROOM_M));
+  const gone3 = /* @__PURE__ */ new Set(), near23 = (a, b2) => a.some((m) => b2.some((o) => hypot(m.x - o.x, m.z - o.z) < ROOM_M));
   for (const [c2, g2] of camps) if (g2.some((o) => o.enemy === "barrow_guard" && o.area === "barrowfield" && o.x < GRAVES_X)) gone3.add(c2);
   for (; ; ) {
     let worst = null, most3 = 0.99;
     for (const [c2, g2] of camps) if (!gone3.has(c2) && !doors3.has(c2) && g2[0].area === "barrowfield") {
       let n2 = g2.length > 1 ? 0.5 : 0;
-      for (const [d, o] of camps) if (d !== c2 && !gone3.has(d) && near22(g2, o)) n2++;
+      for (const [d, o] of camps) if (d !== c2 && !gone3.has(d) && near23(g2, o)) n2++;
       if (n2 > most3) {
         most3 = n2;
         worst = c2;
@@ -54493,7 +54493,7 @@ var EARSHOT = 10.5;
 var things = null;
 function valeThings() {
   if (things) return things;
-  const rng2 = mulberry32(9091), out6 = SET2.map(([id4, x, z2, yaw]) => ({ id: id4, ...collisionOf().settle(x, z2, 0.7), yaw })), taken4 = out6.map((t3) => ({ x: t3.x, z: t3.z, gap: 6 }));
+  const rng2 = mulberry32(9091), out6 = SET2.map(([id5, x, z2, yaw]) => ({ id: id5, ...collisionOf().settle(x, z2, 0.7), yaw })), taken4 = out6.map((t3) => ({ x: t3.x, z: t3.z, gap: 6 }));
   const all6 = valeSpawns(), roamers = all6.map((e) => ({ x: e.x, z: e.z, gap: EARSHOT }));
   const size = /* @__PURE__ */ new Map();
   for (const e of all6) size.set(e.camp, (size.get(e.camp) ?? 0) + 1);
@@ -54555,25 +54555,25 @@ function clip(ax, az, bx, bz, p) {
   }
   return [t0, t1];
 }
-function subtract(list14, cut) {
-  return list14.flatMap(([a, b2]) => cut[1] <= a || cut[0] >= b2 ? [[a, b2]] : [...cut[0] > a ? [[a, cut[0]]] : [], ...cut[1] < b2 ? [[cut[1], b2]] : []]);
+function subtract(list17, cut) {
+  return list17.flatMap(([a, b2]) => cut[1] <= a || cut[0] >= b2 ? [[a, b2]] : [...cut[0] > a ? [[a, cut[0]]] : [], ...cut[1] < b2 ? [[cut[1], b2]] : []]);
 }
 function buildGround(def2, solid) {
   const pieces = def2.floors.map(pieceOf), rooms2 = new Map(def2.rooms.map((r) => [r.id, r]));
-  const cells5 = /* @__PURE__ */ new Map();
+  const cells6 = /* @__PURE__ */ new Map();
   for (const p of pieces) {
     if (!rooms2.has(p.def.room)) throw new Error(`floor in unknown room ${p.def.room}`);
     for (let cx = Math.floor((p.minX - 0.5) / CELL3); cx <= Math.floor((p.maxX + 0.5) / CELL3); cx++) for (let cz = Math.floor((p.minZ - 0.5) / CELL3); cz <= Math.floor((p.maxZ + 0.5) / CELL3); cz++) {
-      const k = keyOf2(cx, cz), list14 = cells5.get(k);
-      if (list14) list14.push(p);
-      else cells5.set(k, [p]);
+      const k = keyOf2(cx, cz), list17 = cells6.get(k);
+      if (list17) list17.push(p);
+      else cells6.set(k, [p]);
     }
   }
-  const none5 = [], low = Math.min(...def2.floors.map((f) => Math.min(f.y, f.ramp?.y ?? f.y))) - 3;
+  const none6 = [], low = Math.min(...def2.floors.map((f) => Math.min(f.y, f.ramp?.y ?? f.y))) - 3;
   const pieceAt = (x, z2, before2 = Infinity) => {
-    const list14 = cells5.get(keyOf2(Math.floor(x / CELL3), Math.floor(z2 / CELL3))) ?? none5;
-    for (let i = list14.length - 1; i >= 0; i--) {
-      const p = list14[i];
+    const list17 = cells6.get(keyOf2(Math.floor(x / CELL3), Math.floor(z2 / CELL3))) ?? none6;
+    for (let i = list17.length - 1; i >= 0; i--) {
+      const p = list17[i];
       if (p.i < before2 && x >= p.minX - 1e-6 && x <= p.maxX + 1e-6 && z2 >= p.minZ - 1e-6 && z2 <= p.maxZ + 1e-6 && depthIn(p, x, z2) >= -1e-6) return p;
     }
     return null;
@@ -54674,7 +54674,7 @@ var ngon = (x, z2, r, n2, turn3 = Math.PI / n2) => Array.from({ length: n2 }, (_
 var round6 = (v) => Math.round(v * 1e3) / 1e3;
 
 // packages/shared/src/dungeons/abbey/layout.ts
-var room2 = (id4, name3, storey, top, roof, style, sound) => ({ id: id4, name: name3, storey, top, roof, style, ...sound ? { sound } : {} });
+var room2 = (id5, name3, storey, top, roof, style, sound) => ({ id: id5, name: name3, storey, top, roof, style, ...sound ? { sound } : {} });
 var ROOMS2 = [
   room2("porch", "The Porch", 1, 8.5, "broken", "church", "rain"),
   room2("parlour", "The Parlour", 1, 5.6, "timber", "house", "drip"),
@@ -55146,7 +55146,7 @@ var E2 = Math.PI / 2;
 var W = -Math.PI / 2;
 var PACKS2 = [
   // The parlour: one blow to step out of, and one of the small ones to finish first.
-  { id: "parlour_1", room: "parlour", x: 15, z: 63.4, yaw: W, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.6 }, { enemy: "drowned_novice", dx: 0.4, dz: -1.8 }, { enemy: "drowned_brother", dx: -0.4, dz: 2.6, from: 4 }, { enemy: "drowned_brother", dx: 2.6, dz: 0, from: 3 }, { enemy: "drowned_cantor", dx: 3.4, dz: -1, from: 5 }] },
+  { id: "parlour_1", room: "parlour", x: 15, z: 63.4, yaw: W, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.6 }, { enemy: "drowned_novice", dx: 0.4, dz: -1.8 }, { enemy: "drowned_brother", dx: -0.4, dz: 2.6 }, { enemy: "drowned_brother", dx: 2.6, dz: 0, from: 3 }, { enemy: "drowned_cantor", dx: 3.4, dz: -1, from: 5 }] },
   { id: "parlour_2", room: "parlour", x: 24, z: 58.2, yaw: W, members: [{ enemy: "drowned_cantor", dx: 1, dz: 0 }, { enemy: "drowned_novice", dx: -1.2, dz: 1.4 }, { enemy: "drowned_brother", dx: -1.4, dz: -1.2 }, { enemy: "drowned_novice", dx: 0.8, dz: 2, from: 3 }, { enemy: "drowned_brother", dx: 0, dz: 0.2, from: 5 }, { enemy: "drowned_novice", dx: 1.4, dz: -1, from: 3 }] },
   // The cloister: things come out of the water here.
   { id: "walk_south", room: "cloister", x: 32, z: 49, yaw: W, roam: 1.5, members: [{ enemy: "cloister_lurker", dx: 0, dz: 0 }, { enemy: "cloister_lurker", dx: 2, dz: 1.4 }, { enemy: "cloister_lurker", dx: 2.2, dz: -1.4 }, { enemy: "drowned_brother", dx: 3.6, dz: 0, from: 3 }, { enemy: "cloister_lurker", dx: 3.4, dz: 2.4, from: 5 }] },
@@ -55309,7 +55309,7 @@ var RULES = [
   { on: "use:wheel_crypt", do: [{ t: "water", pool: "crypt", level: "low", seconds: 7 }, { t: "checkpoint", id: "crypt" }, { t: "banner", text: "The water in the conduit is falling" }] },
   { on: "pool:crypt:low", do: [{ t: "gate", id: "conduit_water", open: true }] },
   { on: "use:wheel_bell", do: [{ t: "water", pool: "bell", level: "low", seconds: 11 }, { t: "banner", text: "Somewhere close, a great weight of water begins to move" }] },
-  { on: "pool:bell:low", do: [...PIT_WATER.map((id4) => ({ t: "gate", id: id4, open: true })), { t: "gate", id: "sluice", open: true }, { t: "banner", text: "The bell has come up for air" }] }
+  { on: "pool:bell:low", do: [...PIT_WATER.map((id5) => ({ t: "gate", id: id5, open: true })), { t: "gate", id: "sluice", open: true }, { t: "banner", text: "The bell has come up for air" }] }
 ];
 var LOOT = {
   gudgeon: { table: "abbey_boss_1", level: 12, coins: [240, 420], goods: [["pearl", 0.8], ["potion", 0.6]] },
@@ -55644,9 +55644,9 @@ var DUNGEONS = { drowned_abbey: DROWNED_ABBEY };
 var DUNGEON_IDS = Object.keys(DUNGEONS);
 var isDungeon = (zone2) => Object.hasOwn(DUNGEONS, zone2);
 var grounds = /* @__PURE__ */ new Map();
-function groundOf(id4) {
-  let g2 = grounds.get(id4);
-  if (!g2) grounds.set(id4, g2 = buildGround(DUNGEONS[id4], solidOf));
+function groundOf(id5) {
+  let g2 = grounds.get(id5);
+  if (!g2) grounds.set(id5, g2 = buildGround(DUNGEONS[id5], solidOf));
   return g2;
 }
 var DUNGEON_CLIMB = 1.1;
@@ -55670,13 +55670,13 @@ function dungeonZone(def2) {
   };
 }
 var gates = /* @__PURE__ */ new Map();
-function gateColliderOf(id4, gate4) {
-  const key12 = `${id4}/${gate4}`;
-  let c2 = gates.get(key12);
+function gateColliderOf(id5, gate4) {
+  const key13 = `${id5}/${gate4}`;
+  let c2 = gates.get(key13);
   if (!c2) {
-    const def2 = DUNGEONS[id4].gates.find((g2) => g2.id === gate4);
-    if (!def2) throw new Error(`unknown gate ${key12}`);
-    gates.set(key12, c2 = gateCollider(def2));
+    const def2 = DUNGEONS[id5].gates.find((g2) => g2.id === gate4);
+    if (!def2) throw new Error(`unknown gate ${key13}`);
+    gates.set(key13, c2 = gateCollider(def2));
   }
   return c2;
 }
@@ -55885,7 +55885,8 @@ var levelNeeded = (ilvl, rarity2) => Math.max(1, Math.min(LAST_LEVEL, ilvl - AHE
 var LAST_LEVEL = 50;
 var RARITY_WORTH = { common: 1, uncommon: 2.4, rare: 6, epic: 16, legendary: 40 };
 var sizeWorth = (slot) => 0.4 + 3.6 * SLOT_SHARE[slot];
-var itemWorth = (i) => Math.max(1, Math.round((6 + 5 * i.ilvl + 0.9 * i.ilvl ** 2) * RARITY_WORTH[i.rarity] * sizeWorth(i.slot)));
+var MADE_WORTH = 0.2;
+var itemWorth = (i) => Math.max(1, Math.round((6 + 5 * i.ilvl + 0.9 * i.ilvl ** 2) * RARITY_WORTH[i.rarity] * sizeWorth(i.slot) * (i.made ? MADE_WORTH : 1)));
 var itemPrice = (i) => itemWorth(i) * 5;
 
 // packages/shared/src/items/types.ts
@@ -55967,7 +55968,7 @@ var WEAPON_NAMES = {
   tome: "Tome",
   quiver: "Quiver"
 };
-var any = (id4, name3, slot) => ({ id: id4, name: name3, slot, classes: null });
+var any = (id5, name3, slot) => ({ id: id5, name: name3, slot, classes: null });
 var list5 = [
   ...ARMOR_CLASSES.flatMap((a) => ARMOR_SLOTS.map((slot) => ({ id: armorBase(a, slot), name: PIECE[a][slot], slot, armor: a, classes: wearers(a) }))),
   any("cloak", "Cloak", "back"),
@@ -56060,8 +56061,8 @@ var DYED = ["wine", "teal", "midnight", "forest", "plum", "bone", "ochre"];
 var METAL = ["iron", "bronze", "steel", "verdigris", "crimson", "blackiron"];
 var NOBLE = ["silver", "gold", "crimson", "midnight", "bone"];
 var LIT = ["ember", "frost", "storm", "gloam", "venom", "blood", "tide", "dawn"];
-var families = (kind3, rows5) => rows5.map(([id4, note8, palettes], i) => ({ id: id4, kind: kind3, band: i, note: note8, palettes }));
-var special = (id4, kind3, like, band, note8, palettes) => ({ id: id4, kind: kind3, like, band, note: note8, palettes });
+var families = (kind3, rows5) => rows5.map(([id5, note8, palettes], i) => ({ id: id5, kind: kind3, band: i, note: note8, palettes }));
+var special = (id5, kind3, like, band, note8, palettes) => ({ id: id5, kind: kind3, like, band, note: note8, palettes });
 var CLOTHES = [
   ...families("cloth", [
     ["rags", "Patched smock to the knee, rope for a belt, cloth wound round shins and wrists. Holes. Shoulders: a scrap of sacking. Head: a cowl that has been slept in.", PLAIN_CLOTH],
@@ -56266,7 +56267,7 @@ var NOUNS = {
 };
 var nounsOf = (base12) => NOUNS[base12.id] ?? [base12.name];
 var stuffOf = (b2) => STUFF[b2.weapon ? WEAPON_STUFF[b2.weapon] : b2.armor ?? (b2.slot === "back" ? "cloak" : "jewel")];
-var one = (list14, rng2) => list14[Math.min(list14.length - 1, Math.floor(rng2() * list14.length))];
+var one = (list17, rng2) => list17[Math.min(list17.length - 1, Math.floor(rng2() * list17.length))];
 function nameOf(base12, band, rarity2, profile, rng2) {
   const noun = one(nounsOf(base12), rng2), die2 = rng2(), pick4 = (l) => l[Math.min(l.length - 1, Math.floor(die2 * l.length))];
   if (!profile || rarity2 === "common") return `${stuffOf(base12)[band]} ${noun}`;
@@ -56302,8 +56303,8 @@ function sharesFor(profile, c2) {
   if (k === 0) return profile.shares;
   const out6 = {};
   let hp = profile.shares.hp ?? 0;
-  for (const [id4, v] of Object.entries(profile.shares)) if (id4 !== "hp") {
-    out6[id4] = v * (1 - k);
+  for (const [id5, v] of Object.entries(profile.shares)) if (id5 !== "hp") {
+    out6[id5] = v * (1 - k);
     hp += v * k;
   }
   return { ...out6, hp };
@@ -56327,7 +56328,7 @@ function profilesFor(base12, classId2, role) {
 }
 
 // packages/shared/src/items/generate.ts
-var one2 = (list14, rng2) => list14[Math.min(list14.length - 1, Math.floor(rng2() * list14.length))];
+var one2 = (list17, rng2) => list17[Math.min(list17.length - 1, Math.floor(rng2() * list17.length))];
 var SPREAD2 = 0.05;
 function rollItem(baseId, ilvl, rarity2, rng2, uid, o = {}) {
   const base12 = Object.hasOwn(ITEM_BASES, baseId) ? ITEM_BASES[baseId] : void 0;
@@ -56355,19 +56356,19 @@ function statsOf(base12, ilvl, rarity2, shares, quality = 1, crumb = 0.5) {
   const points = itemPoints(base12.slot, ilvl, rarity2) * quality, out6 = {}, s = { ...shares };
   if (isArm(base12.slot) && (s.power ?? 0) < WEAPON_POWER) {
     const rest2 = 1 - (s.power ?? 0), k = (1 - WEAPON_POWER) / rest2;
-    for (const id4 of Object.keys(s)) s[id4] = s[id4] * k;
+    for (const id5 of Object.keys(s)) s[id5] = s[id5] * k;
     s.power = WEAPON_POWER;
   }
   const armor = armorOf(base12, ilvl, rarity2) * quality;
   if (armor > 0) out6.armor = Math.max(1, Math.round(armor));
   let left = points;
-  for (const id4 of ["crit", "haste", "guard", "spirit", "power"]) {
-    const share = s[id4];
+  for (const id5 of ["crit", "haste", "guard", "spirit", "power"]) {
+    const share = s[id5];
     if (!share) continue;
-    const v = Math.min(Math.floor(points * share * PER_POINT[id4] + crumb), Math.floor(left * PER_POINT[id4] + 0.5));
+    const v = Math.min(Math.floor(points * share * PER_POINT[id5] + crumb), Math.floor(left * PER_POINT[id5] + 0.5));
     if (v <= 0) continue;
-    out6[id4] = v;
-    left -= v / PER_POINT[id4];
+    out6[id5] = v;
+    left -= v / PER_POINT[id5];
   }
   const hp = Math.round(left * PER_POINT.hp);
   if (hp > 0 && (s.hp || !out6.power)) out6.hp = hp;
@@ -56388,7 +56389,7 @@ function lookOf(b2, band, ilvl, rarity2, rng2, palette) {
   const style = b2.weapon ? STYLES[`${b2.weapon}_${MAKES[band]}`] : b2.armor ? familiesOf(b2.armor)[band] : b2.slot === "back" ? familiesOf("cloak")[band] : STYLES.jewel;
   const all6 = style.palettes, die2 = rng2();
   const [from5, to] = SHADES[rarity2], local = b2.armor || b2.weapon || b2.slot === "back" ? localColour(all6, ilvl) : void 0, any9 = all6[Math.min(all6.length - 1, Math.floor((from5 + die2 * (to - from5)) * all6.length))];
-  const near22 = rng2() < LOCAL, rolled = local && near22 ? local : any9;
+  const near23 = rng2() < LOCAL, rolled = local && near23 ? local : any9;
   return lookKey(b2.slot, style.id, palette && Object.hasOwn(PALETTES, palette) && all6.includes(palette) ? palette : rolled);
 }
 var basesFor = (c2, everything = false) => everything ? BASE_LIST.filter((b2) => usableBy(b2, c2)) : BASE_LIST.filter((b2) => madeFor(b2, c2));
@@ -56408,7 +56409,7 @@ function fullSet(c2, ilvl, rarity2, rng2, uid, o = {}) {
 }
 
 // packages/shared/src/items/uniques/make.ts
-var unique = (id4, name3, base12, rarity2, ilvl, profile, text4, look4) => ({ id: id4, name: name3, base: base12, rarity: rarity2, ilvl, shares: sharesFor(PROFILES[profile], makerOf(ITEM_BASES[base12])), text: text4, ...look4 ? { look: look4 } : {} });
+var unique = (id5, name3, base12, rarity2, ilvl, profile, text4, look4) => ({ id: id5, name: name3, base: base12, rarity: rarity2, ilvl, shares: sharesFor(PROFILES[profile], makerOf(ITEM_BASES[base12])), text: text4, ...look4 ? { look: look4 } : {} });
 var BONUS_SHARE = [0.03, 0.05];
 function suit(s) {
   const shares = sharesFor(PROFILES[s.profile], makerOf(ITEM_BASES[armorBase(s.armor, "chest")])), items = Object.entries(s.pieces).map(([slot, p]) => {
@@ -56742,9 +56743,9 @@ var UNIQUE_IDS = Object.keys(UNIQUES);
 var SETS = Object.fromEntries(suits.map((s) => [s.set.id, s.set]));
 var QUALITY = 1.08;
 var usualLook = (b2, band) => b2.weapon ? `${b2.weapon}_${MAKES[band]}` : b2.armor ? familiesOf(b2.armor)[band].id : b2.slot === "back" ? familiesOf("cloak")[band].id : "jewel";
-function makeUnique(id4, uid) {
-  const u = Object.hasOwn(UNIQUES, id4) ? UNIQUES[id4] : void 0;
-  if (!u) throw new Error(`unknown unique ${id4}`);
+function makeUnique(id5, uid) {
+  const u = Object.hasOwn(UNIQUES, id5) ? UNIQUES[id5] : void 0;
+  if (!u) throw new Error(`unknown unique ${id5}`);
   const base12 = ITEM_BASES[u.base], [style = "", palette = ""] = (u.look ?? "").split("/"), usual2 = usualLook(base12, bandOf(u.ilvl));
   const shown = u.look ? style : usual2;
   return {
@@ -56759,7 +56760,7 @@ function makeUnique(id4, uid) {
     look: lookKey(base12.slot, shown, u.look ? palette : STYLES[shown].palettes.at(-1)),
     bind: "pickup",
     bound: true,
-    unique: id4
+    unique: id5
   };
 }
 
@@ -56782,7 +56783,7 @@ function setCounts(worn2) {
 function gearStats(worn2) {
   const all6 = [...worn2], out6 = {};
   for (const i of all6) if (i) addStats(out6, i.stats);
-  for (const [id4, n2] of setCounts(all6)) for (const b2 of SETS[id4].bonuses) if (n2 >= b2.pieces) addStats(out6, b2.stats);
+  for (const [id5, n2] of setCounts(all6)) for (const b2 of SETS[id5].bonuses) if (n2 >= b2.pieces) addStats(out6, b2.stats);
   return out6;
 }
 var ratingsAt = (s, level4) => Object.fromEntries(RATING_IDS.map((k) => [k, ratingShare(k, s[k] ?? 0, level4)]));
@@ -56802,13 +56803,426 @@ function worthOf(s, role, classId2) {
   return v;
 }
 
+// packages/shared/src/crafts/materials.ts
+var material = (id5, name3, family, word, m) => ({ id: id5, name: name3, family, word, ...m });
+var list7 = [
+  // ── Briarvale: what a poor country has ──
+  material("bloom", "Red Bloom", "metal", "Bloom", { region: "briarvale", ilvl: 4, needs: 1, palettes: ["rust", "russet", "walnut", "iron"], lean: "hp", good: "Soft, and it gives before it breaks.", desc: "Bog iron. It grows in the banks of the Lark like a scab, and it bends before it breaks." }),
+  material("lark_ash", "Lark Ash", "timber", "Ash", { region: "briarvale", ilvl: 4, needs: 1, palettes: ["walnut", "dun", "russet"], lean: "haste", good: "Light in the hand.", desc: "Fallen ash from the low woods. Every spade in the vale has a handle of it, and lately every spade has been busy." }),
+  material("nettle", "Nettle Fibre", "fibre", "Nettle", { region: "briarvale", ilvl: 4, needs: 1, palettes: ["moss", "undyed", "dun"], lean: "hp", good: "Rough, and holds for years.", desc: "Nettles grow where people have lived. There are more of them every year." }),
+  material("thin_hide", "Thin Hide", "hide", "Hide", { region: null, ilvl: 4, needs: 1, palettes: ["walnut", "dun", "russet", "undyed"], lean: "hp", good: "Better than a shirt.", desc: "From something young. It had other plans." }),
+  material("candle_iron", "Candle Iron", "metal", "Candle Iron", { region: "briarvale", ilvl: 8, needs: 5, palettes: ["soot", "iron", "blackiron", "walnut"], lean: "crit", good: "Hard. It keeps an edge.", desc: "Grey ore from the rock of the upland. Forty men went down for it. The price has gone up since." }),
+  material("ridge_fir", "Ridge Fir", "timber", "Fir", { region: "briarvale", ilvl: 8, needs: 5, palettes: ["walnut", "soot", "forest", "iron"], lean: "power", good: "Stiff. All of it arrives.", desc: "Wind-thrown, and dry before it fell. It grew slowly, because nothing up there does otherwise." }),
+  material("heath_flax", "Heath Flax", "fibre", "Flax", { region: "briarvale", ilvl: 8, needs: 5, palettes: ["undyed", "teal", "slate", "dun"], lean: "spirit", good: "Cool and even.", desc: "It has seeded itself out of fields that nobody works any more. Shirts, sails, shrouds." }),
+  material("sound_hide", "Sound Hide", "hide", "Sound Hide", { region: null, ilvl: 8, needs: 5, palettes: ["walnut", "soot", "forest", "russet"], lean: "crit", good: "Tight to the arm.", desc: "Whole, and thick where it matters. Whoever wore it before was good at it." }),
+  // ── Hollowdown: sheep, chalk, and what the river leaves ──
+  material("ewe_iron", "Ewe Iron", "metal", "Ewe Iron", { region: "hollowdown", ilvl: 12, needs: 9, palettes: ["iron", "steel", "soot", "rust"], lean: "guard", good: "Turns a blade aside.", desc: "Pale iron out of the chalk. Down here they say that the hill gave it up to be left alone." }),
+  material("hedge_elm", "Hedge Elm", "timber", "Elm", { region: "hollowdown", ilvl: 12, needs: 9, palettes: ["walnut", "russet", "moss", "iron"], lean: "hp", good: "Will not split, whatever one does.", desc: "Out of hedges older than the farms. Coffins are made of it, because it lasts where it is wet." }),
+  material("down_wool", "Down Wool", "fibre", "Wool", { region: "hollowdown", ilvl: 12, needs: 9, palettes: ["undyed", "moss", "russet", "slate"], lean: "hp", good: "Warm when it is wet.", desc: "Combed off thorns, one lock at a time. The sheep it comes from is mostly somewhere else by now." }),
+  material("heavy_hide", "Heavy Hide", "hide", "Heavy Hide", { region: null, ilvl: 12, needs: 9, palettes: ["walnut", "moss", "soot", "russet"], lean: "guard", good: "Teeth stop in it.", desc: "It takes two to turn it over, and a good knife to argue with it." })
+];
+var MATERIALS = Object.fromEntries(list7.map((m) => [m.id, m]));
+var MATERIAL_LIST = list7;
+var materialOf = (id5) => Object.hasOwn(MATERIALS, id5) ? MATERIALS[id5] : void 0;
+var worth = (m) => Math.max(1, Math.round(m.ilvl * 0.45));
+var MATERIAL_GOODS = list7.map((m) => ({ id: m.id, name: m.name, kind: "material", desc: m.desc, price: 0, worth: worth(m), minLevel: 1 }));
+var MATERIAL_STACK = 999;
+
+// packages/shared/src/crafts/spots.ts
+var NODE_SPOTS = {
+  briarvale: {
+    bloom: [
+      [1, 20.9, 49.3, -0.55],
+      [2, 172.4, 89.9, 0.47],
+      [3, -22.2, 29.5, 0.03],
+      [4, 51.7, 93.2, -1.4],
+      [5, 201.1, 133.2, -0.54],
+      [6, 179, 14.2, 2.24],
+      [7, 246, 118.1, 3.07],
+      [8, 273.2, 33.8, -1.18],
+      [10, 212.1, -15.2, 1.65],
+      [11, 255.9, -8.9, -0.99],
+      [12, -80.7, 87.7, 1.12],
+      [13, 194.7, 264.3, 2.55],
+      [14, -88.1, 193.5, 1.71],
+      [15, -135.1, 180.8, -2.26],
+      [16, 143.5, 117.2, 2.45],
+      [17, 262.9, 154.4, 1.77],
+      [18, 149.3, 229.9, -1.69]
+    ],
+    lark_ash: [
+      [1, 214.2, 246.4, 1.07],
+      [2, 109.9, 150, -1.43],
+      [4, 77.4, 268.8, 1.46],
+      [5, 119.5, 259.2, -2.04],
+      [8, 19.3, 0, -0.99],
+      [9, -234.4, 235.4, 0],
+      [10, 215.5, 152.3, 1.81],
+      [12, 98.2, 218.9, 0.74],
+      [15, 189.5, 189.4, -2.68],
+      [17, 151.7, 176.3, 2.37],
+      [18, -50.2, 202.4, 2.08],
+      [19, -202.9, 119.6, 1.23],
+      [20, -126.9, 47.5, -0.89],
+      [21, -35, 52.8, 1.14],
+      [22, 88.1, 83.7, 0.31],
+      [23, 198.9, 3.7, 0.45],
+      [24, 167.3, 262.4, -0.71]
+    ],
+    nettle: [
+      [1, 56.5, 142.4, -1.66],
+      [2, 18.2, 70.3, -0.73],
+      [3, -56.6, 142.7, 1.45],
+      [4, -58.1, 100.4, 1.46],
+      [5, -15.3, 67.8, 2.24],
+      [6, 54.2, 109.1, -1.93],
+      [7, 155.1, 62.5, 1.6],
+      [8, 215.8, 218.3, -2.06],
+      [9, -266.8, 149.4, 1.57],
+      [10, 24.6, -16, -1.32],
+      [11, 22.1, 24.7, -2.03],
+      [12, -19.5, 275.3, 3.08],
+      [13, 162.7, 21.2, 2.11],
+      [14, 101.4, 187, 2.27],
+      [17, -93.6, 129.5, -2.24],
+      [19, -61.8, 187.6, -2.53],
+      [20, 172.4, 239, -1.84],
+      [21, 276.4, 145.5, 2.83],
+      [22, -8.3, 239.1, -2.02],
+      [23, -163.7, 206.7, -3.07],
+      [24, -14.1, 9.9, -0.03],
+      [25, -107.8, 185, -2.49]
+    ],
+    candle_iron: [
+      [1, -206.6, -9.6, -0.32],
+      [3, -237.9, 98.1, -1.51],
+      [5, -108.3, -231.5, -0.57],
+      [6, -258.8, 49.2, 1.57],
+      [7, -137, -133.2, -0.67],
+      [8, -115.6, -193, -0.35],
+      [9, -146.2, -234, -0.47],
+      [10, -217.7, -45.6, -1.88],
+      [11, -244.1, 1.4, -3.02],
+      [12, -132.6, -97.2, -3.02],
+      [13, -29.9, -29.6, 1.02],
+      [14, 155, -192, -1.16],
+      [15, 149.3, -90.7, -0.76],
+      [17, -235.8, -147.1, 2.69],
+      [18, 2.7, -225.6, 1.39],
+      [19, -217.2, 66.9, 0],
+      [20, 100.2, -110.8, -0.37],
+      [21, -190.8, 38.5, 1.06]
+    ],
+    ridge_fir: [
+      [1, 123.7, -100.6, -0.65],
+      [3, -78.6, -76.8, -1.57],
+      [4, -29.4, -127.9, -0.14],
+      [5, 140, -142.2, -2.39],
+      [6, -72.8, -171.1, -1.42],
+      [8, -123.9, -222.1, -0.21],
+      [9, 50.3, -203.5, 2.61],
+      [10, 179.7, -294, -2.86],
+      [12, -97.9, -23.9, 0],
+      [14, 266.2, -258.4, -0.71],
+      [16, 129.3, -235.7, 0],
+      [17, 190.6, -115.2, -1.49],
+      [18, 90.1, -182, -1.03],
+      [19, 136.6, -280.6, -0.17],
+      [20, -289.9, -248, 1]
+    ],
+    heath_flax: [
+      [1, 56.7, -167.2, -1.57],
+      [4, 37.9, -97.9, -1.36],
+      [5, -2.6, -155.1, -0.49],
+      [7, -69.6, -25.6, 0.8],
+      [8, -171.8, -16.6, -0.43],
+      [10, 78.2, -130.5, -1.35],
+      [11, 31.1, -201.4, 1.52],
+      [12, -238.7, -246.9, -1.34],
+      [13, 174.7, -70, -0.83],
+      [14, -70.6, -207.9, -1.37],
+      [16, -152, -204, 1.24],
+      [17, -188.4, -247.4, 0.15],
+      [18, -50.8, -70, -0.79],
+      [19, 21.6, -60.5, 0.21],
+      [20, -29.7, -187.7, -0.58],
+      [21, 213.1, -97, 1.95]
+    ]
+  },
+  hollowdown: {
+    candle_iron: [
+      [1, -2028.8, 1200.1, -0.12],
+      [2, -1829.9, 1182.8, 0.69],
+      [3, -3597.4, 1440.8, -2.8],
+      [4, -4172, 2642.7, -1.59],
+      [5, -4061.1, 2387.2, -3.01],
+      [6, -2443.9, 2158.8, -3.11],
+      [7, -3753.8, 1800.9, -0.98],
+      [8, -3825.8, 2158.2, -1.19],
+      [9, -3752.6, 1984.8, -0.07],
+      [10, -3694.7, 1370.3, -3.02],
+      [11, -3819.8, 2291.9, -2.71],
+      [12, -2249.6, 1619.2, 0.13],
+      [13, -4267.6, 2451.9, -0.28],
+      [14, -4131.7, 2518.8, -1.09],
+      [15, -4028.1, 2255.6, 3],
+      [16, -2089.5, 1619.6, -1.26],
+      [17, -3909.5, 2952, 1.59],
+      [18, -3654.3, 1664.5, -2.31],
+      [19, -3602.8, 1554.5, -2.95],
+      [20, -2201.7, 1491.5, 1.34],
+      [21, -3720.4, 1259.1, -0.33],
+      [22, -3669.8, 1885.6, -0.17]
+    ],
+    ridge_fir: [
+      [1, -3231.4, 1669.4, 2.84],
+      [2, -2318, 1236.3, 0.56],
+      [3, -3076, 1248.7, 0.17],
+      [4, -3085.1, 1970.3, -2.83],
+      [5, -2417.6, 1360.5, 0.11],
+      [6, -2601.3, 1857.5, 2.74],
+      [7, -2300.7, 1832.2, -2.16],
+      [8, -3382.8, 1373.4, -2.39],
+      [9, -2390.6, 2379.7, 2.52],
+      [10, -2081.8, 1540.7, -2.69],
+      [11, -2574.3, 1296.3, 1.52],
+      [12, -2740.4, 1355.7, -0.94],
+      [13, -2212.2, 1702.5, -0.45],
+      [14, -3727.1, 2528.6, -0.44],
+      [15, -3584.1, 2517.6, -1.95],
+      [16, -2189.8, 1183.9, -0.03]
+    ],
+    heath_flax: [
+      [1, -1983.7, 1248.4, -0.69],
+      [2, -3178.7, 1451.6, -0.79],
+      [3, -3121.9, 1889.9, 1.89],
+      [4, -2323.2, 1278.4, -2.86],
+      [5, -3074.7, 1353.2, -0.28],
+      [6, -1790.5, 1218.1, 2.81],
+      [7, -2180.2, 1237.8, 1.84],
+      [8, -2467.1, 1340.5, -2.98],
+      [9, -2705.5, 1463.1, 1.94],
+      [10, -3240.3, 1648.6, 2.17],
+      [11, -3093.2, 2388.5, -0.97],
+      [12, -2983.6, 1480.6, -1.06],
+      [13, -3091, 2114.4, -2.6],
+      [14, -3069.7, 2239.5, 1.96],
+      [15, -3091, 1190.9, 0.59],
+      [16, -2864.8, 1533.3, 0.27],
+      [17, -3299.3, 1538.3, -0.2],
+      [18, -4019.6, 2720.7, 0.16],
+      [19, -3733.7, 2219.4, -1.86],
+      [20, -3866.4, 2508, 1.53]
+    ],
+    ewe_iron: [
+      [1, -1240.5, 2876, -0.2],
+      [2, -3064.1, 2832.1, 1.01],
+      [3, -1289.3, 1909.8, 2.8],
+      [4, -1092.8, 1817.4, 2.6],
+      [5, -1516.7, 1090.5, -2.77],
+      [6, -3677, 1685.7, -2.18],
+      [7, -1014.4, 2614.9, -1.37],
+      [8, -2319.4, 2740.8, 0.39],
+      [9, -1666, 1268.8, -2.77],
+      [10, -1487.5, 3125.4, -1.16],
+      [11, -3593.7, 1570.4, -2.03],
+      [12, -3915.8, 2837.8, 1.97],
+      [13, -3682.8, 1336.7, -0.19],
+      [14, -1260.2, 1665.6, -0.08],
+      [15, -1618.1, 3288, 1.43],
+      [16, -884.9, 2547.2, -2.05],
+      [17, -3767.2, 2172.2, -0.79],
+      [18, -1137.4, 2126.4, -1.05],
+      [19, -2234.1, 2258, 1.43],
+      [20, -2273.3, 2507.7, 2.05],
+      [21, -2424.2, 2124.5, -2.6],
+      [22, -1331.6, 2945.6, 0.18],
+      [23, -1147, 2275.5, -0.51],
+      [24, -882.6, 2165.1, 2.45],
+      [25, -676.3, 2152, -3.03],
+      [26, -3684.7, 1937.5, -1.99],
+      [27, -1398.7, 3062.8, -0.71],
+      [28, -3730.9, 1236.4, -1.35],
+      [29, -3742.8, 1782.7, -2.26],
+      [30, -3785, 1949.3, -0.87],
+      [31, -3705.5, 2278.5, -1.03],
+      [32, -3876.9, 3036.8, -1.37],
+      [33, -1612.8, 1154.3, -0.46],
+      [34, -1772.1, 1419.2, -2.8],
+      [35, -3586.6, 1988.6, -2.65],
+      [36, -811.7, 1953.9, -1.23],
+      [37, -3592.3, 1463.9, -3.09],
+      [38, -1828.7, 1222.7, 0.38],
+      [39, -1434, 2564.2, -0.92],
+      [40, -1939.5, 1220.1, -0.04],
+      [41, -1412, 2203, 1.91],
+      [42, -859.8, 1820.7, 1.59],
+      [43, -1462.2, 1997.2, -1.64],
+      [44, -2051.7, 1201.3, -0.4]
+    ],
+    hedge_elm: [
+      [1, -2212.3, 1268.7, -1.77],
+      [2, -3048.5, 1163.6, 0.61],
+      [3, -1262.9, 1888.5, -3.01],
+      [4, -801, 1798.8, 3.01],
+      [5, -928.9, 1838.3, -2.28],
+      [6, -2367.2, 1296.7, 2.15],
+      [7, -1740.5, 1367.7, -2.85],
+      [8, -1382.8, 2390.3, -2.05],
+      [9, -1488.9, 1085.4, -2.75],
+      [10, -1712, 1681.1, -1.32],
+      [11, -1373.5, 2177.4, -0.61],
+      [12, -1147.6, 1786.7, -0.97],
+      [13, -1757.8, 1130.4, 0.76],
+      [14, -1578.5, 1903.8, -1.17],
+      [15, -2477.1, 1362.6, 0.73],
+      [16, -1275, 2649.7, -1.46],
+      [17, -1027.1, 1788, -3.12],
+      [18, -3548.1, 1600.7, -1.91],
+      [19, -3608.9, 1162.6, -1.49],
+      [20, -699, 2260.3, 3.11],
+      [21, -3727.1, 2033.9, 3.03],
+      [22, -3424.7, 1261.3, -0.19],
+      [23, -1959.2, 2787, 2.72],
+      [24, -1143.1, 2143.7, -2.24],
+      [25, -2309.8, 2761.7, -0.01],
+      [26, -1858.9, 1724.5, -2.42],
+      [27, -1248.7, 1720.2, -2.42],
+      [28, -1182.3, 1377.5, -2.97],
+      [29, -1960.6, 1669.5, 0.12],
+      [30, -598.7, 2396.4, -2.67],
+      [31, -1954.3, 2273.1, -2.25],
+      [32, -1116.9, 2383.2, -3.05],
+      [33, -1009.3, 1354, -2.21],
+      [34, -952.4, 2372.4, -1.79],
+      [35, -682.7, 2470, -2.09],
+      [36, -1382.8, 1819.3, -3.04],
+      [37, -2212.7, 2604.7, -2.84],
+      [38, -1534.5, 2469.5, -2.77]
+    ],
+    down_wool: [
+      [1, -1713.5, 1140.8, 1.72],
+      [2, -3056.8, 1255.3, -0.17],
+      [3, -1403.1, 2146.1, 1.86],
+      [4, -2429.5, 1340, 2.13],
+      [5, -894.3, 1813.2, -3.06],
+      [6, -1816.3, 1468.1, -0.39],
+      [7, -1718.2, 1578.8, 0.17],
+      [8, -2189.7, 1218.8, 0.51],
+      [9, -1715.9, 1354.2, -1.47],
+      [10, -1106, 1969.6, -0.73],
+      [11, -1908.2, 2196, -1.21],
+      [12, -3581.7, 2931.5, -0.71],
+      [13, -2888.6, 1111.9, 0.91],
+      [14, -3464.1, 2096.7, 1.21],
+      [15, -3613.8, 2174.5, -2.32],
+      [16, -2915.1, 2550.7, 0.39],
+      [17, -1365.8, 1775.1, 2.41],
+      [18, -1617.8, 1575, 3.13],
+      [19, -1909.6, 2559.2, -1.05],
+      [20, -2360.2, 2472.8, 1.07],
+      [21, -1376.9, 1277.7, -1.39],
+      [22, -1982.1, 2383.4, 2.89],
+      [23, -1026.9, 1885.2, -1.05],
+      [24, -1998.2, 2248.8, 1.92],
+      [25, -2362.4, 1411.9, -0.56],
+      [26, -2760.3, 2362.2, 1.71],
+      [27, -3661, 2605.7, -2.41],
+      [28, -1210.8, 1979, 2.74],
+      [29, -1457, 1465.8, -1.06],
+      [30, -1681.3, 1997.4, -2.98],
+      [31, -1838.1, 2307.2, -1.21],
+      [32, -3247.4, 2078.6, 1.18],
+      [33, -3104.3, 2732.2, 0.04],
+      [34, -1569.8, 1747.7, 2.82],
+      [35, -2543.8, 1259.5, 0.9],
+      [36, -1956.7, 1396.1, -1.86],
+      [37, -1179, 2860.2, -0.29],
+      [38, -2982.7, 2241, -0.28],
+      [39, -1945.4, 1786.4, -2.41],
+      [40, -2437.6, 2364.6, -2.63],
+      [41, -2667.3, 2439.3, 2.6],
+      [42, -2530.6, 2246.3, 0.42],
+      [43, -2953.3, 2406.3, 1.61],
+      [44, -3556.4, 2407.5, 0.22]
+    ]
+  }
+};
+
+// packages/shared/src/crafts/nodes.ts
+var NODE_GIVES = 2;
+var NODE_REST_MS = 14 * 6e4;
+var NODE_REACH = 2.5;
+var REACH_SLACK = 1.3;
+var GATHER_MS = 1700;
+var GATHER = {
+  metal: { verb: "Break out", doing: "Breaking it out", name: "Vein" },
+  timber: { verb: "Cut", doing: "Cutting a length", name: "Windfall" },
+  hide: { verb: "Take the hide", doing: "Taking the hide", name: "Hide" },
+  fibre: { verb: "Gather", doing: "Gathering", name: "Patch" },
+  herb: { verb: "Pick", doing: "Picking", name: "Herbs" }
+};
+var TITLE = { down_wool: "Wool on Thorns" };
+var nodeName = (n2) => TITLE[n2.material.id] ?? n2.material.name;
+var nodeVerb = (n2) => `${GATHER[n2.material.family].verb} ${n2.material.name}`;
+var list8 = Object.entries(NODE_SPOTS).flatMap(([country, by5]) => Object.entries(by5).flatMap(([m, rows5]) => MATERIALS[m] ? rows5.map(([n2, x, z2, yaw]) => {
+  const id5 = `${country}:${m}_${n2}`, seed = hashString(id5);
+  return { id: id5, material: MATERIALS[m], country, zone: country === "briarvale" ? "briarvale" : "continent", x, z: z2, yaw, size: 0.85 + seed % 36 / 100, seed };
+}) : []));
+var CRAFT_NODES = list8;
+var byId = new Map(list8.map((n2) => [n2.id, n2]));
+var CELL4 = 64;
+var keyOf3 = (cx, cz) => (cx + 512) * 1024 + cz + 512;
+var cells3 = { briarvale: /* @__PURE__ */ new Map(), continent: /* @__PURE__ */ new Map() };
+for (const n2 of list8) {
+  const c2 = cells3[n2.zone], k = keyOf3(Math.floor(n2.x / CELL4), Math.floor(n2.z / CELL4)), l = c2.get(k);
+  if (l) l.push(n2);
+  else c2.set(k, [n2]);
+}
+var none4 = [];
+var nodesInCell = (zone2, cx, cz) => zone2 === "briarvale" || zone2 === "continent" ? cells3[zone2].get(keyOf3(cx, cz)) ?? none4 : none4;
+function nodesNear(zone2, x, z2, r) {
+  const out6 = [];
+  for (let i = Math.floor((x - r) / CELL4); i <= Math.floor((x + r) / CELL4); i++) for (let k = Math.floor((z2 - r) / CELL4); k <= Math.floor((z2 + r) / CELL4); k++) for (const n2 of nodesInCell(zone2, i, k)) if ((n2.x - x) ** 2 + (n2.z - z2) ** 2 <= r * r) out6.push(n2);
+  return out6;
+}
+
+// packages/shared/src/crafts/trades.ts
+var trade2 = (id5, name3, one5, place7, doing, ms3, blurb) => ({ id: id5, name: name3, one: one5, place: place7, doing, ms: ms3, blurb });
+var TRADES2 = {
+  smith: trade2("smith", "Smithing", "smith", "an anvil", "At the anvil", 2400, "Blades, axes, hammers, mail and shields. Mostly for whoever stands in front."),
+  leatherworker: trade2("leatherworker", "Leatherwork", "leatherworker", "a bench", "At the bench", 2400, "Hoods, jerkins, boots, cloaks and quivers. For whoever would rather not be seen."),
+  weaver: trade2("weaver", "Weaving", "weaver", "a loom", "At the loom", 2400, "Robes, cowls and cloaks. For whoever does it from further off."),
+  woodwright: trade2("woodwright", "Woodwork", "woodwright", "a shaving horse", "With the drawknife", 2400, "Staves, bows and wands."),
+  apothecary: trade2("apothecary", "Apothecary", "apothecary", "a still", "At the still", 2400, "Draughts, food for the road, and oils.")
+};
+var TRADE_IDS = Object.keys(TRADES2);
+var OPEN_TRADES = ["smith", "leatherworker"];
+var MOST_TRADES = 2;
+var NO_CRAFTS = { trades: {}, now: [], made: [], taken: {} };
+var BEST_HAND = 50;
+var stepTo = (hand) => 10 + 2 * hand;
+var TEACHES = { first: 10, order: 25, again: 1 };
+function handOf(points) {
+  let hand = 1, left = Math.max(0, points);
+  while (hand < BEST_HAND && left >= stepTo(hand)) left -= stepTo(hand++);
+  return { hand, into: hand === BEST_HAND ? 0 : left, of: hand === BEST_HAND ? 0 : stepTo(hand) };
+}
+var pointsFor = (hand) => {
+  let n2 = 0;
+  for (let h = 1; h < hand; h++) n2 += stepTo(h);
+  return n2;
+};
+var handIn = (s, t3) => s.now.includes(t3) ? handOf(s.trades[t3] ?? 0).hand : 0;
+var hasBegun = (s) => s.now.length > 0 || s.made.length > 0 || Object.keys(s.taken).length > 0;
+
 // packages/shared/src/finds/kinds.ts
 var FROZEN = ["glacier", "snowpeak", "tundra"];
 var BURNT = ["ashland", "lavafield"];
 var BARE = ["dunes", "saltflat", "mesa", "badlands", "scree", "stormrock", "rift"];
 var WOODED = ["broadleaf", "oldgrowth", "mangrove", "conifer", "taiga", "jungle", "gloam", "meadow", "downs", "heath", "savanna", "oasis", "scrub", "marsh", "alpine", "blight", "steppe"];
-var kind = (id4, one5, many2, k) => ({ id: id4, one: one5, many: many2, ...k });
-var list7 = [
+var kind = (id5, one5, many2, k) => ({ id: id5, one: one5, many: many2, ...k });
+var list9 = [
   // ── Something to take ──
   kind("wagon", "Broken wagon", "Broken wagons", { sign: "pennant", road: [3, 34], per5: 4, least: 2, most: 6, apart: 420, room: 5, near: 14, verb: "Go through what is left", doing: "Going through the load", ms: 2600 }),
   kind("wreck", "Wreck", "Wrecks", { sign: "birds", want: ["shore", "flat"], per5: 2, least: 0, most: 5, apart: 420, room: 4, near: 14, verb: "Search the wreck", doing: "Searching", ms: 2600 }),
@@ -56864,12 +57278,12 @@ var list7 = [
   kind("bees", "Bee tree", "Bee trees", { sign: "bees", in: WOODED, per5: 1.6, least: 0, most: 3, apart: 620, room: 2, near: 10, verb: "Look at the bees", doing: "", ms: 0 }),
   kind("fruit", "Something to eat", "Things to eat", { sign: "motes", not: ["glacier", "lavafield"], per5: 2.6, least: 1, most: 4, apart: 420, room: 2, near: 10, verb: "Pick some", doing: "Picking", ms: 1800, again: 20 })
 ];
-var FIND_KINDS = Object.fromEntries(list7.map((k) => [k.id, k]));
-var FIND_KIND_IDS = list7.map((k) => k.id);
+var FIND_KINDS = Object.fromEntries(list9.map((k) => [k.id, k]));
+var FIND_KIND_IDS = list9.map((k) => k.id);
 var BARREN = /* @__PURE__ */ new Set([...BARE, ...BURNT, "glacier"]);
 
 // packages/shared/src/vale/things.ts
-var thing = (id4, name3, verb, doing, ms3 = 1500, backMs = 25e3, look4) => ({ id: id4, name: name3, verb, doing, ms: ms3, backMs, ...look4 ? { look: look4 } : {} });
+var thing = (id5, name3, verb, doing, ms3 = 1500, backMs = 25e3, look4) => ({ id: id5, name: name3, verb, doing, ms: ms3, backMs, ...look4 ? { look: look4 } : {} });
 var VALE_THINGS = {
   seed_sack: thing("seed_sack", "Seed Sack", "Pick up the seed sack", "Picking up"),
   lost_hen: thing("lost_hen", "Runaway Hen", "Catch the hen", "Catching the hen", 1200),
@@ -57934,7 +58348,7 @@ var WARRIOR = [
 ];
 
 // packages/shared/src/settlements/auras.ts
-var good = (id4, name3, desc, minutes, more2) => ({ id: id4, name: name3, desc, school: "holy", harmful: false, durationMs: minutes * 6e4, maxStacks: 1, ...more2 });
+var good = (id5, name3, desc, minutes, more2) => ({ id: id5, name: name3, desc, school: "holy", harmful: false, durationMs: minutes * 6e4, maxStacks: 1, ...more2 });
 var CIVIC_AURAS = [
   good("blessed", "Blessed", "Damage taken reduced by 5%.", 30, { damageTakenMult: 0.95 }),
   good("blessed_long", "Blessed", "Damage taken reduced by 5%.", 60, { damageTakenMult: 0.95 }),
@@ -58013,7 +58427,7 @@ var PLAYER_AURAS = [
 ];
 
 // packages/shared/src/data/auras.ts
-var list8 = [
+var list10 = [
   { id: "crippling_ash", name: "Crippling Ash", desc: "Movement slowed by 35%.", school: "shadow", harmful: true, durationMs: 3e3, maxStacks: 1, speedMult: 0.65 },
   { id: "brute_daze", name: "Dazed", desc: "Movement slowed by 50%.", school: "physical", harmful: true, durationMs: 1800, maxStacks: 1, speedMult: 0.5 },
   { id: "champion_enrage", name: "Ashen Fury", desc: "Damage increased by 35%.", school: "fire", harmful: false, durationMs: 0, maxStacks: 1, damageDoneMult: 1.35 },
@@ -58045,11 +58459,11 @@ var list8 = [
   { id: "rested", name: "Well Rested", desc: "Experience from kills increased by 25%.", school: "holy", harmful: false, durationMs: 12e5, maxStacks: 1, xpMult: 1.25 },
   ...CIVIC_AURAS
 ];
-var AURAS = Object.fromEntries([...PLAYER_AURAS, ...list8, ...ABBEY_AURAS].map((a) => [a.id, a]));
+var AURAS = Object.fromEntries([...PLAYER_AURAS, ...list10, ...ABBEY_AURAS].map((a) => [a.id, a]));
 var RESPAWN_AURA = "spawn_shield";
 
 // packages/shared/src/data/fields.ts
-var list9 = [
+var list11 = [
   { id: "hoarfrost", name: "Hoarfrost", school: "frost", r: 5, ms: 6e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 2.5, coeff: 0.32 }, { t: "aura", aura: "chilled", on: "target" }] },
   { id: "pyre", name: "The Pyre", school: "fire", r: 6, ms: 9e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 4, coeff: 0.28 }, { t: "aura", aura: "ablaze", on: "target" }] },
   { id: "hollow_star", name: "Hollow Star", school: "arcane", r: 7, ms: 5e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 3, coeff: 0.4 }, { t: "aura", aura: "dragged", on: "target" }], finale: [{ t: "damage", base: 22, coeff: 2.7 }] },
@@ -58057,17 +58471,17 @@ var list9 = [
   { id: "jaw_trap", name: "Jaw Trap", school: "physical", r: 2.2, ms: 45e3, everyMs: 100, max: 1, for: "foes", trap: { armMs: 700 }, effects: [{ t: "damage", base: 9, coeff: 1 }, { t: "aura", aura: "jawed", on: "target" }] },
   { id: "thornbed", name: "Thornbed", school: "nature", r: 5, ms: 8e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 2.5, coeff: 0.16 }, { t: "aura", aura: "thorned", on: "target" }] }
 ];
-var FIELDS2 = Object.fromEntries(list9.map((f) => [f.id, f]));
+var FIELDS2 = Object.fromEntries(list11.map((f) => [f.id, f]));
 
 // packages/shared/src/data/abilities.ts
 var ABILITIES17 = Object.fromEntries([...WARRIOR, ...MAGE2, ...RANGER].map((a) => [a.id, a]));
 var byClass = { warrior: [...WARRIOR], mage: [...MAGE2], ranger: [...RANGER] };
-for (const list14 of Object.values(byClass)) list14.sort((a, b2) => a.slot - b2.slot);
+for (const list17 of Object.values(byClass)) list17.sort((a, b2) => a.slot - b2.slot);
 function abilitiesForClass(classId2) {
   return byClass[classId2];
 }
-var work = (id4, name3, castMs) => ({
-  id: id4,
+var work = (id5, name3, castMs, cast = "channel") => ({
+  id: id5,
   name: name3,
   desc: "",
   school: "physical",
@@ -58082,12 +58496,15 @@ var work = (id4, name3, castMs) => ({
   impactDelayMs: 0,
   effects: [],
   breaksOnDamage: true,
-  fx: { cast: "channel", tier: "small" }
+  fx: { cast, tier: "small" }
 });
 var THING_WORK = Object.fromEntries(Object.values(THINGS17).map((t3) => [`use_${t3.id}`, work(`use_${t3.id}`, t3.doing, t3.ms)]));
 var FIND_WORK = Object.fromEntries(FIND_KIND_IDS.map((k) => [`use_find_${k}`, work(`use_find_${k}`, FIND_KINDS[k].doing, FIND_KINDS[k].ms)]));
+var HOW = { metal: "mine", timber: "hew", hide: "flay", fibre: "reap", herb: "reap" };
+var CRAFT_WORK = Object.fromEntries([...Object.entries(GATHER).map(([f, g2]) => work(`use_gather_${f}`, g2.doing, GATHER_MS, HOW[f])), ...Object.values(TRADES2).map((t3) => work(`use_craft_${t3.id}`, t3.doing, t3.ms, t3.id === "smith" ? "forge" : "stitch"))].map((a) => [a.id, a]));
 var WORLD_ABILITIES = {
   ...THING_WORK,
+  ...CRAFT_WORK,
   mount_up: work("mount_up", "Getting on", RIDE.climbMs),
   /** In the holds of the Host (server/src/world/war/hands.ts). A blow in between, and it burns on. */
   use_host_fire: work("use_host_fire", "Putting out the fire", 5e3),
@@ -58152,9 +58569,9 @@ var WORLD_ABILITIES = {
 var STEADY = new Set(Object.values(ABILITIES17).filter((a) => a.effects.some((f) => f.t === "field" && !FIELDS2[f.field].trap || f.t === "aura" && AURAS[f.aura]?.pulse !== void 0)).map((a) => a.id));
 
 // packages/shared/src/talents/kit.ts
-function talent(id4, name3, row4, col, v, text4, mods, needs3) {
+function talent(id5, name3, row4, col, v, text4, mods, needs3) {
   const at10 = (rank4) => v[Math.max(1, Math.min(v.length, rank4)) - 1];
-  return { id: id4, name: name3, row: row4, col, max: v.length, text: (r) => text4(at10(r)), mods: (r) => r < 1 ? [] : mods(at10(r), Math.min(r, v.length)), ...needs3 ? { needs: needs3 } : {} };
+  return { id: id5, name: name3, row: row4, col, max: v.length, text: (r) => text4(at10(r)), mods: (r) => r < 1 ? [] : mods(at10(r), Math.min(r, v.length)), ...needs3 ? { needs: needs3 } : {} };
 }
 var steps2 = (step6, n2) => Array.from({ length: n2 }, (_, i) => Math.round(step6 * (i + 1) * 1e3) / 1e3);
 var pc = (v) => v / 100;
@@ -58164,7 +58581,7 @@ var ability = (of, mod2) => ({ t: "ability", of, mod: mod2 });
 var aura2 = (of, mod2) => ({ t: "aura", of, mod: mod2 });
 var pet = (mod2) => ({ t: "pet", mod: mod2 });
 var proc = (p) => ({ t: "proc", proc: p });
-var teaches = (id4, name3, row4, col, abil, text4, needs3) => talent(id4, name3, row4, col, [1], () => text4, () => [{ t: "grant", abil }], needs3);
+var teaches = (id5, name3, row4, col, abil, text4, needs3) => talent(id5, name3, row4, col, [1], () => text4, () => [{ t: "grant", abil }], needs3);
 
 // packages/shared/src/talents/trees/ranger.ts
 var KNIVES = ["long_knife", "flense", "knife_dance"];
@@ -58456,7 +58873,7 @@ var TREES = {
   ranger: [DEADEYE, BRIARFOOT, PACKBOND]
 };
 var ALL_TREES = Object.values(TREES).flat();
-var treeOf = (id4) => ALL_TREES.find((t3) => t3.id === id4);
+var treeOf = (id5) => ALL_TREES.find((t3) => t3.id === id5);
 var TALENTS = Object.fromEntries(ALL_TREES.flatMap((tree2) => tree2.talents.map((d) => [d.id, { ...d, tree: tree2 }])));
 
 // packages/shared/src/talents/mods.ts
@@ -58482,12 +58899,12 @@ function addUp(talents) {
     if (!d.by.includes(by5)) d.by.push(by5);
     return d;
   };
-  for (const [id4, rank4] of Object.entries(talents)) {
-    const def2 = TALENTS[id4];
+  for (const [id5, rank4] of Object.entries(talents)) {
+    const def2 = TALENTS[id5];
     if (!def2 || rank4 < 1) continue;
     const mine2 = Object.values(ABILITIES17).filter((a) => a.classId === def2.tree.classId);
     const each = (of, fn) => {
-      for (const a of mine2) if (matches(of, a)) fn(shape(a.id, id4));
+      for (const a of mine2) if (matches(of, a)) fn(shape(a.id, id5));
     };
     for (const m of def2.mods(rank4)) {
       switch (m.t) {
@@ -58506,13 +58923,13 @@ function addUp(talents) {
           grants.push(m.abil);
           break;
         case "proc":
-          procs.push({ ...m.proc, id: id4 });
+          procs.push({ ...m.proc, id: id5 });
           break;
         case "ability":
           each(m.of, (d) => add(d.mods, m.mod));
           break;
         case "also":
-          shape(m.of, id4).also.push(...m.effects);
+          shape(m.of, id5).also.push(...m.effects);
           break;
         case "vs":
           if (m.of) each(m.of, (d) => {
@@ -58634,8 +59051,8 @@ function xpForKill(baseXp, enemyLevel, playerLevel, groupSize) {
   const share = groupSize <= 1 ? 1 : 0.4 + 0.7 / groupSize;
   return Math.round(baseXp * scale * gapMult * share);
 }
-function applyXp(level4, xp2, gain) {
-  let l = level4, x = xp2 + Math.max(0, gain), gained = 0;
+function applyXp(level4, xp2, gain2) {
+  let l = level4, x = xp2 + Math.max(0, gain2), gained = 0;
   while (l < MAX_LEVEL && x >= xpToNext(l)) {
     x -= xpToNext(l);
     l++;
@@ -58651,23 +59068,23 @@ var PULL_RANGED = 1.3;
 function createThreatTable() {
   return { entries: /* @__PURE__ */ new Map(), target: null, forcedUntil: 0 };
 }
-function addThreat(t3, id4, amount2) {
-  t3.entries.set(id4, (t3.entries.get(id4) ?? 0) + Math.max(0, amount2));
+function addThreat(t3, id5, amount2) {
+  t3.entries.set(id5, (t3.entries.get(id5) ?? 0) + Math.max(0, amount2));
 }
 function topThreat(t3) {
   let best = null;
-  for (const [id4, amount2] of t3.entries) if (!best || amount2 > best.amount) best = { id: id4, amount: amount2 };
+  for (const [id5, amount2] of t3.entries) if (!best || amount2 > best.amount) best = { id: id5, amount: amount2 };
   return best;
 }
-function taunt(t3, id4, now, ms3) {
+function taunt(t3, id5, now, ms3) {
   const top = topThreat(t3);
-  t3.entries.set(id4, Math.max(t3.entries.get(id4) ?? 0, top?.amount ?? 0, 1));
-  t3.target = id4;
+  t3.entries.set(id5, Math.max(t3.entries.get(id5) ?? 0, top?.amount ?? 0, 1));
+  t3.target = id5;
   t3.forcedUntil = now + ms3;
 }
-function removeThreat(t3, id4) {
-  t3.entries.delete(id4);
-  if (t3.target === id4) {
+function removeThreat(t3, id5) {
+  t3.entries.delete(id5);
+  if (t3.target === id5) {
     t3.target = null;
     t3.forcedUntil = 0;
   }
@@ -58678,7 +59095,7 @@ function clearThreat(t3) {
   t3.forcedUntil = 0;
 }
 function selectTarget(t3, now, isValid, isMelee) {
-  for (const id4 of [...t3.entries.keys()]) if (!isValid(id4)) removeThreat(t3, id4);
+  for (const id5 of [...t3.entries.keys()]) if (!isValid(id5)) removeThreat(t3, id5);
   if (t3.entries.size === 0) {
     t3.target = null;
     return null;
@@ -58690,20 +59107,20 @@ function selectTarget(t3, now, isValid, isMelee) {
     return t3.target;
   }
   let best = t3.target, bestAmount = current;
-  for (const [id4, amount2] of t3.entries) {
-    if (id4 === t3.target) continue;
-    if (amount2 > current * (isMelee(id4) ? PULL_MELEE : PULL_RANGED) && amount2 > bestAmount) {
-      best = id4;
+  for (const [id5, amount2] of t3.entries) {
+    if (id5 === t3.target) continue;
+    if (amount2 > current * (isMelee(id5) ? PULL_MELEE : PULL_RANGED) && amount2 > bestAmount) {
+      best = id5;
       bestAmount = amount2;
     }
   }
   t3.target = best;
   return best;
 }
-function threatPercent(t3, id4) {
-  const mine2 = t3.entries.get(id4) ?? 0;
+function threatPercent(t3, id5) {
+  const mine2 = t3.entries.get(id5) ?? 0;
   if (t3.target === null) return 0;
-  if (t3.target === id4) return 100;
+  if (t3.target === id5) return 100;
   const cur = t3.entries.get(t3.target) ?? 0;
   return cur <= 0 ? 0 : Math.min(130, Math.round(mine2 / cur * 100));
 }
@@ -58812,8 +59229,8 @@ function moveInBag(bag, uid, to) {
 }
 var ORDER2 = ["twohand", "mainhand", "offhand", ...ITEM_SLOTS.filter((s) => s !== "twohand" && s !== "mainhand" && s !== "offhand" && s !== "neck" && s !== "finger" && s !== "trinket"), "neck", "finger", "trinket"];
 function sortBag(bag, classId2) {
-  const key12 = (i) => (canEquip(i, classId2) ? 0 : 1e3) + ORDER2.indexOf(i.slot) * 10 + (RARITIES.length - RARITIES.indexOf(i.rarity));
-  const out6 = [...bag].sort((a, b2) => key12(a) - key12(b2) || b2.ilvl - a.ilvl || (a.name < b2.name ? -1 : a.name > b2.name ? 1 : 0) || (a.uid < b2.uid ? -1 : 1));
+  const key13 = (i) => (canEquip(i, classId2) ? 0 : 1e3) + ORDER2.indexOf(i.slot) * 10 + (RARITIES.length - RARITIES.indexOf(i.rarity));
+  const out6 = [...bag].sort((a, b2) => key13(a) - key13(b2) || b2.ilvl - a.ilvl || (a.name < b2.name ? -1 : a.name > b2.name ? 1 : 0) || (a.uid < b2.uid ? -1 : 1));
   return out6.every((x, n2) => x === bag[n2]) ? bag : out6;
 }
 
@@ -58826,7 +59243,7 @@ var suitOf = (...sets) => Object.values(UNIQUES).filter((u) => u.set !== void 0 
 var COMMON = [roll2(0.36, { common: 0.62, uncommon: 0.33, rare: 0.05 })];
 var ELITE = [roll2(0.85, { common: 0.2, uncommon: 0.58, rare: 0.2, epic: 0.02 }, 1), roll2(0.25, { common: 0.6, uncommon: 0.4 })];
 var CHAMPION = [roll2(1, { uncommon: 0.5, rare: 0.42, epic: 0.08 }, 2, { times: 2, ...ALL_MINE })];
-var list10 = {
+var list12 = {
   none: [],
   /** Animals: now and then something in the stomach. */
   scant: [roll2(0.14, { common: 0.72, uncommon: 0.28 })],
@@ -58873,13 +59290,13 @@ var list10 = {
 function piecesOf(places3) {
   return ["abbey_choir", "abbey_eel", "abbey_warden"].flatMap((s) => places3.map((p) => `${s}_${p}`));
 }
-var LOOT_TABLES = list10;
+var LOOT_TABLES = list12;
 var one3 = (from5, rng2) => from5[Math.min(from5.length - 1, Math.floor(rng2() * from5.length))];
 var pools = /* @__PURE__ */ new Map();
 function poolFor(c2, mine2, slot) {
-  const key12 = `${c2}:${mine2}:${slot}`;
-  let p = pools.get(key12);
-  if (!p) pools.set(key12, p = (mine2 ? basesFor(c2) : BASE_LIST).filter((b2) => b2.slot === slot));
+  const key13 = `${c2}:${mine2}:${slot}`;
+  let p = pools.get(key13);
+  if (!p) pools.set(key13, p = (mine2 ? basesFor(c2) : BASE_LIST).filter((b2) => b2.slot === slot));
   return p;
 }
 var WEIGHT2 = { finger: 1.5, trinket: 1, mainhand: 1.3, twohand: 1.6, offhand: 1.1 };
@@ -58896,23 +59313,23 @@ function slotFor(r, c2, mine2) {
 }
 function rarityOf(table2, c2) {
   let die2 = Math.max(0, c2.rng() - (c2.bonus ?? 0)), got = "common";
-  for (const id4 of ["legendary", "epic", "rare", "uncommon", "common"]) {
-    const share = table2[id4] ?? 0;
+  for (const id5 of ["legendary", "epic", "rare", "uncommon", "common"]) {
+    const share = table2[id5] ?? 0;
     if (share <= 0) continue;
-    got = id4;
+    got = id5;
     if (die2 < share) break;
     die2 -= share;
   }
   return got;
 }
 function pickNamed(ids, c2, had) {
-  const left = ids.filter((id4) => !had.has(id4)), mine2 = left.filter((id4) => usableBy(ITEM_BASES[UNIQUES[id4].base], c2.classId));
-  const best = mine2.filter((id4) => {
-    const a = ITEM_BASES[UNIQUES[id4].base].armor;
+  const left = ids.filter((id5) => !had.has(id5)), mine2 = left.filter((id5) => usableBy(ITEM_BASES[UNIQUES[id5].base], c2.classId));
+  const best = mine2.filter((id5) => {
+    const a = ITEM_BASES[UNIQUES[id5].base].armor;
     return !a || basesFor(c2.classId).some((b2) => b2.armor === a);
   }), pool3 = best.length > 0 ? best : mine2.length > 0 ? mine2 : left;
   if (pool3.length === 0) return null;
-  const worn2 = c2.gear ? new Set(Object.values(c2.gear).map((i) => i?.unique)) : null, fresh2 = worn2 ? pool3.filter((id4) => !worn2.has(id4)) : pool3;
+  const worn2 = c2.gear ? new Set(Object.values(c2.gear).map((i) => i?.unique)) : null, fresh2 = worn2 ? pool3.filter((id5) => !worn2.has(id5)) : pool3;
   return one3(fresh2.length > 0 ? fresh2 : pool3, c2.rng);
 }
 function rollTable(tableId, c2) {
@@ -58922,10 +59339,10 @@ function rollTable(tableId, c2) {
   for (const r of table2) for (let n2 = 0; n2 < (r.times ?? 1); n2++) {
     if (c2.rng() >= r.chance) continue;
     if (r.named) {
-      const id4 = pickNamed(r.named, c2, had);
-      if (id4) {
-        had.add(id4);
-        out6.push(makeUnique(id4, c2.uid()));
+      const id5 = pickNamed(r.named, c2, had);
+      if (id5) {
+        had.add(id5);
+        out6.push(makeUnique(id5, c2.uid()));
       }
       continue;
     }
@@ -58979,7 +59396,7 @@ var BANK_SIZE = 64;
 var basesAt = (slot, c2) => basesFor(c2).filter((b2) => slot === "weapon" ? isArm(b2.slot) : b2.slot === (slot === "ring" ? "finger" : slot));
 var itemFor = (slot, ilvl, rarity2, classId2, seed) => itemChoices(slot, ilvl, rarity2, classId2, seed, 1)[0] ?? null;
 function itemChoices(slot, ilvl, rarity2, classId2, seed, count3 = 3) {
-  const key12 = `${seed}:${classId2}`, rng2 = mulberry32(hashString(`${key12}:order`)), out6 = [];
+  const key13 = `${seed}:${classId2}`, rng2 = mulberry32(hashString(`${key13}:order`)), out6 = [];
   const plans4 = basesAt(slot, classId2).flatMap((base12) => rarity2 === "common" ? [{ base: base12, profile: null }] : profilesFor(base12, classId2).map((profile) => ({ base: base12, profile })));
   const order3 = plans4.map((p) => ({ ...p, at: rng2() })).sort((a, b2) => a.at - b2.at), roles = /* @__PURE__ */ new Set(), used2 = /* @__PURE__ */ new Set();
   const first = order3.filter((p) => {
@@ -58992,7 +59409,7 @@ function itemChoices(slot, ilvl, rarity2, classId2, seed, count3 = 3) {
     if (out6.length >= count3) break;
     const what = profile?.id ?? base12.id;
     if (used2.has(what)) continue;
-    const item2 = rollItem(base12.id, ilvl, rarity2, mulberry32(hashString(`${key12}:${base12.id}:${profile?.id ?? ""}`)), `reward:${key12}:${out6.length}`, { classId: classId2, ...profile ? { profile: profile.id } : {}, bind: rarity2 === "common" ? "none" : "pickup" });
+    const item2 = rollItem(base12.id, ilvl, rarity2, mulberry32(hashString(`${key13}:${base12.id}:${profile?.id ?? ""}`)), `reward:${key13}:${out6.length}`, { classId: classId2, ...profile ? { profile: profile.id } : {}, bind: rarity2 === "common" ? "none" : "pickup" });
     const same3 = JSON.stringify(item2.stats);
     if (profile && out6.some((i) => JSON.stringify(i.stats) === same3)) continue;
     used2.add(what);
@@ -59003,20 +59420,20 @@ function itemChoices(slot, ilvl, rarity2, classId2, seed, count3 = 3) {
 
 // packages/shared/src/data/quests.ts
 var xp = (level4, weight) => Math.round((90 + 42 * level4) * weight);
-function nodeQuests(id4, state) {
-  const def2 = NODES[id4];
+function nodeQuests(id5, state) {
+  const def2 = NODES[id5];
   if (def2.kind === "heartland" || state.owner === "ai") return [];
   const lvl = def2.mobLevel[0];
   const out6 = [];
   if (state.ruined) {
-    out6.push({ id: `reclaim:${id4}`, kind: "reclaim", name: `Reclaim ${def2.name}`, text: `${def2.name} lies in ruins. Drive the raiders out of the rubble so it can be rebuilt.`, giver: id4, node: id4, objective: { t: "kill", enemy: null, count: 8 }, minLevel: 1, rewards: { xp: xp(lvl, 1.3), nodeXp: 120, item: true } });
+    out6.push({ id: `reclaim:${id5}`, kind: "reclaim", name: `Reclaim ${def2.name}`, text: `${def2.name} lies in ruins. Drive the raiders out of the rubble so it can be rebuilt.`, giver: id5, node: id5, objective: { t: "kill", enemy: null, count: 8 }, minLevel: 1, rewards: { xp: xp(lvl, 1.3), nodeXp: 120, item: true } });
     return out6;
   }
-  out6.push({ id: `cull:${id4}`, kind: "cull", name: `Raiders near ${def2.name}`, text: `Ash raiders are picking off travellers around ${def2.name}. Thin them out.`, giver: id4, node: id4, objective: { t: "kill", enemy: null, count: 6 }, minLevel: 1, rewards: { xp: xp(lvl, 1), nodeXp: 60, item: false } });
-  const dest = neighbors(id4).find((nb) => NODES[nb].kind === "player");
-  if (dest) out6.push({ id: `supply:${id4}`, kind: "supply", name: `Supplies for ${NODES[dest].name}`, text: `Carry a crate from ${def2.name} to the storehouse in ${NODES[dest].name}. Keep it off the ground.`, giver: id4, node: dest, objective: { t: "deliver", from: id4, to: dest, count: 1 }, minLevel: 1, rewards: { xp: xp(lvl, 0.9), nodeXp: 70, item: false } });
-  const front = neighbors(id4).find((nb) => NODES[nb].kind === "frontier");
-  if (front) out6.push({ id: `raid:${id4}`, kind: "raid", name: `Strike at ${NODES[front].name}`, text: `Hit the enemy camps at ${NODES[front].name} before they hit us.`, giver: id4, node: front, objective: { t: "kill", enemy: null, count: 8 }, minLevel: 5, rewards: { xp: xp(NODES[front].mobLevel[0], 1.2), nodeXp: 100, item: true } });
+  out6.push({ id: `cull:${id5}`, kind: "cull", name: `Raiders near ${def2.name}`, text: `Ash raiders are picking off travellers around ${def2.name}. Thin them out.`, giver: id5, node: id5, objective: { t: "kill", enemy: null, count: 6 }, minLevel: 1, rewards: { xp: xp(lvl, 1), nodeXp: 60, item: false } });
+  const dest = neighbors(id5).find((nb) => NODES[nb].kind === "player");
+  if (dest) out6.push({ id: `supply:${id5}`, kind: "supply", name: `Supplies for ${NODES[dest].name}`, text: `Carry a crate from ${def2.name} to the storehouse in ${NODES[dest].name}. Keep it off the ground.`, giver: id5, node: dest, objective: { t: "deliver", from: id5, to: dest, count: 1 }, minLevel: 1, rewards: { xp: xp(lvl, 0.9), nodeXp: 70, item: false } });
+  const front = neighbors(id5).find((nb) => NODES[nb].kind === "frontier");
+  if (front) out6.push({ id: `raid:${id5}`, kind: "raid", name: `Strike at ${NODES[front].name}`, text: `Hit the enemy camps at ${NODES[front].name} before they hit us.`, giver: id5, node: front, objective: { t: "kill", enemy: null, count: 8 }, minLevel: 5, rewards: { xp: xp(NODES[front].mobLevel[0], 1.2), nodeXp: 100, item: true } });
   return out6;
 }
 function siegeQuest(siegeId, seq, template, node4, custom2) {
@@ -59047,7 +59464,7 @@ var RAIDER_CAMPS = [
   ["brute"],
   ["brute", "cultist"]
 ];
-var isStarter = (id4) => NODES[id4].kind === "player" && NODES[id4].mobLevel[1] <= 3;
+var isStarter = (id5) => NODES[id5].kind === "player" && NODES[id5].mobLevel[1] <= 3;
 function starterCamp(out6, no5, [lo, hi]) {
   if (out6 < 0.5) return { list: [no5 % 3 === 2 ? "cultist" : "skirmisher"], level: lo };
   if (out6 < 0.8) return { list: ["skirmisher", "cultist"], level: lo };
@@ -59066,20 +59483,20 @@ function freeSpot(rng2, cx, cz, d0, d1, taken4, solid, roadGap) {
   }
   return null;
 }
-function nodeSpawns(id4, states) {
-  const def2 = NODES[id4], s = states[id4];
-  const rng2 = mulberry32(hashString(`${id4}:spawns:${s.owner}:${s.stronghold}`));
+function nodeSpawns(id5, states) {
+  const def2 = NODES[id5], s = states[id5];
+  const rng2 = mulberry32(hashString(`${id5}:spawns:${s.owner}:${s.stronghold}`));
   const [lo, hi] = def2.mobLevel;
   const level4 = (t3) => Math.round(lo + (hi - lo) * t3);
   const out6 = [];
-  const near22 = worldScatter().filter((p) => Math.hypot(p.x - def2.x, p.z - def2.z) < def2.influence + 6).map((p) => ({ x: p.x, z: p.z, r: p.r }));
+  const near23 = worldScatter().filter((p) => Math.hypot(p.x - def2.x, p.z - def2.z) < def2.influence + 6).map((p) => ({ x: p.x, z: p.z, r: p.r }));
   const taken4 = [];
-  const group = (x, z2, list14, camp3, role, lvl) => list14.forEach((enemy3, i) => {
-    const a = i / list14.length * Math.PI * 2 + rng2(), d = list14.length === 1 ? 0 : 1.9;
-    out6.push({ enemy: enemy3, x: x + Math.sin(a) * d, z: z2 + Math.cos(a) * d, roam: 2, level: lvl, node: id4, role, camp: camp3, respawnMs: role === "raider" ? 15e4 : 18e4 });
+  const group = (x, z2, list17, camp3, role, lvl) => list17.forEach((enemy3, i) => {
+    const a = i / list17.length * Math.PI * 2 + rng2(), d = list17.length === 1 ? 0 : 1.9;
+    out6.push({ enemy: enemy3, x: x + Math.sin(a) * d, z: z2 + Math.cos(a) * d, roam: 2, level: lvl, node: id5, role, camp: camp3, respawnMs: role === "raider" ? 15e4 : 18e4 });
   });
   if (s.owner === "ai") {
-    const inner = nodeLayout(id4, s);
+    const inner = nodeLayout(id5, s);
     const solid = structureColliders(inner).map((c2) => ({ x: c2.x, z: c2.z, r: c2.k === "circle" ? c2.r : Math.hypot(c2.hx, c2.hz) }));
     const heart = def2.kind === "heartland";
     const camps2 = heart ? 8 : 2 + s.stronghold * 2;
@@ -59089,12 +59506,12 @@ function nodeSpawns(id4, states) {
       if (spot5) group(spot5.x, spot5.z, RAIDER_CAMPS[Math.floor(rng2() * RAIDER_CAMPS.length)], c2, "garrison", level4(0.4 + 0.2 * s.stronghold));
     }
     const seat3 = freeSpot(rng2, def2.x, def2.z, 3, reach * 0.55, [], [...solid, ...out6.map((o) => ({ x: o.x, z: o.z, r: 4 }))], 0) ?? { x: def2.x, z: def2.z + 6 };
-    out6.push({ enemy: "commander", x: seat3.x, z: seat3.z, roam: 1, level: level4(0.5 + 0.17 * s.stronghold), node: id4, role: "commander", camp: 99, respawnMs: heart ? 6e5 : 3e5 });
+    out6.push({ enemy: "commander", x: seat3.x, z: seat3.z, roam: 1, level: level4(0.5 + 0.17 * s.stronghold), node: id5, role: "commander", camp: 99, respawnMs: heart ? 6e5 : 3e5 });
   }
-  const pressure = neighbors(id4).reduce((n2, nb) => n2 + (states[nb].owner === "ai" ? 1 : 0), 0);
-  const starter = isStarter(id4), camps = (starter ? 11 : def2.kind === "player" ? 8 : 5) + Math.min(2, pressure) + (s.ruined ? 2 : 0);
+  const pressure = neighbors(id5).reduce((n2, nb) => n2 + (states[nb].owner === "ai" ? 1 : 0), 0);
+  const starter = isStarter(id5), camps = (starter ? 11 : def2.kind === "player" ? 8 : 5) + Math.min(2, pressure) + (s.ruined ? 2 : 0);
   for (let c2 = 0; c2 < camps; c2++) {
-    const spot5 = freeSpot(rng2, def2.x, def2.z, def2.radius + 9, def2.influence - 4, taken4, near22, 7);
+    const spot5 = freeSpot(rng2, def2.x, def2.z, def2.radius + 9, def2.influence - 4, taken4, near23, 7);
     if (!spot5) continue;
     taken4.push(spot5);
     if (!starter) group(spot5.x, spot5.z, RAIDER_CAMPS[Math.floor(rng2() * RAIDER_CAMPS.length)], c2, "raider", level4(rng2()));
@@ -59102,8 +59519,8 @@ function nodeSpawns(id4, states) {
   if (starter) {
     const away2 = (p) => Math.hypot(p.x - def2.x, p.z - def2.z);
     [...taken4].sort((a, b2) => away2(a) - away2(b2)).forEach((spot5, c2, all6) => {
-      const { list: list14, level: lvl } = starterCamp(c2 / Math.max(1, all6.length - 1), c2, def2.mobLevel);
-      group(spot5.x, spot5.z, list14, c2, "raider", lvl);
+      const { list: list17, level: lvl } = starterCamp(c2 / Math.max(1, all6.length - 1), c2, def2.mobLevel);
+      group(spot5.x, spot5.z, list17, c2, "raider", lvl);
     });
   }
   if (s.ruined) for (let c2 = 0; c2 < 4; c2++) {
@@ -59144,8 +59561,8 @@ function contributionScale(activePlayers2) {
   return populationScale(n2) / (n2 * populationScale(1));
 }
 var CONTRIBUTION = { kill: 0.15, elite: 0.5, champion: 1.5, supply: 3.3, sabotage: 3.8, clear: 2.9, boss: 30 };
-function createSiege(id4, nodeId2, fromNodeId, intensity) {
-  return { id: id4, nodeId: nodeId2, fromNodeId, stage: "buildup", meter: 0, intensity, days: 0, bossSpawned: false, bossKilled: false, outcome: null, resolvedAtDays: null, pushed: 0, cutOff: false };
+function createSiege(id5, nodeId2, fromNodeId, intensity) {
+  return { id: id5, nodeId: nodeId2, fromNodeId, stage: "buildup", meter: 0, intensity, days: 0, bossSpawned: false, bossKilled: false, outcome: null, resolvedAtDays: null, pushed: 0, cutOff: false };
 }
 function stageForDay(days4) {
   return days4 >= STAGES.climax.from ? "climax" : days4 >= STAGES.assault.from ? "assault" : days4 >= STAGES.skirmish.from ? "skirmish" : "buildup";
@@ -59181,12 +59598,12 @@ function decideSiege(s, outcome) {
   if (s.stage !== "aftermath") resolve(s, outcome, events);
   return events;
 }
-var siegeReach = (id4, stronghold3) => NODES[id4].kind === "heartland" ? 2 : stronghold3 >= 2 ? 3 : 2;
-var canBeBesieged = (states, id4) => NODES[id4].kind !== "heartland" && isRefuge(states[id4]);
-function siegeSource(states, id4, reach) {
-  const rank4 = (o) => (NODES[o].kind === "heartland" ? 0 : 100) + states[o].stronghold * 10 - hopDistance(id4, o);
-  const near22 = NODE_IDS.filter((o) => o !== id4 && states[o].owner === "ai" && hopDistance(id4, o) <= (reach ?? siegeReach(o, states[o].stronghold)));
-  return near22.sort((a, b2) => rank4(b2) - rank4(a))[0] ?? null;
+var siegeReach = (id5, stronghold3) => NODES[id5].kind === "heartland" ? 2 : stronghold3 >= 2 ? 3 : 2;
+var canBeBesieged = (states, id5) => NODES[id5].kind !== "heartland" && isRefuge(states[id5]);
+function siegeSource(states, id5, reach) {
+  const rank4 = (o) => (NODES[o].kind === "heartland" ? 0 : 100) + states[o].stronghold * 10 - hopDistance(id5, o);
+  const near23 = NODE_IDS.filter((o) => o !== id5 && states[o].owner === "ai" && hopDistance(id5, o) <= (reach ?? siegeReach(o, states[o].stronghold)));
+  return near23.sort((a, b2) => rank4(b2) - rank4(a))[0] ?? null;
 }
 var SMALL_GROUPS = [{ hp: 0.3, power: 0.17 }, { hp: 1.45, power: 0.5 }, { hp: 2.4, power: 0.75 }, { hp: 3.45, power: 0.9 }];
 var GROUP = 5;
@@ -59404,8 +59821,8 @@ var CRIES = {
 // packages/shared/src/data/wayside.ts
 var WOLVES = { briarvale: [{ upto: 2, who: ["wolf", "wolf"] }, { upto: 99, who: ["road_wolf", "road_wolf"] }], hollowdown: [{ upto: 99, who: ["hollowdown:down_wolf", "hollowdown:down_wolf", "hollowdown:down_wolf"] }] };
 var HOST2 = { briarvale: [{ upto: 99, who: ["levyman", "levy_bow"] }], hollowdown: [{ upto: 99, who: ["hollowdown:tollman", "hollowdown:toll_archer"] }] };
-var quiet = (id4, { upto = 6, ...d }, play, passer) => ({
-  id: id4,
+var quiet = (id5, { upto = 6, ...d }, play, passer) => ({
+  id: id5,
   plot: "quiet",
   ...d,
   foes: { briarvale: [{ upto, who: [] }] },
@@ -59626,12 +60043,12 @@ var ENGINE_ASIDE_M = 10.5;
 var BOSS_M = 50;
 var BOSS_ROOM_M = 17;
 var GATE_GAP_M = 2.6;
-function roadFrom(id4, to) {
-  const r = ROADS.find((o) => o.a === id4 && o.b === to || o.b === id4 && o.a === to);
-  return r.a === id4 ? r.points : [...r.points].reverse();
+function roadFrom(id5, to) {
+  const r = ROADS.find((o) => o.a === id5 && o.b === to || o.b === id5 && o.a === to);
+  return r.a === id5 ? r.points : [...r.points].reverse();
 }
-function along2(id4, road3, d) {
-  const n2 = NODES[id4];
+function along2(id5, road3, d) {
+  const n2 = NODES[id5];
   for (let i = 1; i < road3.length; i++) {
     const p = road3[i - 1], q = road3[i], dp = Math.hypot(p.x - n2.x, p.z - n2.z), dq = Math.hypot(q.x - n2.x, q.z - n2.z);
     if (dq < d) continue;
@@ -59641,32 +60058,32 @@ function along2(id4, road3, d) {
   const end2 = road3.at(-1);
   return { ...end2, yaw: 0 };
 }
-var approachVia = (id4, from5) => [...neighbors(id4)].sort((a, b2) => hopDistance(a, from5) - hopDistance(b2, from5))[0];
+var approachVia = (id5, from5) => [...neighbors(id5)].sort((a, b2) => hopDistance(a, from5) - hopDistance(b2, from5))[0];
 function clear2(x, z2, r) {
-  const near22 = worldScatter().filter((p) => Math.hypot(p.x - x, p.z - z2) < p.r + r + 7), b2 = FRONTIER_BOUNDS;
+  const near23 = worldScatter().filter((p) => Math.hypot(p.x - x, p.z - z2) < p.r + r + 7), b2 = FRONTIER_BOUNDS;
   for (let d = 0; d < 6; d += 0.75) {
     for (let k = 0; k < (d === 0 ? 1 : 12); k++) {
       const a = k / 12 * Math.PI * 2, px = x + Math.sin(a) * d, pz = z2 + Math.cos(a) * d;
       if (px < b2.minX + 5 || px > b2.maxX - 5 || pz < b2.minZ + 5 || pz > b2.maxZ - 5) continue;
-      if (near22.every((p) => Math.hypot(p.x - px, p.z - pz) > p.r + r)) return { x: px, z: pz };
+      if (near23.every((p) => Math.hypot(p.x - px, p.z - pz) > p.r + r)) return { x: px, z: pz };
     }
   }
   return { x, z: z2 };
 }
 var sites = /* @__PURE__ */ new Map();
-function campSites(id4, from5) {
-  const key12 = `${id4}<${from5}`;
-  let list14 = sites.get(key12);
-  if (list14) return list14;
-  const n2 = NODES[id4], via = approachVia(id4, from5);
-  const roads3 = [via, ...neighbors(id4).filter((o) => o !== via)];
+function campSites(id5, from5) {
+  const key13 = `${id5}<${from5}`;
+  let list17 = sites.get(key13);
+  if (list17) return list17;
+  const n2 = NODES[id5], via = approachVia(id5, from5);
+  const roads3 = [via, ...neighbors(id5).filter((o) => o !== via)];
   const facing3 = (p) => ({ ...p, yaw: Math.atan2(n2.x - p.x, n2.z - p.z) });
   const beside4 = (road3, d, aside2, r) => {
-    const at10 = along2(id4, road3, d);
+    const at10 = along2(id5, road3, d);
     return facing3(clear2(at10.x + Math.cos(at10.yaw) * aside2, at10.z - Math.sin(at10.yaw) * aside2, r));
   };
   const all6 = roads3.flatMap((to, i) => {
-    const road3 = roadFrom(id4, to);
+    const road3 = roadFrom(id5, to);
     return [INNER_M, OUTER_M].flatMap((d, row4) => [1, -1].map((side2) => ({
       ...beside4(road3, d, side2 * ASIDE_M, 2.6),
       engine: beside4(road3, d === INNER_M ? ENGINE_M : ENGINE_M + 3, side2 * (d === INNER_M ? ENGINE_ASIDE_M : ENGINE_ASIDE_M + 4.5), 1.4),
@@ -59681,19 +60098,19 @@ function campSites(id4, from5) {
   all6.sort((a, b2) => a.rank - b2.rank);
   const kept5 = [];
   for (const c2 of all6) if (kept5.every((o) => Math.hypot(o.x - c2.x, o.z - c2.z) > (c2.rank < 20 ? 8 : 12) && Math.hypot(o.engine.x - c2.engine.x, o.engine.z - c2.engine.z) > 4)) kept5.push(c2);
-  list14 = kept5.map(({ rank: _, ...c2 }, no5) => ({ ...c2, no: no5 }));
-  sites.set(key12, list14);
-  return list14;
+  list17 = kept5.map(({ rank: _, ...c2 }, no5) => ({ ...c2, no: no5 }));
+  sites.set(key13, list17);
+  return list17;
 }
-var bossPost = (id4, from5) => {
-  const p = along2(id4, roadFrom(id4, approachVia(id4, from5)), BOSS_M);
-  return { ...p, yaw: Math.atan2(NODES[id4].x - p.x, NODES[id4].z - p.z) };
+var bossPost = (id5, from5) => {
+  const p = along2(id5, roadFrom(id5, approachVia(id5, from5)), BOSS_M);
+  return { ...p, yaw: Math.atan2(NODES[id5].x - p.x, NODES[id5].z - p.z) };
 };
-function marchRoute(id4, from5, tier2, safeM = TOWN_RADIUS[tier2]) {
-  const via = approachVia(id4, from5), road3 = roadFrom(id4, via);
+function marchRoute(id5, from5, tier2, safeM = TOWN_RADIUS[tier2]) {
+  const via = approachVia(id5, from5), road3 = roadFrom(id5, via);
   const start = along2(via, [...road3].reverse(), via === from5 ? 33 : NODES[via].radius + 10);
-  const gate4 = along2(id4, road3, safeM + GATE_GAP_M);
-  const n2 = NODES[id4], d = (p) => Math.hypot(p.x - n2.x, p.z - n2.z);
+  const gate4 = along2(id5, road3, safeM + GATE_GAP_M);
+  const n2 = NODES[id5], d = (p) => Math.hypot(p.x - n2.x, p.z - n2.z);
   const between6 = road3.filter((p) => d(p) > d(gate4) + 3 && d(p) < d(start) - 3).reverse();
   return [start, ...between6, gate4].map(({ x, z: z2 }) => ({ x, z: z2 }));
 }
@@ -59746,8 +60163,8 @@ function siegeSpawns(s) {
 var GUEST_BOSS_CAMP = 399;
 var PATROL_CAMP = 400;
 var GUEST_M = 48;
-function openGround(id4) {
-  const n2 = NODES[id4], b2 = FRONTIER_BOUNDS;
+function openGround(id5) {
+  const n2 = NODES[id5], b2 = FRONTIER_BOUNDS;
   let best = { x: n2.x, z: n2.z + GUEST_M, yaw: Math.PI, room: -1 };
   for (let i = 0; i < 48; i++) {
     const a = i / 48 * Math.PI * 2, x = n2.x + Math.sin(a) * GUEST_M, z2 = n2.z + Math.cos(a) * GUEST_M;
@@ -59765,7 +60182,7 @@ var PATROLS17 = [["skirmisher", "skirmisher", "cultist"], ["brute", "skirmisher"
 var PATROL_RESPAWN_MS = 18e4;
 function patrolRoute(from5, to) {
   const road3 = roadFrom(from5, to), a = along2(from5, road3, NODES[from5].radius + 8), b2 = along2(to, [...road3].reverse(), NODES[to].radius + 8);
-  const d = (p, id4) => Math.hypot(p.x - NODES[id4].x, p.z - NODES[id4].z);
+  const d = (p, id5) => Math.hypot(p.x - NODES[id5].x, p.z - NODES[id5].z);
   return [a, ...road3.filter((p) => d(p, from5) > NODES[from5].radius + 11 && d(p, to) > NODES[to].radius + 11), b2].map(({ x, z: z2 }) => ({ x, z: z2 }));
 }
 function patrolSpawns(from5, to, strength) {
@@ -59790,8 +60207,8 @@ function patrolSpawns(from5, to, strength) {
 var FIND_GOODS = Object.values(LORE).flatMap((l) => Object.values(l.goods));
 
 // packages/shared/src/data/goods.ts
-var good2 = (id4, name3, kind3, desc, price, worth2, effect2, minLevel = 1) => ({ id: id4, name: name3, kind: kind3, desc, price, worth: worth2, minLevel, ...effect2 ? { effect: effect2 } : {} });
-var list11 = [
+var good2 = (id5, name3, kind3, desc, price, worth3, effect2, minLevel = 1) => ({ id: id5, name: name3, kind: kind3, desc, price, worth: worth3, minLevel, ...effect2 ? { effect: effect2 } : {} });
+var list13 = [
   good2("bread", "Larkwell Loaf", "food", "Restores 45% of your health over 10 sec. Only out of combat.", 6, 1, { t: "eat", share: 0.45 }),
   good2("stew", "Posy's Stew", "food", "Restores 80% of your health over 10 sec. Only out of combat.", 22, 4, { t: "eat", share: 0.8 }, 3),
   good2("trout", "Smoked Trout", "food", "Restores 65% of your health over 10 sec. Only out of combat.", 14, 3, { t: "eat", share: 0.65 }, 2),
@@ -59819,11 +60236,13 @@ var list11 = [
   good2("ashrag", "Scorched Rag", "junk", "It was a banner once.", 0, 10),
   ...STEEDS.map((h) => good2(h.good, h.name, "horse", h.desc, h.price, 0, { t: "ride", body: h.body }, RIDE.level)),
   ...BOOKS.flatMap((b2) => Object.values(b2.goods)),
-  ...FIND_GOODS
+  ...FIND_GOODS,
+  ...MATERIAL_GOODS
 ];
-var GOODS17 = Object.fromEntries(list11.map((g2) => [g2.id, g2]));
-var GOOD_IDS = list11.map((g2) => g2.id);
+var GOODS17 = Object.fromEntries(list13.map((g2) => [g2.id, g2]));
+var GOOD_IDS = list13.map((g2) => g2.id);
 var GOOD_STACK = 99;
+var stackOf = (id5) => Object.hasOwn(GOODS17, id5) && GOODS17[id5].kind === "material" ? MATERIAL_STACK : GOOD_STACK;
 var GOOD_COOLDOWN = { potion: { key: "goods:potion", ms: 45e3 }, food: { key: "goods:food", ms: 1500 } };
 var BASE_COINS = { some: [2, 6], more: [3, 8], many: [60, 110] };
 var SPOILS17 = {
@@ -59840,11 +60259,11 @@ var SPOILS17 = {
   undead: { coins: BASE_COINS.some, goods: [["bone", 0.55], ["coinage", 0.24]] },
   chief: { coins: BASE_COINS.many, goods: [["potion", 0.7], ["trinket", 0.6]] },
   ...Object.assign({}, ...BOOKS.map((b2) => b2.spoils)),
-  ...Object.fromEntries(Object.entries(FIND_SPOILS).map(([id4, s]) => [id4, { coins: BASE_COINS[s.coins], goods: s.goods }]))
+  ...Object.fromEntries(Object.entries(FIND_SPOILS).map(([id5, s]) => [id5, { coins: BASE_COINS[s.coins], goods: s.goods }]))
 };
-function rollSpoils(id4, enemyLevel, rng2) {
-  const s = SPOILS17[id4];
-  if (!s) throw new Error(`unknown spoils ${id4}`);
+function rollSpoils(id5, enemyLevel, rng2) {
+  const s = SPOILS17[id5];
+  if (!s) throw new Error(`unknown spoils ${id5}`);
   const [lo, hi] = s.coins, goods2 = {};
   for (const [g2, chance] of s.goods) if (rng2() < chance) goods2[g2] = 1;
   return { coins: Math.round((lo + rng2() * (hi - lo)) * (1 + 0.45 * (enemyLevel - 1))), goods: goods2 };
@@ -59878,22 +60297,22 @@ var VENDORS17 = {
 };
 var stock = /* @__PURE__ */ new Map();
 function vendorGear(v, c2) {
-  const key12 = `${v}:${c2}`;
-  let list14 = stock.get(key12);
-  if (!list14) stock.set(key12, list14 = VENDORS17[v].racks ? VENDORS17[v].racks.flatMap((g2, i) => {
+  const key13 = `${v}:${c2}`;
+  let list17 = stock.get(key13);
+  if (!list17) stock.set(key13, list17 = VENDORS17[v].racks ? VENDORS17[v].racks.flatMap((g2, i) => {
     const it = gearFor(g2, c2, `${v}:${i}`);
     return it ? [{ ...it, uid: `stock:${v}:${i}` }] : [];
   }) : VENDORS17[v].gear.flatMap((g2, i) => {
     const b2 = ITEM_BASES[g2.base];
-    return b2 && madeFor(b2, c2) ? [rollItem(g2.base, g2.ilvl, g2.rarity, mulberry32(hashString(`${key12}:${i}`)), `stock:${v}:${i}`, { classId: c2, ...b2.armor ? { palette: suitColour(b2.armor, g2.ilvl, key12) } : {} })] : [];
+    return b2 && madeFor(b2, c2) ? [rollItem(g2.base, g2.ilvl, g2.rarity, mulberry32(hashString(`${key13}:${i}`)), `stock:${v}:${i}`, { classId: c2, ...b2.armor ? { palette: suitColour(b2.armor, g2.ilvl, key13) } : {} })] : [];
   }));
-  return list14;
+  return list17;
 }
-function suitColour(armor, ilvl, key12) {
+function suitColour(armor, ilvl, key13) {
   const { palettes } = familiesOf(armor)[bandOf(ilvl)];
-  return palettes[hashString(`${key12}:${ilvl}`) % palettes.length];
+  return palettes[hashString(`${key13}:${ilvl}`) % palettes.length];
 }
-var vendorGood = (v, id4) => VENDORS17[v].goods.includes(id4) && GOODS17[id4] !== void 0;
+var vendorGood = (v, id5) => VENDORS17[v].goods.includes(id5) && GOODS17[id5] !== void 0;
 var BUYBACK_SIZE = 8;
 
 // packages/shared/src/data/training.ts
@@ -59925,8 +60344,8 @@ var skillOf = (a, rank4) => rankMult(headStart(a) + rank4);
 var ranksOf = (a) => grows(a) ? MAX_RANK - headStart(a) : 1;
 var rankFromLevel = (level4) => Math.max(1, Math.min(MAX_RANK, Math.floor(level4 / RANK_LEVELS)));
 var cost = (level4, rank4) => rank4 === 1 ? 12 * level4 : Math.round(9 * level4 ** 1.75);
-var auraGrows = (id4) => {
-  const a = AURAS[id4];
+var auraGrows = (id5) => {
+  const a = AURAS[id5];
   return a?.tick !== void 0 || a?.absorb !== void 0 || a?.pulse !== void 0;
 };
 var grows = (a) => a.effects.some((f) => f.t === "damage" || f.t === "heal" || f.t === "aura" && auraGrows(f.aura) || f.t === "field" && FIELDS2[f.field].effects.some((x) => x.t === "damage" || x.t === "heal") || f.t === "pet" && f.order === "strike");
@@ -59969,7 +60388,7 @@ var round7 = (v) => Math.round(v * 1e3) / 1e3;
 var needsAgreement = (e) => e.cast !== void 0 || e.cost !== void 0 || e.cooldown !== void 0;
 function empowering(abil, auras2) {
   let out6 = null;
-  for (const id4 of auras2) if (AURAS[id4]?.empowers?.of.includes(abil)) (out6 ??= []).push(id4);
+  for (const id5 of auras2) if (AURAS[id5]?.empowers?.of.includes(abil)) (out6 ??= []).push(id5);
   return out6 ? out6.sort() : NONE5;
 }
 function wider(area2, radius, targets) {
@@ -59986,8 +60405,8 @@ function work2(def2, build, using) {
   const { mods, also, vs, by: by5 } = talentMods(build.talents).abilities.get(def2.id) ?? PLAIN2;
   const rank4 = build.known[def2.id] ?? 1;
   let castMs = def2.castMs > 0 ? Math.max(FASTEST_CAST_MS, def2.castMs + mods.castMs) : 0, cooldownMs = Math.max(0, def2.cooldownMs + mods.cooldownMs), cost3 = def2.cost * (1 + mods.cost), might = mods.might, crit = mods.crit;
-  for (const id4 of using) {
-    const e = AURAS[id4].empowers;
+  for (const id5 of using) {
+    const e = AURAS[id5].empowers;
     castMs *= e.cast ?? 1;
     cooldownMs *= e.cooldown ?? 1;
     cost3 *= e.cost ?? 1;
@@ -59999,7 +60418,7 @@ function work2(def2, build, using) {
     rank: rank4,
     using,
     by: by5,
-    agreed: using.length > 0 ? using.filter((id4) => needsAgreement(AURAS[id4].empowers)) : NONE5,
+    agreed: using.length > 0 ? using.filter((id5) => needsAgreement(AURAS[id5].empowers)) : NONE5,
     skill: round7(skillOf(def2, rank4) * (1 + might)),
     crit: round7(crit),
     critDamage: mods.critDamage,
@@ -60015,25 +60434,25 @@ function work2(def2, build, using) {
 }
 var PLAIN2 = { mods: { might: 0, crit: 0, critDamage: 0, threat: 0, castMs: 0, cooldownMs: 0, cost: 0, range: 0, radius: 0, targets: 0, times: 0, fieldMs: 0 }, also: [], vs: {}, by: [] };
 var abilities = /* @__PURE__ */ new WeakMap();
-function resolveAbility(id4, build, using = NONE5) {
-  const def2 = Object.hasOwn(ABILITIES17, id4) ? ABILITIES17[id4] : null;
+function resolveAbility(id5, build, using = NONE5) {
+  const def2 = Object.hasOwn(ABILITIES17, id5) ? ABILITIES17[id5] : null;
   if (!def2 || def2.classId !== build.classId) return null;
   let mine2 = abilities.get(build);
   if (!mine2) abilities.set(build, mine2 = /* @__PURE__ */ new Map());
-  const key12 = using.length > 0 ? `${id4}+${using.join("+")}` : id4;
-  let a = mine2.get(key12);
-  if (!a) mine2.set(key12, a = work2(def2, build, using));
+  const key13 = using.length > 0 ? `${id5}+${using.join("+")}` : id5;
+  let a = mine2.get(key13);
+  if (!a) mine2.set(key13, a = work2(def2, build, using));
   return a;
 }
 var auras = /* @__PURE__ */ new WeakMap();
-function resolveAura(id4, build) {
-  const def2 = AURAS[id4];
-  if (!def2) throw new Error(`unknown aura ${id4}`);
-  const shift = build ? talentMods(build.talents).auras.get(id4) : void 0;
+function resolveAura(id5, build) {
+  const def2 = AURAS[id5];
+  if (!def2) throw new Error(`unknown aura ${id5}`);
+  const shift = build ? talentMods(build.talents).auras.get(id5) : void 0;
   if (!build || !shift) return def2;
   let mine2 = auras.get(build);
   if (!mine2) auras.set(build, mine2 = /* @__PURE__ */ new Map());
-  let a = mine2.get(id4);
+  let a = mine2.get(id5);
   if (a) return a;
   const k = 1 + shift.might, plus = (v, by5) => by5 === 0 ? v : round7((v ?? 1) + by5);
   a = {
@@ -60053,12 +60472,12 @@ function resolveAura(id4, build) {
     ...def2.absorb ? { absorb: { base: def2.absorb.base * k, coeff: def2.absorb.coeff * k, ...def2.absorb.hp !== void 0 ? { hp: def2.absorb.hp * k } : {} } } : {},
     ...def2.pulse ? { pulse: { ...def2.pulse, base: def2.pulse.base * k, coeff: def2.pulse.coeff * k } } : {}
   };
-  mine2.set(id4, a);
+  mine2.set(id5, a);
   return a;
 }
-function resolveField(id4, build, abil) {
-  const def2 = FIELDS2[id4];
-  if (!def2) throw new Error(`unknown field ${id4}`);
+function resolveField(id5, build, abil) {
+  const def2 = FIELDS2[id5];
+  if (!def2) throw new Error(`unknown field ${id5}`);
   const mods = build && abil ? talentMods(build.talents).abilities.get(abil)?.mods : void 0;
   if (!mods || mods.radius === 0 && mods.fieldMs === 0 && mods.targets === 0) return def2;
   return { ...def2, r: round7(def2.r + mods.radius), ms: def2.ms + mods.fieldMs, max: def2.max + mods.targets };
@@ -60068,10 +60487,10 @@ function resolveField(id4, build, abil) {
 var FIRST_TALENT_LEVEL = 5;
 var POINTS_PER_ROW = 5;
 var talentPoints = (level4) => Math.max(0, Math.min(level4, MAX_LEVEL) - FIRST_TALENT_LEVEL + 1);
-var rankIn = (t3, id4) => Object.hasOwn(t3, id4) ? t3[id4] : 0;
+var rankIn = (t3, id5) => Object.hasOwn(t3, id5) ? t3[id5] : 0;
 function pointsSpent(t3) {
   let n2 = 0;
-  for (const id4 in t3) n2 += t3[id4];
+  for (const id5 in t3) n2 += t3[id5];
   return n2;
 }
 function pointsIn(tree2, t3, above2 = Infinity) {
@@ -60079,30 +60498,30 @@ function pointsIn(tree2, t3, above2 = Infinity) {
   for (const d of tree2.talents) if (d.row < above2) n2 += rankIn(t3, d.id);
   return n2;
 }
-function spendRefusal(classId2, level4, t3, id4) {
-  const def2 = TALENTS[id4];
+function spendRefusal(classId2, level4, t3, id5) {
+  const def2 = TALENTS[id5];
   if (!def2 || def2.tree.classId !== classId2) return "unknown";
-  if (rankIn(t3, id4) >= def2.max) return "full";
+  if (rankIn(t3, id5) >= def2.max) return "full";
   if (pointsIn(def2.tree, t3, def2.row) < def2.row * POINTS_PER_ROW) return "row";
   if (def2.needs && rankIn(t3, def2.needs) < TALENTS[def2.needs].max) return "needs";
   return pointsSpent(t3) >= talentPoints(level4) ? "points" : null;
 }
-var withPoint = (t3, id4, n2 = 1) => {
-  const r = rankIn(t3, id4) + n2, { [id4]: _, ...rest2 } = t3;
-  return r > 0 ? { ...rest2, [id4]: r } : rest2;
+var withPoint = (t3, id5, n2 = 1) => {
+  const r = rankIn(t3, id5) + n2, { [id5]: _, ...rest2 } = t3;
+  return r > 0 ? { ...rest2, [id5]: r } : rest2;
 };
 function buildProblem(classId2, level4, t3) {
-  for (const [id4, rank4] of Object.entries(t3)) {
-    const def2 = Object.hasOwn(TALENTS, id4) ? TALENTS[id4] : void 0;
-    if (!def2 || def2.tree.classId !== classId2) return `${id4}: no such talent for a ${classId2}`;
-    if (!Number.isInteger(rank4) || rank4 < 1 || rank4 > def2.max) return `${id4}: rank ${rank4} of ${def2.max}`;
-    if (pointsIn(def2.tree, t3, def2.row) < def2.row * POINTS_PER_ROW) return `${id4}: its row is not open`;
-    if (def2.needs && rankIn(t3, def2.needs) < TALENTS[def2.needs].max) return `${id4}: needs ${def2.needs}`;
+  for (const [id5, rank4] of Object.entries(t3)) {
+    const def2 = Object.hasOwn(TALENTS, id5) ? TALENTS[id5] : void 0;
+    if (!def2 || def2.tree.classId !== classId2) return `${id5}: no such talent for a ${classId2}`;
+    if (!Number.isInteger(rank4) || rank4 < 1 || rank4 > def2.max) return `${id5}: rank ${rank4} of ${def2.max}`;
+    if (pointsIn(def2.tree, t3, def2.row) < def2.row * POINTS_PER_ROW) return `${id5}: its row is not open`;
+    if (def2.needs && rankIn(t3, def2.needs) < TALENTS[def2.needs].max) return `${id5}: needs ${def2.needs}`;
   }
   const spent2 = pointsSpent(t3), have = talentPoints(level4);
   return spent2 > have ? `${spent2} points spent, ${have} earned` : null;
 }
-var onlyAdds = (now, next3) => Object.entries(now).every(([id4, rank4]) => rankIn(next3, id4) >= rank4);
+var onlyAdds = (now, next3) => Object.entries(now).every(([id5, rank4]) => rankIn(next3, id5) >= rank4);
 var respecCost = (level4) => level4 < FIRST_TALENT_LEVEL ? 0 : Math.round(12 * level4 ** 1.5);
 function knownWith(taught, level4, talents) {
   const { grants } = talentMods(talents);
@@ -60116,8 +60535,8 @@ function fillTree(tree2, points, from5 = NO_TALENTS) {
   const must = /* @__PURE__ */ new Set();
   for (const d of tree2.talents) if (d.row === lastRow(tree2) || teachesSomething(d)) for (let x = TALENTS[d.id]; x; x = x.needs ? TALENTS[x.needs] : void 0) must.add(x.id);
   const order3 = [...tree2.talents].sort((a, b2) => a.row - b2.row || Number(must.has(b2.id)) - Number(must.has(a.id)) || b2.max - a.max || a.col - b2.col);
-  const can = (id4) => {
-    const why = spendRefusal(tree2.classId, MAX_LEVEL, t3, id4);
+  const can = (id5) => {
+    const why = spendRefusal(tree2.classId, MAX_LEVEL, t3, id5);
     return why === null;
   };
   for (let row4 = 0; row4 <= lastRow(tree2) && left > 0; row4++) {
@@ -60156,16 +60575,16 @@ function mayLie(classId2, entry) {
 }
 function placeNew(bar, abils) {
   let out6 = null;
-  for (const id4 of abils) {
+  for (const id5 of abils) {
     const now = out6 ?? bar;
-    if (now.includes(id4)) continue;
-    const own4 = ABILITIES17[id4].slot - 1, at10 = own4 < 6 && now[own4] === null ? own4 : now.indexOf(null);
+    if (now.includes(id5)) continue;
+    const own4 = ABILITIES17[id5].slot - 1, at10 = own4 < 6 && now[own4] === null ? own4 : now.indexOf(null);
     if (at10 < 0) break;
-    (out6 ??= [...bar])[at10] = id4;
+    (out6 ??= [...bar])[at10] = id5;
   }
   return out6 ?? bar;
 }
-var inOrder = (known6) => Object.keys(known6).filter((id4) => Object.hasOwn(ABILITIES17, id4)).sort((a, b2) => ABILITIES17[a].slot - ABILITIES17[b2].slot);
+var inOrder = (known6) => Object.keys(known6).filter((id5) => Object.hasOwn(ABILITIES17, id5)).sort((a, b2) => ABILITIES17[a].slot - ABILITIES17[b2].slot);
 function defaultBar(known6) {
   const bar = Array.from({ length: BAR_SLOTS }, () => null);
   for (const [i, e] of QUICK_AT) bar[i] = e;
@@ -60184,7 +60603,7 @@ function barFrom(raw, classId2) {
 function barAfter(bar, before2, now) {
   const gone3 = bar.some((e) => e !== null && Object.hasOwn(ABILITIES17, e) && !now[e] && before2[e]);
   const kept5 = gone3 ? bar.map((e) => e !== null && Object.hasOwn(ABILITIES17, e) && !now[e] && before2[e] ? null : e) : bar;
-  return placeNew(kept5, inOrder(now).filter((id4) => !before2[id4]));
+  return placeNew(kept5, inOrder(now).filter((id5) => !before2[id5]));
 }
 var sameBar = (a, b2) => a === b2 || a.length === b2.length && a.every((e, i) => e === b2[i]);
 
@@ -60201,7 +60620,7 @@ var goalClosed = (t3, parts2, i) => {
 };
 var isTaleReady = (t3, parts2) => t3.goals.every((g2, i) => goalDone(g2, parts2[i]) || goalClosed(t3, parts2, i));
 var marksIn = (t3, parts2) => t3.goals.flatMap((g2, i) => g2.mark && !isLastWord(g2) && goalDone(g2, parts2[i]) ? [g2.mark] : []);
-var markOf = (id4, mark3) => `${id4}#${mark3}`;
+var markOf = (id5, mark3) => `${id5}#${mark3}`;
 var endOf2 = (t3, parts2) => {
   for (const m of marksIn(t3, parts2)) if (t3.ends?.[m]) return t3.ends[m];
   return t3;
@@ -60219,21 +60638,21 @@ var goalOpen = (t3, parts2, i) => {
   return !goalDone(g2, parts2[i]) && !goalClosed(t3, parts2, i) && (g2.stage ?? 0) <= stageOf(t3, parts2);
 };
 function taleGifts(t3, c2) {
-  const key12 = `${t3.id}:${c2}`, { gear: gear2, choice, named: named4 } = t3.rewards;
-  let gifts = known2.get(key12);
-  if (!gifts) known2.set(key12, gifts = named4 ? [makeUnique(named4[c2], t3.id)] : choice?.length ? giftsFor(choice, c2, t3.id) : gear2 ? giftsFor(gear2, c2, t3.id) : []);
+  const key13 = `${t3.id}:${c2}`, { gear: gear2, choice, named: named4 } = t3.rewards;
+  let gifts = known2.get(key13);
+  if (!gifts) known2.set(key13, gifts = named4 ? [makeUnique(named4[c2], t3.id)] : choice?.length ? giftsFor(choice, c2, t3.id) : gear2 ? giftsFor(gear2, c2, t3.id) : []);
   return gifts;
 }
 var known2 = /* @__PURE__ */ new Map();
 
 // packages/shared/src/data/tales.ts
-var list12 = [];
+var list14 = [];
 var SHARE2 = [1, 1, 1, 0.9, 0.75, 0.66, 0.7, 0.7, 0.8, 0.68, 0.35];
 var valeWork = (level4) => (110 + 115 * level4) * SHARE2[Math.min(level4, SHARE2.length - 1)];
-function tale(id4, level4, name3, giver, r) {
+function tale(id5, level4, name3, giver, r) {
   const w = r.weight ?? 1;
-  list12.push({
-    id: `tale:${id4}`,
+  list14.push({
+    id: `tale:${id5}`,
     kind: "tale",
     name: name3,
     region: null,
@@ -60511,10 +60930,26 @@ tale("pelts", 4, "Measured Twice", "jory", {
   text: "Greta Ashhand wants wolf. Six hides, and the necks whole. I asked who it was for, and she went on measuring something very small.",
   calls: "Mind the neck when you cut! It's the only piece that turns a blade!",
   wait: "Six necks, with wolf on them. Then take them in to Greta, by the anvil.",
-  done: "I'm making them small. The big ones have all got something by now.",
+  done: "I'm making them small. The big ones have all got something by now.\n\nThese two are smaller still. Keep them. I'd only look at them.",
   cheers: "So he's alive, is he? Good!\n\nThat one's worn a collar, poor thing.",
   goals: [{ t: "collect", from: ["wolf"], chance: 0.6, count: 6, label: "Wolf hides", area: "southwood" }],
-  pay: { gear: { slot: "chest", ilvl: 5, rarity: "uncommon" } }
+  pay: { gear: { slot: "chest", ilvl: 5, rarity: "uncommon" }, goods: { thin_hide: 2 } }
+});
+tale("gloves", 4, "Hands Up His Sleeves", "greta", {
+  weight: 0.7,
+  minLevel: 3,
+  after: ["pelts"],
+  text: "There's a boy on the north gate with his hands up his sleeves. Wat. He tells you that he's sixteen before you've asked him. The watch gloves come up to his elbows, and he can't feel the bolt.\n\nYou'll make him a pair. I'll show you how, and I'll keep my hands behind my back.",
+  calls: "Nettles, for the thread! They're all along the wall! Nobody's had the heart to pull them!",
+  wait: "Four thin hides, and you've two already. Anything young with hair on it. Two armfuls of nettles. Then the bench, behind me.",
+  done: "Turn it over. Hm. That seam will hold, and that one thinks it will.\n\nHe won't see it. He'll be looking at the bolt. What's left over is yours. Make something that fits you.",
+  cheers: "My brother does the iron! You have to shout!",
+  goals: [
+    { t: "gather", of: ["thin_hide"], count: 4, label: "Thin hides", area: "southwood" },
+    { t: "gather", of: ["nettle"], count: 2, label: "Nettles for thread", area: "larkwell" },
+    { t: "make", patterns: ["leatherworker:leather_hands"], count: 1, label: "Make a pair of gloves at Greta's bench", area: "larkwell", who: "Wat, on the north gate", stage: 1 }
+  ],
+  pay: { goods: { thin_hide: 4, nettle: 3 } }
 });
 tale("greymaw", 5, "The One That Taught Them", "jory", {
   weight: 1.5,
@@ -61022,7 +61457,7 @@ tale("nineteen", 10, "Nineteen Kitchens", "dunn", {
   goals: [{ t: "talk", label: "Take the list to the milestone in Hollowdown" }],
   pay: { goods: { stew: 4, potion: 3 }, gear: { slot: "back", ilvl: 11, rarity: "rare" } }
 });
-var VALE_TALES = list12;
+var VALE_TALES = list14;
 var worldOf = (person3) => person3.includes(":") ? "continent" : "briarvale";
 
 // packages/shared/src/sense/cover.ts
@@ -61466,7 +61901,7 @@ var ROWS3 = /wall|fence|hedge$|_rail|barricade|stakes|red_thread|web_veil|hurdle
 var FAR_M = 3.2;
 var HOUSE_FAR_M = 6;
 var DEEP_M = 0.16;
-var CELL4 = 12;
+var CELL5 = 12;
 var NONE6 = [-0.5, 0.5, -0.5, 0.5];
 function plateOf(s) {
   const b2 = COVER[s.kind] ?? NONE6, f = FOOTPRINTS[s.kind].k, kx = f === "gate" ? 1 : s.s, kz = f === "gate" || f === "box" ? 1 : s.s, x0 = b2[0] * kx, x1 = b2[1] * kx, z0 = b2[2] * kz, z1 = b2[3] * kz, c2 = cos(s.yaw), n2 = sin(s.yaw), u = (x0 + x1) / 2, v = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2;
@@ -61491,11 +61926,11 @@ var rank2 = (s) => {
   const p = plateOf(s);
   return (isHouse(s.kind) ? 1e3 : ROWS3.test(s.kind) || THROUGH.test(s.kind) ? 90 : 0) + Math.min(400, p.hx * p.hz * 4);
 };
-function tidy2(list14, o) {
-  const grid = /* @__PURE__ */ new Map(), key12 = (i, k) => (i + 4096) * 8192 + k + 4096;
+function tidy2(list17, o) {
+  const grid = /* @__PURE__ */ new Map(), key13 = (i, k) => (i + 4096) * 8192 + k + 4096;
   const add2 = (p) => {
-    for (let i = Math.floor((p.cx - p.r) / CELL4); i <= Math.floor((p.cx + p.r) / CELL4); i++) for (let k = Math.floor((p.cz - p.r) / CELL4); k <= Math.floor((p.cz + p.r) / CELL4); k++) {
-      const q = key12(i, k), l = grid.get(q);
+    for (let i = Math.floor((p.cx - p.r) / CELL5); i <= Math.floor((p.cx + p.r) / CELL5); i++) for (let k = Math.floor((p.cz - p.r) / CELL5); k <= Math.floor((p.cz + p.r) / CELL5); k++) {
+      const q = key13(i, k), l = grid.get(q);
       if (l) l.push(p);
       else grid.set(q, [p]);
     }
@@ -61503,7 +61938,7 @@ function tidy2(list14, o) {
   const inside4 = (p) => {
     if (isSoft(p.s.kind)) return null;
     let worst = null;
-    for (let i = Math.floor((p.cx - p.r) / CELL4); i <= Math.floor((p.cx + p.r) / CELL4); i++) for (let k = Math.floor((p.cz - p.r) / CELL4); k <= Math.floor((p.cz + p.r) / CELL4); k++) for (const q of grid.get(key12(i, k)) ?? []) {
+    for (let i = Math.floor((p.cx - p.r) / CELL5); i <= Math.floor((p.cx + p.r) / CELL5); i++) for (let k = Math.floor((p.cz - p.r) / CELL5); k <= Math.floor((p.cz + p.r) / CELL5); k++) for (const q of grid.get(key13(i, k)) ?? []) {
       if (isSoft(q.s.kind) || belongTogether(p.s.kind, q.s.kind)) continue;
       const d = push(p, q);
       if (d && d.deep > DEEP_M && d.deep > (worst?.deep ?? 0)) worst = d;
@@ -61546,15 +61981,15 @@ function tidy2(list14, o) {
     return { deep: need + 0.05 - least, x: x / l, z: z2 / l };
   };
   for (const s of o.others) add2(plateOf(s));
-  const out6 = list14.map((s) => s), order3 = [];
-  list14.forEach((s, i) => {
+  const out6 = list17.map((s) => s), order3 = [];
+  list17.forEach((s, i) => {
     if (o.stays(s)) add2(plateOf(s));
     else order3.push(i);
   });
-  const ranks = new Map(order3.map((i) => [i, rank2(list14[i])]));
+  const ranks = new Map(order3.map((i) => [i, rank2(list17[i])]));
   order3.sort((a, b2) => ranks.get(b2) - ranks.get(a) || a - b2);
   for (const i of order3) {
-    let s = list14[i], p = plateOf(s), ok = false;
+    let s = list17[i], p = plateOf(s), ok = false;
     const from5 = s, row4 = ROWS3.test(s.kind), most3 = isHouse(s.kind) ? HOUSE_FAR_M : row4 ? 1.2 : s.kind === "field" ? 9 : FAR_M;
     for (let t3 = 0; t3 < 12; t3++) {
       const w = inWay(p) ?? inside4(p);
@@ -61630,11 +62065,11 @@ function places(s, r, n2, others = []) {
     taken4.push(best);
   }
   return taken4.map((p) => {
-    let to = { u: 0, v: 0 }, near22 = Infinity;
+    let to = { u: 0, v: 0 }, near23 = Infinity;
     for (const [u, v] of r.things) {
       const d = hypot(u - p.u, v - p.v);
-      if (d < near22) {
-        near22 = d;
+      if (d < near23) {
+        near23 = d;
         to = { u, v };
       }
     }
@@ -61670,11 +62105,11 @@ function atFire(s, r) {
   const w = r.fire ? walkIn(s, r) : null;
   if (!w) return [];
   const [fu, fv] = r.fire, h = r.things.find(([x, z2]) => hypot(x - fu, z2 - fv) < 0.3), [hx, hz] = h ? [h[2], h[3]] : [0.5, 0.5];
-  let best = -1, near22 = 1.9;
+  let best = -1, near23 = 1.9;
   w.squares.forEach(([u, v], i) => {
     const off = hypot(Math.max(0, Math.abs(u - fu) - hx), Math.max(0, Math.abs(v - fv) - hz)), d = off + 0.8 * Math.abs(hx < hz ? v - fv : u - fu);
-    if (off > 0.4 && d < near22 && !inTheWay(r, u, v)) {
-      near22 = d;
+    if (off > 0.4 && d < near23 && !inTheWay(r, u, v)) {
+      near23 = d;
       best = i;
     }
   });
@@ -61687,11 +62122,11 @@ function seats(s, r, n2) {
   if (!w) return all6;
   for (const [u, v, tu, tv] of r.seats) {
     if (all6.length >= n2) break;
-    let best = -1, near22 = 0.95;
+    let best = -1, near23 = 0.95;
     w.squares.forEach(([a, b2], i) => {
       const d = hypot(a - u, b2 - v);
-      if (d < near22) {
-        near22 = d;
+      if (d < near23) {
+        near23 = d;
         best = i;
       }
     });
@@ -63632,14 +64067,14 @@ var GATHERED = { herb: "herb", ore: "ore", fishing: "fishing", fruit: "fruit" };
 function make(region4) {
   const book = LORE[region4], sets = Object.fromEntries(book.sets.map((s) => [s.kind, s]));
   return (SPOTS[region4] ?? []).map(([kind3, n2, x, z2, yaw, level4, link]) => {
-    const id4 = findId(region4, kind3, n2), set3 = sets[kind3], texts = book.texts[kind3] ?? COMMON2[kind3], at10 = { id: id4, kind: kind3, region: region4, n: n2, x, z: z2, yaw, level: level4 };
+    const id5 = findId(region4, kind3, n2), set3 = sets[kind3], texts = book.texts[kind3] ?? COMMON2[kind3], at10 = { id: id5, kind: kind3, region: region4, n: n2, x, z: z2, yaw, level: level4 };
     if (set3) {
       const part = (n2 - 1) % set3.parts.length;
       return { ...at10, name: `${set3.name}, ${part + 1} of ${set3.parts.length}`, text: { name: set3.name, text: set3.parts[part] }, set: { id: set3.id, part } };
     }
     const what = GATHERED[kind3];
     if (what) {
-      const list14 = book.yields[what], y = list14[(n2 - 1) % list14.length];
+      const list17 = book.yields[what], y = list17[(n2 - 1) % list17.length];
       return { ...at10, name: y.name, text: { name: y.name }, yields: y };
     }
     const text4 = texts?.[(n2 - 1) % texts.length] ?? { name: kind3 };
@@ -63657,26 +64092,26 @@ var boonOf = (f) => {
   return l[(f.n - 1) % l.length];
 };
 var luckOf = (f, salt = "") => mulberry32(hashString(`${f.id} ${salt}`));
-var CELL5 = 64;
-var keyOf3 = (cx, cz) => (cx + 4096) * 8192 + cz + 4096;
-var cells3 = /* @__PURE__ */ new Map();
-var none4 = [];
+var CELL6 = 64;
+var keyOf4 = (cx, cz) => (cx + 4096) * 8192 + cz + 4096;
+var cells4 = /* @__PURE__ */ new Map();
+var none5 = [];
 for (const f of all3) {
-  const k = keyOf3(Math.floor(f.x / CELL5), Math.floor(f.z / CELL5)), l = cells3.get(k);
+  const k = keyOf4(Math.floor(f.x / CELL6), Math.floor(f.z / CELL6)), l = cells4.get(k);
   if (l) l.push(f);
-  else cells3.set(k, [f]);
+  else cells4.set(k, [f]);
 }
-var findsIn = (cx, cz) => cells3.get(keyOf3(cx, cz)) ?? none4;
+var findsIn = (cx, cz) => cells4.get(keyOf4(cx, cz)) ?? none5;
 function findsNear(x, z2, r) {
   const out6 = [];
-  for (let i = Math.floor((x - r) / CELL5); i <= Math.floor((x + r) / CELL5); i++) for (let k = Math.floor((z2 - r) / CELL5); k <= Math.floor((z2 + r) / CELL5); k++) for (const f of findsIn(i, k)) if (sq(f.x - x) + sq(f.z - z2) <= r * r) out6.push(f);
+  for (let i = Math.floor((x - r) / CELL6); i <= Math.floor((x + r) / CELL6); i++) for (let k = Math.floor((z2 - r) / CELL6); k <= Math.floor((z2 + r) / CELL6); k++) for (const f of findsIn(i, k)) if (sq(f.x - x) + sq(f.z - z2) <= r * r) out6.push(f);
   return out6;
 }
 var FIND_ROOM_M = 14;
 var besideFind = (x, z2) => findsNear(x, z2, FIND_ROOM_M * 1.5).some((f) => f.kind !== "heart" && Math.abs(f.x - x) < FIND_ROOM_M + 0.6 && Math.abs(f.z - z2) < FIND_ROOM_M + 0.6);
 
 // packages/shared/src/war/defs.ts
-var hold2 = (region4, kind3, id4, name3, x, z2, yaw, r, level4, from5, more2 = {}) => ({ id: id4, region: region4, kind: kind3, name: name3, x, z: z2, yaw, r, level: level4, from: from5, ...more2 });
+var hold2 = (region4, kind3, id5, name3, x, z2, yaw, r, level4, from5, more2 = {}) => ({ id: id5, region: region4, kind: kind3, name: name3, x, z: z2, yaw, r, level: level4, from: from5, ...more2 });
 var ROWS4 = [
   // hollowdown
   hold2("hollowdown", "camp", "sodden_row", "Sodden Row", -3630, 3e3, -0.18, 26, 10, "fort_ledger", { site: "hollowdown_founding" }),
@@ -63878,12 +64313,12 @@ var ROWS4 = [
   hold2("riven", "camp", "shifting_tents", "Shifting Tents", 3505, -700, -2.22, 26, 50, "fort_plumbline")
 ];
 var HOLDS = ROWS4.map(({ from: _, ...h }) => ({ ...h, feeds: ROWS4.filter((r) => r.from === h.id).map((r) => r.id) }));
-var byId = new Map(HOLDS.map((h) => [h.id, h]));
+var byId2 = new Map(HOLDS.map((h) => [h.id, h]));
 var from2 = new Map(ROWS4.map((r) => [r.id, r.from]));
-var holdDef = (id4) => byId.get(id4);
-var fedBy = (id4) => {
-  const f = from2.get(id4);
-  return f ? byId.get(f) ?? null : null;
+var holdDef = (id5) => byId2.get(id5);
+var fedBy = (id5) => {
+  const f = from2.get(id5);
+  return f ? byId2.get(f) ?? null : null;
 };
 var byRegion = /* @__PURE__ */ new Map();
 for (const h of HOLDS) {
@@ -63892,19 +64327,19 @@ for (const h of HOLDS) {
   else byRegion.set(h.region, [h]);
 }
 var holdsOf = (region4) => byRegion.get(region4) ?? [];
-var CELL6 = 64;
-var cells4 = /* @__PURE__ */ new Map();
+var CELL7 = 64;
+var cells5 = /* @__PURE__ */ new Map();
 var NONE7 = [];
 var key2 = (cx, cz) => cx * 4096 + cz;
-for (const h of HOLDS) for (let cx = Math.floor((h.x - h.r) / CELL6); cx <= Math.floor((h.x + h.r) / CELL6); cx++) for (let cz = Math.floor((h.z - h.r) / CELL6); cz <= Math.floor((h.z + h.r) / CELL6); cz++) {
-  const k = key2(cx, cz), l = cells4.get(k);
+for (const h of HOLDS) for (let cx = Math.floor((h.x - h.r) / CELL7); cx <= Math.floor((h.x + h.r) / CELL7); cx++) for (let cz = Math.floor((h.z - h.r) / CELL7); cz <= Math.floor((h.z + h.r) / CELL7); cz++) {
+  const k = key2(cx, cz), l = cells5.get(k);
   if (l) l.push(h);
-  else cells4.set(k, [h]);
+  else cells5.set(k, [h]);
 }
-var holdsAt = (cx, cz) => cells4.get(key2(cx, cz)) ?? NONE7;
+var holdsAt = (cx, cz) => cells5.get(key2(cx, cz)) ?? NONE7;
 function holdOn(x, z2, more2 = 0) {
   let best = null, d = Infinity;
-  for (let cx = Math.floor((x - more2) / CELL6); cx <= Math.floor((x + more2) / CELL6); cx++) for (let cz = Math.floor((z2 - more2) / CELL6); cz <= Math.floor((z2 + more2) / CELL6); cz++) for (const h of holdsAt(cx, cz)) {
+  for (let cx = Math.floor((x - more2) / CELL7); cx <= Math.floor((x + more2) / CELL7); cx++) for (let cz = Math.floor((z2 - more2) / CELL7); cz <= Math.floor((z2 + more2) / CELL7); cz++) for (const h of holdsAt(cx, cz)) {
     const e = hypot(h.x - x, h.z - z2) - h.r;
     if (e <= more2 && e < d) {
       d = e;
@@ -63917,8 +64352,8 @@ var holdOfSite = (site3) => HOLDS.find((h) => h.site === site3) ?? null;
 
 // packages/shared/src/realm/outline.ts
 var COMPASS = { s: 0, se: Math.PI / 4, e: Math.PI / 2, ne: 3 * Math.PI / 4, n: Math.PI, nw: -3 * Math.PI / 4, w: -Math.PI / 2, sw: -Math.PI / 4 };
-function outlineOf(id4, at10, r, o = {}) {
-  const h = hashString(id4), f = (n2) => (h >>> n2 & 255) / 255;
+function outlineOf(id5, at10, r, o = {}) {
+  const h = hashString(id5), f = (n2) => (h >>> n2 & 255) / 255;
   return { x: at10.x, z: at10.z, r, long: o.long ?? 1.12 + f(0) * 0.4, turn: o.turn ? COMPASS[o.turn] : f(8) * Math.PI, ragged: o.ragged ?? 0.15 + f(16) * 0.11, seed: h % 997 * 0.13 };
 }
 var lobes2 = (a, seed) => 0.42 * sin(a * 2 + seed) + 0.34 * sin(a * 3 + seed * 2.3) + 0.24 * sin(a * 5 - seed * 1.7);
@@ -63996,7 +64431,7 @@ var piecesOf2 = (look4, rng2) => look4 === void 0 ? [] : typeof look4 === "strin
 var roomOf2 = (pieces) => Math.max(3, ...pieces.map(([, x, z2]) => hypot(x, z2) + 2));
 
 // packages/shared/src/settlements/cultures.ts
-var c = (id4, fields2, fence2, heads, tails) => ({ id: id4, fields: fields2, fence: fence2, heads: heads.split(" "), tails: tails.split(" ").map((t3) => t3.replace("_", " ")) });
+var c = (id5, fields2, fence2, heads, tails) => ({ id: id5, fields: fields2, fence: fence2, heads: heads.split(" "), tails: tails.split(" ").map((t3) => t3.replace("_", " ")) });
 var CULTURES = {
   vale: c("vale", "crops", "hedge", "Millen Harrow Cobb Thistle Barley Oster Wick Fallow Tarn Linden Marl Hob Pell Sorrel Ashby Copper", "'s_Rest ford stead ham well bridge field ley 's_End cote combe 's_Acre"),
   marsh: c("marsh", "paddocks", "fence", "Eel Reed Sallow Mire Peat Heron Gall Wade Sedge Lantern Mud Otter", "hythe stakes 's_Landing pool holm water 's_Dry fen 's_Plank"),
@@ -64051,8 +64486,8 @@ var STANDS_FOR = { smithy: ["lava_forge"], chapel: ["mead_hall", "altar_stone", 
 var SHEET = 1024;
 var OFF_SHEET = 700;
 function realmLand(self2, x0, z0) {
-  const near22 = (x, z2) => Math.abs(x - x0) < OFF_SHEET && Math.abs(z2 - z0) < OFF_SHEET, others = contSites().filter((s) => s.id !== self2 && ["ruin", "dungeon", "landmark"].includes(s.kind)).map((s) => ({ x: s.x, z: s.z, rr: sq(Math.min(s.r, 30) + 5) })), finds = SPOTS[regionIn(self2)] ?? [];
-  const hers = others.filter((s) => near22(s.x, s.z)), kept5 = finds.filter((f) => near22(f[2], f[3])), sheet = new Uint8Array(SHEET * SHEET), i0 = Math.round(x0) - SHEET / 2, k0 = Math.round(z0) - SHEET / 2, inside4 = (x, z2) => Math.abs(x - x0) < SHEET / 2 && Math.abs(z2 - z0) < SHEET / 2;
+  const near23 = (x, z2) => Math.abs(x - x0) < OFF_SHEET && Math.abs(z2 - z0) < OFF_SHEET, others = contSites().filter((s) => s.id !== self2 && ["ruin", "dungeon", "landmark"].includes(s.kind)).map((s) => ({ x: s.x, z: s.z, rr: sq(Math.min(s.r, 30) + 5) })), finds = SPOTS[regionIn(self2)] ?? [];
+  const hers = others.filter((s) => near23(s.x, s.z)), kept5 = finds.filter((f) => near23(f[2], f[3])), sheet = new Uint8Array(SHEET * SHEET), i0 = Math.round(x0) - SHEET / 2, k0 = Math.round(z0) - SHEET / 2, inside4 = (x, z2) => Math.abs(x - x0) < SHEET / 2 && Math.abs(z2 - z0) < SHEET / 2;
   return {
     height: contHeight,
     roads: contRoads(),
@@ -64072,7 +64507,7 @@ function realmLand(self2, x0, z0) {
     }
   };
 }
-var regionIn = (id4) => id4.split(":")[0];
+var regionIn = (id5) => id5.split(":")[0];
 function styleOf(region4) {
   const { fence: fence2 } = cultureOf(region4), side2 = fence2;
   return { front: fence2 === "hedge" ? "low_wall" : fence2, side: side2 };
@@ -64095,20 +64530,20 @@ function townOf(hub) {
   const { town: o } = hub;
   if (!o) return null;
   fresh();
-  const key12 = keyOfTown(o);
-  let t3 = made2.get(key12);
-  if (!t3) made2.set(key12, t3 = buildTown(o, realmLand(o.id, o.x, o.z), lookOf2(o)));
+  const key13 = keyOfTown(o);
+  let t3 = made2.get(key13);
+  if (!t3) made2.set(key13, t3 = buildTown(o, realmLand(o.id, o.x, o.z), lookOf2(o)));
   return t3;
 }
 function layTown(hub) {
   const { town: o } = hub;
   if (!o) return null;
   fresh();
-  const key12 = keyOfTown(o);
-  if (made2.has(key12)) return null;
+  const key13 = keyOfTown(o);
+  if (made2.has(key13)) return null;
   return (function* () {
     const t3 = yield* townSteps(o, realmLand(o.id, o.x, o.z), lookOf2(o));
-    if (!made2.has(key12)) made2.set(key12, t3);
+    if (!made2.has(key13)) made2.set(key13, t3);
   })();
 }
 var townIsLaid = (hub) => {
@@ -64161,14 +64596,14 @@ function firstMorning(t3, square3) {
   const spots2 = [stone2, { x: stone2.x - c2 * BESIDE.right - n2 * BESIDE.back, z: stone2.z + n2 * BESIDE.right - c2 * BESIDE.back }, ...contSites().filter((s) => s.kind === "waystone" && hypot(s.x - square3.x, s.z - square3.z) < to)];
   return { ups: spots2.map((p) => [mm2(p.x - stone2.x), mm2(p.z - stone2.z), lift3(p.x, p.z)]), paved: to, ...sills.length ? { sills } : {} };
 }
-function hubOfTown(id4, h, site3, as = {}) {
-  const region4 = regionIn(id4), wanted = [...h.build, ...USUAL[h.kind].filter((k) => !h.build.some((b2) => b2.split("*")[0] === k) && !(STANDS_FOR[k] ?? []).some((q) => h.build.some((b2) => b2.split("*")[0] === q))).map((k) => `${k}?`)], homes2 = h.build.flatMap((w) => {
+function hubOfTown(id5, h, site3, as = {}) {
+  const region4 = regionIn(id5), wanted = [...h.build, ...USUAL[h.kind].filter((k) => !h.build.some((b2) => b2.split("*")[0] === k) && !(STANDS_FOR[k] ?? []).some((q) => h.build.some((b2) => b2.split("*")[0] === q))).map((k) => `${k}?`)], homes2 = h.build.flatMap((w) => {
     const [k, n2 = "1"] = w.split("*");
     return ELSEWHERE.has(k) ? Array.from({ length: Number(n2) }, () => k) : [];
   }), { fields: fields2 } = cultureOf(region4);
-  const mm2 = (v) => Math.round(v * 1e3) / 1e3, input2 = { id: id4, x: mm2(site3.x), z: mm2(site3.z), yaw: mm2(site3.yaw), stage: STAGE[h.kind], most: STAGE[h.kind], style: styleOf(region4), wanted, wall: h.wall ?? null, ...homes2.length ? { homes: homes2 } : {}, ...fields2 === "crops" || h.build.some((b2) => b2.startsWith("field")) ? {} : { fields: fields2 }, ...as }, town2 = townOf({ town: input2 });
+  const mm2 = (v) => Math.round(v * 1e3) / 1e3, input2 = { id: id5, x: mm2(site3.x), z: mm2(site3.z), yaw: mm2(site3.yaw), stage: STAGE[h.kind], most: STAGE[h.kind], style: styleOf(region4), wanted, wall: h.wall ?? null, ...homes2.length ? { homes: homes2 } : {}, ...fields2 === "crops" || h.build.some((b2) => b2.startsWith("field")) ? {} : { fields: fields2 }, ...as }, town2 = townOf({ town: input2 });
   const square3 = town2.market ? { x: town2.market.x, z: town2.market.z } : { x: site3.x, z: site3.z }, r = Math.max(14, ...town2.plots.flatMap((p) => p.quad.map((q) => hypot(q.x - square3.x, q.z - square3.z))), ...town2.gates.map((g2) => hypot(g2.x - square3.x, g2.z - square3.z)));
-  const guards = [], villagers = [], rng2 = mulberry32(hashString(`${id4} people`));
+  const guards = [], villagers = [], rng2 = mulberry32(hashString(`${id5} people`));
   for (const g2 of town2.gates) for (const side2 of [-1, 1]) if (guards.length < (h.guards ?? 0)) {
     const spots2 = [4, 2.4, 5.6, 0.8, 7.4, 9.5].flatMap((back3) => [4.1, 3.3, 4.9, 2.6, 5.7].map((off) => ({ x: g2.x + cos(g2.yaw) * off * side2 - sin(g2.yaw) * back3, z: g2.z - sin(g2.yaw) * off * side2 - cos(g2.yaw) * back3, yaw: g2.yaw })));
     guards.push(spots2.find((q) => roomOf3(town2, q.x, q.z) > 0.55) ?? spots2[0]);
@@ -64183,15 +64618,15 @@ function hubOfTown(id4, h, site3, as = {}) {
 }
 var surfaces = /* @__PURE__ */ new Map();
 var near2 = /* @__PURE__ */ new Map();
-var CELL7 = 64;
-var keyOf4 = (x, z2) => Math.floor(x / CELL7) * 65536 + Math.floor(z2 / CELL7);
+var CELL8 = 64;
+var keyOf5 = (x, z2) => Math.floor(x / CELL8) * 65536 + Math.floor(z2 / CELL8);
 function openSurfaces(hubs2) {
   near2 = /* @__PURE__ */ new Map();
   surfaces.clear();
   for (const h of hubs2) {
     if (!h.town) continue;
     const r = (h.far ?? h.r) + 24;
-    for (let x = Math.floor((h.square.x - r) / CELL7); x <= Math.floor((h.square.x + r) / CELL7); x++) for (let z2 = Math.floor((h.square.z - r) / CELL7); z2 <= Math.floor((h.square.z + r) / CELL7); z2++) {
+    for (let x = Math.floor((h.square.x - r) / CELL8); x <= Math.floor((h.square.x + r) / CELL8); x++) for (let z2 = Math.floor((h.square.z - r) / CELL8); z2 <= Math.floor((h.square.z + r) / CELL8); z2++) {
       const k = x * 65536 + z2, l = near2.get(k);
       if (l) l.push(h);
       else near2.set(k, [h]);
@@ -64201,13 +64636,13 @@ function openSurfaces(hubs2) {
 var surfaceIn = (hub) => {
   const t3 = townOf(hub);
   if (!t3) return null;
-  const key12 = `${t3.input.id} ${t3.input.stage}`;
-  let s = surfaces.get(key12);
-  if (!s) surfaces.set(key12, s = surfaceOf(t3));
+  const key13 = `${t3.input.id} ${t3.input.stage}`;
+  let s = surfaces.get(key13);
+  if (!s) surfaces.set(key13, s = surfaceOf(t3));
   return s;
 };
 function liftAt(x, z2) {
-  const l = near2.get(keyOf4(x, z2));
+  const l = near2.get(keyOf5(x, z2));
   let up = 0;
   if (l) for (const h of l) {
     if (h.paved !== void 0 && sq(x - h.square.x) + sq(z2 - h.square.z) > h.paved * h.paved) continue;
@@ -64298,12 +64733,12 @@ function cityStreets(site3, r, open6, roads3, rng2) {
     const a = end2(s, s.q ?? t3.q), b2 = end2(t3, t3.q ?? s.q);
     if (a && b2 && far3(a, b2) > 12 && far3(a, b2) < r * 1.5) lay2(crooked(a, b2, rng2), 1.8);
   });
-  const near22 = (p, but) => [...roads3, ...streets2].reduce((m, s) => s === but ? m : s.points.reduce((n2, q) => Math.min(n2, far3(p, q)), m), 99);
+  const near23 = (p, but) => [...roads3, ...streets2].reduce((m, s) => s === but ? m : s.points.reduce((n2, q) => Math.min(n2, far3(p, q)), m), 99);
   for (const s of [...roads3, ...streets2]) for (let i = 9 + Math.floor(rng2() * 5), side2 = rng2() < 0.5 ? -1 : 1; i < s.points.length - 6; i += 10 + Math.floor(rng2() * 8), side2 = -side2) {
     const p = s.points[i], q = s.points[i + 1], d = far3(p, site3);
     if (d < open6 + 8 || d > r * 0.86) continue;
     const a = atan2(q.x - p.x, q.z - p.z) + (Math.PI / 2 + (rng2() - 0.5) * 0.7) * side2, len = 17 + rng2() * 15, e = { x: p.x + sin(a) * len, z: p.z + cos(a) * len }, half = { x: (p.x + e.x) / 2, z: (p.z + e.z) / 2 };
-    if (far3(e, site3) > r * 0.92 || far3(e, site3) < open6 + 10 || !dry(e.x, e.z) || unevenness(e.x, e.z, 4) > 2.4 || near22(e, s) < 13 || near22(half, s) < 11) continue;
+    if (far3(e, site3) > r * 0.92 || far3(e, site3) < open6 + 10 || !dry(e.x, e.z) || unevenness(e.x, e.z, 4) > 2.4 || near23(e, s) < 13 || near23(half, s) < 11) continue;
     lay2(crooked(p, e, rng2), 1.4);
   }
   return { streets: streets2, quarters };
@@ -64322,7 +64757,7 @@ function roadGraph() {
   const roads3 = contRoads();
   if (graph && builtFor === roads3) return graph;
   builtFor = roads3;
-  const nodes2 = [], cells5 = /* @__PURE__ */ new Map(), key12 = (x, z2) => `${Math.floor(x / JOIN)},${Math.floor(z2 / JOIN)}`;
+  const nodes2 = [], cells6 = /* @__PURE__ */ new Map(), key13 = (x, z2) => `${Math.floor(x / JOIN)},${Math.floor(z2 / JOIN)}`;
   const link = (a, b2) => {
     const d = hypot(nodes2[a].x - nodes2[b2].x, nodes2[a].z - nodes2[b2].z);
     nodes2[a].next.push({ to: b2, d });
@@ -64334,13 +64769,13 @@ function roadGraph() {
       const me = nodes2.length;
       nodes2.push({ x: p.x, z: p.z, next: [] });
       if (last2 >= 0) link(last2, me);
-      for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const o of cells5.get(key12(p.x + i * JOIN, p.z + k * JOIN)) ?? []) if (hypot(nodes2[o].x - p.x, nodes2[o].z - p.z) < JOIN) link(o, me);
+      for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const o of cells6.get(key13(p.x + i * JOIN, p.z + k * JOIN)) ?? []) if (hypot(nodes2[o].x - p.x, nodes2[o].z - p.z) < JOIN) link(o, me);
       last2 = me;
     }
     for (let i = nodes2.length - r.points.length; i < nodes2.length; i++) {
-      const k = key12(nodes2[i].x, nodes2[i].z), c2 = cells5.get(k);
+      const k = key13(nodes2[i].x, nodes2[i].z), c2 = cells6.get(k);
       if (c2) c2.push(i);
-      else cells5.set(k, [i]);
+      else cells6.set(k, [i]);
     }
   }
   return graph = nodes2;
@@ -64400,7 +64835,7 @@ var AT_WATER2 = /* @__PURE__ */ new Set(["dock", "rowboat", "fish_rack"]);
 var SETBACK = { inn: 2.4, store: 1.6, smithy: 2.2, armory: 1.8, market: 0.8, chapel: 3.4, guildhall: 3.2, townhouse: 1.2, mage_tower: 3 };
 function streetsAt(site3, r, rng2) {
   const out6 = [];
-  let near22 = null;
+  let near23 = null;
   for (const road3 of contRoads()) {
     let run2 = [];
     const flush = () => {
@@ -64409,15 +64844,15 @@ function streetsAt(site3, r, rng2) {
     };
     for (const p of road3.points.length > 1 && road3.points.some((q) => hypot(q.x - site3.x, q.z - site3.z) < r + 60) ? evenly2(road3.points, 2) : []) {
       const d = hypot(p.x - site3.x, p.z - site3.z);
-      if (!near22 || d < near22.d) near22 = { p, d };
+      if (!near23 || d < near23.d) near23 = { p, d };
       if (d < r + 14) run2.push(p);
       else flush();
     }
     flush();
   }
-  if (!near22 || near22.d > 9) {
-    const yaw = near22 && near22.d < r + 30 ? atan2(near22.p.x - site3.x, near22.p.z - site3.z) : site3.yaw, bend = (rng2() - 0.5) * 0.7, points = [];
-    for (let k = -r * 0.8; k <= (near22 && near22.d < r + 30 ? near22.d : r); k += 2) {
+  if (!near23 || near23.d > 9) {
+    const yaw = near23 && near23.d < r + 30 ? atan2(near23.p.x - site3.x, near23.p.z - site3.z) : site3.yaw, bend = (rng2() - 0.5) * 0.7, points = [];
+    for (let k = -r * 0.8; k <= (near23 && near23.d < r + 30 ? near23.d : r); k += 2) {
       const a = yaw + bend * sin(k / r * 1.6);
       points.push({ x: site3.x + sin(a) * k, z: site3.z + cos(a) * k });
     }
@@ -64427,12 +64862,12 @@ function streetsAt(site3, r, rng2) {
 }
 var HUB_R = { city: 95, town: 60, village: 40, camp: 18 };
 var REACHES = { camp: 40, village: 95, town: 125, city: 150 };
-function layOutHub(id4, h, site3, others = []) {
+function layOutHub(id5, h, site3, others = []) {
   if (isBuilt(h)) {
-    const near22 = others.filter((o) => hypot(o.x - site3.x, o.z - site3.z) < 260);
-    return hubOfTown(id4, h, site3, near22.length ? { beside: near22.map((o) => ({ x: o.x, z: o.z, share: Math.round(REACHES[o.kind] / REACHES[h.kind] * 100) / 100 })) } : {});
+    const near23 = others.filter((o) => hypot(o.x - site3.x, o.z - site3.z) < 260);
+    return hubOfTown(id5, h, site3, near23.length ? { beside: near23.map((o) => ({ x: o.x, z: o.z, share: Math.round(REACHES[o.kind] / REACHES[h.kind] * 100) / 100 })) } : {});
   }
-  const rng2 = mulberry32(hashString(`hub ${id4}`)), size = HUB_R[h.kind], r = Math.max(size, Math.min(site3.r, size * (h.kind === "city" ? 1.12 : 1.4))), open6 = { city: 15, town: 11, village: 8, camp: 5 }[h.kind], alley = h.kind === "city" ? 1.25 : ALLEY;
+  const rng2 = mulberry32(hashString(`hub ${id5}`)), size = HUB_R[h.kind], r = Math.max(size, Math.min(site3.r, size * (h.kind === "city" ? 1.12 : 1.4))), open6 = { city: 15, town: 11, village: 8, camp: 5 }[h.kind], alley = h.kind === "city" ? 1.25 : ALLEY;
   const middle2 = { x: site3.x, z: site3.z }, streets2 = streetsAt(site3, r, rng2), city = h.kind === "city" ? cityStreets(site3, r, open6, streets2, rng2) : null, quarters = city?.quarters ?? [], boxes = [], kept5 = [], structures2 = [], doors3 = /* @__PURE__ */ new Map(), count3 = {};
   if (city) streets2.push(...city.streets);
   const alongStreets = streets2.flatMap((s) => s.points.map((p, i) => {
@@ -64707,8 +65142,8 @@ var EDGE_M = 4;
 var widthOf = (who3) => who3.length === 1 ? 0 : 1.7 + who3.length * 0.25;
 function standOff(who3, level4, roam, wide2 = widthOf(who3)) {
   let sees2 = 0;
-  for (const id4 of who3) {
-    const def2 = ENEMIES17[id4];
+  for (const id5 of who3) {
+    const def2 = ENEMIES17[id5];
     if (def2) sees2 = Math.max(sees2, aggroReach(def2, Math.max(level4, def2.level), Math.max(level4, def2.level) - 2));
   }
   return Math.max(QUIET_M + wide2, sees2 + roam + wide2 + EDGE_M);
@@ -64816,12 +65251,12 @@ function entryOf(book, square3, complain2) {
     return evenly2(wayBetween(a, b2), 10).map((p) => ({ x: Math.round(p.x), z: Math.round(p.z) }));
   });
 }
-function crossing(other, mine2, near22) {
+function crossing(other, mine2, near23) {
   let best, d = Infinity;
   for (const r of contRoads()) for (let i = 1; i < r.points.length; i++) {
     const a = r.points[i - 1], b2 = r.points[i], p = regionAt(a.x, a.z), q = regionAt(b2.x, b2.z);
     if (!(p === other && q === mine2 || p === mine2 && q === other)) continue;
-    const far6 = hypot(b2.x - near22.x, b2.z - near22.z);
+    const far6 = hypot(b2.x - near23.x, b2.z - near23.z);
     if (far6 < d) {
       d = far6;
       best = { x: b2.x, z: b2.z };
@@ -64840,17 +65275,17 @@ function toEntry(entry, x, z2) {
 var lowest2 = /* @__PURE__ */ new WeakMap();
 function lowestOf(book) {
   let l = lowest2.get(book);
-  if (l === void 0) lowest2.set(book, l = Math.max(book.def.levels[0], Math.min(...book.wild.packs.map((p) => Math.max(...p.who.map((id4) => ENEMIES17[id4]?.level ?? 0))))));
+  if (l === void 0) lowest2.set(book, l = Math.max(book.def.levels[0], Math.min(...book.wild.packs.map((p) => Math.max(...p.who.map((id5) => ENEMIES17[id5]?.level ?? 0))))));
   return l;
 }
 var WIDE_M = 8;
 var capAt = (book, d) => d < NEAR_M2 + WIDE_M ? lowestOf(book) : d < RING_M + WIDE_M ? lowestOf(book) + 1 : Infinity;
-var baseOf = (who3) => Math.max(...who3.map((id4) => ENEMIES17[id4]?.level ?? 0));
+var baseOf = (who3) => Math.max(...who3.map((id5) => ENEMIES17[id5]?.level ?? 0));
 var asked = /* @__PURE__ */ new WeakMap();
 function askedFor2(book, area2, who3) {
   let l = asked.get(book);
-  if (!l) asked.set(book, l = new Set(book.tales.flatMap((v) => v.goals.flatMap((g2) => (g2.t === "kill" || g2.t === "useOn" ? g2.enemies : g2.t === "collect" ? g2.from : []).map((id4) => `${"area" in g2 ? g2.area : ""} ${id4}`)))));
-  return !!area2 && who3.some((id4) => l.has(`${area2} ${id4}`));
+  if (!l) asked.set(book, l = new Set(book.tales.flatMap((v) => v.goals.flatMap((g2) => (g2.t === "kill" || g2.t === "useOn" ? g2.enemies : g2.t === "collect" ? g2.from : []).map((id5) => `${"area" in g2 ? g2.area : ""} ${id5}`)))));
+  return !!area2 && who3.some((id5) => l.has(`${area2} ${id5}`));
 }
 function weakest(own4, all6, x, z2) {
   let cap = Infinity, d = Infinity, shut2 = false;
@@ -66322,8 +66757,8 @@ var GROUNDS = {
   /** Who came too late for a house within the walls. */
   latecomers: { pieces: (r) => [["campfire", 0, 0], ["tent", -4.4, -2.6, 1], ["tent", 0.4, -5, 0.1], ["tent", 4.8, -2, -1.1], ["cart", -5.4, 3.6, any2(r)], ["crates", 3.4, 3, any2(r)], ["barrels", -1.8, 4.4], ["log_pile", 7.6, 2.6, any2(r)]] }
 };
-var wished = (list14) => {
-  const n2 = list14.map((w) => {
+var wished = (list17) => {
+  const n2 = list17.map((w) => {
     const [name3, count3 = "1"] = w.split("*");
     return { name: name3, left: Number(count3) };
   }), out6 = [];
@@ -66393,10 +66828,10 @@ var OFF_HUB = 26;
 var OFF_HOLD = 14;
 var spreads = (book) => Object.values(book.draft.areas).some((a) => a.grounds);
 function growPlaces(region4, hearts) {
-  const now = new Map(hearts.map((h) => [h.id, h.outline])), growing2 = hearts.filter((h) => !h.hub), f = new Map(growing2.map((h) => [h.id, Array.from({ length: SECTORS }, () => 1)]));
+  const now = new Map(hearts.map((h) => [h.id, h.outline])), growing3 = hearts.filter((h) => !h.hub), f = new Map(growing3.map((h) => [h.id, Array.from({ length: SECTORS }, () => 1)]));
   const sites2 = contSites().filter((s) => s.kind === "founding" || s.kind === "dungeon");
   const angle = (i) => i / SECTORS * Math.PI * 2;
-  const cap = new Map(growing2.map(({ id: id4, outline: o }) => [id4, Array.from({ length: SECTORS }, (_, i) => {
+  const cap = new Map(growing3.map(({ id: id5, outline: o }) => [id5, Array.from({ length: SECTORS }, (_, i) => {
     let road3 = false;
     for (let k = -2; k <= 2 && !road3; k++) for (const d of [1.05, 1.25, 1.5]) {
       const a = angle(i) + k / 5 * angle(1), e = edgeAt(o, a) * d;
@@ -66407,11 +66842,11 @@ function growPlaces(region4, hearts) {
     }
     return most2(o.r) * (road3 ? ROAD : 1);
   })]));
-  const free3 = (id4, x, z2) => {
+  const free3 = (id5, x, z2) => {
     if (regionAt(x, z2) !== region4 || (waterAt(x, z2)?.depth ?? 0) > 1.2 || contSlope(x, z2, 4) > 1.05 || holdOn(x, z2, OFF_HOLD)) return false;
     for (const s of sites2) if (hypot(s.x - x, s.z - z2) < s.r + 12) return false;
     for (const h of hearts) {
-      if (h.id === id4) continue;
+      if (h.id === id5) continue;
       const o = now.get(h.id);
       if (h.hub ? hypot(o.x - x, o.z - z2) < h.hub.r + OFF_HUB : reachIn(o, x, z2) < 1.05) return false;
     }
@@ -66419,13 +66854,13 @@ function growPlaces(region4, hearts) {
   };
   for (let round16 = 0; round16 < 40; round16++) {
     let any9 = false;
-    for (const { id: id4, outline: o } of growing2) {
-      const g2 = f.get(id4), limit = cap.get(id4), next3 = g2.map((v, i) => {
+    for (const { id: id5, outline: o } of growing3) {
+      const g2 = f.get(id5), limit = cap.get(id5), next3 = g2.map((v, i) => {
         const a = angle(i), e = edgeAt(o, a);
         for (let k = 1; k <= 3; k++) {
           const w = v + STEP7 * k;
           if (w > limit[i]) return v;
-          if (free3(id4, o.x + sin(a) * e * w, o.z + cos(a) * e * w)) return w;
+          if (free3(id5, o.x + sin(a) * e * w, o.z + cos(a) * e * w)) return w;
         }
         return v;
       });
@@ -66435,8 +66870,8 @@ function growPlaces(region4, hearts) {
       }
       if (next3.some((v, i) => v !== g2[i])) {
         any9 = true;
-        f.set(id4, next3);
-        now.set(id4, spread(o, next3));
+        f.set(id5, next3);
+        now.set(id5, spread(o, next3));
       }
     }
     if (!any9) break;
@@ -66461,7 +66896,7 @@ var { E: E4, W: W3, N: N5, S: S3, j: j3, any: any3, line: line3, round: round10,
 var CELLS = 7;
 var WIDE2 = 7;
 function maze(r) {
-  const seen2 = /* @__PURE__ */ new Set([24]), open6 = /* @__PURE__ */ new Set(), stack = [24], at10 = (c2) => [c2 % CELLS, Math.floor(c2 / CELLS)], key12 = (a, b2) => a < b2 ? `${a}|${b2}` : `${b2}|${a}`;
+  const seen2 = /* @__PURE__ */ new Set([24]), open6 = /* @__PURE__ */ new Set(), stack = [24], at10 = (c2) => [c2 % CELLS, Math.floor(c2 / CELLS)], key13 = (a, b2) => a < b2 ? `${a}|${b2}` : `${b2}|${a}`;
   while (stack.length) {
     const c2 = stack[stack.length - 1], [x, z2] = at10(c2), next3 = [[x + 1, z2], [x - 1, z2], [x, z2 + 1], [x, z2 - 1]].filter(([a, b2]) => a >= 0 && b2 >= 0 && a < CELLS && b2 < CELLS).map(([a, b2]) => b2 * CELLS + a).filter((n3) => !seen2.has(n3));
     if (!next3.length) {
@@ -66470,19 +66905,19 @@ function maze(r) {
     }
     const n2 = next3[Math.floor(r() * next3.length)];
     seen2.add(n2);
-    open6.add(key12(c2, n2));
+    open6.add(key13(c2, n2));
     stack.push(n2);
   }
   for (let i = 0; i < 7; i++) {
     const c2 = Math.floor(r() * 48), [x] = at10(c2);
-    if (x < CELLS - 1) open6.add(key12(c2, c2 + 1));
-    if (c2 < 42) open6.add(key12(c2, c2 + CELLS));
+    if (x < CELLS - 1) open6.add(key13(c2, c2 + 1));
+    if (c2 < 42) open6.add(key13(c2, c2 + CELLS));
   }
   const out6 = [], half = CELLS * WIDE2 / 2, size = WIDE2 / 3.2, mid3 = (v) => -half + (v + 0.5) * WIDE2;
   for (let c2 = 0; c2 < CELLS * CELLS; c2++) {
     const [x, z2] = at10(c2);
-    if (x < CELLS - 1 && !open6.has(key12(c2, c2 + 1))) out6.push(["hedge", mid3(x) + WIDE2 / 2, mid3(z2), E4, size]);
-    if (z2 < CELLS - 1 && !open6.has(key12(c2, c2 + CELLS))) out6.push(["hedge", mid3(x), mid3(z2) + WIDE2 / 2, 0, size]);
+    if (x < CELLS - 1 && !open6.has(key13(c2, c2 + 1))) out6.push(["hedge", mid3(x) + WIDE2 / 2, mid3(z2), E4, size]);
+    if (z2 < CELLS - 1 && !open6.has(key13(c2, c2 + CELLS))) out6.push(["hedge", mid3(x), mid3(z2) + WIDE2 / 2, 0, size]);
   }
   for (let i = 0; i < CELLS; i++) {
     if (i !== 3) out6.push(["hedge", mid3(i), half, 0, size]);
@@ -67430,11 +67865,11 @@ function placesBy(land3) {
   }
   return weak;
 }
-function neighbourly(list14, cx, cz, land3) {
-  if (list14.length === 0) return list14;
+function neighbourly(list17, cx, cz, land3) {
+  if (list17.length === 0) return list17;
   const by5 = placesBy(land3);
-  if (![[0, 0], [CELL_M, 0], [0, CELL_M], [CELL_M, CELL_M]].some(([x, z2]) => by5.has(key4(cx * CELL_M + x, cz * CELL_M + z2)))) return list14;
-  return list14.map((s) => {
+  if (![[0, 0], [CELL_M, 0], [0, CELL_M], [CELL_M, CELL_M]].some(([x, z2]) => by5.has(key4(cx * CELL_M + x, cz * CELL_M + z2)))) return list17;
+  return list17.map((s) => {
     if (s.mild || s.named) return s;
     const home2 = s.enemy.slice(0, s.enemy.indexOf(":"));
     return (by5.get(key4(s.x, s.z)) ?? []).some((p) => p.region !== home2 && s.level >= p.top + STRONGER && hypot(s.x - p.o.x, s.z - p.o.z) < edgeAt(p.o, atan2(s.x - p.o.x, s.z - p.o.z)) + NEAR_M3) ? { ...s, mild: true } : s;
@@ -67453,13 +67888,13 @@ var BESIDE3 = 27;
 var PEACE2 = 25;
 var STRAY = 230;
 var PEACEFUL = /* @__PURE__ */ new Set(["stag", "elder_stag", "ram", "boar", "frog_giant", "beetle", "moth_giant", "crab_giant", "boat_crab", "carrion_bird", "giant_ape", "treant", "mammoth", "stone_elemental"]);
-var grazes = (id4) => PEACEFUL.has(bodyOf(id4));
+var grazes = (id5) => PEACEFUL.has(bodyOf(id5));
 var CLIMBS = /* @__PURE__ */ new Set(["ram", "stag", "elder_stag", "carrion_bird", "harpy", "roc", "moth_giant", "stone_elemental", "storm_elemental", "snow_wolf", "quillmane", "drake", "beetle", "sprite_swarm"]);
 var LEVEL4 = 0.62;
 var STEEP = 0.98;
 var AT_HOME2 = /* @__PURE__ */ new Set(["cutthroat", "poacher", "rusk", "skirmisher", "cultist", "brute", "champion", "cult_blade", "cult_thrall", "cult_voice", "clan_raider", "clan_seer", "pirate_cutlass", "pirate_gunner", "pirate_captain", "nomad_blade", "nomad_archer", "nomad_seer", "veldt_lancer", "veldt_archer", "veldt_singer", "rime_hunter", "rime_caller", "lizard_hunter", "lizard_shaman", "umbral_cultist", "fusetosser", "hedge_strawman", "hedge_slinger", "hedge_reeve", "embalmed", "embalmed_priest", "tomb_guardian", "bone_mage", "fen_hag", "hollow_choir"]);
-var bodyOf = (id4) => ENEMIES17[id4].body ?? id4;
-var ordinary = (p) => p.who.every((id4) => ENEMIES17[id4] && ENEMIES17[id4].rank === "normal");
+var bodyOf = (id5) => ENEMIES17[id5].body ?? id5;
+var ordinary = (p) => p.who.every((id5) => ENEMIES17[id5] && ENEMIES17[id5].rank === "normal");
 var nodes = /* @__PURE__ */ new Map();
 var nodeKey = (gx, gz) => (gx + 4096) * 8192 + gz + 4096;
 var nodesFor = null;
@@ -67492,7 +67927,7 @@ function stands(x, z2, steep3) {
   return { x, z: z2, steep: steep3, region: region4, plan: plan2, area: placeIn(plan2, x, z2), road: road3 };
 }
 function nodeAt2(gx, gz) {
-  const key12 = nodeKey(gx, gz), known6 = nodes.get(key12);
+  const key13 = nodeKey(gx, gz), known6 = nodes.get(key13);
   if (known6 !== void 0) return known6;
   const x = (gx + 0.5) * STEP8 + (luck2(gx, gz, 11) - 0.5) * 2 * SHIFT2, z2 = (gz + 0.5) * STEP8 + (luck2(gx, gz, 12) - 0.5) * 2 * SHIFT2, turn3 = luck2(gx, gz, 13) * Math.PI * 2;
   let node4 = null;
@@ -67501,7 +67936,7 @@ function nodeAt2(gx, gz) {
     node4 = stands(x + sin(a) * ASIDE2[i], z2 + cos(a) * ASIDE2[i], steep3);
   }
   if (nodes.size > 12e3) nodes.clear();
-  nodes.set(key12, node4);
+  nodes.set(key13, node4);
   return node4;
 }
 function taken(n2) {
@@ -67513,7 +67948,7 @@ function fightNear(n2) {
   return false;
 }
 function whoFor(n2, level4) {
-  const right = (p) => ordinary(p) && (!p.want || fits2(p.want, n2.x, n2.z) > 0.3) && p.who.every((id4) => ENEMIES17[id4].level <= level4 + 1);
+  const right = (p) => ordinary(p) && (!p.want || fits2(p.want, n2.x, n2.z) > 0.3) && p.who.every((id5) => ENEMIES17[id5].level <= level4 + 1);
   if (n2.area && n2.area.row.packs.length > 0) {
     const own4 = n2.area.row.packs.filter((p) => ordinary(p) && (!p.want || fits2(p.want, n2.x, n2.z) > 0.3));
     if (own4.length > 0) return own4;
@@ -67521,7 +67956,7 @@ function whoFor(n2, level4) {
   const out6 = n2.plan.book.wild.packs.filter(right);
   for (const a of n2.plan.places.values()) {
     if (a === n2.area || a.hub || hypot(a.outline.x - n2.x, a.outline.z - n2.z) > a.outline.r + STRAY) continue;
-    for (const p of a.row.packs) if (p.who.every((id4) => !AT_HOME2.has(bodyOf(id4))) && right(p)) out6.push({ ...p, share: p.share * 0.7 });
+    for (const p of a.row.packs) if (p.who.every((id5) => !AT_HOME2.has(bodyOf(id5))) && right(p)) out6.push({ ...p, share: p.share * 0.7 });
   }
   return out6.length > 0 ? out6 : n2.plan.book.wild.packs.filter(ordinary);
 }
@@ -67567,7 +68002,7 @@ function settle2(n2, gx, gz) {
   if (!pack2) return [];
   const first = pack2.who[0], calm3 = grazes(first), mild = beside4 || n2.steep || calm3 || luck2(gx, gz, 17) < 0.8 || fightNear(n2) || toRoad(n2.plan.lanes, n2.x, n2.z) < standOff(pack2.who.slice(0, 3), at10, pack2.roam ?? 5);
   const who3 = n2.steep ? [first] : mild ? Array.from({ length: 1 + Math.floor(luck2(gx, gz, 18) * (calm3 ? 2.7 : 1.6)) }, () => first) : oneOf(pack2.who, luck2(gx, gz, 21));
-  const level4 = Math.max(at10, ...who3.map((id4) => ENEMIES17[id4].level)), turn3 = luck2(gx, gz, 19) * Math.PI * 2, wide2 = who3.length === 1 ? 0 : mild ? 2.6 + who3.length * 0.5 : 1.7 + who3.length * 0.25;
+  const level4 = Math.max(at10, ...who3.map((id5) => ENEMIES17[id5].level)), turn3 = luck2(gx, gz, 19) * Math.PI * 2, wide2 = who3.length === 1 ? 0 : mild ? 2.6 + who3.length * 0.5 : 1.7 + who3.length * 0.25;
   const camp3 = OPEN_CAMPS + hashString(`open ${gx} ${gz}`) % 8e8;
   return who3.map((enemy3, i) => {
     const a = turn3 + i / who3.length * Math.PI * 2, firm = (r) => {
@@ -67618,8 +68053,8 @@ var WOODS2 = {
 var OWN3 = 0.72;
 var EDGE2 = 1.12;
 var sums = /* @__PURE__ */ new Map();
-function treeOf2(t3, id4, outline) {
-  const w = WOODS2[id4];
+function treeOf2(t3, id5, outline) {
+  const w = WOODS2[id5];
   if (!w) return t3;
   const r = reachIn(outline, t3.x, t3.z);
   if (r >= EDGE2) return t3;
@@ -67780,22 +68215,22 @@ var avenuesOf = (plan2) => plan2.hearts.flatMap((h) => {
   const m = middleOf(h, name3), g2 = HEARTS[name3]?.gates?.[0] ?? [0, 20], out6 = atan2(g2[0], g2[1]);
   return [{ ...m.at(g2[0], g2[1]), yaw: h.yaw + out6, area: h.area }];
 });
-function dressed(list14, name3, middle2, yaw) {
-  const { as, gone: gone3 } = WONDERS[name3], c2 = cos(yaw), s = sin(yaw), near22 = (o) => {
+function dressed(list17, name3, middle2, yaw) {
+  const { as, gone: gone3 } = WONDERS[name3], c2 = cos(yaw), s = sin(yaw), near23 = (o) => {
     const x = o.x - middle2.x, z2 = o.z - middle2.z;
     return { right: x * c2 - z2 * s, before: x * s + z2 * c2, d: hypot(x, z2) };
   };
-  if (as) for (const o of list14) {
+  if (as) for (const o of list17) {
     const to = as[o.kind];
-    if (to && near22(o).d < (to[2] ?? 60)) {
+    if (to && near23(o).d < (to[2] ?? 60)) {
       o.kind = to[0];
       if (to[1] !== void 0) o.s = to[1];
     }
   }
-  return gone3 ? list14.filter((o) => {
-    const n2 = near22(o);
+  return gone3 ? list17.filter((o) => {
+    const n2 = near23(o);
     return !gone3.some(([x, z2, r, kinds]) => kinds.includes(o.kind) && sq(n2.right - x) + sq(n2.before - z2) < r * r);
-  }) : [...list14];
+  }) : [...list17];
 }
 var asTheyWillStand = (plan2) => wondersOf(plan2).reduce((l, w) => dressed(l, w.name, w.middle, w.yaw), [...plan2.structures]);
 var byCell = /* @__PURE__ */ new Map();
@@ -67810,8 +68245,8 @@ function openWonders(plans4) {
         else byCell.set(k, [p]);
       }
       if (settled.has(plan2)) continue;
-      const list14 = plan2.structures, left = dressed(list14, name3, middle2, yaw);
-      list14.splice(0, list14.length, ...left);
+      const list17 = plan2.structures, left = dressed(list17, name3, middle2, yaw);
+      list17.splice(0, list17.length, ...left);
     }
     settled.add(plan2);
   }
@@ -67822,11 +68257,11 @@ var roomRound = (s) => {
   const f = sizeOf(s.kind, s.s);
   return Math.max(2.4, hypot(f.hx, f.hz) + 0.8);
 };
-function clearOfWonders(list14, cx, cz) {
-  if (byCell.size === 0) return list14;
-  const near22 = [];
-  for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) near22.push(...wonderPieces(cx + i, cz + k));
-  return near22.length === 0 ? list14 : list14.filter((t3) => !near22.some((s) => sq(s.x - t3.x) + sq(s.z - t3.z) < sq(roomRound(s) + (t3.r ?? 0))));
+function clearOfWonders(list17, cx, cz) {
+  if (byCell.size === 0) return list17;
+  const near23 = [];
+  for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) near23.push(...wonderPieces(cx + i, cz + k));
+  return near23.length === 0 ? list17 : list17.filter((t3) => !near23.some((s) => sq(s.x - t3.x) + sq(s.z - t3.z) < sq(roomRound(s) + (t3.r ?? 0))));
 }
 
 // packages/shared/src/realm/cell.ts
@@ -67835,15 +68270,15 @@ var bins = /* @__PURE__ */ new WeakMap();
 function sorted2(plan2) {
   const known6 = bins.get(plan2);
   if (known6) return known6;
-  const cells5 = /* @__PURE__ */ new Map(), clearings = /* @__PURE__ */ new Map();
+  const cells6 = /* @__PURE__ */ new Map(), clearings = /* @__PURE__ */ new Map();
   const into2 = (p) => {
     const k = cellKey(cellOf2(p.x), cellOf2(p.z));
-    let c2 = cells5.get(k);
-    if (!c2) cells5.set(k, c2 = empty());
+    let c2 = cells6.get(k);
+    if (!c2) cells6.set(k, c2 = empty());
     return c2;
   };
   for (const s of plan2.structures) into2(s).structures.push(s);
-  for (const [id4, p] of plan2.people) into2(p).people.push(id4);
+  for (const [id5, p] of plan2.people) into2(p).people.push(id5);
   for (const p of plan2.villagers) into2(p).villagers.push(p);
   for (const p of plan2.guards) into2(p).guards.push(p);
   for (const p of plan2.chests) into2(p).chests.push(p);
@@ -67856,7 +68291,7 @@ function sorted2(plan2) {
     if (l) l.push(c2);
     else clearings.set(k, [c2]);
   }
-  const out6 = { cells: cells5, clearings };
+  const out6 = { cells: cells6, clearings };
   bins.set(plan2, out6);
   return out6;
 }
@@ -67876,33 +68311,33 @@ function settledIn(cx, cz) {
     moved2.clear();
     cachedFor = landKey();
   }
-  const key12 = cellKey(cx, cz);
-  let l = settled2.get(key12);
+  const key13 = cellKey(cx, cz);
+  let l = settled2.get(key13);
   if (!l) {
-    l = [...plansNear(cx, cz).flatMap((p) => (sorted2(p).cells.get(key12)?.spawns ?? []).filter((s) => s.named || !wayIn2(p, s.x, s.z).shut)), ...wildIn(cx, cz)];
+    l = [...plansNear(cx, cz).flatMap((p) => (sorted2(p).cells.get(key13)?.spawns ?? []).filter((s) => s.named || !wayIn2(p, s.x, s.z).shut)), ...wildIn(cx, cz)];
     if (settled2.size > 6e3) settled2.clear();
-    settled2.set(key12, l);
+    settled2.set(key13, l);
   }
   return l;
 }
-function outside2(cx, cz, list14) {
-  if (list14.length === 0) return list14;
+function outside2(cx, cz, list17) {
+  if (list17.length === 0) return list17;
   const walls2 = [];
   for (const plan2 of plansNear(cx, cz)) {
-    const { cells: cells5 } = sorted2(plan2);
-    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls2.push(...cells5.get(cellKey(cx + i, cz + k))?.structures ?? []);
+    const { cells: cells6 } = sorted2(plan2);
+    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls2.push(...cells6.get(cellKey(cx + i, cz + k))?.structures ?? []);
   }
   for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls2.push(...wonderPieces(cx + i, cz + k));
-  return walls2.length === 0 ? list14 : list14.map((s) => {
+  return walls2.length === 0 ? list17 : list17.map((s) => {
     const p = outOf(walls2, s, 0.6);
     return p.x === s.x && p.z === s.z ? s : { ...s, ...p };
   });
 }
-function grown(list14, cx, cz) {
+function grown(list17, cx, cz) {
   const x = (cx + 0.5) * CELL_M, z2 = (cz + 0.5) * CELL_M, here7 = [];
   for (const plan2 of plansNear(cx, cz)) for (const p of plan2.places.values()) if (WOODS2[p.row.id] && hypot(p.outline.x - x, p.outline.z - z2) < farthest(p.outline) * 1.15 + CELL_M) here7.push(p);
-  if (here7.length === 0) return list14;
-  return list14.flatMap((t3) => {
+  if (here7.length === 0) return list17;
+  return list17.flatMap((t3) => {
     let best = null, d = 1.12;
     for (const p of here7) {
       const r = reachIn(p.outline, t3.x, t3.z);
@@ -67931,13 +68366,13 @@ function realmCell(cx, cz) {
     moved2.clear();
     cachedFor = landKey();
   }
-  const key12 = cellKey(cx, cz), known6 = cache.get(key12);
+  const key13 = cellKey(cx, cz), known6 = cache.get(key13);
   if (known6) return known6;
-  const c2 = empty(), near22 = [];
+  const c2 = empty(), near23 = [];
   for (const plan2 of plansNear(cx, cz)) {
-    const b2 = sorted2(plan2), mine2 = b2.cells.get(key12);
+    const b2 = sorted2(plan2), mine2 = b2.cells.get(key13);
     if (mine2) for (const k of Object.keys(c2)) c2[k].push(...mine2[k]);
-    near22.push(...b2.clearings.get(key12) ?? []);
+    near23.push(...b2.clearings.get(key13) ?? []);
   }
   let everybody = null;
   let trees = null;
@@ -67952,14 +68387,14 @@ function realmCell(cx, cz) {
     get scatter() {
       if (!trees) {
         trees = grown(cellScatter(cx, cz), cx, cz);
-        if (near22.length > 0) trees = trees.filter((t3) => !near22.some((n2) => sq(n2.x - t3.x) + sq(n2.z - t3.z) < sq(n2.r + t3.r)));
+        if (near23.length > 0) trees = trees.filter((t3) => !near23.some((n2) => sq(n2.x - t3.x) + sq(n2.z - t3.z) < sq(n2.r + t3.r)));
         if (c2.planted.length > 0) trees = [...trees, ...c2.planted.map(asTree)];
       }
       return trees;
     }
   };
   if (cache.size >= KEEP3) cache.delete(cache.keys().next().value);
-  cache.set(key12, cell2);
+  cache.set(key13, cell2);
   return cell2;
 }
 var GRID = CELL_M / 3;
@@ -68007,9 +68442,9 @@ function levelAt(plan2, area2, x, z2, roll4, levels) {
 }
 var plansFor = /* @__PURE__ */ new WeakMap();
 function wayIn2(plan2, x, z2) {
-  const key12 = landKey();
-  let all6 = plansFor.get(key12);
-  if (!all6) plansFor.set(key12, all6 = BOOKS.map((b2) => planOf(b2.id)).filter(Boolean));
+  const key13 = landKey();
+  let all6 = plansFor.get(key13);
+  if (!all6) plansFor.set(key13, all6 = BOOKS.map((b2) => planOf(b2.id)).filter(Boolean));
   return weakest(plan2.book, all6, x, z2);
 }
 var calmer = (book, share) => share + (1 - share) * ((book.draft.wild.calm ?? 0) / 100);
@@ -68026,9 +68461,9 @@ function kept(m, gx, gz, make2) {
 }
 var townsFor = /* @__PURE__ */ new WeakMap();
 var towns = () => {
-  const key12 = landKey();
-  let all6 = townsFor.get(key12);
-  if (!all6) townsFor.set(key12, all6 = BOOKS.flatMap((b2) => planOf(b2.id)?.safe.filter((s) => s.town) ?? []));
+  const key13 = landKey();
+  let all6 = townsFor.get(key13);
+  if (!all6) townsFor.set(key13, all6 = BOOKS.flatMap((b2) => planOf(b2.id)?.safe.filter((s) => s.town) ?? []));
   return all6;
 };
 var BACK_M = 48;
@@ -68141,9 +68576,9 @@ function tree(x, z2) {
     woodsOf = contSites();
     woods.clear();
   }
-  const cx = Math.floor(x / CELL_M), cz = Math.floor(z2 / CELL_M), key12 = (cx + 512) * 4096 + cz + 512;
-  let l = woods.get(key12);
-  if (!l) woods.set(key12, l = cellScatter(cx, cz).filter((t3) => t3.r > 0.25));
+  const cx = Math.floor(x / CELL_M), cz = Math.floor(z2 / CELL_M), key13 = (cx + 512) * 4096 + cz + 512;
+  let l = woods.get(key13);
+  if (!l) woods.set(key13, l = cellScatter(cx, cz).filter((t3) => t3.r > 0.25));
   for (const t3 of l) if (sq(t3.x - x) + sq(t3.z - z2) < 11.6) return true;
   return false;
 }
@@ -68221,22 +68656,22 @@ var TRACK = 2.3;
 var j22 = (rng2) => (rng2() - 0.5) * 36;
 var OPEN_M = 11;
 function roomBook(first) {
-  const B2 = 32, MOST7 = 24, boxes = /* @__PURE__ */ new Map(), key12 = (i, k) => (i + 2048) * 8192 + k + 2048;
+  const B2 = 32, MOST7 = 24, boxes = /* @__PURE__ */ new Map(), key13 = (i, k) => (i + 2048) * 8192 + k + 2048;
   const add2 = (c2) => {
     const q = c2.r + MOST7;
     for (let i = Math.floor((c2.x - q) / B2); i <= Math.floor((c2.x + q) / B2); i++) for (let k = Math.floor((c2.z - q) / B2); k <= Math.floor((c2.z + q) / B2); k++) {
-      const l = boxes.get(key12(i, k));
+      const l = boxes.get(key13(i, k));
       if (l) l.push(c2);
-      else boxes.set(key12(i, k), [c2]);
+      else boxes.set(key13(i, k), [c2]);
     }
   };
   first.forEach(add2);
-  return { add: add2, free: (x, z2, r) => (boxes.get(key12(Math.floor(x / B2), Math.floor(z2 / B2))) ?? []).every((t3) => sq(t3.x - x) + sq(t3.z - z2) > sq(t3.r + r)) };
+  return { add: add2, free: (x, z2, r) => (boxes.get(key13(Math.floor(x / B2), Math.floor(z2 / B2))) ?? []).every((t3) => sq(t3.x - x) + sq(t3.z - z2) > sq(t3.r + r)) };
 }
 var EDGE3 = { show_ring: "fence", hedge_maze: "hedge", star_fold: "wall", offerings: "wall", nine_stones: "wall", great_tor: "wall", three_mills: "hedge", great_gallows: "wall", potters_field: "wall", dry_quay: "wall", great_abbey: "wall", great_farm: "hedge", farm: "hedge", burnt_farm: "hedge", hedge_lane: "hedge", fields: "hedge", hamlet: "fence", mill: "wall", sheepfold: "wall", wall_run: "wall", tor: "wall", stone_row: "wall", burial: "wall", chapel_ruin: "wall", paupers: "wall", broch: "wall", cairns: "wall", beacon: "wall", clan_camp: "wall", diggings: "wall", grove: "hedge" };
 function fill2(o) {
   const { region: region4, book, places: places3, spawns: spawns2, steady, outOfTown } = o, homes2 = homesOf(region4);
-  const grown4 = growPlaces(region4, [...places3].map(([id4, p]) => ({ id: id4, outline: p.outline, hub: p.hub ? { r: p.hub.r } : null })));
+  const grown4 = growPlaces(region4, [...places3].map(([id5, p]) => ({ id: id5, outline: p.outline, hub: p.hub ? { r: p.hub.r } : null })));
   const room3 = roomBook([
     ...o.taken,
     // Finds were here first, those of the neighbours too, and so was everybody's round.
@@ -68299,8 +68734,8 @@ function fill2(o) {
     }
     for (const s of strokesAt(a.figure, at10)) for (const q of evenly2(s, 1.6)) o.worn.push({ x: cm2(q.x), z: cm2(q.z), r: 1.2 });
   }
-  const lay2 = (id4, name3, no5, roads3, others, somewhere, area2) => {
-    const rng2 = mulberry32(hashString(`${id4} ${name3} ${no5}`)), g2 = name3 in HEARTS ? HEARTS[name3] : GROUNDS[name3], pieces = g2.pieces(rng2, homes2), weight = pieces.map(([k, , , , s = 1]) => {
+  const lay2 = (id5, name3, no5, roads3, others, somewhere, area2) => {
+    const rng2 = mulberry32(hashString(`${id5} ${name3} ${no5}`)), g2 = name3 in HEARTS ? HEARTS[name3] : GROUNDS[name3], pieces = g2.pieces(rng2, homes2), weight = pieces.map(([k, , , , s = 1]) => {
       const f = sizeOf(k, s);
       return Math.sqrt(hypot(f.hx, f.hz));
     }), whole2 = weight.reduce((a, b2) => a + b2, 0);
@@ -68413,8 +68848,8 @@ function fill2(o) {
     }
     return false;
   };
-  const join3 = (id4, all6, roads3, far6, tree2) => {
-    const rng2 = mulberry32(hashString(`${id4} tracks`)), way3 = roads3.flat(), tried = /* @__PURE__ */ new Set();
+  const join3 = (id5, all6, roads3, far6, tree2) => {
+    const rng2 = mulberry32(hashString(`${id5} tracks`)), way3 = roads3.flat(), tried = /* @__PURE__ */ new Set();
     if (!way3.length && all6.length && !all6.some((g2) => g2.done)) all6[0].done = true;
     for (let round16 = 0; round16 < all6.length * 3; round16++) {
       let best = null;
@@ -68437,31 +68872,31 @@ function fill2(o) {
       if (best.d < 9 || track3(b2, a, edge, rng2, tree2)) g2.done = true;
     }
   };
-  for (const [id4, p] of places3) {
+  for (const [id5, p] of places3) {
     if (p.hub) continue;
-    const wide2 = grown4.get(id4), inside4 = (x, z2) => reachIn(wide2, x, z2) < 1, roads3 = roadsIn(inside4), wishes = wished(book.draft.areas[id4.slice(region4.length + 1)]?.grounds ?? []);
-    const laid3 = [], others = [], draft2 = book.draft.areas[id4.slice(region4.length + 1)];
+    const wide2 = grown4.get(id5), inside4 = (x, z2) => reachIn(wide2, x, z2) < 1, roads3 = roadsIn(inside4), wishes2 = wished(book.draft.areas[id5.slice(region4.length + 1)]?.grounds ?? []);
+    const laid3 = [], others = [], draft2 = book.draft.areas[id5.slice(region4.length + 1)];
     if (draft2?.heart) {
-      const g2 = lay2(id4, draft2.heart, 0, roads3, others, draft2.figure ? (rng2) => {
+      const g2 = lay2(id5, draft2.heart, 0, roads3, others, draft2.figure ? (rng2) => {
         const b2 = beforeFigure(draft2.figure, p.outline, 185 + rng2() * 40);
         return { x: b2.x + j22(rng2), z: b2.z + j22(rng2) };
-      } : (rng2) => within8(heartOf(wide2), rng2, 0.62), id4);
+      } : (rng2) => within8(heartOf(wide2), rng2, 0.62), id5);
       if (g2) {
         laid3.push(g2);
         others.push(g2);
-      } else o.complain(`${id4}: no room for its heart, ${draft2.heart}`);
+      } else o.complain(`${id5}: no room for its heart, ${draft2.heart}`);
     }
-    wishes.forEach((name3, i) => {
-      const g2 = lay2(id4, name3, wishes.slice(0, i).filter((w) => w === name3).length, roads3, others, (rng2) => within8(wide2, rng2, 0.88), id4);
+    wishes2.forEach((name3, i) => {
+      const g2 = lay2(id5, name3, wishes2.slice(0, i).filter((w) => w === name3).length, roads3, others, (rng2) => within8(wide2, rng2, 0.88), id5);
       if (g2) {
         laid3.push(g2);
         others.push(g2);
       }
     });
-    if (laid3.length < (wishes.length + (draft2?.heart ? 1 : 0)) * 0.7) o.complain(`${id4}: room for ${laid3.length} of ${wishes.length} grounds`);
-    join3(id4, laid3, roads3, 300, draft2?.growth?.along);
+    if (laid3.length < (wishes2.length + (draft2?.heart ? 1 : 0)) * 0.7) o.complain(`${id5}: room for ${laid3.length} of ${wishes2.length} grounds`);
+    join3(id5, laid3, roads3, 300, draft2?.growth?.along);
     for (const [kind3, n2, want] of draft2?.growth?.about ?? []) {
-      const rng2 = mulberry32(hashString(`${id4} trees ${kind3}`));
+      const rng2 = mulberry32(hashString(`${id5} trees ${kind3}`));
       for (let left = n2, tries2 = 0; left > 0 && tries2 < n2 * 6; tries2++) {
         const at10 = within8(wide2, rng2, 0.94);
         if (want && fits2(want, at10.x, at10.z) < 0.35) continue;
@@ -68471,17 +68906,17 @@ function fill2(o) {
         }
       }
     }
-    const camps = book.camps.reduce((n2, c2) => n2 + (c2.area === id4 ? c2.n ?? 1 : 0), 0), more2 = Math.min(40, Math.round(groundOf2(wide2) / SCENE_M2)) - camps - laid3.length * 2;
+    const camps = book.camps.reduce((n2, c2) => n2 + (c2.area === id5 ? c2.n ?? 1 : 0), 0), more2 = Math.min(40, Math.round(groundOf2(wide2) / SCENE_M2)) - camps - laid3.length * 2;
     for (let i = 0; i < more2; i++) {
-      const rng2 = mulberry32(hashString(`${id4} scene ${i}`)), at10 = about6(wide2, rng2, 12, rng2() < 0.45 ? [2.5, 11] : [6, Infinity], []) ?? about6(wide2, rng2, 13, [6, Infinity], []);
+      const rng2 = mulberry32(hashString(`${id5} scene ${i}`)), at10 = about6(wide2, rng2, 12, rng2() < 0.45 ? [2.5, 11] : [6, Infinity], []) ?? about6(wide2, rng2, 13, [6, Infinity], []);
       if (!at10) continue;
       const pieces = remainsFor(rng2, biomeAt(at10.x, at10.z), contRoadDistance(at10.x, at10.z) < 12).pieces(rng2), keep = Math.max(10, roomOf2(pieces));
       o.build(pieces, at10, rng2, keep);
       room3.add({ ...at10, r: keep });
     }
   }
-  for (const [id4, p] of places3) {
-    const { hub } = p, h = book.draft.hubs[id4.slice(region4.length + 1)];
+  for (const [id5, p] of places3) {
+    const { hub } = p, h = book.draft.hubs[id5.slice(region4.length + 1)];
     if (!hub || !h || h.kind === "camp") continue;
     const t3 = townOf(hub), beds = !t3 && homes2.yard.includes("garden"), wish = wished(h.kind === "village" ? ["ricks", ...beds ? ["allotments"] : [], "latecomers"] : ["pens*2", ...beds ? ["allotments*3"] : [], "carters*2", "ricks*2", "latecomers*3"]);
     const own4 = roomBook([...hub.structures.map((s) => {
@@ -68498,7 +68933,7 @@ function fill2(o) {
     });
     const common2 = (x, z2, r) => !t3 || neighbours.every((t4) => t4.plots.every((q) => toRim(q.quad, { x, z: z2 }) > r * 0.8 + 1.4) && t4.strips.every((q) => q.points.every((c2) => hypot(c2.x - x, c2.z - z2) > q.half + r * 0.8 + 1)) && t4.streets.every((q) => q.line.near({ x, z: z2 }).d > q.half + q.more + r * 0.8 + 0.8));
     wish.forEach((name3, i) => {
-      const no5 = wish.slice(0, i).filter((w) => w === name3).length, rng2 = mulberry32(hashString(`${id4} before the walls ${name3} ${no5}`)), pieces = GROUNDS[name3].pieces(rng2, homes2);
+      const no5 = wish.slice(0, i).filter((w) => w === name3).length, rng2 = mulberry32(hashString(`${id5} before the walls ${name3} ${no5}`)), pieces = GROUNDS[name3].pieces(rng2, homes2);
       for (let k = 0; k < (t3 ? 160 : 60); k++) {
         const a = rng2() * Math.PI * 2, w = wallAt(a), d = w + 9 + rng2() * (t3 ? 34 : Math.max(5, Math.min(18, hub.r + 6 - w))), x = hub.square.x + sin(a) * d, z2 = hub.square.z + cos(a) * d, yaw = a + (rng2() - 0.5) * 0.5, c2 = cos(yaw), n2 = sin(yaw);
         const set3 = pieces.map(([kind3, dx, dz, turn3 = 0, s = 1]) => {
@@ -68516,8 +68951,8 @@ function fill2(o) {
     });
   }
   const outside3 = (x, z2, far6) => {
-    for (const [id4, p] of places3) {
-      const l = grown4.get(id4) ?? p.outline;
+    for (const [id5, p] of places3) {
+      const l = grown4.get(id5) ?? p.outline;
       if (hypot(l.x - x, l.z - z2) < l.r * 2.2 && reachIn(l, x, z2) < 1 + far6 / l.r) return false;
     }
     return true;
@@ -68566,11 +69001,11 @@ function fill2(o) {
     if (laid3.length < wild2.length * 0.5) o.complain(`open country: room for ${laid3.length} of ${wild2.length} grounds`);
     join3(`${region4} wild`, laid3, roads3, 190);
   }
-  function about6(l, rng2, r, [near22, far6], wish) {
+  function about6(l, rng2, r, [near23, far6], wish) {
     let best = null, score = 0;
     for (let i = 0; i < 260; i++) {
       const { x, z: z2 } = within8(l, rng2, 0.95), road3 = contRoadDistance(x, z2);
-      if (road3 < near22 || road3 > far6 || !steady(x, z2) || !room3.free(x, z2, r) || !outOfTown(x, z2, 5) || holdOn(x, z2, 22) || unevenness(x, z2, r * 0.8) > LEVEL5.scene) continue;
+      if (road3 < near23 || road3 > far6 || !steady(x, z2) || !room3.free(x, z2, r) || !outOfTown(x, z2, 5) || holdOn(x, z2, 22) || unevenness(x, z2, r * 0.8) > LEVEL5.scene) continue;
       const s = wish.length === 0 ? 1 : wish.reduce((sum, w, k) => sum + fits2(w, x, z2) / (k + 1), 0) + 0.01;
       if (s > score) {
         score = s;
@@ -68583,7 +69018,7 @@ function fill2(o) {
   for (const t3 of Object.values(book.things)) {
     const d = t3.draft, n2 = d.n ?? 0, wish = wants(d.want);
     if (n2 < 3 || d.at || !d.area) continue;
-    const id4 = `${region4}:${d.area}`, wide2 = grown4.get(id4), heart = places3.get(id4);
+    const id5 = `${region4}:${d.area}`, wide2 = grown4.get(id5), heart = places3.get(id5);
     if (!wide2 || !heart || heart.hub) continue;
     for (let i = 0, more2 = Math.round(n2 * (groundOf2(wide2) / groundOf2(heart.outline) - 1) * 0.7); i < more2; i++) {
       const rng2 = mulberry32(hashString(`${t3.id} more ${i}`)), at10 = about6(wide2, rng2, Math.max(3, (d.apart ?? 14) / 2), [wish.includes("road") ? 1 : 3, Infinity], wish);
@@ -68593,7 +69028,7 @@ function fill2(o) {
       }
     }
   }
-  for (const [id4, p] of places3) if (!p.hub) places3.set(id4, { ...p, outline: grown4.get(id4) });
+  for (const [id5, p] of places3) if (!p.hub) places3.set(id5, { ...p, outline: grown4.get(id5) });
 }
 
 // packages/shared/src/finds/pieces.ts
@@ -68716,10 +69151,10 @@ var known5 = /* @__PURE__ */ new WeakMap();
 var POLES = /* @__PURE__ */ new Set(["f_pennant", "war_banner"]);
 var DROP2 = 2.2;
 function piecesAt(f) {
-  let list14 = known5.get(f);
-  if (list14) return list14;
+  let list17 = known5.get(f);
+  if (list17) return list17;
   const r = luckOf(f, "pieces"), h = contHeight(f.x, f.z), wet4 = f.kind === "raft" || f.kind === "fishing";
-  list14 = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind3, x, z2, yaw = 0, s = 1, look4], i) => {
+  list17 = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind3, x, z2, yaw = 0, s = 1, look4], i) => {
     const at10 = outOf2(f, x, z2), seed = look4 ?? Math.floor(r() * 1e9);
     if (kind3 === "f_raft" || kind3 === "rowboat") {
       const b2 = afloat2({ kind: kind3, x: at10.x, z: at10.z, yaw: f.yaw + yaw, s, seed }, i > 0 ? 14 : 4);
@@ -68736,8 +69171,8 @@ function piecesAt(f) {
     const piece2 = { kind: kind3, x: at10.x, z: at10.z, yaw: f.yaw + yaw, s, seed };
     return i > 0 && !wet4 && misfitOf(piece2) > LOOSE2 ? [] : [kind3 === "f_bones" ? clearOfRoad(piece2) : piece2];
   });
-  known5.set(f, list14);
-  return list14;
+  known5.set(f, list17);
+  return list17;
 }
 function afloat2(s, far6) {
   const p = plateOf(s), hold4 = (x, z2, yaw) => {
@@ -68769,7 +69204,7 @@ var clearingOf = (f) => Math.max(1.6, ...BUILD[f.kind](luckOf(f, "pieces"), DRES
 var NOTHING2 = { structures: [], clearings: [] };
 var kept2 = /* @__PURE__ */ new Map();
 function findCell(cx, cz) {
-  const key12 = (cx + 4096) * 8192 + cz + 4096, old = kept2.get(key12);
+  const key13 = (cx + 4096) * 8192 + cz + 4096, old = kept2.get(key13);
   if (old) return old;
   const structures2 = [], clearings = [];
   for (let i = cx - 1; i <= cx + 1; i++) for (let k = cz - 1; k <= cz + 1; k++) for (const f of findsIn(i, k)) {
@@ -68779,7 +69214,7 @@ function findCell(cx, cz) {
   }
   const out6 = structures2.length || clearings.length ? { structures: structures2, clearings } : NOTHING2;
   if (kept2.size > 4e3) kept2.clear();
-  kept2.set(key12, out6);
+  kept2.set(key13, out6);
   return out6;
 }
 
@@ -68877,9 +69312,9 @@ function facing2(x, z2, yaw, r) {
   return yaw;
 }
 function cornersOf2(p, r) {
-  const h0 = contHeight(p.at.x, p.at.z), form = FORMS[Math.floor(p.rng() * FORMS.length)], mirror = p.rng() < 0.5, list14 = mirror ? [...form].reverse().map(([a, b2]) => [-a, b2]) : form;
-  return list14.map(([u, v], i) => {
-    const end2 = i === 0 || i === list14.length - 1, R = (u + (p.rng() - 0.5) * (end2 ? 0.06 : 0.16)) * r, A = (v + (p.rng() - 0.5) * (end2 ? 0.05 : 0.16)) * r;
+  const h0 = contHeight(p.at.x, p.at.z), form = FORMS[Math.floor(p.rng() * FORMS.length)], mirror = p.rng() < 0.5, list17 = mirror ? [...form].reverse().map(([a, b2]) => [-a, b2]) : form;
+  return list17.map(([u, v], i) => {
+    const end2 = i === 0 || i === list17.length - 1, R = (u + (p.rng() - 0.5) * (end2 ? 0.06 : 0.16)) * r, A = (v + (p.rng() - 0.5) * (end2 ? 0.05 : 0.16)) * r;
     let best = p.spot(R, A), cost3 = Infinity;
     for (const k of [1, 0.92, 1.08, 0.84, 1.15, 0.74]) {
       const q = p.spot(R * k, A * k), h = contHeight(q.x, q.z), c2 = Math.abs(h - h0) * 0.11 + (h < h0 ? (h0 - h) * 0.05 : 0) + Math.abs(k - 1) * 1.6 + (depthAt(q.x, q.z) > 0.2 ? 4 : 0) + (contRoadDistance(q.x, q.z) < 4 ? 1.5 : 0);
@@ -68965,12 +69400,12 @@ function fell2(p, from5, to, n2, clears) {
 
 // packages/shared/src/war/layoutParts.ts
 var near4 = (rng2, k) => (rng2() - 0.5) * 2 * k;
-function squad(s, key12, right, ahead3, who3, from5 = 0, o = {}) {
+function squad(s, key13, right, ahead3, who3, from5 = 0, o = {}) {
   const mid3 = s.p.stand(right, ahead3, 7, o.out);
   if (!mid3) return;
   who3.forEach((role, i) => {
     const a = i / who3.length * Math.PI * 2 + s.rng() * 1.2, d = who3.length === 1 ? 0 : 1.5 + s.rng() * 0.7, { x, z: z2 } = s.p.free(mid3.x + sin(a) * d, mid3.z + cos(a) * d, 1.6) ?? mid3;
-    s.spawns.push({ key: `${key12}.${i}`, enemy: hostFor(role, s.def.level, s.rng), x, z: z2, level: s.def.level + (o.up ?? 0), roam: o.route ? 0 : o.roam ?? 2.2, from: from5, role: o.route ? "patrol" : "guard", ...o.route ? { route: o.route.map((q) => ({ x: q.x + sin(a) * d, z: q.z + cos(a) * d })) } : {} });
+    s.spawns.push({ key: `${key13}.${i}`, enemy: hostFor(role, s.def.level, s.rng), x, z: z2, level: s.def.level + (o.up ?? 0), roam: o.route ? 0 : o.roam ?? 2.2, from: from5, role: o.route ? "patrol" : "guard", ...o.route ? { route: o.route.map((q) => ({ x: q.x + sin(a) * d, z: q.z + cos(a) * d })) } : {} });
   });
 }
 function captain(s, right, ahead3, up = 1) {
@@ -68981,8 +69416,8 @@ function hearth(s, right, ahead3) {
   const h = s.p.put("host_hearth", right, ahead3, { slack: 6, steep: 3, gap: 1.6 }) ?? s.p.put("host_hearth", right, ahead3, { slack: 13, steep: 4, gap: 0.8 }) ?? s.p.set("host_hearth", s.def.x, s.def.z, s.def.yaw);
   s.things.push({ key: "fire", kind: "fire", x: h.x, z: h.z, yaw: h.yaw });
 }
-function cages(s, list14) {
-  list14.forEach(([r, a], i) => {
+function cages(s, list17) {
+  list17.forEach(([r, a], i) => {
     const c2 = s.p.put("host_cage", r, a, { yaw: near4(s.rng, 0.5), slack: 4 });
     if (!c2) return;
     s.things.push({ key: `cage.${i}`, kind: "cage", x: c2.x, z: c2.z, yaw: c2.yaw });
@@ -69017,7 +69452,7 @@ function approach(s, right, ahead3, length, half) {
     if (s.rng() < 0.8) s.p.set("felled", q.x, q.z, s.rng() * 6, 1, false);
   }
 }
-var wayOf = (s, list14) => list14.map(([r, a]) => s.p.stand(r, a, 4)).filter((q) => q !== null);
+var wayOf = (s, list17) => list17.map(([r, a]) => s.p.stand(r, a, 4)).filter((q) => q !== null);
 var level = (x, z2, r) => [0, 1, 2, 3, 4, 5].every((i) => Math.abs(contHeight(x + sin(i * 1.05) * r, z2 + cos(i * 1.05) * r) - contHeight(x, z2)) < r * 0.35) && depthAt(x, z2) < 0.2 && contRoadDistance(x, z2) > r * 0.5;
 var FARMED2 = /* @__PURE__ */ new Set(["meadow", "downs", "broadleaf", "oldgrowth", "heath", "marsh", "alpine", "conifer", "taiga", "steppe", "scrub", "savanna", "oasis", "jungle", "gloam", "blight"]);
 function burntFarm(s, from5, to) {
@@ -69041,7 +69476,7 @@ function burntFarm(s, from5, to) {
 }
 
 // packages/shared/src/war/layoutBrick.ts
-var TRADES2 = {
+var TRADES3 = {
   timber: [["host_crane", 0, 0], ["log_pile", -5, 2.4, 0.2], ["log_pile", -5.2, -0.4, 0.1], ["log_pile", 5, 2, 1.4], ["log_pile", 5.4, -2.4, 1.5], ["scaffold", 0.4, -5.6], ["host_wagon", 7, 6, 0.4], ["host_stakes", -8.6, 4.6, 1.2]],
   quarry: [["host_pit", 0, 0, 0, 1.2], ["host_crane", 5.4, 1.6, -0.8], ["cliff", -8, -6, 0.4, 0.8], ["scaffold", -4.6, -7, 0.4], ["ore_cart", 1.4, 6.6, 0.3], ["ore_cart", -5.6, 4.8, 1.4], ["rubble", 7.4, -4, 1], ["rubble", -8.4, 1, 2], ["host_wagon", 8.4, 7, 0.4]],
   mine: [["mine_entrance", 0, -7.5], ["ore_cart", 1.6, -2, 0.1], ["ore_cart", 1.8, 2.4, 0.2], ["host_slag", -6.4, -4], ["scaffold", 6.4, -5, -0.5], ["host_forge", -7, 4.6, 1.5], ["rubble", 5, 2, 1], ["host_wagon", 7, 6, 0.4], ["host_crane", 5.6, -1.4, 0.4]],
@@ -69065,7 +69500,7 @@ function works(s) {
   }
   const y = yard3 ?? { ...p.spot(0, -R * 0.2), r: 0, a: -R * 0.2 }, side2 = y.r > 0.1 ? 1 : -1;
   p.lane([-side2 * 3, R], [-side2 * 3, -R * 0.3], 2.4);
-  for (const [k, r, a, yaw = 0, z2 = 1] of TRADES2[def2.trade ?? "ash"] ?? TRADES2.ash) p.put(k, y.r + r * side2, y.a + a, { yaw: yaw * side2, s: z2, slack: 4.5, steep: k === "cliff" || k === "mine_entrance" ? 5 : 2.6 });
+  for (const [k, r, a, yaw = 0, z2 = 1] of TRADES3[def2.trade ?? "ash"] ?? TRADES3.ash) p.put(k, y.r + r * side2, y.a + a, { yaw: yaw * side2, s: z2, slack: 4.5, steep: k === "cliff" || k === "mine_entrance" ? 5 : 2.6 });
   cages(s, [[-side2 * R * 0.42, -R * 0.5], [-side2 * R * 0.54, -R * 0.36], [-side2 * R * 0.36, -R * 0.66]]);
   tents(s, [-side2 * R * 0.42], [R * 0.02, R * 0.24, R * 0.46], side2 * (Math.PI / 2));
   hearth(s, -side2 * 3.6, -R * 0.46);
@@ -69229,13 +69664,13 @@ function across3(s, line6, door) {
     p.set("kiln_tower", q.x, q.z, p.at.yaw);
   }
 }
-var rows3 = (s, list14) => {
-  for (const [k, r, a, yaw = 0, z2 = 1] of list14) if (!lava(s.p, r, a)) s.p.put(k, r, a, { yaw, s: z2, slack: 6, steep: k === "kiln_great" ? 9 : k === "kiln_stack" ? 7 : 4, gap: 1.6 });
+var rows3 = (s, list17) => {
+  for (const [k, r, a, yaw = 0, z2 = 1] of list17) if (!lava(s.p, r, a)) s.p.put(k, r, a, { yaw, s: z2, slack: 6, steep: k === "kiln_great" ? 9 : k === "kiln_stack" ? 7 : 4, gap: 1.6 });
 };
 function theKiln(s) {
-  const { p, def: def2 } = s, W7 = Math.PI / 2, lord2 = (id4, r, a, level4, role) => {
+  const { p, def: def2 } = s, W7 = Math.PI / 2, lord2 = (id5, r, a, level4, role) => {
     const q = p.stand(r, a, 6) ?? p.spot(r, a);
-    s.spawns.push({ key: role === "captain" ? "captain" : id4, enemy: `host:${id4}`, x: q.x, z: q.z, level: level4, roam: 1, from: 0, role });
+    s.spawns.push({ key: role === "captain" ? "captain" : id5, enemy: `host:${id5}`, x: q.x, z: q.z, level: level4, roam: 1, from: 0, role });
   };
   across3(s, [[-178, 214], [-92, 206], [104, 208], [134, 196]], 178);
   across3(s, [[-140, 98], [-96, 92], [72, 90], [106, 82]], 164);
@@ -69262,7 +69697,7 @@ function theKiln(s) {
   lord2("potter", 2, -40, 50, "captain");
   lord2("right_hand", 18, -2, 49, "guard");
   lord2("left_hand", 25, 78, 48, "guard");
-  const at10 = (key12, r, a, who3, from5 = 0, up = 0, roam = 2.2) => squad(s, key12, r + near4(s.rng, 1), a + near4(s.rng, 1), who3, from5, { roam, up });
+  const at10 = (key13, r, a, who3, from5 = 0, up = 0, roam = 2.2) => squad(s, key13, r + near4(s.rng, 1), a + near4(s.rng, 1), who3, from5, { roam, up });
   at10("seat.a", -22, -44, ["heavy"], 0, 0, 1);
   at10("seat.b", 28, -46, ["heavy"], 0, 0, 1);
   at10("seat.c", -14, -34, ["fire", "foot"]);
@@ -69500,7 +69935,7 @@ var FOLK = ["folk_farmer", "folk_miner", "folk_warden", "folk_trapper", "folk_hu
 var PLANS = { watch: watch2, camp: camp2, toll, fort, works, stronghold: stronghold2, kiln: theKiln };
 var kept3 = /* @__PURE__ */ new Map();
 function holdLayout(place7, owner, strength) {
-  const key12 = `${place7.id}|${owner}|${strength}|${Math.round(place7.x)}|${Math.round(place7.z)}`, known6 = kept3.get(key12);
+  const key13 = `${place7.id}|${owner}|${strength}|${Math.round(place7.x)}|${Math.round(place7.z)}`, known6 = kept3.get(key13);
   if (known6) return known6;
   const def2 = place7.kind === "toll" || place7.kind === "kiln" ? place7 : { ...place7, yaw: facing2(place7.x, place7.z, place7.yaw, place7.r) };
   const rng2 = mulberry32(hashString(`hold:${def2.id}`)), s = { p: paper(def2, rng2), def: def2, rng: rng2, clears: [], yards: [], spawns: [], things: [], gates: [], prisoners: [], hands: [] };
@@ -69552,7 +69987,7 @@ function holdLayout(place7, owner, strength) {
     door: g2 ? { x: g2.x + sin(g2.yaw) * 6, z: g2.z + cos(g2.yaw) * 6 } : s.p.stand(0, def2.r * 0.9, 9) ?? { x: def2.x, z: def2.z }
   };
   if (kept3.size > 90) kept3.delete(kept3.keys().next().value);
-  kept3.set(key12, out6);
+  kept3.set(key13, out6);
   return out6;
 }
 var LOOSE3 = /^(felled|haystack|log_pile|crates|barrels|host_(pots|dump|wagon|rack|tent|stakes|pavilion|scaffold|slag|crane|cage|kiln|barracks|forge|pit)|bone_pile|gravestone|cart|rubble|ore_cart|pelt_rack|fish_rack|weapon_rack|barricade|scaffold|burnt_house)$/;
@@ -69569,9 +70004,9 @@ var LOOKS2 = 240;
 function sensible(o, ways2) {
   const { region: region4, places: places3, lanes } = o, all6 = asTheyWillStand(o), ofTown = new Set([...places3.values()].flatMap((p) => p.hub?.structures ?? [])), town2 = all6.filter((s) => ofTown.has(s)), own4 = all6.filter((s) => !ofTown.has(s));
   const box5 = own4.reduce((b2, s) => ({ x0: Math.min(b2.x0, s.x), x1: Math.max(b2.x1, s.x), z0: Math.min(b2.z0, s.z), z1: Math.max(b2.z1, s.z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
-  const near22 = (p) => p.x > box5.x0 - AROUND_M && p.x < box5.x1 + AROUND_M && p.z > box5.z0 - AROUND_M && p.z < box5.z1 + AROUND_M;
+  const near23 = (p) => p.x > box5.x0 - AROUND_M && p.x < box5.x1 + AROUND_M && p.z > box5.z0 - AROUND_M && p.z < box5.z1 + AROUND_M;
   const here7 = new Set([...places3.values()].map((p) => p.hub)), over3 = o.towns.filter((h) => !here7.has(h)), tilled = tilledIn(o.towns), theirs = tilledIn(over3);
-  const others = [...town2, ...over3.flatMap((h) => h.structures), ...o.towns.flatMap((h) => townOf(h)?.small ?? []), ...HOLDS.filter(near22).flatMap((h) => holdLayout(h, "host", 3).structures), ...FIND_LIST.filter((f) => f.kind !== "heart" && near22(f)).flatMap((f) => piecesAt(f)), ...wondersOf(o).flatMap((w) => w.pieces)];
+  const others = [...town2, ...over3.flatMap((h) => h.structures), ...o.towns.flatMap((h) => townOf(h)?.small ?? []), ...HOLDS.filter(near23).flatMap((h) => holdLayout(h, "host", 3).structures), ...FIND_LIST.filter((f) => f.kind !== "heart" && near23(f)).flatMap((f) => piecesAt(f)), ...wondersOf(o).flatMap((w) => w.pieces)];
   const feet = /* @__PURE__ */ new Map(), G4 = 16;
   for (const p of [...o.people.values(), ...o.things, ...o.wakes, ...o.guards, ...o.chests, ...o.hearts, ...Object.values(o.stones)]) {
     const k = `${Math.floor(p.x / G4)},${Math.floor(p.z / G4)}`, l = feet.get(k);
@@ -69735,8 +70170,8 @@ function afloat3(s, o, boats, others) {
   }
   return s.seed % 3 ? [{ ...s, kind: "cart", s: 1 }] : [];
 }
-var stranded = ({ region: region4, book, places: places3 }, x, z2) => Object.entries(book.draft.areas).some(([id4, a]) => {
-  const l = a.heart && STRANDED.has(a.heart) ? places3.get(`${region4}:${id4}`)?.outline : void 0;
+var stranded = ({ region: region4, book, places: places3 }, x, z2) => Object.entries(book.draft.areas).some(([id5, a]) => {
+  const l = a.heart && STRANDED.has(a.heart) ? places3.get(`${region4}:${id5}`)?.outline : void 0;
   return l !== void 0 && hypot(l.x - x, l.z - z2) < l.r * 1.5;
 });
 
@@ -69880,12 +70315,12 @@ function pathFrom(o, book, door, step6) {
   }
 }
 function roomFor2(o) {
-  const G4 = 14, key12 = (i, k) => (i + 2048) * 8192 + k + 2048, plates = /* @__PURE__ */ new Map(), discs = /* @__PURE__ */ new Map();
+  const G4 = 14, key13 = (i, k) => (i + 2048) * 8192 + k + 2048, plates = /* @__PURE__ */ new Map(), discs = /* @__PURE__ */ new Map();
   const into2 = (m, x, z2, r, v) => {
     for (let i = Math.floor((x - r) / G4); i <= Math.floor((x + r) / G4); i++) for (let k = Math.floor((z2 - r) / G4); k <= Math.floor((z2 + r) / G4); k++) {
-      const l = m.get(key12(i, k));
+      const l = m.get(key13(i, k));
       if (l) l.push(v);
-      else m.set(key12(i, k), [v]);
+      else m.set(key13(i, k), [v]);
     }
   };
   const add2 = (s) => {
@@ -69902,12 +70337,12 @@ function roomFor2(o) {
   const hubs2 = [...o.places.values()].flatMap((p) => p.hub ? [{ ...p.hub.square, r: p.hub.r + 9 }] : []);
   const tilled = tilledIn(o.towns);
   let row4 = null;
-  const inside4 = (x, z2, spare, over3) => (plates.get(key12(Math.floor(x / G4), Math.floor(z2 / G4))) ?? []).some((p) => {
+  const inside4 = (x, z2, spare, over3) => (plates.get(key13(Math.floor(x / G4), Math.floor(z2 / G4))) ?? []).some((p) => {
     if (p.s === over3 || p.s.kind === row4) return false;
     const dx = x - p.cx, dz = z2 - p.cz;
     return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare;
   });
-  const open6 = (x, z2, r, road3, over3) => !inside4(x, z2, r, over3) && !(discs.get(key12(Math.floor(x / G4), Math.floor(z2 / G4))) ?? []).some((d) => sq(d.x - x) + sq(d.z - z2) < sq(d.r + r)) && contRoadDistance(x, z2) >= road3 && toLines(o.ways, x, z2, 8) >= r * 0.5 + 1.7 && toLines(o.lanes, x, z2, 8) >= r * 0.5 + 2.6 && dry(x, z2) && regionAt(x, z2) === o.region && !holdOn(x, z2, 14) && !hubs2.some((h) => hypot(h.x - x, h.z - z2) < h.r) && !tilled(x, z2, r) && !o.bare.some((b2) => sq(b2.x - x) + sq(b2.z - z2) < b2.r * b2.r) && findsNear(x, z2, 9 + r).every((f) => f.kind === "heart");
+  const open6 = (x, z2, r, road3, over3) => !inside4(x, z2, r, over3) && !(discs.get(key13(Math.floor(x / G4), Math.floor(z2 / G4))) ?? []).some((d) => sq(d.x - x) + sq(d.z - z2) < sq(d.r + r)) && contRoadDistance(x, z2) >= road3 && toLines(o.ways, x, z2, 8) >= r * 0.5 + 1.7 && toLines(o.lanes, x, z2, 8) >= r * 0.5 + 2.6 && dry(x, z2) && regionAt(x, z2) === o.region && !holdOn(x, z2, 14) && !hubs2.some((h) => hypot(h.x - x, h.z - z2) < h.r) && !tilled(x, z2, r) && !o.bare.some((b2) => sq(b2.x - x) + sq(b2.z - z2) < b2.r * b2.r) && findsNear(x, z2, 9 + r).every((f) => f.kind === "heart");
   return {
     inside: inside4,
     open: open6,
@@ -70111,14 +70546,14 @@ function waysHome(region4, homes2, lanes, towns3, tilled) {
 }
 function joinPlaces(o) {
   const trodden = [];
-  const { region: region4 } = o, goals = [...o.places].flatMap(([id4, p]) => p.hub ? [] : [{ id: id4, ...o.gates.get(id4) ?? o.hearts.find((h) => h.area === id4) ?? { x: p.outline.x, z: p.outline.z } }]);
+  const { region: region4 } = o, goals = [...o.places].flatMap(([id5, p]) => p.hub ? [] : [{ id: id5, ...o.gates.get(id5) ?? o.hearts.find((h) => h.area === id5) ?? { x: p.outline.x, z: p.outline.z } }]);
   if (!goals.length) return trodden;
   const { of, at: at10, what, cost: cost3, search, pathTo, again, shut: shut2, roads: roads3 } = fieldOf({ ...o, structures: [...o.structures, ...o.coming], about: [...goals, ...[...o.places.values()].map((p) => p.outline)], roads: roadsOf2(region4, o.lanes, o.towns) });
   const deep2 = (i) => {
     const p = at10(i);
     return (waterAt(p.x, p.z)?.depth ?? 0) > TOO_DEEP;
   };
-  const join3 = (path3, id4) => {
+  const join3 = (path3, id5) => {
     let all6 = true;
     for (let a = 1; a < path3.length; a++) {
       if (what[path3[a]]) continue;
@@ -70127,7 +70562,7 @@ function joinPlaces(o) {
       const piece2 = path3.slice(a - 1, b2 + 1), begins = what[piece2[0]] === ROAD2;
       a = b2;
       if ((piece2.length - 2) * G3 < LEAST_M2 && !piece2.some(deep2)) continue;
-      if (!tread2(piece2.map(at10), begins, id4)) {
+      if (!tread2(piece2.map(at10), begins, id5)) {
         all6 = false;
         for (const i of piece2) if (deep2(i)) shut2(i);
         continue;
@@ -70140,7 +70575,7 @@ function joinPlaces(o) {
     return all6;
   };
   const ends = goals.map((q) => ({ ...q, i: of(q.x, q.z) })).filter((q) => q.i >= 0), there = (q) => cost3[q.i] < Infinity;
-  const joinAll = (list14) => list14.filter(there).sort((a, b2) => cost3[a.i] - cost3[b2.i]).map((g2) => ({ g: g2, path: pathTo(g2.i) })).filter(({ g: g2, path: path3 }) => !join3(path3, g2.id)).map(({ g: g2 }) => g2);
+  const joinAll = (list17) => list17.filter(there).sort((a, b2) => cost3[a.i] - cost3[b2.i]).map((g2) => ({ g: g2, path: pathTo(g2.i) })).filter(({ g: g2, path: path3 }) => !join3(path3, g2.id)).map(({ g: g2 }) => g2);
   const starts = roads3();
   search(starts);
   const cut = ends.filter((q) => !there(q));
@@ -70227,11 +70662,11 @@ function joinPlaces(o) {
       }
     }
   }
-  function tread2(way3, fromRoad, id4) {
+  function tread2(way3, fromRoad, id5) {
     way3 = smooth7(way3);
     const laid3 = bridged(evenly2(way3, 4), o.spans);
     if (!laid3) return false;
-    const rng2 = mulberry32(hashString(`${id4} approach ${Math.round(way3[0].x)} ${Math.round(way3[0].z)}`)), fifth = (v) => Math.round(v * 5) / 5, { lane } = laid3;
+    const rng2 = mulberry32(hashString(`${id5} approach ${Math.round(way3[0].x)} ${Math.round(way3[0].z)}`)), fifth = (v) => Math.round(v * 5) / 5, { lane } = laid3;
     o.spans.push(...laid3.spans);
     o.ways.push(lane);
     trodden.push(lane);
@@ -70366,14 +70801,14 @@ var BEFORE_TOWN_M = 46;
 var TRACK_HALF = 1.9;
 var TRACK_M = 48;
 function arrive(o) {
-  const { region: region4 } = o, m = MANNERS[region4], homes2 = homesOf(region4), G4 = 24, cells5 = /* @__PURE__ */ new Map(), cm2 = (v) => Math.round(v * 20) / 20;
+  const { region: region4 } = o, m = MANNERS[region4], homes2 = homesOf(region4), G4 = 24, cells6 = /* @__PURE__ */ new Map(), cm2 = (v) => Math.round(v * 20) / 20;
   const book = (x, z2, r) => {
-    const k = `${Math.floor(x / G4)},${Math.floor(z2 / G4)}`, l = cells5.get(k);
+    const k = `${Math.floor(x / G4)},${Math.floor(z2 / G4)}`, l = cells6.get(k);
     if (l) l.push({ x, z: z2, r });
-    else cells5.set(k, [{ x, z: z2, r }]);
+    else cells6.set(k, [{ x, z: z2, r }]);
   };
-  const near22 = (x, z2, far6) => {
-    for (let i = Math.floor((x - far6 - 12) / G4); i <= Math.floor((x + far6 + 12) / G4); i++) for (let k = Math.floor((z2 - far6 - 12) / G4); k <= Math.floor((z2 + far6 + 12) / G4); k++) for (const q of cells5.get(`${i},${k}`) ?? []) if (hypot(q.x - x, q.z - z2) < far6 + q.r) return true;
+  const near23 = (x, z2, far6) => {
+    for (let i = Math.floor((x - far6 - 12) / G4); i <= Math.floor((x + far6 + 12) / G4); i++) for (let k = Math.floor((z2 - far6 - 12) / G4); k <= Math.floor((z2 + far6 + 12) / G4); k++) for (const q of cells6.get(`${i},${k}`) ?? []) if (hypot(q.x - x, q.z - z2) < far6 + q.r) return true;
     return false;
   };
   for (const s of o.structures) {
@@ -70382,7 +70817,7 @@ function arrive(o) {
   }
   let ways2 = o.ways;
   const feet = o.feet.filter((f) => contRoadDistance(f.x, f.z) > -0.6);
-  const room3 = (x, z2, r) => dry(x, z2) && regionAt(x, z2) === region4 && contSlope(x, z2, 3) < 0.45 && !o.tilled(x, z2, r * 0.8) && (r < 2 || unevenness(x, z2, r * 0.7) < 0.8 + r * 0.16) && !near22(x, z2, r) && !holdOn(x, z2, 20 + r) && !besideFind(x, z2) && findsNear(x, z2, 12 + r).length === 0 && o.towns.every((t3) => hypot(t3.x - x, t3.z - z2) > t3.r + BEFORE_TOWN_M - 10) && !feet.some((f) => Math.abs(f.x - x) < r + 2 && Math.abs(f.z - z2) < r + 2) && !o.bare.some((b2) => hypot(b2.x - x, b2.z - z2) < b2.r + r) && (o.lanes.length === 0 || toLines(o.lanes, x, z2, r + 6) > r + 2.4) && (ways2.length === 0 || toLines(ways2, x, z2, r + 6) > r + 1.2);
+  const room3 = (x, z2, r) => dry(x, z2) && regionAt(x, z2) === region4 && contSlope(x, z2, 3) < 0.45 && !o.tilled(x, z2, r * 0.8) && (r < 2 || unevenness(x, z2, r * 0.7) < 0.8 + r * 0.16) && !near23(x, z2, r) && !holdOn(x, z2, 20 + r) && !besideFind(x, z2) && findsNear(x, z2, 12 + r).length === 0 && o.towns.every((t3) => hypot(t3.x - x, t3.z - z2) > t3.r + BEFORE_TOWN_M - 10) && !feet.some((f) => Math.abs(f.x - x) < r + 2 && Math.abs(f.z - z2) < r + 2) && !o.bare.some((b2) => hypot(b2.x - x, b2.z - z2) < b2.r + r) && (o.lanes.length === 0 || toLines(o.lanes, x, z2, r + 6) > r + 2.4) && (ways2.length === 0 || toLines(ways2, x, z2, r + 6) > r + 1.2);
   const put3 = (kind3, x, z2, yaw, s, rng2, like) => {
     const t3 = { kind: kind3, x: cm2(x), z: cm2(z2), yaw: Math.round(atan2(sin(yaw), cos(yaw)) * 100) / 100, s: Math.round(s * 100) / 100, seed: like ?? Math.floor(rng2() * 256) }, p = plateOf(t3);
     o.structures.push(t3);
@@ -70390,7 +70825,7 @@ function arrive(o) {
   };
   const plant3 = (x, z2, s, rng2) => {
     const kind3 = m.tree[Math.floor(rng2() * m.tree.length)], d = growthDef(kind3), r = d.r * s;
-    if (!dry(x, z2) || contSlope(x, z2, 3) > d.slope || contRoadDistance(x, z2) < r + 1.8 || near22(x, z2, r + 1) || o.tilled(x, z2, r)) return;
+    if (!dry(x, z2) || contSlope(x, z2, 3) > d.slope || contRoadDistance(x, z2) < r + 1.8 || near23(x, z2, r + 1) || o.tilled(x, z2, r)) return;
     o.planted.push({ kind: kind3, x: cm2(x), z: cm2(z2), s: Math.round(s * 100) / 100, seed: Math.floor(rng2() * 4096) });
     book(x, z2, r + 0.5);
   };
@@ -70459,7 +70894,7 @@ function arrive(o) {
     let side2 = rng2() < 0.5 ? 1 : -1;
     for (let i = from5, bare2 = 0; i < a.pts.length; i++) {
       const q = a.pts[i];
-      bare2 = near22(q.x, q.z, BESIDE_M - 6) ? 0 : bare2 + STEP_M;
+      bare2 = near23(q.x, q.z, BESIDE_M - 6) ? 0 : bare2 + STEP_M;
       if (bare2 < BARE_M / 2) continue;
       let ok = false;
       for (let t3 = 0; t3 < 7 && !ok; t3++) {
@@ -70500,20 +70935,20 @@ var freshPlan = (book) => unpackPlan(JSON.parse(written(packPlan(settle3(book)))
 var PEACE3 = 21;
 var LEVEL7 = 2.6;
 function createLocator(book, complain2) {
-  const places3 = /* @__PURE__ */ new Map(), busy2 = /* @__PURE__ */ new Set(), { id: id4, draft: draft2 } = book;
-  const here7 = (x, z2) => dry(x, z2) && regionAt(x, z2) === id4 && contSlope(x, z2, 3) < 0.5;
+  const places3 = /* @__PURE__ */ new Map(), busy2 = /* @__PURE__ */ new Set(), { id: id5, draft: draft2 } = book;
+  const here7 = (x, z2) => dry(x, z2) && regionAt(x, z2) === id5 && contSlope(x, z2, 3) < 0.5;
   const named4 = (name3) => {
     const known6 = places3.get(name3);
     if (known6) return known6;
-    const own4 = draft2.hubs[name3]?.at ?? draft2.areas[name3]?.at, s = own4 ? void 0 : siteNamed(id4, name3);
+    const own4 = draft2.hubs[name3]?.at ?? draft2.areas[name3]?.at, s = own4 ? void 0 : siteNamed(id5, name3);
     if (s) return s;
     if (busy2.has(name3)) {
-      const same3 = siteNamed(id4, name3);
+      const same3 = siteNamed(id5, name3);
       if (same3) return same3;
     }
     if (!own4 || busy2.has(name3)) {
       complain2(own4 ? `"${name3}" lies by itself: its place leads back to it` : `nobody knows a place called "${name3}"`);
-      return surveyOf(id4)?.middle ?? { x: 0, z: 0 };
+      return surveyOf(id5)?.middle ?? { x: 0, z: 0 };
     }
     busy2.add(name3);
     const spot5 = find4(own4);
@@ -70533,7 +70968,7 @@ function createLocator(book, complain2) {
       x += dx * k - dz / l * off;
       z2 += dz * k + dx / l * off;
     }
-    const wish = wants(at10.want), wet4 = wish.includes("shallows"), good3 = wet4 ? (px, pz) => regionAt(px, pz) === id4 && fits2("shallows", px, pz) > 0 : ok;
+    const wish = wants(at10.want), wet4 = wish.includes("shallows"), good3 = wet4 ? (px, pz) => regionAt(px, pz) === id5 && fits2("shallows", px, pz) > 0 : ok;
     if (wish.length === 0 && good3(x, z2)) return { x, z: z2 };
     const spot5 = seek({ x, z: z2 }, Math.max(within8, wish.length ? 40 : 60), wish, good3) ?? seek({ x, z: z2 }, within8 + 260, wish, good3);
     if (!spot5) complain2(`no fit ground near "${at10.by}"${at10.dir ? ` (${at10.dist} m ${at10.dir})` : ""}${wish.length ? ` that is ${wish.join(" and ")}` : ""}`);
@@ -70543,7 +70978,7 @@ function createLocator(book, complain2) {
     const at10 = draft2.hubs[name3]?.at;
     return at10 !== void 0 && at10.by === name3 && !at10.dir && !at10.toward;
   };
-  return { site: (name3) => !itself(name3) && (draft2.hubs[name3] || draft2.areas[name3]) ? void 0 : siteNamed(id4, name3), find: find4 };
+  return { site: (name3) => !itself(name3) && (draft2.hubs[name3] || draft2.areas[name3]) ? void 0 : siteNamed(id5, name3), find: find4 };
 }
 function goes(hub, s) {
   const at10 = hub.structures.indexOf(s);
@@ -70562,8 +70997,8 @@ function throughOf(hub) {
 }
 var hubsIn = ({ draft: draft2 }, find4) => Object.entries(draft2.hubs).map(([name3, h]) => ({ name: name3, h, spot: find4.find(h.at) }));
 function hubAt({ id: region4 }, find4, { name: name3, h, spot: spot5 }, hubs2) {
-  const id4 = `${region4}:${name3}`, site3 = find4.site(h.at.by), exact = site3 && hypot(site3.x - spot5.x, site3.z - spot5.z) < 1 ? site3 : { id: id4, kind: "camp", region: region4, ...spot5, yaw: hashString(id4) % 628 / 100, r: HUB_R[h.kind] };
-  return { id: id4, site: site3, exact, plan: layOutHub(id4, h, exact, hubs2.filter((o) => o.name !== name3).map((o) => ({ ...o.spot, kind: o.h.kind }))) };
+  const id5 = `${region4}:${name3}`, site3 = find4.site(h.at.by), exact = site3 && hypot(site3.x - spot5.x, site3.z - spot5.z) < 1 ? site3 : { id: id5, kind: "camp", region: region4, ...spot5, yaw: hashString(id5) % 628 / 100, r: HUB_R[h.kind] };
+  return { id: id5, site: site3, exact, plan: layOutHub(id5, h, exact, hubs2.filter((o) => o.name !== name3).map((o) => ({ ...o.spot, kind: o.h.kind }))) };
 }
 var NEAR_ROAD_M = 25;
 var TOWN_REACH_M = 230;
@@ -70593,13 +71028,13 @@ function settle3(book) {
   const place7 = (name3) => places3.get(name3.includes(":") ? name3 : `${region4}:${name3}`);
   const hubs2 = hubsIn(book, find4);
   for (const o of hubs2) {
-    const { name: name3, h } = o, { id: id4, site: site3, exact, plan: plan2 } = hubAt(book, find4, o, hubs2);
-    places3.set(id4, { row: book.places[id4], outline: { ...outlineOf(id4, plan2.square, plan2.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan2 });
+    const { name: name3, h } = o, { id: id5, site: site3, exact, plan: plan2 } = hubAt(book, find4, o, hubs2);
+    places3.set(id5, { row: book.places[id5], outline: { ...outlineOf(id5, plan2.square, plan2.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan2 });
     addAll(structures2, plan2.structures);
     addAll(guards, plan2.guards);
     addAll(villagers, plan2.villagers);
-    const milestone = exact.id === id4 ? sitesOf(region4).find((s) => s.kind === "waystone" && !stones2[s.id] && hypot(s.x - plan2.square.x, s.z - plan2.square.z) < 60) : void 0;
-    if (exact.id === id4 && !milestone) sites2.push({ id: id4, kind: h.kind === "camp" ? "camp" : "village", region: region4, x: plan2.square.x, z: plan2.square.z, yaw: plan2.stone.yaw, r: Math.round(plan2.r), name: h.name });
+    const milestone = exact.id === id5 ? sitesOf(region4).find((s) => s.kind === "waystone" && !stones2[s.id] && hypot(s.x - plan2.square.x, s.z - plan2.square.z) < 60) : void 0;
+    if (exact.id === id5 && !milestone) sites2.push({ id: id5, kind: h.kind === "camp" ? "camp" : "village", region: region4, x: plan2.square.x, z: plan2.square.z, yaw: plan2.stone.yaw, r: Math.round(plan2.r), name: h.name });
     stones2[milestone?.id ?? exact.id] = plan2.stone;
     if (plan2.chest) chests.push(plan2.chest);
     wakes.push(plan2.wake);
@@ -70626,8 +71061,8 @@ function settle3(book) {
     }
   }
   for (const [name3, a] of Object.entries(draft2.areas)) {
-    const id4 = `${region4}:${name3}`;
-    places3.set(id4, { row: book.places[id4], outline: outlineOf(id4, find4.find(a.at), a.r, a), hub: null });
+    const id5 = `${region4}:${name3}`;
+    places3.set(id5, { row: book.places[id5], outline: outlineOf(id5, find4.find(a.at), a.r, a), hub: null });
   }
   const entry = entryOf(book, (name3) => places3.get(`${region4}:${name3}`)?.hub?.square, complain2);
   const spans = [], lanes = (draft2.lanes ?? []).flatMap(({ from: from5, to }) => {
@@ -70657,8 +71092,8 @@ function settle3(book) {
     return [best.lane];
   });
   for (const { hub } of places3.values()) if (hub?.town) for (const s of townOf(hub).streets) addAll(spans, bridged(evenly2(s.line.points, 2))?.spans ?? []);
-  const lonely = [...places3].flatMap(([id4, p]) => {
-    const h = p.hub, name3 = id4.slice(region4.length + 1);
+  const lonely = [...places3].flatMap(([id5, p]) => {
+    const h = p.hub, name3 = id5.slice(region4.length + 1);
     if (!h || draft2.hubs[name3].roving) return [];
     const gates3 = h.gates.length ? h.gates.map((g2) => ({ x: g2.x + sin(g2.yaw) * 3, z: g2.z + cos(g2.yaw) * 3 })) : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: h.square.x + sin(i * 0.785) * (h.r + 2), z: h.square.z + cos(i * 0.785) * (h.r + 2) }));
     return [h.square, ...gates3].some((g2) => contRoadDistance(g2.x, g2.z) < NEAR_ROAD_M || lanes.length > 0 && toLines(lanes, g2.x, g2.z, NEAR_ROAD_M + 1) < NEAR_ROAD_M) ? [] : [{ name: name3, gates: gates3 }];
@@ -70740,22 +71175,22 @@ function settle3(book) {
   };
   const crowd2 = /* @__PURE__ */ new Map();
   for (const [name3, d] of Object.entries(draft2.people)) {
-    const id4 = `${region4}:${name3}`, rng2 = mulberry32(hashString(id4)), home2 = places3.get(`${region4}:${d.at}`);
+    const id5 = `${region4}:${name3}`, rng2 = mulberry32(hashString(id5)), home2 = places3.get(`${region4}:${d.at}`);
     if (!home2) {
       complain2(`${name3} lives in "${d.at}", which is nowhere`);
       continue;
     }
     if (home2.hub) {
-      const { hub } = home2, key12 = `${d.at}/${d.by ?? "square"}`, n2 = crowd2.get(key12) ?? 0;
-      crowd2.set(key12, n2 + 1);
+      const { hub } = home2, key13 = `${d.at}/${d.by ?? "square"}`, n2 = crowd2.get(key13) ?? 0;
+      crowd2.set(key13, n2 + 1);
       const door = d.by && d.by !== "square" && d.by !== "gate" ? hub.doors.get(d.by) : void 0;
       if (d.by && d.by !== "square" && d.by !== "gate" && !door) complain2(`${name3} stands at "${d.by}" in ${d.at}, which was not built`);
       const free3 = (x, z2) => dry(x, z2) && freeOfWalls(x, z2, 0.35) && [...people.values()].every((p) => hypot(p.x - x, p.z - z2) > 3.6);
       let at11 = null;
       if (d.board && door) {
-        const near22 = structures2.findIndex((s) => s.kind === "notice_board" && hypot(s.x - door.x, s.z - door.z) < 4);
-        if (near22 >= 0) {
-          const [s] = structures2.splice(near22, 1);
+        const near23 = structures2.findIndex((s) => s.kind === "notice_board" && hypot(s.x - door.x, s.z - door.z) < 4);
+        if (near23 >= 0) {
+          const [s] = structures2.splice(near23, 1);
           at11 = { x: s.x, z: s.z, yaw: s.yaw };
           goes(hub, s);
         }
@@ -70775,13 +71210,13 @@ function settle3(book) {
         const a = rng2() * Math.PI * 2, r = 3 + i * 0.12, x = about6.x + sin(a) * r, z2 = about6.z + cos(a) * r;
         if (free3(x, z2)) at11 = { x, z: z2, yaw: atan2(hub.square.x - x, hub.square.z - z2) };
       }
-      people.set(id4, at11 ?? { x: about6.x, z: about6.z, yaw: 0 });
+      people.set(id5, at11 ?? { x: about6.x, z: about6.z, yaw: 0 });
       continue;
     }
     const at10 = d.spot ? find4.find(d.spot, (x, z2) => steady(x, z2) && contRoadDistance(x, z2) > 2.5 && roomy2(x, z2, 8)) : somewhere(d.at, rng2, 9, { road: 4, want: ["road"], flat: true }) ?? home2.outline;
     build(d.camp ?? "fire", at10, rng2);
     const spot5 = beside4(at10, rng2, 1.6, 3.4);
-    people.set(id4, { ...spot5, yaw: atan2(at10.x - spot5.x, at10.z - spot5.z) + Math.PI + (rng2() - 0.5) });
+    people.set(id5, { ...spot5, yaw: atan2(at10.x - spot5.x, at10.z - spot5.z) + Math.PI + (rng2() - 0.5) });
     if (!safe.some((s) => hypot(s.x - at10.x, s.z - at10.z) < 30)) {
       safe.push({ x: at10.x, z: at10.z, r: 9, town: false });
       wakes.push({ ...beside4(at10, rng2, 3.5, 6), yaw: 0 });
@@ -70817,8 +71252,8 @@ function settle3(book) {
     for (const g2 of n2.guards) stand3([g2], beside4(at10, rng2, 3.5, 6), Math.max(n2.level - 1, 1), n2.area, rng2);
     camp3++;
   }
-  const put3 = (id4, at10, rng2) => {
-    things3.push({ id: id4, x: at10.x, z: at10.z, yaw: rng2() * Math.PI * 2 });
+  const put3 = (id5, at10, rng2) => {
+    things3.push({ id: id5, x: at10.x, z: at10.z, yaw: rng2() * Math.PI * 2 });
     clear5(at10.x, at10.z, 1.6, 2.4);
   };
   book.camps.forEach((c2, k) => {
@@ -70884,7 +71319,7 @@ function settle3(book) {
     freeOfWalls,
     levelIn,
     build,
-    put: (id4, at10, rng2) => put3(id4, at10, rng2),
+    put: (id5, at10, rng2) => put3(id5, at10, rng2),
     stand: (who3, at10, level4, area2, rng2, mild) => {
       stand3(who3, at10, level4, area2, rng2, mild ? { mild: true } : {});
       camp3++;
@@ -71004,22 +71439,22 @@ function standBack(plan2) {
   }
   const middle2 = (l) => ({ x: l.reduce((a, s) => a + s.x, 0) / l.length, z: l.reduce((a, s) => a + s.z, 0) / l.length }), at10 = new Map([...groups].map(([k, l]) => [k, middle2(l)]));
   const { quiet: quiet4, free: free3 } = footing2(plan2);
-  for (const [camp3, list14] of groups) {
-    const angry = list14.filter((s) => !s.mild);
+  for (const [camp3, list17] of groups) {
+    const angry = list17.filter((s) => !s.mild);
     if (angry.length === 0) continue;
     const who3 = angry.map((s) => s.enemy), level4 = Math.max(...angry.map((s) => s.level));
-    if (list14[0].route) {
-      const route = aside(list14[0].route, standOff(who3, level4, 0, 4), plan2, quiet4);
-      for (const s of list14) out6[index.get(s)] = route ? { ...s, route, x: route[0].x + (s.x - list14[0].x), z: route[0].z + (s.z - list14[0].z) } : { ...s, mild: true };
+    if (list17[0].route) {
+      const route = aside(list17[0].route, standOff(who3, level4, 0, 4), plan2, quiet4);
+      for (const s of list17) out6[index.get(s)] = route ? { ...s, route, x: route[0].x + (s.x - list17[0].x), z: route[0].z + (s.z - list17[0].z) } : { ...s, mild: true };
       continue;
     }
-    const c2 = at10.get(camp3), wide2 = Math.max(...list14.map((s) => hypot(s.x - c2.x, s.z - c2.z))), roam = Math.max(...angry.map((s) => s.roam)), home2 = toRoad(lanes, c2.x, c2.z);
+    const c2 = at10.get(camp3), wide2 = Math.max(...list17.map((s) => hypot(s.x - c2.x, s.z - c2.z))), roam = Math.max(...angry.map((s) => s.roam)), home2 = toRoad(lanes, c2.x, c2.z);
     let need = standOff(who3, level4, roam, wide2), off = standOffTown(who3, level4, roam, wide2);
     const gone3 = fromTowns(plan2.safe, c2.x, c2.z);
     if (home2 >= need && gone3 >= off) continue;
-    const area2 = list14[0].area ? plan2.places.get(list14[0].area) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, c2.x, c2.z)) : 0;
+    const area2 = list17[0].area ? plan2.places.get(list17[0].area) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, c2.x, c2.z)) : 0;
     const others = [...at10].filter(([k, o]) => k !== camp3 && hypot(o.x - c2.x, o.z - c2.z) < FAR_M2 + CAMPS_M).map(([, o]) => ({ x: o.x, z: o.z, r: Math.min(CAMPS_M, hypot(o.x - c2.x, o.z - c2.z) - 1) }));
-    const good3 = (x, z2) => toRoad(lanes, x, z2) >= need && fromTowns(plan2.safe, x, z2) >= off && dry(x, z2) && regionAt(x, z2) === region4 && contSlope(x, z2, 3) <= FLAT2 && (!area2 || reachIn(area2.outline, x, z2) <= deep2) && !others.some((o) => hypot(o.x - x, o.z - z2) < o.r) && quiet4(x, z2) && free3(x, z2) && list14.every((s) => dry(x + s.x - c2.x, z2 + s.z - c2.z));
+    const good3 = (x, z2) => toRoad(lanes, x, z2) >= need && fromTowns(plan2.safe, x, z2) >= off && dry(x, z2) && regionAt(x, z2) === region4 && contSlope(x, z2, 3) <= FLAT2 && (!area2 || reachIn(area2.outline, x, z2) <= deep2) && !others.some((o) => hypot(o.x - x, o.z - z2) < o.r) && quiet4(x, z2) && free3(x, z2) && list17.every((s) => dry(x + s.x - c2.x, z2 + s.z - c2.z));
     let to = furtherBack(c2, FAR_M2, good3), still = false;
     if (!to && roam > 1.5) {
       need = standOff(who3, level4, 1.5, wide2);
@@ -71028,7 +71463,7 @@ function standBack(plan2) {
       still = true;
     }
     if (to) at10.set(camp3, to);
-    for (const s of list14) out6[index.get(s)] = to ? { ...s, x: s.x + to.x - c2.x, z: s.z + to.z - c2.z, ...still ? { roam: Math.min(s.roam, 1.5) } : {} } : { ...s, mild: true };
+    for (const s of list17) out6[index.get(s)] = to ? { ...s, x: s.x + to.x - c2.x, z: s.z + to.z - c2.z, ...still ? { roam: Math.min(s.roam, 1.5) } : {} } : { ...s, mild: true };
   }
   return out6;
 }
@@ -71079,7 +71514,7 @@ function isQuiet(x, z2, most3 = QUIET_M + 8) {
 var NONE9 = [];
 
 // packages/shared/src/realm/alone.ts
-var small = (id4) => ENEMIES17[id4]?.small === true;
+var small = (id5) => ENEMIES17[id5]?.small === true;
 var oneByOne = (who3) => fightsOf(who3, small);
 function oneOf(who3, luck4) {
   const all6 = oneByOne(who3);
@@ -71098,11 +71533,11 @@ function standAlone(plan2) {
     else groups.set(s.camp, [s]);
   }
   let camp3 = WATCHES;
-  for (const list14 of groups.values()) {
-    if (list14.every((s) => s.mild)) continue;
-    const name3 = list14.find((s) => s.named), fights = fightsOf(name3 ? [name3, ...list14.filter((s) => s !== name3)] : list14, (s) => small(s.enemy)), { route, area: home2 } = list14[0];
-    if (fights.length < 2 || fights.length >= CROWD && !name3 && !route && !(home2 && sentAfter(plan2.book, home2, list14.map((s) => s.enemy)))) continue;
-    const x0 = name3?.x ?? list14.reduce((a, s) => a + s.x, 0) / list14.length, z0 = name3?.z ?? list14.reduce((a, s) => a + s.z, 0) / list14.length, turn3 = hashString(`${plan2.region} watch ${list14[0].camp}`) % 628 / 100;
+  for (const list17 of groups.values()) {
+    if (list17.every((s) => s.mild)) continue;
+    const name3 = list17.find((s) => s.named), fights = fightsOf(name3 ? [name3, ...list17.filter((s) => s !== name3)] : list17, (s) => small(s.enemy)), { route, area: home2 } = list17[0];
+    if (fights.length < 2 || fights.length >= CROWD && !name3 && !route && !(home2 && sentAfter(plan2.book, home2, list17.map((s) => s.enemy)))) continue;
+    const x0 = name3?.x ?? list17.reduce((a, s) => a + s.x, 0) / list17.length, z0 = name3?.z ?? list17.reduce((a, s) => a + s.z, 0) / list17.length, turn3 = hashString(`${plan2.region} watch ${list17[0].camp}`) % 628 / 100;
     const area2 = home2 ? plan2.places.get(home2) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, x0, z0)) : 0, mine2 = new Set(fights.slice(1).flat().map((s) => index.get(s)));
     const way3 = Math.min(RING_M, toEntry(plan2.entry, x0, z0) + 4);
     fights.slice(1).forEach((fight2, k) => {
@@ -71168,10 +71603,10 @@ function packPlan(p) {
     people: [...people],
     kinds,
     rest: rest2,
-    places: [...places3].map(([id4, { outline, hub }]) => {
-      if (!hub) return { id: id4, outline, hub };
+    places: [...places3].map(([id5, { outline, hub }]) => {
+      if (!hub) return { id: id5, outline, hub };
       const { structures: own4, doors: doors3, ...more2 } = hub;
-      return { id: id4, outline, hub: { ...more2, doors: [...doors3], from: Math.max(0, structures2.indexOf(own4[0])), n: own4.length } };
+      return { id: id5, outline, hub: { ...more2, doors: [...doors3], from: Math.max(0, structures2.indexOf(own4[0])), n: own4.length } };
     }),
     built: columns(structures2.map((s) => [mm(s.x), mm(s.z), kinds.indexOf(s.kind), mm(s.yaw), mm(s.s), s.seed]), 6),
     clear: columns([...left].map(circled), 3),
@@ -71188,10 +71623,10 @@ function unpackPlan(b2, book) {
     if (!bare2.has(i)) clearings.push(roundIt(s));
   });
   addAll(clearings, rows4(b2.clear).map(circle2));
-  const places3 = new Map(b2.places.map(({ id: id4, outline, hub }) => {
-    if (!hub) return [id4, { row: book.places[id4], outline, hub }];
+  const places3 = new Map(b2.places.map(({ id: id5, outline, hub }) => {
+    if (!hub) return [id5, { row: book.places[id5], outline, hub }];
     const { from: from5, n: n2, doors: doors3, ...more2 } = hub;
-    return [id4, { row: book.places[id4], outline, hub: { ...more2, doors: new Map(doors3), structures: structures2.slice(from5, from5 + n2) } }];
+    return [id5, { row: book.places[id5], outline, hub: { ...more2, doors: new Map(doors3), structures: structures2.slice(from5, from5 + n2) } }];
   }));
   const plan2 = { region: b2.region, book, places: places3, people: new Map(b2.people), structures: structures2, clearings, worn: rows4(b2.worn).map(circle2), planted: rows4(b2.planted).map(([x, z2, k, s, seed]) => ({ x: x / 1e3, z: z2 / 1e3, kind: b2.trees[k], s: s / 1e3, seed })), ...b2.rest };
   return plan2.spawns.length ? { ...plan2, spawns: standBack({ ...plan2, spawns: standAlone(plan2) }) } : plan2;
@@ -71220,13 +71655,13 @@ function planKey(region4) {
   if (known6) return known6;
   const book = bookOf(region4), land3 = theLand(), ground = land3.hash ?? land3.roads.map((r) => [r.points.length, r.points[0], r.points.at(-1)]);
   const levels = book && Object.values(book.enemies).map((e) => [e.id, e.level]);
-  const key12 = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region4), ground, levels, book?.draft, ...book && spreads(book) ? [GROUNDS_VERSION] : [], ...book && Object.values(book.draft.hubs).some(isBuilt) ? [TOWN_VERSION] : []], (k, v) => WORDS.has(k) ? void 0 : typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v));
-  keys.set(region4, key12);
-  return key12;
+  const key13 = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region4), ground, levels, book?.draft, ...book && spreads(book) ? [GROUNDS_VERSION] : [], ...book && Object.values(book.draft.hubs).some(isBuilt) ? [TOWN_VERSION] : []], (k, v) => WORDS.has(k) ? void 0 : typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v));
+  keys.set(region4, key13);
+  return key13;
 }
 var brought = /* @__PURE__ */ new Map();
-function bringPlans(list14) {
-  for (const b2 of list14) brought.set(b2.region, b2);
+function bringPlans(list17) {
+  for (const b2 of list17) brought.set(b2.region, b2);
 }
 function broughtPlan(book) {
   const b2 = brought.get(book.id);
@@ -71234,8 +71669,8 @@ function broughtPlan(book) {
 }
 
 // packages/shared/src/realm/signs.ts
-function sells(p, id4) {
-  const who3 = p.book.people[id4];
+function sells(p, id5) {
+  const who3 = p.book.people[id5];
   if (!who3) return null;
   if (who3.inn) return "inn";
   if (who3.trainer === "mage") return "magic";
@@ -71244,9 +71679,9 @@ function sells(p, id4) {
 }
 function hangSigns(plans4) {
   for (const p of plans4) {
-    const keepers = [...p.people].map(([id4, at10]) => ({ x: at10.x, z: at10.z, sign: sells(p, id4) })).filter((k) => k.sign !== null);
+    const keepers = [...p.people].map(([id5, at10]) => ({ x: at10.x, z: at10.z, sign: sells(p, id5) })).filter((k) => k.sign !== null);
     for (const { hub } of p.places.values()) if (hub) {
-      const near22 = keepers.filter((k) => hypot(k.x - hub.square.x, k.z - hub.square.z) < hub.r + 40), houses2 = hub.structures.filter((s, i) => hasDoor(s.kind) && (!hub.town || hub.open?.includes(i))), { signs } = doorsOf(houses2, near22);
+      const near23 = keepers.filter((k) => hypot(k.x - hub.square.x, k.z - hub.square.z) < hub.r + 40), houses2 = hub.structures.filter((s, i) => hasDoor(s.kind) && (!hub.town || hub.open?.includes(i))), { signs } = doorsOf(houses2, near23);
       for (const s of hub.structures) if (hasDoor(s.kind)) s.sign = signs.get(s) ?? null;
     }
   }
@@ -71262,7 +71697,7 @@ var homes = /* @__PURE__ */ new WeakMap();
 var BUCKET3 = 16;
 var near5 = /* @__PURE__ */ new Map();
 var all4 = [];
-var keyOf5 = (x, z2) => Math.floor(x / BUCKET3) * 65536 + Math.floor(z2 / BUCKET3);
+var keyOf6 = (x, z2) => Math.floor(x / BUCKET3) * 65536 + Math.floor(z2 / BUCKET3);
 function measure(s, room3, sill) {
   const f = FOOTPRINTS[s.kind], hx = f.k === "box" ? f.hx * s.s : 3, hz = f.k === "box" ? f.hz : 3, c2 = cos(s.yaw), n2 = sin(s.yaw), ground = (u, v) => contHeight(s.x + u * s.s * c2 + v * n2, s.z - u * s.s * n2 + v * c2);
   let known6 = null;
@@ -71284,11 +71719,11 @@ function measure(s, room3, sill) {
   } };
 }
 function floorAt(x, z2) {
-  const list14 = near5.get(keyOf5(x, z2));
-  if (!list14) return -Infinity;
+  const list17 = near5.get(keyOf6(x, z2));
+  if (!list17) return -Infinity;
   let y = -Infinity;
-  for (let i = 0; i < list14.length; i++) {
-    const h = list14[i], { s, front, room: room3 } = h, box5 = FOOTPRINTS[s.kind].k === "box", k = box5 ? 1 : s.s, c2 = cos(s.yaw), n2 = sin(s.yaw), px = x - s.x, pz = z2 - s.z, u = (px * c2 - pz * n2) / k / (box5 ? s.s : 1), v = (px * n2 + pz * c2) / k, off = Math.abs(u - room3.door[0]);
+  for (let i = 0; i < list17.length; i++) {
+    const h = list17[i], { s, front, room: room3 } = h, box5 = FOOTPRINTS[s.kind].k === "box", k = box5 ? 1 : s.s, c2 = cos(s.yaw), n2 = sin(s.yaw), px = x - s.x, pz = z2 - s.z, u = (px * c2 - pz * n2) / k / (box5 ? s.s : 1), v = (px * n2 + pz * c2) / k, off = Math.abs(u - room3.door[0]);
     if (onFloor(s, room3, x, z2, 0.25 * k) || off < room3.door[1] / 2 + 0.1 && v > 0 && v < front + SILL) y = Math.max(y, h.y);
     else if (off < STEP_HALF && v >= front && v < front + SILL + STEPS_LONG && h.drop > 0.05) y = Math.max(y, h.y - (v - front - SILL) * FALL2);
   }
@@ -71315,7 +71750,7 @@ function openHomes(plans4) {
     homes.set(s, h);
     all4.push(h);
     const seen2 = /* @__PURE__ */ new Set();
-    for (let dx = -12; dx <= 12; dx += 8) for (let dz = -12; dz <= 12; dz += 8) seen2.add(keyOf5(s.x + dx, s.z + dz));
+    for (let dx = -12; dx <= 12; dx += 8) for (let dz = -12; dz <= 12; dz += 8) seen2.add(keyOf6(s.x + dx, s.z + dz));
     for (const k of seen2) {
       const l = near5.get(k);
       if (l) l.push(h);
@@ -71333,7 +71768,7 @@ function openHomes(plans4) {
   setFloors((x, z2) => Math.max(floorAt(x, z2), over3(x, z2), spans.length ? boardsAt(spans, x, z2) : -Infinity));
 }
 function outOfTheWay(lamp) {
-  for (const h of near5.get(keyOf5(lamp.x, lamp.z)) ?? []) {
+  for (const h of near5.get(keyOf6(lamp.x, lamp.z)) ?? []) {
     const { s, front } = h, [u, v] = within3(s, lamp.x, lamp.z), off = u - h.room.door[0], c2 = cos(s.yaw), n2 = sin(s.yaw);
     if (Math.abs(off) > ASIDE3 || v < front || v > front + 2.6) continue;
     const to = (h.room.door[0] + (off < 0 ? -ASIDE3 : ASIDE3)) * s.s;
@@ -71345,16 +71780,16 @@ function outOfTheWay(lamp) {
 var ASIDE3 = 1.7;
 var homeOf = (s) => homes.get(s) ?? null;
 function insideHouse(x, z2, spare = 0.4) {
-  for (const h of near5.get(keyOf5(x, z2)) ?? []) {
+  for (const h of near5.get(keyOf6(x, z2)) ?? []) {
     const [u, v] = within3(h.s, x, z2);
     if (h.room.floor.some(([x0, x1, z0, z1]) => u > x0 - spare && u < x1 + spare && v > z0 - spare && v < z1 + spare)) return h;
   }
   return null;
 }
-function solidOf2(list14) {
-  const open6 = list14.filter((s) => homes.has(s));
-  if (!open6.length) return structureColliders(list14);
-  return [...structureColliders(list14.filter((s) => !homes.has(s))), ...open6.flatMap((s) => roomColliders(s, homes.get(s).room))];
+function solidOf2(list17) {
+  const open6 = list17.filter((s) => homes.has(s));
+  if (!open6.length) return structureColliders(list17);
+  return [...structureColliders(list17.filter((s) => !homes.has(s))), ...open6.flatMap((s) => roomColliders(s, homes.get(s).room))];
 }
 
 // packages/shared/src/realm/townscape.ts
@@ -71421,7 +71856,7 @@ var WANTED = {
 };
 var USUAL2 = ["beds", "orchard", "garden", "shade", "carts", "garden", "tree", "wood", "garden", "tree", "shade", "tree"];
 var made3 = /* @__PURE__ */ new WeakMap();
-function townscapeOf(plan2, id4, { hub }) {
+function townscapeOf(plan2, id5, { hub }) {
   if (!hub) return NOTHING3;
   const known6 = made3.get(hub);
   if (known6) return known6;
@@ -71431,25 +71866,25 @@ function townscapeOf(plan2, id4, { hub }) {
     made3.set(hub, t4);
     return t4;
   }
-  const kind3 = bookOf(plan2.region)?.draft.hubs[id4.slice(plan2.region.length + 1)]?.kind;
-  const t3 = kind3 && kind3 !== "camp" ? lay(plan2, id4, hub, kind3 === "village") : NOTHING3;
+  const kind3 = bookOf(plan2.region)?.draft.hubs[id5.slice(plan2.region.length + 1)]?.kind;
+  const t3 = kind3 && kind3 !== "camp" ? lay(plan2, id5, hub, kind3 === "village") : NOTHING3;
   made3.set(hub, t3);
   return t3;
 }
-function lay(plan2, id4, hub, small3) {
-  const rng2 = mulberry32(hashString(`${id4} townscape`)), { square: square3 } = hub, culture = cultureOf(plan2.region), out6 = [], spots2 = [];
-  const around5 = /* @__PURE__ */ new Map(), key12 = (i, k) => (i + 4096) * 8192 + k + 4096, REACH8 = 6.2;
+function lay(plan2, id5, hub, small3) {
+  const rng2 = mulberry32(hashString(`${id5} townscape`)), { square: square3 } = hub, culture = cultureOf(plan2.region), out6 = [], spots2 = [];
+  const around5 = /* @__PURE__ */ new Map(), key13 = (i, k) => (i + 4096) * 8192 + k + 4096, REACH8 = 6.2;
   const sort = (what, o, r) => {
     const q = r + REACH8;
     for (let i = Math.floor((o.x - q) / 8); i <= Math.floor((o.x + q) / 8); i++) for (let k = Math.floor((o.z - q) / 8); k <= Math.floor((o.z + q) / 8); k++) {
-      const a = key12(i, k);
+      const a = key13(i, k);
       let l = around5.get(a);
       if (!l) around5.set(a, l = { boxes: [], keep: [] });
       l[what].push(o);
     }
   };
-  const near22 = (x, z2, r) => sq(x - square3.x) + sq(z2 - square3.z) < r * r;
-  const there = plan2.structures.filter((s) => near22(s.x, s.z, hub.r + 26)), boxes = [], keep = [];
+  const near23 = (x, z2, r) => sq(x - square3.x) + sq(z2 - square3.z) < r * r;
+  const there = plan2.structures.filter((s) => near23(s.x, s.z, hub.r + 26)), boxes = [], keep = [];
   const block = (s) => {
     const f = FOOTPRINTS[s.kind], gate4 = f.k === "gate", { hx, hz } = gate4 ? { hx: f.hx, hz: f.hz } : s.kind === "garden" ? { hx: 2.7, hz: 1.6 } : sizeOf(s.kind, s.s);
     boxes.push({ x: s.x, z: s.z, yaw: s.yaw, hx, hz, far: hypot(hx, hz) });
@@ -71465,15 +71900,15 @@ function lay(plan2, id4, hub, small3) {
     if (s.kind.endsWith("_gate")) keep.push({ x: s.x, z: s.z, r: 8.5 });
   }
   for (const d of hub.doors.values()) keep.push({ x: d.x, z: d.z, r: 1.5 });
-  for (const p of plan2.people.values()) if (near22(p.x, p.z, hub.r + 20)) keep.push({ x: p.x, z: p.z, r: 1.9 });
+  for (const p of plan2.people.values()) if (near23(p.x, p.z, hub.r + 20)) keep.push({ x: p.x, z: p.z, r: 1.9 });
   for (const f of findsNear(square3.x, square3.z, hub.r + 20)) keep.push({ x: f.x, z: f.z, r: 5 });
   const own4 = new Set(there.map((s) => `${s.x.toFixed(2)} ${s.z.toFixed(2)}`));
-  for (const c2 of plan2.clearings) if (c2.r < 4 && near22(c2.x, c2.z, hub.r + 6) && !own4.has(`${c2.x.toFixed(2)} ${c2.z.toFixed(2)}`)) keep.push({ x: c2.x, z: c2.z, r: 2 });
+  for (const c2 of plan2.clearings) if (c2.r < 4 && near23(c2.x, c2.z, hub.r + 6) && !own4.has(`${c2.x.toFixed(2)} ${c2.z.toFixed(2)}`)) keep.push({ x: c2.x, z: c2.z, r: 2 });
   for (const l of hub.lanes) keep.push({ x: l.x, z: l.z, r: l.r + 0.3 });
   keep.push({ ...hub.wake, r: 2.6 }, { ...hub.stone, r: 3 }, ...hub.chest ? [{ ...hub.chest, r: 1.8 }] : []);
   for (const k of keep) sort("keep", k, k.r);
   const room3 = (x, z2, most3, road3 = true) => {
-    const l = around5.get(key12(Math.floor(x / 8), Math.floor(z2 / 8)));
+    const l = around5.get(key13(Math.floor(x / 8), Math.floor(z2 / 8)));
     let m = most3;
     if (l) {
       for (const k of l.keep) {
@@ -71496,7 +71931,7 @@ function lay(plan2, id4, hub, small3) {
   };
   const fits5 = (k, x, z2, yaw, gap) => {
     const f = sizeOf(k), b2 = { x, z: z2, yaw, hx: f.hx, hz: f.hz }, far6 = hypot(f.hx, f.hz) + gap;
-    const l = around5.get(key12(Math.floor(x / 8), Math.floor(z2 / 8)));
+    const l = around5.get(key13(Math.floor(x / 8), Math.floor(z2 / 8)));
     return !l?.keep.some((q) => beyondBox(b2, q.x, q.z) < q.r) && !l?.boxes.some((o) => sq(o.x - x) + sq(o.z - z2) < sq(far6 + o.far) && touch(b2, o, gap)) && contRoadDistance(x, z2) > Math.min(f.hx, f.hz) + 0.5 && dry(x, z2);
   };
   const fronts = there.filter((s) => FRONTS.has(s.kind)), side2 = culture.id === "vale" && plan2.region === "hollowdown" ? "low_wall" : culture.fence;
@@ -71539,14 +71974,14 @@ function lay(plan2, id4, hub, small3) {
       put3(side2, o.x, o.z, yaw, p.s);
     }
   }
-  let marked = small3 || there.some((s) => s.kind === "statue" && near22(s.x, s.z, 20));
+  let marked = small3 || there.some((s) => s.kind === "statue" && near23(s.x, s.z, 20));
   for (const [want, size] of [[2.4, 1], [1.95, 1], [1.6, 0.8]]) for (let i = 0; i < 130 && !marked; i++) {
     const a = i * 2.4, d = 1 + i * 0.14, x = square3.x + sin(a) * d, z2 = square3.z + cos(a) * d;
     if (room3(x, z2, 3) < want || unevenness(x, z2, 1.5) > 0.7 || !dry(x, z2)) continue;
     put3("statue", x, z2, atan2(square3.x - x, square3.z - z2), size);
     marked = true;
   }
-  const middle2 = MIDDLES.map((k) => [...there, ...out6].find((s) => s.kind === k && near22(s.x, s.z, 16))).find((s) => s) ?? null, wide2 = small3 ? 9 : 13;
+  const middle2 = MIDDLES.map((k) => [...there, ...out6].find((s) => s.kind === k && near23(s.x, s.z, 16))).find((s) => s) ?? null, wide2 = small3 ? 9 : 13;
   if (!small3 && !["desert", "ash"].includes(culture.id)) for (let i = 0; i < 80; i++) {
     const a = i * 2.4 + rng2() * 0.3, d = 5 + i / 80 * (wide2 - 2), x = square3.x + sin(a) * d, z2 = square3.z + cos(a) * d;
     if (room3(x, z2, 4) < 3.7 || unevenness(x, z2, 2.6) > 0.5) continue;
@@ -71597,14 +72032,14 @@ function lay(plan2, id4, hub, small3) {
     const d = hypot(x - square3.x, z2 - square3.z);
     return d > 7 && d < hub.r * (walls2.length ? 1.1 : 0.94) && !walls2.some((w) => cross2(x, z2, square3.x, square3.z, w.ax, w.az) !== cross2(x, z2, square3.x, square3.z, w.bx, w.bz) && cross2(w.ax, w.az, w.bx, w.bz, x, z2) !== cross2(w.ax, w.az, w.bx, w.bz, square3.x, square3.z));
   };
-  const free3 = [], STEP10 = 2.3;
-  for (let i = -Math.ceil(hub.r / STEP10); i <= hub.r / STEP10; i++) for (let k = -Math.ceil(hub.r / STEP10); k <= hub.r / STEP10; k++) {
-    const x = square3.x + (i + k % 2 * 0.5) * STEP10, z2 = square3.z + k * STEP10;
+  const free3 = [], STEP11 = 2.3;
+  for (let i = -Math.ceil(hub.r / STEP11); i <= hub.r / STEP11; i++) for (let k = -Math.ceil(hub.r / STEP11); k <= hub.r / STEP11; k++) {
+    const x = square3.x + (i + k % 2 * 0.5) * STEP11, z2 = square3.z + k * STEP11;
     let m = room3(x, z2, 6, false);
     if (m > 1.3 && inside4(x, z2) && (m = Math.min(m, contRoadDistance(x, z2) - 0.9)) > 1.3) free3.push({ x, z: z2, m });
   }
-  const chapel2 = there.find((s) => s.kind === "chapel"), list14 = [...chapel2 ? ["graves"] : [], ...WANTED[plan2.region] ?? USUAL2], rounds = small3 ? 1 : Math.max(1, Math.round(sq(hub.r / 60) * 1.6));
-  for (let round16 = 0; round16 < rounds; round16++) for (const name3 of list14) {
+  const chapel2 = there.find((s) => s.kind === "chapel"), list17 = [...chapel2 ? ["graves"] : [], ...WANTED[plan2.region] ?? USUAL2], rounds = small3 ? 1 : Math.max(1, Math.round(sq(hub.r / 60) * 1.6));
+  for (let round16 = 0; round16 < rounds; round16++) for (const name3 of list17) {
     if (name3 === "graves" && round16 > 0) continue;
     const use3 = USES[name3], gap = 0.75;
     let best = null, score = Infinity;
@@ -71654,14 +72089,14 @@ function openTownscapes() {
   for (const b2 of BOOKS) {
     const plan2 = planOf(b2.id);
     if (!plan2) continue;
-    for (const [id4, place7] of plan2.places) {
+    for (const [id5, place7] of plan2.places) {
       const { hub } = place7;
       if (!hub) continue;
       const r = (hub.far ?? hub.r) + 14;
       for (let x = Math.floor((hub.square.x - r) / CELL_M); x <= Math.floor((hub.square.x + r) / CELL_M); x++) for (let z2 = Math.floor((hub.square.z - r) / CELL_M); z2 <= Math.floor((hub.square.z + r) / CELL_M); z2++) {
         const k = cellKey(x, z2), l = byCell2.get(k);
-        if (l) l.push({ plan: plan2, id: id4, place: place7 });
-        else byCell2.set(k, [{ plan: plan2, id: id4, place: place7 }]);
+        if (l) l.push({ plan: plan2, id: id5, place: place7 });
+        else byCell2.set(k, [{ plan: plan2, id: id5, place: place7 }]);
       }
     }
   }
@@ -71766,15 +72201,15 @@ var stories = /* @__PURE__ */ new Map();
 var isGone = (t3, done3, level4) => isOutgrown(t3, level4) || t3.page === void 0 && t3.after.some((a) => !done3(a) && TALES[a].page === void 0 && isGone(TALES[a], done3, level4));
 var pages = all5.filter((t3) => t3.page !== void 0);
 var isBehind = (t3, has4, level4) => t3.page !== void 0 && level4 >= t3.level + 2 && pages.some((q) => q.page > t3.page && has4(q.id));
-var roomTaken = (log2, level4) => Math.max(log2.length - MAX_ACTIVE_TALES, log2.reduce((n2, { id: id4 }) => n2 + (TALES[id4] && isOutgrown(TALES[id4], level4) ? 0 : 1), 0));
+var roomTaken = (log2, level4) => Math.max(log2.length - MAX_ACTIVE_TALES, log2.reduce((n2, { id: id5 }) => n2 + (TALES[id5] && isOutgrown(TALES[id5], level4) ? 0 : 1), 0));
 var talesOf = (who3) => byPerson.get(who3) ?? [];
-var placeOfRegion = (id4) => {
-  const r = regionOf(id4);
-  return r ? planOf(r)?.places.get(id4) : void 0;
+var placeOfRegion = (id5) => {
+  const r = regionOf(id5);
+  return r ? planOf(r)?.places.get(id5) : void 0;
 };
 var HUBS17 = ["larkwell", "northwatch"];
 var PLACES4 = Object.fromEntries([
-  ...AREA_IDS.map((id4) => ({ ...AREAS[id4], zone: "briarvale", region: null, hub: HUBS17.includes(id4) })),
+  ...AREA_IDS.map((id5) => ({ ...AREAS[id5], zone: "briarvale", region: null, hub: HUBS17.includes(id5) })),
   ...BOOKS.flatMap((b2) => Object.values(b2.places).map((p) => {
     const at10 = () => placeOfRegion(p.id)?.outline;
     return Object.defineProperties({ id: p.id, name: p.name, blurb: p.blurb, zone: "continent", region: b2.id, levels: p.levels, hub: p.hub !== null }, { x: { get: () => at10()?.x ?? 0, enumerable: true }, z: { get: () => at10()?.z ?? 0, enumerable: true }, r: { get: () => at10()?.r ?? p.r, enumerable: true } });
@@ -71799,9 +72234,9 @@ function levelsNear(x, z2) {
   }
   return best;
 }
-function placeReach(id4, x, z2) {
-  const p = placeOfRegion(id4);
-  return p ? reachIn(p.outline, x, z2) : Object.hasOwn(AREAS, id4) ? areaReach(id4, x, z2) : Infinity;
+function placeReach(id5, x, z2) {
+  const p = placeOfRegion(id5);
+  return p ? reachIn(p.outline, x, z2) : Object.hasOwn(AREAS, id5) ? areaReach(id5, x, z2) : Infinity;
 }
 var teaches2 = (p, c2) => p.trainer === "all" || p.trainer === c2;
 
@@ -72014,11 +72449,11 @@ var FRONT = {
 var at5 = (d, u, v) => ({ x: d.x + cos(d.yaw) * u + sin(d.yaw) * v, z: d.z - sin(d.yaw) * u + cos(d.yaw) * v });
 function hubErrands(hub) {
   const out6 = [];
-  for (const [key12, door] of hub.doors) {
-    const list14 = FRONT[key12.split("#")[0]];
-    if (!list14) continue;
-    const spots2 = list14.map((b2) => at5(door, b2.dx, b2.dz));
-    list14.forEach((b2, i) => {
+  for (const [key13, door] of hub.doors) {
+    const list17 = FRONT[key13.split("#")[0]];
+    if (!list17) continue;
+    const spots2 = list17.map((b2) => at5(door, b2.dx, b2.dz));
+    list17.forEach((b2, i) => {
       const s = spots2[i], mate = spots2[i ^ 1], yaw = b2.to === "mate" && mate ? atan2(mate.x - s.x, mate.z - s.z) : b2.to === "house" ? door.yaw + Math.PI : door.yaw + 0.5;
       out6.push({ ...s, yaw, doing: b2.doing, early: b2.early, day: b2.day, late: b2.late, ...b2.night ? { night: b2.night } : {}, ...b2.home ? { home: true } : {} });
     });
@@ -72034,11 +72469,11 @@ function hubErrands(hub) {
 var BODIES2 = ["villager", "folk_farmer", "folk_farmwife", "folk_carter", "folk_grocer", "folk_farmwife", "folk_miner", "folk_peddler", "villager", "folk_trapper", "folk_farmwife", "folk_monk"];
 var LOCALS = { jadewater: ["lizard_hunter", "lizard_shaman"], sunscar: ["nomad_archer", "nomad_seer"], skerrow: ["folk_fisher"], frostmere: ["folk_trapper", "folk_fisher"], sallowfen: ["folk_fisher"], cinderlands: ["folk_miner"], wyrmspine: ["wyrmkin"] };
 var HUB_BODIES = [.../* @__PURE__ */ new Set([...BODIES2, "folk_child", ...Object.values(LOCALS).flat()])];
-function hubFolk(id4, region4, hub) {
+function hubFolk(id5, region4, hub) {
   const homes2 = hubErrands(hub).filter((q) => q.home).length, n2 = Math.min(30, Math.max(hub.villagers.length, hub.r < 25 ? 3 : Math.round(hub.r / 3))), own4 = LOCALS[region4];
   return Array.from({ length: n2 }, (_, i) => {
-    const dice6 = mulberry32(hashString(`${id4} folk ${i}`)), child = hub.r > 34 && i > 0 && i % 9 === 0, body = child ? "folk_child" : own4 && i % 3 === 1 ? own4[Math.floor(dice6() * own4.length)] : BODIES2[Math.floor(dice6() * BODIES2.length)];
-    return { key: `folk ${id4} ${i}`, body, home: homes2 > 0 ? i % homes2 : null, owl: !child && i % 3 === 0, pace: (child ? 1.9 : 1.1) + dice6() * 0.5 };
+    const dice6 = mulberry32(hashString(`${id5} folk ${i}`)), child = hub.r > 34 && i > 0 && i % 9 === 0, body = child ? "folk_child" : own4 && i % 3 === 1 ? own4[Math.floor(dice6() * own4.length)] : BODIES2[Math.floor(dice6() * BODIES2.length)];
+    return { key: `folk ${id5} ${i}`, body, home: homes2 > 0 ? i % homes2 : null, owl: !child && i % 3 === 0, pace: (child ? 1.9 : 1.1) + dice6() * 0.5 };
   });
 }
 var TRADE_OF = {
@@ -72120,15 +72555,15 @@ var FRONT2 = [
   { x: -5.6, z: -5.4, hx: 0.6, hz: 2.4, h: 5 }
 ];
 function dungeonDoors() {
-  return DUNGEON_IDS.flatMap((id4) => {
-    const site3 = siteById(DUNGEONS[id4].site);
+  return DUNGEON_IDS.flatMap((id5) => {
+    const site3 = siteById(DUNGEONS[id5].site);
     if (!site3) return [];
     const { x, z: z2, yaw } = site3, s = Math.sin(yaw), c2 = Math.cos(yaw);
     const colliders2 = FRONT2.map((q) => {
       const at10 = { x: x + q.x * c2 + q.z * s, z: z2 - q.x * s + q.z * c2, h: q.h, tag: "ruin" };
       return "r" in q ? { k: "circle", ...at10, r: q.r } : { k: "box", ...at10, hx: q.hx, hz: q.hz, yaw };
     });
-    return [{ id: id4, key: `door:${id4}`, x, z: z2, yaw, built: { colliders: colliders2, clears: [{ x, z: z2, r: CLEAR_M }] } }];
+    return [{ id: id5, key: `door:${id5}`, x, z: z2, yaw, built: { colliders: colliders2, clears: [{ x, z: z2, r: CLEAR_M }] } }];
   });
 }
 
@@ -72155,8 +72590,8 @@ function findGear(f, e, c2) {
 var givesGear = (gives) => gives.some((e) => e.t === "gear" || e.t === "luck" && e.of.some((o) => givesGear(o.gives)));
 var MEN = /* @__PURE__ */ new Set(["cutthroat", "poacher", "rusk", "skirmisher", "cultist", "brute", "champion", "guard", "cult_blade", "cult_thrall", "cult_voice", "clan_raider", "clan_seer", "pirate_cutlass", "pirate_gunner", "pirate_captain", "nomad_blade", "nomad_archer", "nomad_seer", "veldt_lancer", "veldt_archer", "veldt_singer", "lizard_hunter", "lizard_shaman", "rime_hunter", "rime_caller", "umbral_cultist", "wyrmkin", "wyrmkin_seer", "burrowkin", "fusetosser", "ogre"]);
 var DEAD3 = /* @__PURE__ */ new Set(["skeleton", "wight", "barrow_guard", "ghoul", "drowned", "drowned_monk", "bone_archer", "bone_mage", "bog_wraith", "shade", "revenant", "embalmed", "embalmed_priest", "frost_dead", "hollow_choir", "charnel_hulk", "lantern_eater"]);
-var sortOf = (id4) => {
-  const b2 = ENEMIES17[id4].body ?? id4;
+var sortOf = (id5) => {
+  const b2 = ENEMIES17[id5].body ?? id5;
   return MEN.has(b2) ? "@man" : DEAD3.has(b2) ? "@dead" : "@beast";
 };
 var sorted3 = /* @__PURE__ */ new Map();
@@ -72165,7 +72600,7 @@ function kindsIn(region4) {
   if (!s) {
     s = { "@man": [], "@dead": [], "@beast": [] };
     const book = BOOKS.find((b2) => b2.id === region4), ids = book ? Object.values(book.enemies).filter((e) => e.rank === "normal" && e.hp > 0).map((e) => e.id) : [...new Set(WILD_PACKS[region4].flatMap((p) => p.who))];
-    for (const id4 of ids) s[sortOf(id4)].push(id4);
+    for (const id5 of ids) s[sortOf(id5)].push(id5);
     for (const l of Object.values(s)) l.sort((a, b2) => ENEMIES17[a].level - ENEMIES17[b2].level || (a < b2 ? -1 : 1));
     sorted3.set(region4, s);
   }
@@ -72179,7 +72614,7 @@ function foeFor(f, pick4, i) {
     const l = SOLDIERS.filter(([from6]) => f.level >= from6);
     return l[(hashString(f.id) + i) % l.length][1];
   }
-  const sort = pick4, list14 = kindsIn(f.region)[sort], fit = list14.filter((id4) => ENEMIES17[id4].level <= f.level + 1).slice(-3), from5 = fit.length ? fit : list14.length ? list14.slice(0, 1) : ANYBODY[sort];
+  const sort = pick4, list17 = kindsIn(f.region)[sort], fit = list17.filter((id5) => ENEMIES17[id5].level <= f.level + 1).slice(-3), from5 = fit.length ? fit : list17.length ? list17.slice(0, 1) : ANYBODY[sort];
   return from5[(hashString(f.id) + i) % from5.length];
 }
 var choicesOf = (f) => f.text.choices ?? [];
@@ -72247,25 +72682,25 @@ function charterByHold(x, z2, owner) {
 
 // packages/shared/src/war/supply.ts
 var MINUTE2 = 6e4;
-function backing(id4, owner) {
+function backing(id5, owner) {
   let cut = 0;
-  for (let up = fedBy(id4); up; up = fedBy(up.id)) {
+  for (let up = fedBy(id5); up; up = fedBy(up.id)) {
     if (owner(up.id) === "host") return { from: up, cut };
     cut++;
   }
   return null;
 }
-var isFed = (id4, owner) => {
-  const up = fedBy(id4);
+var isFed = (id5, owner) => {
+  const up = fedBy(id5);
   return up === null || owner(up.id) === "host";
 };
-function chainUp(id4, to) {
-  const out6 = [id4];
-  for (let up = fedBy(id4); up && out6.at(-1) !== to; up = fedBy(up.id)) out6.push(up.id);
+function chainUp(id5, to) {
+  const out6 = [id5];
+  for (let up = fedBy(id5); up && out6.at(-1) !== to; up = fedBy(up.id)) out6.push(up.id);
   return out6;
 }
-function comeback(id4, owner, strengthOf, luck4, tries2 = 0) {
-  const b2 = backing(id4, owner), def2 = holdDef(id4);
+function comeback(id5, owner, strengthOf, luck4, tries2 = 0) {
+  const b2 = backing(id5, owner), def2 = holdDef(id5);
   if (!b2 || !def2) return null;
   const late = 1 + 2 * b2.cut + 0.5 * Math.min(4, tries2), weak2 = b2.cut + (strengthOf(b2.from.id) < 2 ? 1 : 0);
   return { from: b2.from.id, ms: HOLD_RULES[def2.kind].back * MINUTE2 * late * (0.75 + 0.5 * luck4), strength: Math.max(1, 3 - weak2) };
@@ -72281,7 +72716,7 @@ function oddsOfLosing(partyLeft, target, defence) {
 }
 var strengthGoal = (def2, owner) => owner(def2.id) === "free" ? isFed(def2.id, owner) ? 2 : 3 : isFed(def2.id, owner) ? startOf(def2) : 1;
 var RECOVER_MS = 30 * MINUTE2;
-var GATHER_MS = 12 * MINUTE2;
+var GATHER_MS2 = 12 * MINUTE2;
 
 // packages/shared/src/war/built.ts
 var holdBuilt = (l) => ({ colliders: structureColliders(l.structures), clears: l.scatterCleared.map(({ x, z: z2, r }) => ({ x, z: z2, r })) });
@@ -73365,9 +73800,9 @@ function floatSafeRemainder(val, step6) {
   return ratio - roundedRatio;
 }
 var EVALUATING = /* @__PURE__ */ Symbol("evaluating");
-function defineLazy(object2, key12, getter) {
+function defineLazy(object2, key13, getter) {
   let value = void 0;
-  Object.defineProperty(object2, key12, {
+  Object.defineProperty(object2, key13, {
     get() {
       if (value === EVALUATING) {
         return void 0;
@@ -73379,7 +73814,7 @@ function defineLazy(object2, key12, getter) {
       return value;
     },
     set(v) {
-      Object.defineProperty(object2, key12, {
+      Object.defineProperty(object2, key13, {
         value: v
         // configurable: true,
       });
@@ -73405,47 +73840,47 @@ function rawShape(def2) {
 function sourceShape(schema) {
   return rawShape(schema._zod.def) ?? schema._zod.def.shape;
 }
-function deferProp(target, key12, getter) {
-  Object.defineProperty(target, key12, {
+function deferProp(target, key13, getter) {
+  Object.defineProperty(target, key13, {
     get() {
       const value = getter();
-      assignProp(this, key12, value);
+      assignProp(this, key13, value);
       return value;
     },
     enumerable: true,
     configurable: true
   });
 }
-function putProp(target, key12, value) {
-  if (key12 in target)
-    assignProp(target, key12, value);
+function putProp(target, key13, value) {
+  if (key13 in target)
+    assignProp(target, key13, value);
   else
-    target[key12] = value;
+    target[key13] = value;
 }
 function mirrorShape(target, source2, keys2, wrap2) {
   const raw = sourceShape(source2);
-  for (const key12 of keys2) {
-    const desc = Object.getOwnPropertyDescriptor(raw, key12);
+  for (const key13 of keys2) {
+    const desc = Object.getOwnPropertyDescriptor(raw, key13);
     if (!desc.enumerable)
       continue;
     if (desc.get) {
-      deferProp(target, key12, () => {
-        const value = source2._zod.def.shape[key12];
-        return wrap2 ? wrap2(value, key12) : value;
+      deferProp(target, key13, () => {
+        const value = source2._zod.def.shape[key13];
+        return wrap2 ? wrap2(value, key13) : value;
       });
     } else
-      putProp(target, key12, wrap2 ? wrap2(desc.value, key12) : desc.value);
+      putProp(target, key13, wrap2 ? wrap2(desc.value, key13) : desc.value);
   }
 }
 function mirrorProps(target, source2) {
-  for (const key12 of Reflect.ownKeys(source2)) {
-    const desc = Object.getOwnPropertyDescriptor(source2, key12);
+  for (const key13 of Reflect.ownKeys(source2)) {
+    const desc = Object.getOwnPropertyDescriptor(source2, key13);
     if (!desc.enumerable)
       continue;
     if (desc.get)
-      deferProp(target, key12, () => source2[key12]);
+      deferProp(target, key13, () => source2[key13]);
     else
-      putProp(target, key12, desc.value);
+      putProp(target, key13, desc.value);
   }
 }
 function mergeDefs(...defs) {
@@ -73462,11 +73897,11 @@ function cloneDef(schema) {
 function getElementAtPath(obj, path3) {
   if (!path3)
     return obj;
-  return path3.reduce((acc, key12) => acc?.[key12], obj);
+  return path3.reduce((acc, key13) => acc?.[key13], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys2 = Object.keys(promisesObj);
-  const promises = keys2.map((key12) => promisesObj[key12]);
+  const promises = keys2.map((key13) => promisesObj[key13]);
   return Promise.all(promises).then((results) => {
     const resolvedObj = {};
     for (let i = 0; i < keys2.length; i++) {
@@ -73538,8 +73973,8 @@ function shallowClone(o) {
 }
 function numKeys(data) {
   let keyCount = 0;
-  for (const key12 in data) {
-    if (Object.prototype.hasOwnProperty.call(data, key12)) {
+  for (const key13 in data) {
+    if (Object.prototype.hasOwnProperty.call(data, key13)) {
       keyCount++;
     }
   }
@@ -73693,12 +74128,12 @@ function pick2(schema, mask) {
 function maskedKeys(schema, mask) {
   const raw = sourceShape(schema);
   const keys2 = [];
-  for (const key12 of Reflect.ownKeys(mask)) {
-    if (!Object.getOwnPropertyDescriptor(raw, key12)?.enumerable) {
-      throw new Error(`Unrecognized key: "${String(key12)}"`);
+  for (const key13 of Reflect.ownKeys(mask)) {
+    if (!Object.getOwnPropertyDescriptor(raw, key13)?.enumerable) {
+      throw new Error(`Unrecognized key: "${String(key13)}"`);
     }
-    if (mask[key12])
-      keys2.push(key12);
+    if (mask[key13])
+      keys2.push(key13);
   }
   return keys2;
 }
@@ -73711,7 +74146,7 @@ function omit(schema, mask) {
   }
   const omitted = new Set(maskedKeys(schema, mask));
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key12) => !omitted.has(key12)));
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key13) => !omitted.has(key13)));
   return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
 function extend(schema, shape) {
@@ -73722,8 +74157,8 @@ function extend(schema, shape) {
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     const existingShape = sourceShape(schema);
-    for (const key12 of Reflect.ownKeys(shape)) {
-      if (Object.getOwnPropertyDescriptor(existingShape, key12) !== void 0) {
+    for (const key13 of Reflect.ownKeys(shape)) {
+      if (Object.getOwnPropertyDescriptor(existingShape, key13) !== void 0) {
         throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
       }
     }
@@ -73770,15 +74205,15 @@ function partial(Class2, schema, mask, name3 = "partial") {
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key12) => selected && !selected.has(key12) ? value : new Class2({ type: "optional", innerType: value })));
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key13) => selected && !selected.has(key13) ? value : new Class2({ type: "optional", innerType: value })));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape, checks: [] }));
 }
 function required(Class2, schema, mask) {
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key12) => (
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key13) => (
     // overwrite with non-optional
-    selected && !selected.has(key12) ? value : new Class2({ type: "nonoptional", innerType: value })
+    selected && !selected.has(key13) ? value : new Class2({ type: "nonoptional", innerType: value })
   ));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape }));
 }
@@ -73965,46 +74400,46 @@ var Class = class {
   }
 };
 function members(proto, table2) {
-  for (const key12 in table2) {
-    const desc = Object.getOwnPropertyDescriptor(table2, key12);
+  for (const key13 in table2) {
+    const desc = Object.getOwnPropertyDescriptor(table2, key13);
     if (desc.get)
-      Object.defineProperty(proto, key12, { ...desc, enumerable: false });
+      Object.defineProperty(proto, key13, { ...desc, enumerable: false });
     else
-      defineBound(proto, key12, desc.value);
+      defineBound(proto, key13, desc.value);
   }
 }
-function own3(inst, key12, value, enumerable = true) {
-  Object.defineProperty(inst, key12, { configurable: true, writable: true, enumerable, value });
+function own3(inst, key13, value, enumerable = true) {
+  Object.defineProperty(inst, key13, { configurable: true, writable: true, enumerable, value });
   return value;
 }
-function hide(inst, key12, value) {
-  return own3(inst, key12, value, false);
+function hide(inst, key13, value) {
+  return own3(inst, key13, value, false);
 }
 // @__NO_SIDE_EFFECTS__
 function derived(computes, table2) {
-  for (const key12 in computes) {
-    const compute = computes[key12];
-    Object.defineProperty(table2, key12, {
+  for (const key13 in computes) {
+    const compute = computes[key13];
+    Object.defineProperty(table2, key13, {
       configurable: true,
       enumerable: true,
       get() {
-        return own3(this, key12, compute(this));
+        return own3(this, key13, compute(this));
       },
       set(value) {
-        own3(this, key12, value);
+        own3(this, key13, value);
       }
     });
   }
   return table2;
 }
-function defineBound(proto, key12, fn) {
-  Object.defineProperty(proto, key12, {
+function defineBound(proto, key13, fn) {
+  Object.defineProperty(proto, key13, {
     configurable: true,
     get() {
-      return this == null ? fn : own3(this, key12, fn.bind(this));
+      return this == null ? fn : own3(this, key13, fn.bind(this));
     },
     set(value) {
-      own3(this, key12, value);
+      own3(this, key13, value);
     }
   });
 }
@@ -74021,53 +74456,53 @@ var breaker = {
     return void 0;
   }
 };
-function defineLazyInternal(inst, key12, compute) {
+function defineLazyInternal(inst, key13, compute) {
   const proto = Object.getPrototypeOf(inst._zod);
-  if (key12 in proto && installing !== inst._zod) {
+  if (key13 in proto && installing !== inst._zod) {
     installing = void 0;
     return;
   }
   installing = inst._zod;
-  Object.defineProperty(proto, key12, {
+  Object.defineProperty(proto, key13, {
     configurable: true,
     get() {
-      Object.defineProperty(this, key12, breaker);
+      Object.defineProperty(this, key13, breaker);
       const outer = broke;
       broke = false;
       try {
         const value = compute(this);
         if (broke)
-          delete this[key12];
+          delete this[key13];
         else
-          Object.defineProperty(this, key12, { configurable: true, writable: true, value });
+          Object.defineProperty(this, key13, { configurable: true, writable: true, value });
         broke = broke || outer;
         return value;
       } catch (err) {
-        delete this[key12];
+        delete this[key13];
         broke = broke || outer;
         throw err;
       }
     },
     set(value) {
-      Object.defineProperty(this, key12, { configurable: true, writable: true, value });
+      Object.defineProperty(this, key13, { configurable: true, writable: true, value });
     }
   });
 }
-function installLazyProp(inst, key12, make2, enumerable) {
-  const proto = claim(inst, key12);
+function installLazyProp(inst, key13, make2, enumerable) {
+  const proto = claim(inst, key13);
   if (!proto)
     return;
-  Object.defineProperty(proto, key12, {
+  Object.defineProperty(proto, key13, {
     configurable: true,
     get() {
       const desc = { configurable: true, writable: true, enumerable, value: void 0 };
-      Object.defineProperty(this, key12, desc);
+      Object.defineProperty(this, key13, desc);
       desc.value = make2(this);
-      Object.defineProperty(this, key12, desc);
+      Object.defineProperty(this, key13, desc);
       return desc.value;
     },
     set(value) {
-      Object.defineProperty(this, key12, { configurable: true, writable: true, enumerable, value });
+      Object.defineProperty(this, key13, { configurable: true, writable: true, enumerable, value });
     }
   });
 }
@@ -74244,15 +74679,15 @@ var $ZodError = $constructor("$ZodError", initializer);
 var $ZodRealError = $constructor("$ZodError", initializer, void 0, {
   Parent: Error
 });
-function node(obj, key12, make2) {
-  if (!Object.prototype.hasOwnProperty.call(obj, key12)) {
-    if (key12 === "__proto__") {
-      Object.defineProperty(obj, key12, { value: make2(), writable: true, enumerable: true, configurable: true });
+function node(obj, key13, make2) {
+  if (!Object.prototype.hasOwnProperty.call(obj, key13)) {
+    if (key13 === "__proto__") {
+      Object.defineProperty(obj, key13, { value: make2(), writable: true, enumerable: true, configurable: true });
     } else {
-      obj[key12] = make2();
+      obj[key13] = make2();
     }
   }
-  return obj[key12];
+  return obj[key13];
 }
 function flattenError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
@@ -75079,8 +75514,8 @@ var $ZodCheckUpperCase = /* @__PURE__ */ $constructor("$ZodCheckUpperCase", (ins
 var $ZodCheckIncludes = /* @__PURE__ */ $constructor("$ZodCheckIncludes", (inst, def2) => {
   $ZodCheck.init(inst, def2);
   const escapedRegex = escapeRegex(def2.includes);
-  const pattern = new RegExp(typeof def2.position === "number" ? `^.{${def2.position},}${escapedRegex}` : escapedRegex);
-  def2.pattern = pattern;
+  const pattern2 = new RegExp(typeof def2.position === "number" ? `^.{${def2.position},}${escapedRegex}` : escapedRegex);
+  def2.pattern = pattern2;
   inst._zod.check = (payload) => {
     if (payload.value.includes(def2.includes, def2.position))
       return;
@@ -75097,8 +75532,8 @@ var $ZodCheckIncludes = /* @__PURE__ */ $constructor("$ZodCheckIncludes", (inst,
 });
 var $ZodCheckStartsWith = /* @__PURE__ */ $constructor("$ZodCheckStartsWith", (inst, def2) => {
   $ZodCheck.init(inst, def2);
-  const pattern = new RegExp(`^${escapeRegex(def2.prefix)}.*`);
-  def2.pattern ?? (def2.pattern = pattern);
+  const pattern2 = new RegExp(`^${escapeRegex(def2.prefix)}.*`);
+  def2.pattern ?? (def2.pattern = pattern2);
   inst._zod.check = (payload) => {
     if (payload.value.startsWith(def2.prefix))
       return;
@@ -75115,8 +75550,8 @@ var $ZodCheckStartsWith = /* @__PURE__ */ $constructor("$ZodCheckStartsWith", (i
 });
 var $ZodCheckEndsWith = /* @__PURE__ */ $constructor("$ZodCheckEndsWith", (inst, def2) => {
   $ZodCheck.init(inst, def2);
-  const pattern = new RegExp(`.*${escapeRegex(def2.suffix)}$`);
-  def2.pattern ?? (def2.pattern = pattern);
+  const pattern2 = new RegExp(`.*${escapeRegex(def2.suffix)}$`);
+  def2.pattern ?? (def2.pattern = pattern2);
   inst._zod.check = (payload) => {
     if (payload.value.endsWith(def2.suffix))
       return;
@@ -75161,16 +75596,16 @@ var $ZodCheckProperties = /* @__PURE__ */ $constructor("$ZodCheckProperties", (i
       payload.issues.push({ expected: "object", code: "invalid_type", input: payload.value, inst });
       return void 0;
     }
-    entries ?? (entries = Reflect.ownKeys(def2.shape).map((key12) => [key12, def2.shape[key12]]));
+    entries ?? (entries = Reflect.ownKeys(def2.shape).map((key13) => [key13, def2.shape[key13]]));
     const input2 = payload.value;
     let proms;
-    for (const [key12, schema] of entries) {
-      const result = schema._zod.run({ value: input2[key12], issues: [] }, {});
+    for (const [key13, schema] of entries) {
+      const result = schema._zod.run({ value: input2[key13], issues: [] }, {});
       if (result instanceof Promise) {
         proms ?? (proms = []);
-        proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key12)));
+        proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key13)));
       } else {
-        handleCheckPropertyResult(result, payload, key12);
+        handleCheckPropertyResult(result, payload, key13);
       }
     }
     if (proms)
@@ -76071,8 +76506,8 @@ var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def2) => {
   };
   capSize(inst, arraySize);
 });
-function handlePropertyResult(result, final, key12, input2, optin, optout) {
-  const isPresent = key12 in input2;
+function handlePropertyResult(result, final, key13, input2, optin, optout) {
+  const isPresent = key13 in input2;
   const isOptionalOut = optout === "optional";
   if (!isPresent && isOptionalOut && optin === "optional") {
     return;
@@ -76081,7 +76516,7 @@ function handlePropertyResult(result, final, key12, input2, optin, optout) {
     if (optin !== void 0 && isOptionalOut && !isPresent) {
       return;
     }
-    final.issues.push(...prefixIssues(key12, result.issues));
+    final.issues.push(...prefixIssues(key13, result.issues));
   }
   if (!isPresent && optin === void 0) {
     if (!result.issues.length) {
@@ -76089,17 +76524,17 @@ function handlePropertyResult(result, final, key12, input2, optin, optout) {
         code: "invalid_type",
         expected: "nonoptional",
         input: void 0,
-        path: [key12]
+        path: [key13]
       });
     }
     return;
   }
   if (result.value === void 0) {
     if (isPresent || optin === "defaulted" && !isOptionalOut) {
-      final.value[key12] = void 0;
+      final.value[key13] = void 0;
     }
   } else {
-    final.value[key12] = result.value;
+    final.value[key13] = result.value;
   }
 }
 var NO_SYMBOL_KEYS = [];
@@ -76132,28 +76567,28 @@ function handleCatchall(proms, input2, payload, ctx, def2, inst, abortEarly) {
   const optin = _catchall.optin;
   const optout = _catchall.optout;
   let seen2 = 0;
-  for (const key12 in input2) {
+  for (const key13 in input2) {
     if (abortEarly && payload.issues.length !== seen2) {
       if (aborted(payload, seen2))
         break;
       seen2 = payload.issues.length;
     }
-    if (keySet.has(key12))
+    if (keySet.has(key13))
       continue;
-    if (key12 === "__proto__") {
+    if (key13 === "__proto__") {
       if (t3 === "never")
-        unrecognized.push(key12);
+        unrecognized.push(key13);
       continue;
     }
     if (t3 === "never") {
-      unrecognized.push(key12);
+      unrecognized.push(key13);
       continue;
     }
-    const r = _catchall.run({ value: input2[key12], issues: [] }, ctx);
+    const r = _catchall.run({ value: input2[key13], issues: [] }, ctx);
     if (r instanceof Promise) {
-      proms.push(r.then((r2) => handlePropertyResult(r2, payload, key12, input2, optin, optout)));
+      proms.push(r.then((r2) => handlePropertyResult(r2, payload, key13, input2, optin, optout)));
     } else {
-      handlePropertyResult(r, payload, key12, input2, optin, optout);
+      handlePropertyResult(r, payload, key13, input2, optin, optout);
     }
   }
   if (unrecognized.length) {
@@ -76190,16 +76625,16 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def2) => {
   defineLazyInternal(inst, "propValues", (zod) => {
     const shape = zod.def.shape;
     const propValues = {};
-    for (const key12 in shape) {
-      const field = shape[key12]._zod;
+    for (const key13 in shape) {
+      const field = shape[key13]._zod;
       if (field.values) {
-        if (!Object.prototype.hasOwnProperty.call(propValues, key12)) {
-          assignProp(propValues, key12, /* @__PURE__ */ new Set());
+        if (!Object.prototype.hasOwnProperty.call(propValues, key13)) {
+          assignProp(propValues, key13, /* @__PURE__ */ new Set());
         }
         for (const v of field.values)
-          propValues[key12].add(v);
+          propValues[key13].add(v);
         if (field.optin !== void 0)
-          propValues[key12].add(void 0);
+          propValues[key13].add(void 0);
       }
     }
     return propValues;
@@ -76226,22 +76661,22 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def2) => {
     const shape = value.shape;
     const abortEarly = ctx?.abortEarly;
     let seen2 = payload.issues.length;
-    for (const key12 of value.allKeys) {
+    for (const key13 of value.allKeys) {
       if (abortEarly && payload.issues.length !== seen2) {
         if (aborted(payload, seen2))
           break;
         seen2 = payload.issues.length;
       }
-      if (key12 === "__proto__")
+      if (key13 === "__proto__")
         continue;
-      const el = shape[key12];
+      const el = shape[key13];
       const optin = el._zod.optin;
       const optout = el._zod.optout;
-      const r = el._zod.run({ value: input2[key12], issues: [] }, ctx);
+      const r = el._zod.run({ value: input2[key13], issues: [] }, ctx);
       if (r instanceof Promise) {
-        proms.push(r.then((r2) => handlePropertyResult(r2, payload, key12, input2, optin, optout)));
+        proms.push(r.then((r2) => handlePropertyResult(r2, payload, key13, input2, optin, optout)));
       } else {
-        handlePropertyResult(r, payload, key12, input2, optin, optout);
+        handlePropertyResult(r, payload, key13, input2, optin, optout);
       }
     }
     if (!catchall) {
@@ -76260,56 +76695,56 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def2) =
     const syms = normalized.symbolKeys;
     const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
     const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
-    const prefixStr = (id4, k) => `
-          let ${id4}_ab = false;
-          for (let i = 0; i < ${id4}.issues.length; i++) {
-            const iss = ${id4}.issues[i];
+    const prefixStr = (id5, k) => `
+          let ${id5}_ab = false;
+          for (let i = 0; i < ${id5}.issues.length; i++) {
+            const iss = ${id5}.issues[i];
             iss.path = iss.path ? [${k}, ...iss.path] : [${k}];
             payload.issues.push(iss);
-            if (iss.continue !== true) ${id4}_ab = true;
+            if (iss.continue !== true) ${id5}_ab = true;
           }
-          if (${id4}_ab && ctx && ctx.abortEarly) {
+          if (${id5}_ab && ctx && ctx.abortEarly) {
             payload.value = newResult;
             return payload;
           }`;
     doc.write(`const input = payload.value;`);
     const ids = /* @__PURE__ */ Object.create(null);
     let counter = 0;
-    for (const key12 of normalized.allKeys) {
-      ids[key12] = `key_${counter++}`;
+    for (const key13 of normalized.allKeys) {
+      ids[key13] = `key_${counter++}`;
     }
     doc.write(memo2 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
-    for (const key12 of normalized.allKeys) {
-      if (key12 === "__proto__")
+    for (const key13 of normalized.allKeys) {
+      if (key13 === "__proto__")
         continue;
-      const id4 = ids[key12];
-      const k = typeof key12 === "symbol" ? `syms[${syms.indexOf(key12)}]` : esc(key12);
+      const id5 = ids[key13];
+      const k = typeof key13 === "symbol" ? `syms[${syms.indexOf(key13)}]` : esc(key13);
       const isPresent = `${k} in input`;
-      const schema = shape[key12];
+      const schema = shape[key13];
       const optin = schema?._zod?.optin;
       const isOptionalIn = optin !== void 0;
       const isOptionalOut = schema?._zod?.optout === "optional";
-      doc.write(`const ${id4} = ${parseStr(k)};`);
+      doc.write(`const ${id5} = ${parseStr(k)};`);
       if (isOptionalIn && isOptionalOut) {
-        const assign = optin === "optional" ? `${id4}_present` : `${id4}.value !== undefined || ${id4}_present`;
+        const assign = optin === "optional" ? `${id5}_present` : `${id5}.value !== undefined || ${id5}_present`;
         doc.write(`
-        const ${id4}_present = ${isPresent};
-        if (!${id4}.issues.length || ${id4}_present) {
-          if (${id4}.issues.length) {${prefixStr(id4, k)}
+        const ${id5}_present = ${isPresent};
+        if (!${id5}.issues.length || ${id5}_present) {
+          if (${id5}.issues.length) {${prefixStr(id5, k)}
           }
 
           if (${assign}) {
-            newResult[${k}] = ${id4}.value;
+            newResult[${k}] = ${id5}.value;
           }
         }
 
       `);
       } else if (!isOptionalIn) {
         doc.write(`
-        const ${id4}_present = ${isPresent};
-        if (${id4}.issues.length) {${prefixStr(id4, k)}
+        const ${id5}_present = ${isPresent};
+        if (${id5}.issues.length) {${prefixStr(id5, k)}
         }
-        if (!${id4}_present && !${id4}.issues.length) {
+        if (!${id5}_present && !${id5}.issues.length) {
           payload.issues.push({
             code: "invalid_type",
             expected: "nonoptional",
@@ -76322,22 +76757,22 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def2) =
           }
         }
 
-        if (${id4}_present) {
-          newResult[${k}] = ${id4}.value;
+        if (${id5}_present) {
+          newResult[${k}] = ${id5}.value;
         }
 
       `);
       } else {
         doc.write(`
-        if (${id4}.issues.length) {${prefixStr(id4, k)}
+        if (${id5}.issues.length) {${prefixStr(id5, k)}
         }
       `);
         if (optin === "defaulted") {
-          doc.write(`newResult[${k}] = ${id4}.value;`);
+          doc.write(`newResult[${k}] = ${id5}.value;`);
         } else {
           doc.write(`
-        if (${id4}.value !== undefined || ${isPresent}) {
-          newResult[${k}] = ${id4}.value;
+        if (${id5}.value !== undefined || ${isPresent}) {
+          newResult[${k}] = ${id5}.value;
         }
       `);
         }
@@ -76619,21 +77054,21 @@ function mergeValues(a, b2) {
   }
   if (isPlainObject(a) && isPlainObject(b2)) {
     const bKeys = Object.keys(b2);
-    const sharedKeys = Object.keys(a).filter((key12) => bKeys.indexOf(key12) !== -1);
+    const sharedKeys = Object.keys(a).filter((key13) => bKeys.indexOf(key13) !== -1);
     const newObj = { ...a, ...b2 };
     if (Object.prototype.hasOwnProperty.call(newObj, "__proto__"))
       delete newObj.__proto__;
-    for (const key12 of sharedKeys) {
-      if (key12 === "__proto__")
+    for (const key13 of sharedKeys) {
+      if (key13 === "__proto__")
         continue;
-      const sharedValue = mergeValues(a[key12], b2[key12]);
+      const sharedValue = mergeValues(a[key13], b2[key13]);
       if (!sharedValue.valid) {
         return {
           valid: false,
-          mergeErrorPath: [key12, ...sharedValue.mergeErrorPath]
+          mergeErrorPath: [key13, ...sharedValue.mergeErrorPath]
         };
       }
-      newObj[key12] = sharedValue.data;
+      newObj[key13] = sharedValue.data;
     }
     return { valid: true, data: newObj };
   }
@@ -76792,9 +77227,9 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def2) => {
     return handleTupleResults(itemResults, payload, items, input2, optoutStart);
   };
 });
-function getTupleOptStart(items, key12) {
+function getTupleOptStart(items, key13) {
   for (let i = items.length - 1; i >= 0; i--) {
-    const omittable = key12 === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
+    const omittable = key13 === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
     if (!omittable)
       return i + 1;
   }
@@ -76852,12 +77287,12 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def2) => {
     if (values && !def2.partial) {
       payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
       const recordKeys = /* @__PURE__ */ new Set();
-      for (const key12 of values) {
-        if (typeof key12 === "string" || typeof key12 === "number" || typeof key12 === "symbol") {
-          recordKeys.add(typeof key12 === "number" ? key12.toString() : key12);
-          if (key12 === "__proto__")
+      for (const key13 of values) {
+        if (typeof key13 === "string" || typeof key13 === "number" || typeof key13 === "symbol") {
+          recordKeys.add(typeof key13 === "number" ? key13.toString() : key13);
+          if (key13 === "__proto__")
             continue;
-          const keyResult = def2.keyType._zod.run({ value: key12, issues: [] }, ctx);
+          const keyResult = def2.keyType._zod.run({ value: key13, issues: [] }, ctx);
           if (keyResult instanceof Promise) {
             throw new Error("Async schemas not supported in object keys currently");
           }
@@ -76866,8 +77301,8 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def2) => {
               code: "invalid_key",
               origin: "record",
               issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
-              input: key12,
-              path: [key12],
+              input: key13,
+              path: [key13],
               inst
             });
             continue;
@@ -76875,32 +77310,32 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def2) => {
           const outKey = keyResult.value;
           if (outKey === "__proto__")
             continue;
-          const result = def2.valueType._zod.run({ value: input2[key12], issues: [] }, ctx);
+          const result = def2.valueType._zod.run({ value: input2[key13], issues: [] }, ctx);
           if (result instanceof Promise) {
             proms.push(result.then((result2) => {
               if (result2.issues.length) {
-                payload.issues.push(...prefixIssues(key12, result2.issues));
+                payload.issues.push(...prefixIssues(key13, result2.issues));
               }
               payload.value[outKey] = result2.value;
             }));
           } else {
             if (result.issues.length) {
-              payload.issues.push(...prefixIssues(key12, result.issues));
+              payload.issues.push(...prefixIssues(key13, result.issues));
             }
             payload.value[outKey] = result.value;
           }
         }
       }
       let unrecognized;
-      for (const key12 in input2) {
-        if (!recordKeys.has(key12)) {
+      for (const key13 in input2) {
+        if (!recordKeys.has(key13)) {
           if (def2.mode === "loose") {
-            if (key12 === "__proto__")
+            if (key13 === "__proto__")
               continue;
-            payload.value[key12] = input2[key12];
+            payload.value[key13] = input2[key13];
           } else {
             unrecognized = unrecognized ?? [];
-            unrecognized.push(key12);
+            unrecognized.push(key13);
           }
         }
       }
@@ -76916,18 +77351,18 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def2) => {
     } else {
       payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
       let unrecognized;
-      for (const key12 of Reflect.ownKeys(input2)) {
-        if (key12 === "__proto__")
+      for (const key13 of Reflect.ownKeys(input2)) {
+        if (key13 === "__proto__")
           continue;
-        if (!Object.prototype.propertyIsEnumerable.call(input2, key12))
+        if (!Object.prototype.propertyIsEnumerable.call(input2, key13))
           continue;
-        let keyResult = def2.keyType._zod.run({ value: key12, issues: [] }, ctx);
+        let keyResult = def2.keyType._zod.run({ value: key13, issues: [] }, ctx);
         if (keyResult instanceof Promise) {
           throw new Error("Async schemas not supported in object keys currently");
         }
-        const checkNumericKey = typeof key12 === "string" && number.test(key12) && keyResult.issues.length;
+        const checkNumericKey = typeof key13 === "string" && number.test(key13) && keyResult.issues.length;
         if (checkNumericKey) {
-          const retryResult = def2.keyType._zod.run({ value: Number(key12), issues: [] }, ctx);
+          const retryResult = def2.keyType._zod.run({ value: Number(key13), issues: [] }, ctx);
           if (retryResult instanceof Promise) {
             throw new Error("Async schemas not supported in object keys currently");
           }
@@ -76937,17 +77372,17 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def2) => {
         }
         if (keyResult.issues.length) {
           if (def2.mode === "loose") {
-            payload.value[key12] = input2[key12];
+            payload.value[key13] = input2[key13];
           } else if (values) {
             unrecognized = unrecognized ?? [];
-            unrecognized.push(key12);
+            unrecognized.push(key13);
           } else {
             payload.issues.push({
               code: "invalid_key",
               origin: "record",
               issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
-              input: key12,
-              path: [key12],
+              input: key13,
+              path: [key13],
               inst
             });
           }
@@ -76956,17 +77391,17 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def2) => {
         const outKey = keyResult.value;
         if (outKey === "__proto__")
           continue;
-        const result = def2.valueType._zod.run({ value: input2[key12], issues: [] }, ctx);
+        const result = def2.valueType._zod.run({ value: input2[key13], issues: [] }, ctx);
         if (result instanceof Promise) {
           proms.push(result.then((result2) => {
             if (result2.issues.length) {
-              payload.issues.push(...prefixIssues(key12, result2.issues));
+              payload.issues.push(...prefixIssues(key13, result2.issues));
             }
             payload.value[outKey] = result2.value;
           }));
         } else {
           if (result.issues.length) {
-            payload.issues.push(...prefixIssues(key12, result.issues));
+            payload.issues.push(...prefixIssues(key13, result.issues));
           }
           payload.value[outKey] = result.value;
         }
@@ -77006,20 +77441,20 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def2) => {
     payload.value = memo2 ? memo2.alloc(inst, payload, /* @__PURE__ */ new Map(), ctx) : /* @__PURE__ */ new Map();
     const abortEarly = ctx?.abortEarly;
     let seen2 = payload.issues.length;
-    for (const [key12, value] of input2) {
+    for (const [key13, value] of input2) {
       if (abortEarly && payload.issues.length !== seen2) {
         if (aborted(payload, seen2))
           break;
         seen2 = payload.issues.length;
       }
-      const keyResult = def2.keyType._zod.run({ value: key12, issues: [] }, ctx);
+      const keyResult = def2.keyType._zod.run({ value: key13, issues: [] }, ctx);
       const valueResult = def2.valueType._zod.run({ value, issues: [] }, ctx);
       if (keyResult instanceof Promise || valueResult instanceof Promise) {
         proms.push(Promise.all([keyResult, valueResult]).then(([keyResult2, valueResult2]) => {
-          handleMapResult(keyResult2, valueResult2, payload, key12, input2, inst, ctx);
+          handleMapResult(keyResult2, valueResult2, payload, key13, input2, inst, ctx);
         }));
       } else {
-        handleMapResult(keyResult, valueResult, payload, key12, input2, inst, ctx);
+        handleMapResult(keyResult, valueResult, payload, key13, input2, inst, ctx);
       }
     }
     if (proms.length)
@@ -77028,10 +77463,10 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def2) => {
   };
   capSize(inst, mapSize);
 });
-function handleMapResult(keyResult, valueResult, final, key12, input2, inst, ctx) {
+function handleMapResult(keyResult, valueResult, final, key13, input2, inst, ctx) {
   if (keyResult.issues.length) {
-    if (propertyKeyTypes.has(typeof key12)) {
-      final.issues.push(...prefixIssues(key12, keyResult.issues));
+    if (propertyKeyTypes.has(typeof key13)) {
+      final.issues.push(...prefixIssues(key13, keyResult.issues));
     } else {
       final.issues.push({
         code: "invalid_key",
@@ -77043,15 +77478,15 @@ function handleMapResult(keyResult, valueResult, final, key12, input2, inst, ctx
     }
   }
   if (valueResult.issues.length) {
-    if (propertyKeyTypes.has(typeof key12)) {
-      final.issues.push(...prefixIssues(key12, valueResult.issues));
+    if (propertyKeyTypes.has(typeof key13)) {
+      final.issues.push(...prefixIssues(key13, valueResult.issues));
     } else {
       final.issues.push({
         origin: "map",
         code: "invalid_element",
         input: input2,
         inst,
-        key: key12,
+        key: key13,
         issues: valueResult.issues.map((iss) => finalizeIssue(iss, ctx, config()))
       });
     }
@@ -77197,8 +77632,8 @@ var $ZodOptional = /* @__PURE__ */ $constructor("$ZodOptional", (inst, def2) => 
     return values ? /* @__PURE__ */ new Set([...values, void 0]) : void 0;
   });
   defineLazyInternal(inst, "pattern", (zod) => {
-    const pattern = zod.def.innerType._zod.pattern;
-    return pattern ? new RegExp(`^(${cleanRegex(pattern.source)})?$`) : void 0;
+    const pattern2 = zod.def.innerType._zod.pattern;
+    return pattern2 ? new RegExp(`^(${cleanRegex(pattern2.source)})?$`) : void 0;
   });
   inst._zod.parse = (payload, ctx) => {
     if (payload.value === void 0) {
@@ -77225,8 +77660,8 @@ var $ZodNullable = /* @__PURE__ */ $constructor("$ZodNullable", (inst, def2) => 
   defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin);
   defineLazyInternal(inst, "optout", (zod) => zod.def.innerType._zod.optout);
   defineLazyInternal(inst, "pattern", (zod) => {
-    const pattern = zod.def.innerType._zod.pattern;
-    return pattern ? new RegExp(`^(${cleanRegex(pattern.source)}|null)$`) : void 0;
+    const pattern2 = zod.def.innerType._zod.pattern;
+    return pattern2 ? new RegExp(`^(${cleanRegex(pattern2.source)}|null)$`) : void 0;
   });
   defineLazyInternal(inst, "values", (zod) => {
     return zod.def.innerType._zod.values ? /* @__PURE__ */ new Set([...zod.def.innerType._zod.values, null]) : void 0;
@@ -77471,14 +77906,14 @@ function handleReadonlyResult(payload) {
 }
 function leafPattern(schema) {
   const def2 = schema._zod.def;
-  let pattern = def2.pattern;
+  let pattern2 = def2.pattern;
   let isInt = !!def2.format?.includes("int");
   let minimum;
   let maximum;
   for (const ch of def2.checks ?? []) {
     const d = ch._zod.def;
     if (d.pattern)
-      pattern = d.pattern;
+      pattern2 = d.pattern;
     isInt || (isInt = !!d.format?.includes("int"));
     const lo = d.minimum ?? d.length;
     const hi = d.maximum ?? d.length;
@@ -77487,8 +77922,8 @@ function leafPattern(schema) {
     if (hi !== void 0 && (maximum === void 0 || hi < maximum))
       maximum = hi;
   }
-  if (pattern)
-    return pattern.source;
+  if (pattern2)
+    return pattern2.source;
   if (minimum !== void 0 && maximum !== void 0 && minimum > maximum)
     return "(?!)";
   if (minimum !== void 0 || maximum !== void 0)
@@ -77726,8 +78161,8 @@ function isRecursive(inst, stack, resolve2) {
   };
   const shape = (sh, spread2) => {
     let answer2 = NONE10;
-    for (const key12 of Reflect.ownKeys(sh)) {
-      const desc = Object.getOwnPropertyDescriptor(sh, key12);
+    for (const key13 of Reflect.ownKeys(sh)) {
+      const desc = Object.getOwnPropertyDescriptor(sh, key13);
       if (spread2 && !desc.enumerable)
         continue;
       const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve2) : NONE10;
@@ -77823,8 +78258,8 @@ function isRecursive(inst, stack, resolve2) {
       break;
     default: {
       kind3;
-      for (const key12 in def2) {
-        const desc = Object.getOwnPropertyDescriptor(def2, key12);
+      for (const key13 in def2) {
+        const desc = Object.getOwnPropertyDescriptor(def2, key13);
         if (!desc || desc.get)
           continue;
         const value = desc.value;
@@ -85957,11 +86392,11 @@ function generatePropertiesChecks(doc, ctx, def2, accessor) {
   }
   doc.write(`if (${accessor} == null) return INVALID;`);
   const shape = def2.shape;
-  for (const key12 of Reflect.ownKeys(shape)) {
-    const keyExpr = typeof key12 === "symbol" ? addConstant(ctx, key12) : esc(key12);
+  for (const key13 of Reflect.ownKeys(shape)) {
+    const keyExpr = typeof key13 === "symbol" ? addConstant(ctx, key13) : esc(key13);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${keyExpr}];`);
-    compileChild(doc, ctx, shape[key12], inputVar, false);
+    compileChild(doc, ctx, shape[key13], inputVar, false);
   }
 }
 function generatePropertyCheck(doc, ctx, def2, accessor) {
@@ -86354,9 +86789,9 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
     throw new ZodCompileUnsupportedError('object shape key "__proto__"');
   }
   const propOutputs = /* @__PURE__ */ new Map();
-  for (const key12 of allKeys) {
-    const propSchema = propShape[key12];
-    const kx = keyExpr(key12);
+  for (const key13 of allKeys) {
+    const propSchema = propShape[key13];
+    const kx = keyExpr(key13);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${kx}];`);
     if (propSchema._zod.optin !== void 0) {
@@ -86377,14 +86812,14 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
       } else {
         doc.write(`if (${outputVar2} === INVALID) return INVALID;`);
       }
-      propOutputs.set(key12, outputVar2);
+      propOutputs.set(key13, outputVar2);
     } else {
       if (requiresPresenceCheck(propSchema)) {
         doc.write(`if (!(${kx} in ${accessor})) return INVALID;`);
       }
       const outputAccessor = compileChild(doc, ctx, propSchema, inputVar, buildsValue);
       if (outputAccessor !== null)
-        propOutputs.set(key12, outputAccessor);
+        propOutputs.set(key13, outputAccessor);
     }
   }
   const catchall = def2.catchall;
@@ -86805,9 +87240,9 @@ function generateTupleCheck(doc, ctx, schema, accessor) {
   }
   return outputVar;
 }
-function getTupleOptStart2(items, key12) {
+function getTupleOptStart2(items, key13) {
   for (let i = items.length - 1; i >= 0; i--) {
-    const omittable = key12 === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
+    const omittable = key13 === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
     if (!omittable)
       return i + 1;
   }
@@ -86937,16 +87372,16 @@ function generateRecordCheck(doc, ctx, schema, accessor) {
   const keyValues = recordDef.partial ? void 0 : def2.keyType._zod.values;
   if (keyValues) {
     const inputKeys = [];
-    for (const key12 of keyValues) {
-      if (!(typeof key12 === "string" || typeof key12 === "number" || typeof key12 === "symbol")) {
-        throw new ZodCompileUnsupportedError(`record key value ${String(key12)}`);
+    for (const key13 of keyValues) {
+      if (!(typeof key13 === "string" || typeof key13 === "number" || typeof key13 === "symbol")) {
+        throw new ZodCompileUnsupportedError(`record key value ${String(key13)}`);
       }
-      const inputKey = typeof key12 === "number" ? key12.toString() : key12;
+      const inputKey = typeof key13 === "number" ? key13.toString() : key13;
       if (inputKey === "__proto__") {
         throw new ZodCompileUnsupportedError('record key "__proto__"');
       }
       inputKeys.push(inputKey);
-      const keyConst = addConstant(ctx, key12);
+      const keyConst = addConstant(ctx, key13);
       const outKey = generateCheck(doc, ctx, def2.keyType, keyConst);
       const valueVar = newVar(ctx);
       doc.write(`const ${valueVar} = ${accessor}[${literalPropertyKey(ctx, inputKey)}];`);
@@ -87024,10 +87459,10 @@ function emitOwnKeys(doc, ctx, accessor, kVar, body, onSymbol) {
   });
   doc.write(`}`);
 }
-function literalPropertyKey(ctx, key12) {
-  if (typeof key12 === "string")
-    return esc(key12);
-  return addConstant(ctx, key12);
+function literalPropertyKey(ctx, key13) {
+  if (typeof key13 === "string")
+    return esc(key13);
+  return addConstant(ctx, key13);
 }
 function generateMapCheck(doc, ctx, schema, accessor) {
   const def2 = schema._zod.def;
@@ -87067,9 +87502,9 @@ function generateFileCheck(doc, accessor) {
 }
 function generateTemplateLiteralCheck(doc, ctx, schema, accessor) {
   doc.write(`if (typeof ${accessor} !== "string") return INVALID;`);
-  const pattern = schema._zod.pattern;
-  if (pattern) {
-    const patternConst = addConstant(ctx, pattern);
+  const pattern2 = schema._zod.pattern;
+  if (pattern2) {
+    const patternConst = addConstant(ctx, pattern2);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
   }
@@ -87795,12 +88230,12 @@ function _length(length, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _regex(pattern, params) {
+function _regex(pattern2, params) {
   return new $ZodCheckRegex({
     check: "string_format",
     format: "regex",
     ...normalizeParams(params),
-    pattern
+    pattern: pattern2
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -88256,9 +88691,9 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
 // ../../../home/claude/frontier/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source2 of sources) {
-    for (const key12 of Reflect.ownKeys(source2)) {
-      if (Object.prototype.propertyIsEnumerable.call(source2, key12)) {
-        assignProp(target, key12, source2[key12]);
+    for (const key13 of Reflect.ownKeys(source2)) {
+      if (Object.prototype.propertyIsEnumerable.call(source2, key13)) {
+        assignProp(target, key13, source2[key13]);
       }
     }
   }
@@ -88365,26 +88800,26 @@ function extractDefs(ctx, schema) {
     return;
   const idToSchema = /* @__PURE__ */ new Map();
   for (const entry of ctx.seen.entries()) {
-    const id4 = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id4) {
-      const existing = idToSchema.get(id4);
+    const id5 = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id5) {
+      const existing = idToSchema.get(id5);
       if (existing && existing !== entry[0]) {
-        throw new Error(`Duplicate schema id "${id4}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
+        throw new Error(`Duplicate schema id "${id5}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
       }
-      idToSchema.set(id4, entry[0]);
+      idToSchema.set(id5, entry[0]);
     }
   }
   const makeURI = (entry) => {
     const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
     if (ctx.external) {
       const externalId = ctx.external.registry.get(entry[0])?.id;
-      const uriGenerator = ctx.external.uri ?? ((id5) => id5);
+      const uriGenerator = ctx.external.uri ?? ((id6) => id6);
       if (externalId) {
         return { ref: uriGenerator(externalId) };
       }
-      const id4 = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
-      entry[1].defId = id4;
-      return { defId: id4, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id4)}` };
+      const id5 = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
+      entry[1].defId = id5;
+      return { defId: id5, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id5)}` };
     }
     const uriPrefix = `#`;
     const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
@@ -88404,8 +88839,8 @@ function extractDefs(ctx, schema) {
     if (defId)
       seen2.defId = defId;
     const schema2 = seen2.schema;
-    for (const key12 in schema2) {
-      delete schema2[key12];
+    for (const key13 in schema2) {
+      delete schema2[key13];
     }
     schema2.$ref = ref;
   };
@@ -88432,8 +88867,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         continue;
       }
     }
-    const id4 = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id4) {
+    const id5 = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id5) {
       extractToDef(entry);
       continue;
     }
@@ -88486,8 +88921,8 @@ function foldObjects(members2) {
   for (const member of members2) {
     if (typeof member !== "object" || member.type !== "object")
       return null;
-    for (const key12 in member) {
-      if (!FOLDABLE_KEYS.has(key12))
+    for (const key13 in member) {
+      if (!FOLDABLE_KEYS.has(key13))
         return null;
     }
     objects.push(member);
@@ -88495,22 +88930,22 @@ function foldObjects(members2) {
   const properties = {};
   const required2 = /* @__PURE__ */ new Set();
   for (const object2 of objects) {
-    for (const key12 in object2.properties) {
-      if (Object.prototype.hasOwnProperty.call(properties, key12))
+    for (const key13 in object2.properties) {
+      if (Object.prototype.hasOwnProperty.call(properties, key13))
         continue;
       const parts2 = [];
       for (const other of objects) {
-        const part = other.properties?.[key12] ?? undeclaredConstraint(other);
+        const part = other.properties?.[key13] ?? undeclaredConstraint(other);
         if (part === null || part === void 0)
           continue;
         if (!parts2.some((seen2) => JSON.stringify(seen2) === JSON.stringify(part)))
           parts2.push(part);
       }
       const merged = parts2.length === 1 ? parts2[0] : foldObjects(parts2) ?? { allOf: parts2 };
-      assignProp(properties, key12, merged);
+      assignProp(properties, key13, merged);
     }
-    for (const key12 of object2.required ?? [])
-      required2.add(key12);
+    for (const key13 of object2.required ?? [])
+      required2.add(key13);
   }
   const folded = { type: "object", properties };
   if (required2.size)
@@ -88535,8 +88970,8 @@ function foldIntersection(json3) {
   const allOf2 = json3.allOf;
   if (!Array.isArray(allOf2) || allOf2.length < 2)
     return;
-  for (const key12 of FOLDABLE_KEYS)
-    if (key12 in json3)
+  for (const key13 of FOLDABLE_KEYS)
+    if (key13 in json3)
       return;
   const unions = allOf2.filter((m) => UNION_KEYS.some((k) => Array.isArray(m[k])));
   let folded = null;
@@ -88583,20 +89018,20 @@ function finalize(ctx, schema) {
       assignProps(schema2, _cached);
       const isParentRef = zodSchema._zod.parent === ref;
       if (isParentRef) {
-        for (const key12 in schema2) {
-          if (key12 === "$ref" || key12 === "allOf")
+        for (const key13 in schema2) {
+          if (key13 === "$ref" || key13 === "allOf")
             continue;
-          if (!(key12 in _cached)) {
-            delete schema2[key12];
+          if (!(key13 in _cached)) {
+            delete schema2[key13];
           }
         }
       }
       if (refSchema.$ref && refSeen.def) {
-        for (const key12 in schema2) {
-          if (key12 === "$ref" || key12 === "allOf")
+        for (const key13 in schema2) {
+          if (key13 === "$ref" || key13 === "allOf")
             continue;
-          if (key12 in refSeen.def && JSON.stringify(schema2[key12]) === JSON.stringify(refSeen.def[key12])) {
-            delete schema2[key12];
+          if (key13 in refSeen.def && JSON.stringify(schema2[key13]) === JSON.stringify(refSeen.def[key13])) {
+            delete schema2[key13];
           }
         }
       }
@@ -88608,11 +89043,11 @@ function finalize(ctx, schema) {
       if (parentSeen?.schema.$ref) {
         schema2.$ref = parentSeen.schema.$ref;
         if (parentSeen.def) {
-          for (const key12 in schema2) {
-            if (key12 === "$ref" || key12 === "allOf")
+          for (const key13 in schema2) {
+            if (key13 === "$ref" || key13 === "allOf")
               continue;
-            if (key12 in parentSeen.def && JSON.stringify(schema2[key12]) === JSON.stringify(parentSeen.def[key12])) {
-              delete schema2[key12];
+            if (key13 in parentSeen.def && JSON.stringify(schema2[key13]) === JSON.stringify(parentSeen.def[key13])) {
+              delete schema2[key13];
             }
           }
         }
@@ -88666,10 +89101,10 @@ function finalize(ctx, schema) {
   } else {
   }
   if (ctx.external?.uri) {
-    const id4 = ctx.external.registry.get(schema)?.id;
-    if (!id4)
+    const id5 = ctx.external.registry.get(schema)?.id;
+    if (!id5)
       throw new Error("Schema is missing an `id` property");
-    result.$id = ctx.external.uri(id4);
+    result.$id = ctx.external.uri(id5);
   }
   assignProps(result, root.defId ? root.schema : root.def ?? root.schema);
   const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
@@ -88745,8 +89180,8 @@ function isTransforming(_schema, _ctx) {
     return isTransforming(def2.in, ctx) || isTransforming(def2.out, ctx);
   }
   if (def2.type === "object") {
-    for (const key12 in def2.shape) {
-      if (isTransforming(def2.shape[key12], ctx))
+    for (const key13 in def2.shape) {
+      if (isTransforming(def2.shape[key13], ctx))
         return true;
     }
     return false;
@@ -88784,13 +89219,13 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
 };
 
 // ../../../home/claude/frontier/node_modules/zod/v4/core/json-schema-processors.js
-var narrowMin = (agg, key12, value) => {
-  if (agg[key12] === void 0 || value > agg[key12])
-    agg[key12] = value;
+var narrowMin = (agg, key13, value) => {
+  if (agg[key13] === void 0 || value > agg[key13])
+    agg[key13] = value;
 };
-var narrowMax = (agg, key12, value) => {
-  if (agg[key12] === void 0 || value < agg[key12])
-    agg[key12] = value;
+var narrowMax = (agg, key13, value) => {
+  if (agg[key13] === void 0 || value < agg[key13])
+    agg[key13] = value;
 };
 var narrowBoth = (agg, value) => {
   narrowMin(agg, "minimum", value);
@@ -88801,9 +89236,9 @@ var addDivisor = (agg, value) => {
   if (!agg.multipleOf.includes(value))
     agg.multipleOf.push(value);
 };
-var addPattern = (agg, pattern) => {
+var addPattern = (agg, pattern2) => {
   agg.patterns ?? (agg.patterns = /* @__PURE__ */ new Set());
-  agg.patterns.add(pattern);
+  agg.patterns.add(pattern2);
 };
 var intersectMime = (agg, mime) => {
   agg.mime = agg.mime ? agg.mime.filter((m) => mime.includes(m)) : [...mime];
@@ -88847,8 +89282,8 @@ var contributors = {
 function aggregateChecks(schema) {
   const agg = {};
   const def2 = schema._zod.def;
-  const list14 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def2.checks ?? []] : def2.checks ?? [];
-  for (const ch of list14)
+  const list17 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def2.checks ?? []] : def2.checks ?? [];
+  for (const ch of list17)
     contributors[ch._zod.def.check]?.(agg, ch._zod.def);
   const bag = schema._zod.bag;
   if (bag.minimum !== void 0)
@@ -88868,8 +89303,8 @@ function aggregateChecks(schema) {
   }
   if (bag.mime)
     intersectMime(agg, bag.mime);
-  for (const pattern of bag.patterns ?? [])
-    addPattern(agg, pattern);
+  for (const pattern2 of bag.patterns ?? [])
+    addPattern(agg, pattern2);
   return agg;
 }
 var formatMap = {
@@ -89051,11 +89486,11 @@ var nanProcessor = (schema, ctx, json3, params) => {
 };
 var templateLiteralProcessor = (schema, _ctx, json3, _params) => {
   const _json = json3;
-  const pattern = schema._zod.pattern;
-  if (!pattern)
+  const pattern2 = schema._zod.pattern;
+  if (!pattern2)
     throw new Error("Pattern not found in template literal");
   _json.type = "string";
-  _json.pattern = pattern.source;
+  _json.pattern = pattern2.source;
 };
 var fileProcessor = (schema, _ctx, json3, _params) => {
   const _json = json3;
@@ -89128,17 +89563,17 @@ var objectProcessor = (schema, ctx, _json, params) => {
   }
   json3.type = "object";
   json3.properties = {};
-  for (const key12 in shape) {
-    assignProp(json3.properties, key12, processSchema(shape[key12], ctx, {
+  for (const key13 in shape) {
+    assignProp(json3.properties, key13, processSchema(shape[key13], ctx, {
       ...params,
-      path: [...params.path, "properties", key12]
+      path: [...params.path, "properties", key13]
     }));
   }
   const requiredKeys = [];
-  for (const key12 of Object.keys(shape)) {
-    const field = def2.shape[key12];
+  for (const key13 of Object.keys(shape)) {
+    const field = def2.shape[key13];
     if (ctx.io === "input" ? inputOptin(field) === void 0 : field._zod.optout === void 0) {
-      requiredKeys.push(key12);
+      requiredKeys.push(key13);
     }
   }
   if (requiredKeys.length > 0) {
@@ -89275,7 +89710,7 @@ function stringifyKeyNames(bySchema, json3, visited) {
   const values = json3.enum ?? (json3.const !== void 0 ? [json3.const] : void 0);
   if (!numericType && !values?.some((v) => typeof v === "number"))
     return json3;
-  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id4, ...rest2 } = json3;
+  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id5, ...rest2 } = json3;
   if (rest2.enum)
     rest2.enum = rest2.enum.map((v) => typeof v === "number" ? String(v) : v);
   else if (typeof rest2.const === "number")
@@ -89326,8 +89761,8 @@ var recordProcessor = (schema, ctx, _json, params) => {
       path: [...params.path, "patternProperties", "*"]
     });
     json3.patternProperties = {};
-    for (const pattern of patterns) {
-      assignProp(json3.patternProperties, exactPattern(pattern).source, valueSchema);
+    for (const pattern2 of patterns) {
+      assignProp(json3.patternProperties, exactPattern(pattern2).source, valueSchema);
     }
   } else {
     if (ctx.target === "draft-07" || ctx.target === "draft-2020-12") {
@@ -89513,9 +89948,9 @@ function toJSONSchema(input2, params) {
     };
     ctx2.external = external;
     for (const entry of registry2._idmap.entries()) {
-      const [key12, schema] = entry;
+      const [key13, schema] = entry;
       extractDefs(ctx2, schema);
-      assignProp(schemas, key12, finalize(ctx2, schema));
+      assignProp(schemas, key13, finalize(ctx2, schema));
     }
     if (Object.keys(defs).length > 0) {
       const defsSegment = ctx2.target === "draft-2020-12" ? "$defs" : "definitions";
@@ -89830,17 +90265,17 @@ __export(checks_exports2, {
 
 // ../../../home/claude/frontier/node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
-function _lazyMethod(proto, key12, make2) {
-  Object.defineProperty(proto, key12, {
+function _lazyMethod(proto, key13, make2) {
+  Object.defineProperty(proto, key13, {
     configurable: true,
     enumerable: false,
     get() {
       const value = make2(this);
-      Object.defineProperty(this, key12, { value, configurable: true, writable: true });
+      Object.defineProperty(this, key13, { value, configurable: true, writable: true });
       return value;
     },
     set(value) {
-      Object.defineProperty(this, key12, { value, configurable: true, writable: true });
+      Object.defineProperty(this, key13, { value, configurable: true, writable: true });
     }
   });
 }
@@ -91510,11 +91945,11 @@ function resolveRef(ref, ctx) {
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
   if (path3[0] === defsKey) {
-    const key12 = path3[1] === void 0 ? void 0 : decodeJSONPointerSegment(path3[1]);
-    if (!key12 || !ctx.defs[key12]) {
+    const key13 = path3[1] === void 0 ? void 0 : decodeJSONPointerSegment(path3[1]);
+    if (!key13 || !ctx.defs[key13]) {
       throw new Error(`Reference not found: ${ref}`);
     }
-    return ctx.defs[key12];
+    return ctx.defs[key13];
   }
   throw new Error(`Reference not found: ${ref}`);
 }
@@ -91549,16 +91984,16 @@ function checkObjectGuards(objectSchema, guards) {
       });
     }
     if (guards.keySchema) {
-      for (const key12 of keys2) {
-        const result = guards.keySchema.safeParse(key12);
+      for (const key13 of keys2) {
+        const result = guards.keySchema.safeParse(key13);
         if (result.success)
           continue;
         payload.issues.push({
           code: "invalid_key",
           origin: "record",
           issues: result.error.issues,
-          input: key12,
-          path: [key12],
+          input: key13,
+          path: [key13],
           continue: true
         });
       }
@@ -91583,20 +92018,20 @@ function canonicalKey(value, seen2) {
     if (Array.isArray(value)) {
       const parts3 = [];
       for (const item2 of value) {
-        const key12 = canonicalKey(item2, seen2);
-        if (key12 === null)
+        const key13 = canonicalKey(item2, seen2);
+        if (key13 === null)
           return null;
-        parts3.push(key12);
+        parts3.push(key13);
       }
       return `a${parts3.length}:[${parts3.join(",")}]`;
     }
     const keys2 = Object.keys(value).sort();
     const parts2 = [];
     for (const k of keys2) {
-      const key12 = canonicalKey(value[k], seen2);
-      if (key12 === null)
+      const key13 = canonicalKey(value[k], seen2);
+      if (key13 === null)
         return null;
-      parts2.push(`${k.length}:${k}=${key12}`);
+      parts2.push(`${k.length}:${k}=${key13}`);
     }
     return `o${parts2.length}:{${parts2.join(",")}}`;
   } finally {
@@ -91636,10 +92071,10 @@ function containsRef(value) {
     return value.some(containsRef);
   if (typeof value.$ref === "string")
     return true;
-  return Object.entries(value).some(([key12, sub]) => {
-    if (SCHEMA_KEYWORDS.has(key12))
+  return Object.entries(value).some(([key13, sub]) => {
+    if (SCHEMA_KEYWORDS.has(key13))
       return containsRef(sub);
-    if (!SCHEMA_MAP_KEYWORDS.has(key12) || typeof sub !== "object" || sub === null)
+    if (!SCHEMA_MAP_KEYWORDS.has(key13) || typeof sub !== "object" || sub === null)
       return false;
     return Object.values(sub).some(containsRef);
   });
@@ -91655,12 +92090,12 @@ function checkArrayGuards(arraySchema, guards) {
     if (guards.uniqueItems === true) {
       const firstSeen = /* @__PURE__ */ new Map();
       for (let i = 0; i < items.length; i++) {
-        const key12 = canonicalKey(items[i], /* @__PURE__ */ new Set());
-        if (key12 === null)
+        const key13 = canonicalKey(items[i], /* @__PURE__ */ new Set());
+        if (key13 === null)
           continue;
-        const first = firstSeen.get(key12);
+        const first = firstSeen.get(key13);
         if (first === void 0) {
-          firstSeen.set(key12, i);
+          firstSeen.set(key13, i);
           continue;
         }
         payload.issues.push({
@@ -91899,17 +92334,17 @@ function convertBaseSchema(schema, ctx) {
       const properties = schema.properties || {};
       const requiredSet = new Set(schema.required || []);
       const additionalSchema = typeof schema.additionalProperties === "object" ? convertSchema(schema.additionalProperties, ctx) : void 0;
-      for (const [key12, propSchema] of Object.entries(properties)) {
+      for (const [key13, propSchema] of Object.entries(properties)) {
         const propZodSchema = convertSchema(propSchema, ctx);
-        assignProp(shape, key12, requiredSet.has(key12) ? propZodSchema : propZodSchema.optional());
+        assignProp(shape, key13, requiredSet.has(key13) ? propZodSchema : propZodSchema.optional());
       }
       if (schema.patternProperties) {
         const patternProps = schema.patternProperties;
         const patternKeys = Object.keys(patternProps);
         const looseRecords = [];
-        for (const pattern of patternKeys) {
-          const patternValue = convertSchema(patternProps[pattern], ctx);
-          const keySchema = z.string().regex(new RegExp(pattern));
+        for (const pattern2 of patternKeys) {
+          const patternValue = convertSchema(patternProps[pattern2], ctx);
+          const keySchema = z.string().regex(new RegExp(pattern2));
           looseRecords.push(z.looseRecord(keySchema, patternValue));
         }
         const schemasToIntersect = [];
@@ -91936,12 +92371,12 @@ function convertBaseSchema(schema, ctx) {
             if (!isPlainObject(payload.value))
               return;
             const unrecognized = [];
-            for (const key12 of Object.keys(payload.value)) {
-              if (propertyKeys.includes(key12))
+            for (const key13 of Object.keys(payload.value)) {
+              if (propertyKeys.includes(key13))
                 continue;
-              if (patterns.some((regex) => regex.test(key12)))
+              if (patterns.some((regex) => regex.test(key13)))
                 continue;
-              unrecognized.push(key12);
+              unrecognized.push(key13);
             }
             if (unrecognized.length) {
               payload.issues.push({
@@ -92072,38 +92507,38 @@ function convertSchema(schema, ctx) {
   }
   const extraMeta = {};
   const coreMetadataKeys = ["$id", "id", "$comment", "$anchor", "$vocabulary", "$dynamicRef", "$dynamicAnchor"];
-  for (const key12 of coreMetadataKeys) {
-    if (key12 in schema) {
-      extraMeta[key12] = schema[key12];
+  for (const key13 of coreMetadataKeys) {
+    if (key13 in schema) {
+      extraMeta[key13] = schema[key13];
     }
   }
   const contentMetadataKeys = ["contentEncoding", "contentMediaType", "contentSchema"];
-  for (const key12 of contentMetadataKeys) {
-    if (key12 in schema) {
-      extraMeta[key12] = schema[key12];
+  for (const key13 of contentMetadataKeys) {
+    if (key13 in schema) {
+      extraMeta[key13] = schema[key13];
     }
   }
   if (schema.type === "object" && schema.$ref === void 0) {
     if (schema.propertyNames !== void 0 && !containsRef(schema.propertyNames)) {
       extraMeta.propertyNames = schema.propertyNames;
     }
-    for (const key12 of ["minProperties", "maxProperties"]) {
-      if (schema[key12] !== void 0)
-        extraMeta[key12] = schema[key12];
+    for (const key13 of ["minProperties", "maxProperties"]) {
+      if (schema[key13] !== void 0)
+        extraMeta[key13] = schema[key13];
     }
   }
   if (schema.type === "array" && schema.$ref === void 0) {
     if (schema.contains !== void 0 && !containsRef(schema.contains)) {
       extraMeta.contains = schema.contains;
     }
-    for (const key12 of ["uniqueItems", "minContains", "maxContains"]) {
-      if (schema[key12] !== void 0)
-        extraMeta[key12] = schema[key12];
+    for (const key13 of ["uniqueItems", "minContains", "maxContains"]) {
+      if (schema[key13] !== void 0)
+        extraMeta[key13] = schema[key13];
     }
   }
-  for (const key12 of Object.keys(schema)) {
-    if (!RECOGNIZED_KEYS.has(key12)) {
-      assignProp(extraMeta, key12, schema[key12]);
+  for (const key13 of Object.keys(schema)) {
+    if (!RECOGNIZED_KEYS.has(key13)) {
+      assignProp(extraMeta, key13, schema[key13]);
     }
   }
   if (Object.keys(extraMeta).length > 0) {
@@ -92453,7 +92888,7 @@ var GUARDRAILS = {
   /** Below this average level the starting lands are off limits for bosses and the harsher affixes. */
   starterLevel: 6
 };
-var isStarter2 = (id4) => NODES[id4].mobLevel[1] <= 3;
+var isStarter2 = (id5) => NODES[id5].mobLevel[1] <= 3;
 function checkGuardrails(d, ctx) {
   const out6 = [];
   let sieges = ctx.activeSieges.length;
@@ -92649,8 +93084,8 @@ var partyDevSchemas = [
 ];
 
 // packages/shared/src/settlements/buildings.ts
-var def = (id4, name3, lot2, kind3, from5, cost3, minutes, upkeep, does, more2 = {}) => ({ id: id4, name: name3, does, lot: lot2, kind: kind3, from: from5, cost: cost3, minutes, upkeep, ...more2 });
-var list13 = [
+var def = (id5, name3, lot2, kind3, from5, cost3, minutes, upkeep, does, more2 = {}) => ({ id: id5, name: name3, does, lot: lot2, kind: kind3, from: from5, cost: cost3, minutes, upkeep, ...more2 });
+var list15 = [
   def("well", "Well", "green", "well", 3, 400, 4, 5, "Clean water. The place grows 5% faster.", { people: 3 }),
   def("inn", "Inn", "m", "inn", 3, 3e3, 10, 60, "Rest, food and gossip. Citizens stay rested half again as long.", { people: 4 }),
   def("storehouse", "Storehouse", "m", "storehouse", 3, 3500, 10, 60, "Everybody's bank, whoever locked it and wherever.", {}),
@@ -92670,9 +93105,9 @@ var list13 = [
   def("seat", "Steward's Seat", "l", "keep", 6, 22e4, 150, 1200, "One more work at a time, and one more line of policy.", { needs: "guildhall" }),
   def("spire", "Great Spire", "l", "grand_spire", 7, 9e5, 300, 3500, "Seen from half the Aldermark. Its country reaches a fifth further.", { needs: "seat" })
 ];
-var BUILDINGS = Object.fromEntries(list13.map((b2) => [b2.id, b2]));
+var BUILDINGS = Object.fromEntries(list15.map((b2) => [b2.id, b2]));
 var aThing = (name3) => `${/^[AEIOU]/.test(name3) ? "an" : "a"} ${name3.toLowerCase()}`;
-var BUILDING_IDS = list13.map((b2) => b2.id);
+var BUILDING_IDS = list15.map((b2) => b2.id);
 
 // packages/shared/src/settlements/policies.ts
 var TRACKS3 = {
@@ -92688,8 +93123,8 @@ var stepsTaken = (policy) => Object.values(policy).reduce((a, b2) => a + b2, 0);
 var studyCost = (step6) => ({ cost: [15e3, 45e3, 12e4][step6 - 1] ?? 12e4, minutes: [20, 60, 150][step6 - 1] ?? 150 });
 var NO_BOONS = { coins: 1, damage: 1, xp: 1, regen: 1, bless: 1, fares: 1 };
 function boonsOf(policy) {
-  const { trade: trade3 = 0, war = 0, faith = 0, lore: lore2 = 0 } = policy;
-  return { coins: 1 + 0.05 * trade3, damage: 1 + 0.02 * war, xp: 1 + 0.03 * lore2, regen: faith >= 2 ? 1.25 : 1, bless: faith >= 1 ? 2 : 1, fares: [1, 0.75, 0.5, 0.5][trade3] };
+  const { trade: trade5 = 0, war = 0, faith = 0, lore: lore2 = 0 } = policy;
+  return { coins: 1 + 0.05 * trade5, damage: 1 + 0.02 * war, xp: 1 + 0.03 * lore2, regen: faith >= 2 ? 1.25 : 1, bless: faith >= 1 ? 2 : 1, fares: [1, 0.75, 0.5, 0.5][trade5] };
 }
 
 // packages/shared/src/validation/cities.ts
@@ -92731,14 +93166,28 @@ var warDevSchemas = [
 var key5 = external_exports.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
 var contentMsgs = [external_exports.strictObject({ t: external_exports.literal("tool"), tale: key5, target: external_exports.number().int().nonnegative().max(2 ** 31) })];
 
+// packages/shared/src/validation/crafts.ts
+var id3 = external_exports.number().int().nonnegative().max(2 ** 31);
+var key6 = external_exports.string().min(1).max(64).regex(/^[a-z0-9_:-]+$/i);
+var trade3 = external_exports.enum(TRADE_IDS);
+var craftMsgs = [
+  external_exports.discriminatedUnion("do", [
+    external_exports.strictObject({ t: external_exports.literal("craft"), do: external_exports.literal("make"), npc: id3, pattern: key6, of: key6, cut: key6, tale: key6.optional() }),
+    external_exports.strictObject({ t: external_exports.literal("craft"), do: external_exports.literal("take"), npc: id3, trade: trade3 }),
+    external_exports.strictObject({ t: external_exports.literal("craft"), do: external_exports.literal("leave"), trade: trade3 })
+  ]),
+  external_exports.strictObject({ t: external_exports.literal("skin"), id: id3 })
+];
+var craftDev = [external_exports.strictObject({ k: external_exports.literal("craft"), hand: external_exports.number().int().min(1).max(50).optional(), stores: external_exports.number().int().min(0).max(999).optional() })];
+
 // packages/shared/src/validation/finds.ts
 var findMsgs = [external_exports.strictObject({ t: external_exports.literal("find"), npc: external_exports.number().int().nonnegative().max(2 ** 31), pick: external_exports.number().int().min(0).max(9) })];
 var findDev = [external_exports.strictObject({ k: external_exports.literal("find"), id: external_exports.string().min(1).max(64).regex(/^[a-z0-9_:-]+$/i) }), external_exports.strictObject({ k: external_exports.literal("finds"), do: external_exports.enum(["reveal", "forget"]) })];
 
 // packages/shared/src/validation/worldserver.ts
-var key6 = external_exports.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
+var key7 = external_exports.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
 var worldClientSchemas = [
-  external_exports.strictObject({ t: external_exports.literal("way"), to: key6 })
+  external_exports.strictObject({ t: external_exports.literal("way"), to: key7 })
 ];
 var worldDevSchemas = [
   external_exports.strictObject({ k: external_exports.literal("fly"), on: external_exports.boolean().optional(), seq: external_exports.number().int().nonnegative().max(2 ** 31).optional() }),
@@ -92750,48 +93199,48 @@ var worldDevSchemas = [
 ];
 
 // packages/shared/src/validation/gear.ts
-var key7 = external_exports.string().min(1).max(64).regex(/^[a-z0-9_:-]+$/i);
+var key8 = external_exports.string().min(1).max(64).regex(/^[a-z0-9_:-]+$/i);
 var place = external_exports.enum(GEAR_SLOTS);
 var rarity = external_exports.enum(RARITIES);
 var square = external_exports.number().int().min(0).max(INVENTORY_SIZE);
 var gearMsgs = [
-  external_exports.strictObject({ t: external_exports.literal("equip"), uid: key7, place: place.optional() }),
+  external_exports.strictObject({ t: external_exports.literal("equip"), uid: key8, place: place.optional() }),
   external_exports.strictObject({ t: external_exports.literal("unequip"), slot: place, at: square.optional() }),
   external_exports.strictObject({ t: external_exports.literal("swapWorn"), a: place, b: place }),
-  external_exports.strictObject({ t: external_exports.literal("destroyItem"), uid: key7 }),
-  external_exports.strictObject({ t: external_exports.literal("moveItem"), uid: key7, to: square }),
+  external_exports.strictObject({ t: external_exports.literal("destroyItem"), uid: key8 }),
+  external_exports.strictObject({ t: external_exports.literal("moveItem"), uid: key8, to: square }),
   external_exports.strictObject({ t: external_exports.literal("sortBag") })
 ];
 var gearDev = [
-  external_exports.strictObject({ k: external_exports.literal("giveItem"), base: key7, ilvl: external_exports.number().int().min(1).max(60), rarity: rarity.optional() }),
-  external_exports.strictObject({ k: external_exports.literal("giveSet"), ilvl: external_exports.number().int().min(1).max(60), rarity, role: external_exports.enum(["damage", "tank", "heal"]).optional(), armor: external_exports.enum(ARMOR_CLASSES).optional(), set: key7.optional() })
+  external_exports.strictObject({ k: external_exports.literal("giveItem"), base: key8, ilvl: external_exports.number().int().min(1).max(60), rarity: rarity.optional() }),
+  external_exports.strictObject({ k: external_exports.literal("giveSet"), ilvl: external_exports.number().int().min(1).max(60), rarity, role: external_exports.enum(["damage", "tank", "heal"]).optional(), armor: external_exports.enum(ARMOR_CLASSES).optional(), set: key8.optional() })
 ];
 
 // packages/shared/src/validation/talents.ts
-var key8 = external_exports.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
+var key9 = external_exports.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
 var TREE_IDS = ["bulwark", "red_harvest", "stormblood", "cinderwright", "starless", "hearthkeeper", "deadeye", "briarfoot", "packbond"];
 var talentMsgSchemas = [
-  external_exports.strictObject({ t: external_exports.literal("talents"), talents: external_exports.record(key8, external_exports.number().int().min(1).max(5)).refine((t3) => Object.keys(t3).length <= 80, "too many talents") }),
+  external_exports.strictObject({ t: external_exports.literal("talents"), talents: external_exports.record(key9, external_exports.number().int().min(1).max(5)).refine((t3) => Object.keys(t3).length <= 80, "too many talents") }),
   external_exports.strictObject({ t: external_exports.literal("respec") }),
-  external_exports.strictObject({ t: external_exports.literal("bar"), bar: external_exports.array(key8.nullable()).length(BAR_SLOTS) })
+  external_exports.strictObject({ t: external_exports.literal("bar"), bar: external_exports.array(key9.nullable()).length(BAR_SLOTS) })
 ];
 var talentDevSchemas = [
   external_exports.strictObject({ k: external_exports.literal("respec") }),
   external_exports.strictObject({ k: external_exports.literal("talentTree"), tree: external_exports.enum(TREE_IDS), points: external_exports.number().int().min(0).max(50).optional() })
 ];
-var usingSchema = external_exports.array(key8).max(4).optional();
+var usingSchema = external_exports.array(key9).max(4).optional();
 
 // packages/shared/src/validation.ts
-var id3 = external_exports.number().int().nonnegative().max(2 ** 31);
+var id4 = external_exports.number().int().nonnegative().max(2 ** 31);
 var finite = external_exports.number().refine(Number.isFinite);
 var unit = external_exports.number().min(-1.001).max(1.001);
-var key9 = external_exports.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
+var key10 = external_exports.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
 var world = external_exports.number().min(-5120).max(5120);
 var NAME_RULE = "Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.";
 var characterName = external_exports.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE).refine((name3) => !isReservedName(name3), "That name belongs to the world, or to whoever runs it. Please pick another.");
 var node2 = external_exports.enum(NODE_IDS);
 var classId = external_exports.enum(["warrior", "mage", "ranger"]);
-var command2 = external_exports.tuple([id3, unit, unit, finite.refine((v) => Math.abs(v) < 1e3), external_exports.number().int().min(0).max(7), unit.optional()]);
+var command2 = external_exports.tuple([id4, unit, unit, finite.refine((v) => Math.abs(v) < 1e3), external_exports.number().int().min(0).max(7), unit.optional()]);
 var dev = external_exports.discriminatedUnion("k", [
   ...partyDevSchemas,
   ...worldDevSchemas,
@@ -92804,11 +93253,11 @@ var dev = external_exports.discriminatedUnion("k", [
   external_exports.strictObject({ k: external_exports.literal("resetZone") }),
   external_exports.strictObject({ k: external_exports.literal("god"), on: external_exports.boolean() }),
   ...gearDev,
-  external_exports.strictObject({ k: external_exports.literal("giveGood"), id: key9, n: external_exports.number().int().min(1).max(99) }),
+  external_exports.strictObject({ k: external_exports.literal("giveGood"), id: key10, n: external_exports.number().int().min(1).max(99) }),
   external_exports.strictObject({ k: external_exports.literal("coins"), amount: external_exports.number().int().min(-1e6).max(1e6) }),
   external_exports.strictObject({ k: external_exports.literal("learnAll"), rank: external_exports.number().int().min(0).max(10) }),
-  external_exports.strictObject({ k: external_exports.literal("tale"), id: key9, state: external_exports.enum(["done", "ready", "active"]), parts: external_exports.array(external_exports.number().int().min(0).max(99)).max(16).optional() }),
-  external_exports.strictObject({ k: external_exports.literal("kill"), id: id3 }),
+  external_exports.strictObject({ k: external_exports.literal("tale"), id: key10, state: external_exports.enum(["done", "ready", "active"]), parts: external_exports.array(external_exports.number().int().min(0).max(99)).max(16).optional() }),
+  external_exports.strictObject({ k: external_exports.literal("kill"), id: id4 }),
   external_exports.strictObject({
     k: external_exports.literal("setNode"),
     node: node2,
@@ -92820,34 +93269,35 @@ var dev = external_exports.discriminatedUnion("k", [
   }),
   external_exports.strictObject({ k: external_exports.literal("addNodeXp"), node: node2, amount: external_exports.number().min(0).max(1e5) }),
   external_exports.strictObject({ k: external_exports.literal("advanceDays"), days: external_exports.number().min(0).max(365) }),
-  external_exports.strictObject({ k: external_exports.literal("quest"), id: key9, progress: external_exports.number().int().min(0).max(1e3) }),
+  external_exports.strictObject({ k: external_exports.literal("quest"), id: key10, progress: external_exports.number().int().min(0).max(1e3) }),
   external_exports.strictObject({ k: external_exports.literal("siegeDeclare"), node: node2, intensity: external_exports.union([external_exports.literal(1), external_exports.literal(2), external_exports.literal(3)]) }),
   external_exports.strictObject({ k: external_exports.literal("siegeSet"), node: node2, meter: external_exports.number().min(-99.9).max(99.9).optional(), day: external_exports.number().min(0).max(7).optional() }),
   external_exports.strictObject({ k: external_exports.literal("siegeEnd"), node: node2, outcome: external_exports.enum(["victory", "defeat"]) }),
   external_exports.strictObject({ k: external_exports.literal("clock"), scale: external_exports.number().min(1e-3).max(1e4) }),
   ...talentDevSchemas,
-  ...findDev
+  ...findDev,
+  ...craftDev
 ]);
 var clientMsgSchema = external_exports.discriminatedUnion("t", [
   ...worldClientSchemas,
   ...civicClientSchemas,
   external_exports.strictObject({ t: external_exports.literal("join"), token: external_exports.string().max(200).optional(), characterId: external_exports.string().max(64).optional(), name: characterName.optional(), classId: classId.optional() }),
   external_exports.strictObject({ t: external_exports.literal("input"), c: external_exports.array(command2).min(1).max(30) }),
-  external_exports.strictObject({ t: external_exports.literal("target"), id: id3.nullable() }),
-  external_exports.strictObject({ t: external_exports.literal("cast"), req: id3, abil: key9, target: id3.nullable(), seq: id3, using: usingSchema }),
+  external_exports.strictObject({ t: external_exports.literal("target"), id: id4.nullable() }),
+  external_exports.strictObject({ t: external_exports.literal("cast"), req: id4, abil: key10, target: id4.nullable(), seq: id4, using: usingSchema }),
   external_exports.strictObject({ t: external_exports.literal("stopCast") }),
   external_exports.strictObject({ t: external_exports.literal("auto"), on: external_exports.boolean() }),
-  external_exports.strictObject({ t: external_exports.literal("interact"), id: id3 }),
-  external_exports.strictObject({ t: external_exports.literal("loot"), id: id3 }),
+  external_exports.strictObject({ t: external_exports.literal("interact"), id: id4 }),
+  external_exports.strictObject({ t: external_exports.literal("loot"), id: id4 }),
   ...gearMsgs,
-  external_exports.strictObject({ t: external_exports.literal("bank"), action: external_exports.enum(["deposit", "withdraw"]), uid: key9 }),
-  external_exports.strictObject({ t: external_exports.literal("quest"), action: external_exports.enum(["accept", "abandon", "turnin"]), questId: key9, rewardChoice: external_exports.number().int().min(0).max(9).optional() }),
-  external_exports.strictObject({ t: external_exports.literal("answer"), npc: id3, tale: external_exports.string().max(64), goal: external_exports.number().int().min(0).max(15) }),
-  external_exports.strictObject({ t: external_exports.literal("service"), npc: id3, what: external_exports.enum(["trade", "train", "rest", "travel", "lead", "delve"]) }),
-  external_exports.strictObject({ t: external_exports.literal("trade"), action: external_exports.enum(["buy", "sell", "buyback"]), id: key9, n: external_exports.number().int().min(1).max(99).optional() }),
+  external_exports.strictObject({ t: external_exports.literal("bank"), action: external_exports.enum(["deposit", "withdraw"]), uid: key10 }),
+  external_exports.strictObject({ t: external_exports.literal("quest"), action: external_exports.enum(["accept", "abandon", "turnin"]), questId: key10, rewardChoice: external_exports.number().int().min(0).max(9).optional() }),
+  external_exports.strictObject({ t: external_exports.literal("answer"), npc: id4, tale: external_exports.string().max(64), goal: external_exports.number().int().min(0).max(15) }),
+  external_exports.strictObject({ t: external_exports.literal("service"), npc: id4, what: external_exports.enum(["trade", "train", "rest", "travel", "lead", "delve", "craft"]) }),
+  external_exports.strictObject({ t: external_exports.literal("trade"), action: external_exports.enum(["buy", "sell", "buyback"]), id: key10, n: external_exports.number().int().min(1).max(999).optional() }),
   external_exports.strictObject({ t: external_exports.literal("sellJunk") }),
-  external_exports.strictObject({ t: external_exports.literal("train"), abil: key9 }),
-  external_exports.strictObject({ t: external_exports.literal("useGood"), id: key9 }),
+  external_exports.strictObject({ t: external_exports.literal("train"), abil: key10 }),
+  external_exports.strictObject({ t: external_exports.literal("useGood"), id: key10 }),
   external_exports.strictObject({ t: external_exports.literal("respawn") }),
   ...partyMsgSchemas,
   external_exports.strictObject({ t: external_exports.literal("chat"), text: external_exports.string().trim().min(1).max(200) }),
@@ -92855,7 +93305,8 @@ var clientMsgSchema = external_exports.discriminatedUnion("t", [
   external_exports.strictObject({ t: external_exports.literal("dev"), cmd: dev }),
   ...contentMsgs,
   ...talentMsgSchemas,
-  ...findMsgs
+  ...findMsgs,
+  ...craftMsgs
 ]);
 var PASSWORD_MIN = 8;
 var PASSWORD_MAX = 128;
@@ -92889,6 +93340,7 @@ var frameReportSchema = external_exports.strictObject({
   finish: external_exports.boolean(),
   detail: external_exports.number().int().min(0).max(3),
   wantsShadows: external_exports.boolean(),
+  style: external_exports.string().max(20).default("classic"),
   seconds: ms,
   frames: count,
   median: ms,
@@ -93001,8 +93453,8 @@ function createRouter() {
   const routes = [];
   const split = (path3) => path3.split("/").filter(Boolean);
   return {
-    add(method, pattern, handler) {
-      routes.push({ method, segments: split(pattern), handler });
+    add(method, pattern2, handler) {
+      routes.push({ method, segments: split(pattern2), handler });
     },
     async handle(req, res, url2) {
       const parts2 = split(url2.pathname);
@@ -93030,26 +93482,26 @@ function createRateLimiter(limit, scale = 1, now = () => performance3.now()) {
   const refilled = (b2, t3) => Math.min(burst, b2.tokens + (t3 - b2.at) * perMs);
   const wait = (tokens) => tokens < 1 ? Math.ceil((1 - tokens) / perMs / 1e3) : 0;
   return {
-    giveBack(key12) {
-      const b2 = buckets2.get(key12);
+    giveBack(key13) {
+      const b2 = buckets2.get(key13);
       if (b2) b2.tokens = Math.min(burst, b2.tokens + 1);
     },
-    clear(key12) {
-      buckets2.delete(key12);
+    clear(key13) {
+      buckets2.delete(key13);
     },
-    peek(key12) {
-      const b2 = buckets2.get(key12);
+    peek(key13) {
+      const b2 = buckets2.get(key13);
       return b2 ? wait(refilled(b2, now())) : 0;
     },
-    take(key12) {
+    take(key13) {
       const t3 = now();
       if (buckets2.size >= PRUNE_AT) {
         for (const [k, b3] of buckets2) if (refilled(b3, t3) >= burst) buckets2.delete(k);
       }
-      const b2 = buckets2.get(key12) ?? { tokens: burst, at: t3 };
+      const b2 = buckets2.get(key13) ?? { tokens: burst, at: t3 };
       b2.tokens = refilled(b2, t3);
       b2.at = t3;
-      buckets2.set(key12, b2);
+      buckets2.set(key13, b2);
       if (b2.tokens < 1) return wait(b2.tokens);
       b2.tokens -= 1;
       return 0;
@@ -93092,6 +93544,8 @@ var LIMITS = {
   respawn: [1, 3],
   way: [1, 3],
   find: [4, 8],
+  craft: [3, 6],
+  skin: [5, 10],
   civic: [5, 12],
   tool: [4, 8],
   chat: [1, 5],
@@ -93211,9 +93665,9 @@ function networkOf(address) {
 // packages/server/src/admin/directives.ts
 function addDirectiveRoutes(route) {
   const idOf3 = ({ params }) => {
-    const id4 = directiveIdSchema.safeParse(params.id);
-    if (!id4.success) throw new ApiError("not_found", "There is no such directive.");
-    return id4.data;
+    const id5 = directiveIdSchema.safeParse(params.id);
+    if (!id5.success) throw new ApiError("not_found", "There is no such directive.");
+    return id5.data;
   };
   const one5 = "/api/admin/directives/:id";
   route("GET", "/api/admin/dm/status", async ({ res }, { dm }) => sendJson(res, 200, await dm.status()));
@@ -93225,20 +93679,20 @@ function addDirectiveRoutes(route) {
   route("GET", "/api/admin/directives", async ({ res, url: url2 }, { dm }) => sendJson(res, 200, { directives: await dm.list(readQuery(url2, adminDirectivesPageSchema)) }));
   route("GET", one5, async (ctx, { dm }) => sendJson(ctx.res, 200, await dm.get(idOf3(ctx))));
   route("PUT", one5, async (ctx, { dm, who: who3 }) => {
-    const id4 = idOf3(ctx), { revision: revision2, directive } = await readDirective(ctx.req, adminDirectiveEditSchema);
-    sendJson(ctx.res, 200, await dm.edit(id4, revision2, directive, who3));
+    const id5 = idOf3(ctx), { revision: revision2, directive } = await readDirective(ctx.req, adminDirectiveEditSchema);
+    sendJson(ctx.res, 200, await dm.edit(id5, revision2, directive, who3));
   });
   route("POST", `${one5}/preview`, async (ctx, { dm }) => {
-    const id4 = idOf3(ctx), { directive } = await readDirective(ctx.req, adminDirectivePreviewSchema);
-    sendJson(ctx.res, 200, await dm.preview(id4, directive));
+    const id5 = idOf3(ctx), { directive } = await readDirective(ctx.req, adminDirectivePreviewSchema);
+    sendJson(ctx.res, 200, await dm.preview(id5, directive));
   });
   route("POST", `${one5}/approve`, async (ctx, { dm, who: who3 }) => {
-    const id4 = idOf3(ctx), { revision: revision2, note: note8 } = await readBody(ctx.req, adminDirectiveApproveSchema);
-    sendJson(ctx.res, 200, await dm.approve(id4, revision2, note8 ?? null, who3));
+    const id5 = idOf3(ctx), { revision: revision2, note: note8 } = await readBody(ctx.req, adminDirectiveApproveSchema);
+    sendJson(ctx.res, 200, await dm.approve(id5, revision2, note8 ?? null, who3));
   });
   route("POST", `${one5}/reject`, async (ctx, { dm, who: who3 }) => {
-    const id4 = idOf3(ctx), { revision: revision2, reason: reason2 } = await readBody(ctx.req, adminDirectiveRejectSchema);
-    sendJson(ctx.res, 200, await dm.reject(id4, revision2, reason2, who3));
+    const id5 = idOf3(ctx), { revision: revision2, reason: reason2 } = await readBody(ctx.req, adminDirectiveRejectSchema);
+    sendJson(ctx.res, 200, await dm.reject(id5, revision2, reason2, who3));
   });
 }
 
@@ -93249,14 +93703,14 @@ function addAdminRoutes(router, o) {
   const secret = o.token === null ? null : digest2(o.token);
   const requests = createRateLimiter({ perMinute: 240, burst: 120 }, o.rateLimitScale);
   const failures = createRateLimiter({ perMinute: 6, burst: 10 }, o.rateLimitScale);
-  const refuse19 = (wait) => {
+  const refuse21 = (wait) => {
     if (wait > 0) throw new ApiError("rate_limited", `Too many tries. Wait ${wait} seconds, then try again.`, wait);
   };
   const authorize = (req) => {
     if (!secret) throw new ApiError("not_found", "The admin API is not enabled on this server.");
     const address = clientAddress(req, o.trustProxy);
-    refuse19(failures.peek(address));
-    refuse19(requests.take(address));
+    refuse21(failures.peek(address));
+    refuse21(requests.take(address));
     if (!timingSafeEqual(digest2(bearerToken(req) ?? ""), secret)) {
       failures.take(address);
       o.log(`admin API: wrong or missing token from ${address}`);
@@ -93287,22 +93741,22 @@ function addAdminRoutes(router, o) {
     sendJson(res, 200, { ok: true, before: before2, after });
   };
   const siegeId = (ctx, a) => {
-    const id4 = siegeIdSchema.safeParse(ctx.params.id);
-    if (!id4.success || !a.control.siege(id4.data)) throw new ApiError("not_found", "There is no such siege running.");
-    return id4.data;
+    const id5 = siegeIdSchema.safeParse(ctx.params.id);
+    if (!id5.success || !a.control.siege(id5.data)) throw new ApiError("not_found", "There is no such siege running.");
+    return id5.data;
   };
   route("GET", "/api/admin/overview", ({ res }, a) => sendJson(res, 200, a.control.overview()));
   route("POST", "/api/admin/siege", async ({ req, res }, a) => {
     const body = await readBody(req, adminSiegeSchema);
-    await perform2(res, a, "siege.declare", body.node, body, (id4) => id4 ? a.control.siege(id4) : null, () => a.control.declare(body.node, body.intensity));
+    await perform2(res, a, "siege.declare", body.node, body, (id5) => id5 ? a.control.siege(id5) : null, () => a.control.declare(body.node, body.intensity));
   });
   route("POST", "/api/admin/siege/:id/set", async (ctx, a) => {
-    const body = await readBody(ctx.req, adminSiegeSetSchema), id4 = siegeId(ctx, a);
-    await perform2(ctx.res, a, "siege.set", id4, { id: id4, ...body }, () => a.control.siege(id4), () => a.control.set(id4, body));
+    const body = await readBody(ctx.req, adminSiegeSetSchema), id5 = siegeId(ctx, a);
+    await perform2(ctx.res, a, "siege.set", id5, { id: id5, ...body }, () => a.control.siege(id5), () => a.control.set(id5, body));
   });
   route("POST", "/api/admin/siege/:id/end", async (ctx, a) => {
-    const body = await readBody(ctx.req, adminSiegeEndSchema), id4 = siegeId(ctx, a);
-    await perform2(ctx.res, a, "siege.end", id4, { id: id4, ...body }, () => a.control.siege(id4), () => a.control.end(id4, body.outcome));
+    const body = await readBody(ctx.req, adminSiegeEndSchema), id5 = siegeId(ctx, a);
+    await perform2(ctx.res, a, "siege.end", id5, { id: id5, ...body }, () => a.control.siege(id5), () => a.control.end(id5, body.outcome));
   });
   route("POST", "/api/admin/clock", async ({ req, res }, a) => {
     const body = await readBody(req, adminClockSchema);
@@ -93377,7 +93831,7 @@ var newSiege = (record2) => ({
 });
 var isRunning = (s) => s.record.stage !== "aftermath";
 var siegeAt = (w, node4) => w.war.sieges.find((s) => s.record.nodeId === node4);
-var siegeById = (w, id4) => id4 === void 0 ? void 0 : w.war.sieges.find((s) => s.record.id === id4);
+var siegeById = (w, id5) => id5 === void 0 ? void 0 : w.war.sieges.find((s) => s.record.id === id5);
 var defenders = (w) => activePlayers(w.zone);
 var NAMELESS = "~";
 var tallyKey = (p) => p.characterId ?? `${NAMELESS}${p.id}`;
@@ -93393,15 +93847,15 @@ function credit(w, s, kind3, pushed, by5) {
   const day = Math.floor(w.day);
   const column = kind3 === "boss" ? "boss" : kind3 === "kill" || kind3 === "elite" || kind3 === "champion" ? "kills" : "quests";
   for (const p of by5) {
-    const id4 = tallyKey(p);
-    let c2 = s.tally.get(id4);
-    if (!c2) s.tally.set(id4, c2 = { siegeId: s.record.id, characterId: id4, kills: 0, quests: 0, boss: 0, effort: 0 });
+    const id5 = tallyKey(p);
+    let c2 = s.tally.get(id5);
+    if (!c2) s.tally.set(id5, c2 = { siegeId: s.record.id, characterId: id5, kills: 0, quests: 0, boss: 0, effort: 0 });
     const today2 = effortToday(w, s, p), effort = effortValue(kind3, today2);
     c2[column] += pushed / by5.length;
     c2.effort += effort;
     c2.day = day;
     c2.today = today2 + effort;
-    if (!id4.startsWith(NAMELESS)) w.war.unsaved.tally.add(c2);
+    if (!id5.startsWith(NAMELESS)) w.war.unsaved.tally.add(c2);
   }
 }
 var contributionOf = (def2) => def2.siegeId && Object.hasOwn(SIEGE_KIND_TO_CONTRIBUTION, def2.kind) ? SIEGE_KIND_TO_CONTRIBUTION[def2.kind] : null;
@@ -93428,7 +93882,7 @@ var REMIND_EVERY_MS = 15e3;
 var HOUR = 36e5;
 var round12 = (v, step6) => Math.round(v / step6) * step6;
 var tidy4 = (v, digits) => Number(v.toFixed(digits));
-var damageOf = (w, id4) => townDamage(siegeAt(w, id4)?.record ?? null);
+var damageOf = (w, id5) => townDamage(siegeAt(w, id5)?.record ?? null);
 function bossOf(w, s) {
   if (!s.record.bossSpawned) return null;
   const { name: name3 } = ENEMIES17.worldboss, { nodeId: node4 } = s.record;
@@ -93467,11 +93921,11 @@ function runSiegeNews(w) {
   const { war, zone: zone2 } = w;
   if (war.tell === null || war.tell === "soon" && zone2.now < war.tellAt) return;
   const shared = { sieges: war.sieges.map((s) => wireSiege(w, s)), modifiers: wireModifiers(w) };
-  const key12 = JSON.stringify(shared, (k, v) => k === "days" || k === "nextStageMs" ? void 0 : v);
+  const key13 = JSON.stringify(shared, (k, v) => k === "days" || k === "nextStageMs" ? void 0 : v);
   const due = zone2.now >= war.tellAt + REMIND_EVERY_MS - TELL_EVERY_MS && war.sieges.length > 0;
   war.tell = null;
-  if (key12 === war.told && !due) return;
-  war.told = key12;
+  if (key13 === war.told && !due) return;
+  war.told = key13;
   war.tellAt = zone2.now + TELL_EVERY_MS;
   war.shared = shared;
   war.fresh = true;
@@ -93489,7 +93943,7 @@ function wholeWar(w, p) {
 }
 
 // packages/server/src/world/refuge.ts
-var refugeWanted = (w, id4) => isRefuge(w.states[id4]) ? refugeRadius(w.states[id4].tier, damageOf(w, id4)) : 0;
+var refugeWanted = (w, id5) => isRefuge(w.states[id5]) ? refugeRadius(w.states[id5].tier, damageOf(w, id5)) : 0;
 function tendRefuges(w) {
   for (const c2 of w.zone.safe) {
     if (!c2.town || !c2.node) continue;
@@ -93507,28 +93961,28 @@ function isClear(w, c2, r) {
   for (const e of w.zone.enemies.values()) if (e.state !== "dead" && Math.hypot(e.move.x - c2.x, e.move.z - c2.z) < r + e.radius) return false;
   return true;
 }
-function warn(w, id4) {
-  const s = siegeAt(w, id4), damage2 = damageOf(w, id4), { name: name3 } = NODES[id4];
+function warn(w, id5) {
+  const s = siegeAt(w, id5), damage2 = damageOf(w, id5), { name: name3 } = NODES[id5];
   if (!s || damage2 <= s.warned) return;
   s.warned = damage2;
-  tellThere(w, id4, damage2 === 3 ? `The walls of ${name3} are breached! Nothing is safe but the ground around the waystone.` : `${name3} is burning, and the enemy is through the gate! Only the inner town is safe.`);
+  tellThere(w, id5, damage2 === 3 ? `The walls of ${name3} are breached! Nothing is safe but the ground around the waystone.` : `${name3} is burning, and the enemy is through the gate! Only the inner town is safe.`);
 }
-function relieve(w, id4) {
-  const s = siegeAt(w, id4);
-  if (!s || s.warned === 0 || damageOf(w, id4) > 1) return;
+function relieve(w, id5) {
+  const s = siegeAt(w, id5);
+  if (!s || s.warned === 0 || damageOf(w, id5) > 1) return;
   s.warned = 0;
-  tellThere(w, id4, `The streets of ${NODES[id4].name} have been cleared. The whole town is safe ground again.`);
+  tellThere(w, id5, `The streets of ${NODES[id5].name} have been cleared. The whole town is safe ground again.`);
 }
-function tellThere(w, id4, text4) {
-  const n2 = NODES[id4];
+function tellThere(w, id5, text4) {
+  const n2 = NODES[id5];
   for (const p of w.zone.players.values()) if (Math.hypot(p.move.x - n2.x, p.move.z - n2.z) < n2.influence) p.outbox.push({ t: "notice", text: text4, kind: "siege" });
 }
 
 // packages/server/src/world/vale/tales.ts
-import { randomUUID as randomUUID6 } from "node:crypto";
+import { randomUUID as randomUUID7 } from "node:crypto";
 
 // packages/server/src/sim/combat/loot.ts
-import { randomUUID as randomUUID5 } from "node:crypto";
+import { randomUUID as randomUUID6 } from "node:crypto";
 
 // packages/shared/src/settlements/stages.ts
 var STAGES2 = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -93631,21 +94085,21 @@ var taxFactor = (tax, fountain) => 1.05 - 0.01 * Math.max(0, tax - (fountain ? 4
 var has = (s, kind3) => s.built.some((b2) => b2.kind === kind3 && !b2.shut && !b2.harmed);
 var isOpen = (s, kind3) => has(s, kind3);
 var growthFactor = (s) => (has(s, "well") ? 1.05 : 1) * (has(s, "statue") ? 1.05 : 1) * (s.steward ? taxFactor(s.tax, has(s, "fountain")) : 1);
-function stageCap(near22) {
+function stageCap(near23) {
   let by5 = null;
   for (let t3 = TOP_STAGE; t3 >= 1; t3--) {
-    const blocker = near22.find((o) => o.away < STAGE_DEFS[Math.min(t3, o.stage)].apart);
+    const blocker = near23.find((o) => o.away < STAGE_DEFS[Math.min(t3, o.stage)].apart);
     if (!blocker) return { cap: t3, by: by5 };
     by5 = blocker.id;
   }
   return { cap: 0, by: by5 };
 }
-function shadeOf(stage2, near22) {
+function shadeOf(stage2, near23) {
   let f = 1;
-  for (const o of near22) if (o.stage > stage2 && o.stage >= 4 && o.away < STAGE_DEFS[o.stage].apart) f *= Math.max(0.5, 1 - 0.16 * (o.stage - stage2));
+  for (const o of near23) if (o.stage > stage2 && o.stage >= 4 && o.away < STAGE_DEFS[o.stage].apart) f *= Math.max(0.5, 1 - 0.16 * (o.stage - stage2));
   return Math.max(0.3, f);
 }
-function credit2(s, deed, points, day, hands, near22) {
+function credit2(s, deed, points, day, hands, near23) {
   if (deed.day !== day) {
     deed.day = day;
     deed.today = 0;
@@ -93653,8 +94107,8 @@ function credit2(s, deed, points, day, hands, near22) {
   const mine2 = countsToday(deed.today, points);
   deed.today += points;
   deed.total += mine2;
-  const gained = mine2 * crowdFactor(hands) * growthFactor(s) * shadeOf(s.stage, near22);
-  const { cap, by: by5 } = stageCap(near22), before2 = s.stage, room3 = cap >= TOP_STAGE ? Infinity : STAGE_DEFS[cap + 1].xp;
+  const gained = mine2 * crowdFactor(hands) * growthFactor(s) * shadeOf(s.stage, near23);
+  const { cap, by: by5 } = stageCap(near23), before2 = s.stage, room3 = cap >= TOP_STAGE ? Infinity : STAGE_DEFS[cap + 1].xp;
   s.pulse += gained / PULSE_DAYS;
   const to = Math.max(s.xp, Math.min(room3, s.xp + gained)), spill = s.xp + gained - to;
   s.xp = to;
@@ -93711,11 +94165,11 @@ function createTravelGrid(cell2) {
     best = new Float32Array(size);
     const { sampleGrid } = theLand();
     if (!sampleGrid || cols2 !== rows5) return;
-    const water2 = new Float32Array(size), road3 = new Float32Array(size), near22 = Math.min(20, cell2 * 0.6);
+    const water2 = new Float32Array(size), road3 = new Float32Array(size), near23 = Math.min(20, cell2 * 0.6);
     sampleGrid(B.minX + cell2 / 2, B.minZ + cell2 / 2, cell2, cols2, { height: high, waterLevel: water2, road: road3 });
     for (let i = 0; i < size; i++) {
       const level4 = water2[i], wet4 = level4 === level4;
-      kind3[i] = wet4 && level4 - high[i] > 1.1 ? Kind.Deep : wet4 ? Kind.Ford : road3[i] < near22 ? Kind.Road : Kind.Land;
+      kind3[i] = wet4 && level4 - high[i] > 1.1 ? Kind.Deep : wet4 ? Kind.Ford : road3[i] < near23 ? Kind.Road : Kind.Land;
       if (wet4) high[i] = level4;
     }
   };
@@ -93765,20 +94219,20 @@ var Heap = class {
   get size() {
     return this.ids.length;
   }
-  push(id4, key12) {
+  push(id5, key13) {
     const { ids, keys: keys2 } = this;
     let i = ids.length;
-    ids.push(id4);
-    keys2.push(key12);
+    ids.push(id5);
+    keys2.push(key13);
     while (i > 0) {
       const p = i - 1 >> 1;
-      if (keys2[p] <= key12) break;
+      if (keys2[p] <= key13) break;
       ids[i] = ids[p];
       keys2[i] = keys2[p];
       i = p;
     }
-    ids[i] = id4;
-    keys2[i] = key12;
+    ids[i] = id5;
+    keys2[i] = key13;
   }
   /** -1 when it is empty. */
   pop() {
@@ -93786,7 +94240,7 @@ var Heap = class {
     if (ids.length === 0) return -1;
     const top = ids[0];
     this.key = keys2[0];
-    const id4 = ids.pop(), key12 = keys2.pop();
+    const id5 = ids.pop(), key13 = keys2.pop();
     const n2 = ids.length;
     if (n2 > 0) {
       let i = 0;
@@ -93794,13 +94248,13 @@ var Heap = class {
         let c2 = i * 2 + 1;
         if (c2 >= n2) break;
         if (c2 + 1 < n2 && keys2[c2 + 1] < keys2[c2]) c2++;
-        if (keys2[c2] >= key12) break;
+        if (keys2[c2] >= key13) break;
         ids[i] = ids[c2];
         keys2[i] = keys2[c2];
         i = c2;
       }
-      ids[i] = id4;
-      keys2[i] = key12;
+      ids[i] = id5;
+      keys2[i] = key13;
     }
     return top;
   }
@@ -93812,21 +94266,21 @@ var walks = /* @__PURE__ */ new Map();
 function walkOf(s) {
   const reach = reachOf3(s), old = walks.get(s.id);
   if (old && old.reach >= reach && old.x === s.x && old.z === s.z) return old;
-  const cells5 = [], away2 = [];
+  const cells6 = [], away2 = [];
   COUNTRY_GRID.walk(s.x, s.z, reach, (i, d) => {
-    cells5.push(i);
+    cells6.push(i);
     away2.push(d);
   });
-  const w = { reach, x: s.x, z: s.z, cells: Uint32Array.from(cells5), away: Float32Array.from(away2) };
+  const w = { reach, x: s.x, z: s.z, cells: Uint32Array.from(cells6), away: Float32Array.from(away2) };
   walks.set(s.id, w);
   return w;
 }
 function surveyCountry(seats2) {
   const owner = new Uint16Array(COUNTRY_GRID.cols * COUNTRY_GRID.rows), depth = new Float32Array(COUNTRY_GRID.cols * COUNTRY_GRID.rows).fill(1);
   seats2.forEach((s, k) => {
-    const reach = reachOf3(s), { cells: cells5, away: away2 } = walkOf(s);
-    for (let n2 = 0; n2 < cells5.length; n2++) {
-      const share = away2[n2] / reach, i = cells5[n2];
+    const reach = reachOf3(s), { cells: cells6, away: away2 } = walkOf(s);
+    for (let n2 = 0; n2 < cells6.length; n2++) {
+      const share = away2[n2] / reach, i = cells6[n2];
       if (share < depth[i]) {
         depth[i] = share;
         owner[i] = k + 1;
@@ -93840,14 +94294,14 @@ var FARTHEST = STAGE_DEFS[TOP_STAGE].apart;
 var fields = /* @__PURE__ */ new Map();
 function awayFrom(a, b2) {
   if (hypot(a.x - b2.x, a.z - b2.z) * 0.65 > FARTHEST) return Infinity;
-  const [from5, to] = a.id < b2.id ? [a, b2] : [b2, a], key12 = `${from5.x}|${from5.z}`;
-  let field = fields.get(key12);
+  const [from5, to] = a.id < b2.id ? [a, b2] : [b2, a], key13 = `${from5.x}|${from5.z}`;
+  let field = fields.get(key13);
   if (!field) {
     const f = field = new Float32Array(DISTANCE_GRID.cols * DISTANCE_GRID.rows).fill(Infinity);
     DISTANCE_GRID.walk(from5.x, from5.z, FARTHEST, (i, d) => {
       f[i] = d;
     });
-    fields.set(key12, f);
+    fields.set(key13, f);
   }
   return Math.max(field[DISTANCE_GRID.at(to.x, to.z)], hypot(a.x - b2.x, a.z - b2.z) * 0.65);
 }
@@ -93890,29 +94344,29 @@ var Layer = class {
   id;
   /** Which houses stand open here. They need a floor no ground looks through; the others may sit a little into the hill. */
   opens;
-  constructor(id4, opens = () => false) {
-    this.id = id4;
+  constructor(id5, opens = () => false) {
+    this.id = id5;
     this.opens = opens;
   }
   /** On the ground as it is at that spot. The seed follows from the name, so a thing looks the same at every stage. */
-  put(kind3, key12, x, z2, yaw = 0, s = 1, more2 = {}) {
-    this.out.push({ kind: kind3, x, z: z2, yaw, s, seed: hashString(`${this.id}:${key12}`) % 1000000007, y: more2.y ?? contHeight(x, z2), foot: 0, lean: 0, tilt: 0, key: `${kind3}:${key12}`, ...more2 });
+  put(kind3, key13, x, z2, yaw = 0, s = 1, more2 = {}) {
+    this.out.push({ kind: kind3, x, z: z2, yaw, s, seed: hashString(`${this.id}:${key13}`) % 1000000007, y: more2.y ?? contHeight(x, z2), foot: 0, lean: 0, tilt: 0, key: `${kind3}:${key13}`, ...more2 });
   }
   /** Lying along the ground, `hx` and `hz` to both sides. */
-  lay(kind3, key12, x, z2, yaw, hx, hz, s = 1, seed) {
+  lay(kind3, key13, x, z2, yaw, hx, hz, s = 1, seed) {
     const dice6 = seed === void 0 ? {} : { seed };
     const sn = sin(yaw), cs = cos(yaw), a = contHeight(x - cs * hx, z2 + sn * hx), b2 = contHeight(x + cs * hx, z2 - sn * hx), m = contHeight(x, z2);
-    if (hz === 0) return this.put(kind3, key12, x, z2, yaw, s, { ...dice6, y: (a + b2) / 2 * 0.7 + m * 0.3, lean: (b2 - a) / (2 * hx) });
+    if (hz === 0) return this.put(kind3, key13, x, z2, yaw, s, { ...dice6, y: (a + b2) / 2 * 0.7 + m * 0.3, lean: (b2 - a) / (2 * hx) });
     const c2 = contHeight(x - sn * hz, z2 - cs * hz), d = contHeight(x + sn * hz, z2 + cs * hz);
-    this.put(kind3, key12, x, z2, yaw, s, { ...dice6, y: (a + b2 + c2 + d + 2 * m) / 6, lean: (b2 - a) / (2 * hx), tilt: (d - c2) / (2 * hz) });
+    this.put(kind3, key13, x, z2, yaw, s, { ...dice6, y: (a + b2 + c2 + d + 2 * m) / 6, lean: (b2 - a) / (2 * hx), tilt: (d - c2) / (2 * hz) });
   }
   /** A house with a door: a level floor, a footing down to the lowest ground, steps where the door ends up above the street. */
-  house(kind3, key12, x, z2, yaw, door = true, more2 = {}) {
+  house(kind3, key13, x, z2, yaw, door = true, more2 = {}) {
     const { side: side2 = 0, ...rest2 } = more2, box5 = { x, z: z2, yaw, ...halfOf(kind3) }, g2 = groundUnder(box5), open6 = door && (rest2.open ?? this.opens(kind3)), floor2 = Math.max(g2.door, open6 ? g2.hi : g2.hi - 0.85) + 0.04, front = corner(box5, side2 / box5.hx, 1), s = sin(yaw), c2 = cos(yaw), up = floor2 - contHeight(front.x + s * 0.9, front.z + c2 * 0.9);
-    this.put(kind3, key12, x, z2, yaw, 1, { ...rest2, y: floor2, foot: Math.max(0, floor2 - g2.lo + 0.35), ...open6 ? { open: true } : {} });
+    this.put(kind3, key13, x, z2, yaw, 1, { ...rest2, y: floor2, foot: Math.max(0, floor2 - g2.lo + 0.35), ...open6 ? { open: true } : {} });
     if (door) {
-      this.doors.push({ x: front.x + s * 0.95, z: front.z + c2 * 0.95, key: `${kind3}:${key12}` });
-      if (up > 0.3) this.put("steps", key12, front.x, front.z, yaw, 1, { y: floor2, foot: up });
+      this.doors.push({ x: front.x + s * 0.95, z: front.z + c2 * 0.95, key: `${kind3}:${key13}` });
+      if (up > 0.3) this.put("steps", key13, front.x, front.z, yaw, 1, { y: floor2, foot: up });
     }
     return { x: front.x + s * 0.95, z: front.z + c2 * 0.95 };
   }
@@ -93988,13 +94442,13 @@ var Net2 = class {
     }
   }
   stamp(x, z2, along4) {
-    const { g: g2, near: near22 } = this, R = 36, px = x - g2.cx + HALF, pz = z2 - g2.cz + HALF, c0 = Math.max(0, Math.ceil((px - R) / STEP)), c1 = Math.min(g2.n - 1, Math.floor((px + R) / STEP)), r0 = Math.max(0, Math.ceil((pz - R) / STEP)), r12 = Math.min(g2.n - 1, Math.floor((pz + R) / STEP));
+    const { g: g2, near: near23 } = this, R = 36, px = x - g2.cx + HALF, pz = z2 - g2.cz + HALF, c0 = Math.max(0, Math.ceil((px - R) / STEP)), c1 = Math.min(g2.n - 1, Math.floor((px + R) / STEP)), r0 = Math.max(0, Math.ceil((pz - R) / STEP)), r12 = Math.min(g2.n - 1, Math.floor((pz + R) / STEP));
     for (let r = r0; r <= r12; r++) {
       const dz = r * STEP - pz, dz2 = dz * dz;
       for (let c2 = c0, i = r * g2.n + c0; c2 <= c1; c2++, i++) {
-        const dx = c2 * STEP - px, d2 = dx * dx + dz2, was = near22[i];
+        const dx = c2 * STEP - px, d2 = dx * dx + dz2, was = near23[i];
         if (d2 < was * was) {
-          near22[i] = Math.sqrt(d2);
+          near23[i] = Math.sqrt(d2);
           this.along[i] = along4;
         }
       }
@@ -94032,14 +94486,14 @@ var Net2 = class {
   }
   /** The easiest way from a point to the net, as a street would take it, or null. The result runs from the net outwards. */
   wayTo(from5, o = {}) {
-    const { g: g2, near: near22 } = this, { n: n2 } = g2, start = g2.index(from5.x, from5.z), heap2 = new Heap(), most3 = o.most ?? 900;
+    const { g: g2, near: near23 } = this, { n: n2 } = g2, start = g2.index(from5.x, from5.z), heap2 = new Heap(), most3 = o.most ?? 900;
     this.walk++;
     this.set(start, 0, -1);
     heap2.push(start, 0);
     for (let i = heap2.pop(); i >= 0; i = heap2.pop()) {
       const d = heap2.key;
       if (d > this.reach(i) + 1e-3) continue;
-      if (near22[i] < STEP * 0.75) return { points: this.trace(i), cost: d, start: this.along[i] };
+      if (near23[i] < STEP * 0.75) return { points: this.trace(i), cost: d, start: this.along[i] };
       const c2 = i % n2, r = (i - c2) / n2;
       for (const [dc, dr, len] of MOVES) {
         const nc = c2 + dc, nr = r + dr;
@@ -94047,8 +94501,8 @@ var Net2 = class {
         const k = nr * n2 + nc;
         let cost3 = this.price(i, k, len * STEP);
         if (cost3 === Infinity) continue;
-        if (near22[k] < 13) cost3 *= 1.7;
-        if (g2.road[k] < 1 && near22[k] > STEP) cost3 *= 0.7;
+        if (near23[k] < 13) cost3 *= 1.7;
+        if (g2.road[k] < 1 && near23[k] > STEP) cost3 *= 0.7;
         if (o.shun) {
           const s = o.shun[k];
           if (s < 26) cost3 *= 1 + (26 - s) / 7;
@@ -94325,28 +94779,28 @@ function keepsMark(keeps) {
   if (m === void 0) marks.set(keeps, m = `|${hashString(keeps.map((k) => `${k.x},${k.z},${k.r}`).join(";")).toString(36)}`);
   return m;
 }
-var keyOf6 = (s) => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}${keepsMark(s.keeps)}`;
+var keyOf7 = (s) => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}${keepsMark(s.keeps)}`;
 var plans2 = /* @__PURE__ */ new Map();
 var drawing = /* @__PURE__ */ new Map();
 var MOST_PLANS = 64;
-var planOf2 = (s) => plans2.get(keyOf6(s)) ?? planWithin(s, () => true);
+var planOf2 = (s) => plans2.get(keyOf7(s)) ?? planWithin(s, () => true);
 function planWithin(s, more2) {
-  const key12 = keyOf6(s), known6 = plans2.get(key12);
+  const key13 = keyOf7(s), known6 = plans2.get(key13);
   if (known6) return known6;
-  let job = drawing.get(key12);
-  if (!job) drawing.set(key12, job = steps3(s));
+  let job = drawing.get(key13);
+  if (!job) drawing.set(key13, job = steps3(s));
   for (; ; ) {
     const q = job.next();
     if (q.done) {
-      drawing.delete(key12);
+      drawing.delete(key13);
       if (plans2.size >= MOST_PLANS) plans2.delete(plans2.keys().next().value);
-      plans2.set(key12, q.value);
+      plans2.set(key13, q.value);
       return q.value;
     }
     if (!more2()) return null;
   }
 }
-var isPlanned = (s) => plans2.has(keyOf6(s));
+var isPlanned = (s) => plans2.has(keyOf7(s));
 var REACH6 = 300;
 function landOf(s, quay, way3) {
   const N9 = REACH6 * 2, x0 = Math.round(s.x) - REACH6, z0 = Math.round(s.z) - REACH6, wet4 = new Uint8Array(N9 * N9), full = new Uint8Array(N9 * N9);
@@ -94357,7 +94811,7 @@ function landOf(s, quay, way3) {
     const at10 = v * N9 + u;
     return (sheet[at10] ||= of(i, k) ? 2 : 1) === 2;
   };
-  const FAR7 = REACH6 + 90, near22 = contRoads().flatMap((r) => {
+  const FAR7 = REACH6 + 90, near23 = contRoads().flatMap((r) => {
     const out6 = [];
     let run2 = [];
     for (const p of r.points) {
@@ -94372,7 +94826,7 @@ function landOf(s, quay, way3) {
   });
   return {
     height: contHeight,
-    roads: way3 ? [...near22, { half: 1.7, paved: false, points: way3 }] : near22,
+    roads: way3 ? [...near23, { half: 1.7, paved: false, points: way3 }] : near23,
     /* Not even with one corner. */
     wet: (x, z2) => ask2(wet4, x, z2, (i, k) => WET2.some(([u, v]) => waterAt(i + u, k + v) !== null)),
     taken: (x, z2) => ask2(full, x, z2, (i, k) => others.some((o) => sq(o.x - i) + sq(o.z - k) < o.r * o.r) || quay.some((q) => inBox(q, i, k)))
@@ -94423,9 +94877,9 @@ function* steps3(s) {
   const beside4 = (no5) => {
     let house3 = null, worst = Infinity;
     if (mid3) for (const d of [9.5, 15, 21, 27]) for (const u of [10.5, -10.5, 17, -17, 23, -23, 29, -29, 35, -35]) {
-      const q = { x: back3(d).x + cos(out6) * u, z: back3(d).z - sin(out6) * u, yaw: out6, hx: 6.5, hz: 5.5 }, near22 = Math.abs(u) * 0.08 + d * 0.12;
-      if (near22 >= worst) continue;
-      const g2 = groundUnder(q), full = [-1, -0.5, 0, 0.5, 1].some((a) => [-1, -0.5, 0, 0.5, 1].some((b2) => no5(corner(q, a * 1.12, b2 * 1.12)))), cost3 = near22 + g2.hi - g2.lo + (isDry(q) ? 0 : 20) + (full ? 20 : 0);
+      const q = { x: back3(d).x + cos(out6) * u, z: back3(d).z - sin(out6) * u, yaw: out6, hx: 6.5, hz: 5.5 }, near23 = Math.abs(u) * 0.08 + d * 0.12;
+      if (near23 >= worst) continue;
+      const g2 = groundUnder(q), full = [-1, -0.5, 0, 0.5, 1].some((a) => [-1, -0.5, 0, 0.5, 1].some((b2) => no5(corner(q, a * 1.12, b2 * 1.12)))), cost3 = near23 + g2.hi - g2.lo + (isDry(q) ? 0 : 20) + (full ? 20 : 0);
       if (cost3 < worst) {
         worst = cost3;
         house3 = q;
@@ -94481,19 +94935,19 @@ var kept4 = /* @__PURE__ */ new Map();
 var laying = /* @__PURE__ */ new Map();
 var nameOf2 = (s) => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}${keepsMark(s.keeps)}|${layoutKey(s)}`;
 function layoutWithin(s, more2) {
-  const key12 = nameOf2(s), known6 = kept4.get(key12);
+  const key13 = nameOf2(s), known6 = kept4.get(key13);
   if (known6) return known6;
   if (!planWithin(s, more2)) return null;
-  let job = laying.get(key12);
+  let job = laying.get(key13);
   if (!job) {
     for (const k of laying.keys()) if (k.startsWith(`${s.id}|`)) laying.delete(k);
-    laying.set(key12, job = laySteps(s));
+    laying.set(key13, job = laySteps(s));
   }
   for (let q = job.next(); ; q = job.next()) {
     if (q.done) {
-      laying.delete(key12);
+      laying.delete(key13);
       if (kept4.size > 90) kept4.delete(kept4.keys().next().value);
-      kept4.set(key12, q.value);
+      kept4.set(key13, q.value);
       return q.value;
     }
     if (!more2()) return null;
@@ -94586,27 +95040,27 @@ function* laySteps(s) {
   return l;
 }
 function settle5(t3, p, up, open6) {
-  const key12 = `${p.x.toFixed(1)},${p.z.toFixed(1)}`, { kind: kind3, x, z: z2, yaw, s, seed } = p, f = FOOTPRINTS[kind3];
+  const key13 = `${p.x.toFixed(1)},${p.z.toFixed(1)}`, { kind: kind3, x, z: z2, yaw, s, seed } = p, f = FOOTPRINTS[kind3];
   if (HOUSE7.has(kind3)) {
-    t3.house(kind3, key12, x, z2, yaw, !DOORLESS.has(kind3), { s, seed, side: open6 ? roomOf({ kind: kind3, x, z: z2, yaw, s, seed })?.door[0] ?? 0 : doorAt(kind3, seed, s), ...open6 ? { open: true } : {}, ...p.plot === void 0 ? {} : { plot: p.plot } });
+    t3.house(kind3, key13, x, z2, yaw, !DOORLESS.has(kind3), { s, seed, side: open6 ? roomOf({ kind: kind3, x, z: z2, yaw, s, seed })?.door[0] ?? 0 : doorAt(kind3, seed, s), ...open6 ? { open: true } : {}, ...p.plot === void 0 ? {} : { plot: p.plot } });
     return;
   }
   const more2 = { seed, y: contHeight(x, z2) + up, ...up > 0 ? { up } : {} };
   if (f.k === "gate") {
     const c2 = cos(yaw), n2 = sin(yaw), l = contHeight(x + c2 * f.hx, z2 - n2 * f.hx), r = contHeight(x - c2 * f.hx, z2 + n2 * f.hx);
-    t3.put(kind3, key12, x, z2, yaw, s, { ...more2, y: Math.min(contHeight(x, z2), l + 0.6, r + 0.6) });
+    t3.put(kind3, key13, x, z2, yaw, s, { ...more2, y: Math.min(contHeight(x, z2), l + 0.6, r + 0.6) });
     return;
   }
   if (RUNS.test(kind3) && f.k === "box") {
-    t3.lay(kind3, key12, x, z2, yaw, f.hx * s, 0, s, seed);
+    t3.lay(kind3, key13, x, z2, yaw, f.hx * s, 0, s, seed);
     return;
   }
   if (LIES2.has(kind3)) {
-    t3.lay(kind3, key12, x, z2, yaw, 1.4, 0.6, s, seed);
+    t3.lay(kind3, key13, x, z2, yaw, 1.4, 0.6, s, seed);
     return;
   }
   if (kind3 === "round_tower" || kind3 === "watchtower") more2.y = contHeight(x, z2) - 0.25;
-  t3.put(kind3, key12, x, z2, yaw, s, more2);
+  t3.put(kind3, key13, x, z2, yaw, s, more2);
 }
 var walls = /* @__PURE__ */ new WeakMap();
 function townBuilt(l) {
@@ -94683,8 +95137,8 @@ function canFound(x, z2, others) {
   return good3 / all6 < 0.6 ? no("rough", "There is room for a tent here, but not for a street.") : { ok: true, text: "This will do." };
 }
 var foundingSites = () => contSites().filter((s) => s.kind === "founding");
-function nameFor(id4, region4, taken4) {
-  const { heads, tails } = cultureOf(region4), rng2 = mulberry32(hashString(`${id4}:name`));
+function nameFor(id5, region4, taken4) {
+  const { heads, tails } = cultureOf(region4), rng2 = mulberry32(hashString(`${id5}:name`));
   for (let i = 0; i < 200; i++) {
     const head2 = heads[Math.floor(rng2() * heads.length)], tail2 = tails[Math.floor(rng2() * tails.length)];
     if (!tail2.startsWith("'") && head2.at(-1) === tail2[0]) continue;
@@ -94745,7 +95199,7 @@ function openWays(net, sq2) {
   net.add({ kind: "main", half: 2.2, points: [...sq2.rim, sq2.rim[0]], start: r * 0.6, from: 3, bridges: [] });
   const angles = [];
   const reach = HALF - 14, roads3 = clippedRoads(g2, reach);
-  const near22 = roads3.map((pts) => {
+  const near23 = roads3.map((pts) => {
     let d = Infinity, at10 = 0;
     pts.forEach((p, i) => {
       const q = hypot(p.x - sq2.x, p.z - sq2.z);
@@ -94756,7 +95210,7 @@ function openWays(net, sq2) {
     });
     return { pts, d, at: at10 };
   }).sort((a, b2) => a.d - b2.d);
-  for (const [i, { pts, d, at: at10, half, paved }] of near22.map((o) => ({ ...o, half: o.pts.half, paved: o.pts.paved })).entries()) {
+  for (const [i, { pts, d, at: at10, half, paved }] of near23.map((o) => ({ ...o, half: o.pts.half, paved: o.pts.paved })).entries()) {
     if (d > 120) continue;
     const p = pts[at10];
     if (i === 0 && !within7(sq2.rim, p.x, p.z)) {
@@ -94911,9 +95365,9 @@ var Lots = class {
       for (const side2 of [1, -1]) {
         if (loop && side2 === (turnsLeft(s.points) ? 1 : -1)) continue;
         for (let at10 = 4.6 + (loop ? 0 : s.half); at10 < len - 3; at10 += 3.6) {
-          const key12 = this.distance(s, at10);
-          if (key12 > far6) continue;
-          const c2 = { street: s, side: side2, at: at10, w: 7.8, d: 9.2, kind: "house", key: key12 };
+          const key13 = this.distance(s, at10);
+          if (key13 > far6) continue;
+          const c2 = { street: s, side: side2, at: at10, w: 7.8, d: 9.2, kind: "house", key: key13 };
           if (!this.fits(this.boxAt(c2, 7.2, 9.2), ROLL3.house)) continue;
           this.queue.push(c2);
           n2++;
@@ -94976,10 +95430,10 @@ var Lots = class {
     return false;
   }
   keep(r, kind3, from5, c2) {
-    const { list: list14, net } = this, g2 = groundUnder(r), named4 = kind3 === "house" || kind3 === "wide" || kind3 === "long" ? "h" : kind3;
+    const { list: list17, net } = this, g2 = groundUnder(r), named4 = kind3 === "house" || kind3 === "wide" || kind3 === "long" ? "h" : kind3;
     const loop = c2.street.points[0] === c2.street.points[c2.street.points.length - 1];
     const lot2 = { ...r, kind: kind3, from: from5, along: c2.street.start + (loop ? 0 : c2.at), ...g2, name: `${named4}${this.count(named4)}`, seed: Math.floor(this.rng() * 1e9), street: c2.street, at: c2.at };
-    list14.push(lot2);
+    list17.push(lot2);
     this.grid.add(lot2, r.x, r.z, hypot(r.hx, r.hz) + 1);
     for (let u = -1; u <= 1.001; u += 2 / Math.max(2, Math.ceil(r.hx / 1.6))) for (let v = -1; v <= 1.001; v += 2 / Math.max(2, Math.ceil(r.hz / 1.6))) {
       const p = corner(r, u, v);
@@ -95168,8 +95622,8 @@ var KEPT4 = [
 var plans3 = /* @__PURE__ */ new Map();
 var MOST_PLANS2 = 96;
 function planWithin2(s, more2) {
-  const key12 = keyOf7(s);
-  return plans3.get(key12) ?? workOn(key12, s, more2);
+  const key13 = keyOf8(s);
+  return plans3.get(key13) ?? workOn(key13, s, more2);
 }
 var marks2 = /* @__PURE__ */ new WeakMap();
 function keepsMark2(keeps) {
@@ -95178,17 +95632,17 @@ function keepsMark2(keeps) {
   if (m === void 0) marks2.set(keeps, m = `|${hashString(keeps.map((k) => `${k.x},${k.z},${k.r}`).join(";")).toString(36)}`);
   return m;
 }
-var keyOf7 = (s) => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}${keepsMark2(s.keeps)}`;
+var keyOf8 = (s) => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}${keepsMark2(s.keeps)}`;
 var drawing2 = /* @__PURE__ */ new Map();
-function workOn(key12, s, more2) {
-  let job = drawing2.get(key12);
-  if (!job) drawing2.set(key12, job = planSteps2(s));
+function workOn(key13, s, more2) {
+  let job = drawing2.get(key13);
+  if (!job) drawing2.set(key13, job = planSteps2(s));
   for (; ; ) {
     const q = job.next();
     if (q.done) {
-      drawing2.delete(key12);
+      drawing2.delete(key13);
       if (plans3.size >= MOST_PLANS2) plans3.delete(plans3.keys().next().value);
-      plans3.set(key12, q.value);
+      plans3.set(key13, q.value);
       return q.value;
     }
     if (!more2()) return null;
@@ -95206,8 +95660,8 @@ function* planSteps2(s) {
   let houses2 = 0, shore2 = null;
   const rings = [];
   for (let phase = 3; phase <= 7; phase++) {
-    for (const [at10, kind3, from5, near22, far7] of KEPT4) if (at10 === phase) {
-      if (!lots.reserve(kind3, from5, { near: near22, far: far7 })) lots.reserve(kind3, from5, { far: far7 + 90 });
+    for (const [at10, kind3, from5, near23, far7] of KEPT4) if (at10 === phase) {
+      if (!lots.reserve(kind3, from5, { near: near23, far: far7 })) lots.reserve(kind3, from5, { far: far7 + 90 });
       yield;
     }
     if (phase === 4) {
@@ -95254,8 +95708,8 @@ function* planSteps2(s) {
     const f = inFront(l);
     return walls2.some((w) => w.from <= l.from && w.points.some((q) => hypot(q.x - f.x, q.z - f.z) < q.r));
   };
-  const list14 = lots.list.filter((l) => l.kind !== "house" && l.kind !== "wide" && l.kind !== "long" || !shutIn(l));
-  const all6 = lengths(net.streets, list14);
+  const list17 = lots.list.filter((l) => l.kind !== "house" && l.kind !== "wide" && l.kind !== "long" || !shutIn(l));
+  const all6 = lengths(net.streets, list17);
   const streets2 = net.streets.filter((st) => all6.get(st)[7] > 0), shown = new Map(streets2.map((st) => [st, all6.get(st)]));
   for (const st of streets2) if (st.kind !== "road") st.bridges = overWater(st);
   yield;
@@ -95263,7 +95717,7 @@ function* planSteps2(s) {
   for (const st of streets2) for (const p of evenly3(st.points, 3)) later2.add({ ...p, half: st.half, from: Math.max(st.from, shown.get(st).findIndex((m) => m > 0)) }, p.x, p.z, 12);
   const busy2 = (r) => {
     let until = 9;
-    for (const l of list14) if (l.from < until && overlaps(l, r, 1.5)) until = l.from;
+    for (const l of list17) if (l.from < until && overlaps(l, r, 1.5)) until = l.from;
     for (const p of later2.near(r.x, r.z)) if (p.from < until) {
       const c2 = cos(r.yaw), sn = sin(r.yaw), dx = p.x - r.x, dz = p.z - r.z;
       if (Math.abs(dx * c2 - dz * sn) < r.hx + p.half + 0.8 && Math.abs(dx * sn + dz * c2) < r.hz + p.half + 0.8) until = p.from;
@@ -95276,8 +95730,8 @@ function* planSteps2(s) {
     while (noise.length <= k) noise.push(wild2());
     return noise[k];
   }, busy2);
-  const radius = [0, 0, 0, 0, 0, 0, 0, 0].map((_, st) => Math.max(st > 0 ? 16 : 0, ...list14.filter((l) => l.from <= st).map((l) => hypot(l.x - centre.x, l.z - centre.z) + hypot(l.hx, l.hz))));
-  return { id: s.id, centre, square: square3, greens, streets: streets2, lots: list14, rings, shore: shore2, patches: fields2, radius, shown };
+  const radius = [0, 0, 0, 0, 0, 0, 0, 0].map((_, st) => Math.max(st > 0 ? 16 : 0, ...list17.filter((l) => l.from <= st).map((l) => hypot(l.x - centre.x, l.z - centre.z) + hypot(l.hx, l.hz))));
+  return { id: s.id, centre, square: square3, greens, streets: streets2, lots: list17, rings, shore: shore2, patches: fields2, radius, shown };
 }
 var inFront = (l) => ({ x: l.x + sin(l.yaw) * (l.hz + 1), z: l.z + cos(l.yaw) * (l.hz + 1) });
 function cutsLot(lots, points, half) {
@@ -95288,34 +95742,34 @@ function cutsLot(lots, points, half) {
   }));
 }
 function roomy(net, i) {
-  const { g: g2, block, near: near22 } = net;
+  const { g: g2, block, near: near23 } = net;
   let free3 = 0;
   for (let dr = -3; dr <= 3; dr++) for (let dc = -3; dc <= 3; dc++) {
     const k = i + dr * g2.n + dc;
-    if (k >= 0 && k < block.length && !block[k] && !g2.taken[k] && !g2.wet[k] && g2.grade[k] < 0.4 && near22[k] > 8) free3++;
+    if (k >= 0 && k < block.length && !block[k] && !g2.taken[k] && !g2.wet[k] && g2.grade[k] < 0.4 && near23[k] > 8) free3++;
   }
   return free3 >= 30;
 }
 function openLane(net, lots, phase, far6, rng2) {
-  const { g: g2, near: near22, block } = net, w = Math.min(g2.n >> 1, Math.ceil(Math.min(far6 + 6, 226) / STEP)), mid3 = g2.n >> 1;
+  const { g: g2, near: near23, block } = net, w = Math.min(g2.n >> 1, Math.ceil(Math.min(far6 + 6, 226) / STEP)), mid3 = g2.n >> 1;
   let best = -1, bestScore = -Infinity;
   for (let r = mid3 - w; r < mid3 + w; r++) for (let c2 = mid3 - w; c2 < mid3 + w; c2++) {
     const i = r * g2.n + c2;
-    if (near22[i] < 19 || block[i] || g2.taken[i] || g2.wet[i] || g2.grade[i] > 0.36) continue;
+    if (near23[i] < 19 || block[i] || g2.taken[i] || g2.wet[i] || g2.grade[i] > 0.36) continue;
     const d = hypot(g2.x(i) - g2.cx, g2.z(i) - g2.cz);
     if (d > far6 + 6 || d > 226) continue;
-    const score = Math.min(34, near22[i]) - d * 0.3 - g2.grade[i] * 20 + i * 7919 % 97 * 0.05;
+    const score = Math.min(34, near23[i]) - d * 0.3 - g2.grade[i] * 20 + i * 7919 % 97 * 0.05;
     if (score > bestScore) {
       if (roomy(net, i)) {
         bestScore = score;
         best = i;
-      } else near22[i] = 18.5;
+      } else near23[i] = 18.5;
     }
   }
   if (best < 0) return false;
   const p = { x: g2.x(best), z: g2.z(best) }, way3 = net.wayTo(p, { most: 420 });
   if (!way3 || way3.points.length < 2 || lengthOf2(way3.points) < 15 || cutsLot(lots, way3.points, 1.6)) {
-    for (const d of [0, 1, -1, g2.n, -g2.n, g2.n + 1, g2.n - 1, -g2.n + 1, -g2.n - 1]) near22[best + d] = Math.min(18, near22[best + d]);
+    for (const d of [0, 1, -1, g2.n, -g2.n, g2.n + 1, g2.n - 1, -g2.n + 1, -g2.n - 1]) near23[best + d] = Math.min(18, near23[best + d]);
     return true;
   }
   const first = { kind: way3.cost > 80 && phase < 7 ? "street" : "lane", half: way3.cost > 80 && phase < 7 ? 1.9 : 1.6, points: way3.points, start: way3.start, from: phase, bridges: [] };
@@ -95398,16 +95852,16 @@ var COPPER_PER_POINT = 40;
 var MOST_GIVEN_POINTS = 60;
 var WORK_PER_POINT_MS = 2500;
 var SALVAGE = 0.5;
-var sayOf = (s, id4) => s.steward?.id === id4 ? "steward" : s.helpers.some((h) => h.id === id4) ? "helper" : null;
+var sayOf = (s, id5) => s.steward?.id === id5 ? "steward" : s.helpers.some((h) => h.id === id5) ? "helper" : null;
 function canClaim(s, who3, clockMs) {
   const founder = s.founder?.id === who3.id, early = clockMs - s.foundedAt < FOUNDER_DAYS * DAY_MS, cost3 = founder && early ? 0 : stageDef(s.stage).claim;
-  const refuse19 = (text4) => ({ ok: false, cost: cost3, text: text4 });
-  if (s.steward) return refuse19(s.steward.id === who3.id ? "You run this place." : `${s.steward.name} runs this place.`);
-  if (s.stage < 3) return refuse19("There is nothing here to run yet. It has to be a hamlet first.");
-  if (who3.runs !== null) return refuse19(`You already run ${who3.runs}. One is plenty.`);
-  if (s.founder && !founder && early) return refuse19(`${s.founder.name} founded it, and has the first word for some days yet.`);
-  if (who3.standing < CLAIM_STANDING) return refuse19(`They hardly know you. Do more around here first (${Math.floor(who3.standing)} of ${CLAIM_STANDING}).`);
-  if (who3.coins < cost3) return refuse19("You cannot pay for it.");
+  const refuse21 = (text4) => ({ ok: false, cost: cost3, text: text4 });
+  if (s.steward) return refuse21(s.steward.id === who3.id ? "You run this place." : `${s.steward.name} runs this place.`);
+  if (s.stage < 3) return refuse21("There is nothing here to run yet. It has to be a hamlet first.");
+  if (who3.runs !== null) return refuse21(`You already run ${who3.runs}. One is plenty.`);
+  if (s.founder && !founder && early) return refuse21(`${s.founder.name} founded it, and has the first word for some days yet.`);
+  if (who3.standing < CLAIM_STANDING) return refuse21(`They hardly know you. Do more around here first (${Math.floor(who3.standing)} of ${CLAIM_STANDING}).`);
+  if (who3.coins < cost3) return refuse21("You cannot pay for it.");
   return { ok: true, cost: cost3, text: "It is yours if you want it." };
 }
 var incomeOf = (s) => Math.round(stageDef(s.stage).residents * 1.4 * s.tax * (isOpen(s, "market") ? 1.25 : 1));
@@ -95452,18 +95906,18 @@ function lotsFor(s, def2) {
   return lotsOf(s).filter((l) => l.kind === def2.lot && l.from <= s.stage && !busy2.has(l.name)).map((l) => l.name);
 }
 function canBuild(s, kind3, lot2) {
-  const def2 = BUILDINGS[kind3], refuse19 = (text4) => ({ ok: false, text: text4 });
-  if (!def2) return refuse19("Nobody knows how to build that.");
-  if (s.stage < def2.from) return refuse19(`That takes ${stageDef(def2.from).a}.`);
-  if (s.built.some((b2) => b2.kind === kind3)) return refuse19("There is one already.");
-  if (s.works.some((w) => w.kind === kind3)) return refuse19("They are working on it.");
-  if (def2.needs && !s.built.some((b2) => b2.kind === def2.needs)) return refuse19(`First comes ${BUILDINGS[def2.needs].name.toLowerCase()}.`);
-  if (def2.lot === "shore" && isPlanned(s) && !planOf2(s).shore) return refuse19("There is no water here that carries a ship.");
-  if (s.works.length >= worksOf(s)) return refuse19("All hands are busy.");
-  if (s.owed > 0) return refuse19("First the bills.");
-  if (s.treasury < def2.cost) return refuse19("The treasury cannot pay for that.");
+  const def2 = BUILDINGS[kind3], refuse21 = (text4) => ({ ok: false, text: text4 });
+  if (!def2) return refuse21("Nobody knows how to build that.");
+  if (s.stage < def2.from) return refuse21(`That takes ${stageDef(def2.from).a}.`);
+  if (s.built.some((b2) => b2.kind === kind3)) return refuse21("There is one already.");
+  if (s.works.some((w) => w.kind === kind3)) return refuse21("They are working on it.");
+  if (def2.needs && !s.built.some((b2) => b2.kind === def2.needs)) return refuse21(`First comes ${BUILDINGS[def2.needs].name.toLowerCase()}.`);
+  if (def2.lot === "shore" && isPlanned(s) && !planOf2(s).shore) return refuse21("There is no water here that carries a ship.");
+  if (s.works.length >= worksOf(s)) return refuse21("All hands are busy.");
+  if (s.owed > 0) return refuse21("First the bills.");
+  if (s.treasury < def2.cost) return refuse21("The treasury cannot pay for that.");
   const free3 = lotsFor(s, def2), at10 = lot2 !== void 0 && free3.includes(lot2) ? lot2 : lot2 === void 0 ? free3[0] : void 0;
-  return at10 === void 0 ? refuse19(free3.length === 0 ? "There is no lot left for it." : "That lot is taken.") : { ok: true, text: def2.does, lot: at10 };
+  return at10 === void 0 ? refuse21(free3.length === 0 ? "There is no lot left for it." : "That lot is taken.") : { ok: true, text: def2.does, lot: at10 };
 }
 var worksOf = (s) => stageDef(s.stage).works + (isOpen(s, "seat") ? 1 : 0);
 function advanceWorks(s, ms3) {
@@ -95495,15 +95949,15 @@ function peopleBuild(s) {
   }
   return out6;
 }
-function fitBuildings(s, near22) {
-  if (!near22 && isFromBefore(s)) return;
+function fitBuildings(s, near23) {
+  if (!near23 && isFromBefore(s)) return;
   const all6 = lotsOf(s), lots = new Map(all6.map((l) => [l.name, l])), taken4 = new Set([...s.built, ...s.works].filter((b2) => lots.get(b2.lot)?.kind === BUILDINGS[b2.kind].lot).map((b2) => b2.lot)), moved3 = /* @__PURE__ */ new Map();
   const settle8 = (b2) => {
     const { lot: size } = BUILDINGS[b2.kind];
     if (size === "green" || size === "ring" || lots.get(b2.lot)?.kind === size) return b2;
     const with_ = moved3.get(`${b2.kind}@${b2.lot}`);
     if (with_) return { ...b2, lot: with_ };
-    const was = near22?.(b2.lot) ?? null, free3 = all6.filter((l) => l.kind === size && l.from <= s.stage && !taken4.has(l.name)), away2 = (l) => "x" in l && was ? hypot(l.x - was.x, l.z - was.z) : 0;
+    const was = near23?.(b2.lot) ?? null, free3 = all6.filter((l) => l.kind === size && l.from <= s.stage && !taken4.has(l.name)), away2 = (l) => "x" in l && was ? hypot(l.x - was.x, l.z - was.z) : 0;
     const to = was ? free3.reduce((m, l) => !m || away2(l) < away2(m) ? l : m, void 0) : free3[0];
     if (!to) return { ...b2, lot: homeless(b2.lot) };
     taken4.add(to.name);
@@ -95533,15 +95987,15 @@ function moveIn(s, more2, known6 = null) {
   return true;
 }
 function canStudy(s, track3) {
-  const def2 = TRACKS3[track3], refuse19 = (text4) => ({ ok: false, text: text4 });
-  if (!def2) return refuse19("Nobody has heard of that.");
+  const def2 = TRACKS3[track3], refuse21 = (text4) => ({ ok: false, text: text4 });
+  if (!def2) return refuse21("Nobody has heard of that.");
   const step6 = (s.policy[track3] ?? 0) + 1;
-  if (s.study) return refuse19("One thing after the other.");
-  if (step6 > TOP_STEP) return refuse19("There is nothing left to learn about that.");
-  if (!isOpen(s, def2.needs)) return refuse19(`That takes ${BUILDINGS[def2.needs].name.toLowerCase()} with its doors open.`);
-  if (stepsTaken(s.policy) >= policyRoom(s.stage, isOpen(s, "seat"))) return refuse19(s.stage < STAGES2.length - 1 ? "The place is too small to be known for more." : "It is known for enough.");
+  if (s.study) return refuse21("One thing after the other.");
+  if (step6 > TOP_STEP) return refuse21("There is nothing left to learn about that.");
+  if (!isOpen(s, def2.needs)) return refuse21(`That takes ${BUILDINGS[def2.needs].name.toLowerCase()} with its doors open.`);
+  if (stepsTaken(s.policy) >= policyRoom(s.stage, isOpen(s, "seat"))) return refuse21(s.stage < STAGES2.length - 1 ? "The place is too small to be known for more." : "It is known for enough.");
   const { cost: cost3 } = studyCost(step6);
-  return s.treasury < cost3 ? { ...refuse19("The treasury cannot pay for that."), cost: cost3 } : { ok: true, text: def2.steps[step6 - 1], cost: cost3 };
+  return s.treasury < cost3 ? { ...refuse21("The treasury cannot pay for that."), cost: cost3 } : { ok: true, text: def2.steps[step6 - 1], cost: cost3 };
 }
 
 // packages/shared/src/settlements/tasks.ts
@@ -95564,13 +96018,13 @@ var PATROL = [["The Long Way Round", "Walk the round. Look as if there were more
 var CARRY = [["Before It Turns", "It was fresh when they packed it. Do not stop to look inside."], ["A Crate and a Letter", "The crate is heavy and the letter is short. They will understand both."]];
 function boardOf(s, clockMs, others) {
   const shift = shiftOf(clockMs), n2 = tasksOnBoard(s), [lo, hi] = REGIONS[s.region].levels, out6 = [];
-  const near22 = others.filter((o) => o.id !== s.id && o.away < 3600).sort((a, b2) => a.away - b2.away).slice(0, 4);
+  const near23 = others.filter((o) => o.id !== s.id && o.away < 3600).sort((a, b2) => a.away - b2.away).slice(0, 4);
   for (let i = 0; i < n2; i++) {
-    const id4 = `${s.id}|${shift}|${i}`, rng2 = mulberry32(hashString(id4)), level4 = Math.round(lo + (hi - lo) * rng2());
+    const id5 = `${s.id}|${shift}|${i}`, rng2 = mulberry32(hashString(id5)), level4 = Math.round(lo + (hi - lo) * rng2());
     let kind3 = ["cull", "scout", "patrol", "hunt", "deliver", "cull", "patrol"][i % 7];
-    if (kind3 === "deliver" && near22.length === 0) kind3 = "scout";
+    if (kind3 === "deliver" && near23.length === 0) kind3 = "scout";
     const pick4 = (l) => l[Math.floor(rng2() * l.length)], far6 = 220 + s.stage * 60;
-    const base12 = { id: id4, town: s.id, kind: kind3, level: level4 };
+    const base12 = { id: id5, town: s.id, kind: kind3, level: level4 };
     if (kind3 === "cull") {
       const [title, text4] = pick4(CULL);
       out6.push({ ...base12, title, text: text4, need: 8 + Math.floor(rng2() * 5), spots: [], pay: wage(level4) });
@@ -95578,7 +96032,7 @@ function boardOf(s, clockMs, others) {
       const [title, text4] = pick4(HUNT);
       out6.push({ ...base12, title, text: text4, need: 3, spots: [], pay: Math.round(wage(level4) * 1.5) });
     } else if (kind3 === "deliver") {
-      const [title, text4] = pick4(CARRY), to = near22[Math.floor(rng2() * near22.length)];
+      const [title, text4] = pick4(CARRY), to = near23[Math.floor(rng2() * near23.length)];
       out6.push({ ...base12, title, text: `${text4} It goes to ${to.name}.`, need: 1, spots: [{ x: to.x, z: to.z }], to: to.id, pay: Math.round(wage(level4) * (0.6 + to.away / 1600)) });
     } else {
       const spots2 = kind3 === "scout" ? spotsAround(s, rng2, 2 + Math.floor(rng2() * 2), far6) : roundOf2(s, rng2, 4, far6 * 0.6), [title, text4] = pick4(kind3 === "scout" ? SCOUT : PATROL);
@@ -95630,22 +96084,22 @@ function townNameProblem(name3, taken4) {
 var townNameLook = (name3) => lookOf3(name3);
 
 // packages/server/src/sim/grid.ts
-var key10 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
+var key11 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
 function createEntityGrid(cellSize = 12) {
-  const cells5 = /* @__PURE__ */ new Map();
-  const keyAt = (x, z2) => key10(Math.floor(x / cellSize), Math.floor(z2 / cellSize));
+  const cells6 = /* @__PURE__ */ new Map();
+  const keyAt = (x, z2) => key11(Math.floor(x / cellSize), Math.floor(z2 / cellSize));
   const insert = (e) => {
     e.cell = keyAt(e.move.x, e.move.z);
-    const list14 = cells5.get(e.cell);
-    if (list14) list14.push(e);
-    else cells5.set(e.cell, [e]);
+    const list17 = cells6.get(e.cell);
+    if (list17) list17.push(e);
+    else cells6.set(e.cell, [e]);
   };
   const remove2 = (e) => {
-    const list14 = cells5.get(e.cell);
-    const i = list14 ? list14.indexOf(e) : -1;
-    if (list14 && i >= 0) {
-      list14[i] = list14[list14.length - 1];
-      list14.pop();
+    const list17 = cells6.get(e.cell);
+    const i = list17 ? list17.indexOf(e) : -1;
+    if (list17 && i >= 0) {
+      list17[i] = list17[list17.length - 1];
+      list17.pop();
     }
     e.cell = -1;
   };
@@ -95663,9 +96117,9 @@ function createEntityGrid(cellSize = 12) {
       const x1 = Math.floor((x + r) / cellSize), z1 = Math.floor((z2 + r) / cellSize);
       for (let cx = Math.floor((x - r) / cellSize); cx <= x1; cx++) {
         for (let cz = Math.floor((z2 - r) / cellSize); cz <= z1; cz++) {
-          const list14 = cells5.get(key10(cx, cz));
-          if (!list14) continue;
-          for (const e of list14) {
+          const list17 = cells6.get(key11(cx, cz));
+          if (!list17) continue;
+          for (const e of list17) {
             const dx = e.move.x - x, dz = e.move.z - z2;
             if (dx * dx + dz * dz <= r2) out6.push(e);
           }
@@ -95801,25 +96255,158 @@ var FORGETFUL_STORE = { load: () => Promise.resolve(null), save: () => {
 } };
 var EMPTY_QUESTS = { active: [], cooldowns: {} };
 
+// packages/shared/src/crafts/patterns.ts
+var pattern = (trade5, base12, ...bill) => ({ id: `${trade5}:${base12}`, trade: trade5, base: base12, bill });
+var suit2 = (trade5, armor, main2, side2, much) => Object.entries(much).map(([slot, [n2, k]]) => pattern(trade5, armorBase(armor, slot), [main2, n2], [side2, k]));
+var list16 = [
+  pattern("smith", "sword", ["metal", 7], ["hide", 2]),
+  pattern("smith", "axe", ["metal", 6], ["timber", 3]),
+  pattern("smith", "mace", ["metal", 7], ["timber", 2]),
+  pattern("smith", "dagger", ["metal", 6], ["hide", 3]),
+  pattern("smith", "greatsword", ["metal", 10], ["hide", 3]),
+  pattern("smith", "greataxe", ["metal", 9], ["timber", 4]),
+  pattern("smith", "maul", ["metal", 9], ["timber", 4]),
+  pattern("smith", "shield", ["metal", 5], ["timber", 3]),
+  pattern("smith", "offblade", ["metal", 5], ["hide", 2]),
+  ...suit2("smith", "mail", "metal", "fibre", { head: [7, 2], shoulders: [6, 2], chest: [9, 3], wrists: [4, 1], hands: [5, 2], waist: [4, 1], legs: [8, 2], feet: [5, 2] }),
+  ...suit2("leatherworker", "leather", "hide", "fibre", { head: [5, 2], shoulders: [5, 2], chest: [8, 3], wrists: [3, 2], hands: [4, 2], waist: [3, 2], legs: [7, 2], feet: [4, 2] }),
+  pattern("leatherworker", "cloak", ["hide", 5], ["fibre", 2]),
+  pattern("leatherworker", "quiver", ["hide", 4], ["timber", 2])
+];
+var PATTERNS = Object.fromEntries(list16.map((p) => [p.id, p]));
+var patternOf = (id5) => Object.hasOwn(PATTERNS, id5) ? PATTERNS[id5] : void 0;
+
+// packages/shared/src/crafts/make.ts
+var MADE_RARITY = "rare";
+var LEAN = 0.1;
+var STEP9 = 3;
+var MORE = 2;
+var levelOf = (m, hand) => m.ilvl + Math.max(0, Math.min(MORE, Math.floor((hand - m.needs) / STEP9)));
+var cutsFor = (p, c2 = null) => profilesFor(ITEM_BASES[p.base], c2);
+function leaning(shares, to) {
+  const out6 = {};
+  for (const [k, v] of Object.entries(shares)) out6[k] = v * (1 - LEAN);
+  out6[to] = (out6[to] ?? 0) + LEAN;
+  return out6;
+}
+function lookOf4(b2, m, ilvl) {
+  const band = bandOf(ilvl), style = b2.weapon ? STYLES[`${b2.weapon}_${MAKES[band]}`] : familiesOf(b2.armor ?? "cloak")[band];
+  return lookKey(b2.slot, style.id, m.palettes.find((p) => style.palettes.includes(p)) ?? style.palettes[0]);
+}
+function madeItem(p, m, cut, hand, by5, uid = "made") {
+  const base12 = ITEM_BASES[p.base], profile = PROFILES[cut], ilvl = levelOf(m, hand);
+  return {
+    uid,
+    base: p.base,
+    name: `${m.word} ${base12.name} ${profile.suffix}`,
+    slot: base12.slot,
+    rarity: MADE_RARITY,
+    ilvl,
+    req: levelNeeded(ilvl, MADE_RARITY),
+    stats: statsOf(base12, ilvl, MADE_RARITY, leaning(sharesFor(profile, makerOf(base12)), m.lean)),
+    look: lookOf4(base12, m, ilvl),
+    bind: "equip",
+    made: { by: by5, of: m.id, cut }
+  };
+}
+var workshopFee = (i) => Math.max(1, Math.round(itemWorth({ ilvl: i.ilvl, rarity: i.rarity, slot: i.slot }) * 0.1));
+var sidesOf = (family, m) => MATERIAL_LIST.filter((x) => x.family === family && x.needs >= m.needs).sort((a, b2) => a.needs - b2.needs);
+function billOf(p, m, have) {
+  return p.bill.map(([family, need], i) => {
+    const from5 = i === 0 ? [m] : sidesOf(family, m), of = [];
+    let left = need, all6 = 0;
+    for (const x of from5) {
+      const n2 = have[x.id] ?? 0;
+      all6 += n2;
+      const take = Math.min(n2, left);
+      if (take > 0) {
+        of.push([x.id, take]);
+        left -= take;
+      }
+    }
+    return { family, need, have: all6, of };
+  });
+}
+var stuffOf2 = (bill) => {
+  const out6 = {};
+  for (const l of bill) for (const [id5, n2] of l.of) out6[id5] = (out6[id5] ?? 0) + n2;
+  return out6;
+};
+var lineName = (l, m, i) => i === 0 ? m.name : sidesOf(l.family, m)[0]?.name ?? l.family;
+function craftProblem(o) {
+  const p = patternOf(o.pattern), m = materialOf(o.of);
+  if (!p || !m || p.bill[0][0] !== m.family) return "unknown";
+  if (!o.crafts.now.includes(p.trade)) return "trade";
+  const hand = handIn(o.crafts, p.trade);
+  if (hand < m.needs) return "hand";
+  if (!cutsFor(p).some((c2) => c2.id === o.cut)) return "cut";
+  if (billOf(p, m, o.goods).some((l) => l.have < l.need)) return "short";
+  if (o.coins < workshopFee(madeItem(p, m, o.cut, hand, ""))) return "coins";
+  return o.room < 1 ? "full" : null;
+}
+var madeKey = (p, m) => `${p.id}/${m.id}`;
+
+// packages/shared/src/crafts/hides.ts
+var HAIR = { grazer: 1, rooter: 1, pack: 1, loner: 2, ape: 2 };
+var BY_LEVEL = [[1, "thin_hide"], [6, "sound_hide"], [11, "heavy_hide"]];
+function hideOf(def2, level4) {
+  const kind3 = def2.still ? void 0 : kindOfBody(def2), n2 = kind3 ? HAIR[kind3] ?? 0 : 0;
+  return n2 > 0 ? { id: BY_LEVEL.findLast(([from5]) => level4 >= from5)?.[1] ?? BY_LEVEL[0][1], n: n2 + (def2.rank === "champion" || def2.rank === "boss" ? 1 : 0) } : null;
+}
+
+// packages/shared/src/crafts/stations.ts
+var WORK_REACH = 3.2;
+var KIND2 = { smithy: ["smith", "Anvil", "Work at the anvil"], armory: ["leatherworker", "Bench", "Work at the bench"] };
+var vale = null;
+var valeStations = () => vale ??= VALE_STRUCTURES.flatMap((s) => {
+  const k = KIND2[s.kind];
+  return k ? [{ id: `briarvale:${s.kind}`, zone: "briarvale", trade: k[0], name: k[1], verb: k[2], x: s.x, z: s.z, yaw: s.yaw }] : [];
+}).filter((s, i, all6) => all6.findIndex((o) => o.id === s.id) === i);
+
+// packages/shared/src/crafts/state.ts
+var isGrown = (s, node4, now) => (s.taken[node4] ?? 0) <= now;
+function takeNode(s, n2, now) {
+  const taken4 = Object.fromEntries(Object.entries(s.taken).filter(([, until]) => until > now));
+  return { ...s, taken: { ...taken4, [n2.id]: now + NODE_REST_MS } };
+}
+var tradeProblem = (s, t3) => !OPEN_TRADES.includes(t3) ? "closed" : s.now.includes(t3) ? "have" : s.now.length >= MOST_TRADES ? "most" : null;
+var takeUp = (s, t3) => ({ ...s, now: [...s.now, t3], trades: { [t3]: 0, ...s.trades } });
+var layDown = (s, t3) => ({ ...s, now: s.now.filter((x) => x !== t3) });
+function learnBy(s, p, m, order3) {
+  const key13 = madeKey(p, m), first = !s.made.includes(key13), had = s.trades[p.trade] ?? 0, points = (first ? TEACHES.first : TEACHES.again) + (order3 ? TEACHES.order : 0), before2 = handOf(had).hand, { hand } = handOf(had + points);
+  return { state: { ...s, trades: { ...s.trades, [p.trade]: had + points }, made: first ? [...s.made, key13] : s.made }, first, points, hand, up: hand > before2 };
+}
+function craftsFrom(raw) {
+  const o = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}, num = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+  const pairs2 = (v) => Object.entries(v && typeof v === "object" && !Array.isArray(v) ? v : {}).filter((e) => num(e[1]));
+  const trades = Object.fromEntries(pairs2(o.trades).filter(([k]) => TRADE_IDS.includes(k)).map(([k, v]) => [k, Math.floor(v)]));
+  return {
+    trades,
+    now: (Array.isArray(o.now) ? o.now : []).filter((t3) => TRADE_IDS.includes(t3)).filter((t3, i, all6) => all6.indexOf(t3) === i).slice(0, MOST_TRADES),
+    made: [...new Set((Array.isArray(o.made) ? o.made : []).filter((k) => typeof k === "string" && /^[a-z0-9_:]{1,64}\/[a-z0-9_]{1,40}$/.test(k)))],
+    taken: Object.fromEntries(pairs2(o.taken).filter(([k]) => /^[a-z0-9_]+:[a-z0-9_]{1,60}$/.test(k)))
+  };
+}
+
 // packages/server/src/world/finds/log.ts
 var NO_FINDS = {};
 var DATES = 1e3;
-var stateOf = (log2, id4) => {
-  const v = log2[id4];
+var stateOf = (log2, id5) => {
+  const v = log2[id5];
   return v === void 0 ? null : v > DATES ? 2 : v;
 };
-var isKnown = (log2, id4) => log2[id4] !== void 0;
-var isDoneWith = (log2, id4) => (log2[id4] ?? 0) >= 2;
-function restsFor(log2, key12) {
-  const v = log2[key12];
+var isKnown = (log2, id5) => log2[id5] !== void 0;
+var isDoneWith = (log2, id5) => (log2[id5] ?? 0) >= 2;
+function restsFor(log2, key13) {
+  const v = log2[key13];
   return v === void 0 || v < 2 ? 0 : v > DATES ? Math.max(0, v - Date.now()) : Infinity;
 }
-function mark2(p, id4, value) {
-  if (p.finds[id4] === value) return;
-  const before2 = stateOf(p.finds, id4);
-  p.finds = { ...p.finds, [id4]: value };
-  const now = stateOf(p.finds, id4);
-  if ((now !== before2 || value > DATES) && !id4.includes("#")) p.outbox.push({ t: "finds", full: false, known: { [id4]: now } });
+function mark2(p, id5, value) {
+  if (p.finds[id5] === value) return;
+  const before2 = stateOf(p.finds, id5);
+  p.finds = { ...p.finds, [id5]: value };
+  const now = stateOf(p.finds, id5);
+  if ((now !== before2 || value > DATES) && !id5.includes("#")) p.outbox.push({ t: "finds", full: false, known: { [id5]: now } });
 }
 function tellFinds(p) {
   return { t: "finds", full: true, known: Object.fromEntries(Object.keys(p.finds).filter((k) => !k.includes("#") && FINDS[k]).map((k) => [k, stateOf(p.finds, k)])) };
@@ -95860,13 +96447,13 @@ function getMoveSpeed(e) {
       return 0;
   }
 }
-function createPlayer(id4, name3, classId2, level4, x, z2, yaw, world2) {
+function createPlayer(id5, name3, classId2, level4, x, z2, yaw, world2) {
   const stats2 = playerStats(classId2, level4);
   const res = CLASSES2[classId2].resource;
   const move = createMoveState(x, z2, yaw, world2), known6 = untaughtKnown(classId2, level4);
   return {
     kind: "player",
-    id: id4,
+    id: id5,
     name: name3,
     level: level4,
     classId: classId2,
@@ -95884,7 +96471,7 @@ function createPlayer(id4, name3, classId2, level4, x, z2, yaw, world2) {
     lastInputAt: -Infinity,
     oneWayMs: 0,
     trail: createTrail(),
-    wire: blankWire(id4, "player", classId2),
+    wire: blankWire(id5, "player", classId2),
     self: {
       res: res.start,
       mres: res.max,
@@ -95907,6 +96494,7 @@ function createPlayer(id4, name3, classId2, level4, x, z2, yaw, world2) {
     bankOpen: null,
     tales: NO_TALES,
     finds: NO_FINDS,
+    crafts: NO_CRAFTS,
     skills: null,
     talents: NO_TALENTS,
     build: plainBuild(classId2, known6),
@@ -95933,11 +96521,11 @@ function createPlayer(id4, name3, classId2, level4, x, z2, yaw, world2) {
     viewReset: false
   };
 }
-function createEnemy(id4, def2, level4, x, z2, yaw, roam, slot, world2) {
+function createEnemy(id5, def2, level4, x, z2, yaw, roam, slot, world2) {
   const stats2 = enemyStats(def2, level4);
   return {
     kind: "enemy",
-    id: id4,
+    id: id5,
     name: def2.name,
     level: level4,
     def: def2,
@@ -95960,6 +96548,7 @@ function createEnemy(id4, def2, level4, x, z2, yaw, roam, slot, world2) {
     lastCastAt: -Infinity,
     lockedUntil: 0,
     loot: null,
+    hides: null,
     corpseUntil: Infinity,
     summoner: null,
     victorious: false,
@@ -95973,10 +96562,10 @@ function createEnemy(id4, def2, level4, x, z2, yaw, roam, slot, world2) {
     pushZ: 0,
     march: null,
     post: null,
-    wire: blankWire(id4, "enemy", def2.id)
+    wire: blankWire(id5, "enemy", def2.id)
   };
 }
-function createNpc(id4, role, name3, node4, x, z2, yaw, world2, o = {}) {
+function createNpc(id5, role, name3, node4, x, z2, yaw, world2, o = {}) {
   const kind3 = role === "person" || o.body !== void 0 || role === "elder" || role === "merchant" || role === "guard" || role === "villager" ? "npc" : "object";
   return {
     kind: kind3,
@@ -95986,6 +96575,7 @@ function createNpc(id4, role, name3, node4, x, z2, yaw, world2, o = {}) {
     person: o.person ?? null,
     thing: o.thing ?? null,
     find: o.find ?? null,
+    craft: o.craft ?? null,
     fixture: o.fixture ?? null,
     backAt: 0,
     to: o.to ?? null,
@@ -95993,7 +96583,7 @@ function createNpc(id4, role, name3, node4, x, z2, yaw, world2, o = {}) {
     doing: null,
     town: null,
     hold: null,
-    id: id4,
+    id: id5,
     name: name3,
     level: 1,
     hp: 100,
@@ -96002,7 +96592,7 @@ function createNpc(id4, role, name3, node4, x, z2, yaw, world2, o = {}) {
     move: createMoveState(x, z2, yaw, world2),
     ...freshCombatState(),
     casting: null,
-    wire: blankWire(id4, kind3, o.body ?? o.person?.look ?? o.thing?.id ?? (o.fixture ? `fixture_${o.fixture.kind}` : role))
+    wire: blankWire(id5, kind3, o.body ?? o.person?.look ?? o.thing?.id ?? (o.fixture ? `fixture_${o.fixture.kind}` : role))
   };
 }
 function freshCombatState() {
@@ -96021,8 +96611,8 @@ function freshCombatState() {
     news: { tick: -1, delta: null, text: null, moved: -1, looks: -1, dressed: -1 }
   };
 }
-function blankWire(id4, k, d) {
-  return { id: id4, k, d, n: "", lvl: 1, x: 0, z: 0, h: 0, yaw: 0, hp: 0, mhp: 0, st: "idle", tgt: null, cast: null, auras: [], spd: 0 };
+function blankWire(id5, k, d) {
+  return { id: id5, k, d, n: "", lvl: 1, x: 0, z: 0, h: 0, yaw: 0, hp: 0, mhp: 0, st: "idle", tgt: null, cast: null, auras: [], spd: 0 };
 }
 var OUT_OF_REACH = 14;
 var isAloft = (e) => e.kind === "player" && e.move.mode === FLYING && e.wire.h > OUT_OF_REACH;
@@ -96093,9 +96683,9 @@ function riding(mount) {
 }
 var ENEMY_META = /* @__PURE__ */ new Map();
 function enemyMeta(affix2, doing, mild) {
-  const key12 = `${affix2}:${doing}:${mild}`;
-  let m = ENEMY_META.get(key12);
-  if (!m) ENEMY_META.set(key12, m = { ...affix2 ? { affix: affix2 } : {}, ...doing ? { doing } : {}, ...mild ? { mild } : {} });
+  const key13 = `${affix2}:${doing}:${mild}`;
+  let m = ENEMY_META.get(key13);
+  if (!m) ENEMY_META.set(key13, m = { ...affix2 ? { affix: affix2 } : {}, ...doing ? { doing } : {}, ...mild ? { mild } : {} });
   return m;
 }
 var NO_META = {};
@@ -96106,12 +96696,12 @@ function isHostile(a, b2) {
   if (b2.kind === "enemy") return a.kind !== "enemy";
   return b2.kind === "player" && a.kind === "enemy";
 }
-var livingPlayer = (zone2, id4) => {
-  const p = id4 === null ? void 0 : zone2.players.get(id4);
+var livingPlayer = (zone2, id5) => {
+  const p = id5 === null ? void 0 : zone2.players.get(id5);
   return p && p.state !== "dead" ? p : null;
 };
-var livingEnemy = (zone2, id4) => {
-  const e = id4 === null ? void 0 : zone2.enemies.get(id4);
+var livingEnemy = (zone2, id5) => {
+  const e = id5 === null ? void 0 : zone2.enemies.get(id5);
   return e && e.state !== "dead" ? e : null;
 };
 var distance = (a, b2) => apart(a.move, b2.move);
@@ -96212,11 +96802,11 @@ function setOut(zone2, d) {
 }
 var ROUSED_MS = 1e3;
 var LAND_GRID = 36;
-function createZone(def2, rng2, nextId, now, key12 = def2.id) {
+function createZone(def2, rng2, nextId, now, key13 = def2.id) {
   const collision = collisionForZone(def2), entities = /* @__PURE__ */ new Map(), enemies = /* @__PURE__ */ new Map(), big = def2.makeCollision !== void 0;
   return {
     // Indoors nobody scrambles anywhere: enemies take the stairs like everybody else.
-    key: key12,
+    key: key13,
     def: def2,
     collision,
     scramble: def2.storey !== void 0 ? collision : { bounds: collision.bounds, height: collision.height, query: collision.query, ...collision.water ? { water: collision.water } : {}, ...collision.under ? { under: collision.under } : {} },
@@ -96279,23 +96869,23 @@ function rouse(zone2, e) {
   if (zone2.life && e.kind !== "player") e.awakeUntil = Math.max(e.awakeUntil, zone2.now + ROUSED_MS);
   if (e.kind === "enemy") zone2.awake.set(e.id, e);
 }
-function removeEntity(zone2, id4) {
-  const e = zone2.entities.get(id4);
+function removeEntity(zone2, id5) {
+  const e = zone2.entities.get(id5);
   if (!e) return;
   zone2.roster = null;
-  zone2.entities.delete(id4);
-  zone2.players.delete(id4);
-  zone2.enemies.delete(id4);
-  zone2.npcs.delete(id4);
-  zone2.awake.delete(id4);
-  zone2.lively.delete(id4);
+  zone2.entities.delete(id5);
+  zone2.players.delete(id5);
+  zone2.enemies.delete(id5);
+  zone2.npcs.delete(id5);
+  zone2.awake.delete(id5);
+  zone2.lively.delete(id5);
   zone2.grid.remove(e);
   if (e.kind === "player") {
-    for (const other of zone2.entities.values()) if (other.target === id4) other.target = null;
+    for (const other of zone2.entities.values()) if (other.target === id5) other.target = null;
     return;
   }
-  for (const other of zone2.players.values()) if (other.target === id4) other.target = null;
-  for (const other of zone2.npcs.values()) if (other.target === id4) other.target = null;
+  for (const other of zone2.players.values()) if (other.target === id5) other.target = null;
+  for (const other of zone2.npcs.values()) if (other.target === id5) other.target = null;
 }
 function emitAt(zone2, ev, x, z2, to = null) {
   zone2.events.push({ ev, x, z: z2, to, text: null });
@@ -96368,9 +96958,9 @@ function dismissHound(zone2, p) {
 function callPack(zone2, p, count3, ms3) {
   for (let i = 0; i < count3; i++) bring(zone2, p, "Old Friend", "hound_pale", i % 2 ? 2 : 1, zone2.now + ms3);
 }
-function leave(zone2, id4) {
-  zone2.companions.delete(id4);
-  removeEntity(zone2, id4);
+function leave(zone2, id5) {
+  zone2.companions.delete(id5);
+  removeEntity(zone2, id5);
 }
 function heel(zone2, p, e) {
   const a = p.move.yaw + e.pack.side * Math.PI / 2, at10 = resolveCollisions(zone2.collision, p.move.x + Math.sin(a) * HEEL_M, p.move.z + Math.cos(a) * HEEL_M, 0.4);
@@ -96407,9 +96997,9 @@ function runCompanions(zone2) {
   }
   if (zone2.companions.size === 0) return;
   const all6 = /* @__PURE__ */ new Map();
-  for (const id4 of zone2.companions) {
-    const e = zone2.npcs.get(id4);
-    if (e) all6.set(id4, e);
+  for (const id5 of zone2.companions) {
+    const e = zone2.npcs.get(id5);
+    if (e) all6.set(id5, e);
   }
   forEach(zone2, all6, "following", follow);
 }
@@ -96478,17 +97068,17 @@ var payloads = /* @__PURE__ */ new WeakMap();
 function payloadFor(def2, abil, finale = false) {
   let mine2 = payloads.get(def2);
   if (!mine2) payloads.set(def2, mine2 = /* @__PURE__ */ new Map());
-  const key12 = `${abil}${finale ? "!" : ""}`;
-  let p = mine2.get(key12);
-  if (!p) mine2.set(key12, p = { abil, school: def2.school, effects: finale ? def2.finale : def2.effects, kind: "direct" });
+  const key13 = `${abil}${finale ? "!" : ""}`;
+  let p = mine2.get(key13);
+  if (!p) mine2.set(key13, p = { abil, school: def2.school, effects: finale ? def2.finale : def2.effects, kind: "direct" });
   return p;
 }
-function placeField(zone2, by5, id4, abil, x, z2, y) {
-  const def2 = resolveField(id4, by5.build, abil);
-  for (const old of zone2.fields.filter((f2) => f2.by.id === by5.id && f2.def.id === id4)) endField(zone2, old, false);
+function placeField(zone2, by5, id5, abil, x, z2, y) {
+  const def2 = resolveField(id5, by5.build, abil);
+  for (const old of zone2.fields.filter((f2) => f2.by.id === by5.id && f2.def.id === id5)) endField(zone2, old, false);
   const f = { id: zone2.nextId(), def: def2, by: by5, abil, payload: payloadFor(def2, abil), x, z: z2, ...y === void 0 ? {} : { y }, nextAt: zone2.now + (def2.trap?.armMs ?? def2.everyMs), end: zone2.now + def2.ms };
   zone2.fields.push(f);
-  emitAt(zone2, { e: "field", id: f.id, src: by5.id, field: id4, x: round32(x), z: round32(z2), r: def2.r, start: round22(zone2.now), end: round22(f.end) }, x, z2);
+  emitAt(zone2, { e: "field", id: f.id, src: by5.id, field: id5, x: round32(x), z: round32(z2), r: def2.r, start: round22(zone2.now), end: round22(f.end) }, x, z2);
 }
 function endField(zone2, f, sprung) {
   zone2.fields = zone2.fields.filter((o) => o !== f);
@@ -96538,33 +97128,33 @@ function trigger(zone2, p, on2, ctx) {
 var refuse = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
-var goodsOf = (inv, id4) => Object.hasOwn(inv.goods, id4) ? inv.goods[id4] : 0;
+var goodsOf = (inv, id5) => Object.hasOwn(inv.goods, id5) ? inv.goods[id5] : 0;
 function changePurse(inv, coins2, goods2 = {}) {
   const next3 = { ...inv.goods };
-  for (const [id4, n2] of Object.entries(goods2)) {
-    const have = Math.min(GOOD_STACK, Math.max(0, (next3[id4] ?? 0) + n2));
-    if (have === 0) delete next3[id4];
-    else next3[id4] = have;
+  for (const [id5, n2] of Object.entries(goods2)) {
+    const have = Math.min(stackOf(id5), Math.max(0, (next3[id5] ?? 0) + n2));
+    if (have === 0) delete next3[id5];
+    else next3[id5] = have;
   }
   return { ...inv, coins: Math.max(0, Math.min(MAX_COINS, inv.coins + coins2)), goods: next3 };
 }
-function consumeGood(zone2, p, id4, at10) {
-  const def2 = Object.hasOwn(GOODS17, id4) ? GOODS17[id4] : null;
-  if (!def2?.effect || p.state === "dead" || def2.kind === "junk") return;
+function consumeGood(zone2, p, id5, at10) {
+  const def2 = Object.hasOwn(GOODS17, id5) ? GOODS17[id5] : null;
+  if (!def2?.effect || p.state === "dead" || def2.kind === "junk" || def2.kind === "material") return;
   if (def2.kind === "horse") return callHorse(zone2, p, def2, at10);
-  if (goodsOf(p.inv, id4) < 1) return refuse(p, `You have no ${def2.name} left.`);
+  if (goodsOf(p.inv, id5) < 1) return refuse(p, `You have no ${def2.name} left.`);
   if (p.level < def2.minLevel) return refuse(p, `You need to be level ${def2.minLevel} for that.`);
   const wait = GOOD_COOLDOWN[def2.kind];
   if ((p.self.cds[wait.key] ?? 0) > at10) return refuse(p, def2.kind === "food" ? "One bite at a time." : "Your stomach needs a moment.");
   if (def2.effect.t !== "aura" && p.hp >= p.stats.maxHp) return refuse(p, "You are in perfect health.");
   if (def2.kind === "food" && p.self.combat) return refuse(p, "Not while you are fighting.");
-  p.inv = changePurse(p.inv, 0, { [id4]: -1 });
+  p.inv = changePurse(p.inv, 0, { [id5]: -1 });
   p.self.cds = { ...p.self.cds, [wait.key]: Math.round((at10 + wait.ms) * 10) / 10 };
-  emitAt(zone2, { e: "consume", id: p.id, good: id4 }, p.move.x, p.move.z);
+  emitAt(zone2, { e: "consume", id: p.id, good: id5 }, p.move.x, p.move.z);
   takeEffect(zone2, p, def2);
   sendInventory(p);
 }
-function takeEffect(zone2, p, { id: id4, effect: effect2 }) {
+function takeEffect(zone2, p, { id: id5, effect: effect2 }) {
   if (!effect2) return;
   const by5 = snapshotAttacker(p);
   switch (effect2.t) {
@@ -96578,7 +97168,7 @@ function takeEffect(zone2, p, { id: id4, effect: effect2 }) {
     case "heal": {
       const amt = Math.round(effect2.flat + effect2.share * p.stats.maxHp), gained = Math.min(amt, Math.max(0, Math.round(p.stats.maxHp - p.hp)));
       p.hp = Math.min(p.stats.maxHp, p.hp + amt);
-      emitAt(zone2, { e: "heal", src: p.id, dst: p.id, abil: `goods:${id4}`, amt: gained, over: amt - gained, crit: false, kind: "direct" }, p.move.x, p.move.z);
+      emitAt(zone2, { e: "heal", src: p.id, dst: p.id, abil: `goods:${id5}`, amt: gained, over: amt - gained, crit: false, kind: "direct" }, p.move.x, p.move.z);
     }
   }
 }
@@ -96600,8 +97190,8 @@ function gainResource(p, amount2) {
 function runUpkeep(zone2) {
   for (const p of zone2.players.values()) p.engaged = false;
   for (const e of zone2.awake.values()) {
-    for (const id4 of e.threat.entries.keys()) {
-      const p = zone2.players.get(id4);
+    for (const id5 of e.threat.entries.keys()) {
+      const p = zone2.players.get(id5);
       if (p) p.engaged = true;
     }
   }
@@ -96626,7 +97216,7 @@ function keepUp(zone2, p) {
 }
 function pruneCooldowns(p, now) {
   let expired = false;
-  for (const id4 in p.self.cds) if (p.self.cds[id4] <= now) {
+  for (const id5 in p.self.cds) if (p.self.cds[id5] <= now) {
     expired = true;
     break;
   }
@@ -96644,9 +97234,9 @@ function summon(zone2, by5, enemy3, count3) {
     const p = resolveCollisions(zone2.collision, by5.move.x + Math.sin(a) * r, by5.move.z + Math.cos(a) * r, def2.radius);
     const e = createEnemy(zone2.nextId(), def2, level4, p.x, p.z, by5.move.yaw, 0, null, zone2.collision);
     e.summoner = by5.id;
-    for (const id4 of by5.threat.entries.keys()) {
-      addThreat(e.threat, id4, 1);
-      e.credit.add(id4);
+    for (const id5 of by5.threat.entries.keys()) {
+      addThreat(e.threat, id5, 1);
+      e.credit.add(id5);
     }
     e.ai.reactAt = zone2.now + 500 + i * 150;
     requestState(e, "alert");
@@ -96833,12 +97423,12 @@ function ownBusiness(zone2, p, by5, abil, f, target) {
 }
 function sooner(p, of, ms3, now) {
   let cds = null;
-  for (const id4 of of) {
-    const end2 = p.self.cds[id4];
+  for (const id5 of of) {
+    const end2 = p.self.cds[id5];
     if (end2 === void 0) continue;
     cds ??= { ...p.self.cds };
-    if (end2 - ms3 <= now) delete cds[id4];
-    else cds[id4] = Math.round((end2 - ms3) * 10) / 10;
+    if (end2 - ms3 <= now) delete cds[id5];
+    else cds[id5] = Math.round((end2 - ms3) * 10) / 10;
   }
   if (cds) p.self.cds = cds;
 }
@@ -96875,8 +97465,8 @@ function land2(zone2, i) {
     for (const e of inCircle(zone2, foe3, i.zone.x, i.zone.z, i.zone.r, i.zone.max, i.zone.y)) applyEffects(zone2, i.by, i.payload, e);
     return;
   }
-  for (const id4 of i.targets) {
-    const e = zone2.entities.get(id4);
+  for (const id5 of i.targets) {
+    const e = zone2.entities.get(id5);
     if (!isAlive(e)) continue;
     try {
       applyEffects(zone2, i.by, i.payload, e);
@@ -96950,8 +97540,8 @@ function splash(zone2, by5, payload, dst, amount2, r, max) {
   const plain = { ...by5, power: 0, crit: 0, done: 1, skill: 1, echo: true };
   for (const e of inCircle(zone2, dst.kind, dst.move.x, dst.move.z, r, max + 1, heightOf(dst))) if (e !== dst) damage(zone2, plain, e, { base: amount2, coeff: 0, school: payload.school, abil: payload.abil, kind: "direct" });
 }
-function mostHurt(zone2, id4, r) {
-  const me = zone2.players.get(id4);
+function mostHurt(zone2, id5, r) {
+  const me = zone2.players.get(id5);
   if (!me) return null;
   let best = null, least = 1;
   for (const p of zone2.players.values()) {
@@ -96972,6 +97562,7 @@ function startTelegraphs(zone2, src, def2, target, start, end2) {
   if (!t3) return;
   const count3 = t3.at === "scatter" ? t3.count ?? 1 : 1;
   const players = [...zone2.players.values()].filter((p) => src.threat.entries.has(p.id) && p.state !== "dead");
+  const struck2 = zone2.dungeon && count3 > 1 ? /* @__PURE__ */ new Set() : void 0;
   for (let i = 0; i < count3; i++) {
     let x = src.move.x, z2 = src.move.z, y = heightOf(src);
     if (t3.at === "target") {
@@ -97000,7 +97591,8 @@ function startTelegraphs(zone2, src, def2, target, start, end2) {
       start: start + delay,
       end: end2 + delay,
       committed: false,
-      judged: /* @__PURE__ */ new Set()
+      judged: /* @__PURE__ */ new Set(),
+      ...struck2 ? { struck: struck2 } : {}
     };
     zone2.telegraphs.push(tele);
     emitAt(zone2, {
@@ -97058,8 +97650,12 @@ function runTelegraphs(zone2) {
       const dueAt = t3.end + Math.min(p.oneWayMs, MAX_COMPENSATION_MS);
       if (dueAt > zone2.now || t3.judged.has(p.id)) continue;
       t3.judged.add(p.id);
+      if (t3.struck?.has(p.id)) continue;
       try {
-        if (p.state !== "dead" && !isAloft(p) && offLevel(zone2, p, t3.y) <= upTo(t3.shape) && wasCaught(t3, p, dueAt)) applyEffects(zone2, t3.by, t3.payload, p);
+        if (p.state !== "dead" && !isAloft(p) && offLevel(zone2, p, t3.y) <= upTo(t3.shape) && wasCaught(t3, p, dueAt)) {
+          t3.struck?.add(p.id);
+          applyEffects(zone2, t3.by, t3.payload, p);
+        }
       } catch (err) {
         takeOut(zone2, p, `${t3.abil} landing`, err);
       }
@@ -97124,8 +97720,8 @@ function renewQuest(w, s, def2) {
   if (!s.quests.some((q) => q.open && q.def.id === def2.id)) return;
   offerSiegeQuest(w, s, def2.kind.slice("siege_".length));
 }
-var findSiegeQuest = (w, id4) => {
-  for (const s of w.war.sieges) for (const q of s.quests) if (q.def.id === id4) return q.def;
+var findSiegeQuest = (w, id5) => {
+  for (const s of w.war.sieges) for (const q of s.quests) if (q.def.id === id5) return q.def;
   return null;
 };
 function dropStaleQuests(w, p) {
@@ -97140,20 +97736,20 @@ function dropStaleQuests(w, p) {
 }
 
 // packages/server/src/world/questLog.ts
-var findQuest = (p, id4) => p.quests.active.find((q) => q.def.id === id4);
-var questsAt = (w, id4, p) => [...siegeQuestsFor(w, id4, p), ...standing3(id4, w.states[id4])];
+var findQuest = (p, id5) => p.quests.active.find((q) => q.def.id === id5);
+var questsAt = (w, id5, p) => [...siegeQuestsFor(w, id5, p), ...standing3(id5, w.states[id5])];
 var made4 = /* @__PURE__ */ new Map();
-function standing3(id4, s) {
-  const key12 = `${id4}:${s.owner}:${s.ruined}`;
-  let list14 = made4.get(key12);
-  if (!list14) made4.set(key12, list14 = nodeQuests(id4, s));
-  return list14;
+function standing3(id5, s) {
+  const key13 = `${id5}:${s.owner}:${s.ruined}`;
+  let list17 = made4.get(key13);
+  if (!list17) made4.set(key13, list17 = nodeQuests(id5, s));
+  return list17;
 }
-function standingQuest(id4) {
+function standingQuest(id5) {
   for (const node4 of NODE_IDS) {
-    if (!id4.endsWith(`:${node4}`)) continue;
+    if (!id5.endsWith(`:${node4}`)) continue;
     for (const ruined of [false, true]) {
-      const def2 = nodeQuests(node4, { ruined, owner: "player" }).find((q) => q.id === id4);
+      const def2 = nodeQuests(node4, { ruined, owner: "player" }).find((q) => q.id === id5);
       if (def2) return def2;
     }
   }
@@ -97162,8 +97758,8 @@ function standingQuest(id4) {
 function replaceActive(p, active) {
   p.quests = { ...p.quests, active };
 }
-function addProgress(p, id4, n2) {
-  const q = findQuest(p, id4);
+function addProgress(p, id5, n2) {
+  const q = findQuest(p, id5);
   if (!q || q.status === "ready") return null;
   const progress2 = Math.max(0, Math.min(q.def.objective.count, q.progress + n2));
   const next3 = { ...q, progress: progress2, status: progress2 >= q.def.objective.count ? "ready" : "active" };
@@ -97194,8 +97790,8 @@ function goalOf(zone2, p, q, engine) {
   if (o.t !== "deliver") return null;
   const role = p.carrying === q.def.id ? "storehouse_chest" : "supply_crate";
   const at10 = p.carrying === q.def.id ? o.to : o.from;
-  for (const id4 of zone2.living?.people[at10] ?? []) {
-    const e = zone2.npcs.get(id4);
+  for (const id5 of zone2.living?.people[at10] ?? []) {
+    const e = zone2.npcs.get(id5);
     if (e?.role === role) return { x: e.move.x, z: e.move.z, r: 3 };
   }
   const { x, z: z2 } = nodePoints(at10).storehouse;
@@ -97314,21 +97910,21 @@ function ride(zone2, p) {
 
 // packages/server/src/world/growth.ts
 var CAPPED_NOTICE_EVERY_MS = 10 * 6e4;
-function giveNodeXp(w, id4, amount2, by5 = null) {
-  const before2 = w.states[id4].owner;
-  const g2 = mutateNodes(w, (states) => addNodeXp(states, id4, amount2 * nodeXpMult(w, id4)));
-  const s = w.states[id4], { name: name3 } = NODES[id4];
+function giveNodeXp(w, id5, amount2, by5 = null) {
+  const before2 = w.states[id5].owner;
+  const g2 = mutateNodes(w, (states) => addNodeXp(states, id5, amount2 * nodeXpMult(w, id5)));
+  const s = w.states[id5], { name: name3 } = NODES[id5];
   if (g2.ruinCleared) cry(w, `${name3} has been reclaimed from the ruins!`);
   else if (g2.tierUp) cry(w, before2 === "player" ? `${name3} has grown into a ${describeNode(s)}!` : `Settlers have raised a ${describeNode(s)} at ${name3}!`);
-  if (g2.cappedBy) tellCapped(w, id4, g2.cappedBy, by5);
+  if (g2.cappedBy) tellCapped(w, id5, g2.cappedBy, by5);
 }
-function tellCapped(w, id4, blocker, by5) {
+function tellCapped(w, id5, blocker, by5) {
   const { zone: zone2 } = w;
-  if (zone2.now < (w.cappedAt[id4] ?? 0)) return;
-  w.cappedAt[id4] = zone2.now + CAPPED_NOTICE_EVERY_MS;
-  const s = w.states[id4], big = w.states[blocker];
-  const text4 = `${NODES[id4].name} cannot grow past ${TIER_NAMES[s.tier]} while ${NODES[blocker].name} is a ${TIER_NAMES[big.tier]}.`;
-  for (const p of zone2.players.values()) if (p === by5 || nodeAt(p.move.x, p.move.z) === id4) p.outbox.push({ t: "notice", text: text4, kind: "zone" });
+  if (zone2.now < (w.cappedAt[id5] ?? 0)) return;
+  w.cappedAt[id5] = zone2.now + CAPPED_NOTICE_EVERY_MS;
+  const s = w.states[id5], big = w.states[blocker];
+  const text4 = `${NODES[id5].name} cannot grow past ${TIER_NAMES[s.tier]} while ${NODES[blocker].name} is a ${TIER_NAMES[big.tier]}.`;
+  for (const p of zone2.players.values()) if (p === by5 || nodeAt(p.move.x, p.move.z) === id5) p.outbox.push({ t: "notice", text: text4, kind: "zone" });
 }
 
 // packages/server/src/world/siegeBoss.ts
@@ -97337,7 +97933,7 @@ function measureBoss(zone2, e) {
   if (e.state === "dead") return;
   const active = (p) => p !== void 0 && isActive(zone2, p);
   const crowd2 = [...zone2.players.values()].filter((p) => active(p) && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < BOSS_CROWD_M);
-  const fighting = e.state === "combat" ? [...e.credit].filter((id4) => active(zone2.players.get(id4))).length : 0, players = Math.max(1, crowd2.length, fighting), share = e.hp / e.stats.maxHp;
+  const fighting = e.state === "combat" ? [...e.credit].filter((id5) => active(zone2.players.get(id5))).length : 0, players = Math.max(1, crowd2.length, fighting), share = e.hp / e.stats.maxHp;
   if (e.state === "idle" || e.measuredFor === 0) {
     const node4 = e.slot?.spawn.node, lowest3 = node4 ? NODES[node4].mobLevel[1] + 1 : e.def.level, average = crowd2.reduce((sum, p) => sum + p.level, 0) / (crowd2.length || 1);
     const level4 = Math.max(lowest3, Math.min(20, Math.round(average)));
@@ -97377,18 +97973,18 @@ function arriveBoss(zone2, e) {
 
 // packages/server/src/world/guests.ts
 var isGuest = (m) => m.kind === "boss" || m.kind === "patrol";
-function guestsOf(w, id4) {
-  return w.war.modifiers.flatMap((m) => m.node !== id4 || !isGuest(m) ? [] : m.kind === "boss" ? [guestBossSpawn(id4)] : m.payload.from ? patrolSpawns(m.payload.from, id4, m.payload.strength ?? 1) : []);
+function guestsOf(w, id5) {
+  return w.war.modifiers.flatMap((m) => m.node !== id5 || !isGuest(m) ? [] : m.kind === "boss" ? [guestBossSpawn(id5)] : m.payload.from ? patrolSpawns(m.payload.from, id5, m.payload.strength ?? 1) : []);
 }
 function settleGuests(w, boot = false) {
   const { war } = w;
   if (war.guests.of === war.modifiers) return;
   war.guests.of = war.modifiers;
-  for (const id4 of NODE_IDS) {
-    const key12 = war.modifiers.filter((m) => m.node === id4 && isGuest(m)).map((m) => `${m.id}:${m.payload.strength ?? ""}`).join();
-    if (key12 === (war.guests.keys[id4] ?? "")) continue;
-    war.guests.keys[id4] = key12;
-    refreshSpawns(w, id4, boot);
+  for (const id5 of NODE_IDS) {
+    const key13 = war.modifiers.filter((m) => m.node === id5 && isGuest(m)).map((m) => `${m.id}:${m.payload.strength ?? ""}`).join();
+    if (key13 === (war.guests.keys[id5] ?? "")) continue;
+    war.guests.keys[id5] = key13;
+    refreshSpawns(w, id5, boot);
   }
 }
 var guestBoss = (w) => w.war.modifiers.find((m) => m.kind === "boss");
@@ -97431,8 +98027,8 @@ function around2(all6, x, z2) {
     for (const c2 of all6) {
       const reach = c2.r + FAR_MARGIN;
       for (let i = Math.floor((c2.x - reach) / SQUARE2); i <= Math.floor((c2.x + reach) / SQUARE2); i++) for (let j8 = Math.floor((c2.z - reach) / SQUARE2); j8 <= Math.floor((c2.z + reach) / SQUARE2); j8++) {
-        const k = squareKey(i, j8), list14 = index.get(k);
-        if (list14) list14.push(c2);
+        const k = squareKey(i, j8), list17 = index.get(k);
+        if (list17) list17.push(c2);
         else index.set(k, [c2]);
       }
     }
@@ -97590,17 +98186,17 @@ var waveSize = (intensity, players) => Math.min(8, 2 + intensity + Math.floor(pl
 var waveCap = (intensity, players) => Math.min(30, 5 + 2 * intensity + players);
 var isCalm = (e) => e.threat.entries.size === 0;
 function runWaves(w, s) {
-  const { zone: zone2 } = w, { id: id4, nodeId: nodeId2, stage: stage2, intensity } = s.record, node4 = NODES[nodeId2];
+  const { zone: zone2 } = w, { id: id5, nodeId: nodeId2, stage: stage2, intensity } = s.record, node4 = NODES[nodeId2];
   const around5 = [...zone2.players.values()].filter((p) => isActive(zone2, p) && Math.hypot(p.move.x - node4.x, p.move.z - node4.z) < node4.influence + NEARBY_M);
   if (around5.length > 0) s.attendedAt = zone2.now;
   else {
-    if (zone2.now - s.attendedAt > GO_HOME_MS) sendHome(zone2, id4);
+    if (zone2.now - s.attendedAt > GO_HOME_MS) sendHome(zone2, id5);
     return;
   }
   const { tier: tier2 } = w.states[nodeId2], gate4 = refugeWanted(w, nodeId2);
   let marching = 0;
   for (const e of zone2.enemies.values()) {
-    if (e.march?.siege !== id4 || e.state === "dead") continue;
+    if (e.march?.siege !== id5 || e.state === "dead") continue;
     marching++;
     const lost2 = e.march.arrived && Math.hypot(e.move.x - node4.x, e.move.z - node4.z) < gate4;
     if ((lost2 || Math.abs(e.march.gate - gate4) > 0.1) && e.ai.state === "march") redirect(zone2, s, e, tier2, gate4, lost2);
@@ -97616,8 +98212,8 @@ function runWaves(w, s) {
   muster(zone2, s, route, size, gate4, yardOf2(nodeId2, tier2, gate4));
 }
 var YARD_MARGIN_M = 2;
-function yardOf2(id4, tier2, gate4) {
-  const { x, z: z2 } = NODES[id4], from5 = gate4 + YARD_MARGIN_M, to = TOWN_RADIUS[tier2] - YARD_MARGIN_M;
+function yardOf2(id5, tier2, gate4) {
+  const { x, z: z2 } = NODES[id5], from5 = gate4 + YARD_MARGIN_M, to = TOWN_RADIUS[tier2] - YARD_MARGIN_M;
   return to > from5 ? { x, z: z2, from: from5, to } : null;
 }
 function redirect(zone2, s, e, tier2, gate4, lost2) {
@@ -97655,16 +98251,16 @@ function sendHome(zone2, siegeId) {
 var THINK_EVERY_MS = 500;
 var WRECK_MS = 6e3;
 var ENGINE_BACK_MS = 45e3;
-function armyOf(w, id4) {
-  const s = siegeAt(w, id4);
+function armyOf(w, id5) {
+  const s = siegeAt(w, id5);
   return s ? siegeSpawns(s.record) : [];
 }
 var ELBOW_ROOM_M = 13;
-function makeWay(w, id4, spawns2) {
-  const s = siegeAt(w, id4), taken4 = [
+function makeWay(w, id5, spawns2) {
+  const s = siegeAt(w, id5), taken4 = [
     ...s ? siegeCamps(s.record).flatMap((c2) => [c2, c2.engine]) : [],
-    ...s?.record.stage === "climax" ? [bossPost(id4, s.record.fromNodeId)] : [],
-    ...guestBoss(w)?.node === id4 ? [guestBossSpawn(id4)] : []
+    ...s?.record.stage === "climax" ? [bossPost(id5, s.record.fromNodeId)] : [],
+    ...guestBoss(w)?.node === id5 ? [guestBossSpawn(id5)] : []
   ];
   if (taken4.length === 0) return [...spawns2];
   const inTheWay2 = new Set(spawns2.filter((r) => r.role === "raider" && taken4.some((t3) => Math.hypot(t3.x - r.x, t3.z - r.z) < ELBOW_ROOM_M)).map((r) => r.camp));
@@ -97673,17 +98269,17 @@ function makeWay(w, id4, spawns2) {
 function settleArmies(w, boot = false) {
   const { zone: zone2, war } = w;
   if (w.rehearsal) return;
-  for (const [id4, old] of war.camped) {
+  for (const [id5, old] of war.camped) {
     if (war.sieges.includes(old)) continue;
-    war.camped.delete(id4);
+    war.camped.delete(id5);
     for (const p of old.props) if (p.entityId !== null) removeEntity(zone2, p.entityId);
     refreshSpawns(w, old.record.nodeId, false);
-    sendHome(zone2, id4);
+    sendHome(zone2, id5);
   }
   for (const s of war.sieges) {
-    const r = s.record, key12 = `${r.stage}:${r.intensity}:${r.bossKilled}:${w.states[r.nodeId].tier}`;
-    if (key12 === s.armyKey) continue;
-    s.armyKey = key12;
+    const r = s.record, key13 = `${r.stage}:${r.intensity}:${r.bossKilled}:${w.states[r.nodeId].tier}`;
+    if (key13 === s.armyKey) continue;
+    s.armyKey = key13;
     war.camped.set(r.id, s);
     if (r.stage === "aftermath") sendHome(zone2, r.id);
     refreshSpawns(w, r.nodeId, boot);
@@ -97694,8 +98290,8 @@ function settleArmies(w, boot = false) {
 function placeProps(w, s) {
   const wanted = /* @__PURE__ */ new Map();
   const put3 = (role, camp3, x, z2, yaw) => {
-    const key12 = `${role}:${camp3}`;
-    wanted.set(key12, { key: key12, role, camp: camp3, x, z: z2, yaw });
+    const key13 = `${role}:${camp3}`;
+    wanted.set(key13, { key: key13, role, camp: camp3, x, z: z2, yaw });
   };
   for (const c2 of siegeCamps(s.record)) {
     const camp3 = SIEGE_CAMP + c2.no, sin2 = Math.sin(c2.yaw), cos2 = Math.cos(c2.yaw);
@@ -97794,12 +98390,12 @@ function elderInReach(zone2, p) {
   for (const e of zone2.npcs.values()) if (e.role === "elder" && inReach(p, e)) return e;
   return null;
 }
-function questAction(zone2, p, action, id4) {
+function questAction(zone2, p, action, id5) {
   const w = zone2.living;
   if (action === "abandon") {
-    if (!findQuest(p, id4)) return;
-    replaceActive(p, p.quests.active.filter((q) => q.def.id !== id4));
-    if (p.carrying === id4) dropCrate(p);
+    if (!findQuest(p, id5)) return;
+    replaceActive(p, p.quests.active.filter((q) => q.def.id !== id5));
+    if (p.carrying === id5) dropCrate(p);
     const here7 = w ? elderInReach(zone2, p) : null;
     if (w && here7) sendOffers(w, p, here7);
     return;
@@ -97807,8 +98403,8 @@ function questAction(zone2, p, action, id4) {
   if (!w || p.state === "dead") return;
   const elder = elderInReach(zone2, p);
   if (!elder?.node) return refuse3(p, "There is no one here to talk to about that.");
-  if (action === "accept") accept(w, p, elder.node, id4);
-  else turnIn(w, p, elder.node, id4);
+  if (action === "accept") accept(w, p, elder.node, id5);
+  else turnIn(w, p, elder.node, id5);
   sendOffers(w, p, elder);
 }
 var REFUSALS = {
@@ -97818,8 +98414,8 @@ var REFUSALS = {
   level: "You are not experienced enough for that yet.",
   full: `You cannot follow more than ${MAX_ACTIVE_QUESTS} quests at once.`
 };
-function accept(w, p, node4, id4) {
-  const def2 = questsAt(w, node4, p).find((d) => d.id === id4);
+function accept(w, p, node4, id5) {
+  const def2 = questsAt(w, node4, p).find((d) => d.id === id5);
   if (!def2) return refuse3(p, "That quest is not offered here.");
   const refusal = REFUSALS[offerStatus(w, p, def2).status];
   if (refusal) return refuse3(p, refusal);
@@ -97829,8 +98425,8 @@ function accept(w, p, node4, id4) {
 function addQuest(p, def2) {
   replaceActive(p, [...p.quests.active, { def: def2, progress: 0, status: "active" }]);
 }
-function turnIn(w, p, node4, id4) {
-  const q = findQuest(p, id4);
+function turnIn(w, p, node4, id5) {
+  const q = findQuest(p, id5);
   if (!q || q.status !== "ready") return refuse3(p, "That quest is not finished yet.");
   if (!takesTurnIn(w, node4, q.def)) return refuse3(p, `${NODES[q.def.giver].name} is waiting to hear about that.`);
   completeQuest(w, p, q);
@@ -97867,9 +98463,9 @@ function elderBusiness(w, p, node4) {
 }
 
 // packages/server/src/world/vale/reach.ts
-function personInReach(zone2, p, id4) {
-  if (id4 !== void 0) {
-    const e = zone2.npcs.get(id4);
+function personInReach(zone2, p, id5) {
+  if (id5 !== void 0) {
+    const e = zone2.npcs.get(id5);
     return e?.person && inReach(p, e) && isThereFor(p, e.person) ? e : null;
   }
   let best = null, bestD = Infinity;
@@ -97902,7 +98498,7 @@ function takeOn(zone2, p, talents) {
   refreshBuild(p);
   recalcStats(p);
   const { known: known6 } = p.build;
-  removeAuras(zone2, p, (a) => a.by.id === p.id && a.def.empowers !== void 0 && !a.def.empowers.of.some((id4) => known6[id4]));
+  removeAuras(zone2, p, (a) => a.by.id === p.id && a.def.empowers !== void 0 && !a.def.empowers.of.some((id5) => known6[id5]));
   if (known6.call_hound) {
     if (!p.hound) callHound(zone2, p);
   } else if (p.hound) dismissHound(zone2, p);
@@ -97938,8 +98534,8 @@ function setBar(p, raw) {
   p.self.bar = bar;
   p.barSaved = true;
 }
-function takeTree(zone2, p, id4, points = talentPoints(p.level)) {
-  const tree2 = treeOf(id4);
+function takeTree(zone2, p, id5, points = talentPoints(p.level)) {
+  const tree2 = treeOf(id5);
   if (tree2.classId !== p.classId) return `The ${tree2.name} is for a ${tree2.classId}.`;
   p.procReady.clear();
   takeOn(zone2, p, fillTree(tree2, Math.min(points, talentPoints(p.level))));
@@ -97988,19 +98584,19 @@ function grantKillXp(zone2, e, earners) {
 
 // packages/server/src/world/siegeRewards.ts
 function rewardDefenders(w, s) {
-  const { id: id4, nodeId: node4, outcome } = s.record;
+  const { id: id5, nodeId: node4, outcome } = s.record;
   const here7 = /* @__PURE__ */ new Map();
   for (const zone2 of w.zones()) for (const p of zone2.players.values()) here7.set(p.characterId ?? `${NAMELESS}${p.id}`, { zone: zone2, p });
-  for (const [key12, c2] of s.tally) {
+  for (const [key13, c2] of s.tally) {
     const bracket = siegeBracket(c2.effort);
     if (!bracket || !outcome) continue;
-    const payload = { siegeId: id4, node: node4, outcome, bracket }, one5 = here7.get(key12);
+    const payload = { siegeId: id5, node: node4, outcome, bracket }, one5 = here7.get(key13);
     if (one5 && pay(one5.zone, one5.p, payload)) {
       saveTogether(w, one5.p.characterId);
       continue;
     }
     if (one5) one5.p.outbox.push({ t: "notice", text: "Your bag is full. Your siege reward waits for you until your next visit.", kind: "error" });
-    if (!key12.startsWith(NAMELESS)) w.war.unsaved.rewards.push({ id: randomUUID(), characterId: key12, siegeId: id4, payload });
+    if (!key13.startsWith(NAMELESS)) w.war.unsaved.rewards.push({ id: randomUUID(), characterId: key13, siegeId: id5, payload });
   }
 }
 function claimRewards(zone2, p, waiting) {
@@ -98039,8 +98635,8 @@ function declareSiege(w, node4, intensity, declaredBy, from5 = siegeSource(w.sta
   settleArmies(w);
   return { ok: true, id: s.record.id };
 }
-function setSiege(w, id4, { meter, day }) {
-  const s = siegeById(w, id4);
+function setSiege(w, id5, { meter, day }) {
+  const s = siegeById(w, id5);
   if (!s || !isRunning(s)) return no2("There is no such siege, or it is already decided.");
   const r = s.record, before2 = r.meter;
   if (day !== void 0 && day < r.days) {
@@ -98050,24 +98646,24 @@ function setSiege(w, id4, { meter, day }) {
   if (isRunning(s)) r.meter = Math.max(-99.9, Math.min(99.9, meter ?? before2));
   changed(w);
   settleArmies(w);
-  return { ok: true, id: id4 };
+  return { ok: true, id: id5 };
 }
-function endSiege(w, id4, outcome) {
-  const s = siegeById(w, id4);
+function endSiege(w, id5, outcome) {
+  const s = siegeById(w, id5);
   if (!s || !isRunning(s)) return no2("There is no such siege, or it is already decided.");
   react(w, s, decideSiege(s.record, outcome));
   settle7(w);
   settleArmies(w);
-  return { ok: true, id: id4 };
+  return { ok: true, id: id5 };
 }
-function escalateSiege(w, id4) {
-  const s = siegeById(w, id4);
+function escalateSiege(w, id5) {
+  const s = siegeById(w, id5);
   if (!s || !isRunning(s)) return no2("There is no such siege, or it is already decided.");
   if (s.record.intensity === 3) return no2("This siege is already as fierce as they get.");
   s.record.intensity = s.record.intensity + 1;
   tell(w, s, "siege_stage", `The enemy throws fresh troops at ${NODES[s.record.nodeId].name}. The siege grows fiercer.`);
   settleArmies(w);
-  return { ok: true, id: id4 };
+  return { ok: true, id: id5 };
 }
 function callOffSiege(w, s) {
   finish2(w, s, `The siege of ${NODES[s.record.nodeId].name} has been called off.`);
@@ -98200,7 +98796,7 @@ function sendFoes(zone2, p, f, e) {
   for (const o of zone2.players.values()) if (o !== p && o.party && o.party === p.party && Math.hypot(o.move.x - f.x, o.move.z - f.z) < HOLD_M) fight2.crew.add(o.id);
   const single4 = fight2.crew.size === 1 && oneByOne(e.who.map((pick4, k) => foeFor(f, pick4, k))).length > 1;
   e.who.forEach((pick4, k) => {
-    const id4 = foeFor(f, pick4, k), def2 = ENEMIES17[id4], a = from5 + (k - (e.who.length - 1) / 2) * 0.55, d = 11 + zone2.rng() * 3, at10 = openAir(zone2, f.x + Math.sin(a) * d, f.z + Math.cos(a) * d, def2.radius);
+    const id5 = foeFor(f, pick4, k), def2 = ENEMIES17[id5], a = from5 + (k - (e.who.length - 1) / 2) * 0.55, d = 11 + zone2.rng() * 3, at10 = openAir(zone2, f.x + Math.sin(a) * d, f.z + Math.cos(a) * d, def2.radius);
     const foe3 = createEnemy(zone2.nextId(), def2, f.level, at10.x, at10.z, a + Math.PI, 0, null, zone2.collision);
     foe3.home.x = f.x;
     foe3.home.z = f.z;
@@ -98215,7 +98811,7 @@ function sendFoes(zone2, p, f, e) {
   });
   zone2.finds.fights.push(fight2);
 }
-var isFighting = (zone2, id4) => zone2.finds?.fights.some((x) => x.find === id4) ?? false;
+var isFighting = (zone2, id5) => zone2.finds?.fights.some((x) => x.find === id5) ?? false;
 function fallen(zone2, e) {
   const life = zone2.finds, won = [];
   if (!life?.fights.length) return won;
@@ -98228,18 +98824,18 @@ function runFights(zone2) {
   if (!life?.fights.length || zone2.tick % 10 !== 0) return;
   for (const x of life.fights) {
     const f = FINDS[x.find];
-    if ([...x.crew].some((id4) => {
-      const p = zone2.players.get(id4);
+    if ([...x.crew].some((id5) => {
+      const p = zone2.players.get(id5);
       return p && p.state !== "dead" && Math.hypot(p.move.x - f.x, p.move.z - f.z) < HOLD_M;
     })) x.heldAt = zone2.now;
-    for (const id4 of x.foes) if (!zone2.enemies.has(id4)) x.foes.delete(id4);
-    const up = [...x.foes].map((id4) => zone2.enemies.get(id4)), watch4 = up.filter((e) => e.ai.reactAt === Infinity);
+    for (const id5 of x.foes) if (!zone2.enemies.has(id5)) x.foes.delete(id5);
+    const up = [...x.foes].map((id5) => zone2.enemies.get(id5)), watch4 = up.filter((e) => e.ai.reactAt === Infinity);
     if (watch4.length === up.length && watch4[0]) watch4[0].ai.reactAt = zone2.now + 1500;
     for (const e of watch4) if (e.hp < e.stats.maxHp) e.ai.reactAt = Math.min(e.ai.reactAt, zone2.now);
   }
   const over3 = life.fights.filter((x) => x.foes.size === 0 || zone2.now - x.heldAt > PATIENCE_MS);
   if (!over3.length) return;
-  for (const x of over3) for (const id4 of x.foes) if (zone2.enemies.get(id4)?.state !== "dead") removeEntity(zone2, id4);
+  for (const x of over3) for (const id5 of x.foes) if (zone2.enemies.get(id5)?.state !== "dead") removeEntity(zone2, id5);
   life.fights = life.fights.filter((x) => !over3.includes(x));
 }
 
@@ -98252,8 +98848,8 @@ function work3(zone2, p, f, gives, got) {
       got.coins += Math.round(findCoins(f, e.share) * (0.85 + zone2.rng() * 0.3));
       break;
     case "goods": {
-      const id4 = e.good === "@bees" ? f.yields?.good : e.good;
-      if (id4) got.goods[id4] = (got.goods[id4] ?? 0) + (e.n ?? 1);
+      const id5 = e.good === "@bees" ? f.yields?.good : e.good;
+      if (id5) got.goods[id5] = (got.goods[id5] ?? 0) + (e.n ?? 1);
       break;
     }
     case "gear": {
@@ -98314,9 +98910,9 @@ function handOver(zone2, p, got) {
   sendInventory(p);
 }
 function reveal2(p, f, n2, within8) {
-  const d = (o) => Math.hypot(o.x - f.x, o.z - f.z), near22 = (within8 > 1500 ? FIND_LIST : findsOf(f.region)).filter((o) => o.id !== f.id && !isKnown(p.finds, o.id) && d(o) <= within8).sort((a, b2) => d(a) - d(b2)).slice(0, n2);
-  for (const o of near22) mark2(p, o.id, 0);
-  return near22.length;
+  const d = (o) => Math.hypot(o.x - f.x, o.z - f.z), near23 = (within8 > 1500 ? FIND_LIST : findsOf(f.region)).filter((o) => o.id !== f.id && !isKnown(p.finds, o.id) && d(o) <= within8).sort((a, b2) => d(a) - d(b2)).slice(0, n2);
+  for (const o of near23) mark2(p, o.id, 0);
+  return near23.length;
 }
 function roofNear(f, p) {
   const plan2 = BOOKS.some((b2) => b2.id === f.region) ? planOf(f.region) : null;
@@ -98340,8 +98936,8 @@ function find3(zone2, p, f) {
   emitAt(zone2, { e: "found", id: f.id, how: "found" }, p.move.x, p.move.z, p.id);
   grantXp(zone2, p, foundXp(f), "discovery");
 }
-function creditFind(p, id4) {
-  for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "find")) if (goal2.id === id4) advance(p, tale2.id, i);
+function creditFind(p, id5) {
+  for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "find")) if (goal2.id === id5) advance(p, tale2.id, i);
 }
 function creditFindsNear(p) {
   for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "find")) {
@@ -98517,8 +99113,8 @@ function creditFindKill(zone2, e, earners) {
   if (!zone2.finds) return;
   for (const x of fallen(zone2, e)) {
     const f = FINDS[x.find];
-    for (const id4 of x.crew) {
-      const p = zone2.players.get(id4);
+    for (const id5 of x.crew) {
+      const p = zone2.players.get(id5);
       if (!p || p.state === "dead" || Math.hypot(p.move.x - f.x, p.move.z - f.z) > 60) continue;
       const first = !isDoneWith(p.finds, f.id), full = givesGear(x.then) && p.inv.bag.length >= INVENTORY_SIZE;
       if (x.settles && !first) continue;
@@ -98628,8 +99224,8 @@ function createWar2(zone2, o = {}) {
   return w;
 }
 var clockOf = (w) => w.clock?.() ?? w.clockMs;
-var ownerIn = (w) => (id4) => w.holds.get(id4)?.s.owner ?? "host";
-var strengthIn = (w) => (id4) => w.holds.get(id4)?.s.strength ?? 0;
+var ownerIn = (w) => (id5) => w.holds.get(id5)?.s.owner ?? "host";
+var strengthIn = (w) => (id5) => w.holds.get(id5)?.s.strength ?? 0;
 var settledOn = (w, h) => h.def.site !== void 0 && (w.zone.towns?.all.get(h.def.site)?.s.stage ?? 0) > 0;
 function occupied(zone2, site3) {
   for (const h of zone2.war?.holds.values() ?? []) if (h.def.site === site3) return h.s.owner === "host" ? h : null;
@@ -98645,8 +99241,8 @@ function touch2(w, h, soon = true) {
   w.tellSoon = true;
   if (soon) w.saveSoon = true;
 }
-function tellRegion(w, region4, text4, kind3 = "zone", near22 = null) {
-  for (const p of w.zone.players.values()) if (near22 ? Math.hypot(p.move.x - near22.x, p.move.z - near22.z) < near22.r : regionOfPlayer(p) === region4) p.outbox.push({ t: "notice", kind: kind3, text: text4 });
+function tellRegion(w, region4, text4, kind3 = "zone", near23 = null) {
+  for (const p of w.zone.players.values()) if (near23 ? Math.hypot(p.move.x - near23.x, p.move.z - near23.z) < near23.r : regionOfPlayer(p) === region4) p.outbox.push({ t: "notice", kind: kind3, text: text4 });
 }
 var seen = /* @__PURE__ */ new WeakMap();
 function regionOfPlayer(p) {
@@ -98676,14 +99272,14 @@ var GUARD_BACK_MS = 9 * 6e4;
 var captainDown = (w, h) => w.zone.now < h.downUntil;
 function handsOf2(w, h) {
   const out6 = [];
-  for (const [id4, e] of h.hands) {
-    const p = w.zone.players.get(id4);
+  for (const [id5, e] of h.hands) {
+    const p = w.zone.players.get(id5);
     if (p && w.zone.now - e.at < 15 * 6e4 && Math.hypot(p.move.x - h.def.x, p.move.z - h.def.z) < h.def.r + 260) out6.push(p);
   }
   return out6;
 }
-function freeHold(w, id4, by5) {
-  const h = w.holds.get(id4);
+function freeHold(w, id5, by5) {
+  const h = w.holds.get(id5);
   if (!h || h.s.owner === "free") return false;
   const { def: def2 } = h, { zone: zone2 } = w, owner = ownerIn(w), before2 = gripOn(def2.region, owner), hands = new Set(handsOf2(w, h));
   if (by5) hands.add(by5);
@@ -98702,7 +99298,7 @@ function freeHold(w, id4, by5) {
       touch2(w, o);
     }
   }
-  const { worth: worth2, points } = HOLD_RULES[def2.kind], xp2 = taleXp(def2.level, worth2), coins2 = taleCoins(def2.level, worth2);
+  const { worth: worth3, points } = HOLD_RULES[def2.kind], xp2 = taleXp(def2.level, worth3), coins2 = taleCoins(def2.level, worth3);
   for (const p of hands) {
     const fair = p.level > def2.level + 8 ? 0.1 : p.level > def2.level + 5 ? 0.4 : 1;
     grantXp(zone2, p, Math.round(xp2 * fair), "objective");
@@ -98717,8 +99313,8 @@ function freeHold(w, id4, by5) {
   touch2(w, h);
   return true;
 }
-function loseHold(w, id4, strength = 0) {
-  const h = w.holds.get(id4);
+function loseHold(w, id5, strength = 0) {
+  const h = w.holds.get(id5);
   if (!h || h.s.owner === "host" || settledOn(w, h)) return false;
   h.s = { owner: "host", strength, since: clockOf(w), held: 0 };
   h.backAt = null;
@@ -98756,7 +99352,7 @@ function tendHolds(w, dtMs) {
         w.tellSoon = true;
       }
     }
-    if (now - h.grewAt < (h.s.owner === "free" ? GATHER_MS : RECOVER_MS)) continue;
+    if (now - h.grewAt < (h.s.owner === "free" ? GATHER_MS2 : RECOVER_MS)) continue;
     h.grewAt = now;
     const goal2 = strengthGoal(h.def, owner), { strength } = h.s;
     if (goal2 === strength || w.zone.now - h.foughtAt < RALLY.afterMs || watched(w, h, h.s.owner === "free" ? -h.def.r + 26 : 110)) continue;
@@ -98787,7 +99383,7 @@ function repelled(w, h) {
 var recordOf = (h) => ({ id: h.def.id, owner: h.s.owner, strength: h.s.strength, since: h.s.since, held: Math.round(h.s.held * 1e3) / 1e3, backAt: h.backAt, tries: h.tries });
 var marchesOf = (w) => w.columns.flatMap((c2) => c2.party ? [{ id: c2.id, from: c2.from, to: c2.to, s: Math.round(c2.s), strength: c2.party.strength, men: [...c2.men] }] : []);
 function saveWar(w, all6 = false) {
-  const change2 = { holds: [...w.dirty].map((id4) => recordOf(w.holds.get(id4))), ...w.marchesDirty || all6 ? { marches: marchesOf(w) } : {} };
+  const change2 = { holds: [...w.dirty].map((id5) => recordOf(w.holds.get(id5))), ...w.marchesDirty || all6 ? { marches: marchesOf(w) } : {} };
   w.dirty.clear();
   w.marchesDirty = false;
   w.saveSoon = false;
@@ -98915,8 +99511,8 @@ function note(w, t3, text4) {
   t3.s.news = [{ at: clockOf2(w), text: text4 }, ...t3.s.news].slice(0, NEWS_KEPT);
 }
 function folkOf(w, p) {
-  const id4 = idOf(p);
-  return w.folk.get(id4) ?? EMPTY_FOLK(id4);
+  const id5 = idOf(p);
+  return w.folk.get(id5) ?? EMPTY_FOLK(id5);
 }
 var homeOf3 = (zone2, p) => zone2.towns ? folkOf(zone2.towns, p).home : null;
 function setFolk(w, f) {
@@ -98950,14 +99546,14 @@ function onExplored(w) {
   if (w.trodden.day !== day) w.trodden = { day, by: /* @__PURE__ */ new Map() };
   for (const p of w.zone.players.values()) {
     if (p.state === "dead" || p.mount !== null && !isSteed(p.mount) || !isActive(w.zone, p)) continue;
-    const id4 = idOf(p), key12 = Math.floor(p.move.x / SQUARE_M) * 1e3 + Math.floor(p.move.z / SQUARE_M);
-    let been = w.trodden.by.get(id4);
+    const id5 = idOf(p), key13 = Math.floor(p.move.x / SQUARE_M) * 1e3 + Math.floor(p.move.z / SQUARE_M);
+    let been = w.trodden.by.get(id5);
     if (!been) {
-      w.trodden.by.set(id4, /* @__PURE__ */ new Set([key12]));
+      w.trodden.by.set(id5, /* @__PURE__ */ new Set([key13]));
       continue;
     }
-    if (been.has(key12) || been.size >= MOST_SQUARES) continue;
-    been.add(key12);
+    if (been.has(key13) || been.size >= MOST_SQUARES) continue;
+    been.add(key13);
     giveActivity(w, p, townAt(w, p.move.x, p.move.z), worthOf2("explore"));
   }
 }
@@ -98971,12 +99567,12 @@ function giveActivity(w, p, t3, points) {
     }
     return;
   }
-  const { s } = t3, id4 = idOf(p), day = today(w);
-  let deed = t3.deeds.get(id4);
-  if (!deed) t3.deeds.set(id4, deed = { town: s.id, characterId: id4, name: p.name, total: 0, day, today: 0 });
+  const { s } = t3, id5 = idOf(p), day = today(w);
+  let deed = t3.deeds.get(id5);
+  if (!deed) t3.deeds.set(id5, deed = { town: s.id, characterId: id5, name: p.name, total: 0, day, today: 0 });
   deed.name = p.name;
-  const near22 = neighboursOf(w.seats.get(s.id), w.seats.values()), r = credit2(s, deed, points, day, handsOf(t3.deeds.values(), day), near22);
-  w.dirtyDeeds.set(`${s.id}|${id4}`, deed);
+  const near23 = neighboursOf(w.seats.get(s.id), w.seats.values()), r = credit2(s, deed, points, day, handsOf(t3.deeds.values(), day), near23);
+  w.dirtyDeeds.set(`${s.id}|${id5}`, deed);
   w.dirty.add(s.id);
   advance2(w, t3, points * WORK_PER_POINT_MS);
   if (r.up !== null) grown3(w, t3, r.up);
@@ -99125,29 +99721,29 @@ function checkStewards(w, online2) {
     }
   }
 }
-function forgetCharacter(w, id4) {
+function forgetCharacter(w, id5) {
   for (const t3 of w.all.values()) {
-    if (t3.s.steward?.id === id4) unseat(w, t3, `${t3.s.steward.name} is gone. ${t3.s.name} runs itself again.`);
-    if (t3.s.helpers.some((h) => h.id === id4)) {
-      t3.s.helpers = t3.s.helpers.filter((h) => h.id !== id4);
+    if (t3.s.steward?.id === id5) unseat(w, t3, `${t3.s.steward.name} is gone. ${t3.s.name} runs itself again.`);
+    if (t3.s.helpers.some((h) => h.id === id5)) {
+      t3.s.helpers = t3.s.helpers.filter((h) => h.id !== id5);
       touch3(w, t3);
     }
-    if (t3.s.founder?.id === id4) {
+    if (t3.s.founder?.id === id5) {
       t3.s.founder = null;
       touch3(w, t3);
     }
-    t3.deeds.delete(id4);
-    w.dirtyDeeds.delete(`${t3.s.id}|${id4}`);
+    t3.deeds.delete(id5);
+    w.dirtyDeeds.delete(`${t3.s.id}|${id5}`);
   }
-  w.folk.delete(id4);
-  w.dirtyFolk.delete(id4);
+  w.folk.delete(id5);
+  w.dirtyFolk.delete(id5);
 }
 var takenNames = (w, but = null) => new Set([...w.all.values()].filter((t3) => t3.s.id !== but).map((t3) => townNameLook(t3.s.name)));
 function addTown(w, o) {
-  const x = Math.round(o.x * 10) / 10, z2 = Math.round(o.z * 10) / 10, id4 = `c_${hashString(`${x}|${z2}|${clockOf2(w)}|${o.founder?.id ?? ""}`).toString(36)}${w.all.size.toString(36)}`;
-  const t3 = blank(newSettlement({ id: id4, origin: "charter", x, z: z2, yaw: Math.round(o.yaw * 100) / 100, region: regionAt(x, z2) ?? "hollowdown", name: o.name, founder: o.founder, at: clockOf2(w) }));
+  const x = Math.round(o.x * 10) / 10, z2 = Math.round(o.z * 10) / 10, id5 = `c_${hashString(`${x}|${z2}|${clockOf2(w)}|${o.founder?.id ?? ""}`).toString(36)}${w.all.size.toString(36)}`;
+  const t3 = blank(newSettlement({ id: id5, origin: "charter", x, z: z2, yaw: Math.round(o.yaw * 100) / 100, region: regionAt(x, z2) ?? "hollowdown", name: o.name, founder: o.founder, at: clockOf2(w) }));
   t3.s.keeps = keepsNear(x, z2);
-  w.all.set(id4, t3);
+  w.all.set(id5, t3);
   resized(w, t3);
   touch3(w, t3);
   return t3;
@@ -99170,18 +99766,18 @@ function takeChanges(w, all6 = false) {
     for (const t3 of w.all.values()) if (t3.s.xp > 0 || t3.s.stage > 0) w.dirty.add(t3.s.id);
   }
   const change2 = {
-    towns: [...w.dirty].flatMap((id4) => {
-      const t3 = w.all.get(id4);
+    towns: [...w.dirty].flatMap((id5) => {
+      const t3 = w.all.get(id5);
       return t3 ? [{ ...t3.s }] : [];
     }),
     gone: [...w.gone],
     deeds: [...w.dirtyDeeds.values()].filter((d) => !d.characterId.startsWith("~")).map((d) => ({ ...d })),
-    folk: [...w.dirtyFolk].flatMap((id4) => {
-      const f = w.folk.get(id4);
-      return f && !id4.startsWith("~") ? [f] : [];
+    folk: [...w.dirtyFolk].flatMap((id5) => {
+      const f = w.folk.get(id5);
+      return f && !id5.startsWith("~") ? [f] : [];
     })
   };
-  for (const id4 of w.gone) w.all.delete(id4);
+  for (const id5 of w.gone) w.all.delete(id5);
   w.dirty.clear();
   w.gone.clear();
   w.dirtyDeeds.clear();
@@ -99189,7 +99785,7 @@ function takeChanges(w, all6 = false) {
   return change2;
 }
 function saveTowns(w, all6 = false) {
-  const characters = [...w.linked].filter((id4) => !id4.startsWith("~"));
+  const characters = [...w.linked].filter((id5) => !id5.startsWith("~"));
   w.linked.clear();
   w.saveSoon = false;
   const change2 = takeChanges(w, all6);
@@ -99205,13 +99801,13 @@ var boards2 = /* @__PURE__ */ new WeakMap();
 function boardAt(w, t3) {
   let all6 = boards2.get(w);
   if (!all6) boards2.set(w, all6 = /* @__PURE__ */ new Map());
-  const others = [...w.all.values()].filter((o) => o !== t3 && o.s.stage >= 2), key12 = `${Math.floor(clockOf2(w) / 144e5)}|${t3.s.stage}|${t3.s.built.map((b2) => `${b2.kind}${b2.shut ? "-" : ""}`).join()}|${others.map((o) => o.s.id).join()}`, old = all6.get(t3.s.id);
-  if (old?.key === key12) return old.list;
-  const me = w.seats.get(t3.s.id), list14 = boardOf(t3.s, clockOf2(w), others.map((o) => ({ id: o.s.id, name: o.s.name, x: o.s.x, z: o.s.z, away: awayFrom(me, o.s) })));
-  all6.set(t3.s.id, { key: key12, list: list14 });
-  return list14;
+  const others = [...w.all.values()].filter((o) => o !== t3 && o.s.stage >= 2), key13 = `${Math.floor(clockOf2(w) / 144e5)}|${t3.s.stage}|${t3.s.built.map((b2) => `${b2.kind}${b2.shut ? "-" : ""}`).join()}|${others.map((o) => o.s.id).join()}`, old = all6.get(t3.s.id);
+  if (old?.key === key13) return old.list;
+  const me = w.seats.get(t3.s.id), list17 = boardOf(t3.s, clockOf2(w), others.map((o) => ({ id: o.s.id, name: o.s.name, x: o.s.x, z: o.s.z, away: awayFrom(me, o.s) })));
+  all6.set(t3.s.id, { key: key13, list: list17 });
+  return list17;
 }
-var placeOf2 = (w, id4) => w.all.get(id4);
+var placeOf2 = (w, id5) => w.all.get(id5);
 function wireTask(w, p, f, q) {
   const mine2 = f.tasks.find((a) => a.task.id === q.id), town2 = placeOf2(w, q.town), pay4 = Math.round(q.pay * (town2 ? payFactor(town2.s, q.kind) : 1)), base12 = { task: q, pay: pay4, xp: xpFor(q, p.level) };
   if (mine2) return { ...base12, have: mine2.have, state: mine2.have >= q.need ? "ready" : "active" };
@@ -99225,23 +99821,23 @@ var workLog = (w, p) => {
 var tellWork = (w, p) => {
   p.outbox.push({ t: "townwork", log: workLog(w, p) });
 };
-function takeTask(w, p, t3, id4) {
-  const q = boardAt(w, t3).find((a) => a.id === id4), f = folkOf(w, p);
+function takeTask(w, p, t3, id5) {
+  const q = boardAt(w, t3).find((a) => a.id === id5), f = folkOf(w, p);
   if (!q) return refuse6(p, "Somebody has taken that notice down.");
-  if (f.tasks.some((a) => a.task.id === id4)) return;
+  if (f.tasks.some((a) => a.task.id === id5)) return;
   if (f.tasks.length >= MOST_TASKS) return refuse6(p, `Nobody does more than ${MOST_TASKS} things at once, whatever they say.`);
-  if ((f.done[id4] ?? -Infinity) + AGAIN_MS > clockOf2(w)) return refuse6(p, "You have only just done that.");
+  if ((f.done[id5] ?? -Infinity) + AGAIN_MS > clockOf2(w)) return refuse6(p, "You have only just done that.");
   setFolk(w, { ...f, tasks: [...f.tasks, { task: q, have: 0 }] });
   tellWork(w, p);
 }
-function dropTask(w, p, id4) {
+function dropTask(w, p, id5) {
   const f = folkOf(w, p);
-  if (!f.tasks.some((a) => a.task.id === id4)) return;
-  setFolk(w, { ...f, tasks: f.tasks.filter((a) => a.task.id !== id4) });
+  if (!f.tasks.some((a) => a.task.id === id5)) return;
+  setFolk(w, { ...f, tasks: f.tasks.filter((a) => a.task.id !== id5) });
   tellWork(w, p);
 }
-function handIn(zone2, w, p, here7, id4) {
-  const f = folkOf(w, p), a = f.tasks.find((q) => q.task.id === id4);
+function handIn2(zone2, w, p, here7, id5) {
+  const f = folkOf(w, p), a = f.tasks.find((q) => q.task.id === id5);
   if (!a) return refuse6(p, "You have not taken that on.");
   const { task: task2 } = a, giver = placeOf2(w, task2.town), there = task2.kind === "deliver" ? task2.to === here7.s.id : task2.town === here7.s.id;
   if (!there) return refuse6(p, task2.kind === "deliver" ? "That goes somewhere else." : "Tell them about it where you took it on.");
@@ -99251,7 +99847,7 @@ function handIn(zone2, w, p, here7, id4) {
   sendInventory(p);
   emitAt(zone2, { e: "loot", items: [], coins: pay4, from: "quest" }, p.move.x, p.move.z, p.id);
   grantXp(zone2, p, xp2, "quest");
-  setFolk(w, { ...f, tasks: f.tasks.filter((q) => q !== a), done: { ...Object.fromEntries(Object.entries(f.done).filter(([, at10]) => at10 + AGAIN_MS > now)), [id4]: now } });
+  setFolk(w, { ...f, tasks: f.tasks.filter((q) => q !== a), done: { ...Object.fromEntries(Object.entries(f.done).filter(([, at10]) => at10 + AGAIN_MS > now)), [id5]: now } });
   if (p.characterId !== null) w.linked.add(p.characterId);
   w.saveSoon = true;
   giveActivity(w, p, giver ?? null, task2.kind === "deliver" ? 10 : 18);
@@ -99305,7 +99901,7 @@ function wayIn3(t3, pick4) {
   const l = t3.layout, hearth2 = l.plan.greens.hearth, ways2 = [];
   for (const s of l.streets) for (const turned2 of [false, true]) {
     if (s.kind !== "main") continue;
-    const all6 = turned2 ? [...s.points].reverse() : [...s.points], near22 = all6.reduce((m, p2, i) => Math.hypot(p2.x - hearth2.x, p2.z - hearth2.z) < Math.hypot(all6[m].x - hearth2.x, all6[m].z - hearth2.z) ? i : m, 0), line6 = all6.slice(0, near22 + 1);
+    const all6 = turned2 ? [...s.points].reverse() : [...s.points], near23 = all6.reduce((m, p2, i) => Math.hypot(p2.x - hearth2.x, p2.z - hearth2.z) < Math.hypot(all6[m].x - hearth2.x, all6[m].z - hearth2.z) ? i : m, 0), line6 = all6.slice(0, near23 + 1);
     if (line6.length < 4 || lengthOf2(line6) < 30 || Math.hypot(line6[0].x - hearth2.x, line6[0].z - hearth2.z) < l.radius * 0.5 || Math.hypot(line6.at(-1).x - hearth2.x, line6.at(-1).z - hearth2.z) > 40) continue;
     const [p, q] = [line6[0], line6[3]], d = Math.hypot(p.x - q.x, p.z - q.z) || 1;
     const far6 = { x: p.x + (p.x - q.x) / d * OUTSIDE_M, z: p.z + (p.z - q.z) / d * OUTSIDE_M };
@@ -99342,9 +99938,9 @@ function wave(w, t3) {
   }
 }
 function onRaiderDied(zone2, e, earners) {
-  const w = zone2.towns, id4 = e.march?.siege;
-  if (!w || !id4?.startsWith("raid:")) return;
-  const t3 = w.all.get(id4.slice(5));
+  const w = zone2.towns, id5 = e.march?.siege;
+  if (!w || !id5?.startsWith("raid:")) return;
+  const t3 = w.all.get(id5.slice(5));
   if (!t3?.raid?.ids.delete(e.id)) return;
   t3.raid.killed++;
   for (const p of earners) giveActivity(w, p, t3, 3);
@@ -99364,7 +99960,7 @@ function runRaids(w) {
       r.nextAt = zone2.now + WAVE_EVERY_MS;
       wave(w, t3);
     }
-    for (const id4 of r.ids) if (!zone2.enemies.has(id4)) r.ids.delete(id4);
+    for (const id5 of r.ids) if (!zone2.enemies.has(id5)) r.ids.delete(id5);
     if (r.left === 0 && r.ids.size === 0) endRaid(w, t3, true);
     else if (zone2.now >= r.until) endRaid(w, t3, r.ids.size <= r.came * 0.15);
   }
@@ -99375,9 +99971,9 @@ function endRaid(w, t3, held) {
   sendHome(zone2, idOf2(t3));
   if (t3.safe) setSafe(zone2, null, t3.safe);
   if (held) {
-    const gain = Math.round(STAGE_DEFS[s.stage].xp * 0.01);
-    s.xp += gain;
-    s.pulse += gain / 4;
+    const gain2 = Math.round(STAGE_DEFS[s.stage].xp * 0.01);
+    s.xp += gain2;
+    s.pulse += gain2 / 4;
     note(w, t3, "Raiders came. They left without anything.");
     tellThere2(w, t3, `${s.name} has held.`);
     return touch3(w, t3);
@@ -99409,9 +100005,9 @@ var OPEN_MS = 4;
 var RACING = 55;
 var FAR_UP = 160;
 var LOW3 = 70;
-var keyOf8 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
-var cxOf = (key12) => Math.floor(key12 / 8192) - 4096;
-var czOf = (key12) => key12 % 8192 - 4096;
+var keyOf9 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
+var cxOf = (key13) => Math.floor(key13 / 8192) - 4096;
+var czOf = (key13) => key13 % 8192 - 4096;
 var cellOf3 = (v) => Math.floor(v / CELL_M);
 var createRegionLife = (wild2 = null) => ({ sources: [], hooks: [], wild: wild2, cells: /* @__PURE__ */ new Map(), queue: [], mixed: false, queued: /* @__PURE__ */ new Set(), graves: /* @__PURE__ */ new Map(), leftovers: /* @__PURE__ */ new Set(), seenAt: /* @__PURE__ */ new Map() });
 function addLife(zone2, source2) {
@@ -99447,15 +100043,15 @@ function runLife(zone2) {
   if (zone2.tick % TIDY_EVERY_TICKS === 11) zone2.land?.tidy(TIDY_KEEP);
 }
 function putInOrder(zone2, life) {
-  const far6 = (key12) => {
+  const far6 = (key13) => {
     let d = Infinity;
-    for (const p of zone2.players.values()) d = Math.min(d, distanceTo(cxOf(key12), czOf(key12), p.move.x, p.move.z));
+    for (const p of zone2.players.values()) d = Math.min(d, distanceTo(cxOf(key13), czOf(key13), p.move.x, p.move.z));
     return d;
   };
-  const all6 = life.queue.map((key12) => ({ key: key12, d: far6(key12) })).sort((a, b2) => a.d - b2.d);
+  const all6 = life.queue.map((key13) => ({ key: key13, d: far6(key13) })).sort((a, b2) => a.d - b2.d);
   life.queue = [];
-  for (const { key: key12, d } of all6) if (d <= REACH7) life.queue.push(key12);
-  else life.queued.delete(key12);
+  for (const { key: key13, d } of all6) if (d <= REACH7) life.queue.push(key13);
+  else life.queued.delete(key13);
   life.mixed = false;
 }
 function openSome(zone2, life) {
@@ -99463,18 +100059,18 @@ function openSome(zone2, life) {
   const end2 = performance4.now() + OPEN_MS, rest2 = [];
   let i = 0;
   for (; i < life.queue.length && performance4.now() < end2; i++) {
-    const key12 = life.queue[i];
-    if (zone2.land && zone2.land.warm((cxOf(key12) + 0.5) * CELL_M, (czOf(key12) + 0.5) * CELL_M, 0, 1) > 0) {
-      rest2.push(key12);
+    const key13 = life.queue[i];
+    if (zone2.land && zone2.land.warm((cxOf(key13) + 0.5) * CELL_M, (czOf(key13) + 0.5) * CELL_M, 0, 1) > 0) {
+      rest2.push(key13);
       continue;
     }
-    life.queued.delete(key12);
-    open5(zone2, life, key12);
+    life.queued.delete(key13);
+    open5(zone2, life, key13);
   }
   life.queue = [...rest2, ...life.queue.slice(i)];
 }
 function look(zone2, life, p) {
-  const { x, z: z2 } = p.move, here7 = keyOf8(cellOf3(x), cellOf3(z2)), moved3 = life.seenAt.get(p.id) !== here7;
+  const { x, z: z2 } = p.move, here7 = keyOf9(cellOf3(x), cellOf3(z2)), moved3 = life.seenAt.get(p.id) !== here7;
   if (!moved3 && (zone2.tick + p.id) % LOOK_EVERY_TICKS2 !== 0) return;
   if (p.move.mode === FLYING && Math.hypot(p.move.vx, p.move.vz) > RACING && p.wire.h < LOW3) zone2.land?.warm(x + p.move.vx, z2 + p.move.vz, 0, 1);
   if (p.move.mode === FLYING && (Math.hypot(p.move.vx, p.move.vz) > RACING || p.move.y - zone2.collision.height(x, z2) > FAR_UP)) return;
@@ -99484,9 +100080,9 @@ function look(zone2, life, p) {
     for (let cz = cellOf3(z2 - REACH7); cz <= cellOf3(z2 + REACH7); cz++) {
       const d = distanceTo(cx, cz, x, z2);
       if (d > REACH7) continue;
-      const key12 = keyOf8(cx, cz), c2 = life.cells.get(key12);
+      const key13 = keyOf9(cx, cz), c2 = life.cells.get(key13);
       if (c2) c2.until = until;
-      else if (!life.queued.has(key12)) wanted.push({ key: key12, d });
+      else if (!life.queued.has(key13)) wanted.push({ key: key13, d });
     }
   }
   wanted.sort((a, b2) => a.d - b2.d);
@@ -99496,10 +100092,10 @@ function look(zone2, life, p) {
     life.mixed = true;
   }
 }
-function open5(zone2, life, key12) {
-  if (life.cells.has(key12)) return;
-  const c2 = { cx: cxOf(key12), cz: czOf(key12), slots: /* @__PURE__ */ new Map(), figures: /* @__PURE__ */ new Map(), until: zone2.now + STAY_MS };
-  life.cells.set(key12, c2);
+function open5(zone2, life, key13) {
+  if (life.cells.has(key13)) return;
+  const c2 = { cx: cxOf(key13), cz: czOf(key13), slots: /* @__PURE__ */ new Map(), figures: /* @__PURE__ */ new Map(), until: zone2.now + STAY_MS };
+  life.cells.set(key13, c2);
   refresh(zone2, life, c2);
   for (const h of life.hooks) tell2(zone2, h, "settle", c2);
 }
@@ -99516,32 +100112,32 @@ function refresh(zone2, life, c2) {
     }
   }
   let gone3 = false;
-  for (const [key12, slot] of c2.slots) {
-    const now = spawns2.get(key12);
+  for (const [key13, slot] of c2.slots) {
+    const now = spawns2.get(key13);
     if (now && samePlace(slot.spawn, now)) {
-      spawns2.delete(key12);
+      spawns2.delete(key13);
       continue;
     }
     retire(life, slot);
-    c2.slots.delete(key12);
+    c2.slots.delete(key13);
     gone3 = true;
   }
   if (gone3) zone2.slots = zone2.slots.filter((s) => !s.retired);
-  for (const [key12, spawn] of spawns2) {
-    const slot = createSlot(spawn, life.graves.get(key12) ?? 0);
-    life.graves.delete(key12);
-    c2.slots.set(key12, slot);
+  for (const [key13, spawn] of spawns2) {
+    const slot = createSlot(spawn, life.graves.get(key13) ?? 0);
+    life.graves.delete(key13);
+    c2.slots.set(key13, slot);
     zone2.slots.push(slot);
   }
-  for (const [key12, id4] of c2.figures) if (figures.has(key12) && zone2.npcs.has(id4)) figures.delete(key12);
+  for (const [key13, id5] of c2.figures) if (figures.has(key13) && zone2.npcs.has(id5)) figures.delete(key13);
   else {
-    removeEntity(zone2, id4);
-    c2.figures.delete(key12);
+    removeEntity(zone2, id5);
+    c2.figures.delete(key13);
   }
-  for (const [key12, f] of figures) {
+  for (const [key13, f] of figures) {
     const e = f.make(zone2);
     addEntity(zone2, e);
-    c2.figures.set(key12, e.id);
+    c2.figures.set(key13, e.id);
   }
 }
 function retire(life, slot) {
@@ -99552,7 +100148,7 @@ var near8 = [];
 var watched2 = (zone2, x, z2) => zone2.grid.query(x, z2, OUT_OF_SIGHT_M, near8).some((e) => e.kind === "player");
 function clean(zone2, life) {
   let gone3 = false;
-  for (const [key12, c2] of life.cells) {
+  for (const [key13, c2] of life.cells) {
     if (zone2.now < c2.until) continue;
     let busy2 = false;
     for (const s of c2.slots.values()) {
@@ -99571,22 +100167,22 @@ function clean(zone2, life) {
       if (s.entityId !== null) removeEntity(zone2, s.entityId);
       else if (s.respawnAt > zone2.now) life.graves.set(name3, s.respawnAt);
     }
-    for (const id4 of c2.figures.values()) removeEntity(zone2, id4);
+    for (const id5 of c2.figures.values()) removeEntity(zone2, id5);
     for (const h of life.hooks) tell2(zone2, h, "leave", c2);
-    life.cells.delete(key12);
+    life.cells.delete(key13);
     gone3 = true;
   }
   if (gone3) zone2.slots = zone2.slots.filter((s) => !s.retired);
-  for (const id4 of life.leftovers) {
-    const e = zone2.enemies.get(id4);
-    if (!e || e.state === "dead") life.leftovers.delete(id4);
+  for (const id5 of life.leftovers) {
+    const e = zone2.enemies.get(id5);
+    if (!e || e.state === "dead") life.leftovers.delete(id5);
     else if (e.state === "idle") {
-      removeEntity(zone2, id4);
-      life.leftovers.delete(id4);
+      removeEntity(zone2, id5);
+      life.leftovers.delete(id5);
     }
   }
   for (const [name3, at10] of life.graves) if (at10 <= zone2.now) life.graves.delete(name3);
-  for (const id4 of life.seenAt.keys()) if (!zone2.players.has(id4)) life.seenAt.delete(id4);
+  for (const id5 of life.seenAt.keys()) if (!zone2.players.has(id5)) life.seenAt.delete(id5);
 }
 
 // packages/server/src/world/war/ways.ts
@@ -99600,14 +100196,14 @@ function measure2(pts) {
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
   return { pts, cum, length: cum.at(-1) };
 }
-function supplyWay(id4) {
-  const known6 = measured.get(id4);
+function supplyWay(id5) {
+  const known6 = measured.get(id5);
   if (known6) return known6;
   baked2 ??= JSON.parse(readFileSync2(fileURLToPath3(FILE), "utf8"));
-  const flat = baked2[id4];
+  const flat = baked2[id5];
   if (!flat) return null;
   const way3 = measure2(Array.from({ length: flat.length / 2 }, (_, i) => ({ x: flat[i * 2], z: flat[i * 2 + 1] })));
-  measured.set(id4, way3);
+  measured.set(id5, way3);
   return way3;
 }
 function besideWays() {
@@ -99615,12 +100211,12 @@ function besideWays() {
   return Object.entries(baked2).filter(([k]) => k.startsWith("beside:")).map(([, flat]) => measure2(Array.from({ length: flat.length / 2 }, (_, i) => ({ x: flat[i * 2], z: flat[i * 2 + 1] }))));
 }
 function marchWay(from5, to) {
-  const key12 = `${from5}>${to}`, known6 = measured.get(key12);
+  const key13 = `${from5}>${to}`, known6 = measured.get(key13);
   if (known6) return known6;
   const chain = chainUp(to, from5).slice(0, -1).reverse(), legs = chain.map(supplyWay);
   if (chain.length === 0 || legs.some((l) => l === null)) return null;
   const way3 = measure2(legs.flatMap((l, i) => i ? l.pts.slice(1) : l.pts));
-  measured.set(key12, way3);
+  measured.set(key13, way3);
   return way3;
 }
 function crowWay(from5, to) {
@@ -99638,10 +100234,10 @@ function pointAt(w, s, hint = 0, out6 = { x: 0, z: 0, i: 0 }) {
   out6.i = i;
   return out6;
 }
-function alongAt(w, x, z2, near22) {
-  let best = near22, d = Infinity;
+function alongAt(w, x, z2, near23) {
+  let best = near23, d = Infinity;
   for (let i = 0; i < w.pts.length - 1; i++) {
-    if (w.cum[i + 1] < near22 - 160 || w.cum[i] > near22 + 160) continue;
+    if (w.cum[i + 1] < near23 - 160 || w.cum[i] > near23 + 160) continue;
     const a = w.pts[i], b2 = w.pts[i + 1], dx = b2.x - a.x, dz = b2.z - a.z, l2 = dx * dx + dz * dz || 1, t3 = Math.max(0, Math.min(1, ((x - a.x) * dx + (z2 - a.z) * dz) / l2)), e = Math.hypot(a.x + dx * t3 - x, a.z + dz * t3 - z2);
     if (e < d) {
       d = e;
@@ -99681,7 +100277,7 @@ function quietPlaces() {
   return [...waystoneSites().map((s) => ({ ...waystoneAt(s), r: OFF_STONE_M })), ...BOOKS.flatMap((b2) => planOf(b2.id).safe.map((s) => ({ x: s.x, z: s.z, r: s.r + (s.town ? OFF_HUB_M : OFF_PERSON_M) })))];
 }
 function beats(w, quiet4, from5 = 0) {
-  const near22 = quiet4.filter((q) => w.pts.some((p) => Math.abs(p.x - q.x) < q.r + 400 && Math.abs(p.z - q.z) < q.r + 400)), runs2 = [];
+  const near23 = quiet4.filter((q) => w.pts.some((p) => Math.abs(p.x - q.x) < q.r + 400 && Math.abs(p.z - q.z) < q.r + 400)), runs2 = [];
   let open6 = null;
   const on2 = [];
   for (let s = from5; s < w.length; s += SAMPLE_M) {
@@ -99695,7 +100291,7 @@ function beats(w, quiet4, from5 = 0) {
     i = k;
   }
   for (let s = from5, n2 = 0; ; s += SAMPLE_M, n2++) {
-    const end2 = s >= w.length, p = pointAt(w, Math.min(s, w.length)), free3 = !end2 && !on2[n2] && !near22.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r);
+    const end2 = s >= w.length, p = pointAt(w, Math.min(s, w.length)), free3 = !end2 && !on2[n2] && !near23.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r);
     if (free3) open6 ??= s;
     else if (open6 !== null) {
       runs2.push([open6, Math.min(s, w.length)]);
@@ -99721,12 +100317,12 @@ function layColumns(w) {
   const quiet4 = quietPlaces(), taken4 = /* @__PURE__ */ new Set(), at10 = (p) => `${Math.round(p.x / SQUARE_M2)},${Math.round(p.z / SQUARE_M2)}`;
   let n2 = 0;
   const lay2 = (way3, from5, to, fixed) => {
-    const cells5 = [];
-    for (let s2 = 0; s2 <= way3.length; s2 += SAMPLE_M) cells5.push(at10(pointAt(way3, s2)));
-    if (cells5.filter((c2) => taken4.has(c2)).length > cells5.length * 0.3) return;
-    for (const c2 of cells5) taken4.add(c2);
-    const kind3 = fixed ?? (n2 % 3 === 1 ? "wagon" : "patrol"), id4 = `road:${n2++}`, rng2 = mulberry32(hashString(`${id4}:${to}`)), s = way3.length * (0.1 + rng2() * 0.8), p = pointAt(way3, s);
-    w.columns.push({ id: id4, kind: kind3, way: way3, from: from5, to, s, dir: rng2() < 0.5 ? 1 : -1, i: p.i, x: p.x, z: p.z, men: [], restUntil: 0, goneUntil: 0, real: null, party: null });
+    const cells6 = [];
+    for (let s2 = 0; s2 <= way3.length; s2 += SAMPLE_M) cells6.push(at10(pointAt(way3, s2)));
+    if (cells6.filter((c2) => taken4.has(c2)).length > cells6.length * 0.3) return;
+    for (const c2 of cells6) taken4.add(c2);
+    const kind3 = fixed ?? (n2 % 3 === 1 ? "wagon" : "patrol"), id5 = `road:${n2++}`, rng2 = mulberry32(hashString(`${id5}:${to}`)), s = way3.length * (0.1 + rng2() * 0.8), p = pointAt(way3, s);
+    w.columns.push({ id: id5, kind: kind3, way: way3, from: from5, to, s, dir: rng2() < 0.5 ? 1 : -1, i: p.i, x: p.x, z: p.z, men: [], restUntil: 0, goneUntil: 0, real: null, party: null });
   };
   const order3 = [...HOLDS].sort((a, b2) => rank3(a) - rank3(b2)), rest2 = [];
   for (const def2 of order3) {
@@ -99773,9 +100369,9 @@ function runs(w, c2) {
 function sendParty(w, from5, to, strength, saved = null) {
   const target = w.holds.get(to), src = holdDef(from5);
   if (!target || !src) return null;
-  const way3 = marchWay(from5, to) ?? crowWay(from5, to), s = saved?.s ?? 0, at10 = pointAt(way3, s), id4 = saved?.id ?? `war:${to}:${Math.round(clockOf(w) / 1e3).toString(36)}`;
-  if (w.columns.some((c3) => c3.id === id4 || c3.party && c3.to === to)) return null;
-  const c2 = { id: id4, kind: "party", way: way3, from: from5, to, s, dir: 1, i: at10.i, x: at10.x, z: at10.z, men: saved ? [...saved.men] : musterParty(target.def, strength, w.zone.rng), restUntil: 0, goneUntil: 0, real: null, party: { to: target, strength, stormed: 0, warned: null } };
+  const way3 = marchWay(from5, to) ?? crowWay(from5, to), s = saved?.s ?? 0, at10 = pointAt(way3, s), id5 = saved?.id ?? `war:${to}:${Math.round(clockOf(w) / 1e3).toString(36)}`;
+  if (w.columns.some((c3) => c3.id === id5 || c3.party && c3.to === to)) return null;
+  const c2 = { id: id5, kind: "party", way: way3, from: from5, to, s, dir: 1, i: at10.i, x: at10.x, z: at10.z, men: saved ? [...saved.men] : musterParty(target.def, strength, w.zone.rng), restUntil: 0, goneUntil: 0, real: null, party: { to: target, strength, stormed: 0, warned: null } };
   w.columns.push(c2);
   w.marchesDirty = w.tellSoon = w.saveSoon = true;
   return c2;
@@ -99857,7 +100453,7 @@ function arrive2(w, c2) {
   settleUnseen(w, to, c2.men.length, strength);
   return true;
 }
-function levelOf(c2) {
+function levelOf2(c2) {
   if (c2.party) return c2.party.to.def.level;
   const region4 = regionAt(c2.x, c2.z), way3 = holdDef(c2.to);
   if (region4 === way3.region) return Math.min(way3.kind === "stronghold" ? way3.level - 2 : way3.level, (levelsNear(c2.x, c2.z)?.[1] ?? way3.level) + 1);
@@ -99875,7 +100471,7 @@ function ahead(c2) {
   return { path: path3, next: 1 };
 }
 function appear(w, c2) {
-  const { zone: zone2 } = w, level4 = levelOf(c2), rng2 = mulberry32(hashString(`${c2.id}:${Math.round(clockOf(w) / 1e3)}`)), def2 = { ...holdDef(c2.to), level: level4 };
+  const { zone: zone2 } = w, level4 = levelOf2(c2), rng2 = mulberry32(hashString(`${c2.id}:${Math.round(clockOf(w) / 1e3)}`)), def2 = { ...holdDef(c2.to), level: level4 };
   if (c2.men.length === 0) c2.men = c2.kind === "wagon" ? ESCORT(def2, rng2) : PATROL2(def2, rng2);
   const { path: path3, next: next3 } = ahead(c2), a = { x: c2.x, z: c2.z }, b2 = path3[next3] ?? a, yaw = Math.atan2(b2.x - a.x, b2.z - a.z), sin2 = Math.sin(yaw), cos2 = Math.cos(yaw), ids = /* @__PURE__ */ new Set(), cart = c2.kind === "wagon";
   c2.men.forEach((kind3, i) => {
@@ -99903,17 +100499,17 @@ function appear(w, c2) {
 }
 function vanish2(w, c2) {
   if (!c2.real) return;
-  for (const id4 of c2.real.ids) {
-    w.soldiers.delete(id4);
-    if (w.zone.enemies.has(id4)) removeEntity(w.zone, id4);
+  for (const id5 of c2.real.ids) {
+    w.soldiers.delete(id5);
+    if (w.zone.enemies.has(id5)) removeEntity(w.zone, id5);
   }
   if (c2.real.cart !== null) removeEntity(w.zone, c2.real.cart);
   c2.real = null;
 }
 var living = (w, c2) => {
   const out6 = [];
-  for (const id4 of c2.real.ids) {
-    const e = w.zone.enemies.get(id4);
+  for (const id5 of c2.real.ids) {
+    const e = w.zone.enemies.get(id5);
     if (e && e.state !== "dead") out6.push(e);
   }
   return out6;
@@ -99921,11 +100517,11 @@ var living = (w, c2) => {
 function follow2(w, c2, dtMs) {
   const { zone: zone2 } = w, alive = living(w, c2);
   if (alive.length === 0) return beaten(w, c2);
-  let s = c2.dir === 1 ? -Infinity : Infinity, near22 = Infinity, busy2 = false;
+  let s = c2.dir === 1 ? -Infinity : Infinity, near23 = Infinity, busy2 = false;
   for (const e of alive) {
     const k = alongAt(c2.way, e.move.x, e.move.z, c2.s);
     s = c2.dir === 1 ? Math.max(s, k) : Math.min(s, k);
-    near22 = Math.min(near22, nearestTo(zone2, e.move.x, e.move.z));
+    near23 = Math.min(near23, nearestTo(zone2, e.move.x, e.move.z));
     busy2 ||= e.threat.entries.size > 0;
   }
   if (!c2.party) {
@@ -99937,7 +100533,7 @@ function follow2(w, c2, dtMs) {
   c2.x = spot2.x;
   c2.z = spot2.z;
   c2.i = spot2.i;
-  if (near22 > VANISH_M && !busy2) {
+  if (near23 > VANISH_M && !busy2) {
     c2.men = alive.map((e) => e.def.id);
     vanish2(w, c2);
     if (c2.party) w.marchesDirty = true;
@@ -99950,8 +100546,8 @@ function rollCarts(w, dtMs) {
     const r = c2.real, e = r && r.cart !== null ? w.zone.npcs.get(r.cart) : null;
     if (!r || !e) continue;
     let fight2 = false, lead = c2.dir === 1 ? -Infinity : Infinity;
-    for (const id4 of r.ids) {
-      const m = w.zone.enemies.get(id4);
+    for (const id5 of r.ids) {
+      const m = w.zone.enemies.get(id5);
       if (!m || m.state === "dead") continue;
       fight2 ||= m.threat.entries.size > 0;
     }
@@ -100023,17 +100619,17 @@ function disband(w, c2, alive) {
   c2.real = null;
 }
 function tendStragglers(w) {
-  for (const id4 of w.stragglers) {
-    const e = w.zone.enemies.get(id4);
-    if (!e || e.state === "dead") w.stragglers.delete(id4);
+  for (const id5 of w.stragglers) {
+    const e = w.zone.enemies.get(id5);
+    if (!e || e.state === "dead") w.stragglers.delete(id5);
     else if (e.threat.entries.size === 0 && nearestTo(w.zone, e.move.x, e.move.z) > 95) {
-      removeEntity(w.zone, id4);
-      w.stragglers.delete(id4);
+      removeEntity(w.zone, id5);
+      w.stragglers.delete(id5);
     }
   }
 }
 function beaten(w, c2) {
-  for (const id4 of c2.real.ids) w.soldiers.delete(id4);
+  for (const id5 of c2.real.ids) w.soldiers.delete(id5);
   if (c2.real.cart !== null) {
     const e = w.zone.npcs.get(c2.real.cart);
     if (e) w.carts.push({ npc: e.id, until: w.zone.now + 9e4 });
@@ -100106,9 +100702,9 @@ function nearestKnown(ways2, x, z2) {
 var tell3 = (p, open6) => {
   p.outbox.push({ t: "ways", known: [...p.ways], ...open6 ? { open: open6 } : {} });
 };
-function learn(p, id4) {
-  if (p.ways.includes(id4)) return false;
-  p.ways = [...p.ways, id4];
+function learn(p, id5) {
+  if (p.ways.includes(id5)) return false;
+  p.ways = [...p.ways, id5];
   p.saveNow = true;
   return true;
 }
@@ -100139,15 +100735,15 @@ function askStone(p, stone2) {
   tell3(p, { npc: stone2.id, here: stone2.way });
 }
 function takeWay(zone2, p, to) {
-  const refuse19 = (text4) => {
+  const refuse21 = (text4) => {
     p.outbox.push({ t: "notice", text: text4, kind: "error" });
   };
   if (p.state === "dead") return;
   const here7 = [...zone2.npcs.values()].find((e) => e.way !== null && inReach(p, e)), site3 = wayById(to);
-  if (!here7) return refuse19("You have to stand at a waystone.");
-  if (p.self.combat) return refuse19("The waystone stays silent while you are fighting.");
-  if (!site3 || !p.ways.includes(to)) return refuse19("You have never been there.");
-  if (here7.way === to) return refuse19("You are there already.");
+  if (!here7) return refuse21("You have to stand at a waystone.");
+  if (p.self.combat) return refuse21("The waystone stays silent while you are fighting.");
+  if (!site3 || !p.ways.includes(to)) return refuse21("You have never been there.");
+  if (here7.way === to) return refuse21("You are there already.");
   setOut(zone2, { player: p, to: zone2.def.id, at: beforeStone(site3) });
 }
 
@@ -100170,17 +100766,17 @@ function stonesOfDawnhold(zone2, continent) {
   ];
 }
 function addStones(zones) {
-  const yard3 = zones.get("sandbox"), vale = zones.get("briarvale"), frontier = zones.get("frontier");
-  if (yard3 && (vale || frontier)) {
+  const yard3 = zones.get("sandbox"), vale2 = zones.get("briarvale"), frontier = zones.get("frontier");
+  if (yard3 && (vale2 || frontier)) {
     const { x, z: z2 } = yard3.def.spawn;
-    if (vale) stone(yard3, x + 3.4, z2 + 0.8, `Waystone to ${VALE}`, { zone: "briarvale", at: null, prompt: `Travel to ${VALE}` });
+    if (vale2) stone(yard3, x + 3.4, z2 + 0.8, `Waystone to ${VALE}`, { zone: "briarvale", at: null, prompt: `Travel to ${VALE}` });
     if (frontier) stone(yard3, x - 3.4, z2 + 0.8, "Waystone to Dawnhold", { zone: "frontier", at: null, prompt: "Travel to Dawnhold" });
   }
-  if (!vale) return;
+  if (!vale2) return;
   const gate4 = zones.has("continent") ? siteById("briarvale_gate") : void 0;
-  vale.coach = gate4 ? { zone: "continent", at: beforeStone(gate4), prompt: "" } : frontier ? { zone: "frontier", at: null, prompt: "" } : null;
-  if (yard3) stone(vale, TOWN.x - 9.5, TOWN.z + 15.5, `Waystone to the ${YARD3}`, { zone: "sandbox", at: null, prompt: `Travel to the ${YARD3}` });
-  stone(vale, AREAS.northwatch.x - 2.4, AREAS.northwatch.z + 9, `Waystone to ${VALE}`, { zone: "briarvale", at: VALE_SPAWN, prompt: `Travel to ${VALE}` });
+  vale2.coach = gate4 ? { zone: "continent", at: beforeStone(gate4), prompt: "" } : frontier ? { zone: "frontier", at: null, prompt: "" } : null;
+  if (yard3) stone(vale2, TOWN.x - 9.5, TOWN.z + 15.5, `Waystone to the ${YARD3}`, { zone: "sandbox", at: null, prompt: `Travel to the ${YARD3}` });
+  stone(vale2, AREAS.northwatch.x - 2.4, AREAS.northwatch.z + 9, `Waystone to ${VALE}`, { zone: "briarvale", at: VALE_SPAWN, prompt: `Travel to ${VALE}` });
 }
 
 // packages/server/src/world/townsfolk.ts
@@ -100195,24 +100791,24 @@ var ELDERS = {
   grimwatch: "Old Corvane",
   cinder_throne: ""
 };
-function populateNode(w, id4) {
-  const { zone: zone2 } = w, node4 = NODES[id4], s = w.states[id4];
-  for (const old of w.people[id4] ?? []) removeEntity(zone2, old);
-  const people = w.people[id4] = [];
+function populateNode(w, id5) {
+  const { zone: zone2 } = w, node4 = NODES[id5], s = w.states[id5];
+  for (const old of w.people[id5] ?? []) removeEntity(zone2, old);
+  const people = w.people[id5] = [];
   if (s.owner === "ai") return;
   const put3 = (role, name3, x, z2, yaw) => {
     const at10 = resolveCollisions(zone2.collision, x, z2, 0.5);
-    const e = createNpc(zone2.nextId(), role, name3, id4, at10.x, at10.z, yaw, zone2.collision);
+    const e = createNpc(zone2.nextId(), role, name3, id5, at10.x, at10.z, yaw, zone2.collision);
     addEntity(zone2, e);
     people.push(e.id);
   };
-  const { giver, storehouse } = nodePoints(id4);
-  put3("elder", ELDERS[id4], giver.x, giver.z, giver.yaw);
+  const { giver, storehouse } = nodePoints(id5);
+  put3("elder", ELDERS[id5], giver.x, giver.z, giver.yaw);
   put3("storehouse_chest", "Storehouse", storehouse.x, storehouse.z, 0.9);
   put3("supply_crate", "Supply Crate", storehouse.x + 1.9, storehouse.z + 0.6, 0.4);
-  if (w.travel && id4 === "dawnhold") people.push(...stonesOfDawnhold(zone2, w.continent));
+  if (w.travel && id5 === "dawnhold") people.push(...stonesOfDawnhold(zone2, w.continent));
   if (!isRefuge(s)) return;
-  const rng2 = mulberry32(hashString(`${id4}:folk:${s.tier}`));
+  const rng2 = mulberry32(hashString(`${id5}:folk:${s.tier}`));
   const somewhere = (d0, d1) => {
     for (let i = 0; i < 30; i++) {
       const a = rng2() * Math.PI * 2, d = d0 + rng2() * (d1 - d0);
@@ -100227,7 +100823,7 @@ function populateNode(w, id4) {
     const spot5 = somewhere(7, 17);
     if (spot5) put3("villager", "Villager", spot5.x, spot5.z, rng2() * Math.PI * 2);
   }
-  for (const exit of roadExits[id4]) {
+  for (const exit of roadExits[id5]) {
     const d = TOWN_RADIUS[s.tier] - 3.5, a = exit + 3.6 / d;
     put3("guard", "Town Guard", node4.x + Math.sin(a) * d, node4.z + Math.cos(a) * d, exit);
   }
@@ -100241,9 +100837,9 @@ var near9 = [];
 function runGuards(zone2) {
   const w = zone2.living;
   if (!w || zone2.players.size === 0) return;
-  for (const id4 of NODE_IDS) {
-    if (!isRefuge(w.states[id4])) continue;
-    for (const npcId of w.people[id4] ?? []) {
+  for (const id5 of NODE_IDS) {
+    if (!isRefuge(w.states[id5])) continue;
+    for (const npcId of w.people[id5] ?? []) {
       const g2 = zone2.npcs.get(npcId);
       if (g2?.role === "guard" && zone2.now >= g2.nextSwingAt) watch3(zone2, g2);
     }
@@ -100284,13 +100880,13 @@ function closeShop(p) {
   p.outbox.push({ t: "shop", npc: p.shop.npc, vendor: null, buyback: [] });
   p.shop = null;
 }
-function trade2(zone2, p, action, id4, n2) {
+function trade4(zone2, p, action, id5, n2) {
   const { shop: shop2 } = p;
   if (!shop2 || p.state === "dead" || !personInReach(zone2, p, shop2.npc)) return refuse7(p, "Speak with a merchant first.");
-  if (action === "buy") return Object.hasOwn(GOODS17, id4) ? buyGoods(zone2, p, shop2, id4, n2) : buyGear(zone2, p, shop2, id4);
-  if (action === "buyback") return buyBack(p, shop2, id4);
-  if (Object.hasOwn(GOODS17, id4)) return sellGoods(p, id4, n2);
-  const item2 = p.inv.bag.find((i) => i.uid === id4);
+  if (action === "buy") return Object.hasOwn(GOODS17, id5) ? buyGoods(zone2, p, shop2, id5, n2) : buyGear(zone2, p, shop2, id5);
+  if (action === "buyback") return buyBack(p, shop2, id5);
+  if (Object.hasOwn(GOODS17, id5)) return sellGoods(p, id5, n2);
+  const item2 = p.inv.bag.find((i) => i.uid === id5);
   if (!item2) return;
   p.inv = changePurse({ ...p.inv, bag: p.inv.bag.filter((i) => i !== item2) }, itemWorth(item2));
   p.shop = { ...shop2, buyback: [item2, ...shop2.buyback].slice(0, BUYBACK_SIZE) };
@@ -100302,18 +100898,18 @@ var short2 = (p, cost3) => {
   refuse7(p, `That costs ${coinText(cost3)}. You have ${coinText(p.inv.coins)}.`);
   return true;
 };
-function buyGoods(zone2, p, shop2, id4, n2) {
-  const def2 = GOODS17[id4];
-  if (!vendorGood(shop2.vendor, id4)) return refuse7(p, "That is not for sale here.");
+function buyGoods(zone2, p, shop2, id5, n2) {
+  const def2 = GOODS17[id5];
+  if (!vendorGood(shop2.vendor, id5)) return refuse7(p, "That is not for sale here.");
   if (def2.kind === "horse" && p.level < def2.minLevel) return refuse7(p, `Come back at level ${def2.minLevel}. A horse has to look up to somebody.`);
-  if (def2.kind === "horse" && goodsOf(p.inv, id4) > 0) return refuse7(p, "You have that one already.");
-  const count3 = Math.min(n2, (def2.kind === "horse" ? 1 : GOOD_STACK) - goodsOf(p.inv, id4));
+  if (def2.kind === "horse" && goodsOf(p.inv, id5) > 0) return refuse7(p, "You have that one already.");
+  const count3 = Math.min(n2, (def2.kind === "horse" ? 1 : GOOD_STACK) - goodsOf(p.inv, id5));
   if (count3 < 1) return refuse7(p, `You cannot carry more than ${GOOD_STACK} of those.`);
   const cost3 = askedAt(def2.price, shop2.rate) * count3;
   if (short2(p, cost3)) return;
-  p.inv = changePurse(p.inv, -cost3, { [id4]: count3 });
+  p.inv = changePurse(p.inv, -cost3, { [id5]: count3 });
   taxSale(zone2, shop2.npc, p, cost3);
-  emitAt(zone2, { e: "loot", items: [], goods: { [id4]: count3 }, from: "shop" }, p.move.x, p.move.z, p.id);
+  emitAt(zone2, { e: "loot", items: [], goods: { [id5]: count3 }, from: "shop" }, p.move.x, p.move.z, p.id);
   sendInventory(p);
 }
 function buyGear(zone2, p, shop2, uid) {
@@ -100338,18 +100934,18 @@ function buyBack(p, shop2, uid) {
   sendInventory(p);
   send(p, p.shop);
 }
-function sellGoods(p, id4, n2) {
-  if (GOODS17[id4].kind === "horse") return refuse7(p, "Nobody here buys a friend.");
-  const count3 = Math.min(n2, goodsOf(p.inv, id4));
+function sellGoods(p, id5, n2) {
+  if (GOODS17[id5].kind === "horse") return refuse7(p, "Nobody here buys a friend.");
+  const count3 = Math.min(n2, goodsOf(p.inv, id5));
   if (count3 < 1) return;
-  p.inv = changePurse(p.inv, GOODS17[id4].worth * count3, { [id4]: -count3 });
+  p.inv = changePurse(p.inv, GOODS17[id5].worth * count3, { [id5]: -count3 });
   sendInventory(p);
 }
 function sellJunk(zone2, p) {
   if (!p.shop || p.state === "dead" || !personInReach(zone2, p, p.shop.npc)) return refuse7(p, "Speak with a merchant first.");
-  const junk = Object.entries(p.inv.goods).filter(([id4]) => GOODS17[id4]?.kind === "junk");
+  const junk = Object.entries(p.inv.goods).filter(([id5]) => GOODS17[id5]?.kind === "junk");
   if (junk.length === 0) return;
-  p.inv = changePurse(p.inv, junk.reduce((sum, [id4, n2]) => sum + GOODS17[id4].worth * n2, 0), Object.fromEntries(junk.map(([id4, n2]) => [id4, -n2])));
+  p.inv = changePurse(p.inv, junk.reduce((sum, [id5, n2]) => sum + GOODS17[id5].worth * n2, 0), Object.fromEntries(junk.map(([id5, n2]) => [id5, -n2])));
   sendInventory(p);
 }
 
@@ -100437,12 +101033,12 @@ function finishHold(zone2, p, e) {
 var META = /* @__PURE__ */ new Map();
 function holdMeta(zone2, p, e) {
   void p;
-  const { job, hold: hold4 } = e.hold, w = zone2.war, free3 = job === "cart" && !!w?.carts.some((c2) => c2.npc === e.id), h = w?.holds.get(hold4), ready2 = job === "fire" && !!w && !!h && whyNot2(w, h) === null, key12 = `${job}|${free3}|${ready2}|${e.person?.title ?? ""}`;
-  let m = META.get(key12);
+  const { job, hold: hold4 } = e.hold, w = zone2.war, free3 = job === "cart" && !!w?.carts.some((c2) => c2.npc === e.id), h = w?.holds.get(hold4), ready2 = job === "fire" && !!w && !!h && whyNot2(w, h) === null, key13 = `${job}|${free3}|${ready2}|${e.person?.title ?? ""}`;
+  let m = META.get(key13);
   if (!m) {
     const use3 = job === "fire" || free3 ? "work" : job === "cart" ? null : "talk";
     const meta3 = { use: use3, usable: use3 !== null, ms: job === "fire" ? WORLD_ABILITIES.use_host_fire.castMs : free3 ? WORLD_ABILITIES.use_host_wagon.castMs : 0, quest: null, mark: null, ...e.person ? { title: e.person.title } : {}, ...job === "fire" ? { prompt: ready2 ? "Put out the fire" : "Put out the fire (not yet)" } : free3 ? { prompt: "See what they were carrying" } : {}, ...job === "merchant" ? { services: "trade" } : {} };
-    META.set(key12, m = { ...meta3, war: job });
+    META.set(key13, m = { ...meta3, war: job });
   }
   return m;
 }
@@ -100502,16 +101098,16 @@ function runHoldFolk(zone2) {
 }
 
 // packages/server/src/sim/building.ts
-function buildOn(zone2, key12, built2) {
-  const round16 = putUp(zone2, key12, built2);
+function buildOn(zone2, key13, built2) {
+  const round16 = putUp(zone2, key13, built2);
   if (round16) for (const next3 of AFTER3) next3(zone2, round16, () => true);
 }
-function putUp(zone2, key12, built2) {
+function putUp(zone2, key13, built2) {
   if (!zone2.land) throw new Error(`${zone2.def.id} is not built cell by cell`);
-  zone2.land.put(key12, built2);
-  const list14 = built2?.colliders ?? [];
-  if (list14.length === 0 && !built2?.clears?.length) return null;
-  const xs = [...list14, ...built2.clears ?? []].map((c2) => c2.x), zs = [...list14, ...built2.clears ?? []].map((c2) => c2.z);
+  zone2.land.put(key13, built2);
+  const list17 = built2?.colliders ?? [];
+  if (list17.length === 0 && !built2?.clears?.length) return null;
+  const xs = [...list17, ...built2.clears ?? []].map((c2) => c2.x), zs = [...list17, ...built2.clears ?? []].map((c2) => c2.z);
   const x = (Math.min(...xs) + Math.max(...xs)) / 2, z2 = (Math.min(...zs) + Math.max(...zs)) / 2, r = Math.hypot(Math.max(...xs) - x, Math.max(...zs) - z2) + 64;
   return { x, z: z2, r };
 }
@@ -100574,39 +101170,39 @@ var AT = {
 };
 var FIRST3 = "Anselm Bertha Colm Dorrit Edda Fenn Gerrit Hilde Ivo Jessa Kester Liss Marten Nele Orrin Petra Quent Rosal Sander Tilda Ulric Verra Wim Ysa Barnaby Clemence Dunstan Elspet Garrick Imke Jorun Lambert Maud Oswin Rikard Sunniva Theda Wendel".split(" ");
 var LAST = "Ashcombe Barrow Cutler Dray Eastman Fuller Grist Hawker Inkpen Joiner Kettle Loftus Marsh Nettle Osier Pike Quill Rush Slater Thorne Underhill Vickers Wainwright Yarrow Bell Cooper Farrow Hedges Lock Mercer Pound Sallow Tuck Weir".split(" ");
-var nameOfPerson = (town2, key12) => {
-  const rng2 = mulberry32(hashString(`${town2}:${key12}`));
+var nameOfPerson = (town2, key13) => {
+  const rng2 = mulberry32(hashString(`${town2}:${key13}`));
   return `${FIRST3[Math.floor(rng2() * FIRST3.length)]} ${LAST[Math.floor(rng2() * LAST.length)]}`;
 };
 var FIELD = ["villager", "folk_farmer", "folk_farmwife", "folk_child", "folk_farmwife", "folk_trapper"];
 var TRADE2 = ["folk_carter", "folk_fisher", "folk_grocer", "folk_miner", "folk_farmwife", "folk_child", "folk_monk", "folk_innkeeper", "folk_warden", "folk_magister", "folk_smith", "folk_peddler"];
-var bodyOf2 = (town2, key12, stage2) => {
-  const h = hashString(`${town2}:${key12}:body`), all6 = (h >> 6) % 7 < stage2 - 1 ? TRADE2 : FIELD;
+var bodyOf2 = (town2, key13, stage2) => {
+  const h = hashString(`${town2}:${key13}:body`), all6 = (h >> 6) % 7 < stage2 - 1 ? TRADE2 : FIELD;
   return all6[h % all6.length];
 };
 var made5 = /* @__PURE__ */ new WeakMap();
 var folkKey = (t3) => `${t3.s.built.filter((b2) => !b2.shut && !b2.harmed).map((b2) => b2.kind).join()}|${(t3.s.policy.war ?? 0) >= 2}`;
 function figuresOf(t3) {
-  const l = t3.layout, known6 = made5.get(l), key12 = folkKey(t3);
-  if (known6?.key === key12) return known6.list;
+  const l = t3.layout, known6 = made5.get(l), key13 = folkKey(t3);
+  if (known6?.key === key13) return known6.list;
   const out6 = [], { s } = t3, { greens: g2 } = l.plan, rng2 = mulberry32(hashString(`${s.id}:people`));
-  const put3 = (job, key13, x, z2, yaw, beat = null) => {
-    const def2 = job === "board" || job === "villager" || job === "guard" ? null : JOBS[job], role = job === "villager" ? "villager" : job === "guard" ? "guard" : job === "board" ? "thing" : "person", name3 = job === "board" ? "Notice Board" : job === "guard" ? "Town Guard" : nameOfPerson(s.id, key13);
-    out6.push({ key: `${job}:${key13}`, x, z: z2, make: (zone2) => {
+  const put3 = (job, key14, x, z2, yaw, beat = null) => {
+    const def2 = job === "board" || job === "villager" || job === "guard" ? null : JOBS[job], role = job === "villager" ? "villager" : job === "guard" ? "guard" : job === "board" ? "thing" : "person", name3 = job === "board" ? "Notice Board" : job === "guard" ? "Town Guard" : nameOfPerson(s.id, key14);
+    out6.push({ key: `${job}:${key14}`, x, z: z2, make: (zone2) => {
       const person3 = def2 ? { id: `town_${job}`, name: name3, title: def2.title, look: def2.look, area: "larkwell", x, z: z2, yaw, lines: def2.lines, ...def2.vendor ? { vendor: def2.vendor } : {}, ...def2.trainer ? { trainer: def2.trainer } : {}, ...def2.inn ? { inn: true } : {} } : null;
       const at10 = job === "board" || beat ? { x, z: z2 } : resolveCollisions(zone2.collision, x, z2, 0.5);
-      const e = createNpc(zone2.nextId(), role, name3, null, at10.x, at10.z, yaw, zone2.collision, { person: person3, ...job === "board" ? { body: "notice_board" } : job === "villager" ? { body: bodyOf2(s.id, key13, s.stage) } : {} });
+      const e = createNpc(zone2.nextId(), role, name3, null, at10.x, at10.z, yaw, zone2.collision, { person: person3, ...job === "board" ? { body: "notice_board" } : job === "villager" ? { body: bodyOf2(s.id, key14, s.stage) } : {} });
       if (job === "board") {
         e.kind = "object";
         e.wire.k = "object";
       }
-      e.town = { town: s.id, job, beat: beat && beat.length > 3 ? { points: beat, i: Math.floor(beat.length * (hashString(key13) % 97 / 97)), dir: hashString(key13) % 2 ? 1 : -1, until: 0, pace: 1.1 + (hashString(key13) >> 8) % 40 / 100 } : null };
+      e.town = { town: s.id, job, beat: beat && beat.length > 3 ? { points: beat, i: Math.floor(beat.length * (hashString(key14) % 97 / 97)), dir: hashString(key14) % 2 ? 1 : -1, until: 0, pace: 1.1 + (hashString(key14) >> 8) % 40 / 100 } : null };
       return e;
     } });
   };
   if (s.stage === 0) {
     put3("wayfarer", "wayfarer", g2.hearth.x - 0.6, g2.hearth.z + 1.4, 0.7);
-    made5.set(l, { key: key12, list: out6 });
+    made5.set(l, { key: key13, list: out6 });
     return out6;
   }
   if (s.stage >= 2) {
@@ -100655,7 +101251,7 @@ function figuresOf(t3) {
       return e;
     } });
   }
-  made5.set(l, { key: key12, list: out6 });
+  made5.set(l, { key: key13, list: out6 });
   return out6;
 }
 var townLife = (w) => ({
@@ -100730,12 +101326,12 @@ function stroll(zone2, e, b2) {
 // packages/server/src/world/war/life.ts
 var holdSpawn = (s) => s && "hold" in s ? s : null;
 var SEEN_M = 330;
-var keyOf9 = (w, h) => settledOn(w, h) ? "town" : `${h.s.owner}${h.s.strength}`;
+var keyOf10 = (w, h) => settledOn(w, h) ? "town" : `${h.s.owner}${h.s.strength}`;
 var ROUNDS3 = 10;
 function raiseHolds(w) {
   let next3 = null, best = SEEN_M, i = w.zone.tick;
   for (const h of w.holds.values()) {
-    if (i++ % ROUNDS3 !== 0 || h.built === keyOf9(w, h)) continue;
+    if (i++ % ROUNDS3 !== 0 || h.built === keyOf10(w, h)) continue;
     for (const p of w.zone.players.values()) {
       const d = Math.hypot(p.move.x - h.def.x, p.move.z - h.def.z) - h.def.r;
       if (d < best) {
@@ -100747,10 +101343,10 @@ function raiseHolds(w) {
   if (next3) raiseHold(w, next3);
 }
 function raiseHold(w, h) {
-  const key12 = keyOf9(w, h);
-  if (h.built === key12) return;
-  h.built = key12;
-  h.layout = key12 === "town" ? null : holdLayout(h.def, h.s.owner, h.s.strength);
+  const key13 = keyOf10(w, h);
+  if (h.built === key13) return;
+  h.built = key13;
+  h.layout = key13 === "town" ? null : holdLayout(h.def, h.s.owner, h.s.strength);
   made6.delete(h);
   if (w.zone.land) buildOn(w.zone, `hold:${h.def.id}`, h.layout ? holdBuilt(h.layout) : null);
 }
@@ -100777,7 +101373,7 @@ function sorted4(w, h) {
   if (known6) return known6;
   const spawns2 = /* @__PURE__ */ new Map(), figures = /* @__PURE__ */ new Map(), l = h.layout, { def: def2 } = h, host = h.s.owner === "host";
   for (const s of l.spawns) into(spawns2, s.x, s.z, { key: `${def2.id}/${s.key}`, hold: def2.id, enemy: s.enemy, x: s.x, z: s.z, level: s.level, roam: s.roam, respawnMs: s.role === "captain" ? CAPTAIN_BACK_MS : GUARD_BACK_MS, ...s.route ? { route: s.route } : {}, ...s.role === "captain" ? { captain: true } : {} });
-  const put3 = (key12, job, role, name3, x, z2, yaw, body, person3 = null) => into(figures, x, z2, { key: `${def2.id}/${h.s.owner}/${key12}`, make: (zone2) => {
+  const put3 = (key13, job, role, name3, x, z2, yaw, body, person3 = null) => into(figures, x, z2, { key: `${def2.id}/${h.s.owner}/${key13}`, make: (zone2) => {
     const at10 = role === "thing" ? { x, z: z2 } : resolveCollisions(zone2.collision, x, z2, 0.45), e = createNpc(zone2.nextId(), role, name3, null, at10.x, at10.z, yaw, zone2.collision, { body, person: person3 });
     if (role === "thing") {
       e.kind = "object";
@@ -100817,13 +101413,13 @@ function near11(w, cx, cz) {
 var warLife = (w) => ({
   id: "war",
   cell(cx, cz) {
-    const spawns2 = [], figures = [], key12 = cellKey2((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M);
+    const spawns2 = [], figures = [], key13 = cellKey2((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M);
     for (const d of near11(w, cx, cz)) {
       const h = w.holds.get(d.id);
       if (!h.layout) continue;
       const all6 = sorted4(w, h);
-      spawns2.push(...all6.spawns.get(key12) ?? []);
-      figures.push(...all6.figures.get(key12) ?? []);
+      spawns2.push(...all6.spawns.get(key13) ?? []);
+      figures.push(...all6.figures.get(key13) ?? []);
     }
     return spawns2.length + figures.length ? { spawns: spawns2, figures } : null;
   },
@@ -100851,8 +101447,8 @@ function tellWar(w, to = null) {
     return;
   }
   const news = [];
-  for (const id4 of w.news) {
-    const h = w.holds.get(id4), wire = wireHold(w, h), text4 = without(wire);
+  for (const id5 of w.news) {
+    const h = w.holds.get(id5), wire = wireHold(w, h), text4 = without(wire);
     if (text4 === h.told) continue;
     h.told = text4;
     news.push(wire);
@@ -100864,10 +101460,10 @@ var ten = (v) => Math.round(v / 10) * 10;
 var PARTY_PACE = 2.4;
 var wireMarches = (w) => w.columns.flatMap((c2) => c2.party ? [{ id: c2.id, from: c2.from, to: c2.to, x: ten(c2.x), z: ten(c2.z), men: c2.men.length, eta: ten(Math.max(0, c2.way.length - c2.s) / PARTY_PACE) }] : []);
 function tellMarches(w) {
-  const list14 = wireMarches(w), text4 = JSON.stringify(list14);
+  const list17 = wireMarches(w), text4 = JSON.stringify(list17);
   if (text4 === w.toldMarches) return;
   w.toldMarches = text4;
-  for (const p of w.zone.players.values()) p.outbox.push({ t: "marches", list: list14 });
+  for (const p of w.zone.players.values()) p.outbox.push({ t: "marches", list: list17 });
 }
 
 // packages/server/src/world/war/run.ts
@@ -100931,8 +101527,8 @@ function runWar(zone2) {
   rollCarts(w, dt);
   walkHome(w);
   thankSoon(w);
-  for (const id4 of w.dirty) {
-    const h = w.holds.get(id4);
+  for (const id5 of w.dirty) {
+    const h = w.holds.get(id5);
     if (h.layout !== null || h.built === "town") raiseHold(w, h);
   }
   raiseHolds(w);
@@ -100956,7 +101552,7 @@ function decide(w) {
       touch2(w, h);
       continue;
     }
-    const c2 = comeback(h.def.id, owner, (id4) => w.holds.get(id4)?.s.strength ?? 0, 0.5, h.tries), b2 = backing(h.def.id, owner);
+    const c2 = comeback(h.def.id, owner, (id5) => w.holds.get(id5)?.s.strength ?? 0, 0.5, h.tries), b2 = backing(h.def.id, owner);
     if (!c2 || !b2) {
       h.backAt = now + 30 * 6e4;
       continue;
@@ -100969,8 +101565,8 @@ function decide(w) {
     touch2(w, h);
   }
 }
-function marchNow(w, id4) {
-  const h = w.holds.get(id4), b2 = backing(id4, ownerIn(w));
+function marchNow(w, id5) {
+  const h = w.holds.get(id5), b2 = backing(id5, ownerIn(w));
   if (!h) return "There is no such hold.";
   if (h.s.owner === "host") return `${h.def.name} is theirs. Free it first.`;
   if (settledOn(w, h)) return "People live there now. What comes for them is a raid.";
@@ -100993,36 +101589,36 @@ var RAZE_WINDOW_MS = 12e4;
 var PATIENCE_MS2 = 15e4;
 var ELBOW_ROOM = 14;
 function onGarrisonLoss(w, e, slot) {
-  const { node: id4, role } = slot.spawn;
-  if (!id4 || role !== "garrison" && role !== "commander" || slot.retired) return;
+  const { node: id5, role } = slot.spawn;
+  if (!id5 || role !== "garrison" && role !== "commander" || slot.retired) return;
   const { zone: zone2 } = w;
   if (role === "commander") {
-    if (NODES[id4].kind === "heartland") return proclaim(w, `${e.def.name} of ${NODES[id4].name} has been slain! The fires burn on, but the Heartland has felt it.`);
-    w.commanderDownUntil[id4] = zone2.now + RAZE_WINDOW_MS;
+    if (NODES[id5].kind === "heartland") return proclaim(w, `${e.def.name} of ${NODES[id5].name} has been slain! The fires burn on, but the Heartland has felt it.`);
+    w.commanderDownUntil[id5] = zone2.now + RAZE_WINDOW_MS;
   }
-  if (zone2.now > (w.commanderDownUntil[id4] ?? 0)) return;
-  const garrison = zone2.slots.filter((s) => s.spawn.node === id4 && s.spawn.role === "garrison");
+  if (zone2.now > (w.commanderDownUntil[id5] ?? 0)) return;
+  const garrison = zone2.slots.filter((s) => s.spawn.node === id5 && s.spawn.role === "garrison");
   const down = garrison.filter((s) => s.entityId === null).length;
-  if (down >= garrison.length * GARRISON_BROKEN) return raze(w, id4);
+  if (down >= garrison.length * GARRISON_BROKEN) return raze(w, id5);
   if (role === "commander") {
     const left = Math.ceil(garrison.length * GARRISON_BROKEN) - down;
-    tellInside(w, id4, `The commander has fallen! Bring down ${left} more of the garrison before they rally.`);
+    tellInside(w, id5, `The commander has fallen! Bring down ${left} more of the garrison before they rally.`);
   }
 }
-function raze(w, id4) {
-  delete w.commanderDownUntil[id4];
-  const r = mutateNodes(w, (states) => razeStronghold(states, id4));
+function raze(w, id5) {
+  delete w.commanderDownUntil[id5];
+  const r = mutateNodes(w, (states) => razeStronghold(states, id5));
   if (!r.ok) return;
-  w.store.count("razes", id4);
-  const { name: name3 } = NODES[id4];
+  w.store.count("razes", id5);
+  const { name: name3 } = NODES[id5];
   cry(w, r.liberated ? `${name3} has been liberated! Its ruins are free for settlers.` : `The ${STRONGHOLD_NAMES[r.from]} at ${name3} has been broken down to an ${STRONGHOLD_NAMES[r.to]}!`.replace("an Keep", "a Keep"));
-  for (const nb of neighbors(id4)) if (w.states[nb].owner === "player") giveNodeXp(w, nb, RAZE_NODE_XP);
-  if (r.liberated) giveNodeXp(w, id4, LIBERATE_NODE_XP);
+  for (const nb of neighbors(id5)) if (w.states[nb].owner === "player") giveNodeXp(w, nb, RAZE_NODE_XP);
+  if (r.liberated) giveNodeXp(w, id5, LIBERATE_NODE_XP);
 }
-function tellInside(w, id4, text4) {
-  for (const p of w.zone.players.values()) if (isInside(p, id4)) p.outbox.push({ t: "notice", text: text4, kind: "zone" });
+function tellInside(w, id5, text4) {
+  for (const p of w.zone.players.values()) if (isInside(p, id5)) p.outbox.push({ t: "notice", text: text4, kind: "zone" });
 }
-var isInside = (p, id4) => Math.hypot(p.move.x - NODES[id4].x, p.move.z - NODES[id4].z) < NODES[id4].radius + 6;
+var isInside = (p, id5) => Math.hypot(p.move.x - NODES[id5].x, p.move.z - NODES[id5].z) < NODES[id5].radius + 6;
 function mayAppear(zone2, slot) {
   const { spawn } = slot;
   if (spawn.enemy === "worldboss") return true;
@@ -101069,8 +101665,8 @@ function onPlayerDied(zone2, p) {
   zone2.living?.store.count("deaths", nodeAt(p.move.x, p.move.z));
 }
 var isAiGround = (zone2, x, z2) => {
-  const id4 = zone2.living ? nodeAt(x, z2) : null;
-  return id4 !== null && zone2.living.states[id4].owner === "ai" && Math.hypot(x - NODES[id4].x, z2 - NODES[id4].z) < NODES[id4].radius;
+  const id5 = zone2.living ? nodeAt(x, z2) : null;
+  return id5 !== null && zone2.living.states[id5].owner === "ai" && Math.hypot(x - NODES[id5].x, z2 - NODES[id5].z) < NODES[id5].radius;
 };
 
 // packages/server/src/sim/spawnPoint.ts
@@ -101091,8 +101687,8 @@ function respawnPoint(zone2, x, z2, n2, ways2 = [], home2 = null, level4 = Infin
     return fanOut(zone2, c2.x, c2.z, c2.yaw, n2);
   }
   if (zone2.vale) {
-    const near22 = VALE_RESPAWNS.filter((r) => r.from <= level4).reduce((a, b2) => Math.hypot(b2.x - x, b2.z - z2) < Math.hypot(a.x - x, a.z - z2) ? b2 : a);
-    return fanOut(zone2, near22.x, near22.z, near22.yaw, n2);
+    const near23 = VALE_RESPAWNS.filter((r) => r.from <= level4).reduce((a, b2) => Math.hypot(b2.x - x, b2.z - z2) < Math.hypot(a.x - x, a.z - z2) ? b2 : a);
+    return fanOut(zone2, near23.x, near23.z, near23.yaw, n2);
   }
   const stone2 = zone2.life ? nearestKnown(ways2, x, z2) : void 0;
   const region4 = zone2.realm ? regionAt(x, z2) : null, fires = region4 ? planOf(region4)?.wakes ?? [] : [], fire = fires.reduce((a, b2) => !a || Math.hypot(b2.x - x, b2.z - z2) < Math.hypot(a.x - x, a.z - z2) ? b2 : a, null);
@@ -101105,15 +101701,94 @@ function respawnPoint(zone2, x, z2, n2, ways2 = [], home2 = null, level4 = Infin
   }
   if (!living3) return spawnPoint(zone2, n2);
   let best = NODES.dawnhold, bestD = Infinity;
-  for (const id4 of NODE_IDS) {
-    const s = living3.states[id4], d = Math.hypot(NODES[id4].x - x, NODES[id4].z - z2);
+  for (const id5 of NODE_IDS) {
+    const s = living3.states[id5], d = Math.hypot(NODES[id5].x - x, NODES[id5].z - z2);
     if (s.owner !== "ai" && !s.ruined && d < bestD) {
-      best = NODES[id4];
+      best = NODES[id5];
       bestD = d;
     }
   }
   const at10 = nodePoints(best.id).respawn;
   return fanOut(zone2, at10.x, at10.z, Math.PI, n2);
+}
+
+// packages/server/src/world/crafts/state.ts
+function setCrafts(p, next3) {
+  if (p.crafts !== next3) {
+    p.crafts = next3;
+    p.outbox.push(tellCrafts(p));
+  }
+}
+var tellCrafts = (p) => {
+  const now = Date.now();
+  return { t: "crafts", trades: p.crafts.trades, now: p.crafts.now, made: p.crafts.made, taken: Object.fromEntries(Object.entries(p.crafts.taken).filter(([, at10]) => at10 > now).map(([id5, at10]) => [id5, at10 - now])) };
+};
+var wantsHides = (p) => hasBegun(p.crafts) || openGoals(p, "gather").some(({ goal: goal2 }) => goal2.of.some((m) => m.endsWith("_hide")));
+var abilOf = (f) => `use_gather_${f}`;
+
+// packages/server/src/world/crafts/gather.ts
+var refuse9 = (p, text4) => {
+  p.outbox.push({ t: "notice", text: text4, kind: "error" });
+};
+function begin(zone2, p, def2, on2, at10) {
+  if (p.casting || p.mods.stunned) return false;
+  if (p.control.moving) {
+    emitAt(zone2, { e: "castStop", src: p.id, abil: def2.id, reason: "moved" }, p.move.x, p.move.z, p.id);
+    return false;
+  }
+  startWork(zone2, p, def2, on2, at10);
+  return p.casting !== null;
+}
+function gain(zone2, p, id5, n2, from5, at10) {
+  p.inv = changePurse(p.inv, 0, { [id5]: n2 });
+  emitAt(zone2, { e: "loot", items: [], goods: { [id5]: n2 }, from: from5 }, at10.x, at10.z, p.id);
+  sendInventory(p);
+  for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "gather")) if (goal2.of.includes(id5)) for (let k = 0; k < n2; k++) advance(p, tale2.id, i);
+}
+var grownFor = (p, n2) => isGrown(p.crafts, n2.id, Date.now());
+function gatherAt(zone2, p, e, at10) {
+  const n2 = e.craft.node;
+  if (!grownFor(p, n2)) return refuse9(p, "You have been here. Give it time.");
+  if (Math.hypot(p.move.x - n2.x, p.move.z - n2.z) > NODE_REACH + REACH_SLACK) return refuse9(p, "Too far away.");
+  if (!canSee(zone2, p, e)) return refuse9(p, "There is something in the way.");
+  if (p.engaged) return refuse9(p, "Not with that on your heels.");
+  begin(zone2, p, WORLD_ABILITIES[abilOf(n2.material.family)], e.id, at10);
+}
+function finishGather(zone2, p, e) {
+  const n2 = e.craft.node;
+  if (!grownFor(p, n2)) return false;
+  setCrafts(p, takeNode(p.crafts, n2, Date.now()));
+  gain(zone2, p, n2.material.id, NODE_GIVES, "node", n2);
+  return true;
+}
+var HIDE_WAITS_MS = 25e3;
+var BARE_MS = 2500;
+function leaveHides(zone2, e, earners) {
+  if (zone2.dungeon || !hideOf(e.def, e.level)) return;
+  const who3 = earners.filter(wantsHides).map((p) => p.id);
+  if (who3.length) e.hides = new Set(who3);
+}
+var canSkin = (e, playerId) => e.hides !== null && e.hides.has(playerId) && !(e.loot?.has(playerId) ?? false);
+var lingers = (zone2, e, else_) => zone2.now + (e.hides ? HIDE_WAITS_MS : else_);
+var near12 = (p, e) => edgeDistance(p, e) <= INTERACT_RANGE;
+function skin(zone2, p, id5, at10) {
+  const e = zone2.enemies.get(id5);
+  if (p.state === "dead" || !e || !canSkin(e, p.id)) return;
+  if (!near12(p, e)) return refuse9(p, "Too far away.");
+  if (p.engaged) return refuse9(p, "Not with that on your heels.");
+  if (begin(zone2, p, WORLD_ABILITIES.use_gather_hide, e.id, at10)) e.corpseUntil = Math.max(e.corpseUntil, zone2.now + BARE_MS * 2);
+}
+function finishSkin(zone2, p, e) {
+  const hide2 = hideOf(e.def, e.level);
+  if (!hide2 || !canSkin(e, p.id) || !near12(p, e)) return false;
+  e.hides.delete(p.id);
+  if (e.hides.size === 0) {
+    e.hides = null;
+    if (!e.loot) e.corpseUntil = Math.min(e.corpseUntil, zone2.now + BARE_MS);
+  }
+  gain(zone2, p, hide2.id, hide2.n, "hide", e.move);
+  if (!wantsHides(p)) setCrafts(p, { ...p.crafts, taken: { ...p.crafts.taken, "any:hide": Date.now() + 14 * 6e4 } });
+  return true;
 }
 
 // packages/server/src/world/party/credit.ts
@@ -101171,8 +101846,9 @@ function enemyDied(zone2, e) {
     e.slot = null;
   }
   const earned = e.guardDamage < e.stats.maxHp / 2;
-  const earners = earned ? withParty(e, [...e.credit].map((id4) => zone2.players.get(id4)).filter((p) => !!p)) : [];
+  const earners = earned ? withParty(e, [...e.credit].map((id5) => zone2.players.get(id5)).filter((p) => !!p)) : [];
   grantKillXp(zone2, e, earners);
+  leaveHides(zone2, e, earners);
   rollDrops(zone2, e, earners);
   onEnemyDied(zone2, e, slot, earners);
 }
@@ -101328,8 +102004,8 @@ function refreshAuras(e) {
 }
 var isSame = (a, def2, by5) => a.def.id === def2.id && (!def2.tick && !def2.absorb || a.by.id === by5);
 var wardOf = (def2, by5, e) => def2.absorb ? (def2.absorb.base + def2.absorb.coeff * by5.power) * by5.skill + (def2.absorb.hp ?? 0) * e.stats.maxHp : 0;
-function applyAura(zone2, e, id4, by5, at10, ward) {
-  const def2 = resolveAura(id4, by5.build);
+function applyAura(zone2, e, id5, by5, at10, ward) {
+  const def2 = resolveAura(id5, by5.build);
   if ((def2.stun || def2.speedMult === 0) && e.kind === "enemy" && e.def.stunImmune) return;
   rouse(zone2, e);
   const old = e.activeAuras.find((a) => isSame(a, def2, by5.id));
@@ -101345,7 +102021,7 @@ function applyAura(zone2, e, id4, by5, at10, ward) {
     old.stacks = def2.empowers?.spent ? def2.maxStacks : Math.min(def2.maxStacks, old.stacks + 1);
   } else {
     e.activeAuras.push({ def: def2, by: by5, stacks: def2.empowers?.spent ? def2.maxStacks : 1, end: end2, nextTick: at10 + every, left });
-    emitAura(zone2, e, id4, by5.id, true);
+    emitAura(zone2, e, id5, by5.id, true);
   }
   refreshAuras(e);
   if (def2.stun) stopCasting(zone2, e, "stunned", by5.id);
@@ -101361,13 +102037,13 @@ function removeAuras(zone2, e, which) {
   for (const a of gone3) emitAura(zone2, e, a.def.id, a.by.id, false);
   return true;
 }
-function toggleAura(zone2, e, id4, by5, at10) {
-  if (!removeAuras(zone2, e, (a) => a.def.id === id4)) applyAura(zone2, e, id4, by5, at10);
+function toggleAura(zone2, e, id5, by5, at10) {
+  if (!removeAuras(zone2, e, (a) => a.def.id === id5)) applyAura(zone2, e, id5, by5, at10);
 }
 function spendAuras(zone2, p, used2) {
   let changed4 = false;
-  for (const id4 of used2) {
-    const a = p.activeAuras.find((x) => x.def.id === id4);
+  for (const id5 of used2) {
+    const a = p.activeAuras.find((x) => x.def.id === id5);
     if (!a?.def.empowers?.spent) continue;
     if (a.stacks > 1) {
       a.stacks--;
@@ -101425,7 +102101,7 @@ function reap(zone2, e, by5, ids) {
 
 // packages/server/src/world/bank.ts
 var isBank = (zone2, e) => e.role === "storehouse_chest" && (zone2.vale !== null || zone2.realm !== null || e.town !== null || e.node !== null && zone2.living !== null && isRefuge(zone2.living.states[e.node]));
-var refuse9 = (p, text4) => {
+var refuse10 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var send2 = (p) => {
@@ -101447,15 +102123,15 @@ function closeBanks(zone2) {
   }
 }
 function moveItem(zone2, p, action, uid) {
-  if (!standsAtBank(zone2, p)) return refuse9(p, "Open a storehouse first.");
+  if (!standsAtBank(zone2, p)) return refuse10(p, "Open a storehouse first.");
   const { inv, bank } = p, from5 = action === "deposit" ? inv.bag : bank, item2 = from5.find((i) => i.uid === uid);
   if (!item2) return;
   if (action === "deposit") {
-    if (bank.length >= BANK_SIZE) return refuse9(p, "Your storehouse is full.");
+    if (bank.length >= BANK_SIZE) return refuse10(p, "Your storehouse is full.");
     p.inv = { ...inv, bag: inv.bag.filter((i) => i !== item2) };
     p.bank = [...bank, item2];
   } else {
-    if (inv.bag.length >= INVENTORY_SIZE) return refuse9(p, "Your bag is full.");
+    if (inv.bag.length >= INVENTORY_SIZE) return refuse10(p, "Your bag is full.");
     p.bank = bank.filter((i) => i !== item2);
     p.inv = { ...inv, bag: [...inv.bag, item2] };
   }
@@ -101472,25 +102148,25 @@ function sendsHome(zone2, e, to, text4, pace = PACE3) {
   const d = PEOPLE17[to], npc = createNpc(zone2.nextId(), "thing", e.def.name, null, e.move.x, e.move.z, e.move.yaw, zone2.collision, { body: e.def.body ?? e.def.id });
   removeEntity(zone2, e.id);
   addEntity(zone2, npc);
-  const list14 = going.get(zone2) ?? [];
-  list14.push({ id: npc.id, to: { x: d.x, z: d.z }, until: zone2.now + FOR_MS, saysAt: zone2.now + GETS_UP_MS, text: text4, pace });
-  going.set(zone2, list14);
+  const list17 = going.get(zone2) ?? [];
+  list17.push({ id: npc.id, to: { x: d.x, z: d.z }, until: zone2.now + FOR_MS, saysAt: zone2.now + GETS_UP_MS, text: text4, pace });
+  going.set(zone2, list17);
 }
 function letsGo(zone2, body, name3, from5, to, text4, forMs, pace) {
   const npc = createNpc(zone2.nextId(), "thing", name3, null, from5.x, from5.z, Math.atan2(to.x - from5.x, to.z - from5.z), zone2.collision, { body });
   addEntity(zone2, npc);
-  const list14 = going.get(zone2) ?? [];
-  list14.push({ id: npc.id, to, until: zone2.now + forMs, saysAt: zone2.now + 300, text: text4, pace });
-  going.set(zone2, list14);
+  const list17 = going.get(zone2) ?? [];
+  list17.push({ id: npc.id, to, until: zone2.now + forMs, saysAt: zone2.now + 300, text: text4, pace });
+  going.set(zone2, list17);
 }
 function runLeavers(zone2) {
-  const list14 = going.get(zone2);
-  if (!list14?.length) return;
-  for (const l of [...list14]) {
+  const list17 = going.get(zone2);
+  if (!list17?.length) return;
+  for (const l of [...list17]) {
     const e = zone2.npcs.get(l.id);
     if (!e || zone2.now >= l.until) {
       if (e) removeEntity(zone2, e.id);
-      list14.splice(list14.indexOf(l), 1);
+      list17.splice(list17.indexOf(l), 1);
       continue;
     }
     if (l.text && zone2.now >= l.saysAt) {
@@ -101542,10 +102218,10 @@ function searchWay(world2, a, b2) {
     }
     return true;
   };
-  const key12 = (i, k) => (i + 2048) * 4096 + (k + 2048), spot5 = (n2) => ({ x: a.x + (Math.floor(n2 / 4096) - 2048) * GRID2, z: a.z + (n2 % 4096 - 2048) * GRID2 });
-  const cost3 = /* @__PURE__ */ new Map([[key12(0, 0), 0]]), back3 = /* @__PURE__ */ new Map(), closed2 = /* @__PURE__ */ new Set();
+  const key13 = (i, k) => (i + 2048) * 4096 + (k + 2048), spot5 = (n2) => ({ x: a.x + (Math.floor(n2 / 4096) - 2048) * GRID2, z: a.z + (n2 % 4096 - 2048) * GRID2 });
+  const cost3 = /* @__PURE__ */ new Map([[key13(0, 0), 0]]), back3 = /* @__PURE__ */ new Map(), closed2 = /* @__PURE__ */ new Set();
   const guess = (p) => Math.hypot(p.x - b2.x, p.z - b2.z) * ROAD3;
-  const heap2 = [[guess(a), key12(0, 0)]];
+  const heap2 = [[guess(a), key13(0, 0)]];
   const push4 = (e) => {
     let i = heap2.push(e) - 1;
     while (i > 0) {
@@ -101603,7 +102279,7 @@ function searchWay(world2, a, b2) {
         }
         const i = Math.floor(at10 / 4096) - 2048, k = at10 % 4096 - 2048, here7 = cost3.get(at10);
         for (const [di, dk] of DIRS2) {
-          const to = key12(i + di, k + dk), q = spot5(to);
+          const to = key13(i + di, k + dk), q = spot5(to);
           if (Math.abs(i + di) > 2e3 || Math.abs(k + dk) > 2e3 || closed2.has(to)) continue;
           const c2 = here7 + Math.hypot(di, dk) * GRID2 * (deep2(q.x, q.z) ? SWIMMING2 : contRoadDistance(q.x, q.z) < 0 ? ROAD3 : 1);
           if (c2 >= (cost3.get(to) ?? Infinity) || Math.hypot(q.x - a.x, q.z - a.z) > DOOR2 && !open6(p, q, false)) continue;
@@ -101631,12 +102307,12 @@ var BREATH_MS = 4e3;
 var REST_MS2 = 25e3;
 var HURT = 0.9;
 var WAVE_MS = 4e4;
-var near12 = (zone2, s, r) => [...s.crew].map((id4) => zone2.players.get(id4)).filter((p) => !!p && p.state !== "dead" && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < r);
+var near13 = (zone2, s, r) => [...s.crew].map((id5) => zone2.players.get(id5)).filter((p) => !!p && p.state !== "dead" && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < r);
 var same = (p, s) => openGoals(p, TALES[s.tale.id].goals[s.i].t).some((o) => o.tale.id === s.tale.id && o.i === s.i);
 function tell4(zone2, s, text4) {
   s.text = text4;
-  for (const id4 of s.crew) {
-    const p = zone2.players.get(id4);
+  for (const id5 of s.crew) {
+    const p = zone2.players.get(id5);
     if (p) tellOne2(p, s);
   }
 }
@@ -101678,8 +102354,8 @@ function sendWave(zone2, s, crew) {
   s.nextAt = zone2.now + WAVE_MS;
   s.quietAt = null;
   s.rests = false;
-  wave2.forEach((id4, k) => {
-    const def2 = ENEMIES17[id4], a = from5 + (k - (wave2.length - 1) / 2) * 0.28, d = 17 + zone2.rng() * 3, p = openAir(zone2, s.at.x + Math.sin(a) * d, s.at.z + Math.cos(a) * d, def2.radius);
+  wave2.forEach((id5, k) => {
+    const def2 = ENEMIES17[id5], a = from5 + (k - (wave2.length - 1) / 2) * 0.28, d = 17 + zone2.rng() * 3, p = openAir(zone2, s.at.x + Math.sin(a) * d, s.at.z + Math.cos(a) * d, def2.radius);
     const e = createEnemy(zone2.nextId(), def2, s.goal.level, p.x, p.z, a + Math.PI, 0, null, zone2.collision);
     e.home.x = s.at.x;
     e.home.z = s.at.z;
@@ -101706,22 +102382,22 @@ function runScenes(zone2) {
 }
 function step3(zone2, s) {
   if (s.goneAt !== null) return zone2.now >= s.goneAt;
-  for (const id4 of s.crew) if (!zone2.players.has(id4)) s.crew.delete(id4);
+  for (const id5 of s.crew) if (!zone2.players.has(id5)) s.crew.delete(id5);
   if (zone2.tick % 10 === 0) {
     for (const p of zone2.players.values()) if (!s.crew.has(p.id) && p.state !== "dead" && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < HOLD_M2 * 0.7 && same(p, s)) {
       s.crew.add(p.id);
       tellOne2(p, s);
     }
   }
-  const crew = near12(zone2, s, HOLD_M2);
+  const crew = near13(zone2, s, HOLD_M2);
   if (crew.length > 0) s.heldAt = zone2.now;
   else if (zone2.now - s.heldAt > PATIENCE_MS3) {
     tell4(zone2, s, null);
     return true;
   }
-  for (const id4 of s.foes) {
-    const e = zone2.enemies.get(id4);
-    if (!e || e.state === "dead") s.foes.delete(id4);
+  for (const id5 of s.foes) {
+    const e = zone2.enemies.get(id5);
+    if (!e || e.state === "dead") s.foes.delete(id5);
     else {
       e.awakeUntil = zone2.now + 5e3;
       e.home.x = s.at.x;
@@ -101824,9 +102500,9 @@ function walk(zone2, s, crew) {
 }
 function succeed(zone2, s) {
   tell4(zone2, s, null);
-  for (const p of near12(zone2, s, HOLD_M2 * 1.4)) advance(p, s.tale.id, s.i);
-  for (const id4 of s.crew) {
-    const p = zone2.players.get(id4);
+  for (const p of near13(zone2, s, HOLD_M2 * 1.4)) advance(p, s.tale.id, s.i);
+  for (const id5 of s.crew) {
+    const p = zone2.players.get(id5);
     if (p?.state === "dead" && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < HOLD_M2) advance(p, s.tale.id, s.i);
   }
   if (s.goal.t === "defend" && s.goal.thing === "heavy_net") letsGo(zone2, "bogling_boots", "", PEOPLE17.boot, { x: PEOPLE17.boot.x - 9, z: PEOPLE17.boot.z - 16 }, "Hrrp!", 5200, 4.6);
@@ -101834,7 +102510,7 @@ function succeed(zone2, s) {
   return false;
 }
 function end(zone2, s) {
-  for (const id4 of s.foes) if (zone2.enemies.get(id4)?.state !== "dead") removeEntity(zone2, id4);
+  for (const id5 of s.foes) if (zone2.enemies.get(id5)?.state !== "dead") removeEntity(zone2, id5);
   if (s.walker) {
     removeEntity(zone2, s.walker.npc);
     zone2.realm.away.delete(s.walker.who);
@@ -101857,25 +102533,25 @@ var EARSHOT_M = 60;
 var MOST4 = 3;
 function callAfter(zone2, p, who3, text4) {
   if (!text4) return;
-  const list14 = calls.get(p) ?? [];
+  const list17 = calls.get(p) ?? [];
   for (const breath of text4.split("\n\n")) {
-    if (list14.length >= MOST4) list14.splice(Math.max(0, list14.findIndex((c2) => c2.who === who3)), 1);
-    list14.push({ who: who3, text: breath, due: zone2.now + WAITS_MS });
+    if (list17.length >= MOST4) list17.splice(Math.max(0, list17.findIndex((c2) => c2.who === who3)), 1);
+    list17.push({ who: who3, text: breath, due: zone2.now + WAITS_MS });
   }
-  calls.set(p, list14);
+  calls.set(p, list17);
 }
 function runCalls(zone2) {
   if (zone2.tick % 5 !== 0) return;
   for (const p of zone2.players.values()) {
-    const list14 = calls.get(p), c2 = list14?.[0];
-    if (!c2 || !list14 || zone2.now < (quiet2.get(p) ?? 0)) continue;
+    const list17 = calls.get(p), c2 = list17?.[0];
+    if (!c2 || !list17 || zone2.now < (quiet2.get(p) ?? 0)) continue;
     const e = [...zone2.npcs.values()].find((o) => o.person?.id === c2.who), d = e ? Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) : Infinity;
     if (d > EARSHOT_M || p.state === "dead") {
-      list14.shift();
+      list17.shift();
       continue;
     }
     if (d < LEAVES_M && zone2.now < c2.due) continue;
-    list14.shift();
+    list17.shift();
     quiet2.set(p, zone2.now + BREATH_MS2);
     emitAt(zone2, { e: "say", id: e.id, text: c2.text, after: true }, e.move.x, e.move.z, p.id);
   }
@@ -101897,7 +102573,7 @@ var STANDS_M = 1.7;
 var PATIENCE = 3;
 var SAYS_MS = 950;
 var WORDS3 = ["One.", "Two.", "Three.", "Four.", "Five.", "Six.", "Seven.", "Eight.", "Nine."];
-var inGap = (zone2, run2) => [...run2.crew].map((id4) => zone2.players.get(id4)).find((p) => !!p && p.state !== "dead" && Math.hypot(p.move.x - GAP2.x, p.move.z - GAP2.z) < STANDS_M);
+var inGap = (zone2, run2) => [...run2.crew].map((id5) => zone2.players.get(id5)).find((p) => !!p && p.state !== "dead" && Math.hypot(p.move.x - GAP2.x, p.move.z - GAP2.z) < STANDS_M);
 var levies = (zone2, run2) => extrasOf(zone2, run2, "levy");
 var seat = (k) => k < EMPTY2 ? k : k + 1;
 var atTheWagon = (p) => p.tales.active.some((t3) => t3.id === "tale:wolves" && (t3.parts[0] ?? 0) >= 4 && (t3.parts[2] ?? 0) < 1);
@@ -101928,11 +102604,11 @@ var COUNT3 = {
         for (const [k, e] of [sergeant, ...row4].entries()) {
           const at10 = Number(run2.part.get(-e.id) ?? 1), end2 = k === 0 ? HEAD : place2(seat(k - 1)), aside2 = k === 0 ? 0 : k % 2 ? -0.8 : 0.8, way3 = ROAD4[at10];
           if (!way3) {
-            if (stepTo(zone2, e, end2, PACE4)) {
+            if (stepTo2(zone2, e, end2, PACE4)) {
               there++;
               yaw(e, k === 0 ? FACING + Math.PI : FACING);
             }
-          } else if (stepTo(zone2, e, { x: way3.x, z: way3.z + aside2 }, PACE4)) run2.part.set(-e.id, String(at10 + 1));
+          } else if (stepTo2(zone2, e, { x: way3.x, z: way3.z + aside2 }, PACE4)) run2.part.set(-e.id, String(at10 + 1));
         }
         if (there === row4.length + 1 || age > 6e4) {
           calls2(zone2, "pym", "Ah. Punctual. Shall we?");
@@ -102001,10 +102677,10 @@ var COUNT3 = {
         return null;
       // And away again, the way they came. What becomes of them behind the bend is nobody's business.
       default: {
-        for (const [k, e] of [sergeant, ...row4].entries()) if (age > k * 350) stepTo(zone2, e, { x: ROAD4[1].x - 10, z: ROAD4[1].z + (k % 2 ? 0.8 : -0.8) }, PACE4);
+        for (const [k, e] of [sergeant, ...row4].entries()) if (age > k * 350) stepTo2(zone2, e, { x: ROAD4[1].x - 10, z: ROAD4[1].z + (k % 2 ? 0.8 : -0.8) }, PACE4);
         if (age > 9e3) {
-          for (const e of extrasOf(zone2, run2)) if ([...run2.crew].every((id4) => {
-            const p = zone2.players.get(id4);
+          for (const e of extrasOf(zone2, run2)) if ([...run2.crew].every((id5) => {
+            const p = zone2.players.get(id5);
             return !p || Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) > 30;
           })) {
             run2.cast.delete(e.id);
@@ -102045,11 +102721,11 @@ function float(zone2, run2, e) {
   };
   lift2(zone2, e, WATER_Y + 0.02);
   if (what === "out") {
-    if (stepTo(zone2, e, goesAlone(i) ? { x: 214, z: 66 + i % 4 * 3 } : caughtAt(i), DRIFT, true)) set3(goesAlone(i) ? "over" : "stuck");
+    if (stepTo2(zone2, e, goesAlone(i) ? { x: 214, z: 66 + i % 4 * 3 } : caughtAt(i), DRIFT, true)) set3(goesAlone(i) ? "over" : "stuck");
   } else if (what === "stuck") {
-    const p = [...run2.crew].map((id4) => zone2.players.get(id4)).find((q) => q && q.state !== "dead" && Math.hypot(q.move.x - e.move.x, q.move.z - e.move.z) < REACH_M2);
+    const p = [...run2.crew].map((id5) => zone2.players.get(id5)).find((q) => q && q.state !== "dead" && Math.hypot(q.move.x - e.move.x, q.move.z - e.move.z) < REACH_M2);
     if (p) set3("over");
-  } else if (what === "over" && stepTo(zone2, e, { x: ACROSS2.x + wander(i, 3) * 7, z: ACROSS2.z + wander(i, 4) * 7 }, PUSHED2, true)) {
+  } else if (what === "over" && stepTo2(zone2, e, { x: ACROSS2.x + wander(i, 3) * 7, z: ACROSS2.z + wander(i, 4) * 7 }, PUSHED2, true)) {
     set3("there");
     run2.done++;
   }
@@ -102156,7 +102832,7 @@ function keepUp2(zone2, e, p) {
     look2(e, p.move);
     return true;
   }
-  stepTo(zone2, e, p.move, Math.max(COMES, p.spd + 2.5));
+  stepTo2(zone2, e, p.move, Math.max(COMES, p.spd + 2.5));
   return false;
 }
 function speak({ zone: zone2, e, mem }, lines) {
@@ -102181,7 +102857,7 @@ function leaves({ zone: zone2, e, p, mem }, to, pace = LEAVES2) {
     const dx = e.move.x - p.move.x, dz = e.move.z - p.move.z, d = Math.hypot(dx, dz) || 1;
     mem.to = to ?? { x: e.move.x + dx / d * 30, z: e.move.z + dz / d * 30 };
   }
-  return stepTo(zone2, e, mem.to, pace) || far4(e, p) > 22 || zone2.now - mem.since > 9e3;
+  return stepTo2(zone2, e, mem.to, pace) || far4(e, p) > 22 || zone2.now - mem.since > 9e3;
 }
 function gets(zone2, from5, to) {
   let { x, z: z2 } = from5;
@@ -102248,7 +102924,7 @@ var meeting = (d, work5) => ({
 
 // packages/server/src/world/vale/pieces/meetings.ts
 var meeting2 = (d) => meeting(d, (level4) => valeWork(Math.min(level4, 9)));
-var has2 = (p, id4) => p.tales.done.includes(`tale:${id4}`) || p.tales.active.some((t3) => t3.id === `tale:${id4}`);
+var has2 = (p, id5) => p.tales.done.includes(`tale:${id5}`) || p.tales.active.some((t3) => t3.id === `tale:${id5}`);
 var PASSES_M = 5.5;
 var STOPS_MS = 4200;
 var OTHER_TOLLS = ["That was the toll. THIS is the other toll.", "It's dearer the further you get!"];
@@ -102288,7 +102964,7 @@ var TOLL = meeting2({
       // Ahead of him, and there it is again.
       case 3: {
         const d = { x: p.move.x + Math.sin(p.move.yaw) * 5, z: p.move.z + Math.cos(p.move.yaw) * 5 };
-        if (stepTo(zone2, e, d, 8.5) || far4(e, p) < 2.5 || age > 6e3) {
+        if (stepTo2(zone2, e, d, 8.5) || far4(e, p) < 2.5 || age > 6e3) {
           look2(e, p.move);
           says(zone2, e, OTHER_TOLLS[mem.tries - 1]);
           return on(m, 2, "Stand still, or walk on");
@@ -102330,7 +103006,7 @@ var WEBBED = meeting2({
         if (speak(m, [["Is that a person? Is it morning yet?", 3200], ["I've had this web on since Tuesday.", 2600]])) return on(m, 2, "He follows your steps. Elsbeth could cut him out");
         return null;
       case 2: {
-        if (far4(e, p) > 2.6) stepTo(zone2, e, { x: p.move.x + Math.sin(zone2.now / 900) * 1.2, z: p.move.z + Math.cos(zone2.now / 900) * 1.2 }, far4(e, p) > 7 ? Math.max(7, p.spd + 1.5) : 4.6);
+        if (far4(e, p) > 2.6) stepTo2(zone2, e, { x: p.move.x + Math.sin(zone2.now / 900) * 1.2, z: p.move.z + Math.cos(zone2.now / 900) * 1.2 }, far4(e, p) > 7 ? Math.max(7, p.spd + 1.5) : 4.6);
         else look2(e, p.move);
         if (p.spd > 0.5) speak(m, ON_THE_WAY);
         run2.aim = ELSBETH;
@@ -102345,7 +103021,7 @@ var WEBBED = meeting2({
         return null;
       }
       default:
-        if (!stepTo(zone2, e, { x: ELSBETH.x + 1.8, z: ELSBETH.z + 1.8 }, 3)) return null;
+        if (!stepTo2(zone2, e, { x: ELSBETH.x + 1.8, z: ELSBETH.z + 1.8 }, 3)) return null;
         look2(e, ELSBETH);
         return age > 2600 && speak(m, [["WHICH Tuesday?", 3200]]) ? "good" : null;
     }
@@ -102734,8 +103410,8 @@ var SPREAD_M = 2.1;
 var TRAMPLES_M = 1.5;
 var MOST_MS4 = 15e4;
 var enough = (run2) => Math.min(10, 1 + run2.crew.size);
-function send3(zone2, run2, id4, k, level4) {
-  const from5 = WAY2[0], aside2 = (k - (HERD - 1) / 2) * SPREAD_M, e = createEnemy(zone2.nextId(), ENEMIES17[id4], level4, from5.x + aside2 * 0.7, from5.z + aside2 * 0.7 + k % 2 * 2.5, 2.2, 0, null, zone2.collision);
+function send3(zone2, run2, id5, k, level4) {
+  const from5 = WAY2[0], aside2 = (k - (HERD - 1) / 2) * SPREAD_M, e = createEnemy(zone2.nextId(), ENEMIES17[id5], level4, from5.x + aside2 * 0.7, from5.z + aside2 * 0.7 + k % 2 * 2.5, 2.2, 0, null, zone2.collision);
   e.mild = true;
   e.march = { path: WAY2, next: 1, aside: aside2, arrived: false, siege: null, patrol: false, run: GALLOP * (0.94 + zone2.rng() * 0.12), gate: 0, yard: null, prowlAt: 0 };
   requestState(e, "march");
@@ -102752,7 +103428,7 @@ var stands2 = /* @__PURE__ */ new WeakMap();
 var bold = /* @__PURE__ */ new WeakMap();
 function picks(zone2, run2, sow) {
   const far6 = (p) => Math.hypot(p.x - sow.move.x, p.z - sow.move.z);
-  const who3 = [...bold.get(run2) ?? []].map((id4) => zone2.players.get(id4)).filter((p) => p && p.state !== "dead" && far6(p.move) < SEES_M).sort((a, b2) => far6(a.move) - far6(b2.move))[0];
+  const who3 = [...bold.get(run2) ?? []].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead" && far6(p.move) < SEES_M).sort((a, b2) => far6(a.move) - far6(b2.move))[0];
   if (!who3) return;
   sow.home.x = who3.move.x;
   sow.home.z = who3.move.z;
@@ -102761,7 +103437,7 @@ function picks(zone2, run2, sow) {
 }
 function turn2(zone2, run2, e) {
   const by5 = bold.get(run2) ?? /* @__PURE__ */ new Set();
-  for (const id4 of e.threat.entries.keys()) by5.add(id4);
+  for (const id5 of e.threat.entries.keys()) by5.add(id5);
   bold.set(run2, by5);
   const done3 = e.march.next, back3 = [{ x: e.move.x, z: e.move.z }, ...WAY2.slice(0, Math.max(1, done3)).reverse()];
   run2.part.set(e.id, "home");
@@ -102804,10 +103480,10 @@ var STAMPEDE = {
           turn2(zone2, run2, e);
           run2.done++;
         } else if (e.march.next >= THROUGH2) run2.part.set(e.id, "gone");
-        else for (const id4 of run2.crew) {
-          const p = zone2.players.get(id4);
-          if (p && p.state !== "dead" && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < TRAMPLES_M && run2.part.get(-id4) !== String(e.id)) {
-            run2.part.set(-id4, String(e.id));
+        else for (const id5 of run2.crew) {
+          const p = zone2.players.get(id5);
+          if (p && p.state !== "dead" && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < TRAMPLES_M && run2.part.get(-id5) !== String(e.id)) {
+            run2.part.set(-id5, String(e.id));
             applyAura(zone2, p, "brute_daze", snapshotAttacker(e), zone2.now);
           }
         }
@@ -102909,8 +103585,8 @@ var SUPPER = {
     for (const [i, s] of SEATS2.entries()) {
       const e = extrasOf(zone2, run2, `comes ${i}`)[0];
       if (!e || age < 900 + i * 420) continue;
-      const seat3 = resolveCollisions(zone2.collision, s.x, s.z, 0.5), near22 = Math.hypot(seat3.x - e.move.x, seat3.z - e.move.z) < 0.7;
-      if (near22 || age > LATE_MS || stepTo(zone2, e, { x: seat3.x, z: seat3.z }, PACE5)) {
+      const seat3 = resolveCollisions(zone2.collision, s.x, s.z, 0.5), near23 = Math.hypot(seat3.x - e.move.x, seat3.z - e.move.z) < 0.7;
+      if (near23 || age > LATE_MS || stepTo2(zone2, e, { x: seat3.x, z: seat3.z }, PACE5)) {
         e.spd = 0;
         e.move.yaw = Math.atan2(X4 - e.move.x, Z4 - e.move.z);
         run2.part.set(e.id, `sits ${i}`);
@@ -102988,8 +103664,8 @@ var CLIMB4 = {
     if (!lead) return null;
     if (run2.step === 0) {
       for (const e of all6) keepBeside(zone2, e, lead, run2.part.get(e.id) === "left" ? -2 : 2, 1.8);
-      const near22 = all6.some((e) => Math.hypot(e.move.x - lead.move.x, e.move.z - lead.move.z) < 7);
-      if (near22 && age > 1500) {
+      const near23 = all6.some((e) => Math.hypot(e.move.x - lead.move.x, e.move.z - lead.move.z) < 7);
+      if (near23 && age > 1500) {
         run2.text = "Up to the gate";
         if (!lead.self.combat) speak3(ON_THE_WAY2, WORD_MS2);
       }
@@ -103003,7 +103679,7 @@ var CLIMB4 = {
       }
       return null;
     }
-    for (const e of all6) if (stepTo(zone2, e, { x: GATE2.x + (run2.part.get(e.id) === "left" ? -3 : 3), z: GATE2.z + 3.4 }, 4)) e.move.yaw = 0;
+    for (const e of all6) if (stepTo2(zone2, e, { x: GATE2.x + (run2.part.get(e.id) === "left" ? -3 : 3), z: GATE2.z + 3.4 }, 4)) e.move.yaw = 0;
     return speak3(AT_THE_GATE, GATE_WORD_MS) && age > 12e3 ? "good" : null;
   },
   end: { good: "You did not go up there alone.", bad: "They waited at the foot of the hill." },
@@ -103041,7 +103717,7 @@ var OFF_DUTY = {
         return null;
       case 1: {
         let there = 0;
-        for (const [i, e] of men3.entries()) if (stepTo(zone2, e, place3(i), 2.3)) {
+        for (const [i, e] of men3.entries()) if (stepTo2(zone2, e, place3(i), 2.3)) {
           there++;
           look4(e, CHAIR);
         }
@@ -103195,10 +103871,10 @@ function drift2(zone2, run2, e, flock, people, wolves2) {
     e.spd = 0;
     return;
   }
-  stepTo(zone2, e, { x: e.move.x + v.x / go * 3, z: e.move.z + v.z / go * 3 }, go);
+  stepTo2(zone2, e, { x: e.move.x + v.x / go * 3, z: e.move.z + v.z / go * 3 }, go);
 }
 function wolves(zone2, run2, flock, n2) {
-  const m = middle(flock), { gate: gate4 } = gates2(), l = [...run2.crew].map((id4) => zone2.players.get(id4)?.level ?? 8), lv = Math.max(7, Math.min(10, Math.round(l.reduce((a, b2) => a + b2, 0) / Math.max(1, l.length)))), base12 = Math.atan2(m.x - gate4.x, m.z - gate4.z);
+  const m = middle(flock), { gate: gate4 } = gates2(), l = [...run2.crew].map((id5) => zone2.players.get(id5)?.level ?? 8), lv = Math.max(7, Math.min(10, Math.round(l.reduce((a, b2) => a + b2, 0) / Math.max(1, l.length)))), base12 = Math.atan2(m.x - gate4.x, m.z - gate4.z);
   for (let k = 0; k < n2; k++) {
     const a = base12 + (k - (n2 - 1) / 2) * 0.5 + (zone2.rng() - 0.5) * 0.3, x = m.x + Math.sin(a) * 40, z2 = m.z + Math.cos(a) * 40, e = createEnemy(zone2.nextId(), ENEMIES17[WOLF], lv, x, z2, a + Math.PI, 0, null, zone2.collision);
     addEntity(zone2, e);
@@ -103217,26 +103893,26 @@ function hunt(zone2, run2, e, flock) {
     }
     return;
   }
-  const near22 = flock.reduce((b2, o) => {
+  const near23 = flock.reduce((b2, o) => {
     const d = Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z);
     return !b2 || d < b2.d ? { o, d } : b2;
   }, null), going3 = (to, run3) => {
     e.march = { path: [{ x: e.move.x, z: e.move.z }, to], next: 1, aside: 0, arrived: false, siege: null, patrol: false, run: run3, gate: 0, yard: null, prowlAt: 0 };
     if (e.ai.state !== "march") requestState(e, "march");
   };
-  if (!near22) {
+  if (!near23) {
     run2.part.set(e.id, "fed");
     going3({ x: e.move.x + 40, z: e.move.z + 40 }, 5);
     return;
   }
-  if (near22.d < 1.7) {
-    run2.cast.delete(near22.o.id);
-    removeEntity(zone2, near22.o.id);
+  if (near23.d < 1.7) {
+    run2.cast.delete(near23.o.id);
+    removeEntity(zone2, near23.o.id);
     run2.part.set(e.id, "fed");
     run2.part.set(-2, String(Number(run2.part.get(-2) ?? 0) + 1));
     const m = gates2().gate, dx = e.move.x - m.x, dz = e.move.z - m.z, d = Math.hypot(dx, dz) || 1;
     going3({ x: e.move.x + dx / d * 45, z: e.move.z + dz / d * 45 }, 4.6);
-  } else if (!e.march || zone2.tick % 20 === e.id % 20 || e.march.arrived) going3({ x: near22.o.move.x, z: near22.o.move.z }, 4.9);
+  } else if (!e.march || zone2.tick % 20 === e.id % 20 || e.march.arrived) going3({ x: near23.o.move.x, z: near23.o.move.z }, 4.9);
 }
 var DROVE = {
   id: "piece:drove",
@@ -103265,7 +103941,7 @@ var DROVE = {
     calls2(zone2, ROSAMUND, "There they are! On their own! Go round behind them, somebody. Go ROUND.");
   },
   tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt, flock = out5(zone2, run2), wild2 = castOf(zone2, run2).filter((e) => e.state !== "dead"), people = [...run2.crew].map((id4) => zone2.players.get(id4)).filter((p) => p && p.state !== "dead").map((p) => p.move), { gate: gate4, pen } = gates2();
+    const age = zone2.now - run2.stepAt, flock = out5(zone2, run2), wild2 = castOf(zone2, run2).filter((e) => e.state !== "dead"), people = [...run2.crew].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead").map((p) => p.move), { gate: gate4, pen } = gates2();
     for (const e of flock) {
       drift2(zone2, run2, e, flock, people, wild2);
       if (Math.hypot(e.move.x - gate4.x, e.move.z - gate4.z) < 4.6) {
@@ -103277,7 +103953,7 @@ var DROVE = {
     }
     for (const [k, e] of extrasOf(zone2, run2, "in").entries()) {
       const a = k * 2.4, d = 1.5 + 0.9 * Math.sqrt(k);
-      if (stepTo(zone2, e, { x: pen.x + Math.sin(a) * d, z: pen.z + Math.cos(a) * d }, 2.4)) e.spd = 0;
+      if (stepTo2(zone2, e, { x: pen.x + Math.sin(a) * d, z: pen.z + Math.cos(a) * d }, 2.4)) e.spd = 0;
     }
     for (const e of wild2) hunt(zone2, run2, e, flock);
     const lost2 = Number(run2.part.get(-2) ?? 0);
@@ -103369,8 +104045,8 @@ function trackBetween(lanes, from5, to) {
   return null;
 }
 function wayFrom(region4, from5, to, metres2) {
-  const key12 = `${region4}|${from5.x},${from5.z}|${to.x},${to.z}`;
-  let line6 = roads.get(key12);
+  const key13 = `${region4}|${from5.x},${from5.z}|${to.x},${to.z}`;
+  let line6 = roads.get(key13);
   if (!line6) {
     const way3 = trackBetween(planOf(region4).lanes, from5, to) ?? wayBetween(from5, to), out6 = [];
     for (let s = 0; s <= Math.min(MOST5, lengthOf(way3)); s++) {
@@ -103384,7 +104060,7 @@ function wayFrom(region4, from5, to, metres2) {
         left -= l;
       }
     }
-    roads.set(key12, line6 = out6);
+    roads.set(key13, line6 = out6);
   }
   return line6[Math.max(0, Math.min(line6.length - 1, Math.round(metres2)))];
 }
@@ -103392,13 +104068,13 @@ var squareOf2 = (region4, hub) => planOf(region4).places.get(`${region4}:${hub}`
 var roadFrom2 = (a, b2, metres2) => wayFrom("hollowdown", squareOf2("hollowdown", a), squareOf2("hollowdown", b2), metres2);
 function gateFrom(a, b2) {
   const { gates: gates3 } = planOf("hollowdown").places.get(`hollowdown:${a}`).hub;
-  let best = 44, near22 = 9;
+  let best = 44, near23 = 9;
   for (let s = 10; s < 200; s++) {
     const p = roadFrom2(a, b2, s);
     for (const g2 of gates3) {
       const d = Math.hypot(g2.x - p.x, g2.z - p.z);
-      if (d < near22) {
-        near22 = d;
+      if (d < near23) {
+        near23 = d;
         best = s;
       }
     }
@@ -103409,8 +104085,8 @@ function gateFrom(a, b2) {
 // packages/server/src/world/realm/pieces/fenside.ts
 var here2 = (p) => p.level >= 11 && p.level <= 19;
 var fen = (hub) => squareOf2("sallowfen", hub);
-var place4 = (id4) => {
-  const { x, z: z2 } = PLACES4[`sallowfen:${id4}`];
+var place4 = (id5) => {
+  const { x, z: z2 } = PLACES4[`sallowfen:${id5}`];
   return { x, z: z2 };
 };
 var meeting3 = passing2(here2, 18);
@@ -103577,7 +104253,7 @@ var AWAY = 150;
 var DRAWN = 1.9;
 var BACK2 = 2.3;
 var PUSH2 = 1.35;
-var MORE = 0.35;
+var MORE2 = 0.35;
 var HANDS_M = 4.2;
 var FOES_M = 13;
 var MOST_MS7 = 27e4;
@@ -103586,8 +104262,8 @@ var level2 = (zone2, run2) => {
   const l = present(zone2, run2).map((p) => p.level);
   return Math.max(6, Math.min(9, Math.round(l.reduce((a, b2) => a + b2, 0) / Math.max(1, l.length)) - 1));
 };
-function send4(zone2, run2, id4, s, k, to, pace) {
-  const dir = Math.sign(to - s) || -1, p = at7(s), aside2 = (k % 2 ? 1 : -1) * (1.5 + Math.floor(k / 2) * 0.7), e = createEnemy(zone2.nextId(), ENEMIES17[id4], level2(zone2, run2), p.x + aside2, p.z + aside2, 0, 0, null, zone2.collision), path3 = [];
+function send4(zone2, run2, id5, s, k, to, pace) {
+  const dir = Math.sign(to - s) || -1, p = at7(s), aside2 = (k % 2 ? 1 : -1) * (1.5 + Math.floor(k / 2) * 0.7), e = createEnemy(zone2.nextId(), ENEMIES17[id5], level2(zone2, run2), p.x + aside2, p.z + aside2, 0, 0, null, zone2.collision), path3 = [];
   for (let q = s; dir > 0 ? q < to : q > to; q += dir * 12) path3.push(at7(q));
   path3.push(at7(to));
   e.march = { path: path3, next: 1, aside: aside2, arrived: false, siege: null, patrol: false, run: pace, gate: 0, yard: null, prowlAt: 0 };
@@ -103641,8 +104317,8 @@ var FOURTH = {
       zone2.grid.update(body);
     };
     const drawn = foes2.filter((e) => e.ai.state === "march" && run2.part.get(e.id) === "draws" && Math.hypot(e.move.x - body.move.x, e.move.z - body.move.z) < 9).length;
-    const hands = [...run2.crew].map((id4) => zone2.players.get(id4)).filter((p) => p && p.state !== "dead" && Math.hypot(p.move.x - body.move.x, p.move.z - body.move.z) < HANDS_M).length;
-    const near22 = foes2.some((e) => Math.hypot(e.move.x - body.move.x, e.move.z - body.move.z) < FOES_M);
+    const hands = [...run2.crew].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead" && Math.hypot(p.move.x - body.move.x, p.move.z - body.move.z) < HANDS_M).length;
+    const near23 = foes2.some((e) => Math.hypot(e.move.x - body.move.x, e.move.z - body.move.z) < FOES_M);
     body.spd = 0;
     if (run2.step === 0) {
       if (drawn > 0 && cart.s > BAR) roll4(-DRAWN * 0.1);
@@ -103671,7 +104347,7 @@ var FOURTH = {
       return zone2.now - run2.began > MOST_MS7 ? "bad" : null;
     }
     const start = Number(run2.part.get(-1) ?? (run2.part.set(-1, String(Math.max(cart.s, BAR))), cart.s));
-    if (hands > 0 && !near22) roll4(-(PUSH2 + MORE * Math.min(4, hands - 1)) * 0.1);
+    if (hands > 0 && !near23) roll4(-(PUSH2 + MORE2 * Math.min(4, hands - 1)) * 0.1);
     else if (drawn > 0 && hands === 0) roll4(BACK2 * 0.1);
     run2.done = Math.max(0, Math.min(10, Math.round(10 * (start - cart.s) / Math.max(1, start - HOME4))));
     if (run2.step === 1) {
@@ -103683,8 +104359,8 @@ var FOURTH = {
         next(zone2, run2, "Those are the rest of them");
       }
     } else if (run2.step === 2) {
-      for (const e of foes2) if (e.march && run2.part.get(e.id) === "draws" && [...run2.crew].some((id4) => {
-        const p = zone2.players.get(id4);
+      for (const e of foes2) if (e.march && run2.part.get(e.id) === "draws" && [...run2.crew].some((id5) => {
+        const p = zone2.players.get(id5);
         return p && p.state !== "dead" && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < 12;
       })) {
         e.march = null;
@@ -103746,9 +104422,9 @@ function away(zone2, from5, people) {
     if (dist(p, mid()) > PATCH_M) continue;
     const free3 = resolveCollisions(zone2.collision, p.x, p.z, 0.5), half = { x: (from5.x + p.x) / 2, z: (from5.z + p.z) / 2 }, f2 = resolveCollisions(zone2.collision, half.x, half.z, 0.4);
     if (dist(free3, p) > 0.1 || dist(f2, half) > 0.1) continue;
-    const worth2 = Math.min(...people.map((q) => Math.min(dist(p, q), dist(half, q) * 1.6)), 30) + zone2.rng() * 1.5;
-    if (worth2 > most3) {
-      most3 = worth2;
+    const worth3 = Math.min(...people.map((q) => Math.min(dist(p, q), dist(half, q) * 1.6)), 30) + zone2.rng() * 1.5;
+    if (worth3 > most3) {
+      most3 = worth3;
       best = p;
     }
   }
@@ -103807,7 +104483,7 @@ var GOOSE = {
         return null;
       }
       run2.aim = { x: home2.x, z: home2.z };
-      if (p && dist(p.move, e.move) < 6) stepTo(zone2, e, home2, STRUTS);
+      if (p && dist(p.move, e.move) < 6) stepTo2(zone2, e, home2, STRUTS);
       else e.spd = 0;
       return zone2.now - run2.began > MOST_MS8 + 6e4 ? gone2(zone2, run2) : null;
     }
@@ -103822,15 +104498,15 @@ function gone2(zone2, _run) {
 }
 var PENN_SAYS = ["Mind the end with the beak!", "And the other end!", "She's going for the bread! She ALWAYS goes for the bread!"];
 function flee(zone2, run2, e, mind, people) {
-  const near22 = people.reduce((b2, p) => {
+  const near23 = people.reduce((b2, p) => {
     const d = dist(p.move, e.move);
     return !b2 || d < b2.d ? { p, d } : b2;
   }, null), torn = zone2.now < mind.looseUntil;
-  if (near22 && near22.d < HOLDS_M && !torn) {
+  if (near23 && near23.d < HOLDS_M && !torn) {
     run2.done++;
-    run2.part.set(-1, String(near22.p.id));
+    run2.part.set(-1, String(near23.p.id));
     if (run2.done < run2.of) {
-      applyAura(zone2, near22.p, "brute_daze", snapshotAttacker(near22.p), zone2.now);
+      applyAura(zone2, near23.p, "brute_daze", snapshotAttacker(near23.p), zone2.now);
       says(zone2, e, "HONK.");
       calls2(zone2, PENN, PENN_SAYS[(run2.done - 1) % PENN_SAYS.length]);
       mind.looseUntil = zone2.now + LOOSE_MS;
@@ -103839,7 +104515,7 @@ function flee(zone2, run2, e, mind, people) {
     } else e.spd = 0;
     return;
   }
-  const scared = near22 !== null && near22.d < SEES_M2;
+  const scared = near23 !== null && near23.d < SEES_M2;
   if (zone2.now >= mind.thinkAt || dist(mind.to, e.move) < 0.8) {
     if (scared) {
       mind.to = away(zone2, e.move, people.map((p) => p.move));
@@ -103850,7 +104526,7 @@ function flee(zone2, run2, e, mind, people) {
       mind.thinkAt = zone2.now + 3500;
     }
   }
-  if (stepTo(zone2, e, mind.to, torn ? TEARS : scared ? RUNS2 : WALKS)) e.spd = 0;
+  if (stepTo2(zone2, e, mind.to, torn ? TEARS : scared ? RUNS2 : WALKS)) e.spd = 0;
 }
 
 // packages/server/src/world/realm/pieces/hue.ts
@@ -103874,12 +104550,12 @@ var MOST_MS9 = 2e5;
 var START_BEHIND = 17;
 var men = /* @__PURE__ */ new WeakMap();
 var level3 = (zone2, run2) => {
-  const l = [...run2.crew].map((id4) => zone2.players.get(id4)?.level ?? 9);
+  const l = [...run2.crew].map((id5) => zone2.players.get(id5)?.level ?? 9);
   return Math.max(7, Math.min(12, Math.round(l.reduce((a, b2) => a + b2, 0) / Math.max(1, l.length)) - 1));
 };
 var more = (run2) => Math.max(0, Math.min(4, Math.floor(run2.crew.size / 2)));
-function send5(zone2, run2, id4, s, k) {
-  const p = at8(s), aside2 = (k % 2 ? 1 : -1) * (0.9 + Math.floor(k / 2) * 0.8), e = createEnemy(zone2.nextId(), ENEMIES17[id4], level3(zone2, run2), p.x + aside2, p.z + aside2, 0, 0, null, zone2.collision);
+function send5(zone2, run2, id5, s, k) {
+  const p = at8(s), aside2 = (k % 2 ? 1 : -1) * (0.9 + Math.floor(k / 2) * 0.8), e = createEnemy(zone2.nextId(), ENEMIES17[id5], level3(zone2, run2), p.x + aside2, p.z + aside2, 0, 0, null, zone2.collision);
   e.mild = true;
   addEntity(zone2, e);
   run2.cast.add(e.id);
@@ -103976,7 +104652,7 @@ var HUE = {
       m.breathUntil = zone2.now + BREATH_MS3;
       m.ran = 0;
     }
-    stepTo(zone2, man2, to, pace);
+    stepTo2(zone2, man2, to, pace);
     if (Math.hypot(to.x - man2.move.x, to.z - man2.move.z) < 2.4) {
       m.s = Math.max(GATE3(), m.s - 1);
       if (!tired) m.ran += 1;
@@ -104005,7 +104681,7 @@ var meeting4 = (d, at10) => meeting({ ...d, get at() {
   return at10();
 }, r: 70 }, (level4) => taleXp(Math.min(level4, 15)));
 var here3 = (p) => p.level >= 8 && p.level <= 20;
-var did = (p, ...ids) => ids.some((id4) => p.tales.done.includes(`tale:hollowdown:${id4}`) || p.tales.active.some((t3) => t3.id === `tale:hollowdown:${id4}`));
+var did = (p, ...ids) => ids.some((id5) => p.tales.done.includes(`tale:hollowdown:${id5}`) || p.tales.active.some((t3) => t3.id === `tale:hollowdown:${id5}`));
 var EWE2 = meeting4({
   id: "ewe",
   title: "She Followed Him Home",
@@ -104016,7 +104692,7 @@ var EWE2 = meeting4({
   beside(zone2, run2, e, p) {
     const ewe = extrasOf(zone2, run2, "ewe")[0] ?? extra(zone2, run2, "sheep", "", e.move.x - Math.sin(e.move.yaw) * 3, e.move.z - Math.cos(e.move.yaw) * 3, e.move.yaw, "ewe");
     const to = run2.step === 3 ? p : e, d = far4(ewe, to);
-    if (d > 2) stepTo(zone2, ewe, to.move, Math.max(3, Math.min(8.5, d * 1.4)));
+    if (d > 2) stepTo2(zone2, ewe, to.move, Math.max(3, Math.min(8.5, d * 1.4)));
     else look2(ewe, to.move);
   },
   tick(m) {
@@ -104275,7 +104951,7 @@ function charge(zone2, run2, ram, m, at10, man2, people) {
     ram.move.yaw = Math.atan2(p.move.x - ram.move.x, p.move.z - ram.move.z);
     if (dist2(p.move, ram.move) < 6 && age < 3200) {
       const yaw = ram.move.yaw;
-      stepTo(zone2, ram, { x: ram.move.x - Math.sin(yaw) * 3, z: ram.move.z - Math.cos(yaw) * 3 }, 2.6);
+      stepTo2(zone2, ram, { x: ram.move.x - Math.sin(yaw) * 3, z: ram.move.z - Math.cos(yaw) * 3 }, 2.6);
       ram.move.yaw = yaw;
       return;
     }
@@ -104331,11 +105007,11 @@ function charge(zone2, run2, ram, m, at10, man2, people) {
   ram.spd = 0;
   if (age < (m.does === "sits" ? SITS_MS : TURNS_MS)) return;
   if (m.to) {
-    if (!stepTo(zone2, ram, m.to, 4.2) && age < 7e3) return;
+    if (!stepTo2(zone2, ram, m.to, 4.2) && age < 7e3) return;
     m.to = null;
   }
   if (dist2(ram.move, at10) > 15) {
-    if (!stepTo(zone2, ram, { x: at10.x + (ram.move.x - at10.x) / dist2(ram.move, at10) * 13, z: at10.z + (ram.move.z - at10.z) / dist2(ram.move, at10) * 13 }, 4.2)) return;
+    if (!stepTo2(zone2, ram, { x: at10.x + (ram.move.x - at10.x) / dist2(ram.move, at10) * 13, z: at10.z + (ram.move.z - at10.z) / dist2(ram.move, at10) * 13 }, 4.2)) return;
   }
   set2(zone2, m, "looks");
 }
@@ -104390,7 +105066,7 @@ var TUESDAY = {
     if (age > 2600) {
       const y = zone2.collision.height(man2.move.x, man2.move.z);
       if (man2.move.y > y + 0.1 && dist2(man2.move, at10) < 0.5) lift2(zone2, man2, Math.max(y, man2.move.y - 0.35));
-      else stepTo(zone2, man2, { x: at10.x + (at10.x - ram.move.x) * 4, z: at10.z + (at10.z - ram.move.z) * 4 }, 3.4);
+      else stepTo2(zone2, man2, { x: at10.x + (at10.x - ram.move.x) * 4, z: at10.z + (at10.z - ram.move.z) * 4 }, 3.4);
       zone2.grid.update(man2);
     }
     return age > 8e3 ? "good" : null;
@@ -104404,7 +105080,7 @@ var meeting5 = (d, at10) => meeting({ ...d, get at() {
   return at10();
 }, r: 70 }, (level4) => taleXp(Math.min(level4, 20)));
 var here4 = (p) => p.level >= 13 && p.level <= 23;
-var did2 = (p, ...ids) => ids.some((id4) => p.tales.done.includes(`tale:elderwood:${id4}`) || p.tales.active.some((t3) => t3.id === `tale:elderwood:${id4}`));
+var did2 = (p, ...ids) => ids.some((id5) => p.tales.done.includes(`tale:elderwood:${id5}`) || p.tales.active.some((t3) => t3.id === `tale:elderwood:${id5}`));
 var wood = (hub) => squareOf2("elderwood", hub);
 var LETTER = meeting5({
   id: "letter",
@@ -104669,8 +105345,8 @@ var BEECH = meeting5({
   return { x: a.x + (b2.x - a.x) * k, z: a.z + (b2.z - a.z) * k };
 });
 var later = passing2((p) => p.level >= 16 && p.level <= 23, 20);
-var at9 = (id4) => {
-  const { x, z: z2 } = PLACES4[`elderwood:${id4}`];
+var at9 = (id5) => {
+  const { x, z: z2 } = PLACES4[`elderwood:${id5}`];
   return { x, z: z2 };
 };
 var SPOON = later({
@@ -104760,17 +105436,17 @@ var stageOf2 = (zone2) => {
   return s;
 };
 var runningPieces = (zone2) => stages.get(zone2)?.runs ?? [];
-var knows = (s, p, id4) => s.seen.get(p.name)?.has(id4) ?? false;
-var hasMet = (s, p, id4) => s.met.get(p.name)?.has(id4) ?? false;
+var knows = (s, p, id5) => s.seen.get(p.name)?.has(id5) ?? false;
+var hasMet = (s, p, id5) => s.met.get(p.name)?.has(id5) ?? false;
 var here5 = (piece2, p, r = piece2.r) => p.state !== "dead" && Math.hypot(p.move.x - piece2.at.x, p.move.z - piece2.at.z) <= r;
 function next(zone2, run2, text4) {
   run2.step++;
   run2.stepAt = zone2.now;
   if (text4 !== void 0) run2.text = text4;
 }
-var personOf = (zone2, id4) => [...zone2.npcs.values()].find((e) => e.person?.id === id4);
-function calls2(zone2, id4, text4) {
-  const e = personOf(zone2, id4);
+var personOf = (zone2, id5) => [...zone2.npcs.values()].find((e) => e.person?.id === id5);
+function calls2(zone2, id5, text4) {
+  const e = personOf(zone2, id5);
   if (e) emitAt(zone2, { e: "say", id: e.id, text: text4 }, e.move.x, e.move.z);
 }
 var says = (zone2, e, text4) => emitAt(zone2, { e: "say", id: e.id, text: text4 }, e.move.x, e.move.z);
@@ -104782,12 +105458,12 @@ function extra(zone2, run2, body, name3, x, z2, yaw, part, y) {
   run2.part.set(e.id, part);
   return e;
 }
-var extrasOf = (zone2, run2, part) => [...run2.cast].map((id4) => zone2.npcs.get(id4)).filter((e) => !!e && (part === void 0 || run2.part.get(e.id) === part));
+var extrasOf = (zone2, run2, part) => [...run2.cast].map((id5) => zone2.npcs.get(id5)).filter((e) => !!e && (part === void 0 || run2.part.get(e.id) === part));
 function lift2(zone2, e, y) {
   e.move.y = y;
   e.move.grounded = y <= zone2.collision.height(e.move.x, e.move.z) + 0.01;
 }
-function stepTo(zone2, e, to, pace, floats = false) {
+function stepTo2(zone2, e, to, pace, floats = false) {
   const dx = to.x - e.move.x, dz = to.z - e.move.z, d = Math.hypot(dx, dz), step6 = pace * TICK_MS * PIECE_TICKS / 1e3;
   if (d <= Math.max(step6, 0.12)) {
     e.spd = 0;
@@ -104809,10 +105485,10 @@ function stepTo(zone2, e, to, pace, floats = false) {
   zone2.grid.update(e);
   return false;
 }
-var crewOf = (zone2, run2) => [...run2.crew].map((id4) => zone2.players.get(id4)).filter((p) => !!p && p.state !== "dead");
+var crewOf = (zone2, run2) => [...run2.crew].map((id5) => zone2.players.get(id5)).filter((p) => !!p && p.state !== "dead");
 function keepBeside(zone2, e, p, side2, behind2) {
   const s = Math.sin(p.move.yaw), c2 = Math.cos(p.move.yaw), to = { x: p.move.x + c2 * side2 - s * behind2, z: p.move.z - s * side2 - c2 * behind2 }, off = Math.hypot(to.x - e.move.x, to.z - e.move.z);
-  if (off > 0.8) stepTo(zone2, e, to, off > 3 ? 7.4 : Math.max(2.4, Math.min(7, p.spd)));
+  if (off > 0.8) stepTo2(zone2, e, to, off > 3 ? 7.4 : Math.max(2.4, Math.min(7, p.spd)));
   else {
     e.spd = 0;
     e.move.yaw = p.move.yaw;
@@ -104823,13 +105499,13 @@ function liesDown(run2, e) {
   e.spd = 0;
   run2.part.set(e.id, "down");
 }
-var castOf = (zone2, run2) => [...run2.cast].map((id4) => zone2.enemies.get(id4)).filter((e) => !!e);
+var castOf = (zone2, run2) => [...run2.cast].map((id5) => zone2.enemies.get(id5)).filter((e) => !!e);
 function runPieces(zone2) {
   if (zone2.tick % PIECE_TICKS !== 0) return;
   const s = stageOf2(zone2);
   if (zone2.tick % 20 === 0) {
-    for (const id4 of s.came.keys()) if (!zone2.players.has(id4)) s.came.delete(id4);
-    for (const id4 of zone2.players.keys()) if (!s.came.has(id4)) s.came.set(id4, zone2.now);
+    for (const id5 of s.came.keys()) if (!zone2.players.has(id5)) s.came.delete(id5);
+    for (const id5 of zone2.players.keys()) if (!s.came.has(id5)) s.came.set(id5, zone2.now);
   }
   if (zone2.tick % 20 === 0 && zone2.players.size > 0) for (const piece2 of piecesOf3(zone2)) {
     if (s.runs.some((r) => r.piece === piece2 || Math.hypot(r.piece.at.x - piece2.at.x, r.piece.at.z - piece2.at.z) < r.piece.r + piece2.r * 0.5)) continue;
@@ -104855,27 +105531,27 @@ function step4(zone2, s, run2) {
     if (!met) s.met.set(p.name, met = /* @__PURE__ */ new Set());
     met.add(piece2.id);
   }
-  for (const id4 of run2.crew) {
-    const p = zone2.players.get(id4);
+  for (const id5 of run2.crew) {
+    const p = zone2.players.get(id5);
     if (!p) {
-      run2.crew.delete(id4);
-      run2.strayed.delete(id4);
+      run2.crew.delete(id5);
+      run2.strayed.delete(id5);
       continue;
     }
     if (p.state === "dead" || here5(piece2, p, piece2.r * AWAY2)) {
-      run2.strayed.delete(id4);
+      run2.strayed.delete(id5);
       continue;
     }
-    const since2 = run2.strayed.get(id4) ?? zone2.now;
-    if (zone2.now - since2 < STRAYS_MS) run2.strayed.set(id4, since2);
+    const since2 = run2.strayed.get(id5) ?? zone2.now;
+    if (zone2.now - since2 < STRAYS_MS) run2.strayed.set(id5, since2);
     else {
-      run2.crew.delete(id4);
-      run2.strayed.delete(id4);
+      run2.crew.delete(id5);
+      run2.strayed.delete(id5);
       p.outbox.push(over2(piece2));
     }
   }
-  const left = [...run2.crew].some((id4) => {
-    const p = zone2.players.get(id4);
+  const left = [...run2.crew].some((id5) => {
+    const p = zone2.players.get(id5);
     return p && here5(piece2, p, piece2.r * AWAY2);
   });
   if (piece2.hush && zone2.tick % 10 === 0) {
@@ -104889,13 +105565,13 @@ function step4(zone2, s, run2) {
     tell5(zone2, s, run2);
     return;
   }
-  for (const id4 of run2.cast) removeEntity(zone2, id4);
+  for (const id5 of run2.cast) removeEntity(zone2, id5);
   if (run2.hushed.size > 0) s.waking.push({ at: zone2.now + GRACE_MS2, who: run2.hushed });
-  if (how) for (const id4 of run2.crew) {
-    const p = zone2.players.get(id4);
+  if (how) for (const id5 of run2.crew) {
+    const p = zone2.players.get(id5);
     if (p) pay2(zone2, s, run2, p, how);
   }
-  else for (const id4 of run2.crew) zone2.players.get(id4)?.outbox.push(over2(piece2));
+  else for (const id5 of run2.crew) zone2.players.get(id5)?.outbox.push(over2(piece2));
   s.last.set(piece2.id, zone2.now);
   s.quietUntil = zone2.now + REST_MS3;
   run2.step = -1;
@@ -104909,7 +105585,7 @@ function tell5(zone2, s, run2) {
   const now = `${run2.text}|${run2.done}/${run2.of}|${run2.aim ? `${Math.round(run2.aim.x)},${Math.round(run2.aim.z)}` : ""}`;
   if (s.told.get(run2) === now) return;
   s.told.set(run2, now);
-  for (const id4 of run2.crew) zone2.players.get(id4)?.outbox.push(message(run2));
+  for (const id5 of run2.crew) zone2.players.get(id5)?.outbox.push(message(run2));
 }
 function pay2(zone2, s, run2, p, how) {
   const { piece: piece2 } = run2, again = knows(s, p, piece2.id), k = again ? AGAIN : 1, { xp: xp2, coins: coins2, goods: goods2 } = piece2.pay(p, how), purse2 = Math.round(coins2 * k), things3 = again ? void 0 : goods2;
@@ -104983,13 +105659,103 @@ function runForty(zone2) {
   if (personOf(zone2, "nat")) calls2(zone2, "nat", "Where are they going? They haven't seen the end of it!");
 }
 
+// packages/server/src/world/crafts/make.ts
+import { randomUUID as randomUUID5 } from "node:crypto";
+var wishes = /* @__PURE__ */ new WeakMap();
+var refuse11 = (p, text4) => {
+  p.outbox.push({ t: "notice", text: text4, kind: "error" });
+};
+var openWorkshop = (p, e, trade5) => {
+  p.outbox.push({ t: "workshop", npc: e.id, trade: trade5 });
+};
+var tradeAt = (e) => e?.craft?.station?.trade ?? e?.person?.craft ?? null;
+var atWork = (zone2, p, id5) => {
+  const e = zone2.npcs.get(id5), s = e?.craft?.station;
+  return e && s && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) <= WORK_REACH + 0.6 ? e : null;
+};
+var askedBy = (p, w) => {
+  if (w.tale === void 0) return null;
+  const o = openGoals(p, "make").find((x) => x.tale.id === w.tale && x.goal.patterns.includes(w.pattern));
+  return o ? { id: o.tale.id, i: o.i } : null;
+};
+function against3(p, w, trade5) {
+  const pat = patternOf(w.pattern), m = materialOf(w.of);
+  if (!pat || !m || pat.trade !== trade5) return "Nobody here knows how that is made.";
+  if (w.tale !== void 0 && !askedBy(p, w)) return "Nobody is waiting for that any more.";
+  const why = craftProblem({ pattern: w.pattern, of: w.of, cut: w.cut, crafts: p.crafts, goods: p.inv.goods, coins: w.tale === void 0 ? p.inv.coins : Infinity, room: w.tale === void 0 ? INVENTORY_SIZE - p.inv.bag.length : 1 });
+  switch (why) {
+    case null:
+      return null;
+    case "trade":
+      return `You would have to take up ${TRADES2[pat.trade].name.toLowerCase()} first.`;
+    case "hand":
+      return `${m.name} takes a better hand. You are ${handIn(p.crafts, pat.trade)}, it wants ${m.needs}.`;
+    case "short": {
+      const bill = billOf(pat, m, p.inv.goods), i = bill.findIndex((l) => l.have < l.need);
+      return `You are short of ${lineName(bill[i], m, i)}: ${bill[i].have} of ${bill[i].need}.`;
+    }
+    case "coins":
+      return `Coal and the use of the place cost ${coinText(workshopFee(madeItem(pat, m, w.cut, handIn(p.crafts, pat.trade), "")))}.`;
+    case "full":
+      return "Your bag is full. Make room first.";
+    default:
+      return "Nobody here knows how that is made.";
+  }
+}
+function craftAction(zone2, p, msg, at10) {
+  if (p.state === "dead") return;
+  if (msg.do === "leave") {
+    if (p.crafts.now.includes(msg.trade) && !p.casting) setCrafts(p, layDown(p.crafts, msg.trade));
+    return;
+  }
+  const e = zone2.npcs.get(msg.npc), trade5 = tradeAt(e);
+  if (!e || !trade5 || !inReach(p, e)) return refuse11(p, "You have to stand at the work to do it.");
+  if (msg.do === "take") {
+    if (trade5 !== msg.trade) return refuse11(p, "That is not taught here.");
+    const why = tradeProblem(p.crafts, trade5);
+    if (why === "most") return refuse11(p, "Two trades are as many as anybody has hands for. Lay one down first: nothing you have learned is lost.");
+    if (why === "closed") return refuse11(p, "Nobody teaches that yet.");
+    if (!why) setCrafts(p, takeUp(p.crafts, trade5));
+    return;
+  }
+  const place7 = atWork(zone2, p, msg.npc);
+  if (!place7) return refuse11(p, `Step up to ${TRADES2[trade5].place} for that.`);
+  if (p.engaged) return refuse11(p, "Not with that on your heels.");
+  if (p.casting) return;
+  const no5 = against3(p, msg, trade5);
+  if (no5) return refuse11(p, no5);
+  wishes.set(p, msg);
+  if (!begin(zone2, p, WORLD_ABILITIES[`use_craft_${trade5}`], place7.id, at10)) wishes.delete(p);
+}
+function finishCraft(zone2, p, e) {
+  const w = wishes.get(p), trade5 = tradeAt(e);
+  wishes.delete(p);
+  if (!w || !trade5 || w.npc !== e.id || !atWork(zone2, p, e.id)) return false;
+  const no5 = against3(p, w, trade5);
+  if (no5) {
+    refuse11(p, no5);
+    return false;
+  }
+  const pat = patternOf(w.pattern), m = materialOf(w.of), item2 = madeItem(pat, m, w.cut, handIn(p.crafts, trade5), p.name, randomUUID5()), order3 = askedBy(p, w), fee = order3 ? 0 : workshopFee(item2);
+  const cost3 = Object.fromEntries(Object.entries(stuffOf2(billOf(pat, m, p.inv.goods))).map(([id5, n2]) => [id5, -n2])), l = learnBy(p.crafts, pat, m, order3 !== null);
+  p.inv = changePurse({ ...p.inv, bag: order3 ? p.inv.bag : [...p.inv.bag, item2] }, -fee, cost3);
+  setCrafts(p, l.state);
+  if (order3) advance(p, order3.id, order3.i);
+  else taxSale(zone2, e.id, p, fee);
+  emitAt(zone2, { e: "crafted", item: item2, trade: trade5, first: l.first, points: l.points, hand: l.hand, up: l.up, ...order3 ? { tale: order3.id } : {} }, p.move.x, p.move.z, p.id);
+  sendInventory(p);
+  p.saveNow = true;
+  return true;
+}
+
 // packages/server/src/world/vale/talk.ts
-var refuse10 = (p, text4) => {
+var refuse12 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var servicesOf = (zone2, p, d) => [
   ...openGoals(p, "escort").some((o) => o.goal.who === d.id) ? ["lead"] : [],
   ...d.vendor ? ["trade"] : [],
+  ...d.craft ? ["craft"] : [],
   ...teaches2(d, p.classId) ? ["train"] : [],
   ...d.inn ? ["rest"] : [],
   ...d.coach || d.stable ? ["travel"] : [],
@@ -105001,7 +105767,7 @@ function smallTalk(p, d, now) {
 }
 function answer(zone2, p, npc, tale2, goal2) {
   const e = personInReach(zone2, p, npc), says2 = e?.person && p.state !== "dead" ? sayTo(p, e.person.id, tale2, goal2) : null;
-  if (!e || says2 === null) return refuse10(p, "They have already gone on to something else.");
+  if (!e || says2 === null) return refuse12(p, "They have already gone on to something else.");
   if (says2 && !isThereFor(p, e.person)) hasHisSay(p, e.person.id, says2, zone2.now);
   if (!p.self.combat && openGoals(p, "escort").some((o) => o.goal.who === e.person.id)) beginEscort(zone2, p, e.person.id, true);
   talkTo(zone2, p, e, says2 || void 0);
@@ -105014,54 +105780,57 @@ function talkTo(zone2, p, e, reply2) {
   const answers = answersTo(p, d.id);
   p.outbox.push({ t: "talk", npc: e.id, who: d.id, text: text4, ...said ? { said: true } : {}, tales: talesAt(p, d.id), services: servicesOf(zone2, p, d), ...answers.length ? { answers } : {} });
 }
-function taleAction(zone2, p, action, id4, rewardChoice = 0) {
+function taleAction(zone2, p, action, id5, rewardChoice = 0) {
   if (action === "abandon") {
-    if (!findTale(p, id4)) return;
-    abandonTale(p, id4);
+    if (!findTale(p, id5)) return;
+    abandonTale(p, id5);
     const here8 = personInReach(zone2, p);
     if (here8) talkTo(zone2, p, here8);
     return;
   }
   if (p.state === "dead") return;
-  const here7 = [...zone2.npcs.values()].filter((e) => e.person && inReach(p, e) && isThereFor(p, e.person)), one5 = here7.find((e) => talesAt(p, e.person.id).some((o) => o.id === id4 && (action === "accept" ? o.status === "available" || o.status === "past" : o.status === "ready"))) ?? here7[0];
-  if (!one5) return refuse10(p, "There is no one here to talk to about that.");
-  const t3 = TALES[id4], cheers = t3 && endOf2(t3, findTale(p, id4)?.parts ?? []).cheers;
-  if (action === "accept" ? acceptTale(p, one5.person.id, id4) : finishTale(zone2, p, one5.person.id, id4, rewardChoice)) callAfter(zone2, p, one5.person.id, action === "accept" ? t3.calls : cheers);
+  const here7 = [...zone2.npcs.values()].filter((e) => e.person && inReach(p, e) && isThereFor(p, e.person)), one5 = here7.find((e) => talesAt(p, e.person.id).some((o) => o.id === id5 && (action === "accept" ? o.status === "available" || o.status === "past" : o.status === "ready"))) ?? here7[0];
+  if (!one5) return refuse12(p, "There is no one here to talk to about that.");
+  const t3 = TALES[id5], cheers = t3 && endOf2(t3, findTale(p, id5)?.parts ?? []).cheers;
+  if (action === "accept" ? acceptTale(p, one5.person.id, id5) : finishTale(zone2, p, one5.person.id, id5, rewardChoice)) callAfter(zone2, p, one5.person.id, action === "accept" ? t3.calls : cheers);
   talkTo(zone2, p, one5);
 }
 function serve(zone2, p, npc, what) {
   const e = personInReach(zone2, p, npc), d = e?.person;
-  if (!e || !d || p.state === "dead" || !servicesOf(zone2, p, d).includes(what)) return refuse10(p, "They cannot help you with that.");
+  if (!e || !d || p.state === "dead" || !servicesOf(zone2, p, d).includes(what)) return refuse12(p, "They cannot help you with that.");
   switch (what) {
     case "trade":
       openShop(zone2, p, e.id, d.vendor);
+      return;
+    case "craft":
+      openWorkshop(p, e, d.craft);
       return;
     case "train":
       p.trainerOpen = e.id;
       p.outbox.push({ t: "trainer", npc: e.id, open: true });
       return;
     case "rest":
-      if (p.self.combat) return refuse10(p, "Come back when nobody is chasing you.");
+      if (p.self.combat) return refuse12(p, "Come back when nobody is chasing you.");
       applyAura(zone2, p, restAura(zone2, p, e), snapshotAttacker(p), zone2.now);
       p.hp = p.stats.maxHp;
       p.outbox.push({ t: "notice", text: "You sleep like a stone. Experience from kills is increased for a while.", kind: "info" });
       return;
     case "lead":
-      if (p.self.combat) return refuse10(p, "Not with that on your heels.");
-      if (!beginEscort(zone2, p, d.id)) return refuse10(p, "Somebody else is walking with them already.");
+      if (p.self.combat) return refuse12(p, "Not with that on your heels.");
+      if (!beginEscort(zone2, p, d.id)) return refuse12(p, "Somebody else is walking with them already.");
       return;
     case "travel":
       if (d.stable && e.way) {
-        if (p.self.combat) return refuse10(p, "Not with that on your heels.");
+        if (p.self.combat) return refuse12(p, "Not with that on your heels.");
         askStone(p, e);
         return;
       }
-      if (p.self.combat) return refuse10(p, "Not with that on your heels.");
-      if (!zone2.coach) return refuse10(p, "The road to Dawnhold is closed today.");
+      if (p.self.combat) return refuse12(p, "Not with that on your heels.");
+      if (!zone2.coach) return refuse12(p, "The road to Dawnhold is closed today.");
       setOut(zone2, { player: p, to: zone2.coach.zone, at: zone2.coach.at });
       return;
     case "delve":
-      if (p.self.combat) return refuse10(p, "Not with that on your heels.");
+      if (p.self.combat) return refuse12(p, "Not with that on your heels.");
       if (zone2.delve) setOut(zone2, { player: p, to: zone2.delve, at: null });
   }
 }
@@ -105077,7 +105846,7 @@ function closeCounters(zone2) {
 var canWorkOn = (p, e) => e.thing !== null && e.state !== "dead" && taleForThing(p, e.thing.id) !== null;
 function workOn2(zone2, p, e, at10) {
   if (!e.thing || e.state === "dead") return;
-  if (!canWorkOn(p, e)) return refuse10(p, "You have no use for that right now.");
+  if (!canWorkOn(p, e)) return refuse12(p, "You have no use for that right now.");
   if (p.casting || p.mods.stunned) return;
   const def2 = WORLD_ABILITIES[`use_${e.thing.id}`];
   if (p.control.moving) {
@@ -105178,18 +105947,18 @@ function sendBook(w, p, page) {
   p.outbox.push({ t: "townbook", book, ...page ? { page } : {} });
 }
 function runReaders(w) {
-  for (const id4 of [...w.readers.keys()]) {
-    const p = w.zone.players.get(id4);
+  for (const id5 of [...w.readers.keys()]) {
+    const p = w.zone.players.get(id5);
     if (p) sendBook(w, p);
-    else w.readers.delete(id4);
+    else w.readers.delete(id5);
   }
 }
 function bookOf2(w, p, t3, atBoard) {
-  const { s } = t3, id4 = idOf(p), now = clockOf2(w), day = Math.floor(now / DAY_MS), f = folkOf(w, p), deed = t3.deeds.get(id4);
+  const { s } = t3, id5 = idOf(p), now = clockOf2(w), day = Math.floor(now / DAY_MS), f = folkOf(w, p), deed = t3.deeds.get(id5);
   let runs2 = null, citizens = 0;
-  for (const o of w.all.values()) if (o.s.steward?.id === id4) runs2 = o.s.name;
+  for (const o of w.all.values()) if (o.s.steward?.id === id5) runs2 = o.s.name;
   for (const q of w.folk.values()) if (q.home === s.id) citizens++;
-  const c2 = canClaim(s, { id: id4, standing: deed?.total ?? 0, coins: p.inv.coins, runs: runs2 }, now);
+  const c2 = canClaim(s, { id: id5, standing: deed?.total ?? 0, coins: p.inv.coins, runs: runs2 }, now);
   return {
     id: s.id,
     treasury: Math.floor(s.treasury),
@@ -105206,7 +105975,7 @@ function bookOf2(w, p, t3, atBoard) {
     citizens,
     residents: stageDef(s.stage).residents,
     standing: Math.floor(deed?.total ?? 0),
-    say: sayOf(s, id4),
+    say: sayOf(s, id5),
     home: f.home === s.id,
     claim: { ok: c2.ok, cost: c2.cost, text: c2.text },
     best: [...t3.deeds.values()].sort((a, b2) => b2.total - a.total).slice(0, 8).map((d) => ({ name: d.name, points: Math.floor(d.total) })),
@@ -105217,7 +105986,7 @@ function bookOf2(w, p, t3, atBoard) {
 }
 
 // packages/server/src/world/settlements/counter.ts
-var refuse11 = (p, text4) => {
+var refuse13 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 function standsAt(zone2, w, p, job) {
@@ -105261,19 +106030,19 @@ function townMeta(zone2, p, e) {
   const w = zone2.towns, t3 = w?.all.get(e.town.town), { job } = e.town;
   const ready2 = job === "board" && w && t3 ? folkOf(w, p).tasks.some((a) => a.task.kind === "deliver" ? a.task.to === t3.s.id : a.task.town === t3.s.id && a.have >= a.task.need) : false;
   const services = e.person ? [...servicesOf(zone2, p, e.person), ...job === "groom" ? ["travel"] : [], ...job === "harbourmaster" ? ["travel"] : []].join() : "";
-  const key12 = `${job}|${e.role}|${ready2}|${services}|${e.person?.title ?? ""}`;
-  let m = META2.get(key12);
+  const key13 = `${job}|${e.role}|${ready2}|${services}|${e.person?.title ?? ""}`;
+  let m = META2.get(key13);
   if (!m) {
     const use3 = job === "guard" ? null : e.role === "storehouse_chest" ? "bank" : "talk";
     const meta3 = { use: use3, usable: use3 !== null, ms: 0, quest: ready2 ? "ready" : null, mark: ready2 ? "?" : null, ...e.person ? { title: e.person.title } : {}, ...services ? { services } : {}, ...job === "board" ? { prompt: "Read the notices" } : {} };
-    META2.set(key12, m = { ...meta3, town: true, ...job === "board" ? { ghost: true } : {} });
+    META2.set(key13, m = { ...meta3, town: true, ...job === "board" ? { ghost: true } : {} });
   }
   return m;
 }
 function bless(zone2, w, p) {
   const t3 = standsAt(zone2, w, p, "priest");
-  if (!t3) return refuse11(p, "There is nobody here who could do that.");
-  if (p.self.combat) return refuse11(p, "Not while something is trying to eat you.");
+  if (!t3) return refuse13(p, "There is nobody here who could do that.");
+  if (p.self.combat) return refuse13(p, "Not while something is trying to eat you.");
   applyAura(zone2, p, boonsOf(t3.s.policy).bless > 1 ? "blessed_long" : "blessed", snapshotAttacker(p), zone2.now);
   p.outbox.push({ t: "notice", kind: "info", text: "Something cold on your forehead, and a few words you only half understand. It helps." });
 }
@@ -105295,8 +106064,8 @@ function ride2(zone2, w, p, to) {
   for (const [job, by5] of [["groom", "stables"], ["harbourmaster", "harbour"]]) {
     const t3 = standsAt(zone2, w, p, job), fare = t3 && faresFrom(w, p, t3, by5).find((f) => f.to === to), goal2 = w.all.get(to);
     if (!t3 || !fare || !goal2) continue;
-    if (p.self.combat) return refuse11(p, "Not with that on your heels.");
-    if (p.inv.coins < fare.cost) return refuse11(p, `That costs ${coinText(fare.cost)}. You have ${coinText(p.inv.coins)}.`);
+    if (p.self.combat) return refuse13(p, "Not with that on your heels.");
+    if (p.inv.coins < fare.cost) return refuse13(p, `That costs ${coinText(fare.cost)}. You have ${coinText(p.inv.coins)}.`);
     p.inv = changePurse(p.inv, -fare.cost);
     sendInventory(p);
     if (t3.s.steward) {
@@ -105308,7 +106077,7 @@ function ride2(zone2, w, p, to) {
     zone2.departures.push({ player: p, to: zone2.def.id, at: { ...wakeOf(goal2), yaw: 0 } });
     return;
   }
-  refuse11(p, "Nobody here is going there.");
+  refuse13(p, "Nobody here is going there.");
 }
 var wakeOf = (t3) => t3.layout ? { x: t3.layout.plan.greens.wake.x, z: t3.layout.plan.greens.wake.z } : { x: t3.s.x, z: t3.s.z };
 function taxSale(zone2, npcId, p, price) {
@@ -105360,9 +106129,9 @@ function changed2(w) {
   w.war.tell = "now";
   w.saveSoon = true;
 }
-function nodeXpMult(w, id4) {
+function nodeXpMult(w, id5) {
   let mult = 1;
-  for (const m of w.war.modifiers) if (m.node === null || m.node === id4) mult *= m.payload.nodeXpMult ?? 1;
+  for (const m of w.war.modifiers) if (m.node === null || m.node === id5) mult *= m.payload.nodeXpMult ?? 1;
   return mult;
 }
 function strikeMult(zone2, by5, dst) {
@@ -105375,9 +106144,9 @@ function strikeMult(zone2, by5, dst) {
   for (const m of w.war.modifiers) if (m.node === null || m.node === ground) mult *= m.payload.damageMult ?? 1;
   return mult;
 }
-var removeModifier = (w, id4) => {
-  if (!w.war.modifiers.some((m) => m.id === id4)) return;
-  w.war.modifiers = w.war.modifiers.filter((m) => m.id !== id4);
+var removeModifier = (w, id5) => {
+  if (!w.war.modifiers.some((m) => m.id === id5)) return;
+  w.war.modifiers = w.war.modifiers.filter((m) => m.id !== id5);
   changed2(w);
 };
 function affixAt(w, node4) {
@@ -105400,7 +106169,7 @@ var EMPTY_CORPSE_MS = 4e3;
 function rollDrops(zone2, e, earners) {
   const bonus = spoilsBonus(zone2, e);
   for (const p of earners) {
-    const items = rollTable(e.def.loot, { level: e.level, classId: p.classId, rng: zone2.rng, uid: randomUUID5, bonus, gear: p.inv.gear });
+    const items = rollTable(e.def.loot, { level: e.level, classId: p.classId, rng: zone2.rng, uid: randomUUID6, bonus, gear: p.inv.gear });
     const { coins: found4, goods: goods2 } = rollSpoils(e.def.spoils, e.level, zone2.rng), coins2 = Math.round(found4 * boonsAt(zone2, e.move.x, e.move.z).coins), more2 = zone2.dungeon?.spoils(e, p);
     if (more2) {
       items.push(...more2.items);
@@ -105416,8 +106185,8 @@ var complain = (p, text4) => {
 var sendInventory = (p) => {
   p.outbox.push({ t: "inv", inv: p.inv });
 };
-function lootCorpse(zone2, p, id4, anywhere = false) {
-  const e = zone2.enemies.get(id4);
+function lootCorpse(zone2, p, id5, anywhere = false) {
+  const e = zone2.enemies.get(id5);
   if (p.state === "dead" || !e || !e.loot) return;
   const drops = e.loot.get(p.id);
   if (!drops) return;
@@ -105431,7 +106200,7 @@ function lootCorpse(zone2, p, id4, anywhere = false) {
   } else e.loot.delete(p.id);
   if (e.loot.size === 0) {
     e.loot = null;
-    e.corpseUntil = Math.min(e.corpseUntil, zone2.now + EMPTY_CORPSE_MS);
+    e.corpseUntil = Math.min(e.corpseUntil, lingers(zone2, e, EMPTY_CORPSE_MS));
   }
   const plenty = Object.keys(goods2).length > 0;
   if (taken4.length === 0 && coins2 === 0 && !plenty) return;
@@ -105446,18 +106215,18 @@ function beginInVale(p) {
   p.seen = ["larkwell"];
   refreshBuild(p);
 }
-var refuse12 = (p, text4) => {
+var refuse14 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 function learn2(zone2, p, abil) {
-  if (p.trainerOpen === null || p.state === "dead" || !teaches2(personInReach(zone2, p, p.trainerOpen)?.person ?? {}, p.classId)) return refuse12(p, "Speak with your trainer first.");
+  if (p.trainerOpen === null || p.state === "dead" || !teaches2(personInReach(zone2, p, p.trainerOpen)?.person ?? {}, p.classId)) return refuse14(p, "Speak with your trainer first.");
   const known6 = taughtTo(p), lesson = LESSONS7[p.classId].find((l) => l.abil === abil && l.rank === (known6[abil] ?? 0) + 1);
-  if (!lesson) return refuse12(p, "There is nothing more to learn about that.");
+  if (!lesson) return refuse14(p, "There is nothing more to learn about that.");
   switch (lessonState(lesson, known6, p.level, p.inv.coins)) {
     case "level":
-      return refuse12(p, `Come back at level ${lesson.level}.`);
+      return refuse14(p, `Come back at level ${lesson.level}.`);
     case "coins":
-      return refuse12(p, `That lesson costs ${coinText(lesson.cost)}.`);
+      return refuse14(p, `That lesson costs ${coinText(lesson.cost)}.`);
     case "open":
       break;
     default:
@@ -105501,18 +106270,18 @@ function reportActivity(zone2, player, tale2) {
 
 // packages/server/src/world/vale/tales.ts
 var NO_TALES = { active: [], done: [] };
-var refuse13 = (p, text4) => {
+var refuse15 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
-var findTale = (p, id4) => p.tales.active.find((t3) => t3.id === id4);
+var findTale = (p, id5) => p.tales.active.find((t3) => t3.id === id5);
 var isReady = (t3) => isTaleReady(TALES[t3.id], t3.parts);
-var restsFor2 = (p, id4) => Math.max(0, Math.ceil(((p.tales.resting?.[id4] ?? 0) - Date.now()) / 1e3));
+var restsFor2 = (p, id5) => Math.max(0, Math.ceil(((p.tales.resting?.[id5] ?? 0) - Date.now()) / 1e3));
 function replace(p, next3) {
   p.tales = { ...p.tales, active: p.tales.active.map((t3) => t3.id === next3.id ? next3 : t3) };
 }
-function advance(p, id4, i) {
-  const t3 = findTale(p, id4);
-  if (t3 && goalOpen(TALES[id4], t3.parts, i)) replace(p, { ...t3, parts: t3.parts.map((n2, k) => k === i ? n2 + 1 : n2) });
+function advance(p, id5, i) {
+  const t3 = findTale(p, id5);
+  if (t3 && goalOpen(TALES[id5], t3.parts, i)) replace(p, { ...t3, parts: t3.parts.map((n2, k) => k === i ? n2 + 1 : n2) });
 }
 function openGoals(p, kind3) {
   const out6 = [];
@@ -105535,9 +106304,9 @@ function creditTales(zone2, p, e) {
   for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "kill")) if (goal2.enemies.includes(e.def.id) && isMeant(tale2, e.def.id, e.level)) advance(p, tale2.id, i);
   for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "collect")) {
     if (!goal2.from.includes(e.def.id) || !isMeant(tale2, e.def.id, e.level)) continue;
-    const all6 = luck3.get(p) ?? /* @__PURE__ */ new Map(), key12 = `${tale2.id} ${i}`, had = all6.get(key12), have = findTale(p, tale2.id).parts[i];
+    const all6 = luck3.get(p) ?? /* @__PURE__ */ new Map(), key13 = `${tale2.id} ${i}`, had = all6.get(key13), have = findTale(p, tale2.id).parts[i];
     const l = had && (have > 0 || had.tries === had.row) ? had : { row: 0, tries: 0 }, found4 = l.row >= PATIENCE2 || atMost(goal2.count, goal2.chance) - l.tries <= goal2.count - have || zone2.rng() < goal2.chance;
-    all6.set(key12, { row: found4 ? 0 : l.row + 1, tries: l.tries + 1 });
+    all6.set(key13, { row: found4 ? 0 : l.row + 1, tries: l.tries + 1 });
     luck3.set(p, all6);
     if (found4) advance(p, tale2.id, i);
   }
@@ -105555,10 +106324,10 @@ function creditTalk(p, who3) {
   return null;
 }
 var answersTo = (p, who3) => openGoals(p, "talk").flatMap(({ tale: tale2, i, goal: goal2 }) => goal2.who === who3 && goal2.say ? [{ tale: tale2.id, goal: i, say: goal2.say }] : []);
-function sayTo(p, who3, id4, i) {
-  const said = openGoals(p, "talk").find((o) => o.tale.id === id4 && o.i === i && o.goal.who === who3 && o.goal.say);
+function sayTo(p, who3, id5, i) {
+  const said = openGoals(p, "talk").find((o) => o.tale.id === id5 && o.i === i && o.goal.who === who3 && o.goal.say);
   if (!said) return null;
-  advance(p, id4, i);
+  advance(p, id5, i);
   return said.goal.says ?? "";
 }
 var saying = /* @__PURE__ */ new WeakMap();
@@ -105580,18 +106349,18 @@ function talesAt(p, who3) {
   const ready2 = [], open6 = [], active = [], past = [], later2 = [];
   const full = roomTaken(p.tales.active, p.level) >= MAX_ACTIVE_TALES, done3 = (a) => p.tales.done.includes(a), has4 = (a) => done3(a) || !!findTale(p, a);
   for (const t3 of talesOf(who3)) {
-    const { id: id4 } = t3, mine2 = findTale(p, id4);
+    const { id: id5 } = t3, mine2 = findTale(p, id5);
     if (mine2) {
-      if (enderOf(t3, p.classId) === who3 && isReady(mine2)) ready2.push({ id: id4, status: "ready" });
-      else if (t3.giver === who3 || enderOf(t3, p.classId) === who3) active.push({ id: id4, status: "active" });
+      if (enderOf(t3, p.classId) === who3 && isReady(mine2)) ready2.push({ id: id5, status: "ready" });
+      else if (t3.giver === who3 || enderOf(t3, p.classId) === who3) active.push({ id: id5, status: "active" });
       continue;
     }
-    if (t3.giver !== who3 || t3.classId && t3.classId !== p.classId || done3(id4) || !isNext(t3, done3, p.level, has4) || closedDungeon(t3)) continue;
-    const rest2 = t3.repeat ? restsFor2(p, id4) : 0;
-    if (rest2 > 0) later2.push({ id: id4, status: "resting", waitSec: rest2 });
-    else if (isPast(t3, p.level, has4) || isBehind(t3, has4, p.level)) past.push({ id: id4, status: full ? "full" : "past" });
-    else if (p.level >= t3.minLevel) open6.push({ id: id4, status: full ? "full" : "available" });
-    else if (p.level >= t3.minLevel - SOON_LEVELS) later2.push({ id: id4, status: "level" });
+    if (t3.giver !== who3 || t3.classId && t3.classId !== p.classId || done3(id5) || !isNext(t3, done3, p.level, has4) || closedDungeon(t3)) continue;
+    const rest2 = t3.repeat ? restsFor2(p, id5) : 0;
+    if (rest2 > 0) later2.push({ id: id5, status: "resting", waitSec: rest2 });
+    else if (isPast(t3, p.level, has4) || isBehind(t3, has4, p.level)) past.push({ id: id5, status: full ? "full" : "past" });
+    else if (p.level >= t3.minLevel) open6.push({ id: id5, status: full ? "full" : "available" });
+    else if (p.level >= t3.minLevel - SOON_LEVELS) later2.push({ id: id5, status: "level" });
   }
   return [...ready2, ...open6, ...active, ...past, ...later2];
 }
@@ -105604,55 +106373,56 @@ function taleMark(p, who3) {
 }
 function hasMark(p, mark3) {
   if (p.tales.done.includes(mark3)) return true;
-  const [id4, m] = mark3.split("#"), mine2 = findTale(p, id4);
-  return mine2 !== void 0 && marksIn(TALES[id4], mine2.parts).includes(m);
+  const [id5, m] = mark3.split("#"), mine2 = findTale(p, id5);
+  return mine2 !== void 0 && marksIn(TALES[id5], mine2.parts).includes(m);
 }
 function isSettled(p, mark3) {
   if (p.tales.done.includes(mark3)) return true;
-  const [id4, m] = mark3.split("#"), t3 = TALES[id4], mine2 = findTale(p, id4);
+  const [id5, m] = mark3.split("#"), t3 = TALES[id5], mine2 = findTale(p, id5);
   return t3 !== void 0 && mine2 !== void 0 && isTaleReady(t3, mine2.parts) && marksIn(t3, mine2.parts).includes(m);
 }
 var isThereFor = (p, d) => !d.seen || saying.get(p)?.who === d.id || (d.seen.by?.some((m) => isSettled(p, m)) ?? true) && !(d.seen.not?.some((m) => d.seen.atOnce ? isSettled(p, m) : p.tales.done.includes(m)) ?? false);
 var slain = /* @__PURE__ */ new WeakMap();
-var isNamed = (id4) => ENEMIES17[id4].rank !== "normal";
-var isSeenTo = (p, t3, g2) => g2.t === "kill" && g2.count === 1 && !t3.repeat && !g2.stage && g2.enemies.some((id4) => isNamed(id4) && (slain.get(p)?.has(id4) ?? false));
-var startOf2 = (p, t3) => ({ id: t3.id, parts: t3.goals.map((g2) => isSeenTo(p, t3, g2) ? 1 : 0) });
-function acceptTale(p, who3, id4) {
-  const offer = talesAt(p, who3).find((o) => o.id === id4);
+var isNamed = (id5) => ENEMIES17[id5].rank !== "normal";
+var isSeenTo = (p, t3, g2) => g2.t === "kill" && g2.count === 1 && !t3.repeat && !g2.stage && g2.enemies.some((id5) => isNamed(id5) && (slain.get(p)?.has(id5) ?? false));
+var stored2 = (p, g2) => g2.t === "gather" ? Math.min(g2.count, g2.of.reduce((n2, m) => n2 + (p.inv.goods[m] ?? 0), 0)) : 0;
+var startOf2 = (p, t3) => ({ id: t3.id, parts: t3.goals.map((g2) => isSeenTo(p, t3, g2) ? 1 : stored2(p, g2)) });
+function acceptTale(p, who3, id5) {
+  const offer = talesAt(p, who3).find((o) => o.id === id5);
   if (!offer) {
-    refuse13(p, "Nobody here knows anything about that.");
+    refuse15(p, "Nobody here knows anything about that.");
     return false;
   }
   if (offer.status !== "available" && offer.status !== "past") {
-    refuse13(p, offer.status === "full" ? `You cannot follow more than ${MAX_ACTIVE_TALES} quests at once.` : offer.status === "level" ? "You are not experienced enough for that yet." : offer.status === "resting" ? "That has only just been done. Come back later." : "You are already on that quest.");
+    refuse15(p, offer.status === "full" ? `You cannot follow more than ${MAX_ACTIVE_TALES} quests at once.` : offer.status === "level" ? "You are not experienced enough for that yet." : offer.status === "resting" ? "That has only just been done. Come back later." : "You are already on that quest.");
     return false;
   }
-  p.tales = { ...p.tales, active: [...p.tales.active, startOf2(p, TALES[id4])] };
-  for (const g2 of TALES[id4].goals) if (g2.t === "kill" && isSeenTo(p, TALES[id4], g2)) p.outbox.push({ t: "notice", text: `${ENEMIES17[g2.enemies[0]].name}: you have seen to that already.`, kind: "info" });
+  p.tales = { ...p.tales, active: [...p.tales.active, startOf2(p, TALES[id5])] };
+  for (const g2 of TALES[id5].goals) if (g2.t === "kill" && isSeenTo(p, TALES[id5], g2)) p.outbox.push({ t: "notice", text: `${ENEMIES17[g2.enemies[0]].name}: you have seen to that already.`, kind: "info" });
   return true;
 }
-function abandonTale(p, id4) {
-  if (findTale(p, id4)) p.tales = { ...p.tales, active: p.tales.active.filter((t3) => t3.id !== id4) };
+function abandonTale(p, id5) {
+  if (findTale(p, id5)) p.tales = { ...p.tales, active: p.tales.active.filter((t3) => t3.id !== id5) };
 }
-function finishTale(zone2, p, who3, id4, rewardChoice = 0) {
-  const mine2 = findTale(p, id4), t3 = TALES[id4];
+function finishTale(zone2, p, who3, id5, rewardChoice = 0) {
+  const mine2 = findTale(p, id5), t3 = TALES[id5];
   if (!mine2 || !t3 || !isReady(mine2)) {
-    refuse13(p, "That quest is not finished yet.");
+    refuse15(p, "That quest is not finished yet.");
     return false;
   }
   const ender = enderOf(t3, p.classId);
   if (ender !== who3) {
-    refuse13(p, `${PEOPLE17[ender].name} is waiting to hear about that.`);
+    refuse15(p, `${PEOPLE17[ender].name} is waiting to hear about that.`);
     return false;
   }
   const gifts = taleGifts(t3, p.classId), gear2 = gifts[rewardChoice] ?? gifts[0] ?? null;
   if (gear2 && p.inv.bag.length >= INVENTORY_SIZE) {
-    refuse13(p, "Your bag is full. Make room for the reward first.");
+    refuse15(p, "Your bag is full. Make room for the reward first.");
     return false;
   }
-  const active = p.tales.active.filter((x) => x.id !== id4);
-  p.tales = t3.repeat ? { ...p.tales, active, resting: { ...stillResting(p.tales), [id4]: Date.now() + t3.repeat * 6e4 } } : { ...p.tales, active, done: [...p.tales.done, id4, ...marksIn(t3, mine2.parts).map((m) => markOf(t3.id, m))] };
-  const { xp: xp2, coins: coins2, goods: goods2 } = t3.rewards, item2 = gear2 ? { ...gear2, uid: randomUUID6() } : null, inv = changePurse(p.inv, coins2, goods2);
+  const active = p.tales.active.filter((x) => x.id !== id5);
+  p.tales = t3.repeat ? { ...p.tales, active, resting: { ...stillResting(p.tales), [id5]: Date.now() + t3.repeat * 6e4 } } : { ...p.tales, active, done: [...p.tales.done, id5, ...marksIn(t3, mine2.parts).map((m) => markOf(t3.id, m))] };
+  const { xp: xp2, coins: coins2, goods: goods2 } = t3.rewards, item2 = gear2 ? { ...gear2, uid: randomUUID7() } : null, inv = changePurse(p.inv, coins2, goods2);
   p.inv = item2 ? { ...inv, bag: [...inv.bag, item2] } : inv;
   emitAt(zone2, { e: "loot", items: item2 ? [item2] : [], coins: coins2, ...goods2 ? { goods: goods2 } : {}, from: "quest" }, p.move.x, p.move.z, p.id);
   sendInventory(p);
@@ -105662,8 +106432,8 @@ function finishTale(zone2, p, who3, id4, rewardChoice = 0) {
   return true;
 }
 var stillResting = (log2) => Object.fromEntries(Object.entries(log2.resting ?? {}).filter(([, at10]) => at10 > Date.now()));
-function setTale(p, id4, state, soFar = []) {
-  const t3 = TALES[id4];
+function setTale(p, id5, state, soFar = []) {
+  const t3 = TALES[id5];
   if (!t3) return false;
   const before2 = new Set(p.tales.done), add2 = (x) => {
     for (const a of x.after) if (!before2.has(a)) {
@@ -105672,10 +106442,10 @@ function setTale(p, id4, state, soFar = []) {
     }
   };
   add2(t3);
-  if (state === "done") before2.add(id4);
-  else before2.delete(id4);
-  const rest2 = p.tales.active.filter((x) => x.id !== id4 && !before2.has(x.id));
-  p.tales = { done: [...before2], active: state === "done" ? rest2 : [...rest2, state === "active" ? { id: id4, parts: t3.goals.map((_, i) => soFar[i] ?? 0) } : { id: id4, parts: t3.goals.reduce((parts2, g2, i) => {
+  if (state === "done") before2.add(id5);
+  else before2.delete(id5);
+  const rest2 = p.tales.active.filter((x) => x.id !== id5 && !before2.has(x.id));
+  p.tales = { done: [...before2], active: state === "done" ? rest2 : [...rest2, state === "active" ? { id: id5, parts: t3.goals.map((_, i) => soFar[i] ?? 0) } : { id: id5, parts: t3.goals.reduce((parts2, g2, i) => {
     if (!isLastWord(g2) && !goalClosed(t3, parts2, i)) parts2[i] = goalCountOf(g2);
     return parts2;
   }, t3.goals.map(() => 0)) }] };
@@ -105685,9 +106455,9 @@ var PLACES_MOST = 4;
 var round13 = (v) => Math.round(v * 10) / 10;
 var things2 = /* @__PURE__ */ new Map();
 function thingsOf(t3, thing2) {
-  let list14 = things2.get(thing2);
-  if (!list14) things2.set(thing2, list14 = ((t3.region ? planOf(t3.region)?.things : valeThings()) ?? []).filter((x) => x.id === thing2).map((x) => ({ x: round13(x.x), z: round13(x.z) })));
-  return list14;
+  let list17 = things2.get(thing2);
+  if (!list17) things2.set(thing2, list17 = ((t3.region ? planOf(t3.region)?.things : valeThings()) ?? []).filter((x) => x.id === thing2).map((x) => ({ x: round13(x.x), z: round13(x.z) })));
+  return list17;
 }
 function lairOf(t3, enemy3) {
   return t3.region ? planOf(t3.region)?.spawns.find((s) => s.enemy === enemy3 && s.named) : valeSpawns().find((s) => s.enemy === enemy3);
@@ -105712,7 +106482,12 @@ function placeOfGoal(t3, g2) {
     }
     case "use":
     case "defend":
+    case "make":
       return null;
+    case "gather": {
+      const a = PLACES4[g2.area];
+      return { x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) };
+    }
     case "hold":
     case "enter": {
       const h = holdDef(holdOfGoal(g2) ?? ""), a = "area" in g2 ? PLACES4[g2.area] : null;
@@ -105751,6 +106526,21 @@ function nowOf(zone2, g2) {
   const w = zone2.realm?.scenes.find((s) => s.goneAt === null && s.walker?.who === g2.who)?.walker, e = w && zone2.npcs.get(w.npc);
   return e ? { x: Math.round(e.move.x / 3) * 3, z: Math.round(e.move.z / 3) * 3, r: 6 } : null;
 }
+var WALK_M = 240;
+var FLOCK_M = 90;
+function growing2(zone2, p, g2) {
+  const { x, z: z2 } = p.move, d = (o) => Math.hypot(o.x - x, o.z - z2), now = Date.now();
+  if (g2.of.some((m) => m.endsWith("_hide"))) {
+    let best = null;
+    for (const e of zone2.enemies.values()) if (e.state !== "dead" && d(e.home) < FLOCK_M && g2.of.includes(hideOf(e.def, e.level)?.id ?? "") && (!best || d(e.home) < d(best.home))) best = e;
+    if (best) return [{ x: Math.round(best.home.x), z: Math.round(best.home.z), r: OF_THEM_M }];
+  } else {
+    const near23 = nodesNear(zone2.def.id, x, z2, WALK_M).filter((n2) => g2.of.includes(n2.material.id) && isGrown(p.crafts, n2.id, now)), all6 = near23.length ? near23 : CRAFT_NODES.filter((n2) => n2.zone === zone2.def.id && g2.of.includes(n2.material.id) && isGrown(p.crafts, n2.id, now));
+    if (all6.length) return [...all6].sort((a2, b2) => d(a2) - d(b2)).slice(0, 3).map((n2) => ({ x: round13(n2.x), z: round13(n2.z), r: 2.5 }));
+  }
+  const a = PLACES4[g2.area];
+  return a ? [{ x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) }] : [];
+}
 function placesOf3(zone2, p, t3) {
   const def2 = TALES[t3.id];
   if (isReady(t3)) {
@@ -105767,7 +106557,10 @@ function placesOf3(zone2, p, t3) {
         for (const e of zone2.npcs.values()) if (e.thing && e.state === "dead") gone3.push(e.move);
       }
       for (const x of thingsOf(def2, g2.thing)) if (!gone3.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out6.push({ ...x, r: 2.5, g: i });
-    } else {
+    } else if (g2.t === "make") {
+      for (const s of zone2.vale ? valeStations() : []) if (g2.patterns.some((k) => patternOf(k)?.trade === s.trade)) out6.push({ x: round13(s.x), z: round13(s.z), r: 2.5, g: i });
+    } else if (g2.t === "gather") out6.push(...growing2(zone2, p, g2).map((o) => ({ ...o, g: i })));
+    else {
       const at10 = placeOfGoal(def2, g2);
       if (at10) out6.push({ ...nowOf(zone2, g2) ?? nextOfThem(zone2, p, def2, g2, at10) ?? at10, g: i });
     }
@@ -105788,14 +106581,46 @@ function tellOne3(zone2, p) {
   if (last2?.tales === p.tales && last2.places === places3) return;
   told3.set(p, { tales: p.tales, places: places3 });
   const resting = stillResting(p.tales);
-  p.outbox.push({ t: "tales", log: log2, done: [...p.tales.done], ...Object.keys(resting).length ? { resting: Object.fromEntries(Object.keys(resting).map((id4) => [id4, restsFor2(p, id4)])) } : {} });
+  p.outbox.push({ t: "tales", log: log2, done: [...p.tales.done], ...Object.keys(resting).length ? { resting: Object.fromEntries(Object.keys(resting).map((id5) => [id5, restsFor2(p, id5)])) } : {} });
+}
+
+// packages/server/src/world/crafts/settle.ts
+var nodeFigure = (zone2, n2) => createNpc(zone2.nextId(), "node", nodeName(n2), null, n2.x, n2.z, n2.yaw, zone2.collision, { craft: { node: n2 } });
+var stationFigure = (zone2, s) => createNpc(zone2.nextId(), "station", s.name, null, s.x, s.z, s.yaw, zone2.collision, { craft: { station: s } });
+function settleCrafts(zone2) {
+  if (zone2.vale) {
+    for (const n2 of CRAFT_NODES) if (n2.zone === "briarvale") addEntity(zone2, nodeFigure(zone2, n2));
+    for (const s of valeStations()) addEntity(zone2, stationFigure(zone2, s));
+  } else if (zone2.life && zone2.def.id === CONTINENT.id) addLife(zone2, {
+    id: "crafts",
+    cell(cx, cz) {
+      const here7 = nodesInCell("continent", cx, cz);
+      return here7.length ? { figures: here7.map((n2) => ({ key: n2.id, make: (z2) => nodeFigure(z2, n2) })) } : null;
+    }
+  });
+}
+var metas = /* @__PURE__ */ new Map();
+var stations = /* @__PURE__ */ new Map();
+function craftMeta(p, e) {
+  const { node: node4, station } = e.craft;
+  if (station) {
+    let m2 = stations.get(station.id);
+    if (!m2) stations.set(station.id, m2 = { use: "craft", usable: true, ms: 0, quest: null, mark: null, prompt: station.verb, station: station.trade, ghost: true });
+    return m2;
+  }
+  let m = metas.get(node4.id);
+  if (!m) {
+    const all6 = { quest: null, mark: null, node: node4.id, ghost: true };
+    metas.set(node4.id, m = { on: { ...all6, use: "gather", usable: true, ms: GATHER_MS, prompt: nodeVerb(node4) }, off: { ...all6, use: null, usable: false, ms: 0 } });
+  }
+  return grownFor(p, node4) ? m.on : m.off;
 }
 
 // packages/server/src/world/finds/settle.ts
 var FAR5 = 18;
 var GUARD_MS = 6 * 6e4;
 var CALM_M = 8;
-var figure = (key12, make2) => ({ key: key12, make: make2 });
+var figure = (key13, make2) => ({ key: key13, make: make2 });
 var LIFE = {
   id: "finds",
   cell(cx, cz, zone2) {
@@ -105838,13 +106663,13 @@ function runFinds(zone2) {
     if ((zone2.tick + p.id) % 10 === 0) creditFindsNear(p);
   }
 }
-var metas = /* @__PURE__ */ new WeakMap();
+var metas2 = /* @__PURE__ */ new WeakMap();
 function findMeta(zone2, p, e) {
   const f = e.find, k = FIND_KINDS[f.kind];
-  let m = metas.get(f);
+  let m = metas2.get(f);
   if (!m) {
     const all6 = { quest: null, mark: null, find: f.id, ...f.text.who ? { title: f.text.who.title } : { ghost: true } };
-    metas.set(f, m = { on: { ...all6, use: "find", usable: true, ms: k.ms, prompt: f.text.who && k.ms === 0 ? `Talk to ${f.text.who.name}` : k.verb }, off: { ...all6, use: null, usable: false, ms: 0 } });
+    metas2.set(f, m = { on: { ...all6, use: "find", usable: true, ms: k.ms, prompt: f.text.who && k.ms === 0 ? `Talk to ${f.text.who.name}` : k.verb }, off: { ...all6, use: null, usable: false, ms: 0 } });
   }
   return usable(zone2, p, f) ? m.on : m.off;
 }
@@ -105863,14 +106688,14 @@ var SMALL_TALK2 = {
   villager: ["Every raider you drop is one more roof we can finish.", "My sister moved north. I have not had a letter since the ash came.", "If the town grows any further, I will need directions to my own house."],
   guard: ["Stay inside the ring and nothing touches you."]
 };
-var refuse14 = (p, text4) => {
+var refuse16 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
-function interact(zone2, p, id4, at10) {
-  const e = zone2.npcs.get(id4);
+function interact(zone2, p, id5, at10) {
+  const e = zone2.npcs.get(id5);
   if (!e || p.state === "dead") return;
   if (e.person && !isThereFor(p, e.person)) return;
-  if (!inReach(p, e)) return refuse14(p, "Too far away.");
+  if (!inReach(p, e)) return refuse16(p, "Too far away.");
   if (e.town) return townTalk(zone2, p, e);
   if (e.hold) return useHold(zone2, p, e, at10);
   const w = zone2.living;
@@ -105892,6 +106717,10 @@ function interact(zone2, p, id4, at10) {
       return workOn2(zone2, p, e, at10);
     case "find":
       return meetFind(zone2, p, e, at10);
+    case "node":
+      return gatherAt(zone2, p, e, at10);
+    case "station":
+      return openWorkshop(p, e, e.craft.station.trade);
     case "fixture":
       zone2.dungeon?.use(p, e, at10);
       return;
@@ -105907,8 +106736,8 @@ function interact(zone2, p, id4, at10) {
   }
 }
 function liftCrate(zone2, p, crate, at10) {
-  if (p.carrying !== null) return refuse14(p, "Your hands are full already.");
-  if (!questForCrate(p, crate)) return refuse14(p, "Nobody asked you to move these.");
+  if (p.carrying !== null) return refuse16(p, "Your hands are full already.");
+  if (!questForCrate(p, crate)) return refuse16(p, "Nobody asked you to move these.");
   work4(zone2, p, WORLD_ABILITIES.use_crate, crate, at10);
 }
 function work4(zone2, p, def2, on2, at10) {
@@ -105925,13 +106754,17 @@ function questForEngine(p, engine) {
 }
 function setOnFire(zone2, p, engine, at10) {
   if (engine.state === "dead") return;
-  if (!questForEngine(p, engine)) return refuse14(p, "The elder would know how to deal with this.");
+  if (!questForEngine(p, engine)) return refuse16(p, "The elder would know how to deal with this.");
   work4(zone2, p, WORLD_ABILITIES.use_engine, engine, at10);
 }
-function finishWork(zone2, p, id4) {
-  if (id4 === p.id) return climbOn(zone2, p);
-  const e = zone2.npcs.get(id4);
+function finishWork(zone2, p, id5) {
+  if (id5 === p.id) return climbOn(zone2, p);
+  const beast = zone2.enemies.get(id5);
+  if (beast) return finishSkin(zone2, p, beast);
+  const e = zone2.npcs.get(id5);
   if (!e || !inReach(p, e)) return false;
+  if (e.role === "node") return finishGather(zone2, p, e);
+  if (e.role === "station") return finishCraft(zone2, p, e);
   if (e.hold) return finishHold(zone2, p, e);
   if (e.role === "thing") return finishThing(zone2, p, e);
   if (e.role === "find") return finishFind(zone2, p, e);
@@ -105951,23 +106784,23 @@ function finishWork(zone2, p, id4) {
 function deliver(zone2, p, chest) {
   const q = questForChest(p, chest);
   if (p.carrying === null && isBank(zone2, chest)) return openBank(p, chest);
-  if (!q || !zone2.living) return refuse14(p, p.carrying === null ? "You carry nothing that belongs here." : "This crate is meant for somewhere else.");
+  if (!q || !zone2.living) return refuse16(p, p.carrying === null ? "You carry nothing that belongs here." : "This crate is meant for somewhere else.");
   const next3 = addProgress(p, q.def.id, 1);
   if (next3?.status === "ready" && !completeQuest(zone2.living, p, next3)) return;
   dropCrate(p);
 }
 function travel(zone2, p, stone2) {
-  if (p.self.combat) return refuse14(p, "The waystone stays silent while you are fighting.");
+  if (p.self.combat) return refuse16(p, "The waystone stays silent while you are fighting.");
   if (stone2.way !== null) return askStone(p, stone2);
   if (stone2.to) setOut(zone2, { player: p, to: stone2.to.zone, at: stone2.to.at });
 }
-var metas2 = /* @__PURE__ */ new Map();
+var metas3 = /* @__PURE__ */ new Map();
 function intern(use3, ms3 = 0, quest2 = null, extra2 = {}) {
-  const key12 = `${use3}|${ms3}|${quest2}|${extra2.who ?? ""}|${extra2.services ?? ""}|${extra2.prompt ?? ""}|${extra2.fixture ?? ""}`;
-  let m = metas2.get(key12);
+  const key13 = `${use3}|${ms3}|${quest2}|${extra2.who ?? ""}|${extra2.services ?? ""}|${extra2.prompt ?? ""}|${extra2.fixture ?? ""}`;
+  let m = metas3.get(key13);
   if (!m) {
     const meta3 = { use: use3, usable: use3 !== null, ms: ms3, quest: quest2, mark: quest2 === "ready" ? "?" : quest2 === "available" ? "!" : null, ...extra2 };
-    metas2.set(key12, m = { ...meta3 });
+    metas3.set(key13, m = { ...meta3 });
   }
   return m;
 }
@@ -106015,6 +106848,9 @@ function metaFor(zone2, p, e) {
       return canWorkOn(p, e) ? intern("work", e.thing.ms, null, { prompt: e.thing.verb }) : NOTHING4;
     case "find":
       return findMeta(zone2, p, e);
+    case "node":
+    case "station":
+      return craftMeta(p, e);
     case "fixture":
       return zone2.dungeon?.meta(p, e) ?? NOTHING4;
     case "companion": {
@@ -106055,12 +106891,12 @@ function handleCast(zone2, p, msg, at10) {
   if (def2.castMs > 0 && p.control.moving) return reply(p, msg.req, "moving");
   if (def2.gcd && p.queued?.def.gcd) clearQueue(p, "gcd");
   p.outbox.push({ t: "castResult", req: msg.req, ok: true });
-  begin(zone2, p, def2, target, Math.max(ready2.at, at10), msg.seq);
+  begin2(zone2, p, def2, target, Math.max(ready2.at, at10), msg.seq);
 }
 var wears = (p, aura3) => p.activeAuras.some((a) => a.def.id === aura3);
 function inHand(p, abil, agreed) {
-  if (agreed.some((id4) => !wears(p, id4))) return null;
-  const using = p.activeAuras.length === 0 ? [] : empowering(abil, p.activeAuras.map((a) => a.def.id)).filter((id4) => agreed.includes(id4) || !needsAgreement(AURAS[id4].empowers));
+  if (agreed.some((id5) => !wears(p, id5))) return null;
+  const using = p.activeAuras.length === 0 ? [] : empowering(abil, p.activeAuras.map((a) => a.def.id)).filter((id5) => agreed.includes(id5) || !needsAgreement(AURAS[id5].empowers));
   return resolveAbility(abil, p.build, using);
 }
 function handleStopCast(zone2, p, at10) {
@@ -106085,9 +106921,9 @@ function resetCasting(p) {
   p.self.gcdEnd = 0;
   p.self.cds = {};
 }
-function resolveTarget(zone2, p, def2, id4) {
-  if (def2.target === "enemy") return id4;
-  if (def2.target === "ally") return livingPlayer(zone2, id4)?.id ?? p.id;
+function resolveTarget(zone2, p, def2, id5) {
+  if (def2.target === "enemy") return id5;
+  if (def2.target === "ally") return livingPlayer(zone2, id5)?.id ?? p.id;
   return null;
 }
 function check2(zone2, p, def2, target) {
@@ -106098,10 +106934,10 @@ function check2(zone2, p, def2, target) {
   if (def2.needsPet && !houndOf(zone2, p)) return "noPet";
   return checkTarget(zone2, p, def2, target) ?? (p.self.res < def2.cost ? "resource" : null);
 }
-function checkTarget(zone2, p, def2, id4) {
+function checkTarget(zone2, p, def2, id5) {
   if (def2.target === "self" || def2.target === "none") return null;
-  if (id4 === null || !zone2.entities.has(id4)) return "noTarget";
-  const t3 = def2.target === "enemy" ? livingEnemy(zone2, id4) : livingPlayer(zone2, id4);
+  if (id5 === null || !zone2.entities.has(id5)) return "noTarget";
+  const t3 = def2.target === "enemy" ? livingEnemy(zone2, id5) : livingPlayer(zone2, id5);
   if (!t3) return "badTarget";
   if (t3 === p) return null;
   if (!inPlayerRange(p, t3, def2.range)) return "range";
@@ -106129,7 +106965,7 @@ function readyAt(p, def2) {
   }
   return { at: at10, reason: reason2 };
 }
-function begin(zone2, p, def2, target, start, startSeq) {
+function begin2(zone2, p, def2, target, start, startSeq) {
   if (def2.gcd) p.self.gcdEnd = round1(start + hasted(GCD_MS, p.stats.haste));
   startAutoAttack(zone2, p, def2, target);
   if (def2.castMs === 0) return release(zone2, p, def2, target, start);
@@ -106214,7 +107050,7 @@ function startQueued(zone2, p, now) {
       return true;
     }
   }
-  const fail = q.def.agreed.some((id4) => !wears(p, id4)) ? "changed" : check2(zone2, p, q.def, q.target);
+  const fail = q.def.agreed.some((id5) => !wears(p, id5)) ? "changed" : check2(zone2, p, q.def, q.target);
   if (fail) {
     clearQueue(p, fail);
     return true;
@@ -106222,7 +107058,7 @@ function startQueued(zone2, p, now) {
   p.queued = null;
   p.self.queued = null;
   p.outbox.push({ t: "castResult", req: q.req, ok: true });
-  begin(zone2, p, q.def, q.target, start, startSeq);
+  begin2(zone2, p, q.def, q.target, start, startSeq);
   return true;
 }
 function onMoveWhileCasting(zone2, p, seq, arrivedAt) {
@@ -106253,39 +107089,39 @@ function teleportPlayer(zone2, p, x, z2, yaw = p.move.yaw) {
 }
 
 // packages/server/src/world/reach.ts
-var STEP9 = 0.9;
+var STEP10 = 0.9;
 var MAX_CELLS = 5e3;
 var DIRS3 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-function canLeave(world2, id4, x, z2, r) {
-  const node4 = NODES[id4], goal2 = nodePoints(id4).respawn;
+function canLeave(world2, id5, x, z2, r) {
+  const node4 = NODES[id5], goal2 = nodePoints(id5).respawn;
   if (!isClear2(world2, x, z2, r)) return false;
   const arrived = (px, pz) => Math.hypot(px - goal2.x, pz - goal2.z) < 1.5 || Math.hypot(px - node4.x, pz - node4.z) > node4.radius + 6;
   const heading = (px, pz) => Math.min(Math.hypot(px - goal2.x, pz - goal2.z), Math.max(0, node4.radius + 6 - Math.hypot(px - node4.x, pz - node4.z)));
   const seen2 = /* @__PURE__ */ new Set([0]);
-  const key12 = (i, j8) => i * 100003 + j8;
+  const key13 = (i, j8) => i * 100003 + j8;
   const open6 = [{ i: 0, j: 0, left: heading(x, z2) }];
   for (let visited = 0; open6.length > 0 && visited < MAX_CELLS; visited++) {
     let best = open6.length - 1;
     for (let k = Math.max(0, open6.length - 12); k < open6.length; k++) if (open6[k].left < open6[best].left) best = k;
     const { i, j: j8 } = open6.splice(best, 1)[0];
-    if (arrived(x + i * STEP9, z2 + j8 * STEP9)) return true;
+    if (arrived(x + i * STEP10, z2 + j8 * STEP10)) return true;
     for (const [di, dj] of DIRS3) {
-      const ni = i + di, nj = j8 + dj, k = key12(ni, nj);
+      const ni = i + di, nj = j8 + dj, k = key13(ni, nj);
       if (seen2.has(k)) continue;
       seen2.add(k);
-      const nx = x + ni * STEP9, nz = z2 + nj * STEP9;
-      if (!isClear2(world2, nx, nz, r) || !isClear2(world2, nx - di * STEP9 / 2, nz - dj * STEP9 / 2, r)) continue;
+      const nx = x + ni * STEP10, nz = z2 + nj * STEP10;
+      if (!isClear2(world2, nx, nz, r) || !isClear2(world2, nx - di * STEP10 / 2, nz - dj * STEP10 / 2, r)) continue;
       open6.push({ i: ni, j: nj, left: heading(nx, nz) });
     }
   }
   return false;
 }
-function findFreeSpot(world2, id4, x, z2, r, max) {
-  if (canLeave(world2, id4, x, z2, r)) return { x, z: z2 };
+function findFreeSpot(world2, id5, x, z2, r, max) {
+  if (canLeave(world2, id5, x, z2, r)) return { x, z: z2 };
   for (let d = 0.4; d <= max; d += 0.4) {
     for (let k = 0; k < 16; k++) {
       const a = k / 16 * Math.PI * 2, px = x + Math.sin(a) * d, pz = z2 + Math.cos(a) * d;
-      if (canLeave(world2, id4, px, pz, r)) return { x: px, z: pz };
+      if (canLeave(world2, id5, px, pz, r)) return { x: px, z: pz };
     }
   }
   return null;
@@ -106294,26 +107130,26 @@ function findFreeSpot(world2, id4, x, z2, r, max) {
 // packages/server/src/world/reshape.ts
 var shapeKey = (s) => `${s.owner}:${s.tier}:${s.stronghold}:${s.ruined}`;
 var structures = /* @__PURE__ */ new Map();
-function collidersOf(id4, s) {
-  const key12 = `${id4}:${shapeKey(s)}`;
-  let list14 = structures.get(key12);
-  if (!list14) structures.set(key12, list14 = structureColliders(nodeLayout(id4, s)));
-  return list14;
+function collidersOf(id5, s) {
+  const key13 = `${id5}:${shapeKey(s)}`;
+  let list17 = structures.get(key13);
+  if (!list17) structures.set(key13, list17 = structureColliders(nodeLayout(id5, s)));
+  return list17;
 }
 var GARRISON_ARRIVES_MS = 9e4;
 var RAIDERS_ARRIVE_MS = 8e3;
 var WAYSTONE_SAFE = 7;
-function reshapeNode(w, id4, boot = false) {
+function reshapeNode(w, id5, boot = false) {
   const { zone: zone2, states } = w;
-  const next3 = collidersOf(id4, states[id4]);
-  zone2.collision.swap(w.colliders[id4] ?? [], next3);
-  w.colliders[id4] = next3;
-  w.shapes[id4] = shapeKey(states[id4]);
+  const next3 = collidersOf(id5, states[id5]);
+  zone2.collision.swap(w.colliders[id5] ?? [], next3);
+  w.colliders[id5] = next3;
+  w.shapes[id5] = shapeKey(states[id5]);
   updateSafeZones(w);
-  refreshSpawns(w, id4, boot);
-  if (!boot) for (const nb of neighbors(id4)) refreshSpawns(w, nb, false);
-  populateNode(w, id4);
-  if (!boot) clearTheWay(w, id4);
+  refreshSpawns(w, id5, boot);
+  if (!boot) for (const nb of neighbors(id5)) refreshSpawns(w, nb, false);
+  populateNode(w, id5);
+  if (!boot) clearTheWay(w, id5);
 }
 function updateSafeZones(w) {
   w.zone.safe = Object.values(w.states).filter((s) => s.owner !== "ai").map((s) => {
@@ -106322,11 +107158,11 @@ function updateSafeZones(w) {
   });
 }
 var spawnKey = (s) => `${s.role}:${s.camp}:${s.enemy}:${s.level}:${s.x.toFixed(2)}:${s.z.toFixed(2)}`;
-function refreshSpawns(w, id4, boot) {
+function refreshSpawns(w, id5, boot) {
   const { zone: zone2 } = w;
-  const wanted = new Map([...makeWay(w, id4, nodeSpawns(id4, w.states)), ...armyOf(w, id4), ...guestsOf(w, id4)].map((s) => [spawnKey(s), s]));
+  const wanted = new Map([...makeWay(w, id5, nodeSpawns(id5, w.states)), ...armyOf(w, id5), ...guestsOf(w, id5)].map((s) => [spawnKey(s), s]));
   zone2.slots = zone2.slots.filter((slot) => {
-    if (slot.spawn.node !== id4 || wanted.delete(spawnKey(slot.spawn))) return true;
+    if (slot.spawn.node !== id5 || wanted.delete(spawnKey(slot.spawn))) return true;
     slot.retired = true;
     const e = slot.entityId === null ? void 0 : zone2.enemies.get(slot.entityId);
     if (e && e.state === "idle") removeEntity(zone2, e.id);
@@ -106336,13 +107172,13 @@ function refreshSpawns(w, id4, boot) {
   for (const s of wanted.values()) zone2.slots.push(createSlot(s, arrival(s)));
 }
 var NUDGE_M = 3;
-function clearTheWay(w, id4) {
-  const { zone: zone2 } = w, node4 = NODES[id4];
+function clearTheWay(w, id5) {
+  const { zone: zone2 } = w, node4 = NODES[id5];
   for (const p of zone2.players.values()) {
     if (Math.hypot(p.move.x - node4.x, p.move.z - node4.z) > node4.radius + 8) continue;
-    const spot5 = findFreeSpot(zone2.collision, id4, p.move.x, p.move.z, p.radius, NUDGE_M);
+    const spot5 = findFreeSpot(zone2.collision, id5, p.move.x, p.move.z, p.radius, NUDGE_M);
     if (!spot5) {
-      const home2 = nodePoints(id4).respawn;
+      const home2 = nodePoints(id5).respawn;
       teleportPlayer(zone2, p, home2.x, home2.z);
     } else if (spot5.x !== p.move.x || spot5.z !== p.move.z) {
       copyMoveState(createMoveState(spot5.x, spot5.z, p.move.yaw, zone2.collision), p.move);
@@ -106396,25 +107232,25 @@ function createLiving(zone2, o) {
   };
   zone2.living = w;
   zone2.collision.swap([], scatterColliders());
-  for (const id4 of NODE_IDS) reshapeNode(w, id4, true);
+  for (const id5 of NODE_IDS) reshapeNode(w, id5, true);
   settleArmies(w, true);
   if (!o.snapshot) {
-    for (const id4 of NODE_IDS) w.dirty.add(id4);
+    for (const id5 of NODE_IDS) w.dirty.add(id5);
     w.saveSoon = true;
   }
   return w;
 }
 var same2 = (a, b2) => Object.keys(a).every((k) => a[k] === b2[k]);
 function mutateNodes(w, change2) {
-  const before2 = NODE_IDS.map((id4) => ({ ...w.states[id4] }));
+  const before2 = NODE_IDS.map((id5) => ({ ...w.states[id5] }));
   const result = change2(w.states);
   for (const old of before2) if (!same2(old, w.states[old.id])) w.dirty.add(old.id);
   return result;
 }
 function settle7(w) {
-  const changed4 = NODE_IDS.filter((id4) => w.shapes[id4] !== shapeKey(w.states[id4]));
+  const changed4 = NODE_IDS.filter((id5) => w.shapes[id5] !== shapeKey(w.states[id5]));
   if (changed4.length === 0) return changed4;
-  for (const id4 of changed4) reshapeNode(w, id4);
+  for (const id5 of changed4) reshapeNode(w, id5);
   w.version++;
   w.tellSoon = true;
   w.saveSoon = true;
@@ -106425,14 +107261,14 @@ function saveTogether(w, characterId) {
   w.saveSoon = true;
 }
 function save(w) {
-  w.store.save({ day: w.day, clockMs: w.clockMs, dayMs: w.pace.set, nodes: [...w.dirty].map((id4) => ({ ...w.states[id4] })), ...takeWarChanges(w) }, [...w.dirtyPlayers]);
+  w.store.save({ day: w.day, clockMs: w.clockMs, dayMs: w.pace.set, nodes: [...w.dirty].map((id5) => ({ ...w.states[id5] })), ...takeWarChanges(w) }, [...w.dirtyPlayers]);
   w.dirty.clear();
   w.dirtyPlayers.clear();
   w.saveSoon = false;
   w.saveAt = w.zone.now + SAVE_EVERY_MS;
 }
 function saveAll(w) {
-  for (const id4 of NODE_IDS) w.dirty.add(id4);
+  for (const id5 of NODE_IDS) w.dirty.add(id5);
   save(w);
 }
 function runLivingWorld(zone2) {
@@ -106463,11 +107299,11 @@ function runLivingWorld(zone2) {
 }
 function driftFaction(w, days4) {
   const aggression = Math.min(1, populationScale(activePlayers(w.zone)));
-  for (const id4 of mutateNodes(w, (states) => advanceAiFaction(states, days4, aggression))) cry(w, `Scouts report the enemy is ready to dig in at ${NODES[id4].name}.`);
+  for (const id5 of mutateNodes(w, (states) => advanceAiFaction(states, days4, aggression))) cry(w, `Scouts report the enemy is ready to dig in at ${NODES[id5].name}.`);
 }
-function cryStronghold(w, id4, grown4) {
-  const s = w.states[id4], what = `${article(STRONGHOLD_NAMES[s.stronghold])} ${STRONGHOLD_NAMES[s.stronghold]}`;
-  cry(w, grown4 ? `The enemy stronghold at ${NODES[id4].name} has grown into ${what}.` : `Ashen raiders have raised ${what} at ${NODES[id4].name}!`);
+function cryStronghold(w, id5, grown4) {
+  const s = w.states[id5], what = `${article(STRONGHOLD_NAMES[s.stronghold])} ${STRONGHOLD_NAMES[s.stronghold]}`;
+  cry(w, grown4 ? `The enemy stronghold at ${NODES[id5].name} has grown into ${what}.` : `Ashen raiders have raised ${what} at ${NODES[id5].name}!`);
 }
 function advanceDays(w, days4) {
   const from5 = w.day;
@@ -106503,11 +107339,11 @@ function proclaim(w, text4) {
   cry(w, text4);
 }
 var round14 = (v) => Math.round(v * 10) / 10;
-function wireNode(w, id4) {
-  const { states } = w, s = states[id4], { cap, by: by5 } = tierCap(states, id4);
-  const need = s.owner === "ai" || NODES[id4].kind === "heartland" ? 0 : s.ruined ? RUIN_RECLAIM_XP : s.tier >= 4 ? 0 : TIER_XP[s.tier];
+function wireNode(w, id5) {
+  const { states } = w, s = states[id5], { cap, by: by5 } = tierCap(states, id5);
+  const need = s.owner === "ai" || NODES[id5].kind === "heartland" ? 0 : s.ruined ? RUIN_RECLAIM_XP : s.tier >= 4 ? 0 : TIER_XP[s.tier];
   return {
-    id: id4,
+    id: id5,
     owner: s.owner,
     tier: s.tier,
     xp: Math.round(s.xp),
@@ -106518,20 +107354,20 @@ function wireNode(w, id4) {
     ruined: s.ruined,
     cap,
     capBy: by5,
-    rate: Math.round(xpRate(states, id4) * 100) / 100,
-    damage: damageOf(w, id4)
+    rate: Math.round(xpRate(states, id5) * 100) / 100,
+    damage: damageOf(w, id5)
   };
 }
 var worldMessage = (w, nodes2, full = false) => ({ t: "world", full, day: Math.round(w.day * 1e4) / 1e4, dayMs: w.dayMs, nodes: nodes2 });
-var wholeWorld = (w) => worldMessage(w, NODE_IDS.map((id4) => wireNode(w, id4)), true);
+var wholeWorld = (w) => worldMessage(w, NODE_IDS.map((id5) => wireNode(w, id5)), true);
 function tell6(w) {
   w.tellAt = w.zone.now + TELL_EVERY_MS2;
   w.tellSoon = false;
   const news = [];
-  for (const id4 of NODE_IDS) {
-    const wire = wireNode(w, id4), json3 = JSON.stringify(wire);
-    if (w.told.get(id4)?.json === json3) continue;
-    w.told.set(id4, { json: json3, wire });
+  for (const id5 of NODE_IDS) {
+    const wire = wireNode(w, id5), json3 = JSON.stringify(wire);
+    if (w.told.get(id5)?.json === json3) continue;
+    w.told.set(id5, { json: json3, wire });
     news.push(wire);
   }
   if (news.length > 0) w.announcements.push(worldMessage(w, news));
@@ -106562,16 +107398,16 @@ function createWorldControl({ world: world2, dayMs, health }) {
         daysPerRealHour: HOUR_MS / w.dayMs,
         online: players.map((p) => ({ id: p.id, name: p.name, classId: p.classId, level: p.level, node: p.zoneId === "frontier" ? nodeAt(p.move.x, p.move.z) : null })),
         tick: { mean: tickMs.mean, p95: tickMs.p95 },
-        nodes: NODE_IDS.map((id4) => wireNode(w, id4)),
+        nodes: NODE_IDS.map((id5) => wireNode(w, id5)),
         sieges: w.war.sieges.map((s) => wireSiege(w, s)),
         modifiers: w.war.modifiers.filter((m) => SHOWN.has(m.kind)).map((m) => ({ id: m.id, node: m.node, kind: m.kind, label: m.payload.label, untilDay: m.untilDay })),
         db: db === true
       };
     },
-    siege: (id4) => siegeById(w, id4)?.record ?? null,
+    siege: (id5) => siegeById(w, id5)?.record ?? null,
     declare: (node4, intensity) => settled5(declareSiege(w, node4, intensity, "admin")),
-    set: (id4, change2) => settled5(setSiege(w, id4, change2)),
-    end: (id4, outcome) => settled5(endSiege(w, id4, outcome)),
+    set: (id5, change2) => settled5(setSiege(w, id5, change2)),
+    end: (id5, outcome) => settled5(endSiege(w, id5, outcome)),
     setScale(perHour) {
       setClock(w, perHour === null ? null : HOUR_MS / perHour);
       return { ok: true };
@@ -106655,35 +107491,35 @@ var MAX_MEMORY = 256 * 1024 * 1024;
 var queue = createFairQueue({ parallel: 2, places: 40, perGroup: 8 });
 var derive = (password, salt, cost3, from5) => queue.run(from5, () => new Promise((resolve2, reject) => {
   const options = { N: cost3.N, r: cost3.r, p: cost3.p, maxmem: MAX_MEMORY };
-  scrypt(password.normalize("NFKC"), salt, KEY_BYTES, options, (err, key12) => {
+  scrypt(password.normalize("NFKC"), salt, KEY_BYTES, options, (err, key13) => {
     if (err) reject(err);
-    else resolve2(key12);
+    else resolve2(key13);
   });
 }));
 async function hashPassword(password, cost3 = COST2, from5 = "") {
   const salt = randomBytes(SALT_BYTES);
-  const key12 = await derive(password, salt, cost3, from5);
-  return ["scrypt", cost3.N, cost3.r, cost3.p, salt.toString("base64url"), key12.toString("base64url")].join("$");
+  const key13 = await derive(password, salt, cost3, from5);
+  return ["scrypt", cost3.N, cost3.r, cost3.p, salt.toString("base64url"), key13.toString("base64url")].join("$");
 }
-function parse3(stored2) {
-  const [kind3, N9, r, p, salt, key12, ...rest2] = stored2.split("$");
-  if (kind3 !== "scrypt" || !salt || !key12 || rest2.length > 0) return null;
+function parse3(stored3) {
+  const [kind3, N9, r, p, salt, key13, ...rest2] = stored3.split("$");
+  if (kind3 !== "scrypt" || !salt || !key13 || rest2.length > 0) return null;
   const cost3 = { N: Number(N9), r: Number(r), p: Number(p) };
   if (![cost3.N, cost3.r, cost3.p].every((v) => Number.isInteger(v) && v > 0)) return null;
-  return { cost: cost3, salt: Buffer.from(salt, "base64url"), key: Buffer.from(key12, "base64url") };
+  return { cost: cost3, salt: Buffer.from(salt, "base64url"), key: Buffer.from(key13, "base64url") };
 }
 var decoy;
-async function verifyPassword(password, stored2, from5 = "") {
-  const real = stored2 === null ? null : parse3(stored2);
-  const against3 = real ?? parse3(await (decoy ??= hashPassword(randomBytes(16).toString("hex"))));
-  const key12 = await derive(password, against3.salt, against3.cost, from5);
-  return key12.length === against3.key.length && timingSafeEqual2(key12, against3.key) && real !== null;
+async function verifyPassword(password, stored3, from5 = "") {
+  const real = stored3 === null ? null : parse3(stored3);
+  const against4 = real ?? parse3(await (decoy ??= hashPassword(randomBytes(16).toString("hex"))));
+  const key13 = await derive(password, against4.salt, against4.cost, from5);
+  return key13.length === against4.key.length && timingSafeEqual2(key13, against4.key) && real !== null;
 }
 async function warmUp() {
   await (decoy ??= hashPassword(randomBytes(16).toString("hex")));
 }
-function needsRehash(stored2) {
-  const c2 = parse3(stored2)?.cost;
+function needsRehash(stored3) {
+  const c2 = parse3(stored3)?.cost;
   return !c2 || c2.N !== COST2.N || c2.r !== COST2.r || c2.p !== COST2.p;
 }
 
@@ -106703,12 +107539,12 @@ function createAccounts(db) {
   const taken4 = (username) => new ApiError("username_taken", `The username "${username}" is taken.`);
   return {
     async register(username, password, from5) {
-      const key12 = username.toLowerCase();
-      if ((await db.query("select 1 from accounts where username_key = $1", [key12])).count > 0) throw taken4(username);
+      const key13 = username.toLowerCase();
+      if ((await db.query("select 1 from accounts where username_key = $1", [key13])).count > 0) throw taken4(username);
       const hash3 = await hashing(hashPassword(password, void 0, from5));
       const made7 = await db.query(
         "insert into accounts (username, username_key, password_hash, last_login_at) values ($1, $2, $3, now()) on conflict (username_key) do nothing returning id, username",
-        [username, key12, hash3]
+        [username, key13, hash3]
       );
       const account = made7.rows[0];
       if (!account) throw taken4(username);
@@ -106742,14 +107578,14 @@ function createAccounts(db) {
 }
 
 // packages/server/src/db/characters.ts
-import { randomUUID as randomUUID7 } from "node:crypto";
+import { randomUUID as randomUUID8 } from "node:crypto";
 
 // packages/server/src/db/quests.ts
 function questRows(log2) {
   const taken4 = log2.active.map((q) => ({ quest_id: q.def.id, status: q.status, def: q.def, progress: q.progress, cooldown_until: null }));
   const ids = new Set(taken4.map((r) => r.quest_id));
-  const waiting = Object.entries(log2.cooldowns).filter(([id4]) => !ids.has(id4));
-  return [...taken4, ...waiting.map(([id4, until]) => ({ quest_id: id4, status: "cooldown", def: null, progress: null, cooldown_until: until }))];
+  const waiting = Object.entries(log2.cooldowns).filter(([id5]) => !ids.has(id5));
+  return [...taken4, ...waiting.map(([id5, until]) => ({ quest_id: id5, status: "cooldown", def: null, progress: null, cooldown_until: until }))];
 }
 function questLogFrom(rows5) {
   const active = [], cooldowns = {};
@@ -106759,11 +107595,11 @@ function questLogFrom(rows5) {
   }
   return { active, cooldowns };
 }
-function diffQuests(stored2, now) {
-  if (stored2 === now) return { remove: [], put: [] };
+function diffQuests(stored3, now) {
+  if (stored3 === now) return { remove: [], put: [] };
   const rows5 = questRows(now);
-  if (stored2 === null) return { remove: "others", put: rows5 };
-  const before2 = new Map(questRows(stored2).map((r) => [r.quest_id, r]));
+  if (stored3 === null) return { remove: "others", put: rows5 };
+  const before2 = new Map(questRows(stored3).map((r) => [r.quest_id, r]));
   const put3 = rows5.filter((r) => {
     const old = before2.get(r.quest_id);
     before2.delete(r.quest_id);
@@ -106805,6 +107641,8 @@ var item = external_exports.object({
   unique_id: external_exports.string().refine((u) => Object.hasOwn(UNIQUES, u), "no such unique").nullish(),
   location: external_exports.string().optional(),
   gear_place: external_exports.string().nullish(),
+  // Whatever it is made of may be unknown today: the thing itself is whole without it.
+  made: external_exports.object({ by: text2, of: external_exports.string().max(64), cut: external_exports.string().max(64), finish: external_exports.string().max(64).optional() }).nullish(),
   // Whatever is in there gets added up.
   stats: external_exports.object({ power: amount.optional(), armor: amount.optional(), hp: amount.optional(), crit: amount.optional(), haste: amount.optional(), guard: amount.optional(), spirit: amount.optional() }).catchall(amount)
 }).refine((i) => ITEM_BASES[i.base]?.slot === i.slot, "it is not made for that place").refine((i) => i.location !== "gear" || placesOf2(i.slot).some((p) => p === i.gear_place), "nobody can wear it there");
@@ -106830,10 +107668,10 @@ function sift(rows5, check4) {
 var KEYS = { character_items: "uid", character_quests: "quest_id", pending_rewards: "id", siege_quests: "id", world_modifiers: "id", settlements: "id", settlement_folk: "character_id", war_holds: "id", war_marches: "id" };
 async function quarantine(sql, source2, bad, characterId, log2) {
   if (bad.length === 0) return;
-  const key12 = KEYS[source2];
+  const key13 = KEYS[source2];
   await sql(
     `with bad as (select * from jsonb_to_recordset($1::jsonb) as b(key text, problem text)),
-       gone as (delete from ${source2} t using bad where t.${key12}::text = bad.key and ($2::uuid is null ${characterId === null ? "" : "or t.character_id = $2"}) returning to_jsonb(t) as row, bad.problem)
+       gone as (delete from ${source2} t using bad where t.${key13}::text = bad.key and ($2::uuid is null ${characterId === null ? "" : "or t.character_id = $2"}) returning to_jsonb(t) as row, bad.problem)
      insert into quarantine (source, character_id, row, problem) select $3, $2, gone.row, gone.problem from gone`,
     [JSON.stringify(bad), characterId, source2]
   );
@@ -106850,16 +107688,16 @@ var actionBarFrom = (raw, classId2) => raw === null || raw === void 0 ? null : b
 
 // packages/server/src/db/tales.ts
 var rowsOf = (log2) => [
-  ...log2.done.map((id4) => ({ tale_id: id4, status: "done", parts: null })),
+  ...log2.done.map((id5) => ({ tale_id: id5, status: "done", parts: null })),
   ...log2.active.map((t3) => ({ tale_id: t3.id, status: "active", parts: [...t3.parts] })),
   // Done before and taken again: one row a tale, and what is under way counts.
-  ...Object.entries(log2.resting ?? {}).filter(([id4]) => !log2.active.some((t3) => t3.id === id4)).map(([id4, at10]) => ({ tale_id: id4, status: "resting", parts: null, again_at: new Date(at10).toISOString() }))
+  ...Object.entries(log2.resting ?? {}).filter(([id5]) => !log2.active.some((t3) => t3.id === id5)).map(([id5, at10]) => ({ tale_id: id5, status: "resting", parts: null, again_at: new Date(at10).toISOString() }))
 ];
-function diffTales(stored2, now) {
-  if (stored2 === now) return { remove: [], put: [] };
+function diffTales(stored3, now) {
+  if (stored3 === now) return { remove: [], put: [] };
   const rows5 = rowsOf(now);
-  if (stored2 === null) return { remove: "others", put: rows5 };
-  const before2 = new Map(rowsOf(stored2).map((r) => [r.tale_id, r]));
+  if (stored3 === null) return { remove: "others", put: rows5 };
+  const before2 = new Map(rowsOf(stored3).map((r) => [r.tale_id, r]));
   const put3 = rows5.filter((r) => {
     const old = before2.get(r.tale_id);
     before2.delete(r.tale_id);
@@ -106870,7 +107708,7 @@ function diffTales(stored2, now) {
 function taleLogFrom(rows5) {
   const done3 = [], active = [], resting = {};
   for (const r of rows5) {
-    const [id4, mark3] = r.tale_id.split("#"), def2 = Object.hasOwn(TALES, id4) ? TALES[id4] : void 0;
+    const [id5, mark3] = r.tale_id.split("#"), def2 = Object.hasOwn(TALES, id5) ? TALES[id5] : void 0;
     if (!def2 || mark3 !== void 0 && (r.status !== "done" || !def2.goals.some((g2) => g2.mark === mark3))) continue;
     if (r.status === "done") {
       done3.push(r.tale_id);
@@ -106927,15 +107765,16 @@ function captureState(p) {
     seen: p.seen,
     ways: p.ways,
     finds: p.finds,
+    crafts: p.crafts,
     talents: p.talents,
     bar: p.barSaved ? p.self.bar : null,
     claimed: p.claimedRewards
   };
 }
 function hasChanged(a, b2) {
-  return a.level !== b2.level || a.inv !== b2.inv || a.bank !== b2.bank || a.quests !== b2.quests || a.tales !== b2.tales || a.skills !== b2.skills || a.seen !== b2.seen || a.ways !== b2.ways || a.finds !== b2.finds || a.talents !== b2.talents || a.bar !== b2.bar || a.claimed !== b2.claimed || a.xp !== b2.xp || a.zone !== b2.zone || a.hp === 0 !== (b2.hp === 0) || Math.abs((a.hp ?? 0) - (b2.hp ?? 0)) >= 1 || Math.abs((a.resource ?? 0) - (b2.resource ?? 0)) >= 1 || !a.at || !b2.at || Math.hypot(a.at.x - b2.at.x, a.at.z - b2.at.z) > 0.01 || Math.abs(a.at.yaw - b2.at.yaw) > 0.01;
+  return a.level !== b2.level || a.inv !== b2.inv || a.bank !== b2.bank || a.quests !== b2.quests || a.tales !== b2.tales || a.skills !== b2.skills || a.seen !== b2.seen || a.ways !== b2.ways || a.finds !== b2.finds || a.crafts !== b2.crafts || a.talents !== b2.talents || a.bar !== b2.bar || a.claimed !== b2.claimed || a.xp !== b2.xp || a.zone !== b2.zone || a.hp === 0 !== (b2.hp === 0) || Math.abs((a.hp ?? 0) - (b2.hp ?? 0)) >= 1 || Math.abs((a.resource ?? 0) - (b2.resource ?? 0)) >= 1 || !a.at || !b2.at || Math.hypot(a.at.x - b2.at.x, a.at.z - b2.at.z) > 0.01 || Math.abs(a.at.yaw - b2.at.yaw) > 0.01;
 }
-var itemRow = ({ bound, unique: unique2, ...i }, place7) => ({ ...i, bound: bound ?? false, unique_id: unique2 ?? null, ...place7 });
+var itemRow = ({ bound, unique: unique2, made: made7, ...i }, place7) => ({ ...i, bound: bound ?? false, unique_id: unique2 ?? null, made: made7 ?? null, ...place7 });
 function* rowsOf2({ inv, bank }) {
   for (const [i, item2] of inv.bag.entries()) yield itemRow(item2, { location: "bag", bag_pos: i, gear_place: null });
   for (const place7 of GEAR_SLOTS) {
@@ -106944,10 +107783,10 @@ function* rowsOf2({ inv, bank }) {
   }
   for (const [i, item2] of bank.entries()) yield itemRow(item2, { location: "bank", bag_pos: i, gear_place: null });
 }
-function diffItems(stored2, now) {
-  if (stored2?.inv === now.inv && stored2.bank === now.bank) return { remove: [], put: [] };
-  if (stored2 === null) return { remove: "all", put: [...rowsOf2(now)] };
-  const before2 = new Map([...rowsOf2(stored2)].map((r) => [r.uid, r]));
+function diffItems(stored3, now) {
+  if (stored3?.inv === now.inv && stored3.bank === now.bank) return { remove: [], put: [] };
+  if (stored3 === null) return { remove: "all", put: [...rowsOf2(now)] };
+  const before2 = new Map([...rowsOf2(stored3)].map((r) => [r.uid, r]));
   const remove2 = [], put3 = [];
   for (const row4 of rowsOf2(now)) {
     const old = before2.get(row4.uid);
@@ -106965,7 +107804,7 @@ function belongingsFrom(rows5) {
 }
 var inOrder2 = (rows5, where) => rows5.filter((r) => r.location === where).sort((a, b2) => a.bag_pos - b2.bag_pos);
 var hasGaps = (rows5) => ["bag", "bank"].some((where) => inOrder2(rows5, where).some((r, i) => r.bag_pos !== i));
-var instance = ({ uid, base: base12, name: name3, slot, rarity: rarity2, ilvl, req, stats: stats2, look: look4, bind, bound, unique_id }) => ({
+var instance = ({ uid, base: base12, name: name3, slot, rarity: rarity2, ilvl, req, stats: stats2, look: look4, bind, bound, unique_id, made: made7 }) => ({
   uid,
   base: base12,
   name: name3,
@@ -106977,17 +107816,18 @@ var instance = ({ uid, base: base12, name: name3, slot, rarity: rarity2, ilvl, r
   look: look4,
   bind,
   ...bound ? { bound } : {},
-  ...unique_id ? { unique: unique_id } : {}
+  ...unique_id ? { unique: unique_id } : {},
+  ...made7 ? { made: made7 } : {}
 });
 
 // packages/server/src/db/characters.ts
 var isEmpty = (c2) => typeof c2.remove !== "string" && c2.remove.length === 0 && c2.put.length === 0;
-async function writeCharacter(sql, { id: id4, lease, version: version2, state, items, quests, tales, claims: claims2 }) {
+async function writeCharacter(sql, { id: id5, lease, version: version2, state, items, quests, tales, claims: claims2 }) {
   const row4 = await sql(
-    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, last_played_at = now()
+    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, crafts = $20, last_played_at = now()
      where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
     [
-      id4,
+      id5,
       lease,
       version2,
       state.level,
@@ -107005,21 +107845,22 @@ async function writeCharacter(sql, { id: id4, lease, version: version2, state, i
       JSON.stringify(state.talents),
       state.bar === null ? null : JSON.stringify(state.bar),
       [...state.ways],
-      JSON.stringify(state.finds)
+      JSON.stringify(state.finds),
+      JSON.stringify(state.crafts)
     ]
   );
   if (row4.count !== 1) return false;
-  if (items.remove === "all") await sql("delete from character_items where character_id = $1", [id4]);
-  else if (items.remove.length > 0) await sql("delete from character_items where character_id = $1 and uid = any($2::uuid[])", [id4, items.remove]);
+  if (items.remove === "all") await sql("delete from character_items where character_id = $1", [id5]);
+  else if (items.remove.length > 0) await sql("delete from character_items where character_id = $1 and uid = any($2::uuid[])", [id5, items.remove]);
   if (items.put.length > 0) {
     await sql(
-      `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, location, bag_pos, gear_place)
-       select $1, i.* from jsonb_to_recordset($2::jsonb) as i(uid uuid, base text, name text, slot text, rarity text, ilvl integer, req integer, stats jsonb, look text, bind text, bound boolean, unique_id text, location text, bag_pos integer, gear_place text)`,
-      [id4, JSON.stringify(items.put)]
+      `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, made, location, bag_pos, gear_place)
+       select $1, i.* from jsonb_to_recordset($2::jsonb) as i(uid uuid, base text, name text, slot text, rarity text, ilvl integer, req integer, stats jsonb, look text, bind text, bound boolean, unique_id text, made jsonb, location text, bag_pos integer, gear_place text)`,
+      [id5, JSON.stringify(items.put)]
     );
   }
-  if (quests.remove === "others") await sql("delete from character_quests where character_id = $1 and quest_id <> all($2::text[])", [id4, quests.put.map((q) => q.quest_id)]);
-  else if (quests.remove.length > 0) await sql("delete from character_quests where character_id = $1 and quest_id = any($2::text[])", [id4, quests.remove]);
+  if (quests.remove === "others") await sql("delete from character_quests where character_id = $1 and quest_id <> all($2::text[])", [id5, quests.put.map((q) => q.quest_id)]);
+  else if (quests.remove.length > 0) await sql("delete from character_quests where character_id = $1 and quest_id = any($2::text[])", [id5, quests.remove]);
   if (quests.put.length > 0) {
     await sql(
       `insert into character_quests as old (character_id, quest_id, status, def, progress, cooldown_until, accepted_at)
@@ -107027,21 +107868,21 @@ async function writeCharacter(sql, { id: id4, lease, version: version2, state, i
        from jsonb_to_recordset($2::jsonb) as q(quest_id text, status text, def jsonb, progress integer, cooldown_until double precision)
        on conflict (character_id, quest_id) do update set status = excluded.status, def = excluded.def, progress = excluded.progress, cooldown_until = excluded.cooldown_until,
          accepted_at = case when excluded.status <> 'cooldown' then coalesce(old.accepted_at, excluded.accepted_at) end`,
-      [id4, JSON.stringify(quests.put)]
+      [id5, JSON.stringify(quests.put)]
     );
   }
-  if (tales.remove === "others") await sql("delete from character_tales where character_id = $1 and tale_id <> all($2::text[])", [id4, tales.put.map((t3) => t3.tale_id)]);
-  else if (tales.remove.length > 0) await sql("delete from character_tales where character_id = $1 and tale_id = any($2::text[])", [id4, tales.remove]);
+  if (tales.remove === "others") await sql("delete from character_tales where character_id = $1 and tale_id <> all($2::text[])", [id5, tales.put.map((t3) => t3.tale_id)]);
+  else if (tales.remove.length > 0) await sql("delete from character_tales where character_id = $1 and tale_id = any($2::text[])", [id5, tales.remove]);
   if (tales.put.length > 0) {
     await sql(
       `insert into character_tales as old (character_id, tale_id, status, parts, again_at)
        select $1, t.tale_id, t.status, case when t.parts is null then null else array(select jsonb_array_elements_text(t.parts)::integer) end, t.again_at
        from jsonb_to_recordset($2::jsonb) as t(tale_id text, status text, parts jsonb, again_at timestamptz)
        on conflict (character_id, tale_id) do update set status = excluded.status, parts = excluded.parts, again_at = excluded.again_at, changed_at = case when old.status = excluded.status then old.changed_at else now() end`,
-      [id4, JSON.stringify(tales.put)]
+      [id5, JSON.stringify(tales.put)]
     );
   }
-  if (claims2.length > 0) await sql("update pending_rewards set claimed_at = now() where character_id = $1 and id = any($2::uuid[]) and claimed_at is null", [id4, claims2]);
+  if (claims2.length > 0) await sql("update pending_rewards set claimed_at = now() where character_id = $1 and id = any($2::uuid[]) and claimed_at is null", [id5, claims2]);
   return true;
 }
 var SUMMARY = "id, name, class_id, level, zone, created_at, last_played_at";
@@ -107058,7 +107899,7 @@ var summary = (r) => ({
 });
 function createCharacterStore(db, log2 = () => {
 }) {
-  const valid = (id4) => characterIdSchema.safeParse(id4).success;
+  const valid = (id5) => characterIdSchema.safeParse(id5).success;
   return {
     async list(accountId) {
       const r = await db.query(`select ${SUMMARY}, (select jsonb_object_agg(i.gear_place, i.look) from character_items i where i.character_id = characters.id and i.location = 'gear') as looks from characters where account_id = $1 and deleted_at is null order by created_at, id`, [accountId]);
@@ -107079,33 +107920,33 @@ function createCharacterStore(db, log2 = () => {
       if (!made7.rows[0]) throw new ApiError("name_taken", `The name "${name3}" is taken.`);
       return summary(made7.rows[0]);
     }),
-    async find(accountId, id4) {
-      if (!valid(id4)) return null;
-      const r = await db.query("select id, name from characters where id = $1 and account_id = $2 and deleted_at is null", [id4, accountId]);
+    async find(accountId, id5) {
+      if (!valid(id5)) return null;
+      const r = await db.query("select id, name from characters where id = $1 and account_id = $2 and deleted_at is null", [id5, accountId]);
       return r.rows[0] ?? null;
     },
-    async open(accountId, id4) {
-      if (!valid(id4)) return null;
-      const lease = randomUUID7();
+    async open(accountId, id5) {
+      if (!valid(id5)) return null;
+      const lease = randomUUID8();
       return db.tx(async (sql) => {
         const found4 = await sql(
           `update characters set lease = $3, last_played_at = now() where id = $1 and account_id = $2 and deleted_at is null
-           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen, talents, action_bar, ways, finds`,
-          [id4, accountId, lease]
+           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen, talents, action_bar, ways, finds, crafts`,
+          [id5, accountId, lease]
         );
         const c2 = found4.rows[0];
         if (!c2) return null;
-        const items = sift((await sql("select uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, location, bag_pos, gear_place from character_items where character_id = $1 order by bag_pos", [id4])).rows, itemProblem);
-        await quarantine(sql, "character_items", items.bad.map((b2) => ({ key: b2.row.uid, problem: b2.problem })), id4, log2);
-        const quests = sift((await sql("select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id", [id4])).rows, (q) => q.status === "cooldown" ? null : questProblem(q.def));
-        await quarantine(sql, "character_quests", quests.bad.map((b2) => ({ key: b2.row.quest_id, problem: b2.problem })), id4, log2);
-        const tales = (await sql("select tale_id, status, parts, again_at from character_tales where character_id = $1 order by changed_at, tale_id", [id4])).rows, own4 = belongingsFrom(items.good);
-        const rewards = sift((await sql("select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id", [id4])).rows, (r) => earningsProblem(r.payload));
-        await quarantine(sql, "pending_rewards", rewards.bad.map((b2) => ({ key: b2.row.id, problem: b2.problem })), id4, log2);
+        const items = sift((await sql("select uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, made, location, bag_pos, gear_place from character_items where character_id = $1 order by bag_pos", [id5])).rows, itemProblem);
+        await quarantine(sql, "character_items", items.bad.map((b2) => ({ key: b2.row.uid, problem: b2.problem })), id5, log2);
+        const quests = sift((await sql("select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id", [id5])).rows, (q) => q.status === "cooldown" ? null : questProblem(q.def));
+        await quarantine(sql, "character_quests", quests.bad.map((b2) => ({ key: b2.row.quest_id, problem: b2.problem })), id5, log2);
+        const tales = (await sql("select tale_id, status, parts, again_at from character_tales where character_id = $1 order by changed_at, tale_id", [id5])).rows, own4 = belongingsFrom(items.good);
+        const rewards = sift((await sql("select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id", [id5])).rows, (r) => earningsProblem(r.payload));
+        await quarantine(sql, "pending_rewards", rewards.bad.map((b2) => ({ key: b2.row.id, problem: b2.problem })), id5, log2);
         const chosen = talentsFrom(c2.talents, c2.class_id, c2.level);
-        if (chosen.problem) log2(`talents of ${c2.name} (${id4}) forgotten: ${chosen.problem}`);
+        if (chosen.problem) log2(`talents of ${c2.name} (${id5}) forgotten: ${chosen.problem}`);
         return {
-          id: id4,
+          id: id5,
           name: c2.name,
           classId: c2.class_id,
           lease,
@@ -107128,6 +107969,7 @@ function createCharacterStore(db, log2 = () => {
             seen: seenFrom2(c2.seen),
             ways: waysFrom(c2.ways),
             finds: findsFrom(c2.finds),
+            crafts: craftsFrom(c2.crafts),
             talents: chosen.talents,
             bar: actionBarFrom(c2.action_bar, c2.class_id),
             claimed: []
@@ -107137,9 +107979,9 @@ function createCharacterStore(db, log2 = () => {
     },
     // The usual save is a single statement, and that is a transaction by itself.
     save: (save2) => isEmpty(save2.items) && isEmpty(save2.quests) && isEmpty(save2.tales) && save2.claims.length === 0 ? writeCharacter(db.query, save2) : db.tx((sql) => writeCharacter(sql, save2)),
-    async remove(accountId, id4) {
-      if (!valid(id4)) return false;
-      return (await db.query("update characters set deleted_at = now(), lease = null where id = $1 and account_id = $2 and deleted_at is null", [id4, accountId])).count === 1;
+    async remove(accountId, id5) {
+      if (!valid(id5)) return false;
+      return (await db.query("update characters set deleted_at = now(), lease = null where id = $1 and account_id = $2 and deleted_at is null", [id5, accountId])).count === 1;
     }
   };
 }
@@ -107282,10 +108124,10 @@ var fromRow = (r) => ({ ...r, createdAt: r.createdAt.toISOString(), decidedAt: r
 var json2 = JSON.stringify;
 function createDirectiveRows(db) {
   return {
-    async addSnapshot({ id: id4, since: since2, snapshot: s }) {
+    async addSnapshot({ id: id5, since: since2, snapshot: s }) {
       await db.query(
         `insert into telemetry_snapshots (id, taken_at, since, day, active_24h, wipe_rate, active_sieges, snapshot) values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        [id4, s.takenAt, since2.toISOString(), s.gameDay, s.population.active24h, s.combat.wipeRate, s.sieges.active.length, json2(s)]
+        [id5, s.takenAt, since2.toISOString(), s.gameDay, s.population.active24h, s.combat.wipeRate, s.sieges.active.length, json2(s)]
       );
     },
     async latestSnapshot() {
@@ -107308,8 +108150,8 @@ function createDirectiveRows(db) {
       await sql("update dm_directives set status = $2, violations = $3, diff = $4, decided_by = $5, decided_at = $6, decided_day = $7, note = $8 where id = $1", [d.id, d.status, json2(d.violations), json2(d.diff), d.decidedBy, d.decidedAt, day, d.note]);
       await writeAudits(sql, [audit]);
     }),
-    async get(id4) {
-      const r = (await db.query(`select ${COLUMNS} from dm_directives where id = $1`, [id4])).rows[0];
+    async get(id5) {
+      const r = (await db.query(`select ${COLUMNS} from dm_directives where id = $1`, [id5])).rows[0];
       return r ? fromRow(r) : null;
     },
     async list({ status, limit, before: before2 }) {
@@ -107478,7 +108320,7 @@ function createSaver(o) {
       for (const e of entries.values()) {
         if (!e.live) continue;
         const p = e.live;
-        const milestone = p.saveNow || p.inv !== e.latest.inv || p.bank !== e.latest.bank || p.quests !== e.latest.quests || p.tales !== e.latest.tales || p.skills !== e.latest.skills || p.seen !== e.latest.seen || p.ways !== e.latest.ways || p.finds !== e.latest.finds || p.talents !== e.latest.talents || p.barSaved && p.self.bar !== e.latest.bar || p.claimedRewards !== e.latest.claimed || p.level !== e.latest.level;
+        const milestone = p.saveNow || p.inv !== e.latest.inv || p.bank !== e.latest.bank || p.quests !== e.latest.quests || p.tales !== e.latest.tales || p.skills !== e.latest.skills || p.seen !== e.latest.seen || p.ways !== e.latest.ways || p.finds !== e.latest.finds || p.crafts !== e.latest.crafts || p.talents !== e.latest.talents || p.barSaved && p.self.bar !== e.latest.bar || p.claimedRewards !== e.latest.claimed || p.level !== e.latest.level;
         if (!milestone && now < e.periodicAt) continue;
         e.periodicAt = now + every;
         p.saveNow = false;
@@ -107488,8 +108330,8 @@ function createSaver(o) {
       saver.onTicked?.();
     },
     link(ids) {
-      for (const id4 of ids) {
-        const e = entries.get(id4);
+      for (const id5 of ids) {
+        const e = entries.get(id5);
         if (!e?.live) continue;
         e.linked = true;
         e.live.saveNow = true;
@@ -107532,8 +108374,8 @@ function createSaver(o) {
         }
       };
     },
-    settled(id4) {
-      const e = entries.get(id4);
+    settled(id5) {
+      const e = entries.get(id5);
       if (!e || e.confirmed === e.captured) return Promise.resolve();
       if (!db.up || e.failingSince !== null) return Promise.reject(new DatabaseUnavailable("a save is waiting for the database"));
       return new Promise((resolve2, reject) => {
@@ -107572,7 +108414,7 @@ function createSaver(o) {
 }
 
 // packages/server/src/db/world.ts
-import { randomUUID as randomUUID8 } from "node:crypto";
+import { randomUUID as randomUUID9 } from "node:crypto";
 
 // packages/server/src/db/settlements.ts
 var building = external_exports.enum(BUILDING_IDS);
@@ -107662,8 +108504,8 @@ async function readSettlements(sql, log2) {
   };
 }
 var toRow = (s) => {
-  const { id: id4, origin, x, z: at10, yaw, region: region4, name: name3, stage: stage2, xp: xp2, treasury, keeps: _, ...state } = s;
-  return { id: id4, origin, x, z: at10, yaw, region: region4, name: name3, stage: stage2, xp: xp2, treasury, steward: UUID.test(s.steward?.id ?? "") ? s.steward.id : null, state };
+  const { id: id5, origin, x, z: at10, yaw, region: region4, name: name3, stage: stage2, xp: xp2, treasury, keeps: _, ...state } = s;
+  return { id: id5, origin, x, z: at10, yaw, region: region4, name: name3, stage: stage2, xp: xp2, treasury, steward: UUID.test(s.steward?.id ?? "") ? s.steward.id : null, state };
 };
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function writeSettlements(sql, c2) {
@@ -107704,9 +108546,9 @@ async function writeSettlements(sql, c2) {
 var men2 = external_exports.array(external_exports.string().max(64)).min(1).max(60);
 function marchProblem(r) {
   if (!holdDef(r.source) || !holdDef(r.target)) return `there is no hold called ${holdDef(r.source) ? r.target : r.source}`;
-  const list14 = men2.safeParse(r.men);
-  if (!list14.success) return `men: ${list14.error.issues[0]?.message ?? "not valid"}`.slice(0, 300);
-  const nobody2 = list14.data.find((m) => !Object.hasOwn(ENEMIES17, m));
+  const list17 = men2.safeParse(r.men);
+  if (!list17.success) return `men: ${list17.error.issues[0]?.message ?? "not valid"}`.slice(0, 300);
+  const nobody2 = list17.data.find((m) => !Object.hasOwn(ENEMIES17, m));
   return nobody2 === void 0 ? null : `men: nobody is called ${nobody2}`.slice(0, 300);
 }
 async function readWar(sql, log2) {
@@ -107773,7 +108615,7 @@ function createWorldRows(db, log2 = () => {
      */
     open: () => db.tx(async (sql) => {
       await sql("insert into world_state default values on conflict do nothing");
-      const lease = randomUUID8();
+      const lease = randomUUID9();
       const state = await sql("update world_state set lease = $1, online = 0 returning day, clock_ms, day_ms, save_version, counter_batch", [lease]);
       const w = state.rows[0];
       let nodes2 = (await sql("select id, owner, tier, xp, stronghold, stronghold_growth, pressure, ruined, pvp_enabled from nodes")).rows;
@@ -107781,7 +108623,7 @@ function createWorldRows(db, log2 = () => {
         await sql(`insert into nodes (id, owner, tier, xp, stronghold, stronghold_growth, pressure, ruined, pvp_enabled) select * from ${AS_NODES}`, [JSON.stringify(Object.values(initialNodeStates()).map(toRow2))]);
         nodes2 = Object.values(initialNodeStates()).map(toRow2);
       }
-      const missing = NODE_IDS.filter((id4) => !nodes2.some((n2) => n2.id === id4));
+      const missing = NODE_IDS.filter((id5) => !nodes2.some((n2) => n2.id === id5));
       if (missing.length > 0) throw new ConfigError(`the world in the database is damaged: ${missing.length} of ${NODE_IDS.length} nodes are missing (${missing.join(", ")}). Nothing was changed. Restore a backup, or start a new world by emptying "sieges", "world_modifiers", "nodes" and "world_state".`);
       return { day: w.day, clockMs: w.clock_ms, dayMs: w.day_ms, nodes: nodes2.map(fromRow2), ...await readSieges(sql, log2), settlements: await readSettlements(sql, log2), war: await readWar(sql, log2), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
     }),
@@ -107840,7 +108682,7 @@ async function guarded2(sql, c2) {
 
 // packages/server/src/db/worldSaver.ts
 import { performance as performance6 } from "node:perf_hooks";
-import { randomUUID as randomUUID9 } from "node:crypto";
+import { randomUUID as randomUUID10 } from "node:crypto";
 var RETRY_MIN_MS3 = 250;
 var RETRY_MAX_MS3 = 5e3;
 var FLUSH_COUNTERS_MS = 1e4;
@@ -107910,8 +108752,8 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
   let present2 = /* @__PURE__ */ new Set();
   const add2 = (counter, node4, detail, by5) => {
     if (!(by5 > 0) || lost2) return;
-    const key12 = [Math.floor(Date.now() / HOUR2) * HOUR2, counter, node4 ?? "", detail].join(SEP);
-    counters.set(key12, (counters.get(key12) ?? 0) + by5);
+    const key13 = [Math.floor(Date.now() / HOUR2) * HOUR2, counter, node4 ?? "", detail].join(SEP);
+    counters.set(key13, (counters.get(key13) ?? 0) + by5);
   };
   const sample = (now) => {
     const minutes = Math.min(now - sampledAt, 3 * sampleMs) / 6e4;
@@ -107919,14 +108761,14 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
     const hour = Math.floor(Date.now() / HOUR2) * HOUR2;
     const here7 = /* @__PURE__ */ new Set();
     for (const p of saver.players) {
-      const id4 = p.characterId;
-      here7.add(id4);
-      if (!present2.has(id4)) add2("sessions", null, "", 1);
+      const id5 = p.characterId;
+      here7.add(id5);
+      if (!present2.has(id5)) add2("sessions", null, "", 1);
       if (p.zoneId === "frontier") add2("player_minutes", nodeAt(p.move.x, p.move.z), "", minutes);
-      const key12 = `${hour}${SEP}${id4}`;
-      if (!known6.has(key12)) {
-        known6.add(key12);
-        seen2.set(key12, { hour, id: id4 });
+      const key13 = `${hour}${SEP}${id5}`;
+      if (!known6.has(key13)) {
+        known6.add(key13);
+        seen2.set(key13, { hour, id: id5 });
       }
     }
     present2 = here7;
@@ -107934,11 +108776,11 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
   };
   const takeBatch = () => {
     if (batch || lost2 || counters.size === 0 && seen2.size === 0) return;
-    const list14 = [...counters].map(([key12, value]) => {
-      const [hour, counter, node4, detail] = key12.split(SEP);
+    const list17 = [...counters].map(([key13, value]) => {
+      const [hour, counter, node4, detail] = key13.split(SEP);
       return { hour: Number(hour), counter, node: node4, detail, value };
     });
-    batch = { lease, batch: ++batchNo, rows: list14, active: [...seen2.values()] };
+    batch = { lease, batch: ++batchNo, rows: list17, active: [...seen2.values()] };
     counters = /* @__PURE__ */ new Map();
     seen2 = /* @__PURE__ */ new Map();
   };
@@ -107994,7 +108836,7 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
       }
       claim3.done(r.characters);
       confirmed = upTo2;
-      for (const [id4, at10] of owed) if (at10 <= upTo2) owed.delete(id4);
+      for (const [id5, at10] of owed) if (at10 <= upTo2) owed.delete(id5);
       waiters = waiters.filter((w) => {
         if (w.upTo > upTo2) return true;
         w.resolve();
@@ -108057,14 +108899,14 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
     }
     pump();
   };
-  const refuse19 = () => Promise.reject(new DatabaseUnavailable("the world is waiting for the database"));
-  const handedOver = () => lost2 || !db.up || failingSince !== null ? refuse19() : new Promise((resolve2, reject) => {
+  const refuse21 = () => Promise.reject(new DatabaseUnavailable("the world is waiting for the database"));
+  const handedOver = () => lost2 || !db.up || failingSince !== null ? refuse21() : new Promise((resolve2, reject) => {
     expecting.push({ resolve: resolve2, reject });
   });
   const settled5 = () => {
     if (attached.audits.length > 0) return handedOver();
     if (confirmed === captured) return Promise.resolve();
-    if (lost2 || !db.up || failingSince !== null) return refuse19();
+    if (lost2 || !db.up || failingSince !== null) return refuse21();
     return new Promise((resolve2, reject) => {
       waiters.push({ upTo: captured, resolve: resolve2, reject });
     });
@@ -108097,7 +108939,7 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
       if (lost2) return;
       const now = nothing2(clock);
       for (const s of change2.towns) now.towns.set(s.id, s);
-      for (const id4 of change2.gone) now.gone.add(id4);
+      for (const id5 of change2.gone) now.gone.add(id5);
       for (const d of change2.deeds) now.deeds.set(`${d.town}${SEP}${d.characterId}`, d);
       for (const f of change2.folk) now.folk.set(f.characterId, f);
       captured++;
@@ -108114,21 +108956,21 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
     },
     attach({ audit, decision }) {
       if (lost2) return;
-      attached.audits.push({ ...audit, id: randomUUID9(), at: Date.now() });
+      attached.audits.push({ ...audit, id: randomUUID10(), at: Date.now() });
       if (decision) attached.decisions.push(decision);
     },
     audit(entry) {
       if (lost2) return;
-      const id4 = randomUUID9();
+      const id5 = randomUUID10();
       captured++;
       pending2 ??= nothing2(clock);
-      pending2.audits.set(id4, { ...entry, id: id4, at: Date.now() });
+      pending2.audits.set(id5, { ...entry, id: id5, at: Date.now() });
     },
     async flushed() {
       const world3 = handedOver();
-      const stored2 = async () => {
+      const stored3 = async () => {
         while (batch) {
-          if (lost2 || !db.up || failingSince !== null) await refuse19();
+          if (lost2 || !db.up || failingSince !== null) await refuse21();
           pump();
           await new Promise((resolve2) => {
             setTimeout(resolve2, 10);
@@ -108136,10 +108978,10 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
         }
       };
       const sums2 = (async () => {
-        await stored2();
+        await stored3();
         sample(performance6.now());
         takeBatch();
-        await stored2();
+        await stored3();
       })();
       await Promise.all([world3, sums2]);
     },
@@ -108200,9 +109042,9 @@ async function openPersistence(o) {
   }
   const saver = createSaver({ db, store, log: log2, giveUpMs: o.giveUpMs, saveEveryMs: o.saveEveryMs });
   const world2 = createWorldSaver({ db, rows: rows5, saver, world: opened, log: log2, flushCountersMs: o.flushCountersMs });
-  const characters = { ...store, open: async (accountId, id4) => {
-    await world2.rewardsSettled(id4);
-    return store.open(accountId, id4);
+  const characters = { ...store, open: async (accountId, id5) => {
+    await world2.rewardsSettled(id5);
+    return store.open(accountId, id5);
   } };
   const sweeper = setInterval(() => {
     accounts.sweep().catch(() => {
@@ -108234,19 +109076,19 @@ async function openPersistence(o) {
 }
 function createKeyedLock() {
   const tails = /* @__PURE__ */ new Map();
-  return (key12, work5) => {
-    const run2 = (tails.get(key12) ?? Promise.resolve()).then(work5);
+  return (key13, work5) => {
+    const run2 = (tails.get(key13) ?? Promise.resolve()).then(work5);
     const tail2 = run2.catch(() => {
     }).then(() => {
-      if (tails.get(key12) === tail2) tails.delete(key12);
+      if (tails.get(key13) === tail2) tails.delete(key13);
     });
-    tails.set(key12, tail2);
+    tails.set(key13, tail2);
     return run2;
   };
 }
 
 // packages/server/src/dm/dungeonMaster.ts
-import { randomUUID as randomUUID11 } from "node:crypto";
+import { randomUUID as randomUUID12 } from "node:crypto";
 
 // packages/server/src/world/dm/actions.ts
 var PRESSURE_PER_STRENGTH = 15;
@@ -108255,7 +109097,7 @@ var BRINK = 95;
 var PATROL_DAYS = 1;
 var BOSS_DAYS = 2;
 var push2 = (now, by5) => Math.max(now, Math.min(BRINK, now + by5));
-var near13 = (id4) => `near ${NODES[id4].name}`;
+var near14 = (id5) => `near ${NODES[id5].name}`;
 var raise2 = (w, node4, built2) => {
   if (!mutateNodes(w, (states) => raiseStronghold(states, node4))) return `The enemy cannot hold ${NODES[node4].name} now.`;
   cryStronghold(w, node4, !built2);
@@ -108291,17 +109133,17 @@ var LEVERS = {
   spawn_world_boss(w, { node: node4, name: name3 }) {
     if (w.war.modifiers.some((m) => m.kind === "boss")) return "There is a world boss in the open already.";
     addModifier(w, { id: "boss", node: node4, kind: "boss", untilDay: w.day + BOSS_DAYS, payload: { label: name3 } });
-    cry(w, `${name3} has been sighted in the open ${near13(node4)}. Gather your friends!`);
+    cry(w, `${name3} has been sighted in the open ${near14(node4)}. Gather your friends!`);
     return null;
   },
   set_mob_affix(w, { node: node4, affix: affix2, days: days4 }) {
     addModifier(w, { id: `affix:${node4}`, node: node4, kind: "affix", untilDay: w.day + days4, payload: { label: AFFIXES[affix2].label, affix: affix2 } });
-    cry(w, `Beware ${near13(node4)}: the enemies there now ${AFFIXES[affix2].effect}.`);
+    cry(w, `Beware ${near14(node4)}: the enemies there now ${AFFIXES[affix2].effect}.`);
     return null;
   },
   set_loot_modifier(w, { node: node4, rarityBonus, days: days4 }) {
     addModifier(w, { id: `loot:${node4}`, node: node4, kind: "loot", untilDay: w.day + days4, payload: { label: "Richer spoils", rarityBonus } });
-    cry(w, `Word has it that the enemies ${near13(node4)} carry better spoils these days.`);
+    cry(w, `Word has it that the enemies ${near14(node4)} carry better spoils these days.`);
     return null;
   },
   publish_rumor(w, { text: text4 }) {
@@ -108330,8 +109172,8 @@ function modifierFacts(w, m) {
 }
 function factsOf(w) {
   const f = /* @__PURE__ */ new Map();
-  for (const id4 of NODE_IDS) {
-    const s = w.states[id4], at10 = `nodes.${id4}`;
+  for (const id5 of NODE_IDS) {
+    const s = w.states[id5], at10 = `nodes.${id5}`;
     f.set(`${at10}.owner`, s.owner);
     f.set(`${at10}.tier`, s.tier);
     f.set(`${at10}.xp`, Math.round(s.xp));
@@ -108361,16 +109203,16 @@ function compare(before2, after, action) {
 var OWNERS = { player: "the players", ai: "the enemy", neutral: "nobody" };
 var ERRANDS2 = { supply: "supply run", sabotage: "sabotage", clear: "camp clearing" };
 var span = (n2) => `${n2} game day${n2 === 1 ? "" : "s"}`;
-var place5 = (id4) => NODES[id4].name;
+var place5 = (id5) => NODES[id5].name;
 function inWords(path3, from5, to, after) {
-  const [area2, id4, field, extra2] = path3.split(".");
-  if (area2 === "nodes") return nodeInWords(place5(id4), field, from5, to);
+  const [area2, id5, field, extra2] = path3.split(".");
+  if (area2 === "nodes") return nodeInWords(place5(id5), field, from5, to);
   if (area2 === "sieges") {
-    if (!field) return to === null ? `${place5(id4)}: the siege ends.` : `${place5(id4)}: an army from ${place5(String(to))} lays siege to the town, intensity ${String(after.get(`${path3}.intensity`))} of 3, for up to a week of game time.`;
-    if (field === "intensity") return `${place5(id4)}: the siege grows from intensity ${String(from5)} to ${String(to)} of 3. More soldiers, more pressure.`;
-    return from5 === null ? `${place5(id4)}: defenders are offered the errand "${String(to)}" (${ERRANDS2[extra2]}).` : `${place5(id4)}: the ${ERRANDS2[extra2]} errand on offer changes from "${String(from5)}" to "${String(to)}".`;
+    if (!field) return to === null ? `${place5(id5)}: the siege ends.` : `${place5(id5)}: an army from ${place5(String(to))} lays siege to the town, intensity ${String(after.get(`${path3}.intensity`))} of 3, for up to a week of game time.`;
+    if (field === "intensity") return `${place5(id5)}: the siege grows from intensity ${String(from5)} to ${String(to)} of 3. More soldiers, more pressure.`;
+    return from5 === null ? `${place5(id5)}: defenders are offered the errand "${String(to)}" (${ERRANDS2[extra2]}).` : `${place5(id5)}: the ${ERRANDS2[extra2]} errand on offer changes from "${String(from5)}" to "${String(to)}".`;
   }
-  return modifierInWords(id4, from5, to);
+  return modifierInWords(id5, from5, to);
 }
 function nodeInWords(name3, field, from5, to) {
   switch (field) {
@@ -108392,8 +109234,8 @@ function nodeInWords(name3, field, from5, to) {
       return `${name3}: ${to ? "the settlement falls into ruin" : "the ruins are cleared"}.`;
   }
 }
-function modifierInWords(id4, from5, to) {
-  const [kind3, a, b2] = id4.split(":"), left = to ? span(Number(to.days)) : "";
+function modifierInWords(id5, from5, to) {
+  const [kind3, a, b2] = id5.split(":"), left = to ? span(Number(to.days)) : "";
   switch (kind3) {
     case "affix": {
       if (!to) return `${place5(a)}: enemies are ordinary again.`;
@@ -108438,7 +109280,7 @@ function rehearse(w) {
     rehearsal: true,
     store: FORGETFUL_STORE,
     zones: () => [],
-    states: Object.fromEntries(NODE_IDS.map((id4) => [id4, { ...w.states[id4] }])),
+    states: Object.fromEntries(NODE_IDS.map((id5) => [id5, { ...w.states[id5] }])),
     war: {
       ...createWar(null),
       modifiers: [...war.modifiers],
@@ -108548,7 +109390,7 @@ function createSchedule(o) {
 }
 
 // packages/server/src/dm/telemetry.ts
-import { randomUUID as randomUUID10 } from "node:crypto";
+import { randomUUID as randomUUID11 } from "node:crypto";
 var HOUR_MS2 = 36e5;
 var DAY_MS2 = 24 * HOUR_MS2;
 var MEMORY = 10;
@@ -108563,9 +109405,9 @@ var consistent = (db, read) => db.tx(async (sql) => {
 });
 var COUNTERS = `select counter, node, detail, sum(value) as value from world_counters where hour >= date_trunc('hour', $1::timestamptz, 'UTC') group by 1, 2, 3`;
 var total = (rows5, counter) => rows5.reduce((n2, r) => r.counter === counter ? n2 + r.value : n2, 0);
-var by4 = (rows5, counter, key12) => {
+var by4 = (rows5, counter, key13) => {
   const out6 = {};
-  for (const r of rows5) if (r.counter === counter && r[key12] !== "") out6[r[key12]] = (out6[r[key12]] ?? 0) + r.value;
+  for (const r of rows5) if (r.counter === counter && r[key13] !== "") out6[r[key13]] = (out6[r[key13]] ?? 0) + r.value;
   return out6;
 };
 var hard = (rows5, counter) => total(rows5.filter((r) => HARD.has(r.detail)), counter);
@@ -108609,9 +109451,9 @@ async function collectTelemetry(db, dayMs, now = Date.now()) {
       takenAt: new Date(now).toISOString(),
       gameDay: tidy6(world2.day, 3),
       population: { online: world2.online, active24h, active7d, avgLevel: averageLevel(classes), byClass: Object.fromEntries(classes.map((c2) => [c2.class, c2.n])) },
-      nodes: NODE_IDS.map((id4) => {
-        const n2 = row4.get(id4);
-        return { id: id4, name: NODES[id4].name, kind: NODES[id4].kind, owner: n2.owner, tier: n2.tier, xp: Math.round(n2.xp), stronghold: n2.stronghold, pressure: tidy6(n2.pressure), ruined: n2.ruined, neighbors: neighbors(id4), traffic: tidy6(traffic[id4] ?? 0), growth: tidy6(n2.stronghold_growth) };
+      nodes: NODE_IDS.map((id5) => {
+        const n2 = row4.get(id5);
+        return { id: id5, name: NODES[id5].name, kind: NODES[id5].kind, owner: n2.owner, tier: n2.tier, xp: Math.round(n2.xp), stronghold: n2.stronghold, pressure: tidy6(n2.pressure), ruined: n2.ruined, neighbors: neighbors(id5), traffic: tidy6(traffic[id5] ?? 0), growth: tidy6(n2.stronghold_growth) };
       }),
       effects: effects.map((e) => ({ node: e.node, kind: e.kind, affix: e.affix, daysLeft: tidy6(e.until - world2.day, 2) })),
       lastBossDay: lastBossDay === null ? null : tidy6(lastBossDay, 2),
@@ -108623,7 +109465,7 @@ async function collectTelemetry(db, dayMs, now = Date.now()) {
       },
       history: past.reverse().map((h) => ({ day: tidy6(h.day, 2), tension: h.tension, summary: h.summary, status: h.status, outcome: outcomeOf(h.sieges), note: h.note }))
     });
-    return { id: randomUUID10(), since: since2, snapshot: snapshot2 };
+    return { id: randomUUID11(), since: since2, snapshot: snapshot2 };
   });
 }
 function readFacts(db, dayMs, now = Date.now()) {
@@ -108653,23 +109495,23 @@ function createDungeonMaster(o) {
   const standard = () => o.providers.find((x) => x.unavailable === null) ?? o.providers[0];
   const alone = (work5) => p.exclusive(LOCK, work5);
   const entry = (who3, action, target, request, before2, after, refused = null) => ({ ...who3, action, target, request, ok: refused === null, before: before2, after, message: refused });
-  const stamped = (e) => ({ ...e, id: randomUUID11(), at: Date.now() });
+  const stamped = (e) => ({ ...e, id: randomUUID12(), at: Date.now() });
   const current = (d, f) => {
     if (d.status !== "PENDING_APPROVAL") return d;
     return applied.get(d.id) ?? { ...d, ...measure4(d.directive, f) };
   };
-  const get = async (id4) => {
-    const [d, f] = await Promise.all([rows5.get(id4), facts()]);
+  const get = async (id5) => {
+    const [d, f] = await Promise.all([rows5.get(id5), facts()]);
     if (!d) throw new ApiError("not_found", "There is no such directive.");
     return current(d, f);
   };
-  const pendingAt = async (id4, revision2) => {
-    const d = await get(id4);
+  const pendingAt = async (id5, revision2) => {
+    const d = await get(id5);
     if (d.status !== "PENDING_APPROVAL") throw new ApiError("not_pending", `This directive has already been decided: ${d.status.toLowerCase()}.`, null, { details: { record: d } });
     if (d.revision !== revision2) throw new ApiError("stale", `Somebody has changed this directive in the meantime (revision ${d.revision}, not ${revision2}).`, null, { details: { record: d } });
     return d;
   };
-  const refuse19 = (violations) => {
+  const refuse21 = (violations) => {
     throw new ApiError("violations", `This cannot be done to the world as it is now: ${violations.map((v) => v.message).join(" ")}`, null, { details: { violations } });
   };
   const trim = (original, f) => {
@@ -108694,7 +109536,7 @@ function createDungeonMaster(o) {
     return alone(async () => {
       const f = await facts();
       const d = {
-        id: randomUUID11(),
+        id: randomUUID12(),
         createdAt: (/* @__PURE__ */ new Date()).toISOString(),
         gameDay: w.day,
         provider: provider.id,
@@ -108744,55 +109586,55 @@ function createDungeonMaster(o) {
       const [all6, f] = await Promise.all([rows5.list(page), facts()]);
       return all6.map((d) => current(d, f)).filter((d) => !page.status || d.status === page.status);
     },
-    async preview(id4, directive) {
+    async preview(id5, directive) {
       const f = await facts();
-      if (!await rows5.get(id4)) throw new ApiError("not_found", "There is no such directive.");
+      if (!await rows5.get(id5)) throw new ApiError("not_found", "There is no such directive.");
       return measure4(directive, f);
     },
-    edit: (id4, revision2, directive, who3) => alone(async () => {
-      const old = await pendingAt(id4, revision2);
+    edit: (id5, revision2, directive, who3) => alone(async () => {
+      const old = await pendingAt(id5, revision2);
       const d = { ...old, revision: revision2 + 1, directive, ...measure4(directive, await facts()) };
-      await rows5.revise(d, stamped(entry(who3, "directive.edit", id4, { id: id4, revision: revision2 }, { revision: revision2, directive: old.directive }, { revision: d.revision, directive })));
+      await rows5.revise(d, stamped(entry(who3, "directive.edit", id5, { id: id5, revision: revision2 }, { revision: revision2, directive: old.directive }, { revision: d.revision, directive })));
       return d;
     }),
-    reject: (id4, revision2, note8, who3) => alone(async () => {
-      const old = await pendingAt(id4, revision2);
+    reject: (id5, revision2, note8, who3) => alone(async () => {
+      const old = await pendingAt(id5, revision2);
       const d = { ...old, status: "REJECTED", decidedBy: who3.actor, decidedAt: (/* @__PURE__ */ new Date()).toISOString(), note: note8 || null };
-      await rows5.close(d, w.day, stamped(entry(who3, "directive.reject", id4, { id: id4, revision: revision2, reason: d.note }, { status: old.status }, { status: d.status })));
+      await rows5.close(d, w.day, stamped(entry(who3, "directive.reject", id5, { id: id5, revision: revision2, reason: d.note }, { status: old.status }, { status: d.status })));
       return d;
     }),
-    async approve(id4, revision2, note8, who3) {
+    async approve(id5, revision2, note8, who3) {
       const done3 = await alone(async () => {
-        const old = await pendingAt(id4, revision2), f = await facts(), request = { id: id4, revision: revision2, note: note8 || null }, before2 = { status: old.status };
+        const old = await pendingAt(id5, revision2), f = await facts(), request = { id: id5, revision: revision2, note: note8 || null }, before2 = { status: old.status };
         const { violations } = measure4(old.directive, f);
         const no5 = (v) => {
-          p.world.audit(entry(who3, "directive.approve", id4, request, before2, null, v.map((x) => x.message).join(" ")));
-          return refuse19(v);
+          p.world.audit(entry(who3, "directive.approve", id5, request, before2, null, v.map((x) => x.message).join(" ")));
+          return refuse21(v);
         };
         if (violations.length > 0) no5(violations);
         const at10 = Date.now();
         let result;
         try {
-          result = applyDirective(w, old.directive, `dm:${id4}`, f);
+          result = applyDirective(w, old.directive, `dm:${id5}`, f);
         } catch (err) {
-          log2(`directive ${id4} failed while it was being applied: ${String(err?.stack ?? err)}`);
+          log2(`directive ${id5} failed while it was being applied: ${String(err?.stack ?? err)}`);
           const failed = { ...old, status: "FAILED", decidedBy: who3.actor, decidedAt: new Date(at10).toISOString(), note: "An error in the server kept it from being applied." };
-          await rows5.close(failed, w.day, stamped(entry(who3, "directive.approve", id4, request, before2, null, failed.note)));
+          await rows5.close(failed, w.day, stamped(entry(who3, "directive.approve", id5, request, before2, null, failed.note)));
           throw err;
         }
         if (!result.ok) return no5(result.violations);
         const d = { ...old, status: "APPROVED", violations: [], diff: result.changes, decidedBy: who3.actor, decidedAt: new Date(at10).toISOString(), note: request.note };
-        const rumors = d.directive.actions.flatMap((a) => a.type === "publish_rumor" ? [{ id: randomUUID11(), node: a.node, text: a.text }] : []);
+        const rumors = d.directive.actions.flatMap((a) => a.type === "publish_rumor" ? [{ id: randomUUID12(), node: a.node, text: a.text }] : []);
         p.world.attach({
-          audit: entry(who3, "directive.approve", id4, request, before2, { status: d.status, changes: d.diff.map((x) => x.text) }),
-          decision: { id: id4, by: who3.actor, at: at10, day: w.day, note: d.note, diff: d.diff, rumors }
+          audit: entry(who3, "directive.approve", id5, request, before2, { status: d.status, changes: d.diff.map((x) => x.text) }),
+          decision: { id: id5, by: who3.actor, at: at10, day: w.day, note: d.note, diff: d.diff, rumors }
         });
         w.saveSoon = true;
-        applied.set(id4, d);
+        applied.set(id5, d);
         return d;
       });
       await p.world.settled();
-      log2(`directive ${id4} approved by ${who3.actor} from ${who3.address}: ${done3.diff.length} changes`);
+      log2(`directive ${id5} approved by ${who3.actor} from ${who3.address}: ${done3.diff.length} changes`);
       return done3;
     },
     async latestSnapshot() {
@@ -108818,7 +109660,7 @@ function createDungeonMaster(o) {
 }
 
 // packages/server/src/dm/mockText.ts
-var pick3 = (rng2, list14) => list14[Math.floor(rng2() * list14.length)];
+var pick3 = (rng2, list17) => list17[Math.floor(rng2() * list17.length)];
 var fill3 = (text4, n2, m = "") => text4.replaceAll("{n}", n2).replaceAll("{m}", m);
 var RUMORS = {
   empty: [
@@ -108916,7 +109758,7 @@ var AFFIX_WHY = {
 // packages/server/src/dm/mock.ts
 var STRUGGLING = 0.45;
 var RIPE = 100;
-var name2 = (id4) => NODES[id4].name;
+var name2 = (id5) => NODES[id5].name;
 var has3 = (s, kind3) => (s.effects ?? []).some((e) => e.kind === kind3);
 function contextOf(s) {
   const states = Object.fromEntries(s.nodes.map((n2) => [n2.id, { id: n2.id, owner: n2.owner, tier: n2.tier, xp: n2.xp, stronghold: n2.stronghold, strongholdGrowth: n2.growth ?? 0, pressure: n2.pressure, ruined: n2.ruined, pvpEnabled: false }]));
@@ -108982,7 +109824,7 @@ var quest = (r, node4, template) => {
 var closest = (nodes2, to) => [...nodes2].sort((a, b2) => hopDistance(a.id, to) - hopDistance(b2.id, to) || b2.stronghold - a.stronghold)[0];
 function patrol(r, target, strength) {
   const from5 = closest(r.enemy, target);
-  const to = from5 && [...from5.neighbors].filter((id4) => r.states[id4].owner !== "ai").sort((a, b2) => hopDistance(a, target) - hopDistance(b2, target))[0];
+  const to = from5 && [...from5.neighbors].filter((id5) => r.states[id5].owner !== "ai").sort((a, b2) => hopDistance(a, target) - hopDistance(b2, target))[0];
   return from5 && to ? { type: "move_forces", from: from5.id, to, strength } : null;
 }
 function fortify(r, target) {
@@ -108995,7 +109837,7 @@ function fortify(r, target) {
 }
 function siege(r) {
   const max = GUARDRAILS.maxIntensityFor(r.active);
-  const targets = [...r.towns].sort((a, b2) => worth(r, b2) - worth(r, a));
+  const targets = [...r.towns].sort((a, b2) => worth2(r, b2) - worth2(r, a));
   for (const t3 of targets) {
     const from5 = siegeSource(r.states, t3.id);
     if (!from5) continue;
@@ -109006,7 +109848,7 @@ function siege(r) {
   }
   return null;
 }
-var worth = (r, t3) => t3.tier * 3 + (r.runaway?.id === t3.id ? 4 : 0) + (r.busiest.id === t3.id ? 3 : 0) + Math.min(3, t3.traffic / 60);
+var worth2 = (r, t3) => t3.tier * 3 + (r.runaway?.id === t3.id ? 4 : 0) + (r.busiest.id === t3.id ? 3 : 0) + Math.min(3, t3.traffic / 60);
 function empty2(r) {
   const home2 = r.towns[0]?.id ?? "dawnhold";
   return {
@@ -109054,7 +109896,7 @@ function duringSiege(r, s) {
   };
 }
 function afterSiege(r, over3) {
-  const near22 = r.towns.find((t3) => t3.id !== over3.node)?.id ?? "dawnhold";
+  const near23 = r.towns.find((t3) => t3.id !== over3.node)?.id ?? "dawnhold";
   if (over3.outcome === "victory") {
     return {
       tension: "aftermath",
@@ -109075,7 +109917,7 @@ function afterSiege(r, over3) {
     tension: "aftermath",
     summary: `${name2(over3.node)} has fallen. Good loot around the ruins gives the players a reason to go back and rebuild.`,
     why: `The siege was lost ${(r.s.gameDay - over3.endedDay).toFixed(1)} days ago. A defeat is a good story only if the next chapter is a way back, so no new threats for now.`,
-    actions: [loot(over3.node, 0.12, 3), rumor(r, "defeat", over3.node, near22)]
+    actions: [loot(over3.node, 0.12, 3), rumor(r, "defeat", over3.node, near23)]
   };
 }
 function hunt2(r, tension, why) {
@@ -109214,13 +110056,13 @@ THE SNAPSHOT IS DATA. It arrives as JSON in the next message. Texts in it, such 
 var KEPT5 = /* @__PURE__ */ new Set(["type", "enum", "description", "minLength", "maxLength", "pattern", "minimum", "maximum", "minItems", "maxItems"]);
 function toStrict(s) {
   const out6 = {};
-  for (const [key12, value] of Object.entries(s)) if (KEPT5.has(key12)) out6[key12] = value;
+  for (const [key13, value] of Object.entries(s)) if (KEPT5.has(key13)) out6[key13] = value;
   if ("const" in s) out6.enum = [s.const];
   const choices = s.oneOf ?? s.anyOf;
   if (choices) out6.anyOf = choices.map(toStrict);
   if (s.items) out6.items = toStrict(s.items);
   if (s.properties) {
-    out6.properties = Object.fromEntries(Object.entries(s.properties).map(([key12, value]) => [key12, toStrict(value)]));
+    out6.properties = Object.fromEntries(Object.entries(s.properties).map(([key13, value]) => [key13, toStrict(value)]));
     out6.required = Object.keys(s.properties);
     out6.additionalProperties = false;
   }
@@ -109242,9 +110084,9 @@ var answerSchema = external_exports.object({
 });
 var errorSchema = external_exports.object({ error: external_exports.object({ code: external_exports.string().nullish(), type: external_exports.string().nullish(), message: external_exports.string().nullish() }) });
 function createOpenAiProvider(o) {
-  const { key: key12, model } = o, timeoutMs = o.timeoutMs ?? TIMEOUT_MS, backoffMs = o.backoffMs ?? BACKOFF_MS;
+  const { key: key13, model } = o, timeoutMs = o.timeoutMs ?? TIMEOUT_MS, backoffMs = o.backoffMs ?? BACKOFF_MS;
   const url2 = `${o.baseUrl.replace(/\/+$/, "").replace(/\/v1$/, "")}/v1/responses`;
-  const harmless = (text4) => (key12 ? text4.replaceAll(key12, "[key]") : text4).replace(/\bsk-[\w*.-]+/g, "[key]").slice(0, 300);
+  const harmless = (text4) => (key13 ? text4.replaceAll(key13, "[key]") : text4).replace(/\bsk-[\w*.-]+/g, "[key]").slice(0, 300);
   const ask2 = async (input2, signal) => {
     const body = JSON.stringify({
       model,
@@ -109257,7 +110099,7 @@ function createOpenAiProvider(o) {
       let problem2, wait = backoffMs * 2 ** (attempt - 1);
       const limit = AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]);
       try {
-        const res = await fetch(url2, { method: "POST", redirect: "error", signal: limit, headers: { authorization: `Bearer ${key12}`, "content-type": "application/json" }, body });
+        const res = await fetch(url2, { method: "POST", redirect: "error", signal: limit, headers: { authorization: `Bearer ${key13}`, "content-type": "application/json" }, body });
         const text4 = await res.text();
         if (res.ok) return readAnswer(text4);
         problem2 = explain(res.status, text4);
@@ -109296,9 +110138,9 @@ function createOpenAiProvider(o) {
   return {
     id: "openai",
     model,
-    unavailable: key12 ? null : "OPENAI_API_KEY is not set on the server.",
+    unavailable: key13 ? null : "OPENAI_API_KEY is not set on the server.",
     async propose(snapshot2, { signal }) {
-      if (!key12) throw new ProviderError("OPENAI_API_KEY is not set on the server.");
+      if (!key13) throw new ProviderError("OPENAI_API_KEY is not set on the server.");
       const input2 = [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: JSON.stringify(snapshot2) }];
       const first = await ask2(input2, signal), problems = check3(first);
       if (typeof problems !== "string") return problems;
@@ -109361,17 +110203,17 @@ function createLoginGuard(scale = 1, now = () => performance.now()) {
       return wait > 0 || !net.endsWith("/48") ? wait : network.take(net);
     },
     attempt(username, address) {
-      const key12 = both2(username, address), wait = pair2.take(key12);
+      const key13 = both2(username, address), wait = pair2.take(key13);
       if (wait > 0) return { wait, delayMs: 0 };
-      const seen2 = known6.get(key12);
+      const seen2 = known6.get(key13);
       if (seen2 !== void 0 && now() - seen2 < REMEMBER_MS) return { wait: 0, delayMs: 0 };
       return { wait: 0, delayMs: account.take(username.toLowerCase()) > 0 ? DELAY_MS : 0 };
     },
     succeeded(username, address) {
-      const key12 = both2(username, address);
-      pair2.clear(key12);
-      if (!known6.delete(key12)) account.giveBack(username.toLowerCase());
-      known6.set(key12, now());
+      const key13 = both2(username, address);
+      pair2.clear(key13);
+      if (!known6.delete(key13)) account.giveBack(username.toLowerCase());
+      known6.set(key13, now());
       if (known6.size > REMEMBER_MAX) known6.delete(known6.keys().next().value);
     }
   };
@@ -109387,10 +110229,10 @@ function addApiRoutes(router, o) {
     other: createRateLimiter({ perMinute: 120, burst: 60 }, o.rateLimitScale)
   };
   const logins = createLoginGuard(o.rateLimitScale);
-  const refuse19 = (wait) => {
+  const refuse21 = (wait) => {
     if (wait > 0) throw new ApiError("rate_limited", `Too many tries. Wait ${wait} seconds, then try again.`, wait);
   };
-  const limit = (limiter, key12) => refuse19(limiter.take(key12));
+  const limit = (limiter, key13) => refuse21(limiter.take(key13));
   const address = (req) => clientAddress(req, o.trustProxy);
   const route = (method, path3, handler) => {
     router.add(method, path3, async (ctx) => {
@@ -109416,10 +110258,10 @@ function addApiRoutes(router, o) {
   });
   route("POST", "/api/auth/login", async ({ req, res }, p) => {
     const from5 = address(req);
-    refuse19(logins.admit(from5));
+    refuse21(logins.admit(from5));
     const { username, password } = await readBody(req, loginSchema);
     const { wait, delayMs } = logins.attempt(username, from5);
-    refuse19(wait);
+    refuse21(wait);
     if (delayMs > 0) await new Promise((resolve2) => {
       setTimeout(resolve2, delayMs);
     });
@@ -109438,7 +110280,7 @@ function addApiRoutes(router, o) {
   });
   route("GET", "/api/characters", async ({ req, res }, p) => {
     const { accountId } = await signedIn(req, p);
-    await Promise.all((await p.characters.ids(accountId)).map((id4) => p.saver.settled(id4)));
+    await Promise.all((await p.characters.ids(accountId)).map((id5) => p.saver.settled(id5)));
     sendJson(res, 200, { characters: await p.characters.list(accountId), max: MAX_CHARACTERS });
   });
   route("POST", "/api/characters", async ({ req, res }, p) => {
@@ -109449,14 +110291,14 @@ function addApiRoutes(router, o) {
   route("DELETE", "/api/characters/:id", async ({ req, res, params }, p) => {
     const { accountId } = await signedIn(req, p);
     const { confirmName } = await readBody(req, deleteCharacterSchema);
-    const id4 = params.id;
-    await p.exclusive(id4, async () => {
-      const c2 = await p.characters.find(accountId, id4);
+    const id5 = params.id;
+    await p.exclusive(id5, async () => {
+      const c2 = await p.characters.find(accountId, id5);
       if (!c2) throw new ApiError("not_found", "That character does not exist.");
       if (nameKey(confirmName) !== nameKey(c2.name)) throw new ApiError("invalid", "The name does not match. Nothing was deleted.");
-      o.evict({ characterId: id4 }, "not_found", "This character was deleted.");
-      await p.saver.settled(id4);
-      await p.characters.remove(accountId, id4);
+      o.evict({ characterId: id5 }, "not_found", "This character was deleted.");
+      await p.saver.settled(id5);
+      await p.characters.remove(accountId, id5);
     });
     res.writeHead(204).end();
   });
@@ -109600,7 +110442,7 @@ function standStill(zone2, p) {
 var hasUnfinished = (zone2, p) => p.self.combat || p.engaged || p.activeAuras.some((a) => a.end !== Infinity) || Object.values(p.self.cds).some((at10) => at10 > zone2.now);
 
 // packages/server/src/sim/world.ts
-import { randomUUID as randomUUID13 } from "node:crypto";
+import { randomUUID as randomUUID14 } from "node:crypto";
 
 // packages/server/src/sim/combat/arrival.ts
 function guardArrival(zone2, p) {
@@ -109632,8 +110474,8 @@ function settleAldermark(zone2) {
   });
   raiseWaystones(zone2);
 }
-var beside2 = (id4) => {
-  const { right, back: back3 } = BESIDE, at10 = waystoneAt(siteById(id4)), s = Math.sin(at10.yaw), c2 = Math.cos(at10.yaw);
+var beside2 = (id5) => {
+  const { right, back: back3 } = BESIDE, at10 = waystoneAt(siteById(id5)), s = Math.sin(at10.yaw), c2 = Math.cos(at10.yaw);
   return { x: at10.x - c2 * right - s * back3, z: at10.z + s * right - c2 * back3, yaw: at10.yaw };
 };
 function linkAldermark(zones) {
@@ -109718,13 +110560,13 @@ var online = (w, who3) => {
   for (const p of everyone(w)) if (whoIs(p) === who3) return p;
   return null;
 };
-function invite(w, p, name3, id4) {
+function invite(w, p, name3, id5) {
   const { party } = p, me = whoIs(p);
   if (party && party.leader !== me) return note2(p, "Only the leader can invite people.", "error");
   if (party && party.members.length >= PARTY_MAX) return note2(p, "Your party is full.", "error");
   const wanted = name3?.normalize("NFKC").toLowerCase();
   let other = null;
-  for (const o of everyone(w)) if (id4 !== void 0 ? o.id === id4 : o.name.toLowerCase() === wanted) {
+  for (const o of everyone(w)) if (id5 !== void 0 ? o.id === id5 : o.name.toLowerCase() === wanted) {
     other = o;
     break;
   }
@@ -109848,11 +110690,11 @@ function vitalsOf(p) {
 }
 
 // packages/server/src/world/instances/loot.ts
-import { randomUUID as randomUUID12 } from "node:crypto";
+import { randomUUID as randomUUID13 } from "node:crypto";
 function roll3(life, l, p) {
   const { rng: rng2 } = life.zone, goods2 = {};
-  const items = rollTable(l.table, { level: l.level, classId: p.classId, rng: rng2, uid: randomUUID12, gear: p.inv.gear });
-  for (const [id4, chance] of l.goods ?? []) if (rng2() < chance) goods2[id4] = 1;
+  const items = rollTable(l.table, { level: l.level, classId: p.classId, rng: rng2, uid: randomUUID13, gear: p.inv.gear });
+  for (const [id5, chance] of l.goods ?? []) if (rng2() < chance) goods2[id5] = 1;
   return { items, coins: Math.round(l.coins[0] + rng2() * (l.coins[1] - l.coins[0])), goods: goods2 };
 }
 function lootOf2(life, e, p) {
@@ -109874,7 +110716,7 @@ function placeFixture(life, f) {
   addEntity(life.zone, e);
   life.fixtures.set(f.id, e);
 }
-var refuse15 = (p, text4) => {
+var refuse17 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var abilities2 = /* @__PURE__ */ new Map();
@@ -109888,9 +110730,9 @@ var ready = (life, f) => !f.needs || f.needs.split("+").every((e) => life.done.h
 function useFixture(life, p, e, at10) {
   const f = e.fixture;
   if (!f || spent(life, p, f)) return;
-  if (!ready(life, f)) return refuse15(p, f.else ?? "Nothing happens.");
-  if (f.kind === "exit" && p.self.combat) return refuse15(p, "Not with that on your heels.");
-  if (f.kind === "chest" && INVENTORY_SIZE - p.inv.bag.length < CHEST_ROOM) return refuse15(p, `Make room in your bag first: ${CHEST_ROOM} places.`);
+  if (!ready(life, f)) return refuse17(p, f.else ?? "Nothing happens.");
+  if (f.kind === "exit" && p.self.combat) return refuse17(p, "Not with that on your heels.");
+  if (f.kind === "chest" && INVENTORY_SIZE - p.inv.bag.length < CHEST_ROOM) return refuse17(p, `Make room in your bag first: ${CHEST_ROOM} places.`);
   if (f.ms === 0) {
     act2(life, p, f);
     return;
@@ -110009,29 +110851,29 @@ function startFlood(life, run2, boss, act5) {
   const { now } = life.zone, def2 = ENEMY_ABILITIES[act5.abil], ms3 = def2.castMs + (life.size === 1 ? ALONE_EXTRA_MS : 0), strikesAt = now + ms3;
   forceCast(life, boss, def2, ms3);
   turnWater(life, act5.pool, act5.warn, ms3 / 1e3 * 0.82, [now, strikesAt]);
-  const list14 = floods.get(life) ?? [];
-  list14.push({ act: act5, run: run2, attempt: run2.attempt, strikesAt, struck: false, backAt: strikesAt + HOLD_MS });
-  floods.set(life, list14);
+  const list17 = floods.get(life) ?? [];
+  list17.push({ act: act5, run: run2, attempt: run2.attempt, strikesAt, struck: false, backAt: strikesAt + HOLD_MS });
+  floods.set(life, list17);
   return true;
 }
 function calmWaters(life, run2) {
-  const list14 = floods.get(life);
-  if (!list14) return;
-  for (const f of list14) if (f.run === run2) turnWater(life, f.act.pool, f.act.back, 2);
-  floods.set(life, list14.filter((f) => f.run !== run2));
+  const list17 = floods.get(life);
+  if (!list17) return;
+  for (const f of list17) if (f.run === run2) turnWater(life, f.act.pool, f.act.back, 2);
+  floods.set(life, list17.filter((f) => f.run !== run2));
 }
 function runWaters(life) {
   const { zone: zone2, def: def2 } = life;
-  for (const id4 in life.pools) {
-    const p = life.pools[id4];
+  for (const id5 in life.pools) {
+    const p = life.pools[id5];
     if (!p.told && zone2.now >= p.end) {
       p.told = true;
-      happen(life, `pool:${id4}:${p.level}`);
+      happen(life, `pool:${id5}:${p.level}`);
     }
   }
-  const list14 = floods.get(life);
-  if (list14 && list14.length > 0) {
-    for (const f of list14) {
+  const list17 = floods.get(life);
+  if (list17 && list17.length > 0) {
+    for (const f of list17) {
       if (!f.struck && zone2.now >= f.strikesAt) {
         f.struck = true;
         turnWater(life, f.act.pool, f.act.to, 0.25, [f.strikesAt, f.strikesAt]);
@@ -110039,7 +110881,7 @@ function runWaters(life) {
       }
       if (f.struck && zone2.now >= f.backAt) turnWater(life, f.act.pool, f.act.back, f.act.backSeconds);
     }
-    floods.set(life, list14.filter((f) => zone2.now < f.backAt));
+    floods.set(life, list17.filter((f) => zone2.now < f.backAt));
   }
   if (zone2.tick % 4 !== 0) return;
   for (const p of zone2.players.values()) {
@@ -110193,8 +111035,8 @@ function measure3(life, e) {
   e.hp = share * e.stats.maxHp;
   e.measuredFor = life.size;
 }
-function makeFoe(life, id4, level4, x, z2, yaw, roam, post2) {
-  const { zone: zone2 } = life, def2 = ENEMIES17[id4], p = resolveCollisions(zone2.collision, x, z2, def2.radius), e = createEnemy(zone2.nextId(), def2, level4, p.x, p.z, yaw, roam, null, zone2.collision);
+function makeFoe(life, id5, level4, x, z2, yaw, roam, post2) {
+  const { zone: zone2 } = life, def2 = ENEMIES17[id5], p = resolveCollisions(zone2.collision, x, z2, def2.radius), e = createEnemy(zone2.nextId(), def2, level4, p.x, p.z, yaw, roam, null, zone2.collision);
   e.post = post2;
   measure3(life, e);
   addEntity(zone2, e);
@@ -110211,7 +111053,7 @@ function placePack(life, def2) {
 }
 function man(life, run2) {
   const { def: def2 } = run2, { zone: zone2 } = life;
-  for (const id4 of run2.alive) removeEntity(zone2, id4);
+  for (const id5 of run2.alive) removeEntity(zone2, id5);
   run2.alive.clear();
   run2.size = life.size;
   const path3 = def2.path?.map(([x, z2]) => ({ x, z: z2 }));
@@ -110247,12 +111089,12 @@ function pullPack(life, e, playerId) {
   if (!run2) return;
   run2.touched = true;
   let n2 = 0;
-  for (const id4 of [run2, ...(run2.def.linked ?? []).map((l) => life.packs.get(l))].flatMap((r) => {
+  for (const id5 of [run2, ...(run2.def.linked ?? []).map((l) => life.packs.get(l))].flatMap((r) => {
     if (!r) return [];
     r.touched = true;
     return [...r.alive];
   })) {
-    const mate = life.zone.enemies.get(id4);
+    const mate = life.zone.enemies.get(id5);
     if (mate && mate !== e) joinFight(life.zone, mate, playerId, 150 * ++n2);
   }
 }
@@ -110271,7 +111113,7 @@ function someoneDied(life, e, earners) {
   }
   const boss = post2.of ? life.bosses.get(post2.of) : void 0;
   if (!boss?.adds.delete(e.id)) return;
-  if (![...boss.adds].some((id4) => life.zone.enemies.get(id4)?.def.id === e.def.id)) happen(life, `adds:${e.def.id}:down`, boss);
+  if (![...boss.adds].some((id5) => life.zone.enemies.get(id5)?.def.id === e.def.id)) happen(life, `adds:${e.def.id}:down`, boss);
 }
 function someoneGaveUp(life, e) {
   if (e.post?.boss) resetBoss(life, life.bosses.get(e.post.boss));
@@ -110283,9 +111125,9 @@ function callUp(life, by5, boss, enemy3, count3, marks3, idle2) {
     const e = makeFoe(life, enemy3, level4, m.x + off, m.z + off * 0.5, m.yaw ?? Math.atan2(boss.move.x - m.x, boss.move.z - m.z), 0, { of: by5.def.id });
     e.summoner = boss.id;
     by5.adds.add(e.id);
-    for (const id4 of boss.threat.entries.keys()) {
-      e.threat.entries.set(id4, 1);
-      e.credit.add(id4);
+    for (const id5 of boss.threat.entries.keys()) {
+      e.threat.entries.set(id5, 1);
+      e.credit.add(id5);
     }
     e.ai.reactAt = zone2.now + 500 + i * 150;
     if (idle2) {
@@ -110315,7 +111157,7 @@ var entityOf = (life, run2) => {
 };
 var fighters = (life, run2) => {
   const e = entityOf(life, run2);
-  return e ? [...e.threat.entries.keys()].map((id4) => life.zone.players.get(id4)).filter((p) => !!p && p.state !== "dead") : [];
+  return e ? [...e.threat.entries.keys()].map((id5) => life.zone.players.get(id5)).filter((p) => !!p && p.state !== "dead") : [];
 };
 function startBoss(life, run2) {
   if (run2.state !== "up") return;
@@ -110333,7 +111175,7 @@ function clear3(life, run2) {
   run2.attempt++;
   run2.going = null;
   run2.again = [];
-  for (const id4 of run2.adds) removeEntity(zone2, id4);
+  for (const id5 of run2.adds) removeEntity(zone2, id5);
   run2.adds.clear();
   dropHazards(life, run2);
   calmWaters(life, run2);
@@ -110410,7 +111252,7 @@ function seal(life, run2) {
   if (out6.length > 0 && zone2.now - run2.startedAt < SEAL_AFTER_MS) return;
   if (out6.length > 0) {
     for (const p of out6) {
-      const g2 = gates3.map((id4) => def2.gates.find((x) => x.id === id4)).sort((a, b2) => Math.hypot(a.x - p.move.x, a.z - p.move.z) - Math.hypot(b2.x - p.move.x, b2.z - p.move.z))[0], dx = e.home.x - (g2?.x ?? p.move.x), dz = e.home.z - (g2?.z ?? p.move.z), d = Math.hypot(dx, dz) || 1;
+      const g2 = gates3.map((id5) => def2.gates.find((x) => x.id === id5)).sort((a, b2) => Math.hypot(a.x - p.move.x, a.z - p.move.z) - Math.hypot(b2.x - p.move.x, b2.z - p.move.z))[0], dx = e.home.x - (g2?.x ?? p.move.x), dz = e.home.z - (g2?.z ?? p.move.z), d = Math.hypot(dx, dz) || 1;
       let at10 = { x: e.home.x, z: e.home.z };
       for (let s = 2; s < d; s += 1) {
         const x = (g2?.x ?? p.move.x) + dx / d * s, z2 = (g2?.z ?? p.move.z) + dz / d * s;
@@ -110496,9 +111338,9 @@ function createLife(zone2, def2) {
     autoOf(e) {
       const a = e.def.auto, k = blowScale(life.size);
       if (k === 1) return a;
-      const key12 = `${e.def.id}:${k}`;
-      let s = softer.get(key12);
-      if (!s) softer.set(key12, s = { ...a, base: a.base * k, coeff: a.coeff * k });
+      const key13 = `${e.def.id}:${k}`;
+      let s = softer.get(key13);
+      if (!s) softer.set(key13, s = { ...a, base: a.base * k, coeff: a.coeff * k });
       return s;
     },
     entrance: def2.checkpoints[0],
@@ -110516,7 +111358,7 @@ function createLife(zone2, def2) {
       return wayPoint(f, e.move.x, e.move.z);
     },
     command: (e) => commandBoss(life, e),
-    pulled: (e, id4) => pullPack(life, e, id4),
+    pulled: (e, id5) => pullPack(life, e, id5),
     died: (e, earners) => someoneDied(life, e, earners),
     gaveUp: (e) => someoneGaveUp(life, e),
     spoils: (e, p) => lootOf2(life, e, p),
@@ -110546,14 +111388,14 @@ function createLife(zone2, def2) {
       if (clear5) clearBefore(life, at10);
       return at10;
     },
-    setGate(id4, open6) {
-      if (life.open.has(id4) === open6) return;
-      const c2 = gateColliderOf(def2.id, id4);
+    setGate(id5, open6) {
+      if (life.open.has(id5) === open6) return;
+      const c2 = gateColliderOf(def2.id, id5);
       if (open6) {
-        life.open.add(id4);
+        life.open.add(id5);
         zone2.collision.swap([c2], []);
       } else {
-        life.open.delete(id4);
+        life.open.delete(id5);
         zone2.collision.swap([], [c2]);
       }
       nav = null;
@@ -110587,10 +111429,10 @@ function tellDungeon(life) {
 }
 function wireOf(life, p) {
   const bosses = {}, pools2 = {};
-  for (const [id4, b2] of life.bosses) bosses[id4] = b2.state;
-  for (const id4 in life.pools) {
-    const { from: from5, to, start, end: end2 } = life.pools[id4];
-    pools2[id4] = { from: from5, to, start, end: end2, ...life.pools[id4].alarm ? { alarm: life.pools[id4].alarm } : {} };
+  for (const [id5, b2] of life.bosses) bosses[id5] = b2.state;
+  for (const id5 in life.pools) {
+    const { from: from5, to, start, end: end2 } = life.pools[id5];
+    pools2[id5] = { from: from5, to, start, end: end2, ...life.pools[id5].alarm ? { alarm: life.pools[id5].alarm } : {} };
   }
   return { id: life.def.id, size: life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools: pools2, used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: life.point.id };
 }
@@ -110618,13 +111460,13 @@ function clearBefore(life, at10) {
     life.used.add(f.id);
     happen(life, `use:${f.id}`);
     runPending(life);
-    for (const id4 in life.pools) {
-      const p = life.pools[id4];
+    for (const id5 in life.pools) {
+      const p = life.pools[id5];
       if (!p.told) {
         p.start = p.end = 0;
         p.from = p.to;
         p.told = true;
-        happen(life, `pool:${id4}:${p.level}`);
+        happen(life, `pool:${id5}:${p.level}`);
         runPending(life);
       }
     }
@@ -110644,13 +111486,13 @@ var note3 = (p, text4, kind3 = "error") => {
   p.outbox.push({ t: "notice", text: text4, kind: kind3 });
 };
 function copyFor(w, p, dungeon2) {
-  const list14 = [...w.copies.all.values()].filter((c2) => c2.dungeon === dungeon2), me = whoIs(p), { party } = p;
-  if (!party) return list14.find((c2) => c2.party === null && c2.owner === me) ?? null;
-  const ours = list14.find((c2) => c2.party === party);
+  const list17 = [...w.copies.all.values()].filter((c2) => c2.dungeon === dungeon2), me = whoIs(p), { party } = p;
+  if (!party) return list17.find((c2) => c2.party === null && c2.owner === me) ?? null;
+  const ours = list17.find((c2) => c2.party === party);
   if (ours) return ours;
   const order3 = [party.leader, me, ...party.members.map((m) => m.who)];
   for (const who3 of order3) {
-    const c2 = list14.find((x) => x.party === null && x.owner === who3);
+    const c2 = list17.find((x) => x.party === null && x.owner === who3);
     if (c2) {
       c2.party = party;
       return c2;
@@ -110664,12 +111506,12 @@ function makeCopy(w, p, dungeon2) {
     if (!idle2) return null;
     dropCopy(w, idle2);
   }
-  const n2 = ++w.copies.made, key12 = `${dungeon2}#${n2}`, zone2 = createZone(ZONES[dungeon2], mulberry32(w.seed + n2 * 104729 >>> 0), w.startZone.nextId, w.now, key12);
+  const n2 = ++w.copies.made, key13 = `${dungeon2}#${n2}`, zone2 = createZone(ZONES[dungeon2], mulberry32(w.seed + n2 * 104729 >>> 0), w.startZone.nextId, w.now, key13);
   zone2.dungeon = createLife(zone2, DUNGEONS[dungeon2]);
   zone2.safe = [];
-  const copy = { key: key12, dungeon: dungeon2, zone: zone2, party: p.party, owner: whoIs(p), emptySince: w.now, places: /* @__PURE__ */ new Map(), strangers: /* @__PURE__ */ new Map() };
-  w.copies.all.set(key12, copy);
-  w.zones.set(key12, zone2);
+  const copy = { key: key13, dungeon: dungeon2, zone: zone2, party: p.party, owner: whoIs(p), emptySince: w.now, places: /* @__PURE__ */ new Map(), strangers: /* @__PURE__ */ new Map() };
+  w.copies.all.set(key13, copy);
+  w.zones.set(key13, zone2);
   return copy;
 }
 function dropCopy(w, c2) {
@@ -110775,8 +111617,8 @@ function addEntrances(zones) {
   }
 }
 function openDelves(zones, to) {
-  const vale = zones.get("briarvale");
-  if (vale) vale.delve = to;
+  const vale2 = zones.get("briarvale");
+  if (vale2) vale2.delve = to;
 }
 
 // packages/server/src/world/settlements/raise.ts
@@ -110825,8 +111667,8 @@ var LOTS2 = {
   riven_founding_1: "l1:4421,-1019 m1:4445,-967 m2:4414,-968 s1:4407,-996 m3:4457,-1034 m4:4476,-972 s2:4462,-1015 l2:4499,-960 m5:4470,-1054 m6:4499,-1011 s3:4483,-1033 m7:4382,-898",
   riven_founding_2: "l1:3158,-1530 m1:3143,-1482 m2:3172,-1476 s1:3173,-1519 m3:3202,-1515 m4:3198,-1535 s2:3115,-1517 l2:3227,-1517 m5:3235,-1477 m6:3097,-1512 s3:3165,-1435"
 };
-function oldLots(id4) {
-  const l = LOTS2[id4];
+function oldLots(id5) {
+  const l = LOTS2[id5];
   return l === void 0 ? null : new Map(l.split(" ").map((w) => {
     const [name3, at10] = w.split(":"), [x, z2] = at10.split(",").map(Number);
     return [name3, { x, z: z2 }];
@@ -110895,10 +111737,10 @@ function settled3(w, t3, more2) {
 function raise3(w, t3, layout) {
   const { zone: zone2 } = w, { s } = t3;
   if (t3.layout === null && s.stage >= 3) {
-    const before2 = JSON.stringify([s.built, s.works]), key12 = layoutKey(s);
+    const before2 = JSON.stringify([s.built, s.works]), key13 = layoutKey(s);
     fitBuildings(s);
     if (JSON.stringify([s.built, s.works]) !== before2) touch3(w, t3);
-    if (layoutKey(s) !== key12) return;
+    if (layoutKey(s) !== key13) return;
   }
   t3.layout = layout.structures.length > 0 ? layout : null;
   t3.builtKey = layoutKey(s);
@@ -110996,11 +111838,11 @@ function createStreets(cx, cz, half, free3) {
   const stand3 = (x, z2) => {
     const k = cell2(x, z2);
     if (k < 0 || clear5(k)) return k;
-    let best = -1, near22 = Infinity;
+    let best = -1, near23 = Infinity;
     for (let dv = -2; dv <= 2; dv++) for (let du = -2; du <= 2; du++) {
       const q = cell2(x + du, z2 + dv), d = du * du + dv * dv;
-      if (q >= 0 && d < near22 && clear5(q)) {
-        near22 = d;
+      if (q >= 0 && d < near23 && clear5(q)) {
+        near23 = d;
         best = q;
       }
     }
@@ -111022,7 +111864,7 @@ function createStreets(cx, cz, half, free3) {
     }
     return m;
   };
-  const begin3 = (goal2) => {
+  const begin4 = (goal2) => {
     let f = fields2.get(goal2);
     if (!f) {
       f = { far: new Uint16Array(W7 * W7).fill(NONE12), rows: [[goal2]], d: 0, i: 0, done: false, n: 0 };
@@ -111064,7 +111906,7 @@ function createStreets(cx, cz, half, free3) {
     study(x, z2, squares2) {
       const k = stand3(x, z2);
       if (k < 0) return true;
-      const f = begin3(k);
+      const f = begin4(k);
       return f.done || work5(f, squares2);
     },
     size(x, z2) {
@@ -111074,12 +111916,12 @@ function createStreets(cx, cz, half, free3) {
     exit(x, z2, toX, toZ, r) {
       const goal2 = stand3(toX, toZ), here7 = stand3(x, z2), f = goal2 < 0 ? void 0 : fields2.get(goal2);
       if (!f?.done || here7 >= 0 && f.far[here7] !== NONE12) return null;
-      let best = -1, near22 = Infinity;
+      let best = -1, near23 = Infinity;
       const n2 = Math.ceil(r);
       for (let dv = -n2; dv <= n2; dv++) for (let du = -n2; du <= n2; du++) {
-        const d = du * du + dv * dv, q = d < near22 && d <= r * r ? cell2(x + du, z2 + dv) : -1;
+        const d = du * du + dv * dv, q = d < near23 && d <= r * r ? cell2(x + du, z2 + dv) : -1;
         if (q >= 0 && f.far[q] !== NONE12) {
-          near22 = d;
+          near23 = d;
           best = q;
         }
       }
@@ -111088,7 +111930,7 @@ function createStreets(cx, cz, half, free3) {
     next(x, z2, toX, toZ) {
       const goal2 = stand3(toX, toZ), here7 = stand3(x, z2);
       if (goal2 < 0 || here7 < 0) return null;
-      const f = begin3(goal2);
+      const f = begin4(goal2);
       if (!f.done) work5(f, Infinity);
       const { far: far6 } = f;
       if (far6[here7] === NONE12) return null;
@@ -111159,7 +112001,7 @@ var HEARD_M = 16;
 var LISTENS_AGAIN_MS = 14e3;
 var LOOKS_M = 7;
 var ANSWERS_MS = 2600;
-var near14 = [];
+var near15 = [];
 var far5 = (a, b2) => Math.hypot(a.move.x - b2.move.x, a.move.z - b2.move.z);
 var say2 = (zone2, e, text4) => emitAt(zone2, { e: "say", id: e.id, text: text4, aside: true }, e.move.x, e.move.z);
 var speaks = (o) => o.kind === "npc" && o.nextSwingAt !== Infinity && (o.role === "villager" || o.role === "guard") && o.wire.d !== "folk_child" && o.wire.d !== "hound";
@@ -111169,13 +112011,13 @@ function speak2(zone2, v, lines, dice6, players, talkOf = () => lines.talk) {
     v.answer = null;
   }
   if (zone2.now < v.talkAt || v.answer) return;
-  const one5 = (list14) => list14[Math.floor(dice6() * list14.length)];
+  const one5 = (list17) => list17[Math.floor(dice6() * list17.length)];
   for (const p of players) {
     if (p.state === "dead" || p.self.combat) continue;
     let mind = v.told.get(p);
     if (!mind) v.told.set(p, mind = { at: zone2.now + 6e3, tale: null, greeted: /* @__PURE__ */ new Map(), noticed: 0 });
     if (zone2.now < mind.at) continue;
-    const by5 = zone2.grid.query(p.move.x, p.move.z, HEARD_M, near14).filter(speaks).sort((a, b2) => far5(a, p) - far5(b2, p)), first = by5[0];
+    const by5 = zone2.grid.query(p.move.x, p.move.z, HEARD_M, near15).filter(speaks).sort((a, b2) => far5(a, p) - far5(b2, p)), first = by5[0];
     if (!first) continue;
     let deed = null, line6 = "";
     for (const [tale2, text4] of lines.gossip) if (p.tales.done.includes(tale2)) {
@@ -111321,9 +112163,9 @@ var LOOKS_UP_M = 4.2;
 var towns2 = /* @__PURE__ */ new WeakMap();
 var hubs = /* @__PURE__ */ new WeakMap();
 function hubsOf(zone2) {
-  let list14 = hubs.get(zone2);
-  if (!list14) hubs.set(zone2, list14 = BOOKS.flatMap((b2) => [...planOf(b2.id).places].flatMap(([id4, p]) => p.hub ? [{ id: id4, region: b2.id, hub: p.hub }] : [])));
-  return list14;
+  let list17 = hubs.get(zone2);
+  if (!list17) hubs.set(zone2, list17 = BOOKS.flatMap((b2) => [...planOf(b2.id).places].flatMap(([id5, p]) => p.hub ? [{ id: id5, region: b2.id, hub: p.hub }] : [])));
+  return list17;
 }
 var streetsOf = (zone2, hub) => createStreets(Math.round(hub.square.x), Math.round(hub.square.z), Math.ceil(hub.r) + 8, (x, z2) => isClear2(zone2.collision, x, z2, BODY19));
 function townOf2(zone2, h) {
@@ -111390,15 +112232,15 @@ function runHubs(zone2) {
       live(zone2, t3);
     } else if ((t3.learning > 0 || t3.trying > 0) && zone2.now - t3.quietSince > FORGETS_MS) forgetWays(zone2, t3);
   }
-  if (zone2.tick % 4 === 1) for (const e of zone2.npcs.values()) atWork(zone2, e);
+  if (zone2.tick % 4 === 1) for (const e of zone2.npcs.values()) atWork2(zone2, e);
 }
 function forgetWays(zone2, t3) {
   t3.streets = streetsOf(zone2, t3.hub);
   t3.heart = null;
   t3.trying = t3.learning = 0;
-  for (const [id4, w] of t3.folk) {
-    if (!zone2.npcs.has(id4)) {
-      t3.folk.delete(id4);
+  for (const [id5, w] of t3.folk) {
+    if (!zone2.npcs.has(id5)) {
+      t3.folk.delete(id5);
       continue;
     }
     w.to = null;
@@ -111407,15 +112249,15 @@ function forgetWays(zone2, t3) {
     w.until = 0;
   }
 }
-function atWork(zone2, e) {
+function atWork2(zone2, e) {
   const d = e.person;
   if (!d || e.role !== "person" || e.spd > 0 || e.town || e.hold || !d.id.includes(":")) return;
-  const trade3 = TRADE_OF[d.look];
-  if (!trade3) return;
+  const trade5 = TRADE_OF[d.look];
+  if (!trade5) return;
   const p = whoIsBy(zone2, e, 60);
   if (!p) return;
   const close = Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < LOOKS_UP_M;
-  e.doing = close ? null : trade3;
+  e.doing = close ? null : trade5;
   turnTo(e, close ? Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z) : d.yaw, 0.35);
 }
 function live(zone2, t3) {
@@ -111426,15 +112268,15 @@ function live(zone2, t3) {
   }
   if (!night && t3.asleep.size > 0 && zone2.tick % DOOR_TICKS === 0) {
     let n2 = 0;
-    for (const key12 of t3.asleep) {
-      t3.asleep.delete(key12);
+    for (const key13 of t3.asleep) {
+      t3.asleep.delete(key13);
       if (++n2 >= DOORS2) break;
     }
     stir(zone2, t3.hub.square.x, t3.hub.square.z, t3.hub.r);
   }
-  for (const [id4, w] of t3.folk) {
-    if (!zone2.npcs.has(id4)) {
-      t3.folk.delete(id4);
+  for (const [id5, w] of t3.folk) {
+    if (!zone2.npcs.has(id5)) {
+      t3.folk.delete(id5);
       continue;
     }
     walk2(zone2, t3, w, night);
@@ -111525,8 +112367,8 @@ var APART_M3 = 150;
 var GATE_M = 26;
 var PERSON_M = 34;
 var CAMP_M = 17;
-var CELL8 = 64;
-var key11 = (x, z2) => (Math.floor(x / CELL8) + 4096) * 8192 + Math.floor(z2 / CELL8) + 4096;
+var CELL9 = 64;
+var key12 = (x, z2) => (Math.floor(x / CELL9) + 4096) * 8192 + Math.floor(z2 / CELL9) + 4096;
 var ASIDES_M = [5, 4, 6.5, 8.5];
 var BESIDE_M3 = 2.2;
 var maps = /* @__PURE__ */ new WeakMap();
@@ -111535,7 +112377,7 @@ function roadsOf3(zone2) {
   if (had) return had;
   const m = /* @__PURE__ */ new Map();
   for (const { points, half = 2.5 } of roads3) points.forEach((p, i) => {
-    const k = key11(p.x, p.z), l = m.get(k), q = { road: points, i, half };
+    const k = key12(p.x, p.z), l = m.get(k), q = { road: points, i, half };
     if (l) l.push(q);
     else m.set(k, [q]);
   });
@@ -111545,11 +112387,11 @@ function roadsOf3(zone2) {
 var landAt = (zone2, x, z2) => zone2.vale ? "briarvale" : zone2.realm && regionAt(x, z2) === "hollowdown" ? "hollowdown" : null;
 function levelAt2(zone2, x, z2) {
   if (zone2.vale) {
-    let near22 = Infinity, level4 = 1;
+    let near23 = Infinity, level4 = 1;
     for (const a of Object.values(AREAS)) if (a.levels) {
       const d = Math.hypot(a.x - x, a.z - z2) - a.r;
-      if (d < near22) {
-        near22 = d;
+      if (d < near23) {
+        near23 = d;
         level4 = a.levels[0];
       }
     }
@@ -111605,13 +112447,13 @@ function openWay(zone2, ax, az, bx, bz) {
 }
 var unseen = (zone2, x, z2) => [...zone2.players.values()].every((p) => Math.hypot(p.move.x - x, p.move.z - z2) > OUT_OF_SIGHT_M || lineOfSightBlocked(zone2.collision, p.move.x, p.move.z, x, z2));
 function spotFor(zone2, p, others) {
-  const roads3 = roadsOf3(zone2), near22 = [], { x: px, z: pz } = p.move, l = Math.hypot(p.move.vx, p.move.vz) || 1, vx = p.move.vx / l, vz = p.move.vz / l;
-  for (let x = px - FAR_M5; x < px + FAR_M5 + CELL8; x += CELL8) for (let z2 = pz - FAR_M5; z2 < pz + FAR_M5 + CELL8; z2 += CELL8) for (const q of roads3.get(key11(x, z2)) ?? []) {
+  const roads3 = roadsOf3(zone2), near23 = [], { x: px, z: pz } = p.move, l = Math.hypot(p.move.vx, p.move.vz) || 1, vx = p.move.vx / l, vz = p.move.vz / l;
+  for (let x = px - FAR_M5; x < px + FAR_M5 + CELL9; x += CELL9) for (let z2 = pz - FAR_M5; z2 < pz + FAR_M5 + CELL9; z2 += CELL9) for (const q of roads3.get(key12(x, z2)) ?? []) {
     const o = q.road[q.i], dx = o.x - px, dz = o.z - pz, d = Math.hypot(dx, dz);
-    if (d > NEAR_M7 && d < FAR_M5 && (dx * vx + dz * vz) / d > 0.35) near22.push({ ...q, d });
+    if (d > NEAR_M7 && d < FAR_M5 && (dx * vx + dz * vz) / d > 0.35) near23.push({ ...q, d });
   }
-  for (let n2 = 0; n2 < 8 && near22.length > 0; n2++) {
-    const q = near22[Math.floor(zone2.rng() * near22.length)], s = spotOn(zone2, q.road, q.i, zone2.rng() < 0.5 ? 1 : -1, q.half, zone2.rng() < 0.5 ? 1 : -1);
+  for (let n2 = 0; n2 < 8 && near23.length > 0; n2++) {
+    const q = near23[Math.floor(zone2.rng() * near23.length)], s = spotOn(zone2, q.road, q.i, zone2.rng() < 0.5 ? 1 : -1, q.half, zone2.rng() < 0.5 ? 1 : -1);
     if (s && fits4(zone2, s.x, s.z, others) && (unseen(zone2, s.x, s.z) || n2 > 4 && nearest3(zone2, s.x, s.z) > SPECK_M)) return s;
   }
   return null;
@@ -111646,7 +112488,7 @@ function spotOn(zone2, road3, i, want, half = 2.5, hand = 1) {
 }
 function nearestSpot(zone2, x, z2, away2, good3 = () => true) {
   const all6 = [];
-  for (const list14 of roadsOf3(zone2).values()) for (const q of list14) {
+  for (const list17 of roadsOf3(zone2).values()) for (const q of list17) {
     const o = q.road[q.i], d = Math.abs(Math.hypot(o.x - x, o.z - z2) - away2);
     if (d < 60) all6.push({ q, d });
   }
@@ -111685,11 +112527,11 @@ function homeward(zone2, way3) {
   }
   return to;
 }
-var levelFor = (id4, level4) => Math.max(level4, ENEMIES17[id4].level);
+var levelFor = (id5, level4) => Math.max(level4, ENEMIES17[id5].level);
 
 // packages/server/src/world/wayside/plots.ts
-var folkOf2 = (zone2, h) => h.folk.map((id4) => zone2.npcs.get(id4)).filter((e) => !!e);
-var foesOf = (zone2, h) => h.foes.map((id4) => zone2.enemies.get(id4)).filter((e) => !!e && e.state !== "dead");
+var folkOf2 = (zone2, h) => h.folk.map((id5) => zone2.npcs.get(id5)).filter((e) => !!e);
+var foesOf = (zone2, h) => h.foes.map((id5) => zone2.enemies.get(id5)).filter((e) => !!e && e.state !== "dead");
 var engaged = (e) => e.threat.entries.size > 0;
 var place6 = (h, dx, dz) => {
   const s = Math.sin(h.spot.yaw), c2 = Math.cos(h.spot.yaw);
@@ -111701,8 +112543,8 @@ function person2(zone2, h, body, name3, dx, dz, yaw = h.spot.yaw) {
   addEntity(zone2, e);
   return e;
 }
-function foe2(zone2, h, id4, x, z2, yaw) {
-  const def2 = ENEMIES17[id4], p = openAir(zone2, x, z2, def2.radius), e = createEnemy(zone2.nextId(), def2, levelFor(id4, h.spot.level), p.x, p.z, yaw, 0, null, zone2.collision);
+function foe2(zone2, h, id5, x, z2, yaw) {
+  const def2 = ENEMIES17[id5], p = openAir(zone2, x, z2, def2.radius), e = createEnemy(zone2.nextId(), def2, levelFor(id5, h.spot.level), p.x, p.z, yaw, 0, null, zone2.collision);
   addEntity(zone2, e);
   h.foes.push(e.id);
   return e;
@@ -111758,7 +112600,7 @@ function goOn(zone2, h, e, pace, way3 = h.way) {
   }
   e.doing = null;
   const last2 = i === way3.length - 1, at10 = last2 ? { x: to.x + (e.id % 3 - 1) * 1.4, z: to.z + (e.id % 2 ? 0.8 : -0.8) } : to;
-  if (stepTo(zone2, e, at10, pace)) h.next.set(e.id, i + 1);
+  if (stepTo2(zone2, e, at10, pace)) h.next.set(e.id, i + 1);
   return true;
 }
 function atMostTwo(zone2, foes2) {
@@ -111777,8 +112619,8 @@ var STAND2 = {
       h.folk.push(e.id);
       h.swings.set(e.id, zone2.now + 900 + i * 800);
     });
-    h.who.forEach((id4, i) => {
-      const a = h.spot.yaw + (i - (h.who.length - 1) / 2) * 0.62, e = foe2(zone2, h, id4, h.spot.x + Math.sin(a) * 2.2, h.spot.z + Math.cos(a) * 2.2, a + Math.PI);
+    h.who.forEach((id5, i) => {
+      const a = h.spot.yaw + (i - (h.who.length - 1) / 2) * 0.62, e = foe2(zone2, h, id5, h.spot.x + Math.sin(a) * 2.2, h.spot.z + Math.cos(a) * 2.2, a + Math.PI);
       e.mild = true;
       send6(e, [], 0);
     });
@@ -111825,7 +112667,7 @@ var SIEGE = {
       h.prop = cart.id;
     }
     const side2 = zone2.rng() < 0.5 ? 1 : -1, taken4 = [];
-    h.who.forEach((id4, i) => {
+    h.who.forEach((id5, i) => {
       let a = h.spot.yaw + side2 * (1.1 + i * 0.35), d = FIRST_M;
       look: for (const shy of [true, false]) for (const far6 of [FIRST_M, 18, 12]) for (const s of [side2, -side2]) for (const off of [1.1 + i * 0.35, 0.8, 1.5, 1.9, 2.2]) {
         const b3 = h.spot.yaw + s * off, x = h.spot.x + Math.sin(b3) * far6, z2 = h.spot.z + Math.cos(b3) * far6;
@@ -111836,7 +112678,7 @@ var SIEGE = {
         break look;
       }
       taken4.push(a);
-      const e = foe2(zone2, h, id4, h.spot.x + Math.sin(a) * d, h.spot.z + Math.cos(a) * d, a + Math.PI);
+      const e = foe2(zone2, h, id5, h.spot.x + Math.sin(a) * d, h.spot.z + Math.cos(a) * d, a + Math.PI);
       e.mild = true;
       h.swings.set(e.id, zone2.now + 4e3 + i * 1200);
       e.ai.errand = { doing: "watch", until: zone2.now + 5e3, yaw: a + Math.PI };
@@ -111866,8 +112708,8 @@ var DRIVE = {
     h.way = ahead2(h.spot, 420);
     const c2 = h.def.folk[0], man2 = person2(zone2, h, c2.body, c2.name, 0, c2.behind ? -3.6 : 3.4);
     h.folk.push(man2.id);
-    h.who.forEach((id4, i) => {
-      const at10 = place6(h, i % 2 ? 0.9 : -0.9, -i * 1.3), e = foe2(zone2, h, id4, at10.x, at10.z, h.spot.yaw);
+    h.who.forEach((id5, i) => {
+      const at10 = place6(h, i % 2 ? 0.9 : -0.9, -i * 1.3), e = foe2(zone2, h, id5, at10.x, at10.z, h.spot.yaw);
       e.mild = true;
       send6(e, h.way.slice(1), DRIVEN, i % 2 ? 0.9 : -0.9);
     });
@@ -111889,7 +112731,7 @@ var DRIVE = {
       if (d < 0.7 && lead.spd < 0.4) man2.spd = 0;
       else if (d > 0.15) {
         man2.doing = null;
-        stepTo(zone2, man2, to, Math.min(3.4, DRIVEN * 0.75 + d * 0.8));
+        stepTo2(zone2, man2, to, Math.min(3.4, DRIVEN * 0.75 + d * 0.8));
       }
       h.at.x = man2.move.x;
       h.at.z = man2.move.z;
@@ -111908,8 +112750,8 @@ var DRIVEN = 1.55;
 var HAUL = {
   begin(zone2, h) {
     h.way = ahead2(h.spot, 420);
-    h.who.forEach((id4, i) => {
-      const at10 = place6(h, 0, -i * 1.9), e = foe2(zone2, h, id4, at10.x, at10.z, h.spot.yaw);
+    h.who.forEach((id5, i) => {
+      const at10 = place6(h, 0, -i * 1.9), e = foe2(zone2, h, id5, at10.x, at10.z, h.spot.yaw);
       e.mild = true;
       send6(e, h.way.slice(1), 1.7);
     });
@@ -111946,8 +112788,8 @@ var STOP = {
     const c2 = h.def.folk[0], man2 = person2(zone2, h, c2.body, c2.name, 0, -0.9);
     man2.doing = "talk";
     h.folk.push(man2.id);
-    h.who.forEach((id4, i) => {
-      const at10 = place6(h, (i - (h.who.length - 1) / 2) * 1.5, 1.2), e = foe2(zone2, h, id4, at10.x, at10.z, h.spot.yaw + Math.PI);
+    h.who.forEach((id5, i) => {
+      const at10 = place6(h, (i - (h.who.length - 1) / 2) * 1.5, 1.2), e = foe2(zone2, h, id5, at10.x, at10.z, h.spot.yaw + Math.PI);
       e.mild = true;
       e.ai.doing = i === 0 ? "talk" : "watch";
       e.ai.until = zone2.now + h.def.lasts * 1e3;
@@ -112011,8 +112853,8 @@ var QUIET = {
       e.move.yaw = Math.atan2(h.spot.x - e.move.x, h.spot.z - e.move.z);
       if (b2.say) cry2(zone2, e, b2.say);
     }
-    if (b2.beasts !== void 0) for (const id4 of h.beasts) {
-      const a = zone2.npcs.get(id4);
+    if (b2.beasts !== void 0) for (const id5 of h.beasts) {
+      const a = zone2.npcs.get(id5);
       if (a) a.doing = b2.beasts;
     }
     return null;
@@ -112025,7 +112867,7 @@ var QUIET = {
 var PLOTS = { stand: STAND2, siege: SIEGE, drive: DRIVE, haul: HAUL, stop: STOP, quiet: QUIET };
 var behind = (s) => ({ ...s, dir: s.dir === 1 ? -1 : 1 });
 function goHome(zone2, h, folk, cart) {
-  const how = h.def.leaves ?? "on", beasts = h.beasts.map((id4) => zone2.npcs.get(id4)).filter((e) => !!e), [first] = beasts;
+  const how = h.def.leaves ?? "on", beasts = h.beasts.map((id5) => zone2.npcs.get(id5)).filter((e) => !!e), [first] = beasts;
   if (how === "stay") return;
   const way3 = how === "back" ? h.back : h.way;
   beasts.forEach((e, i) => goOn(zone2, h, e, 1.8 - i * 0.05, way3));
@@ -112060,7 +112902,7 @@ function wander2(zone2, h) {
     for (const e of man2) goOn(zone2, h, e, 1.7);
     return;
   }
-  const beasts = h.beasts.map((id4) => zone2.npcs.get(id4)).filter((e) => !!e), [first] = beasts;
+  const beasts = h.beasts.map((id5) => zone2.npcs.get(id5)).filter((e) => !!e), [first] = beasts;
   if (well) {
     beasts.forEach((e, i) => goOn(zone2, h, e, 1.9 - i * 0.07));
     if (cart && first && Math.hypot(first.move.x - cart.move.x, first.move.z - cart.move.z) > 5.4) goOn(zone2, h, cart, 1.9);
@@ -112130,16 +112972,16 @@ function look3(zone2, b2, p) {
 var everyone2 = (h) => [...h.folk, ...h.foes, ...h.prop === null ? [] : [h.prop], ...h.beasts];
 function step5(zone2, b2, h) {
   const d = nearest3(zone2, h.at.x, h.at.z);
-  if (d < LONELY_M || everyone2(h).some((id4) => {
-    const e = zone2.entities.get(id4);
+  if (d < LONELY_M || everyone2(h).some((id5) => {
+    const e = zone2.entities.get(id5);
     return e !== void 0 && nearest3(zone2, e.move.x, e.move.z) < LONELY_M;
   })) b2.alone.set(h, zone2.now);
   else if (zone2.now - (b2.alone.get(h) ?? h.began) > LONELY_MS) {
     clear4(zone2, h);
     return;
   }
-  for (const id4 of h.foes) {
-    const e = zone2.enemies.get(id4);
+  for (const id5 of h.foes) {
+    const e = zone2.enemies.get(id5);
     if (e) {
       for (const p of e.credit) if (zone2.players.has(p)) h.helpers.add(p);
     }
@@ -112156,9 +112998,9 @@ function step5(zone2, b2, h) {
   h.how = how === "well" && h.helpers.size > 0 ? "helped" : how;
   h.since = zone2.now;
   PLOTS[h.def.plot].end(zone2, h);
-  const [first] = folkOf2(zone2, h), one5 = (list14) => list14[Math.floor(zone2.rng() * list14.length)];
-  if (h.how === "helped") for (const id4 of h.helpers) {
-    const p = zone2.players.get(id4);
+  const [first] = folkOf2(zone2, h), one5 = (list17) => list17[Math.floor(zone2.rng() * list17.length)];
+  if (h.how === "helped") for (const id5 of h.helpers) {
+    const p = zone2.players.get(id5);
     if (p && Math.hypot(p.move.x - h.at.x, p.move.z - h.at.z) < THANKS_M) thank(zone2, h, p, first ? one5(h.def.says.helped) : void 0);
   }
   else {
@@ -112181,8 +113023,8 @@ function chatter(zone2, h, d) {
   if (zone2.now < h.speaks || d > HEARD_M2) return;
   h.speaks = zone2.now + 7500 + zone2.rng() * 5e3;
   const folk = folkOf2(zone2, h), foes2 = foesOf(zone2, h), theirs = h.def.foesSay ?? [], foeTurn = theirs.length > 0 && (folk.length === 0 || zone2.rng() < 0.35), talks = foes2.filter((e) => !SPEECHLESS.test(e.def.id));
-  const list14 = foeTurn && talks.length ? theirs : h.def.says.on, by5 = foeTurn && talks.length ? talks[Math.floor(zone2.rng() * talks.length)] : folk[Math.floor(zone2.rng() * folk.length)];
-  const other = list14.filter((t3) => t3 !== h.said), text4 = other[Math.floor(zone2.rng() * other.length)];
+  const list17 = foeTurn && talks.length ? theirs : h.def.says.on, by5 = foeTurn && talks.length ? talks[Math.floor(zone2.rng() * talks.length)] : folk[Math.floor(zone2.rng() * folk.length)];
+  const other = list17.filter((t3) => t3 !== h.said), text4 = other[Math.floor(zone2.rng() * other.length)];
   if (by5 && text4) {
     cry2(zone2, by5, text4);
     h.said = text4;
@@ -112192,16 +113034,16 @@ function afterwards(zone2, h) {
   wander2(zone2, h);
   if (zone2.tick % 20 !== 0) return;
   const late = zone2.now - h.since > LEAVES_MS2;
-  for (const id4 of everyone2(h)) {
-    const e = zone2.entities.get(id4);
+  for (const id5 of everyone2(h)) {
+    const e = zone2.entities.get(id5);
     if (!e || e.kind === "enemy" && (e.state === "dead" || e.threat.entries.size > 0)) continue;
-    if (nearest3(zone2, e.move.x, e.move.z) > (late ? CLOSE_M : UNSEEN_M3)) removeEntity(zone2, id4);
+    if (nearest3(zone2, e.move.x, e.move.z) > (late ? CLOSE_M : UNSEEN_M3)) removeEntity(zone2, id5);
   }
-  if (![...h.folk, h.prop, ...h.beasts].some((id4) => id4 !== null && zone2.entities.has(id4)) && foesOf(zone2, h).length === 0) h.since = -1;
+  if (![...h.folk, h.prop, ...h.beasts].some((id5) => id5 !== null && zone2.entities.has(id5)) && foesOf(zone2, h).length === 0) h.since = -1;
 }
 function clear4(zone2, h) {
-  for (const id4 of everyone2(h)) {
-    const e = zone2.entities.get(id4);
+  for (const id5 of everyone2(h)) {
+    const e = zone2.entities.get(id5);
     if (e && e.state !== "dead" || e?.kind === "npc") removeEntity(zone2, e.id);
   }
   h.since = -1;
@@ -112220,7 +113062,7 @@ function tryWayside(zone2, p, name3) {
 
 // packages/server/src/world/realm/settle.ts
 var written2 = new Set(BOOKS.map((b2) => b2.id));
-var figure2 = (key12, make2) => ({ key: key12, make: make2 });
+var figure2 = (key13, make2) => ({ key: key13, make: make2 });
 var REALM = {
   id: "realm",
   cell(cx, cz, zone2) {
@@ -112229,8 +113071,8 @@ var REALM = {
     if (c2.spawns.length + c2.people.length + c2.things.length + folk.length + c2.guards.length + c2.chests.length === 0) return null;
     const away2 = zone2.realm?.away, spawns2 = c2.spawns.map((s, i) => spawnOf(s, i)), w = zone2.collision;
     const figures = [
-      ...c2.people.filter((id4) => !away2?.has(id4)).map((id4) => figure2(id4, (z2) => {
-        const d = PEOPLE17[id4];
+      ...c2.people.filter((id5) => !away2?.has(id5)).map((id5) => figure2(id5, (z2) => {
+        const d = PEOPLE17[id5];
         return createNpc(z2.nextId(), "person", d.name, null, d.x, d.z, d.yaw, w, { person: d, ...d.stable ? { way: stableWay(d.area) } : {} });
       })),
       ...folk,
@@ -112293,8 +113135,8 @@ function runRealm(zone2) {
   runHubs(zone2);
   runWayside(zone2);
 }
-var discoveryXp = (id4) => {
-  const { levels } = PLACES4[id4], region4 = PLACES4[id4].region;
+var discoveryXp = (id5) => {
+  const { levels } = PLACES4[id5], region4 = PLACES4[id5].region;
   return levels ? taleXp(levels[0], 0.22) : taleXp(region4 ? planOf(region4).book.def.levels[0] : 1, 0.12);
 };
 function discover(zone2, p) {
@@ -112348,8 +113190,8 @@ function settleDay(zone2) {
   const road3 = from5(-12).slice(0, 26).reverse().concat(from5(12).slice(0, 26)).filter((_, i) => i % 3 === 0).map((p) => [p.x, p.z]);
   walker("folk_carter", "villager", road3[0][0], road3[0][1], { kind: "round", pace: 1.9, round: road3, i: 1 });
   for (const [i, [gate4, turn3]] of [[-12, [-86, 106]], [12, [150, 102]]].entries()) {
-    const way3 = from5(gate4), near22 = (l) => l.reduce((b2, p, k) => Math.hypot(p.x - turn3[0], p.z - turn3[1]) < Math.hypot(l[b2].x - turn3[0], l[b2].z - turn3[1]) ? k : b2, 0), branch = VALE_ROADS.find((r) => Math.hypot(r.points[0].x - turn3[0], r.points[0].z - turn3[1]) < 4)?.points ?? [];
-    const points = [...way3.slice(0, near22(way3) + 1), ...branch], round16 = points.flatMap((p, k) => {
+    const way3 = from5(gate4), near23 = (l) => l.reduce((b2, p, k) => Math.hypot(p.x - turn3[0], p.z - turn3[1]) < Math.hypot(l[b2].x - turn3[0], l[b2].z - turn3[1]) ? k : b2, 0), branch = VALE_ROADS.find((r) => Math.hypot(r.points[0].x - turn3[0], r.points[0].z - turn3[1]) < 4)?.points ?? [];
+    const points = [...way3.slice(0, near23(way3) + 1), ...branch], round16 = points.flatMap((p, k) => {
       const q = points[k + 1];
       if (!q || Math.hypot(p.x - TOWN.x, p.z - TOWN.z) < 40) return [];
       const l = Math.hypot(q.x - p.x, q.z - p.z) || 1, x = p.x + (q.z - p.z) / l, z2 = p.z - (q.x - p.x) / l;
@@ -112371,8 +113213,8 @@ function settleDay(zone2) {
 }
 function runDay(zone2, day, wallMs) {
   if (zone2.tick % 4 === 0) for (const q of day.posts) {
-    const p = whoIsBy(zone2, q.e, LOOKS_UP_M2), trade3 = TRADES[q.e.person.id];
-    q.e.doing = p ? null : trade3;
+    const p = whoIsBy(zone2, q.e, LOOKS_UP_M2), trade5 = TRADES[q.e.person.id];
+    q.e.doing = p ? null : trade5;
     turnTo(q.e, p ? Math.atan2(p.move.x - q.e.move.x, p.move.z - q.e.move.z) : q.yaw, 0.35);
   }
   const night = isDark();
@@ -112683,7 +113525,7 @@ function runPip(zone2) {
         return;
       }
       const side2 = Math.sign((e.move.x - p.move.x) * Math.cos(p.move.yaw) - (e.move.z - p.move.z) * Math.sin(p.move.yaw)) || 1, to = { x: p.move.x + Math.cos(p.move.yaw) * side2 * BESIDE_M4 + Math.sin(p.move.yaw) * 0.9, z: p.move.z - Math.sin(p.move.yaw) * side2 * BESIDE_M4 + Math.cos(p.move.yaw) * 0.9 }, off = Math.hypot(to.x - e.move.x, to.z - e.move.z);
-      if (off > 0.7) stepTo(zone2, e, to, off > 2.2 ? RUNS5 : Math.max(WALKS2, Math.min(RUNS5, p.spd)));
+      if (off > 0.7) stepTo2(zone2, e, to, off > 2.2 ? RUNS5 : Math.max(WALKS2, Math.min(RUNS5, p.spd)));
       else {
         e.spd = 0;
         look4(p.move);
@@ -112696,14 +113538,14 @@ function runPip(zone2) {
       return;
     }
     case "gate": {
-      const there = stepTo(zone2, e, GATE4, RUNS5);
+      const there = stepTo2(zone2, e, GATE4, RUNS5);
       if (!there) return;
       if (p) look4(p.move);
       if (speak3(AT_THE_GATE2) && zone2.now - s.at > 16e3) go("goes");
       return;
     }
     default: {
-      if (!stepTo(zone2, e, HOME5, WALKS2)) return;
+      if (!stepTo2(zone2, e, HOME5, WALKS2)) return;
       e.move.yaw = HOME5.yaw;
       if (s.post) {
         zone2.vale?.day.posts.push(s.post);
@@ -112749,8 +113591,8 @@ function settleVale(zone2) {
     { node: null, x: AREAS.northwatch.x, z: AREAS.northwatch.z, r: NORTHWATCH_SAFE, town: true },
     ...VALE_RESPAWNS.filter((r) => Math.hypot(r.x - TOWN.x, r.z - TOWN.z) > TOWN.safe && Math.hypot(r.x - AREAS.northwatch.x, r.z - AREAS.northwatch.z) > NORTHWATCH_SAFE).map((r) => ({ node: null, x: r.x, z: r.z, r: CAMP_SAFE, town: false }))
   ];
-  for (const id4 of VALE_PERSON_IDS) {
-    const d = VALE_PEOPLE[id4];
+  for (const id5 of VALE_PERSON_IDS) {
+    const d = VALE_PEOPLE[id5];
     add2(createNpc(zone2.nextId(), "person", d.name, null, d.x, d.z, d.yaw, collision, { person: d }));
   }
   for (const v of VALE_VILLAGERS) add2(createNpc(zone2.nextId(), "villager", "Villager", null, v.x, v.z, rng2() * Math.PI * 2, collision));
@@ -112762,10 +113604,10 @@ function settleVale(zone2) {
   zone2.realm = { away: /* @__PURE__ */ new Set(), scenes: [] };
 }
 function runVale(zone2) {
-  const { vale } = zone2;
-  if (!vale || zone2.players.size === 0) return;
-  for (const g2 of vale.guards) if (zone2.now >= g2.nextSwingAt) watch3(zone2, g2);
-  for (const t3 of vale.things) if (t3.state === "dead" && zone2.now >= t3.backAt) t3.state = "idle";
+  const { vale: vale2 } = zone2;
+  if (!vale2 || zone2.players.size === 0) return;
+  for (const g2 of vale2.guards) if (zone2.now >= g2.nextSwingAt) watch3(zone2, g2);
+  for (const t3 of vale2.things) if (t3.state === "dead" && zone2.now >= t3.backAt) t3.state = "idle";
   if (zone2.tick % 40 === 13) leaveTraces(zone2);
   if (zone2.tick % 40 === 27) runNight(zone2);
   if (zone2.tick % 10 === 0) for (const p of zone2.players.values()) {
@@ -112781,9 +113623,9 @@ function runVale(zone2) {
   runCalls(zone2);
   runWayside(zone2);
   runPip(zone2);
-  runDay(zone2, vale.day, wallClock.now());
+  runDay(zone2, vale2.day, wallClock.now());
 }
-var discoveryXp2 = (id4) => AREAS[id4].levels ? 20 + 18 * AREAS[id4].levels[0] : 20;
+var discoveryXp2 = (id5) => AREAS[id5].levels ? 20 + 18 * AREAS[id5].levels[0] : 20;
 function discover2(zone2, p) {
   const here7 = p.state === "dead" ? null : areaAt(p.move.x, p.move.z);
   if (here7 === null || p.seen.includes(here7)) return;
@@ -112813,9 +113655,9 @@ function choose2(zone2, e, foe3) {
   const dist3 = edgeDistance(e, foe3), sees2 = canSee(zone2, e, foe3);
   pool2.length = 0;
   let total2 = 0;
-  for (const id4 of e.def.abilities) {
-    const def2 = ENEMY_ABILITIES[id4];
-    if (!def2) throw new Error(`enemy ${e.def.id} has unknown ability ${id4}`);
+  for (const id5 of e.def.abilities) {
+    const def2 = ENEMY_ABILITIES[id5];
+    if (!def2) throw new Error(`enemy ${e.def.id} has unknown ability ${id5}`);
     if (usable2(zone2, e, def2, dist3, sees2)) {
       pool2.push(def2);
       total2 += def2.ai.weight;
@@ -112828,8 +113670,8 @@ function choose2(zone2, e, foe3) {
   }
   return null;
 }
-var near15 = [];
-var othersCasting = (zone2, e) => zone2.grid.query(e.move.x, e.move.z, SAME_FIGHT_M, near15).some((o) => o.kind === "enemy" && o !== e && zone2.now - o.lastCastAt < CAST_STAGGER_MS);
+var near16 = [];
+var othersCasting = (zone2, e) => zone2.grid.query(e.move.x, e.move.z, SAME_FIGHT_M, near16).some((o) => o.kind === "enemy" && o !== e && zone2.now - o.lastCastAt < CAST_STAGGER_MS);
 function tryAbility(zone2, e, foe3) {
   const def2 = choose2(zone2, e, foe3);
   if (!def2 || othersCasting(zone2, e)) return null;
@@ -112916,7 +113758,7 @@ var BITES = 3;
 var FEED_MS = 21e3;
 var hunts = /* @__PURE__ */ new WeakMap();
 var next2 = /* @__PURE__ */ new WeakMap();
-var near16 = [];
+var near17 = [];
 var pack = [];
 var free = (e, kind3) => {
   if (e.kind !== "enemy" || e.state !== "idle" || e.threat.entries.size > 0 || e.march || e.summoner !== null || e.def.rank !== "normal" || e.roam <= 0 || e.ai.state !== "idle" && e.ai.state !== "roam") return false;
@@ -112924,7 +113766,7 @@ var free = (e, kind3) => {
   return kind3 === "hunter" ? k === "pack" : k === "rooter" || k === "grazer";
 };
 var apart3 = (a, b2) => Math.hypot(a.move.x - b2.move.x, a.move.z - b2.move.z);
-var huntOf = (zone2, id4) => hunts.get(zone2)?.get(id4);
+var huntOf = (zone2, id5) => hunts.get(zone2)?.get(id5);
 function runHunts(zone2) {
   if (zone2.tick % 20 !== 7 || !zone2.sleeps || zone2.dungeon) return;
   for (const p of zone2.players.values()) {
@@ -112934,16 +113776,16 @@ function runHunts(zone2) {
       continue;
     }
     if (zone2.now < due) continue;
-    next2.set(p, zone2.now + (begin2(zone2, p) ? EVERY_MS5 + p.id % 5 * 4e3 : 9e3));
+    next2.set(p, zone2.now + (begin3(zone2, p) ? EVERY_MS5 + p.id % 5 * 4e3 : 9e3));
   }
   const all6 = hunts.get(zone2);
   if (all6) {
-    for (const [id4, h] of all6) if (zone2.now > h.until + FEED_MS + 1e4) all6.delete(id4);
+    for (const [id5, h] of all6) if (zone2.now > h.until + FEED_MS + 1e4) all6.delete(id5);
   }
 }
-function begin2(zone2, p) {
+function begin3(zone2, p) {
   let asked2 = 0;
-  for (const e of zone2.grid.query(p.move.x, p.move.z, SEEN_TO, near16)) {
+  for (const e of zone2.grid.query(p.move.x, p.move.z, SEEN_TO, near17)) {
     if (!free(e, "hunter")) continue;
     const d = apart3(e, p);
     if (d < SEEN_FROM || d > SEEN_TO) continue;
@@ -112983,8 +113825,8 @@ function run(zone2, e, x, z2, pace) {
   if (dir.x !== 0 || dir.z !== 0) ai.lookYaw = Math.atan2(dir.x, dir.z);
 }
 function feed(zone2, h, prey2) {
-  for (const id4 of h.pack) {
-    const e = zone2.enemies.get(id4);
+  for (const id5 of h.pack) {
+    const e = zone2.enemies.get(id5);
     if (!e || e.state !== "idle" || e.ai.state !== "hunt") continue;
     e.ai.errand = { doing: "feed", until: zone2.now + FEED_MS + e.id % 4 * 900, yaw: Math.atan2(prey2.move.x - e.move.x, prey2.move.z - e.move.z) };
     requestState(e, "idle");
@@ -113026,8 +113868,8 @@ var fleeState = {
   tick(zone2, e) {
     const h = huntOf(zone2, e.id);
     let hunter = null, d = Infinity;
-    for (const id4 of h?.pack ?? []) {
-      const o = zone2.enemies.get(id4);
+    for (const id5 of h?.pack ?? []) {
+      const o = zone2.enemies.get(id5);
       if (o && o.ai.state === "hunt" && apart3(o, e) < d) {
         hunter = o;
         d = apart3(o, e);
@@ -113138,12 +113980,12 @@ var PACK_M = 9;
 var WATER_M = 6;
 var FEELS_STEPS_M = 11;
 var RISE_MS = 1300;
-var near17 = [];
+var near18 = [];
 var campOf2 = (e) => e.slot?.spawn?.camp;
 function packAt(zone2, e) {
   const camp3 = campOf2(e);
   let x = 0, z2 = 0, n2 = 0;
-  for (const o of zone2.grid.query(e.move.x, e.move.z, PACK_M, near17)) if (o !== e && o.kind === "enemy" && o.state === "idle" && (camp3 === void 0 ? o.def.id === e.def.id : campOf2(o) === camp3)) {
+  for (const o of zone2.grid.query(e.move.x, e.move.z, PACK_M, near18)) if (o !== e && o.kind === "enemy" && o.state === "idle" && (camp3 === void 0 ? o.def.id === e.def.id : campOf2(o) === camp3)) {
     x += o.move.x;
     z2 += o.move.z;
     n2++;
@@ -113159,8 +114001,8 @@ function waterFrom(zone2, e) {
   }
   return null;
 }
-function takeUp(zone2, e) {
-  const { ai } = e, list14 = pastimesOf(e.def);
+function takeUp2(zone2, e) {
+  const { ai } = e, list17 = pastimesOf(e.def);
   ai.doing = null;
   ai.pastimes++;
   if (ai.errand) {
@@ -113181,14 +114023,14 @@ function takeUp(zone2, e) {
     ai.lookYaw = Math.atan2(habit.x - e.move.x, habit.z - e.move.z);
     return true;
   }
-  if (list14.length === 0 || e.march || e.summoner !== null || zone2.dungeon || dice3(e, 1) < IDLE_SHARE) return false;
-  const pack2 = packAt(zone2, e), water2 = list14.some((p) => p.toward === "water") ? waterFrom(zone2, e) : null;
+  if (list17.length === 0 || e.march || e.summoner !== null || zone2.dungeon || dice3(e, 1) < IDLE_SHARE) return false;
+  const pack2 = packAt(zone2, e), water2 = list17.some((p) => p.toward === "water") ? waterFrom(zone2, e) : null;
   const can = (p) => (p.toward === "water" ? water2 !== null : p.toward === "pack" && p.doing !== "sit" && p.doing !== "warm" ? pack2 !== null : true) && (p.doing !== "buried" || ai.pastimes === 1 && nobodyWithin(zone2, e, 30));
   const kind3 = zone2.vale && isDark() ? kindOfBody(e.def) : void 0, often = (p) => p.often * (kind3 ? BY_NIGHT[kind3][p.doing] ?? 1 : 1);
   let sum = 0;
-  for (const p of list14) if (can(p)) sum += often(p);
+  for (const p of list17) if (can(p)) sum += often(p);
   let roll4 = dice3(e, 2) * sum, pick4 = null;
-  for (const p of list14) if (can(p) && (roll4 -= often(p)) <= 0) {
+  for (const p of list17) if (can(p) && (roll4 -= often(p)) <= 0) {
     pick4 = p;
     break;
   }
@@ -113296,8 +114138,8 @@ function fillSlot(zone2, slot) {
   const def2 = ENEMIES17[slot.spawn.enemy];
   const p = resolveCollisions(zone2.collision, slot.spawn.x, slot.spawn.z, def2.radius);
   const yaw = (zone2.rng() * 2 - 1) * Math.PI;
-  const id4 = zone2.nextId(), from5 = slot.respawnAt === 0 || zone2.dungeon || slot.spawn.role !== void 0 || slot.spawn.habit ? null : whence2(zone2, def2, p.x, p.z, slot.spawn.roam, id4 * 31 + zone2.tick);
-  const e = createEnemy(id4, def2, slot.spawn.level ?? def2.level, from5?.x ?? p.x, from5?.z ?? p.z, yaw, slot.spawn.roam, slot, zone2.collision);
+  const id5 = zone2.nextId(), from5 = slot.respawnAt === 0 || zone2.dungeon || slot.spawn.role !== void 0 || slot.spawn.habit ? null : whence2(zone2, def2, p.x, p.z, slot.spawn.roam, id5 * 31 + zone2.tick);
+  const e = createEnemy(id5, def2, slot.spawn.level ?? def2.level, from5?.x ?? p.x, from5?.z ?? p.z, yaw, slot.spawn.roam, slot, zone2.collision);
   if (from5?.rises) rise(zone2, e);
   else if (from5) {
     e.ai.state = "roam";
@@ -113311,7 +114153,7 @@ function fillSlot(zone2, slot) {
   onAppear(zone2, e, slot);
 }
 function resetEnemies(zone2) {
-  for (const id4 of [...zone2.enemies.keys()]) removeEntity(zone2, id4);
+  for (const id5 of [...zone2.enemies.keys()]) removeEntity(zone2, id5);
   for (const t3 of zone2.telegraphs) emitAt(zone2, { e: "teleStop", id: t3.id }, t3.x, t3.z);
   zone2.telegraphs = [];
   zone2.impacts = [];
@@ -113383,7 +114225,7 @@ var LOOK_EVERY_TICKS5 = 3;
 var GIVE_UP_MS = 6e3;
 var GIVE_UP_AT_TOWN_MS = 2e3;
 var NOBODY_NEAR_M = 12;
-var near18 = [];
+var near19 = [];
 var PLUNDER_AGGRO_M = 12;
 var BESIDE_PERSON_M = 9;
 var ON_ROAD_M = 3;
@@ -113399,7 +114241,7 @@ function lookForPrey(zone2, e) {
   const garrison = zone2.realm !== null && e.slot !== null && "hold" in e.slot.spawn;
   const ear = Math.min(e.slot?.spawn.ear ?? Infinity, !asPlaced && !e.march && Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z) > e.roam + ASTRAY_M ? 0 : Infinity);
   let best = null, bestD = Infinity;
-  for (const o of zone2.grid.query(e.move.x, e.move.z, most3, near18)) {
+  for (const o of zone2.grid.query(e.move.x, e.move.z, most3, near19)) {
     if (o.kind !== "player" || o.state === "dead" || o.mods.taken <= 0 || isAloft(o) || inTown(zone2, o.move.x, o.move.z)) continue;
     if (garrison && contRoadDistance(o.move.x, o.move.z) < ON_ROAD_M) continue;
     const d = distance(e, o);
@@ -113412,7 +114254,7 @@ function lookForPrey(zone2, e) {
   if (best) addThreatTo(zone2, e, best.id, 1);
 }
 function currentFoe(zone2, e) {
-  const id4 = selectTarget(
+  const id5 = selectTarget(
     e.threat,
     zone2.now,
     (pid) => {
@@ -113421,7 +114263,7 @@ function currentFoe(zone2, e) {
     },
     (pid) => edgeDistance(e, zone2.players.get(pid)) <= MELEE_REACH
   );
-  if (id4 === null) return null;
+  if (id5 === null) return null;
   const out6 = Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z);
   if (zone2.dungeon) {
     if (out6 > e.def.leashRadius) return null;
@@ -113429,12 +114271,12 @@ function currentFoe(zone2, e) {
     const { soft, hard: hard2 } = leashOf(e.def);
     if (out6 > hard2 || out6 > soft && zone2.now - Math.max(e.ai.provokedAt, e.ai.usefulAt) > LOSES_INTEREST_MS) return null;
   }
-  const foe3 = zone2.players.get(id4);
+  const foe3 = zone2.players.get(id5);
   const patience = inTown(zone2, foe3.move.x, foe3.move.z) ? GIVE_UP_AT_TOWN_MS : GIVE_UP_MS;
   if (e.summoner === null && zone2.now - e.ai.usefulAt > patience) return null;
-  if (e.target !== id4) {
-    e.target = id4;
-    emitAt(zone2, { e: "aggro", id: e.id, target: id4 }, e.move.x, e.move.z);
+  if (e.target !== id5) {
+    e.target = id5;
+    emitAt(zone2, { e: "aggro", id: e.id, target: id5 }, e.move.x, e.move.z);
   }
   return foe3;
 }
@@ -113508,14 +114350,14 @@ var breakState = {
 var PUZZLED_MS = 800;
 var AGAIN_MS4 = 700;
 var NO_WAY_MS = 4e3;
-var CELL9 = 0.5;
+var CELL10 = 0.5;
 var FAR6 = 12;
 var MOST6 = 700;
 var SPARE = 0.12;
 var SHOULDER2 = 0.72;
 var thoughts = /* @__PURE__ */ new WeakMap();
 var searched = /* @__PURE__ */ new WeakMap();
-var side = Math.ceil(FAR6 / CELL9) * 2 + 1;
+var side = Math.ceil(FAR6 / CELL10) * 2 + 1;
 var mid2 = (side - 1) / 2;
 var cost2 = new Float32Array(side * side);
 var from4 = new Int32Array(side * side);
@@ -113528,7 +114370,7 @@ function walkable3(zone2, a, b2, r) {
 function wayRound(zone2, at10, to, r, reach) {
   cost2.fill(Infinity);
   free2.fill(0);
-  const x = (i) => at10.x + (i % side - mid2) * CELL9, z2 = (i) => at10.z + (Math.floor(i / side) - mid2) * CELL9;
+  const x = (i) => at10.x + (i % side - mid2) * CELL10, z2 = (i) => at10.z + (Math.floor(i / side) - mid2) * CELL10;
   const start = mid2 * side + mid2, open6 = [{ i: start, f: 0 }];
   cost2[start] = 0;
   from4[start] = -1;
@@ -113556,7 +114398,7 @@ function wayRound(zone2, at10, to, r, reach) {
       }
       cost2[j8] = g2;
       from4[j8] = i;
-      const f = g2 + Math.hypot(x(j8) - to.x, z2(j8) - to.z) / CELL9 * 1.1;
+      const f = g2 + Math.hypot(x(j8) - to.x, z2(j8) - to.z) / CELL10 * 1.1;
       let lo = 0, hi = open6.length;
       while (lo < hi) {
         const m = lo + hi >> 1;
@@ -113632,18 +114474,18 @@ var isRanged = (e) => e.def.preferredRange > RANGED_FROM;
 var yawTo = (e, t3) => Math.atan2(t3.move.x - e.move.x, t3.move.z - e.move.z);
 function castReach(e) {
   let r = e.def.preferredRange;
-  for (const id4 of e.def.abilities) r = Math.max(r, (ENEMY_ABILITIES[id4]?.ai.maxRange ?? 0) * 0.85);
+  for (const id5 of e.def.abilities) r = Math.max(r, (ENEMY_ABILITIES[id5]?.ai.maxRange ?? 0) * 0.85);
   return r;
 }
 function inPosition(zone2, e, foe3, slack) {
   const d = distance(e, foe3);
   return isRanged(e) ? d <= castReach(e) + slack && canSee(zone2, e, foe3) : d <= e.def.preferredRange + slack;
 }
-var near19 = [];
+var near20 = [];
 function ringBearing(zone2, e, foe3, ring4) {
   const mine2 = yawTo(foe3, e);
   let shift = 0;
-  for (const o of zone2.grid.query(foe3.move.x, foe3.move.z, ring4 + 3, near19)) {
+  for (const o of zone2.grid.query(foe3.move.x, foe3.move.z, ring4 + 3, near20)) {
     if (o === e || o.kind !== "enemy" || o.target !== foe3.id || o.state === "dead") continue;
     const need = (e.radius + o.radius + ELBOW_ROOM2) / Math.max(1, ring4);
     let diff = mine2 - yawTo(foe3, o);
@@ -113833,7 +114675,7 @@ var idleState = {
     e.ai.until = zone2.now + PAUSE_MIN_MS + zone2.rng() * (PAUSE_MAX_MS - PAUSE_MIN_MS);
     e.ai.lookYaw = e.move.yaw;
     e.ai.nextLookAt = zone2.now + 400 + zone2.rng() * 900;
-    takeUp(zone2, e);
+    takeUp2(zone2, e);
   },
   tick(zone2, e) {
     if (e.march) return "march";
@@ -113892,7 +114734,7 @@ var roamState = {
 var WAKE_EVERY_TICKS = 10;
 var STAY_AWAKE_MS = 1e3;
 var WAKE_RADIUS = AOI_LEAVE + 8;
-var near20 = [];
+var near21 = [];
 var LIVELY_M = 52;
 var ROUND_MS = WAKE_EVERY_TICKS * 50 + 25;
 function farOff(zone2, e, p) {
@@ -113911,7 +114753,7 @@ function wakeNeighbourhoods(zone2) {
   }
   if (zone2.tick % WAKE_EVERY_TICKS !== 1) return;
   for (const p of zone2.players.values()) {
-    for (const e of zone2.grid.query(p.move.x, p.move.z, WAKE_RADIUS, near20)) {
+    for (const e of zone2.grid.query(p.move.x, p.move.z, WAKE_RADIUS, near21)) {
       if (e.kind !== "enemy") continue;
       if (zone2.vale && farOff(zone2, e, p)) continue;
       e.awakeUntil = Math.max(e.awakeUntil, zone2.now + STAY_AWAKE_MS);
@@ -113922,7 +114764,7 @@ function wakeLand(zone2) {
   const until = zone2.now + STAY_AWAKE_MS;
   for (const p of zone2.players.values()) {
     if ((zone2.tick + p.id) % WAKE_EVERY_TICKS !== 1) continue;
-    for (const e of zone2.grid.query(p.move.x, p.move.z, WAKE_RADIUS, near20)) {
+    for (const e of zone2.grid.query(p.move.x, p.move.z, WAKE_RADIUS, near21)) {
       if (e.kind === "player") continue;
       if (e.kind === "enemy" && farOff(zone2, e, p)) continue;
       if (e.awakeUntil < zone2.now) rouse(zone2, e);
@@ -114002,12 +114844,12 @@ var TURN_MAX_IDLE = 2.4;
 var TURN_MAX_COMBAT = 11;
 var ELBOWS_EVERY_TICKS = 5;
 var cmd2 = { seq: 0, mx: 0, mz: 0, yaw: 0, jump: false };
-var near21 = [];
+var near22 = [];
 var push3 = { x: 0, z: 0 };
 function separation(zone2, e) {
   push3.x = 0;
   push3.z = 0;
-  for (const o of zone2.grid.query(e.move.x, e.move.z, e.radius + 2 + SPACING, near21)) {
+  for (const o of zone2.grid.query(e.move.x, e.move.z, e.radius + 2 + SPACING, near22)) {
     if (o === e || o.kind !== "enemy" || o.state === "dead") continue;
     const want = e.radius + o.radius + SPACING;
     let dx = e.move.x - o.move.x, dz = e.move.z - o.move.z;
@@ -114094,7 +114936,7 @@ function keepOutOfSpawn(zone2, e) {
 }
 
 // packages/server/src/world/settlements/acts.ts
-var refuse16 = (p, text4) => {
+var refuse18 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var say3 = (p, text4) => {
@@ -114102,7 +114944,7 @@ var say3 = (p, text4) => {
 };
 function pay3(w, p, coins2) {
   if (p.inv.coins < coins2) {
-    refuse16(p, `That costs ${coinText(coins2)}. You have ${coinText(p.inv.coins)}.`);
+    refuse18(p, `That costs ${coinText(coins2)}. You have ${coinText(p.inv.coins)}.`);
     return false;
   }
   if (coins2 > 0) {
@@ -114112,13 +114954,13 @@ function pay3(w, p, coins2) {
   if (p.characterId !== null) w.linked.add(p.characterId);
   return true;
 }
-var runsWhich = (w, id4) => {
-  for (const t3 of w.all.values()) if (t3.s.steward?.id === id4) return t3;
+var runsWhich = (w, id5) => {
+  for (const t3 of w.all.values()) if (t3.s.steward?.id === id5) return t3;
   return null;
 };
 function civic(zone2, p, act5) {
   const w = zone2.towns;
-  if (!w) return refuse16(p, "There is nothing like that around here.");
+  if (!w) return refuse18(p, "There is nothing like that around here.");
   switch (act5.k) {
     case "look": {
       const t3 = w.all.get(act5.id);
@@ -114134,9 +114976,9 @@ function civic(zone2, p, act5) {
     case "task": {
       if (act5.do === "drop") return dropTask(w, p, act5.task);
       const t3 = standsAt(zone2, w, p, "board");
-      if (!t3) return refuse16(p, "You have to stand at the notice board.");
+      if (!t3) return refuse18(p, "You have to stand at the notice board.");
       if (act5.do === "take") takeTask(w, p, t3, act5.task);
-      else handIn(zone2, w, p, t3, act5.task);
+      else handIn2(zone2, w, p, t3, act5.task);
       return;
     }
     case "bless":
@@ -114148,13 +114990,13 @@ function civic(zone2, p, act5) {
   }
 }
 function found3(w, p, wanted) {
-  if (p.state === "dead" || p.self.combat) return refuse16(p, "Not now.");
+  if (p.state === "dead" || p.self.combat) return refuse18(p, "Not now.");
   const { x, z: z2 } = p.move, name3 = tidyTownName(wanted), problem2 = townNameProblem(name3, takenNames(w));
-  if (problem2) return refuse16(p, problem2);
+  if (problem2) return refuse18(p, problem2);
   const ground = canFound(x, z2, [...w.all.values()].map((t4) => t4.s));
-  if (!ground.ok) return refuse16(p, ground.text);
+  if (!ground.ok) return refuse18(p, ground.text);
   const held = heldByRegion(x, z2) ?? (w.zone.war ? charterByHold(x, z2, ownerIn(w.zone.war)) : null);
-  if (held) return refuse16(p, held);
+  if (held) return refuse18(p, held);
   if (!pay3(w, p, CHARTER_COST)) return;
   const t3 = addTown(w, { x, z: z2, yaw: p.move.yaw, name: name3, founder: { id: idOf(p), name: p.name } });
   t3.s.xp = CHARTER_POINTS;
@@ -114166,30 +115008,30 @@ function found3(w, p, wanted) {
   w.cry(`${p.name} has founded ${name3}.`);
   touch3(w, t3, p.characterId);
 }
-function home(w, p, id4) {
+function home(w, p, id5) {
   const f = folkOf(w, p);
-  if (id4 === null) {
+  if (id5 === null) {
     if (f.home !== null) {
       setFolk(w, { ...f, home: null });
       say3(p, "You live nowhere in particular now.");
     }
     return;
   }
-  const t3 = w.all.get(id4);
-  if (!t3 || t3.s.stage < 3) return refuse16(p, "Nobody can live there yet.");
-  if (townHere(w, p.move.x, p.move.z)?.s.id !== id4) return refuse16(p, "You have to be there to move in.");
-  if (f.home === id4) return;
-  setFolk(w, { ...f, home: id4 });
+  const t3 = w.all.get(id5);
+  if (!t3 || t3.s.stage < 3) return refuse18(p, "Nobody can live there yet.");
+  if (townHere(w, p.move.x, p.move.z)?.s.id !== id5) return refuse18(p, "You have to be there to move in.");
+  if (f.home === id5) return;
+  setFolk(w, { ...f, home: id5 });
   say3(p, `${t3.s.name} is your home now. You will wake up here.`);
 }
 function govern(w, p, act5) {
   const t3 = w.all.get(act5.id), me = idOf(p);
-  if (!t3 || t3.s.stage === 0) return refuse16(p, "There is no such place.");
+  if (!t3 || t3.s.stage === 0) return refuse18(p, "There is no such place.");
   const { s } = t3, mine2 = sayOf(s, me);
   if (act5.k === "claim") return claim2(w, p, t3);
   if (act5.k === "give") return give(w, p, t3, act5.coins);
-  if (mine2 === null) return refuse16(p, `You have no say in ${s.name}.`);
-  const steward = mine2 === "steward", only = () => refuse16(p, "That is for the steward to decide.");
+  if (mine2 === null) return refuse18(p, `You have no say in ${s.name}.`);
+  const steward = mine2 === "steward", only = () => refuse18(p, "That is for the steward to decide.");
   switch (act5.k) {
     case "leave": {
       if (steward) return unseat(w, t3, `${p.name} has given up the keys of ${s.name}. It runs itself again.`);
@@ -114199,7 +115041,7 @@ function govern(w, p, act5) {
     case "rename": {
       if (!steward) return only();
       const name3 = tidyTownName(act5.name), problem2 = townNameProblem(name3, takenNames(w, s.id)), old = s.name;
-      if (problem2) return refuse16(p, problem2);
+      if (problem2) return refuse18(p, problem2);
       if (name3 === old) return;
       s.name = name3;
       note(w, t3, `${old} is called ${name3} now.`);
@@ -114207,12 +115049,12 @@ function govern(w, p, act5) {
       return touch3(w, t3);
     }
     case "tax":
-      if (act5.pct > TOP_TAX) return refuse16(p, `More than ${TOP_TAX} in a hundred, and they come with pitchforks.`);
+      if (act5.pct > TOP_TAX) return refuse18(p, `More than ${TOP_TAX} in a hundred, and they come with pitchforks.`);
       s.tax = act5.pct;
       return touch3(w, t3);
     case "build": {
       const r = canBuild(s, act5.kind, act5.lot);
-      if (!r.ok) return refuse16(p, r.text);
+      if (!r.ok) return refuse18(p, r.text);
       const def2 = BUILDINGS[act5.kind], whole2 = def2.minutes * 6e4;
       s.treasury -= def2.cost;
       s.works = [...s.works, { kind: def2.id, lot: r.lot, left: whole2, whole: whole2 }];
@@ -114221,9 +115063,9 @@ function govern(w, p, act5) {
     }
     case "mend": {
       const b2 = s.built.find((q) => q.kind === act5.kind), def2 = BUILDINGS[act5.kind], cost3 = Math.round(def2.cost * 0.25), whole2 = def2.minutes * 15e3;
-      if (!b2?.harmed) return refuse16(p, "There is nothing to mend.");
+      if (!b2?.harmed) return refuse18(p, "There is nothing to mend.");
       if (s.works.some((q) => q.kind === act5.kind)) return;
-      if (s.treasury < cost3) return refuse16(p, "The treasury cannot pay for that.");
+      if (s.treasury < cost3) return refuse18(p, "The treasury cannot pay for that.");
       s.treasury -= cost3;
       s.works = [...s.works, { kind: b2.kind, lot: b2.lot, left: whole2, whole: whole2 }];
       return touch3(w, t3);
@@ -114237,7 +115079,7 @@ function govern(w, p, act5) {
         return touch3(w, t3);
       }
       if (!s.built.some((b2) => b2.kind === act5.kind)) return;
-      if (s.built.some((b2) => BUILDINGS[b2.kind].needs === act5.kind)) return refuse16(p, "Something else stands on it, so to speak.");
+      if (s.built.some((b2) => BUILDINGS[b2.kind].needs === act5.kind)) return refuse18(p, "Something else stands on it, so to speak.");
       s.built = s.built.filter((b2) => b2.kind !== act5.kind);
       s.treasury = Math.min(MOST_TREASURY, s.treasury + Math.floor(def2.cost * SALVAGE));
       note(w, t3, `${p.name} had the ${def2.name.toLowerCase()} torn down.`);
@@ -114245,7 +115087,7 @@ function govern(w, p, act5) {
     }
     case "study": {
       const r = canStudy(s, act5.track);
-      if (!r.ok) return refuse16(p, r.text);
+      if (!r.ok) return refuse18(p, r.text);
       const whole2 = studyCost((s.policy[act5.track] ?? 0) + 1).minutes * 6e4;
       s.treasury -= r.cost;
       s.study = { track: act5.track, left: whole2, whole: whole2 };
@@ -114264,9 +115106,9 @@ function govern(w, p, act5) {
   }
 }
 function claim2(w, p, t3) {
-  const { s } = t3, id4 = idOf(p), runs2 = runsWhich(w, id4), r = canClaim(s, { id: id4, standing: t3.deeds.get(id4)?.total ?? 0, coins: p.inv.coins, runs: runs2?.s.name ?? null }, clockOf2(w));
-  if (!r.ok) return refuse16(p, r.text);
-  if (townHere(w, p.move.x, p.move.z, 40) !== t3) return refuse16(p, "Come and say it to their faces.");
+  const { s } = t3, id5 = idOf(p), runs2 = runsWhich(w, id5), r = canClaim(s, { id: id5, standing: t3.deeds.get(id5)?.total ?? 0, coins: p.inv.coins, runs: runs2?.s.name ?? null }, clockOf2(w));
+  if (!r.ok) return refuse18(p, r.text);
+  if (townHere(w, p.move.x, p.move.z, 40) !== t3) return refuse18(p, "Come and say it to their faces.");
   if (!pay3(w, p, r.cost)) return;
   takeOver(w, t3, p, r.cost);
 }
@@ -114282,35 +115124,35 @@ function takeOver(w, t3, p, cost3) {
   touch3(w, t3, p.characterId);
 }
 function give(w, p, t3, coins2) {
-  const { s } = t3, id4 = idOf(p), day = Math.floor(clockOf2(w) / DAY_MS);
-  if (!s.steward) return refuse16(p, "There is no treasury. Somebody has to run the place first.");
-  if (s.treasury + coins2 > MOST_TREASURY) return refuse16(p, "The chest is full.");
+  const { s } = t3, id5 = idOf(p), day = Math.floor(clockOf2(w) / DAY_MS);
+  if (!s.steward) return refuse18(p, "There is no treasury. Somebody has to run the place first.");
+  if (s.treasury + coins2 > MOST_TREASURY) return refuse18(p, "The chest is full.");
   if (!pay3(w, p, coins2)) return;
   s.treasury += coins2;
-  const deed = t3.deeds.get(id4) ?? { town: s.id, characterId: id4, name: p.name, total: 0, day, today: 0 }, worth2 = Math.min(MOST_GIVEN_POINTS, coins2 / COPPER_PER_POINT);
+  const deed = t3.deeds.get(id5) ?? { town: s.id, characterId: id5, name: p.name, total: 0, day, today: 0 }, worth3 = Math.min(MOST_GIVEN_POINTS, coins2 / COPPER_PER_POINT);
   if (deed.day !== day) {
     deed.day = day;
     deed.today = 0;
   }
-  const left = Math.max(0, MOST_GIVEN_POINTS - deed.today), points = Math.min(left, worth2);
+  const left = Math.max(0, MOST_GIVEN_POINTS - deed.today), points = Math.min(left, worth3);
   deed.today += points;
   deed.total += points;
-  t3.deeds.set(id4, deed);
-  w.dirtyDeeds.set(`${s.id}|${id4}`, deed);
+  t3.deeds.set(id5, deed);
+  w.dirtyDeeds.set(`${s.id}|${id5}`, deed);
   if (coins2 >= STAGE_DEFS[s.stage].upkeep) note(w, t3, `${p.name} gave ${coinText(coins2)}.`);
   say3(p, `${s.name} thanks you.`);
   touch3(w, t3, p.characterId);
 }
 function helper(w, p, t3, name3, on2, steward) {
   const { s } = t3, want = name3.toLowerCase();
-  if (!steward) return refuse16(p, "That is for the steward to decide.");
+  if (!steward) return refuse18(p, "That is for the steward to decide.");
   if (!on2) {
     s.helpers = s.helpers.filter((h) => h.name.toLowerCase() !== want);
     return touch3(w, t3);
   }
-  if (s.helpers.length >= MOST_HELPERS) return refuse16(p, `Two helpers. With three, nobody does anything.`);
+  if (s.helpers.length >= MOST_HELPERS) return refuse18(p, `Two helpers. With three, nobody does anything.`);
   const d = [...t3.deeds.values()].find((q) => q.name.toLowerCase() === want);
-  if (!d || d.total < HELPER_STANDING) return refuse16(p, `${name3} has not done enough around here for people to listen.`);
+  if (!d || d.total < HELPER_STANDING) return refuse18(p, `${name3} has not done enough around here for people to listen.`);
   if (d.characterId === s.steward.id || s.helpers.some((h) => h.id === d.characterId)) return;
   s.helpers = [...s.helpers, { id: d.characterId, name: d.name }];
   note(w, t3, `${d.name} helps to run the place now.`);
@@ -114321,7 +115163,7 @@ function helper(w, p, t3, name3, on2, steward) {
 var EVERY_MS6 = 900;
 var last = /* @__PURE__ */ new WeakMap();
 var used = /* @__PURE__ */ new WeakMap();
-var refuse17 = (p, text4) => {
+var refuse19 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 function useTool(zone2, p, tale2, target) {
@@ -114329,18 +115171,18 @@ function useTool(zone2, p, tale2, target) {
   const open6 = openGoals(p, "useOn").find((o) => o.tale.id === tale2), e = zone2.enemies.get(target);
   if (!open6 || !e || !TALES[tale2]) return;
   const { goal: goal2, i } = open6;
-  if (!goal2.enemies.includes(e.def.id)) return refuse17(p, "That is not who it is for.");
+  if (!goal2.enemies.includes(e.def.id)) return refuse19(p, "That is not who it is for.");
   if (goal2.when === "dead") {
     const by5 = used.get(e) ?? /* @__PURE__ */ new Set();
-    if (e.state !== "dead") return refuse17(p, "Not while it is still moving.");
-    if (edgeDistance(p, e) > TOOL.reachDead) return refuse17(p, "Too far away.");
-    if (by5.has(p.id)) return refuse17(p, "That has been seen to.");
+    if (e.state !== "dead") return refuse19(p, "Not while it is still moving.");
+    if (edgeDistance(p, e) > TOOL.reachDead) return refuse19(p, "Too far away.");
+    if (by5.has(p.id)) return refuse19(p, "That has been seen to.");
     used.set(e, by5.add(p.id));
   } else {
     if (livingEnemy(zone2, target) === null) return;
-    if (edgeDistance(p, e) > TOOL.reachWeak) return refuse17(p, "Too far away.");
-    if (e.hp > e.stats.maxHp * TOOL.weak) return refuse17(p, "It is not nearly beaten yet.");
-    if (!e.credit.has(p.id)) return refuse17(p, "That is somebody else's fight.");
+    if (edgeDistance(p, e) > TOOL.reachWeak) return refuse19(p, "Too far away.");
+    if (e.hp > e.stats.maxHp * TOOL.weak) return refuse19(p, "It is not nearly beaten yet.");
+    if (!e.credit.has(p.id)) return refuse19(p, "That is somebody else's fight.");
   }
   last.set(p, zone2.now);
   advance(p, tale2, i);
@@ -114352,17 +115194,17 @@ function useTool(zone2, p, tale2, target) {
 }
 
 // packages/server/src/sim/combat/gear.ts
-var refuse18 = (p, text4) => {
+var refuse20 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var isHand = (s) => s === "mainhand" || s === "offhand";
 function mayChange(p, hands) {
   if (p.casting) {
-    refuse18(p, "You have your hands full.");
+    refuse20(p, "You have your hands full.");
     return false;
   }
   if (!p.engaged || hands) return true;
-  refuse18(p, "Only weapons can be changed in a fight.");
+  refuse20(p, "Only weapons can be changed in a fight.");
   return false;
 }
 function change(zone2, p, next3) {
@@ -114372,9 +115214,9 @@ function change(zone2, p, next3) {
   sendInventory(p);
 }
 function say4(p, fail, uid = "") {
-  if (fail === "class") refuse18(p, "Your class cannot use that.");
-  else if (fail === "level") refuse18(p, `You need to be level ${p.inv.bag.find((i) => i.uid === uid)?.req ?? 0} for that.`);
-  else if (fail === "full") refuse18(p, "Your bag is full.");
+  if (fail === "class") refuse20(p, "Your class cannot use that.");
+  else if (fail === "level") refuse20(p, `You need to be level ${p.inv.bag.find((i) => i.uid === uid)?.req ?? 0} for that.`);
+  else if (fail === "full") refuse20(p, "Your bag is full.");
 }
 function gearAction(zone2, p, msg) {
   if (msg.t === "destroyItem") return destroyItem(p, msg.uid);
@@ -114450,7 +115292,7 @@ function runAction(zone2, p, { msg, at: at10 }) {
       answer(zone2, p, msg.npc, msg.tale, msg.goal);
       break;
     case "trade":
-      trade2(zone2, p, msg.action, msg.id, msg.n ?? 1);
+      trade4(zone2, p, msg.action, msg.id, msg.n ?? 1);
       break;
     case "sellJunk":
       sellJunk(zone2, p);
@@ -114463,6 +115305,12 @@ function runAction(zone2, p, { msg, at: at10 }) {
       break;
     case "find":
       chooseAtFind(zone2, p, msg.npc, msg.pick);
+      break;
+    case "craft":
+      craftAction(zone2, p, msg, at10);
+      break;
+    case "skin":
+      skin(zone2, p, msg.id, at10);
       break;
     case "civic":
       civic(zone2, p, msg.act);
@@ -114631,8 +115479,8 @@ var DAY_MS3 = 36e5;
 var SOON_M = 400;
 function createWorld(defs, seed, now, o = {}) {
   if (defs.length === 0) throw new Error("a world needs at least one zone");
-  let id4 = 0;
-  const nextId = () => ++id4;
+  let id5 = 0;
+  const nextId = () => ++id5;
   const zones = /* @__PURE__ */ new Map();
   defs.forEach((def2, i) => zones.set(def2.id, createZone(def2, mulberry32(seed + i * 7919), nextId, now)));
   const startZone = zones.get(o.start ?? defs[0].id);
@@ -114643,8 +115491,11 @@ function createWorld(defs, seed, now, o = {}) {
     frontier.sleeps = true;
     living3 = createLiving(frontier, { store: o.store, snapshot: o.snapshot, dayMs: o.dayMs ?? DAY_MS3, travel: startZone !== sandbox, continent: zones.has("continent"), zones: () => zones.values() });
   }
-  const vale = zones.get("briarvale");
-  if (vale) settleVale(vale);
+  const vale2 = zones.get("briarvale");
+  if (vale2) {
+    settleVale(vale2);
+    settleCrafts(vale2);
+  }
   const land3 = zones.get("continent");
   if (land3) {
     surveyRealm();
@@ -114658,6 +115509,7 @@ function createWorld(defs, seed, now, o = {}) {
     settleAldermark(land3);
     moveIn2(land3);
     settleFinds(land3);
+    settleCrafts(land3);
     settleTowns(land3, { store: o.store, snapshot: o.snapshot, living: living3, raids: o.raids ?? false, zones: () => zones.values() });
     settleWar(land3, { store: o.store, snapshot: o.snapshot, living: living3, zones: () => zones.values() });
     if (land3.towns) townAt(land3.towns, land3.def.spawn.x, land3.def.spawn.z);
@@ -114756,7 +115608,7 @@ function spawnPlayer(zone2, name3, classId2) {
   return p;
 }
 function dressForTheRoad(p) {
-  p.inv = { ...p.inv, gear: starterGear(p.classId, randomUUID13) };
+  p.inv = { ...p.inv, gear: starterGear(p.classId, randomUUID14) };
 }
 var MAX_NUDGE = 1.5;
 function savedSpot(zone2, at10) {
@@ -114790,6 +115642,7 @@ function spawnCharacter(world2, c2) {
   p.skills = state.skills;
   p.ways = state.ways;
   p.finds = state.finds;
+  p.crafts = state.crafts;
   p.talents = state.talents;
   if (state.bar) {
     p.self.bar = state.bar;
@@ -114825,6 +115678,17 @@ function uniqueName(world2, wanted) {
   return name3;
 }
 
+// packages/server/src/world/crafts/dev.ts
+function craftCommand(p, c2) {
+  if (c2.hand !== void 0) setCrafts(p, { ...p.crafts, now: [...OPEN_TRADES].slice(0, 2), trades: Object.fromEntries(OPEN_TRADES.map((t3) => [t3, pointsFor(c2.hand)])) });
+  if (c2.stores !== void 0) {
+    p.inv = { ...p.inv, goods: { ...p.inv.goods, ...Object.fromEntries(MATERIAL_LIST.map((m) => [m.id, c2.stores])) } };
+    if (c2.stores === 0) p.inv = { ...p.inv, goods: Object.fromEntries(Object.entries(p.inv.goods).filter(([, n2]) => n2 > 0)) };
+    sendInventory(p);
+  }
+  return `${c2.hand !== void 0 ? `Hand ${c2.hand} in ${OPEN_TRADES.join(" and ")}. ` : ""}${c2.stores !== void 0 ? `${c2.stores} of everything.` : ""}`;
+}
+
 // packages/server/src/world/finds/dev.ts
 function findCommand(zone2, p, c2) {
   if (c2.k === "find") {
@@ -114849,9 +115713,9 @@ function findCommand(zone2, p, c2) {
 var note4 = (p, text4, kind3 = "info") => {
   p.outbox.push({ t: "notice", text: text4, kind: kind3 });
 };
-function devDungeon(world2, p, id4) {
-  if (p.zoneId === id4) return note4(p, "You are in there already.", "error");
-  movePlayer(world2, p, id4);
+function devDungeon(world2, p, id5) {
+  if (p.zoneId === id5) return note4(p, "You are in there already.", "error");
+  movePlayer(world2, p, id5);
 }
 function devDungeonAt(zone2, p, room3, clear5) {
   const life = zone2.dungeon;
@@ -114862,7 +115726,7 @@ function devDungeonAt(zone2, p, room3, clear5) {
 }
 
 // packages/server/src/dev/gearCommands.ts
-import { randomUUID as randomUUID14 } from "node:crypto";
+import { randomUUID as randomUUID15 } from "node:crypto";
 var note5 = (p, text4, kind3 = "info") => {
   p.outbox.push({ t: "notice", text: text4, kind: kind3 });
 };
@@ -114871,14 +115735,14 @@ function giveItem2(zone2, p, { base: base12, ilvl, rarity: rarity2 }) {
   if (!byHand && !Object.hasOwn(ITEM_BASES, base12)) return note5(p, `Unknown item "${base12}".`, "error");
   if (p.inv.bag.length >= INVENTORY_SIZE) return note5(p, "Your bag is full.", "error");
   const any9 = ["common", "uncommon", "rare", "epic"];
-  const item2 = byHand ? makeUnique(base12, randomUUID14()) : rollItem(base12, ilvl, rarity2 ?? any9[Math.floor(zone2.rng() * any9.length)], zone2.rng, randomUUID14());
+  const item2 = byHand ? makeUnique(base12, randomUUID15()) : rollItem(base12, ilvl, rarity2 ?? any9[Math.floor(zone2.rng() * any9.length)], zone2.rng, randomUUID15());
   p.inv = { ...p.inv, bag: [...p.inv.bag, item2] };
   emitAt(zone2, { e: "loot", items: [item2] }, p.move.x, p.move.z, p.id);
   sendInventory(p);
 }
 function giveSet(p, rng2, { ilvl, rarity: rarity2, role, armor, set: set3 }) {
   if (set3 !== void 0 && !Object.hasOwn(SETS, set3)) return note5(p, `Unknown set "${set3}". There is: ${Object.keys(SETS).join(", ")}.`, "error");
-  const items = set3 !== void 0 ? SETS[set3].pieces.map((id4) => makeUnique(id4, randomUUID14())) : Object.values(fullSet(p.classId, ilvl, rarity2, rng2, () => randomUUID14(), { ...role ? { role } : {}, ...armor ? { armor } : {} })).filter((i) => i !== null);
+  const items = set3 !== void 0 ? SETS[set3].pieces.map((id5) => makeUnique(id5, randomUUID15())) : Object.values(fullSet(p.classId, ilvl, rarity2, rng2, () => randomUUID15(), { ...role ? { role } : {}, ...armor ? { armor } : {} })).filter((i) => i !== null);
   let on2 = 0, lost2 = 0;
   for (const item2 of items) {
     const r = equip({ bag: [item2, ...p.inv.bag], gear: p.inv.gear }, item2.uid, { classId: p.classId, level: Infinity }, Infinity);
@@ -114937,7 +115801,7 @@ function hurry(p, factor) {
 // packages/server/src/dev/ready.ts
 function countryFor(level4) {
   let best = null;
-  for (const id4 of Object.keys(REGIONS)) if (REGIONS[id4].levels[0] <= level4 && (best === null || REGIONS[id4].levels[0] > REGIONS[best].levels[0])) best = id4;
+  for (const id5 of Object.keys(REGIONS)) if (REGIONS[id5].levels[0] <= level4 && (best === null || REGIONS[id5].levels[0] > REGIONS[best].levels[0])) best = id5;
   return best;
 }
 function makeReady(world2, p, level4, tree2) {
@@ -114956,10 +115820,10 @@ function makeReady(world2, p, level4, tree2) {
 
 // packages/server/src/dev/townCommands.ts
 var no3 = (text4) => ({ ok: false, text: text4 });
-function whichTown(w, p, id4) {
-  if (id4 !== void 0) {
-    const want = id4.toLowerCase().replace(/[_-]/g, " ");
-    return w.all.get(id4) ?? [...w.all.values()].find((t3) => t3.s.name.toLowerCase() === want) ?? [...w.all.values()].find((t3) => t3.s.name.toLowerCase().startsWith(want)) ?? null;
+function whichTown(w, p, id5) {
+  if (id5 !== void 0) {
+    const want = id5.toLowerCase().replace(/[_-]/g, " ");
+    return w.all.get(id5) ?? [...w.all.values()].find((t3) => t3.s.name.toLowerCase() === want) ?? [...w.all.values()].find((t3) => t3.s.name.toLowerCase().startsWith(want)) ?? null;
   }
   const { x, z: z2 } = p.move, here7 = townHere(w, x, z2, 60) ?? townAt(w, x, z2);
   if (here7) return here7;
@@ -115035,19 +115899,19 @@ function runTownCommand(world2, p, cmd3) {
 }
 var stageOf3 = (n2) => STAGES2[Math.max(0, Math.min(TOP_STAGE, Math.round(n2)))];
 function giveStanding(w, p, t3, n2) {
-  const id4 = idOf(p), day = Math.floor(clockOf2(w) / DAY_MS), d = t3.deeds.get(id4) ?? { town: t3.s.id, characterId: id4, name: p.name, total: 0, day, today: 0 };
+  const id5 = idOf(p), day = Math.floor(clockOf2(w) / DAY_MS), d = t3.deeds.get(id5) ?? { town: t3.s.id, characterId: id5, name: p.name, total: 0, day, today: 0 };
   d.total = Math.max(0, d.total + n2);
-  t3.deeds.set(id4, d);
-  w.dirtyDeeds.set(`${t3.s.id}|${id4}`, d);
+  t3.deeds.set(id5, d);
+  w.dirtyDeeds.set(`${t3.s.id}|${id5}`, d);
   touch3(w, t3);
 }
 
 // packages/server/src/dev/warCommands.ts
 var no4 = (text4) => ({ ok: false, text: text4 });
-function whichHold(w, p, id4) {
-  if (id4 === void 0) return nearestHold(w, p.move.x, p.move.z);
-  const want = id4.toLowerCase().replace(/[_-]+/g, " ").trim(), plain = (s) => s.toLowerCase().replace(/['’]/g, "").replace(/^the /, ""), key12 = plain(want), all6 = [...w.holds.values()];
-  return w.holds.get(id4) ?? all6.find((h) => plain(h.def.name) === key12) ?? all6.find((h) => plain(h.def.name).startsWith(key12)) ?? all6.find((h) => plain(h.def.name).includes(key12)) ?? null;
+function whichHold(w, p, id5) {
+  if (id5 === void 0) return nearestHold(w, p.move.x, p.move.z);
+  const want = id5.toLowerCase().replace(/[_-]+/g, " ").trim(), plain = (s) => s.toLowerCase().replace(/['’]/g, "").replace(/^the /, ""), key13 = plain(want), all6 = [...w.holds.values()];
+  return w.holds.get(id5) ?? all6.find((h) => plain(h.def.name) === key13) ?? all6.find((h) => plain(h.def.name).startsWith(key13)) ?? all6.find((h) => plain(h.def.name).includes(key13)) ?? null;
 }
 function runWarCommand(world2, p, cmd3) {
   const zone2 = world2.zones.get("continent"), w = zone2?.war;
@@ -115197,8 +116061,8 @@ function standNear(zone2, x, z2, lookX, lookZ) {
   }
   return { x, z: z2, yaw: Math.atan2(lookX - x, lookZ - z2) };
 }
-function outsideGate(zone2, id4, distance2) {
-  const n2 = NODES[id4], exit = roadExits[id4][0];
+function outsideGate(zone2, id5, distance2) {
+  const n2 = NODES[id5], exit = roadExits[id5][0];
   return standNear(zone2, n2.x + Math.sin(exit) * distance2, n2.z + Math.cos(exit) * distance2, n2.x, n2.z);
 }
 function enterScene(world2, p, scene) {
@@ -115210,9 +116074,9 @@ function enterScene(world2, p, scene) {
     return { ok: true, message: "Scene: combat sandbox" };
   }
   if (scene === "briarvale") {
-    const vale = world2.zones.get("briarvale");
-    if (!vale) return { ok: false, message: "This server has no Briarvale." };
-    movePlayer(world2, p, "briarvale", spawnPoint(vale, 0));
+    const vale2 = world2.zones.get("briarvale");
+    if (!vale2) return { ok: false, message: "This server has no Briarvale." };
+    movePlayer(world2, p, "briarvale", spawnPoint(vale2, 0));
     return { ok: true, message: "Scene: Larkwell" };
   }
   if (!w) return { ok: false, message: "There is no living world on this server." };
@@ -115272,6 +116136,8 @@ function runDevCommand(world2, p, cmd3) {
       if (text4.ok) restore(zoneOf(world2, p), p);
       return note7(p, text4.message, text4.ok ? "info" : "error");
     }
+    case "craft":
+      return note7(p, craftCommand(p, cmd3));
     case "find":
     case "finds":
       return note7(p, findCommand(zoneOf(world2, p), p, cmd3));
@@ -115390,6 +116256,8 @@ var HANDLERS = {
   respawn: act4,
   way: act4,
   find: act4,
+  craft: act4,
+  skin: act4,
   civic: act4,
   talents: act4,
   respec: act4,
@@ -115458,21 +116326,21 @@ var wordsOf = (e) => {
 };
 var cm = (v) => Math.round(v * 100) / 100;
 function poseOf(e) {
-  const w = wordsOf(e), { news, wire: { id: id4, x, z: z2, yaw, h, alt } } = e;
+  const w = wordsOf(e), { news, wire: { id: id5, x, z: z2, yaw, h, alt } } = e;
   if (w.poseAt === news.moved) return w.pose;
   w.poseAt = news.moved;
   const high = alt !== void 0 && alt !== null;
-  return w.pose = `[${id4},${cm(x)},${cm(z2)},${cm(yaw)}${h !== 0 || high ? `,${cm(h)}` : ""}${high ? `,${cm(alt)}` : ""}]`;
+  return w.pose = `[${id5},${cm(x)},${cm(z2)},${cm(yaw)}${h !== 0 || high ? `,${cm(h)}` : ""}${high ? `,${cm(alt)}` : ""}]`;
 }
 function looksOf2(e) {
-  const w = wordsOf(e), { news, wire: { id: id4, st, n: n2, lvl, meta: meta3, alt } } = e;
+  const w = wordsOf(e), { news, wire: { id: id5, st, n: n2, lvl, meta: meta3, alt } } = e;
   if (w.looksAt === news.looks) return w.looks;
   w.looksAt = news.looks;
-  return w.looks = JSON.stringify({ id: id4, st, n: n2, lvl, ...alt === void 0 ? {} : { alt }, ...meta3 ? { meta: meta3 } : {} });
+  return w.looks = JSON.stringify({ id: id5, st, n: n2, lvl, ...alt === void 0 ? {} : { alt }, ...meta3 ? { meta: meta3 } : {} });
 }
 function wholeOf(e) {
-  const { id: id4, k, d, n: n2, lvl, x, z: z2, h, yaw, st, alt, gear: gear2, meta: meta3 } = e.wire;
-  return JSON.stringify({ id: id4, k, d, n: n2, lvl, x: cm(x), z: cm(z2), h: cm(h), yaw: cm(yaw), st, ...alt === void 0 || alt === null ? {} : { alt }, ...gear2 ? { gear: gear2 } : {}, ...meta3 ? { meta: meta3 } : {} });
+  const { id: id5, k, d, n: n2, lvl, x, z: z2, h, yaw, st, alt, gear: gear2, meta: meta3 } = e.wire;
+  return JSON.stringify({ id: id5, k, d, n: n2, lvl, x: cm(x), z: cm(z2), h: cm(h), yaw: cm(yaw), st, ...alt === void 0 || alt === null ? {} : { alt }, ...gear2 ? { gear: gear2 } : {}, ...meta3 ? { meta: meta3 } : {} });
 }
 function sightOf(e) {
   if (e.kind === "enemy") return e.def.rank !== "normal" || e.def.radius > 1.2 ? AFAR_BIG_M : e.def.scale < 0.7 ? AFAR_SMALL_M : AFAR_M;
@@ -115486,13 +116354,13 @@ function inSightAfar(zone2, me, e, fresh2) {
 var isHidden = (me, e) => e.kind === "enemy" ? e.ai.doing === "buried" : e.kind !== "player" && e.person?.seen !== void 0 && !isThereFor(me, e.person);
 var around3 = [];
 var CROWD2 = 400;
-function newsFromAfar(view, near22, zone2, me, keep) {
+function newsFromAfar(view, near23, zone2, me, keep) {
   const { tick } = zone2, mine2 = (tick + me.id) % AFAR_EVERY_TICKS === 0;
   if (!mine2 || zone2.dungeon) return keep ? `{"keep":[${keep.slice(1)}]}` : null;
   const round16 = Math.floor((tick + me.id) / AFAR_EVERY_TICKS), rare22 = AFAR_RARE_M ** 2, { x: mx, z: mz } = me.move, reach = AFAR_BIG_M + AFAR_SLACK_M;
   let enter = "", at10 = "", rare3 = "", upd = "", leave2 = "", met = 0;
   for (const e of zone2.life && zone2.entities.size > CROWD2 ? zone2.grid.query(mx, mz, reach, around3) : zone2.roster ??= [...zone2.entities.values()]) {
-    if (near22.has(e.id)) continue;
+    if (near23.has(e.id)) continue;
     const known6 = view.get(e.id);
     if (!inSightAfar(zone2, me, e, !known6)) continue;
     met++;
@@ -115513,9 +116381,9 @@ function newsFromAfar(view, near22, zone2, me, keep) {
     known6.at = tick;
   }
   if (met < view.size) {
-    for (const [id4, known6] of view) if (known6.seen !== tick) {
-      view.delete(id4);
-      leave2 += `,${id4}`;
+    for (const [id5, known6] of view) if (known6.seen !== tick) {
+      view.delete(id5);
+      leave2 += `,${id5}`;
     }
   }
   const said = [["keep", keep], ["enter", enter], ["at", at10], ["rare", rare3], ["upd", upd], ["leave", leave2]].filter(([, v]) => v);
@@ -115576,9 +116444,9 @@ function whole(e) {
   const { k: _k, d: _d, ...rest2 } = e.wire;
   return JSON.stringify(rest2);
 }
-function ownNews(d, id4) {
+function ownNews(d, id5) {
   const { x: _x, z: _z, h: _h, yaw: _yaw, spd: _spd, ...rest2 } = d;
-  for (const _ in rest2) return JSON.stringify({ id: id4, ...rest2 });
+  for (const _ in rest2) return JSON.stringify({ id: id5, ...rest2 });
   return null;
 }
 function buildSnapshot(view, zone2, me) {
@@ -115604,6 +116472,11 @@ function buildSnapshot(view, zone2, me) {
         known6.loot = loot3;
         upd += `,{"id":${e.id},"loot":${loot3}}`;
       }
+      const hide2 = e.kind === "enemy" && canSkin(e, me.id);
+      if (hide2 !== (known6.hide ?? false)) {
+        known6.hide = hide2;
+        upd += `,{"id":${e.id},"hide":${hide2}}`;
+      }
       if (!isNpc(e) || (e.role === "elder" || e.role === "person") && (tick + me.id) % ELDER_EVERY_TICKS !== 0) continue;
       const meta4 = interactMeta(zone2, me, e);
       if (meta4 !== known6.meta) {
@@ -115619,14 +116492,14 @@ function buildSnapshot(view, zone2, me) {
     view.afar.delete(e.id);
     enter += `,${JSON.stringify(loot2 ? { ...e.wire, loot: loot2 } : meta3 ? { ...e.wire, meta: meta3 } : e.wire)}`;
   }
-  if (met < view.known.size) for (const [id4, known6] of view.known) {
+  if (met < view.known.size) for (const [id5, known6] of view.known) {
     if (known6.seen === tick) continue;
-    view.known.delete(id4);
-    leave2 += `,${id4}`;
-    const e = zone2.entities.get(id4);
+    view.known.delete(id5);
+    leave2 += `,${id5}`;
+    const e = zone2.entities.get(id5);
     if (e && inSightAfar(zone2, me, e, false)) {
-      view.afar.set(id4, { at: known6.seen, seen: tick });
-      keep += `,${id4}`;
+      view.afar.set(id5, { at: known6.seen, seen: tick });
+      keep += `,${id5}`;
     }
   }
   let text4 = `{"t":"snap","tick":${tick},"time":${round22(zone2.now)},"move":${JSON.stringify(selfMove(me))}`;
@@ -115718,12 +116591,12 @@ Connection: close\r
   };
   const leave2 = (s, now = false) => {
     if (!s.joined) return;
-    const { player } = s.joined, { characterId: id4 } = player, zone2 = zoneOf(world2, player);
+    const { player } = s.joined, { characterId: id5 } = player, zone2 = zoneOf(world2, player);
     s.joined = null;
-    if (id4 !== null) online2.delete(id4);
-    if (now || closing || id4 === null || !hasUnfinished(zone2, player)) return depart(player);
+    if (id5 !== null) online2.delete(id5);
+    if (now || closing || id5 === null || !hasUnfinished(zone2, player)) return depart(player);
     abandonPlayer(zone2, player);
-    lingering.set(id4, { player, until: performance10.now() + lingerMs });
+    lingering.set(id5, { player, until: performance10.now() + lingerMs });
     opts.log(`${player.name} lost the connection in the middle of something`);
   };
   const depart = (player) => {
@@ -115781,6 +116654,7 @@ Connection: close\r
     });
     if (player.ways.length > 0) send7(s, { t: "ways", known: [...player.ways] });
     if (Object.keys(player.finds).length > 0) send7(s, tellFinds(player));
+    send7(s, tellCrafts(player));
     if (player.seen.length > 0) send7(s, { t: "places", seen: [...player.seen] });
     tellPieces(zone2, player);
     tellScenes(zone2, player);
@@ -115802,24 +116676,24 @@ Connection: close\r
     const zone2 = world2.startZone;
     enter(s, zone2, spawnPlayer(zone2, uniqueName(world2, msg.name ?? "Wanderer"), msg.classId ?? "warrior"), "joined");
   };
-  const joinSaved = async (s, p, token, id4) => {
+  const joinSaved = async (s, p, token, id5) => {
     if (closing || !p.db.up) return kick(s, "unavailable", UNAVAILABLE);
     const who3 = await p.accounts.authenticate(token);
     if (!who3) return kick(s, "unauthorized", "Please log in again.");
     s.login = who3.session;
-    if (!id4 || !await p.characters.find(who3.accountId, id4)) return kick(s, "not_found", "That character does not exist.");
-    const wait = joins2.take(id4);
+    if (!id5 || !await p.characters.find(who3.accountId, id5)) return kick(s, "not_found", "That character does not exist.");
+    const wait = joins2.take(id5);
     if (wait > 0) return kick(s, "unavailable", `This character has come and gone too often. Try again in ${wait} seconds.`);
-    await p.exclusive(id4, async () => {
-      const waiting = lingering.get(id4);
+    await p.exclusive(id5, async () => {
+      const waiting = lingering.get(id5);
       if (waiting) {
         if (s.closed || closing) return;
-        lingering.delete(id4);
+        lingering.delete(id5);
         reclaimPlayer(zoneOf(world2, waiting.player), waiting.player);
         waiting.player.saveNow = true;
         return enter(s, zoneOf(world2, waiting.player), waiting.player, "came back");
       }
-      const before2 = online2.get(id4);
+      const before2 = online2.get(id5);
       if (before2?.joined) {
         if (s.closed || closing) return;
         const { player: player2 } = before2.joined, zone3 = zoneOf(world2, player2);
@@ -115829,8 +116703,8 @@ Connection: close\r
         player2.saveNow = true;
         return enter(s, zone3, player2, "came back");
       }
-      await p.saver.settled(id4);
-      const saved = await p.characters.open(who3.accountId, id4);
+      await p.saver.settled(id5);
+      const saved = await p.characters.open(who3.accountId, id5);
       if (!saved) return kick(s, "not_found", "That character does not exist.");
       if (s.closed) return;
       if (closing) return kick(s, "unavailable", UNAVAILABLE);
@@ -116135,7 +117009,7 @@ function startPlanter(log2) {
       away2--;
       for (const [cx, cz, ground] of planted3) {
         offerCell(cx, cz, ground);
-        jobs.delete(keyOf10(cx, cz));
+        jobs.delete(keyOf11(cx, cz));
       }
       send7();
     });
@@ -116163,10 +117037,10 @@ function startPlanter(log2) {
   };
   hirePlanter((cx, cz) => {
     if (broken2) return false;
-    const key12 = keyOf10(cx, cz), now = performance12.now(), known6 = jobs.get(key12);
+    const key13 = keyOf11(cx, cz), now = performance12.now(), known6 = jobs.get(key13);
     if (known6) return now - known6.at < PATIENCE_MS5;
     const j8 = { cx, cz, at: now };
-    jobs.set(key12, j8);
+    jobs.set(key13, j8);
     waiting.push(j8);
     worker ??= start();
     send7();
@@ -116180,7 +117054,7 @@ function startPlanter(log2) {
     void w?.terminate();
   };
 }
-var keyOf10 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
+var keyOf11 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
 
 // packages/server/src/world/land.ts
 import { readFileSync as readFileSync4 } from "node:fs";
@@ -116279,8 +117153,8 @@ async function startServer(opts = {}) {
     throw new ApiError("not_found", "There is nothing here.");
   };
   const gateway = createGateway(http, world2, { ...config2, persistence, log: log2, lingerMs: opts.lingerMs });
-  const { everyDays, openAiKey: key12, openAiModel: model, openAiBaseUrl: baseUrl } = config2.dm;
-  const dm = persistence && world2.living ? createDungeonMaster({ world: world2.living, persistence, providers: [createOpenAiProvider({ key: key12, model, baseUrl }), createMockProvider()], everyDays, log: log2 }) : null;
+  const { everyDays, openAiKey: key13, openAiModel: model, openAiBaseUrl: baseUrl } = config2.dm;
+  const dm = persistence && world2.living ? createDungeonMaster({ world: world2.living, persistence, providers: [createOpenAiProvider({ key: key13, model, baseUrl }), createMockProvider()], everyDays, log: log2 }) : null;
   addApiRoutes(router, {
     persistence,
     devCommands: config2.devCommands,

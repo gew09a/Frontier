@@ -130,7 +130,7 @@ var ROUND_OUT = 1.15;
 // packages/shared/src/world.ts
 var CELL = 8;
 function createCollisionWorld(bounds, colliders2, height2, climb, storey, wet3 = {}) {
-  const cells5 = /* @__PURE__ */ new Map();
+  const cells6 = /* @__PURE__ */ new Map();
   const key5 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c2, visit) => {
     const ext = c2.k === "circle" ? c2.r : Math.hypot(c2.hx, c2.hz);
@@ -139,11 +139,11 @@ function createCollisionWorld(bounds, colliders2, height2, climb, storey, wet3 =
       for (let cz = Math.floor((c2.z - pad) / CELL); cz <= Math.floor((c2.z + pad) / CELL); cz++) visit(key5(cx, cz));
     }
   };
-  const add = (list13) => {
-    for (const c2 of list13) eachCell(c2, (k) => {
-      const cell = cells5.get(k);
+  const add = (list15) => {
+    for (const c2 of list15) eachCell(c2, (k) => {
+      const cell = cells6.get(k);
       if (cell) cell.push(c2);
-      else cells5.set(k, [c2]);
+      else cells6.set(k, [c2]);
     });
   };
   add(colliders2);
@@ -154,12 +154,12 @@ function createCollisionWorld(bounds, colliders2, height2, climb, storey, wet3 =
     ...climb === void 0 ? {} : { climb },
     ...storey === void 0 ? {} : { storey },
     ...wet3,
-    query: (x, z) => cells5.get(key5(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none5,
+    query: (x, z) => cells6.get(key5(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none5,
     swap(remove, fresh2) {
       const gone2 = new Set(remove);
       const touched = /* @__PURE__ */ new Set();
       for (const c2 of remove) eachCell(c2, (k) => touched.add(k));
-      for (const k of touched) cells5.set(k, cells5.get(k)?.filter((c2) => !gone2.has(c2)) ?? []);
+      for (const k of touched) cells6.set(k, cells6.get(k)?.filter((c2) => !gone2.has(c2)) ?? []);
       add(fresh2);
     }
   };
@@ -588,7 +588,7 @@ function createDecks() {
       if (decks2?.length) all5.set(key5, decks2);
       else if (!all5.delete(key5)) return;
       near6 = new Buckets(16);
-      for (const list13 of all5.values()) for (const d of list13) near6.add(d, d.x, d.z, hypot(d.hx, d.hz));
+      for (const list15 of all5.values()) for (const d of list15) near6.add(d, d.x, d.z, hypot(d.hx, d.hz));
     },
     at(x, z) {
       let y = -Infinity;
@@ -651,8 +651,8 @@ function createLandCollision(o) {
       }
     }
   }
-  const forget = (cells5) => {
-    for (const i of cells5) {
+  const forget = (cells6) => {
+    for (const i of cells6) {
       lists.delete(i);
       const cx = i % wide2 + x0, cz = Math.floor(i / wide2) + z0;
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) drop2(indexOf2(cx + dx, cz + dz));
@@ -722,13 +722,13 @@ function createLandCollision(o) {
   };
   const rings = /* @__PURE__ */ new Map();
   const ringsOf = (n2) => {
-    let list13 = rings.get(n2);
-    if (!list13) {
+    let list15 = rings.get(n2);
+    if (!list15) {
       const all5 = [];
       for (let dz = -n2; dz <= n2; dz++) for (let dx = -n2; dx <= n2; dx++) all5.push([dx, dz]);
-      rings.set(n2, list13 = all5.sort((a, b2) => hypot(...a) - hypot(...b2)));
+      rings.set(n2, list15 = all5.sort((a, b2) => hypot(...a) - hypot(...b2)));
     }
-    return list13;
+    return list15;
   };
   return {
     bounds,
@@ -807,8 +807,8 @@ function createLandCollision(o) {
 // packages/shared/src/continent/ways.ts
 var raised = [];
 var allOf = null;
-function raiseSites(list13) {
-  raised = list13;
+function raiseSites(list15) {
+  raised = list15;
   allOf = null;
 }
 var moved = /* @__PURE__ */ new Map();
@@ -960,10 +960,10 @@ function createFields(sites) {
     }
   });
   return (x, z) => {
-    const list13 = near6.get(key5(Math.floor(x / TILE), Math.floor(z / TILE)));
-    if (!list13) return null;
+    const list15 = near6.get(key5(Math.floor(x / TILE), Math.floor(z / TILE)));
+    if (!list15) return null;
     let best = null, d = 1, u = 0, v = 0;
-    for (const f of list13) {
+    for (const f of list15) {
       const dx = x - f.x, dz = z - f.z, a = dx * f.c - dz * f.s, b2 = dx * f.s + dz * f.c;
       const k = hypot(a / 0.82, b2 / 1.22) / f.reach;
       if (k < d * 1.25 && hypot(dx, dz) > f.r * (0.92 + 0.7 * patches(x, z, 46, 32)) + 5 && k < d) {
@@ -2323,9 +2323,9 @@ var storeAngle = Object.fromEntries(NODE_IDS.map((id) => {
   });
   return [id, wrap(gap > Math.PI * 0.9 ? best - gap / 5 : best)];
 }));
-function structureColliders(list13) {
+function structureColliders(list15) {
   const out3 = [];
-  for (const o of list13) {
+  for (const o of list15) {
     const f = FOOTPRINTS[o.kind];
     if (f.k === "none") continue;
     if (f.k === "circle") {
@@ -2583,8 +2583,8 @@ function sortedByPlace() {
   for (const s of segments2) {
     const reach = ROAD_FAR + s.half;
     for (let x = Math.min(s.ax, s.bx) - reach; x < Math.max(s.ax, s.bx) + reach + BUCKET2; x += BUCKET2) for (let z = Math.min(s.az, s.bz) - reach; z < Math.max(s.az, s.bz) + reach + BUCKET2; z += BUCKET2) {
-      const k = bucketKey(x, z), list13 = out3.get(k);
-      if (list13) list13.push(s);
+      const k = bucketKey(x, z), list15 = out3.get(k);
+      if (list15) list15.push(s);
       else out3.set(k, [s]);
     }
   }
@@ -3321,12 +3321,12 @@ function rimOf(s, step = 0.5) {
   add((x0 + x1) / 2, (z0 + z1) / 2);
   return out3;
 }
-function besideRoads(list13, road2, stays = () => false) {
+function besideRoads(list15, road2, stays = () => false) {
   const far4 = (s) => {
     const b2 = REACH3[s.kind] ?? [-0.5, 0.5, -0.5, 0.5];
     return Math.max(...b2.map(Math.abs)) * 1.42 * Math.max(1, s.s);
   };
-  return list13.flatMap((s) => {
+  return list15.flatMap((s) => {
     if (THROUGH.test(s.kind) || PART_OF.test(s.kind) || isHouse(s.kind) || stays(s) || road2(s.x, s.z) > far4(s) + VERGE) return [s];
     let x = s.x, z = s.z, moved3 = 0;
     for (let i = 0; i < 14; i++) {
@@ -3363,11 +3363,11 @@ var offIt = (s, x, z) => {
   const b2 = reachOf2(s.kind), k = FOOTPRINTS[s.kind].k === "box" ? 1 : s.s, c2 = cos(s.yaw), n2 = sin(s.yaw), dx = x - s.x, dz = z - s.z, u = dx * c2 - dz * n2, v = dx * n2 + dz * c2;
   return hypot(Math.max(b2[0] * s.s - u, 0, u - b2[1] * s.s), Math.max(b2[2] * k - v, 0, v - b2[3] * k));
 };
-function lonePieces(list13) {
-  return list13.filter((s) => {
+function lonePieces(list15) {
+  return list15.filter((s) => {
     if (!FENCES.test(s.kind)) return false;
     const b2 = reachOf2(s.kind), c2 = cos(s.yaw), n2 = sin(s.yaw);
-    return !list13.some((o) => o !== s && Math.abs(o.x - s.x) < 14 && Math.abs(o.z - s.z) < 14 && [b2[0], b2[1]].some((u) => offIt(o, s.x + u * s.s * c2, s.z - u * s.s * n2) < 1.2));
+    return !list15.some((o) => o !== s && Math.abs(o.x - s.x) < 14 && Math.abs(o.z - s.z) < 14 && [b2[0], b2[1]].some((u) => offIt(o, s.x + u * s.s * c2, s.z - u * s.s * n2) < 1.2));
   });
 }
 
@@ -3411,8 +3411,8 @@ function doorsOf(houses2, keepers, town2 = () => null) {
       else towns2.set(t3, [s]);
     }
   }
-  for (const list13 of towns2.values()) {
-    const free = Math.max(1, Math.round(list13.length / ONE_IN)), shut = list13.filter((s) => !open3.has(s)).sort((a, b2) => dice(a) - dice(b2));
+  for (const list15 of towns2.values()) {
+    const free = Math.max(1, Math.round(list15.length / ONE_IN)), shut = list15.filter((s) => !open3.has(s)).sort((a, b2) => dice(a) - dice(b2));
     for (const s of shut.slice(0, Math.max(0, free))) open3.add(s);
   }
   return { open: open3, signs };
@@ -3460,8 +3460,8 @@ person("hobb", "Sergeant Hobb", "Town Watch", "folk_sergeant", "larkwell", 3.4, 
 person("ysolde", "Dame Ysolde Kerr", "Warrior Trainer", "folk_knight", "larkwell", 34, 5.2, NORTH, { trainer: "warrior" }, "Feet first, then the shield. The sword's for whoever's still standing after that.", "Don't look at the scar, look at my hands. That's how I got the scar.");
 person("quillon", "Magister Quillon", "Mage Trainer", "folk_magister", "larkwell", -17.5, 20.5, 2.5, { trainer: "mage" }, "Don't touch the third shelf. My last apprentice is on the third shelf.", "Any fool can start a fire. I had a colleague who couldn't stop one. This tower used to have a twin.");
 person("tamsin", "Tamsin Vale", "Ranger Trainer", "folk_huntress", "larkwell", -34.5, -14.5, EAST, { trainer: "ranger" }, "Breathe out, then let go. If your hands shake afterwards, good. Worry when they stop.", "You walk like a cart. Things out there have been listening to carts all their lives.");
-person("borin", "Borin Ashhand", "Weaponsmith", "folk_smith", "larkwell", 14.2, -13, -0.8, { vendor: "weapons" }, "If it breaks, bring me both halves. IF YOU BREAK, bring me the sword.", "Greta says I shout. It's so I can't hear the gate.");
-person("greta", "Greta Ashhand", "Armourer", "folk_armorer", "larkwell", 23, -6.2, -0.9, { vendor: "armor" }, "My brother makes the holes. I patch what comes back, and I scrub it first.", "Stand straight. The last one I measured slouched, and it went in under the arm.");
+person("borin", "Borin Ashhand", "Weaponsmith", "folk_smith", "larkwell", 14.2, -13, -0.8, { vendor: "weapons", craft: "smith" }, "If it breaks, bring me both halves. IF YOU BREAK, bring me the sword.", "Greta says I shout. It's so I can't hear the gate.");
+person("greta", "Greta Ashhand", "Armourer", "folk_armorer", "larkwell", 23, -6.2, -0.9, { vendor: "armor", craft: "leatherworker" }, "My brother makes the holes. I patch what comes back, and I scrub it first.", "Stand straight. The last one I measured slouched, and it went in under the arm.");
 person("posy", "Posy Larkin", "Innkeeper", "folk_innkeeper", "larkwell", -21.05, -21.55, 0.89, { vendor: "inn", inn: true }, "Boots off, blades down, bowls up. If you're bleeding, bleed near the fire where I can see it.", "The stew's been going since spring. Don't ask, just be glad it's hot.");
 person("nell", "Nell Barrowby", "General Goods", "folk_grocer", "larkwell", -20.2, 7.2, EAST, { vendor: "general" }, "I take coin, tusks and teeth. Not your own, love, not yet.", "Half this stock belonged to somebody. They'd want it used.");
 person("wren", "Sister Wren", "Herbalist", "folk_priestess", "larkwell", 17.4, 15, -2.6, { vendor: "herbs" }, "Drink all of it. The part that burns is the part that works.", "The chapel's always open. The roof saw to that when it came down.");
@@ -6263,11 +6263,11 @@ var FARMS = { 3: 8, 4: 24 };
 function settle(plots, mid, cloth, grows3) {
   const way2 = (p) => far(p, mid) + { market: 0, main: 4, side: 12, lane: 16 }[p.address] + p.seed % 9;
   let stage = 3, n2 = 0;
-  const list13 = plots.filter((q) => q.kind === null && q.lot === void 0).sort((a, b2) => way2(a) - way2(b2)), farms = /* @__PURE__ */ new Set();
+  const list15 = plots.filter((q) => q.kind === null && q.lot === void 0).sort((a, b2) => way2(a) - way2(b2)), farms = /* @__PURE__ */ new Set();
   if (grows3) {
     const many2 = () => undivided([...farms]).filter((q) => q.w >= THIN).length, early = /* @__PURE__ */ new Set();
     const join = (at4) => {
-      for (const p of list13) {
+      for (const p of list15) {
         if (farms.has(p) || p.from > at4 && !early.has(p.street)) continue;
         if (way2(p) > REACH4[at4] + (at4 === 3 ? 44 : 34) || many2() >= FARMS[at4]) break;
         farms.add(p);
@@ -6287,7 +6287,7 @@ function settle(plots, mid, cloth, grows3) {
     join(4);
   }
   if (grows3) stage = 5;
-  for (const p of list13) {
+  for (const p of list15) {
     if (farms.has(p)) continue;
     while (stage < 7 && (n2 >= (cloth !== LAND && stage < 5 ? HOUSES[stage] * 2.4 : HOUSES[stage]) || way2(p) > REACH4[stage] + 26)) stage++;
     p.from = Math.max(p.from, stage);
@@ -7051,11 +7051,11 @@ function beyondBox(b2, x, z) {
   return hypot(Math.max(0, Math.abs(dx * c2 - dz * s) - b2.hx), Math.max(0, Math.abs(dx * s + dz * c2) - b2.hz));
 }
 var beside = (b2, right, before) => ({ x: b2.x + cos(b2.yaw) * right + sin(b2.yaw) * before, z: b2.z - sin(b2.yaw) * right + cos(b2.yaw) * before });
-function outOf(list13, at4, r) {
+function outOf(list15, at4, r) {
   let { x, z } = at4;
   for (let round11 = 0; round11 < 4; round11++) {
     let hit5 = false;
-    for (const o of list13) {
+    for (const o of list15) {
       const f = FOOTPRINTS[o.kind];
       if (f.k !== "box" && f.k !== "circle") continue;
       const dx = x - o.x, dz = z - o.z;
@@ -7187,13 +7187,13 @@ function sitesOf(region4) {
   }
   const known3 = books.get(region4);
   if (known3) return known3;
-  const list13 = contSites().filter((s) => s.region === region4), survey = surveyOf(region4);
+  const list15 = contSites().filter((s) => s.region === region4), survey = surveyOf(region4);
   let good3 = null;
-  if (survey) for (const [kind2, n2, r] of PROMISED) for (let i = list13.filter((s) => sameKind(s, kind2)).length; i < n2; i++) {
+  if (survey) for (const [kind2, n2, r] of PROMISED) for (let i = list15.filter((s) => sameKind(s, kind2)).length; i < n2; i++) {
     const wish = kind2 === "bridge" || kind2 === "harbour" ? ["shore"] : kind2 === "landmark" ? ["high"] : kind2 === "town" || kind2 === "village" ? ["road", "flat"] : ["flat"];
     let best = null, far4 = -Infinity;
     for (const g2 of good3 ??= goodGround(region4, survey)) {
-      const d = list13.length === 0 ? -hypot(g2.x - survey.middle.x, g2.z - survey.middle.z) : Math.min(520, ...list13.map((s) => hypot(s.x - g2.x, s.z - g2.z))) - hypot(g2.x - survey.middle.x, g2.z - survey.middle.z) * 0.12 + (kind2 === "harbour" || kind2 === "bridge" ? 700 * fits2("shore", g2.x, g2.z) : 0);
+      const d = list15.length === 0 ? -hypot(g2.x - survey.middle.x, g2.z - survey.middle.z) : Math.min(520, ...list15.map((s) => hypot(s.x - g2.x, s.z - g2.z))) - hypot(g2.x - survey.middle.x, g2.z - survey.middle.z) * 0.12 + (kind2 === "harbour" || kind2 === "bridge" ? 700 * fits2("shore", g2.x, g2.z) : 0);
       if (d > far4) {
         far4 = d;
         best = g2;
@@ -7201,17 +7201,17 @@ function sitesOf(region4) {
     }
     if (!best) break;
     const at4 = seek(best, 70, wish, (x, z) => dry(x, z) && regionAt(x, z) === region4 && contSlope(x, z, 4) < 0.3, 80) ?? best, id = `${region4}_${kind2}_${i + 1}`;
-    list13.push({ id, kind: kind2, region: region4, x: Math.round(at4.x), z: Math.round(at4.z), yaw: hashString(id) % 628 / 100, r });
+    list15.push({ id, kind: kind2, region: region4, x: Math.round(at4.x), z: Math.round(at4.z), yaw: hashString(id) % 628 / 100, r });
   }
-  books.set(region4, list13);
-  return list13;
+  books.set(region4, list15);
+  return list15;
 }
 var sameKind = (s, kind2) => s.kind === kind2 || kind2 === "town" && s.kind === "capital";
 function siteNamed(region4, name) {
-  const list13 = sitesOf(region4), exact = list13.find((s) => s.id === name) ?? contSites().find((s) => s.id === name);
+  const list15 = sitesOf(region4), exact = list15.find((s) => s.id === name) ?? contSites().find((s) => s.id === name);
   if (exact) return exact;
   const [kind2, n2 = "1"] = name.split("#");
-  return list13.filter((s) => sameKind(s, kind2))[Number(n2) - 1];
+  return list15.filter((s) => sameKind(s, kind2))[Number(n2) - 1];
 }
 
 // packages/shared/src/realm/walls.ts
@@ -7231,9 +7231,9 @@ function within2(line6, p) {
   return odd;
 }
 function hullOf(points) {
-  const p = [...points].sort((a, b2) => a.x - b2.x || a.z - b2.z), half = (list13) => {
+  const p = [...points].sort((a, b2) => a.x - b2.x || a.z - b2.z), half = (list15) => {
     const out3 = [];
-    for (const q of list13) {
+    for (const q of list15) {
       while (out3.length > 1 && cross(out3.at(-2), out3.at(-1), q) <= 0) out3.pop();
       out3.push(q);
     }
@@ -9162,7 +9162,7 @@ function roadStops(step) {
 function openViews(trees, keep) {
   const gone2 = new Uint8Array(trees.length), stops = roadStops(26);
   for (const s of stops) for (const way2 of [1, -1]) {
-    let best = null, worth = Infinity;
+    let best = null, worth2 = Infinity;
     for (const m of LANDMARKS2) {
       const sight = overLand(s.x, s.z, m);
       if (!sight) continue;
@@ -9178,8 +9178,8 @@ function openViews(trees, keep) {
         cut.push(i);
       }
       const must = m.id === "thornkeep" && Math.abs(s.x) < 15 && s.z < 80 && s.z > -70, cost2 = must ? -1 : cut.length + (1 - ahead) * 7 + (m.top < 2 ? 1 : 0);
-      if (!old && (must || cut.length < 26) && cost2 < worth) {
-        worth = cost2;
+      if (!old && (must || cut.length < 26) && cost2 < worth2) {
+        worth2 = cost2;
         best = cut;
       }
     }
@@ -9243,10 +9243,10 @@ function valeScatter() {
 }
 function* scatterSteps() {
   if (scattered) return;
-  const r = mulberry32(77031), out3 = [], b2 = VALE_BOUNDS, CELL8 = 7;
-  const near6 = /* @__PURE__ */ new Map(), key5 = (x, z) => Math.floor((x + 400) / CELL8) * 1e3 + Math.floor((z + 400) / CELL8);
+  const r = mulberry32(77031), out3 = [], b2 = VALE_BOUNDS, CELL9 = 7;
+  const near6 = /* @__PURE__ */ new Map(), key5 = (x, z) => Math.floor((x + 400) / CELL9) * 1e3 + Math.floor((z + 400) / CELL9);
   const crowded = (x, z, young, wide2) => {
-    for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) if (near6.get(key5(x + i * CELL8, z + k * CELL8))?.some((o) => sq(o.x - x) + sq(o.z - z) < sq(young || YOUNG.has(o.kind) ? 4.5 : wide2))) return true;
+    for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) if (near6.get(key5(x + i * CELL9, z + k * CELL9))?.some((o) => sq(o.x - x) + sq(o.z - z) < sq(young || YOUNG.has(o.kind) ? 4.5 : wide2))) return true;
     return false;
   };
   for (const [i, p] of VALE_PLANTED.entries()) {
@@ -9309,14 +9309,14 @@ function* scatterSteps() {
 var standing = null;
 var valeStanding = () => {
   if (standing) return standing;
-  const list13 = VALE_STRUCTURES.filter((s) => {
+  const list15 = VALE_STRUCTURES.filter((s) => {
     if (hasYielded(s)) return false;
     const f = FOOTPRINTS[s.kind];
     if (f.k !== "box" || !/wall|fence|hedge/.test(s.kind) || s.kind === "castle_wall") return true;
     const hx = f.hx * s.s, dx = cos(s.yaw) * hx, dz = sin(s.yaw) * hx;
     return Math.abs(valeLand(s.x + dx, s.z - dz) - valeLand(s.x - dx, s.z + dz)) < hx * 0.96;
-  }), alone = new Set(lonePieces(list13));
-  return standing = [...list13.filter((s) => !alone.has(s)), ...valeSmall()];
+  }), alone = new Set(lonePieces(list15));
+  return standing = [...list15.filter((s) => !alone.has(s)), ...valeSmall()];
 };
 var colliders = null;
 var valeColliders = () => colliders ??= [
@@ -9370,7 +9370,7 @@ var ABBEY_ABILITIES = [
     range: 3.4,
     castMs: 1100,
     cooldownMs: 6e3,
-    effects: [{ t: "damage", base: 3, coeff: 0.4, life: 0.3 }, { t: "aura", aura: "cold_hands", on: "target" }],
+    effects: [{ t: "damage", base: 3, coeff: 0.4, life: 0.28 }, { t: "aura", aura: "cold_hands", on: "target" }],
     fx: { cast: "swing", tier: "small" },
     telegraph: { shape: { k: "cone", r: 3.8, angle: TAU * 0.24 }, at: "self" },
     ai: { minRange: 0, maxRange: 3, weight: 2 }
@@ -9387,7 +9387,7 @@ var ABBEY_ABILITIES = [
     cooldownMs: 5e3,
     projectileSpeed: 17,
     interruptible: true,
-    effects: [{ t: "damage", base: 9, coeff: 1.1, life: 0.33 }],
+    effects: [{ t: "damage", base: 9, coeff: 1.1, life: 0.32 }],
     fx: { cast: "channel", tier: "medium" },
     ai: { minRange: 0, maxRange: 22, weight: 4 }
   },
@@ -9861,7 +9861,7 @@ var ABBEY_ENEMIES = {
     aggroRadius: 8,
     assistRadius: 5,
     preferredRange: 2.2,
-    auto: { range: 2.9, intervalMs: 2e3, base: 3, coeff: 0.55, school: "physical", impactDelayMs: 280 },
+    auto: { range: 2.9, intervalMs: 2e3, base: 3, coeff: 0.45, school: "physical", impactDelayMs: 280 },
     abilities: ["e_sodden_swing", "e_cold_hands"],
     abilityGapMs: [900, 1700],
     xp: 52,
@@ -10043,7 +10043,7 @@ var ABBEY_ENEMIES = {
     aggroRadius: 8,
     assistRadius: 6,
     preferredRange: 2.2,
-    auto: { range: 2.8, intervalMs: 1700, base: 3, coeff: 0.5, school: "physical", impactDelayMs: 260 },
+    auto: { range: 2.8, intervalMs: 1700, base: 3, coeff: 0.42, school: "physical", impactDelayMs: 260 },
     abilities: ["e_answer_bell"],
     abilityGapMs: [800, 1500],
     xp: 60,
@@ -13557,7 +13557,7 @@ var asInTheVale = (level2) => level2 >= 8 ? 110 + 115 * level2 : 0;
 var taleXp = (level2, weight = 1) => Math.max(5, Math.round(Math.max(levelCost(level2) / questsPerLevel(level2), asInTheVale(level2)) * weight / 5) * 5);
 var taleCoins = (level2, weight = 1) => Math.round((9 + 11 * level2 + 1.6 * level2 * level2) * weight);
 var map = (o, f) => Object.entries(o ?? {}).map(([k, v]) => f(v, k));
-var table = (list13) => Object.fromEntries(list13.map((x) => [x.id, x]));
+var table = (list15) => Object.fromEntries(list15.map((x) => [x.id, x]));
 var COINS = { none: [0, 0], some: [2, 6], more: [3, 8], many: [60, 110] };
 var goesAfter = (g2, area2, who) => g2.area === area2 && (g2.t === "kill" || g2.t === "useOn" ? g2.enemies : g2.t === "collect" ? g2.from : []).some((e) => who.includes(e));
 var sentAfter = (book, area2, who) => book.tales.some((t3) => !t3.hard && t3.goals.some((g2) => goesAfter(g2, area2, who)));
@@ -13603,7 +13603,7 @@ function region3(draft) {
         return "hold" in g2 ? { ...g2, ...s } : { ...g2, ...s, area: place(g2.area) };
     }
   };
-  const stages = (goals) => Array.isArray(goals[0]) ? goals.flatMap((list13, i) => list13.map((g2) => goal(g2, i))) : goals.map((g2) => goal(g2, 0));
+  const stages = (goals) => Array.isArray(goals[0]) ? goals.flatMap((list15, i) => list15.map((g2) => goal(g2, i))) : goals.map((g2) => goal(g2, 0));
   const gearOf = (p, level2, hard) => {
     if (!p?.gear) return {};
     const one2 = (slot) => ({ slot, ilvl: p.ilvl ?? level2 + (hard ? 1 : 0), rarity: p.rarity ?? "uncommon" });
@@ -43005,13 +43005,13 @@ var ROLES = {
   heavy: [["ganger", 0, 30, 3], ["ogre", 14, 40, 2], ["fired", 16, 99, 2.5], ["drake", 30, 99, 1.2], ["slagger", 38, 99, 1.6], ["oathed", 38, 99, 2.4]]
 };
 function hostFor(role, level2, rng2) {
-  const list13 = ROLES[role].filter(([, from3, to]) => level2 >= from3 && level2 <= to), sum = list13.reduce((n2, [, , , w]) => n2 + w, 0);
+  const list15 = ROLES[role].filter(([, from3, to]) => level2 >= from3 && level2 <= to), sum = list15.reduce((n2, [, , , w]) => n2 + w, 0);
   let k = rng2() * sum;
-  for (const [id, , , w] of list13) {
+  for (const [id, , , w] of list15) {
     k -= w;
     if (k <= 0) return `host:${id}`;
   }
-  return `host:${list13[0][0]}`;
+  return `host:${list15[0][0]}`;
 }
 var FORT_CAPTAINS = [["pell", 0, 18], ["mag_sour", 0, 20], ["odger", 13, 27], ["tarn", 14, 30], ["brickbat", 19, 36], ["ilse_rake", 20, 40], ["gorm", 24, 38], ["vantry", 28, 44], ["smoulder", 32, 47], ["hask", 36, 50], ["runnel", 40, 50], ["sessaly", 43, 50]];
 function captainFor(id, kind2, level2, luck3) {
@@ -43969,25 +43969,25 @@ function clip(ax, az, bx, bz, p) {
   }
   return [t0, t1];
 }
-function subtract(list13, cut) {
-  return list13.flatMap(([a, b2]) => cut[1] <= a || cut[0] >= b2 ? [[a, b2]] : [...cut[0] > a ? [[a, cut[0]]] : [], ...cut[1] < b2 ? [[cut[1], b2]] : []]);
+function subtract(list15, cut) {
+  return list15.flatMap(([a, b2]) => cut[1] <= a || cut[0] >= b2 ? [[a, b2]] : [...cut[0] > a ? [[a, cut[0]]] : [], ...cut[1] < b2 ? [[cut[1], b2]] : []]);
 }
 function buildGround(def, solid) {
   const pieces = def.floors.map(pieceOf), rooms = new Map(def.rooms.map((r) => [r.id, r]));
-  const cells5 = /* @__PURE__ */ new Map();
+  const cells6 = /* @__PURE__ */ new Map();
   for (const p of pieces) {
     if (!rooms.has(p.def.room)) throw new Error(`floor in unknown room ${p.def.room}`);
     for (let cx = Math.floor((p.minX - 0.5) / CELL3); cx <= Math.floor((p.maxX + 0.5) / CELL3); cx++) for (let cz = Math.floor((p.minZ - 0.5) / CELL3); cz <= Math.floor((p.maxZ + 0.5) / CELL3); cz++) {
-      const k = keyOf2(cx, cz), list13 = cells5.get(k);
-      if (list13) list13.push(p);
-      else cells5.set(k, [p]);
+      const k = keyOf2(cx, cz), list15 = cells6.get(k);
+      if (list15) list15.push(p);
+      else cells6.set(k, [p]);
     }
   }
   const none5 = [], low = Math.min(...def.floors.map((f) => Math.min(f.y, f.ramp?.y ?? f.y))) - 3;
   const pieceAt = (x, z, before = Infinity) => {
-    const list13 = cells5.get(keyOf2(Math.floor(x / CELL3), Math.floor(z / CELL3))) ?? none5;
-    for (let i = list13.length - 1; i >= 0; i--) {
-      const p = list13[i];
+    const list15 = cells6.get(keyOf2(Math.floor(x / CELL3), Math.floor(z / CELL3))) ?? none5;
+    for (let i = list15.length - 1; i >= 0; i--) {
+      const p = list15[i];
       if (p.i < before && x >= p.minX - 1e-6 && x <= p.maxX + 1e-6 && z >= p.minZ - 1e-6 && z <= p.maxZ + 1e-6 && depthIn(p, x, z) >= -1e-6) return p;
     }
     return null;
@@ -44557,7 +44557,7 @@ var E2 = Math.PI / 2;
 var W = -Math.PI / 2;
 var PACKS2 = [
   // The parlour: one blow to step out of, and one of the small ones to finish first.
-  { id: "parlour_1", room: "parlour", x: 15, z: 63.4, yaw: W, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.6 }, { enemy: "drowned_novice", dx: 0.4, dz: -1.8 }, { enemy: "drowned_brother", dx: -0.4, dz: 2.6, from: 4 }, { enemy: "drowned_brother", dx: 2.6, dz: 0, from: 3 }, { enemy: "drowned_cantor", dx: 3.4, dz: -1, from: 5 }] },
+  { id: "parlour_1", room: "parlour", x: 15, z: 63.4, yaw: W, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.6 }, { enemy: "drowned_novice", dx: 0.4, dz: -1.8 }, { enemy: "drowned_brother", dx: -0.4, dz: 2.6 }, { enemy: "drowned_brother", dx: 2.6, dz: 0, from: 3 }, { enemy: "drowned_cantor", dx: 3.4, dz: -1, from: 5 }] },
   { id: "parlour_2", room: "parlour", x: 24, z: 58.2, yaw: W, members: [{ enemy: "drowned_cantor", dx: 1, dz: 0 }, { enemy: "drowned_novice", dx: -1.2, dz: 1.4 }, { enemy: "drowned_brother", dx: -1.4, dz: -1.2 }, { enemy: "drowned_novice", dx: 0.8, dz: 2, from: 3 }, { enemy: "drowned_brother", dx: 0, dz: 0.2, from: 5 }, { enemy: "drowned_novice", dx: 1.4, dz: -1, from: 3 }] },
   // The cloister: things come out of the water here.
   { id: "walk_south", room: "cloister", x: 32, z: 49, yaw: W, roam: 1.5, members: [{ enemy: "cloister_lurker", dx: 0, dz: 0 }, { enemy: "cloister_lurker", dx: 2, dz: 1.4 }, { enemy: "cloister_lurker", dx: 2.2, dz: -1.4 }, { enemy: "drowned_brother", dx: 3.6, dz: 0, from: 3 }, { enemy: "cloister_lurker", dx: 3.4, dz: 2.4, from: 5 }] },
@@ -45592,13 +45592,391 @@ var UNIQUES = Object.fromEntries([...suits.flatMap((s) => s.items), ...VALE_UNIQ
 var UNIQUE_IDS = Object.keys(UNIQUES);
 var SETS = Object.fromEntries(suits.map((s) => [s.set.id, s.set]));
 
+// packages/shared/src/crafts/materials.ts
+var material = (id, name, family, word, m) => ({ id, name, family, word, ...m });
+var list7 = [
+  // ── Briarvale: what a poor country has ──
+  material("bloom", "Red Bloom", "metal", "Bloom", { region: "briarvale", ilvl: 4, needs: 1, palettes: ["rust", "russet", "walnut", "iron"], lean: "hp", good: "Soft, and it gives before it breaks.", desc: "Bog iron. It grows in the banks of the Lark like a scab, and it bends before it breaks." }),
+  material("lark_ash", "Lark Ash", "timber", "Ash", { region: "briarvale", ilvl: 4, needs: 1, palettes: ["walnut", "dun", "russet"], lean: "haste", good: "Light in the hand.", desc: "Fallen ash from the low woods. Every spade in the vale has a handle of it, and lately every spade has been busy." }),
+  material("nettle", "Nettle Fibre", "fibre", "Nettle", { region: "briarvale", ilvl: 4, needs: 1, palettes: ["moss", "undyed", "dun"], lean: "hp", good: "Rough, and holds for years.", desc: "Nettles grow where people have lived. There are more of them every year." }),
+  material("thin_hide", "Thin Hide", "hide", "Hide", { region: null, ilvl: 4, needs: 1, palettes: ["walnut", "dun", "russet", "undyed"], lean: "hp", good: "Better than a shirt.", desc: "From something young. It had other plans." }),
+  material("candle_iron", "Candle Iron", "metal", "Candle Iron", { region: "briarvale", ilvl: 8, needs: 5, palettes: ["soot", "iron", "blackiron", "walnut"], lean: "crit", good: "Hard. It keeps an edge.", desc: "Grey ore from the rock of the upland. Forty men went down for it. The price has gone up since." }),
+  material("ridge_fir", "Ridge Fir", "timber", "Fir", { region: "briarvale", ilvl: 8, needs: 5, palettes: ["walnut", "soot", "forest", "iron"], lean: "power", good: "Stiff. All of it arrives.", desc: "Wind-thrown, and dry before it fell. It grew slowly, because nothing up there does otherwise." }),
+  material("heath_flax", "Heath Flax", "fibre", "Flax", { region: "briarvale", ilvl: 8, needs: 5, palettes: ["undyed", "teal", "slate", "dun"], lean: "spirit", good: "Cool and even.", desc: "It has seeded itself out of fields that nobody works any more. Shirts, sails, shrouds." }),
+  material("sound_hide", "Sound Hide", "hide", "Sound Hide", { region: null, ilvl: 8, needs: 5, palettes: ["walnut", "soot", "forest", "russet"], lean: "crit", good: "Tight to the arm.", desc: "Whole, and thick where it matters. Whoever wore it before was good at it." }),
+  // ── Hollowdown: sheep, chalk, and what the river leaves ──
+  material("ewe_iron", "Ewe Iron", "metal", "Ewe Iron", { region: "hollowdown", ilvl: 12, needs: 9, palettes: ["iron", "steel", "soot", "rust"], lean: "guard", good: "Turns a blade aside.", desc: "Pale iron out of the chalk. Down here they say that the hill gave it up to be left alone." }),
+  material("hedge_elm", "Hedge Elm", "timber", "Elm", { region: "hollowdown", ilvl: 12, needs: 9, palettes: ["walnut", "russet", "moss", "iron"], lean: "hp", good: "Will not split, whatever one does.", desc: "Out of hedges older than the farms. Coffins are made of it, because it lasts where it is wet." }),
+  material("down_wool", "Down Wool", "fibre", "Wool", { region: "hollowdown", ilvl: 12, needs: 9, palettes: ["undyed", "moss", "russet", "slate"], lean: "hp", good: "Warm when it is wet.", desc: "Combed off thorns, one lock at a time. The sheep it comes from is mostly somewhere else by now." }),
+  material("heavy_hide", "Heavy Hide", "hide", "Heavy Hide", { region: null, ilvl: 12, needs: 9, palettes: ["walnut", "moss", "soot", "russet"], lean: "guard", good: "Teeth stop in it.", desc: "It takes two to turn it over, and a good knife to argue with it." })
+];
+var MATERIALS = Object.fromEntries(list7.map((m) => [m.id, m]));
+var worth = (m) => Math.max(1, Math.round(m.ilvl * 0.45));
+var MATERIAL_GOODS = list7.map((m) => ({ id: m.id, name: m.name, kind: "material", desc: m.desc, price: 0, worth: worth(m), minLevel: 1 }));
+
+// packages/shared/src/crafts/spots.ts
+var NODE_SPOTS = {
+  briarvale: {
+    bloom: [
+      [1, 20.9, 49.3, -0.55],
+      [2, 172.4, 89.9, 0.47],
+      [3, -22.2, 29.5, 0.03],
+      [4, 51.7, 93.2, -1.4],
+      [5, 201.1, 133.2, -0.54],
+      [6, 179, 14.2, 2.24],
+      [7, 246, 118.1, 3.07],
+      [8, 273.2, 33.8, -1.18],
+      [10, 212.1, -15.2, 1.65],
+      [11, 255.9, -8.9, -0.99],
+      [12, -80.7, 87.7, 1.12],
+      [13, 194.7, 264.3, 2.55],
+      [14, -88.1, 193.5, 1.71],
+      [15, -135.1, 180.8, -2.26],
+      [16, 143.5, 117.2, 2.45],
+      [17, 262.9, 154.4, 1.77],
+      [18, 149.3, 229.9, -1.69]
+    ],
+    lark_ash: [
+      [1, 214.2, 246.4, 1.07],
+      [2, 109.9, 150, -1.43],
+      [4, 77.4, 268.8, 1.46],
+      [5, 119.5, 259.2, -2.04],
+      [8, 19.3, 0, -0.99],
+      [9, -234.4, 235.4, 0],
+      [10, 215.5, 152.3, 1.81],
+      [12, 98.2, 218.9, 0.74],
+      [15, 189.5, 189.4, -2.68],
+      [17, 151.7, 176.3, 2.37],
+      [18, -50.2, 202.4, 2.08],
+      [19, -202.9, 119.6, 1.23],
+      [20, -126.9, 47.5, -0.89],
+      [21, -35, 52.8, 1.14],
+      [22, 88.1, 83.7, 0.31],
+      [23, 198.9, 3.7, 0.45],
+      [24, 167.3, 262.4, -0.71]
+    ],
+    nettle: [
+      [1, 56.5, 142.4, -1.66],
+      [2, 18.2, 70.3, -0.73],
+      [3, -56.6, 142.7, 1.45],
+      [4, -58.1, 100.4, 1.46],
+      [5, -15.3, 67.8, 2.24],
+      [6, 54.2, 109.1, -1.93],
+      [7, 155.1, 62.5, 1.6],
+      [8, 215.8, 218.3, -2.06],
+      [9, -266.8, 149.4, 1.57],
+      [10, 24.6, -16, -1.32],
+      [11, 22.1, 24.7, -2.03],
+      [12, -19.5, 275.3, 3.08],
+      [13, 162.7, 21.2, 2.11],
+      [14, 101.4, 187, 2.27],
+      [17, -93.6, 129.5, -2.24],
+      [19, -61.8, 187.6, -2.53],
+      [20, 172.4, 239, -1.84],
+      [21, 276.4, 145.5, 2.83],
+      [22, -8.3, 239.1, -2.02],
+      [23, -163.7, 206.7, -3.07],
+      [24, -14.1, 9.9, -0.03],
+      [25, -107.8, 185, -2.49]
+    ],
+    candle_iron: [
+      [1, -206.6, -9.6, -0.32],
+      [3, -237.9, 98.1, -1.51],
+      [5, -108.3, -231.5, -0.57],
+      [6, -258.8, 49.2, 1.57],
+      [7, -137, -133.2, -0.67],
+      [8, -115.6, -193, -0.35],
+      [9, -146.2, -234, -0.47],
+      [10, -217.7, -45.6, -1.88],
+      [11, -244.1, 1.4, -3.02],
+      [12, -132.6, -97.2, -3.02],
+      [13, -29.9, -29.6, 1.02],
+      [14, 155, -192, -1.16],
+      [15, 149.3, -90.7, -0.76],
+      [17, -235.8, -147.1, 2.69],
+      [18, 2.7, -225.6, 1.39],
+      [19, -217.2, 66.9, 0],
+      [20, 100.2, -110.8, -0.37],
+      [21, -190.8, 38.5, 1.06]
+    ],
+    ridge_fir: [
+      [1, 123.7, -100.6, -0.65],
+      [3, -78.6, -76.8, -1.57],
+      [4, -29.4, -127.9, -0.14],
+      [5, 140, -142.2, -2.39],
+      [6, -72.8, -171.1, -1.42],
+      [8, -123.9, -222.1, -0.21],
+      [9, 50.3, -203.5, 2.61],
+      [10, 179.7, -294, -2.86],
+      [12, -97.9, -23.9, 0],
+      [14, 266.2, -258.4, -0.71],
+      [16, 129.3, -235.7, 0],
+      [17, 190.6, -115.2, -1.49],
+      [18, 90.1, -182, -1.03],
+      [19, 136.6, -280.6, -0.17],
+      [20, -289.9, -248, 1]
+    ],
+    heath_flax: [
+      [1, 56.7, -167.2, -1.57],
+      [4, 37.9, -97.9, -1.36],
+      [5, -2.6, -155.1, -0.49],
+      [7, -69.6, -25.6, 0.8],
+      [8, -171.8, -16.6, -0.43],
+      [10, 78.2, -130.5, -1.35],
+      [11, 31.1, -201.4, 1.52],
+      [12, -238.7, -246.9, -1.34],
+      [13, 174.7, -70, -0.83],
+      [14, -70.6, -207.9, -1.37],
+      [16, -152, -204, 1.24],
+      [17, -188.4, -247.4, 0.15],
+      [18, -50.8, -70, -0.79],
+      [19, 21.6, -60.5, 0.21],
+      [20, -29.7, -187.7, -0.58],
+      [21, 213.1, -97, 1.95]
+    ]
+  },
+  hollowdown: {
+    candle_iron: [
+      [1, -2028.8, 1200.1, -0.12],
+      [2, -1829.9, 1182.8, 0.69],
+      [3, -3597.4, 1440.8, -2.8],
+      [4, -4172, 2642.7, -1.59],
+      [5, -4061.1, 2387.2, -3.01],
+      [6, -2443.9, 2158.8, -3.11],
+      [7, -3753.8, 1800.9, -0.98],
+      [8, -3825.8, 2158.2, -1.19],
+      [9, -3752.6, 1984.8, -0.07],
+      [10, -3694.7, 1370.3, -3.02],
+      [11, -3819.8, 2291.9, -2.71],
+      [12, -2249.6, 1619.2, 0.13],
+      [13, -4267.6, 2451.9, -0.28],
+      [14, -4131.7, 2518.8, -1.09],
+      [15, -4028.1, 2255.6, 3],
+      [16, -2089.5, 1619.6, -1.26],
+      [17, -3909.5, 2952, 1.59],
+      [18, -3654.3, 1664.5, -2.31],
+      [19, -3602.8, 1554.5, -2.95],
+      [20, -2201.7, 1491.5, 1.34],
+      [21, -3720.4, 1259.1, -0.33],
+      [22, -3669.8, 1885.6, -0.17]
+    ],
+    ridge_fir: [
+      [1, -3231.4, 1669.4, 2.84],
+      [2, -2318, 1236.3, 0.56],
+      [3, -3076, 1248.7, 0.17],
+      [4, -3085.1, 1970.3, -2.83],
+      [5, -2417.6, 1360.5, 0.11],
+      [6, -2601.3, 1857.5, 2.74],
+      [7, -2300.7, 1832.2, -2.16],
+      [8, -3382.8, 1373.4, -2.39],
+      [9, -2390.6, 2379.7, 2.52],
+      [10, -2081.8, 1540.7, -2.69],
+      [11, -2574.3, 1296.3, 1.52],
+      [12, -2740.4, 1355.7, -0.94],
+      [13, -2212.2, 1702.5, -0.45],
+      [14, -3727.1, 2528.6, -0.44],
+      [15, -3584.1, 2517.6, -1.95],
+      [16, -2189.8, 1183.9, -0.03]
+    ],
+    heath_flax: [
+      [1, -1983.7, 1248.4, -0.69],
+      [2, -3178.7, 1451.6, -0.79],
+      [3, -3121.9, 1889.9, 1.89],
+      [4, -2323.2, 1278.4, -2.86],
+      [5, -3074.7, 1353.2, -0.28],
+      [6, -1790.5, 1218.1, 2.81],
+      [7, -2180.2, 1237.8, 1.84],
+      [8, -2467.1, 1340.5, -2.98],
+      [9, -2705.5, 1463.1, 1.94],
+      [10, -3240.3, 1648.6, 2.17],
+      [11, -3093.2, 2388.5, -0.97],
+      [12, -2983.6, 1480.6, -1.06],
+      [13, -3091, 2114.4, -2.6],
+      [14, -3069.7, 2239.5, 1.96],
+      [15, -3091, 1190.9, 0.59],
+      [16, -2864.8, 1533.3, 0.27],
+      [17, -3299.3, 1538.3, -0.2],
+      [18, -4019.6, 2720.7, 0.16],
+      [19, -3733.7, 2219.4, -1.86],
+      [20, -3866.4, 2508, 1.53]
+    ],
+    ewe_iron: [
+      [1, -1240.5, 2876, -0.2],
+      [2, -3064.1, 2832.1, 1.01],
+      [3, -1289.3, 1909.8, 2.8],
+      [4, -1092.8, 1817.4, 2.6],
+      [5, -1516.7, 1090.5, -2.77],
+      [6, -3677, 1685.7, -2.18],
+      [7, -1014.4, 2614.9, -1.37],
+      [8, -2319.4, 2740.8, 0.39],
+      [9, -1666, 1268.8, -2.77],
+      [10, -1487.5, 3125.4, -1.16],
+      [11, -3593.7, 1570.4, -2.03],
+      [12, -3915.8, 2837.8, 1.97],
+      [13, -3682.8, 1336.7, -0.19],
+      [14, -1260.2, 1665.6, -0.08],
+      [15, -1618.1, 3288, 1.43],
+      [16, -884.9, 2547.2, -2.05],
+      [17, -3767.2, 2172.2, -0.79],
+      [18, -1137.4, 2126.4, -1.05],
+      [19, -2234.1, 2258, 1.43],
+      [20, -2273.3, 2507.7, 2.05],
+      [21, -2424.2, 2124.5, -2.6],
+      [22, -1331.6, 2945.6, 0.18],
+      [23, -1147, 2275.5, -0.51],
+      [24, -882.6, 2165.1, 2.45],
+      [25, -676.3, 2152, -3.03],
+      [26, -3684.7, 1937.5, -1.99],
+      [27, -1398.7, 3062.8, -0.71],
+      [28, -3730.9, 1236.4, -1.35],
+      [29, -3742.8, 1782.7, -2.26],
+      [30, -3785, 1949.3, -0.87],
+      [31, -3705.5, 2278.5, -1.03],
+      [32, -3876.9, 3036.8, -1.37],
+      [33, -1612.8, 1154.3, -0.46],
+      [34, -1772.1, 1419.2, -2.8],
+      [35, -3586.6, 1988.6, -2.65],
+      [36, -811.7, 1953.9, -1.23],
+      [37, -3592.3, 1463.9, -3.09],
+      [38, -1828.7, 1222.7, 0.38],
+      [39, -1434, 2564.2, -0.92],
+      [40, -1939.5, 1220.1, -0.04],
+      [41, -1412, 2203, 1.91],
+      [42, -859.8, 1820.7, 1.59],
+      [43, -1462.2, 1997.2, -1.64],
+      [44, -2051.7, 1201.3, -0.4]
+    ],
+    hedge_elm: [
+      [1, -2212.3, 1268.7, -1.77],
+      [2, -3048.5, 1163.6, 0.61],
+      [3, -1262.9, 1888.5, -3.01],
+      [4, -801, 1798.8, 3.01],
+      [5, -928.9, 1838.3, -2.28],
+      [6, -2367.2, 1296.7, 2.15],
+      [7, -1740.5, 1367.7, -2.85],
+      [8, -1382.8, 2390.3, -2.05],
+      [9, -1488.9, 1085.4, -2.75],
+      [10, -1712, 1681.1, -1.32],
+      [11, -1373.5, 2177.4, -0.61],
+      [12, -1147.6, 1786.7, -0.97],
+      [13, -1757.8, 1130.4, 0.76],
+      [14, -1578.5, 1903.8, -1.17],
+      [15, -2477.1, 1362.6, 0.73],
+      [16, -1275, 2649.7, -1.46],
+      [17, -1027.1, 1788, -3.12],
+      [18, -3548.1, 1600.7, -1.91],
+      [19, -3608.9, 1162.6, -1.49],
+      [20, -699, 2260.3, 3.11],
+      [21, -3727.1, 2033.9, 3.03],
+      [22, -3424.7, 1261.3, -0.19],
+      [23, -1959.2, 2787, 2.72],
+      [24, -1143.1, 2143.7, -2.24],
+      [25, -2309.8, 2761.7, -0.01],
+      [26, -1858.9, 1724.5, -2.42],
+      [27, -1248.7, 1720.2, -2.42],
+      [28, -1182.3, 1377.5, -2.97],
+      [29, -1960.6, 1669.5, 0.12],
+      [30, -598.7, 2396.4, -2.67],
+      [31, -1954.3, 2273.1, -2.25],
+      [32, -1116.9, 2383.2, -3.05],
+      [33, -1009.3, 1354, -2.21],
+      [34, -952.4, 2372.4, -1.79],
+      [35, -682.7, 2470, -2.09],
+      [36, -1382.8, 1819.3, -3.04],
+      [37, -2212.7, 2604.7, -2.84],
+      [38, -1534.5, 2469.5, -2.77]
+    ],
+    down_wool: [
+      [1, -1713.5, 1140.8, 1.72],
+      [2, -3056.8, 1255.3, -0.17],
+      [3, -1403.1, 2146.1, 1.86],
+      [4, -2429.5, 1340, 2.13],
+      [5, -894.3, 1813.2, -3.06],
+      [6, -1816.3, 1468.1, -0.39],
+      [7, -1718.2, 1578.8, 0.17],
+      [8, -2189.7, 1218.8, 0.51],
+      [9, -1715.9, 1354.2, -1.47],
+      [10, -1106, 1969.6, -0.73],
+      [11, -1908.2, 2196, -1.21],
+      [12, -3581.7, 2931.5, -0.71],
+      [13, -2888.6, 1111.9, 0.91],
+      [14, -3464.1, 2096.7, 1.21],
+      [15, -3613.8, 2174.5, -2.32],
+      [16, -2915.1, 2550.7, 0.39],
+      [17, -1365.8, 1775.1, 2.41],
+      [18, -1617.8, 1575, 3.13],
+      [19, -1909.6, 2559.2, -1.05],
+      [20, -2360.2, 2472.8, 1.07],
+      [21, -1376.9, 1277.7, -1.39],
+      [22, -1982.1, 2383.4, 2.89],
+      [23, -1026.9, 1885.2, -1.05],
+      [24, -1998.2, 2248.8, 1.92],
+      [25, -2362.4, 1411.9, -0.56],
+      [26, -2760.3, 2362.2, 1.71],
+      [27, -3661, 2605.7, -2.41],
+      [28, -1210.8, 1979, 2.74],
+      [29, -1457, 1465.8, -1.06],
+      [30, -1681.3, 1997.4, -2.98],
+      [31, -1838.1, 2307.2, -1.21],
+      [32, -3247.4, 2078.6, 1.18],
+      [33, -3104.3, 2732.2, 0.04],
+      [34, -1569.8, 1747.7, 2.82],
+      [35, -2543.8, 1259.5, 0.9],
+      [36, -1956.7, 1396.1, -1.86],
+      [37, -1179, 2860.2, -0.29],
+      [38, -2982.7, 2241, -0.28],
+      [39, -1945.4, 1786.4, -2.41],
+      [40, -2437.6, 2364.6, -2.63],
+      [41, -2667.3, 2439.3, 2.6],
+      [42, -2530.6, 2246.3, 0.42],
+      [43, -2953.3, 2406.3, 1.61],
+      [44, -3556.4, 2407.5, 0.22]
+    ]
+  }
+};
+
+// packages/shared/src/crafts/nodes.ts
+var NODE_REST_MS = 14 * 6e4;
+var GATHER_MS = 1700;
+var GATHER = {
+  metal: { verb: "Break out", doing: "Breaking it out", name: "Vein" },
+  timber: { verb: "Cut", doing: "Cutting a length", name: "Windfall" },
+  hide: { verb: "Take the hide", doing: "Taking the hide", name: "Hide" },
+  fibre: { verb: "Gather", doing: "Gathering", name: "Patch" },
+  herb: { verb: "Pick", doing: "Picking", name: "Herbs" }
+};
+var list8 = Object.entries(NODE_SPOTS).flatMap(([country, by4]) => Object.entries(by4).flatMap(([m, rows5]) => MATERIALS[m] ? rows5.map(([n2, x, z, yaw]) => {
+  const id = `${country}:${m}_${n2}`, seed = hashString(id);
+  return { id, material: MATERIALS[m], country, zone: country === "briarvale" ? "briarvale" : "continent", x, z, yaw, size: 0.85 + seed % 36 / 100, seed };
+}) : []));
+var byId = new Map(list8.map((n2) => [n2.id, n2]));
+var CELL4 = 64;
+var keyOf3 = (cx, cz) => (cx + 512) * 1024 + cz + 512;
+var cells3 = { briarvale: /* @__PURE__ */ new Map(), continent: /* @__PURE__ */ new Map() };
+for (const n2 of list8) {
+  const c2 = cells3[n2.zone], k = keyOf3(Math.floor(n2.x / CELL4), Math.floor(n2.z / CELL4)), l = c2.get(k);
+  if (l) l.push(n2);
+  else c2.set(k, [n2]);
+}
+
+// packages/shared/src/crafts/trades.ts
+var trade2 = (id, name, one2, place, doing, ms, blurb) => ({ id, name, one: one2, place, doing, ms, blurb });
+var TRADES = {
+  smith: trade2("smith", "Smithing", "smith", "an anvil", "At the anvil", 2400, "Blades, axes, hammers, mail and shields. Mostly for whoever stands in front."),
+  leatherworker: trade2("leatherworker", "Leatherwork", "leatherworker", "a bench", "At the bench", 2400, "Hoods, jerkins, boots, cloaks and quivers. For whoever would rather not be seen."),
+  weaver: trade2("weaver", "Weaving", "weaver", "a loom", "At the loom", 2400, "Robes, cowls and cloaks. For whoever does it from further off."),
+  woodwright: trade2("woodwright", "Woodwork", "woodwright", "a shaving horse", "With the drawknife", 2400, "Staves, bows and wands."),
+  apothecary: trade2("apothecary", "Apothecary", "apothecary", "a still", "At the still", 2400, "Draughts, food for the road, and oils.")
+};
+var TRADE_IDS = Object.keys(TRADES);
+
 // packages/shared/src/finds/kinds.ts
 var FROZEN = ["glacier", "snowpeak", "tundra"];
 var BURNT = ["ashland", "lavafield"];
 var BARE = ["dunes", "saltflat", "mesa", "badlands", "scree", "stormrock", "rift"];
 var WOODED = ["broadleaf", "oldgrowth", "mangrove", "conifer", "taiga", "jungle", "gloam", "meadow", "downs", "heath", "savanna", "oasis", "scrub", "marsh", "alpine", "blight", "steppe"];
 var kind = (id, one2, many2, k) => ({ id, one: one2, many: many2, ...k });
-var list7 = [
+var list9 = [
   // ── Something to take ──
   kind("wagon", "Broken wagon", "Broken wagons", { sign: "pennant", road: [3, 34], per5: 4, least: 2, most: 6, apart: 420, room: 5, near: 14, verb: "Go through what is left", doing: "Going through the load", ms: 2600 }),
   kind("wreck", "Wreck", "Wrecks", { sign: "birds", want: ["shore", "flat"], per5: 2, least: 0, most: 5, apart: 420, room: 4, near: 14, verb: "Search the wreck", doing: "Searching", ms: 2600 }),
@@ -45654,8 +46032,8 @@ var list7 = [
   kind("bees", "Bee tree", "Bee trees", { sign: "bees", in: WOODED, per5: 1.6, least: 0, most: 3, apart: 620, room: 2, near: 10, verb: "Look at the bees", doing: "", ms: 0 }),
   kind("fruit", "Something to eat", "Things to eat", { sign: "motes", not: ["glacier", "lavafield"], per5: 2.6, least: 1, most: 4, apart: 420, room: 2, near: 10, verb: "Pick some", doing: "Picking", ms: 1800, again: 20 })
 ];
-var FIND_KINDS = Object.fromEntries(list7.map((k) => [k.id, k]));
-var FIND_KIND_IDS = list7.map((k) => k.id);
+var FIND_KINDS = Object.fromEntries(list9.map((k) => [k.id, k]));
+var FIND_KIND_IDS = list9.map((k) => k.id);
 var BARREN = /* @__PURE__ */ new Set([...BARE, ...BURNT, "glacier"]);
 
 // packages/shared/src/vale/things.ts
@@ -46803,7 +47181,7 @@ var PLAYER_AURAS = [
 ];
 
 // packages/shared/src/data/auras.ts
-var list8 = [
+var list10 = [
   { id: "crippling_ash", name: "Crippling Ash", desc: "Movement slowed by 35%.", school: "shadow", harmful: true, durationMs: 3e3, maxStacks: 1, speedMult: 0.65 },
   { id: "brute_daze", name: "Dazed", desc: "Movement slowed by 50%.", school: "physical", harmful: true, durationMs: 1800, maxStacks: 1, speedMult: 0.5 },
   { id: "champion_enrage", name: "Ashen Fury", desc: "Damage increased by 35%.", school: "fire", harmful: false, durationMs: 0, maxStacks: 1, damageDoneMult: 1.35 },
@@ -46835,10 +47213,10 @@ var list8 = [
   { id: "rested", name: "Well Rested", desc: "Experience from kills increased by 25%.", school: "holy", harmful: false, durationMs: 12e5, maxStacks: 1, xpMult: 1.25 },
   ...CIVIC_AURAS
 ];
-var AURAS = Object.fromEntries([...PLAYER_AURAS, ...list8, ...ABBEY_AURAS].map((a) => [a.id, a]));
+var AURAS = Object.fromEntries([...PLAYER_AURAS, ...list10, ...ABBEY_AURAS].map((a) => [a.id, a]));
 
 // packages/shared/src/data/fields.ts
-var list9 = [
+var list11 = [
   { id: "hoarfrost", name: "Hoarfrost", school: "frost", r: 5, ms: 6e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 2.5, coeff: 0.32 }, { t: "aura", aura: "chilled", on: "target" }] },
   { id: "pyre", name: "The Pyre", school: "fire", r: 6, ms: 9e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 4, coeff: 0.28 }, { t: "aura", aura: "ablaze", on: "target" }] },
   { id: "hollow_star", name: "Hollow Star", school: "arcane", r: 7, ms: 5e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 3, coeff: 0.4 }, { t: "aura", aura: "dragged", on: "target" }], finale: [{ t: "damage", base: 22, coeff: 2.7 }] },
@@ -46846,16 +47224,16 @@ var list9 = [
   { id: "jaw_trap", name: "Jaw Trap", school: "physical", r: 2.2, ms: 45e3, everyMs: 100, max: 1, for: "foes", trap: { armMs: 700 }, effects: [{ t: "damage", base: 9, coeff: 1 }, { t: "aura", aura: "jawed", on: "target" }] },
   { id: "thornbed", name: "Thornbed", school: "nature", r: 5, ms: 8e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 2.5, coeff: 0.16 }, { t: "aura", aura: "thorned", on: "target" }] }
 ];
-var FIELDS2 = Object.fromEntries(list9.map((f) => [f.id, f]));
+var FIELDS2 = Object.fromEntries(list11.map((f) => [f.id, f]));
 
 // packages/shared/src/data/abilities.ts
 var ABILITIES17 = Object.fromEntries([...WARRIOR, ...MAGE2, ...RANGER].map((a) => [a.id, a]));
 var byClass = { warrior: [...WARRIOR], mage: [...MAGE2], ranger: [...RANGER] };
-for (const list13 of Object.values(byClass)) list13.sort((a, b2) => a.slot - b2.slot);
+for (const list15 of Object.values(byClass)) list15.sort((a, b2) => a.slot - b2.slot);
 function abilitiesForClass(classId) {
   return byClass[classId];
 }
-var work = (id, name, castMs) => ({
+var work = (id, name, castMs, cast = "channel") => ({
   id,
   name,
   desc: "",
@@ -46871,12 +47249,15 @@ var work = (id, name, castMs) => ({
   impactDelayMs: 0,
   effects: [],
   breaksOnDamage: true,
-  fx: { cast: "channel", tier: "small" }
+  fx: { cast, tier: "small" }
 });
 var THING_WORK = Object.fromEntries(Object.values(THINGS17).map((t3) => [`use_${t3.id}`, work(`use_${t3.id}`, t3.doing, t3.ms)]));
 var FIND_WORK = Object.fromEntries(FIND_KIND_IDS.map((k) => [`use_find_${k}`, work(`use_find_${k}`, FIND_KINDS[k].doing, FIND_KINDS[k].ms)]));
+var HOW = { metal: "mine", timber: "hew", hide: "flay", fibre: "reap", herb: "reap" };
+var CRAFT_WORK = Object.fromEntries([...Object.entries(GATHER).map(([f, g2]) => work(`use_gather_${f}`, g2.doing, GATHER_MS, HOW[f])), ...Object.values(TRADES).map((t3) => work(`use_craft_${t3.id}`, t3.doing, t3.ms, t3.id === "smith" ? "forge" : "stitch"))].map((a) => [a.id, a]));
 var WORLD_ABILITIES = {
   ...THING_WORK,
+  ...CRAFT_WORK,
   mount_up: work("mount_up", "Getting on", RIDE.climbMs),
   /** In the holds of the Host (server/src/world/war/hands.ts). A blow in between, and it burns on. */
   use_host_fire: work("use_host_fire", "Putting out the fire", 5e3),
@@ -47270,7 +47651,7 @@ var suitOf = (...sets) => Object.values(UNIQUES).filter((u) => u.set !== void 0 
 var COMMON = [roll2(0.36, { common: 0.62, uncommon: 0.33, rare: 0.05 })];
 var ELITE = [roll2(0.85, { common: 0.2, uncommon: 0.58, rare: 0.2, epic: 0.02 }, 1), roll2(0.25, { common: 0.6, uncommon: 0.4 })];
 var CHAMPION = [roll2(1, { uncommon: 0.5, rare: 0.42, epic: 0.08 }, 2, { times: 2, ...ALL_MINE })];
-var list10 = {
+var list12 = {
   none: [],
   /** Animals: now and then something in the stomach. */
   scant: [roll2(0.14, { common: 0.72, uncommon: 0.28 })],
@@ -47623,8 +48004,8 @@ var WAYSIDES = [
 var FIND_GOODS = Object.values(LORE).flatMap((l) => Object.values(l.goods));
 
 // packages/shared/src/data/goods.ts
-var good2 = (id, name, kind2, desc, price, worth, effect, minLevel = 1) => ({ id, name, kind: kind2, desc, price, worth, minLevel, ...effect ? { effect } : {} });
-var list11 = [
+var good2 = (id, name, kind2, desc, price, worth2, effect, minLevel = 1) => ({ id, name, kind: kind2, desc, price, worth: worth2, minLevel, ...effect ? { effect } : {} });
+var list13 = [
   good2("bread", "Larkwell Loaf", "food", "Restores 45% of your health over 10 sec. Only out of combat.", 6, 1, { t: "eat", share: 0.45 }),
   good2("stew", "Posy's Stew", "food", "Restores 80% of your health over 10 sec. Only out of combat.", 22, 4, { t: "eat", share: 0.8 }, 3),
   good2("trout", "Smoked Trout", "food", "Restores 65% of your health over 10 sec. Only out of combat.", 14, 3, { t: "eat", share: 0.65 }, 2),
@@ -47652,10 +48033,11 @@ var list11 = [
   good2("ashrag", "Scorched Rag", "junk", "It was a banner once.", 0, 10),
   ...STEEDS.map((h) => good2(h.good, h.name, "horse", h.desc, h.price, 0, { t: "ride", body: h.body }, RIDE.level)),
   ...BOOKS.flatMap((b2) => Object.values(b2.goods)),
-  ...FIND_GOODS
+  ...FIND_GOODS,
+  ...MATERIAL_GOODS
 ];
-var GOODS17 = Object.fromEntries(list11.map((g2) => [g2.id, g2]));
-var GOOD_IDS = list11.map((g2) => g2.id);
+var GOODS17 = Object.fromEntries(list13.map((g2) => [g2.id, g2]));
+var GOOD_IDS = list13.map((g2) => g2.id);
 var BASE_COINS = { some: [2, 6], more: [3, 8], many: [60, 110] };
 var SPOILS17 = {
   none: { coins: [0, 0], goods: [] },
@@ -47744,12 +48126,12 @@ var QUICK = { potion: "quick:potion", food: "quick:food" };
 var QUICK_AT = [[6, QUICK.potion], [7, QUICK.food]];
 
 // packages/shared/src/data/tales.ts
-var list12 = [];
+var list14 = [];
 var SHARE2 = [1, 1, 1, 0.9, 0.75, 0.66, 0.7, 0.7, 0.8, 0.68, 0.35];
 var valeWork = (level2) => (110 + 115 * level2) * SHARE2[Math.min(level2, SHARE2.length - 1)];
 function tale(id, level2, name, giver, r) {
   const w = r.weight ?? 1;
-  list12.push({
+  list14.push({
     id: `tale:${id}`,
     kind: "tale",
     name,
@@ -48028,10 +48410,26 @@ tale("pelts", 4, "Measured Twice", "jory", {
   text: "Greta Ashhand wants wolf. Six hides, and the necks whole. I asked who it was for, and she went on measuring something very small.",
   calls: "Mind the neck when you cut! It's the only piece that turns a blade!",
   wait: "Six necks, with wolf on them. Then take them in to Greta, by the anvil.",
-  done: "I'm making them small. The big ones have all got something by now.",
+  done: "I'm making them small. The big ones have all got something by now.\n\nThese two are smaller still. Keep them. I'd only look at them.",
   cheers: "So he's alive, is he? Good!\n\nThat one's worn a collar, poor thing.",
   goals: [{ t: "collect", from: ["wolf"], chance: 0.6, count: 6, label: "Wolf hides", area: "southwood" }],
-  pay: { gear: { slot: "chest", ilvl: 5, rarity: "uncommon" } }
+  pay: { gear: { slot: "chest", ilvl: 5, rarity: "uncommon" }, goods: { thin_hide: 2 } }
+});
+tale("gloves", 4, "Hands Up His Sleeves", "greta", {
+  weight: 0.7,
+  minLevel: 3,
+  after: ["pelts"],
+  text: "There's a boy on the north gate with his hands up his sleeves. Wat. He tells you that he's sixteen before you've asked him. The watch gloves come up to his elbows, and he can't feel the bolt.\n\nYou'll make him a pair. I'll show you how, and I'll keep my hands behind my back.",
+  calls: "Nettles, for the thread! They're all along the wall! Nobody's had the heart to pull them!",
+  wait: "Four thin hides, and you've two already. Anything young with hair on it. Two armfuls of nettles. Then the bench, behind me.",
+  done: "Turn it over. Hm. That seam will hold, and that one thinks it will.\n\nHe won't see it. He'll be looking at the bolt. What's left over is yours. Make something that fits you.",
+  cheers: "My brother does the iron! You have to shout!",
+  goals: [
+    { t: "gather", of: ["thin_hide"], count: 4, label: "Thin hides", area: "southwood" },
+    { t: "gather", of: ["nettle"], count: 2, label: "Nettles for thread", area: "larkwell" },
+    { t: "make", patterns: ["leatherworker:leather_hands"], count: 1, label: "Make a pair of gloves at Greta's bench", area: "larkwell", who: "Wat, on the north gate", stage: 1 }
+  ],
+  pay: { goods: { thin_hide: 4, nettle: 3 } }
 });
 tale("greymaw", 5, "The One That Taught Them", "jory", {
   weight: 1.5,
@@ -48539,7 +48937,7 @@ tale("nineteen", 10, "Nineteen Kitchens", "dunn", {
   goals: [{ t: "talk", label: "Take the list to the milestone in Hollowdown" }],
   pay: { goods: { stew: 4, potion: 3 }, gear: { slot: "back", ilvl: 11, rarity: "rare" } }
 });
-var VALE_TALES = list12;
+var VALE_TALES = list14;
 
 // packages/shared/src/sense/cover.ts
 var COVER = {
@@ -48982,7 +49380,7 @@ var ROWS3 = /wall|fence|hedge$|_rail|barricade|stakes|red_thread|web_veil|hurdle
 var FAR_M = 3.2;
 var HOUSE_FAR_M = 6;
 var DEEP_M = 0.16;
-var CELL4 = 12;
+var CELL5 = 12;
 var NONE4 = [-0.5, 0.5, -0.5, 0.5];
 function plateOf(s) {
   const b2 = COVER[s.kind] ?? NONE4, f = FOOTPRINTS[s.kind].k, kx = f === "gate" ? 1 : s.s, kz = f === "gate" || f === "box" ? 1 : s.s, x0 = b2[0] * kx, x1 = b2[1] * kx, z0 = b2[2] * kz, z1 = b2[3] * kz, c2 = cos(s.yaw), n2 = sin(s.yaw), u = (x0 + x1) / 2, v = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2;
@@ -49007,10 +49405,10 @@ var rank2 = (s) => {
   const p = plateOf(s);
   return (isHouse(s.kind) ? 1e3 : ROWS3.test(s.kind) || THROUGH.test(s.kind) ? 90 : 0) + Math.min(400, p.hx * p.hz * 4);
 };
-function tidy2(list13, o) {
+function tidy2(list15, o) {
   const grid = /* @__PURE__ */ new Map(), key5 = (i, k) => (i + 4096) * 8192 + k + 4096;
   const add = (p) => {
-    for (let i = Math.floor((p.cx - p.r) / CELL4); i <= Math.floor((p.cx + p.r) / CELL4); i++) for (let k = Math.floor((p.cz - p.r) / CELL4); k <= Math.floor((p.cz + p.r) / CELL4); k++) {
+    for (let i = Math.floor((p.cx - p.r) / CELL5); i <= Math.floor((p.cx + p.r) / CELL5); i++) for (let k = Math.floor((p.cz - p.r) / CELL5); k <= Math.floor((p.cz + p.r) / CELL5); k++) {
       const q = key5(i, k), l = grid.get(q);
       if (l) l.push(p);
       else grid.set(q, [p]);
@@ -49019,7 +49417,7 @@ function tidy2(list13, o) {
   const inside3 = (p) => {
     if (isSoft(p.s.kind)) return null;
     let worst = null;
-    for (let i = Math.floor((p.cx - p.r) / CELL4); i <= Math.floor((p.cx + p.r) / CELL4); i++) for (let k = Math.floor((p.cz - p.r) / CELL4); k <= Math.floor((p.cz + p.r) / CELL4); k++) for (const q of grid.get(key5(i, k)) ?? []) {
+    for (let i = Math.floor((p.cx - p.r) / CELL5); i <= Math.floor((p.cx + p.r) / CELL5); i++) for (let k = Math.floor((p.cz - p.r) / CELL5); k <= Math.floor((p.cz + p.r) / CELL5); k++) for (const q of grid.get(key5(i, k)) ?? []) {
       if (isSoft(q.s.kind) || belongTogether(p.s.kind, q.s.kind)) continue;
       const d = push(p, q);
       if (d && d.deep > DEEP_M && d.deep > (worst?.deep ?? 0)) worst = d;
@@ -49062,15 +49460,15 @@ function tidy2(list13, o) {
     return { deep: need + 0.05 - least, x: x / l, z: z / l };
   };
   for (const s of o.others) add(plateOf(s));
-  const out3 = list13.map((s) => s), order = [];
-  list13.forEach((s, i) => {
+  const out3 = list15.map((s) => s), order = [];
+  list15.forEach((s, i) => {
     if (o.stays(s)) add(plateOf(s));
     else order.push(i);
   });
-  const ranks = new Map(order.map((i) => [i, rank2(list13[i])]));
+  const ranks = new Map(order.map((i) => [i, rank2(list15[i])]));
   order.sort((a, b2) => ranks.get(b2) - ranks.get(a) || a - b2);
   for (const i of order) {
-    let s = list13[i], p = plateOf(s), ok = false;
+    let s = list15[i], p = plateOf(s), ok = false;
     const from3 = s, row4 = ROWS3.test(s.kind), most3 = isHouse(s.kind) ? HOUSE_FAR_M : row4 ? 1.2 : s.kind === "field" ? 9 : FAR_M;
     for (let t3 = 0; t3 < 12; t3++) {
       const w = inWay(p) ?? inside3(p);
@@ -50981,7 +51379,7 @@ function make(region4) {
     }
     const what = GATHERED[kind2];
     if (what) {
-      const list13 = book.yields[what], y = list13[(n2 - 1) % list13.length];
+      const list15 = book.yields[what], y = list15[(n2 - 1) % list15.length];
       return { ...at4, name: y.name, text: { name: y.name }, yields: y };
     }
     const text2 = texts?.[(n2 - 1) % texts.length] ?? { name: kind2 };
@@ -50995,19 +51393,19 @@ var known = Object.fromEntries(FIND_REGIONS.map((r) => [r, all2.filter((f) => f.
 var findsOf = (region4) => known[region4] ?? [];
 var FIND_SETS = Object.fromEntries(FIND_REGIONS.flatMap((region4) => LORE[region4].sets.map((s) => [s.id, { ...s, region: region4, members: findsOf(region4).filter((f) => f.set?.id === s.id).sort((a, b2) => a.set.part - b2.set.part) }])));
 var luckOf = (f, salt = "") => mulberry32(hashString(`${f.id} ${salt}`));
-var CELL5 = 64;
-var keyOf3 = (cx, cz) => (cx + 4096) * 8192 + cz + 4096;
-var cells3 = /* @__PURE__ */ new Map();
+var CELL6 = 64;
+var keyOf4 = (cx, cz) => (cx + 4096) * 8192 + cz + 4096;
+var cells4 = /* @__PURE__ */ new Map();
 var none4 = [];
 for (const f of all2) {
-  const k = keyOf3(Math.floor(f.x / CELL5), Math.floor(f.z / CELL5)), l = cells3.get(k);
+  const k = keyOf4(Math.floor(f.x / CELL6), Math.floor(f.z / CELL6)), l = cells4.get(k);
   if (l) l.push(f);
-  else cells3.set(k, [f]);
+  else cells4.set(k, [f]);
 }
-var findsIn = (cx, cz) => cells3.get(keyOf3(cx, cz)) ?? none4;
+var findsIn = (cx, cz) => cells4.get(keyOf4(cx, cz)) ?? none4;
 function findsNear(x, z, r) {
   const out3 = [];
-  for (let i = Math.floor((x - r) / CELL5); i <= Math.floor((x + r) / CELL5); i++) for (let k = Math.floor((z - r) / CELL5); k <= Math.floor((z + r) / CELL5); k++) for (const f of findsIn(i, k)) if (sq(f.x - x) + sq(f.z - z) <= r * r) out3.push(f);
+  for (let i = Math.floor((x - r) / CELL6); i <= Math.floor((x + r) / CELL6); i++) for (let k = Math.floor((z - r) / CELL6); k <= Math.floor((z + r) / CELL6); k++) for (const f of findsIn(i, k)) if (sq(f.x - x) + sq(f.z - z) <= r * r) out3.push(f);
   return out3;
 }
 var FIND_ROOM_M = 14;
@@ -51216,7 +51614,7 @@ var ROWS4 = [
   hold2("riven", "camp", "shifting_tents", "Shifting Tents", 3505, -700, -2.22, 26, 50, "fort_plumbline")
 ];
 var HOLDS = ROWS4.map(({ from: _, ...h }) => ({ ...h, feeds: ROWS4.filter((r) => r.from === h.id).map((r) => r.id) }));
-var byId = new Map(HOLDS.map((h) => [h.id, h]));
+var byId2 = new Map(HOLDS.map((h) => [h.id, h]));
 var from2 = new Map(ROWS4.map((r) => [r.id, r.from]));
 var byRegion = /* @__PURE__ */ new Map();
 for (const h of HOLDS) {
@@ -51224,19 +51622,19 @@ for (const h of HOLDS) {
   if (l) l.push(h);
   else byRegion.set(h.region, [h]);
 }
-var CELL6 = 64;
-var cells4 = /* @__PURE__ */ new Map();
+var CELL7 = 64;
+var cells5 = /* @__PURE__ */ new Map();
 var NONE5 = [];
 var key2 = (cx, cz) => cx * 4096 + cz;
-for (const h of HOLDS) for (let cx = Math.floor((h.x - h.r) / CELL6); cx <= Math.floor((h.x + h.r) / CELL6); cx++) for (let cz = Math.floor((h.z - h.r) / CELL6); cz <= Math.floor((h.z + h.r) / CELL6); cz++) {
-  const k = key2(cx, cz), l = cells4.get(k);
+for (const h of HOLDS) for (let cx = Math.floor((h.x - h.r) / CELL7); cx <= Math.floor((h.x + h.r) / CELL7); cx++) for (let cz = Math.floor((h.z - h.r) / CELL7); cz <= Math.floor((h.z + h.r) / CELL7); cz++) {
+  const k = key2(cx, cz), l = cells5.get(k);
   if (l) l.push(h);
-  else cells4.set(k, [h]);
+  else cells5.set(k, [h]);
 }
-var holdsAt = (cx, cz) => cells4.get(key2(cx, cz)) ?? NONE5;
+var holdsAt = (cx, cz) => cells5.get(key2(cx, cz)) ?? NONE5;
 function holdOn(x, z, more = 0) {
   let best = null, d = Infinity;
-  for (let cx = Math.floor((x - more) / CELL6); cx <= Math.floor((x + more) / CELL6); cx++) for (let cz = Math.floor((z - more) / CELL6); cz <= Math.floor((z + more) / CELL6); cz++) for (const h of holdsAt(cx, cz)) {
+  for (let cx = Math.floor((x - more) / CELL7); cx <= Math.floor((x + more) / CELL7); cx++) for (let cz = Math.floor((z - more) / CELL7); cz <= Math.floor((z + more) / CELL7); cz++) for (const h of holdsAt(cx, cz)) {
     const e = hypot(h.x - x, h.z - z) - h.r;
     if (e <= more && e < d) {
       d = e;
@@ -51498,15 +51896,15 @@ function hubOfTown(id, h, site3, as = {}) {
 }
 var surfaces = /* @__PURE__ */ new Map();
 var near2 = /* @__PURE__ */ new Map();
-var CELL7 = 64;
-var keyOf4 = (x, z) => Math.floor(x / CELL7) * 65536 + Math.floor(z / CELL7);
+var CELL8 = 64;
+var keyOf5 = (x, z) => Math.floor(x / CELL8) * 65536 + Math.floor(z / CELL8);
 function openSurfaces(hubs) {
   near2 = /* @__PURE__ */ new Map();
   surfaces.clear();
   for (const h of hubs) {
     if (!h.town) continue;
     const r = (h.far ?? h.r) + 24;
-    for (let x = Math.floor((h.square.x - r) / CELL7); x <= Math.floor((h.square.x + r) / CELL7); x++) for (let z = Math.floor((h.square.z - r) / CELL7); z <= Math.floor((h.square.z + r) / CELL7); z++) {
+    for (let x = Math.floor((h.square.x - r) / CELL8); x <= Math.floor((h.square.x + r) / CELL8); x++) for (let z = Math.floor((h.square.z - r) / CELL8); z <= Math.floor((h.square.z + r) / CELL8); z++) {
       const k = x * 65536 + z, l = near2.get(k);
       if (l) l.push(h);
       else near2.set(k, [h]);
@@ -51522,7 +51920,7 @@ var surfaceIn = (hub) => {
   return s;
 };
 function liftAt(x, z) {
-  const l = near2.get(keyOf4(x, z));
+  const l = near2.get(keyOf5(x, z));
   let up = 0;
   if (l) for (const h of l) {
     if (h.paved !== void 0 && sq(x - h.square.x) + sq(z - h.square.z) > h.paved * h.paved) continue;
@@ -51637,7 +52035,7 @@ function roadGraph() {
   const roads = contRoads();
   if (graph && builtFor === roads) return graph;
   builtFor = roads;
-  const nodes2 = [], cells5 = /* @__PURE__ */ new Map(), key5 = (x, z) => `${Math.floor(x / JOIN)},${Math.floor(z / JOIN)}`;
+  const nodes2 = [], cells6 = /* @__PURE__ */ new Map(), key5 = (x, z) => `${Math.floor(x / JOIN)},${Math.floor(z / JOIN)}`;
   const link = (a, b2) => {
     const d = hypot(nodes2[a].x - nodes2[b2].x, nodes2[a].z - nodes2[b2].z);
     nodes2[a].next.push({ to: b2, d });
@@ -51649,13 +52047,13 @@ function roadGraph() {
       const me = nodes2.length;
       nodes2.push({ x: p.x, z: p.z, next: [] });
       if (last >= 0) link(last, me);
-      for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const o of cells5.get(key5(p.x + i * JOIN, p.z + k * JOIN)) ?? []) if (hypot(nodes2[o].x - p.x, nodes2[o].z - p.z) < JOIN) link(o, me);
+      for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const o of cells6.get(key5(p.x + i * JOIN, p.z + k * JOIN)) ?? []) if (hypot(nodes2[o].x - p.x, nodes2[o].z - p.z) < JOIN) link(o, me);
       last = me;
     }
     for (let i = nodes2.length - r.points.length; i < nodes2.length; i++) {
-      const k = key5(nodes2[i].x, nodes2[i].z), c2 = cells5.get(k);
+      const k = key5(nodes2[i].x, nodes2[i].z), c2 = cells6.get(k);
       if (c2) c2.push(i);
-      else cells5.set(k, [i]);
+      else cells6.set(k, [i]);
     }
   }
   return graph = nodes2;
@@ -53636,8 +54034,8 @@ var GROUNDS = {
   /** Who came too late for a house within the walls. */
   latecomers: { pieces: (r) => [["campfire", 0, 0], ["tent", -4.4, -2.6, 1], ["tent", 0.4, -5, 0.1], ["tent", 4.8, -2, -1.1], ["cart", -5.4, 3.6, any2(r)], ["crates", 3.4, 3, any2(r)], ["barrels", -1.8, 4.4], ["log_pile", 7.6, 2.6, any2(r)]] }
 };
-var wished = (list13) => {
-  const n2 = list13.map((w) => {
+var wished = (list15) => {
+  const n2 = list15.map((w) => {
     const [name, count = "1"] = w.split("*");
     return { name, left: Number(count) };
   }), out3 = [];
@@ -54744,11 +55142,11 @@ function placesBy(land2) {
   }
   return weak;
 }
-function neighbourly(list13, cx, cz, land2) {
-  if (list13.length === 0) return list13;
+function neighbourly(list15, cx, cz, land2) {
+  if (list15.length === 0) return list15;
   const by4 = placesBy(land2);
-  if (![[0, 0], [CELL_M, 0], [0, CELL_M], [CELL_M, CELL_M]].some(([x, z]) => by4.has(key4(cx * CELL_M + x, cz * CELL_M + z)))) return list13;
-  return list13.map((s) => {
+  if (![[0, 0], [CELL_M, 0], [0, CELL_M], [CELL_M, CELL_M]].some(([x, z]) => by4.has(key4(cx * CELL_M + x, cz * CELL_M + z)))) return list15;
+  return list15.map((s) => {
     if (s.mild || s.named) return s;
     const home = s.enemy.slice(0, s.enemy.indexOf(":"));
     return (by4.get(key4(s.x, s.z)) ?? []).some((p) => p.region !== home && s.level >= p.top + STRONGER && hypot(s.x - p.o.x, s.z - p.o.z) < edgeAt(p.o, atan2(s.x - p.o.x, s.z - p.o.z)) + NEAR_M3) ? { ...s, mild: true } : s;
@@ -55094,22 +55492,22 @@ var avenuesOf = (plan) => plan.hearts.flatMap((h) => {
   const m = middleOf(h, name), g2 = HEARTS[name]?.gates?.[0] ?? [0, 20], out3 = atan2(g2[0], g2[1]);
   return [{ ...m.at(g2[0], g2[1]), yaw: h.yaw + out3, area: h.area }];
 });
-function dressed(list13, name, middle, yaw) {
+function dressed(list15, name, middle, yaw) {
   const { as, gone: gone2 } = WONDERS[name], c2 = cos(yaw), s = sin(yaw), near6 = (o) => {
     const x = o.x - middle.x, z = o.z - middle.z;
     return { right: x * c2 - z * s, before: x * s + z * c2, d: hypot(x, z) };
   };
-  if (as) for (const o of list13) {
+  if (as) for (const o of list15) {
     const to = as[o.kind];
     if (to && near6(o).d < (to[2] ?? 60)) {
       o.kind = to[0];
       if (to[1] !== void 0) o.s = to[1];
     }
   }
-  return gone2 ? list13.filter((o) => {
+  return gone2 ? list15.filter((o) => {
     const n2 = near6(o);
     return !gone2.some(([x, z, r, kinds]) => kinds.includes(o.kind) && sq(n2.right - x) + sq(n2.before - z) < r * r);
-  }) : [...list13];
+  }) : [...list15];
 }
 var asTheyWillStand = (plan) => wondersOf(plan).reduce((l, w) => dressed(l, w.name, w.middle, w.yaw), [...plan.structures]);
 var byCell = /* @__PURE__ */ new Map();
@@ -55124,8 +55522,8 @@ function openWonders(plans2) {
         else byCell.set(k, [p]);
       }
       if (settled.has(plan)) continue;
-      const list13 = plan.structures, left = dressed(list13, name, middle, yaw);
-      list13.splice(0, list13.length, ...left);
+      const list15 = plan.structures, left = dressed(list15, name, middle, yaw);
+      list15.splice(0, list15.length, ...left);
     }
     settled.add(plan);
   }
@@ -55136,11 +55534,11 @@ var roomRound = (s) => {
   const f = sizeOf(s.kind, s.s);
   return Math.max(2.4, hypot(f.hx, f.hz) + 0.8);
 };
-function clearOfWonders(list13, cx, cz) {
-  if (byCell.size === 0) return list13;
+function clearOfWonders(list15, cx, cz) {
+  if (byCell.size === 0) return list15;
   const near6 = [];
   for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) near6.push(...wonderPieces(cx + i, cz + k));
-  return near6.length === 0 ? list13 : list13.filter((t3) => !near6.some((s) => sq(s.x - t3.x) + sq(s.z - t3.z) < sq(roomRound(s) + (t3.r ?? 0))));
+  return near6.length === 0 ? list15 : list15.filter((t3) => !near6.some((s) => sq(s.x - t3.x) + sq(s.z - t3.z) < sq(roomRound(s) + (t3.r ?? 0))));
 }
 
 // packages/shared/src/realm/cell.ts
@@ -55149,11 +55547,11 @@ var bins = /* @__PURE__ */ new WeakMap();
 function sorted2(plan) {
   const known3 = bins.get(plan);
   if (known3) return known3;
-  const cells5 = /* @__PURE__ */ new Map(), clearings = /* @__PURE__ */ new Map();
+  const cells6 = /* @__PURE__ */ new Map(), clearings = /* @__PURE__ */ new Map();
   const into = (p) => {
     const k = cellKey(cellOf2(p.x), cellOf2(p.z));
-    let c2 = cells5.get(k);
-    if (!c2) cells5.set(k, c2 = empty());
+    let c2 = cells6.get(k);
+    if (!c2) cells6.set(k, c2 = empty());
     return c2;
   };
   for (const s of plan.structures) into(s).structures.push(s);
@@ -55170,7 +55568,7 @@ function sorted2(plan) {
     if (l) l.push(c2);
     else clearings.set(k, [c2]);
   }
-  const out3 = { cells: cells5, clearings };
+  const out3 = { cells: cells6, clearings };
   bins.set(plan, out3);
   return out3;
 }
@@ -55199,24 +55597,24 @@ function settledIn(cx, cz) {
   }
   return l;
 }
-function outside2(cx, cz, list13) {
-  if (list13.length === 0) return list13;
+function outside2(cx, cz, list15) {
+  if (list15.length === 0) return list15;
   const walls = [];
   for (const plan of plansNear(cx, cz)) {
-    const { cells: cells5 } = sorted2(plan);
-    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls.push(...cells5.get(cellKey(cx + i, cz + k))?.structures ?? []);
+    const { cells: cells6 } = sorted2(plan);
+    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls.push(...cells6.get(cellKey(cx + i, cz + k))?.structures ?? []);
   }
   for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls.push(...wonderPieces(cx + i, cz + k));
-  return walls.length === 0 ? list13 : list13.map((s) => {
+  return walls.length === 0 ? list15 : list15.map((s) => {
     const p = outOf(walls, s, 0.6);
     return p.x === s.x && p.z === s.z ? s : { ...s, ...p };
   });
 }
-function grown(list13, cx, cz) {
+function grown(list15, cx, cz) {
   const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M, here = [];
   for (const plan of plansNear(cx, cz)) for (const p of plan.places.values()) if (WOODS2[p.row.id] && hypot(p.outline.x - x, p.outline.z - z) < farthest(p.outline) * 1.15 + CELL_M) here.push(p);
-  if (here.length === 0) return list13;
-  return list13.flatMap((t3) => {
+  if (here.length === 0) return list15;
+  return list15.flatMap((t3) => {
     let best = null, d = 1.12;
     for (const p of here) {
       const r = reachIn(p.outline, t3.x, t3.z);
@@ -56024,10 +56422,10 @@ var known2 = /* @__PURE__ */ new WeakMap();
 var POLES = /* @__PURE__ */ new Set(["f_pennant", "war_banner"]);
 var DROP = 2.2;
 function piecesAt(f) {
-  let list13 = known2.get(f);
-  if (list13) return list13;
+  let list15 = known2.get(f);
+  if (list15) return list15;
   const r = luckOf(f, "pieces"), h = contHeight(f.x, f.z), wet3 = f.kind === "raft" || f.kind === "fishing";
-  list13 = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind2, x, z, yaw = 0, s = 1, look], i) => {
+  list15 = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind2, x, z, yaw = 0, s = 1, look], i) => {
     const at4 = outOf2(f, x, z), seed = look ?? Math.floor(r() * 1e9);
     if (kind2 === "f_raft" || kind2 === "rowboat") {
       const b2 = afloat({ kind: kind2, x: at4.x, z: at4.z, yaw: f.yaw + yaw, s, seed }, i > 0 ? 14 : 4);
@@ -56044,8 +56442,8 @@ function piecesAt(f) {
     const piece = { kind: kind2, x: at4.x, z: at4.z, yaw: f.yaw + yaw, s, seed };
     return i > 0 && !wet3 && misfitOf(piece) > LOOSE2 ? [] : [kind2 === "f_bones" ? clearOfRoad(piece) : piece];
   });
-  known2.set(f, list13);
-  return list13;
+  known2.set(f, list15);
+  return list15;
 }
 function afloat(s, far4) {
   const p = plateOf(s), hold3 = (x, z, yaw) => {
@@ -56185,9 +56583,9 @@ function facing2(x, z, yaw, r) {
   return yaw;
 }
 function cornersOf2(p, r) {
-  const h0 = contHeight(p.at.x, p.at.z), form = FORMS[Math.floor(p.rng() * FORMS.length)], mirror = p.rng() < 0.5, list13 = mirror ? [...form].reverse().map(([a, b2]) => [-a, b2]) : form;
-  return list13.map(([u, v], i) => {
-    const end = i === 0 || i === list13.length - 1, R = (u + (p.rng() - 0.5) * (end ? 0.06 : 0.16)) * r, A = (v + (p.rng() - 0.5) * (end ? 0.05 : 0.16)) * r;
+  const h0 = contHeight(p.at.x, p.at.z), form = FORMS[Math.floor(p.rng() * FORMS.length)], mirror = p.rng() < 0.5, list15 = mirror ? [...form].reverse().map(([a, b2]) => [-a, b2]) : form;
+  return list15.map(([u, v], i) => {
+    const end = i === 0 || i === list15.length - 1, R = (u + (p.rng() - 0.5) * (end ? 0.06 : 0.16)) * r, A = (v + (p.rng() - 0.5) * (end ? 0.05 : 0.16)) * r;
     let best = p.spot(R, A), cost2 = Infinity;
     for (const k of [1, 0.92, 1.08, 0.84, 1.15, 0.74]) {
       const q = p.spot(R * k, A * k), h = contHeight(q.x, q.z), c2 = Math.abs(h - h0) * 0.11 + (h < h0 ? (h0 - h) * 0.05 : 0) + Math.abs(k - 1) * 1.6 + (depthAt(q.x, q.z) > 0.2 ? 4 : 0) + (contRoadDistance(q.x, q.z) < 4 ? 1.5 : 0);
@@ -56289,8 +56687,8 @@ function hearth(s, right, ahead) {
   const h = s.p.put("host_hearth", right, ahead, { slack: 6, steep: 3, gap: 1.6 }) ?? s.p.put("host_hearth", right, ahead, { slack: 13, steep: 4, gap: 0.8 }) ?? s.p.set("host_hearth", s.def.x, s.def.z, s.def.yaw);
   s.things.push({ key: "fire", kind: "fire", x: h.x, z: h.z, yaw: h.yaw });
 }
-function cages(s, list13) {
-  list13.forEach(([r, a], i) => {
+function cages(s, list15) {
+  list15.forEach(([r, a], i) => {
     const c2 = s.p.put("host_cage", r, a, { yaw: near4(s.rng, 0.5), slack: 4 });
     if (!c2) return;
     s.things.push({ key: `cage.${i}`, kind: "cage", x: c2.x, z: c2.z, yaw: c2.yaw });
@@ -56325,7 +56723,7 @@ function approach(s, right, ahead, length, half) {
     if (s.rng() < 0.8) s.p.set("felled", q.x, q.z, s.rng() * 6, 1, false);
   }
 }
-var wayOf = (s, list13) => list13.map(([r, a]) => s.p.stand(r, a, 4)).filter((q) => q !== null);
+var wayOf = (s, list15) => list15.map(([r, a]) => s.p.stand(r, a, 4)).filter((q) => q !== null);
 var level = (x, z, r) => [0, 1, 2, 3, 4, 5].every((i) => Math.abs(contHeight(x + sin(i * 1.05) * r, z + cos(i * 1.05) * r) - contHeight(x, z)) < r * 0.35) && depthAt(x, z) < 0.2 && contRoadDistance(x, z) > r * 0.5;
 var FARMED2 = /* @__PURE__ */ new Set(["meadow", "downs", "broadleaf", "oldgrowth", "heath", "marsh", "alpine", "conifer", "taiga", "steppe", "scrub", "savanna", "oasis", "jungle", "gloam", "blight"]);
 function burntFarm(s, from3, to) {
@@ -56349,7 +56747,7 @@ function burntFarm(s, from3, to) {
 }
 
 // packages/shared/src/war/layoutBrick.ts
-var TRADES = {
+var TRADES2 = {
   timber: [["host_crane", 0, 0], ["log_pile", -5, 2.4, 0.2], ["log_pile", -5.2, -0.4, 0.1], ["log_pile", 5, 2, 1.4], ["log_pile", 5.4, -2.4, 1.5], ["scaffold", 0.4, -5.6], ["host_wagon", 7, 6, 0.4], ["host_stakes", -8.6, 4.6, 1.2]],
   quarry: [["host_pit", 0, 0, 0, 1.2], ["host_crane", 5.4, 1.6, -0.8], ["cliff", -8, -6, 0.4, 0.8], ["scaffold", -4.6, -7, 0.4], ["ore_cart", 1.4, 6.6, 0.3], ["ore_cart", -5.6, 4.8, 1.4], ["rubble", 7.4, -4, 1], ["rubble", -8.4, 1, 2], ["host_wagon", 8.4, 7, 0.4]],
   mine: [["mine_entrance", 0, -7.5], ["ore_cart", 1.6, -2, 0.1], ["ore_cart", 1.8, 2.4, 0.2], ["host_slag", -6.4, -4], ["scaffold", 6.4, -5, -0.5], ["host_forge", -7, 4.6, 1.5], ["rubble", 5, 2, 1], ["host_wagon", 7, 6, 0.4], ["host_crane", 5.6, -1.4, 0.4]],
@@ -56373,7 +56771,7 @@ function works(s) {
   }
   const y = yard3 ?? { ...p.spot(0, -R * 0.2), r: 0, a: -R * 0.2 }, side = y.r > 0.1 ? 1 : -1;
   p.lane([-side * 3, R], [-side * 3, -R * 0.3], 2.4);
-  for (const [k, r, a, yaw = 0, z = 1] of TRADES[def.trade ?? "ash"] ?? TRADES.ash) p.put(k, y.r + r * side, y.a + a, { yaw: yaw * side, s: z, slack: 4.5, steep: k === "cliff" || k === "mine_entrance" ? 5 : 2.6 });
+  for (const [k, r, a, yaw = 0, z = 1] of TRADES2[def.trade ?? "ash"] ?? TRADES2.ash) p.put(k, y.r + r * side, y.a + a, { yaw: yaw * side, s: z, slack: 4.5, steep: k === "cliff" || k === "mine_entrance" ? 5 : 2.6 });
   cages(s, [[-side * R * 0.42, -R * 0.5], [-side * R * 0.54, -R * 0.36], [-side * R * 0.36, -R * 0.66]]);
   tents(s, [-side * R * 0.42], [R * 0.02, R * 0.24, R * 0.46], side * (Math.PI / 2));
   hearth(s, -side * 3.6, -R * 0.46);
@@ -56537,8 +56935,8 @@ function across3(s, line6, door) {
     p.set("kiln_tower", q.x, q.z, p.at.yaw);
   }
 }
-var rows3 = (s, list13) => {
-  for (const [k, r, a, yaw = 0, z = 1] of list13) if (!lava(s.p, r, a)) s.p.put(k, r, a, { yaw, s: z, slack: 6, steep: k === "kiln_great" ? 9 : k === "kiln_stack" ? 7 : 4, gap: 1.6 });
+var rows3 = (s, list15) => {
+  for (const [k, r, a, yaw = 0, z = 1] of list15) if (!lava(s.p, r, a)) s.p.put(k, r, a, { yaw, s: z, slack: 6, steep: k === "kiln_great" ? 9 : k === "kiln_stack" ? 7 : 4, gap: 1.6 });
 };
 function theKiln(s) {
   const { p, def } = s, W7 = Math.PI / 2, lord2 = (id, r, a, level2, role) => {
@@ -57448,7 +57846,7 @@ function joinPlaces(o) {
     return all5;
   };
   const ends = goals.map((q) => ({ ...q, i: of(q.x, q.z) })).filter((q) => q.i >= 0), there = (q) => cost2[q.i] < Infinity;
-  const joinAll = (list13) => list13.filter(there).sort((a, b2) => cost2[a.i] - cost2[b2.i]).map((g2) => ({ g: g2, path: pathTo(g2.i) })).filter(({ g: g2, path: path3 }) => !join(path3, g2.id)).map(({ g: g2 }) => g2);
+  const joinAll = (list15) => list15.filter(there).sort((a, b2) => cost2[a.i] - cost2[b2.i]).map((g2) => ({ g: g2, path: pathTo(g2.i) })).filter(({ g: g2, path: path3 }) => !join(path3, g2.id)).map(({ g: g2 }) => g2);
   const starts = roads();
   search(starts);
   const cut = ends.filter((q) => !there(q));
@@ -57674,14 +58072,14 @@ var BEFORE_TOWN_M = 46;
 var TRACK_HALF = 1.9;
 var TRACK_M = 48;
 function arrive(o) {
-  const { region: region4 } = o, m = MANNERS[region4], homes2 = homesOf(region4), G4 = 24, cells5 = /* @__PURE__ */ new Map(), cm = (v) => Math.round(v * 20) / 20;
+  const { region: region4 } = o, m = MANNERS[region4], homes2 = homesOf(region4), G4 = 24, cells6 = /* @__PURE__ */ new Map(), cm = (v) => Math.round(v * 20) / 20;
   const book = (x, z, r) => {
-    const k = `${Math.floor(x / G4)},${Math.floor(z / G4)}`, l = cells5.get(k);
+    const k = `${Math.floor(x / G4)},${Math.floor(z / G4)}`, l = cells6.get(k);
     if (l) l.push({ x, z, r });
-    else cells5.set(k, [{ x, z, r }]);
+    else cells6.set(k, [{ x, z, r }]);
   };
   const near6 = (x, z, far4) => {
-    for (let i = Math.floor((x - far4 - 12) / G4); i <= Math.floor((x + far4 + 12) / G4); i++) for (let k = Math.floor((z - far4 - 12) / G4); k <= Math.floor((z + far4 + 12) / G4); k++) for (const q of cells5.get(`${i},${k}`) ?? []) if (hypot(q.x - x, q.z - z) < far4 + q.r) return true;
+    for (let i = Math.floor((x - far4 - 12) / G4); i <= Math.floor((x + far4 + 12) / G4); i++) for (let k = Math.floor((z - far4 - 12) / G4); k <= Math.floor((z + far4 + 12) / G4); k++) for (const q of cells6.get(`${i},${k}`) ?? []) if (hypot(q.x - x, q.z - z) < far4 + q.r) return true;
     return false;
   };
   for (const s of o.structures) {
@@ -58303,22 +58701,22 @@ function standBack(plan) {
   }
   const middle = (l) => ({ x: l.reduce((a, s) => a + s.x, 0) / l.length, z: l.reduce((a, s) => a + s.z, 0) / l.length }), at4 = new Map([...groups].map(([k, l]) => [k, middle(l)]));
   const { quiet: quiet2, free } = footing(plan);
-  for (const [camp3, list13] of groups) {
-    const angry = list13.filter((s) => !s.mild);
+  for (const [camp3, list15] of groups) {
+    const angry = list15.filter((s) => !s.mild);
     if (angry.length === 0) continue;
     const who = angry.map((s) => s.enemy), level2 = Math.max(...angry.map((s) => s.level));
-    if (list13[0].route) {
-      const route = aside(list13[0].route, standOff(who, level2, 0, 4), plan, quiet2);
-      for (const s of list13) out3[index.get(s)] = route ? { ...s, route, x: route[0].x + (s.x - list13[0].x), z: route[0].z + (s.z - list13[0].z) } : { ...s, mild: true };
+    if (list15[0].route) {
+      const route = aside(list15[0].route, standOff(who, level2, 0, 4), plan, quiet2);
+      for (const s of list15) out3[index.get(s)] = route ? { ...s, route, x: route[0].x + (s.x - list15[0].x), z: route[0].z + (s.z - list15[0].z) } : { ...s, mild: true };
       continue;
     }
-    const c2 = at4.get(camp3), wide2 = Math.max(...list13.map((s) => hypot(s.x - c2.x, s.z - c2.z))), roam = Math.max(...angry.map((s) => s.roam)), home = toRoad(lanes, c2.x, c2.z);
+    const c2 = at4.get(camp3), wide2 = Math.max(...list15.map((s) => hypot(s.x - c2.x, s.z - c2.z))), roam = Math.max(...angry.map((s) => s.roam)), home = toRoad(lanes, c2.x, c2.z);
     let need = standOff(who, level2, roam, wide2), off = standOffTown(who, level2, roam, wide2);
     const gone2 = fromTowns(plan.safe, c2.x, c2.z);
     if (home >= need && gone2 >= off) continue;
-    const area2 = list13[0].area ? plan.places.get(list13[0].area) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, c2.x, c2.z)) : 0;
+    const area2 = list15[0].area ? plan.places.get(list15[0].area) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, c2.x, c2.z)) : 0;
     const others = [...at4].filter(([k, o]) => k !== camp3 && hypot(o.x - c2.x, o.z - c2.z) < FAR_M2 + CAMPS_M).map(([, o]) => ({ x: o.x, z: o.z, r: Math.min(CAMPS_M, hypot(o.x - c2.x, o.z - c2.z) - 1) }));
-    const good3 = (x, z) => toRoad(lanes, x, z) >= need && fromTowns(plan.safe, x, z) >= off && dry(x, z) && regionAt(x, z) === region4 && contSlope(x, z, 3) <= FLAT2 && (!area2 || reachIn(area2.outline, x, z) <= deep2) && !others.some((o) => hypot(o.x - x, o.z - z) < o.r) && quiet2(x, z) && free(x, z) && list13.every((s) => dry(x + s.x - c2.x, z + s.z - c2.z));
+    const good3 = (x, z) => toRoad(lanes, x, z) >= need && fromTowns(plan.safe, x, z) >= off && dry(x, z) && regionAt(x, z) === region4 && contSlope(x, z, 3) <= FLAT2 && (!area2 || reachIn(area2.outline, x, z) <= deep2) && !others.some((o) => hypot(o.x - x, o.z - z) < o.r) && quiet2(x, z) && free(x, z) && list15.every((s) => dry(x + s.x - c2.x, z + s.z - c2.z));
     let to = furtherBack(c2, FAR_M2, good3), still = false;
     if (!to && roam > 1.5) {
       need = standOff(who, level2, 1.5, wide2);
@@ -58327,7 +58725,7 @@ function standBack(plan) {
       still = true;
     }
     if (to) at4.set(camp3, to);
-    for (const s of list13) out3[index.get(s)] = to ? { ...s, x: s.x + to.x - c2.x, z: s.z + to.z - c2.z, ...still ? { roam: Math.min(s.roam, 1.5) } : {} } : { ...s, mild: true };
+    for (const s of list15) out3[index.get(s)] = to ? { ...s, x: s.x + to.x - c2.x, z: s.z + to.z - c2.z, ...still ? { roam: Math.min(s.roam, 1.5) } : {} } : { ...s, mild: true };
   }
   return out3;
 }
@@ -58392,11 +58790,11 @@ function standAlone(plan) {
     else groups.set(s.camp, [s]);
   }
   let camp3 = WATCHES;
-  for (const list13 of groups.values()) {
-    if (list13.every((s) => s.mild)) continue;
-    const name = list13.find((s) => s.named), fights = fightsOf(name ? [name, ...list13.filter((s) => s !== name)] : list13, (s) => small(s.enemy)), { route, area: home } = list13[0];
-    if (fights.length < 2 || fights.length >= CROWD && !name && !route && !(home && sentAfter(plan.book, home, list13.map((s) => s.enemy)))) continue;
-    const x0 = name?.x ?? list13.reduce((a, s) => a + s.x, 0) / list13.length, z0 = name?.z ?? list13.reduce((a, s) => a + s.z, 0) / list13.length, turn2 = hashString(`${plan.region} watch ${list13[0].camp}`) % 628 / 100;
+  for (const list15 of groups.values()) {
+    if (list15.every((s) => s.mild)) continue;
+    const name = list15.find((s) => s.named), fights = fightsOf(name ? [name, ...list15.filter((s) => s !== name)] : list15, (s) => small(s.enemy)), { route, area: home } = list15[0];
+    if (fights.length < 2 || fights.length >= CROWD && !name && !route && !(home && sentAfter(plan.book, home, list15.map((s) => s.enemy)))) continue;
+    const x0 = name?.x ?? list15.reduce((a, s) => a + s.x, 0) / list15.length, z0 = name?.z ?? list15.reduce((a, s) => a + s.z, 0) / list15.length, turn2 = hashString(`${plan.region} watch ${list15[0].camp}`) % 628 / 100;
     const area2 = home ? plan.places.get(home) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, x0, z0)) : 0, mine = new Set(fights.slice(1).flat().map((s) => index.get(s)));
     const way2 = Math.min(RING_M, toEntry(plan.entry, x0, z0) + 4);
     fights.slice(1).forEach((fight, k) => {
@@ -58519,8 +58917,8 @@ function planKey(region4) {
   return key5;
 }
 var brought = /* @__PURE__ */ new Map();
-function bringPlans(list13) {
-  for (const b2 of list13) brought.set(b2.region, b2);
+function bringPlans(list15) {
+  for (const b2 of list15) brought.set(b2.region, b2);
 }
 function broughtPlan(book) {
   const b2 = brought.get(book.id);
@@ -58556,7 +58954,7 @@ var homes = /* @__PURE__ */ new WeakMap();
 var BUCKET3 = 16;
 var near5 = /* @__PURE__ */ new Map();
 var all3 = [];
-var keyOf5 = (x, z) => Math.floor(x / BUCKET3) * 65536 + Math.floor(z / BUCKET3);
+var keyOf6 = (x, z) => Math.floor(x / BUCKET3) * 65536 + Math.floor(z / BUCKET3);
 function measure(s, room3, sill) {
   const f = FOOTPRINTS[s.kind], hx = f.k === "box" ? f.hx * s.s : 3, hz = f.k === "box" ? f.hz : 3, c2 = cos(s.yaw), n2 = sin(s.yaw), ground = (u, v) => contHeight(s.x + u * s.s * c2 + v * n2, s.z - u * s.s * n2 + v * c2);
   let known3 = null;
@@ -58578,11 +58976,11 @@ function measure(s, room3, sill) {
   } };
 }
 function floorAt(x, z) {
-  const list13 = near5.get(keyOf5(x, z));
-  if (!list13) return -Infinity;
+  const list15 = near5.get(keyOf6(x, z));
+  if (!list15) return -Infinity;
   let y = -Infinity;
-  for (let i = 0; i < list13.length; i++) {
-    const h = list13[i], { s, front, room: room3 } = h, box5 = FOOTPRINTS[s.kind].k === "box", k = box5 ? 1 : s.s, c2 = cos(s.yaw), n2 = sin(s.yaw), px = x - s.x, pz = z - s.z, u = (px * c2 - pz * n2) / k / (box5 ? s.s : 1), v = (px * n2 + pz * c2) / k, off = Math.abs(u - room3.door[0]);
+  for (let i = 0; i < list15.length; i++) {
+    const h = list15[i], { s, front, room: room3 } = h, box5 = FOOTPRINTS[s.kind].k === "box", k = box5 ? 1 : s.s, c2 = cos(s.yaw), n2 = sin(s.yaw), px = x - s.x, pz = z - s.z, u = (px * c2 - pz * n2) / k / (box5 ? s.s : 1), v = (px * n2 + pz * c2) / k, off = Math.abs(u - room3.door[0]);
     if (onFloor(s, room3, x, z, 0.25 * k) || off < room3.door[1] / 2 + 0.1 && v > 0 && v < front + SILL) y = Math.max(y, h.y);
     else if (off < STEP_HALF && v >= front && v < front + SILL + STEPS_LONG && h.drop > 0.05) y = Math.max(y, h.y - (v - front - SILL) * FALL2);
   }
@@ -58609,7 +59007,7 @@ function openHomes(plans2) {
     homes.set(s, h);
     all3.push(h);
     const seen = /* @__PURE__ */ new Set();
-    for (let dx = -12; dx <= 12; dx += 8) for (let dz = -12; dz <= 12; dz += 8) seen.add(keyOf5(s.x + dx, s.z + dz));
+    for (let dx = -12; dx <= 12; dx += 8) for (let dz = -12; dz <= 12; dz += 8) seen.add(keyOf6(s.x + dx, s.z + dz));
     for (const k of seen) {
       const l = near5.get(k);
       if (l) l.push(h);
@@ -58627,7 +59025,7 @@ function openHomes(plans2) {
   setFloors((x, z) => Math.max(floorAt(x, z), over2(x, z), spans.length ? boardsAt(spans, x, z) : -Infinity));
 }
 function outOfTheWay(lamp) {
-  for (const h of near5.get(keyOf5(lamp.x, lamp.z)) ?? []) {
+  for (const h of near5.get(keyOf6(lamp.x, lamp.z)) ?? []) {
     const { s, front } = h, [u, v] = within3(s, lamp.x, lamp.z), off = u - h.room.door[0], c2 = cos(s.yaw), n2 = sin(s.yaw);
     if (Math.abs(off) > ASIDE3 || v < front || v > front + 2.6) continue;
     const to = (h.room.door[0] + (off < 0 ? -ASIDE3 : ASIDE3)) * s.s;
@@ -58638,10 +59036,10 @@ function outOfTheWay(lamp) {
 }
 var ASIDE3 = 1.7;
 var homeOf = (s) => homes.get(s) ?? null;
-function solidOf2(list13) {
-  const open3 = list13.filter((s) => homes.has(s));
-  if (!open3.length) return structureColliders(list13);
-  return [...structureColliders(list13.filter((s) => !homes.has(s))), ...open3.flatMap((s) => roomColliders(s, homes.get(s).room))];
+function solidOf2(list15) {
+  const open3 = list15.filter((s) => homes.has(s));
+  if (!open3.length) return structureColliders(list15);
+  return [...structureColliders(list15.filter((s) => !homes.has(s))), ...open3.flatMap((s) => roomColliders(s, homes.get(s).room))];
 }
 
 // packages/shared/src/realm/townscape.ts
@@ -58890,8 +59288,8 @@ function lay(plan, id, hub, small3) {
     let m = room3(x, z, 6, false);
     if (m > 1.3 && inside3(x, z) && (m = Math.min(m, contRoadDistance(x, z) - 0.9)) > 1.3) free.push({ x, z, m });
   }
-  const chapel2 = there.find((s) => s.kind === "chapel"), list13 = [...chapel2 ? ["graves"] : [], ...WANTED[plan.region] ?? USUAL2], rounds = small3 ? 1 : Math.max(1, Math.round(sq(hub.r / 60) * 1.6));
-  for (let round11 = 0; round11 < rounds; round11++) for (const name of list13) {
+  const chapel2 = there.find((s) => s.kind === "chapel"), list15 = [...chapel2 ? ["graves"] : [], ...WANTED[plan.region] ?? USUAL2], rounds = small3 ? 1 : Math.max(1, Math.round(sq(hub.r / 60) * 1.6));
+  for (let round11 = 0; round11 < rounds; round11++) for (const name of list15) {
     if (name === "graves" && round11 > 0) continue;
     const use3 = USES[name], gap = 0.75;
     let best = null, score = Infinity;
@@ -59201,7 +59599,7 @@ var HUB_BODIES = [.../* @__PURE__ */ new Set([...BODIES2, "folk_child", ...Objec
 // packages/shared/src/war/supply.ts
 var MINUTE2 = 6e4;
 var RECOVER_MS = 30 * MINUTE2;
-var GATHER_MS = 12 * MINUTE2;
+var GATHER_MS2 = 12 * MINUTE2;
 
 // packages/server/src/world/land.ts
 import { readFileSync as readFileSync2 } from "node:fs";
