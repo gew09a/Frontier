@@ -1,5 +1,8 @@
-h-hollowdown {"calls":270,"triangles":1177483,"programs":25,"geometries":400,"x":-2382,"y":29,"z":1225,"fetchMs":284,"cr
-h-sallowfen {"calls":257,"triangles":1025802,"spent":{"land":1598,"rivers":29,"lava":10,"bridges":36,"foliage":281,"thin
-h-amberveldt {"calls":213,"triangles":868550,"spent":{"land":1176,"rivers":27,"lava":10,"foliage":283,"things":294,"wood
-b-jadewater {"calls":163,"triangles":811313,"spent":{"land":1342,"rivers":28,"lava":10,"bridges":22,"foliage":263,"thing
-b-hollowdown {"calls":132,"triangles":823425,"spent":{"land":1298,"rivers":29,"lava":10,"bridges":6,"foliage":283,"thing
+The Wyrmspine: 4671 buildings, 40 people, 198 spawns, 299 kB, for a browser 62.4 kB, 6667 ms
+  nobody knows a place called "wyrmspine_bridge_1"
+  nobody knows a place called "wyrmspine_bridge_1"
+  wyrmspine:marrow_run: room for 2 of 5 grounds
+The Cinderlands: 7980 buildings, 43 people, 330 spawns, 507 kB, for a browser 99.5 kB, 3176 ms
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
+w4-road {"calls":207,"triangles":966625,"spent":{"land":1426,"rivers":21,"falls":3,"lava":19,"bridges":23,"foliage":286,"things":149,"woods":11,"drift":12,"cloudsea":31,"finds":2,"streets":28,"smalls":10,"air":1},"drawn":{"land":62,"woods":2,"streets":13,"things":55,"foliage":17,"air":1,"rivers":3,"puffs":1,"finds":4,"cloudsea":2,"drift":3},"x":1646,"y":129,"z":-2765,"fetchMs":37139,"createMs":6906,"helped":false,"settleMs":541,"built":24,"updateMs":0.102,"slots":157,"kinds":244,"items":8486,"vertices":1699839,"near":54,"far":38,"cards":24663,"portraits":82,"home":"wyrmspine"}
