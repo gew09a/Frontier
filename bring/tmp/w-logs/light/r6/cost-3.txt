@@ -1,0 +1,8 @@
+amberveldtT: off 241 calls 1.44 M | on 257 calls 1.74 M | worst with a piece +59 calls +0.57 M | pieces [[34,167],[43,143],[41,197],[37,201],[31,205],[41,196],[37,233],[40,275]]
+wyrmspineT: off 284 calls 1.98 M | on 313 calls 2.21 M | worst with a piece +77 calls +0.52 M | pieces [[35,169],[29,138],[48,203],[39,216],[46,270],[37,257],[47,275],[40,288]]
+highmarch1: off 302 calls 2.52 M | on 322 calls 2.85 M | worst with a piece +69 calls +0.82 M | pieces [[38,245],[29,202],[25,188],[32,218],[49,468],[38,332],[30,376],[43,482]]
+sunscar1: off 298 calls 1.91 M | on 305 calls 1.99 M | worst with a piece +51 calls +0.31 M | pieces [[22,108],[18,96],[25,118],[27,112],[34,216],[30,206],[32,231],[44,220]]
+jadewaterT: off 287 calls 2.45 M | on 297 calls 2.53 M | worst with a piece +71 calls +0.44 M | pieces [[39,151],[44,157],[32,164],[49,186],[39,265],[49,313],[42,356],[61,357]]
+rivenT: off 327 calls 2.07 M | on 338 calls 2.12 M | worst with a piece +72 calls +0.36 M | pieces [[41,183],[48,179],[38,159],[41,151],[53,286],[49,296],[50,275],[61,303]]
+hollowdown1: off 382 calls 2.56 M | on 392 calls 2.62 M | worst with a piece +54 calls +0.30 M | pieces [[31,105],[25,104],[22,110],[25,102],[38,203],[38,238],[44,229],[39,245]]
+wyrmspine1: off 306 calls 2.34 M | on 312 calls 2.42 M | worst with a piece +60 calls +0.39 M | pieces [[25,136],[38,153],[28,121],[20,110],[35,242],[54,311],[39,244],[32,198]]
