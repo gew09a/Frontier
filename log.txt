@@ -1,105 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/outfits.test.ts (201 tests) 5712ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 894ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 417ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 548ms
- ✓ packages/server/test/quests.test.ts (8 tests) 626ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 520ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4481ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+ ✓ packages/server/test/vale.test.ts (28 tests) 9436ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 8715ms
+ ✓ packages/server/test/server.test.ts (15 tests) 46888ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4844ms
+     ✓ serves static files without ever leaving the folder 325ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4357ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3385ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20360ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4733ms
+     ✓ shows other players running, jumping and stopping 1286ms
+     ✓ bounds a client that sends commands 10x too fast 4327ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 546ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 593ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 441ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 498ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 438ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 1841ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1694ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2250ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 640ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3941ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1092ms
+ ✓ packages/server/test/land.test.ts (12 tests) 8859ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1077ms
+     ✓ is the same land every time 435ms
+     ✓ holds its water: no lake or river stands above the land beside it 982ms
+     ✓ has roads one can walk from end to end 703ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2531ms
+     ✓ has no pit one falls into and never leaves 2497ms
+ ✓ packages/client/test/director.test.ts (13 tests) 8ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 196ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 17ms
+ ✓ packages/client/test/actors.test.ts (3 tests) 13ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 522ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 376ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 53428ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5513ms
+     ✓ see garrisons only where a hold stands on them 836ms
+     ✓ are crossed by the Host, and not used by it 476ms
+     ✓ are walked from end to end, and nobody goes for the traveller 26635ms
+     ✓ are ridden as well, and nobody goes for the rider 19292ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1783ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1781ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2764ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 465ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 485ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 345ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 968ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 339ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5007ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4281ms
+ ✓ packages/client/test/party.test.ts (4 tests) 17ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 40ms
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 12438ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1071ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 7153ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 331ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 404ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 447ms
-     ✓ Morghul beats most who come alone, whatever they play 1070ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1780ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1754ms
- ✓ packages/client/test/account.test.ts (15 tests) 26ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4759ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4682ms
- ✓ packages/client/test/sense.test.ts (9 tests) 16331ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 16315ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1750ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 725ms
-     ✓ draws the whole of it as one well-formed picture 1004ms
- ✓ packages/server/test/homes.test.ts (6 tests) 14004ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 8261ms
-     ✓ whoever has to appear where a house stands appears in the street before it 4561ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 406ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 11880ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 833ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 557ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 644ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 452ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 810ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 729ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 806ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 703ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 673ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 568ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 516ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 557ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 796ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 548ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 354ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 443ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1166ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 5557ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 3101ms
-     ✓ wear the colours of their country, walls and roof 1936ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 518ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 10726ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 5644ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1204ms
-     ✓ one gets through on the road 2685ms
-     ✓ a browser, which knows less, lays out the same 487ms
- ✓ packages/client/test/host.test.ts (4 tests) 722ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 695ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 10ms
- ✓ packages/server/test/door.test.ts (2 tests) 2150ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2075ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 279ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 4ms
-
- Test Files  19 passed (19)
-      Tests  455 passed (455)
-   Start at  00:51:43
-   Duration  111.08s (tests 85%, import 8%, transform 6%)
+ Test Files  18 passed (18)
+      Tests  386 passed (386)
+   Start at  00:51:18
+   Duration  155.32s (tests 89%, import 7%, transform 4%)
 
