@@ -1,5 +1,9 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":13,"fell":0.5466666666666666
-{"kind":"boss","name":"scrivener","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":19,"fell":0.30666666666666
-{"kind":"boss","name":"precentor","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.37333333333333
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":6,"fell":0.8133333333333335
-{"kind":"boss","name":"abbot","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":19,"fell":0.3466666666666666,"
+   0.0 building
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1200 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+  23.4 in after 11.9 s; downloaded 4.64 MB
+  50.3 {"place":"town","frames":158,"rafs":157,"median":50,"worst":191.95,"script":44.33,"layout":1.45,"task":53.56,"ours":41.57,"own":{"sim":2.68,"actors":10.88,"env":5.5,"modules":3.78,"render":18.73},"calls":168,"ktris":756,"ratio":0.8,"passes":0,"upKB":24,"texMB":89,"bufMB":169,"msMB":0,"heapMB":641,"dom":4546,"people":64,"foes":5,"at":[-7,8,128]}
+  79.4 {"place":"fight","frames":200,"rafs":312,"median":33.3,"worst":86.65,"script":25.39,"layout":0.29,"task":30.35,"ours":24.05,"own":{"sim":1.43,"actors":3.01,"env":2.42,"modules":2.25,"render":14.94},"calls":87,"ktris":435,"ratio":0.8,"passes":0,"upKB":19,"texMB":89,"bufMB":176,"msMB":0,"heapMB":599,"dom":4546,"people":8,"foes":9,"at":[83,31,-150]}
