@@ -1,17 +1,19 @@
-ready 28694
-elderwoodT: off 324 calls 1.71 M | on 355 calls 2.02 M | worst with a piece +86 calls +0.62 M | pieces [[50,192],[39,195],[31,208],[42,221],[55,311],[44,269],[38,308],[46,314]]
-node:fs:2430
-    return binding.writeFileUtf8(
-                   ^
 
-Error: ENOENT: no such file or directory, open '/tmp/w-logs/light/r5/cost-1.txt'
-    at Object.writeFileSync (node:fs:2430:20)
-    at appendFileSync (node:fs:2512:6)
-    at file:///tmp/w-logs/light/cost.mjs:13:22 {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'open',
-  path: '/tmp/w-logs/light/r5/cost-1.txt'
-}
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Node.js v22.23.5
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 79819ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 69773ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 10014ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  01:26:12
+   Duration  84.71s (tests 94%, transform 3%, import 2%)
+
