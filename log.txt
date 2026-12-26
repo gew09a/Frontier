@@ -1,15 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 26910ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26361ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26493ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26709ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26906ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 37019ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17873ms
+     ✓ ranger at 0 ms round trip 14298ms
+     ✓ mage at 120 ms round trip 19543ms
+     ✓ ranger at 120 ms round trip 15166ms
+     ✓ mage at 200 ms round trip 20557ms
+     ✓ ranger at 200 ms round trip 15463ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  13:10:42
-   Duration  30.92s (tests 87%, transform 10%, import 2%)
+      Tests  6 passed (6)
+   Start at  13:10:43
+   Duration  40.23s (tests 92%, transform 6%, import 1%)
 
