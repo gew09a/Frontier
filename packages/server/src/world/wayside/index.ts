@@ -1,4 +1,4 @@
-import { AOI_LEAVE, WAYSIDES, WAYSIDE_CRATE, taleCoins, taleXp, type WaysideDef, type WaysideLand } from '@frontier/shared';
+import { OUT_OF_SIGHT_M, WAYSIDES, WAYSIDE_CRATE, taleCoins, taleXp, type WaysideDef, type WaysideLand } from '@frontier/shared';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { grantXp } from '../../sim/combat/progression.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
@@ -23,11 +23,11 @@ const BY_THEMSELVES: readonly WaysideLand[] = ['briarvale'];
 /** So long on the road before the first one; so long between two for the same person; and when there was no room for one, again after this. */
 const FIRST_MS = 75_000, FIRST_MORE_MS = 60_000, AGAIN_MS = 170_000, AGAIN_MORE_MS = 110_000, RETRY_MS = 5000;
 /** Nobody nearer than this for so long, and it is as if it had never been. */
-const LONELY_M = 135, LONELY_MS = 6000;
+const LONELY_M = 215, LONELY_MS = 6000;
 /** Whoever has helped is thanked if he is still this near. */
 const THANKS_M = 70, HEARD_M = 48;
 /** When it is over they leave, and are gone once nobody is this near; but not for ever. */
-const UNSEEN_M = AOI_LEAVE + 2, LEAVES_MS = 150_000, CLOSE_M = 44;
+const UNSEEN_M = OUT_OF_SIGHT_M, LEAVES_MS = 150_000, CLOSE_M = 44;
 
 interface Book { on: Happening[]; due: WeakMap<PlayerEntity, number>; /** What he has seen last. */ seen: WeakMap<PlayerEntity, string[]>; alone: WeakMap<Happening, number> }
 const books = new WeakMap<Zone, Book>();
@@ -66,7 +66,7 @@ function look(zone: Zone, b: Book, p: PlayerEntity): void {
   if (!spot || !def || !startWayside(zone, def, spot)) { b.due.set(p, zone.now + RETRY_MS); return; }
   b.seen.set(p, [...seen, def.id].slice(-Math.max(1, all.length - 1)));
   // Whoever is on the road with him has seen it as well.
-  for (const o of zone.players.values()) if (Math.hypot(o.move.x - spot.x, o.move.z - spot.z) < 110) b.due.set(o, zone.now + AGAIN_MS + zone.rng() * AGAIN_MORE_MS);
+  for (const o of zone.players.values()) if (o === p || Math.hypot(o.move.x - spot.x, o.move.z - spot.z) < OUT_OF_SIGHT_M) b.due.set(o, zone.now + AGAIN_MS + zone.rng() * AGAIN_MORE_MS);
 }
 
 const everyone = (h: Happening): number[] => [...h.folk, ...h.foes, ...(h.prop === null ? [] : [h.prop]), ...h.beasts];

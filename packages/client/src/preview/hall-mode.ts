@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { DUNGEONS, collisionForZone, dungeonZone, groundOf, type CollisionWorld, type DungeonId } from '@frontier/shared';
+import { DUNGEONS, dungeonZone, groundOf, type CollisionWorld, type DungeonId } from '@frontier/shared';
+import { createDungeonCollision } from '../game/party/dungeonCollision.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createOrbitBefore } from '../../test/was/asBefore.ts';
 import { createDungeon } from '../render/env/dungeon/index.ts';
@@ -48,7 +49,8 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.fog; renderer.toneMappingExposure = env.mood.exposure;
     // &orbit: through the game's own camera, after a few steps on the spot. &was: through the one of before. `pitch` in radians then.
     if (s.has('orbit')) {
-      world ??= collisionForZone(dungeonZone(def));
+      // The game's own walls, its shut doors among them.
+      if (!world) { const walls = createDungeonCollision(dungeonZone(def)); walls.apply({ id, size: 1, startedAt: 0, endedAt: null, open: def.gates.filter((d) => d.open).map((d) => d.id), used: [], bosses: {}, checkpoint: def.checkpoints[0]!.id, pools: {} }); world = walls.world; }
       const orbit = (s.has('was') ? createOrbitBefore : createOrbitCamera)(camera, { shake: false, mouseSensitivity: 1 } as Parameters<typeof createOrbitCamera>[1]);
       orbit.setWorld(world); orbit.setClosed(env.closed ?? null); orbit.yaw = yaw; orbit.pitch = num('pitch', 0.24);
       for (let i = 0; i < 40; i++) { if (s.has('back')) orbit.zoom(Math.sign(num('back', 9) - 9)); orbit.update(0.05, x, y, z); }
@@ -56,6 +58,9 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
       updateSeeThrough(camera, x, y, z, 1, orbit.blockers, orbit.closed, orbit.faded);
       if (orbit.closed && orbit.faded > 0.98) cast.visible = false;
     }
+    // &crowd: somebody in every room, drawn or not as the game does it. &lens=x,y,z: what one sees should the lens ever get there, behind a wall or over a vault.
+    if (s.has('crowd')) for (const r of def.rooms) { const f = def.floors.filter((q) => q.room === r.id), m = f[f.length >> 1]!.shape, px = m.reduce((n, p) => n + p[0], 0) / m.length, pz = m.reduce((n, p) => n + p[1], 0) / m.length; put('drowned_cantor', px, pz, 0); cast.children.at(-1)!.visible = env.sees?.(px, pz) ?? true; }
+    if (s.has('lens')) { const [lx, ly, lz] = s.get('lens')!.split(',').map(Number); camera.position.set(lx!, ly!, lz!); camera.lookAt(x, y + 1.3, z); camera.updateMatrixWorld(); env.update(0.1, (clock += 0.1), focus, camera); updateSeeThrough(camera, x, y, z, 1, [], !s.has('was'), 0); cast.visible = true; }
     const t1 = performance.now();
     for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
     return { createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };

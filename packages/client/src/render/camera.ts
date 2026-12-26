@@ -16,6 +16,8 @@ const AIR_PULL = 0.09, AIR_PULL_MAX = 12;
 const AIR_MIN_PITCH = -1.2, AIR_MAX_PITCH = 1.45;
 /** Under water one lies: the pivot is this much lower. The lens stays so far below the surface, and rather sinks behind the diver than comes nearer than this. */
 const DIVE_SINK = 0.55, DIVE_SKIN = 0.35, DIVE_LEAST = 4.6;
+/** Where a slope is in the way there, the lens slides up along it by steps of this (radians), at most so many in one picture, and tilts up a little, so that whoever looks up still sees what is above. */
+const DIVE_SLIDE = 0.08, DIVE_SLIDES = 5, DIVE_TILT = 1.1;
 /** Above this nothing stands between the camera and the rider. */
 const NOTHING_ABOVE_M = 90;
 /** Up to this height the ordinary view shows an enemy from head to toe at any zoom. */
@@ -54,6 +56,8 @@ const INDOOR_LEAST = 4.4, INDOOR_MOST = 11.5;
 const BACK_SPEED = 6;
 /** Nearer than from ... to ..., indoors, the view widens by so many degrees: there is less room to stand back than there is to see. */
 const WIDE_FROM = 4.6, WIDE_FULL = 1.6, WIDER = 13;
+/** So long after a closed space the lens is kept out of the ground as strictly as beside a cliff: the rock one has just left is still behind one. */
+const LATELY_S = 1.2;
 /** That near one's own body goes. */
 const FADE_FROM = 0.95, FADE_FULL = 0.55;
 /** With the lens beside the line of sight: how far one stands beside the middle of the picture, as a share of it. */
@@ -140,6 +144,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   let wantedAir = AIR_DISTANCE, air = 0, airTarget = 0, pull = 0, pullTarget = 0;
   /** How much of the view is that of a diver, 0..1, and how high the water stands over him. */
   let sunk = 0, surface: number | null = null, lastSurface = 0;
+  /** How far the ground has pushed the lens up under water, and how far it has got with that. */
+  let slide = 0, slid = 0;
   let trauma = 0;
   let ask: ((x: number, z: number) => Closed | null) | null = null;
   let time = 0;
@@ -150,6 +156,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   let closed: Closed | null = null, room: Room | null = null, exact: Room = () => {}, shoulder = 0, faded = 0;
   /** The lens is on its way into a house or out of one. */
   let paced = false, housed = false;
+  /** Seconds for which the lens may not cut into the ground, not even for one picture. */
+  let firm = 0;
   /** Lens and aim, seen over the shoulder: right, up, back of the pivot. `rest`: what is left of the pose of the room one has just left. */
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), restEye = new THREE.Vector3(), restAim = new THREE.Vector3();
   /** Degrees the view is wider, and what it is without that. */
@@ -234,6 +242,16 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     camera.position.y = Math.max(camera.position.y, world!.height(camera.position.x, camera.position.z) + CLEARANCE);
     const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw);
     lookAt.x += -cy * restAim.x; lookAt.y += restAim.y; lookAt.z += sy * restAim.x;
+  };
+  /** Beside a cliff: no nearer to the ground than the lens is thick. Along the line to whom it follows there is always such a place. */
+  const keepOut = (): void => {
+    const p = camera.position, r = lensOf(camera.near) * 0.75, dx = pivot.x - p.x, dy = pivot.y - p.y, dz = pivot.z - p.z, long = Math.hypot(dx, dy, dz), n = Math.ceil(long / 0.1), land = world!;
+    for (let i = 0; i < n; i++) {
+      const t = i / n, x = p.x + dx * t, y = p.y + dy * t - r, z = p.z + dz * t;
+      if (y < land.height(x, z) || y < land.height(x + r, z) || y < land.height(x - r, z) || y < land.height(x, z + r) || y < land.height(x, z - r)) continue;
+      if (i > 0) { p.set(x, y + r, z); boom = Math.max(0.05, long - i * 0.1); }
+      return;
+    }
   };
   const widen = (dt: number, to: number): void => {
     if (camera.fov !== ownFov) plainFov = camera.fov;
@@ -341,8 +359,9 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       if (sunk < 1e-3 && surface === null) sunk = 0;
       if (airTarget === 0 && surface === null) self.pitch += (Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch)) - self.pitch) * damp(0.12, dt);
       // Only somebody under a roof has to stay close.
-      const under = world !== null && ask !== null && air === 0 ? ask(x, z) : null, inside = under?.air ? under : null, ceiling = under?.ceiling ?? null;
+      const round = world !== null && ask !== null && air === 0 ? ask(x, z) : null, under = round?.firm ? null : round, inside = under?.air ? under : null, ceiling = under?.ceiling ?? null;
       housed = ceiling !== null;
+      firm = inside || round?.firm ? LATELY_S : air > 0 || ceiling ? 0 : Math.max(0, firm - dt);
       let reach = Math.min(under ? INDOOR_MOST : Infinity, zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed));
       const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw);
       // Closing in, the pivot rises to the head and the view levels out over the shoulder.
@@ -357,6 +376,17 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
           reach += (near - reach) * sunk; pitch += (flat - pitch) * sunk;
         }
       }
+      if (surface !== null) {
+        // The ground is a floor that seldom lies flat: up along it, as far as the surface lets one, and down again by the same way.
+        const least = Math.min(reach, DIVE_LEAST), top = Math.max(0, Math.asin(Math.max(-1, Math.min(1, (surface - DIVE_SKIN - pivot.y) / least))) - pitch);
+        const fits = (up: number): boolean => freeLength(pitch + up, least) >= least;
+        if (slide > 0 && fits(Math.max(0, slide - DIVE_SLIDE))) slide = Math.max(0, slide - DIVE_SLIDE);
+        else for (let i = 0; i < DIVE_SLIDES && slide < top && !fits(slide); i++) slide += DIVE_SLIDE;
+        slide = Math.min(slide, top);
+      } else slide = 0;
+      slid += (slide - slid) * damp(slide > slid ? 0.05 : 0.2, dt);
+      if (slide === 0 && slid < 1e-3) slid = 0;
+      pitch += slid;
       camera.up.set(0, 1, 0);
 
       if (inside) {
@@ -383,12 +413,13 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
         const side = near * 0.35;
         camera.position.set(pivot.x + bx * d - cy * side, pivot.y + by * d, pivot.z + bz * d + sy * side);
         // Aim past the character: what matters is in front of it, not on top of it.
-        const lead = 1.1, over = 0.25 + 0.4 * (1 - near) * (1 - air);
+        const lead = 1.1, over = 0.25 + 0.4 * (1 - near) * (1 - air) + Math.min(DIVE_TILT, slid);
         lookAt.set(pivot.x + sy * lead - cy * side, pivot.y + over + giant * GIANT_UP, pivot.z + cy * lead + sy * side);
         if (closed) { closed = room = null; restEye.set(eye.x - side, eye.y - by * d, eye.z - cp * d); restAim.set(aim.x - side, aim.y - over - giant * GIANT_UP, 0); }
         shoulder = side; faded = 0;
         eye.set(side, by * d, cp * d);
         if (restEye.lengthSq() + restAim.lengthSq() > 0) out(dt);
+        if (firm > 0) keepOut();
         watchBlockers(dt);
         camera.lookAt(lookAt);
         widen(dt, 0);
@@ -414,11 +445,11 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       blocked = 0;
       for (const s of slots) { s.of = null; s.w = 0; }
       air = airTarget; pull = pullTarget;
-      sunk = surface === null ? 0 : 1;
+      sunk = surface === null ? 0 : 1; slide = slid = 0;
       giant = giantTarget = 0;
       mourning = mourningTarget = 0;
       trauma = 0;
-      closed = room = null; paced = false; shoulder = wider = faded = 0;
+      closed = room = null; paced = false; firm = shoulder = wider = faded = 0;
       eye.set(0, 0.6, 2.5); restEye.set(0, 0, 0); restAim.set(0, 0, 0);
     },
   };

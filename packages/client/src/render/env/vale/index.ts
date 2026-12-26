@@ -11,8 +11,8 @@ import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
 import { ASIDE, BASE_ASIDE, KIT, OPENED as OPEN, structureScale, type KitId } from '../kit/structures.ts';
 import type { Closed } from '../../../contracts.ts';
-import { CANDLEPIT, closedHome } from '../closed.ts';
-import { createLightRig } from '../lights.ts';
+import { CANDLEPIT, closedHome, inMine, roundPit } from '../closed.ts';
+import { createLightRig, WIDE_M, WIDE_SIZE } from '../lights.ts';
 import { createFader } from '../kit/fade.ts';
 import { footOf, leaning, lieOf } from '../lie.ts';
 import { dist } from '../noise.ts';
@@ -28,6 +28,8 @@ import { createSunk } from '../sunk.ts';
 import { hillSteps } from './skyline.ts';
 import { bushes } from './undergrowth.ts';
 import { createWater } from './water.ts';
+import { probe } from '../probe.ts';
+import { lookFrom } from '../sight.ts';
 import { villageSteps } from '../continent/streets.ts';
 import { spanOf } from '@frontier/shared/town';
 
@@ -45,7 +47,11 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 /** From how far one sees into a house through its door. */
 const ROOM_M = 30;
 /** How much sooner everything turns into its silhouette where the computer is slow; and how far small things are seen there. */
-const PLAIN_LOD = 0.44, PLAIN_HIDE = 0.7;
+const PLAIN_LOD = 0.62, PLAIN_HIDE = 0.85;
+/** And how much further out where the card has room to spare; so many seconds from the one to the other. */
+const RICH_LOD = 1.4, RICH_HIDE = 1.7, SLIDES_S = 3;
+/** From one end of the vale one sees to the other. */
+const VALE_M = 900;
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][]; /** Everything that stands in it, as it stands there: for whoever checks that it makes sense (shared/sense). */ readonly standing: ReadonlySet<Item> }
 
 /** What stands for a structure here. */
@@ -99,16 +105,18 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   DRESSING.forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front); if (HUNG.has(q.kind)) houses.find((h) => Math.abs(h.s.x - q.x) < 9 && Math.abs(h.s.z - q.z) < 9 && onFloor(h.s, h.room, q.x, q.z, HUNG_M))?.hung.push({ it, hide: it.hide }); });
   for (const q of about) { const seat = lying(q.kind, q.x, q.z, q.yaw, q.s); batch.lean(batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, seat.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78), seat.right, seat.front); }
   yield 0.96;
+  /** Where a slow computer gets less than everybody else: how much. */
+  const poor = new Map<Item, { lod: number; hide: number }>();
   for (const p of trees) {
     cover.shares(p.x, p.z, share);
     // A wood hides its own depths: trees in it may turn into silhouettes sooner than one that stands alone.
-    const lod = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5 ? 36 : 52;
-    // Old trees are landmarks and stay as long as the hills do; what grows under them does not.
+    const deep = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5;
+    // Trees stay as long as the hills do: all of them in their plain shape cost less than four in full. Only where there is no card what is no landmark ends sooner.
     // The bare land: the stair round the Old Oak is no hill.
     const lie = lieOf(valeLand, p.x, p.z, footOf(p.kind, p.s));
-    batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, p.h > 10 ? 330 : 150, lie, leaning(lie, p.h > 5));
+    poor.set(batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, deep ? 62 : 76, p.h > 2.5 ? VALE_M : 260, lie, leaning(lie, p.h > 5)), { lod: deep ? 36 : 52, hide: p.h > 10 ? 330 : 150 });
   }
-  for (const u of low) { const lie = lieOf(valeLand, u.x, u.z, 0.9 * u.s); batch.add('bush', u.look, u.x, lie.y - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95, lie); }
+  for (const u of low) { const lie = lieOf(valeLand, u.x, u.z, 0.9 * u.s); poor.set(batch.add('bush', u.look, u.x, lie.y - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 170, lie), { lod: 26, hide: 95 }); }
   yield 0.97;
   const life = yield* from(0.97, 0.99, lifeSteps());
 
@@ -124,6 +132,13 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const weather = createValeMood(sky, lights, mood, water.sky);
   let lastX = Infinity, lastZ = Infinity, plain = false, home: (typeof houses)[number] | null = null;
   const full = new Map<Item, { lod: number; hide: number }>(), fader = createFader(() => { lastX = Infinity; });
+  /** From one step of detail to the next nothing jumps: over some seconds everything goes from the distances it had to those it gets. */
+  const sliding = new Map<Item, { from: { lod: number; hide: number }; to: { lod: number; hide: number } }>();
+  let step = 2, slid = 1, begun = false;
+  const slide = (): void => {
+    for (const [it, { from, to }] of sliding) { it.lod = from.lod + (to.lod - from.lod) * slid; if (it.hide > 0) it.hide = from.hide > 0 ? from.hide + (to.hide - from.hide) * slid : to.hide; }
+    batch.refresh(); if (slid === 1) sliding.clear();
+  };
   /** Height of the floor of the mine, while one is in it; else nothing. */
   let below = 0;
 
@@ -133,17 +148,30 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     kitStats: () => batch.stats(), standing: batch.items,
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
     setDetail(level) {
-      if (plain !== (level === 0)) { for (const it of batch.items) { const o = full.get(it) ?? { lod: it.lod, hide: it.hide }; full.set(it, o); const small = o.hide < 200 && o.hide !== ROOM_M; it.lod = level === 0 ? o.lod * PLAIN_LOD : o.lod; if (small && it.hide > 0) it.hide = level === 0 ? o.hide * PLAIN_HIDE : o.hide; } lastX = Infinity; }
+      if (level !== step) {
+        const was = new Map([...batch.items].map((it) => [it, { lod: it.lod, hide: it.hide }]));
+        for (const [it, o] of was) {
+          const o0 = full.get(it) ?? o, less = poor.get(it) ?? o0; full.set(it, o0);
+          const lod = level === 0 ? less.lod * PLAIN_LOD : level === 3 && o0.hide !== ROOM_M ? o0.lod * RICH_LOD : o0.lod;
+          const small = (h: number): boolean => h < 200 && h !== ROOM_M, hide = level === 0 ? less.hide * (small(less.hide) ? PLAIN_HIDE : 1) : o0.hide * (level === 3 && small(o0.hide) ? RICH_HIDE : 1);
+          sliding.set(it, { from: o, to: { lod, hide } });
+        }
+        step = level; slid = begun ? 0 : 1; if (!begun) slide();
+      }
       if (plain !== (level === 0)) { foliage.sparse(level === 0); lastX = Infinity; }
-      plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
+      foliage.beyond(level > 2 ? 1 : level > 1 ? 0.6 : 0);
+      if (level > 0) lights.reach(level > 1 ? WIDE_M : 30, level > 1 ? WIDE_SIZE : undefined);
+      // Shadows may be switched off where everything else is there.
+      const bare = level === 0 || !lights.sun.castShadow; plain = level === 0; DIM.value.set(bare ? 0.62 : 0, level > 1 ? 48 : 28); mood.exposure = bare ? 0.88 : 1; },
     // Under somebody's roof and down in the mine the camera stays inside.
-    closed: () => (home !== null ? home.closed : below ? CANDLEPIT : null),
+    closed: (x, z) => (home !== null ? home.closed : below ? CANDLEPIT : roundPit(x, z)),
     update(dt, timeSec, focus, camera) {
       const { x, z } = focus;
+      begun = true; if (sliding.size) { slid = Math.min(1, slid + dt / SLIDES_S); slide(); }
+      lookFrom(camera?.position ?? focus, dt); probe.after?.('things');
       // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
       if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { fader.back(home.shell); home = null; noRoof(); }
-      // Whoever keeps to its wall is still in the mine.
-      below = galleryDistance(x, z) < (below ? 0.1 : -0.8) && x < (below ? -258 : -260) ? valeHeight(x, z) : 0;
+      below = inMine(below !== 0, x, z) ? valeHeight(x, z) : 0;
       if (home === null) for (const h of houses) if (Math.abs(h.s.x - x) < 8 && Math.abs(h.s.z - z) < 8 && onFloor(h.s, h.room, x, z, -0.35)) { home = h; underRoof(h.s, h.room, h.y, h.s.kind === 'windmill' ? 2 : 1); fader.away(h.shell); break; }
       // A house between the camera and whoever stands behind it opens up (seeThrough.ts). Then its room has to go as well, or one would look at the wallpaper.
       if (camera) for (const h of houses) {
@@ -154,7 +182,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
         const bare = between || h === home; if (bare === h.bare) continue;
         h.bare = bare; for (const q of h.hung) { if (bare) q.hide = q.it.hide; q.it.hide = bare ? -1 : q.hide; } lastX = Infinity;
       }
-      fader.update(dt);
+      fader.update(dt); probe.after?.('houses');
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
       if (PAINTED) { styledWind(); feelGround(x, z, dt); }
@@ -162,17 +190,18 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       if (dist(x - lastX, z - lastZ) > REFRESH_M) {
         lastX = x; lastZ = z;
-        batch.refresh(x, z);
-        terrain.refresh(x, z);
-        foliage.survey(x, z);
-        puffs.assign(batch.items, x, z);
+        batch.refresh(); probe.after?.('things');
+        terrain.refresh(x, z, step > 1 ? 2.4 : 1); probe.after?.('land');
+        foliage.survey(x, z); probe.after?.('grass');
+        puffs.assign(batch.items, x, z); probe.after?.('smoke');
       }
       // Inside the walls almost every tuft would fall on a street: do not submit them.
       foliage.update(x, z, 0.4 + 0.6 * Math.max(0, Math.min(1, (dist(TOWN.x - x, TOWN.z - z) - 14) / 26)), camera);
+      probe.after?.('grass');
       puffs.update();
       // By night smoke is grey against the stars, not a white flag.
       (puffs.mesh.material as THREE.MeshLambertMaterial).color.setScalar(1 - 0.62 * hours.night);
-      life.update(dt, timeSec, x, z);
+      life.update(dt, timeSec, x, z); probe.after?.('animals');
       sky.position.set(x, 0, z);
       lights.follow(focus);
       const w = weatherOver(dt, 'briarvale', home !== null || below !== 0);
@@ -183,10 +212,10 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       sunk.update(dt, { eye, water: zone.under?.water(eye.x, eye.z) ?? null, day: 1 - hours.night, mood, sun: lights.sun, hemi: lights.hemi, over, ground: zone.under!, who: focus });
       rain.set(eye, 0.8 + 0.5 * w.fall, below || sunk.on ? 0 : 0.9 * w.fall, 0, 0, 0, hours.night);
       LAMPLIGHT.value = 0.45 + 0.8 * hours.gold + 4.2 * hours.night;
-      air.update(x, z, weather.lamps, mood.fog, hours.night);
+      air.update(x, z, weather.lamps, mood.fog, hours.night); probe.after?.('light');
     },
     dispose() {
-      sunk.dispose(); viewFocus.on = false; DIM.value = 0; noSoil(); noWeather(); rain.dispose(); fader.done();
+      sunk.dispose(); viewFocus.on = false; DIM.value.set(0, 48); noSoil(); noWeather(); rain.dispose(); fader.done();
       worldUniforms.uFogLift.value = 0;
       object.removeFromParent();
       terrain.dispose(); ways.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();

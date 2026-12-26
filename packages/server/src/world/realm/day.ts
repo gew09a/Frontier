@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { BOOKS, CELL_M, COUNTRY_GREETINGS, ROAD_GREETINGS, ROAD_NOTICED, ROAD_TALK, TRADE_OF, dayShare, hubErrands, hubFolk, partOfDay, planOf, resolveCollisions, type Errand, type HubPerson, type HubPlan, type RegionId } from '@frontier/shared';
+import { AFAR_M, BOOKS, CELL_M, COUNTRY_GREETINGS, ROAD_GREETINGS, ROAD_NOTICED, ROAD_TALK, TRADE_OF, dayShare, hubErrands, hubFolk, partOfDay, planOf, resolveCollisions, type Errand, type HubPerson, type HubPlan, type RegionId } from '@frontier/shared';
 import { isClear } from '../../sim/ai/steering.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { stir, type CellFigure } from '../../sim/regions.ts';
@@ -27,7 +27,7 @@ interface Town extends Voices {
   /** Since when nobody has been near. */ quietSince: number;
 }
 /** From this far away one can see somebody walk. */
-const SEEN_M = 95;
+const SEEN_M = AFAR_M;
 /** Milliseconds of a tick for learning one's way about, for one town, and how many squares are looked at between two looks at the clock. */
 const STUDY_MS = 0.6, SQUARES = 60;
 /** The same until they know the first few: before that nobody can go anywhere, and somebody is looking at them. */

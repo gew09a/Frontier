@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { BRIARVALE, FLYING, collisionForZone, contHeight, CONTINENT, createMoveState, siteById, stepMovement, VALE_ROADS, type CollisionWorld } from '@frontier/shared';
 import { createOrbitCamera } from '../src/render/camera.ts';
 import { CAVES, SETTINGS, abbey, houses, mine, walk, type Count, type Space, type Walker } from './closedWalk.ts';
+import { alongWalls, edge, edgeOfMine, hallOf, type Edge } from './closedEdge.ts';
 import { createOrbitBefore } from './was/asBefore.ts';
 import { createOrbitCamera as before } from './was/camera.ts';
 
@@ -87,4 +88,15 @@ describe('the camera where there is rock round one', () => {
   }, 240_000);
   // Wanted are 95 of 100. Who fights with his back to a wall has the lens in his neck, there is no other place for it; then his body goes and he sees what is ahead.
   it('and all through the abbey', () => { const a = abbey(); holds([{ ...a, way: a.way.slice(0, 90) }], 0.9, 0.008); }, 240_000);
+
+  // Asked of what is drawn and not of what the camera believes: is there stone between him and the lens, or between the lens and a corner of what it looks through?
+  const never = (e: Edge, places: number): void => { expect(e.places).toBeGreaterThan(places); expect(e.outside, e.where.slice(0, 12).join('\n')).toBe(0); };
+  it('never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well', () => {
+    const shut = hallOf('drowned_abbey', false), all = alongWalls(shut, 0.5), some = (every: number, from: number) => all.filter((_, i) => i % every === from);
+    expect(all.length).toBeGreaterThan(2500);
+    never(edge(shut, some(45, 3)), 55);
+    never(edge(shut, some(60, 11), 25, 2.37), 40);
+    const open = hallOf('drowned_abbey', true); never(edge(open, alongWalls(open, 0.5).filter((_, i) => i % 60 === 7)), 40);
+  }, 240_000);
+  it('nor from inside the rock of the mine, or of the pit before it', () => { never(edgeOfMine(mine(), 0.5, 5), 70); }, 240_000);
 });

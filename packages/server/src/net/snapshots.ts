@@ -3,6 +3,7 @@ import { canLoot } from '../sim/combat/loot.ts';
 import { acrossFrom } from '../sim/combat/rules.ts';
 import { round2, type Entity, type NpcEntity, type PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
+import { inSightAfar, newsFromAfar, type AfarView } from './afar.ts';
 import { interactMeta } from '../world/interact.ts';
 import { isThereFor } from '../world/vale/tales.ts';
 
@@ -28,10 +29,12 @@ export interface ClientView {
   self: SelfState | null;
   /** Events collected but not sent yet, as JSON (carried over when a snapshot is skipped). */
   events: string[];
+  /** Those too far away for all that, but still in sight. */
+  afar: AfarView;
 }
 
 export function createView(): ClientView {
-  return { known: new Map(), self: null, events: [] };
+  return { known: new Map(), self: null, events: [], afar: new Map() };
 }
 
 /** Prime the view with what `welcome` already told the client. */
@@ -43,6 +46,7 @@ export function primeView(view: ClientView, me: PlayerEntity): void {
 /** The client dropped its world and its cast timers: send everything again, `self` included. */
 export function resetView(view: ClientView): void {
   view.known.clear();
+  view.afar.clear();
   view.self = null;
 }
 
@@ -103,7 +107,7 @@ function ownNews(d: Partial<EntityFull>, id: number): string | null {
 /** The whole `snap` message as text. */
 export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): string {
   const { tick } = zone;
-  let met = 0, enter = '', upd = '', leave = '';
+  let met = 0, enter = '', upd = '', leave = '', keep = '';
   const { x: mx, z: mz } = me.move, far = farther(me), leave2 = far > 0 ? (AOI_LEAVE + far) ** 2 : LEAVE_2, enter2 = far > 0 ? (AOI_ENTER + far) ** 2 : ENTER_2;
   // Everyone, not the grid, while there are few: a circle this wide covers more cells than there are entities.
   for (const e of zone.life && zone.entities.size > CROWD ? nearby(zone, mx, mz, AOI_LEAVE + far) : zone.roster ??= [...zone.entities.values()]) {
@@ -135,6 +139,7 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): s
     const loot = e.kind === 'enemy' && canLoot(e, me.id), meta = isNpc(e) ? interactMeta(zone, me, e) : undefined;
     met++;
     view.known.set(e.id, { seen: tick, loot, meta });
+    view.afar.delete(e.id);
     enter += `,${JSON.stringify(loot ? { ...e.wire, loot } : meta ? { ...e.wire, meta } : e.wire)}`;
   }
   // Usually everyone is still there, and then there is no need to look for who is missing.
@@ -142,12 +147,16 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): s
     if (known.seen === tick) continue;
     view.known.delete(id);
     leave += `,${id}`;
+    const e = zone.entities.get(id);
+    if (e && inSightAfar(zone, me, e, false)) { view.afar.set(id, { at: known.seen, seen: tick }); keep += `,${id}`; }
   }
   let text = `{"t":"snap","tick":${tick},"time":${round2(zone.now)},"move":${JSON.stringify(selfMove(me))}`;
   // Every list starts with a comma of its own.
   if (enter) text += `,"enter":[${enter.slice(1)}]`;
   if (upd) text += `,"upd":[${upd.slice(1)}]`;
   if (leave) text += `,"leave":[${leave.slice(1)}]`;
+  const afar = newsFromAfar(view.afar, view.known, zone, me, keep);
+  if (afar) text += `,"afar":${afar}`;
   const self = diffSelf(view, me.self);
   if (self) text += `,"self":${JSON.stringify(self)}`;
   if (view.events.length > 0) {

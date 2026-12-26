@@ -146,6 +146,21 @@ export interface EntityFull {
   /** Object/NPC extras: interactable for this viewer, quest marker, structure level... Enemies: `affix` (MobAffix) while they have one. */
   meta?: Record<string, string | number | boolean | null>;
 }
+/** What one sees of somebody a long way off. No health, no cast, no target: whoever wants to know that has to come nearer. */
+export type EntityAfar = Pick<EntityFull, 'id' | 'k' | 'd' | 'n' | 'lvl' | 'x' | 'z' | 'h' | 'yaw' | 'st' | 'alt' | 'gear' | 'meta'>;
+/** [id, x, z, yaw, h, alt]: the last ones left out where they are nothing. */
+export type PoseAfar = [id: number, x: number, z: number, yaw: number, h?: number, alt?: number];
+/** Whoever is too far away to have to do with: somebody is always in `enter`..`leave` of the snapshot or in here, never in both. */
+export interface AfarNews {
+  /** These have just left the snapshot (they are in its `leave`), but are still in sight. */
+  keep?: number[];
+  enter?: EntityAfar[];
+  /** Where whoever has moved is now: those one hears of every AFAR_EVERY_TICKS ticks, and those one hears of half as often. */
+  at?: PoseAfar[]; rare?: PoseAfar[];
+  /** Anything else about their looks. */
+  upd?: (Pick<EntityAfar, 'id'> & Partial<EntityAfar>)[];
+  leave?: number[];
+}
 export type EntityDelta = { id: number } & Partial<Omit<EntityFull, 'id' | 'k' | 'd'>>;
 
 /** Authoritative movement for reconciliation, taken right after command `ack`. */
@@ -336,6 +351,8 @@ export interface SnapMsg {
   enter?: EntityFull[];
   upd?: EntityDelta[];
   leave?: number[];
+  /** Only in every few snapshots. Somebody who comes near is in `enter` and thereby no longer in here. */
+  afar?: AfarNews;
   ev?: GameEvent[];
 }
 

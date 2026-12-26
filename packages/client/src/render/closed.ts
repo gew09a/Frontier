@@ -120,6 +120,8 @@ export function createClosedLens(): ClosedLens {
   const from = { x: 0, y: 0, z: 0 };
   /** How steep the line may be to get this far: set by `free`. */
   let least = -Infinity, most = Infinity, steepest = Infinity;
+  /** Where the pivot was when the lens last saw it. Round a corner the lens may stay behind for a moment, but only as long as it sees this: then nothing but the way he has walked lies between the two, and no wall. */
+  const last = { x: 0, y: 0, z: 0 };
   /** The same where the line is as long as it is now. */
   let leastHere = -Infinity, mostHere = Infinity;
   const far = new Float64Array(FAN.length), top = new Float64Array(FAN.length);
@@ -162,7 +164,7 @@ export function createClosedLens(): ClosedLens {
       from.x = x + offX; from.z = z + offZ; from.y = gap.lo < gap.hi ? Math.min(y, gap.hi) : y;
       return from;
     },
-    begin(back, beside, rise) { h = back; s = rise; a = beside; side = 0; offX = offZ = 0; rested = lost = 0; lastX = NaN; vx = vz = turning = 0; },
+    begin(back, beside, rise) { h = back; s = rise; a = beside; side = 0; last.x = NaN; offX = offZ = 0; rested = lost = 0; lastX = NaN; vx = vz = turning = 0; },
     step(room, exact, dt, x, y, z, yaw, wish, rise) {
       if (dt <= 0) return;
       if (Number.isNaN(lastX)) { lastX = x; lastZ = z; lastYaw = yaw; }
@@ -232,22 +234,35 @@ export function createClosedLens(): ClosedLens {
       const tx = Math.sin(a1) * h1, tz = Math.cos(a1) * h1, ty = s1 * h1, cy = Math.cos(yaw), sy = Math.sin(yaw);
       /** Up or down to where there is air, `right` and `back` of the pivot. Infinity: nowhere. */
       const lift = (right: number, back: number, up: number): number => { exact(x - cy * right - sy * back, z + sy * right - cy * back, gap); return gap.lo > gap.hi ? Infinity : clamp(y + up, gap.lo, gap.hi) - y; };
+      /** Is there nothing but air between the lens there and `of`? */
+      const sees = (of: { x: number; y: number; z: number }, right: number, back: number, up: number): boolean => {
+        const dx = x - cy * right - sy * back - of.x, dz = z + sy * right - cy * back - of.z, long = Math.hypot(dx, dz);
+        if (long < 0.05) return true;
+        const was = steepest; steepest = Infinity;
+        const clear = free(exact, of.x, of.y, of.z, Math.atan2(-dx, -dz), long) >= long - 1e-3, rise = (y + up - of.y) / long; steepest = was;
+        return clear && rise > least - 0.03 && rise < most + 0.03;
+      };
+      const pivot = { x, y, z };
+      if (Number.isNaN(last.x)) { last.x = x; last.y = y; last.z = z; }
       const here = lift(px, pz, py);
-      if (Math.abs(here - py) > 1e-6) {
-        let least = Math.abs(here - py), qx = px, qz = pz, qy = here;
-        for (let r = 0.08; r < Math.min(2.4, least); r += r < 0.5 ? 0.08 : 0.16) for (let i = 0; i < 12; i++) {
+      if (Math.abs(here - py) > 1e-6 || !(sees(pivot, px, pz, py) || sees(last, px, pz, py))) {
+        // Along its own line of sight there is always a place: nearer. Beside that perhaps one that is less far. Never one behind the wall.
+        const long = Math.hypot(px, pz) || 1, near = Math.max(0.02, free(exact, x, y, z, yaw + a, long)), k = near / long;
+        let qx = px * k, qz = pz * k, qy = clamp(py, least * near, most * near), d0 = Math.hypot(qx - px, qy - py, qz - pz);
+        for (let r = 0.08; r < Math.min(2.4, d0); r += r < 0.5 ? 0.08 : 0.16) for (let i = 0; i < 12; i++) {
           const u = px + Math.sin(i * 0.5236) * r, v = pz + Math.cos(i * 0.5236) * r, w = lift(u, v, py), d = Math.hypot(r, w - py);
-          if (d < least) { least = d; qx = u; qz = v; qy = w; }
+          if (d < d0 && sees(pivot, u, v, w)) { d0 = d; qx = u; qz = v; qy = w; }
         }
-        if (least < Infinity) { px = qx; pz = qz; py = qy; may -= least; } else { px = tx; pz = tz; py = ty; }
+        px = qx; pz = qz; py = qy; may -= d0;
       }
       const way = Math.hypot(tx - px, ty - py, tz - pz);
       if (way <= may || lost > LOST_S || Math.abs(Math.atan2(px, pz)) > FACE) { px = tx; pz = tz; py = ty; }
       else if (may > 0) for (let i = 4; i > 0; i--) {
         const q = (may / way) * (i / 4), u = px + (tx - px) * q, v = pz + (tz - pz) * q, w = lift(u, v, py + (ty - py) * q);
-        if (Math.hypot(u - px, w - py, v - pz) > may * 1.001) continue;
+        if (Math.hypot(u - px, w - py, v - pz) > may * 1.001 || !(sees(pivot, u, v, w) || sees(last, u, v, w))) continue;
         px = u; pz = v; py = w; break;
       }
+      if (sees(pivot, px, pz, py)) { last.x = x; last.y = y; last.z = z; }
       h1 = Math.max(0.02, Math.hypot(px, pz)); a1 = Math.atan2(px, pz); s1 = py / h1;
       // Behind a corner it does not stay: if there is no way round, it goes there at once.
       lost = free(exact, x, y, z, yaw + a1, h1) < h1 - 0.02 || s1 < least - 0.03 || s1 > most + 0.03 || Math.abs(a1) > ROUND ? lost + dt * (Math.abs(a1) > ROUND ? 3 : 1) : 0;

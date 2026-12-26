@@ -75,3 +75,4 @@ export * from './war/hostKinds.ts';
 export * from './war/people.ts';
 export * from './war/layouts.ts';
 export * from './war/built.ts';
+export { addAll } from './lists.ts';
