@@ -95,19 +95,21 @@ function bumpUnder(s: Structure): number {
   return Math.max(...[-0.45, 0, 0.45].map((t) => Math.abs(at(t) - (a + ((b - a) * (t + 0.9)) / 1.8))));
 }
 const BUMP_M = 0.22;
+/** Metres on a metre: steeper than this nobody digs a well or puts up an oven or a table, there is a flatter spot a few paces on. Anything else that is level may have as much hill under it as goes into its base, half in and half out (sense/lean.ts); a gate or a hall is dug in like a house. */
+const STEEP = 0.2, EVEN = /^(well|fountain|cistern|pump|trough|f_basin|bread_oven|market|f_shrine)$|table$/, BASE_M = 0.75;
 /** And how much of that it bears: a fence follows a bank, a tent leans, a house has a footing, a statue stands or falls. */
 function mostUnder(s: Structure): number {
   if (LIES.test(s.kind)) return Infinity; const p = plateOf(s), long = Math.max(p.hx, p.hz) * 1.7;
   // Water lies level, or it runs out on one side.
   if (s.kind === 'pond') return 0.45;
-  if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; return isLevel(s.kind) ? 0.55 : 0.12 + long * 0.36;
+  if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind) && !isLevel(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; return isLevel(s.kind) ? (EVEN.test(s.kind) ? Math.max(0.35, Math.min(BASE_M, long * STEEP)) : FOOTPRINTS[s.kind].k === 'gate' || long > 6 ? Math.max(BASE_M, long * 0.22) : BASE_M) : 0.12 + long * 0.36;
 }
 /** Whether the ground takes it as it lies there. */
 export const bears = (s: Structure): boolean => steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M && (!BOARDS.test(s.kind) || hangsBy(s) <= HANG_M);
 /** Where the hill is too steep for it, a few paces aside; and where it is steep all round, nobody has put it up. */
 function flatter(s: Structure, ok: (x: number, z: number) => boolean): Structure[] {
   if (s.kind === 'waystone' || s.kind === 'spring_head' || BOATS.has(s.kind) || bears(s)) return [s];
-  if (!ROWS.test(s.kind) && s.kind !== 'pond') for (let r = 1; r <= (s.kind === 'duckboard' ? 1 : 5); r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + sin(a) * r, z: s.z + cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t) && (!BOARDS.test(s.kind) || hangsBy(t) <= HANG_M)) return [t]; }
+  if (!ROWS.test(s.kind) && s.kind !== 'pond') for (let r = 1; r <= (s.kind === 'duckboard' ? 1 : isLevel(s.kind) ? 9 : 5); r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + sin(a) * r, z: s.z + cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t) && (!BOARDS.test(s.kind) || hangsBy(t) <= HANG_M)) return [t]; }
   return isHouse(s.kind) ? [s] : [];
 }
 

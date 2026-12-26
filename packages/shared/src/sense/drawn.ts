@@ -6,7 +6,7 @@ import { cos, hypot, sin } from '../exact.ts';
  * the ground, how far the road and where the water is, can have his land checked (scripts/sense/check.ts for Briarvale).
  */
 export interface Model { /** Points, three numbers each, and triangles, three points each, in the model's own metres. */ readonly p: ArrayLike<number>; readonly f: ArrayLike<number> }
-export interface Drawn { readonly kind: string; readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly sx: number; readonly sy: number; readonly sz: number; readonly model: Model; /** By how much it rises per metre to its right and to its front (lean.ts). */ readonly right?: number; readonly front?: number; /** A house: half its width, half its depth and the height of its walls, in the world's metres. */ readonly solid?: readonly [hx: number, hz: number, h: number] }
+export interface Drawn { readonly kind: string; readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly sx: number; readonly sy: number; readonly sz: number; readonly model: Model; /** By how much it rises per metre to its right and to its front (lean.ts). */ readonly right?: number; /** Turned as a whole, not skewed. */ readonly stiff?: boolean; readonly front?: number; /** A house: half its width, half its depth and the height of its walls, in the world's metres. */ readonly solid?: readonly [hx: number, hz: number, h: number] }
 export interface Ground {
   /** The land that is drawn. */
   height(x: number, z: number): number;
@@ -24,6 +24,12 @@ const world = new WeakMap<Drawn, Float32Array>();
 export function trianglesOf(d: Drawn): Float32Array {
   let out = world.get(d); if (out) return out;
   const { p, f } = d.model, c = cos(d.yaw), s = sin(d.yaw); out = new Float32Array(f.length * 3);
+  // A stiff body: turned until its own up is the hill's.
+  if (d.stiff && (d.right || d.front)) {
+    const l = hypot(d.right ?? 0, 1, d.front ?? 0), nx = -(d.right ?? 0) / l, ny = 1 / l, nz = -(d.front ?? 0) / l, k = 1 / (1 + ny);
+    for (let i = 0; i < f.length; i++) { const q = f[i]! * 3, x = p[q]! * d.sx, y = p[q + 1]! * d.sy, z = p[q + 2]! * d.sz, u = x * (1 - k * nx * nx) + y * nx - z * k * nx * nz, h = -x * nx + y * ny - z * nz, w = -x * k * nx * nz + y * nz + z * (1 - k * nz * nz); out[i * 3] = d.x + u * c + w * s; out[i * 3 + 1] = d.y + h; out[i * 3 + 2] = d.z - u * s + w * c; }
+    world.set(d, out); return out;
+  }
   for (let i = 0; i < f.length; i++) { const k = f[i]! * 3, x = p[k]! * d.sx, z = p[k + 2]! * d.sz; out[i * 3] = d.x + x * c + z * s; out[i * 3 + 1] = d.y + p[k + 1]! * d.sy + x * (d.right ?? 0) + z * (d.front ?? 0); out[i * 3 + 2] = d.z - x * s + z * c; }
   world.set(d, out); return out;
 }

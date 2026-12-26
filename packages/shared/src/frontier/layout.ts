@@ -1,3 +1,4 @@
+import { topShare } from '../tops.ts';
 import { asin, atan2, cos, hypot, sin, sq } from '../exact.ts';
 import type { SignOf } from '../sense/doors.ts';
 import { NODES, NODE_IDS, type NodeId, type NodeState, type NodeStates } from '../data/nodes.ts';
@@ -322,13 +323,15 @@ export function nodePoints(id: NodeId): { giver: { x: number; z: number; yaw: nu
   return { giver: { x: n.x + 3.4, z: n.z - 2.6, yaw: Math.PI * 0.8 }, storehouse: { x: n.x + sin(a) * 8.3, z: n.z + cos(a) * 8.3 }, respawn: { x: n.x, z: n.z + 4.5 } };
 }
 
-export function structureColliders(list: readonly Structure[]): Collider[] {
+/** `rest`: metres the floor of a thing is above the ground at its middle, where there is a hill (sense/lean.ts, restOf). Feet stand on it as high as it is drawn. */
+export function structureColliders(list: readonly Structure[], rest?: (s: Structure) => number): Collider[] {
   const out: Collider[] = [];
   for (const o of list) {
     const f = FOOTPRINTS[o.kind];
     if (f.k === 'none') continue;
-    if (f.k === 'circle') { out.push({ k: 'circle', x: o.x, z: o.z, r: f.r * o.s, h: f.h * o.s, tag: o.kind }); continue; }
-    if (f.k === 'box') { out.push({ k: 'box', x: o.x, z: o.z, hx: f.hx * o.s, hz: f.hz, yaw: o.yaw, h: f.h, tag: o.kind }); continue; }
+    const share = rest ? topShare(o.kind) : undefined, by = share === undefined ? 0 : rest!(o), top = Math.abs(by) < 0.02 ? {} : { top: f.h * (f.k === 'circle' ? o.s : 1) * share! + by };
+    if (f.k === 'circle') { out.push({ k: 'circle', x: o.x, z: o.z, r: f.r * o.s, h: f.h * o.s, tag: o.kind, ...top }); continue; }
+    if (f.k === 'box') { out.push({ k: 'box', x: o.x, z: o.z, hx: f.hx * o.s, hz: f.hz, yaw: o.yaw, h: f.h, tag: o.kind, ...top }); continue; }
     // A gate is two posts either side of an opening.
     const half = (f.hx - f.open) / 2, mid = f.open + half;
     for (const side of [-1, 1]) out.push({ k: 'box', x: o.x + cos(o.yaw) * mid * side, z: o.z - sin(o.yaw) * mid * side, hx: half, hz: f.hz, yaw: o.yaw, h: f.h, tag: o.kind });

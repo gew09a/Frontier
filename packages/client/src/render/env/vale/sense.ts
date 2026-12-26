@@ -21,7 +21,7 @@ export function modelOf(key: string): Model {
 export function valeDrawn(): Drawn[] {
   return [...finish(valeSteps(BRIARVALE)).standing].map((it) => {
     const kind = it.key.slice(0, it.key.lastIndexOf(':')), own = kind.replace(/_open$/, '') as StructureKind, f = isHouse(kind) && own in FOOTPRINTS ? FOOTPRINTS[own] : null;
-    return { kind, x: it.x, y: it.y, z: it.z, yaw: it.yaw, right: it.right ?? 0, front: it.front ?? 0, sx: it.sx, sy: it.sy, sz: it.sz, model: modelOf(it.key), ...(f?.k === 'box' ? { solid: [f.hx * it.sx, f.hz * it.sz, Math.min(f.h, 2.6)] as const } : {}) };
+    return { kind, x: it.x, y: it.y, z: it.z, yaw: it.yaw, right: it.right ?? 0, front: it.front ?? 0, stiff: it.stiff === true, sx: it.sx, sy: it.sy, sz: it.sz, model: modelOf(it.key), ...(f?.k === 'box' ? { solid: [f.hx * it.sx, f.hz * it.sz, Math.min(f.h, 2.6)] as const } : {}) };
   });
 }
 export const valeGroundSense: Ground = {

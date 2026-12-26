@@ -61,6 +61,8 @@ export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : 
 const footing = (s: Structure): Stand => { const y = standsOn(s); return y === valeLand(s.x, s.z) ? leanOf(s, valeLand, spanOf(s.kind)) : { y, right: 0, front: 0 }; };
 /** What of the dressing lies on the ground, and does not hang on something. */
 const LAID: ReadonlySet<KitId> = new Set<KitId>(['fresh_grave', 'rails', 'mossstones', 'stones', 'driftwood', 'papyrus']);
+/** What of all that lies about goes along with the ground: rails, rows in a field, and what grows. The rest is turned as one piece. */
+const FLAT: ReadonlySet<string> = new Set<KitId>(['rails', 'crop_row', 'papyrus', 'mushrooms', 'bush']);
 /** What hangs on a house and would hang in the air without it, and how far it stands out from the room behind the wall. */
 const HUNG: ReadonlySet<KitId> = new Set<KitId>(['shop_sign', 'ivy', 'boarded', 'hand_mark', 'shields']), HUNG_M = 1.8;
 /** The same for what only lies about: as wide as it is long. */
@@ -99,14 +101,14 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     // What stands on a slope follows it, so that nothing hangs in the air; houses have had their yard levelled.
     const seat = footing(s), y = seat.y, [lod, hide] = TINY.has(s.kind) ? [28, 110] : SMALL.has(s.kind) ? [40, 190] : [70, 620];
     const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide);
-    if (seat.right !== 0 || seat.front !== 0) batch.lean(shell, seat.right, seat.front);
+    if (seat.right !== 0 || seat.front !== 0) batch.lean(shell, seat.right, seat.front, seat.stiff);
     if (s.kind === 'mage_tower') batch.add('mage_base', 0, s.x + BASE_ASIDE * Math.cos(s.yaw), y, s.z - BASE_ASIDE * Math.sin(s.yaw), s.yaw, 1, 1, 1, lod, hide);
     // The hall of Thornkeep has no roof to take off.
     if (room && s.kind === 'keep') batch.add('thorn_hall_in', 0, s.x - Math.cos(s.yaw) * ASIDE, y, s.z + Math.sin(s.yaw) * ASIDE, s.yaw, 1, 1, 1, 60, 130);
     else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 15, ROOM_M), y, hung: [], bare: false, closed: closedHome(s, room, y, s.kind === 'windmill' ? 2 : 1) });
   }
-  [...DRESSING, ...valeLanterns()].forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front); if (HUNG.has(q.kind)) houses.find((h) => Math.abs(h.s.x - q.x) < 9 && Math.abs(h.s.z - q.z) < 9 && onFloor(h.s, h.room, q.x, q.z, HUNG_M))?.hung.push({ it, hide: it.hide }); });
-  for (const q of about) { const seat = lying(q.kind, q.x, q.z, q.yaw, q.s); batch.lean(batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, seat.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78), seat.right, seat.front); }
+  [...DRESSING, ...valeLanterns()].forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front, !FLAT.has(q.kind)); if (HUNG.has(q.kind)) houses.find((h) => Math.abs(h.s.x - q.x) < 9 && Math.abs(h.s.z - q.z) < 9 && onFloor(h.s, h.room, q.x, q.z, HUNG_M))?.hung.push({ it, hide: it.hide }); });
+  for (const q of about) { const seat = lying(q.kind, q.x, q.z, q.yaw, q.s); batch.lean(batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, seat.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78), seat.right, seat.front, !FLAT.has(q.kind)); }
   yield 0.96;
   /** Where a slow computer gets less than everybody else: how much. */
   const poor = new Map<Item, { lod: number; hide: number }>();
