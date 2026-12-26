@@ -30,6 +30,7 @@ import { joinPlaces, waysHome } from './approach.ts';
 import { arrive } from './arrivals.ts';
 import { headsOf, sensible } from './sense.ts';
 import { avenuesOf, wondersOf } from './wonders.ts';
+import { aloftIn } from './aloft.ts';
 import { afootIn } from './foot.ts';
 import { PINS } from './pins.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
@@ -78,6 +79,8 @@ export interface RegionPlan {
   lanes: readonly (readonly Spot[])[];
   /** Boards on piles where they cross water (spans.ts). */
   spans: readonly Span[];
+  /** Squares of the wild layer's dice that lie where nobody gets up to (aloft.ts). */
+  aloft?: readonly number[];
   /** Trodden by so many feet that the grass is gone: tracks and yards outside of the hubs. */
   worn: readonly Clearing[];
   /** What could not be put anywhere. The validator reads this out. */
@@ -388,7 +391,8 @@ function settle(book: RegionContent): RegionPlan {
   const fifth = (v: number): number => Math.round(v * 5) / 5; worn.forEach((q, i) => { worn[i] = { x: fifth(q.x), z: fifth(q.z), r: fifth(q.r) }; });
   // Nor is the room a tree leaves; but what lies round a building follows from the building, and is not written down at all (bake.ts).
   const built = new Set(all.map((q) => `${Math.round(q.x * 1000)} ${Math.round(q.z * 1000)}`)); clearings.forEach((q, i) => { if (!built.has(`${Math.round(q.x * 1000)} ${Math.round(q.z * 1000)}`)) clearings[i] = { x: fifth(q.x), z: fifth(q.z), r: fifth(q.r + 0.05) }; });
-  return { region, book, places, structures: all, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints };
+  const aloft = aloftIn(region);
+  return { region, book, places, structures: all, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints, ...(aloft ? { aloft } : {}) };
 
 }
 

@@ -4,6 +4,7 @@ import { growthDef } from '../continent/growth.ts';
 import { cellScatter, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import { findsNear } from '../finds/defs.ts';
+import { isAloft } from './aloft.ts';
 import { FIND_KINDS } from '../finds/kinds.ts';
 import type { ScatterProp, Structure } from '../frontier/layout.ts';
 import { hashString } from '../rng.ts';
@@ -153,9 +154,11 @@ export function realmCell(cx: number, cz: number): RealmCell {
 // ── What roams ──────────────────────────────────────────────────────────────────
 
 /** Three by three spots per cell, each a little off its place: groups can never come closer than a fight apart. */
-const GRID = CELL_M / 3, OFF = 3.6;
+export const GRID = CELL_M / 3; const OFF = 3.6;
 /** A number from 0 to 1 that belongs to this spot. */
 export const luck = (gx: number, gz: number, salt: number): number => { let h = Math.imul(gx, 374761393) + Math.imul(gz, 668265263) + Math.imul(salt, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; h = Math.imul(h, 2246822519); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
+/** Where the dice of this square fall. */
+export const nodeOf = (gx: number, gz: number): Spot => at(gx, gz);
 const at = (gx: number, gz: number): Spot => ({ x: (gx + 0.5) * GRID + (luck(gx, gz, 1) - 0.5) * 2 * OFF, z: (gz + 0.5) * GRID + (luck(gx, gz, 2) - 0.5) * 2 * OFF });
 
 const levelled = new WeakMap<RegionPlan, readonly Place[]>();
@@ -229,7 +232,7 @@ function fell(gx: number, gz: number): Standing | null {
   if (!plan) return null;
   const area = placeIn(plan, p.x, p.z), every = area ? area.row.every : plan.book.wild.every, packs = area ? area.row.packs : plan.book.wild.packs;
   if (packs.length === 0 || luck(gx, gz, 3) > sq(GRID / every)) return null;
-  if (!dry(p.x, p.z) || contSlope(p.x, p.z, 3) > 0.6 || contRoadDistance(p.x, p.z) < (area ? 7 : 11)) return null;
+  if (!dry(p.x, p.z) || contSlope(p.x, p.z, 3) > 0.6 || contRoadDistance(p.x, p.z) < (area ? 7 : 11) || isAloft(plan.aloft, gx, gz)) return null;
   const track = plan.lanes.length ? laneDistance(plan.lanes, p.x, p.z) : Infinity;
   if (track < LANE_CLEAR_M) return null;
   if (!roomFor(plan, p.x, p.z)) return null;

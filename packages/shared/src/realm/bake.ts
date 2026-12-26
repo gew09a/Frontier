@@ -89,7 +89,7 @@ export function forBrowser(b: BakedPlan): BakedPlan {
   return {
     ...b,
     places: b.places.map((p) => (p.hub ? { ...p, hub: { ...p.hub, villagers: [], guards: [], gates: [], doors: p.hub.doors.map(([, d], i) => [String(i), { x: d.x, z: d.z, yaw: 0 }] as const) } } : p)),
-    rest: { ...b.rest, spawns: [], things: [], guards: [], villagers: [], chests: [], wakes: [], safe: [], entry: [], complaints: [] },
+    rest: { ...b.rest, spawns: [], things: [], guards: [], villagers: [], chests: [], wakes: [], safe: [], entry: [], complaints: [], ...(b.rest.aloft ? { aloft: [] } : {}) },
   };
 }
 
@@ -112,7 +112,7 @@ let keysFor: unknown = null;
 const NEAR_M = 300;
 function guestsKey(region: RegionId): unknown[] {
   const s = surveyOf(region), near = (x: number, z: number): boolean => s !== undefined && x > s.minX - NEAR_M && x < s.maxX + NEAR_M && z > s.minZ - NEAR_M && z < s.maxZ + NEAR_M;
-  return [Object.values(SPOTS).map((l) => l!.flatMap((r) => (r[0] === 'heart' || !near(r[2], r[3]) ? [] : [r[2], r[3]]))), HOLDS.filter((h) => near(h.x, h.z)).map((h) => [h.x, h.z, h.r, h.yaw]), landInstalled() ? PINS[region] : 0, SHAPED.includes(region)];
+  return [Object.values(SPOTS).map((l) => l!.flatMap((r) => (r[0] === 'heart' || !near(r[2], r[3]) ? [] : [r[2], r[3]]))), HOLDS.filter((h) => near(h.x, h.z)).map((h) => [h.x, h.z, h.r, h.yaw]), landInstalled() ? PINS[region] : 0, SHAPED.includes(region) ? /* what holds only in these: one more when it changes */ 2 : false];
 }
 /** Numbers to a millionth: a cosine in a draft comes out one digit further back in the browser than on the server, and the plan was refused there and worked out anew, seconds long. */
 export function planKey(region: RegionId): string {

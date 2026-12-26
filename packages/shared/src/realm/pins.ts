@@ -55,7 +55,7 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   },
   wyrmspine: {
     sites: { wyrmspine_bridge_1: [1920, -3072], wyrmspine_camp_4: [1280, -3584], wyrmspine_gate_1: [1792, -1920], wyrmspine_harbour_1: [1920, -3072], wyrmspine_landmark_4: [2155, -2759], wyrmspine_ruin_4: [1360, -2473] },
-    places: { counterpane: [703, -3644], long_jaw: [2132, -2561], small_of_back: [1417, -2706] },
+    places: { counterpane: [927, -3549], long_jaw: [2002, -2784], marrow_run: [1929, -3064], small_of_back: [1417, -2706], the_table: [1475, -3227] },
   },
   riven: {
     sites: { riven_bridge_1: [4737, 224], riven_camp_4: [4096, -256], riven_gate_1: [4229, 250], riven_harbour_1: [2944, -1024], riven_landmark_4: [4480, 128], riven_ruin_4: [3461, -92] },

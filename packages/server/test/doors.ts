@@ -48,5 +48,16 @@ export function unreachable(l: TownLayout): string[] {
     const k = queue.pop()!;
     for (const d of [1, -1, n, -n, n + 1, n - 1, -n + 1, -n - 1]) { const q = k + d; if (q < 0 || q >= seen.length || seen[q] || !open[q] || Math.abs((q % n) - (k % n)) > 1) continue; if (Math.abs(high[q]! - high[k]!) > 1.6) continue; seen[q] = 1; queue.push(q); }
   }
-  return l.doors.filter((d) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (seen[at(d.x + i, d.z + j)]) return false; return true; }).map((d) => d.key);
+  // Between two walls a gap of a metre and a half may fall through a net of one metre. So whoever is not found is looked for again, with the same
+  // body in steps of a quarter: does he get from his door to anywhere the net has reached?
+  const near = (d: { x: number; z: number }): boolean => {
+    const F = 0.25, W = 49, H = 24, walls = colliders.filter((c) => Math.hypot(c.x - d.x, c.z - d.z) < 9 + (c.k === 'circle' ? c.r : Math.hypot(c.hx, c.hz))), been = new Uint8Array(W * W), todo = [H * W + H]; been[todo[0]!] = 1;
+    const shut = (x: number, z: number): boolean => walls.some((c) => { const dx = x - c.x, dz = z - c.z; if (c.k === 'circle') return Math.hypot(dx, dz) < c.r + BODY; const s = Math.sin(c.yaw), k = Math.cos(c.yaw); return Math.hypot(Math.max(0, Math.abs(dx * k - dz * s) - c.hx), Math.max(0, Math.abs(dx * s + dz * k) - c.hz)) < BODY; });
+    for (let q = todo.pop(); q !== undefined; q = todo.pop()) {
+      const i = q % W, k = Math.floor(q / W), x = d.x + (i - H) * F, z = d.z + (k - H) * F, c = at(x, z); if (seen[c] && Math.hypot((c % n) + cx - R - x, Math.floor(c / n) + cz - R - z) < 0.2) return true;
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const o = (k + b) * W + i + a, x1 = x + a * F, z1 = z + b * F; if (i + a < 0 || i + a >= W || k + b < 0 || k + b >= W || been[o]) continue; been[o] = 1; const w = waterAt(x1, z1); if (!shut(x1, z1) && !(w && w.depth > 1.2) && Math.abs(contHeight(x1, z1) - contHeight(x, z)) < 0.5) todo.push(o); }
+    }
+    return false;
+  };
+  return l.doors.filter((d) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (seen[at(d.x + i, d.z + j)]) return false; return !near(d); }).map((d) => d.key);
 }

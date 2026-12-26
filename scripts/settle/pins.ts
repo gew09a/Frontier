@@ -29,18 +29,19 @@ for (const b of BOOKS) {
   now.places = {};
   if (!strict) continue;
   const rule = createLocator(b, () => {}, true);
-  /** How much of the ground round there people can walk about on: a place is more than its middle. */
-  const share = (x: number, z: number, r: number): number => { let n = 0; for (let i = 0; i < 60; i++) { const a = i * 2.4, d = r * 0.8 * Math.sqrt(i / 60); if (foot.reach(x + Math.sin(a) * d, z + Math.cos(a) * d, 2)) n++; } return n / 60; };
+  /** How much of the ground round there one gets to and can put something on: a place is more than its middle. */
+  const share = (x: number, z: number, r: number): number => { let n = 0; for (let i = 0; i < 60; i++) { const a = i * 2.4, d = r * 0.8 * Math.sqrt(i / 60); if (foot.reach(x + Math.sin(a) * d, z + Math.cos(a) * d, 1.5) && regionAt(x + Math.sin(a) * d, z + Math.cos(a) * d) === id && dry(x + Math.sin(a) * d, z + Math.cos(a) * d) && contSlope(x + Math.sin(a) * d, z + Math.cos(a) * d, 3) < 0.55) n++; } return n / 60; };
   // Two places must not come to lie on top of each other (check.ts): no nearer than their size asks, or than they have always been.
   const lies = new Map<string, { x: number; z: number; r: number }>([...Object.entries(b.draft.areas).map(([n, q]) => [n, { ...rule.area(n), r: q.r }] as const), ...Object.entries(b.draft.hubs).map(([n, h]) => [n, { ...rule.find(h.at), r: 60 }] as const)]), was0 = new Map(lies);
   const apart = (name: string, x: number, z: number): boolean => { const me = was0.get(name)!; for (const [n, o] of lies) { if (n === name) continue; const w = was0.get(n)!, least = Math.min(Math.max(me.r, o.r) * 0.85 + 8, Math.hypot(w.x - me.x, w.z - me.z) * 0.97); if (Math.hypot(o.x - x, o.z - z) < least) return false; } return true; };
   for (const [name, a] of Object.entries(b.draft.areas)) {
     const p = rule.area(name), ok = (least: number) => (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === id && contSlope(x, z, 3) < 0.5 && foot.reach(x, z, 1.5) && !holdOn(x, z, 4) && apart(name, x, z) && share(x, z, a.r) >= least;
-    if (foot.reach(p.x, p.z, 4)) continue;
-    const had = was.places?.[name], to = had && ok(0.35)(had[0], had[1]) ? { x: had[0], z: had[1] } : near(p, ok(0.55), 220) ?? near(p, ok(0.4), 400) ?? near(p, ok(0), 900);
+    if (foot.reach(p.x, p.z, 4) && share(p.x, p.z, a.r) >= 0.38) continue;
+    const had = was.places?.[name], to = had && ok(0.36)(had[0], had[1]) ? { x: had[0], z: had[1] } : near(p, ok(0.5), 220) ?? near(p, ok(0.4), 400) ?? (foot.reach(p.x, p.z, 4) ? null : near(p, ok(0.25), 500) ?? near(p, ok(0), 900));
+    if (!to && foot.reach(p.x, p.z, 4)) continue;
     if (!to) { console.log(`${id}: nobody gets to ${name}, and there is nothing near ${Math.round(p.x)}, ${Math.round(p.z)}`); continue; }
     now.places[name] = [to.x, to.z]; lies.set(name, { ...to, r: a.r });
-    if (!had || had[0] !== to.x || had[1] !== to.z) console.log(`${id}: ${name} lies ${Math.round(Math.hypot(to.x - p.x, to.z - p.z))} m from where its rule puts it (${Math.round(p.x)}, ${Math.round(p.z)}), at ${to.x}, ${to.z}: ${Math.round(share(to.x, to.z, a.r) * 100)} % of it can be walked`);
+    if (!had || had[0] !== to.x || had[1] !== to.z) console.log(`${id}: ${name} lies ${Math.round(Math.hypot(to.x - p.x, to.z - p.z))} m from where its rule puts it (${Math.round(p.x)}, ${Math.round(p.z)}), at ${to.x}, ${to.z}: ${Math.round(share(to.x, to.z, a.r) * 100)} % of it can be used`);
   }
 }
 const row = (o: Readonly<Record<string, readonly [number, number]>>): string => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}: [${v[0]}, ${v[1]}]`).join(', ');
