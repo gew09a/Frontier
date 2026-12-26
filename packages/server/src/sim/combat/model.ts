@@ -110,6 +110,8 @@ export interface Telegraph {
   /** The cast behind it finished, so an interrupt can no longer call it off. */
   committed: boolean;
   judged: Set<number>;
+  /** In a dungeon: whom another circle of the same cast has struck already. Standing still under a volley is one mistake, and costs what one costs (docs/danger.md). */
+  struck?: Set<number>;
 }
 
 /** Something a player has left on the ground (see FIELDS in shared). It outlives its owner. */

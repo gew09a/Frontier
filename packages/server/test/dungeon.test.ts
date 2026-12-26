@@ -158,6 +158,8 @@ describe('what the building does', () => {
       for (let t = 0; t < 45_000; t += 50) { put(p, x, z); p.hp = hp = p.stats.maxHp; run(50); if (l.pools.cloister!.alarm && world.now >= l.pools.cloister!.alarm[1] - 60) worst = Math.max(worst, (hp - p.hp) / hp); }
       return worst;
     };
+    // The patrol of the cloister comes by here, and between it and the boss a man without clothes does not live to see the river rise.
+    for (const q of l.packs.values()) for (const id of [...q.alive]) removeEntity(l.zone, id);
     expect(g.height(36, 34)).toBeGreaterThan(-0.14);
     expect(hits(27, 26)).toBeGreaterThan(0.12);
   }, 60_000);
