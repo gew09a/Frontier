@@ -1,85 +1,76 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (26 tests) 3224ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 416ms
-   ✓ who and what is where (11)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1834ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 560ms
- ✓ packages/server/test/quests.test.ts (8 tests) 729ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 606ms
- ✓ packages/server/test/combat.test.ts (14 tests) 172ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2571ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 457ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 953ms
-     ✓ abbot kills whoever just stands there 309ms
- ✓ packages/client/test/route.test.ts (11 tests) 7789ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2213ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 882ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3521ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 793ms
- ✓ packages/client/test/cards.test.ts (3 tests) 393ms
- ✓ packages/client/test/director.test.ts (13 tests) 10ms
- ✓ packages/server/test/saving.test.ts (8 tests) 5632ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 5550ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 10ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 567ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 401ms
- ✓ packages/client/test/steering.test.ts (15 tests) 10ms
- ✓ packages/server/test/homes.test.ts (6 tests) 16335ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 9638ms
-     ✓ whoever has to appear where a house stands appears in the street before it 5257ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 430ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 3205ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1149ms
-     ✓ keeps its distance across the borders of cells 1831ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 14596ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 972ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 688ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 783ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 578ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 966ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 901ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 986ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 858ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 815ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 684ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 647ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 691ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 976ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 661ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 440ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 533ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1525ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 12579ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 6602ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1325ms
-     ✓ one gets through on the road 3242ms
-     ✓ a browser, which knows less, lays out the same 548ms
- ✓ packages/client/test/host.test.ts (4 tests) 791ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 756ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 628ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 586ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 14ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 338ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 5ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 94963ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 377ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1152ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 946ms
+   ✓ the finds of sallowfen (4)
+     ✓ stand free: one can get to the spot, and no tree grows through them 438ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 585ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 769ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 419ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 359ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1185ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 889ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1135ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 951ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1258ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 516ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1006ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 2550ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 755ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 445ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1038ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 416ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 426ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 378ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 791ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 381ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 788ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 305ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 688ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 306ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 605ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2420ms
+     ✓ finds and settles everything there is in hollowdown 6874ms
+     ✓ finds and settles everything there is in sallowfen 2624ms
+     ✓ finds and settles everything there is in elderwood 4098ms
+     ✓ finds and settles everything there is in skerrow 2966ms
+     ✓ finds and settles everything there is in dawnreach 5770ms
+     ✓ finds and settles everything there is in highmarch 4769ms
+     ✓ finds and settles everything there is in amberveldt 5479ms
+     ✓ finds and settles everything there is in jadewater 8510ms
+     ✓ finds and settles everything there is in sunscar 3971ms
+     ✓ finds and settles everything there is in frostmere 4519ms
+     ✓ finds and settles everything there is in gloamwood 3475ms
+     ✓ finds and settles everything there is in palewaste 2755ms
+     ✓ finds and settles everything there is in cinderlands 3997ms
+     ✓ finds and settles everything there is in stormcrown 2550ms
+     ✓ finds and settles everything there is in wyrmspine 1668ms
+     ✓ finds and settles everything there is in riven 2759ms
+     ✓ is told by whoever knew the name on a stone, once 590ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 765ms
 
- Test Files  20 passed (20)
-      Tests  189 passed (189)
-   Start at  15:14:28
-   Duration  93.41s (tests 76%, import 15%, transform 9%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  15:14:25
+   Duration  98.46s (tests 97%, transform 3%, import 1%)
 
