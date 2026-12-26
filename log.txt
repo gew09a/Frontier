@@ -1,85 +1,87 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (51 tests) 275716ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 9403ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3986ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 4025ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 19855ms
-     ✓ has something for the other two classes as well 1553ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13698ms
-     ✓ has something for the other two classes as well 2072ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11471ms
-     ✓ has something for the other two classes as well 1303ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13554ms
-     ✓ has something for the other two classes as well 1630ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14961ms
-     ✓ has something for the other two classes as well 2396ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13128ms
-     ✓ has something for the other two classes as well 1690ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15419ms
-     ✓ has something for the other two classes as well 2565ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 20421ms
-     ✓ has something for the other two classes as well 1651ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9912ms
-     ✓ has something for the other two classes as well 1360ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14539ms
-     ✓ has something for the other two classes as well 1521ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11718ms
-     ✓ has something for the other two classes as well 1373ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10584ms
-     ✓ has something for the other two classes as well 1470ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14642ms
-     ✓ has something for the other two classes as well 1337ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10311ms
-     ✓ has something for the other two classes as well 1359ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9271ms
-     ✓ has something for the other two classes as well 1098ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11647ms
-     ✓ has something for the other two classes as well 1599ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3205ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 754ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 704ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 728ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1202ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1961ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1114ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 1346ms
-     ✓ a wave has somebody for each of those who are there 806ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1606ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 730ms
-     ✓ gives nobody the quest of another class 669ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 640ms
-     ✓ a stable takes one to every stone one has touched, its own included 794ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 703ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 7035ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 6471ms
+ ✓ packages/server/test/server.test.ts (15 tests) 45848ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 3742ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4285ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3294ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21265ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4648ms
+     ✓ shows other players running, jumping and stopping 1209ms
+     ✓ bounds a client that sends commands 10x too fast 4317ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 464ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 511ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 354ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 417ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 358ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 147ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 9ms
+ ✓ packages/server/test/land.test.ts (13 tests) 6548ms
+   ✓ the real Aldermark (13)
+     ✓ keeps what every land has to keep 765ms
+     ✓ is the same land every time 343ms
+     ✓ holds its water: no lake or river stands above the land beside it 696ms
+     ✓ has roads one can walk from end to end 486ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 1806ms
+     ✓ has no pit one falls into and never leaves 1836ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 90ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 262ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 33ms
+ ✓ packages/server/test/control.test.ts (10 tests) 10ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 66039ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 5188ms
+     ✓ never disagrees with the server about a town that grows around a running player 21355ms
+     ✓ slides out from under a house that goes up right where I stand 6323ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2024ms
+     ✓ never disagrees with the server about a town that grows around a running player 23159ms
+     ✓ slides out from under a house that goes up right where I stand 7987ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 445ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 1347ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 504ms
+     ✓ wear the colours of their country, walls and roof 425ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 415ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 46648ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 3910ms
+     ✓ see garrisons only where a hold stands on them 723ms
+     ✓ are crossed by the Host, and not used by it 443ms
+     ✓ are walked from end to end, and nobody goes for the traveller 24018ms
+     ✓ are ridden as well, and nobody goes for the rider 17029ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2119ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 355ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 365ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 728ms
+ ✓ packages/client/test/looks.test.ts (7 tests) 8ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 7ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 77ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 3789ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3243ms
+ ✓ packages/client/test/slices.test.ts (4 tests) 3ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 658ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 656ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 4548ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 990ms
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  22:48:21
-   Duration  280.78s (tests 98%, transform 1%)
+ Test Files  21 passed (21)
+      Tests  219 passed (219)
+   Start at  22:49:47
+   Duration  201.04s (tests 93%, import 4%, transform 3%)
 
