@@ -1,15 +1,78 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 23374ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 22777ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 23009ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 23171ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 23372ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 105911ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 401ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1242ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 976ms
+   ✓ the finds of sallowfen (4)
+     ✓ stand free: one can get to the spot, and no tree grows through them 422ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 600ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 781ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 456ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 381ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1260ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 902ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1181ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 982ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1434ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 517ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1058ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 2652ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 842ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 457ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1097ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 469ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 467ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 393ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 348ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 881ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 415ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 846ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 334ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 700ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 313ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 634ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2446ms
+     ✓ finds and settles everything there is in hollowdown 7461ms
+     ✓ finds and settles everything there is in sallowfen 2989ms
+     ✓ finds and settles everything there is in elderwood 4553ms
+     ✓ finds and settles everything there is in skerrow 3353ms
+     ✓ finds and settles everything there is in dawnreach 6769ms
+     ✓ finds and settles everything there is in highmarch 5741ms
+     ✓ finds and settles everything there is in amberveldt 6399ms
+     ✓ finds and settles everything there is in jadewater 9737ms
+     ✓ finds and settles everything there is in sunscar 4513ms
+     ✓ finds and settles everything there is in frostmere 5111ms
+     ✓ finds and settles everything there is in gloamwood 3814ms
+     ✓ finds and settles everything there is in palewaste 3162ms
+     ✓ finds and settles everything there is in cinderlands 4598ms
+     ✓ finds and settles everything there is in stormcrown 2898ms
+     ✓ finds and settles everything there is in wyrmspine 1988ms
+     ✓ finds and settles everything there is in riven 2955ms
+     ✓ is told by whoever knew the name on a stone, once 696ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 967ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  13:16:11
-   Duration  26.12s (tests 90%, transform 8%, import 2%)
+      Tests  93 passed (93)
+   Start at  13:14:55
+   Duration  110.09s (tests 96%, transform 3%, import 1%)
 
