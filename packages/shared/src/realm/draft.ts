@@ -240,6 +240,8 @@ export interface RegionDraft {
   people: Readonly<Record<string, PersonDraft>>;
   things: Readonly<Record<string, ThingDraft>>;
   enemies: Readonly<Record<string, EnemyDraft>>;
+  /** Who and what is down in its caves. Where they are the cave says itself (shared/caves), so none of it is part of the plan, and nothing has to be baked for it. */
+  below?: { people?: Readonly<Record<string, PersonDraft>>; things?: Readonly<Record<string, ThingDraft>>; enemies?: Readonly<Record<string, EnemyDraft>> };
   abilities?: Readonly<Record<string, AbilityDraft>>;
   goods?: Readonly<Record<string, GoodDraft>>;
   spoils?: Readonly<Record<string, SpoilsDraft>>;

@@ -19,6 +19,7 @@ import { createParties, leaveWorldParty, rejoinParty, tendParties, type Parties 
 import { settleTowns } from '../world/settlements/run.ts';
 import { townAt } from '../world/settlements/towns.ts';
 import { settleWar } from '../world/war/run.ts';
+import { openCaves } from '../world/caves.ts';
 import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
 import { refreshBuild } from '../world/talents.ts';
@@ -90,6 +91,7 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
     setTimeout(turn, 40).unref();
     settleAldermark(land);
     moveIn(land);
+    openCaves(land);
     settleFinds(land);
     settleTowns(land, { store: o.store, snapshot: o.snapshot, living, raids: o.raids ?? false, zones: () => zones.values() });
     settleWar(land, { store: o.store, snapshot: o.snapshot, living, zones: () => zones.values() });

@@ -12,11 +12,23 @@ export interface CaveDef {
   id: string;
   name: string;
   zone: CaveZone;
+  /** The place over it, by its whole name: what is down there counts as being there. */
+  area?: string;
   sheet: number;
   /** Asked once, with the height of the land: a mouth has to meet the ground it opens in. */
   plan(land: (x: number, z: number) => number): CavePlan;
+  /** Who and what is in it. */
+  life?: CaveLife;
 }
 export interface CavePlan { shape: CaveShape; mouths: readonly Mouth[]; /** What stands in it, true places. */ colliders?: readonly Collider[] }
+/** A place in a cave, true. */
+export interface CaveSpot { x: number; z: number; yaw?: number }
+/** Everybody by the name he has in the book of his region. */
+export interface CaveLife {
+  spawns: readonly (CaveSpot & { enemy: string; level: number; roam: number; /** Lets people pass. */ mild?: true })[];
+  people?: readonly (CaveSpot & { id: string })[];
+  things?: readonly (CaveSpot & { id: string })[];
+}
 
 /** One that has been worked out. */
 export interface Cave { readonly def: CaveDef; readonly sheet: CaveSheet; readonly room: Float32Array; readonly mouths: readonly Mouth[]; readonly colliders: readonly Collider[] }

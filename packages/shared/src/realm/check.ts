@@ -1,6 +1,7 @@
 import { hypot, sq } from '../exact.ts';
 import { FINDS } from '../finds/defs.ts';
 import { contSlope, regionAt, siteById, waterAt, waystoneAt, waystoneSites } from '../continent/index.ts';
+import { liesBelow, livesBelow } from '../caves/list.ts';
 import { AURAS } from '../data/auras.ts';
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { GOODS, SPOILS } from '../data/goods.ts';
@@ -41,6 +42,8 @@ export function censusOf(book: RegionContent, neighbours = false): RealmSpawn[] 
   const s = surveyOf(book.id), out: RealmSpawn[] = [];
   if (!s) return out;
   for (let cx = cellOf(s.minX) - 1; cx <= cellOf(s.maxX) + 1; cx++) for (let cz = cellOf(s.minZ) - 1; cz <= cellOf(s.maxZ) + 1; cz++) out.push(...realmCell(cx, cz).spawns);
+  // And whoever is down in its caves.
+  out.push(...livesBelow.filter((e) => regionOf(e.enemy) === book.id).map((e): RealmSpawn => ({ enemy: e.enemy as RealmSpawn['enemy'], level: e.level, x: e.x, z: e.z, roam: e.roam, camp: -1, area: e.area as PlaceId | null, ...(e.mild ? { mild: true } : {}) })));
   return neighbours ? out : out.filter(ownedBy(book));
 }
 /** The box round a region holds a good deal of the next one. Its own are those it has put somewhere, those that carry its name, and nameless ones on its ground. */
@@ -196,7 +199,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
           const top = Math.max(...about.map((s) => s.level));
           if (about.length > 0 && Math.min(...about.map((s) => s.level)) > t.level + 2) bad(`level: ${w} is level ${t.level}, and what it asks for is ${top}`);
         }
-        if (g.t === 'use') { const have = plan.things.filter((x) => x.id === g.thing).length; if (have < Math.min(n + 2, n * 2)) bad(`tale: ${w} asks for ${n} times ${short(g.thing)}, and there are ${have}`); if (n > 10) bad(`tale: ${w} asks for ${n} things. 10 at most`); for (const x of plan.things) if (x.id === g.thing && reachIn(plan.places.get(g.area)!.outline, x.x, x.z) > 1.5) hint(`tale: a ${short(g.thing)} lies far outside of ${short(g.area)}`); }
+        if (g.t === 'use') { const have = plan.things.filter((x) => x.id === g.thing).length + liesBelow.filter((x) => x.id === g.thing).length; if (have < Math.min(n + 2, n * 2)) bad(`tale: ${w} asks for ${n} times ${short(g.thing)}, and there are ${have}`); if (n > 10) bad(`tale: ${w} asks for ${n} things. 10 at most`); for (const x of plan.things) if (x.id === g.thing && reachIn(plan.places.get(g.area)!.outline, x.x, x.z) > 1.5) hint(`tale: a ${short(g.thing)} lies far outside of ${short(g.area)}`); }
         if (g.t === 'defend') { if (!plan.things.some((x) => x.id === g.thing)) bad(`tale: ${w} is about ${short(g.thing)}, which is nowhere`); }
         if (g.t === 'defend' || g.t === 'escort') { if (g.waves.length < 1 || g.waves.length > 5 || g.waves.some((v) => v.length < 1 || v.length > 4)) bad(`tale: ${w} has waves nobody would survive or notice`); if (Math.abs(g.level - t.level) > 1) bad(`level: the waves of ${w} are level ${g.level}, the tale is ${t.level}`); }
       }
