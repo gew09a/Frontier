@@ -39,8 +39,8 @@ describe('settlements on the real land', () => {
     const wrong: string[] = [], hamlets: number[] = [];
     for (const site of foundingSites()) for (const stage of [3, 4, 5, 6, 7] as const) {
       const l = layoutOf(placeAt(site, stage)), houses = l.structures.filter(isHouse), say = (what: string, p: { x: number; z: number }): void => { wrong.push(`${site.id} ${stage}: ${what} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`); };
-      // On the pass in the Wyrmspine there is room for four at first; everywhere else six and more.
-      expect(houses.length, `${site.id} ${stage}`).toBeGreaterThan(site.id === 'wyrmspine_founding_1' && stage < 5 ? 3 : 5); if (stage === 3) hamlets.push(houses.length);
+      // On the snowy pass in Stormcrown there is room for five at first; everywhere else six and more.
+      expect(houses.length, `${site.id} ${stage}`).toBeGreaterThan(site.id === 'stormcrown_founding_2' && stage < 4 ? 4 : 5); if (stage === 3) hamlets.push(houses.length);
       for (const h of houses) for (const o of regionAround(site).things) if (!(stage === 7 && o.kind === 'lamp_post') /* Known: a full-grown city two hundred metres across may swallow a lamp by the road. */ && Math.hypot(o.x - h.x, o.z - h.z) < 22 && meet(h, o as Placed)) say(`${h.kind} on top of the region's ${o.kind}`, h);
       houses.forEach((h, i) => {
         for (const c of corners(h)) if (waterAt(c.x, c.z) && h.kind !== 'harbour_house') say(`${h.kind} in water`, h);
@@ -69,8 +69,8 @@ describe('settlements on the real land', () => {
           expect(l.plan).toBe(was.plan);
           // Whatever the steward has built stands where it stood, to the metre.
           for (const [k, q] of was.fronts) { const now = l.fronts.get(k); if (!now || !near(now, q, k === 'market' ? 0.01 : 3)) say(`${k} has moved`); }
-          // Somebody's house may give way to a better one, but the ground stays built on.
-          for (const h of was.structures.filter((p) => isHouse(p) && p.kind !== 'byre' && p.kind !== 'tent')) if (!l.structures.some((q) => isHouse(q) && near(q, h, 14))) say(`nobody lives where the ${h.kind} stood at ${h.x.toFixed(0)}, ${h.z.toFixed(0)}`);
+          // Somebody's house may give way to a better one, or to a square with one beside it, but the ground stays built on.
+          for (const h of was.structures.filter((p) => isHouse(p) && p.kind !== 'byre' && p.kind !== 'tent')) if (!l.structures.some((q) => isHouse(q) && near(q, h, 17))) say(`nobody lives where the ${h.kind} stood at ${h.x.toFixed(0)}, ${h.z.toFixed(0)}`);
           if (l.streets.length < was.streets.length) say('a street has gone');
         }
         last = l;
