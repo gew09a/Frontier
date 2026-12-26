@@ -155,6 +155,8 @@ test.describe('M7 the server is restarted', () => {
     await expect(cover(page)).toHaveCount(0);
     await inFrontier(page);
 
+    // The log comes with the first step after the welcome, not with it.
+    await expect.poll(async () => (await keep()).quests, { timeout: 15_000 }).toEqual(before.quests);
     const after = await keep();
     expect(Math.hypot(after.x - before.x, after.z - before.z), 'metres from where I was').toBeLessThan(1);
     expect({ ...after, x: 0, z: 0 }).toEqual({ ...before, x: 0, z: 0 });
