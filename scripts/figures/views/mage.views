@@ -1,0 +1,7 @@
+S_mage-front 520x900 mode=vale&people=S_mage&at=town&hero=fig:S_mage&turn=183&d=3.3&h=1.08&pitch=-1&fov=40
+S_mage-side 520x900 mode=vale&people=S_mage&at=town&hero=fig:S_mage&turn=222&d=3.3&h=1.08&pitch=-1&fov=40
+S_mage-back 520x900 mode=vale&people=S_mage&at=town&hero=fig:S_mage&turn=-8&d=3.3&h=1.08&pitch=-1&fov=40
+S_mage-face 640x640 mode=vale&people=S_mage&at=town&hero=fig:S_mage&turn=205&d=1.15&h=1.82&pitch=-1&fov=30
+S_mage-9m 1100x620 mode=vale&people=S_mage&at=town&hero=fig:S_mage&orbit=1&back=9&fov=50
+S_mage-9mrun 1100x620 mode=vale&people=S_mage&at=town&hero=fig:S_mage&orbit=1&back=9&fov=50&act=run
+S_mage-moves 2000x620 mode=vale&people=S_mage&at=town&hero=0&d=9.4&h=1.25&pitch=-2&fov=24&gap=1.62&cast=fig:S_mage~walk~0~118;fig:S_mage~walk~0.25~118;fig:S_mage~run~0.0~118;fig:S_mage~run~0.1~118;fig:S_mage~run~0.2~118;fig:S_mage~attack~0.06~148;fig:S_mage~attack~0.15~148;fig:S_mage~attack~0.28~148

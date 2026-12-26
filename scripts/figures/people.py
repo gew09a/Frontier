@@ -273,5 +273,26 @@ def S_warrior():
     for sx in (-1, 1): p = T.round('trunk').at(np.array([sx * .60]), np.array([.93]), .062)[0]; T.add(tube([p, p + [0, .002, .012], p + [0, .003, .019]], [.036, .036, .016], only('chest'), br, n=10, up=[0, 1, 0], layer='steel', gloss=.4, metal=1.))
     sword(T, long=1.04, wide=.104, blade='#98a1ab', hilt=br, grip='#4a2a1c', guard=.30, thick=2.6, roll=.55); shield(T, w=.66, h=.86, face_c=red, rim_c=st, boss=br, device=pale('#c4b184'), rim=.044, thick=.028, gap=.165)
     finish(T, 'S_warrior', skin='#d49a7f', scalp='#6b3b22', lips='#b9705e', shadow=.35, shadowc='#8a6455', grime=.42, mud=.40, near_skin=3500)
+def leathern(T, *names):
+    for p in by(T, *names): p.layer, p.metal = 'leather', 0.
+@cast
+def S_ranger():
+    """Forest green and brown on the woman: a jerkin of thick leather, one deep hood lying on the shoulders, big bracers and boots, a long bow."""
+    P = woman(curl=1., hands=1.22); T = Tailor(P, solid=.008); sk = '#d8a186'; H = heads(T, WOMAN, skin=sk, iris='#6f8f4a', hair_='#7a4a2c', brow='#6b3f28'); hair_woman(T, H, '#7a4a2c'); h = P.at[BI['hips']][1]; hide, dark, green = '#7a5030', '#54351f', '#46623a'
+    shirt(T, green, sleeve=.80, pad=.020, frames=0, layer='wool', tris=1300); trousers(T, '#5d4b38', end=.40, tris=900, pad=.014, frames=0); T.add(T.cuirass(hide, dark, neck=.90, pad=.030, keel=.008, rim=.020, thick=.011, gloss=.3, nu=18, nt=9)); leathern(T, 'breast', 'back')
+    skirt(T, green, h + .09, h - .30, flare=1.42, pleats=5, amp=.016, pad=.022, tris=700, name='robe', thick=.009); skirt(T, hide, h + .10, h - .19, flare=1.36, pleats=4, amp=.008, pad=.042, layer='leather', gloss=.3, tris=700, trim=dark, trimw=.030, thick=.010, name='skirt'); T.add(T.belt(dark, h + .115, w=.076, pad=.060, thick=.011, metal='#8f6f3c', tail=.18, buckle=1.1))
+    T.add(T.tube_plate('fore', .10, .94, lambda g: T.fore_w(g), hide, dark, .022, .016, nu=14, nt=5, layer='leather', gloss=.3, metal=0., name='bracer')); [T.add(T.tube_plate('fore', q, q + .12, lambda g: T.fore_w(g), dark, None, .034, 0, nt=1, nu=14, layer='leather', gloss=.3, metal=0., name='strap')) for q in (.32, .62)]; T.add(T.glove('#6a4529', pad=.005))
+    T.add(T.pauldron(hide, dark, lames=2, pad=.046, size=1.15, rim=.018, spread=1.75, end=.46, top=-.06, thick=.010, rims=True, gloss=.3)); leathern(T, 'pauldron'); T.add(T.shoe('#5e3f27', pad=.018, solid=.028, wide=1.05), T.shaft('#5e3f27', top=.04, pad=.022, folds=.005)); T.add(T.tube_plate('shin', .02, .20, 'shinL', '#7a5030', None, .036, 0, nu=16, nt=3, extra=lambda u, t, p, q: .018 * (1 - q), thick=.010, layer='leather', gloss=.3, metal=0., name='bootcuff'))
+    cape(T, '#3a5532', length=.92, width=.54, folds=3.2, amp=.050, flare=1.60, thick=.012, back=.05, more=by(T, 'back'), tris=1200); hood_down(T, '#3a5532', size=1.75); baldric(T, dark, high=-.75, pad=.040, w=.062); quiver(T, paint=hide); bow(T, wood='#7d5531', wrap=dark); T.add(T.pouch(np.array([-.215, h + .0, .125]), (.12, .13, .07), hipF(-1.0), only({'hips': .7, 'legR': .3}), hide, '#8f633d'))
+    finish(T, 'S_ranger', skin=sk, grip='bow', lips='#cc7a6c', blush=.6, scalp='#7a4a2c', front=.725, temple=.685, ear=.53, back=.24, grime=.30, mud=.35, near_skin=2500)
+BLUES = '#2a4076'
+@cast
+def S_mage():
+    """Deep blue and old gold on an older man: a heavy coat over a pale gown, wide sleeves, a high collar, a book, a staff with a cut stone."""
+    P = man(curl=1., tall=1.90, broad=.0, deep=.02, muscle=.55, weight=.45, age=.6); T = Tailor(P, solid=.007); sk = '#cf977c'; grey = '#a3a09b'; H = heads(T, MAN, skin=sk, iris='#4a86ad', hair_=grey, brow='#8d8984', jaw=.95, nose=1.0, old=.6); hair_man(T, H, grey, seed=5); beard_man(T, H, grey, length=.20, seed=7); h = P.at[BI['hips']][1]; gold = '#94733c'
+    shirt(T, '#c6bca4', sleeve=.99, pad=.014, frames=0, tris=900); shirt(T, BLUES, sleeve=.88, wide=.070, pad=.030, frames=0, layer='wool', tris=1800, name='surcoat', trim=gold, trimr=.016); skirt(T, '#c0b69c', h + .10, .055, flare=1.40, pleats=6, amp=.016, pad=.024, tris=900, layer='linen', legs=.85, name='robe'); skirt(T, BLUES, h + .11, .085, u=(.34, 2 * np.pi - .34), flare=1.66, pleats=4, amp=.034, pad=.046, tris=1500, legs=.85, trim=gold, trimw=.075, thick=.011, name='skirt', nu=60, nt=18)
+    T.add(T.shoe('#4a3324', pad=.016, solid=.026)); T.add(T.belt('#6a4526', h + .105, w=.086, pad=.068, thick=.012, metal=gold, tail=0, buckle=1.2)); cape(T, BLUES, length=.38, width=.62, wrap=2.62, folds=4, amp=.012, flare=1.3, thick=.012, trim=gold, trimw=.045, more=by(T, 'surcoat'), tris=1300, name='mantle'); T.add(T.gorget(gold, None, pad=.034, lames=1, high=.62, rim=.014, flare=.044, thick=.010)); leathern(T, 'gorget')
+    book(T, np.array([.285, h - .06, .09]), hipF(1.15), only({'hips': .6, 'legL': .4})); T.add(T.pouch(np.array([-.255, h - .01, .12]), (.12, .14, .07), hipF(-1.0), only({'hips': .7, 'legR': .3}), '#7a5030', '#8f633d')); staff(T, gold=gold)
+    finish(T, 'S_mage', skin=sk, grip='staff', lips='#b9705e', scalp=grey, shadow=.3, shadowc='#8a7468', blush=.6, grime=.24, mud=.30, near_skin=2500)
 if __name__ == '__main__':
     for n in sys.argv[1:]: CAST[n.replace('_helm', '')](**({'helm': True} if n.endswith('_helm') else {}))
