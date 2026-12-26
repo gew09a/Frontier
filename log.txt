@@ -1,1 +1,3 @@
-The Cinderlands: 8074 buildings, 43 people, 322 spawns, 528 kB, for a browser 103.0 kB, 8468 ms
+The Wyrmspine: 4371 buildings, 40 people, 189 spawns, 283 kB, for a browser 59.4 kB, 7937 ms
+  room for 1 of 9 "Loose Scale" in counterpane
+  wyrmspine:counterpane: room for 3 of 5 grounds
