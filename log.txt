@@ -1,4 +1,4 @@
-Hollowdown: 11411 buildings, 41 people, 179 spawns, 631 kB, for a browser 135.7 kB, 7460 ms
-Dawnreach: 11870 buildings, 59 people, 298 spawns, 699 kB, for a browser 143.3 kB, 3494 ms
-The Sunscar: 7149 buildings, 37 people, 238 spawns, 431 kB, for a browser 91.7 kB, 2207 ms
-The Cinderlands: 7733 buildings, 43 people, 319 spawns, 488 kB, for a browser 96.2 kB, 2454 ms
+Skerrow Coast: 5622 buildings, 34 people, 284 spawns, 349 kB, for a browser 72.9 kB, 10306 ms
+Jadewater: 7259 buildings, 41 people, 229 spawns, 436 kB, for a browser 92.1 kB, 4368 ms
+The Pale Waste: 7213 buildings, 35 people, 270 spawns, 420 kB, for a browser 86.5 kB, 2694 ms
+The Riven: 5794 buildings, 42 people, 232 spawns, 365 kB, for a browser 77.8 kB, 3035 ms
