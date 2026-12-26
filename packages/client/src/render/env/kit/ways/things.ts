@@ -1,5 +1,5 @@
 import { mulberry32 } from '@frontier/shared';
-import { byBuilt, byGrown } from '../../../materials/way.ts';
+import { BUILDS, byBuilt, byGrown } from '../../../materials/way.ts';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { ball } from '../../../materials/geo/round.ts';
 import { cask, crownTeeth, gableRoof, iron, merlons, plank, stone, timber, type Detail } from '../carpentry.ts';
@@ -67,8 +67,8 @@ export function railFence(v: number, d: Detail): Prop {
     const m = d ? 3 : 11; for (let k = 0; k < m; k++) { const y = 0.1 + (k * 0.78) / m, gone = v === 2 && k > m * 0.55, a = gone ? -2 : -2, b = gone ? -0.3 + r() * 0.7 : 2, line: V3[] = []; for (let i = 0; i <= 9; i++) { const t = i / 9; line.push([a + (b - a) * t, y + (r() - 0.5) * 0.045 - (v === 1 ? 0.12 * Math.sin(t * 3.1) * (k / m) : 0), (i % 2 ? 1 : -1) * (k % 2 ? 1 : -1) * 0.034]); } rails.push(tube(line, [d ? 0.05 : 0.017], d ? 3 : 4)); }
     return [part(join(...posts), { ...GREY, surf: 'bark' }), part(join(...rails), { ...GREY, c: '#514739', v: 0.16, surf: 'bark' })];
   }
-  for (const x of [-1.9, 0, 1.9]) posts.push(xf(block(0.105, 1.42 + r() * 0.12, 0.085, { y0: -0.3, tx: 0.86, tz: 0.86, bev: 0.012 }), { p: [x, 0, 0], r: [(r() - 0.5) * 0.09, (r() - 0.5) * 0.3, (r() - 0.5) * 0.09] }));
-  const rail = (y: number, x0: number, x1: number, dy: number): void => { const l = x1 - x0; rails.push(xf(warp(block(l, 0.085, 0.036, { bev: 0.008 }), (x, yy, z) => [x, yy * (1 + 0.16 * Math.sin(x * 2.1 + y * 9)) - 0.02 * Math.sin(((x + l / 2) / l) * Math.PI), z + 0.012 * Math.sin(x * 1.7 + y * 5)]), { p: [(x0 + x1) / 2, y + dy / 2, 0.055], r: [0, 0, Math.atan2(dy, l)] })); };
+  for (const x of [-1.9, 0, 1.9]) posts.push(xf(block(byBuilt(0.105, 0.105, 0.15), 1.42 + r() * 0.12, byBuilt(0.085, 0.085, 0.12), { y0: -0.3, tx: 0.86, tz: 0.86, bev: 0.012 }), { p: [x, 0, 0], r: [(r() - 0.5) * 0.09, (r() - 0.5) * 0.3, (r() - 0.5) * 0.09] }));
+  const rail = (y: number, x0: number, x1: number, dy: number): void => { const l = x1 - x0; rails.push(xf(warp(block(l, byBuilt(0.085, 0.085, 0.115), byBuilt(0.036, 0.036, 0.05), { bev: byBuilt(0.008, 0.008, 0.013) }), (x, yy, z) => [x, yy * (1 + 0.16 * Math.sin(x * 2.1 + y * 9)) - 0.02 * Math.sin(((x + l / 2) / l) * Math.PI), z + 0.012 * Math.sin(x * 1.7 + y * 5)]), { p: [(x0 + x1) / 2, y + dy / 2, byBuilt(0.055, 0.055, 0.08)], r: [0, 0, Math.atan2(dy, l)] })); };
   for (const [i, y] of [1.0, 0.68, 0.36].entries()) if (v === 1 && i === 1) rail(y, -2.0, 0.06, -0.02), rail(y - 0.3, 0.0, 2.0, -0.26); else if (v === 2 && i === 2) rail(0.16, -1.9, 1.9, -0.12); else { rail(y, -2.0, 0.03, (r() - 0.5) * 0.05); rail(y + (r() - 0.5) * 0.03, -0.03, 2.0, (r() - 0.5) * 0.06); }
   return [part(join(...posts), GREY), part(join(...rails), OLD)];
 }
@@ -83,7 +83,7 @@ export function well(_v: number, d: Detail): Prop {
 const HEAPS = ['#8a5a34', '#5d3a3a', '#686a45', '#8d7c55', '#6e4f38'] as const;
 /** Two trestles, four boards, four poles and a sheet somebody has patched. */
 export function market(v: number, d: Detail): Prop {
-  const r = mulberry32(v + 40), out: Prop = [], H = [2.05, 2.45], pole = (x: number, z: number, h: number): Poly => tube([[x, -0.1, z], [x * 1.005, h, z]], [0.036, 0.028], d ? 4 : 7);
+  const r = mulberry32(v + 40), out: Prop = [], H = [2.05, 2.45], pole = (x: number, z: number, h: number): Poly => tube([[x, -0.1, z], [x * 1.005, h, z]], byBuilt([0.036, 0.028], [0.036, 0.028], [0.056, 0.048]), d ? 4 : 7);
   out.push(part(join(...[-1, 1].flatMap((s) => [pole(s * 1.62, 1.0, H[0]!), pole(s * 1.62, -0.95, H[1]!)]), tube([[-1.75, H[0]!, 1.0], [1.75, H[0]! + 0.02, 1.0]], [0.026, 0.026], 5), tube([[-1.75, H[1]!, -0.95], [1.75, H[1]! - 0.02, -0.95]], [0.026, 0.026], 5)), { ...GREY, surf: 'bark' }));
   // The sheet hangs between its poles and is drawn out over the front.
   const m = d ? 3 : 14, k = d ? 3 : 9, p: number[] = [], f: number[] = [], g: number[] = [], stripe = byBuilt(0, 0, 1), dye = [PAL.crimson, PAL.teal, PAL.brassDark][v]!;
@@ -104,13 +104,25 @@ export function signpost(v: number, d: Detail): Prop {
   if (!d) { arms.forEach((a, i) => { for (let k = 0; k < 5; k++) marks.push(xf(xf(board(0.052, 0.055, 0.002, [0.1 + k * 0.095, 0, 0.0145]), {}), { p: [Math.sin(a) * 0.07, 2.12 - i * 0.24, Math.cos(a) * 0.07], r: [0, a, 0] })); }); out.push(part(join(...Array.from({ length: 7 }, (_, i) => { const a = i * 0.9; return xf(rock(r, 0.13 + r() * 0.05, { detail: 1, cuts: 5 }), { p: [Math.sin(a) * 0.2, 0.0, Math.cos(a) * 0.2] }); })), { ...stone(0.3), surf: 'stone' })); if (byBuilt(false, true, false) && v === 0) out.push(part(xf(rock(r, 0.11, { detail: 2, cuts: 2, rough: 0.05, squash: [0.8, 1, 1.05] }), { p: [0.03, 2.46, 0.02] }), { c: PAL.boneShade, v: 0.06, surf: 'bone' })); }
   return out;
 }
-/** A horn lantern with one candle on an arm of iron; in the harsh way a basket for a fire that nobody has lit. */
+/** A horn lantern, `k` times as large as one that a hand carries, and the chain it hangs by. */
+const lantern = (x: number, y: number, z: number, from: number, k: number, d: Detail): Prop => {
+  const n = 6, at = (p: Poly): Poly => xf(p, { p: [x, y, z], s: k });
+  return [part(join(at(join(loft([{ y: 0.12, r: 0.1 }, { y: 0.15, r: 0.1 }, { y: 0.24, r: 0.03 }, { y: 0.26, r: 0.012 }], { n }), loft([{ y: -0.135, r: 0.085 }, { y: -0.115, r: 0.088 }], { n }), ...(d ? [] : Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) / n) * TAU; return tube([[Math.sin(a) * 0.082, -0.12, Math.cos(a) * 0.082], [Math.sin(a) * 0.082, 0.13, Math.cos(a) * 0.082]], [0.007, 0.007], 3); })))), tube([[x, from, z], [x, y + 0.25 * k, z]], [0.009, 0.007], 3)), iron), part(at(loft([{ y: -0.115, r: 0.072 }, { y: 0.12, r: 0.076 }], { n })), { c: '#ffb457', glow: 1, v: 0.02, surf: 'none' })];
+};
+/** Post, arm and light: how high the post is, how far out the lantern hangs, how high, how large. */
+const [LH, LX, LY, LK] = byBuilt([2.55, 0.36, 2.19, 1], [2.55, 0, 2.71, 1], [2.95, 0.46, 2.42, 1.55]) as [number, number, number, number];
+/** On an arm of iron; in the harsh way a basket for a fire that nobody has lit. */
 export function lampPost(_v: number, d: Detail): Prop {
-  const cresset = byBuilt(false, true, false), h = 2.55, post = part(xf(block(0.13, h + 0.4, 0.13, { y0: -0.35, tx: 0.82, tz: 0.82, bev: 0.014 }), { r: [0, 0.1, byBuilt(0.008, 0.035, 0)] }), GREY);
+  const cresset = byBuilt(false, true, false), h = LH, w = byBuilt(0.13, 0.13, 0.175), post = part(xf(block(w, h + 0.4, w, { y0: -0.35, tx: 0.82, tz: 0.82, bev: byBuilt(0.014, 0.014, 0.022) }), { r: [0, 0.1, byBuilt(0.008, 0.035, 0)] }), GREY);
   if (cresset) return [post, part(join(...Array.from({ length: d ? 4 : 7 }, (_, i) => { const a = (i / (d ? 4 : 7)) * TAU; return tube([[0, h, 0], [Math.sin(a) * 0.1, h + 0.06, Math.cos(a) * 0.1], [Math.sin(a) * 0.15, h + 0.32, Math.cos(a) * 0.15]], [0.012, 0.012, 0.009], 4); }), ...[0.12, 0.3].map((y) => loft([{ y: h + y, r: 0.115 + y * 0.12 }, { y: h + y + 0.022, r: 0.118 + y * 0.12 }], { n: 10, capTop: false, capBot: false }))), iron), part(xf(rock(mulberry32(3), 0.1, { detail: 1, cuts: 3 }), { p: [0, h + 0.16, 0] }), { c: '#1c1816', v: 0.1, surf: 'none' })];
-  const x = 0.36, y = h - 0.36, n = 6, lantern: Poly[] = [xf(loft([{ y: 0.12, r: 0.1 }, { y: 0.15, r: 0.1 }, { y: 0.24, r: 0.03 }, { y: 0.26, r: 0.012 }], { n }), { p: [x, y, 0] }), xf(loft([{ y: -0.135, r: 0.085 }, { y: -0.115, r: 0.088 }], { n }), { p: [x, y, 0] }), ...(d ? [] : Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) / n) * TAU; return tube([[x + Math.sin(a) * 0.082, y - 0.12, Math.cos(a) * 0.082], [x + Math.sin(a) * 0.082, y + 0.13, Math.cos(a) * 0.082]], [0.006, 0.006], 3); }))];
-  return [post, part(join(...lantern, tube([[0.03, h - 0.02, 0], [0.24, h + 0.05, 0], [x, h - 0.02, 0], [x, y + 0.25, 0]], [0.014, 0.013, 0.011, 0.007], 4), tube([[0.04, h - 0.34, 0], [0.26, h + 0.02, 0]], [0.011, 0.011], 4)), iron), part(xf(loft([{ y: -0.115, r: 0.072 }, { y: 0.12, r: 0.076 }], { n }), { p: [x, y, 0] }), { c: '#ffb457', glow: 1, v: 0.02, surf: 'none' })];
+  const q = byBuilt(1, 1, 1.7);
+  return [post, part(join(tube([[0.03, h - 0.02, 0], [LX * 0.66, h + 0.05, 0], [LX, h - 0.02, 0]], [0.014 * q, 0.013 * q, 0.011 * q], 4), tube([[0.04, h - 0.34, 0], [LX * 0.7, h + 0.02, 0]], [0.011 * q, 0.011 * q], 4)), iron), ...lantern(LX, LY, 0, h - 0.02, LK, d)];
 }
+/** Where a flame is that today stands elsewhere: whoever hangs a glow on it, or lights the ground under it, has to know. */
+const FLAME: Readonly<Record<string, readonly [number, number, number]>> = BUILDS ? { lamp_post: [LX, LY, 0], campfire: [0, 0.45, 0], ember_brazier: [0, byBuilt(1.45, 1.45, 1.7), 0] } : {};
+export const lights = <T extends { readonly at: readonly [number, number, number] }>(all: Readonly<Partial<Record<string, T>>>): Readonly<Partial<Record<string, T>>> => (BUILDS ? Object.fromEntries(Object.entries(all).map(([k, l]) => [k, FLAME[k] && l ? { ...l, at: FLAME[k] } : l])) : all);
+/** Painted, things stand half way between their true measure and the size they have today: the people beside them have large hands. */
+export const handy = (build: (v: number, d: Detail) => Prop, x: number, y = x, z = x): ((v: number, d: Detail) => Prop) => byBuilt(build, build, (v: number, d: Detail) => build(v, d).map((q) => part(xf(q.poly, { s: [x, y, z] }), q.paint)));
 /** A board no larger than a tray, on two hooks, its picture painted once and rained on since. */
 export function shopSign(v: number, d: Detail): Prop {
   const y = 2.86, z = 0.52, w = 0.56, h = 0.44, out: Prop = [part(join(tube([[0, y + 0.36, 0], [0, y + 0.37, 0.88]], [0.015, 0.012], 4), tube([[0, y + 0.02, 0], [0, y + 0.2, 0.22], [0, y + 0.36, 0.5]], [0.011, 0.011, 0.01], 4), ...(d ? [] : [-1, 1].map((s) => tube([[0, y + h / 2, z + s * 0.2], [0, y + 0.36, z + s * 0.2]], [0.006, 0.006], 3)))), iron), part(xf(join(...[0, 1, 2].map((i) => board(0.03, h / 3 - 0.004, w, [0, y - h / 3 + (i * h) / 3, z], [0, 0, 0]))), {}), { ...OLD, c: byBuilt('#5d5243', '#3d352c', '#5a4632') })];
@@ -189,6 +201,7 @@ export function stoneGate(_v: number, d: Detail): Prop {
   fill.push(standing([...half(-1), ...half(1).reverse()], 2.06));
   out.push(part(join(...ring), { c: '#77705f', v: 0.09, surf: 'stone' }), part(join(...fill), bare), part(xf(block(6.0, 0.18, 2.3, { y0: 7.0, bev: 0.02 }), {}), { c: '#6a6458', v: 0.05, surf: 'stone' }), part(join(merlons(5.9, 7.18, 0.98, d, 0.62), merlons(5.9, 7.18, -0.98, d, 0.62)), bare));
   if (d) return out;
+  out.push(...lantern(0, 4.1, -0.45, 5.4, byBuilt(1.2, 1, 1.7), d));
   out.push(part(join(...Array.from({ length: 9 }, (_, i) => { const x = -2.4 + i * 0.6; return xf(block(0.05, 0.9, 0.05, { y0: 0 }), { p: [x, 4.75 - 0.32 * x * x * 0.36, 0.62] }); })), iron));
   for (const s of [-1, 1]) { const r = mulberry32(5 + s); out.push(part(xf(boards(r, 9, 2.6, 4.3, 0.06), { r: [Math.PI / 2, Math.PI / 2, 0], p: [s * 2.86, 2.2, -2.45] }), { ...OLD, c: byBuilt('#5a4e40', '#3a322a', '#57442f') }), part(join(...[0.7, 2.2, 3.7].map((y) => xf(block(0.035, 0.09, 2.5), { p: [s * 2.81, y, -2.45] }))), iron)); }
   return out;
@@ -224,6 +237,7 @@ export function palisadeGate(_v: number, d: Detail): Prop {
   for (const z of [-0.55, 0.55]) posts.push(tube([[-3.35, 3.82, z], [3.35, 3.86, z]], [0.135, 0.125], d ? 5 : 8));
   out.push(part(join(...posts), { ...GREY, surf: 'bark' }), part(xf(boards(r, d ? 1 : 28, 6.4, 1.35, 0.05), { p: [0, 4.0, 0] }), OLD), part(join(...Array.from({ length: d ? 5 : 26 }, (_, i, q = d ? 5 : 26) => xf(loft([{ y: 0, r: 2.9 / q }, { y: 0.95 + r() * 0.2, r: 2.7 / q }, { y: 1.25 + r() * 0.15, r: 0.01 }], { n: 5, straight: true }), { p: [-2.95 + ((i + 0.5) * 5.9) / q, 4.0, 0.6] }))), { ...GREY, surf: 'bark' }));
   if (d) return out;
+  out.push(...lantern(0, 3.2, 0, 3.98, byBuilt(1.2, 1, 1.55), d));
   for (const s of [-1, 1]) out.push(part(xf(boards(r, 9, 2.3, 3.3, 0.07), { r: [Math.PI / 2, Math.PI / 2, 0], p: [s * 2.72, 1.75, -1.75] }), OLD), part(join(...[0.7, 1.75, 2.8].map((y) => xf(block(0.05, 0.13, 2.25), { p: [s * 2.66, y, -1.75] })), xf(tube([[0, 0.7, -0.9], [0, 2.75, 0.9]], [0.05, 0.05], 5), { p: [s * 2.63, 0, -1.75] })), GREY));
   return out;
 }

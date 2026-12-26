@@ -1,3 +1,4 @@
+import { BUILDS } from '../../../materials/way.ts';
 import { mulberry32 } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly } from '../../../materials/geo/index.ts';
 import { chimney, door, extrude, gableRoof, hollow, iron, openDoor, plank, stone, timber, windowAt, type Detail } from '../carpentry.ts';
@@ -23,7 +24,7 @@ export function barn(_v: number, d: Detail, open = false): Prop {
   // Roof planes: laid over in strips, and sagging between the frames.
   const strips = d ? 1 : 7, planes: Poly[] = [];
   for (const s of [-1, 1]) for (const [z0, y0, z1, y1] of [[W / 2 + 0.42, eave - 0.42, W * 0.31, knee], [W * 0.31 + 0.12, knee - 0.02, 0, top]] as const) for (let k = 0; k < strips; k++) {
-    const a = -D / 2 - 0.5 + ((D + 1) * k) / strips, b = a + (D + 1) / strips + 0.01;
+    const over = BUILDS ? 0.46 : 0.5, a = -D / 2 - over + ((D + over * 2) * k) / strips, b = a + (D + over * 2) / strips + 0.01;
     planes.push(extrude([[s * z0, y0], [s * z0, y0 + 0.24], [s * z1, y1 + 0.22], [s * z1, y1]], a, b));
   }
   const sag = (p: Poly): Poly => (d ? p : warp(p, (x, y, z) => [x, y - 0.34 * (1 - Math.min(1, Math.abs(x) / 6.8) ** 2) * Math.max(0, (y - eave) / 5), z]));

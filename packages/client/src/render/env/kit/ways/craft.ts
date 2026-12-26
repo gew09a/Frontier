@@ -21,7 +21,7 @@ interface Hand {
 const HAND: Hand = byBuilt<Hand>(
   { door: [0.82, 0.84], post: 0.2, rail: 0.17, brace: 0.13, proud: 0.022, stud: 0.92, tile: [0.075, 0.34, 0.018, 0.02], thatch: 0.32, sag: 0.007, over: 0.66, lean: 0.22, foot: 0.8, rubble: 0.4, boards: 0.14, shutters: 0.42, ruin: 0.12 },
   { door: [0.82, 0.83], post: 0.22, rail: 0.18, brace: 0.14, proud: 0.03, stud: 1.25, tile: [0.085, 0.42, 0.045, 0.1], thatch: 0.36, sag: 0.02, over: 0.52, lean: 0.8, foot: 1, rubble: 0.62, boards: 0.6, shutters: 0.7, ruin: 0.8 },
-  { door: [0.92, 0.9], post: 0.232, rail: 0.196, brace: 0.156, proud: 0.05, stud: 1.32, tile: [0.125, 0.46, 0.012, 0], thatch: 0.42, sag: 0.004, over: 0.82, lean: 0.03, foot: 0.95, rubble: 0.42, boards: 0.12, shutters: 0.72, ruin: 0.04 },
+  { door: [0.97, 0.95], post: 0.25, rail: 0.21, brace: 0.168, proud: 0.05, stud: 1.32, tile: [0.125, 0.46, 0.012, 0], thatch: 0.42, sag: 0.004, over: 0.82, lean: 0.03, foot: 0.95, rubble: 0.42, boards: 0.12, shutters: 0.72, ruin: 0.04 },
 );
 export const LEAN = HAND.lean;
 /** Edges are taken off by a plane, as broad as a thumb, where the painted way wants a line of light to run along them. */
@@ -113,10 +113,10 @@ export function door(w0: number, h0: number, p: V3, yaw = 0, _arch = false): Pro
 }
 /** Deep in the wall: a frame as broad as a hand, glass in lead behind it, a sill one could just stand a cup on. */
 export function windowAt(w0: number, h0: number, p: V3, yaw: number, d: Detail, shutter: string | null = PAL.teal, /** Somebody always sits behind this one: it is never shut. */ awake = false): Prop {
-  const w = w0 * byBuilt(0.84, 0.72, 0.92), h = h0 * byBuilt(1.02, 0.9, 1.06), t = { p, r: [0, yaw, 0] as V3 }, k = dice(p[0], p[1], p[2], yaw), closed = !awake && shutter !== null && k < HAND.shutters * 0.6, has = shutter !== null && k < HAND.shutters;
+  const w = w0 * byBuilt(0.84, 0.72, 0.98), h = h0 * byBuilt(1.02, 0.9, 1.08), t = { p, r: [0, yaw, 0] as V3 }, k = dice(p[0], p[1], p[2], yaw), closed = !awake && shutter !== null && k < HAND.shutters * 0.6, has = shutter !== null && k < HAND.shutters;
   const wood = byBuilt('#6b6152', '#453d34', shutter ?? '#5b4a38'), leaf = (x: number, turn: number, drop = 0): Poly => { const lw = w * 0.5, n = 3; return xf(join(...Array.from({ length: n }, (_, i) => xf(block(lw / n - 0.006, h * 1.02 - dice(i, k) * 0.02, 0.028, { bev: d ? 0 : 0.005 }), { p: [-lw / 2 + ((i + 0.5) * lw) / n, 0, 0] })), ...[-0.3, 0.3].map((y) => xf(block(lw * 0.94, 0.06, 0.02), { p: [0, h * y, 0.022] }))), { p: [x, drop, 0.045], r: [0, 0, turn] }); };
   if (d) return [closed ? part(xf(block(w, h, 0.06), t), plankOf(wood)) : part(xf(block(w, h, 0.05), t), lit)];
-  const f = 0.065, out: Prop = [part(xf(join(...[-1, 1].map((s) => xf(block(f, h + f * 2, 0.1, { bev: PLANED * 0.8 }), { p: [s * (w / 2 + f / 2), 0, 0] })), xf(block(w + f * 2, f, 0.1, { bev: PLANED * 0.8 }), { p: [0, h / 2 + f / 2, 0] }), xf(block(w + f * 2 + 0.07, 0.05, 0.15, { bev: 0.01 }), { p: [0, -h / 2 - 0.025, 0.02] })), t), timber)];
+  const f = byBuilt(0.065, 0.065, 0.088), out: Prop = [part(xf(join(...[-1, 1].map((s) => xf(block(f, h + f * 2, 0.1, { bev: PLANED * 0.8 }), { p: [s * (w / 2 + f / 2), 0, 0] })), xf(block(w + f * 2, f, 0.1, { bev: PLANED * 0.8 }), { p: [0, h / 2 + f / 2, 0] }), xf(block(w + f * 2 + byBuilt(0.07, 0.07, 0.1), byBuilt(0.05, 0.05, 0.075), byBuilt(0.15, 0.15, 0.19), { bev: byBuilt(0.01, 0.01, 0.016) }), { p: [0, -h / 2 - 0.025, 0.02] })), t), timber)];
   if (closed) out.push(part(xf(join(leaf(-w / 4, 0), leaf(w / 4, HAND.ruin > 0.5 && k < 0.12 ? -0.05 : 0)), t), plankOf(wood)));
   else {
     // The glass stands a hand behind the face of the frame; small panes, because large ones cannot be had.
@@ -144,7 +144,10 @@ type Hole = readonly [x: number, half: number, y0: number, y1: number];
 function frame(w: number, y0: number, y1: number, face: number, holes: readonly Hole[], corner: boolean, d: Detail): Poly[] {
   const out: Poly[] = [], T = 0.12, z = face - T / 2 + HAND.proud, bar = (x: number, y: number, bw: number, bh: number, r = 0, dz = 0): void => { out.push(xf(block(bw, bh, T, { bev: d ? 0 : PLANED }), { p: [x, y, z + dz], r: [0, 0, r] })); }, h = y1 - y0, { post, rail, brace } = HAND;
   if (corner) for (const s of [-1, 1]) bar(s * (w / 2 - post / 2 + HAND.proud), (y0 + y1) / 2, post, h);
-  bar(0, y1 - rail / 2, w + 0.02, rail); bar(0, y0 + rail / 2, w + 0.02, rail);
+  bar(0, y1 - rail / 2, w + 0.02, rail);
+  // The sill ends at the posts of a door: nobody climbs over a beam to get into his own house.
+  let at = -w / 2 - 0.01; for (const [x, half] of holes.filter(([, , a, b]) => a <= y0 && b > y0 + rail).sort((a, b) => a[0] - b[0])) { if (x - half - at > 0.05) bar((at + x - half) / 2, y0 + rail / 2, x - half - at, rail); at = x + half; }
+  if (w / 2 + 0.01 - at > 0.05) bar((at + w / 2 + 0.01) / 2, y0 + rail / 2, w / 2 + 0.01 - at, rail);
   if (d) return out;
   const free = (x: number, a: number, b: number): boolean => !holes.some(([hx, half, h0, h1]) => Math.abs(x - hx) < half + 0.1 && a < h1 && b > h0);
   const n = Math.max(1, Math.round((w - post) / HAND.stud)), step = (w - post) / n, mid = y0 + h * 0.52;

@@ -85,7 +85,7 @@ export const hawthorn = (v: number, l: Level): Prop => leafy({
 export const appletree = (v: number, l: Level): Prop => leafy({
   h: 6.4, girth: 0.3, from: 0.43, top: 0.62, limbs: 9, reach: 0.38, rise: [0.42, 0.95], crook: 0.85, sub: 1, cone: 0.15, flare: 0.7, leaf: ['#3d5226', '#64803a', '#97a754'],
   bark: bark('#574a3e', '#74665a', '#6d7347', 1.5), card: 'bough', ...(v === 2 ? {} : { bloom: v === 0 ? ['#f7e4e2', 0.85] as const : ['#eeb4bc', 0.7] as const }), clump: 1.05, flat: 0.62, n: 17, size: 1.0, fill: 2, heart: 0.32, sway: 0.03,
-  ...(v === 2 ? { extra: (b: Bones, r: () => number) => [part(join(...b.tips.flatMap((t) => (GROWS ? [0, 1, 2] : [0, 1]).map(() => stone(r, add(t.at, [(r() - 0.5) * 1.7, -0.3 - r() * 0.4, (r() - 0.5) * 1.7]), GROWS ? [0.05, 0.05, 0.05] : [0.11, 0.11, 0.11], { detail: 0, cuts: 0, rough: 0.02 })))), { c: (f) => (f.nx > 0 ? '#b8322a' : '#c9862f'), v: 0.1, surf: 'none', crease: 80 })] } : {}),
+  ...(v === 2 ? { extra: (b: Bones, r: () => number) => [part(join(...b.tips.flatMap((t) => [0, 1].map(() => stone(r, add(t.at, [(r() - 0.5) * 1.7, -0.3 - r() * 0.4, (r() - 0.5) * 1.7]), GROWS ? [0.058, 0.058, 0.058] : [0.11, 0.11, 0.11], { detail: 0, cuts: 0, rough: 0.02 })))), { c: (f) => (f.nx > 0 ? '#b8322a' : '#c9862f'), v: 0.1, surf: 'none', crease: 80 })] } : {}),
 }, 3700 + v * 29, l);
 
 /** Rowan: thin, tough, on stones where nothing else will. The berries are the brightest thing up there. */
