@@ -81,7 +81,7 @@ export const BOSSES: readonly BossDef[] = [
   {
     id: 'gudgeon', enemy: 'gudgeon', room: 'garth', arena: ['garth', 'cloister'], x: 36, z: 28.6, yaw: S, seals: ['parlour_gate', 'refectory_door'], enrageMs: [420_000, 330_000, 300_000], loot: 'gudgeon',
     phases: [
-      { below: 1, every: [{ ms: [30_000, 27_000, 25_000], first: 15_000, do: [{ t: 'say', text: 'Out it goes, my lovelies. And in again.' }, UNDERTOW] }] },
+      { below: 1, every: [{ ms: [30_000, 27_000, 25_000], first: 11_000, do: [{ t: 'say', text: 'Out it goes, my lovelies. And in again.' }, UNDERTOW] }] },
       { below: 0.66, enter: [{ t: 'say', text: 'Little ones! Supper has legs!' }, { t: 'summon', enemy: 'gudgeon_fry', count: [2, 4, 6], at: ['spawn_nw', 'spawn_se', 'spawn_ne', 'spawn_sw'] }], every: [{ ms: [28_000, 25_000, 22_000], first: 11_000, do: [UNDERTOW] }] },
       { below: 0.33, enter: [{ t: 'say', text: 'This is MY pond!' }, { t: 'summon', enemy: 'gudgeon_fry', count: [3, 5, 7], at: ['spawn_ne', 'spawn_sw', 'spawn_nw', 'spawn_se'] }], every: [{ ms: [23_000, 20_000, 18_000], first: 9000, do: [UNDERTOW] }] },
     ],
