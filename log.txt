@@ -2,96 +2,96 @@ mkdir: Permission denied
 mkdir: Permission denied
 mkdir: Permission denied
 mkdir: Permission denied
-tar: /tmp/wg-shot/run.3010/packages/client: Cannot open: No such file or directory
+tar: /tmp/wg-shot/run.2800/packages/client: Cannot open: No such file or directory
 tar: Error is not recoverable: exiting now
 tar: -: Wrote only 4096 of 10240 bytes
 tar: Error is not recoverable: exiting now
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@frontier/client': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@frontier/client': No such file or directory
 mkdir: Permission denied
-tar: /tmp/wg-shot/run.3010/packages/server: Cannot open: No such file or directory
+tar: /tmp/wg-shot/run.2800/packages/server: Cannot open: No such file or directory
 tar: Error is not recoverable: exiting now
 tar: -: Wrote only 2048 of 10240 bytes
 tar: Error is not recoverable: exiting now
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@frontier/server': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@frontier/server': No such file or directory
 mkdir: Permission denied
-tar: /tmp/wg-shot/run.3010/packages/shared: Cannot open: No such file or directory
+tar: /tmp/wg-shot/run.2800/packages/shared: Cannot open: No such file or directory
 tar: Error is not recoverable: exiting now
 tar: -: Wrote only 2048 of 10240 bytes
 tar: Error is not recoverable: exiting now
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@frontier/shared': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@dimforge': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@esbuild': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@jridgewell': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@oxc-project': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@playwright': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@rolldown': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@tweenjs': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@types': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@typescript': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@vitest': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/assertion-error': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/chai': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/detect-libc': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/es-module-lexer': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/esbuild': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/estree-walker': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/expect-type': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/fdir': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/fflate': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/lightningcss': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/lightningcss-linux-x64-gnu': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/lightningcss-linux-x64-musl': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/magic-string': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/meshoptimizer': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/nanoid': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/obug': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/pg': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/pg-cloudflare': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/pg-connection-string': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/pg-int8': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/pg-pool': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/pg-protocol': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/pg-types': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/pgpass': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/picocolors': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/picomatch': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/playwright': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/playwright-core': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/postcss': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/postgres-array': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/postgres-bytea': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/postgres-date': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/postgres-interval': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/rolldown': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/source-map-js': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/split2': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/std-env': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/three': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/tinybench': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/tinyexec': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/tinyglobby': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/tsx': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/typescript': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/undici-types': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/vite': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/vitest': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/why-is-node-running': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/ws': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/xtend': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/zod': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/.bin': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@dimforge': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@esbuild': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@jridgewell': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@oxc-project': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@playwright': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@rolldown': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@tweenjs': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@types': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@typescript': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/node_modules/@vitest': No such file or directory
-ln: failed to create symbolic link '/tmp/wg-shot/run.3010/packages/client/node_modules': No such file or directory
-/tmp/wg-shot/shot.sh: line 7: cd: /tmp/wg-shot/run.3010/packages/client: No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@frontier/shared': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@dimforge': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@esbuild': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@jridgewell': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@oxc-project': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@playwright': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@rolldown': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@tweenjs': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@types': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@typescript': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@vitest': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/assertion-error': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/chai': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/detect-libc': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/es-module-lexer': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/esbuild': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/estree-walker': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/expect-type': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/fdir': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/fflate': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/lightningcss': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/lightningcss-linux-x64-gnu': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/lightningcss-linux-x64-musl': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/magic-string': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/meshoptimizer': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/nanoid': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/obug': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/pg': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/pg-cloudflare': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/pg-connection-string': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/pg-int8': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/pg-pool': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/pg-protocol': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/pg-types': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/pgpass': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/picocolors': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/picomatch': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/playwright': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/playwright-core': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/postcss': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/postgres-array': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/postgres-bytea': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/postgres-date': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/postgres-interval': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/rolldown': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/source-map-js': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/split2': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/std-env': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/three': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/tinybench': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/tinyexec': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/tinyglobby': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/tsx': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/typescript': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/undici-types': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/vite': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/vitest': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/why-is-node-running': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/ws': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/xtend': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/zod': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/.bin': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@dimforge': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@esbuild': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@jridgewell': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@oxc-project': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@playwright': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@rolldown': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@tweenjs': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@types': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@typescript': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/node_modules/@vitest': No such file or directory
+ln: failed to create symbolic link '/tmp/wg-shot/run.2800/packages/client/node_modules': No such file or directory
+/tmp/wg-shot/shot.sh: line 7: cd: /tmp/wg-shot/run.2800/packages/client: No such file or directory
 /tmp/wg-shot/shot.sh: line 12: /tmp/wg-shot/r1/vite.log: No such file or directory
 /tmp/wg-shot/shot.sh: line 15: /tmp/wg-shot/r1/log.txt: No such file or directory
 grep: write error: Broken pipe
