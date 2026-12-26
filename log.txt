@@ -1,15 +1,23 @@
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 2.06s
-[build] the server: 6.7 MB in packages/server/dist
 
-> frontier@0.1.0 smoke:production
-> node --import tsx tests/production/smoke.ts
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-  ok  refuses to run without a database (--ephemeral)
-  ok  refuses a database without tables, and says what to do
-  ok  npm run db:migrate prepares it
-  ok  serves the built client
-  ok  with its script, to be kept for ever
-  ok  the dashboard comes with a strict policy
-Production smoke FAILED after 6 checks. says that it saves and that there are no dev commands: no. Saw: {"error":{"code":"renewing","message":"The world is being renewed, back in a moment."}}
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 83446ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 71989ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 10774ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 646ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  22:04:16
+   Duration  88.82s (tests 94%, transform 4%, import 2%)
+
