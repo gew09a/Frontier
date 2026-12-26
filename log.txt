@@ -1,5 +1,19 @@
-room0-p {"calls":73,"triangles":2260431,"programs":50,"geometries":57,"house":"0 guildhall 1 at 0,148","createMs":7818,"updateMs":0.318}
-room1-p {"calls":73,"triangles":2039604,"house":"1 inn 0 at -21,103","createMs":7818,"updateMs":0.302}
-room3-p {"calls":67,"triangles":1948673,"house":"3 smithy 1 at 19,103","createMs":7818,"updateMs":0.267}
-room5-p {"calls":59,"triangles":1944710,"house":"5 chapel 0 at 24,143","createMs":7818,"updateMs":0.258}
-room7-p {"calls":68,"triangles":2067931,"house":"7 mage_tower 1 at -23,146","createMs":7818,"updateMs":0.282}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 80925ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 70619ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 10269ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  01:52:11
+   Duration  85.84s (tests 94%, transform 3%, import 2%)
+
