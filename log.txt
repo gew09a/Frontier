@@ -1,106 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 15696ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1959ms
-     ✓ counts the quests of the regions, and the work from their boards 348ms
-     ✓ only counts what happens in its own country 373ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 337ms
-     ✓ is one where nobody hostile walks about between the houses 494ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 368ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 353ms
-     ✓ plants a camp there, in one go with the coins it took 1078ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 546ms
-     ✓ is for the steward, a little for helpers, and for nobody else 362ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 654ms
-     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 346ms
-     ✓ lets somebody run one place only 1142ms
-     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 339ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 644ms
-     ✓ counts what is hostile in its country for a notice 341ms
-     ✓ is where one wakes up, once one has moved in 381ms
-     ✓ sends coaches between places that have stables 2073ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 1029ms
-     ✓ leave something to mend when nobody holds them 590ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 751ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 25ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 15496ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 11485ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 711ms
-   ✓ lie down again (3)
-     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 304ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1777ms
- ✓ packages/server/test/casting.test.ts (20 tests) 137ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 397ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 726ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 681ms
- ✓ packages/client/test/adaptive.test.ts (17 tests) 53ms
- ✓ packages/client/test/cards.test.ts (3 tests) 431ms
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+ ✓ packages/client/test/edges.test.ts (6 tests) 37501ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17863ms
+     ✓ ranger at 0 ms round trip 14325ms
+     ✓ mage at 120 ms round trip 19572ms
+     ✓ ranger at 120 ms round trip 15272ms
+     ✓ mage at 200 ms round trip 20689ms
+     ✓ ranger at 200 ms round trip 15473ms
 
- ✓ packages/client/test/vale-company.test.ts (6 tests) 1183ms
-   ✓ small animals keep one company (4)
-     ✓ is there along every road of the vale, and changes with the ground 1087ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 786ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 39725ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2634ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 449ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 548ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 697ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 35395ms
- ✓ packages/shared/test/host.test.ts (3 tests) 903ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 886ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 92ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 56 ns, height 153 ns, water 307 ns, one movement step 8.2 us, planting a cell 2.1 ms (worst 276.3), wild cell 0.33 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 13448ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1952ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9860ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 13933ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 12862ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 6ms
- ✓ packages/client/test/larder.test.ts (1 test) 4197ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 4195ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 6984ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2801ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2045ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2136ms
-
- Test Files  18 passed (18)
-      Tests  182 passed (182)
-   Start at  00:33:26
-   Duration  135.87s (tests 85%, import 9%, transform 6%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  00:35:05
+   Duration  40.68s (tests 92%, transform 6%, import 1%)
 
