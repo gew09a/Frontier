@@ -1,50 +1,5 @@
-   0.0 building
-  31.6 in after 13.6 s; downloaded 5.23 MB
-  83.9 {"place":"elder","frames":130,"rafs":539,"median":33.3,"worst":33.5,"script":1.61,"layout":0.02,"task":2.17,"ours":2.81,"own":{"sim":0.23,"actors":0.34,"env":0.17,"modules":0.29,"render":1.78},"calls":72,"ktris":184,"ratio":0.5,"passes":0,"upKB":1,"texMB":77,"bufMB":298,"msMB":0,"heapMB":856,"dom":4950,"people":3,"foes":14,"at":[-3157,57,-690]}
-  84.6 arrays held 471 MB
-   132.3 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < worldBatchSteps < worldBatchSteps.next < from < from.next
-    37.7 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < make < work < frame
-    29.7 MB Heap$1.cut < propGeometry < kitSteps < kitSteps.next < from < from.next
-    27.8 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < make < work < settle.next < frame
-    27.1 MB Float32Array.slice < T.slice < Heap$1.cut < propGeometry < kitSteps < kitSteps.next
-    21.6 MB Heap$1.cut < propGeometry < kitSteps < from < from.next < valeSteps
-    19.5 MB Float32Array.slice < T.slice < Heap$1.cut < propGeometry < kitSteps < from
-    19.3 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
-    18.9 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < make < work < settle.next < continentSteps
-    17.2 MB sheetOf < aldermarkGround < guide < attempt < frame
-    10.5 MB Array.map < forest < hillSteps < hillSteps.next < from < from.next
-     9.5 MB createSearch < attempt < frame
-     9.0 MB createWoods < continentSteps < continentSteps.next < runSteps < async < async
-     8.0 MB guess16 < decodeLand < createLand < fetchLand < async
-     6.4 MB newArrays < newGround < makeSlot < findSlot < finish < work
-     6.3 MB Float32BufferAttribute < buildBody < bodyFor < createCharacterView < build < frame
-     6.3 MB feetTexture < landSteps < landSteps.next < from < from.next < valeSteps
-     6.0 MB createWays < continentSteps < continentSteps.next < runSteps < async < async
-     4.7 MB loadSmall
-     4.2 MB Float32BufferAttribute < tinted < createCharacterView < createCharacter < one < unready
-     4.0 MB landSteps < landSteps.next < from < from.next < valeSteps < valeSteps.next
-     3.0 MB guess8 < map < decodeLand < createLand < fetchLand < async
-     3.0 MB Float32BufferAttribute < aired < createCharacterView < createCharacter < one < unready
-     2.4 MB takePond < install < finish < work < settle.next < frame
-     2.3 MB Int16Array.slice < T.slice < Heap$1.cut < propGeometry < kitSteps < kitSteps.next
-     2.2 MB add < propGeometry < kitSteps < from < from.next < valeSteps
-     2.0 MB f < build < build.next < work < frame
-     1.8 MB Int16Array.slice < T.slice < Heap$1.cut < propGeometry < kitSteps < from
-     1.5 MB f < build < build.next < villageSteps < villageSteps.next < from
-     1.5 MB createPatch < continentSteps < continentSteps.next < runSteps < async < async
-     1.4 MB takePond < install < finish < work < settle.next < continentSteps
-     1.2 MB Proxy.from < propGeometry < kitSteps < kitSteps.next < from < from.next
-     1.1 MB createRivers < continentSteps < continentSteps.next < runSteps < load < async
-     1.1 MB Proxy.from < propGeometry < kitSteps < from < from.next < valeSteps
-     1.1 MB lampSheet < lampSheet.next < from < from.next < valeSteps < runSteps
-     1.0 MB maskSteps < maskSteps.next < landSteps < landSteps.next < from < from.next
-     1.0 MB takePond < install < finish < worker.onmessage
-     1.0 MB QuickBatch._initializeGeometry < QuickBatch.addGeometry < make < make.next < work < settle.next
-     0.9 MB bakeCave < digCave < Array.map < underlandOf < collisionForZone < landCollision
-     0.9 MB newArrays < newGround < makeSlot < findSlot < finish < worker.onmessage
-     0.8 MB QuickBatch < worldBatchSteps < worldBatchSteps.next < from < from.next < valeSteps
-     0.7 MB forest < hillSteps < hillSteps.next < from < from.next < valeSteps
-     0.7 MB indexLines < createGround < createLand < fetchLand < async
-     0.7 MB Uint16BufferAttribute < buildBody < bodyFor < createCharacterView < createCharacter < one
-     0.6 MB Heap$1.cut < hillSteps < hillSteps.next < from < from.next < valeSteps
-  84.6 {"usedSize":186197148,"totalSize":193527808,"embedderHeapUsedSize":9470312,"backingStorageSize":717075348}
+{"kind":"boss","name":"gudgeon","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":12,"fell":0.52,"secs":44.5875,"low":0.37
+{"kind":"boss","name":"scrivener","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":12,"fell":0.52,"secs":69.075,"low":0.2
+{"kind":"boss","name":"precentor","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":8,"fell":0.68,"secs":75.26875,"low":0.
+{"kind":"boss","name":"cellarer","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":15,"fell":0.4,"secs":44.14333333333333,
+{"kind":"boss","name":"abbot","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":12,"fell":0.52,"secs":62.824999999999996,"
