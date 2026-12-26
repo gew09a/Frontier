@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 
 const serverPort = Number(process.env.PORT ?? 8787);
@@ -14,7 +15,15 @@ const proxy = {
 };
 const port = Number(process.env.CLIENT_PORT ?? 5173);
 
+/** What feedback says about which game somebody has played: the commit, or when there is none around, the minute it was built. */
+function version(): string {
+  const told = process.env.RAILWAY_GIT_COMMIT_SHA;
+  if (told && /^[0-9a-f]{9,40}$/i.test(told)) return told.slice(0, 9);
+  try { return execFileSync('git', ['rev-parse', '--short=9', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).trim(); } catch { return `built ${new Date().toISOString().slice(0, 16)}`; }
+}
+
 export default defineConfig({
+  define: { __GAME_VERSION__: JSON.stringify(version()) },
   // Vite allows one dev server per cache directory. Tests bring their own, so they can run next to `npm run dev`.
   cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
   server: {

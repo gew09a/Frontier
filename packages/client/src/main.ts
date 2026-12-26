@@ -8,6 +8,7 @@ import { createAccountFlow, type Front } from './game/account/flow.ts';
 import { createOfflineScreen } from './game/account/offline.ts';
 import { createShell } from './game/account/shell.ts';
 import { createSessionStore } from './game/account/store.ts';
+import { whyNotSent } from './game/account/text.ts';
 import { createArrival } from './game/arrival.ts';
 import { createConnectionNotice } from './game/connectionNotice.ts';
 import { adviseGraphics, createCover, hasWebGL2, RELOAD, watchGraphics } from './game/cover.ts';
@@ -19,6 +20,7 @@ import { comingBack, WORLD_NAME } from './game/looks.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
 import { loadSettings } from './game/settings.ts';
+import { GAME_VERSION } from './version.ts';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#view')!;
 const uiRoot = document.querySelector<HTMLElement>('#ui')!;
@@ -28,6 +30,8 @@ let front: Front | null = null;
 let backdrop: EntryScene | null = null;
 let overlay: DebugOverlay | null = null, devBar: DevBar | null = null;
 let entered = false;
+/** Whose character is in the world. Null in the sandbox, where there are no accounts. */
+let playing: { token: string; characterId: string } | null = null;
 
 const DOWNLOAD_FAILED = 'Parts of the game could not be downloaded. Check your connection and try again.';
 
@@ -56,6 +60,12 @@ const game: Game = createGame({
   },
   onRefused(message, code) { leave(); front?.refused(message, code); },
   onLeaveWorld() { leave(); front?.open(); },
+  async onFeedback({ kind, text, about }) {
+    if (!playing) return 'This sandbox keeps nothing, so nothing can be sent from here.';
+    const { renderer } = game, { token, characterId: character } = playing;
+    const machine = { version: GAME_VERSION, browser: browserName(navigator.userAgent), width: renderer.width, height: renderer.height, quality: renderer.bears.quality, style: WORLD_NAME };
+    try { await api.feedback(token, { kind, text, about: about && { character, ...about, ...machine } }); return null; } catch (err) { return whyNotSent(err); }
+  },
   onToggleDebug: () => { if (overlay) devBar?.show(overlay.toggle()); },
 });
 const notice = createConnectionNotice(uiRoot), travel = createCover(uiRoot);
@@ -125,7 +135,7 @@ const api = createAccountApi();
 let known = false;
 const createFront = (ephemeral: boolean, zone: ZoneId): Front => (ephemeral ? createSandboxFront(zone) : createAccountFlow({
   root: uiRoot, api, store: createSessionStore(() => localStorage), cast,
-  enter: (who, where) => enter({ ...who, scene: params.scene }, where),
+  enter: (who, where) => { playing = who; enter({ ...who, scene: params.scene }, where); },
   prepare: (where) => { known = true; if (!params.scene) game.prepare(where); },
   abort: () => leave(), back: comingBack,
 }));

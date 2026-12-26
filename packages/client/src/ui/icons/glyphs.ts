@@ -53,6 +53,7 @@ export const GLYPHS: Readonly<Record<string, string>> = {
   loot: inked(p('#c98b45', 'M24 20C8 30 5 44 9 52C13 60 51 60 55 52C59 44 56 30 40 20z') + p('#e0ab62', 'M20 6L28 11L32 5L36 11L44 6L40 20H24z') + p('#8f5f28', 'M23 18H41V24H23z')) + star('#ffe27a', 32, 41, 4, 12, 4.500),
   bag: inked(line('#8f5f28', 6, 'M22 18V10H42V18') + p('#b0733f', 'M8 18H56L58 58H6z') + p('#8a5530', 'M32 18H56L58 58H32z')) + inked(p('#d79f45', 'M8 18H56V32L38 38H26L8 32z'), 4) + p('#fff3d2', 'M28 32H36V42H28z'),
   log: inked(p('#a8313a', 'M4 14L32 20L60 14V54L32 60L4 54z') + p('#fff3d2', 'M8 10C18 8 26 10 32 15V54C26 49 18 47 8 49z') + p('#d9c491', 'M56 10C46 8 38 10 32 15V54C38 49 46 47 56 49z'), 6) + line('#7d5c3c', 3, 'M14 20L25 22M14 29L25 31M14 38L25 40M50 20L39 22M50 29L39 31'),
+  letter: inked(p('#f0dfb6', 'M4 14H60V52H4z') + p('#c9b283', 'M4 52L26 33H38L60 52z')) + p('#fff3d2', 'M7 16H57L32 38z') + line('#7d5c3c', 3, 'M6 16L32 39L58 16') + inked(dot('#c8433b', 32, 39, 9), 4) + dot('#ef8a72', 29, 36, 2.500),
   person: inked(dot('#f0dfb6', 32, 18, 13) + p('#d79f45', 'M6 60C6 42 16 36 32 36C48 36 58 42 58 60z') + p('#a56c2b', 'M32 36C48 36 58 42 58 60H32z')) + p('#c9b283', 'M32 5A13 13 0 0 1 32 31z'),
   cog: inked(star(STEEL, 32, 32, 8, 30, 21) + dot(STEEL, 32, 32, 21)) + dot('#a4abb1', 32, 32, 15) + inked(dot('#3d3130', 32, 32, 7), 3),
   book: MOTIFS.book!, mend: MOTIFS.cross!,

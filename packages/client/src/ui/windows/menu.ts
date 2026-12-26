@@ -4,6 +4,7 @@ import { bookPages } from '../logic/book.ts';
 import { pointsLeft } from '../logic/talentView.ts';
 import type { Part, Ui } from '../ui.ts';
 import { tipText, tipTitle } from '../parts/tooltip.ts';
+import { FEEDBACK_KEY } from './feedback.ts';
 
 /** Buttons in the corner, for people who have not learnt the keys yet. */
 export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): Part {
@@ -28,6 +29,7 @@ export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): P
   add('bag', 'bag', 'Bag', 'B', 'What you carry, and what is in your purse');
   const book = add('spellbook', 'book', 'Abilities', 'P', () => (lessons > 0 ? `All you can do. Your trainer has something new for you` : 'All you can do, and what is still to come'));
   const tree = add('talents', 'talents', 'Talents', 'N', () => (points > 0 ? `${points} ${points === 1 ? 'point' : 'points'} to spend` : 'What you have made of yourself'));
+  add('feedback', 'letter', 'Feedback', FEEDBACK_KEY, 'Tell the developer what is broken, what feels wrong, or what you like');
   add('settings', 'cog', 'Settings', 'Esc', 'Sound, view, mouse and keys');
   // Something is waiting: a point, a lesson. Counted when it can have changed, not every frame.
   const badge = (b: HTMLElement) => { const el = div('menu__badge', b); return { text: textOf(el), shown: shownOf(el) }; };

@@ -40,6 +40,13 @@ export function explain(err: unknown, doing: Doing, subject = ''): Problem {
   }
 }
 
+/** Why a message to the developer has not arrived. It is still there, so nothing has to be written twice. */
+export function whyNotSent(err: unknown): string {
+  const e = err instanceof ApiError ? err : new ApiError('unavailable', '');
+  if ((e.code === 'rate_limited' || e.code === 'invalid') && e.message) return e.message;
+  return e.code === 'unauthorized' ? 'Your login has ended. Leave the world, log in again, and send it then.' : UNREACHABLE;
+}
+
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
 

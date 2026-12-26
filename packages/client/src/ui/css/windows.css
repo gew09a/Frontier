@@ -121,7 +121,7 @@
 .set__ask { display: flex; gap: 8px; margin: 6px 0 4px; }
 .set__ask[hidden] { display: none; }
 .set__look input:focus-visible + span { outline: 3px solid var(--on-parch); outline-offset: 2px; }
-.set__leave { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.set__leave { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; } .set__leave + .set__leave { margin-top: 9px; }
 .set__note { font-size: 13px; line-height: 1.2; color: var(--on-parch-dim); }
 .keys { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: center; }
 .keys__caps { display: flex; gap: 4px; justify-content: flex-end; }

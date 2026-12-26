@@ -33,6 +33,7 @@ import './css/log.css';
 import './css/war.css';
 import './css/finds.css';
 import './css/crafts.css';
+import './css/feedback.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
@@ -103,6 +104,7 @@ import { createShopWindow } from './windows/shop.ts';
 import { createSpellbook } from './windows/spellbook.ts';
 import { createTalentWindow } from './windows/talents.ts';
 import { createTalkWindow } from './windows/talk.ts';
+import { createFeedbackWindow } from './windows/feedback.ts';
 import { createFolkWindow } from './windows/town/folk.ts';
 import { createTownWindow } from './windows/town/window.ts';
 import { createTrainerWindow } from './windows/trainer.ts';
@@ -176,13 +178,14 @@ export const createHud: CreateModule = (g): GameModule => {
   // The hand for what goes on the bar; pieces of gear have their own (windows/drag.ts). Dropped beside the bar, what came from it is taken off.
   const toBar = createBarDrag(layers.over, () => size.scale, (held, to) => { if (to !== null || held.from !== null) g.intents.setBar(moved(g.state.bar, held.entry, held.from ?? (g.state.bar.includes(held.entry) ? g.state.bar.indexOf(held.entry) : null), to)); }, tips.hide);
   const eating = createEating(ui), bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt, toBar, eating);
-  const sight = createSight(g.state);
+  const sight = createSight(g.state), feedback = createFeedbackWindow(ui, tracking);
+  off.push(feedback.dispose);
   const townSign = createTownSign(ui, signAt, stack, announcer), warSign = createWarSign(ui, signAt, stack, announcer), eventSign = createEventSign(ui, signAt, stack, () => boss.shown);
   const parts: Part[] = [
     tracking, interrupt, createScreenEdge(ui), createVeins(ui), createNameplates(ui, interrupt, tracking, () => boss.id, createPlateSight(g.state, sight)), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, createXpBar(ui), createCastBar(ui), createBreathBar(ui),
     createPrompt(ui), createVoice(ui), announcer, createFeats(ui, column), compass, boss, siege, sign, townSign, warSign, eventSign, createAreaSign(ui, signAt, stack, announcer, () => townSign.shown || warSign.shown || eventSign.shown), createMinimap(ui, corner, tracking, openMap, sight), createHalls(ui, corner), createTracker(ui, questList, tracking), createTownWork(ui, questList, town.open), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap, town.open),
+    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), feedback, createMenu(ui, openMap, town.open),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
   off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer, ways, folk, meet, craft }, map: openMap, town: town.open, craft: craft.toggle }));
