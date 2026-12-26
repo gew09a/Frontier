@@ -1,109 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (46 tests) 8000ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 7820ms
- ✓ packages/server/test/pieces.test.ts (43 tests) 41441ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 8766ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 453ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 525ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 470ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1949ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6345ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2972ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
- ✓ packages/server/test/talents.test.ts (116 tests) 371ms
- ✓ packages/shared/test/vale.test.ts (26 tests) 2745ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 370ms
-   ✓ who and what is where (11)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1521ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 461ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 39549ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 710ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 449ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 979ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 970ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3433ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 538ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1417ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1250ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 480ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 936ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 850ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1479ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1510ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 986ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1064ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 417ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 809ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 835ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1830ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3721ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3304ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 306ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 307ms
-     ✓ leave the road to whoever travels, and him alone: carried_home 383ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 420ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 455ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 338ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 404ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 355ms
-     ✓ stay away by themselves where nobody has watched them yet 863ms
-     ✓ leave somebody alone who stands about 1174ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 168ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4556ms
- ✓ packages/client/test/route.test.ts (11 tests) 6801ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1921ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 742ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3120ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 665ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 60ms
- ✓ packages/client/test/account.test.ts (15 tests) 26ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 506ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 367ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13780ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9569ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2953ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 903ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 2108ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 534ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1549ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 2981ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1087ms
-     ✓ keeps its distance across the borders of cells 1677ms
- ✓ packages/client/test/crop.test.ts (4 tests) 768ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 744ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 564ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 527ms
- ✓ packages/server/test/frameLog.test.ts (3 tests) 102ms
- ✓ packages/server/test/roads.test.ts (3 tests) 7456ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7422ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1943ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1909ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 165347ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 621ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1960ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1600ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 452ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 700ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 976ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1325ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 774ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 617ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2132ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1485ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2019ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1639ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2353ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 899ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1818ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4336ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1395ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 804ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1889ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 715ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 816ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 626ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 559ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 413ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1492ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 669ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1417ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 425ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 605ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1162ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 527ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 1162ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3624ms
+     ✓ finds and settles everything there is in hollowdown 11315ms
+     ✓ finds and settles everything there is in sallowfen 4612ms
+     ✓ finds and settles everything there is in elderwood 7267ms
+     ✓ finds and settles everything there is in skerrow 4931ms
+     ✓ finds and settles everything there is in dawnreach 10067ms
+     ✓ finds and settles everything there is in highmarch 8385ms
+     ✓ finds and settles everything there is in amberveldt 9897ms
+     ✓ finds and settles everything there is in jadewater 14725ms
+     ✓ finds and settles everything there is in sunscar 7156ms
+     ✓ finds and settles everything there is in frostmere 7616ms
+     ✓ finds and settles everything there is in gloamwood 5657ms
+     ✓ finds and settles everything there is in palewaste 5056ms
+     ✓ finds and settles everything there is in cinderlands 7349ms
+     ✓ finds and settles everything there is in stormcrown 4502ms
+     ✓ finds and settles everything there is in wyrmspine 2872ms
+     ✓ finds and settles everything there is in riven 4819ms
+     ✓ is told by whoever knew the name on a stone, once 1035ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1530ms
 
- Test Files  19 passed (19)
-      Tests  504 passed (504)
-   Start at  01:04:08
-   Duration  159.43s (tests 85%, import 11%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  01:04:09
+   Duration  170.83s (tests 97%, transform 3%, import 1%)
 
