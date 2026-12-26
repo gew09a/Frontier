@@ -23,7 +23,8 @@ describe('lanterns', () => {
       for (const l of all) {
         const say = (what: string): void => { wrong.push(`${t.input.id}: a lantern ${what} at ${l.x.toFixed(1)}, ${l.z.toFixed(1)}`); };
         const near = Math.min(...things.map((s) => { const f = FOOTPRINTS[s.kind]; return f.k === 'none' ? 9 : f.k === 'circle' ? far(s, l) - f.r * s.s : beyond({ x: s.x, z: s.z, yaw: s.yaw, hx: f.hx * s.s, hz: f.hz * s.s }, l); }), ...t.trees.map((q) => far(q, l) - q.r));
-        if (near > 0.3) say(`leans on nothing (${near.toFixed(2)} m)`);
+        // Round a fountain it stands a step away from the rim people sit on.
+        if (near > (t.structures.some((s) => s.kind === 'fountain' && far(s, l) < 4) ? 0.5 : 0.3)) say(`leans on nothing (${near.toFixed(2)} m)`);
         if (near < -0.05) say('stands inside something');
         for (const s of t.streets) if (s.line.near(l).d < s.half * 0.75) say(`stands in a ${s.kind}`);
         for (const [k, d] of t.doors) if (far(d, l) < 1) say(`stands before the door of ${k}`);

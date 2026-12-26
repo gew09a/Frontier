@@ -18,27 +18,27 @@ const HOUSES: ReadonlySet<string> = new Set(['gable_house', 'high_house', 'townh
 const LET_DOWN: ReadonlySet<string> = new Set(['corner_front', 'lane_arch', 'awning', 'produce']);
 /** How far from the edge of the way it may stand. */
 const BESIDE = 3.4, /** Share of its reach within which one still sees where one treads. */ SEES = 0.72, STEP = 2;
-interface Solid { x: number; z: number; hx: number; hz: number; yaw: number; r: number; round: boolean; leans: boolean; house: boolean }
+interface Solid { x: number; z: number; hx: number; hz: number; yaw: number; r: number; round: boolean; leans: boolean; house: boolean; /** People sit on its edge. */ rim: boolean }
 
-export function lanternsBeside(ways: readonly Way[], squares: readonly (readonly Pt[])[], things: readonly { kind: string; x: number; z: number; yaw: number; s: number }[], trunks: readonly { x: number; z: number; r: number }[], /** Where somebody stands who wants something: before a door, at the well. */ doors: readonly Pt[] = []): Built[] {
+export function lanternsBeside(ways: readonly Way[], squares: readonly (readonly Pt[])[], things: readonly { kind: string; x: number; z: number; yaw: number; s: number }[], trunks: readonly { x: number; z: number; r: number }[], /** Where somebody stands who wants something: before a door, at the well. */ doors: readonly Pt[] = [], /** Metres to the edge of the next road, for a land that asks for a verge. */ verge: (x: number, z: number) => number = () => Infinity): Built[] {
   const solids = new Grid<Solid>(8), lit = new Grid<{ x: number; z: number; r: number }>(8), out: Built[] = [], reach = shineOf('crook_light')!.r;
   const shine = (x: number, z: number, r: number): void => lit.round({ x, z, r: r * SEES }, { x, z }, r * SEES);
   for (const s of things) {
     const l = shineOf(s.kind); if (l) { const c = Math.cos(s.yaw), n = Math.sin(s.yaw); shine(s.x + l.x * c + l.z * n, s.z - l.x * n + l.z * c, l.r); }
-    if (LET_DOWN.has(s.kind)) { solids.round({ x: s.x, z: s.z, hx: 1.7, hz: 1.7, yaw: s.yaw, r: 1.7, round: true, leans: false, house: false }, s, 1.9); continue; }
+    if (LET_DOWN.has(s.kind)) { solids.round({ x: s.x, z: s.z, hx: 1.7, hz: 1.7, yaw: s.yaw, r: 1.7, round: true, leans: false, house: false, rim: false }, s, 1.9); continue; }
     const f = FOOTPRINTS[s.kind as StructureKind]; if (!f || f.k === 'none') continue;
-    const round = f.k === 'circle', hx = (round ? f.r : f.hx) * s.s, hz = (round ? f.r : f.hz) * s.s, r = round ? hx : Math.hypot(hx, hz); solids.round({ x: s.x, z: s.z, hx, hz, yaw: s.yaw, r, round, leans: LEANS.has(s.kind as StructureKind), house: HOUSES.has(s.kind) }, s, r + 0.2);
+    const round = f.k === 'circle', hx = (round ? f.r : f.hx) * s.s, hz = (round ? f.r : f.hz) * s.s, r = round ? hx : Math.hypot(hx, hz); solids.round({ x: s.x, z: s.z, hx, hz, yaw: s.yaw, r, round, leans: LEANS.has(s.kind as StructureKind), house: HOUSES.has(s.kind), rim: s.kind === 'fountain' }, s, r + 0.2);
   }
-  for (const t of trunks) solids.round({ ...t, hx: t.r, hz: t.r, yaw: 0, round: true, leans: true, house: false }, t, t.r + 0.2);
+  for (const t of trunks) solids.round({ ...t, hx: t.r, hz: t.r, yaw: 0, round: true, leans: true, house: false, rim: false }, t, t.r + 0.2);
   const seen = (p: Pt): boolean => lit.at(p.x, p.z).some((l) => far(l, p) < l.r), gap = (s: Solid, p: Pt): number => (s.round ? Math.max(0, far(s, p) - s.r) : beyond(s, p));
   /** The first thing somebody comes to who leaves the way in this direction, if a crook could lean there. */
   const lean = (p: Pt, ux: number, uz: number, from: number, to: number): { x: number; z: number; yaw: number } | null => {
     for (let d = from, go = 0; d <= to; d += go) {
       const q = { x: p.x + ux * d, z: p.z + uz * d }, hit: Solid[] = []; go = 0.5; for (const s of solids.at(q.x, q.z)) { const g = gap(s, q); if (g < 0.14) hit.push(s); else go = Math.min(go, g - 0.06); } if (hit.length === 0) continue;
-      if (!hit.every((s) => s.leans) || d < from + 0.05 || doors.some((o) => far(o, q) < 1.2)) return null;
+      if (!hit.every((s) => s.leans) || d < from + 0.05 || doors.some((o) => far(o, q) < 1.2) || verge(q.x, q.z) < 0.9) return null;
       // Along a wall it looks away from the wall, whichever way the street runs; round a trunk to the street.
       const s = hit[0]!; let yaw = Math.atan2(-ux, -uz); if (!s.round) { const [u, v] = seenFrom(s, q), side = Math.abs(u) - s.hx > Math.abs(v) - s.hz; if (s.house && !side && v > 0) return null; yaw = s.yaw + (side ? (u > 0 ? 1 : -1) * Math.PI / 2 : v > 0 ? 0 : Math.PI); }
-      return { ...q, yaw };
+      const off = s.rim ? 0.36 : 0; return { x: q.x - ux * off, z: q.z - uz * off, yaw };
     }
     return null;
   };

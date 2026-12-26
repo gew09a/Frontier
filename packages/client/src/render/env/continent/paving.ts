@@ -96,7 +96,14 @@ const FRAG = /* glsl */`
     c = mix( vec3( 0.140, 0.104, 0.070 ), vec3( 0.206, 0.158, 0.108 ), 0.55 * n + 0.45 * m ); c *= mix( 0.80, 1.0, in_ ) * ( 1.0 - 0.26 * rut ) * ( 0.95 + 0.10 * pNoise( wp * 6.0 ) );
     #endif
     pTilt = vec3( 0.0 ); gloss = 0.2 + 0.25 * rut;
-    Stone s = cobble( wp, 0.36 ); float up_ = step( 0.90, s.id + 0.34 * ( pNoise( wp * 0.5 + 7.0 ) - 0.5 ) ) * smoothstep( 0.02, 0.06, s.d ); if ( up_ > 0.0 ) { vec3 k = face( s, vec3( 0.198, 0.178, 0.146 ), 0.03, fine, 0.3 ); c = mix( c, k, up_ * 0.85 * near_ ); pTilt *= up_; }
+    Stone s = cobble( wp, 0.36 ); float up_ = step( 0.90, s.id + 0.34 * ( pNoise( wp * 0.5 + 7.0 ) - 0.5 ) ) * smoothstep( 0.02, 0.06, s.d ); if ( up_ > 0.0 ) { 
+      #ifdef LAND_DUST
+      // Of the same dust as the earth round them, only washed.
+      vec3 grey = mix( vec3( 0.198, 0.178, 0.146 ), c * 0.92 + 0.012, 0.6 );
+      #else
+      vec3 grey = vec3( 0.198, 0.178, 0.146 );
+      #endif
+      vec3 k = face( s, grey, 0.03, fine, 0.3 ); c = mix( c, k, up_ * 0.85 * near_ ); pTilt *= up_; }
     float green_ = smoothstep( 0.52, 0.74, m * 0.6 + n * 0.5 ) * ( 1.0 - smoothstep( 0.12, 0.42, vWay.y ) ) * step( vWay.y, 4.0 )
     #ifndef LAND_DUST
       + ( 1.0 - in_ ) * 0.7 * smoothstep( 0.35, 0.65, m )

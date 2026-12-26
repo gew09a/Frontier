@@ -1,4 +1,4 @@
-import { VALE_STRUCTURES, valeScatter, valeSmall, valeVillages, type StructureKind } from '@frontier/shared';
+import { VALE_STRUCTURES, valeRoadDistance, valeScatter, valeSmall, valeVillages, type StructureKind } from '@frontier/shared';
 import { shineOf } from '../continent/lamps.ts';
 import { lanternsBeside } from '../continent/lanterns.ts';
 import { inPack } from '../kit/structures.ts';
@@ -11,7 +11,7 @@ export function valeLanterns(): readonly Dressing[] {
   const near = (p: { x: number; z: number }, r: number): boolean => valeVillages().some(({ town: t }) => Math.hypot(t.x - p.x, t.z - p.z) < r);
   made = lanternsBeside(
     valeVillages().flatMap(({ town: t }) => t.streets.map((s) => ({ line: s.line, half: s.half + s.more, dark: s.kind === 'main' && t.input.stage >= 5 ? 0 : 8 }))), valeVillages().flatMap(({ town: t }) => (t.market ? [t.market.rim] : [])),
-    [...VALE_STRUCTURES, ...valeSmall()].filter((s) => near(s, 150)), valeScatter().filter((t) => t.h > 3 && near(t, 150)),
+    [...VALE_STRUCTURES, ...valeSmall()].filter((s) => near(s, 150)), valeScatter().filter((t) => t.h > 3 && near(t, 150)), [], valeRoadDistance,
   ).map((b): Dressing => ({ kind: 'crook_light', x: b.x, z: b.z, yaw: b.yaw, s: 1, look: b.seed - inPack('home_trim', 'crook_light', 0) }));
   return made;
 }
