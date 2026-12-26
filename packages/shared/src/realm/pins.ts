@@ -7,7 +7,7 @@ import type { RegionId } from '../continent/api.ts';
  * `places`: areas whose own rule would put them where nobody gets to on foot; this is the nearest spot where one does.
  */
 export interface Pins { readonly sites?: Readonly<Record<string, readonly [x: number, z: number]>>; readonly places?: Readonly<Record<string, readonly [x: number, z: number]>> }
-/** Countries whose land has its new shape (`ON` in scripts/worldgen/sculpt.py): there the rule for walls holds for everything that is laid out. */
+/** Countries whose land has its new shape (`STAGES` in scripts/worldgen/sculpt.py): there the rule for walls holds for everything that is laid out. */
 export const SHAPED: readonly RegionId[] = ['cinderlands', 'wyrmspine'];
 export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   hollowdown: {

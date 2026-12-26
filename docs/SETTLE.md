@@ -31,7 +31,7 @@ Encounters, the wild layers of enemies, small things and planting are worked out
 for walls the plan also says where the wild ones would stand on tops nobody gets up to (`realm/aloft.ts`), and there nobody stands.
 
 ## The rule for walls
-A country gets it with its new shape: the list `ON` in `scripts/worldgen/sculpt.py`; the first step brings it over into `SHAPED` in `pins.ts`. A country
+A country gets it with its new shape: the list `STAGES` in `scripts/worldgen/sculpt.py`; the first step brings it over into `SHAPED` in `pins.ts`. A country
 that keeps its old land gets it with `--walls`. There
 nothing is laid where one does not get on foot from the town over ground under 0.84 and back again (`shared/src/realm/foot.ts`; asked of the land
 itself, two metres by two; lava and deep sea are shut, roads and bridges open, a river can be swum). The Host marches by the same rule. Everywhere else the old
