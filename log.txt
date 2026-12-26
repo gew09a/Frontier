@@ -1,10 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 228ms
+ ✓ packages/client/test/route.test.ts (11 tests) 7233ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2119ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 803ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3314ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 663ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  14:36:48
-   Duration  4.62s (transform 50%, import 45%, tests 5%)
+      Tests  11 passed (11)
+   Start at  14:36:49
+   Duration  10.82s (tests 68%, transform 27%, import 6%)
 
