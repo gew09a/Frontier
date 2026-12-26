@@ -1,5 +1,24 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":15,"fell":0.46,"secs":46.97333333
-{"kind":"boss","name":"scrivener","crew":"warrior+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":13,"fell":0.54,"secs":69.642307
-{"kind":"boss","name":"precentor","crew":"warrior+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":13,"fell":0.66,"secs":86.323076
-{"kind":"boss","name":"cellarer","crew":"warrior+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.38,"secs":46.0125,"l
-{"kind":"boss","name":"abbot","crew":"warrior+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":8,"fell":0.76,"secs":69.34375,"low"
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/saving.test.ts (12 tests) 14566ms
+   ✓ save and load (3)
+     ✓ brings back everything exactly: level, experience, gear, bag order, place, health, resource 852ms
+     ✓ puts the dead, and those whose place is gone, at the spawn 592ms
+     ✓ saves experience and position every few seconds, and nothing at all while nothing happens 2608ms
+   ✓ order (4)
+     ✓ survives a storm of changes: the database ends up with the last state, without losing or copying an item 4902ms
+     ✓ has an item in the database within a second of telling the player about it 531ms
+     ✓ refuses writes that are older, come from an earlier visit, or copy an item 535ms
+     ✓ puts someone out whose saves the database keeps refusing, instead of letting them play on 1134ms
+   ✓ one character, several connections (5)
+     ✓ the newest wins and takes over the living character, with nothing reloaded or lost 996ms
+     ✓ a dead character is back at the spawn after a reconnect 384ms
+     ✓ leaving and coming back at once, or asking for the list, never shows an older save 1025ms
+     ✓ a second server takes the character over, and the first one stops saving it 487ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  21:31:01
+   Duration  19.43s (tests 75%, transform 20%, import 4%)
+
