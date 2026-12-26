@@ -1,10 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/climb.test.ts (18 tests) 41ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 35 ns, height 88 ns, water 170 ns, one movement step 5.3 us, planting a cell 1.2 ms (worst 176.6), wild cell 0.18 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 8426ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1152ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6348ms
 
  Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  14:36:50
-   Duration  4.21s (transform 51%, import 48%, tests 1%)
+      Tests  2 passed (2)
+   Start at  14:36:43
+   Duration  11.58s (tests 73%, transform 22%, import 5%)
 
