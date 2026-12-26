@@ -1,91 +1,83 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 12116ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 11072ms
- ✓ packages/server/test/server.test.ts (15 tests) 44210ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 5980ms
-     ✓ serves static files without ever leaving the folder 349ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4435ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3371ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 16418ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4739ms
-     ✓ shows other players running, jumping and stopping 1302ms
-     ✓ bounds a client that sends commands 10x too fast 4314ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 548ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 603ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 443ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 503ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 448ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 22957ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 16301ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 6509ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 66ms
- ✓ packages/server/test/land.test.ts (13 tests) 11236ms
-   ✓ the real Aldermark (13)
-     ✓ keeps what every land has to keep 1341ms
-     ✓ is the same land every time 559ms
-     ✓ holds its water: no lake or river stands above the land beside it 1192ms
-     ✓ has roads one can walk from end to end 830ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 3127ms
-     ✓ has no pit one falls into and never leaves 3177ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 9004ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5069ms
-     ✓ predicts Disengage to the centimetre 1874ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 354ms
- ✓ packages/client/test/far-towns.test.ts (4 tests) 3609ms
-   ✓ towns seen from afar (4)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 1152ms
-     ✓ end up the same whether one has come from afar or was there from the start 1218ms
- ✓ packages/client/test/showers.test.ts (8 tests) 25ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 730ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 13ms
- ✓ packages/client/test/lanterns.test.ts (2 tests) 41904ms
-   ✓ lanterns (2)
-     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 39638ms
-     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 2264ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 79951ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 6827ms
-     ✓ see garrisons only where a hold stands on them 1173ms
-     ✓ are crossed by the Host, and not used by it 695ms
-     ✓ are walked from end to end, and nobody goes for the traveller 41270ms
-     ✓ are ridden as well, and nobody goes for the rider 29118ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 3486ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 617ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 623ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 425ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1191ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 425ms
- ✓ packages/client/test/waiting.test.ts (4 tests) 25ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 6ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 16ms
- ✓ packages/server/test/ready.test.ts (5 tests) 6114ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5338ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 5ms
- ✓ packages/client/test/party.test.ts (4 tests) 22ms
- ✓ packages/client/test/chat-log.test.ts (1 test) 3ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+
+ ✓ packages/server/test/sieges.test.ts (14 tests) 641ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 26ms
+ ✓ packages/server/test/party.test.ts (17 tests) 2045ms
+   ✓ private copies (10)
+     ✓ show whoever has left the party the door 404ms
+     ✓ leave nothing behind 988ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 717ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 675ms
+ ✓ packages/client/test/vale-bodies.test.ts (232 tests) 5063ms
+   ✓ everybody in Briarvale has a body of their own (227)
+     ✓ stays inside the triangle budget 1403ms
+ ✓ packages/server/test/afar.test.ts (4 tests) 13783ms
+   ✓ somebody far away (4)
+     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9520ms
+     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2953ms
+     ✓ comes near with everything there is to know, in the very snapshot in which he does 954ms
+     ✓ is not given away while he hides in the ground; and big ones are seen from further off 354ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2681ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1321ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1121ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 62ms
+ ✓ packages/client/test/crop.test.ts (4 tests) 966ms
+   ✓ what is planted round the player (4)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 938ms
+ ✓ packages/server/test/login.test.ts (6 tests) 14ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 1268ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 1243ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1219ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 646ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 5099ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 4522ms
+ ✓ packages/client/test/stairs.test.ts (5 tests) 351ms
+   ✓ the earth of a lane (1)
+     ✓ has the colour of the land it lies on, or one would see where the town begins 339ms
+ ✓ packages/client/test/looks.test.ts (7 tests) 9ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 13ms
+ ✓ packages/client/test/friends.test.ts (5 tests) 13ms
+ ✓ packages/client/test/ui-feedback.test.ts (6 tests) 7ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 54ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 8ms
 
  Test Files  20 passed (20)
-      Tests  159 passed (159)
-   Start at  20:54:37
-   Duration  258.69s (tests 92%, import 5%, transform 3%)
+      Tests  366 passed (366)
+   Start at  20:58:10
+   Duration  54.01s (tests 65%, import 21%, transform 14%)
 
