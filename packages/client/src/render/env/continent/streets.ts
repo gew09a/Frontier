@@ -3,6 +3,7 @@ import { BOOKS, REGION_IDS, contHeight, layTown, planOf, surfaceIn, townOf, type
 import { cultureOf, type CultureId } from '@frontier/shared/settlements';
 import { PATH_UP, STONES_UP, fromSpot, halfAt, madeOf, surfaceOf, toRim, widthAt, type Surface, type Town } from '@frontier/shared/town';
 import type { Steps } from '../../../steps.ts';
+import { toneOfLand } from './earth.ts';
 import { createPavingMaterial, type LitBy } from './paving.ts';
 import { climbsOf, onClimb, treadsOf } from './stairs.ts';
 
@@ -19,14 +20,19 @@ const G = 0.85, PIECE = 48;
 
 interface P { x: number; z: number; e: number; o: number; /** So far inside of stairs or of a cliff. */ v: number }
 type Tone = readonly [r: number, g: number, b: number];
+/** What the land is coloured with at a point (earth.ts), and what in a town is made of that: paths, yards, dug soil, lanes (paving.ts). */
+type Earth = (x: number, z: number) => Tone;
+const EARTHEN: ReadonlySet<number> = new Set([4, 5, 6, 7, 9]);
 /** Streets are laid with what lies about in a country: sandstone in the desert, slag where the earth burns. */
 const TONES: Partial<Record<CultureId, Tone>> = { desert: [1.3, 1.06, 0.76], ash: [0.8, 0.74, 0.72], north: [0.98, 1.03, 1.1], jungle: [0.92, 1, 0.84], gloom: [0.9, 0.9, 0.98] };
 class Sheet {
   readonly pos: number[] = []; readonly nor: number[] = []; readonly way: number[] = []; readonly sort: number[] = []; readonly col: number[] = []; readonly idx: number[] = [];
   readonly x0: number; readonly z0: number;
   readonly tone: Tone;
-  constructor(x0: number, z0: number, tone: Tone) { this.x0 = x0; this.z0 = z0; this.tone = tone; }
-  v(x: number, y: number, z: number, n: readonly [number, number, number], sort: number, a = 0, b = 0, c = 0, d = 0, r = this.tone[0], g = this.tone[1], bl = this.tone[2]): number {
+  readonly earth: Earth | null;
+  constructor(x0: number, z0: number, tone: Tone, earth: Earth | null) { this.x0 = x0; this.z0 = z0; this.tone = tone; this.earth = earth; }
+  v(x: number, y: number, z: number, n: readonly [number, number, number], sort: number, a = 0, b = 0, c = 0, d = 0, r?: number, g = this.tone[1], bl = this.tone[2]): number {
+    if (r === undefined) { if (this.earth && EARTHEN.has(sort)) [r, g, bl] = this.earth(x, z); else r = this.tone[0]; }
     this.pos.push(x - this.x0, y, z - this.z0); this.nor.push(n[0], n[1], n[2]); this.way.push(a, b, c, d); this.sort.push(sort); this.col.push(r, g, bl); return this.sort.length - 1;
   }
   tri(a: number, b: number, c: number): void { this.idx.push(a, b, c); }
@@ -44,9 +50,9 @@ function cut(poly: readonly P[], f: (p: P) => number): P[] {
   return out;
 }
 
-function* build(t: Town, s: Surface, high: (x: number, z: number) => number = contHeight): Steps<THREE.Group> {
+function* build(t: Town, s: Surface, high: (x: number, z: number) => number = contHeight, earth: Earth | null = toneOfLand()): Steps<THREE.Group> {
   const [country = ''] = t.input.id.split(':'), tone: Tone = ((REGION_IDS as readonly string[]).includes(country) && TONES[cultureOf(country as RegionId).id]) || [1, 1, 1];
-  const group = new THREE.Group(), sheets = new Map<string, Sheet>(), sheet = (x: number, z: number): Sheet => { const i = Math.floor(x / PIECE), k = Math.floor(z / PIECE), key = `${i},${k}`; let q = sheets.get(key); if (!q) sheets.set(key, q = new Sheet((i + 0.5) * PIECE, (k + 0.5) * PIECE, tone)); return q; };
+  const group = new THREE.Group(), sheets = new Map<string, Sheet>(), sheet = (x: number, z: number): Sheet => { const i = Math.floor(x / PIECE), k = Math.floor(z / PIECE), key = `${i},${k}`; let q = sheets.get(key); if (!q) sheets.set(key, q = new Sheet((i + 0.5) * PIECE, (k + 0.5) * PIECE, tone, earth)); return q; };
   const { stage } = t.input, tilt = (x: number, z: number): [number, number, number] => { const a = high(x + 0.8, z) - high(x - 0.8, z), b = high(x, z + 0.8) - high(x, z - 0.8), l = Math.hypot(a, b, 1.6); return [-a / l, 1.6 / l, -b / l]; };
   const n = Math.ceil((s.reach * 2) / G), x0 = s.x - s.reach, z0 = s.z - s.reach, W = n + 1;
   const dice = (a: number, b: number): number => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -92,8 +98,8 @@ function* build(t: Town, s: Surface, high: (x: number, z: number) => number = co
   {
     const A = new Float32Array(W * W), C = new Float32Array(W * W), D = new Float32Array(W * W), V = new Float32Array(W * W).fill(-9), town = stage >= 5;
     for (let k = 0; k <= n; k++) { for (let i = 0; i <= n; i++) { const x = x0 + i * G, z = z0 + k * G, at = k * W + i; A[at] = s.worn(x, z); C[at] = town && A[at]! < 6 ? s.stones(x, z) : 9; D[at] = A[at]! < 2 ? s.middle(x, z) : 9; if (steps.length) V[at] = within(x, z); } if (k % 12 === 11) yield 0.88; }
-    /** How far the earth goes beyond the edge: under the eaves in a town, and where nobody builds as far as people step aside. */
-    const over = town ? 0.95 : 0.7;
+    /** How far the earth goes beyond the edge: under the eaves in a town. Where nobody builds the ground itself frays into the grass, as beside every road outside, and the sheet ends before that. */
+    const over = town ? 0.95 : earth ? 0.45 : 0.7;
     const sheetOf = (sq: readonly P[], limit: number, sort: number, up: (e: number) => number): void => { let poly = cut(sq, (p) => p.e - limit); if (poly.length > 2 && poly.some((p) => p.v > 0)) poly = cut(poly, (p) => p.v); if (poly.length < 3) return; const g = sheet(poly[0]!.x, poly[0]!.z), vs = poly.map((p) => g.v(p.x, high(p.x, p.z) + up(p.e), p.z, tilt(p.x, p.z), sort, p.e - (sort === 9 ? over : 0), p.o, 0, 0)); for (let i = 1; i + 1 < vs.length; i++) g.tri(vs[0]!, vs[i + 1]!, vs[i]!); };
     for (let k = 0; k < n; k++) { for (let i = 0; i < n; i++) {
       const a = k * W + i, sq = (F: Float32Array): P[] => { const x = x0 + i * G, z = z0 + k * G; return [{ x, z, e: F[a]!, o: D[a]!, v: V[a]! }, { x: x + G, z, e: F[a + 1]!, o: D[a + 1]!, v: V[a + 1]! }, { x: x + G, z: z + G, e: F[a + W + 1]!, o: D[a + W + 1]!, v: V[a + W + 1]! }, { x, z: z + G, e: F[a + W]!, o: D[a + W]!, v: V[a + W]! }]; }, low = (F: Float32Array): number => Math.min(F[a]!, F[a + 1]!, F[a + W]!, F[a + W + 1]!), high_ = (F: Float32Array): number => Math.max(F[a]!, F[a + 1]!, F[a + W]!, F[a + W + 1]!);
@@ -109,7 +115,8 @@ function* build(t: Town, s: Surface, high: (x: number, z: number) => number = co
   }
   // ── The open field ──
   for (const f of t.strips) { ridge(step(f.points, 2.4), f.half, f.crop === 'stubble' || f.crop === 'corn' ? 13 : f.crop === 'hay' || f.crop === 'green' ? 14 : 12, f.crop === 'hay' ? 0.05 : 0.15); yield 0.9; }
-  for (const p of t.paths) if (!p.laid) strip(step(p.points, 1.1), p.half + 0.12, 4, stage >= 5 ? 0.05 : 0.04);
+  // A track outside is the land's own, like every other one (realm.ts, townYards): nothing is laid over the ground there.
+  for (const p of t.paths) if (!p.laid && !(p.track && earth)) strip(step(p.points, 1.1), p.half + 0.12, 4, stage >= 5 ? 0.05 : 0.04);
   yield 0.9;
   for (const p of t.paths) if (p.laid) for (let i = 1; i < p.points.length; i++) {
     const a = p.points[i - 1]!, b = p.points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, m = Math.max(1, Math.round(l / 0.62));
@@ -143,7 +150,7 @@ function* build(t: Town, s: Surface, high: (x: number, z: number) => number = co
 /** The same for villages that stand somewhere else: Briarvale has a land of its own. */
 export function* villageSteps(all: readonly Town[], high: (x: number, z: number) => number, lit: LitBy): Steps<{ object: THREE.Group; dispose(): void }> {
   const object = new THREE.Group(), material = createPavingMaterial(lit); object.name = 'village ground';
-  for (const [i, t] of all.entries()) { const job = build(t, surfaceOf(t), high); let group: THREE.Group; for (;;) { const q = job.next(); if (q.done) { group = q.value; break; } yield (i + q.value) / all.length; } for (const m of group.children) (m as THREE.Mesh).material = material; object.add(group); }
+  for (const [i, t] of all.entries()) { const job = build(t, surfaceOf(t), high, null); let group: THREE.Group; for (;;) { const q = job.next(); if (q.done) { group = q.value; break; } yield (i + q.value) / all.length; } for (const m of group.children) (m as THREE.Mesh).material = material; object.add(group); }
   return { object, dispose() { for (const g of object.children) for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); material.dispose(); } };
 }
 /** For whoever wants to see it without a browser. */

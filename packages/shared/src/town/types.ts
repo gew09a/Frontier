@@ -93,7 +93,7 @@ export interface Plot {
 }
 export interface Door extends Pt { yaw: number }
 /** A strip one walks on between a street and a door: laid stones, or trodden. */
-export interface Path { points: Pt[]; half: number; laid: boolean }
+export interface Path { points: Pt[]; half: number; laid: boolean; /** Outside, before a gate: what is trodden there looks like every other track of the country. */ track?: true }
 /** Ground with a use of its own: what is dug, raked, trodden or laid with stones. */
 export interface Patch extends Pt { hx: number; hz: number; yaw: number; of: 'yard' | 'soil' | 'gravel' | 'lawn' | 'mud' }
 /** One man's strip in the open field: long, narrow, and bent because eight oxen need room to turn. */
