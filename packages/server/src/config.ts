@@ -16,6 +16,8 @@ export interface ServerConfig {
   databaseUrl: string | null;
   /** Apply pending migrations at startup. Production has to ask for it. */
   autoMigrate: boolean;
+  /** Wait for a server that is already playing this world, instead of taking the world from it. See db/ownership.ts. */
+  waitForWorld: boolean;
   /** How long play may go on without being able to save before the server gives up. */
   dbDownLimitMs: number;
   /** Behind a reverse proxy: take the client address from X-Forwarded-For. */
@@ -132,6 +134,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     startZone: zone(env, 'START_ZONE', 'briarvale'),
     databaseUrl: ephemeral ? null : env.DATABASE_URL || null,
     autoMigrate: flag(env, 'AUTO_MIGRATE', !production),
+    waitForWorld: flag(env, 'WAIT_FOR_WORLD', production),
     dbDownLimitMs: int(env, 'DB_DOWN_LIMIT_MS', 60_000, 3_600_000, 1000),
     trustProxy: flag(env, 'TRUST_PROXY', false),
     // Dev listens on this machine only, and tests register accounts by the dozen.

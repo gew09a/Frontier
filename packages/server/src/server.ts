@@ -45,8 +45,6 @@ export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
   onTicked?: () => void;
   /** The server has stopped itself because it could no longer save. */
   onGiveUp?: (unsaved: readonly string[]) => void;
-  /** Whether a server that is already playing this world is waited for (see db/ownership.ts), or the world taken from it. Production waits. */
-  waitForWorld?: boolean;
   /** Test hook: after how long without a sign of life the world is taken from its owner. */
   staleMs?: number;
   /** Ends the waiting. */
@@ -79,14 +77,14 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const production = opts.production ?? process.env.NODE_ENV === 'production';
   const config: ServerConfig = {
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
-    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
+    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production, waitForWorld: opts.waitForWorld ?? production,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production,
     simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, frameLog: opts.frameLog ?? null, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
   assertRunnable(config);
   const log = opts.log ?? ((line: string) => console.log(`[server] ${line}`));
   const startedAt = performance.now();
-  const waits = !config.ephemeral && (opts.waitForWorld ?? production), url = config.databaseUrl;
+  const waits = !config.ephemeral && config.waitForWorld, url = config.databaseUrl;
   // First of all: without a place to save there is no server. And nobody is asked to stop for one that could not take over.
   if (!config.ephemeral) await (config.autoMigrate ? pendingMigrations(url!) : upToDate(url!));
 

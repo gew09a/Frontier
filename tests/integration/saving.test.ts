@@ -276,13 +276,12 @@ describe('one character, several connections', () => {
   });
 
   it('a second server takes the character over, and the first one stops saving it', async () => {
-    const a = await boot(db), b = await boot(db);
-    const hero = await createHero(a.api);
+    const a = await boot(db), hero = await createHero(a.api);
     const onA = await play(a.url, hero);
-    const onB = await play(b.url, hero);
+    const b = await boot(db), onB = await play(b.url, hero);
     entity(b, hero).self.xp = 5;
     give(entity(a, hero), item('sword'));
-    await expect(onA.waitFor('never', () => false)).rejects.toThrow('1008 replaced');
+    await expect(onA.waitFor('never', () => false)).rejects.toThrow('connection closed (1001');
     expect(await itemRows(hero)).toEqual([]);
     await onB.close();
     await until('the save', async () => (await row(hero)).xp === 5);
