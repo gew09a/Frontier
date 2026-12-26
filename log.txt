@@ -1,4 +1,0 @@
-{"kind":"boss","name":"cellarer","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":17,"fell":0.32,"secs":39.25,"low":0.4093961121
-{"kind":"boss","name":"cellarer","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":15,"fell":0.4,"secs":38.47,"low":0.31553710741
-{"kind":"boss","name":"cellarer","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":17,"fell":0.32,"secs":40.48529411764706,"low":
-{"kind":"boss","name":"cellarer","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":15,"fell":0.4,"secs":40.986666666666665,"low":
