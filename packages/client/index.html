@@ -10,12 +10,14 @@
       // A part of the page that does not arrive, because the server is just being replaced: without it there is no game, and nobody else is there yet to try again.
       addEventListener('error', function (e) {
         if (!e.target || !/^(SCRIPT|LINK)$/.test(e.target.tagName) || window.again) return;
+        var there = function () { return document.querySelector('#boot span'); }, say = function () { if (there()) there().textContent = 'The server is not answering. Trying again…'; };
         window.again = function () {
-          var said = document.querySelector('#boot span');
-          if (document.body && !document.getElementById('boot')) return;
-          if (said) said.textContent = 'The server is not answering. Trying again…';
+          // The game has come up all the same: then it looks after itself.
+          if (document.readyState === 'complete' && !there()) return;
+          say();
           fetch(location.pathname, { cache: 'no-store' }).then(function (r) { if (r.ok) location.reload(); else setTimeout(window.again, 2000); }, function () { setTimeout(window.again, 2000); });
         };
+        say();
         setTimeout(window.again, 2000);
       }, true);
     </script>
