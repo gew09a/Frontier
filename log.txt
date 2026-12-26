@@ -1,78 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 7823ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 9769ms
    ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 7181ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 249ms
- ✓ packages/server/test/server.test.ts (15 tests) 46324ms
+     ✓ nobody shoots from a place enemies cannot reach 8995ms
+ ✓ packages/server/test/server.test.ts (15 tests) 46957ms
    ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 3938ms
+     ✓ serves health, 404s the rest, and only upgrades /ws 4924ms
+     ✓ serves static files without ever leaving the folder 325ms
    ✓ timing (1)
      ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4360ms
    ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3307ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 21286ms
+     ✓ welcomes a player and then sends only what changed 3387ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20381ms
      ✓ applies interest range with hysteresis and drops players who disconnect 752ms
    ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4669ms
-     ✓ shows other players running, jumping and stopping 1219ms
-     ✓ bounds a client that sends commands 10x too fast 4317ms
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4719ms
+     ✓ shows other players running, jumping and stopping 1278ms
+     ✓ bounds a client that sends commands 10x too fast 4324ms
    ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 495ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 528ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 379ms
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 536ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 605ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 430ms
    ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 445ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 377ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 30ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 9003ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5073ms
-     ✓ predicts Disengage to the centimetre 1873ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/server/test/land.test.ts (12 tests) 6746ms
+     ✓ teleports with a zone message and a full resend, and resets the scene 493ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 438ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 142ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11351ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 4739ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 997ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 486ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4874ms
+ ✓ packages/server/test/land.test.ts (12 tests) 8882ms
    ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 838ms
-     ✓ is the same land every time 353ms
-     ✓ holds its water: no lake or river stands above the land beside it 729ms
-     ✓ has roads one can walk from end to end 524ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 1900ms
-     ✓ has no pit one falls into and never leaves 1911ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1453ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1431ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 474ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 44602ms
+     ✓ keeps what every land has to keep 1071ms
+     ✓ is the same land every time 450ms
+     ✓ holds its water: no lake or river stands above the land beside it 987ms
+     ✓ has roads one can walk from end to end 695ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2507ms
+     ✓ has no pit one falls into and never leaves 2535ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 94ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 19ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 577ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 507ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 370ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 59299ms
    ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4214ms
-     ✓ see garrisons only where a hold stands on them 643ms
-     ✓ are crossed by the Host, and not used by it 366ms
-     ✓ are walked from end to end, and nobody goes for the traveller 22910ms
-     ✓ are ridden as well, and nobody goes for the rider 15902ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2128ms
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5425ms
+     ✓ see garrisons only where a hold stands on them 857ms
+     ✓ are crossed by the Host, and not used by it 460ms
+     ✓ are walked from end to end, and nobody goes for the traveller 29521ms
+     ✓ are ridden as well, and nobody goes for the rider 22318ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1791ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1789ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2873ms
    ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 347ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 373ms
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 495ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 486ms
    ✓ what each place in sallowfen is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 771ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 6ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 4ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 193ms
- ✓ packages/client/test/standing.test.ts (3 tests) 4ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
- ✓ packages/server/test/ready.test.ts (5 tests) 3742ms
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 359ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1013ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 352ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 6ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5116ms
    ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 3187ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 3ms
- ✓ packages/client/test/crests.test.ts (1 test) 234ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
+     ✓ makes a warrior of 5, 20 and 50 4362ms
+ ✓ packages/client/test/stairs.test.ts (4 tests) 11ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 15ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
 
- Test Files  19 passed (19)
-      Tests  155 passed (155)
-   Start at  01:52:27
-   Duration  135.59s (tests 92%, import 5%, transform 3%)
+ Test Files  18 passed (18)
+      Tests  157 passed (157)
+   Start at  01:52:04
+   Duration  166.97s (tests 89%, import 7%, transform 3%)
 
