@@ -6,6 +6,7 @@ import { structureFeed, type Built, type StructureSource } from '../continent/fe
 import { pondAt, townYards, underRoof } from '../continent/realm.ts';
 import { growTown } from '../continent/streets.ts';
 import { bitOf } from '../kit/town/bits.ts';
+import { lanternsIn } from '../continent/lanterns.ts';
 import { hungIn } from '../continent/flags.ts';
 import type { Yard } from '../continent/ways.ts';
 
@@ -29,6 +30,8 @@ export function scenery(l: TownLayout): Shown {
     if (v >= 0) push(cells, k, { kind: s.kind, look: styledId('footing', l.culture.id) as KitId, x: s.x, z: s.z, yaw: s.yaw, s: 1, seed: v, y: s.y - 0.02 });
   }
   for (const t of l.trees) push(cells, at(t.x, t.z), { kind: t.kind as unknown as StructureKind, x: t.x, z: t.z, yaw: t.yaw, s: t.s, seed: t.seed, y: Math.min(...[0, 1, 2, 3].map((i) => contHeight(t.x + Math.sin(i * 1.571) * 0.5, t.z + Math.cos(i * 1.571) * 0.5))) - 0.05 });
+  // And light at the way, where no window throws any.
+  if (l.town) for (const b of lanternsIn(l.town)) push(cells, at(b.x, b.z), b);
   // From house to house, over everybody's head: flags on the high street, washing over the lanes.
   if (l.town && l.stage >= 5) for (const b of hungIn(l.town, l.town.structures, l.culture.id)) push(cells, at(b.x, b.z), b);
   for (const c of townBuilt(l).clears) push(clears, at(c.x, c.z), c);

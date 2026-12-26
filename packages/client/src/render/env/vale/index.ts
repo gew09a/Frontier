@@ -21,7 +21,8 @@ import { styledWind } from '../styled.ts';
 import { createAir } from './air.ts';
 import { DRESSING, LITTER_KINDS, crops, litter } from './dressing.ts';
 import { createValeFoliage } from './foliage.ts';
-import { DIM, LAMPLIGHT, landSteps, SHARE, SHARES } from './land.ts';
+import { DIM, LAMPLIGHT, lampSheet, landSteps, NIGHT, SHARE, SHARES } from './land.ts';
+import { valeLanterns } from './lanterns.ts';
 import { lifeSteps } from './life.ts';
 import { createValeMood, hours } from './mood.ts';
 import { createSunk } from '../sunk.ts';
@@ -65,7 +66,7 @@ const HUNG: ReadonlySet<KitId> = new Set<KitId>(['shop_sign', 'ivy', 'boarded', 
 /** The same for what only lies about: as wide as it is long. */
 const lying = (kind: string, x: number, z: number, yaw: number, s: number): Stand => { const r = (SPREAD[kind] ?? 0.8) * s * 0.7; return leanAt(x, z, yaw, -r, r, -r, r, 0.6, valeHeight); };
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
-export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? [...(OPEN[s.kind] as readonly KitId[]), ...(s.kind === 'mage_tower' ? (['mage_base'] as const) : [])] : [drawnAs(s)])), ...valeSmall().map((s) => drawnAs(s)), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
+export const valeKinds = (): KitId[] => [...new Set<KitId>(['crook_light', ...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? [...(OPEN[s.kind] as readonly KitId[]), ...(s.kind === 'mage_tower' ? (['mage_base'] as const) : [])] : [drawnAs(s)])), ...valeSmall().map((s) => drawnAs(s)), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
 
 /** Briarvale, where every character begins. Built once, in pieces; nothing in it is ever rebuilt. */
 export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
@@ -82,11 +83,13 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const water = createWater(cover);
   yield 0.82;
   const hills = yield* from(0.82, 0.92, hillSteps());
-  const ways = yield* from(0.92, 0.921, villageSteps(valeVillages().map((v) => v.town), valeLand));
+  // One sheet for the lamplight on the stones of all three villages.
+  const towns = valeVillages().map((v) => v.town), x0 = Math.min(...towns.map((t) => t.x)) - 110, z0 = Math.min(...towns.map((t) => t.z)) - 110, size = Math.max(...towns.map((t) => t.x + 110 - x0), ...towns.map((t) => t.z + 110 - z0)), sheet = yield* from(0.92, 0.9203, lampSheet(x0, z0, size));
+  const ways = yield* from(0.9203, 0.921, villageSteps(towns, valeLand, { sheet: { value: sheet }, at: { value: new THREE.Vector4(x0, z0, size, 1 / size) }, night: NIGHT }));
   const low = bushes(cover); yield 0.9215;
   const strewn = yield* from(0.9215, 0.923, litter(cover)), about = [...strewn, ...yield* from(0.923, 0.925, crops(cover))];
   yield 0.925;
-  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + valeSmall().length + trees.length + DRESSING.length + low.length + about.length, kinds));
+  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + valeSmall().length + trees.length + DRESSING.length + valeLanterns().length + low.length + about.length, kinds));
   yield 0.95;
 
   const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number; /** What hangs on its walls, and how far each of them is seen while the walls are there. */ hung: { it: Item; hide: number }[]; bare: boolean; closed: Closed }[] = [];
@@ -102,7 +105,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     if (room && s.kind === 'keep') batch.add('thorn_hall_in', 0, s.x - Math.cos(s.yaw) * ASIDE, y, s.z + Math.sin(s.yaw) * ASIDE, s.yaw, 1, 1, 1, 60, 130);
     else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 15, ROOM_M), y, hung: [], bare: false, closed: closedHome(s, room, y, s.kind === 'windmill' ? 2 : 1) });
   }
-  DRESSING.forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front); if (HUNG.has(q.kind)) houses.find((h) => Math.abs(h.s.x - q.x) < 9 && Math.abs(h.s.z - q.z) < 9 && onFloor(h.s, h.room, q.x, q.z, HUNG_M))?.hung.push({ it, hide: it.hide }); });
+  [...DRESSING, ...valeLanterns()].forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front); if (HUNG.has(q.kind)) houses.find((h) => Math.abs(h.s.x - q.x) < 9 && Math.abs(h.s.z - q.z) < 9 && onFloor(h.s, h.room, q.x, q.z, HUNG_M))?.hung.push({ it, hide: it.hide }); });
   for (const q of about) { const seat = lying(q.kind, q.x, q.z, q.yaw, q.s); batch.lean(batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, seat.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78), seat.right, seat.front); }
   yield 0.96;
   /** Where a slow computer gets less than everybody else: how much. */
@@ -211,14 +214,14 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       eye.copy(camera ? camera.position : focus);
       sunk.update(dt, { eye, water: zone.under?.water(eye.x, eye.z) ?? null, day: 1 - hours.night, mood, sun: lights.sun, hemi: lights.hemi, over, ground: zone.under!, who: focus });
       rain.set(eye, 0.8 + 0.5 * w.fall, below || sunk.on ? 0 : 0.9 * w.fall, 0, 0, 0, hours.night);
-      LAMPLIGHT.value = OTHER ? 0.4 * hours.gold + 3.6 * hours.night : 0.45 + 0.8 * hours.gold + 4.2 * hours.night;
+      LAMPLIGHT.value = OTHER ? 0.4 * hours.gold + 3.6 * hours.night : 0.45 + 0.8 * hours.gold + 4.2 * hours.night; NIGHT.value = hours.night;
       air.update(x, z, weather.lamps, mood.fog, hours.night); probe.after?.('light');
     },
     dispose() {
       sunk.dispose(); viewFocus.on = false; DIM.value.set(0, 48); noSoil(); noWeather(); rain.dispose(); fader.done();
       worldUniforms.uFogLift.value = 0;
       object.removeFromParent();
-      terrain.dispose(); ways.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();
+      terrain.dispose(); ways.dispose(); sheet.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();
       sky.geometry.dispose(); (sky.material as THREE.Material).dispose();
     },
   };

@@ -60,7 +60,10 @@ one width, lamps at even distances.
   are short, or nobody could live in it.
 - **Streets** are three to six metres wide, crooked, cobbled from wall to wall, and fall towards one gutter in the middle. Towards
   the houses the stones get fewer. The back lanes are earth, and along them stands only a cottage here and there.
-- **Light** is where strangers come after dark: at the inn, the hall, the church, the gate. Oil costs money.
+- **Light** is where strangers come after dark: at the inn, the hall, the church, the gate. Oil costs money. So the streets themselves are lit by whoever
+  lives there (`lanternsBeside` in `client/render/env/continent/lanterns.ts`): a lantern on a crook at the edge of the way, never before a door, close enough
+  on the high street and round the market that the next one is always in sight, farther apart in the side streets, and one here and there where a lane
+  would otherwise be dark for long. Only the picture knows of them; nothing walks into one.
 - **The wall** goes from back yard to back yard and is not much larger than the town. Inside it, along the edge, are orchards and
   bushes; outside it the open field begins again.
 
@@ -129,7 +132,12 @@ work the other way round (`vale/dress.ts`): the houses are given, and what belon
   near, and otherwise until it loses itself in the grass (`outward.ts`). Only a gate before a cliff or the sea is a gate to look out of.
 - **No street ends in water.** Where a lane comes to a brook too deep for a cart there are boards (`bridged` in `realm/spans.ts`); one bridge serves everybody near.
 - **Where a cart does not get up there are steps** between kerbstones, a hand and a half high each, as deep as the hill lets them be; and where the ground
-  breaks off there is no street: it goes on above (`client/render/env/continent/stairs.ts`). The picture asks the ground for that. No plan changes.
+  breaks off there is no street: it goes on above (`client/render/env/continent/stairs.ts`). The picture asks the ground for that. No plan changes. A lane
+  up a rock face on which nobody lives is not there at all.
+- **A gate stands level**, on two piers, and the hill rises beside it (`gateSeat` in `sense/lean.ts`); walls and fences follow the hill. The post with the
+  arms beside it stands on dry ground, on whichever side that is. A pond lies only where the green is level.
+- **One earth, one edge.** Lanes, yards and trodden paths in a town are made of the country's own dust, the same as its roads and tracks (`landDirt` in
+  `continent/ground.ts`), and what frays into the grass at their edges is the ground itself. A track before a gate is a track like every other one.
 - No house stands in another, in the water or on a cliff; nothing stands in a house.
 - No plot has been forgotten: something is done with every piece of ground.
 - One gets through on every road of the land, and nobody stands in a barrel: neither the people of a tale nor the watch.

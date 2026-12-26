@@ -71,7 +71,7 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
     const roads = here.filter((s) => s.kind === 'main').map((s) => s.line);
     for (const q of wall.pieces) { const w = base.places ? { ...q, kind: gateAt(q.kind, q, roads, o.stage) } : q; g.structures.push(w); g.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) }); } gates.push(...wall.gates); rim = wall.line; r = Math.max(r, ...wall.line.map((p) => far(p, o)));
   } else for (const s of here.filter((q) => q.kind === 'main')) for (const end of [0, 1] as const) if (s.out[end]) { const at = lastHouse(plots, s, end, o), p = s.line.on(at), d = s.line.dir(at), k = end ? 1 : -1; gates.push({ x: p.x, z: p.z, yaw: atan2(d.ux * k, d.uz * k) }); }
-  for (const q of gates) { g.keep(q.x, q.z, 4.5); const p = from(q, 4.8, 4.4); g.put('signpost', p.x, p.z, q.yaw, { large: true, seed: hashString(o.id) % 97 }); }
+  for (const q of gates) { g.keep(q.x, q.z, 4.5); const p = POSTS.map(([u, v]) => from(q, u, v)).find((c) => !land.wet(c.x, c.z) && Math.abs(land.height(c.x, c.z) - land.height(q.x, q.z)) < 1.8); if (p) g.put('signpost', p.x, p.z, q.yaw, { large: true, seed: hashString(o.id) % 97 }); }
   yield;
   outskirts(g, o, wanted, rim ?? hullOf(o, r), here, missing, luck('fields'));
   yield;
@@ -84,7 +84,7 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   if (base.places) for (const q of gates) { const s = here.filter((v) => v.kind === 'main').map((v) => ({ v, n: v.line.near(q) })).sort((a, b) => a.n.d - b.n.d)[0]; if (!s || s.n.d > 4) continue; const l = s.v.line, off = (d: number): number => far(l.on(Math.max(0, Math.min(l.length, s.n.s + d))), mid); for (const p of outward(land, l, s.n.s, off(8) > off(-8) ? 1 : -1, strips, o.stage > 6 ? 1.9 : o.stage > 5 ? 1.55 : 1.2, (c) => (far(c, q) > 5 && !!rim && within(rim, c.x, c.z)) || plots.some((k) => Math.abs(k.x - c.x) < 40 && Math.abs(k.z - c.z) < 40 && toRim(k.quad, c) < 1))) { g.paths.push(p); for (const c of p.points) g.keep(c.x, c.z, p.half + 0.8); } yield; }
   yield* fill(g, o, net, plots, rim, market, luck('green'));
   yield; yield* tidy(g); yield;
-  const shown: Street[] = []; for (const s of here) { shown.push(...trimmed(s, here, plots, rim, o)); yield; }
+  const shown: Street[] = []; for (const s of here) { if (s.kind !== 'main' && !plots.some((p) => p.street === s.id) && upFace(land, s.line)) continue; shown.push(...trimmed(s, here, plots, rim, o)); yield; }
   return { input: asked, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g.structures, small: g.small, trees: g.trees.map((t) => plant(look.culture, look.region, t)), paths: g.paths, patches: g.patches, strips, doors: g.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g, spots), r, out: Math.max(r, ...strips.flatMap((q) => q.points.map((p) => far(p, o)))), missing };
 }
 
@@ -97,6 +97,10 @@ function* tidy(g: Ground): Steps<void> {
 /** What may stand on a street, and what may touch a house. */
 const STANDS_THERE: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'signpost', 'rain_barrel', 'sack_heap', 'ale_pole', 'bollard', 'lane_arch', 'corner_front', 'outer_stair']), WALLS: ReadonlySet<StructureKind> = new Set<StructureKind>(['low_wall', 'wattle', 'hedge', 'fence', 'palisade', 'stone_wall', 'ale_pole']);
 
+/** Beside a gate, where the post with the arms may stand: on the right, or where that is water or a bank, on the left, or a little further out. */
+const POSTS = [[4.8, 4.4], [-4.8, 4.4], [5.2, 8], [-5.2, 8]] as const;
+/** Does it go up where nobody can walk? Then it is no lane, if nobody lives there. */
+const upFace = (land: TownLand, l: Line): boolean => { let n = 0; for (let d = 1.5; d < l.length - 1.5; d++) { const a = l.on(d - 1.5), b = l.on(d + 1.5); if (Math.abs(land.height(a.x, a.z) - land.height(b.x, b.z)) > 3) n++; } return n > 2; };
 /** A main street is one as far as the town goes. Beyond its gate it is the road it was before, and where it comes in by another gate, a street again. */
 function trimmed(s: Street, here: readonly Street[], plots: readonly Plot[], rim: readonly Pt[] | null, o: TownInput): Street[] {
   if (s.kind !== 'main') return [s];

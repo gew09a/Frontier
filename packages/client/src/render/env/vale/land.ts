@@ -9,6 +9,7 @@ import type { Land } from '../frontier/groundMesh.ts';
 import { byteTexture, heightTexture, MASK_CELL, stampRoads } from '../frontier/groundTextures.ts';
 import { SUN_DIR } from '../lights.ts';
 import { fbm, noise2, smoothstep } from '../noise.ts';
+import { valeLamps } from './lanterns.ts';
 import { COBBLES, SQUARE, YARDS, squareDistance, yardDistance } from './underfoot.ts';
 
 /**
@@ -39,18 +40,18 @@ const CROWNS: Readonly<Partial<Record<ScatterKind, number>>> = { oak: 0.42, moss
 /** Six in ten fields still stand; the others are stubble, or never dug. */
 export const RIPE = 0.62, STUBBLE = 0.82;
 
-/** Fires and lamps that light the ground, and how far. */
-const GLOW: Readonly<Partial<Record<StructureKind, number>>> = { clamp: 6, drawn_clamp: 4, pay_wagon: 7, pit_gate: 6, candle_boats: 5, watch_kettle: 5, carpet_roof: 6, candle_cluster: 7.5, campfire: 7, ember_brazier: 6.5, lamp_post: 6.5, palisade_gate: 7, stone_gate: 7.5, burrow_hut: 4 };
 /** Where coal has been made, drawn, loaded and dropped: ground that will be black for a hundred years. */
 const SOOT: Readonly<Partial<Record<StructureKind, number>>> = { clamp: 13.5, drawn_clamp: 11, coal_sacks: 6, burnt_house: 11, burnt_frame: 9, burnt_barn: 13, chimney_stack: 6 };
 const COALED = VALE_STRUCTURES.filter((s) => s.kind in SOOT).map((s) => ({ x: s.x, z: s.z, r: SOOT[s.kind]! * s.s })).concat([{ x: 240, z: 188, r: 18 }, { x: 253, z: 201, r: 13 }]);
-const LAMPS = VALE_STRUCTURES.filter((s) => s.kind in GLOW).map((s) => ({ x: s.x, z: s.z, r: GLOW[s.kind]! }));
-const lampAt = (x: number, z: number): number => { let best = 0; for (const l of LAMPS) { const d = Math.hypot(x - l.x, z - l.z) / l.r; if (d < 1) best = Math.max(best, (1 - d) * (1 - d * 0.4)); } return best; };
+/** How strong the light of all fires and lamps is somewhere: the nearest counts. */
+const lampAt = (lamps: readonly { x: number; z: number; r: number }[], x: number, z: number): number => { let best = 0; for (const l of lamps) { const d = Math.hypot(x - l.x, z - l.z) / l.r; if (d < 1) best = Math.max(best, (1 - d) * (1 - d * 0.4)); } return best; };
 
 /** How much of that shade is drawn everywhere: nothing where there are real shadows. And from how many metres on it stands in for them, where they end. */
 export const DIM = { value: new THREE.Vector2(0, 48) };
 /** What lamps and fires do for the ground: hardly anything by day. */
 export const LAMPLIGHT = { value: 0.5 };
+/** How dark it is, 0 to 1, for the stones of the villages: they are laid finer than the ground lies and have a sheet of their own for this light, a pixel every so many metres. */
+export const NIGHT = { value: 0 }, SHEET_M = 0.5;
 
 /** Chalk where the quarry was cut. */
 const SOIL = /* glsl */`
@@ -159,7 +160,7 @@ export function* landSteps(): Steps<ValeCover> {
     out.multiplyScalar(1 - 0.2 * roofAt(x, z)); landTone(out);
   };
   const lamps = new Float32Array(COLS * ROWS);
-  for (const l of LAMPS) for (let r = Math.floor((l.z - 8 - B.minZ) / VALE_CELL); r <= (l.z + 8 - B.minZ) / VALE_CELL; r++) for (let q = Math.floor((l.x - 8 - B.minX) / VALE_CELL); q <= (l.x + 8 - B.minX) / VALE_CELL; q++) lamps[r * COLS + q] = lampAt(B.minX + q * VALE_CELL, B.minZ + r * VALE_CELL);
+  const all = valeLamps(); for (const l of all) for (let r = Math.floor((l.z - l.r - B.minZ) / VALE_CELL); r <= (l.z + l.r - B.minZ) / VALE_CELL; r++) for (let q = Math.floor((l.x - l.r - B.minX) / VALE_CELL); q <= (l.x + l.r - B.minX) / VALE_CELL; q++) if (r >= 0 && q >= 0 && r < ROWS && q < COLS) lamps[r * COLS + q] = lampAt(all, B.minX + q * VALE_CELL, B.minZ + r * VALE_CELL);
   const land: Land = {
     field: VALE_FIELD, tone,
     bare: (x, z, steep, out) => { look(x, z, at); out.lerp(hex(at[BLIGHT]! > 0.4 ? '#372d3a' : at[WEB]! > 0.4 ? '#3a3533' : at[STONE]! > 0.2 ? '#968c79' : at[PINE]! + at[HEATH]! > 0.5 ? '#6b6a66' : '#7a6b54'), smoothstep(0.045, 0.16, steep) * 0.75); },
@@ -269,3 +270,9 @@ function* maskSteps(): Steps<{ data: Uint8Array; w: number; h: number }> {
 }
 /** Only for tests: is there water at a point? */
 export const isLake = (x: number, z: number): boolean => lakeAt(x, z) < 1.05 && valeHeight(x, z) < WATER_Y;
+/** The same light once more as a sheet of its own over one square of land, for the stones that lie there. */
+export function* lampSheet(x0: number, z0: number, size: number): Steps<THREE.DataTexture> {
+  const n = Math.round(size / SHEET_M), at = new Uint8Array(n * n), near = valeLamps().filter((l) => l.x + l.r > x0 && l.x - l.r < x0 + size && l.z + l.r > z0 && l.z - l.r < z0 + size);
+  for (const l of near) { for (let k = Math.max(0, Math.floor((l.z - l.r - z0) / SHEET_M)); k <= Math.min(n - 1, (l.z + l.r - z0) / SHEET_M); k++) for (let i = Math.max(0, Math.floor((l.x - l.r - x0) / SHEET_M)); i <= Math.min(n - 1, (l.x + l.r - x0) / SHEET_M); i++) { const d = Math.hypot(x0 + (i + 0.5) * SHEET_M - l.x, z0 + (k + 0.5) * SHEET_M - l.z) / l.r; if (d < 1) at[k * n + i] = Math.max(at[k * n + i]!, 255 * (1 - d) * (1 - d * 0.4)); } }
+  yield 1; const t = new THREE.DataTexture(at, n, n, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}

@@ -1,5 +1,6 @@
 import type { BiomeId, BiomeMix, Crop } from '@frontier/shared';
 import { BOLD_SOIL } from '../kit/biomes/bold.ts';
+import { fbm } from '../noise.ts';
 
 /**
  * What the ground of each country looks like. The land says which three countries share a point; the
@@ -60,6 +61,9 @@ export const GROUNDS: Readonly<Record<BiomeId, Ground>> = {
   badlands: g('#a8917a', '#806d5e', '#92745a', 0.95, { cracked: 0.6, gravel: 0.4 }, { snow: 400 }),
   rift: g('#7b6f78', '#51474f', '#5a4d5c', 0.5, { cracked: 0.5, crust: 0.3, gravel: 0.2 }, { glow: 0.12, torn: 1 }),
 };
+
+/** The colour of a meadow drifts from pale to deep, over tens of metres and over hundreds. */
+export const driftNear = (x: number, z: number): number => fbm(x * 0.021 + 3, z * 0.021), driftFar = (x: number, z: number): number => fbm(x * 0.0041 - 7, z * 0.0041 + 11);
 
 // ── The same as rows of numbers, for mixing ──
 export const PALE = 0, DEEP = 3, ROCK = 6, BEDS = 9, OF = 10, WOOD = 18, CROWN = 19, SNOW = 22, GLOW = 23, TORN = 24, FIELDS = 25;

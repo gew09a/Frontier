@@ -42,6 +42,7 @@ export class Ground {
   /** Puts it there, if there is room. `any`: whatever stands there. */
   put(kind: StructureKind, x: number, z: number, yaw: number, o: { s?: number; seed?: number; gap?: number; any?: boolean; /** Whatever small thing is in the way, but not another house. */ sure?: boolean; large?: boolean; more?: Partial<Placed> } = {}): Placed | null {
     const s = o.s ?? 1, box: Rect = { x, z, yaw, ...halvesOf(kind, s) }, flat = FOOTPRINTS[kind].k === 'none' && kind !== 'alley_arch';
+    if (kind === 'garden_bush' && this.land.wet(x, z)) return null;
     if (o.sure && this.structures.some((h) => h.plot !== undefined && far(h, box) < 24 && clash(cornersOf(box), cornersOf({ x: h.x, z: h.z, yaw: h.yaw, ...halvesOf(h.kind, h.s) }), -0.3))) return null;
     // What a plot is for may push small things aside, but not the people in the street.
     if (o.sure && cornersOf(box).some((p) => this.edge(p) < -0.42)) return null;

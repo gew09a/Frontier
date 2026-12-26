@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { installLand } from '@frontier/shared';
+import { PRACTICE_LAND } from '../src/preview/practice-land.ts';
 import { Line, type Town } from '@frontier/shared/town';
+import { createBuilder, newArrays } from '../src/render/env/continent/build.ts';
+import { toneOfLand } from '../src/render/env/continent/earth.ts';
+import { ORIGIN, SIDE, cellOf, nodeId, sizeOf } from '../src/render/env/continent/grid.ts';
 import { climbsOf, onClimb, treadsOf } from '../src/render/env/continent/stairs.ts';
 
 /** A street that climbs: 20 m level, 20 m at the given steepness, 20 m level again. */
@@ -25,4 +30,16 @@ describe('steps in a street', () => {
   it('take the place of the stones there, from kerb to kerb', () => {
     const on = onClimb(climbsOf(town, hill(0.5))[0]!, false); expect(on.in(0, 30)).toBeGreaterThan(1.5); expect(on.in(0, 10)).toBeLessThan(0); expect(on.in(6, 30)).toBeLessThan(0);
   });
+});
+
+describe('the earth of a lane', () => {
+  it('has the colour of the land it lies on, or one would see where the town begins', () => {
+    installLand(PRACTICE_LAND); const out = newArrays(), builder = createBuilder(PRACTICE_LAND), tone = toneOfLand();
+    for (const [x, z] of [[-2200, 1300], [1150, -200], [-4000, -1700], [3000, 2900], [-600, -4200]] as const) {
+      const i = Math.floor((x - ORIGIN) / sizeOf(0)), j = Math.floor((z - ORIGIN) / sizeOf(0)), x0 = ORIGIN + i * sizeOf(0), z0 = ORIGIN + j * sizeOf(0), cell = cellOf(0); for (const _ of builder.build(nodeId(0, i, j), out)) { /* until it is done */ }
+      const land = [0, 0, 0], lane = [0, 0, 0]; let n = 0;
+      for (let k = 0; k < SIDE; k += 4) for (let m = 0; m < SIDE; m += 4) { const v = (k * SIDE + m) * 4, t = tone(x0 + m * cell, z0 + k * cell); if (out.tone[v + 3]! > 20) continue; n++; for (let c = 0; c < 3; c++) { land[c]! += (out.tone[v + c]! / 255) ** 2; lane[c]! += t[c]!; } }
+      expect(n).toBeGreaterThan(20); for (let c = 0; c < 3; c++) expect(lane[c]! / land[c]!, `${x}, ${z}: ${lane.map((v) => (v / n).toFixed(3))} for ${land.map((v) => (v / n).toFixed(3))}`).toBeGreaterThan(0.93), expect(lane[c]! / land[c]!).toBeLessThan(1.07);
+    }
+  }, 60_000);
 });

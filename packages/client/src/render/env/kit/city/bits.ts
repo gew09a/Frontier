@@ -10,10 +10,12 @@ const DEEP = 4.2;
 const FIELD: Paint = { ...stone(DEEP, '#746c5c', '#565046'), fade: [-DEEP, -DEEP * 0.4, 0.8] };
 
 /** Kinds that can stand on a slope, each with a footing of its own size. The number of the variant is the place in this list. */
-export const FOOTED: readonly StructureKind[] = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'keep', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'worksite', 'windmill', 'grand_spire', 'store', 'gable_house', 'high_house', 'merchant_house', 'minster', 'great_tower', 'byre', 'tithe_barn', 'crypt', 'barn', 'lodge', 'wagon_house', 'mead_hall', 'mud_house', 'host_hall', 'host_barracks'];
+export const FOOTED: readonly StructureKind[] = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'keep', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'worksite', 'windmill', 'grand_spire', 'store', 'gable_house', 'high_house', 'merchant_house', 'minster', 'great_tower', 'byre', 'tithe_barn', 'crypt', 'barn', 'lodge', 'wagon_house', 'mead_hall', 'mud_house', 'host_hall', 'host_barracks', 'stone_gate', 'palisade_gate', 'great_gate', 'tolbooth'];
 export function footing(v: number, d: Detail): Prop {
   const f = FOOTPRINTS[FOOTED[v]!];
   if (f.k === 'circle') return [part(loft([{ y: -DEEP, r: f.r * 1.12 }, { y: 0, r: f.r + 0.1 }], { n: d ? 8 : 16 }), FIELD)];
+  // One goes through between them: a pier under each side, and nothing in the way.
+  if (f.k === 'gate') { const w = f.hx - f.open + 0.3, z = f.hz * 2 + 0.3; return [part(join(...[-1, 1].map((s) => xf(block(w * 1.08, DEEP, z * 1.04, { y0: -DEEP, tx: 0.93, tz: 0.96, ...(d ? {} : { bev: 0.05 }) }), { p: [s * (f.hx + f.open) / 2, 0, 0] }))), FIELD)]; }
   if (f.k !== 'box') return [];
   const w = f.hx * 2 + 0.24, z = f.hz * 2 + 0.24, out: Prop = [part(block(w * 1.03, DEEP, z * 1.03, { y0: -DEEP, tx: 0.97, tz: 0.97 }), FIELD)];
   // Big stones at the corners, where the weight is.

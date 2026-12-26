@@ -24,6 +24,6 @@ export function outward(land: TownLand, line: Line, gate: number, way: 1 | -1, s
     if (!best) break; pts.push(best); p = best; goal = onto(p); there = goal.d < 0.4;
   }
   if (pts.length < 3) return [];
-  const piece = (a: number, b: number, half: number): Path[] => (b - a < 1 ? [] : [{ points: pts.slice(a, b + 1), half, laid: false }]), last = pts.length - 1;
+  const piece = (a: number, b: number, half: number): Path[] => (b - a < 1 ? [] : [{ points: pts.slice(a, b + 1), half, laid: false, track: true }]), last = pts.length - 1;
   return there ? piece(0, last, half) : [...piece(0, Math.max(1, last - 6), half), ...piece(Math.max(1, last - 6), Math.max(1, last - 3), half * 0.72), ...piece(Math.max(1, last - 3), last, half * 0.42)];
 }

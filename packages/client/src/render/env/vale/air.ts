@@ -7,6 +7,7 @@ import { HOST_LIT } from '../kit/host/lit.ts';
 import { SUN_DIR } from '../lights.ts';
 import { hours } from './mood.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
+import { valeLanterns } from './lanterns.ts';
 
 /**
  * What hangs in the air: pollen over the meadows, fireflies under the oaks, silk in the Webwood,
@@ -182,12 +183,12 @@ const BEACONS: readonly (readonly [x: number, z: number, up: number, size: numbe
   // In the highest window of Thornkeep. Nobody up there needs it to see by.
   [-14.6, -269.4, 24, 6.5, 0], [106, -194, 15, 4, 1],
 ];
-const LIT: Readonly<Partial<Record<StructureKind, { at: readonly [number, number, number]; size: number; warm: number; k: number }>>> = lights({
+const LIT: Readonly<Partial<Record<StructureKind | 'crook_light', { at: readonly [number, number, number]; size: number; warm: number; k: number }>>> = lights({
   clamp: { at: [0, 0.7, 0], size: 3.2, warm: 1, k: 0.5 }, drawn_clamp: { at: [-0.5, 0.8, 0.4], size: 1.5, warm: 1, k: 0.7 }, pay_wagon: { at: [0, 2.7, 1.4], size: 2.2, warm: 1, k: 0.8 }, name_wall: { at: [2.4, 2.5, 0.2], size: 0.9, warm: 1, k: 0.8 }, pit_gate: { at: [0, 4.2, 0.2], size: 2.4, warm: 1, k: 0.7 },
   candle_boats: { at: [0, 1.0, 0], size: 1.8, warm: 1, k: 0.8 }, hull_house: { at: [0.75, 1.35, 3.2], size: 1.1, warm: 1, k: 0.8 }, barrow_door: { at: [0, 3.9, 0], size: 1.5, warm: 0, k: 0.9 }, grave_light: { at: [0.86, 3.6, 0], size: 1.2, warm: 0, k: 0.8 }, carpet_roof: { at: [0, 2.35, 3.2], size: 2.2, warm: 1, k: 0.6 },
   lake_gate: { at: [-2.1, 2.5, 0.35], size: 1.0, warm: 1, k: 0.8 }, outlook: { at: [-2.3, 1.75, -3.4], size: 0.9, warm: 1, k: 0.8 }, war_table: { at: [0.7, 1.2, -0.6], size: 0.9, warm: 1, k: 0.8 }, watch_kettle: { at: [0, 0.4, 0], size: 1.2, warm: 1, k: 0.8 },
   ...HOST_LIT,
-  lamp_post: { at: [0, 2.95, 0], size: 0.85, warm: 1, k: 0.8 }, palisade_gate: { at: [0, 3.2, 0], size: 0.95, warm: 1, k: 0.85 }, stone_gate: { at: [0, 4.1, -0.45], size: 1.0, warm: 1, k: 0.85 }, candle_cluster: { at: [0, 0.75, 0], size: 1.25, warm: 1, k: 1 }, campfire: { at: [0, 0.7, 0], size: 1.15, warm: 1, k: 0.9 }, ember_brazier: { at: [0, 1.7, 0], size: 1.1, warm: 1, k: 0.9 },
+  crook_light: { at: [0, 1.98, 0.36], size: 0.7, warm: 1, k: 0.8 }, lamp_post: { at: [0, 2.95, 0], size: 0.85, warm: 1, k: 0.8 }, palisade_gate: { at: [0, 3.2, 0], size: 0.95, warm: 1, k: 0.85 }, stone_gate: { at: [0, 4.1, -0.45], size: 1.0, warm: 1, k: 0.85 }, candle_cluster: { at: [0, 0.75, 0], size: 1.25, warm: 1, k: 1 }, campfire: { at: [0, 0.7, 0], size: 1.15, warm: 1, k: 0.9 }, ember_brazier: { at: [0, 1.7, 0], size: 1.1, warm: 1, k: 0.9 },
   mage_tower: { at: [0.35, 10.4, 3.2], size: 2.1, warm: 0, k: 0.9 }, waystone: { at: [0, 2.4, 0], size: 1.2, warm: 0, k: 0.45 }, mine_entrance: { at: [2.1, 3.0, 1.2], size: 0.7, warm: 1, k: 1 }, burrow_hut: { at: [0, 0.9, 1.5], size: 0.9, warm: 1, k: 0.8 },
   crypt: { at: [0, 1.4, 1.2], size: 1.0, warm: 0, k: 0.7 }, stair_tower: { at: [1.5, 9.4, 1.4], size: 2.2, warm: 1, k: 1 }, tree_ring: { at: [2.6, 4.6, 1.2], size: 1.1, warm: 1, k: 0.6 }, oak_stair: { at: [-2.7, 8.2, 2.2], size: 2.4, warm: 1, k: 0.9 }, throne_ruin: { at: [0, 3.9, 0.4], size: 1.6, warm: 0, k: 0.8 },
 });
@@ -224,12 +225,12 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
   const mist = new THREE.Mesh(mg, new THREE.ShaderMaterial({ name: 'vale-mist', vertexShader: `attribute float instanceY;\n${MIST_VERT}`, fragmentShader: MIST_FRAG, transparent: true, depthWrite: false, uniforms: { uTime: worldUniforms.uTime, uTint: tint, uLake: lakeU } }));
 
   const lp: number[] = [], ld: number[] = [];
-  for (const s of VALE_STRUCTURES) {
-    const l = LIT[s.kind];
+  for (const s of [...VALE_STRUCTURES, ...valeLanterns()]) {
+    const l = LIT[s.kind as 'crook_light'];
     if (!l) continue;
     const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
     lp.push(s.x + l.at[0] * c + l.at[2] * n, valeHeight(s.x, s.z) + l.at[1], s.z - l.at[0] * n + l.at[2] * c);
-    ld.push(l.size, (s.seed % 100) / 100, l.warm, l.k);
+    ld.push(l.size, (('seed' in s ? s.seed : Math.abs(Math.round(s.x * 7))) % 100) / 100, l.warm, l.k);
   }
   // Somebody is always still up: behind one window in most houses there is a candle, upstairs where there is an upstairs.
   for (const s of VALE_STRUCTURES) {

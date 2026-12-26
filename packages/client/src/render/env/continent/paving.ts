@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { BUILDS, createWorldMaterial } from '../../materials/index.ts';
+import { BUILDS, createWorldMaterial, LAND_GLSL, PAINTED } from '../../materials/index.ts';
 import { BUILT, OTHER } from '../../materials/way.ts';
-import { landUniforms } from './ground.ts';
+import { DIRT_GLSL, landUniforms } from './ground.ts';
 import { lightUniforms } from './light.ts';
 
 /**
@@ -12,7 +12,9 @@ import { lightUniforms } from './light.ts';
  *   4 trodden path, 5 gravel, 6 dug soil, 7 cobbled yard:     9 lane or yard of earth: to its edge, to the middle
  *     metres to its edge                                      10 cobbles: to their edge, to the middle; 11 the gutter: to its edge, along it
  *   12 ploughed, 13 stubble, 14 mown: to the edge, along, across
- * The colour of a corner is what the stones of the country make of all that.
+ * The colour of a corner is what the stones of the country make of all that; where there is earth (4 to 7, and 9) it is the colour of the
+ * land there, and the earth is the same as on every road and track outside (ground.ts). So a lane has no edge of its own: the sheet ends
+ * where the ground below is still bare, and what frays towards the grass is the ground.
  */
 /** Metres from stone to stone: in a street, in a yard, the loose ones in earth. And how deep the joints are. */
 const [SETT, YARD, LOOSE, JOINT] = BUILT === 'paint' ? ['0.215', '0.30', '0.24', '0.46'] : BUILDS ? ['0.15', '0.21', '0.17', '0.42'] : ['0.265', '0.42', '0.36', '0.62'];
@@ -30,7 +32,8 @@ varying vec3 vGround;
 uniform sampler2D uNear;
 uniform vec4 uNearAt;
 uniform float uNight;
-float pHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+${LAND_GLSL}
+${DIRT_GLSL}float pHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 vec2 pHash2( vec2 p ) { return vec2( pHash( p ), pHash( p + 17.3 ) ); }
 float pNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( pHash( i ), pHash( i + vec2( 1, 0 ) ), f.x ), mix( pHash( i + vec2( 0, 1 ) ), pHash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
 /** Stones in rows: \`d\` metres to the nearest joint, \`id\` which stone. Every row is shifted, and no two stones are of one length. */
@@ -67,6 +70,8 @@ const FRAG = /* glsl */`
   vec2 wp = vGround.xz; float dist = vViewPosition.z, near_ = 1.0 - smoothstep( 26.0, 95.0, dist ), fine = 1.0 - smoothstep( 9.0, 42.0, dist );
   float n = pNoise( wp * 0.33 ), m = pNoise( wp * 1.7 + 4.0 ), wide = pNoise( wp * 0.071 + 9.0 ), sort = floor( vSort + 0.5 ), rag = pNoise( wp * 2.6 ) * 0.62 + pNoise( wp * 7.0 ) * 0.38;${BUILDS ? ' rag = rag * 0.62 + mix( 0.19, pNoise( wp * 15.0 ) * 0.24 + pNoise( wp * 31.0 ) * 0.14, fine );' : ''}
   vec3 c = vec3( 0.2 ); float gloss = 0.35;
+  // As the ground has it, whichever look the world has.
+  vec3 land_ = wayLand( vColor.rgb );
   if ( sort < 1.5 ) { c = vColor.rgb * ( 0.94 + 0.12 * m ); gloss = 0.4;
   } else if ( sort > 11.5 ) {
     // The open field: furrows along the strip, and at its edge the grass that nobody ploughs because it is the boundary.
@@ -94,10 +99,25 @@ const FRAG = /* glsl */`
     // Earth. Two ruts where wheels go, a little grass between them if few do, stones that work their way up every winter, and water in the hollows.
     float e = - vWay.x; if ( e < 0.75 * rag - 0.12 ) discard;
     float in_ = smoothstep( 0.0, 1.0, e - ( rag - 0.5 ) * 0.6 ), side = vWay.y - 0.74 - 0.3 * ( n - 0.5 ), rut = ( 1.0 - smoothstep( 0.10, 0.34, abs( side ) ) ) * step( vWay.y, 4.0 );
+    #ifdef LAND_DUST
+    c = landDirt( land_, clamp( 0.40 * n + 0.35 * m + 0.35 * wide - 0.02, 0.0, 1.0 ), landSnow( land_ ), landSnow( land_ ), rut * 0.6 + 0.2 ) * ( 1.0 - 0.26 * rut ) * ( 0.95 + 0.10 * pNoise( wp * 6.0 ) );
+    #else
     c = mix( vec3( 0.140, 0.104, 0.070 ), vec3( 0.206, 0.158, 0.108 ), 0.55 * n + 0.45 * m ); c *= mix( 0.80, 1.0, in_ ) * ( 1.0 - 0.26 * rut ) * ( 0.95 + 0.10 * pNoise( wp * 6.0 ) );
+    #endif
     pTilt = vec3( 0.0 ); gloss = 0.2 + 0.25 * rut;
-    Stone s = cobble( wp, ${LOOSE} ); float up_ = step( 0.90, s.id + 0.34 * ( pNoise( wp * 0.5 + 7.0 ) - 0.5 ) ) * smoothstep( 0.02, 0.06, s.d ); if ( up_ > 0.0 ) { vec3 k = face( s, vec3( 0.198, 0.178, 0.146 ), 0.03, fine, 0.3 ); c = mix( c, k, up_ * 0.85 * near_ ); pTilt *= up_; }
-    float green_ = smoothstep( 0.52, 0.74, m * 0.6 + n * 0.5 ) * ( 1.0 - smoothstep( 0.12, 0.42, vWay.y ) ) * step( vWay.y, 4.0 ) + ( 1.0 - in_ ) * 0.7 * smoothstep( 0.35, 0.65, m ); c = mix( c, vec3( 0.096, 0.112, 0.046 ), clamp( green_, 0.0, 1.0 ) * 0.62 );
+    Stone s = cobble( wp, ${LOOSE} ); float up_ = step( 0.90, s.id + 0.34 * ( pNoise( wp * 0.5 + 7.0 ) - 0.5 ) ) * smoothstep( 0.02, 0.06, s.d ); if ( up_ > 0.0 ) { 
+      #ifdef LAND_DUST
+      // Of the same dust as the earth round them, only washed.
+      vec3 grey = mix( vec3( 0.198, 0.178, 0.146 ), c * 0.92 + 0.012, 0.6 );
+      #else
+      vec3 grey = vec3( 0.198, 0.178, 0.146 );
+      #endif
+      vec3 k = face( s, grey, 0.03, fine, 0.3 ); c = mix( c, k, up_ * 0.85 * near_ ); pTilt *= up_; }
+    float green_ = smoothstep( 0.52, 0.74, m * 0.6 + n * 0.5 ) * ( 1.0 - smoothstep( 0.12, 0.42, vWay.y ) ) * step( vWay.y, 4.0 )
+    #ifndef LAND_DUST
+      + ( 1.0 - in_ ) * 0.7 * smoothstep( 0.35, 0.65, m )
+    #endif
+      ; c = mix( c, vec3( 0.096, 0.112, 0.046 ), clamp( green_, 0.0, 1.0 ) * 0.62 );
     float pool = smoothstep( 0.68, 0.74, pNoise( wp * 0.62 + 31.0 ) * 0.72 + 0.28 * max( rut, 0.45 * step( 4.0, vWay.y ) ) ) * in_; c = mix( c, vec3( 0.088, 0.076, 0.060 ), pool * 0.62 ); pTilt *= 1.0 - pool; gloss = mix( gloss, 1.25, pool );
   } else if ( sort > 7.5 ) {
     float r = vWay.x; c = face( laid( vec2( vWay.y, r ), vec2( 0.52, 0.42 ) ), mix( vec3( 0.246, 0.226, 0.190 ), vec3( 0.300, 0.278, 0.236 ), step( 0.5, fract( r / 0.84 ) ) ), 0.012, fine, 0.18 );
@@ -105,29 +125,39 @@ const FRAG = /* glsl */`
     // Ground with an edge that frays: grass comes in, stones lie out.
     if ( vWay.x > - 0.62 * rag + 0.10 ) discard;
     float in_ = smoothstep( 0.1, 0.9, - vWay.x + ( rag - 0.5 ) * 0.5 );
-    vec3 earth = mix( vec3( 0.148, 0.112, 0.076 ), vec3( 0.206, 0.160, 0.112 ), 0.6 * n + 0.4 * m );
-    c = earth * mix( 0.80, 1.0, in_ ); gloss = 0.2;
+    #ifdef LAND_DUST
+    vec3 earth = landDirt( land_, clamp( 0.40 * n + 0.35 * m + 0.35 * wide - 0.02, 0.0, 1.0 ), landSnow( land_ ), landSnow( land_ ), 0.3 ); c = earth;
+    #else
+    vec3 earth = mix( vec3( 0.148, 0.112, 0.076 ), vec3( 0.206, 0.160, 0.112 ), 0.6 * n + 0.4 * m ); c = earth * mix( 0.80, 1.0, in_ );
+    #endif
+    gloss = 0.2;
     if ( sort > 4.5 && sort < 5.5 ) { Stone s = cobble( wp, 0.115 ); c = mix( earth, face( s, vec3( 0.232, 0.208, 0.170 ), 0.012, fine, 0.42 ), ( 0.52 + 0.3 * n ) * in_ ); }
     else if ( sort > 5.5 && sort < 6.5 ) { c = mix( vec3( 0.066, 0.048, 0.033 ), vec3( 0.094, 0.070, 0.047 ), m ); c *= mix( 1.0, 0.86 + 0.14 * sin( wp.x * 9.0 + n * 3.0 ), fine * 0.5 ); }
     else if ( sort > 6.5 ) { Stone s = cobble( wp, ${YARD} ); float there = smoothstep( 0.30, 0.52, 0.55 * n + 0.45 * wide + 0.25 * ( s.id - 0.5 ) ) * in_; vec3 k = pTilt; c = mix( earth, face( s, vec3( 0.206, 0.186, 0.154 ), 0.022, fine, 0.26 ), there ); pTilt = mix( k, pTilt, there ); }
   }
+  #ifdef LAND_DUST
+  if ( sort > 9.5 || ( sort > 7.5 && sort < 8.5 ) ) c *= vColor.rgb * vec3( 1.13, 1.09, 1.03 ) * ( 0.90 + 0.20 * wide );
+  #else
   if ( sort > 1.5 ) c *= vColor.rgb;
   c *= vec3( 1.13, 1.09, 1.03 ) * ( 0.90 + 0.20 * wide );
+  #endif
   // What lamps and fires throw on it, as on the ground beside it (ground.ts).
   vec2 q = ( wp - uNearAt.xy ) * uNearAt.w; if ( max( abs( q.x - 0.5 ), abs( q.y - 0.5 ) ) < 0.49 ) { float a = texture2D( uNear, q ).a; c += ( c + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * a * a * ( ${OTHER ? '0.04 + 4.06' : '0.7 + 3.4'} * uNight ); }
   diffuseColor.rgb = c;
   sPos = vGround; sSlope = pTilt * near_; sGloss = gloss * 0.7;
 }
 `;
-export function createPavingMaterial(): THREE.MeshToonMaterial {
+/** Where the lamplight stands written, if not in the continent's own ground: a square sheet with one number a pixel, its corner and its size in metres, and how dark it is. */
+export interface LitBy { sheet: { value: THREE.Texture }; at: { value: THREE.Vector4 }; night: { value: number } }
+export function createPavingMaterial(lit?: LitBy): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
-    key: 'town-paving', surfaced: false,
+    key: lit ? 'village-paving' : 'town-paving', surfaced: false,
     patch: (s) => {
-      Object.assign(s.uniforms, { uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uNight: lightUniforms.uNight });
+      Object.assign(s.uniforms, lit ? { uNear: lit.sheet, uNearAt: lit.at, uNight: lit.night } : { uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uNight: lightUniforms.uNight });
       s.vertexShader = s.vertexShader.replace('void main() {', `${VERT}\nvoid main() {`)
         // From far off the land is drawn in larger squares: a street lies a little higher there, or a hill would come up through it.
         .replace('#include <project_vertex>', 'vWay = aWay; vSort = aSort; vGround = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\ntransformed.y += 0.42 * smoothstep( 90.0, 340.0, distance( vGround, cameraPosition ) );\n#include <project_vertex>');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${PARS}\nvoid main() {`).replace('#include <color_fragment>', FRAG);
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${lit || !PAINTED ? '' : '#define LAND_DUST\n'}${PARS}\nvoid main() {`).replace('#include <color_fragment>', lit ? FRAG.replace('texture2D( uNear, q ).a', 'texture2D( uNear, q ).r') : FRAG);
     },
   });
   m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -4;

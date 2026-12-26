@@ -1,7 +1,8 @@
 import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townIsLaid, townOf, townPieces, troddenOf, waterAt, wonderFloors, wonderPieces, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
-import { halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
+import { Line, halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
 import { hungUp } from './flags.ts';
+import { lanternsIn } from './lanterns.ts';
 import { FIGURE_MOST, landUniforms } from './ground.ts';
 import { styleOf, type StyleId } from '../kit/city/culture.ts';
 import { footingOf, styledId } from '../kit/city/index.ts';
@@ -53,12 +54,14 @@ function* pavedYards(hub: HubPlan): Iterable<Yard> {
 }
 export function* townYards(t: Town): Iterable<Yard> {
   const stage = t.input.stage;
-  for (const s of t.streets) { const l = s.line; for (let d = 0; d <= l.length; d += 2) { const q = l.on(d); yield { x: q.x, z: q.z, r: halfAt(s, d) + (stage >= 5 ? 0.5 : 0.25), grade: madeOf(s.kind, stage) === 'stones' ? 0.7 : 0.34 }; } }
+  for (const s of t.streets) { const l = s.line; for (let d = 0; d <= l.length; d += 2) { const q = l.on(d); yield { x: q.x, z: q.z, r: halfAt(s, d) + (stage >= 5 ? 0.5 : 0.75), grade: madeOf(s.kind, stage) === 'stones' ? 0.7 : 0.34 }; } }
   if (t.market && !t.market.green) { const { rim, x, z, hx } = t.market; for (let u = -hx - 6; u <= hx + 6; u += 2.6) for (let v = -hx; v <= hx; v += 2.6) { const p = { x: x + u, z: z + v }; if (toRim(rim, p) < -0.4) yield { ...p, r: 2.2, grade: 0.7 }; } }
   for (const q of t.strips) if (q.crop !== 'hay') for (let i = 1; i < q.points.length; i++) { const a = q.points[i - 1]!, b = q.points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z); yield { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, r: l / 2 + q.half, box: { hx: q.half - 0.25, hz: l / 2 + 0.1, yaw: Math.atan2(b.x - a.x, b.z - a.z) }, grade: 0.34, sharp: true }; }
   for (const q of t.patches) if (q.of !== 'lawn') yield { x: q.x, z: q.z, r: Math.hypot(q.hx, q.hz), box: { hx: q.hx - 0.3, hz: q.hz - 0.3, yaw: q.yaw }, grade: 0.34, sharp: true };
   for (const s of t.small) if (s.kind === 'veg_bed' || s.kind === 'cold_frame') yield { x: s.x, z: s.z, r: 2, box: { hx: 1.7 * s.s, hz: 0.6, yaw: s.yaw }, grade: 0.3, sharp: true };
-  for (const q of t.paths) for (let i = 1; i < q.points.length; i++) { const a = q.points[i - 1]!, b = q.points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z); yield { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, r: l / 2 + q.half, box: { hx: q.half, hz: l / 2, yaw: Math.atan2(b.x - a.x, b.z - a.z) }, grade: 0.34, sharp: true }; }
+  // As people tread them everywhere (realm/approach.ts): closer than they are wide, and never quite straight.
+  for (const q of t.paths) if (q.track) { const l = new Line(q.points); for (let d = 0; d <= l.length; d += 2.6) { const p = l.on(d), a = Math.sin(p.x * 12.9 + p.z * 78.2) * 43758.5, r = a - Math.floor(a); yield { x: p.x + (r - 0.5) * 0.6, z: p.z + (((r * 7.3) % 1) - 0.5) * 0.6, r: q.half + 0.45 + r * 0.4, grade: 0.34 }; } }
+  for (const q of t.paths) if (!q.track) for (let i = 1; i < q.points.length; i++) { const a = q.points[i - 1]!, b = q.points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z); yield { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, r: l / 2 + q.half, box: { hx: q.half, hz: l / 2, yaw: Math.atan2(b.x - a.x, b.z - a.z) }, grade: 0.34, sharp: true }; }
 }
 /** Beaten ground: the square and before every door. The streets are the land's roads. */
 export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
@@ -127,7 +130,8 @@ export function showRealm(): () => void {
     if (!rough) {
       for (const s of town) { const r = TROD[s.kind]; if (!r || builtOver(s.x, s.z)) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: s.kind === 'statue' ? 1 : 0.34 }); }
       for (const h of around(cx, cz)) { if (paved.has(h)) continue; paved.add(h); addAll(yards, pavedYards(h)); structureFeed.trodden++;
-        for (const b of hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown'))) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
+        const t = townOf(h);
+        for (const b of [...hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown')), ...(t ? lanternsIn(t) : [])]) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
     }
     const liftOf = rough ? flat : liftAt, here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
     return [...hung.get(cellKey(cx, cz)) ?? [], ...[...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftOf(s.x, s.z) }];

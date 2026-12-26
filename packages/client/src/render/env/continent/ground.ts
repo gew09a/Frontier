@@ -70,6 +70,23 @@ vTone = wayLand( aTone.rgb * aTone.rgb ); vRock = aRock.rgb * aRock.rgb; vCrown 
 vA = aShareA; vB = aShareB; vMore = vec4( aMore.xy, aTone.a, aRock.a );
 `;
 
+/**
+ * Earth that people have trodden bare. The land draws its roads and tracks with it, and a town its lanes and yards (paving.ts): one
+ * country, one dust, and where the one ends in the other nobody sees a seam. `lot`: which of its shades; `rut`: how much of what lies below.
+ */
+export const DIRT_GLSL = /* glsl */`
+float landSnow( vec3 tone ) { return smoothstep( 0.34, 0.55, dot( tone, vec3( 0.30, 0.56, 0.14 ) ) ) * smoothstep( 0.70, 0.84, min( tone.r, min( tone.g, tone.b ) ) / max( tone.r, max( tone.g, max( tone.b, 0.01 ) ) ) ); }
+vec3 landDirt( vec3 tone, float lot, float snowy, float snow, float rut ) {
+  // Dust of the country, as light as its own soil: pale on the downs, black in the Gloam.
+  float day = clamp( dot( tone, vec3( 0.30, 0.56, 0.14 ) ) * 5.2, 0.26, 1.15 );
+  vec3 dirt = mix( tone * vec3( 1.22, 0.98, 0.78 ), mix( vec3( 0.250, 0.182, 0.114 ), vec3( 0.440, 0.338, 0.220 ), lot ) * day, 0.58 * ( 1.0 - snow * 0.7 ) );
+  // Where the soil is all but black, a way is the paler for the feet on it, or nobody would find it.
+  dirt *= 1.0 + 0.7 * ( 1.0 - smoothstep( 0.035, 0.12, day / 5.2 ) );
+  // Over snow a road is trodden snow, grey, and only in the ruts a little of what lies below.
+  return mix( dirt, tone * mix( vec3( 0.50, 0.53, 0.59 ), vec3( 0.42, 0.38, 0.34 ), rut ), snowy );
+}
+`;
+
 const FRAG_PARS = /* glsl */`
 varying vec3 vWorld;
 varying vec3 vUp;
@@ -84,6 +101,7 @@ uniform float uHeat, uUnderEnd;
 uniform mediump sampler2DArray uUnder;
 uniform float uTime, uNight, uShimmer;
 uniform vec3 uSkyLow;
+${PAINTED ? DIRT_GLSL : ''}
 vec3 landGlow = vec3( 0.0 );
 float mirror = 0.0;
 vec4 wayAt( vec2 p ) {
@@ -216,13 +234,7 @@ const FRAG = /* glsl */`
     // Trodden earth has the colour of the country, darker, and a brown of its own.
     vec3 dirt = mix( vTone * vec3( 0.80, 0.70, 0.60 ), mix( vec3( 0.150, 0.108, 0.074 ), vec3( 0.262, 0.196, 0.138 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) ), 0.62 * ( 1.0 - vMore.x * 0.7 ) );
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 60.0, dist ) );
-    ${PAINTED ? `// Dust of the country, as light as its own soil: pale on the downs, black in the Gloam.
-    float day = clamp( dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) * 5.2, 0.26, 1.15 );
-    dirt = mix( vTone * vec3( 1.22, 0.98, 0.78 ), mix( vec3( 0.250, 0.182, 0.114 ), vec3( 0.440, 0.338, 0.220 ), clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ) ) * day, 0.58 * ( 1.0 - vMore.x * 0.7 ) );
-    // Where the soil is all but black, a way is the paler for the feet on it, or nobody would find it.
-    dirt *= 1.0 + 0.7 * ( 1.0 - smoothstep( 0.035, 0.12, day / 5.2 ) );
-    // Over snow a road is trodden snow, grey, and only in the ruts a little of what lies below.
-    dirt = mix( dirt, vTone * mix( vec3( 0.50, 0.53, 0.59 ), vec3( 0.42, 0.38, 0.34 ), rut * 0.6 + 0.35 * n ), snowy_ );` : ''}
+    ${PAINTED ? 'dirt = landDirt( vTone, clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ), snowy_, vMore.x, rut * 0.6 + 0.35 * n );' : ''}
     dirt *= 1.0 - ${inLook('0.20', '0.34')} * rut;
     float t = surfEdge( s, soil, worn, ${inLook('0.34', '0.22')} ), wet = 0.5 + 0.3 * rut;
     Surf under = soil;

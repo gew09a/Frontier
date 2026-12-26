@@ -1,8 +1,8 @@
 import { FARMED, newBiomeMix, type GroundSamples, type Land, type RiverLine, type WaterAt } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
-import { fbm, noise2, smoothstep } from '../noise.ts';
+import { noise2, smoothstep } from '../noise.ts';
 import { CELL, FLAT, ORIGIN, QUADS, RIM, SIDE, VERTS, cellOf, columnOf, levelOf, rimVertices, rowOf, sizeOf } from './grid.ts';
-import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, TORN, WOOD, mixGround, mixGroundOf, till } from './grounds.ts';
+import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, TORN, WOOD, driftFar, driftNear, mixGround, mixGroundOf, till } from './grounds.ts';
 
 /**
  * Works out one chunk of land from what the land says: shape, light, paint and water, as plain
@@ -180,7 +180,7 @@ export function createBuilder(land: BuildLand): Builder {
           if (bulk) mixGroundOf(names!, ids, shares, o, F, o * FIELDS); else { land.biomes(x, z, mix); mixGround(mix, F, o * FIELDS); }
           const plot = cell <= 32 ? land.field?.(x, z) : null;
           if (plot && (bulk ? FARMED.has(names![ids[o * 3]!]!) && shares[o * 3]! > 0.55 : FARMED.has(mix.a) && mix.wa > 0.55)) till(F, o * FIELDS, plot.crop, plot.dice);
-          drift[o * 2] = fbm(x * 0.021 + 3, z * 0.021); drift[o * 2 + 1] = fbm(x * 0.0041 - 7, z * 0.0041 + 11);
+          drift[o * 2] = driftNear(x, z); drift[o * 2 + 1] = driftFar(x, z);
         }
         if (j % 6 === 5) yield share(j, 0.88, 0.93, HALF);
       }
