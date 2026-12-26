@@ -48,4 +48,4 @@ export function onFoot(region: RegionId, from?: Spot): Foot {
   known.set(key, out); return out;
 }
 /** Where the land has its new shape, only what can be reached that way is ground for anything; elsewhere nobody asks yet. */
-export const footing = (region: RegionId): ((x: number, z: number) => boolean) => { if (!SHAPED.includes(region) || !theLand().sampleGrid) return () => true; const f = onFoot(region); return (x, z) => f.reach(x, z, 1.5); };
+export const afootIn = (region: RegionId): ((x: number, z: number) => boolean) => { if (!SHAPED.includes(region) || !theLand().sampleGrid) return () => true; const f = onFoot(region); return (x, z) => f.reach(x, z, 1.5); };

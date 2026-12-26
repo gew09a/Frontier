@@ -30,7 +30,7 @@ import { joinPlaces, waysHome } from './approach.ts';
 import { arrive } from './arrivals.ts';
 import { headsOf, sensible } from './sense.ts';
 import { avenuesOf, wondersOf } from './wonders.ts';
-import { footing } from './foot.ts';
+import { afootIn } from './foot.ts';
 import { PINS } from './pins.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
 import type { PlaceId } from './tale.ts';
@@ -230,7 +230,7 @@ function settle(book: RegionContent): RegionPlan {
   for (const o of sitesOf(region)) { const r = { founding: o.r + 6, waystone: 7, bridge: o.r + 4, dungeon: 14, gate: 12 }[o.kind as 'gate']; if (r && roomy(o.x, o.z, 0)) taken.push({ x: o.x, z: o.z, r }); }
 
   // ── Somewhere in an area ──
-  const onFoot = footing(region), steady = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) < 0.55 && onFoot(x, z);
+  const onFoot = afootIn(region), steady = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) < 0.55 && onFoot(x, z);
   const outOfTown = (x: number, z: number, far: number): boolean => safe.every((s) => hypot(s.x - x, s.z - z) > s.r + far);
   const somewhere = (area: string, rng: Rng, room: number, o: { deep?: number; road?: number; peace?: boolean; want?: readonly Want[]; flat?: boolean }): Spot | null => {
     const { outline } = place(area), wish = o.want ?? [], wet = wish.includes('shallows');
