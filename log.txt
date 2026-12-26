@@ -1,5 +1,21 @@
-{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":19.377999999999997,"
-{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":32.812000000000005
-{"kind":"pack","name":"rest_walk","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":21.064,"low":0.52708
-{"kind":"pack","name":"rest_west","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.04,"secs":18.58958333333333
-{"kind":"pack","name":"rest_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":31.116,"low":0.6541
+[7s] ready
+S_warrior triangles 45871 corners 32311 pieces 83 9.2s
+[25s] baked
+S_warrior-9m {"calls":78,"triangles":1808725,"programs":37,"geometries":63,"createMs":6260,"updateMs":0.295}
+S_warrior-9mrun {"calls":64,"triangles":1331662,"createMs":6260,"updateMs":0.287}
+S_warrior-moves {"calls":90,"triangles":2380385,"programs":37,"geometries":61,"createMs":6176,"updateMs":0.308}
+S_warrior-front {"calls":63,"triangles":1172616,"programs":37,"geometries":48,"createMs":6331,"updateMs":0.352}
+S_warrior-side {"calls":49,"triangles":694029,"createMs":6331,"updateMs":0.283}
+S_warrior-back {"calls":49,"triangles":693515,"createMs":6331,"updateMs":0.31}
+S_warrior-face {"calls":63,"triangles":1216883,"programs":37,"geometries":48,"createMs":6287,"updateMs":0.328}
+[168s] pictures
+total 676
+drwxr-xr-x 2 runner runner   4096 Dec 26 00:18 .
+drwxr-xr-x 4 runner runner   4096 Dec 26 00:15 ..
+-rw-r--r-- 1 runner runner 156278 Dec 26 00:16 S_warrior-9m.jpg
+-rw-r--r-- 1 runner runner 156318 Dec 26 00:17 S_warrior-9mrun.jpg
+-rw-r--r-- 1 runner runner  57713 Dec 26 00:18 S_warrior-back.jpg
+-rw-r--r-- 1 runner runner  70195 Dec 26 00:18 S_warrior-face.jpg
+-rw-r--r-- 1 runner runner  66935 Dec 26 00:17 S_warrior-front.jpg
+-rw-r--r-- 1 runner runner  85412 Dec 26 00:17 S_warrior-moves.jpg
+-rw-r--r-- 1 runner runner  70088 Dec 26 00:18 S_warrior-side.jpg
