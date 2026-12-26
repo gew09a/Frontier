@@ -460,7 +460,10 @@ def sculpt(done, say, on=None):
     ashore = (lakeside < 40) & (w.w > 0.4)
     if ashore.any():
         _d, (table,) = H.paint_cells(water, [np.array([0.0] + [l['level'] for l in q['lakes']], np.float32)[q['under'][W]]], CELL)
-        floor = np.where(ashore, np.where(water, old, table + 0.9 + 0.09 * lakeside + 0.8 * np.clip(w.noise(29, 40, 2), 0, 1)), floor)
+        rim = np.where(water, old, table + 0.9 + 0.09 * lakeside + 0.8 * np.clip(w.noise(29, 40, 2), 0, 1))
+        # Where a spring comes out far below the lake a cliff lies between them; the lake keeps a narrow rim there.
+        ashore &= ~(held & (floor < table - 5) & (lakeside > 14))
+        floor = np.where(ashore, rim, floor)
         held |= ashore
     if held.any():
         fix = np.where(held, floor, 1e4)
@@ -468,6 +471,8 @@ def sculpt(done, say, on=None):
         floor = np.minimum(floor, gentle(fix, rise))
         floor = np.maximum(floor, -gentle(np.where(held, -floor, 1e4), rise))
         floor = np.where(held, floor, blur(floor, 9, CELL))
+        if ashore.any():
+            floor = np.where(ashore, rim, floor)
     # No floor is a table: swells and hollows, a step here and there.
     floor = floor + np.where(held | sea, 0, (3.0 * w.noise(25, 75, 3) + 1.2 * w.noise(26, 24, 2)) * smooth(3, 14, floor) * smooth(8, 40, soft))
     # Bays with a beach, and between them cliffs.
@@ -611,6 +616,14 @@ def anew(done, say):
     far[w.win] = sc['away']
     moved = R.stand(sc, mine, h, coast, (sc['away'] < 0) | (sc['lakeside'] < 12), say)
     settled = [s for s in mine if s['kind'] in ('town', 'village')]
+    # How low a place may lie is asked of the water that runs there now, not of what ran there once.
+    wet = [r for r in lines if r['kind'] == 'river']
+    dw, (lw, hw) = H.paint(wet, h.shape, 5.0)
+    for s in mine:
+        s.pop('least', None)
+        i = int(round((s['z'] + HALF) / 5)), int(round((s['x'] + HALF) / 5))
+        if dw[i] < s['r'] + 60 and h[i] > lw[i] - 12:
+            s['least'] = float(lw[i] + 1.0)
     for s in settled:
         T.level(h, s, 5.0)
     roads, gates = R.cut_off(p['roads'], w)
