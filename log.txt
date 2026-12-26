@@ -1,19 +1,86 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
+ ✓ packages/server/test/pieces.test.ts (43 tests) 35395ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 6425ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 334ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 421ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 312ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1425ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 4975ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 2169ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 296ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 29929ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 549ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 321ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 761ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 704ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2518ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 374ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1011ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 906ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 349ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 978ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 610ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 955ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 972ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1236ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 821ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 715ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 641ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1462ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3138ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2292ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 387ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 375ms
+     ✓ stay away by themselves where nobody has watched them yet 816ms
+     ✓ leave somebody alone who stands about 518ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2179ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1006ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46195ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 499ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 904ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35104ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 93ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3021ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 873ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 19ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 143ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 178ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 5433ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 5418ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1360ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1335ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 8ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 34ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 6ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 35ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 656ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 654ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 3ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (7 tests) 80925ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 70619ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 10269ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  01:52:11
-   Duration  85.84s (tests 94%, transform 3%, import 2%)
+ Test Files  19 passed (19)
+      Tests  550 passed (550)
+   Start at  01:51:26
+   Duration  142.26s (tests 89%, import 8%, transform 4%)
 
