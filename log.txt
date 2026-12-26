@@ -1,114 +1,91 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 20 tests using 1 worker
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 40035ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 8113ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 417ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 527ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 434ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1796ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6081ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2847ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/server/test/talents.test.ts (116 tests) 330ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 39308ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 678ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 404ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1055ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 946ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3060ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 483ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1411ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1304ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 499ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1295ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 815ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1149ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1085ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1349ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1476ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 423ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 824ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 785ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1973ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4044ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3437ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 410ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 340ms
-     ✓ leave the road to whoever travels, and him alone: taken_along 312ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 310ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 362ms
-     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 314ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 341ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 397ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 327ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 351ms
-     ✓ stay away by themselves where nobody has watched them yet 1229ms
-     ✓ leave somebody alone who stands about 635ms
- ✓ packages/server/test/casting.test.ts (20 tests) 87ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2185ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1006ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3618ms
- ✓ packages/client/test/flora.test.ts (11 tests) 1374ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1054ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46217ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 513ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9588ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 905ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 40ms
- ✓ packages/client/test/closed.test.ts (9 tests) 46641ms
-   ✓ the camera under the open sky (2)
-     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 3764ms
-     ✓ and in Hollowdown 7869ms
-   ✓ the camera where there is rock round one (7)
-     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 718ms
-     ✓ and in the mine of Briarvale 436ms
-     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 15128ms
-     ✓ and all through the abbey 4866ms
-     ✓ keeps him in the middle: he never leaves his place in the picture, and the picture never turns of itself 5513ms
-     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 7827ms
-     ✓ nor from inside the rock of the mine, or of the pit before it 517ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 1605ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1088ms
- ✓ packages/client/test/account.test.ts (15 tests) 23ms
- ✓ packages/client/test/sense.test.ts (9 tests) 13851ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 13837ms
- ✓ packages/client/test/stones.test.ts (5 tests) 764ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 65ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 11ms
- ✓ packages/server/test/roads.test.ts (3 tests) 6878ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 6862ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 319ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1627ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1599ms
- ✓ packages/shared/test/surface-quick.test.ts (1 test) 782ms
-   ✓ what one walks on in a market place (1)
-     ✓ is the same height whether one asks quickly or asks every corner of its rim 781ms
- ✓ packages/client/test/larder.test.ts (1 test) 2843ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 2842ms
+(node:3063) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    ping 142 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 127 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (20.2s)
+    moved locally after 62 ms, server confirmed after 341 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (4.0s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (4.7s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (22.1s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (3.1s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (4.7s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.7s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (4.2s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.2s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.7s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.9s)
+    roaming: {"moved":7,"frames":652,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.9s)
+    remote sprint: {"moved":1,"frames":254,"reversals":0,"tooFast":0}, drawn at 6.60 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.7s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (2.8s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (3.1s)
+  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (22.4s)
+within 90 m: hollowdown 1485, sallowfen 1378, elderwood 1078, skerrow 1342, dawnreach 1497, highmarch 1247, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1268, gloamwood 1562, palewaste 1182, cinderlands 1391, stormcrown 1328, wyrmspine 1195, riven 1445, founded 819
+  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (3.0m)
+  ✘  19 tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke (1.1m)
+(node:6970) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  20 tests/e2e/m14-friends.spec.ts:39:1 › two players become friends, see each other come and go, and whisper @smoke (1.8m)
 
- Test Files  21 passed (21)
-      Tests  544 passed (544)
-   Start at  22:13:01
-   Duration  231.44s (tests 91%, import 6%, transform 3%)
 
+  1) tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke › the desk shows it as text, and keeps the state 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    + ]
+
+      127 |     await expect.poll(async () => (await rows())[0]!.state).toBe('planned');
+      128 |     await desk.screenshot({ path: 'tests/e2e/screenshots/m13-desk.png' });
+    > 129 |     expect(wrong).toEqual([]);
+          |                   ^
+      130 |     await desk.close();
+      131 |   });
+      132 |   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m13-feedback.spec.ts:129:19
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m13-feedback.spec.ts:117:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/error-context.md
+
+    Error Context: test-results/m13-feedback-a-player-writ-aa087-t-arrives-as-it-was-written/error-context.md
+
+  1 failed
+    tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke 
+  19 passed (9.2m)
