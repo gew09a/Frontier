@@ -1,2 +1,2 @@
-c-elderwood {"calls":292,"triangles":1298382,"programs":29,"geometries":367,"x":-3797,"y":23,"z":792,"fetchMs":327,"crea
-h-sallowfen {"calls":279,"triangles":1040783,"spent":{"land":1598,"rivers":29,"lava":10,"bridges":36,"foliage":287,"thin
+r-jadewater {"calls":231,"triangles":1013127,"programs":27,"geometries":293,"x":-630,"y":16,"z":3869,"fetchMs":461,"crea
+x-dawnreach {"calls":343,"triangles":1199559,"spent":{"land":1056,"rivers":40,"lava":10,"bridges":52,"foliage":276,"thin
