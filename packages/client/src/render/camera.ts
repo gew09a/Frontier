@@ -267,7 +267,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
         const least = c.tag !== undefined && TRUNKS.has(c.tag) ? TRUNK_NEAR : BLOCK_NEAR;
         // The wider margin grows with the distance: a wall in front of my nose is not behind my back.
         const margin = isOpen(c) ? Math.max(least, Math.min(least + BLOCK_FAR - BLOCK_NEAR, i * PROBE_STEP)) : least;
-        if (y > world!.height(c.x, c.z) + c.h + margin || !touches(c, x, z, margin)) continue;
+        // Whether one stands beside it is quickly said; how high the ground lies there is not.
+        if (!touches(c, x, z, margin) || y > world!.height(c.x, c.z) + c.h + margin) continue;
         open(c);
         if (c.whole || c.tag === undefined || !WALL.test(c.tag)) continue;
         for (const n of world!.query(c.x, c.z, WALL_REACH)) {
@@ -284,7 +285,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
           const bones = c.tag !== undefined && BONES.test(c.tag);
           if (c.h < LENS_TALL || (c.h >= TALL_M && !bones) || (c.tag !== undefined && STAYS.test(c.tag))) continue;
           const margin = (isOpen(c) ? wide + 0.4 : wide) + (bones ? BONES_M : 0);
-          if (y > world!.height(c.x, c.z) + c.h + margin * 1.6 || !touches(c, x, z, margin)) continue;
+          if (!touches(c, x, z, margin) || y > world!.height(c.x, c.z) + c.h + margin * 1.6) continue;
           open(c);
         }
       }

@@ -36,7 +36,7 @@ export interface Rules {
 export const GRAPHICS: Readonly<Record<Graphics, Rules>> = {
   auto: { sharp: Infinity, smooth: true, shadows: true, finish: true, detail: 3, blades: 1, sight: Infinity, air: true, fps: 0, poses: 1, hudMs: 0 },
   low: { sharp: 0.8, smooth: true, shadows: false, finish: false, detail: 0, blades: 0.35, sight: Infinity, air: true, fps: 0, poses: 0.7, hudMs: 0 },
-  potato: { sharp: 0.5, smooth: false, shadows: false, finish: false, detail: 0, blades: 0, sight: 150, air: false, fps: 30, poses: 0.4, hudMs: 200 },
+  potato: { sharp: 0.5, smooth: false, shadows: false, finish: false, detail: 0, blades: 0, sight: 150, air: false, fps: 30, poses: 0.4, hudMs: 120 },
 };
 /** Drawn on every step alike. */
 export const KEEPS = ['warnings', 'enemies', 'projectiles', 'castBars', 'numbers', 'whatBlocks', 'roads', 'water'] as const;
@@ -45,7 +45,7 @@ export const KEEPS = ['warnings', 'enemies', 'projectiles', 'castBars', 'numbers
 export const CHOICES: readonly { id: Graphics; name: string; note: string }[] = [
   { id: 'auto', name: 'Auto', note: 'Everything, as far as this machine can keep up' },
   { id: 'low', name: 'Low', note: 'For modest laptops: no shadows, less grass, a softer picture' },
-  { id: 'potato', name: 'Potato', note: 'For very weak machines, school Chromebooks: short sight, no grass, a coarse picture, 30 pictures a second' },
+  { id: 'potato', name: 'Potato', note: 'For very weak machines, school Chromebooks: a coarse picture, short sight and no grass, but quick' },
 ];
 
 /** The same place the other settings are kept in (game/settings.ts): this one has to be known before the first shader is made. */

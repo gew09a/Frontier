@@ -32,6 +32,12 @@ interface View { /** The eye in sight.ts it was made for, and when. */ x: number
 const OTHER = new THREE.Sphere(), SPHERE = new THREE.Sphere(), M = new THREE.Matrix4(), FRUSTUM = new THREE.Frustum(), P = new Float64Array(24);
 /** Metres from the player to the edge of a thing, and how broad one counts at most: a tree of thirty metres is not nearer to him for having a wide crown. */
 const ROUGH_M = 14, BROAD_M = 5;
+/**
+ * A camera that comes to rest does so over many pictures, by less and less. Where every millisecond counts the last list stands until somebody could see
+ * the difference: metres the eye has moved, and how far a plane has turned or shifted. Nothing for everybody else.
+ */
+const STILL_M = PLAIN ? 0.04 : 0, STILL_TURN = PLAIN ? 3e-4 : 0;
+const moved = (a: number, b: number, by: number): boolean => (by === 0 ? a !== b : !(Math.abs(a - b) <= by));
 /** Over so many metres one shadow gives way to the other. */
 const ROUGH_BAND = 4;
 /** Of every thing with two shapes: which they are, up to where each is seen, when it came, since when something else can stand in for it further out; then which it shows (1 the full one), since when, and when it was last in the picture. */
@@ -173,13 +179,14 @@ export class QuickBatch extends THREE.BatchedMesh {
   private look(v: View, frustum: THREE.Frustum): void {
     // The planes as the batch sees them; as a rule it lies where the world does.
     const e = this.matrixWorld.elements;
-    let same = v.state === this.state && !(this.ranged && (v.x !== sight.x || v.y !== sight.y || v.z !== sight.z || (v.now < this.busy && v.now !== sight.now)));
+    let same = v.state === this.state && !(this.ranged && (moved(v.x, sight.x, STILL_M) || moved(v.y, sight.y, STILL_M) || moved(v.z, sight.z, STILL_M) || (v.now < this.busy && v.now !== sight.now)));
     for (let k = 0; k < 6; k++) {
       const { normal: { x, y, z }, constant } = frustum.planes[k]!, a = x * e[0]! + y * e[1]! + z * e[2]!, b = x * e[4]! + y * e[5]! + z * e[6]!, c = x * e[8]! + y * e[9]! + z * e[10]!, l = Math.sqrt(a * a + b * b + c * c) || 1, o = k * 4;
       P[o] = a / l; P[o + 1] = b / l; P[o + 2] = c / l; P[o + 3] = (x * e[12]! + y * e[13]! + z * e[14]! + constant) / l;
-      for (let j = o; j < o + 4; j++) if (v.from[j] !== P[j]) { v.from[j] = P[j]!; same = false; }
+      for (let j = o; j < o + 4; j++) if (moved(v.from[j]!, P[j]!, j === o + 3 ? STILL_M : STILL_TURN)) same = false;
     }
     if (same) return;
+    v.from.set(P);
     const before = v.now; v.state = this.state; v.x = sight.x; v.y = sight.y; v.z = sight.z; v.now = sight.now;
     const { _instanceInfo: things, _geometryInfo: shapes } = this.inner, b = this.balls, { starts, counts } = v, ids = v.ids.image.data as unknown as Uint32Array, m = this.inner._matricesTexture.image.data as unknown as Float32Array, bytes = this.geometry.getIndex()?.array.BYTES_PER_ELEMENT ?? 1;
     const ranges = this.ranges, shadow = v.use === 'shadow' && viewFocus.on, own = v.use !== 'shadow', { x: sx, y: sy, z: sz, now, covered } = sight;

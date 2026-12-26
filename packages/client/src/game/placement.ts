@@ -27,12 +27,15 @@ function settleLag(e: GameEntity, dt: number): void {
 
 /** So far below where a swimmer floats somebody has gone under. */
 const UNDER_M = 0.12;
+/** Whoever stands still near me is asked after the ground under him every so many pictures: a town that grows may have paved it meanwhile. */
+const ASKED_EVERY = 12;
+let picture = 0;
 function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: number, zone: ZoneDef): void {
   settleLag(e, dt);
   e.track.sample(renderTime - e.lag, latestSnap, pose);
   const free = pose.alt === pose.alt, water = free && zone.under ? zone.under.water(pose.x, pose.z) : null, down = water !== null && pose.alt < water.level - SWIM_DEPTH - UNDER_M;
-  // Most of those far away stand still, and the ground under them is where it was.
-  const below = e.isAfar && !free && pose.h === 0 && e.grounded && e.placed && pose.x === e.x && pose.z === e.z ? e.y : down ? zone.under!.height(pose.x, pose.z) : zone.height(onSheet(pose.x, e.sheet), pose.z);
+  // Most of a crowd stands still, and the ground under them is where it was.
+  const below = (e.isAfar || (picture + e.id) % ASKED_EVERY !== 0) && !free && pose.h === 0 && e.grounded && e.placed && pose.x === e.x && pose.z === e.z ? e.y : down ? zone.under!.height(pose.x, pose.z) : zone.height(onSheet(pose.x, e.sheet), pose.z);
   e.placed = true;
   e.x = pose.x; e.z = pose.z; e.yaw = pose.yaw;
   // What flies or swims is not carried by the ground, and must not be drawn bobbing over every hollow in it.
@@ -52,6 +55,7 @@ function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: 
 export function placeEntities(state: GameState, local: LocalPlayer, dt: number, renderTime: number, latestSnap: number): void {
   const zone = state.zoneDef;
   if (!zone) return;
+  picture++;
   for (const e of state.entities.values()) {
     if (e.isSelf) placeSelf(e, local); else placeRemote(e, dt, renderTime, latestSnap, zone);
   }
