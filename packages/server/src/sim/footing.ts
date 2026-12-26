@@ -66,7 +66,6 @@ export function sureGround(zone: Zone, x: number, z: number): At | null {
   const falls = (i: number, j: number, n: number): boolean => { const h = H(i, j); let most = 0; for (const [a, b] of SIDES) most = Math.max(most, h - H(i + a, j + b)); return h - n >= 0.6 * most; };
   const goes = (i: number, j: number, a: number, b: number): boolean => { const h = H(i, j), n = H(a, b); return n <= h ? !W(i, j) || falls(i, j, n) : !W(a, b) && getsUp(feet, X(i), Z(j), X(a), Z(b)); };
 
-  /** Is there a way to a road from this corner of the grid? The nearest to one first. */
   /** Whichever way one turns from here, no wall goes up within OPEN_M. Asked step by step: a wall can be thinner than the grid is wide. */
   const open = (i: number, j: number): boolean => {
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
@@ -76,6 +75,7 @@ export function sureGround(zone: Zone, x: number, z: number): At | null {
     return true;
   };
   let looked = 0;
+  /** Is there a way to a road from this corner of the grid? The nearest to one first. */
   const leads = (i0: number, j0: number): boolean => {
     const heap = createHeap();
     if (tried.has(key(i0, j0)) || closed(i0, j0)) return false;
