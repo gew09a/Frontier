@@ -1,7 +1,0 @@
-  39.9 in
-  47.4 hop slide 2 frames, height 13.5 13.81 from [ 276, 13.81, 119.99 ] to [ 276.08, 13.5, 119.9 ]
-  52.6 picture slide 277,10.8,119 people 4 foes 1
-  61.9 hop along 5 frames, height 4.56 4.62 from [ 20, 4.56, 55 ] to [ 20.13, 4.62, 54.98 ]
-  67.6 picture along 20,4.7,55 people 4 foes 1
-  67.8 | [server] Una left
-
