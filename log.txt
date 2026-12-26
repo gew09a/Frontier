@@ -1,81 +1,14 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/finds.test.ts (93 tests) 164768ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 656ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2118ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1576ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 496ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 699ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1000ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1265ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 771ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 589ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2134ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1401ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2028ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1525ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2416ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 926ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1805ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3980ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1365ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 792ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1886ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 702ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 790ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 582ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 555ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 404ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1449ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 639ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1389ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 406ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 547ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1134ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 510ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 988ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 3873ms
-     ✓ finds and settles everything there is in hollowdown 11144ms
-     ✓ finds and settles everything there is in sallowfen 4850ms
-     ✓ finds and settles everything there is in elderwood 7174ms
-     ✓ finds and settles everything there is in skerrow 5333ms
-     ✓ finds and settles everything there is in dawnreach 9921ms
-     ✓ finds and settles everything there is in highmarch 8421ms
-     ✓ finds and settles everything there is in amberveldt 9911ms
-     ✓ finds and settles everything there is in jadewater 14272ms
-     ✓ finds and settles everything there is in sunscar 7397ms
-     ✓ finds and settles everything there is in frostmere 7598ms
-     ✓ finds and settles everything there is in gloamwood 5811ms
-     ✓ finds and settles everything there is in palewaste 4875ms
-     ✓ finds and settles everything there is in cinderlands 7220ms
-     ✓ finds and settles everything there is in stormcrown 4480ms
-     ✓ finds and settles everything there is in wyrmspine 3142ms
-     ✓ finds and settles everything there is in riven 4866ms
-     ✓ is told by whoever knew the name on a stone, once 1005ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1406ms
-
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  22:17:23
-   Duration  169.77s (tests 97%, transform 2%)
-
+   0.0 building
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1200 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+  33.5 in after 15.3 s; downloaded 4.64 MB
+  60.5 {"place":"vwood","frames":154,"rafs":153,"median":50,"worst":280,"script":43.46,"layout":0.52,"task":50.83,"ours":39.84,"own":{"sim":1.75,"actors":5.92,"env":4.68,"modules":3.48,"render":24.01},"calls":98,"things":0,"ktris":1034,"ratio":0.85,"passes":14.9,"upKB":121,"texMB":121,"bufMB":163,"msMB":32,"heapMB":613,"dom":4335,"people":12,"foes":16,"at":[149,17,240]}
+ 119.4 {"place":"elder","frames":156,"rafs":155,"median":50,"worst":525,"script":53.09,"layout":0.25,"task":57.7,"ours":51.4,"own":{"sim":1.73,"actors":2.51,"env":3.22,"modules":2.17,"render":41.77},"calls":254,"things":0,"ktris":740,"ratio":0.6141249999999999,"passes":0.6,"upKB":20,"texMB":247,"bufMB":380,"msMB":32,"heapMB":1041,"dom":4343,"people":3,"foes":14,"at":[-3157,57,-690]}
+ 176.0 {"place":"air","frames":154,"rafs":153,"median":50,"worst":384.85,"script":44.81,"layout":4.38,"task":57.37,"ours":42.19,"own":{"sim":1.93,"actors":1.41,"env":12.09,"modules":2.91,"render":23.85},"calls":160,"things":0,"ktris":333,"ratio":0.6141249999999999,"passes":0,"upKB":129,"texMB":245,"bufMB":284,"msMB":32,"heapMB":1067,"dom":4344,"people":1,"foes":0,"at":[752,631,-4737]}
+  15.6 in after 8.7 s; downloaded 4.29 MB
+  42.6 {"place":"vwood","frames":204,"rafs":296,"median":33.4,"worst":228.6,"script":15.73,"layout":0.21,"task":21.28,"ours":20.14,"own":{"sim":1.96,"actors":4.17,"env":1.51,"modules":3.68,"render":8.82},"calls":44,"things":0,"ktris":188,"ratio":0.5,"passes":0,"upKB":1,"texMB":10,"bufMB":69,"msMB":0,"heapMB":248,"dom":4235,"people":12,"foes":15,"at":[149,17,240]}
+  89.8 {"place":"elder","frames":266,"rafs":474,"median":33.3,"worst":101.37,"script":11.79,"layout":0.14,"task":14.89,"ours":20.18,"own":{"sim":1.73,"actors":2.75,"env":1.28,"modules":2.21,"render":12.21},"calls":73,"things":0,"ktris":179,"ratio":0.5,"passes":0,"upKB":1,"texMB":74,"bufMB":90,"msMB":0,"heapMB":447,"dom":4243,"people":3,"foes":14,"at":[-3157,57,-690]}
+ 128.3 {"place":"air","rafs":260,"script":19.56,"layout":4.9,"task":32.36,"ours":0,"own":{},"calls":10,"things":0,"ktris":46,"ratio":0.5,"passes":0,"upKB":45,"texMB":73,"bufMB":73,"msMB":0,"heapMB":502,"dom":4244,"people":1,"foes":0,"at":[752,631,-4746]}
