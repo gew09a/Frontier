@@ -1,4 +1,4 @@
-{"kind":"boss","name":"abbot","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":63.034000000000006,"l
-{"kind":"boss","name":"abbot","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":63.779999999999994,"l
-{"kind":"boss","name":"abbot","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":63.974000000000004,"l
-{"kind":"boss","name":"abbot","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.04,"secs":64.84791666666668,
+{"kind":"boss","name":"abbot","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":73.30199999999999,"low
+{"kind":"boss","name":"abbot","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":70.15,"low":0.65948995
+{"kind":"boss","name":"abbot","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.04,"secs":76.85833333333333,"
+{"kind":"boss","name":"abbot","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.04,"secs":71.08958333333332,"
