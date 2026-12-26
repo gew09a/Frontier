@@ -1,3 +1,121 @@
-c1-head {"calls":181,"triangles":687680,"programs":28,"geometries":250,"x":3290,"y":167,"z":-3160,"fetchMs":282,"createMs":5344,"helped":true,"settleMs":1102,"built":0,"updateMs":0.095,"slots":129,"kinds":163,"items":5476,"vertices":913412,"near":49,"far":24,"cards":18914,"portraits":52,"home":"cinderlands"}
-c2-mouth {"calls":126,"triangles":531032,"spent":{"land":1289,"rivers":13,"lava":62,"bridges":8,"foliage":153,"things":114,"woods":8,"drift":12,"cloudsea":8,"streets":30,"air":1},"drawn":{"land":37,"lava":8,"woods":2,"things":26,"foliage":12,"air":1,"puffs":1,"finds":3,"drift":3},"x":4230,"y":68,"z":-2670,"fetchMs":282,"createMs":5344,"helped":true,"settleMs":817,"built":64,"updateMs":0.068,"slots":176,"kinds":182,"items":6070,"vertices":1064285,"near":50,"far":26,"cards":17013,"portraits":53,"home":"cinderlands"}
-c7-fall {"calls":233,"triangles":859026,"spent":{"land":1388,"rivers":13,"lava":62,"bridges":8,"foliage":160,"things":144,"woods":25,"drift":12,"cloudsea":8,"streets":30,"air":1},"drawn":{"land":63,"lava":28,"woods":2,"streets":17,"bridges":1,"things":51,"foliage":12,"rest":1,"air":1,"rivers":16,"puffs":1,"cloudsea":2,"finds":2,"drift":3},"x":4330,"y":6,"z":-2702,"fetchMs":282,"createMs":5344,"helped":true,"settleMs":379,"built":16,"updateMs":0.097,"slots":176,"kinds":184,"items":6058,"vertices":1070957,"near":48,"far":26,"cards":16215,"portraits":53,"home":"cinderlands"}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+
+ ✓ packages/server/test/dm.test.ts (24 tests) 1782ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 743ms
+     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 351ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 41093ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11118ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 10534ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 16989ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1515ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 9 begun, 5 caught, 4 got away
+
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 16738ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 7137ms
+     ✓ wolves hunt, and now and then they really catch something 1007ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 530ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2546ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 576ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 900ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 2014ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 90ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 714ms
+   ✓ says the same to a server and to a browser that has every number off the wire 578ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5114ms
+ ✓ packages/shared/test/crafts.test.ts (16 tests) 453ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 3674ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 789ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 309ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 2225ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 15104ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1209ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 305ms
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 8952ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 380ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 514ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 553ms
+     ✓ Morghul beats most who come alone, whatever they play 1249ms
+ ✓ packages/client/test/vale-bodies.test.ts (232 tests) 4735ms
+   ✓ everybody in Briarvale has a body of their own (227)
+     ✓ stays inside the triangle budget 1377ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 52ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 43ms
+ ✓ packages/client/test/account.test.ts (15 tests) 29ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 5393ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4411ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 613ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 14004ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1309ms
+     ✓ keep out of towns and off waystones, and out of deep water 8152ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 148ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 53ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1170ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1165ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1203ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 43ms
+
+ Test Files  20 passed (20)
+      Tests  541 passed (541)
+   Start at  18:26:05
+   Duration  136.94s (tests 83%, import 11%, transform 6%)
+
