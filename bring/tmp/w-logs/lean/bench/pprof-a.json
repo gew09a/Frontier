@@ -1,0 +1,43 @@
+{
+ "name": "pprof-a",
+ "quality": "potato",
+ "rate": 6,
+ "downloadMB": 5.232739,
+ "rows": [
+  {
+   "place": "town",
+   "frames": 179,
+   "rafs": 184,
+   "median": 49.9,
+   "worst": 2049.05,
+   "script": 34.33,
+   "layout": 1.52,
+   "task": 43.88,
+   "ours": 31.04,
+   "own": {
+    "sim": 3.64,
+    "actors": 8.15,
+    "env": 3.76,
+    "modules": 3.65,
+    "render": 11.84
+   },
+   "calls": 99,
+   "ktris": 402,
+   "ratio": 0.5,
+   "passes": 0,
+   "upKB": 7,
+   "texMB": 10,
+   "bufMB": 163,
+   "msMB": 0,
+   "heapMB": 565,
+   "dom": 4546,
+   "people": 64,
+   "foes": 5,
+   "at": [
+    -7,
+    8,
+    128
+   ]
+  }
+ ]
+}
