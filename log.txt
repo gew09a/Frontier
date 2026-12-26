@@ -1,5 +1,25 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0.04
-{"kind":"boss","name":"scrivener","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.
-{"kind":"boss","name":"precentor","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.
-{"kind":"boss","name":"cellarer","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.0
-{"kind":"boss","name":"abbot","crew":"warrior.bulwark+mage.hearthkeeper","skill":"person","level":14,"rarity":"uncommon","n":25,"won":23,"fell":0.08,"
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+(node:3294) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m16-trade.spec.ts:34:1 › two players trade: ask, offer, change, accept, and both still have it after a new login @smoke (3.9m)
+
+  1 passed (4.7m)
