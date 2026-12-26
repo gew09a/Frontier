@@ -1,15 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 25552ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24921ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25133ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25271ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 25549ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 53215ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 46268ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 6537ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 390ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  15:59:32
-   Duration  29.29s (tests 88%, transform 10%, import 2%)
+      Tests  8 passed (8)
+   Start at  15:59:31
+   Duration  56.62s (tests 94%, transform 4%, import 2%)
 
