@@ -1,5 +1,15 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":74.7533
-{"kind":"boss","name":"scrivener","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":90.88
-{"kind":"boss","name":"precentor","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":114.9
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.0222222222222
-{"kind":"boss","name":"abbot","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":101.75333
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 62528ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 57182ms
+     ✓ remembers who was killed, also while nobody is there 675ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3765ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  21:39:10
+   Duration  66.46s (tests 94%, transform 5%, import 1%)
+
