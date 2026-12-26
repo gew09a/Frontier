@@ -56,7 +56,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('the gap at Highanvil',), ('frostmere',), ('gloamwood',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('the gap at Highanvil',), ('frostmere',), ('gloamwood',), ('palewaste',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -67,7 +67,7 @@ WISHED = [(1345, 262), (905, -2490), (806, -3050), (1024, -3872), (1385, -470), 
 WISHES = {'stormcrown_landmark_2': (975, -1410)}
 JOINS = [((4136, -1080), (4568, -1048)), ((4456, 20), (4608, -88)), ((4548, 308), (4600, 660)), ((4164, 560), (4600, 660)), ((3704, -844), (3816, -176)), ((1428, -1350), (1492, -1040)), ((1492, -1040), (1288, -1054)), ((912, -388), (1112, -34)), ((1016, -1444), (1058, -1160)), ((1020, 112), (768, 104)), ((1592, -624), (1248, -674)), ((1628, 208), (1458, 500)), ((1328, 116), (1204, 360)), ((1592, -624), (1364, -480)), ((1628, 208), (1572, -60)), ((1020, 112), (1112, -34)), ((1140, -1538), (1384, -1398)), ((1384, -1398), (1284, -1058)), ((424, -1406), (516, -1674)), ((1120, -430), (1112, -34)), ((1120, -430), (776, -578))]
 # Places side by side with a back of rock between them, that shall have a combe through it.
-COMBES = [((-3252, -2632), (-2960, -3120)), ((-2664, -2692), (-3252, -2632)), ((320, -1908), (28, -1780)), ((460, 436), (408, 212)), ((560, 1124), (388, 1428)), ((-176, 308), (-120, 760)), ((392, 1436), (824, 1604))]
+COMBES = [((-180, -4640), (-20, -4440)), ((220, -4660), (330, -4400)), ((-2340, -4730), (-2200, -4480)), ((816, -4080), (840, -4652)), ((840, -4652), (1308, -4420)), ((1304, -4424), (1508, -4064)), ((-3252, -2632), (-2960, -3120)), ((-2664, -2692), (-3252, -2632)), ((320, -1908), (28, -1780)), ((460, 436), (408, 212)), ((560, 1124), (388, 1428)), ((-176, 308), (-120, 760)), ((392, 1436), (824, 1604))]
 LOOKOUTS = {'wyrmspine_landmark_2': 26, 'wyrmspine_ruin_2': 22, 'wyrmspine_landmark_1': 18}
 SEAM = (-170.0, 25.0)  # metres inside the border where nothing is changed yet, and where all is
 
@@ -886,6 +886,8 @@ def one(done, say, on, made):
         ten = lambda a, fill=0.0: W10((lambda m: (m.__setitem__(w.win, a), m)[1])(np.full(h.shape, fill, np.float32)))
         new = dict(w=ten(w.w), young=ten(sc['shell']), cold=ten(sc['cold']), away=ten(sc['away'], 1e3))
         return dict(people=dict(p, h=h, roads=roads, d_road=W10(dr - _[1])), water=dict(q, rivers=lines, lakes=lakes, under=under, pool=pool, d=d, level=level, half=half), shape=dict(shape, coast=coast), new=new, moved=[], at={s['id']: [s['x'], s['z'], s['r']] for s in mine}, plan=dict(places=[], links=[]))
+    if STYLE[on[0]].get('land'):
+        E.hold_on(w, [t for t in mine if t['id'] not in sc['wishes']], h, (sc['lakeside'] < 8) | (coast[w.win] < 4))
     moved = R.stand(sc, mine, h, coast, (sc['away'] < 0) | (sc['lakeside'] < 12), say)
     settled = [s for s in mine if s['kind'] in ('town', 'village')]
     # How low a place may lie is asked of the water that runs there now, not of what ran there once.

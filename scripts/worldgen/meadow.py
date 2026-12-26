@@ -1,5 +1,8 @@
 """The gentle countries: the land stays what nature has made of it. What is neither ground nor rock becomes one or the other where it lies,
 lakes get bays, rivers get beds, and on the empty stretches stands what belongs to the country (forms.py)."""
+import json
+import os
+
 import cv2
 import numpy as np
 
@@ -17,6 +20,18 @@ from relief import blur, smooth
 CELL = 5.0
 # Ground that has to stay as it is to the centimetre: a cave lies under it.
 KEPT = [(-3865, 2370, 170)]
+
+
+# Halfway along a stretch that would be too long: a shelf where one can stand, camp and choose.
+SHELVES = [(828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
+
+
+def shelf(w, h, x, z, r):
+    d = np.hypot(w.xs - x, w.zs - z)
+    y = float(np.median(h[d < r]))
+    out = np.maximum(d + 40 * np.clip(w.noise(153, 70, 3), -0.4, 0.4) * smooth(10, 50, d) - r, 0)
+    room = 1.2 + 0.30 * out + 1.7 * np.maximum(out - 45, 0)
+    return np.where(d < r + 110, np.clip(h, y - room, y + room), h).astype(np.float32)
 
 
 def swallow(w, r, h, seed):
@@ -49,6 +64,21 @@ def ends(w, lines, standing, lakes):
             for e, key in ((0, 'head'), (-1, 'mouth')):
                 if inside(r['x'][e], r['z'][e]) and w.at(near, [r['x'][e]], [r['z'][e]])[0] > 0.5:
                     r[key] = 'lake'
+
+
+def hold_on(w, sites, h, wet):
+    """Whoever stands on ground that still carries him stays where he is."""
+    lock = json.load(open(R.NEW)) if os.path.exists(R.NEW) else {}
+    s = U.slope(blur(h[w.win], 6, CELL))
+    _n, lab, stat, _c = cv2.connectedComponentsWithStats((U.slope(h[w.win]) < 0.74).astype(np.uint8), connectivity=4)
+    foot = lab == 1 + int(np.argmax(stat[1:, cv2.CC_STAT_AREA]))
+    for t in sites:
+        d = np.hypot(w.xs - t['x'], w.zs - t['z'])
+        under = d < t['r'] + 5
+        if t['id'] not in lock and not wet[under].any() and (s[under] > 0.55).mean() < 0.1 and foot[under].mean() > 0.6:
+            lock[t['id']] = [t['x'], t['z']]
+    with open(R.NEW, 'w') as f:
+        json.dump(lock, f, indent=0)
 
 
 def fords(p, w, keep):
@@ -115,7 +145,14 @@ def land(done, w, say, style, pairs, wishes):
         hold = hold | (w.ten(p['d_road']) < 1.5)
         for t in sites:
             hold = hold | (np.hypot(w.xs - t['x'], w.zs - t['z']) < t['r'] + 4)
-    h, low, wall = M.crisp(w, h, hold)
+    calm, fray = np.zeros(w.shape, np.float32), np.maximum(w.noise(154, 60, 3), -0.35)
+    for x, z, r in SHELVES:
+        if w.x0 < x < w.xs[0, -1] and w.z0 < z < w.zs[-1, 0] and w.at(w.w, [x], [z])[0] > 0.9:
+            h = np.where(hold, h, shelf(w, h, x, z, r))
+            calm = np.maximum(calm, 1 - smooth(r, r + 16, np.hypot(w.xs - x, w.zs - z) * (1 + 0.8 * fray)))
+    for t in solid:
+        calm = np.maximum(calm, 1 - smooth(t['r'] + 4, t['r'] + 26, np.hypot(w.xs - t['x'], w.zs - t['z']) * (1 + 0.8 * fray)))
+    h, low, wall = M.crisp(w, h, hold, calm)
     # Springs come out of the foot of a low face.
     rock = faces > 0
     inland = cv2.distanceTransform(rock.astype(np.uint8), cv2.DIST_L2, 5) * CELL
@@ -147,6 +184,13 @@ def land(done, w, say, style, pairs, wishes):
     full, _r, _o = flood(h, ground, 0.05, 0)
     h = np.where(ground, h, np.maximum(h, full)).astype(np.float32)
     h = U.between(w, U.ways_up(w, h, hold if keep else still, w.inside > 0, say), hold if keep else still, pairs, say)
+    # No pit one falls into and never leaves: what has no way out is filled up to its lowest edge.
+    _n, lab, stat, _c = cv2.connectedComponentsWithStats(((U.slope(h) < 0.76) & ~still).astype(np.uint8), connectivity=4)
+    base = still | (streamside < 6) | (lab == 1 + int(np.argmax(stat[1:, cv2.CC_STAT_AREA])))
+    full, _r, _o = flood(h, base, 0.12, 0)
+    pit = (full > h + 0.3) & ~hold & (w.w > 0)
+    say(f'  {int(pit.sum()) * 25} m2 of pits filled')
+    h = np.where(pit, full, h).astype(np.float32)
     new = old + (h - old) * np.where(sea, 0, w.w)
     s = U.slope(new)
     wall = (s > 0.8) & (w.w > 0)

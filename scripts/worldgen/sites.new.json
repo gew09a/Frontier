@@ -530,5 +530,69 @@
 "gloamwood_founding_2": [
 -2520.0,
 -3240.0
+],
+"palewaste_town": [
+-1270.0,
+-3790.0
+],
+"whitefall": [
+-2100.0,
+-4200.0
+],
+"bonechapel": [
+110.0,
+-4320.0
+],
+"winter_court": [
+-320.0,
+-4290.0
+],
+"ice_crypts": [
+-1920.0,
+-4220.0
+],
+"palewaste_landmark_2": [
+1400.0,
+-4170.0
+],
+"palewaste_landmark_3": [
+-680.0,
+-4620.0
+],
+"palewaste_camp_1": [
+-120.0,
+-4430.0
+],
+"palewaste_camp_2": [
+-2090.0,
+-4470.0
+],
+"palewaste_camp_3": [
+-380.0,
+-4530.0
+],
+"palewaste_ruin_1": [
+-2480.0,
+-3610.0
+],
+"palewaste_ruin_2": [
+-2330.0,
+-4530.0
+],
+"palewaste_ruin_3": [
+-120.0,
+-3910.0
+],
+"palewaste_founding_1": [
+420.0,
+-3870.0
+],
+"palewaste_founding_2": [
+-2660.0,
+-4110.0
+],
+"palewaste_landmark_1": [
+-230.0,
+-4850.0
 ]
 }

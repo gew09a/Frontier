@@ -132,13 +132,18 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, 
     extra[(a10 < 0) | (ten(coast) < 14) | (ten(lake) < bank)] = 1e7
     extra[in10 < -14] = 1e7
     at = {s['id']: s for s in sites if s['kind'] in ('town', 'village')}
-    links = [(a, b, c) for a, b, c in P.LINKS if a in at and b in at]
+    # A country may lie in two pieces with a neighbour between them: nobody looks for a way where there is none.
+    _n, piece = cv2.connectedComponents((extra < 1e6).astype(np.uint8), connectivity=4)
+    of = lambda q: piece[int(round((q['z'] + HALF) / 10)), int(round((q['x'] + HALF) / 10))]
+    links = [(a, b, c) for a, b, c in P.LINKS if a in at and b in at and (of(at[a]) == of(at[b]) or 0 in (of(at[a]), of(at[b])))]
     for i, g in enumerate(gates):
         id = f'gate{i}'
         at[id] = dict(x=g['x'], z=g['z'])
         q = int(round((g['z'] + HALF) / 10)), int(round((g['x'] + HALF) / 10))
         extra[max(0, q[0] - 3):q[0] + 4, max(0, q[1] - 3):q[1] + 4] = np.minimum(extra[max(0, q[0] - 3):q[0] + 4, max(0, q[1] - 3):q[1] + 4], 2)
-        near = min((k for k in at if not k.startswith('gate')), key=lambda k: np.hypot(at[k]['x'] - g['x'], at[k]['z'] - g['z']))
+        _n, piece = cv2.connectedComponents((extra < 1e6).astype(np.uint8), connectivity=4)
+        homes = [k for k in at if not k.startswith('gate')]
+        near = min([k for k in homes if of(at[k]) in (0, of(g))] or homes, key=lambda k: np.hypot(at[k]['x'] - g['x'], at[k]['z'] - g['z']))
         links.append((id, near, 0))
     paths = W.lay(h10, extra, at, links)
     still = np.full(h.shape, 1e3, np.float32)

@@ -13,8 +13,8 @@ STANDS = {
     'frostmere': [dict(kind='whaleback', many=12, least=62, high=(8, 24), long=(48, 105), slim=(0.34, 0.5), turn=(-20, 16))],
     'gloamwood': [dict(kind='dell', many=7, least=66, high=(7, 12), long=(48, 82), slim=(0.42, 0.6), turn=None),
                   dict(kind='whaleback', many=16, least=48, high=(7, 14), long=(34, 66), slim=(0.42, 0.62), turn=None)],
-    'palewaste': [dict(kind='serac', many=9, least=60, high=(7, 17), long=(46, 105), slim=(0.16, 0.26), turn=(75, 25)),
-                  dict(kind='dell', many=2, least=80, high=(9, 14), long=(60, 105), slim=(0.24, 0.34), turn=(75, 20))],
+    'palewaste': [dict(kind='dell', many=4, least=74, high=(9, 15), long=(60, 120), slim=(0.16, 0.25), turn=(78, 24)),
+                  dict(kind='serac', many=4, least=66, high=(8, 18), long=(60, 125), slim=(0.14, 0.24), turn=(78, 30))],
     'amberveldt': [dict(kind='kopje', many=7, least=70, high=(9, 26), long=(34, 78), slim=(0.42, 0.72), turn=None)],
     'elderwood': [dict(kind='whaleback', many=10, least=52, high=(6, 13), long=(34, 70), slim=(0.36, 0.55), turn=None), dict(kind='dell', many=3, least=66, high=(6, 10), long=(46, 76), slim=(0.36, 0.5), turn=None)],
     'jadewater': [dict(kind='tower', many=9, least=60, high=(26, 74), long=(26, 48), slim=(0.55, 0.85), turn=None)],
@@ -122,7 +122,7 @@ def stand(w, h, edge, clear, still, country, area, say):
             edge[win] = np.maximum(edge[win], np.where((inside > 0) & (near > 0.5) & (np.abs(up) > 2), 1.0, -1e3))
             free = np.minimum(free, np.hypot(w.xs - q['x'], w.zs - q['z']) - 0.62 * q['long'])
         made += some
-        say(f"  {len(some)} of {s['kind']}")
+        say(f"  {len(some)} of {s['kind']}", *[f"({q['x']:.0f}, {q['z']:.0f})" for q in some[:5]])
     return h, edge, made
 
 
@@ -164,13 +164,18 @@ def gentle(h, grade):
     return h
 
 
-def crisp(w, h, hold, grade=0.46):
+def crisp(w, h, hold, calm, grade=0.46):
     """Ground that is neither to be walked on nor a wall becomes one or the other, there where it lies: the foot rises gently, the top falls
-    gently, and between them it breaks off. Every wall has gaps, low ones many and high ones few, and there it is a slope one can walk."""
+    gently, and between them it breaks off. Every wall has gaps, low ones many and high ones few, and there it is a slope one can walk.
+    What is a wall already stays one. `calm`: 1 where houses stand, there nothing breaks off."""
     away = cv2.distanceTransform((~hold).astype(np.uint8), cv2.DIST_L2, 5) * CELL if hold.any() else np.full(w.shape, 1e3, np.float32)
     # A hillside full of gullies would become a maze of little walls: it is evened out first.
     gz, gx = np.gradient(blur(h, 20, CELL), CELL)
-    h = h + (blur(h, 17, CELL) - h) * smooth(0.28, 0.5, np.hypot(gx, gz)) * smooth(5, 40, away)
+    z2, x2 = np.gradient(blur(h, 6, CELL), CELL)
+    cliff = blur((np.hypot(x2, z2) > 0.95).astype(np.float32), 16, CELL)
+    cliff = smooth(0.28, 0.5, cliff)
+    was = h
+    h = h + (blur(h, 17, CELL) - h) * np.maximum(smooth(0.28, 0.5, np.hypot(gx, gz)) * (1 - cliff), calm) * smooth(5, 40, away)
     # No two slopes alike: a ramp of one steepness everywhere has facets.
     grade = (grade * np.clip(0.80 + 0.8 * w.noise(152, 85, 3), 0.55, 1.06)).astype(np.float32)
     low, high = gentle(h, grade), -gentle(-h, grade)
@@ -181,7 +186,14 @@ def crisp(w, h, hold, grade=0.46):
     ramp = 0.5 * (low + high)
     if hold.any():
         ramp = np.clip(ramp, -gentle(np.where(hold, -h, 1e4), grade), gentle(np.where(hold, h, 1e4), grade))
-    stands = smooth(3.8, 5.4, blur(gap, 7, CELL)) * smooth(-0.03, 0.03, w.noise(151, 190, 3) + 0.24 * smooth(5, 34, gap))
+    # A gap that would have to be dug or banked up by more than two storeys is none: there the wall stays.
+    far = smooth(9, 17, blur(np.abs(ramp - was), 7, CELL))
+    stands = smooth(3.8, 5.4, blur(gap, 7, CELL)) * smooth(-0.03, 0.03, w.noise(151, 190, 3) + 0.24 * smooth(5, 34, gap) + 0.12 * cliff + 0.8 * far) * (1 - calm * (1 - far))
     ramp = ramp + (blur(ramp, 9, CELL) - ramp) * smooth(8, 30, away)
+    # A cliff keeps its own face.
+    face = np.hypot(x2, z2)
+    wall = np.clip(wall, was - 11, was + 11)
+    ledge = smooth(16, 30, gap) * (1 - smooth(0.45, 0.62, face))
+    wall = wall + (was - wall) * np.maximum(cliff * smooth(0.75, 1.0, face), ledge)
     out = ramp + (wall - ramp) * stands
     return np.where(hold, h, out).astype(np.float32), low, gap * stands
