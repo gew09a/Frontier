@@ -44,7 +44,7 @@ STYLE = {
 }
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
