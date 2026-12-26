@@ -16,11 +16,15 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+Running 6 tests using 1 worker
 
-(node:3270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3175) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-within 90 m: hollowdown 1346, sallowfen 1378, elderwood 1079, skerrow 1342, dawnreach 1498, highmarch 1249, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1269, gloamwood 1561, palewaste 1182, cinderlands 1552, stormcrown 1332, wyrmspine 1191, riven 1445, founded 821
-  ✓  1 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (3.8m)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (59.4s)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (21.6s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (28.5s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (41.0s)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (4.5s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (57.0s)
 
-  1 passed (4.4m)
+  6 passed (4.4m)
