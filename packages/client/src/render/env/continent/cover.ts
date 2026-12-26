@@ -143,19 +143,21 @@ export interface Cover {
   update(x: number, z: number, share: number, most: number, camera: THREE.Camera | null, /** Share of what stands furthest out. */ outer?: number): void;
   /** Everything that grows here, at once and in its final number: for somebody who has just arrived. */
   ripen(): void;
-  /** For a card with room: so many times further out before the grass gets coarser, 1 to 1.7. Everything is planted anew for it. */
+  /** For a card with room: so many times further out before the grass gets coarser, 1 to 1.7. Everything is planted anew for it, a kind a picture. */
   span(k: number): void;
   dispose(): void;
 }
 
 export function createGroundCover(patch: Patch): Cover {
-  const object = new THREE.Group(), view = new View(), made: { crop: Planted; mat: THREE.Material; n: number; slot: number; keep: { value: number }; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean; /** The same tufts once more: they cost nothing beyond the near ones. */ twin: boolean; edge: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
+  const object = new THREE.Group(), view = new View(), made: { crop: Planted; mat: THREE.Material; n: number; slot: number; wide: Crop; keep: { value: number }; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean; /** The same tufts once more: they cost nothing beyond the near ones. */ twin: boolean; edge: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
   object.name = 'foliage';
   const geos = new Map<string, THREE.BufferGeometry>();
-  const plan = (): void => { COVERS.forEach((id, slot) => { for (const wide of (id === 'lawn' ? ['lawn', 'yard'] : TALL.has(id) ? (PAINTED ? ['near', 'mid', 'wide', 'edge'] : ['full', 'wide']) : [PAINTED ? 'low' : 'full']) as Crop[]) missing.push({ slot, wide }); }); };
-  plan();
+  COVERS.forEach((id, slot) => { for (const wide of (id === 'lawn' ? ['lawn', 'yard'] : TALL.has(id) ? (PAINTED ? ['near', 'mid', 'wide', 'edge'] : ['full', 'wide']) : [PAINTED ? 'low' : 'full']) as Crop[]) missing.push({ slot, wide }); });
 
   let thin = 1, settled = false, far = 1;
+  /** Planted for another reach than the one wanted now: one after the other makes way, a kind a picture. */
+  const old: typeof made = [];
+  const renew = (): void => { const f = old.shift()!, i = made.indexOf(f); if (i >= 0) made.splice(i, 1); f.crop.dispose(); f.mat.dispose(); if (f.wide !== 'edge' || far > 1) make(f.slot, f.wide); else missing.push({ slot: f.slot, wide: f.wide }); };
   /** Kinds are made when they first grow somewhere near. */
   const make = (slot: number, wide: Crop): void => {
     const id = COVERS[slot]!, [side, mode] = CROPS[wide], outer = wide === 'edge' || wide === 'wide', k = wide === 'edge' ? 1 : wide === 'wide' ? 1 + (far - 1) * 0.26 : far, tile = side * k, n = Math.round((wide === 'lawn' ? LAWN_MOST : wide === 'yard' ? YARD_N : COVER_MOST.get(id)! * (wide === 'wide' ? 1.5 : wide === 'edge' ? 1.7 : 1)) * k * k), rnd = mulberry32(31337 + slot * 97 + (mode > 3 ? 0 : mode) * 11), [lo, hi] = SCALE[id];
@@ -184,7 +186,7 @@ export function createGroundCover(patch: Patch): Cover {
     for (let i = 0; i < n; i++) spots.set([(rnd() - 0.5) * tile, (rnd() - 0.5) * tile, rnd() * 6.283, lo + (hi - lo) * rnd() ** 1.5], i * 4);
     const planted = createCrop(g, mat, spots, tile, REACH[wide][0] * (outer ? 1 : far), outer ? tile * 0.49 : REACH[wide][1] * far); planted.mesh.name = `cover-${id}`;
     object.add(planted.mesh);
-    made.push({ crop: planted, mat, n, slot, keep, tris: (g.index?.count ?? g.getAttribute('position').count) / 3, blades: PAINTED && !STONY.has(id), lawn: id === 'lawn', twin: wide === 'mid', edge: wide === 'edge' });
+    made.push({ crop: planted, mat, n, slot, wide, keep, tris: (g.index?.count ?? g.getAttribute('position').count) / 3, blades: PAINTED && !STONY.has(id), lawn: id === 'lawn', twin: wide === 'mid', edge: wide === 'edge' });
   };
 
   return {
@@ -193,7 +195,8 @@ export function createGroundCover(patch: Patch): Cover {
       focus.value.set(x, z); view.look(x, z, camera);
       object.visible = share > 0.01;
       if (!object.visible) return;
-      for (let i = 0; i < missing.length; i++) if (patch.there[missing[i]!.slot]! > 0.02 && (missing[i]!.wide !== 'edge' || outer > 0)) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); break; }
+      if (old.length) renew();
+      else for (let i = 0; i < missing.length; i++) if (patch.there[missing[i]!.slot]! > 0.02 && (missing[i]!.wide !== 'edge' || outer > 0)) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); break; }
       // Nobody submits what cannot stand here: of a kind that is rare in this country only the first few are looked at. Round trunks more grows than elsewhere.
       let sum = 0, bed = 0;
       const part = (f: (typeof made)[number]): number => { const t = patch.there[f.slot]!; return t <= 0.02 ? 0 : PAINTED ? Math.min(1, t * 1.9) : 1; };
@@ -206,10 +209,10 @@ export function createGroundCover(patch: Patch): Cover {
     },
     span(k) {
       if (k === far || !PAINTED) return; far = k;
-      for (const f of made) { f.crop.dispose(); f.mat.dispose(); }
-      made.length = 0; missing.length = 0; plan(); this.ripen();
+      old.length = 0; old.push(...made);
     },
     ripen() {
+      while (old.length) renew();
       for (let i = missing.length - 1; i >= 0; i--) if (patch.there[missing[i]!.slot]! > 0.02 && (missing[i]!.wide !== 'edge' || far > 1)) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); }
       settled = false;
     },
