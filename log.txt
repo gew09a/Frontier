@@ -1,4 +1,4 @@
-Skerrow Coast: 5622 buildings, 34 people, 284 spawns, 349 kB, for a browser 72.9 kB, 10306 ms
-Jadewater: 7259 buildings, 41 people, 229 spawns, 436 kB, for a browser 92.1 kB, 4368 ms
-The Pale Waste: 7213 buildings, 35 people, 270 spawns, 420 kB, for a browser 86.5 kB, 2694 ms
-The Riven: 5794 buildings, 42 people, 232 spawns, 365 kB, for a browser 77.8 kB, 3035 ms
+The Sallowfen: 9933 buildings, 41 people, 224 spawns, 582 kB, for a browser 124.0 kB, 12952 ms
+The Highmarch: 7038 buildings, 39 people, 226 spawns, 428 kB, for a browser 91.7 kB, 4066 ms
+Frostmere: 7031 buildings, 43 people, 235 spawns, 440 kB, for a browser 90.6 kB, 3878 ms
+Stormcrown: 3660 buildings, 40 people, 195 spawns, 275 kB, for a browser 56.3 kB, 2456 ms
