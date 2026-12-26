@@ -1,92 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 35933ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 6472ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 362ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 451ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 337ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1507ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5140ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2358ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5304ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10404ms
- ✓ packages/server/test/talents.test.ts (116 tests) 271ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 31680ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 560ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 326ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 890ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 770ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2421ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 393ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1055ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1008ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 364ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 747ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 595ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 924ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 935ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1180ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1244ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 352ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 637ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 643ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1647ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3311ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2929ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 312ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 319ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 331ms
-     ✓ stay away by themselves where nobody has watched them yet 934ms
-     ✓ leave somebody alone who stands about 527ms
- ✓ packages/server/test/casting.test.ts (20 tests) 70ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2157ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1005ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1056ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 149ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46204ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 509ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9581ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 905ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35104ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 29ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 1224ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 811ms
- ✓ packages/client/test/sense.test.ts (9 tests) 11585ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 11573ms
- ✓ packages/client/test/stones.test.ts (5 tests) 636ms
- ✓ packages/client/test/lanterns.test.ts (2 tests) 25946ms
-   ✓ lanterns (2)
-     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 24609ms
-     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1335ms
- ✓ packages/client/test/climb.test.ts (18 tests) 49ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 9ms
- ✓ packages/server/test/roads.test.ts (3 tests) 5974ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 5959ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 269ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1584ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1568ms
- ✓ packages/client/test/finds.test.ts (3 tests) 7ms
- ✓ packages/client/test/party.test.ts (4 tests) 17ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 37ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 27429ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26661ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26994ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27118ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27425ms
 
- Test Files  20 passed (20)
-      Tests  459 passed (459)
-   Start at  22:01:31
-   Duration  184.69s (tests 89%, import 7%, transform 3%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  22:04:17
+   Duration  31.85s (tests 86%, transform 11%, import 2%)
 
