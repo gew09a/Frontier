@@ -1,4 +1,5 @@
-  30.8 in
- 115.1 zone drowned_abbey
- 177.2 leg 0: 133 frames, a body drawn elsewhere in 0, my own in 0, furthest 0 m, who {}; my head out of the picture in 0; lens nearest 1.47 m; auras  / wading / glass_ward
- 231.1 leg 1: 128 frames, a body drawn elsewhere in 0, my own in 0, furthest 0 m, who {}; my head out of the picture in 20; lens nearest 0.28 m; auras  / glass_ward
+   0.0 without the repair
+  31.1 in
+ 115.5 zone drowned_abbey
+ 176.2 leg 0: 133 frames, a body drawn elsewhere in 133, my own in 4, furthest 31.02 m, who {"drowned_novice":16,"drowned_brother":101,"ME":4,"drowned_cantor":12}; my head out of the picture in 0; lens nearest 1.46 m; auras  / wading / glass_ward
+ 230.1 leg 1: 128 frames, a body drawn elsewhere in 128, my own in 0, furthest 57.01 m, who {"gudgeon":6,"drowned_cantor":110,"bell_thrall":8,"precentor":4}; my head out of the picture in 21; lens nearest 0.38 m; auras  / glass_ward
