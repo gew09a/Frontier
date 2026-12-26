@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BOOKS, planOf, townOf, type BiomeId, type HubPlan, type Land, type ScatterProp } from '@frontier/shared';
+import { BOOKS, planOf, townIsLaid, townOf, type BiomeId, type HubPlan, type Land, type ScatterProp } from '@frontier/shared';
 import { withinRim } from '@frontier/shared/town';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { propGeometry } from '../kit/prop.ts';
@@ -47,7 +47,7 @@ export function createSmalls(land: Pick<Land, 'height' | 'biome' | 'road' | 'wat
   /** In a town pigeons. In a village hens in the yards, and on the green whatever is too large for a yard. */
   const among = (x: number, z: number): readonly Species[] | null => {
     const h = (hubs ??= BOOKS.flatMap((b) => [...(planOf(b.id)?.places.values() ?? [])].flatMap((p) => (p.hub ? [p.hub] : [])))).find((o) => (o.square.x - x) ** 2 + (o.square.z - z) ** 2 < o.r * o.r); if (!h) return null;
-    const t = h.town && h.town.stage <= 4 ? townOf(h) : null; return !t ? TOWN : t.market && withinRim(t.market.rim, x, z) ? GREEN : FARM;
+    const t = h.town && h.town.stage <= 4 && townIsLaid(h) ? townOf(h) : null; return !t ? TOWN : t.market && withinRim(t.market.rim, x, z) ? GREEN : FARM;
   };
   const company = createCompany(mesh, ids, {
     height: land.height,

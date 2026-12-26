@@ -127,7 +127,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     standing.add(t); version++;
     return t;
   };
-  const list = (c: Cell): Map<string, Built> => { const out = new Map<string, Built>(); for (const s of structureFeed.all()) for (const b of s.structures(c.cx, c.cz, !c.whole)) if (c.whole || !onlyNear(b)) out.set(nameOf(b), b); return out; };
+  const list = (c: Cell): Map<string, Built> => { const out = new Map<string, Built>(); for (const s of structureFeed.all()) for (const b of s.structures(c.cx, c.cz, true)) if (c.whole || !onlyNear(b)) out.set(nameOf(b), b); return out; };
 
   const refill = (c: Cell, seen: boolean): void => {
     const want = list(c);
@@ -159,6 +159,9 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   };
   const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); owing.delete(c); version++; };
 
+  /** Put up everything of a cell that is known now. */
+  const set = (c: Cell): void => { c.whole ||= near(c) < CLOSE_M; c.rough = structureFeed.rough(c.cx, c.cz); if (c.rough) owing.add(c); else owing.delete(c); refill(c, false); };
+
   const stop = structureFeed.watch((change) => {
     if (!change) { for (const c of cells.values()) refill(c, false); self.onYards?.(); return; }
     const c = cells.get(keyOf(change.cx, change.cz));
@@ -188,20 +191,16 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       again = owing.size > 0;
     },
     // The nearest is asked for first, and stands last in the queue.
-    wants(within) { const k = queue[queue.length - 1]; return k !== undefined && Math.sqrt(far(k, Math.floor(at.x / CELL_M), Math.floor(at.z / CELL_M))) * CELL_M < within; },
+    wants(within) { const k = queue[queue.length - 1]; if (k !== undefined && Math.sqrt(far(k, Math.floor(at.x / CELL_M), Math.floor(at.z / CELL_M))) * CELL_M < within) return true; for (const c of owing) if (near(c) < within) return true; return false; },
     work(until) {
       const late = (): boolean => performance.now() > until;
       while (queue.length) {
-        const k = queue[queue.length - 1]!;
-        const c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false, rough: false }, whole = c.whole || near(c) < CLOSE_M;
-        if (whole && !structureFeed.prepare(c.cx, c.cz, late)) return true;
-        queue.pop(); c.whole = whole; c.rough = !whole && structureFeed.rough(c.cx, c.cz); cells.set(k, c); refill(c, false);
-        if (c.rough) owing.add(c); else owing.delete(c);
-        if (late()) return queue.length > 0;
+        const k = queue.pop()!, c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false, rough: false };
+        cells.set(k, c); set(c); if (late()) return queue.length > 0;
       }
-      // Everything stands. Now what was left out of the towns further off: by night one sees their lamps.
-      if (again) { again = false; for (const c of owing) if (near(c) < LIGHTS_M && !structureFeed.rough(c.cx, c.cz)) due.push(c); }
-      while (due.length) { const c = due.pop()!; if (!owing.delete(c)) continue; c.rough = false; refill(c, false); if (late()) return true; }
+      // Whatever stood from the plan alone gets the rest as soon as its town is there, what is nearest first; by night one sees lamps from far off.
+      if (again) { again = false; due.length = 0; for (const c of owing) if (near(c) < LIGHTS_M && !structureFeed.rough(c.cx, c.cz)) due.push(c); due.sort((a, b) => near(b) - near(a)); }
+      while (due.length) { const c = due.pop()!; if (!owing.has(c)) continue; set(c); if (late()) return true; }
       if (trodden !== structureFeed.trodden) { trodden = structureFeed.trodden; self.onYards?.(); }
       return false;
     },

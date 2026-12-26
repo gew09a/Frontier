@@ -1,4 +1,4 @@
-import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, layTownOf, layTownsAt, liftAt, piecesOfSpan, planOf, regionAt, townIsLaid, townOf, townPieces, troddenOf, wonderFloors, wonderPieces, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townIsLaid, townOf, townPieces, troddenOf, wonderFloors, wonderPieces, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
 import { hungUp } from './flags.ts';
@@ -121,7 +121,7 @@ export function showRealm(): () => void {
   }
   /** Towns out of the builder whose streets or fields may reach into this cell. */
   const around = (cx: number, cz: number): HubPlan[] => towns.filter((h) => { const r = (h.far ?? h.r) + CELL_M; return (h.square.x - (cx + 0.5) * CELL_M) ** 2 + (h.square.z - (cz + 0.5) * CELL_M) ** 2 <= r * r; });
-  /** A town takes half a second to work out, and there are twenty in sight. From afar one sees of it what stands in the plan: `rough` is that, without what lies between the houses and without the height of the kerb. */
+  /** A town takes half a second to work out (surveyor.ts). `rough`: until that has been done what stands in the plan, without what lies between the houses and without the height of the kerb. */
   const build = (cx: number, cz: number, rough: boolean): readonly Built[] => {
     const own = cells.get(cellKey(cx, cz)) ?? [], town = rough ? wonderPieces(cx, cz) : townPieces(cx, cz); if (own.length + town.length === 0) return none;
     if (!rough) {
@@ -141,8 +141,7 @@ export function showRealm(): () => void {
   const known = (cx: number, cz: number): boolean => ready.has(cellKey(cx, cz)) || around(cx, cz).every(townIsLaid);
   structureFeed.add({
     id: 'realm', yards: () => yards, rough: (cx, cz) => !known(cx, cz),
-    prepare(cx, cz, late) { if (ready.has(cellKey(cx, cz))) return true; for (const h of around(cx, cz)) if (!layTownOf(h, late)) return false; return layTownsAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M, CELL_M, late); },
-    structures(cx, cz, afar = false) { const k = cellKey(cx, cz); let l = ready.get(k); if (l) return l; if (afar && !known(cx, cz)) return build(cx, cz, true); ready.set(k, l = build(cx, cz, false)); return l; },
+    structures(cx, cz, asKnown = false) { const k = cellKey(cx, cz); let l = ready.get(k); if (l) return l; if (asKnown && !known(cx, cz)) return build(cx, cz, true); ready.set(k, l = build(cx, cz, false)); return l; },
   });
   return () => { structureFeed.remove('realm'); landUniforms.uFigureN.value = 0; };
 }

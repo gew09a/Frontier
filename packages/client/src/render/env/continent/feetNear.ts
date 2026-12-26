@@ -42,7 +42,7 @@ export function createFeetNear(trees: (cx: number, cz: number) => readonly Scatt
     let n = 0;
     for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) {
       for (const p of trees(i, j)) { stamp(trunkOf(p), x0, z0); if (++n % 24 === 0) yield 0.4; }
-      for (const s of structureFeed.all()) for (const p of s.structures(i, j)) { for (const f of footOf(p)) stamp(f, x0, z0); if (++n % 12 === 0) yield 0.7; }
+      for (const s of structureFeed.all()) for (const p of s.structures(i, j, true)) { for (const f of footOf(p)) stamp(f, x0, z0); if (++n % 12 === 0) yield 0.7; }
     }
     return { x0, z0 };
   }
