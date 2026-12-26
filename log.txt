@@ -1,103 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 16738ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2291ms
-     ✓ counts the quests of the regions, and the work from their boards 368ms
-     ✓ only counts what happens in its own country 396ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 370ms
-     ✓ is one where nobody hostile walks about between the houses 614ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 402ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 381ms
-     ✓ plants a camp there, in one go with the coins it took 1170ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 544ms
-     ✓ is for the steward, a little for helpers, and for nobody else 382ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 680ms
-     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 375ms
-     ✓ lets somebody run one place only 1099ms
-     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 389ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 707ms
-     ✓ counts what is hostile in its country for a notice 371ms
-     ✓ is where one wakes up, once one has moved in 408ms
-     ✓ sends coaches between places that have stables 2229ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 968ms
-     ✓ leave something to mend when nobody holds them 512ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 788ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 311ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 16484ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 12125ms
-   ✓ red sashes (8)
-     ✓ those who are shown the shirt get up and walk home, and leave behind what they had 301ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 807ms
-   ✓ lie down again (3)
-     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 331ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1780ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 470ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 26506ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 19242ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 7100ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 13ms
- ✓ packages/shared/test/walls.test.ts (12 tests) 4166ms
-   ✓ ground one may walk on (2)
-     ✓ on the ground of Briarvale too, wherever nothing near is a wall 3087ms
- ✓ packages/server/test/control.test.ts (10 tests) 20ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 27091ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7520ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6402ms
-     ✓ a rush at the target lands where the server says (0 ms) 4003ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3483ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4760ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5586ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7738ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6389ms
-     ✓ a rush at the target lands where the server says (140 ms) 4009ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3324ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3997ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5659ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 2358ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2322ms
- ✓ packages/client/test/climb.test.ts (18 tests) 81ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 88ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 107 ns, height 134 ns, water 319 ns, one movement step 13.2 us, planting a cell 2.2 ms (worst 286.4), wild cell 0.33 ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 167975ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 760ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2040ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1607ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 477ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 712ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1031ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1246ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 764ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 635ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2122ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1432ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2067ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1554ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2357ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 884ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1853ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4225ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1421ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 785ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1925ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 720ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 781ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 613ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 582ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 411ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1451ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 653ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1410ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 419ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 544ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1179ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 524ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 971ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3817ms
+     ✓ finds and settles everything there is in hollowdown 11540ms
+     ✓ finds and settles everything there is in sallowfen 4737ms
+     ✓ finds and settles everything there is in elderwood 7133ms
+     ✓ finds and settles everything there is in skerrow 5218ms
+     ✓ finds and settles everything there is in dawnreach 9866ms
+     ✓ finds and settles everything there is in highmarch 8593ms
+     ✓ finds and settles everything there is in amberveldt 10040ms
+     ✓ finds and settles everything there is in jadewater 14534ms
+     ✓ finds and settles everything there is in sunscar 7733ms
+     ✓ finds and settles everything there is in frostmere 7753ms
+     ✓ finds and settles everything there is in gloamwood 6037ms
+     ✓ finds and settles everything there is in palewaste 5154ms
+     ✓ finds and settles everything there is in cinderlands 7573ms
+     ✓ finds and settles everything there is in stormcrown 4750ms
+     ✓ finds and settles everything there is in wyrmspine 3274ms
+     ✓ finds and settles everything there is in riven 5039ms
+     ✓ is told by whoever knew the name on a stone, once 1012ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1396ms
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 14271ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 2219ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 10289ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 14807ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13661ms
- ✓ packages/client/test/finds.test.ts (3 tests) 11ms
- ✓ packages/client/test/sight.test.ts (2 tests) 21ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 7505ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 990ms
- ✓ packages/client/test/larder.test.ts (1 test) 4076ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 4073ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 6724ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2607ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2054ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2061ms
-
- Test Files  20 passed (20)
-      Tests  210 passed (210)
-   Start at  19:24:52
-   Duration  170.54s (tests 84%, import 11%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  19:24:51
+   Duration  172.93s (tests 97%, transform 2%)
 
