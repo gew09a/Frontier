@@ -1,112 +1,32 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 7 tests using 1 worker
 
- ✓ packages/client/test/ui-vale.test.ts (47 tests) 10620ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 10364ms
- ✓ packages/server/test/realmPieces.test.ts (29 tests) 146141ms
-   ✓ the fourth milestone (3)
-     ✓ is stopped, pushed to Ilse, defended once more, and pays 2940ms
-     ✓ waits until whoever has just got off the coach can see, and has given Ilse the list 538ms
-     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 1110ms
-   ✓ four dogs short (2)
-     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 1063ms
-     ✓ graze where they are when nobody drives them 753ms
-   ✓ the prisoner of Wethercross (2)
-     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 1234ms
-     ✓ is let go when nobody runs 1530ms
-   ✓ the man with one boot (2)
-     ✓ gets to Wethercross when somebody gets between them and him 978ms
-     ✓ is taken back when nobody does, and nobody is hit for standing aside 1494ms
-   ✓ since tuesday (3)
-     ✓ is over when he has run into the post often enough, past somebody who steps aside 652ms
-     ✓ can be won from wherever he starts: he goes round a hurdle he has run into 389ms
-     ✓ does not get better for standing still, and nobody is hurt by it 1246ms
-   ✓ those one meets on the ways of Hollowdown (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 6089ms
-     ✓ get to one wherever on the road one is 11710ms
-     ✓ leave alone whoever is not meant 4126ms
-   ✓ those one meets on the ways of the Elderwood (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 14558ms
-     ✓ get to one wherever on the road one is 28835ms
-     ✓ leave alone whoever is not meant 9264ms
-   ✓ those one meets on the ways of the Sallowfen (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 11114ms
-     ✓ get to one wherever on the road one is 17265ms
-     ✓ leave alone whoever is not meant 6627ms
-   ✓ over a real connection (5)
-     ✓ fourth is seen by whoever is there, and throws nobody out 11030ms
-     ✓ goose is seen by whoever is there, and throws nobody out 455ms
-     ✓ hue is seen by whoever is there, and throws nobody out 8352ms
-     ✓ drove is seen by whoever is there, and throws nobody out 2330ms
-     ✓ post is seen by whoever is there, and throws nobody out 434ms
-stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
-war: 0.0089 ms a tick, 168 columns
+(node:3183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (45.0s)
+gate run: slowest half seconds 6.4, 6.2, 6.1, 6.6, 6.4, 6.2 m/s
+  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (29.0s)
+  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (43.4s)
+  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (26.7s)
+  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (9.9s)
+  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (19.9s)
+  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (13.1s)
 
- ✓ packages/server/test/war.test.ts (12 tests) 12537ms
-   ✓ a hold (2)
-     ✓ stands there with soldiers in it, and falls when its captain and its fire do 2002ms
-   ✓ the Host (5)
-     ✓ comes back, and nobody has to be there for it 1165ms
-     ✓ is seen marching, storms the place, and loses if somebody stands in the way 1132ms
-     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1817ms
-     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 1022ms
-     ✓ starves where its supply is cut, and recovers where it is not 327ms
-   ✓ what comes of it (5)
-     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1492ms
-     ✓ makes the goods of a country cheaper, one gate after the other 315ms
-     ✓ does not kill whoever comes back into the middle of it before they can see anything 598ms
-     ✓ is the same world after a restart, down to who is on the road 677ms
-     ✓ costs next to nothing with nobody near 849ms
- ✓ packages/server/test/living.test.ts (13 tests) 1250ms
-   ✓ spawns follow the node (2)
-     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 456ms
- ✓ packages/client/test/living-world.test.ts (16 tests) 164ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 691ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 646ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 75ms
- ✓ packages/shared/test/caves.test.ts (8 tests) 748ms
-   ✓ the way into a cave (4)
-     ✓ lets nobody into the rock, whichever way he runs and jumps, and nobody from the hill into the hole 395ms
- ✓ packages/server/test/siegeWire.test.ts (2 tests) 3381ms
-   ✓ scene active_siege (1)
-     ✓ shows a burning town with an army around it, and resetZone sends everyone home 321ms
-   ✓ a siege, played (1)
-     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3058ms
- ✓ packages/client/test/places.test.ts (5 tests) 1361ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1311ms
- ✓ packages/server/test/pace.test.ts (9 tests) 22646ms
-   ✓ a change of speed at 0 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2768ms
-     ✓ is not felt when it is taken back before it was due 1852ms
-   ✓ a change of speed at 120 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3136ms
-     ✓ is not felt when it is taken back before it was due 2690ms
-   ✓ a change of speed at 200 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3357ms
-     ✓ is not felt when it is taken back before it was due 3356ms
-   ✓ a leap (1)
-     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2525ms
-   ✓ what cannot wait (2)
-     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1088ms
-     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1871ms
- ✓ packages/shared/test/host.test.ts (3 tests) 1262ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 1244ms
- ✓ packages/client/test/ways.test.ts (3 tests) 66ms
- ✓ packages/server/test/danger.test.ts (2 tests) 45736ms
-   ✓ the danger of a dungeon (2)
-     ✓ beats a person about every other time, and nobody who makes no mistakes 45730ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 6ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 12ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 1363ms
- ✓ packages/client/test/flash.test.ts (4 tests) 5ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 64ms
-
- Test Files  19 passed (19)
-      Tests  204 passed (204)
-   Start at  16:37:24
-   Duration  271.42s (tests 92%, import 5%, transform 3%)
-
+  7 passed (3.8m)
