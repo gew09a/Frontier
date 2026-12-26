@@ -42,7 +42,7 @@ export function* shellSteps(cave: Cave, light: LightAt, day: LightAt, mouths: re
       const f = up ? drawnFloor : drawnRoof, g = Math.max(0, gap(x, z)), e = 0.22, dx = (f(c, x + e, z) - f(c, x - e, z)) / (2 * e), dz = (f(c, x, z + e) - f(c, x, z - e)) / (2 * e), s = Math.min(1, 3.2 / (Math.hypot(dx, dz) || 1)), l = Math.hypot(dx * s, 1, dz * s), n = up ? 1 : -1;
       const nx = (-dx * s * n) / l, ny = n / l, nz = (-dz * s * n) / l, m0 = mouths.find((k) => k.from === 0 && Math.abs(x - k.x) < 12 && Math.abs(z - k.z) < 12), top = m0 ? land(x, z) : Infinity, b = m0 ? behind(m0, x, z) : 99;
       // Where the hill is cut open its edge has to lie exactly where the shader of the land thinks it does; and before the line the floor runs out into the grass.
-      let raw = f(c, x, z); if (up && b < 0.9 && top < raw) raw += (top + 0.045 - raw) * Math.min(1, (0.9 - b) / 1.2);
+      let raw = f(c, x, z); if ((up || g < 0.05) && b < 0.9 && top < raw) raw += (top + 0.045 - raw) * Math.min(1, (0.9 - b) / 1.2);
       const keep = Math.min(1, g / 0.9) * Math.min(1, Math.abs(top - raw) / 1.2), r = up ? 0 : ROUGH * keep * lump(x, raw, z), px = x + nx * r, py = raw + ny * r, pz = z + nz * r;
       light(px, py, pz, nx, ny, nz, '', L); day(px, py, pz, nx, ny, nz, '', D);
       const q = chance(Math.round(x * 1.3), Math.round(z * 1.3)), m = drift(x * 0.9 + py, z * 0.9 - py * 0.6);
