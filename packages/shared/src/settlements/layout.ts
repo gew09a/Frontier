@@ -170,6 +170,7 @@ function wallsOfTown(l: TownLayout): TownBuilt {
     room(s.x, s.z, f.k === 'none' ? 2 : f.k === 'circle' ? f.r * s.s + (tall ? 3 : 1) : hypot(f.hx * s.s, f.hz) + (tall ? wide : 1));
   }
   for (const s of l.streets) for (const [i, p] of s.points.entries()) if (i % 2 === 0) room(p.x, p.z, s.half + 2 + wide * 0.4);
+  for (const s of stage >= 3 ? town?.paths ?? [] : []) if (s.half > 1) for (const p of s.points) room(p.x, p.z, s.half + 1.6);
   // Where the plough goes nothing stands, and what is somebody's garden has been cleared long ago.
   for (const s of town?.strips ?? []) for (const [i, p] of s.points.entries()) if (i % 2 === 0) room(p.x, p.z, s.half + 2);
   for (const p of stage >= 3 ? town?.plots ?? [] : []) { const [a, b, c, d] = p.quad; const n = Math.max(2, Math.ceil(p.d / Math.max(4, p.w * 0.7))); for (let i = 0; i < n; i++) { const v = (i + 0.5) / n; room(((a.x + b.x) * (1 - v) + (c.x + d.x) * v) / 2, ((a.z + b.z) * (1 - v) + (c.z + d.z) * v) / 2, p.w * 0.55); } }

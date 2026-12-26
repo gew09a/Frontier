@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { growthDef, GROWTH_KINDS, type ScatterKind } from '@frontier/shared';
-import { NEAR_M, UNDER_N } from '../src/render/env/continent/planting.ts';
+import { MODELS_M, NEAR_M, UNDER_N } from '../src/render/env/continent/planting.ts';
 import { FINESSE } from '../src/render/env/continent/detail.ts';
 import { levelsOf } from '../src/render/env/kit/biomes/index.ts';
 import { NODES } from '../src/render/env/continent/grid.ts';
@@ -9,8 +9,6 @@ import { createSelection } from '../src/render/env/continent/select.ts';
 import { keepFor } from '../src/render/env/continent/terrain.ts';
 import { giveWay, goAway } from '../src/render/env/sight.ts';
 
-/** The tallest trees are models up to here, at a share of 1 (cardFrom in planting.ts). */
-const TALLEST = 152;
 describe('how far things are seen', () => {
   it('goes by how tall a tree is, whichever list it comes from', () => {
     for (const k of [...GROWTH_KINDS, 'oak', 'beech', 'birch', 'fir', 'tree', 'pine'] as ScatterKind[]) { const { h } = growthDef(k), [near] = levelsOf(k); expect(near, `${k}, ${h} m`).toBe(Math.min(62, Math.max(34, 24 + h * 1.4))); }
@@ -19,7 +17,7 @@ describe('how far things are seen', () => {
   it('never lets one change begin before the one before it is over', () => {
     for (const f of FINESSE) {
       // In full, plain, a card, a grove: each has some metres to itself.
-      const model = TALLEST * f.trees[1], leaves = 62 * f.trees[0];
+      const model = MODELS_M * f.trees[1], leaves = 62 * f.trees[0];
       expect(leaves - giveWay(leaves)).toBeGreaterThan(8); expect(model - goAway(model)).toBeGreaterThan(leaves);
       expect(f.cards * 0.9 - 40).toBeGreaterThan(model); expect(f.groves * 0.92 - 200).toBeGreaterThan(f.cards * 1.04);
       // The shade under the trees goes round every sixteen squares: nobody may look so far that he sees it twice.

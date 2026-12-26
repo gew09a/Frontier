@@ -61,6 +61,8 @@ export interface ContinentEnvironment extends EnvironmentView {
 const SLICE_MS = 1.8;
 /** Where a picture takes long anyway, a twentieth of it: with two milliseconds out of a hundred one would walk into a town that is not there yet. Milliseconds per second of the last picture. */
 const SLICE_SHARE = 50, SLICE_MOST = 16;
+/** So many times further out the grass at one's feet gets coarser where there is a card for it. */
+const spanOf = (l: FinesseLevel): number => (l > 2 ? 1.6 : 1);
 /** So many seconds it takes from one step of detail to another. */
 const GLIDE_S = 3;
 /** But not before what it needs has been fetched, unless that takes longer than this. */
@@ -121,6 +123,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   // Portraits need the renderer; the sky is drawn in every picture.
   // Cards have come: trees that waited for them may go over into them.
   woods.onReady = () => { anew = true; };
+  cover.span(spanOf(level));
   air.sky.onBeforeRender = (gl) => { portraits.paint(gl, calm > 4); };
   const yards = (): void => { ways.setYards(structureFeed.yards()); };
   yards();
@@ -132,7 +135,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
   /** Models and cards go by the same eye, in every picture: a tree is the one in so far as it is not the other. */
   const from = (dt: number): void => { lookFrom(eye, dt); woodUniforms.uWoodEye.value.copy(eye); };
-  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye, Math.max(fine.large, FINESSE[level]!.large)); bridges.look(eye); streets?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye, Math.max(fine.cards, FINESSE[level]!.cards), Math.max(fine.groves, FINESSE[level]!.groves)); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye, Math.max(fine.large, FINESSE[level]!.large)); rivers.look(eye); bridges.look(eye); streets?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye, Math.max(fine.cards, FINESSE[level]!.cards), Math.max(fine.groves, FINESSE[level]!.groves)); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
@@ -149,7 +152,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     standsWithin(x, z, r) { let n = 0; for (const t of models.items) if ((t.sort === 'built' || t.sort === 'large') && t.mesh !== null && Math.hypot(t.x - x, t.z - z) < r) n++; return n; },
     setDetail(l) {
       if (l === level) return;
-      level = l; was = fine; way = 0; held = 0; air.shadows(l > 1);
+      level = l; was = fine; way = 0; held = 0; air.shadows(l > 1); cover.span(spanOf(l));
       // Nobody has seen anything yet, or a cover hides it.
       if (last.x === 1e9 || coming) finely(GLIDE_S);
       last.set(1e9, 0, 0);

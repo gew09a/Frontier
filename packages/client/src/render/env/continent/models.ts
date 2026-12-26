@@ -15,7 +15,7 @@ import { sight } from '../sight.ts';
  * first of its kind comes near and given up when nobody has needed it for a while: the whole land
  * has far more kinds than would fit on a card at once, any one place has a dozen.
  */
-export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: QuickBatch | null; /** Which of the shares in detail.ts holds for it. */ readonly sort: Sort; /** Since when its card is there to stand in for it (sight.ts). -Infinity: it has none. */ card: number }
+export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: QuickBatch | null; /** Which of the shares in detail.ts holds for it. */ readonly sort: Sort; /** Since when its card is there to stand in for it (sight.ts). -Infinity: it has none. */ card: number; /** `hide` and `card` as its batch knows them. */ told: number; carded: number }
 export interface Models {
   readonly object: THREE.Group;
   /** Whether a kind that stands somewhere has no model yet. */
@@ -40,7 +40,7 @@ export interface Models {
 
 interface Batch { kind: KitId; mesh: QuickBatch | null; near: number[]; far: number[]; room: number; items: Set<Thing>; /** When it was last needed, in refreshes. */ used: number; vertices: number }
 /** Batches nobody needs are kept until there are more than this many of them, or more vertices than that. */
-const IDLE = 10, MOST_VERTICES = 2_600_000;
+const IDLE = 10, MOST_VERTICES = 4_200_000;
 /** Whatever is gone from view this near is a small thing: a bench, a barrel, a string of flags. */
 const SMALL = 270;
 /** Which of the shares in detail.ts holds for it. */
@@ -61,7 +61,7 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
 
   const pick = (t: Thing): void => {
     if (!t.mesh) return;
-    const k = shares[t.sort];
+    const k = shares[t.sort]; t.told = t.hide; t.carded = t.card;
     t.mesh.setRange(t.id, t.near, t.far, t.lod * k[0], t.hide * k[1], !quiet, t.card);
   };
   const pose: Models['pose'] = (t, stretch, spread, sink, tilt) => {
@@ -118,7 +118,7 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1, lie, leans, sort = kind === 'home_rooms' ? 'room' : hide < SMALL ? 'built' : 'large', card = -Infinity) {
       let b = batches.get(kind);
       if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0 }; batches.set(kind, b); queue.push(b); }
-      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, sort, card };
+      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, sort, card, told: NaN, carded: NaN };
       b.items.add(t); items.add(t); stats.items = items.size;
       if (b.mesh) stand(b, t);
       return t;
@@ -137,7 +137,8 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     hush(on) { const was = quiet; quiet = on; return was; },
     refresh() {
       clock++;
-      for (const t of items) pick(t);
+      // Eighteen thousand of them every few metres: only who has changed is asked.
+      for (const t of items) if (t.hide !== t.told || t.card !== t.carded) pick(t);
       if (clock % 16 === 0) sweep();
     },
     work(until, waiting = false) {
