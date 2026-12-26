@@ -3,20 +3,22 @@
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  36.3 in
- 276.4 NO OFFER
- 286.2 picture offer 166 818 0.5 0 8 131
-node:internal/modules/run_main:123
-    triggerUncaughtException(
-    ^
-
-locator.click: Timeout 30000ms exceeded.
-Call log:
-  - waiting for locator('.rescue button').first()
-
-    at /tmp/w-logs/lean/pics.mjs:34:69 {
-  log: [ "  - waiting for locator('.rescue button').first()" ],
-  name: 'TimeoutError'
-}
-
-Node.js v22.23.5
+  30.7 in
+  76.4 picture elder 74 182 0.5 -3157 57 -690
+ 103.9 picture cave 75 281 0.5 -3840 26 2298
+ 105.9 [error] Error: THREE.BatchedMesh: Added geometry attribute "color" has an inconsistent itemSize or normalized value.
+    at R._validateGeometry (http://127.0.0.1:5463/assets/index-vUjpl4Rk.js:22:173245)
+    at R.addGeometry (http://127.0.0.1:5463/assets/index-vUjpl4Rk.js:22:175036)
+    at da (http://127.0.0.1:5463/assets/dungeon-BziOyFtA.js:1:36342)
+    at da.next (<anonymous>)
+    at lc (http://127.0.0.1:5463/assets/dungeon-BziOyFtA.js:1:50502)
+    at lc.next (<anonymous>)
+    at uc (http://127.0.0.1:5463/assets/dungeon-BziOyFtA.js:1:51351)
+    at uc.next (<anonymous>)
+    at w_e (http://127.0.0.1:5463/assets/index-vUjpl4Rk.js:5466:5906)
+    at async o (http://127.0.0.1:5463/assets/index-vUjpl4Rk.js:5594:5772)
+ 408.0 FAILED abbey page.waitForFunction: Timeout 300000ms exceeded.
+ 423.1 FAILED swim page.evaluate: TypeError: Cannot read properties of null (reading 'x')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:118)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
