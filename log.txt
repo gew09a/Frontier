@@ -1,5 +1,156 @@
-   0.0 without the repair
-  31.1 in
- 115.5 zone drowned_abbey
- 176.2 leg 0: 133 frames, a body drawn elsewhere in 133, my own in 4, furthest 31.02 m, who {"drowned_novice":16,"drowned_brother":101,"ME":4,"drowned_cantor":12}; my head out of the picture in 0; lens nearest 1.46 m; auras  / wading / glass_ward
- 230.1 leg 1: 128 frames, a body drawn elsewhere in 128, my own in 0, furthest 57.01 m, who {"gudgeon":6,"drowned_cantor":110,"bell_thrall":8,"precentor":4}; my head out of the picture in 21; lens nearest 0.38 m; auras  / glass_ward
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/pieces.test.ts (43 tests) 43847ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 10043ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 476ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 586ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 490ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 2044ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6876ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 3224ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 411ms
+ ✓ packages/shared/test/vale.test.ts (26 tests) 2957ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 406ms
+   ✓ who and what is where (11)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1682ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 453ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 42280ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 783ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 472ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1035ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1028ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3565ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 554ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1535ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1330ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 516ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1327ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 885ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1547ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1605ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1033ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1111ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 406ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 850ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 880ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1918ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3873ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3439ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 422ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 328ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 324ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 454ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 491ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 479ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 314ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 344ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 308ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 427ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 360ms
+     ✓ stay away by themselves where nobody has watched them yet 1132ms
+     ✓ leave somebody alone who stands about 1269ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2210ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1006ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46252ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 544ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9589ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 907ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 13799ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1113ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 8199ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 355ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 433ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 487ms
+     ✓ Morghul beats most who come alone, whatever they play 1140ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 375ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 543ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 389ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2035ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 870ms
+     ✓ draws the whole of it as one well-formed picture 1139ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 24ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3130ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1165ms
+     ✓ keeps its distance across the borders of cells 1743ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 35869ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2356ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 396ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 454ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 565ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 32096ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 1908ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 718ms
+     ✓ wear the colours of their country, walls and roof 566ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 623ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 13ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 8821ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 8784ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 2091ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 2055ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 297ms
+ ✓ packages/client/test/party.test.ts (4 tests) 20ms
+
+ Test Files  19 passed (19)
+      Tests  355 passed (355)
+   Start at  12:59:54
+   Duration  236.02s (tests 88%, import 8%, transform 3%)
+
