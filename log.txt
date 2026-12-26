@@ -1,12 +1,17 @@
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  34.8 in
-  72.2 picture town 247 2076 0.55 -7 8 128
- 104.6 picture street 191 2420 0.55 0 8 92
- 162.8 no telegraph
- 178.9 picture fight 129 1922 0.55 83 31 -150
- 209.0 picture vwood 134 1901 0.55 149 17 240
- 242.9 picture slam 54 264 0.55 2 0 6
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 100782ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 11731ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 59345ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6468ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 19378ms
+     ✓ is worked out in pieces that no tick feels 1474ms
+     ✓ is the same every time, on both sides 1472ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  21:59:07
+   Duration  105.37s (tests 96%, transform 4%, import 1%)
+
