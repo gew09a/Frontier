@@ -1,10 +1,10 @@
-import { ENEMY_ABILITIES, TICK_MS, xFor } from '@frontier/shared';
+import { ENEMY_ABILITIES, TICK_MS, isWall, xFor } from '@frontier/shared';
 import { caveWay } from './caveWay.ts';
 import { enemySwing } from '../combat/autoAttack.ts';
 import { canSee, distance } from '../combat/rules.ts';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { inTown } from '../safe.ts';
-import { girth, type Zone } from '../zone.ts';
+import { girth, terrain, type Zone } from '../zone.ts';
 import { continueCast, tryAbility } from './abilities.ts';
 import { losesNerve, noticed } from './nerve.ts';
 import { currentFoe } from './senses.ts';
@@ -72,6 +72,13 @@ function walkTo(zone: Zone, e: EnemyEntity, x: number, z: number, pace: number):
   ai.wishX = dir.x;
   ai.wishZ = dir.z;
   ai.wishPace = dir.x === 0 && dir.z === 0 ? 0 : pace;
+  if (pace < 1 && !zone.dungeon && ai.wishPace > 0 && overEdge(zone, e, dir.x, dir.z)) { stopMoving(ai); ai.drift = -ai.drift; }
+}
+/** Whoever only shifts his feet in a fight does not step over the edge of a wall: he would slide down it and stand at its foot. Running after somebody is another matter. */
+const EDGE_M = [0.5, 1] as const;
+function overEdge(zone: Zone, e: EnemyEntity, dx: number, dz: number): boolean {
+  const land = terrain(zone, e), { x, y, z } = e.move;
+  return EDGE_M.some((m) => land.height(x + dx * m, z + dz * m) < y - 0.2 && isWall(land, x + dx * m, z + dz * m));
 }
 
 export const alertState: AiState = {
