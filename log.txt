@@ -1,82 +1,107 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 9648ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 8939ms
- ✓ packages/server/test/server.test.ts (15 tests) 46783ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4779ms
-     ✓ serves static files without ever leaving the folder 315ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4391ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3373ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20362ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4729ms
-     ✓ shows other players running, jumping and stopping 1277ms
-     ✓ bounds a client that sends commands 10x too fast 4320ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 531ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 584ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 441ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 494ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 431ms
- ✓ packages/server/test/combat.test.ts (14 tests) 149ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11175ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4590ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1035ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 469ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4817ms
- ✓ packages/server/test/land.test.ts (12 tests) 8935ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1079ms
-     ✓ is the same land every time 443ms
-     ✓ holds its water: no lake or river stands above the land beside it 986ms
-     ✓ has roads one can walk from end to end 695ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2505ms
-     ✓ has no pit one falls into and never leaves 2589ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 91ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 22ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 608ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 529ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 370ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 53856ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5484ms
-     ✓ see garrisons only where a hold stands on them 866ms
-     ✓ are crossed by the Host, and not used by it 447ms
-     ✓ are walked from end to end, and nobody goes for the traveller 26847ms
-     ✓ are ridden as well, and nobody goes for the rider 19515ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1735ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1733ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2756ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 480ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 462ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 346ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 979ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 322ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5007ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4275ms
- ✓ packages/client/test/stairs.test.ts (4 tests) 11ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 12ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 9ms
- ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 1804ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 566ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 335ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 5148ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1335ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2033ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 842ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 32519ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9840ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 7859ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 12810ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1378ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 75ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 2897ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2883ms
+ ✓ packages/server/test/control.test.ts (10 tests) 13ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 8ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 54004ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 11617ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 734ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1470ms
+     ✓ is complete, reachable, readable and fair 1499ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 539ms
+     ✓ is complete, reachable, readable and fair 1309ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1213ms
+     ✓ is complete, reachable, readable and fair 1116ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 717ms
+     ✓ is complete, reachable, readable and fair 1029ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2001ms
+     ✓ is complete, reachable, readable and fair 1713ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1870ms
+     ✓ is complete, reachable, readable and fair 1319ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2228ms
+     ✓ is complete, reachable, readable and fair 1557ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1815ms
+     ✓ is complete, reachable, readable and fair 1455ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1178ms
+     ✓ is complete, reachable, readable and fair 1138ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1750ms
+     ✓ is complete, reachable, readable and fair 1434ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 723ms
+     ✓ is complete, reachable, readable and fair 1053ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 807ms
+     ✓ is complete, reachable, readable and fair 970ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1493ms
+     ✓ is complete, reachable, readable and fair 1297ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1359ms
+     ✓ is complete, reachable, readable and fair 1000ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 721ms
+     ✓ is complete, reachable, readable and fair 892ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1177ms
+     ✓ is complete, reachable, readable and fair 1139ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 7ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 10ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 53ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 10ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 106ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 8ms
+ ✓ packages/server/test/env.test.ts (3 tests) 7ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 17ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 32ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 39ms
 
  Test Files  18 passed (18)
-      Tests  157 passed (157)
-   Start at  01:27:15
-   Duration  160.04s (tests 89%, import 7%, transform 3%)
+      Tests  265 passed (265)
+   Start at  01:28:08
+   Duration  109.00s (tests 90%, import 5%, transform 5%)
 
