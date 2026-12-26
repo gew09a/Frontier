@@ -78,6 +78,13 @@ export interface Ways {
 export function createWays(roads: readonly RoadLine[]): Ways {
   const far = new Uint8Array(FAR_N * FAR_N);
   for (const r of roads) for (let i = 0; i + 1 < r.points.length; i++) stamp(far, FAR_N, FAR_CELL, -5120, -5120, 1, r.points[i]!, r.points[i + 1]!, Math.max(3.4, r.half), false);
+  // Where ways meet, people have stood and carts have turned: trodden ground a little wider than the ways themselves.
+  const meets: Yard[] = [];
+  for (const r of roads) for (const e of [r.points[0], r.points[r.points.length - 1]]) if (e) for (const o of roads) {
+    if (o === r || !o.points.some((p) => (p.x - e.x) ** 2 + (p.z - e.z) ** 2 < 49)) continue;
+    if (!meets.some((m) => (m.x - e.x) ** 2 + (m.z - e.z) ** 2 < 64)) meets.push({ x: e.x, z: e.z, r: Math.max(r.half, o.half) + 2.4, grade: r.paved && o.paved ? 0.7 : 0.34 });
+    break;
+  }
   const farT = new THREE.DataTexture(far, FAR_N, FAR_N, THREE.RedFormat, THREE.UnsignedByteType);
   farT.minFilter = THREE.LinearMipmapLinearFilter; farT.magFilter = THREE.LinearFilter; farT.generateMipmaps = true; farT.anisotropy = thrift.on ? 1 : 4; farT.needsUpdate = true;
   const near = new Uint8Array(NEAR_N * NEAR_N * 4), back = new Uint8Array(near.length), nearT = new THREE.DataTexture(near, NEAR_N, NEAR_N, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -85,7 +92,7 @@ export function createWays(roads: readonly RoadLine[]): Ways {
   landUniforms.uFar.value = farT; landUniforms.uNear.value = nearT;
   const at = landUniforms.uNearAt.value;
   at.set(1e6, 1e6, NEAR_M, 1 / NEAR_M);
-  let yards: readonly (readonly Yard[])[] = [], lamps: readonly Lamp[] = [], px = 1e6, pz = 1e6, job: Steps<{ x0: number; z0: number }> | null = null, stale = true;
+  let yards: readonly (readonly Yard[])[] = [meets], lamps: readonly Lamp[] = [], px = 1e6, pz = 1e6, job: Steps<{ x0: number; z0: number }> | null = null, stale = true;
   /** Since when it is out of date, and since when nothing more has come. What the picture was made with, and where its corner is. */
   let since = 0, last = 0, drawnYards: readonly Yard[] = [], drawnLamps: readonly Lamp[] = [];
   const corner = { x: 1e6, z: 1e6 };
@@ -129,7 +136,7 @@ export function createWays(roads: readonly RoadLine[]): Ways {
       }
       return false;
     },
-    setYards(...lists) { yards = lists; if (!alike(drawnYards, round(corner.x, corner.z))) outdated(); },
+    setYards(...lists) { yards = [meets, ...lists]; if (!alike(drawnYards, round(corner.x, corner.z))) outdated(); },
     setLamps(l) { lamps = l; if (!alike(drawnLamps, showing(l, 0, corner.x, corner.z))) outdated(); },
     dispose() { farT.dispose(); nearT.dispose(); landUniforms.uFar.value = landUniforms.uNear.value = null; },
   };

@@ -6,6 +6,7 @@ import { BURNT } from './burnt.ts';
 import { BUSHES } from './bushes.ts';
 import { COLD } from './cold.ts';
 import { DRY } from './dry.ts';
+import { LAID } from './laid.ts';
 import { MILD } from './mild.ts';
 import { ROCKS } from './rocks.ts';
 import { moved, part, stone } from './shapes.ts';
@@ -17,7 +18,7 @@ import type { DressKind, WildEntry, WildKind } from './types.ts';
 
 /** One model for every kind, from the file of its country. */
 export const GROWTH_KIT: Readonly<Record<GrowthKind, WildEntry>> = { ...MILD, ...COLD, ...DRY, ...WET, ...WRONG, ...ROCKS, ...STRANGE, ...BONES, seapine: { variants: 3, build: seapine } };
-export const DRESS_KIT: Readonly<Record<DressKind, WildEntry>> = { ...BUSHES, ...SMALL, ...BURNT };
+export const DRESS_KIT: Readonly<Record<DressKind, WildEntry>> = { ...BUSHES, ...SMALL, ...BURNT, ...LAID };
 
 /** The models of the old kinds end at two levels; this is what they look like on the horizon. */
 const sized = (p: Prop, k: number): Prop => moved(p, [0, 0, 0], k);

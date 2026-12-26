@@ -276,6 +276,10 @@ const FRAG = /* glsl */`
   // ── Where people walk ──
   vec4 way = wayAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 2.0 * near_ );
   float road = ( 1.0 - way.r ) * 8.0, settled = smoothstep( ${inLook('0.12, 0.78', '0.22, 0.72')}, way.g ), grade = way.b, worn = max( ${inLook('wayShare( road, n )', '1.0 - smoothstep( 1.75, 3.15, road )')}, settled );
+  ${PAINTED ? `// Its edge frays, and between the ruts, where neither hoof nor wheel goes, what grows beside it has come back.
+  worn = max( wayShare( road + ( wide - 0.5 ) * 1.1, n ), settled );
+  float back_ = ( 1.0 - smoothstep( 0.16, 0.52, road + ( drift.g - 0.5 ) * 0.5 ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.30, 0.45, grade ) ) * ( 1.0 - smoothstep( 35.0, 110.0, dist ) );
+  worn *= 1.0 - 0.66 * back_ * smoothstep( 0.40, 0.58, n * 0.6 + wide * 0.4 );` : ''}
   ${PAINTED ? DUSTY : ''}
   if ( worn > 0.0 ) {
     Surf soil = surfFlat( SURF_EARTH, wp, 1.2 );
@@ -284,6 +288,9 @@ const FRAG = /* glsl */`
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 60.0, dist ) );
     ${PAINTED ? 'dirt = landDirt( vTone, clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ), snowy_, vMore.x, rut * 0.6 + 0.35 * n );' : ''}
     dirt *= 1.0 - ${inLook('0.20', '0.34')} * rut;
+    ${PAINTED ? `// Small stones thrown to the side, along both rims.
+    float thrown = smoothstep( 1.35, 2.2, road + ( n - 0.5 ) * 1.2 ) * smoothstep( 0.44, 0.62, drift.g * 0.5 + wide * 0.5 ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 30.0, 90.0, dist ) ) * ( 1.0 - snowy_ );
+    if ( thrown > 0.01 ) { Surf peb = groundFlat( GR_GRAVEL, wp ); float g = surfEdge( soil, peb, thrown * 0.8, 0.3 ); dirt = mix( dirt, mix( dirt, vRock * 1.2, 0.55 ) * ( 0.70 + 0.55 * peb.h ), g ); soil = surfOver( soil, peb, thrown * 0.8, 0.3 ); }` : ''}
     float t = surfEdge( s, soil, worn, ${inLook('0.34', '0.22')} ), wet = 0.5 + 0.3 * rut;
     Surf under = soil;
     if ( grade > ${inLook('0.36', '0.45')} ) {

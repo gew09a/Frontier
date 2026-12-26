@@ -1,4 +1,4 @@
-import { CELL_M, roll, type BiomeId, type Land, type RiverLine } from '@frontier/shared';
+import { CELL_M, roll, type BiomeId, type Land, type RiverLine, type RoadLine } from '@frontier/shared';
 import type { DressKind, DressProp } from '../kit/biomes/index.ts';
 import { flowOf, type Flow } from './flows.ts';
 
@@ -92,6 +92,35 @@ export function footCell(land: Ground & Pick<Land, 'sampleGrid' | 'water'>, cx: 
       if (roll(ix, iz, 160 + k) > (near ? 0.5 : 0.3) * much) continue;
       const x = x0 + (i + roll(ix, iz, 163 + k)) * GRID, z = z0 + (j + roll(ix, iz, 166 + k)) * GRID, big = near && k === 0; if (land.road(x, z) < 2 || land.water(x, z)) continue;
       out.push({ kind: stoneOf(land.biome(x, z), roll(ix, iz, 169 + k)), x, z, yaw: roll(ix, iz, 172 + k) * 6.283, s: (big ? 1.1 : 0.5) + (big ? 1.5 : 0.7) * roll(ix, iz, 175 + k) ** 2, seed: Math.floor(roll(ix, iz, 178 + k) * 1e9) });
+    }
+  }
+  return out;
+}
+
+// ── Beside roads ──
+const laid = new WeakMap<readonly RoadLine[], Map<number, number[]>>();
+function stretchesBy(roads: readonly RoadLine[]): Map<number, number[]> {
+  let cells = laid.get(roads); if (cells) return cells;
+  cells = new Map();
+  for (const [q, r] of roads.entries()) for (let i = 0; i + 1 < r.points.length; i++) { const a = r.points[i]!, seen = new Set<number>(); for (const p of [-9, 9]) for (const o of [-9, 9]) { const key = keyOf(Math.floor((a.x + p) / CELL_M), Math.floor((a.z + o) / CELL_M)); if (seen.has(key)) continue; seen.add(key); const l = cells.get(key); if (l) l.push(q * 65536 + i); else cells.set(key, [q * 65536 + i]); } }
+  laid.set(roads, cells);
+  return cells;
+}
+/** Metres of one piece of wall. */
+const PIECE = 2.6;
+/** Where the hill falls away beside a road it is held up by a wall without mortar; where it only leans, by a few stones. Along the rest lies what wheels have thrown aside. */
+export function roadsideCell(land: Ground & Pick<Land, 'roads' | 'water'>, cx: number, cz: number): DressProp[] {
+  const out: DressProp[] = [];
+  for (const code of stretchesBy(land.roads).get(keyOf(cx, cz)) ?? []) {
+    const q = code >> 16, i = code & 65535, r = land.roads[q]!, a = r.points[i]!, b = r.points[i + 1]!, len = Math.hypot(b.x - a.x, b.z - a.z) || 1, dx = (b.x - a.x) / len, dz = (b.z - a.z) / len, n = Math.max(1, Math.round(len / PIECE));
+    for (let k = 0; k < n; k++) for (const s of [-1, 1]) {
+      const m = ((k + 0.5) / n) * len, e = r.half + 0.75, x = a.x + dx * m - dz * s * e, z = a.z + dz * m + dx * s * e, dice = (c: number): number => roll(q * 977 + i * 4 + k, s + 5, 190 + c);
+      if (Math.floor(x / CELL_M) !== cx || Math.floor(z / CELL_M) !== cz || land.road(x, z) < 0.3) continue;
+      const y = land.height(x, z), falls = (y - land.height(x - dz * s * 3.2, z + dx * s * 3.2)) / 3.2, biome = land.biome(x, z), along = Math.atan2(-dz, dx) + (s > 0 ? 0 : Math.PI);
+      // Not all of it still stands.
+      if (falls > 0.46 && Math.sin(i * 0.37 + q * 2.1 + s) > -0.75 && dice(0) < 0.93) { if (!land.water(x, z)) out.push({ kind: 'drystone', x, z, yaw: along + (dice(1) - 0.5) * 0.08, s: (len / n / PIECE) * (1 + dice(2) * 0.08), seed: (DARK.has(biome) ? 2 : RED.has(biome) ? 1 : 0) + (dice(3) < 0.5 ? 3 : 0) }); continue; }
+      if (dice(4) > (falls > 0.22 ? 0.42 : 0.07)) continue;
+      const off = dice(5) * 0.8; out.push({ kind: stoneOf(biome, dice(6)), x: x - dz * s * off, z: z + dx * s * off, yaw: dice(7) * 6.283, s: (falls > 0.22 ? 0.55 : 0.3) + 0.45 * dice(8), seed: Math.floor(dice(9) * 1e9) });
     }
   }
   return out;
