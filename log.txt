@@ -1,124 +1,115 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
-
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 7108ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1898ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 2732ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1159ms
- ✓ packages/server/test/crafts.test.ts (17 tests) 11787ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 4065ms
-     ✓ a blow in between, and the work is for nothing 6151ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 615ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 21987ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 15690ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 6165ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3642ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3623ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 25539ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7195ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6072ms
-     ✓ a rush at the target lands where the server says (0 ms) 3820ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3142ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4604ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5320ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7431ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6037ms
-     ✓ a rush at the target lands where the server says (140 ms) 3869ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3053ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4023ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5686ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 55687ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 14469ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 936ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1856ms
-     ✓ is complete, reachable, readable and fair 1240ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 700ms
-     ✓ is complete, reachable, readable and fair 811ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1532ms
-     ✓ is complete, reachable, readable and fair 707ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 900ms
-     ✓ is complete, reachable, readable and fair 621ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2473ms
-     ✓ is complete, reachable, readable and fair 1233ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2307ms
-     ✓ is complete, reachable, readable and fair 992ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2705ms
-     ✓ is complete, reachable, readable and fair 1136ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2233ms
-     ✓ is complete, reachable, readable and fair 970ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1461ms
-     ✓ is complete, reachable, readable and fair 731ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2161ms
-     ✓ is complete, reachable, readable and fair 931ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 879ms
-     ✓ is complete, reachable, readable and fair 643ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1011ms
-     ✓ is complete, reachable, readable and fair 622ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1876ms
-     ✓ is complete, reachable, readable and fair 735ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1676ms
-     ✓ is complete, reachable, readable and fair 668ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 910ms
-     ✓ is complete, reachable, readable and fair 512ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1495ms
-     ✓ is complete, reachable, readable and fair 736ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 567ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 402ms
- ✓ packages/client/test/climb.test.ts (18 tests) 74ms
- ✓ packages/shared/test/hops.test.ts (1 test) 2811ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 2809ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 86ms
- ✓ packages/server/test/validate.test.ts (7 tests) 65ms
- ✓ packages/client/test/finds.test.ts (3 tests) 8ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 323ms
- ✓ packages/client/test/sight.test.ts (2 tests) 18ms
- ✓ packages/server/test/env.test.ts (3 tests) 9ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 6756ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 1003ms
- ✓ packages/client/test/larder.test.ts (1 test) 3707ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 3705ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 22ms
- ✓ packages/server/test/lists.test.ts (8 tests) 45ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 32ms
+ ✓ packages/server/test/caves.test.ts (10 tests) 10168ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 2727ms
+     ✓ has everybody in it who should be there, on the floor, and nobody else, before one is inside 383ms
+     ✓ lets a fight go through its mouth: they come out after one, and go home again 556ms
+     ✓ shows those on one side to those on the other, both ways, and to nobody through the hill 365ms
+     ✓ leads everybody out: from every place in it there is a way to the mouth, and through the crawl as well 304ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 510ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 876ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 2887ms
+     ✓ can be told from the notes to the scythe by a mage 674ms
+     ✓ can be told from the notes to the scythe by a ranger 673ms
+ ✓ packages/server/test/open.test.ts (52 tests) 40016ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1320ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 529ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 345ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 540ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 568ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 429ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 487ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 495ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 454ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 493ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 463ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 508ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 555ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 540ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 377ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 506ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1634ms
+     ✓ put nobody into a wall, a rock or a house 2995ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2935ms
+     ✓ leave the places of a much weaker neighbour in peace 18825ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 338ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 319ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 379ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 401ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 355ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 173ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 50ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 5229ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 2068ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1982ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 28352ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 8436ms
+     ✓ one address cannot take all places, nor sit on many without joining 12379ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1174ms
+     ✓ so is an enemy, and another one takes its place 1107ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5254ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 38345ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 431ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 7285ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 29562ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 2305ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 592ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1679ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 67ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 333ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3830ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 1196ms
+     ✓ come out the same when they are worked out a second time 1195ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 522ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 12ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 7ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 8737ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 5637ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 2219ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2158ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2080ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 690ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 684ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 94ms
+ ✓ packages/client/test/standing.test.ts (3 tests) 7ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1160ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1157ms
 
  Test Files  20 passed (20)
-      Tests  231 passed (231)
-   Start at  15:53:55
-   Duration  164.48s (tests 86%, import 10%, transform 4%)
+      Tests  283 passed (283)
+   Start at  15:53:57
+   Duration  165.05s (tests 87%, import 8%, transform 5%)
 
