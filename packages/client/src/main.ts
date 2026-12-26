@@ -16,14 +16,10 @@ import { createEntryScreen, rememberCharacter, type EntryScreen } from './game/e
 import { loadSurfaces } from './render/materials/index.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
-<<<<<<< HEAD
 import { createGraphicsChoice, offerPotato } from './game/graphicsChoice.ts';
-import { anew, comingBack, WORLD_NAME } from './game/looks.ts';
-import { PLAIN } from './render/graphics.ts';
-=======
-import { comeBack, comingBack, WORLD_NAME } from './game/looks.ts';
+import { anew, comeBack, comingBack, WORLD_NAME } from './game/looks.ts';
 import { createRenewal, scriptOf } from './game/renewal.ts';
->>>>>>> big
+import { PLAIN } from './render/graphics.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
 import { loadSettings } from './game/settings.ts';

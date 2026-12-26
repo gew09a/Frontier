@@ -38,13 +38,8 @@ export function switchLook(v: Look, inWorld = false): boolean {
 /** The next page of this tab goes straight back into the world. */
 export function comeBack(): void { try { sessionStorage.setItem(BACK, '1'); } catch { /* then he picks his character himself */ } }
 /** The page once more, and whoever was in the world comes back into it. */
-<<<<<<< HEAD
 export function anew(inWorld: boolean): void {
-  try { if (inWorld) sessionStorage.setItem(BACK, '1'); } catch { /* then he picks his character himself */ }
-=======
-function anew(inWorld: boolean): void {
   if (inWorld) comeBack();
->>>>>>> big
   // What the address asks for would win over what has just been chosen.
   const url = new URL(location.href); for (const k of ['look', 'built', 'grown', 'graphics']) url.searchParams.delete(k); history.replaceState(null, '', url);
   location.reload();
