@@ -1,10 +1,10 @@
-   0.0 building
 [plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 1200 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  24.5 in after 11.9 s; downloaded 4.28 MB
-  51.2 {"place":"vwood","frames":173,"rafs":238,"median":33.4,"worst":183.35,"script":19.98,"layout":0.33,"task":25.7,"ours":24.42,"own":{"sim":2.37,"actors":6.65,"env":1.44,"modules":4,"render":9.96},"calls":46,"ktris":216,"ratio":0.5,"passes":0,"upKB":1,"texMB":10,"bufMB":159,"msMB":0,"heapMB":529,"dom":4256,"people":12,"foes":15,"at":[149,17,240]}
-  99.5 {"place":"elder","frames":270,"rafs":493,"median":33.3,"worst":172.23,"script":11.49,"layout":0.11,"task":14.02,"ours":20.23,"own":{"sim":1.6,"actors":2.65,"env":1.23,"modules":2.32,"render":12.43},"calls":72,"ktris":184,"ratio":0.5,"passes":0,"upKB":1,"texMB":77,"bufMB":314,"msMB":0,"heapMB":862,"dom":4264,"people":3,"foes":14,"at":[-3157,57,-690]}
- 138.6 {"place":"air","frames":106,"rafs":237,"median":33.4,"worst":183.3,"script":20.93,"layout":4.75,"task":34.28,"ours":20.37,"own":{"sim":2.49,"actors":1.31,"env":6.61,"modules":3.12,"render":6.84},"calls":10,"ktris":46,"ratio":0.5,"passes":0,"upKB":46,"texMB":76,"bufMB":247,"msMB":0,"heapMB":890,"dom":4265,"people":1,"foes":0,"at":[752,629,-4712]}
+  32.6 in
+  76.4 picture elder 72 184 0.5 -3157 57 -690
+ 104.1 picture air 29 121 0.5 752 597 -1893
+ 121.7 picture pass 114 387 0.5 1158 326 -2467
+ 142.6 picture cinder 72 234 0.5 2791 178 -3774
