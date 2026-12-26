@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, request, type IncomingMessage } from 'node:http';
 import { connect as dial } from 'node:net';
@@ -94,7 +94,7 @@ const all = new Set<Container>();
 export const removeAll = async (): Promise<void> => { for (const c of all) await c.remove(); for (const t of copies.splice(0)) rmSync(t, { recursive: true, force: true }); };
 
 /** Whom a process has started, and whom those have. */
-function offspring(pid: number): number[] {
+export function offspring(pid: number): number[] {
   const parents = readdirSync('/proc').filter((p) => /^\d+$/.test(p)).flatMap((p) => { try { return [[Number(p), Number(/^\d+ \(.*\) \S (\d+)/s.exec(readFileSync(`/proc/${p}/stat`, 'utf8'))![1])] as const]; } catch { return []; } });
   const of = (id: number): number[] => parents.filter(([, up]) => up === id).flatMap(([p]) => [p, ...of(p)]);
   return of(pid);
@@ -129,6 +129,14 @@ export function container(databaseUrl: string, port: number, o: { tree?: string;
   all.add(c);
   return c;
 }
+
+/** As much of the machine as the platform gives: memory in megabytes, and processors. Linux only, and it asks for sudo. */
+export function limit(c: Container, mb: number, cpus: number): void {
+  const at = `/sys/fs/cgroup/frontier_${c.port}`;
+  execFileSync('sudo', ['sh', '-c', `echo '+cpu +memory' > /sys/fs/cgroup/cgroup.subtree_control; mkdir -p ${at} && echo ${mb * 1024 * 1024} > ${at}/memory.max && echo 0 > ${at}/memory.swap.max; echo '${Math.round(cpus * 100_000)} 100000' > ${at}/cpu.max && for p in ${[c.pid, ...offspring(c.pid)].join(' ')}; do echo $p > ${at}/cgroup.procs; done`]);
+}
+/** What such a container has run into since it was limited. */
+export const strain = (c: Container): string => ['memory.current', 'cpu.stat', 'memory.events', 'memory.stat'].map((f) => { const t = readFileSync(`/sys/fs/cgroup/frontier_${c.port}/${f}`, 'utf8'); return f === 'memory.current' ? `${Math.round(Number(t) / 1048576)} MB` : (t.match(/^(usage_usec|nr_periods|nr_throttled|throttled_usec|max|oom_kill|pgmajfault|workingset_refault_file) \d+/gm) ?? []).join(', '); }).join(' | ');
 
 export const health = (c: Container): Promise<{ ok: boolean; waiting?: boolean; players?: number } | null> => fetch(`http://127.0.0.1:${c.port}/api/health`).then(async (x) => (x.status === 200 ? await x.json() as { ok: boolean; waiting?: boolean } : null), () => null);
 /** Resolves when it answers the way that is meant. */
