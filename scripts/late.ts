@@ -10,6 +10,7 @@
  */
 import { Session } from 'node:inspector';
 import { registerHooks } from 'node:module';
+import { PerformanceObserver } from 'node:perf_hooks';
 import type * as Foundry from '../packages/client/src/render/env/continent/foundry.ts';
 import type * as Labour from '../packages/client/src/render/env/continent/labour.ts';
 
@@ -29,10 +30,16 @@ const level = opt('level', 3) as 0 | 1 | 2 | 3, speed = opt('speed', 10.6), metr
 const ROUTES: Readonly<Record<string, readonly [x: number, z: number, x1: number, z1: number]>> = { hollowdown: [-2560, 1640, -2900, 2300], wood: [-1500, -2300, -900, -2000], steppe: [3350, 1368, 3700, 760], flight: [-3000, 1900, 600, 900], town: [-1950, 900, -2090, 390] };
 const cpu = (): number => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
 // The land gives itself so many milliseconds of a picture; here they are the processor's, whoever else is using it.
+/** How long the picture just now has stood still for collecting rubbish. Here that is the rubbish of everybody, helpers and all, in one heap; in a browser each has his own. */
+const bin = new PerformanceObserver(() => { /* asked by swept() */ }); bin.observe({ entryTypes: ['gc'] });
+const swept = (): number => bin.takeRecords().reduce((n, e) => n + e.duration, 0);
 /** What the helpers have worked in the middle of our pictures, for here they live in the same thread. It is not ours. */
 let lent = 0;
 const own = (): number => cpu() - lent;
-const CLOCK = performance; Object.defineProperty(globalThis, 'performance', { value: Object.assign(Object.create(CLOCK) as object, { now: () => own() / quick }), configurable: true });
+const CLOCK = performance;
+/** The land looks at the clock after every fence it has put up, and the processor's clock takes longer to read than that: so it is read anew ten times in a millisecond at most. */
+let read = -1, then = 0; const glance = (): number => { const w = CLOCK.now(); if (read < 0 || w - then > 0.1 || w < then) { read = own(); then = w; } return read + (w - then); };
+ Object.defineProperty(globalThis, 'performance', { value: Object.assign(Object.create(CLOCK) as object, { now: () => glance() / quick }), configurable: true });
 
 const land = installRealLand();
 for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter((a) => !a.startsWith('--')) : Object.keys(ROUTES)) {
@@ -66,7 +73,14 @@ for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter
   // The cover is gone and he looks round; half of the land is still on its way.
   const first: number[] = [], whose: string[] = []; let worst = 0, who = '-';
   probe.after = (layer) => { const t = own(), ms = (t - mark) / quick; if (ms > worst) { worst = ms; who = layer; } mark = t; };
-  for (let i = 0; i < 60 * 25; i++) { worst = 0; first.push(frame(0)); whose.push(`${who} after ${(i / FPS).toFixed(1)} s`); }
+  // What comes up in front of him, how near, and when the last of it.
+  const seen = new Map<string, { n: number; least: number; last: number; before: number[] }>(); let at = 0;
+  probe.late = (what, m, _to, x, z) => {
+    const l = seen.get(what) ?? { n: 0, least: Infinity, last: 0, before: [] }; l.n++; l.least = Math.min(l.least, m); l.last = at; seen.set(what, l);
+    // Before his eyes: he sees 48 degrees to either side.
+    const dx = x - camera.position.x, dz = z - camera.position.z; if (dx * ux + dz * uz > Math.hypot(dx, dz) * 0.67) l.before.push(at);
+  };
+  for (let i = 0; i < 60 * 25; i++) { at = i / FPS; worst = 0; swept(); first.push(frame(0)); const rubbish = swept(); whose.push(`${who} after ${(i / FPS).toFixed(1)} s${rubbish > 5 ? `, rubbish ${rubbish.toFixed(0)}` : ''}`); }
   probe.after = null;
   const over = (ms: number): number => first.filter((f) => f > ms).length, lastLong = first.findLastIndex((f) => f > 8);
   const late = new Map<string, { n: number; least: number; share: number }>(); busy = castBusy = 0; took.clear();
@@ -87,6 +101,7 @@ for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter
   probe.late = probe.after = null; spent.sort((a, b) => a - b); const st = env.models.stats, sel = env.terrain.selection;
   console.log(`\n${route}, step ${level}, ${speed} m/s over ${Math.round(going)} m, ${helpers} helper${helpers > 1 ? 's' : ''}: the foundry ${Math.round((castBusy / ((n / FPS) * 1000)) * 100)} %, the helpers at work ${Math.round((busy / helpers / ((n / FPS) * 1000)) * 100)} % of the time; this side ${(spent.reduce((a, b) => a + b, 0) / spent.length).toFixed(2)} ms a picture, 99 of 100 under ${spent[Math.floor(spent.length * 0.99)]!.toFixed(1)}, longest ${spent.at(-1)!.toFixed(1)}; ready to look round after ${(ready / 1000).toFixed(1)} s, ${(loaded / 1000).toFixed(1)} s of processor time in all`);
   console.log(`  the first 25 s after the cover, standing: ${(first.reduce((a, b) => a + b, 0) / first.length).toFixed(1)} ms a picture, ${over(16)} over 16 ms, ${over(50)} over 50, ${over(200)} over 200, the longest ${first.map((f, i) => ({ f, i })).sort((a, b) => b.f - a.f).slice(0, 6).map(({ f, i }) => `${f.toFixed(0)} (${whose[i]})`).join(', ')}; the last over 8 ms after ${(lastLong / FPS).toFixed(0)} s`);
+  console.log(`  what came up in those 25 s: ${[...seen].map(([k, l]) => `${k} ${l.n} (nearest ${Math.round(l.least)} m, the last after ${l.last.toFixed(1)} s; ${l.before.length} of them before his eyes${l.before.length ? `, half after ${l.before[l.before.length >> 1]!.toFixed(1)}, nine in ten after ${l.before[Math.floor(l.before.length * 0.9)]!.toFixed(1)}, the last after ${l.before.at(-1)!.toFixed(1)} s` : ''})`).join(', ') || 'nothing'}`);
   console.log(`  there: ${st.items} things of ${st.kinds} kinds (${(st.vertices / 1e6).toFixed(2)} M vertices), ${env.woods.stats.cards} cards in ${env.woods.stats.near}+${env.woods.stats.far} squares, ${env.terrain.stats.slots} chunks (${sel.count} drawn, ${sel.wantedCount} still wanted); ${Math.round(heap.heapUsed / 1e6)} MB heap, ${Math.round(heap.arrayBuffers / 1e6)} MB arrays`);
   // How often the card is spoken to: for the picture, and for the shadow of the sun. Four ways round.
   env.object.updateMatrixWorld(true); env.sun.shadow.updateMatrices(env.sun); const lit = env.sun.shadow.getFrustum(), sees = new THREE.Frustum(), from = camera.quaternion.clone(), turn = new THREE.Quaternion();
