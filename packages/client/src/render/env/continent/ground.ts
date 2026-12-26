@@ -111,6 +111,13 @@ vec3 landGlow = vec3( 0.0 );
 float mirror = 0.0;
 float ribAt( vec2 f, float blur ) { return texture( uSurfTint, vec3( f, float( SURF_EARTH ) ), blur ).a * 0.6 + texture( uSurfTint, vec3( f * vec2( 0.31, 0.22 ) + 0.4, float( SURF_STONE ) ), blur ).a * 0.4; }
 ${WEAR_GLSL}
+/** Stone once more and finer, for the last twenty metres. Read from the one side it faces most: what is a finger wide shows no seam there, and three sides of it cost a waterfall a quarter of its picture. */
+Surf gritAt( vec3 p, vec3 n ) {
+  vec3 w = abs( n ), q = p / ( SURF_TILE[ SURF_STONE ] * 0.62 ); bool top = w.y >= max( w.x, w.z ), side_ = w.x > w.z; vec3 m = top ? vec3( 1.0 ) : vec3( 1.0, -1.0, 1.0 );
+  vec3 dx = dFdx( q ) * m, dy = dFdy( q ) * m; q *= m; vec2 at = top ? q.xz : side_ ? q.zy : q.xy, ax = top ? dx.xz : side_ ? dx.zy : dx.xy, ay = top ? dy.xz : side_ ? dy.zy : dy.xy;
+  vec4 c = textureGrad( uSurfTint, vec3( at, float( SURF_STONE ) ), ax, ay ), b = textureGrad( uSurfBump, vec3( at, float( SURF_STONE ) ), ax, ay ); vec2 d = b.rg - 0.50196;
+  return Surf( surfTint( c.rgb, SURF_STONE ), c.a, b.b, ( top ? vec3( d.x, 0.0, d.y ) : side_ ? vec3( 0.0, - d.y, d.x ) : vec3( d.x, - d.y, 0.0 ) ) * 2.0 * SURF_STEEP[ SURF_STONE ] );
+}
 vec4 wayAt( vec2 p ) {
   vec4 far = vec4( texture2D( uFar, ( p + 5120.0 ) / 10240.0 ).r, 0.0, 0.0, 0.0 );
   vec2 q = ( p - uNearAt.xy ) * uNearAt.w, e = abs( q - 0.5 );
@@ -333,7 +340,7 @@ const FRAG = /* glsl */`
     Surf crag = surfRound( SURF_STONE, vWorld * vec3( 1.0, 1.35, 1.0 ), side, 2.6 );
     // From close by the same stone again, four times finer: with one's nose at it a crack is a finger wide and not a ditch.
     float by = ( 1.0 - smoothstep( 7.0, 20.0, dist ) ) * 0.8 * smoothstep( 0.02, 0.25, steep );
-    if ( by > 0.01 ) { Surf grit = surfRound( SURF_STONE, vWorld.yxz * 1.13 + 3.7, side.yxz, 0.62 ); crag.tint = mix( crag.tint, mix( vec3( 1.0 ), crag.tint, 0.55 ) * grit.tint, by ); crag.open = mix( crag.open, mix( 1.0, crag.open, 0.6 ) * grit.open, by ); crag.slope = mix( crag.slope, crag.slope * 0.6 + grit.slope.yxz * 0.9, by ); }
+    if ( by > 0.01 ) { Surf grit = gritAt( vWorld.yxz * 1.13 + 3.7, side.yxz ); crag.tint = mix( crag.tint, mix( vec3( 1.0 ), crag.tint, 0.55 ) * grit.tint, by ); crag.open = mix( crag.open, mix( 1.0, crag.open, 0.6 ) * grit.open, by ); crag.slope = mix( crag.slope, crag.slope * 0.6 + grit.slope.yxz * 0.9, by ); }
     float k = surfEdge( s, crag, steep, 0.2 ), beds = vMore.w;
     // Beds of paler and darker stone, dipping a little, with a dark seam under every one. Large ones far away, or they would only flicker.
     float dip = vWorld.x * 0.045 - vWorld.z * 0.03 + ( n - 0.5 ) * 1.6 + wide * 3.0;
@@ -387,15 +394,17 @@ const FRAG = /* glsl */`
     ${PAINTED ? `// Small stones thrown to the side, along both rims.
     float thrown = smoothstep( 1.35, 2.2, road + ( n - 0.5 ) * 1.2 ) * smoothstep( 0.44, 0.62, drift.g * 0.5 + wide * 0.5 ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 30.0, 90.0, dist ) ) * ( 1.0 - snowy_ );
     if ( thrown > 0.01 ) { Surf peb = groundFlat( GR_GRAVEL, wp ); float g = surfEdge( soil, peb, thrown * 0.8, 0.3 ); dirt = mix( dirt, mix( dirt, vRock * 1.2, 0.55 ) * ( 0.70 + 0.55 * peb.h ), g ); soil = surfOver( soil, peb, thrown * 0.8, 0.3 ); }` : ''}
-    float t = surfEdge( s, soil, worn, ${inLook('0.34', '0.22')} ), wet = 0.5 + 0.3 * rut;
+    float t = surfEdge( s, soil, worn, ${inLook('0.34', '0.22')} ), lies = worn, wet = 0.5 + 0.3 * rut;
     Surf under = soil;
     if ( grade > ${inLook('0.36', '0.45')} ) {
       Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? ${inLook('1.25', '1.7')} : 1.0 );
       vec3 st = mix( vec3( 0.178, 0.160, 0.136 ), vec3( 0.262, 0.238, 0.203 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.84 + 0.32 * wide );
       float laid = smoothstep( ${inLook('0.40, 0.64', '0.45, 0.6')}, grade + ${inLook('( n - 0.5 ) * 0.16', '0.0')} ) * ( 1.0 - ${inLook('0.5', '0.8')} * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, ${inLook('0.06 + 0.86', '0.30 + 0.62')} * laid, ${inLook('0.36', '0.10')} );
       dirt = mix( dirt * ${inLook('mix( 1.0, 0.86, smoothstep( 0.36, 0.60, grade ) )', '0.8')}, st, up ); under = surfOver( soil, stones, ${inLook('0.06 + 0.86', '0.30 + 0.62')} * laid, ${inLook('0.36', '0.10')} ); wet = mix( wet, 0.5, up );
+      ${PAINTED ? `// It has no edge but its last stones: they lie singly in the grass, the high ones furthest out, and between them it has come up again.
+      float loose = laid * ( 1.0 - smoothstep( 60.0, 140.0, dist ) ) * ( 1.0 - snowy_ ); lies = mix( worn, smoothstep( 0.44, 0.62, worn * ( 0.72 + 0.62 * worn ) + ( stones.h - 0.62 ) * 0.95 + ( n - 0.5 ) * 0.34 ), loose ); t = mix( t, lies, loose );` : ''}
     }
-    col = mix( col, dirt, t ); s = surfOver( s, under, worn, ${inLook('0.34', '0.22')} ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
+    col = mix( col, dirt, t ); s = surfOver( s, under, lies, ${inLook('0.34', '0.22')} ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
   }
   ${PAINTED ? DRIFTED + AT_FEET : ''}
   // Chalk, where somebody has cut a picture into the hill. Asked only inside its box, so it costs nobody else anything.

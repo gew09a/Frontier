@@ -1,4 +1,4 @@
-import { BOOKS, FOOTPRINTS, HOLDS, planOf, roll, wornIn, type Land, type ScatterProp, type StructureKind } from '@frontier/shared';
+import { FOOTPRINTS, HOLDS, planOf, regionAt, roll, wornIn, type Land, type RegionId, type ScatterProp, type StructureKind } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 
 /**
@@ -72,20 +72,26 @@ const STEP_M = 2.5;
 interface Thing { t: Trace; x: number; z: number; /** Its front looks this way. */ sx: number; sz: number; hx: number; hz: number; dice: number; town: boolean }
 const clamp = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v), smooth = (a: number, b: number, v: number): number => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-let hubs: readonly { x: number; z: number; r: number }[] | null = null;
-/** Wherever people live close together: there the ways are walked beside as much as on. */
-export const hubsOfAll = (): readonly { x: number; z: number; r: number }[] => (hubs ??= BOOKS.flatMap((b) => [...(planOf(b.id)?.places.values() ?? [])].flatMap((p) => (p.hub ? [{ x: p.hub.square.x, z: p.hub.square.z, r: p.hub.r }] : []))));
+export interface Hub { x: number; z: number; r: number; /** Out of the builder: every door has its street already. */ town: boolean }
+const hubsOf = new Map<RegionId, readonly Hub[]>();
+/**
+ * Wherever people live close together, for so many metres round a place: there the ways are walked beside as much as on. Only the countries that reach there
+ * are asked: one whose plan has not come along with the land has to be worked out first, and that takes seconds.
+ */
+export function hubsNear(x: number, z: number, far: number): readonly Hub[] {
+  const seen = new Set<RegionId>(), out: Hub[] = [];
+  for (const i of [-1, 0, 1]) for (const k of [-1, 0, 1]) {
+    const id = regionAt(x + i * far, z + k * far); if (!id || seen.has(id)) continue; seen.add(id);
+    let l = hubsOf.get(id); if (!l) hubsOf.set(id, (l = [...(planOf(id)?.places.values() ?? [])].flatMap((p) => (p.hub ? [{ x: p.hub.square.x, z: p.hub.square.z, r: p.hub.r, town: !!p.hub.town }] : []))));
+    for (const h of l) if (Math.abs(h.x - x) < far + h.r && Math.abs(h.z - z) < far + h.r) out.push(h);
+  }
+  return out;
+}
 /** So far beyond the last house a way still shows that it leads there. */
 export const NIGH_M = 80;
-let towns: { x: number; z: number; r: number }[] | null = null;
-/** In towns out of the builder every door has its street already. */
-function inTown(x: number, z: number): boolean {
-  towns ??= BOOKS.flatMap((b) => [...(planOf(b.id)?.places.values() ?? [])].flatMap((p) => (p.hub?.town ? [{ x: p.hub.square.x, z: p.hub.square.z, r: p.hub.r }] : [])));
-  return towns.some((t) => (t.x - x) ** 2 + (t.z - z) ** 2 < t.r * t.r);
-}
 
 export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut): Steps<WearOut> {
-  const { px } = out, { x0, z0 } = o, x1 = x0 + WEAR_M, z1 = z0 + WEAR_M, all: Thing[] = [];
+  const { px } = out, { x0, z0 } = o, x1 = x0 + WEAR_M, z1 = z0 + WEAR_M, all: Thing[] = [], hubs = hubsNear(x0 + WEAR_M / 2, z0 + WEAR_M / 2, WEAR_M / 2 + 130), inTown = (x: number, z: number): boolean => hubs.some((t) => t.town && (t.x - x) ** 2 + (t.z - z) ** 2 < t.r * t.r);
   px.fill(0);
   /** More of it where there is some already, and never more than all. */
   const lay = (i: number, v: number): void => { const had = px[i]!; px[i] = had + (255 - had) * v; };
@@ -184,7 +190,7 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
     yield 0.25;
   }
   // ── The rim of a village: short, tired grass where its sheep and its children are, and footpaths out into the fields that no plan has drawn ──
-  for (const h of hubsOfAll()) {
+  for (const h of hubs) {
     if (h.r < 40 || h.x < x0 - h.r - 70 || h.x > x1 + h.r + 70 || h.z < z0 - h.r - 70 || h.z > z1 + h.r + 70) continue; const dice = (c: number): number => roll(Math.round(h.x), Math.round(h.z), 340 + c);
     place(0, h.x, h.z, Math.sin(dice(0) * 6.283), Math.cos(dice(0) * 6.283), h.r * 0.98 + 14, h.r * 1.12 + 20, 0.24, dice(1));
     for (let k = 0; k < 5; k++) { const a = (k + 0.2 + 0.6 * dice(2 + k)) * 1.2566, ax = h.x + Math.sin(a) * h.r * 0.72, az = h.z + Math.cos(a) * h.r * 0.72, b = a + (dice(8 + k) - 0.5) * 0.7, far = h.r * 0.28 + 34 + 34 * dice(14 + k); path(ax, az, ax + Math.sin(b) * far, az + Math.cos(b) * far, 1.0, 0.9, dice(20 + k)); }
@@ -193,10 +199,10 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
   // ── Ways near a village: wider than they are, where one makes room for a cart, stands talking, or cuts a corner ──
   for (const [n, road] of (land.roads ?? []).entries()) for (let i = 0; i + 1 < road.points.length; i++) {
     const a = road.points[i]!, b = road.points[i + 1]!; if (Math.max(a.x, b.x) < x0 - 8 || Math.min(a.x, b.x) > x1 + 8 || Math.max(a.z, b.z) < z0 - 8 || Math.min(a.z, b.z) > z1 + 8) continue;
-    const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, hub = hubsOfAll().find((h) => (h.x - mx) ** 2 + (h.z - mz) ** 2 < (h.r + NIGH_M) ** 2); if (!hub) continue;
+    const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, hub = hubs.find((h) => (h.x - mx) ** 2 + (h.z - mz) ** 2 < (h.r + NIGH_M) ** 2); if (!hub) continue;
     if (i % 6 === 5) yield 0.25; const l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, by = 1 - smooth(hub.r * 0.6, hub.r + NIGH_M, Math.hypot(mx - hub.x, mz - hub.z));
     stroke(0, a.x, a.z, b.x, b.z, road.half + 2.6, 0.24 + 0.14 * by, 0.24 + 0.14 * by);
-    for (let d = 0; d < l; d += 3.4) for (const side of [-1, 1]) { const q = (c: number): number => roll(n * 331 + i, Math.round(d) * 2 + side, 317 + c); if (q(0) > 0.34 + 0.4 * by) continue; const off = side * (road.half * 0.78 + q(1) * 1.5), m = d + q(2) * 3; place(0, a.x + ux * m - uz * off, a.z + uz * m + ux * off, ux, uz, 1.0 + 1.5 * q(3) * by, 1.8 + 2.4 * q(4), 0.9, q(5)); }
+    for (let d = 0; d < l; d += 3.4) for (const side of [-1, 1]) { const q = (c: number): number => roll(n * 331 + i, Math.round(d) * 2 + side, 317 + c); if (q(0) > 0.34 + 0.4 * by) continue; const off = side * (road.half * (road.paved ? 1 : 0.78) + q(1) * 1.5), m = d + q(2) * 3; place(0, a.x + ux * m - uz * off, a.z + uz * m + ux * off, ux, uz, 1.0 + 1.5 * q(3) * by, 1.8 + 2.4 * q(4), road.paved ? 0.55 : 0.9, q(5)); }
   }
   yield 0.25;
   for (const [n, q] of all.entries()) {
