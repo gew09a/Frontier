@@ -1,117 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/quests.test.ts (8 tests) 554ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 453ms
- ✓ packages/server/test/combat.test.ts (14 tests) 146ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10224ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4402ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 912ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 405ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4264ms
- ❯ packages/server/test/dungeon.test.ts (13 tests | 3 failed) 2004ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 323ms
-   ❯ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 683ms
-     × gudgeon kills whoever just stands there 74ms
-     ✓ scrivener kills whoever just stands there 78ms
-     ✓ precentor kills whoever just stands there 57ms
-     × cellarer kills whoever just stands there 70ms
-     ✓ abbot kills whoever just stands there 247ms
-     ✓ shuts the doors behind a fight, and opens them when it is lost 130ms
-   ❯ what the building does (5)
-     ✓ levers work once, chests for everybody once, and what needs something says so 58ms
-     ✓ packs come together 27ms
-     × the river hits whoever has wet feet, and nobody on dry stone 165ms
-     ✓ the toll passes under whoever is in the air 36ms
-     ✓ pressure jets keep time, and stop when the sluice is open 54ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 80ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4304ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4236ms
- ✓ packages/server/test/homes.test.ts (6 tests) 12143ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 7130ms
-     ✓ whoever has to appear where a house stands appears in the street before it 4003ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 313ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 11010ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 778ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 517ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 608ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 434ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 747ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 700ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 764ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 664ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 614ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 525ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 491ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 516ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 759ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 511ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 341ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 410ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 985ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 9253ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 4849ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1057ms
-     ✓ one gets through on the road 2306ms
-     ✓ a browser, which knows less, lays out the same 411ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 6ms
- ✓ packages/client/test/looks.test.ts (7 tests) 9ms
- ✓ packages/client/test/priming.test.ts (2 tests) 10ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 13ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 4ms
- ✓ packages/client/test/crests.test.ts (1 test) 292ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 3ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 151742ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 648ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1883ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1402ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 425ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 614ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 910ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1106ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 723ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 532ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1938ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1281ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1889ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1371ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2170ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 784ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1766ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 3625ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1313ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 697ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1818ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 627ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 742ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 539ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 530ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 352ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1389ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 582ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1334ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 369ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 529ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1219ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 462ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 912ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3480ms
+     ✓ finds and settles everything there is in hollowdown 10512ms
+     ✓ finds and settles everything there is in sallowfen 4115ms
+     ✓ finds and settles everything there is in elderwood 6769ms
+     ✓ finds and settles everything there is in skerrow 4695ms
+     ✓ finds and settles everything there is in dawnreach 9312ms
+     ✓ finds and settles everything there is in highmarch 7693ms
+     ✓ finds and settles everything there is in amberveldt 9087ms
+     ✓ finds and settles everything there is in jadewater 12906ms
+     ✓ finds and settles everything there is in sunscar 6671ms
+     ✓ finds and settles everything there is in frostmere 7244ms
+     ✓ finds and settles everything there is in gloamwood 5312ms
+     ✓ finds and settles everything there is in palewaste 4551ms
+     ✓ finds and settles everything there is in cinderlands 6871ms
+     ✓ finds and settles everything there is in stormcrown 4168ms
+     ✓ finds and settles everything there is in wyrmspine 2743ms
+     ✓ finds and settles everything there is in riven 4516ms
+     ✓ is told by whoever knew the name on a stone, once 990ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1376ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  13:16:11
+   Duration  156.71s (tests 97%, transform 3%, import 1%)
 
- FAIL  packages/server/test/dungeon.test.ts > from the porch to the bell > gudgeon kills whoever just stands there
- FAIL  packages/server/test/dungeon.test.ts > from the porch to the bell > cellarer kills whoever just stands there
-AssertionError: expected 2500 to be greater than 4000
- ❯ packages/server/test/dungeon.test.ts:101:16
-     99|     expect(p.state).toBe('dead');
-    100|     // Bare as he is, two mistakes are the end of him. One is not (doc…
-    101|     expect(ms).toBeGreaterThan(4000);
-       |                ^
-    102|   }, 30_000);
-    103|
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/server/test/dungeon.test.ts > what the building does > the river hits whoever has wet feet, and nobody on dry stone
-AssertionError: expected 0 to be greater than 0.12
- ❯ packages/server/test/dungeon.test.ts:162:26
-    160|     };
-    161|     expect(g.height(36, 34)).toBeGreaterThan(-0.14);
-    162|     expect(hits(27, 26)).toBeGreaterThan(0.12);
-       |                          ^
-    163|   }, 60_000);
-    164|
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  1 failed | 18 passed (19)
-      Tests  3 failed | 132 passed (135)
-   Start at  13:17:23
-   Duration  66.77s (tests 77%, import 15%, transform 8%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/dungeon.test.ts,title=packages/server/test/dungeon.test.ts > from the porch to the bell > gudgeon kills whoever just stands there,line=101,column=16::AssertionError: expected 2500 to be greater than 4000%0A ❯ packages/server/test/dungeon.test.ts:101:16%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/dungeon.test.ts,title=packages/server/test/dungeon.test.ts > from the porch to the bell > cellarer kills whoever just stands there,line=101,column=16::AssertionError: expected 2500 to be greater than 4000%0A ❯ packages/server/test/dungeon.test.ts:101:16%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/dungeon.test.ts,title=packages/server/test/dungeon.test.ts > what the building does > the river hits whoever has wet feet%2C and nobody on dry stone,line=162,column=26::AssertionError: expected 0 to be greater than 0.12%0A ❯ packages/server/test/dungeon.test.ts:162:26%0A%0A
