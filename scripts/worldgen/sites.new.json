@@ -398,5 +398,73 @@
 "highmarch_founding_3": [
 -140.0,
 2050.0
+],
+"frostmere_town": [
+-550.0,
+-2360.0
+],
+"pikestead": [
+-1260.0,
+-2860.0
+],
+"elkford": [
+145.0,
+-2585.0
+],
+"mammoth_vault": [
+170.0,
+-2810.0
+],
+"giants_kettle": [
+-210.0,
+-3360.0
+],
+"frostmere_landmark_1": [
+360.0,
+-3340.0
+],
+"frostmere_landmark_2": [
+240.0,
+-2070.0
+],
+"frostmere_landmark_3": [
+-550.0,
+-3860.0
+],
+"frostmere_camp_1": [
+-1150.0,
+-2330.0
+],
+"frostmere_camp_2": [
+-1500.0,
+-2770.0
+],
+"frostmere_camp_3": [
+-1240.0,
+-2590.0
+],
+"frostmere_ruin_1": [
+-2060.0,
+-3445.0
+],
+"frostmere_ruin_2": [
+-790.0,
+-3100.0
+],
+"frostmere_ruin_3": [
+-820.0,
+-2860.0
+],
+"frostmere_founding_1": [
+-1470.0,
+-4190.0
+],
+"frostmere_founding_2": [
+-1040.0,
+-3400.0
+],
+"frostmere_founding_3": [
+590.0,
+-2630.0
 ]
 }

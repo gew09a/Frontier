@@ -35,7 +35,7 @@ describe('the real Aldermark', () => {
   });
 
   /** Countries whose ground has been made anew (STAGES in scripts/worldgen/sculpt.py). */
-  const ANEW = new Set<RegionId>(['cinderlands', 'wyrmspine', 'stormcrown', 'riven', 'skerrow', 'highmarch']);
+  const ANEW = new Set<RegionId>(['cinderlands', 'wyrmspine', 'stormcrown', 'riven', 'skerrow', 'highmarch', 'frostmere']);
   it('lays every line once, and on the ground', () => {
     // At a fall one point stands on the edge and the next at the foot: there the lower of the two counts.
     const hangs: string[] = [], before = new Set<string>();
