@@ -137,7 +137,11 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
   const object = new THREE.Group(), view = new View(), made: { crop: Crop; mat: THREE.Material; n: number; /** What share is wanted, and how far that is by now. */ k: number; now: number; much: { value: number }; thin: boolean; /** Goes on from the one of this number. */ of: number; side: number; geo: THREE.BufferGeometry; from: { value: number }; plant(by: number): { crop: Crop; n: number } }[] = [];
   object.name = 'foliage';
   const rnd = mulberry32(31337);
-  let further = 0, spanned = 1;
+  let further = 0, spanned = 1, first = true;
+  /** Those which are still planted for another span: one a picture, or everybody would wait for all of them. */
+  const old: typeof made = [];
+  const reach = (side: number): number => Math.max(1, Math.min(spanned, SPAN_MOST / side));
+  const renew = (): void => { const f = old.shift()!; if (f.of < 0) { f.crop.dispose(); Object.assign(f, f.plant(reach(f.side))); } else f.from.value = made[f.of]!.side * reach(made[f.of]!.side); };
   const all = [...kinds.map((k) => ({ k, of: -1 })), ...kinds.flatMap((k, i) => (k.far ? [{ k: { ...k, name: `${k.name}-far`, count: k.far, tile: FAR_TILE, from: k.tile }, of: i }] : []))];
   for (const { k, of } of all) {
     const much = { value: 1 }, tile = { value: k.tile }, from = { value: k.from ?? 0 };
@@ -172,6 +176,7 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
     object,
     update(x, z, density, camera) {
       focus.value.set(x, z); view.look(x, z, camera);
+      if (first) while (old.length) renew(); else if (old.length) renew(); first = false;
       // Instances are in random order, so drawing fewer thins evenly. Used inside walls, where little grows anyway.
       for (const f of made) {
         const want = f.of < 0 ? f.k : made[f.of]!.k * further;
@@ -181,10 +186,7 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
     },
     share(kind, k) { made[kind]!.k = k; },
     beyond(k) { further = k; },
-    span(by) {
-      if (by === spanned) return; spanned = by; const of = (side: number): number => Math.max(1, Math.min(by, SPAN_MOST / side));
-      for (const f of made) if (f.of < 0) { f.crop.dispose(); Object.assign(f, f.plant(of(f.side))); } else f.from.value = made[f.of]!.side * of(made[f.of]!.side);
-    },
+    span(by) { if (by !== spanned) { spanned = by; old.length = 0; old.push(...made); } },
     dispose() { for (const f of made) { f.crop.dispose(); f.geo.dispose(); f.mat.dispose(); } },
   };
 }

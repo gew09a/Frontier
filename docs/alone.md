@@ -12,7 +12,7 @@ One fight is one of them, or up to three of the small ones (`swarm`). Two of one
 - **Whoever calls for help** does so against two and more.
 - **Scenes** (a place to hold, somebody to walk with) send somebody alone one of every wave; two and more get all who are written down. Of those one has woken at a find, one comes at a time and the others watch, and one guards a den or a cage instead of two.
 
-The Kiln, the holds of the Host and the Abbey are as they were, and so is every number of a fight. It is written in `archetypes.ts` (`fightsOf`), `alone.ts`, `cell.ts`, `open.ts` and `author.ts`, and in `scenes.ts` and `finds/fights.ts` on the server. It happens when a plan is unpacked, so an older bake gives the same world. `openAlone.test.ts` watches over it.
+The Kiln, the holds of the Host and the Abbey are as they were, and so is every number of a fight. (The Abbey has its own rule since the afternoon of the same day: docs/danger.md.) It is written in `archetypes.ts` (`fightsOf`), `alone.ts`, `cell.ts`, `open.ts` and `author.ts`, and in `scenes.ts` and `finds/fights.ts` on the server. It happens when a plan is unpacked, so an older bake gives the same world. `openAlone.test.ts` watches over it.
 
 ## What it does
 

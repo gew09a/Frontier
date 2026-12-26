@@ -124,6 +124,12 @@ work the other way round (`vale/dress.ts`): the houses are given, and what belon
 
 - Nothing stands or grows where people walk and drive.
 - From the market one comes on foot to every door and to every gate.
+- **A way leads to every gate.** In the realm it is the land's road or a lane, and where neither comes by a track is trodden to the nearest one, round the
+  town if need be (`atGates` in `realm/approach.ts`); where people found a town, the way they came goes on outside as a track, to the next road if one is
+  near, and otherwise until it loses itself in the grass (`outward.ts`). Only a gate before a cliff or the sea is a gate to look out of.
+- **No street ends in water.** Where a lane comes to a brook too deep for a cart there are boards (`bridged` in `realm/spans.ts`); one bridge serves everybody near.
+- **Where a cart does not get up there are steps** between kerbstones, a hand and a half high each, as deep as the hill lets them be; and where the ground
+  breaks off there is no street: it goes on above (`client/render/env/continent/stairs.ts`). The picture asks the ground for that. No plan changes.
 - No house stands in another, in the water or on a cliff; nothing stands in a house.
 - No plot has been forgotten: something is done with every piece of ground.
 - One gets through on every road of the land, and nobody stands in a barrel: neither the people of a tale nor the watch.
@@ -147,6 +153,7 @@ a fire and no sign. Below a house in a city work is done with the flap let down;
 | What stands on a plot: farm, town house, lord's farm, churchyard, trades | `furnish.ts` |
 | What stands on the green and on the market | `market.ts` |
 | Landing place, lamps, open field, trees in the gaps | `town.ts` |
+| The track before a gate | `outward.ts`; for the realm `realm/approach.ts` |
 | What the ground is made of and how high one stands on it | `surface.ts`; how it is drawn: `client/render/env/continent/paving.ts` |
 | Houses that stand already (Briarvale) | `vale/dress.ts` |
 | The middle of a town that grows, and its camp | `growing.ts` |

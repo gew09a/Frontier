@@ -28,9 +28,14 @@ export function blowScale(players: number): number {
   return [0.46, 0.46, 0.74, 0.92, 1, 1][clampPlayers(players)]!;
 }
 
-/** Hazards and traps take a share of full health; a healer makes more of it bearable. */
-export function hazardScale(players: number): number {
-  return [0.7, 0.7, 0.85, 1, 1, 1][clampPlayers(players)]!;
+/** How long enemies rest between two abilities, and how soon one comes again. A warning is for one or a few of a party: without this everybody in it would have less to look out for than somebody alone. */
+export function paceScale(players: number): number {
+  return [1, 1, 0.8, 0.62, 0.58, 0.54][clampPlayers(players)]!;
+}
+
+/** What a mistake costs: warned blows, hazards and traps are written for one, as a share of a life (docs/danger.md). A healer makes more of it bearable. */
+export function mistakeScale(players: number): number {
+  return [1, 1, 1.14, 1.28, 1.29, 1.3][clampPlayers(players)]!;
 }
 
 /** Read a PerPlayers: given for one, three and five, straight lines in between. */
