@@ -16,10 +16,22 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+Running 9 tests using 1 worker
 
-(node:3027) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (26.9s)
+  ✓  1 tests/e2e/m6-dm.spec.ts:71:3 › M6 the human gate › opens for the right token only, and forgets it in the address bar (4.1s)
+  ✓  2 tests/e2e/m6-dm.spec.ts:84:3 › M6 the human gate › asked for a proposal, the DM makes one, and the world stays as it is (4.4s)
+  ✓  3 tests/e2e/m6-dm.spec.ts:97:3 › M6 the human gate › is edited with help: errors point at their line, the preview follows, and markup stays text (4.6s)
+  ✓  4 tests/e2e/m6-dm.spec.ts:136:3 › M6 the human gate › approved, it happens in the running game, and only then (11.5s)
+  ✓  5 tests/e2e/m6-dm.spec.ts:172:3 › M6 the human gate › rejected, it leaves the world alone and is remembered with its reason (2.2s)
+    after 7 days: ashen_ford level 1, growth 27.1, pressure 0; broken_spire level 1, growth 27.1, pressure 0; grimwatch level 0, growth 0, pressure 48.2; cinder_throne level 3, growth 0, pressure 0
+    after 14 days: ashen_ford level 1, growth 54.2, pressure 0; broken_spire level 1, growth 54.2, pressure 0; grimwatch level 0, growth 0, pressure 96.4; cinder_throne level 3, growth 0, pressure 0
+    after 21 days: ashen_ford level 1, growth 81.3, pressure 0; broken_spire level 1, growth 81.3, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
+    after 28 days: ashen_ford level 1, growth 100, pressure 0; broken_spire level 1, growth 100, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
+  ✓  6 tests/e2e/m6-dm.spec.ts:196:3 › M6 the human gate › seven days after a rejection there is no new stronghold anywhere, nor when the enemy is ready for one (87ms)
+  ✓  7 tests/e2e/m6-dm.spec.ts:216:3 › M6 the human gate › two game masters cannot overrule each other by accident (2.3s)
+  ✓  8 tests/e2e/m6-dm.spec.ts:235:3 › M6 the human gate › when the world moves on, the guardrails stand in the way (4.3s)
+  ✓  9 tests/e2e/m6-dm.spec.ts:256:3 › M6 the human gate › works on a phone, and the direct controls keep their distance (2.2s)
 
-  1 passed (1.0m)
+  9 passed (1.4m)
