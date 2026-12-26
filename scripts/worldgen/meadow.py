@@ -198,7 +198,7 @@ def land(done, w, say, style, pairs, wishes):
     zero = np.zeros(w.shape, np.float32)
     say(f'the ground: {float((s[(w.inside > 0) & ~still] < 0.6).mean()) * 100:.0f} % to walk on, {float((s[(w.inside > 0) & ~still] > 1.2).mean()) * 100:.0f} % rock')
     return dict(w=w, wishes=wishes, h=new.astype(np.float32), edge=edge, floor=h, lines=[], streams=streams, beds=[], sites=sites, coast=coast, standing=standing, puddles=[], plate=None, lakeside=lakeside, table=table,
-                away=np.full(w.shape, 1e3, np.float32), shell=zero, cold=zero, info={}, places=[], links=links)
+                away=np.full(w.shape, 1e3, np.float32), shell=zero, cold=zero, info={}, places=[], links=links, one=True)
 
 
 def figures(w, h, say):

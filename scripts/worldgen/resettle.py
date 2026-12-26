@@ -71,6 +71,9 @@ def stand(sc, sites, h, coast, wet, say):
     # Only where one gets to on foot: not on a scrap of level ground in the rock. Large pieces hang together beyond the border, if not here.
     n, lab, stat, _c = cv2.connectedComponentsWithStats(((np.hypot(gx, gz) < 0.75) & ~wet).astype(np.uint8), connectivity=4)
     foot = np.isin(lab, 1 + np.flatnonzero(stat[1:, cv2.CC_STAT_AREA] > 1600))
+    if sc.get('one'):
+        # Only the piece that everything else hangs on, however large another may be.
+        foot = lab == 1 + int(np.argmax(stat[1:, cv2.CC_STAT_AREA]))
     ok0 = (steep < 0.10) & (w.inside > 40) & ~wet & foot
     there = lambda x, z: foot[max(0, int((z - w.z0) / 5) - 2):int((z - w.z0) / 5) + 4, max(0, int((x - w.x0) / 5) - 2):int((x - w.x0) / 5) + 4].any()
     room = cv2.distanceTransform(ok0.astype(np.uint8), cv2.DIST_L2, 5) * 5
