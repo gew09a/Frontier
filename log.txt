@@ -1,30 +1,23 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-warrior.spec.ts:17:3 › M2 warrior › Savage Strike: answers inside the key event, then hurts, bleeds and builds rage @smoke (2.2s)
-  ✓  2 tests/e2e/m2-warrior.spec.ts:37:3 › M2 warrior › Cleave hits everything in front @smoke (3.6s)
-  ✓  3 tests/e2e/m2-warrior.spec.ts:58:3 › M2 warrior › Shield Bash interrupts the Cultist and stuns it (2.6s)
-  ✓  4 tests/e2e/m2-warrior.spec.ts:84:3 › M2 warrior › Taunt pulls an enemy off a friend (5.9s)
-  ✓  5 tests/e2e/m2-warrior.spec.ts:112:3 › M2 warrior › Defensive Stance switches on and off (2.3s)
-  ✓  6 tests/e2e/m2-warrior.spec.ts:121:3 › M2 warrior › picture: the blow, the number and the flash share one frame (9.4s)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3624 m up, 1535 m swum, worst correction 0.052 mm
 
-  6 passed (1.1m)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+5.4 km, slid down 135 m, worst correction 4.564 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 64164ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 55424ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 8228ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 487ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  15:54:05
+   Duration  67.97s (tests 95%, transform 3%, import 2%)
+
