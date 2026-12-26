@@ -204,7 +204,8 @@ test.describe.serial('M3 accounts and characters', () => {
   test('a login that has ended leads back to the login form', async ({ page }) => {
     await login(page);
     await expect(heading(page, 'Your characters')).toBeVisible();
-    await page.evaluate(() => localStorage.setItem('frontier.session', JSON.stringify({ token: 'expired', username: 'rowan.e2e' })));
+    // A tab has its own login as well, so that two of them can play two characters.
+    await page.evaluate(() => { for (const s of [localStorage, sessionStorage]) s.setItem('frontier.session', JSON.stringify({ token: 'expired', username: 'rowan.e2e' })); });
     await page.reload();
     await expect(page.getByText('Your login has ended. Log in again.')).toBeVisible();
     await expect(page.getByLabel('Username')).toHaveValue(USER);
