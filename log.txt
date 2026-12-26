@@ -1,25 +1,5 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 1 test using 1 worker
-
-(node:3204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke (1.1m)
-
-  1 passed (1.7m)
+Frostmere: 7091 buildings, 43 people, 221 spawns, 430 kB, for a browser 89.7 kB, 10814 ms
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, cinderlands, dawnreach, elderwood, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar, wyrmspine
+f1-lake {"calls":235,"triangles":930244,"programs":27,"geometries":380,"x":-700,"y":130,"z":-2580,"fetchMs":53353,"createMs":9738,"helped":false,"settleMs":329,"built":0,"updateMs":0.165,"slots":133,"kinds":246,"items":8255,"vertices":1706331,"near":50,"far":37,"cards":41366,"portraits":73,"home":"frostmere"}
+f2-backs {"calls":196,"triangles":939514,"spent":{"land":1206,"rivers":20,"falls":2,"lava":16,"bridges":16,"foliage":280,"things":184,"woods":44,"drift":11,"cloudsea":31,"streets":34,"smalls":4,"air":1},"drawn":{"land":45,"woods":2,"streets":5,"smalls":1,"bridges":1,"things":71,"foliage":18,"air":1,"rivers":10,"puffs":1,"cloudsea":2,"finds":3,"drift":2},"x":-1250,"y":82,"z":-3300,"fetchMs":53353,"createMs":9738,"helped":false,"settleMs":1960,"built":40,"updateMs":0.177,"slots":173,"kinds":294,"items":10120,"vertices":2008842,"near":53,"far":37,"cards":36001,"portraits":73,"home":"frostmere"}
