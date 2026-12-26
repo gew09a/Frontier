@@ -106,10 +106,71 @@ def gentle(h, grade):
     return h
 
 
-def middle(h, grade):
-    """The same, but taken as much from above as from below."""
-    lo = gentle(h, grade)
-    return 0.5 * (lo - gentle(-h, grade))
+def middle(h, grade, low=0.5):
+    """The same, but taken from above as well: `low` says how much of it from below."""
+    return low * gentle(h, grade) - (1 - low) * gentle(-h, grade)
+
+
+def massif(w, nature, floor, inland, hang, still):
+    """The old mountains, with places and passes cut into them. Whatever stood there stays: its ridge line that runs on over several places,
+    its saddles, spurs and shoulders. At the foot it breaks off as a wall, so that nobody walks up; above that its beds stand out as ledges
+    and cliffs. A few chief peaks rise over the rest, so that one knows from afar where one is."""
+    # Old hills no higher than the new floors are lifted, all of a hill together.
+    short = np.where(inland > 0, np.maximum(floor + 34 + 0.30 * inland - nature, 0), 0).astype(np.float32)
+    lift = blur(cv2.dilate(blur(short, 15, CELL), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))), 32, CELL)
+    even = blur(nature, 85, CELL)
+    old = nature + lift + 0.12 * (nature - even)
+    # Ribs that run down from the crests between the basins, and gullies between them, on two scales.
+    x, z = warp(w.xs, w.zs, SEED + 790, 22, 160, 3)
+    old = old + 20 * (fbm(x, z, SEED + 791, 300, 3, 0.42, mode='ridged') - 0.5) + 5 * (fbm(x, z, SEED + 792, 80, 2, 0.45, mode='ridged') - 0.5)
+    # The ranges: long backs from north to south, some of them higher than what lies between.
+    turn = 0.22
+    u, v = warp(w.xs * np.cos(turn) + w.zs * np.sin(turn), w.zs * np.cos(turn) - w.xs * np.sin(turn), SEED + 793, 70, 520, 4)
+    back = smooth(0.42, 0.92, fbm(u / 300 * 100, v / 1100 * 100, SEED + 794, 100, 3, 0.42, mode='ridged'))
+    old = old + 58 * back * (0.75 + 0.5 * np.clip(0.5 + w.noise(58, 420, 2), 0, 1))
+    high, chiefs = blur(np.where(inland > 20, old, 0), 60, CELL) * (w.w > 0.9), []
+    for i in np.argsort(-high.ravel())[::37]:
+        a, b = float(w.xs.flat[i]), float(w.zs.flat[i])
+        if inland.flat[i] > 40 and all(np.hypot(a - c, b - d) > 900 for c, d in chiefs):
+            chiefs.append((a, b))
+            if len(chiefs) == 6:
+                break
+    for k, (a, b) in enumerate(chiefs):
+        u, v = (w.xs - a) * np.cos(turn) + (w.zs - b) * np.sin(turn), (w.zs - b) * np.cos(turn) - (w.xs - a) * np.sin(turn)
+        r = np.hypot(u / 0.85, v / 1.8) * (1 + 0.9 * w.noise(38, 150, 4))
+        old = old + (92 - 11 * k) * np.exp(-(r / 165) ** 1.6)
+    # Beds of rock, tilted to the east: a ledge, a cliff, a ledge.
+    storey = 25 * (1 + 0.35 * w.noise(39, 380, 2))
+    lean = 0.07 * w.xs - 0.03 * w.zs + 8 * w.noise(45, 170, 3)
+    k = (old + lean) / storey
+    f = k - np.floor(k)
+    beds = (np.floor(k) + 0.30 * f + 0.70 * smooth(0.52, 0.80, f)) * storey - lean
+    old = old + (beds - old) * (0.55 + 0.45 * smooth(-0.15, 0.15, w.noise(46, 150, 3)))
+    # The foot: buttresses and clefts, nowhere a sheet.
+    out = np.maximum(inland * (1 + 0.9 * w.noise(47, 48, 3) + 0.35 * w.noise(48, 19, 2)) + 5 * w.noise(49, 30, 2), 0.5 * inland)
+    h = np.minimum(floor + 2 + out * 1.35 * hang, old).astype(np.float32)
+    # Rain has run down it for a long time: gullies that gather and deepen, ribs that stay between them.
+    shut = (still | (inland <= 0)).astype(np.uint8)
+    h = np.where(shut > 0, floor, h).astype(np.float32)
+    soft = np.clip(0.27 * (1 + 1.1 * w.noise(57, 110, 3)), 0.06, 0.8)
+    for i in range(7):
+        h = carve(h, CELL, np.full(w.shape, 1.8, np.float32), soft, np.ones(w.shape, np.float32), shut, np.zeros(w.shape, np.float32), 0.36, 1.0, 1, 0.1, SEED + 950 + i)
+        h = np.where(shut > 0, floor, h).astype(np.float32)
+    # The beds come out on the wall as well: a ledge a goat could use, and a cliff again. They break off and begin anew.
+    k = (h + lean) / storey
+    f = k - np.floor(k)
+    step = (np.floor(k) + 0.10 * f + 0.90 * smooth(0.40, 0.92, f)) * storey - lean
+    h = h + (step - h) * 0.9 * smooth(-0.10, 0.08, w.noise(44, 85, 3)) * smooth(10, 22, h - floor)
+    keep = still | (inland <= 0)
+    h = np.where(keep, floor, h).astype(np.float32)
+    h = np.where(keep, h, drops(h, CELL, np.where(keep, 0.0, 0.8).astype(np.float32), np.full(w.shape, 0.45, np.float32), keep, 260000, 11, life=40, cap=2.0, take=0.22, drop=0.25))
+    # Whatever rain and beds have done to it, the foot stays a wall.
+    h = np.where(keep, h, np.maximum(h, np.minimum(floor + np.minimum(1.75 * np.minimum(out, inland + 3), 27), old + 20))).astype(np.float32)
+    h = slump(h, CELL, hang + 0.5, keep, 24, 0.2)
+    # No needles.
+    ring = np.ones((3, 3), np.uint8)
+    ring[1, 1] = 0
+    return np.where(keep, floor, np.minimum(h, cv2.dilate(h, ring) + 1.5)).astype(np.float32), chiefs
 
 
 def roll(*key):
@@ -380,7 +441,9 @@ def sculpt(done, say, on=None):
     # At the border it lies as high as the neighbour's, and takes three hundred metres to become its own.
     ground = ground + (np.maximum(blur(old, 30, CELL), 0.6) - ground) * (1 - smooth(-20, 320, w.inside))
     held = np.zeros(w.shape, bool)
-    floor = middle(ground, w.style('grade') * 0.9)
+    # How much of a mountain country it is: 1 where rock is the rule, 0 where it is the exception.
+    alps = 1 - smooth(0.1, 0.7, w.style('open'))
+    floor = middle(ground, w.style('grade') * 0.9, 0.5 + 0.35 * alps)
     floor = floor + (blur(floor, 18, CELL) - floor) * smooth(8, 40, soft)
     # From every river the floors rise as gently as from everywhere else: nobody stands on a meadow over a gorge and cannot get down.
     sites = [dict(s) for s in p['sites'] if s['region'] in on and s['kind'] not in ('bridge', 'waystone')]
@@ -393,8 +456,12 @@ def sculpt(done, say, on=None):
             wet = (d < hw + 7) & (w.w[win] > 0.4)
             floor[win] = np.where(wet, lv + 0.9, floor[win])
             held[win] |= wet
-    held |= (lakeside < 45) & (w.w > 0)
-    floor = np.where(lakeside < 45, np.where(water, floor, old), floor)
+    # A lake's shore is low all round, and from there the floors rise as gently as from a river.
+    ashore = (lakeside < 40) & (w.w > 0.4)
+    if ashore.any():
+        _d, (table,) = H.paint_cells(water, [np.array([0.0] + [l['level'] for l in q['lakes']], np.float32)[q['under'][W]]], CELL)
+        floor = np.where(ashore, np.where(water, old, table + 0.9 + 0.09 * lakeside + 0.8 * np.clip(w.noise(29, 40, 2), 0, 1)), floor)
+        held |= ashore
     if held.any():
         fix = np.where(held, floor, 1e4)
         rise = w.style('grade') * 0.95
@@ -471,9 +538,9 @@ def sculpt(done, say, on=None):
     cliff = np.where((coast > 0) & (floor > 9) & (w.w > 0.5), (floor - 3) / 2.0 * (1 + 0.7 * w.noise(21, 90, 3)) - coast, -1e3)
     rocky = cliff > edge
     edge = np.maximum(edge, np.where((away < 30) | landing, -1e3, cliff))
-    still = sea | (w.w <= 0) | (lakeside < 36)
+    still = sea | (w.w <= 0) | water | (ashore & (lakeside < 12))
     edge = np.where(lakeside < 60, np.minimum(edge, lakeside - 60), edge)
-    f = np.where(still, old, floor)
+    f = np.where(water | (still & ~ashore), old, floor)
     if 'cinderlands' in on:
         f = np.where(sea, np.minimum(floor, 0), f)
     inland = cv2.distanceTransform((edge >= 0).astype(np.uint8), cv2.DIST_L2, 5) * CELL
@@ -490,7 +557,12 @@ def sculpt(done, say, on=None):
     target = np.where(target > -1e8, target, top)
     hang = w.style('hang', 0) + (w.style('hang', 1) - w.style('hang', 0)) * np.clip(0.5 + 1.3 * w.noise(7, 70, 3), 0, 1)
     h = grow(w, f, target, edge < 0, still, hang)
-    h = np.where((edge > 0) & ~still, ledges(w, storeys(w, h, info), floor, inland), h)
+    if alps.max() > 0.5:
+        tall, chiefs = massif(w, nature, f, np.where(rocky, 0, inland), hang, still)
+        # At the sea the cliffs grown from the water stay.
+        h = np.where(rocky, h, h + (tall - h) * smooth(0.4, 0.6, alps))
+        say('chief peaks:', ' '.join(f'({a:.0f}, {b:.0f})' for a, b in chiefs))
+    h = np.where((edge > 0) & ~still, h + (ledges(w, storeys(w, h, info), floor, inland) - h) * (1 - smooth(0.4, 0.6, alps)), h)
     h = np.where(still, f, slump(h, CELL, hang + 1.1, still, 6))
     tall = blur(cv2.dilate(np.maximum(h - floor, 0), np.ones((9, 9), np.uint8)), 12, CELL)
     out = -cv2.distanceTransform((edge < 0).astype(np.uint8), cv2.DIST_L2, 5) * CELL
@@ -499,7 +571,7 @@ def sculpt(done, say, on=None):
     new = old + (h - old) * np.where(sea, 1, w.w)
     lines = Y.written(beds)
     wishes = {**({'cinderlands_landmark_1': (3222, -3372)} if info else {}), **{k: v[0] for k, v in LANDINGS.items() if landing.any()}}
-    return dict(w=w, wishes=wishes, h=new.astype(np.float32), edge=edge, floor=floor, lines=lines, streams=streams, beds=beds, sites=sites, coast=coast, away=away, shell=shell, cold=crust, info=info, places=pts, links=links)
+    return dict(w=w, wishes=wishes, h=new.astype(np.float32), edge=edge, floor=floor, lines=lines, streams=streams, beds=beds, sites=sites, coast=coast, lakeside=lakeside, away=away, shell=shell, cold=crust, info=info, places=pts, links=links)
 
 
 def anew(done, say):
@@ -537,12 +609,12 @@ def anew(done, say):
     mine = [s for s in sites if s['region'] in w.on and s['kind'] not in ('bridge', 'waystone')]
     far = np.full(h.shape, 1e3, np.float32)
     far[w.win] = sc['away']
-    moved = R.stand(sc, mine, h, coast, sc['away'] < 0, say)
+    moved = R.stand(sc, mine, h, coast, (sc['away'] < 0) | (sc['lakeside'] < 12), say)
     settled = [s for s in mine if s['kind'] in ('town', 'village')]
     for s in settled:
         T.level(h, s, 5.0)
     roads, gates = R.cut_off(p['roads'], w)
-    laid, bridges = R.lay(h, w, gates, mine, sc['away'], sc['edge'], lines, coast, say)
+    laid, bridges = R.lay(h, w, gates, mine, sc['away'], sc['edge'], sc['lakeside'], lines, coast, say)
     d, (level, half) = H.paint(lines, h.shape, 5.0)
     cut = R.dig(h, laid, d, half)
     # A road cuts into the hill, but not into the bed of a stream.
