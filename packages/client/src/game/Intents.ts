@@ -282,6 +282,8 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     },
     respawn() { send({ t: 'respawn' }); },
     party(cmd) { send({ t: 'party', cmd }); },
+    friend(cmd) { if (cmd.k === 'look' && cmd.at !== 'world') state.around = null; send({ t: 'friend', cmd }); },
+    whisper(to, text) { send({ t: 'whisper', to, text }); },
     targetMember(i) {
       const m = state.party?.members[i], id = i === 0 ? state.selfId : m?.id ?? null;
       if (id !== null && state.entities.has(id)) { intents.setTarget(id); return; }

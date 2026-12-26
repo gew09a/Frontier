@@ -21,6 +21,7 @@ import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
 import { saveWar } from './world/war/war.ts';
+import { whereabouts } from './world/whereabouts.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
 import { installRealLand } from './world/land.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
@@ -36,6 +37,8 @@ export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
   saveEveryMs?: number;
   /** Test hook: how long a character with something unfinished stays after its connection is gone. */
   lingerMs?: number;
+  /** Test hook: how long somebody may be away before his friends hear that he has gone. */
+  friendGraceMs?: number;
   /** Test hook: how often counters are stored. */
   flushCountersMs?: number;
   /** Test hook: after every tick, when everyone has been told about it. */
@@ -111,13 +114,16 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     throw new ApiError('not_found', 'There is nothing here.');
   };
 
-  const gateway = createGateway(http, world, { ...config, persistence, log, lingerMs: opts.lingerMs });
+  const gateway = createGateway(http, world, { ...config, persistence, log, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs });
   const { everyDays, openAiKey: key, openAiModel: model, openAiBaseUrl: baseUrl } = config.dm;
   // It works beside the simulation and can only propose: what it wants waits until an administrator approves it.
   const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
   addApiRoutes(router, {
     persistence, devCommands: config.devCommands, frames: config.frameLog !== null, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
     startZone: world.startZone.def.id, accepting: () => closing === undefined,
+    whereabouts: (id) => whereabouts(world, id),
+    // Without the name every other line begins with: these begin with a mark of their own, and no other line does.
+    told: opts.log ?? ((line) => console.log(line)),
     evict: (who, code, message) => {
       gateway.evict(who, code, message);
       // Deleted: nobody may go on running a town after that.

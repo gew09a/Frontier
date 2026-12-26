@@ -5,6 +5,8 @@ import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { emitAt } from '../sim/zone.ts';
 import { partyCommand } from '../world/party/parties.ts';
+import type { Friends } from './friends.ts';
+import { spoken } from './spoken.ts';
 
 export interface IntentContext {
   world: World;
@@ -13,6 +15,7 @@ export interface IntentContext {
   devCommands: boolean;
   /** Say something to every connected player. */
   broadcastChat(from: string, text: string): void;
+  friends: Friends;
 }
 
 /** `join` and `ping` are connection business and are handled by the gateway. */
@@ -53,13 +56,14 @@ const HANDLERS: Handlers = {
   respec: act,
   bar: act,
   chat: ({ world, player, broadcastChat }, msg) => {
-    // Control, zero-width and bidi-override characters: invisible, and only good for spoofing.
-    const text = msg.text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').trim();
+    const text = spoken(msg.text);
     if (!text) return;
     broadcastChat(player.name, text);
     emitAt(zoneOf(world, player), { e: 'say', id: player.id, text }, player.move.x, player.move.z);
   },
   party: ({ world, player }, msg) => partyCommand(world, player, msg.cmd),
+  friend: ({ friends, player }, msg) => friends.command(player, msg.cmd),
+  whisper: ({ friends, player }, msg) => friends.whisper(player, msg.to, msg.text),
   dev: ({ world, player, now, devCommands }, msg) => {
     // Takes off on the step the key was pressed on, so that the client can do the same at once.
     if (devCommands && msg.cmd.k === 'fly') queueAction(player.control, { t: 'fly', on: msg.cmd.on ?? null, seq: Math.min(msg.cmd.seq ?? 0, player.control.receivedSeq) }, now);

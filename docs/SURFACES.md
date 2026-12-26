@@ -16,8 +16,10 @@ One page for whoever wants to add a bank, a seam or a kind of stone. The shape o
 | A line as rows, and where its real shore is | `flows.ts` (`flowOf`, `shoresOf`, `falling`) |
 | Where people walk | `ways.ts` makes a picture of it, `ground.ts` paints by it |
 | What things that stand here have done to the ground: trodden, rubble, soot, drift | `wear.ts` works it out (helper thread), `wearNear.ts` holds the picture, `ground.ts` paints it, `cover.ts` thins and shortens the grass by it |
-| What leans against walls and houses: drifts, dead leaves, nettles, ivy, stones, burnt beams | `skirts.ts`; models in `kit/biomes/gathered.ts` |
-| The floor of a wood, and its edge | the paint: `WOOD_FLOOR` in `ground.ts`; ferns, high grass and litter: `patch.ts`; bushes: `thickets.ts` |
+| What leans against walls and houses: drifts, dead leaves, nettles, ivy, stones, burnt beams, split wood | `skirts.ts`; models in `kit/biomes/gathered.ts` |
+| What lies in the open because of what is near: waste round fires, stumps round holds, tussocks along ways, thickets, and what stands round every trunk | `strewn.ts` |
+| The two ruts before a village | `feetNear.ts` draws them half a metre fine into the free channel of its picture, `CARTS` in `ground.ts` paints them |
+| The floor of a wood, and its edge | the paint: `WOOD_FLOOR` in `ground.ts`; ferns, high grass and litter: `patch.ts`; bushes and young trees: `edgeCell` in `strewn.ts` |
 
 All paths are under `packages/client/src/render/env/`.
 
@@ -39,6 +41,10 @@ Nobody places worn ground. `wear.ts` has one table, `TRACES`, that says what a k
 - The picture holds slopes and no shapes. Where the edge runs is decided by noise in the shader, the same noise in `ground.ts` (`TREAD`) and in `cover.ts`: whoever changes the one changes the other, or grass stands on bare earth.
 - What it is made of is the country's: drifts are snow, sand, ash or leaves by what the ground has there, trodden earth is `landDirt`.
 - It reaches 190 m round the player and is made again when he has gone 56 m or something was built. All of it happens in the helper thread; this side only writes down what stands there.
+- **What nobody bumps into is no higher than a shin** (36 cm) if it is hard: stones, stumps, beams. Higher only within an arm's length of the wall it leans on, where the wall's own body keeps people out. Leaves may be as high as they like, but whatever is taller than a chest keeps four metres off roads and tracks, or the player looks at his own back through a bush. Both are measured in `test/wear.test.ts`.
+- Snow drifts only where the ground is painted white (`newWhite` in `earth.ts`), never longer than the wall they lie behind, never before a house. Graves are kept clear of everything.
+- **Ask only the countries near by for their villages** (`hubsNear`). A country whose plan has not come along with the land has to be worked out first, and all sixteen of them take over a minute.
+- A card with round leaves (`clover`) closes to a solid plate from afar; on walls use sprays (`bough`).
 - No discs. `test/wear.test.ts` measures the rim of a fire's place: it has to be half as far again one way as another.
 
 ## Adding a stone
@@ -55,6 +61,18 @@ A builder in `kit/biomes`, its name in `DressKind`, its entry in the kit. What l
 - **What stands still and what drifts are two things.** Lava along the bank is painted by its place in the world, the rafts by how far they have come (`run`). Mixed up, the pattern is torn when the stream bends.
 - **The helper thread knows no page.** `build.ts`, `banks.ts` and `flows.ts` may not import a material.
 - **Nothing is worked out in the middle of a picture.** Heavy work goes to the helper thread or into steps with `work(until)`.
+
+## What it costs
+
+Measured without a graphics card, the same view drawn by turns in two states: only the ratio means anything, and a real card weighs pictures and corners differently.
+
+| Against | View | Ratio |
+|---|---|---|
+| the state before falls, rivers and walls of rock (aff241823) | two falls | 1.25 and 1.31 |
+| | a river | 1.09 |
+| the state before things left traces on the ground (d5edef108) | a village's way 1.06, a camp 1.07, a wood's edge 1.10, an abbey with its graves 1.16 | |
+
+Two guesses about the falls were wrong: reading the gravel once instead of twice (1.29 and 1.35) and reading the finer grain of rock from one side instead of three (1.32 and 1.34, with everything of the second table already in it) made no difference that shows. Not tried: the two pictures of a steep bank (`groundRound`, six looks each) and the stones beside the water (`banks.ts`). Take them out one at a time and measure before mending anything.
 
 ## Looking at it
 

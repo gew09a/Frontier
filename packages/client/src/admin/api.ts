@@ -1,4 +1,4 @@
-import type { NodeId, SiegeOutcome } from '@frontier/shared';
+import type { FeedbackRecord, FeedbackState, NodeId, SiegeOutcome } from '@frontier/shared';
 import type { AdminOverview, AuditEntry, DiffEntry, DirectiveRecord, DmStatus } from '@frontier/shared/admin';
 import type { DirectiveStatus, DMDirective, Violation, WorldTelemetrySnapshot } from '@frontier/shared/dm';
 import type { Path } from './jsonText.ts';
@@ -34,6 +34,8 @@ export interface AdminApi {
   reject(id: string, revision: number, reason: string): Promise<DirectiveRecord>;
   telemetry(): Promise<{ id: string; snapshot: WorldTelemetrySnapshot }>;
   audit(q: { limit?: number; before?: string }): Promise<AuditEntry[]>;
+  feedback(q: { limit?: number; before?: string }): Promise<FeedbackRecord[]>;
+  feedbackState(id: string, state: FeedbackState): Promise<unknown>;
   declareSiege(node: NodeId, intensity: number): Promise<unknown>;
   setSiege(id: string, change: { meter?: number; day?: number }): Promise<unknown>;
   endSiege(id: string, outcome: SiegeOutcome): Promise<unknown>;
@@ -77,6 +79,8 @@ export function createApi(token: string, refused: () => void): AdminApi {
     reject: (id, revision, reason) => call('POST', `${one(id)}/reject`, { revision, reason }),
     telemetry: () => call('GET', '/telemetry/latest'),
     audit: async (q) => (await call<{ entries: AuditEntry[] }>('GET', `/audit${query(q)}`)).entries,
+    feedback: async (q) => (await call<{ feedback: FeedbackRecord[] }>('GET', `/feedback${query(q)}`)).feedback,
+    feedbackState: (id, state) => call('POST', `/feedback/${encodeURIComponent(id)}/state`, { state }),
     declareSiege: (node, intensity) => call('POST', '/siege', { node, intensity }),
     setSiege: (id, change) => call('POST', `/siege/${encodeURIComponent(id)}/set`, change),
     endSiege: (id, outcome) => call('POST', `/siege/${encodeURIComponent(id)}/end`, { outcome }),

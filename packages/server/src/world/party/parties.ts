@@ -1,6 +1,7 @@
 import { CLASSES, INVITE_MS, PARTY_MAX, type ClassId, type PartyCommand, type ServerMsg, type WireVitals } from '@frontier/shared';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { World } from '../../sim/world.ts';
+import { spoken } from '../../net/spoken.ts';
 import { adoptCopies, resetCopies } from '../instances/copies.ts';
 
 /**
@@ -24,13 +25,15 @@ export interface Parties {
   /** By who was asked. One at a time. */
   invites: Map<string, Invite>;
   next: number;
+  /** What `other` is to somebody who asks: `away`: he must not hear that they are here; `mute`: they have blocked him, and he must not hear that either (net/friends.ts). */
+  manner(p: PlayerEntity, other: PlayerEntity, byName: boolean): 'away' | 'mute' | null;
 }
 
 /** Gone for this long, and the others go on without them. */
 const KEEP_PLACE_MS = 10 * 60_000;
 const TELL_EVERY_TICKS = 5;
 
-export const createParties = (): Parties => ({ of: new Map(), invites: new Map(), next: 1 });
+export const createParties = (): Parties => ({ of: new Map(), invites: new Map(), next: 1, manner: () => null });
 export const whoIs = (p: PlayerEntity): string => p.characterId ?? `#${p.id}`;
 
 const tell = (p: PlayerEntity | null | undefined, msg: ServerMsg): void => { p?.outbox.push(msg); };
@@ -72,7 +75,7 @@ export function partyCommand(w: World, p: PlayerEntity, cmd: PartyCommand): void
       return;
     }
     case 'say': {
-      const text = cmd.text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').trim();
+      const text = spoken(cmd.text);
       if (!party) return note(p, 'You are not in a party.', 'error');
       if (text) for (const m of party.members) tell(m.player, { t: 'chat', from: p.name, text, ch: 'party' });
       return;
@@ -94,13 +97,15 @@ function invite(w: World, p: PlayerEntity, name: string | undefined, id: number 
   const wanted = name?.normalize('NFKC').toLowerCase();
   let other: PlayerEntity | null = null;
   for (const o of everyone(w)) if (id !== undefined ? o.id === id : o.name.toLowerCase() === wanted) { other = o; break; }
-  if (!other) return note(p, name ? `Nobody called ${name} is here at the moment.` : 'There is nobody there.', 'error');
+  const manner = other && other !== p ? w.parties.manner(p, other, id === undefined) : null;
+  if (!other || manner === 'away') return note(p, name ? `Nobody called ${name} is here at the moment.` : 'There is nobody there.', 'error');
   if (other === p) return note(p, 'You are in good company already.', 'error');
   if (other.party) return note(p, other.party === party ? `${other.name} is with you already.` : `${other.name} is in a party.`, 'error');
-  const theirs = whoIs(other), open = w.parties.invites.get(theirs);
-  if (open && open.until > w.now) return note(p, `${other.name} has been asked by somebody else just now.`, 'error');
-  w.parties.invites.set(theirs, { party, from: me, fromName: p.name, until: w.now + INVITE_MS });
-  tell(other, { t: 'partyInvite', from: p.name, until: w.now + INVITE_MS });
+  // One nobody sees, under a name of its own: whoever is blocked hears what he would hear if they just did not answer.
+  const theirs = whoIs(other), unseen = `${theirs}|${me}`, isOpen = (key: string): boolean => (w.parties.invites.get(key)?.until ?? 0) > w.now;
+  if (isOpen(theirs) || isOpen(unseen)) return note(p, `${other.name} has been asked by somebody else just now.`, 'error');
+  w.parties.invites.set(manner === 'mute' ? unseen : theirs, { party, from: me, fromName: p.name, until: w.now + INVITE_MS });
+  if (manner !== 'mute') tell(other, { t: 'partyInvite', from: p.name, until: w.now + INVITE_MS });
   note(p, `You have asked ${other.name} to join you.`);
 }
 

@@ -82,7 +82,7 @@ export interface CharacterStore {
   ids(accountId: string): Promise<string[]>;
   create(accountId: string, name: string, classId: ClassId, zone: ZoneId): Promise<CharacterSummary>;
   /** Null unless it exists, is not deleted and belongs to this account. */
-  find(accountId: string, id: string): Promise<{ id: string; name: string } | null>;
+  find(accountId: string, id: string): Promise<{ id: string; name: string; /** Seconds since it was last saved. Null: never played. */ away: number | null } | null>;
   /** Take the character for playing. From now on only saves with the returned lease count. */
   open(accountId: string, id: string): Promise<LoadedCharacter | null>;
   /** One transaction: the row, its items and its quests, or nothing. False: superseded by a newer save or a newer lease. */
@@ -135,7 +135,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
 
     async find(accountId, id) {
       if (!valid(id)) return null;
-      const r = await db.query<{ id: string; name: string }>('select id, name from characters where id = $1 and account_id = $2 and deleted_at is null', [id, accountId]);
+      const r = await db.query<{ id: string; name: string; away: number | null }>('select id, name, extract(epoch from now() - last_played_at)::float8 as away from characters where id = $1 and account_id = $2 and deleted_at is null', [id, accountId]);
       return r.rows[0] ?? null;
     },
 

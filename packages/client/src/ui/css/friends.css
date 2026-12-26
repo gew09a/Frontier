@@ -1,0 +1,40 @@
+/* Friends, and who else is playing. Beside the column of buttons, so that the chat stays free: that is where one whispers. */
+.win--friends { right: 74px; top: 66px; width: 516px; max-height: calc(100% - 256px); display: flex; flex-direction: column; }
+.hud__windows[data-open~=bag] .win--friends { right: 460px; }
+.win--friends .win__body { flex: 1; min-height: 0; display: flex; }
+.friends { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.friends__ask { flex: none; display: flex; gap: 8px; }
+.friends__ask[hidden], .friends__foot[hidden] { display: none; }
+.friends__ask .field { flex: 1; min-width: 0; padding: 5px 9px; font: 700 15px/1.2 var(--sans); color: var(--on-parch); background: var(--parch-hi); border: 2.5px solid var(--ink); border-radius: 0; pointer-events: auto; user-select: text; }
+.hud .friends__ask .btn { padding: 2px 16px 4px; }
+.friends__ask .field::placeholder { font-weight: 400; color: #6d5a3e; opacity: 1; }
+.hud .friends__ask .field:focus-visible { outline: 2.5px solid var(--brass-mid); outline-offset: 0; }
+.friends__said { flex: none; min-height: 23px; padding: 3px 1px 0; font-size: 13.5px; line-height: 1.35; color: var(--ink-good); }
+.friends__said.is-bad { color: var(--ink-bad); }
+.friends__ask[hidden] + .friends__said:empty { min-height: 0; padding: 0; }
+.friends__list { flex: 1; min-height: 190px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }
+.friends__h { margin: 9px 0 3px; padding-bottom: 2px; font: 700 15px/1.25 var(--serif); border-bottom: 2px solid var(--parch-lo); }
+.friends__h:first-child { margin-top: 0; }
+.friends__none { padding: 26px 20px; text-align: center; font: 400 15.5px/1.4 var(--serif); color: var(--on-parch-dim); }
+.friend { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 0 9px; padding: 5px 4px 5px 2px; }
+.friend + .friend { border-top: 1.5px solid rgb(74 52 34 / .22); }
+.friend__art { position: relative; width: 34px; height: 38px; }
+.friend__class { width: 32px; height: 32px; margin: 0 auto; }
+.friend__level { position: absolute; left: 50%; bottom: 0; translate: -50% 0; min-width: 20px; padding: 0 3px; font: 700 11px/13px var(--sans); text-align: center; color: #fff; background: #7d5129; border: 1.5px solid var(--ink); }
+.friend__text { min-width: 0; }
+.friend__top { display: flex; align-items: baseline; gap: 7px; }
+.friend__name { flex: none; max-width: 100%; font: 700 16px/1.25 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.friend__what { flex: 0 1000 auto; min-width: 0; font-size: 12.5px; color: var(--on-parch-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.friend__at { font-size: 13px; line-height: 1.25; color: var(--on-parch-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.friend.is-on .friend__at { color: var(--ink-good); }
+.friend.is-off .friend__art { filter: grayscale(1) opacity(.55); } .friend.is-off .friend__name { color: var(--on-parch-dim); }
+.friend.is-asking { background: var(--pick); }
+.friend__acts { display: flex; align-items: center; gap: 4px; }
+.friend__is { padding: 0 5px; font-size: 12.5px; color: var(--on-parch-dim); }
+.hud .friends__b { padding: 2px 8px; font-size: 12.5px; line-height: 1.35; }
+.hud .friends__more { padding: 2px 7px; }
+.friends__rest { grid-column: 2 / -1; display: flex; justify-content: flex-end; gap: 4px; padding-top: 5px; }
+.friends__h:has(.friends__fold) { border: 0; }
+.friends__foot { flex: none; margin-top: 7px; padding-top: 7px; border-top: 2px solid var(--parch-lo); }
+/* Said to one alone. */
+.ch-whisper { color: #f3a9cf; } .ch-whisper .chat__from { color: #ff86bd; }

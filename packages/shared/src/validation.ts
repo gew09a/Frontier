@@ -6,6 +6,7 @@ import { dmDirectiveSchema } from './dm.ts';
 import { isReservedName } from './names.ts';
 import { FRAME_PARTS, type FramePart, type FrameReport } from './frames.ts';
 import type { ClientMsg } from './protocol.ts';
+import { friendMsgSchemas } from './validation/friends.ts';
 import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
 import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
 import { warDevSchemas } from './validation/war.ts';
@@ -89,6 +90,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('useGood'), id: key }),
   z.strictObject({ t: z.literal('respawn') }),
   ...partyMsgSchemas,
+  ...friendMsgSchemas,
   z.strictObject({ t: z.literal('chat'), text: z.string().trim().min(1).max(200) }),
   z.strictObject({ t: z.literal('ping'), c: finite }),
   z.strictObject({ t: z.literal('dev'), cmd: dev }),
@@ -140,6 +142,7 @@ export const frameReportSchema: z.ZodType<FrameReport> = z.strictObject({
   own: parts, peak: parts, gpu: z.strictObject({ median: ms, longest: ms }).nullable(),
   triangles: count, calls: count, living: count, players: count, seen: count, zone: words, place: words, x: finite, z: finite,
 });
+export { adminFeedbackStateSchema, feedbackIdSchema, feedbackSchema } from './validation/feedback.ts';
 export const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
 // ── Admin API ───────────────────────────────────────────────────────────────────

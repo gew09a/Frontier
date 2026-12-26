@@ -3,7 +3,7 @@ import { div, h, keepFocusOut, shownOf, textOf } from '../dom.ts';
 import type { Part, Ui } from '../ui.ts';
 
 /** The small sheet that opens on a right click on somebody, and the question whether one wants to join. */
-export function createPartyMenu(ui: Ui): Part {
+export function createPartyMenu(ui: Ui, whisper: (name: string) => void): Part {
   const { state, intents } = ui.g;
   const sheet = div('person', ui.layers.windows), title = textOf(div('person__name', sheet)), acts = div('', sheet), open = shownOf(sheet);
   open(false);
@@ -27,8 +27,12 @@ export function createPartyMenu(ui: Ui): Part {
     acts.replaceChildren();
     if (!m && e) {
       if (!party || (party.leading && party.members.length < PARTY_MAX)) act('Invite to party', () => intents.party({ k: 'invite', id: e.id }));
+      act('Whisper', () => whisper(e.name));
+      const f = state.friends;
+      if (f?.kept && ![...f.friends, ...f.asked].some((x) => x.name === e.name)) act('Ask to be friends', () => intents.friend({ k: 'ask', name: e.name }));
     } else if (m) {
       if (m.id !== null && state.entities.has(m.id)) act('Target', () => intents.setTarget(m.id));
+      if (m.id !== null) act('Whisper', () => whisper(m.name));
       if (party!.leading && m.id !== null) act('Make leader', () => intents.party({ k: 'lead', who: m.who }));
       if (party!.leading) act('Remove from party', () => intents.party({ k: 'kick', who: m.who }), true);
       act('Leave party', () => intents.party({ k: 'leave' }), true);

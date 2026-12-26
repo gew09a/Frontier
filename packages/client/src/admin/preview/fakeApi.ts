@@ -110,6 +110,7 @@ function answer(w: FakeWorld, method: string, path: string, q: URLSearchParams, 
     return decide({ ...f, ...at, status: 'APPROVED', note: body.note ? String(body.note) : null });
   }
   if (path === '/telemetry/latest') return { id: 's1', snapshot: telemetry(w) };
+  if (path === '/feedback') return { feedback: q.get('before') ? [] : [{ id: 'f1', at: iso(4 * MIN), kind: 'broken', name: 'Una', level: 3, class: 'mage', where: 'Briarvale, Larkwell, at 12 / -40', text: 'The gate stays shut.\n<b>Not bold</b> <img src=x onerror=alert(1)>', state: 'new', context: { quest: 'tale:welcome', ping: 48 } }, { id: 'f2', at: iso(90 * MIN), kind: 'like', name: null, level: null, class: null, where: null, text: 'The lake at dusk.', state: 'seen', context: null }] };
   if (path === '/audit') return { entries: w.audit.filter((e) => !q.get('before') || e.at < q.get('before')!).slice(0, Number(q.get('limit') ?? 20)) };
   if (path === '/clock') { if (typeof body.advanceDays === 'number') w.day += body.advanceDays; return { ok: true }; }
   if (path.startsWith('/siege')) return { ok: true };

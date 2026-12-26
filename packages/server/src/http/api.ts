@@ -7,9 +7,10 @@ import type { Persistence } from '../db/persistence.ts';
 import { createRateLimiter, type RateLimiter } from '../net/rateLimit.ts';
 import { bearerToken, clientAddress, networkOf, readBody } from '../net/validate.ts';
 import { ApiError, UNAVAILABLE } from './errors.ts';
+import { feedbackHandler, type FeedbackOptions } from './feedback.ts';
 import { sendJson, type RouteContext, type Router } from './router.ts';
 
-export interface ApiOptions {
+export interface ApiOptions extends FeedbackOptions {
   /** Null in the sandbox, where there are no accounts. */
   persistence: Persistence | null;
   devCommands: boolean;
@@ -115,4 +116,6 @@ export function addApiRoutes(router: Router, o: ApiOptions): void {
     });
     res.writeHead(204).end();
   });
+
+  route('POST', '/api/feedback', feedbackHandler(signedIn, o));
 }

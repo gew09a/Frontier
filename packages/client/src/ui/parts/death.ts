@@ -3,6 +3,7 @@ import { iconClass } from '../icons/index.ts';
 import { blowName, riseHint } from '../logic/blows.ts';
 import { amount } from '../logic/format.ts';
 import type { Part, Ui } from '../ui.ts';
+import { FEEDBACK_KEY } from '../windows/feedback.ts';
 
 export interface DeathOverlay extends Part { readonly open: boolean; respawn(): void }
 
@@ -25,6 +26,11 @@ export function createDeath(ui: Ui): DeathOverlay {
   div('keycap', btn, 'R');
   const hint = textOf(div('dead__hint', box));
   keepFocusOut(btn);
+  // The buttons in the corner are under the veil.
+  const tell = h('button', 'dead__tell', box, { type: 'button', text: 'Something wrong? Tell the developer' });
+  div('keycap', tell, FEEDBACK_KEY);
+  keepFocusOut(tell);
+  tell.addEventListener('click', () => ui.windows.toggle('feedback', true));
 
   let killer = '', since = 0, asked = 0, open = false;
   let last: { src: number; abil: string | null; amt: number } | null = null;
