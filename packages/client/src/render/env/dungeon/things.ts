@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { DungeonDef, DungeonGround, PropDef } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { propGeometry } from '../kit/prop.ts';
+import { loosened } from '../../materials/geo/loose.ts';
 import type { LightAt } from './light.ts';
 import { QuickBatch } from '../quickBatch.ts';
 import { thingMaterial } from './material.ts';
@@ -57,7 +58,7 @@ export function* thingSteps(def: DungeonDef, g: DungeonGround, roofs: readonly R
     if (!piece) continue;
     const { where, y, room } = placeOf(def, g, roofs, q), v = (q.v ?? i) % (piece.variants ?? 1), key = `${q.kind}:${v}:${piece.bake ? where.tall : 0}:${def.rooms.find((r) => r.id === room)!.style}`;
     let geo = shapes.get(key);
-    if (!geo) { geo = propGeometry(piece.build(v, where)); geo.computeBoundingSphere(); geo.computeBoundingBox(); shapes.set(key, geo); yield (i / def.props.length) * 0.5; }
+    if (!geo) { geo = loosened(propGeometry(piece.build(v, where))); geo.computeBoundingSphere(); geo.computeBoundingBox(); shapes.set(key, geo); yield (i / def.props.length) * 0.5; }
     const s = q.s ?? 1, m = new THREE.Matrix4().compose(P.set(q.x, y, q.z), Q.setFromAxisAngle(up, q.yaw ?? 0), S.set(s, s, s));
     if (piece.bake || !list.some((o) => o.key === key)) { verts += geo.getAttribute('position').count; index += geo.index!.count; }
     list.push({ q, piece, geo, key, m, room, h: geo.boundingBox!.max.y * s });

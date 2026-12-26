@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAIN } from '../graphics.ts';
 import { WAY } from './way.ts';
 
 /**
@@ -64,6 +65,7 @@ function chosen(): Look {
   if (asked !== null) return asked;
   // The rich world has a light and an air of its own; the moods belong to the other one.
   if (WAY === 'paint') return 'p';
+  if (PLAIN) return USUAL;
   try { return read(localStorage.getItem(KEY)) ?? USUAL; } catch { return USUAL; }
 }
 /** What this page was opened with. Models and textures are made either for the classic world or for the other, so between those two it takes a new page. */

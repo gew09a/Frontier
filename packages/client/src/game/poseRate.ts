@@ -12,7 +12,8 @@ const QUIET_M = 9;
 const PLENTY_S = 1 / 90;
 
 /** Every how many pictures. `far2`: the distance squared. `quiet`: standing, not fighting, and nothing in his hands that comes down hard. */
-export function poseEvery(far2: number, quiet: boolean, frameS: number): number {
+export function poseEvery(far2: number, quiet: boolean, frameS: number, /** So many times nearer all of these distances are where the machine is weak (render/graphics.ts). */ nearer = 1): number {
+  if (nearer !== 1) far2 /= nearer * nearer;
   if (far2 > SMALL_M ** 2) { const s = far2 > TINY_M ** 2 ? 7 : 5; return (quiet ? s * 4 : s) * (frameS < PLENTY_S ? 2 : 1); }
   const n = (far2 > HALF_DETAIL_M ** 2 ? 3 : far2 > FULL_DETAIL_M ** 2 ? 2 : 1) + (quiet && far2 > QUIET_M ** 2 ? 1 : 0);
   return frameS < PLENTY_S ? n * 2 : n;
