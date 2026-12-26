@@ -1,10 +1,90 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-smith {"frames":2,"avgMs":0,"maxMs":0,"nodes":3236}
-leather {"frames":2,"avgMs":0,"maxMs":0,"nodes":3217}
-new {"frames":2,"avgMs":0,"maxMs":0,"nodes":3132}
-order {"frames":55,"avgMs":0.6419999999999709,"maxMs":3.099999999998545,"nodes":3217}
-stores {"frames":3,"avgMs":0,"maxMs":0,"nodes":3287}
-bagst {"frames":2,"avgMs":0,"maxMs":0,"nodes":3119}
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-smith_low {"frames":2,"avgMs":0,"maxMs":0,"nodes":3236}
-order_low {"frames":54,"avgMs":0.7346938775510204,"maxMs":2.599999999991269,"nodes":3217}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlements.test.ts (21 tests) 16089ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2022ms
+     ✓ counts the quests of the regions, and the work from their boards 370ms
+     ✓ only counts what happens in its own country 409ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 350ms
+     ✓ is one where nobody hostile walks about between the houses 529ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 399ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 379ms
+     ✓ plants a camp there, in one go with the coins it took 1117ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 589ms
+     ✓ is for the steward, a little for helpers, and for nobody else 399ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 660ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 371ms
+     ✓ lets somebody run one place only 1079ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 361ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 658ms
+     ✓ counts what is hostile in its country for a notice 357ms
+     ✓ is where one wakes up, once one has moved in 410ms
+     ✓ sends coaches between places that have stables 2182ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 957ms
+     ✓ leave something to mend when nobody holds them 498ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 784ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 319ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 16346ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 11916ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 905ms
+   ✓ lie down again (3)
+     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 382ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1778ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 400ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 2492ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2279ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 5295ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 2111ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 2015ms
+ ✓ packages/server/test/control.test.ts (10 tests) 19ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 2402ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 597ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1773ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 11ms
+ ✓ packages/client/test/actors.test.ts (3 tests) 18ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 678ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 483ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 2464ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 2461ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 15ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 56 ns, height 144 ns, water 335 ns, one movement step 8.5 us, planting a cell 2.2 ms (worst 287.3), wild cell 0.34 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 13335ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1978ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9838ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 12ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 668ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 662ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 14105ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13046ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 7185ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2808ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2159ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2215ms
+
+ Test Files  19 passed (19)
+      Tests  276 passed (276)
+   Start at  13:18:50
+   Duration  104.91s (tests 80%, import 12%, transform 8%)
+
