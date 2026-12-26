@@ -1,2 +1,218 @@
-c-amberveldt 9277 -> 9635 x 1.039
-c-elderwood 17655 -> 18424 x 1.044
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 4254ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1129ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 1697ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 669ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 7339ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 2578ms
+     ✓ a blow in between, and the work is for nothing 3810ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 388ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 14127ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 10304ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 3740ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 8ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 2299ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2287ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 23265ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 6782ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5621ms
+     ✓ a rush at the target lands where the server says (0 ms) 3732ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3295ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4255ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4949ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7006ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5706ms
+     ✓ a rush at the target lands where the server says (140 ms) 3563ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3027ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4005ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5695ms
+ ❯ packages/server/test/realmContent.test.ts (83 tests | 1 failed) 32786ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 4527ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 2847ms
+     ✓ have one waystone to a place 55ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1670ms
+     ✓ is complete, reachable, readable and fair 688ms
+     ✓ is in every table under its own name 3ms
+     ✓ pays things its class can wear 12ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 16ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 399ms
+     ✓ is complete, reachable, readable and fair 527ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 7ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 15ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1022ms
+     ✓ is complete, reachable, readable and fair 436ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 6ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 7ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 536ms
+     ✓ is complete, reachable, readable and fair 401ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 8ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 10ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1502ms
+     ✓ is complete, reachable, readable and fair 780ms
+     ✓ is in every table under its own name 3ms
+     ✓ pays things its class can wear 10ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 17ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1443ms
+     ✓ is complete, reachable, readable and fair 610ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 5ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 12ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1678ms
+     ✓ is complete, reachable, readable and fair 758ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 8ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 15ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1334ms
+     ✓ is complete, reachable, readable and fair 698ms
+     ✓ is in every table under its own name 3ms
+     ✓ pays things its class can wear 8ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 13ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 905ms
+     ✓ is complete, reachable, readable and fair 493ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 8ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 13ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1300ms
+     ✓ is complete, reachable, readable and fair 597ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 5ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 10ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 539ms
+     ✓ is complete, reachable, readable and fair 416ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 5ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 7ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 603ms
+     ✓ is complete, reachable, readable and fair 388ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 7ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 12ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1064ms
+     ✓ is complete, reachable, readable and fair 439ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 6ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 16ms
+   ❯ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 981ms
+     × is complete, reachable, readable and fair 430ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 5ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 7ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 523ms
+     ✓ is complete, reachable, readable and fair 302ms
+     ✓ is in every table under its own name 2ms
+     ✓ pays things its class can wear 4ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 3ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 860ms
+     ✓ is complete, reachable, readable and fair 507ms
+     ✓ is in every table under its own name 3ms
+     ✓ pays things its class can wear 6ms
+     ✓ gives the same place twice, cell by cell, and loses nothing on the way 10ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 361ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 47ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1768ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1766ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 45ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 40ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 5ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 179ms
+ ✓ packages/client/test/sight.test.ts (2 tests) 10ms
+ ✓ packages/server/test/env.test.ts (3 tests) 6ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 6763ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 977ms
+ ✓ packages/client/test/larder.test.ts (1 test) 2289ms
+   ✓ bodies made ahead of time (1)
+     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 2288ms
+ ❯ packages/server/test/ownSines.test.ts (1 test | 1 failed) 20ms
+   ❯ sines of our own (1)
+     × are the only ones where it is decided what stands where 19ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/ownSines.test.ts > sines of our own > are the only ones where it is decided what stands where
+AssertionError: take them from shared/src/exact.ts: expected [ 'realm/foot.ts:25', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "realm/foot.ts:25",
++   "realm/foot.ts:46",
++ ]
+
+ ❯ packages/server/test/ownSines.test.ts:12:55
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/realmContent.test.ts > stormcrown > is complete, reachable, readable and fair
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "place: stormcrown:ledges: room for 3 of 5 grounds",
++ ]
+
+ ❯ packages/server/test/realmContent.test.ts:51:22
+     49|   it('is complete, reachable, readable and fair', () => {
+     50|     const r = checkRegion(book, { finished: true });
+     51|     expect(r.errors).toEqual([]);
+       |                      ^
+     52|   });
+     53|   it('is in every table under its own name', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 18 passed (20)
+      Tests  2 failed | 229 passed (231)
+   Start at  18:24:37
+   Duration  110.99s (tests 87%, import 9%, transform 4%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/ownSines.test.ts,title=packages/server/test/ownSines.test.ts > sines of our own > are the only ones where it is decided what stands where,line=12,column=55::AssertionError: take them from shared/src/exact.ts: expected [ 'realm/foot.ts:25', …(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "realm/foot.ts:25",%0A+   "realm/foot.ts:46",%0A+ ]%0A%0A ❯ packages/server/test/ownSines.test.ts:12:55%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/realmContent.test.ts,title=packages/server/test/realmContent.test.ts > stormcrown > is complete%2C reachable%2C readable and fair,line=51,column=22::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "place: stormcrown:ledges: room for 3 of 5 grounds",%0A+ ]%0A%0A ❯ packages/server/test/realmContent.test.ts:51:22%0A%0A
