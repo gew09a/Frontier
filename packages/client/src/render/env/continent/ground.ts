@@ -45,7 +45,7 @@ attribute vec2 aH;
 attribute vec4 aN;
 attribute vec4 aTone, aRock, aShareA, aShareB, aCrown, aMore, aBank;
 varying vec3 vWorld;
-varying vec3 vUp;
+varying vec3 vUp, vFace;
 varying vec3 vTone, vRock, vCrown;
 varying vec4 vA, vB;
 varying vec4 vMore; // snow, heat, wet, beds
@@ -66,7 +66,7 @@ const VERT = /* glsl */`
   landN = vec3( f.x, sqrt( max( 0.0, 1.0 - dot( f, f ) ) ), f.y );
   transformed = vec3( position.x, w.y, position.z );
   // Painted by the slope of a wider piece of ground than it is lit by, or a narrow edge across the squares would come out as a saw.
-  vWorld = w; vUp = vec3( aN.z, sqrt( max( 0.0, 1.0 - dot( aN.zw, aN.zw ) ) ), aN.w );
+  vWorld = w; vFace = landN; vUp = vec3( aN.z, sqrt( max( 0.0, 1.0 - dot( aN.zw, aN.zw ) ) ), aN.w );
 }
 vTone = wayLand( aTone.rgb * aTone.rgb ); vRock = aRock.rgb * aRock.rgb; vCrown = wayLand( aCrown.rgb * aCrown.rgb ); vWood = aCrown.a; vTorn = aMore.z;
 vA = aShareA; vB = aShareB; vMore = vec4( aMore.xy, aTone.a, aRock.a ); vBank = aBank;
@@ -91,7 +91,7 @@ vec3 landDirt( vec3 tone, float lot, float snowy, float snow, float rut ) {
 
 const FRAG_PARS = /* glsl */`
 varying vec3 vWorld;
-varying vec3 vUp;
+varying vec3 vUp, vFace;
 varying vec3 vTone, vRock, vCrown;
 varying vec4 vA, vB, vMore, vBank;
 varying float vWood, vTorn;
@@ -107,6 +107,7 @@ ${PAINTED ? DIRT_GLSL : ''}
 ${BASALT_GLSL}
 vec3 landGlow = vec3( 0.0 );
 float mirror = 0.0;
+float ribAt( vec2 f, float blur ) { return texture( uSurfTint, vec3( f, float( SURF_EARTH ) ), blur ).a * 0.6 + texture( uSurfTint, vec3( f * vec2( 0.31, 0.22 ) + 0.4, float( SURF_STONE ) ), blur ).a * 0.4; }
 vec4 wayAt( vec2 p ) {
   vec4 far = vec4( texture2D( uFar, ( p + 5120.0 ) / 10240.0 ).r, 0.0, 0.0, 0.0 );
   vec2 q = ( p - uNearAt.xy ) * uNearAt.w, e = abs( q - 0.5 );
@@ -153,8 +154,9 @@ const FRAG = /* glsl */`
   float n = drift.a, wide = texture( uSurfTint, vec3( wp.yx / 97.0 + 0.37, float( SURF_STONE ) ) ).a, vast = texture( uSurfTint, vec3( wp / 610.0 + 0.11, float( SURF_STONE ) ) ).a;
 
   // The two pictures that count most here, one laid over the other by the height of their own stones.
-  // From which side it is seen: near by, the triangle says so. The rounded normal of a narrow cliff looks somewhere else, and its picture would be drawn out into hair.
-  vec3 side = normalize( cross( dFdx( vWorld ), dFdy( vWorld ) ) ); side = normalize( mix( side.y < 0.0 ? - side : side, vUp, smoothstep( 120.0, 320.0, dist ) ) );
+  // From which side it is seen. Mostly the rounded normal says so, and the triangle itself only puts in a word near by: on a narrow cliff the rounded one looks
+  // somewhere else and its picture would be drawn out into hair, but where the triangles had the say, neighbours took their pictures from different sides and stood out as a saw.
+  vec3 side = normalize( cross( dFdx( vWorld ), dFdy( vWorld ) ) ); side = normalize( mix( normalize( vFace ) * 1.6 + ( side.y < 0.0 ? - side : side ), vUp, smoothstep( 120.0, 320.0, dist ) ) );
   bool bank = min( vUp.y, side.y ) < ${inLook('0.76', '0.86')} && dist < 320.0;
   float w[ 8 ];
   w[ 0 ] = vA.x; w[ 1 ] = vA.y; w[ 2 ] = vA.z; w[ 3 ] = vA.w; w[ 4 ] = vB.x; w[ 5 ] = vB.y; w[ 6 ] = vB.z; w[ 7 ] = vB.w;
@@ -239,8 +241,16 @@ const FRAG = /* glsl */`
     col = mix( col, mix( mix( vRock * 1.3, vec3( 0.230, 0.212, 0.184 ), 0.5 ) * ( 0.70 + 0.55 * peb.h ), vTone * 0.8, icy * 0.75 ), k ); s = surfOver( s, peb, bar, 0.30 ); gloss = mix( gloss, 0.5, k );
   }
 
-  // Rock wherever it is too steep for anything to hold on.
-  float steep = smoothstep( 0.80, 0.64, vUp.y + ( n - 0.5 ) * 0.14 + ( wide - 0.5 ) * 0.10 );
+  // ── At the foot of a wall: what has come down from it, in the wall's own colour, thick against it and thinning out. ──
+  if ( vBank.z > 0.02 ) {
+    float t = clamp( vBank.z * 1.25 + ( n - 0.5 ) * 0.75 + ( wide - 0.5 ) * 0.6 - 0.12, 0.0, 1.0 ) * smoothstep( 0.0, 0.25, vBank.z );
+    Surf peb; if ( bank ) peb = groundRound( GR_GRAVEL, vWorld, side ); else peb = groundFlat( GR_GRAVEL, wp );
+    float k = surfEdge( s, peb, t, 0.34 ) * ( 1.0 - 0.75 * smoothstep( 0.2, 0.7, vMore.x ) );
+    col = mix( col, mix( vRock * 1.12, vTone * 0.9, 0.30 ) * ( 0.66 + 0.60 * peb.h ), k ); s = surfOver( s, peb, t * ( 1.0 - 0.75 * smoothstep( 0.2, 0.7, vMore.x ) ), 0.34 ); gloss = mix( gloss, 0.3, k ); turfy *= 1.0 - k;
+  }
+
+  // Rock wherever it is too steep to stand: whoever sees a hillside sees where he gets up (the limit is a slope of 0.84, an upward part of 0.766).
+  float steep = smoothstep( 0.815, 0.735, vUp.y + ( n - 0.5 ) * 0.075 + ( wide - 0.5 ) * 0.05 );
   if ( steep > 0.0 ) {
     Surf crag = surfRound( SURF_STONE, vWorld * vec3( 1.0, 1.35, 1.0 ), side, 2.6 );
     float k = surfEdge( s, crag, steep, 0.2 ), beds = vMore.w;
@@ -251,9 +261,13 @@ const FRAG = /* glsl */`
     float fine = mix( 1.0, ( 0.74 + 0.5 * dice ) * ( 0.62 + 0.38 * smoothstep( 0.0, 0.24, bed ) ), beds * ( 1.0 - smoothstep( 180.0, 600.0, dist ) ) );
     float bold = mix( 1.0, ( 0.72 + 0.56 * dice2 ) * ( 0.74 + 0.26 * smoothstep( 0.0, 0.16, bed2 ) ), beds );
     // Water has run down it since before there were people: ribs, and dark clefts between them.
-    vec2 face = vec2( ( abs( side.x ) > abs( side.z ) ? vWorld.z + vWorld.x * 0.3 : vWorld.x + vWorld.z * 0.3 ) * 0.026, vWorld.y * 0.009 ); float blur = 1.4 * near_;
-    float rib = texture( uSurfTint, vec3( face, float( SURF_EARTH ) ), blur ).a * 0.6 + texture( uSurfTint, vec3( face * vec2( 0.31, 0.22 ) + 0.4, float( SURF_STONE ) ), blur ).a * 0.4;
+    // Which way the wall looks is asked of the rounded slope, and where it looks between the two the one picture fades into the other.
+    float look_ = smoothstep( 0.30, 0.70, abs( vUp.x ) / max( abs( vUp.x ) + abs( vUp.z ), 1e-4 ) ), blur = 1.4 * near_, rib = 0.0;
+    if ( look_ > 0.004 ) rib += look_ * ribAt( vec2( ( vWorld.z + vWorld.x * 0.3 ) * 0.026, vWorld.y * 0.009 ), blur );
+    if ( look_ < 0.996 ) rib += ( 1.0 - look_ ) * ribAt( vec2( ( vWorld.x + vWorld.z * 0.3 ) * 0.026, vWorld.y * 0.009 ), blur );
     vec3 rock = vRock * ( 1.0 - 0.45 * burnt ) * fine * bold * mix( 1.0, 0.45 + 1.05 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) ) * ( 0.8 + 0.4 * n );
+    // In a wood moss sits on every ledge of it and comes down in the damp clefts.
+    rock = mix( rock, vTone * vec3( 0.62, 0.86, 0.40 ), smoothstep( 0.25, 0.7, vWood ) * smoothstep( 0.42, 0.66, vUp.y + ( rib - 0.5 ) * 0.5 ) * smoothstep( 0.45, 0.62, n * 0.6 + wide * 0.4 ) * 0.7 * ( 1.0 - vMore.x ) );
     // Whatever leans back far enough holds a little of what grows above, or a little snow.
     rock = mix( rock, vTone * 0.85, smoothstep( 0.44, 0.74, vUp.y ) * smoothstep( 0.35, 0.68, n + ( rib - 0.5 ) * 0.4 ) * 0.75 );
     col = mix( col, rock, k ); s = surfOver( s, crag, steep, 0.2 ); gloss = mix( gloss, 0.4, k ); landGlow *= 1.0 - k;

@@ -76,3 +76,23 @@ const besideWater: Side = (land, f, i, s, d, dice, t, put) => {
   if (dice(t + 19) < 0.16 * (1 - quick)) put(kind, s, dice(t + 20) * 4 - 2, d + 1.5 + dice(t + 21) * 4, 0.4 + 0.5 * dice(t + 22), t + 23, 3.1);
   if (dice(t + 25) < 0.022) put('driftwood', s, 0, d + dice(t + 26) * 1.2, 0.8 + 0.5 * dice(t + 27), t + 28, 0.9);
 };
+
+// ── The foot of walls ──
+const GRID = 4, ROOM = 2, SIDE_N = CELL_M / GRID + 1 + ROOM * 2, HIGH = new Float32Array(SIDE_N * SIDE_N);
+/** What has broken off a wall and lies at its foot: the largest where they fell, the small ones rolled on. As high as a knee, seldom as a hip: they stop nobody. */
+export function footCell(land: Ground & Pick<Land, 'sampleGrid' | 'water'>, cx: number, cz: number): DressProp[] {
+  const out: DressProp[] = [], x0 = cx * CELL_M, z0 = cz * CELL_M;
+  if (land.sampleGrid) land.sampleGrid(x0 - ROOM * GRID, z0 - ROOM * GRID, GRID, SIDE_N, { height: HIGH }); else for (let j = 0; j < SIDE_N; j++) for (let i = 0; i < SIDE_N; i++) HIGH[j * SIDE_N + i] = land.height(x0 + (i - ROOM) * GRID, z0 + (j - ROOM) * GRID);
+  for (let j = 0; j < SIDE_N - ROOM * 2 - 1; j++) for (let i = 0; i < SIDE_N - ROOM * 2 - 1; i++) {
+    const o = (j + ROOM) * SIDE_N + i + ROOM, y = HIGH[o]!, gx = (HIGH[o + 1]! - HIGH[o - 1]!) / (2 * GRID), gz = (HIGH[o + SIDE_N]! - HIGH[o - SIDE_N]!) / (2 * GRID); if (gx * gx + gz * gz > 0.75) continue;
+    let wall = 0, near = false; for (const k of [1, ROOM]) for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const rise = (HIGH[o + (q * SIDE_N + p) * k]! - y) / (k * GRID * (p && q ? 1.4142 : 1)); if (rise > wall) { wall = rise; near = k === 1; } }
+    if (wall < 0.85) continue;
+    const ix = cx * 16 + i, iz = cz * 16 + j, much = Math.min(1, (wall - 0.7) / 0.7);
+    for (let k = 0; k < 3; k++) {
+      if (roll(ix, iz, 160 + k) > (near ? 0.5 : 0.3) * much) continue;
+      const x = x0 + (i + roll(ix, iz, 163 + k)) * GRID, z = z0 + (j + roll(ix, iz, 166 + k)) * GRID, big = near && k === 0; if (land.road(x, z) < 2 || land.water(x, z)) continue;
+      out.push({ kind: stoneOf(land.biome(x, z), roll(ix, iz, 169 + k)), x, z, yaw: roll(ix, iz, 172 + k) * 6.283, s: (big ? 1.1 : 0.5) + (big ? 1.5 : 0.7) * roll(ix, iz, 175 + k) ** 2, seed: Math.floor(roll(ix, iz, 178 + k) * 1e9) });
+    }
+  }
+  return out;
+}
