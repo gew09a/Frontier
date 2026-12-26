@@ -41,7 +41,7 @@ export const SPOILS_BY_SIZE: Readonly<Record<SpoilsKind, readonly SpoilsRow[]>> 
     row(0.018, 0, 0.3, { common: 0.25, uncommon: 0.57, rare: 0.18 }, 1),
   ],
   boss: [
-    row(0, 0, 1, { uncommon: 0.9, rare: 0.1 }, 1),
+    row(0, 0, 1, { uncommon: 0.85, rare: 0.15 }, 1),
     row(0.25, 0, 1, { uncommon: 0.7, rare: 0.3 }, 1),
     row(0.45, 0.05, 1.1, { uncommon: 0.48, rare: 0.5, epic: 0.02 }, 2),
     row(0.65, 0.12, 1.3, { uncommon: 0.29, rare: 0.65, epic: 0.06 }, 2),
@@ -62,7 +62,7 @@ export const SPOILS_BY_SIZE: Readonly<Record<SpoilsKind, readonly SpoilsRow[]>> 
     row(0, 0, 1.5, { uncommon: 0.4, rare: 0.55, epic: 0.05 }, 2),
   ],
   hoard: [
-    row(0, 0, 1, { uncommon: 0.85, rare: 0.15 }, 1),
+    row(0, 0, 1, { uncommon: 0.8, rare: 0.2 }, 1),
     row(0.25, 0, 1, { uncommon: 0.68, rare: 0.32 }, 1),
     row(0.45, 0.04, 1, { uncommon: 0.5, rare: 0.48, epic: 0.02 }, 1),
     row(0.7, 0.1, 1.2, { uncommon: 0.33, rare: 0.62, epic: 0.05 }, 2),

@@ -148,7 +148,7 @@ Also: the Amberveldt 24 to 30, Frostmere 30 to 37, the Wyrmspine 45 to 50, the R
 - **Patrols and wagons** use the roads between those places. A wagon without its escort has a pay chest in it.
 - **Finds** between the places, in every country: wrecks, graves, hermits, shrines, maps to something buried. **J** opens the book of them.
 - **Waystones**: touch one, and you can travel to it from any other.
-- **The Drowned Abbey**, the first dungeon, levels 10 to 14, in Hollowdown. Alone or with up to five; the enemies go by how many are inside. A party gets a copy of its own.
+- **The Drowned Abbey**, the first dungeon, levels 10 to 14, in Hollowdown. Alone or with up to five. The more of you, the harder it gets and the better the finds: alone mostly uncommon things, from three on now and then an epic, with five one at the end of every run. Finds are for those who fought, chests too. A party gets a copy of its own.
 - **Parties**: right click on somebody, or `/invite name`.
 - **Towns that grow**: what people do around a founding site makes a camp of it, then a hamlet, a village, a town. Or found your own: **U** on free ground. A settlement can be claimed and run.
 
