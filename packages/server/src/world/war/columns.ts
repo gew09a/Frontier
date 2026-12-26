@@ -62,20 +62,23 @@ function piece(w: Way, lo: number, hi: number): Way { const a = pointAt(w, lo), 
 /** The regular traffic: every way between two holds has somebody on it once, and every road somebody beside it, however many holds hang on it, and wagons go where something is made or eaten. */
 export function layColumns(w: War): void {
   const quiet = quietPlaces(), taken = new Set<string>(), at = (p: { x: number; z: number }): string => `${Math.round(p.x / SQUARE_M)},${Math.round(p.z / SQUARE_M)}`;
-  let n = 0;
-  const lay = (way: Way, from: HoldId, to: HoldId, fixed: 'wagon' | null): void => {
+  const named = new Set<string>();
+  /** `name`: this stretch of road, wherever else roads are laid anew. Counted through, one way more in the north would turn patrols into wagons in every other country. */
+  const lay = (way: Way, from: HoldId, to: HoldId, fixed: 'wagon' | null, name: string): void => {
     const cells: string[] = [];
     for (let s = 0; s <= way.length; s += SAMPLE_M) cells.push(at(pointAt(way, s)));
     // Somebody walks here already.
     if (cells.filter((c) => taken.has(c)).length > cells.length * 0.3) return;
     for (const c of cells) taken.add(c);
     // Every third has a wagon with it: an army eats every day.
-    const kind = fixed ?? (n % 3 === 1 ? 'wagon' : 'patrol'), id = `road:${n++}`, rng = mulberry32(hashString(`${id}:${to}`)), s = way.length * (0.1 + rng() * 0.8), p = pointAt(way, s);
+    let id = `road:${name}`; while (named.has(id)) id += '+'; named.add(id);
+    const kind = fixed ?? (hashString(id) % 3 === 1 ? 'wagon' : 'patrol'), rng = mulberry32(hashString(`${id}:${to}`)), s = way.length * (0.1 + rng() * 0.8), p = pointAt(way, s);
     w.columns.push({ id, kind, way, from, to, s, dir: rng() < 0.5 ? 1 : -1, i: p.i, x: p.x, z: p.z, men: [], restUntil: 0, goneUntil: 0, real: null, party: null });
   };
   // Wagons from the works first: that road is theirs. Then from hold to hold, then down from the Kiln, then beside whatever roads are left.
   const order = [...HOLDS].sort((a, b) => rank(a) - rank(b)), rest: { way: Way; hold: HoldDef }[] = [];
-  for (const def of order) { const up = fedBy(def.id), way = supplyWay(def.id); if (!up || !way) continue; beats(way, quiet).forEach((b, k) => lay(b, up.id, def.id, def.kind === 'works' || (up.kind === 'kiln' && k % 2) ? 'wagon' : null)); }
+  // The stretches of a way are counted from where it arrives: how it begins, far off, is no business of the last one.
+  for (const def of order) { const up = fedBy(def.id), way = supplyWay(def.id); if (!up || !way) continue; beats(way, quiet).reverse().forEach((b, k) => lay(b, up.id, def.id, def.kind === 'works' || (up.kind === 'kiln' && k % 2) ? 'wagon' : null, `${def.id}:${k}`)); }
   for (const way of besideWays()) for (const b of beats(way, quiet)) { const m = pointAt(b, b.length / 2), region = regionAt(m.x, m.z), hold = region && nearestOf(region, m.x, m.z); if (hold) rest.push({ way: b, hold }); }
   // Where people really walk, from one waystone to the two next ones: a country without roads is watched as well.
   const stones = waystoneSites().map((q) => ({ ...waystoneAt(q), region: q.region, id: q.id })), walked = new Set<string>();
@@ -84,7 +87,7 @@ export function layColumns(w: War): void {
     const pts = wayBetween(q, o); if (pts.length < 2) continue;
     for (const b of beats(measure(pts.map((p) => ({ x: p.x, z: p.z }))), quiet)) { const m = pointAt(b, b.length / 2), region = regionAt(m.x, m.z), hold = region && nearestOf(region, m.x, m.z); if (hold) rest.push({ way: b, hold }); }
   }
-  for (const r of rest) lay(r.way, r.hold.id, r.hold.id, null);
+  for (const r of rest) lay(r.way, r.hold.id, r.hold.id, null, `${r.hold.id}@${at(pointAt(r.way, r.way.length / 2))}`);
 }
 const rank = (d: HoldDef): number => (d.kind === 'works' ? 0 : d.kind === 'stronghold' ? 2 : 1);
 /** The hold whose people would walk here. The Kiln has others for that. */

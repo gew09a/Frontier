@@ -7,7 +7,7 @@ import { marchWay, pointAt, supplyWay, alongAt } from '../src/world/war/ways.ts'
 
 beforeAll(() => { installRealLand(); surveyRealm(); }, 300_000);
 /** Nobody has found a way there on foot. More than these: something has been built across a road, or the land has changed. */
-const BY_ROPE = ['tied_down', 'rib_camp', 'jawgate', 'shifting_tents', /* The town called the Edge fills the only crossing now. */ 'tremor_beacon'];
+const BY_ROPE = ['tied_down', 'shifting_tents', /* The town called the Edge fills the only crossing now. */ 'tremor_beacon'];
 
 describe('the ways of the Host (baked by scripts/war/ways.ts)', () => {
   it('lead from every hold to those it feeds, door to door', () => {

@@ -14,14 +14,15 @@ import countries as C
 import people as F
 import places as P
 import relief as R
+import sculpt as X
 import shape as Q
 import sketch as S
 import water as H
 from native import CACHE, fbm, gather
-from pack import write
+from pack import read, write
 from relief import HALF, SEED, blur, grid, resize, smooth
 
-STEPS = ['grow', 'shape', 'water', 'people', 'pack', 'pictures']
+STEPS = ['grow', 'shape', 'water', 'people', 'sculpt', 'pack', 'pictures']
 N = 2049
 T0 = time.time()
 
@@ -98,6 +99,10 @@ def people(done):
     return F.settle_all(done['shape'], done['water'], say)
 
 
+def sculpt(done):
+    return X.anew(done, say)
+
+
 def grows(done):
     """Climate and what grows in it. Returns everything `pack` writes besides heights and lines."""
     g, w, p = done['shape'], done['water'], done['people']
@@ -110,6 +115,8 @@ def grows(done):
     rocky, pan = whole(g['desert'], g['desert']['rocky']), whole(g['desert'], g['desert']['pan'])
     element = dict(dice=whole(g['plates'], g['plates']['dice']), edge=whole(g['plates'], g['plates']['edge']))
     lava = lava_marks(w, lie, ten(w['under']))
+    new = done['sculpt']['new']
+    lava['field'] = np.maximum(lava['field'] * (1 - new['w']), np.maximum(new['young'], np.maximum(new['cold'], lava['field'] * (new['away'] < 40))) * (new['w'] > 0)) if new['w'].any() else lava['field']
     lake_d = cv2.distanceTransform(((under == 0) | np.isin(under, [i + 1 for i, l in enumerate(w['lakes']) if l['kind'] == 'lava'])).astype(np.uint8), cv2.DIST_L2, 5) * 10
     stack = C.biomes(lie, soft, wet, warm, np.minimum(np.maximum(lie.d - lie.half, 0), lake_d), lava, rocky, pan, element)
     a, b, wa = C.top_two(stack)
@@ -124,12 +131,19 @@ def grows(done):
     calm = np.clip(np.maximum(p['built'], 1 - smooth(2, 22, p['d_road'])), 0, 1)
     rock = 0.95 * who['skerrow'] + who['stormcrown'] + 0.75 * who['highmarch'] + who['wyrmspine'] + who['riven'] + 0.9 * who['jadewater'] + 0.45 * who['elderwood'] + 0.6 * who['frostmere'] + 0.5 * who['gloamwood'] + 0.6 * who['cinderlands'] + 0.6 * who['palewaste'] + 0.3 * who['dawnreach'] + 0.2 * who['hollowdown'] + 0.6 * who['amberveldt'] + rocky
     crag = smooth(.36, .66, lie.slope) * (1 - smooth(0.85, 1.3, lie.slope)) * smooth(3, 14, h) * np.clip(rock, 0, 1) * 0.95
+    # In a country made for walking the ground one walks on has no ledges, what is neither ground nor wall breaks into them, and a wall shows its beds.
+    made = smooth(.55, .8, lie.slope) * np.where(lie.slope < 1.25, 0.95, 0.95 - 0.55 * smooth(1.25, 1.7, lie.slope)) * (1 - smooth(2.6, 3.4, lie.slope)) * smooth(2, 8, h)
+    crag = crag + (made - crag) * new['w']
     maps = dict(crag=np.round(crag * 255), biomeA=a, biomeB=b, biomeW=wa, region=p['region'], lake=standing, calm=np.round(calm * 255))
     return dict(maps=maps, warm=warm, wet=wet, soft={k: (v * 255).astype(np.uint8) for k, v in soft.items()})
 
 
 def pack(done):
+    done = dict(done, **{k: done['sculpt'][k] for k in ('people', 'water', 'shape')})
     k, p, w = grows(done), done['people'], done['water']
+    # Outside the countries that were made anew every map stays what it was, to the last cell.
+    old, mine = read()[1], done['sculpt']['new']['w'] > 0
+    k['maps'] = {name: np.where(mine, m, old[name]).astype(np.uint8) for name, m in k['maps'].items()}
     for r, line in shares(k['maps']['biomeA'], p['region'], ten(p['h'])):
         say(f'  {r:12s}', line)
     say('packing')
@@ -163,7 +177,7 @@ def lava_marks(w, lie, under):
 
 def main():
     first = sys.argv[1] if len(sys.argv) > 1 else 'grow'
-    work = dict(grow=grow, shape=shaped, water=water, people=people, pack=pack)
+    work = dict(grow=grow, shape=shaped, water=water, people=people, sculpt=sculpt, pack=pack)
     done = {}
     for i, step in enumerate(STEPS):
         path = os.path.join(CACHE, f'{step}.pkl')

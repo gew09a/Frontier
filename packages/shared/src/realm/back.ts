@@ -4,6 +4,7 @@ import { findsNear } from '../finds/defs.ts';
 import { FIND_KINDS } from '../finds/kinds.ts';
 import { holdOn } from '../war/defs.ts';
 import { beyondBox, sizeOf } from './boxes.ts';
+import { afootIn } from './foot.ts';
 import { dry, type Spot } from './ground.ts';
 import { reachIn } from './outline.ts';
 import { planOf, type RealmSpawn, type RegionPlan } from './plan.ts';
@@ -31,7 +32,7 @@ export function standBack(plan: Pick<RegionPlan, 'region' | 'spawns' | 'safe' | 
   const { lanes, region } = plan, groups = new Map<number, RealmSpawn[]>(), out = [...plan.spawns], index = new Map(out.map((s, i) => [s, i]));
   for (const s of plan.spawns) { const l = groups.get(s.camp); if (l) l.push(s); else groups.set(s.camp, [s]); }
   const middle = (l: readonly Spot[]): Spot => ({ x: l.reduce((a, s) => a + s.x, 0) / l.length, z: l.reduce((a, s) => a + s.z, 0) / l.length }), at = new Map([...groups].map(([k, l]) => [k, middle(l)]));
-  const { quiet, free } = footing(plan);
+  const { quiet, free } = footing(plan), reached = afootIn(region);
   for (const [camp, list] of groups) {
     const angry = list.filter((s) => !s.mild); if (angry.length === 0) continue;
     const who = angry.map((s) => s.enemy), level = Math.max(...angry.map((s) => s.level));
@@ -40,7 +41,7 @@ export function standBack(plan: Pick<RegionPlan, 'region' | 'spawns' | 'safe' | 
     let need = standOff(who, level, roam, wide), off = standOffTown(who, level, roam, wide); const gone = fromTowns(plan.safe, c.x, c.z); if (home >= need && gone >= off) continue;
     const area = list[0]!.area ? plan.places.get(list[0]!.area) : null, deep = area ? Math.max(1.05, reachIn(area.outline, c.x, c.z)) : 0;
     const others = [...at].filter(([k, o]) => k !== camp && hypot(o.x - c.x, o.z - c.z) < FAR_M + CAMPS_M).map(([, o]) => ({ x: o.x, z: o.z, r: Math.min(CAMPS_M, hypot(o.x - c.x, o.z - c.z) - 1) }));
-    const good = (x: number, z: number): boolean => toRoad(lanes, x, z) >= need && fromTowns(plan.safe, x, z) >= off && dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) <= FLAT && (!area || reachIn(area.outline, x, z) <= deep) && !others.some((o) => hypot(o.x - x, o.z - z) < o.r) && quiet(x, z)
+    const good = (x: number, z: number): boolean => toRoad(lanes, x, z) >= need && fromTowns(plan.safe, x, z) >= off && dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) <= FLAT && reached(x, z) && (!area || reachIn(area.outline, x, z) <= deep) && !others.some((o) => hypot(o.x - x, o.z - z) < o.r) && quiet(x, z)
       && free(x, z) && list.every((s) => dry(x + s.x - c.x, z + s.z - c.z));
     let to = furtherBack(c, FAR_M, good), still = false;
     // Then without going for walks.

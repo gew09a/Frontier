@@ -22,7 +22,8 @@ describe('the real Aldermark', () => {
     for (const r of land.rivers) {
       for (let i = 1; i < r.points.length; i++) expect(r.points[i]!.level, `${r.name} at ${i}`).toBeLessThanOrEqual(r.points[i - 1]!.level + 0.03);
       const e = r.points.at(-1)!, others = land.rivers.some((o) => o !== r && o.points.some((p) => Math.hypot(p.x - e.x, p.z - e.z) < p.half + 14)), w = land.water(e.x, e.z), pan = Math.hypot(e.x - 3560, e.z - 3340) < 700;
-      expect(others || w !== null || pan, `${r.name || 'a brook'} ends at ${e.x.toFixed(0)}, ${e.z.toFixed(0)}`).toBe(true);
+      // Lava may die under its own crust instead: there the ground closes over it.
+      expect(others || w !== null || pan || r.mouth === 'crust', `${r.name || 'a brook'} ends at ${e.x.toFixed(0)}, ${e.z.toFixed(0)}`).toBe(true);
     }
   });
 
@@ -31,6 +32,26 @@ describe('the real Aldermark', () => {
       expect(r.head, r.name).toBeTruthy(); expect(r.mouth, r.name).toBeTruthy();
       for (const p of r.points) { expect(Math.min(p.bedL, p.bedR)).toBeGreaterThanOrEqual(p.half - 0.1); expect(p.deep).toBeGreaterThan(0); expect(p.bank).toBeGreaterThanOrEqual(0); expect(p.crust).toBeGreaterThanOrEqual(0); expect(p.crust).toBeLessThanOrEqual(r.kind === 'lava' ? 1 : 0); }
     }
+  });
+
+  it('lays every line once, and on the ground', () => {
+    // At a fall one point stands on the edge and the next at the foot: there the lower of the two counts.
+    const hangs: string[] = [], before = new Set<string>();
+    for (const [k, r] of land.rivers.entries()) r.points.forEach((p, i) => {
+      const over = (r.points[i + 1] ?? p).level - p.deep - land.height(p.x, p.z); if (over <= 1.5) return;
+      // Fourteen brooks in countries that have not been made anew yet do this at a point or two; no more may join them.
+      const c = land.region(p.x, p.z); if (c === 'cinderlands' || c === 'wyrmspine') hangs.push(`${r.name || r.kind} ${k} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}: ${over.toFixed(1)} m`); else before.add(`${k}`);
+    });
+    expect(hangs).toEqual([]); expect(before.size).toBeLessThanOrEqual(14);
+    // Forks and mouths touch at a point; nobody runs along in another's bed.
+    const at = new Map<string, { k: number; x: number; z: number }[]>(), key = (x: number, z: number): string => `${Math.floor(x / 4)},${Math.floor(z / 4)}`, shared = new Map<string, number>();
+    for (const [k, r] of land.rivers.entries()) for (const p of r.points) {
+      const met = new Set<number>(), cx = Math.floor(p.x / 4), cz = Math.floor(p.z / 4);
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) for (const q of at.get(`${cx + dx},${cz + dz}`) ?? []) if (q.k !== k && Math.hypot(q.x - p.x, q.z - p.z) < 2) met.add(q.k);
+      for (const o of met) shared.set(`${o} and ${k}`, (shared.get(`${o} and ${k}`) ?? 0) + 1);
+      const c = key(p.x, p.z), l = at.get(c); if (l) l.push({ k, x: p.x, z: p.z }); else at.set(c, [{ k, x: p.x, z: p.z }]);
+    }
+    expect([...shared].filter(([, n]) => n > 3)).toEqual([]);
   });
 
   it('holds its water: no lake or river stands above the land beside it', () => {

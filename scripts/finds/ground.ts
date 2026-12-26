@@ -1,4 +1,4 @@
-import { BOOKS, contSites, contSlope, planOf, regionAt, sitesOf, walkFrom, waterAt, type RegionId, type Site, type SpotRow } from '@frontier/shared';
+import { BOOKS, HOLDS, LOOSE, SHAPED, WADE, cellGround, contSites, contSlope, depthAt, edgeAt, heartOf, misfitOf, onFoot, outOf, piecesAt, planOf, regionAt, sitesOf, standOf, walkFrom, waterAt, type FindDef, type RegionId, type Site, type SpotRow } from '@frontier/shared';
 
 /** What reasons.ts asks of a country, for whoever lays out finds: which ground counts, and what is there already. */
 export interface Round { x: number; z: number; r: number }
@@ -32,4 +32,30 @@ export function reachOf(region: RegionId, rows: readonly SpotRow[]): { any: Reac
   const ropes = rows.filter((r) => r[0] === 'rope');
   for (let more = true; more;) { more = false; for (const r of ropes) { const to = ropes.find((o) => o[1] === r[6]); if (to && any(r[2], r[3], 4) && !any(to[2], to[3], 4)) { open(to[2], to[3]); more = true; } } }
   return { any, open };
+}
+/** The same where the land has its new shape: under the rule for walls as well (shared/realm/foot.ts). */
+export function afoot(region: RegionId, rows: readonly SpotRow[]): { any: Reach; open(x: number, z: number): void } {
+  const loose = reachOf(region, rows); if (!SHAPED.includes(region)) return loose;
+  const f = onFoot(region), ropes = rows.filter((r) => r[0] === 'rope');
+  for (let more = true; more;) { more = false; for (const r of ropes) { const to = ropes.find((o) => o[1] === r[6]); if (to && f.reach(r[2], r[3], 4) && !f.reach(to[2], to[3], 4)) { f.open(to[2], to[3]); more = true; } } }
+  return { any: (x, z, within) => loose.any(x, z, within) && f.reach(x, z, within), open: (x, z) => { loose.open(x, z); f.open(x, z); } };
+}
+/** What is wrong with a find where it lies: what packages/server/test/finds.test.ts asks of it, neither more nor less, but for its distance to the other finds. */
+export function faultOf(f: FindDef, reach: Reach): string | null {
+  if (f.kind === 'heart') return null;
+  const at = standOf(f), wet = depthAt(f.x, f.z), slope = contSlope(at.x, at.z, 2), before = outOf(f, 0, 0);
+  if (regionAt(f.x, f.z) !== f.region) return 'lies in another country';
+  if (f.kind === 'raft' ? wet < 0.2 || wet > WADE : waterAt(f.x, f.z) !== null) return `${wet.toFixed(1)} m of water`;
+  if (f.kind === 'fishing' && depthAt(f.x + Math.sin(f.yaw) * 2.9, f.z + Math.cos(f.yaw) * 2.9) < 0.15) return 'the float lies on dry land';
+  if (f.kind !== 'raft' && !reach(f.x, f.z, 4)) return 'nobody can walk there';
+  if (f.kind !== 'raft' && slope > 0.8) return `a slope of ${slope.toFixed(2)}`;
+  for (const h of HOLDS) if (Math.hypot(h.x - f.x, h.z - f.z) < h.r + 59) return `beside ${h.id}`;
+  for (const b of BOOKS) { const p = planOf(b.id)!;
+    for (const q of p.places.values()) { const o = heartOf(q.outline), dx = f.x - o.x, dz = f.z - o.z, d = Math.hypot(dx, dz); if (d < o.r * 2 + 60 && d < edgeAt(o, Math.atan2(dx, dz)) + 58) return `beside ${q.row.id}`; }
+    for (const s of p.structures) if (s.kind !== 'spring_head' && Math.abs(s.x - f.x) < 14 && Math.abs(s.z - f.z) < 14) return `between somebody's ${s.kind}`; }
+  for (const s of piecesAt(f)) if (misfitOf(s) > LOOSE) return `the ${s.kind} hangs ${misfitOf(s).toFixed(2)} m off the ground`;
+  if (Math.hypot(at.x - before.x, at.z - before.z) > 4) return 'stands beside itself';
+  const cx = Math.floor(f.x / 64), cz = Math.floor(f.z / 64), trees = [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((k) => cellGround(cx + i, cz + k).scatter));
+  for (const s of piecesAt(f)) if (trees.some((q) => Math.hypot(q.x - s.x, q.z - s.z) < q.r + 0.4)) return `a tree in the ${s.kind}`;
+  return null;
 }

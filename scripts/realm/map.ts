@@ -1,13 +1,15 @@
-import { ENEMIES, FOOTPRINTS, REGIONS, biomeAt, bookOf, censusOf, contHeight, contRoads, edgeAt, planOf, regionAt, sitesOf, surveyOf, waterAt, type RegionId } from '@frontier/shared';
+import { ENEMIES, FOOTPRINTS, HOLDS, REGIONS, SPOTS, onFoot, biomeAt, bookOf, censusOf, contHeight, contRoads, edgeAt, planOf, regionAt, sitesOf, surveyOf, waterAt, type RegionId } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
+
 import { createPicture, type Rgb } from './picture.ts';
 
 /**
  * Draws a region from above: the land, and everything a book puts on it.
  * Run: npx tsx scripts/realm/map.ts <region> <file.png> [hub or area to look at closely] [metres across, 260]
+ * `--feet`: what lies in shade there is no way to on foot from the town (scripts/settle/ground.ts); finds and holds are on it as well.
  * Red dots: enemies (darker is higher level). White: people. Yellow: things. Brown boxes: buildings. Rings: named.
  */
-const [region, file, focus, across = '260'] = process.argv.slice(2) as [RegionId, string, string?, string?];
+const [region, file, focus, across = '260'] = process.argv.slice(2).filter((a) => !a.startsWith('--')) as [RegionId, string, string?, string?];
 if (!region || !file || !REGIONS[region]) { console.error('npx tsx scripts/realm/map.ts <region> <file.png> [place] [metres]'); process.exit(2); }
 installRealLand();
 const s = surveyOf(region)!, book = bookOf(region), plan = book ? planOf(region)! : null, near = focus ? plan?.places.get(`${region}:${focus}`) ?? null : null, site = focus && !near ? sitesOf(region).find((x) => x.id === focus) : null, middle = near?.outline ?? site ?? null;
@@ -17,9 +19,11 @@ const GROUND: Readonly<Record<string, Rgb>> = {
   meadow: [122, 142, 82], downs: [140, 152, 92], broadleaf: [82, 112, 62], oldgrowth: [56, 88, 54], marsh: [98, 112, 82], mangrove: [70, 98, 76], beach: [204, 188, 142], seacliff: [140, 142, 128], heath: [138, 122, 98], alpine: [140, 158, 118], conifer: [66, 96, 74], taiga: [88, 112, 98], tundra: [158, 162, 142], glacier: [212, 226, 234], scree: [142, 138, 130], snowpeak: [232, 236, 240],
   steppe: [188, 168, 98], scrub: [158, 146, 92], savanna: [178, 162, 82], dunes: [218, 190, 126], mesa: [188, 128, 86], saltflat: [226, 222, 208], oasis: [96, 148, 82], jungle: [48, 104, 58], gloam: [62, 54, 78], blight: [96, 82, 92], ashland: [92, 84, 82], lavafield: [112, 58, 42], stormrock: [104, 108, 122], badlands: [158, 112, 84], rift: [122, 88, 112],
 };
+const foot = process.argv.includes('--feet') ? onFoot(region) : null;
 for (let y = 0; y < pic.h; y++) for (let x = 0; x < pic.w; x++) {
   const wx = x0 + x / k, wz = z0 + y / k, water = waterAt(wx, wz), own = regionAt(wx, wz) === region, e = Math.max(2, 1 / k), light = 1 + Math.max(-0.45, Math.min(0.45, ((contHeight(wx - e, wz - e) - contHeight(wx + e, wz + e)) / e) * 0.55)), c: Rgb = water && water.depth > 0.15 ? (water.kind === 'lava' ? [214, 96, 34] : water.depth > 1.2 ? [58, 92, 122] : [96, 132, 148]) : GROUND[biomeAt(wx, wz)]!, f = (water ? 1 : light) * (own ? 1 : 0.5);
   pic.dot(x, y, [c[0] * f, c[1] * f, c[2] * f]);
+  if (foot && own && !(water && water.depth > 0.15) && !foot.reach(wx, wz, 2)) pic.dot(x, y, [40, 60, 150], 0.45);
 }
 for (const r of contRoads()) for (let i = 1; i < r.points.length; i++) { const a = r.points[i - 1]!, b = r.points[i]!; pic.line(X(a.x), Y(a.z), X(b.x), Y(b.z), r.paved ? [214, 202, 176] : [176, 152, 112], Math.max(0, Math.round(r.half * k * 0.8))); }
 if (plan && book) {
@@ -34,6 +38,7 @@ if (plan && book) {
   for (const [id, q] of plan.people) { pic.disc(X(q.x), Y(q.z), big, [255, 255, 255]); if (middle) pic.words(id.slice(region.length + 1), X(q.x), Y(q.z) + 6, [255, 255, 255], 2); }
   for (const p of plan.places.values()) if (!middle || p === near) { pic.words(p.row.name, X(p.outline.x), Y(p.outline.z) - 8, p.hub ? [255, 240, 190] : [255, 255, 255], 2); if (p.row.levels) pic.words(p.row.levels.join('-'), X(p.outline.x), Y(p.outline.z) + 5, [240, 210, 190], 2); }
 }
+if (foot) { for (const r of SPOTS[region] ?? []) pic.disc(X(r[2]), Y(r[3]), 2, foot.reach(r[2], r[3], 4) ? [150, 230, 150] : [255, 0, 200]); for (const h of HOLDS) if (h.region === region) { for (let i = 0; i < 90; i++) pic.dot(X(h.x + Math.sin(i * 0.07) * h.r), Y(h.z + Math.cos(i * 0.07) * h.r), [255, 60, 30]); pic.words(h.name, X(h.x), Y(h.z) - 8, [255, 150, 120], 2); } }
 if (!plan || process.argv.includes('--sites')) for (const q of sitesOf(region)) { pic.disc(X(q.x), Y(q.z), 3, [255, 120, 220]); pic.words(q.id.replace(`${region}_`, ''), X(q.x), Y(q.z) + 6, [255, 200, 240], 2); }
 pic.save(file);
 console.log(`${file}: ${pic.w} x ${pic.h}, ${(1 / k).toFixed(2)} m a dot, north is up`);

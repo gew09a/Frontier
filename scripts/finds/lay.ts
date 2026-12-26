@@ -3,19 +3,20 @@
  * The rule: always the spot from which most ground gets a reason that has none yet; what stands there is the kind
  * the country has too few of and that belongs on such ground. What was laid before stays where it is, with its number,
  * unless something has come too close; so the ids in people's saved games stay true. `--fresh` begins from nothing,
- * `--prune` takes away what has become superfluous since.
+ * `--prune` takes away what has become superfluous since. `--keep`, for when the land has changed (scripts/settle.ts): whatever passes the
+ * test stays exactly as it is (`--look a,b`: in these countries nobody else is even looked for), what does not goes to the nearest spot that suits it, and nothing is added while nine tenths have a reason.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, LORE, NUMBERED, REGION_IDS, SPOTS, biomeAt, contHeight, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, heartOf, hashString, planOf, regionAt, sitsWell, unevenness, walkFrom, waterAt, wildLevelAt, type FindDef, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
+import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, LORE, NUMBERED, SHAPED, findsOf, REGION_IDS, SPOTS, biomeAt, contHeight, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, heartOf, hashString, planOf, regionAt, sitsWell, unevenness, walkFrom, waterAt, wildLevelAt, type FindDef, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
-import { counts, reachOf, thereAlready, type Round } from './ground.ts';
+import { afoot, counts, faultOf, reachOf, thereAlready, type Round } from './ground.ts';
 
 installRealLand();
-const args = process.argv.slice(2), fresh = args.includes('--fresh'), named = args.filter((a) => !a.startsWith('-')) as RegionId[], todo = named.length ? named : REGION_IDS;
+const args = process.argv.slice(2), fresh = args.includes('--fresh'), keep = args.includes('--keep'), look = new Set(keep && args.includes('--look') ? args[args.indexOf('--look') + 1]!.split(',') : []), named = args.filter((a, i) => !a.startsWith('-') && args[i - 1] !== '--look') as RegionId[], todo = named.length || look.size ? [...named, ...look] as RegionId[] : REGION_IDS;
 /** Metres between two points that want a reason, between two spots that are tried, and how far a reason reaches. ASK is fine because the best spot is chosen by it: with 30 m the winners were those that caught many points, not much ground, and a country was three hundredths emptier than it said. */
 const ASK = 16, TRY = 17, REACH = 100;
 /** Enough of the country, and what a further find has to be worth, in points of ASK squared: half a hectare. */
-const ENOUGH = 0.912, WORTH = 5000 / (ASK * ASK);
+const ENOUGH = 0.912, STILL_ENOUGH = 0.906, WORTH = 5000 / (ASK * ASK);
 /** What there may be more of than was meant, where a country is larger than its ideas. */
 const FILLERS: readonly FindKindId[] = ['herb', 'ore', 'fishing', 'fruit', 'view', 'hollow', 'wagon', 'den'];
 /** Metres between any two finds. */
@@ -50,6 +51,8 @@ const KNOWN: ReadonlySet<RegionId> = new Set(REGION_IDS);
 const numbers: Partial<Record<RegionId, Partial<Record<FindKindId, number>>>> = { ...NUMBERED };
 interface Spot { x: number; z: number; gain: number; stamp: number; seen: Map<string, number>; road: number; biome: string }
 function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number; points: number } {
+  // A country whose own land has not changed: is there one who has got a new neighbour over the border? If not, nothing is asked further.
+  if (look.has(region)) { const list = findsOf(region), reach = afoot(region, SPOTS[region]!).any, on = (f: FindDef): boolean => list.some((o) => o !== f && o.link !== f.id && Math.hypot(o.x - f.x, o.z - f.z) < 60); if (!list.some((f) => f.kind !== 'heart' && (faultOf(f, reach) || on(f)))) return { rows: [...SPOTS[region]!], have: list.length, covered: 1, points: 1 }; }
   const points: { x: number; z: number; done: boolean }[] = [], index = new Map<number, number[]>(), key = (i: number, k: number): number => (i + 512) * 1024 + k + 512, G = 64;
   for (let x = -5090; x < 5120; x += ASK) for (let z = -5090; z < 5120; z += ASK) if (counts(x, z, region)) { const c = key(Math.floor(x / G), Math.floor(z / G)), l = index.get(c); if (l) l.push(points.length); else index.set(c, [points.length]); points.push({ x, z, done: false }); }
   const within = (x: number, z: number, r: number): number[] => { const out: number[] = []; for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let k = Math.floor((z - r) / G); k <= Math.floor((z + r) / G); k++) for (const p of index.get(key(i, k)) ?? []) { const q = points[p]!; if ((q.x - x) ** 2 + (q.z - z) ** 2 < r * r) out.push(p); } return out; };
@@ -68,8 +71,10 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   /** Does it stand on the ground there, with all its corners? */
   const sits = (k: FindKindId, n: number, x: number, z: number, yaw: number): boolean => sitsWell({ id: `find:${region}:${k}_${n}`, kind: k, region, n, x, z, yaw, level: 1, name: '', text: { name: '' } } as FindDef);
   /** Which basket hangs on the line of which. One without its other end is only a basket, and what lay beyond it is out of reach. */
-  const hung = old.filter((r) => r[0] === 'rope' && !shut(r[2], r[3]) && sits('rope', r[1], r[2], r[3], r[4])), whole = hung.filter((r) => hung.some((o) => o[1] === r[6])), tied = new Map<number, number>(whole.map((r) => [r[1], r[6]!]));
-  const feet = reachOf(region, whole), reach = feet.any;
+  const hung = old.filter((r) => r[0] === 'rope' && (keep || (!shut(r[2], r[3]) && sits('rope', r[1], r[2], r[3], r[4])))), whole = hung.filter((r) => hung.some((o) => o[1] === r[6])), tied = new Map<number, number>(whole.map((r) => [r[1], r[6]!]));
+  const feet = (keep ? afoot : reachOf)(region, whole), reach = feet.any, before0 = new Map<string, FindDef>(findsOf(region).map((f) => [`${f.kind}_${f.n}`, f] as const)), why = new Map<string, string>();
+  /** Nothing is wrong with it, as the test sees it. */
+  const sound = (k: FindKindId, n: number): boolean => { const f = before0.get(`${k}_${n}`), bad = f ? faultOf(f, reach) : 'unknown'; if (bad) why.set(`${k}_${n}`, bad); return !bad; };
   const wantedBy = errands();
   /** What the next of a kind will be called. Pages and carved stones are parts of a set: a number that has become free is missing there. */
   const numberFor = (k: FindKindId): number => { if (k !== 'page' && k !== 'stone') return (next.get(k) ?? 0) + 1; for (let n = 1; ; n++) if (!rows.some((r) => r[0] === k && r[1] === n)) return n; };
@@ -85,22 +90,23 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     }
     return best;
   };
-  const put = (k: FindKindId, x: number, z: number, n?: number, yaw?: number): boolean => {
+  const put = (k: FindKindId, x: number, z: number, n?: number, yaw?: number, level?: number): boolean => {
     // One that lies well stays: a better bank can always be found, and then it would wander from run to run.
     if (k === 'fishing' && !(yaw !== undefined && !waterAt(x, z) && wetAt(x, z, yaw) >= 0.2)) { const b = bankAt(x, z); if (!b) return false; ({ x, z, yaw } = b); }
     const num = n ?? numberFor(k);
     next.set(k, Math.max(next.get(k) ?? 0, num));
-    rows.push([k, num, tenth(x), tenth(z), yaw ?? frontOf(k, x, z), wildLevelAt(region, x, z)]);
+    rows.push([k, num, tenth(x), tenth(z), yaw ?? frontOf(k, x, z), level ?? wildLevelAt(region, x, z)]);
     cover(x, z, REACH);
     return true;
   };
   // What there is to do in the middle of a place stands where the place has it, and keeps the number it has in the book.
-  const deeds = (LORE[region]?.texts.heart ?? []).flatMap((t, i): SpotRow[] => { const h = planOf(region)?.hearts.find((o) => o.area === `${region}:${t.place}`); if (!h) { console.log(`  ${region}: nothing to put "${t.name}" on in ${t.place}`); return []; } return [['heart', i + 1, h.x, h.z, h.yaw, planOf(region)!.places.get(h.area)!.row.levels?.[0] ?? wildLevelAt(region, h.x, h.z)]]; });
+  const deeds = (LORE[region]?.texts.heart ?? []).flatMap((t, i): SpotRow[] => { const h = planOf(region)?.hearts.find((o) => o.area === `${region}:${t.place}`); if (!h) { if (!keep || old.some((r) => r[0] === 'heart' && r[1] === i + 1)) console.log(`  ${region}: nothing to put "${t.name}" on in ${t.place}`); return []; } return [['heart', i + 1, h.x, h.z, h.yaw, planOf(region)!.places.get(h.area)!.row.levels?.[0] ?? wildLevelAt(region, h.x, h.z)]]; });
   // Named ones first: whoever stands on top of another gives way.
-  for (const [k, n, x, z, yaw] of [...old.filter((r) => r[0] !== 'heart')].sort((a, b) => Number(wantedBy.has(`${b[0]}_${b[1]}`)) - Number(wantedBy.has(`${a[0]}_${a[1]}`)))) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && (k === 'rope' || far(x, z, 60)) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
+  if (keep) { for (const [k, n, x, z, yaw, level] of [...old.filter((r) => r[0] !== 'heart')].sort((a, b) => Number(wantedBy.has(`${b[0]}_${b[1]}`)) - Number(wantedBy.has(`${a[0]}_${a[1]}`)))) if ((k !== 'rope' || tied.has(n)) && (k === 'rope' || far(x, z, 60)) && sound(k, n)) put(k, x, z, n, yaw, SHAPED.includes(region) ? undefined : level); }
+  else for (const [k, n, x, z, yaw] of [...old.filter((r) => r[0] !== 'heart')].sort((a, b) => Number(wantedBy.has(`${b[0]}_${b[1]}`)) - Number(wantedBy.has(`${a[0]}_${a[1]}`)))) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && (k === 'rope' || far(x, z, 60)) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
 
   prune();
-  lines();
+  if (!keep) lines();
   // ── Where one could put something ──
   const spots: Spot[] = [], bins = new Map<number, Spot[]>();
   for (let x = -5080; x < 5090; x += TRY) for (let z = -5080; z < 5090; z += TRY) {
@@ -149,13 +155,36 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
       if (!was || k === 'raft' || k === 'rope') { console.log(`  ${region}: a quest names ${name}, and there is none`); continue; }
       // Near where it was counts for more than how well it suits: the quest has said where to look.
       let to: Spot | undefined;
+      // A few steps aside, if that is all it takes: asked with the test's own questions, and with the front it has.
+      const self = before0.get(name);
+      if (keep && self) for (let d = 3; d <= 90 && !to; d += 3) for (let i = 0, m = Math.round((d * 6.283) / 5); i < m && !to; i++) {
+        const x = tenth(was[2] + Math.sin((i / m) * 6.283) * d), z = tenth(was[3] + Math.cos((i / m) * 6.283) * d), s: Spot = { x, z, gain: 0, stamp: -1, seen: new Map(), road: contRoadDistance(x, z), biome: biomeAt(x, z) };
+        if (!waterAt(x, z) && contSlope(x, z, 3) < 0.5 && s.road >= 2 && (k !== 'fishing' || wetAt(x, z, was[4]) >= 0.2) && far(x, z, 64) && reach(x, z, 2) && fit(FIND_KINDS[k], s, 0.3) > 0 && !faultOf({ ...self, x, z, yaw: FIND_KINDS[k].road ? frontOf(k, x, z) : was[4] }, reach)) to = s;
+      }
+      if (to && self && !FIND_KINDS[k].road && put(k, to.x, to.z, Number(n), was[4])) { console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m (${why.get(name) ?? 'beside another'})`); continue; }
+      if (keep) for (const [r, closer] of [[300, 1], [300, 0.5]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && Math.abs(wildLevelAt(region, s.x, s.z) - was[5]) <= 1 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
+      // Then plainer ground in the same neighbourhood, rather than the perfect spot three valleys on: whoever has it in his book looks for it there.
+      if (keep) for (const [r, apart] of [[300, 72], [420, 64], [650, 62]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, apart) && plain(FIND_KINDS[k], s) && Math.abs(wildLevelAt(region, s.x, s.z) - was[5]) <= 1 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
       for (const [r, closer] of [[150, 1], [150, 0.3]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
       if (!to && !KNOWN.has(region)) to = roomFor(k, Number(n), [...around(was[2], was[3], 260)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])));
       for (const [r, closer] of [[420, 1], [420, 0.3], [900, 0.6], [1600, 0.3]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
       // Rather a little closer to its neighbours than gone: whoever has it in the book finds it again.
       for (const [r, apart] of [[900, 68], [1800, 62], [3200, 62]] as const) if (!to && KNOWN.has(region)) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, apart) && fit(FIND_KINDS[k], s, 0.3) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
+      if (keep) for (const r of [1600, 4000]) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, 62) && plain(FIND_KINDS[k], s) && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
+      // Who fishes needs a bank, and that is looked for by itself.
+      if (keep && self && k === 'fishing') {
+        const bank = [...around(was[2], was[3], 3000)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).filter(hasBank).map((s) => bankAt(s.x, s.z)).find((b) => b !== null && !faultOf({ ...self, ...b }, reach));
+        if (bank && put(k, bank.x, bank.z, Number(n), bank.yaw)) { console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(bank.x - was[2], bank.z - was[3]))} m (${why.get(name) ?? 'beside another'})`); continue; }
+        to = undefined;
+      }
+      // And before it is lost: any spot at all that the test would let pass, the nearest first; a wagon may have strayed from its road.
+      if (keep && self) for (let d = 90; d <= 3000 && !to; d += 14) for (let i = 0, m = Math.round((d * 6.283) / 24); i < m && !to; i++) {
+        const x = tenth(was[2] + Math.sin((i / m) * 6.283) * d), z = tenth(was[3] + Math.cos((i / m) * 6.283) * d); if (regionAt(x, z) !== region || waterAt(x, z) || contSlope(x, z, 3) > 0.5 || !far(x, z, 61)) continue;
+        const s: Spot = { x, z, gain: 0, stamp: -1, seen: new Map(), road: contRoadDistance(x, z), biome: biomeAt(x, z) }; if (s.road >= 1 && plain(FIND_KINDS[k], s, true) && reach(x, z, 2) && !faultOf({ ...self, x, z, yaw: frontOf(k, x, z) }, reach)) to = s;
+      }
       if (args.includes('--why')) { const n0 = { spots: 0, near: 0, unfit: 0, hangs: 0 }; for (const s of around(was[2], was[3], 300)) { n0.spots++; if (!far(s.x, s.z, APART)) n0.near++; else if (!(fit(FIND_KINDS[k], s, 0.3) > 0)) n0.unfit++; else if (!sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z))) n0.hangs++; } console.log(`  ${name} within 300 m of ${was[2]} ${was[3]}: ${JSON.stringify(n0)}`); }
-      if (to) { put(k, to.x, to.z, Number(n)); console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m${wantedBy.has(name) ? ', a quest names it' : ', to make room'}`); } else console.log(`  ${region}: ${name}${wantedBy.has(name) ? ', which a quest names,' : ''} has nowhere to go`);
+      if (!to && self && args.includes('--why')) { const c: Record<string, number> = {}; for (let d = 0; d <= 3000; d += 14) for (let i = 0, m = Math.max(1, Math.round((d * 6.283) / 24)); i < m; i++) { const x = tenth(was[2] + Math.sin((i / m) * 6.283) * d), z = tenth(was[3] + Math.cos((i / m) * 6.283) * d), K = FIND_KINDS[k]; if (regionAt(x, z) !== region) continue; const s: Spot = { x, z, gain: 0, stamp: -1, seen: new Map(), road: contRoadDistance(x, z), biome: biomeAt(x, z) }; const w = waterAt(x, z) ? 'water' : contSlope(x, z, 3) > 0.5 ? 'steep' : K.road && (s.road < K.road[0] * 0.6 || s.road > K.road[1] * 2 + 8) ? 'road' : !far(x, z, 61) ? 'near another' : !far(x, z, K.apart * 0.35, k) ? 'its like' : !plain(K, s) ? 'rough' : !reach(x, z, 2) ? 'reach' : (faultOf({ ...self, x, z, yaw: frontOf(k, x, z) }, reach) ?? 'fine').replace(/[\d.-]+/g, '#'); c[w] = (c[w] ?? 0) + 1; } console.log(`  ${name}: ${JSON.stringify(c)}`); }
+      if (to && put(k, to.x, to.z, Number(n))) { console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m${why.has(name) ? ` (${why.get(name)})` : ''}${wantedBy.has(name) ? ', a quest names it' : keep ? '' : ', to make room'}`); } else console.log(`  ${region}: ${name}${wantedBy.has(name) ? ', which a quest names,' : ''} has nowhere to go`);
     }
   }
   /**
@@ -217,6 +246,8 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     for (const [i, w] of (k.want ?? []).entries()) { const v = wish(s, w), share = 1.4 / (i + 1); if (v < 0.3 && w !== 'flat' && w !== 'open') return 0; sum += v * share; all += share; }
     return (sum / all) * (0.9 + luck(region, k.id, Math.round(s.x), Math.round(s.z)) * 0.2);
   };
+  /** Not what it would wish for, but nothing against it either: a country it lives in, about as far from a road, and level enough. */
+  const plain = (k: FindKind, s: Spot, strayed = false): boolean => k.id !== 'raft' && (k.id !== 'fishing' || hasBank(s)) && !(k.in && !k.in.includes(s.biome as never)) && !k.not?.includes(s.biome as never) && !(k.road && (s.road < k.road[0] * 0.6 || s.road > k.road[1] * (strayed ? 8 : 2) + 8)) && far(s.x, s.z, k.apart * 0.35, k.id) && rough(s, k.room) <= (0.8 + k.room * 0.26) * 1.3;
   const hasBank = (s: Spot): boolean => { let v = s.seen.get('bank'); if (v === undefined) s.seen.set('bank', v = bankAt(s.x, s.z, 0) ? 1 : 0); return v === 1; };
   const stands = (k: FindKindId, s: Spot): boolean => { const n = numberFor(k), w = `on ${k} ${n}`; let v = s.seen.get(w); if (v === undefined) s.seen.set(w, v = (k !== 'fishing' || hasBank(s)) && sits(k, n, s.x, s.z, frontOf(k, s.x, s.z)) ? 1 : 0); return v === 1; };
   const place = (want: readonly FindKindId[], from: readonly Spot[], best: number, closer = 1): boolean => {
@@ -237,6 +268,9 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   };
 
   rehouse();
+  /** Kept: only as many of a kind as there were, and no more laid out while enough of the country has a reason. */
+  const had = (k: FindKindId): number => old.reduce((n, r) => n + (r[0] === k ? 1 : 0), 0), enough = keep && covered / points.length >= STILL_ENOUGH;
+  if (keep) target.set('raft', Math.min(target.get('raft')!, had('raft')));
   // Rafts lie in the water, so they are looked for by themselves.
   for (let i = 0, tries = [...spots].sort((a, b) => luck('raft', a.x, a.z) - luck('raft', b.x, b.z)); i < tries.length && count('raft') < target.get('raft')!; i++) {
     const s = tries[i]!; if (wish(s, 'shore') < 1) continue;
@@ -245,7 +279,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const wanted = (): FindKindId[] => FIND_KIND_IDS.filter((k) => k !== 'raft' && k !== 'rope' && count(k) < target.get(k)!);
   const stuck = new Set<Spot>();
   let before = -1;
-  for (let guard = 0; guard < 1500 && covered / points.length < ENOUGH; guard++) {
+  for (let guard = 0; !enough && guard < 1500 && covered / points.length < ENOUGH; guard++) {
     let best: Spot | null = null;
     for (const s of spots) if (!stuck.has(s) && (s.stamp === -1 || !best || s.gain > best.gain) && far(s.x, s.z, APART) && (!best || gainOf(s) > best.gain)) best = s;
     // Given up earlier, but much has been put down since: once more, until a round brings nothing. Otherwise the next run would do it.
@@ -264,15 +298,15 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     console.log(`  ${left.length} of ${points.length} points without: ${none.length} have no spot (${JSON.stringify(why)}), ${open.length} have a spot nobody used, ${stuck.size} stuck`);
   }
   // What every country has to have, wherever there is room left for it.
-  target.set('cache', Math.max(count('cache'), count('chart'), FIND_KINDS.cache.least)); target.set('chart', target.get('cache')!);
-  for (const k of FIND_KIND_IDS) while (k !== 'raft' && k !== 'rope' && count(k) < (k === 'cache' || k === 'chart' ? target.get(k)! : least(k))) if (!place([k], spots, 0)) {
+  target.set('cache', Math.max(count('cache'), count('chart'), keep ? 0 : FIND_KINDS.cache.least)); target.set('chart', target.get('cache')!);
+  for (const k of FIND_KIND_IDS) while (k !== 'raft' && k !== 'rope' && count(k) < (k === 'cache' || k === 'chart' ? target.get(k)! : keep ? Math.min(had(k), least(k)) : least(k))) if (!place([k], spots, 0)) {
     // Better one apple tree fewer than a country without its pedlar.
     const n = numberFor(k), to = least(k) > 0 && !KNOWN.has(region) ? roomFor(k, n, spots) : undefined;
     if (to && put(k, to.x, to.z)) continue;
     if (least(k) > 0) console.log(`  ${region}: no room for ${k} ${count(k) + 1}`);
     break;
   }
-  link(rows);
+  link(rows, keep ? old : []);
   rows.push(...deeds);
   for (const [i, r] of rows.entries()) if (r[0] === 'rope') rows[i] = [r[0], r[1], r[2], r[3], r[4], r[5], tied.get(r[1])!];
   numbers[region] = Object.fromEntries([...next].filter(([k]) => k !== 'page' && k !== 'stone').sort(([a], [b]) => (a < b ? -1 : 1)));
@@ -288,8 +322,11 @@ function frontOf(k: FindKindId, x: number, z: number): number {
   return Math.round(a * 100) / 100;
 }
 /** Every scrap of map leads to a cache some way off, and to one of its own. */
-function link(rows: SpotRow[]): void {
-  const charts = rows.filter((r) => r[0] === 'chart'), caches = new Set(rows.filter((r) => r[0] === 'cache'));
+function link(rows: SpotRow[], old: readonly SpotRow[] = []): void {
+  // Whoever has a map in his bag shall not find another hole at the end of it.
+  const one = (k: FindKindId, n: number | undefined): number => rows.findIndex((r) => r[0] === k && r[1] === n), held = new Set<SpotRow>();
+  for (const c of old) if (c[0] === 'chart') { const i = one('chart', c[1]), j = one('cache', c[6]); if (i >= 0 && j >= 0) for (const [p, q] of [[i, j], [j, i]] as const) { const r = rows[p]!; rows[p] = [r[0], r[1], r[2], r[3], r[4], r[5], rows[q]![1]]; held.add(rows[p]!); } }
+  const charts = rows.filter((r) => r[0] === 'chart' && !held.has(r)), caches = new Set(rows.filter((r) => r[0] === 'cache' && !held.has(r)));
   for (const c of charts) {
     const best = [...caches].sort((a, b) => Math.abs(Math.hypot(a[2] - c[2], a[3] - c[3]) - 420) - Math.abs(Math.hypot(b[2] - c[2], b[3] - c[3]) - 420))[0];
     if (!best) break;
