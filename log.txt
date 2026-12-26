@@ -16,17 +16,11 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 7 tests using 1 worker
+Running 1 test using 1 worker
 
-(node:3053) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (46.1s)
-gate run: slowest half seconds 6.4, 6.4, 6.2, 6.4, 6.4, 6.2 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (27.1s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (46.6s)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (24.7s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (8.6s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (19.0s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (12.7s)
+within 90 m: hollowdown 1346, sallowfen 1378, elderwood 1079, skerrow 1342, dawnreach 1498, highmarch 1249, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1269, gloamwood 1561, palewaste 1182, cinderlands 1552, stormcrown 1332, wyrmspine 1191, riven 1445, founded 821
+  ✓  1 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (3.8m)
 
-  7 passed (3.8m)
+  1 passed (4.4m)
