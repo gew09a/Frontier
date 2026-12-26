@@ -1,0 +1,35 @@
+[error] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Material Name: toon-continent-ground
+Material Type: MeshToonMaterial
+
+Program Info Log: Fragment shader is not compiled.
+
+FRAGMENT
+
+ERROR: 0:1355: 'lay3' : redefinition
+ERROR: 0:1355: 'bed3' : redefinition
+ERROR: 0:1355: 'wall_' : redefinition
+ERROR: 0:1360: 'held3' : redefinition
+ERROR: 0:1367: 'dust_' : redefinition
+
+  1350:     float lay3 = ( vWorld.y + dip * 0.55 + wide * 7.0 + ( drift.g - 0.5 ) * 2.4 ) * 0.215, bed3 = fract( lay3 ), dice3 = fract( sin( floor( lay3 ) * 61.3 ) * 811.7 ), shift = ( dice3 - 0.5 ) * 0.52 * wall_ * ( 1.0 - smoothstep( 1800.0, 3200.0, dist ) );
+  1351:     if ( look_ > 0.004 ) rib += look_ * ribAt( vec2( ( vWorld.z + vWorld.x * 0.3 ) * 0.026 + shift, vWorld.y * 0.009 ), blur );
+  1352:     if ( look_ < 0.996 ) rib += ( 1.0 - look_ ) * ribAt( vec2( ( vWorld.x + vWorld.z * 0.3 ) * 0.026 + shift, vWorld.y * 0.009 ), blur );
+  1353:     vec3 rock = max( vRock * ( 1.0 - 0.15 * burnt ), vec3( 0.066, 0.056, 0.054 ) * burnt ) * fine * bold * mix( 1.0, 0.56 + 0.86 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) ) * ( 0.8 + 0.4 * n );
+  1354:     // Ledges: every few metres a harder bed stands out, with dust and a little of what grows above lying on it and its shadow below. They run on round every corner.
+> 1355:     float lay3 = ( vWorld.y + dip * 0.55 + ( rib - 0.5 ) * 2.2 + wide * 5.0 ) * 0.235, bed3 = fract( lay3 ), wall_ = smoothstep( 0.70, 0.55, vUp.y ) * ( 1.0 - smoothstep
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+mouth25 {"calls":152,"triangles":875339,"programs":27,"geometries":307,"x":1894,"y":25,"z":-3202,"fetchMs":363,"createMs":5078,"helped":true,"settleMs":1450,"built":0,"updateMs":0.182,"slots":129,"kinds":209,"items":4850,"vertices":1340782,"near":45,"far":32,"cards":20775,"portraits":70,"home":"wyrmspine"}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+coast {"calls":193,"triangles":794310,"spent":{"land":1371,"rivers":13,"lava":39,"bridges":5,"foliage":169,"things":48,"woods":10,"drift":12,"cloudsea":8,"streets":24,"smalls":1,"air":1},"drawn":{"land":74,"lava":4,"woods":2,"things":26,"foliage":13,"air":1,"rivers":5,"puffs":1,"cloudsea":2,"finds":2,"drift":3},"x":4330,"y":18,"z":-2660,"fetchMs":363,"createMs":5078,"helped":true,"settleMs":1731,"built":88,"updateMs":0.133,"slots":176,"kinds":244,"items":4095,"vertices":1514632,"near":45,"far":26,"cards":16509,"portraits":71,"home":"cinderlands"}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+cone {"calls":165,"triangles":667904,"spent":{"land":1190,"rivers":13,"lava":46,"bridges":5,"foliage":87,"things":138,"woods":23,"drift":12,"cloudsea":31,"smalls":1,"air":1},"drawn":{"land":53,"lava":2,"woods":2,"things":56,"foliage":8,"air":1,"rivers":5,"puffs":1,"cloudsea":2,"drift":3,"finds":1},"x":3290,"y":151,"z":-3160,"fetchMs":363,"createMs":5078,"helped":true,"settleMs":692,"built":64,"updateMs":0.122,"slots":176,"kinds":249,"items":5020,"vertices":1551172,"near":52,"far":27,"cards":22868,"portraits":72,"home":"cinderlands"}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+beach {"calls":105,"triangles":642835,"spent":{"land":1341,"rivers":29,"lava":9,"bridges":21,"foliage":256,"things":142,"woods":3,"cloudsea":8,"smalls":1,"air":1},"drawn":{"land":45,"woods":2,"things":1,"foliage":25,"air":1,"rivers":1,"puffs":1,"finds":3,"drift":2},"x":-4250,"y":-10,"z":2600,"fetchMs":363,"createMs":5078,"helped":true,"settleMs":2824,"built":104,"updateMs":0.115,"slots":176,"kinds":363,"items":3724,"vertices":2354991,"near":49,"far":23,"cards":19576,"portraits":102,"home":"hollowdown"}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+camproad {"calls":195,"triangles":1045539,"spent":{"land":1200,"rivers":23,"lava":9,"bridges":5,"foliage":295,"things":146,"woods":11,"drift":11,"cloudsea":8,"streets":30,"smalls":9,"air":1},"drawn":{"land":53,"woods":2,"streets":10,"smalls":1,"things":51,"foliage":20,"air":1,"rivers":1,"puffs":1,"finds":3,"drift":2},"x":2230,"y":65,"z":3700,"fetchMs":363,"createMs":5078,"helped":true,"settleMs":2392,"built":100,"updateMs":0.08,"slots":176,"kinds":183,"items":5700,"vertices":1067310,"near":48,"far":31,"cards":29993,"portraits":130,"home":"sunscar"}
