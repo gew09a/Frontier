@@ -23,7 +23,7 @@ KEPT = [(-3865, 2370, 170)]
 
 
 # Halfway along a stretch that would be too long: a shelf where one can stand, camp and choose.
-SHELVES = [(1228, 1830, 58), (1262, 2080, 58), (1100, 2540, 58), (1600, 1330, 125), (1262, 1860, 60), (1850, -190, 60), (3190, 0, 60), (828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
+SHELVES = [(4380, 3700, 60), (4400, 3990, 58), (1228, 1830, 58), (1262, 2080, 58), (1100, 2540, 58), (1600, 1330, 125), (1262, 1860, 60), (1850, -190, 60), (3190, 0, 60), (828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
 
 
 def shelf(w, h, x, z, r):
@@ -56,9 +56,19 @@ def swallow(w, r, h, seed):
 
 def plain(w, h, lines, wet, coast, keep):
     """Two marks of the first drawing go: the steps that ran off sideways from every fall of a river, and in the steppe and by the Hest the round heaps."""
-    if 'amberveldt' in w.on or 'jadewater' in w.on:
+    if {'amberveldt', 'jadewater', 'sunscar'} & set(w.on):
+        steppe = 'amberveldt' in w.on
         under = blur(cv2.morphologyEx(h.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))), 16, CELL)
-        h = np.where(wet, h, h - np.maximum(h - under - 1, 0) * smooth(1.5, 4, h - under) * smooth(20, 70, w.inside) * smooth(40, 110, coast) * (1 - smooth(*((16, 30) if 'amberveldt' in w.on else (90, 120)), h - under)) * (1 - smooth(*((0.12, 0.26) if 'amberveldt' in w.on else (0.3, 0.5)), U.slope(blur(h, 45, CELL)))))
+        over = np.where(wet, 0, h - under)
+        n, lab, stat, _c = cv2.connectedComponentsWithStats((over > 2.5).astype(np.uint8), connectivity=4)
+        high = np.zeros(n, np.float32)
+        np.maximum.at(high, lab.ravel(), over.ravel().astype(np.float32))
+        # A heap goes whole or not at all. In the desert the dunes stay: only what is taller than they are goes.
+        gone = (high > (4 if not 'sunscar' in w.on else 19)) & (high < (24 if steppe else 110)) & (stat[:, cv2.CC_STAT_AREA] < 900)
+        gone[0] = False
+        k = blur(cv2.dilate(gone[lab].astype(np.float32), np.ones((5, 5), np.uint8)), 7, CELL)
+        k = k * smooth(20, 70, w.inside) * smooth(40, 110, coast) * (1 - smooth(*((0.12, 0.26) if steppe else (0.3, 0.5)), U.slope(blur(h, 45, CELL))))
+        h = np.where(wet, h, h - np.maximum(h - under, 0) * np.clip(1.3 * k, 0, 1))
     even = np.zeros(w.shape, np.float32)
     for r in lines:
         near = (r['x'] > w.x0) & (r['x'] < w.xs[0, -1]) & (r['z'] > w.z0) & (r['z'] < w.zs[-1, 0])

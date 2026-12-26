@@ -734,5 +734,73 @@
 "jadewater_town_harbour": [
 110.0,
 4260.0
+],
+"sunscar_town": [
+2690.0,
+2640.0
+],
+"last_shade": [
+2230.0,
+3700.0
+],
+"hook_harbour": [
+4310.0,
+4520.0
+],
+"forgotten_kings": [
+3950.0,
+2660.0
+],
+"glass_pit": [
+2870.0,
+3920.0
+],
+"sunscar_landmark_1": [
+4020.0,
+2230.0
+],
+"sunscar_landmark_2": [
+2970.0,
+4260.0
+],
+"sunscar_landmark_3": [
+3560.0,
+3340.0
+],
+"sunscar_camp_1": [
+2990.0,
+2750.0
+],
+"sunscar_camp_2": [
+2490.0,
+2450.0
+],
+"sunscar_camp_3": [
+3840.0,
+4320.0
+],
+"sunscar_ruin_1": [
+4370.0,
+4220.0
+],
+"sunscar_ruin_2": [
+2310.0,
+4070.0
+],
+"sunscar_ruin_3": [
+3320.0,
+4380.0
+],
+"sunscar_founding_1": [
+2640.0,
+3340.0
+],
+"sunscar_founding_2": [
+3430.0,
+2430.0
+],
+"sunscar_founding_3": [
+3550.0,
+3870.0
 ]
 }

@@ -20,7 +20,7 @@ STANDS = {
     'foot': [dict(kind='whaleback', many=12, least=52, high=(12, 28), long=(46, 100), slim=(0.34, 0.5), turn=None)],
     'elderwood': [dict(kind='whaleback', many=10, least=52, high=(6, 13), long=(34, 70), slim=(0.36, 0.55), turn=None), dict(kind='dell', many=3, least=66, high=(6, 10), long=(46, 76), slim=(0.36, 0.5), turn=None)],
     'jadewater': [dict(kind='tower', many=15, least=38, high=(20, 84), long=(20, 62), slim=(0.42, 0.8), turn=None, patch=0.02)],
-    'sunscar': [dict(kind='butte', many=5, least=80, high=(16, 38), long=(34, 80), slim=(0.36, 0.6), turn=(20, 30))],
+    'sunscar': [dict(kind='butte', many=4, least=88, high=(18, 46), long=(52, 115), slim=(0.42, 0.68), turn=(20, 40), patch=0.05)],
 }
 
 
@@ -199,7 +199,7 @@ def crisp(w, h, hold, calm, grade=0.46):
         ramp = np.clip(ramp, -gentle(np.where(hold, -h, 1e4), grade), gentle(np.where(hold, h, 1e4), grade))
     # A gap that would have to be dug or banked up by more than two storeys is none: there the wall stays.
     far = smooth(9, 17, blur(np.abs(ramp - was), 7, CELL))
-    stands = smooth(3.8, 5.4, blur(gap, 7, CELL)) * smooth(-0.03, 0.03, w.noise(151, 190, 3) + 0.24 * smooth(5, 34, gap) + 0.12 * cliff + 0.8 * far) * (1 - calm * (1 - far))
+    whole = smooth(-0.03, 0.03, w.noise(151, 190, 3) + 0.24 * smooth(5, 34, gap) + 0.12 * cliff + 0.8 * far) * (1 - calm * (1 - far))
     ramp = ramp + (blur(ramp, 9, CELL) - ramp) * smooth(8, 30, away)
     # A cliff keeps its own face.
     face = np.hypot(x2, z2)
@@ -214,5 +214,10 @@ def crisp(w, h, hold, calm, grade=0.46):
     tall = smooth(18, 28, gap) * smooth(0.50, 0.60, face) * (1 - smooth(1.2, 1.4, face))
     wall = wall + (beds - wall) * tall
     wall = wall + (was - wall) * np.maximum((1 - tall) * cliff * smooth(0.75, 1.0, face), ledge)
-    out = ramp + (wall - ramp) * stands
+    # Where the wall is whole the ground runs up to its foot as it did; only in a gap is there a ramp. Steps lower than a man's house are none.
+    tallest = blur(cv2.dilate(gap.astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))), 14, CELL)
+    even = h + (ramp - h) * (1 - smooth(4, 6.5, tallest))
+    stands = smooth(3.8, 5.4, blur(gap, 7, CELL))
+    out = ramp + (even + (wall - even) * stands - ramp) * whole
+    stands = stands * whole
     return np.where(hold, h, out).astype(np.float32), low, gap * stands
