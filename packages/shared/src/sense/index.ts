@@ -5,6 +5,7 @@ export { besideRoads, clearOf, lonePieces, reachOf, rimOf, roundOf } from './cle
 export { courses, onWater, type Course } from './water.ts';
 export { doorsOf, hasDoor, type Doors, type Keeper, type SignOf } from './doors.ts';
 export { GROWN, gateSeat, isLevel, leanAt, leanOf, type Stand } from './lean.ts';
+export { STANDS, standsOf, type Stands } from './stand.ts';
 export { onGround } from './stands.ts';
 export { SPREAD } from './reach.ts';
 export { COVER } from './cover.ts';

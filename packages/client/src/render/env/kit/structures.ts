@@ -1,3 +1,4 @@
+import { based } from './base.ts';
 import { plankBridge, springHead, stoneBridge } from './vale/bridges.ts';
 import { barrowDoor, boardwalk, broadStep, logStep, carpetRoof, doorWall, dryingSail, graveLight, lakeGate, menhir, outlook, sashMast, shieldRail, warTable, watchKettle } from './vale/borders.ts';
 import { cageWagon, chestStack, clamp, coalSacks, cordWood, drawnClamp, nameWall, payWagon, sodHut, waitingSail, windHurdle } from './vale/burners.ts';
@@ -185,7 +186,7 @@ function planted(id: string, v: number, p: Prop, near: boolean): Prop {
 }
 const seeing = (id: string, p: Prop, d: Detail): Prop => (hasEyes(id) ? [...p, ...eyes(id, p, d)] : p);
 /** What is seen close by is built finely; its silhouette is not. */
-const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => seeing(id, e.build(v, d), d))) : seeing(id, e.build(v, d), d), d === 0 && !plain) }])) as unknown as Record<KitId, KitEntry>;
+const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => based(id, planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => seeing(id, e.build(v, d), d))) : seeing(id, e.build(v, d), d), d === 0 && !plain)) }])) as unknown as Record<KitId, KitEntry>;
 /** What another way (materials/way.ts) builds by hand; everything else comes over through carpentry.ts, surfaces and palette. */
 const other = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => {
   const now = { ...kit } as Record<string, KitEntry>, put = (id: KitId, build: (v: number, d: Detail) => Prop): void => { now[id] = { ...kit[id], build }; };
