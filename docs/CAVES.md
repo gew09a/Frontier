@@ -64,10 +64,13 @@ Creatures stand alone or in twos, and nobody within ten metres of the mouth.
 - Light is painted on once, by every flame and with what stands in its way; daylight is kept apart, because it comes and goes. No real lamps:
   their number is part of every shader in the game.
 - People are lit by what is painted round them, and never less than one needs to see an enemy by.
-- The lens stays in the air of the cave (`caves/closed.ts`). Beams it has to dip under are in `beams`.
+- The lens stays in the air of the cave (`caves/closed.ts`), and goes by it for fifteen metres out on the grass as well, or it would have to be under
+  the hill and over it in the same picture. Beams it has to dip under are in `beams`.
+- Along the rock one slides, whichever way it bends (`CollisionWorld.wall`). Nobody is ever held by a wall.
 
 ## Before it goes in
 
-`packages/shared/test/caves.test.ts` walks through every cave there is: the way in and out, rock over every roof, everybody on the floor, nobody shut in,
-how far one sees in from outside. `closed.test.ts` turns the lens round along its walls and counts what is taken from outside the rock. And
-somebody has looked at it: from the grass, at each bend, and back out again.
+`packages/client/test/caves.test.ts` holds every cave there is to this page: rock over every roof, a bank before the mouth, how far one sees in from
+outside, everybody on the floor with a way out, and a run to its far end and back with the game's own feet and lens, which turns round along the
+walls as well and never takes a picture from outside the rock. `packages/server/test/caves.test.ts` plays it: fights through the mouth, dying,
+coming back, a dozen on each other's heels. And somebody has looked at it: from the grass, at each bend, and back out again.
