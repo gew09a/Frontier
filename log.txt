@@ -1,22 +1,18 @@
+   0.0 building
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1200 kB after minification. Consider:
+- Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 1.79s
-[build] the server: 6.8 MB in packages/server/dist
-before: 57f283d Status: friends, whispers, feedback
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 1.77s
-  ok  five play on the server from before
-  ok  the new server waits, also for one that does not know that it is waited for
-  ok  asked to stop, the old one ends for good
-      the world was away for 0.9 s
-  ok  from the old to the new: everybody is there again, where he was and with what he had
-  ok  the browser is back by itself, with the page it had
-  ok  and the player has been told to press F5
-      port 8983 has ended with 1, so the platform starts it again
-      port 8983 has ended with 1, so the platform starts it again
-      port 8983 has ended with 1, so the platform starts it again
-      port 8983 has ended with 1, so the platform starts it again
-  ok  the old one does not know the migration, and disturbs nobody however often it is started
-  ok  the last one stops cleanly
-From before (migration): 8 checks passed
+  38.0 in after 15.4 s; downloaded 4.64 MB
+  65.0 {"place":"town","frames":133,"rafs":132,"median":66.6,"worst":303.4,"script":51.82,"layout":1.78,"task":61.86,"ours":48.93,"own":{"sim":1.6,"actors":9.38,"env":6.94,"modules":3.7,"render":27.31},"calls":230,"things":0,"ktris":1326,"ratio":0.55,"passes":9.2,"upKB":47,"texMB":121,"bufMB":170,"msMB":32,"heapMB":635,"dom":4602,"people":64,"foes":5,"at":[-7,8,128]}
+  94.9 {"place":"fight","frames":309,"rafs":308,"median":33.3,"worst":112.9,"script":23.89,"layout":0.4,"task":29.04,"ours":23,"own":{"sim":1.73,"actors":2.47,"env":2.63,"modules":2,"render":14.17},"calls":88,"things":0,"ktris":444,"ratio":0.55,"passes":0,"upKB":19,"texMB":121,"bufMB":177,"msMB":32,"heapMB":600,"dom":4602,"people":8,"foes":9,"at":[83,31,-150]}
+ 121.7 {"place":"vwood","frames":296,"rafs":295,"median":33.3,"worst":136.53,"script":21.11,"layout":0.31,"task":26.69,"ours":20.43,"own":{"sim":1.19,"actors":2.29,"env":2,"modules":2.38,"render":12.57},"calls":73,"things":0,"ktris":404,"ratio":0.55,"passes":0,"upKB":17,"texMB":121,"bufMB":178,"msMB":32,"heapMB":601,"dom":4603,"people":12,"foes":16,"at":[149,17,240]}
+  20.4 in after 13.6 s; downloaded 4.64 MB
+  47.5 {"place":"town","frames":156,"rafs":155,"median":50,"worst":321.65,"script":41.8,"layout":1.52,"task":52.22,"ours":39.18,"own":{"sim":1.89,"actors":10.25,"env":4.82,"modules":3.67,"render":18.55},"calls":168,"things":0,"ktris":806,"ratio":0.5,"passes":0,"upKB":26,"texMB":89,"bufMB":169,"msMB":0,"heapMB":648,"dom":4602,"people":64,"foes":5,"at":[-7,8,128]}
+  76.5 {"place":"fight","frames":253,"rafs":297,"median":33.3,"worst":122.2,"script":24.61,"layout":0.29,"task":30.54,"ours":23.45,"own":{"sim":1.36,"actors":3.16,"env":2.38,"modules":2.61,"render":13.94},"calls":90,"things":0,"ktris":540,"ratio":0.5,"passes":0,"upKB":19,"texMB":89,"bufMB":177,"msMB":0,"heapMB":599,"dom":4603,"people":8,"foes":10,"at":[83,31,-150]}
+ 103.4 {"place":"vwood","frames":286,"rafs":285,"median":33.3,"worst":140.37,"script":21.76,"layout":0.15,"task":26.96,"ours":20.95,"own":{"sim":1.17,"actors":2.5,"env":2.13,"modules":2.46,"render":12.69},"calls":76,"things":0,"ktris":567,"ratio":0.5,"passes":0,"upKB":17,"texMB":89,"bufMB":177,"msMB":0,"heapMB":599,"dom":4604,"people":12,"foes":16,"at":[149,17,240]}
+  15.2 in after 8.3 s; downloaded 4.29 MB
+  42.3 {"place":"town","frames":181,"rafs":192,"median":49.9,"worst":260.7,"script":28.98,"layout":1.63,"task":39.31,"ours":28.66,"own":{"sim":2.22,"actors":8.08,"env":2.78,"modules":4.45,"render":11.13},"calls":101,"things":0,"ktris":377,"ratio":0.5,"passes":0,"upKB":7,"texMB":10,"bufMB":72,"msMB":0,"heapMB":298,"dom":4668,"people":64,"foes":5,"at":[-7,8,128]}
+  71.2 {"place":"fight","frames":82,"rafs":547,"median":33.3,"worst":100,"script":8.97,"layout":0.17,"task":11.7,"ours":16.1,"own":{"sim":1.88,"actors":3.45,"env":1.33,"modules":2.5,"render":6.94},"calls":61,"things":0,"ktris":281,"ratio":0.5,"passes":0,"upKB":2,"texMB":10,"bufMB":79,"msMB":0,"heapMB":253,"dom":4668,"people":8,"foes":9,"at":[83,31,-150]}
+  98.0 {"place":"vwood","frames":254,"rafs":489,"median":33.3,"worst":133.33,"script":6.35,"layout":0.12,"task":9.26,"ours":11.41,"own":{"sim":1.32,"actors":2.06,"env":0.79,"modules":2.1,"render":5.14},"calls":44,"things":0,"ktris":188,"ratio":0.5,"passes":0,"upKB":1,"texMB":10,"bufMB":81,"msMB":0,"heapMB":254,"dom":4668,"people":12,"foes":15,"at":[149,17,240]}

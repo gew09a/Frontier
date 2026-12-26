@@ -1,0 +1,116 @@
+{
+ "name": "v3-auto",
+ "quality": "auto",
+ "rate": 6,
+ "downloadMB": 4.640457,
+ "rows": [
+  {
+   "place": "town",
+   "frames": 133,
+   "rafs": 132,
+   "median": 66.6,
+   "worst": 303.4,
+   "script": 51.82,
+   "layout": 1.78,
+   "task": 61.86,
+   "ours": 48.93,
+   "own": {
+    "sim": 1.6,
+    "actors": 9.38,
+    "env": 6.94,
+    "modules": 3.7,
+    "render": 27.31
+   },
+   "calls": 230,
+   "things": 0,
+   "ktris": 1326,
+   "ratio": 0.55,
+   "passes": 9.2,
+   "upKB": 47,
+   "texMB": 121,
+   "bufMB": 170,
+   "msMB": 32,
+   "heapMB": 635,
+   "dom": 4602,
+   "people": 64,
+   "foes": 5,
+   "at": [
+    -7,
+    8,
+    128
+   ]
+  },
+  {
+   "place": "fight",
+   "frames": 309,
+   "rafs": 308,
+   "median": 33.3,
+   "worst": 112.9,
+   "script": 23.89,
+   "layout": 0.4,
+   "task": 29.04,
+   "ours": 23,
+   "own": {
+    "sim": 1.73,
+    "actors": 2.47,
+    "env": 2.63,
+    "modules": 2,
+    "render": 14.17
+   },
+   "calls": 88,
+   "things": 0,
+   "ktris": 444,
+   "ratio": 0.55,
+   "passes": 0,
+   "upKB": 19,
+   "texMB": 121,
+   "bufMB": 177,
+   "msMB": 32,
+   "heapMB": 600,
+   "dom": 4602,
+   "people": 8,
+   "foes": 9,
+   "at": [
+    83,
+    31,
+    -150
+   ]
+  },
+  {
+   "place": "vwood",
+   "frames": 296,
+   "rafs": 295,
+   "median": 33.3,
+   "worst": 136.53,
+   "script": 21.11,
+   "layout": 0.31,
+   "task": 26.69,
+   "ours": 20.43,
+   "own": {
+    "sim": 1.19,
+    "actors": 2.29,
+    "env": 2,
+    "modules": 2.38,
+    "render": 12.57
+   },
+   "calls": 73,
+   "things": 0,
+   "ktris": 404,
+   "ratio": 0.55,
+   "passes": 0,
+   "upKB": 17,
+   "texMB": 121,
+   "bufMB": 178,
+   "msMB": 32,
+   "heapMB": 601,
+   "dom": 4603,
+   "people": 12,
+   "foes": 16,
+   "at": [
+    149,
+    17,
+    240
+   ]
+  }
+ ]
+}
