@@ -1,107 +1,27 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 3 tests using 1 worker
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 40412ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 8045ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 397ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 524ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 425ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1897ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6698ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2512ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/server/test/talents.test.ts (116 tests) 376ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 38407ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 678ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 424ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1050ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 949ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2978ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 485ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1329ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1243ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 459ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 930ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 752ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1191ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1162ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1441ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1494ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 443ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 784ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 744ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1901ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3836ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3576ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 359ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 306ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 308ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 361ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 323ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 399ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 323ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 368ms
-     ✓ stay away by themselves where nobody has watched them yet 1150ms
-     ✓ leave somebody alone who stands about 619ms
- ✓ packages/server/test/casting.test.ts (20 tests) 85ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2181ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1005ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46215ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 517ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 905ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 35ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 110ms
- ✓ packages/client/test/cards.test.ts (3 tests) 303ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 1495ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 997ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 3694ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1583ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1302ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1630ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 412ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1196ms
- ✓ packages/shared/test/town.test.ts (6 tests) 15366ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1084ms
-     ✓ holds its rules whatever the land is like (stage 4) 1938ms
-     ✓ holds its rules whatever the land is like (stage 5) 3896ms
-     ✓ holds its rules whatever the land is like (stage 6) 6444ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1832ms
- ✓ packages/server/test/roads.test.ts (3 tests) 6876ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 6859ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 9ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 506ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 502ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1725ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1708ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 227ms
- ✓ packages/client/test/standing.test.ts (3 tests) 6ms
+(node:3019) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Classic (27.5s)
+  ✓  2 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: Rich (22.9s)
+  ✓  3 tests/e2e/shaders.spec.ts:15:115 › the land's shaders compile: the first look (20.8s)
 
- Test Files  20 passed (20)
-      Tests  437 passed (437)
-   Start at  20:54:32
-   Duration  181.21s (tests 89%, import 7%, transform 4%)
-
+  3 passed (1.4m)
