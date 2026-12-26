@@ -1,17 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 35526ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17711ms
-     ✓ ranger at 0 ms round trip 14288ms
-     ✓ mage at 120 ms round trip 19370ms
-     ✓ ranger at 120 ms round trip 15133ms
-     ✓ mage at 200 ms round trip 20462ms
-     ✓ ranger at 200 ms round trip 15473ms
+stdout | tests/integration/barter.test.ts > a server that is killed > at any moment leaves everything with exactly one of the two
+killed eight times around the last yes: 3 exchanges were stored, 5 had never been
+
+ ✓ tests/integration/barter.test.ts (14 tests) 122724ms
+   ✓ a trade (5)
+     ✓ changes both bags, tells both, is written down, and survives a new login 2987ms
+     ✓ is off for both as soon as something changes, and an old yes counts for nothing 4787ms
+     ✓ does not believe what a client says about his things 1087ms
+     ✓ follows what happens to the things meanwhile: sold, worn, eaten 2483ms
+     ✓ needs room in both bags, and says so while both can still do something about it 4243ms
+   ✓ asking (3)
+     ✓ takes two who stand near each other, live, and have their hands free 1862ms
+     ✓ may be refused, runs out, and is not asked again at once 784ms
+     ✓ by somebody who is blocked reaches nobody, and he does not notice 992ms
+   ✓ the end of it (4)
+     ✓ is a word, a step too far, a blow, a counter, or somebody who goes: nothing has changed hands 12436ms
+     ✓ is a line that breaks: the other one hears it, and whoever comes back has everything 2425ms
+     ✓ is another window of the same player: the table does not wait there for him 2376ms
+     ✓ is the server that closes, with a word 2506ms
+   ✓ the desk sees who gave what to whom, and nothing about accounts 8016ms
+   ✓ a server that is killed (1)
+     ✓ at any moment leaves everything with exactly one of the two 75536ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  22:03:00
-   Duration  38.35s (tests 93%, transform 6%, import 1%)
+      Tests  14 passed (14)
+   Start at  22:01:32
+   Duration  128.08s (tests 96%, transform 3%, import 1%)
 
