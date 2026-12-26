@@ -1,2 +1,14 @@
-briarvale bloom 17, lark_ash 17, nettle 22, candle_iron 18, ridge_fir 15, heath_flax 16 from 4286 spots
-hollowdown candle_iron 22, ridge_fir 16, heath_flax 20, ewe_iron 44, hedge_elm 38, down_wool 44 from 11914 spots
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5030ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1091ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 908ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1232ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  01:46:30
+   Duration  9.40s (tests 54%, transform 38%, import 8%)
+
