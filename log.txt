@@ -16,13 +16,10 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 2 tests using 1 worker
+Running 1 test using 1 worker
 
-(node:3250) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-    ping 138 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 135 ms
-  ✓  1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (15.8s)
-    moved locally after 35 ms, server confirmed after 289 ms
-  ✓  2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (4.2s)
+  ✓  1 tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke (35.6s)
 
-  2 passed (43.5s)
+  1 passed (1.2m)
