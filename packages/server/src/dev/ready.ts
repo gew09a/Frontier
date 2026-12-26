@@ -19,7 +19,7 @@ export function countryFor(level: number): RegionId | null {
  * Somebody who has played up to this level, in one word: what the trainers teach until then, talents in one tree, an
  * outfit as good as the country gives, money, food and draughts, and there. Whoever wants to judge level 30 does not have to play 29 levels first.
  */
-export function makeReady(world: World, p: PlayerEntity, level: number, tree?: string): string {
+export function makeReady(world: World, p: PlayerEntity, level: number, tree?: string, stay = false): string {
   const zone = zoneOf(world, p), trees = TREES[p.classId], want = tree?.toLowerCase(), pick = (want && trees.find((t) => t.id.toLowerCase().includes(want) || t.name.toLowerCase().includes(want))) || trees.find((t) => t.role === 'damage')!;
   p.skills = taughtBy(p.classId, level);
   setLevel(zone, p, level);
@@ -29,6 +29,6 @@ export function makeReady(world: World, p: PlayerEntity, level: number, tree?: s
   giveSet(p, zone.rng, { k: 'giveSet', ilvl: level, rarity: level < 10 ? 'uncommon' : 'rare', role: ({ tank: 'tank', healer: 'heal', damage: 'damage' } as const)[pick.role] });
   p.inv = changePurse(p.inv, 2_000 + level * 1_000, { potion: 10, stew: 10 });
   sendInventory(p);
-  const at = countryFor(level), gone = at && world.zones.has('continent') ? goTo(world, p, at) : null;
+  const at = stay ? null : countryFor(level), gone = at && world.zones.has('continent') ? goTo(world, p, at) : null;
   return `Level ${level}, ${pick.name}.${gone?.ok ? ` Off to ${REGIONS[at!].name}.` : ''} Other trees: ${trees.filter((t) => t !== pick).map((t) => t.name).join(', ')}.`;
 }

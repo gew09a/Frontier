@@ -37,6 +37,7 @@ import './css/crafts.css';
 import './css/barter.css';
 import './css/friends.css';
 import './css/feedback.css';
+import './css/devTools.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
@@ -110,6 +111,7 @@ import { createTalentWindow } from './windows/talents.ts';
 import { createTalkWindow } from './windows/talk.ts';
 import { createFriendsWindow } from './windows/friends.ts';
 import { createFeedbackWindow } from './windows/feedback.ts';
+import { createDevTools } from './windows/devTools.ts';
 import { createFolkWindow } from './windows/town/folk.ts';
 import { createTownWindow } from './windows/town/window.ts';
 import { createTrainerWindow } from './windows/trainer.ts';
@@ -199,6 +201,7 @@ export const createHud: CreateModule = (g): GameModule => {
     createPrompt(ui), createVoice(ui), announcer, createFeats(ui, column), compass, boss, siege, calmly(sign), calmly(townSign), calmly(warSign), calmly(eventSign), calmly(createAreaSign(ui, signAt, stack, announcer, () => townSign.shown || warSign.shown || eventSign.shown)), calmly(createMinimap(ui, corner, tracking, openMap, sight)), calmly(createHalls(ui, corner)), calmly(createTracker(ui, questList, tracking)), calmly(createTownWork(ui, questList, town.open)), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui, (name) => chat.begin(`/w ${name} `)), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
     createCharacterWindow(ui, drag), /* These open the bag, and it must not stand there empty for a frame. */ bank, shop, barter, createBagWindow(ui, bank, shop, barter, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createFriendsWindow(ui, chat), feedback, createMenu(ui, openMap, town.open),
   ];
+  createDevTools(ui);
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
   off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer, ways, folk, meet, craft }, map: openMap, town: town.open, craft: craft.toggle, barter }));
 

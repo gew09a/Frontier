@@ -9,7 +9,7 @@ export const worldClientSchemas = [
 export const worldDevSchemas = [
   z.strictObject({ k: z.literal('fly'), on: z.boolean().optional(), seq: z.number().int().nonnegative().max(2 ** 31).optional() }),
   z.strictObject({ k: z.literal('goto'), to: z.string().trim().min(1).max(60) }),
-  z.strictObject({ k: z.literal('ready'), level: z.number().int().min(1).max(50), tree: z.string().min(1).max(30).regex(/^[\p{L}' -]+$/u).optional() }),
+  z.strictObject({ k: z.literal('ready'), level: z.number().int().min(1).max(50), stay: z.boolean().optional(), tree: z.string().min(1).max(30).regex(/^[\p{L}' -]+$/u).optional() }),
   z.strictObject({ k: z.literal('event'), name: z.string().min(1).max(30).regex(/^[a-z]+$/).optional() }),
   z.strictObject({ k: z.literal('xp'), factor: z.number().min(1).max(100) }),
   z.strictObject({ k: z.literal('speed'), factor: z.number().min(0.1).max(10) }),
