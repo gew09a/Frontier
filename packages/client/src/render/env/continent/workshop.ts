@@ -6,6 +6,7 @@ import { createBuilder } from './build.ts';
 import { hedgeCell } from './hedges.ts';
 import type { Workshop } from './labour.ts';
 import { skirtCell } from './skirts.ts';
+import { campCell, edgeCell, vergeCell } from './strewn.ts';
 import { thicketCell } from './thickets.ts';
 import { plantFar, plantNear, type TreesOf } from './planting.ts';
 import { wearOf } from './wear.ts';
@@ -28,7 +29,7 @@ function clearOfTracks<T extends { x: number; z: number; s: number }>(list: read
 export function createWorkshop(land: Land, trees: TreesOf = (cx, cz) => cellGround(cx, cz).scatter): Workshop {
   return {
     builder: createBuilder(land),
-    cell: (cx, cz, dress) => ({ ground: cellGround(cx, cz), hot: warm(land, trees(cx, cz)), dress: dress ? clearOfCaves([...cooled(land, clearOfTracks(clearOfTowns(clearOfFinds(dressCell(land, cx, cz, trees(cx, cz)), cx, cz), cx, cz), cx, cz)), ...clearOfTowns(clearOfWonders([...bankCell(land, cx, cz), ...footCell(land, cx, cz), ...roadsideCell(land, cx, cz)], cx, cz), cx, cz), ...clearOfWonders(hedgeCell(land, cx, cz), cx, cz).filter((p) => !builtOver(p.x, p.z)), ...clearOfTowns(thicketCell(land, cx, cz, trees), cx, cz), ...clearOfStreets(skirtCell(land, cx, cz, trees), cx, cz)]) : null }),
+    cell: (cx, cz, dress) => ({ ground: cellGround(cx, cz), hot: warm(land, trees(cx, cz)), dress: dress ? clearOfCaves([...cooled(land, clearOfTracks(clearOfTowns(clearOfFinds(dressCell(land, cx, cz, trees(cx, cz)), cx, cz), cx, cz), cx, cz)), ...clearOfTowns(clearOfWonders([...bankCell(land, cx, cz), ...footCell(land, cx, cz), ...roadsideCell(land, cx, cz)], cx, cz), cx, cz), ...clearOfWonders(hedgeCell(land, cx, cz), cx, cz).filter((p) => !builtOver(p.x, p.z)), ...clearOfTowns(thicketCell(land, cx, cz, trees), cx, cz), ...clearOfStreets([...skirtCell(land, cx, cz, trees), ...vergeCell(land, cx, cz)], cx, cz), ...clearOfTowns([...campCell(land, cx, cz, trees), ...edgeCell(land, cx, cz, trees)], cx, cz)]) : null }),
     *town(id) { const { hub } = planOf(id.split(':')[0] as RegionId)!.places.get(id)!, steps = layTown(hub!); if (steps) while (!steps.next().done) yield 0.5; return townOf(hub!)!; },
     wear: (o, out) => wearOf(land, trees, o, out),
     near: (i, j, out) => plantNear(land, trees, i, j, out),

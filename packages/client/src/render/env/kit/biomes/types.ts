@@ -23,7 +23,9 @@ export type DressKind =
   // Under walls of rock
   | 'fallen'
   // Against whatever stands there
-  | 'drift' | 'leafdrift' | 'nettles' | 'ivy' | 'charred' | 'masonry';
+  | 'drift' | 'leafdrift' | 'nettles' | 'ivy' | 'charred' | 'masonry' | 'rubbleheap' | 'creepers' | 'leaning'
+  // Where a wood ends, along ways, and where people have camped
+  | 'tussock' | 'sapling' | 'deadbough' | 'stumps' | 'campwaste';
 /** Growth that stands beside living lava and is still hot under its skin. As large as its cold twin, and only the client knows of the difference (continent/banks.ts). */
 export type WarmKind = 'hotrock' | 'hottree' | 'hotspire';
 

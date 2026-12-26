@@ -43,7 +43,7 @@ for (const [b, list] of Object.entries(BIOME_COVER) as [BiomeId, readonly CoverP
  * How each kind takes to trees: what is left of it deep among them, and how much more of it stands where they begin. Between the last trunks light still
  * comes in and no scythe does: there is the high grass, then ferns, then what lies on the floor.
  */
-const SHADED: Readonly<Partial<Record<CoverId, readonly [deep: number, rim: number]>>> = { lawn: [0.42, 0], grass: [0.25, 0.9], turfgrass: [0.3, 0.4], tallgrass: [0.16, 1.5], plumes: [0.1, 0.7], flowers: [0.3, 0.6], bells: [1.25, 0.5], heather: [0.4, 0.8], clover: [0.9, 0.6], fern: [1.5, 1.7], litter: [1.9, 0.6], moss: [1.7, 0.2], spires: [0.4, 0.7] };
+const SHADED: Readonly<Partial<Record<CoverId, readonly [deep: number, rim: number]>>> = { lawn: [0.20, -0.1], grass: [0.12, 1.2], turfgrass: [0.15, 0.5], tallgrass: [0.10, 2.4], plumes: [0.1, 0.7], flowers: [0.3, 0.6], bells: [1.25, 0.5], heather: [0.4, 0.8], clover: [0.9, 0.6], fern: [1.7, 2.6], litter: [2.4, 1.2], moss: [1.7, 0.2], spires: [0.4, 0.7] };
 const TAKES = COVERS.map((id) => SHADED[id] ?? ([1, 0] as const));
 /** Copses in countries whose own ground is meadow: what lies and stands under trees there is borrowed from the nearest wood of its kind. */
 const LENDS: Readonly<Partial<Record<BiomeId, BiomeId>>> = { meadow: 'broadleaf', downs: 'broadleaf', heath: 'conifer', alpine: 'conifer', seacliff: 'conifer', tundra: 'conifer', marsh: 'broadleaf', oasis: 'jungle' };
@@ -124,7 +124,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
         }
         const from = w_ > 0.05 ? LENDS[biome] : undefined;
         if (from) for (const p of PARTS.get(from)!) if (UNDER_TREES.includes(COVERS[p.slot]!)) {
-          const fern = COVERS[p.slot] === 'fern', much = p.share * weight * (fern ? 0.35 * in_ + 1.1 * rim : in_) * smoothstep(0.25, 0.55, patches(x, z, p.patchM, p.salt) + (fern ? 0 : 0.3)), l = p.slot * PER * page + o, had = K[l + 3]! / 255; if (much <= 0.01) continue;
+          const fern = COVERS[p.slot] === 'fern', much = p.share * weight * (fern ? 0.5 * in_ + 1.8 * rim : 1.3 * in_ + 0.5 * rim) * smoothstep(0.25, 0.55, patches(x, z, p.patchM, p.salt) + (fern ? 0 : 0.3)), l = p.slot * PER * page + o, had = K[l + 3]! / 255; if (much <= 0.01) continue;
           const part = much / (had + much); blend(K, l, p.dark, part); K[l + 3] = Math.min(255, (had + much) * 255); blend(K, l + page, p.light, part); K[l + page + 3] = K[l + page + 3]! + (0.25 * 255 - K[l + page + 3]!) * part; seen[p.slot] = Math.max(seen[p.slot]!, much);
         }
       }

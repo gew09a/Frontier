@@ -131,6 +131,9 @@ const AT_FEET = /* glsl */`
       heaped = mix( heaped, mix( mix( own, vec3( 0.170, 0.112, 0.056 ), 0.45 ), col * 0.75, 0.35 + 0.3 * n ), tree );
       heaped = mix( heaped, mix( vec3( 0.120, 0.135, 0.058 ), col * 0.8, 0.55 ), smoothstep( 0.45, 0.6, grade ) * smoothstep( 0.4, 0.9, worn ) * ( 1.0 - snowy ) );
       col = mix( col, heaped, k ); s = surfOver( s, earth, heap * 0.82, 0.30 ); gloss *= 1.0 - 0.6 * k; landGlow *= 1.0 - k;
+      // Under the eaves and along every wall the ground is never dry: a dark band, wider here and narrower there, and green at its rim.
+      float damp = ( 1.0 - smoothstep( 0.10, 1.15 + ( n - 0.5 ) * 1.3 + ( earth.h - 0.5 ) * 0.6, off ) ) * step( foot.y, 0.3 ) * ( 1.0 - foot.z ) * ( 1.0 - 0.7 * snowy );
+      col = mix( col, mix( col, vec3( dot( col, vec3( 0.34, 0.50, 0.16 ) ) ) * vec3( 0.92, 1.02, 0.72 ), 0.35 ) * 0.52, damp * 0.82 * ( 1.0 - smoothstep( 60.0, 90.0, dist ) ) ); gloss = mix( gloss, 0.7, damp * 0.4 );
       col *= 1.0 - ( 0.38 * exp( - off * 4.2 ) + 0.18 * exp( - off * 1.1 ) ) * ( 1.0 - smoothstep( 50.0, 90.0, dist ) );
     }
   }
@@ -154,7 +157,7 @@ const DUSTY = /* glsl */`{
 const WOOD_FLOOR = /* glsl */`float canopy = 0.0;
   if ( dist < uUnderEnd ) { vec2 sq_ = floor( wp / ${NEAR_M.toFixed(1)} ); canopy = texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq_, mod( sq_.x, ${UNDER_N.toFixed(1)} ) + ${UNDER_N.toFixed(1)} * mod( sq_.y, ${UNDER_N.toFixed(1)} ) ) ).r; }
   if ( canopy > 0.02 && near_ > 0.0 ) {
-    float t = smoothstep( 0.13, 0.46, canopy + ( n - 0.5 ) * 0.50 + ( wide - 0.5 ) * 0.34 ) * near_ * ( 1.0 - 0.62 * snowy_ ) * ( 1.0 - 0.7 * crusty );
+    float t = smoothstep( 0.05, 0.34, canopy + ( n - 0.5 ) * 0.46 + ( wide - 0.5 ) * 0.30 - 0.04 ) * near_ * ( 1.0 - 0.62 * snowy_ ) * ( 1.0 - 0.7 * crusty );
     if ( t > 0.01 ) {
       Surf leaf = groundFlat( GR_LITTER, wp ); float lum = dot( vTone, vec3( 0.30, 0.56, 0.14 ) ), k = surfEdge( s, leaf, t * 0.92, 0.42 );
       // Last year's leaves and this year's needles, as light as the country's own soil, and damp where it is thickest.
@@ -165,7 +168,7 @@ const WOOD_FLOOR = /* glsl */`float canopy = 0.0;
 /** What has fallen off a wall that nobody mends: broken stone in its own colour, thick at its foot, single pieces of it further out in the grass. */
 const FALLEN = /* glsl */`vec4 wear = dist < 240.0 ? wearAt( wp ) : vec4( 0.0 );
   if ( wear.y > 0.03 ) {
-    float t = smoothstep( 0.26, 0.90, wear.y + ( n - 0.5 ) * 0.62 + ( drift.g - 0.5 ) * 0.55 );
+    float t = smoothstep( 0.22, 0.74, wear.y + ( n - 0.5 ) * 0.62 + ( drift.g - 0.5 ) * 0.55 ); t *= 1.0 - 0.72 * ( 1.0 - snowy_ ) * smoothstep( 0.50, 0.60, texture( uSurfTint, vec3( wp.yx / 6.1 + 0.29, float( SURF_EARTH ) ) ).a ) * smoothstep( 1.0, 0.55, wear.y );
     if ( t > 0.01 ) {
       Surf peb = groundFlat( GR_GRAVEL, wp ); float k = surfEdge( s, peb, t, 0.44 ) * ( 1.0 - 0.72 * snowy_ );
       col = mix( col, mix( vRock * 1.10, vec3( dot( vRock, vec3( 0.36, 0.50, 0.14 ) ) ) * vec3( 1.10, 1.03, 0.92 ), 0.45 ) * ( 0.58 + 0.66 * peb.h ), k * 0.94 ); s = surfOver( s, peb, t * ( 1.0 - 0.72 * snowy_ ), 0.44 ); gloss = mix( gloss, 0.3, k ); turfy *= 1.0 - k;
@@ -179,7 +182,10 @@ const TREAD = /* glsl */`if ( wear.x > 0.02 ) {
   `;
 /** What fire has done, and what the wind has laid down since: soot and cinders, then snow, sand or dead leaves in the lee, whichever the country has to give. It lies on everything, on trodden ground a little less. */
 const DRIFTED = /* glsl */`if ( wear.z > 0.03 ) {
-    float k = smoothstep( 0.30, 0.86, wear.z + ( n - 0.5 ) * 0.46 + ( drift.g - 0.5 ) * 0.40 );
+    // A little of it is only dirt: ground that is never dry and never clean, the darker the more feet have been at it.
+    float churn = texture( uSurfTint, vec3( wp / 2.9 + 0.17, float( SURF_EARTH ) ) ).a, grime = smoothstep( 0.05, 0.42, wear.z + ( churn - 0.5 ) * 0.34 + ( n - 0.5 ) * 0.18 ) * ( 1.0 - smoothstep( 90.0, 220.0, dist ) * 0.4 );
+    col = mix( col, col * mix( vec3( 0.60, 0.54, 0.50 ), vec3( 0.46, 0.41, 0.38 ), smoothstep( 0.42, 0.62, churn ) ), grime * ( 0.45 + 0.55 * worn ) ); gloss = mix( gloss, 0.75, grime * worn * 0.6 );
+    float k = smoothstep( 0.50, 0.94, wear.z + ( n - 0.5 ) * 0.40 + ( drift.g - 0.5 ) * 0.36 );
     float fleck = texture( uSurfTint, vec3( wp / 1.3, float( SURF_EARTH ) ) ).a;
     col = mix( col, mix( vec3( 0.026, 0.023, 0.022 ), vec3( 0.17, 0.16, 0.155 ), smoothstep( 0.60, 0.80, fleck ) * 0.75 ) + col * 0.16, k * 0.86 ); gloss *= 1.0 - k; landGlow *= 1.0 - k;
   }
@@ -358,7 +364,7 @@ const FRAG = /* glsl */`
     vec3 dirt = mix( vTone * vec3( 0.80, 0.70, 0.60 ), mix( vec3( 0.150, 0.108, 0.074 ), vec3( 0.262, 0.196, 0.138 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) ), 0.62 * ( 1.0 - vMore.x * 0.7 ) );
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 26.0, 90.0, dist ) );
     ${PAINTED ? 'dirt = landDirt( vTone, clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ), snowy_, vMore.x, rut * 0.6 + 0.35 * n );' : ''}
-    dirt *= 1.0 - ${inLook('0.32', '0.34')} * rut;
+    dirt *= 1.0 - ${inLook('0.32 * rut', '( 0.34 + 0.24 * smoothstep( 0.10, 0.36, wear.x ) ) * rut')};
     ${PAINTED ? `// Small stones thrown to the side, along both rims.
     float thrown = smoothstep( 1.35, 2.2, road + ( n - 0.5 ) * 1.2 ) * smoothstep( 0.44, 0.62, drift.g * 0.5 + wide * 0.5 ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 30.0, 90.0, dist ) ) * ( 1.0 - snowy_ );
     if ( thrown > 0.01 ) { Surf peb = groundFlat( GR_GRAVEL, wp ); float g = surfEdge( soil, peb, thrown * 0.8, 0.3 ); dirt = mix( dirt, mix( dirt, vRock * 1.2, 0.55 ) * ( 0.70 + 0.55 * peb.h ), g ); soil = surfOver( soil, peb, thrown * 0.8, 0.3 ); }` : ''}

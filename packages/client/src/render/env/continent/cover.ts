@@ -107,12 +107,12 @@ const PLACE = /* glsl */`
   alive *= 1.0 - step( 0.4, way.g ) * step( 0.5, way.b ) * step( 0.4, foot.x );
   alive *= step( 0.05, foot.x ) * step( foot.z, 0.35 ) * ( glad < -0.5 ? step( wayShare( road, drift.a ), 0.6 ) * 0.85 : step( cHash( floor( b * 5.0 ) + 0.5 ) * 0.8 + 0.12, 1.0 - worn ) * ( 1.0 - 0.4 * worn ) * ( 1.0 + 0.25 * glad ) );` : 'alive *= step( way.g, 0.36 + 0.1 * dice ) * step( 2.7 + r * 0.8, road );'}
   ${PAINTED ? `{
-    float white = step( 0.58, min( soil.r, min( soil.g, soil.b ) ) ), fallen = smoothstep( 0.26, 0.90, wear.y + ( drift.a - 0.5 ) * 0.62 + ( drift.g - 0.5 ) * 0.55 ), burnt = smoothstep( 0.30, 0.70, wear.z + ( drift.a - 0.5 ) * 0.46 );
+    float white = step( 0.58, min( soil.r, min( soil.g, soil.b ) ) ), fallen = 0.86 * smoothstep( 0.22, 0.80, wear.y + ( drift.a - 0.5 ) * 0.62 + ( drift.g - 0.5 ) * 0.55 ), burnt = smoothstep( 0.44, 0.80, wear.z + ( drift.a - 0.5 ) * 0.40 );
     // Shorter and thinner for a pace or two before it gives up; gone under rubble and cinders, but for the few that come up between the stones.
-    alive *= ( 1.0 - 0.42 * uGrassy * max( smoothstep( 0.03, 0.34, wear.x ), smoothstep( 0.03, 0.40, max( wear.y * 0.8, wear.z * 1.3 ) ) ) ) * mix( step( burnt * 1.05, dice ), 1.0, uStony ) * mix( step( fallen * 0.82, dice ), 1.0, uStony );
+    alive *= ( 1.0 - 0.42 * uGrassy * max( smoothstep( 0.03, 0.34, wear.x ), smoothstep( 0.03, 0.40, max( wear.y * 0.5, wear.z * 0.8 ) ) ) ) * mix( step( burnt * 1.05, dice ), 1.0, uStony ) * mix( step( fallen * 0.82, dice ), 1.0, uStony );
     // Where no scythe and no sheep gets at it, close to walls and fences and behind them, it stands higher; under a drift of snow it does not stand at all.
-    float kept = max( ( 1.0 - smoothstep( 0.35, 1.9, foot.x ) ) * step( foot.y, 0.3 ), wear.w * 0.7 ) * ( 1.0 - worn ) * ( 1.0 - smoothstep( 0.03, 0.25, wear.x ) );
-    alive *= ( 1.0 + kept * ( 0.18 + 0.30 * uGrassy ) * ( 0.6 + 0.8 * dice ) ) * ( 1.0 - white * smoothstep( 0.45, 0.8, wear.w ) * 0.8 );
+    float kept = max( ( 1.0 - smoothstep( 0.45, 2.2, foot.x ) ) * step( foot.y, 0.3 ), wear.w * 0.7 ) * ( 1.0 - worn ) * ( 1.0 - smoothstep( 0.03, 0.25, wear.x ) );
+    alive *= ( 1.0 + kept * ( 0.25 + 0.42 * uGrassy ) * ( 0.6 + 0.8 * dice ) ) * ( 1.0 - white * smoothstep( 0.45, 0.8, wear.w ) * 0.8 );
   }` : ''}
   alive *= step( 0.0, q.x ) * step( q.x, 1.0 ) * step( 0.0, q.y ) * step( q.y, 1.0 );
   ${PAINTED ? 'd /= uBlades.y;' : ''}

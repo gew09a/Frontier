@@ -1,4 +1,4 @@
-import { BOOKS, FOOTPRINTS, planOf, roll, wornIn, type Land, type ScatterProp, type StructureKind } from '@frontier/shared';
+import { BOOKS, FOOTPRINTS, HOLDS, planOf, roll, wornIn, type Land, type ScatterProp, type StructureKind } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 
 /**
@@ -14,7 +14,7 @@ export const WEAR_N = 512, WEAR_CELL = 0.75, WEAR_M = WEAR_N * WEAR_CELL;
 export const PER_THING = 5;
 export interface WearOut { /** Trodden, rubble, soot, drift. */ readonly px: Uint8Array }
 export interface WearOrder { x0: number; z0: number; kinds: readonly string[]; things: Float32Array }
-type Ground = Pick<Land, 'road' | 'water'>;
+type Ground = Pick<Land, 'road' | 'water'> & Partial<Pick<Land, 'roads'>>;
 type TreesOf = (cx: number, cz: number) => readonly ScatterProp[];
 
 interface Trace {
@@ -72,6 +72,11 @@ const STEP_M = 2.5;
 interface Thing { t: Trace; x: number; z: number; /** Its front looks this way. */ sx: number; sz: number; hx: number; hz: number; dice: number; town: boolean }
 const clamp = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v), smooth = (a: number, b: number, v: number): number => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
+let hubs: readonly { x: number; z: number; r: number }[] | null = null;
+/** Wherever people live close together: there the ways are walked beside as much as on. */
+export const hubsOfAll = (): readonly { x: number; z: number; r: number }[] => (hubs ??= BOOKS.flatMap((b) => [...(planOf(b.id)?.places.values() ?? [])].flatMap((p) => (p.hub ? [{ x: p.hub.square.x, z: p.hub.square.z, r: p.hub.r }] : []))));
+/** So far beyond the last house a way still shows that it leads there. */
+export const NIGH_M = 80;
 let towns: { x: number; z: number; r: number }[] | null = null;
 /** In towns out of the builder every door has its street already. */
 function inTown(x: number, z: number): boolean {
@@ -89,7 +94,7 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
     const far = Math.max(across, along) * 1.6, i0 = Math.max(0, Math.floor((x - far - x0) / WEAR_CELL)), i1 = Math.min(WEAR_N - 1, Math.ceil((x + far - x0) / WEAR_CELL)), j0 = Math.max(0, Math.floor((z - far - z0) / WEAR_CELL)), j1 = Math.min(WEAR_N - 1, Math.ceil((z + far - z0) / WEAR_CELL)), s = dice * 6.283;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const dx = x0 + (i + 0.5) * WEAR_CELL - x, dz = z0 + (j + 0.5) * WEAR_CELL - z, u = (dx * sz - dz * sx) / across, w = (dx * sx + dz * sz) / along, d2 = u * u + w * w; if (d2 > 2.5) continue;
-      const a = Math.atan2(u, w), k = v * (1 - smooth(0.38, 1.16, Math.sqrt(d2) / (1 + 0.24 * Math.sin(2 * a + s) + 0.17 * Math.sin(3 * a - s * 1.7) + 0.09 * Math.sin(5 * a + s * 2.3)))); if (k > 0.004) lay((j * WEAR_N + i) * 4 + c, k);
+      const a = Math.atan2(u, w), k = v * (1 - smooth(0.42, 1.18, Math.sqrt(d2) / (1 + 0.24 * Math.sin(2 * a + s) + 0.17 * Math.sin(3 * a - s * 1.7) + 0.09 * Math.sin(5 * a + s * 2.3)))); if (k > 0.004) lay((j * WEAR_N + i) * 4 + c, k);
     }
   };
   const stroke = (c: number, ax: number, az: number, bx: number, bz: number, half: number, va: number, vb: number): void => {
@@ -146,14 +151,47 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
   };
   const beaten = (x: number, z: number): boolean => land.road(x, z) < 0.3 || wornIn(Math.floor(x / per), Math.floor(z / per)).some((w) => (w.x - x) ** 2 + (w.z - z) ** 2 < w.r * w.r * 0.6);
   /** The nearest road or track, sooner before the door than behind the house. */
-  const goal = (q: Thing): [number, number] | null => {
-    const a0 = Math.atan2(q.sx, q.sz);
-    for (let d = 1; d <= ROAD_M; d += STEP_M) for (let k = 0; k < 16; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.3927, m = d * (1 - 0.018 * k), x = q.x + q.sx * (q.hz + 1) + Math.sin(a) * m, z = q.z + q.sz * (q.hz + 1) + Math.cos(a) * m; if (beaten(x, z)) return [x, z]; }
+  const goal = (q: Thing, /** Not that way again. */ but: number | null = null): [number, number] | null => {
+    const a0 = but === null ? Math.atan2(q.sx, q.sz) : but + Math.PI;
+    for (let d = 1; d <= ROAD_M; d += STEP_M) for (let k = 0; k < (but === null ? 16 : 8); k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.3927, m = d * (1 - 0.018 * k), x = q.x + q.sx * (q.hz + 1) + Math.sin(a) * m, z = q.z + q.sz * (q.hz + 1) + Math.cos(a) * m; if (beaten(x, z)) return [x, z]; }
     return null;
   };
 
   // ── What everything does to the ground ──
-  const fires = all.filter((q) => q.t.fire), led = new Map<Thing, Thing>();
+  const fires = all.filter((q) => q.t.fire);
+  // The whole of a camp is trodden: between its fire and everything that belongs to it, and from each of these to the next one round.
+  for (const f of fires) {
+    if (f.town) continue;
+    const mine = all.filter((q) => q !== f && (q.t.camp || q.t.front) && !q.town && (q.x - f.x) ** 2 + (q.z - f.z) ** 2 < CAMP_M ** 2 && !fires.some((o) => o !== f && (o.x - q.x) ** 2 + (o.z - q.z) ** 2 < (f.x - q.x) ** 2 + (f.z - q.z) ** 2)).map((q) => ({ q, a: Math.atan2(q.x - f.x, q.z - f.z) })).sort((a, b) => a.a - b.a);
+    if (mine.length < 2) continue;
+    mine.forEach(({ q, a }, i) => {
+      const n = mine[(i + 1) % mine.length]!, gap = ((n.a - a + Math.PI * 4) % (Math.PI * 2)) || Math.PI * 2;
+      stroke(0, f.x, f.z, q.x, q.z, 2.9, 0.9, 0.7); stroke(2, f.x, f.z, q.x, q.z, 2.5, 0.46, 0.26); place(0, q.x, q.z, q.sx, q.sz, q.hx + 2.4, q.hz + 2.7, 0.66, q.dice);
+      if (gap < 2.4) { stroke(0, q.x, q.z, n.q.x, n.q.z, 2.6, 0.66, 0.66); stroke(2, (q.x + f.x) / 2, (q.z + f.z) / 2, (n.q.x + f.x) / 2, (n.q.z + f.z) / 2, 2.6, 0.34, 0.34); }
+    });
+    yield 0.25;
+  }
+  // ── An army lives here: mud from end to end, and before the gate a way as broad as three carts, churned up and full of ruts ──
+  for (const h of HOLDS) {
+    const far = h.r * 1.5 + 70; if (h.x < x0 - far || h.x > x1 + far || h.z < z0 - far || h.z > z1 + far || !o.kinds.some((k) => k.startsWith('host_'))) continue;
+    const sx = Math.sin(h.yaw), sz = Math.cos(h.yaw), dice = roll(Math.round(h.x), Math.round(h.z), 314), R = Math.min(60, h.r); let near = 0;
+    for (const q of all) if ((q.x - h.x) ** 2 + (q.z - h.z) ** 2 < h.r ** 2 && ++near > 5) break;
+    if (near <= 5) continue;
+    place(0, h.x, h.z, sx, sz, R * 1.12, R * 1.2, 0.62, dice); place(0, h.x, h.z, sx, sz, R * 1.75, R * 1.9, 0.26, 1 - dice); place(2, h.x, h.z, sx, sz, R, R * 1.1, 0.42, 1 - dice);
+    const ax = h.x + sx * R * 0.55, az = h.z + sz * R * 0.55, gx = h.x + sx * (R + 4), gz = h.z + sz * (R + 4), end = goal({ t: NONE, x: gx, z: gz, sx, sz, hx: 0, hz: 0, dice, town: false }) ?? [gx + sx * 34 + sz * 6 * (dice - 0.5), gz + sz * 34 - sx * 6 * (dice - 0.5)];
+    const dx = end[0] - ax, dz = end[1] - az, d = Math.hypot(dx, dz) || 1, ox = -dz / d, oz = dx / d, n = Math.max(3, Math.round(d / 4)), at = (k: number, off: number): [number, number] => { const t = k / n, b = Math.sin(t * Math.PI) * (dice - 0.5) * 0.2 * d + Math.sin(t * 11 + dice * 9) * 0.7 + off; return [ax + dx * t + ox * b, az + dz * t + oz * b]; };
+    for (let k = 0; k < n; k++) { stroke(0, ...at(k, 0), ...at(k + 1, 0), 4.2 + 1.8 * roll(k, 3, 315), 0.86, 0.86); for (const off of [-2.4, -0.9, 0.8, 2.3]) if (roll(k, Math.round(off * 10) + 40, 316) < 0.86) stroke(2, ...at(k, off), ...at(k + 1, off), 0.62, 0.62, 0.62); }
+    yield 0.25;
+  }
+  // ── Ways near a village: wider than they are, where one makes room for a cart, stands talking, or cuts a corner ──
+  for (const [n, road] of (land.roads ?? []).entries()) for (let i = 0; i + 1 < road.points.length; i++) {
+    const a = road.points[i]!, b = road.points[i + 1]!; if (Math.max(a.x, b.x) < x0 - 8 || Math.min(a.x, b.x) > x1 + 8 || Math.max(a.z, b.z) < z0 - 8 || Math.min(a.z, b.z) > z1 + 8) continue;
+    const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, hub = hubsOfAll().find((h) => (h.x - mx) ** 2 + (h.z - mz) ** 2 < (h.r + NIGH_M) ** 2); if (!hub) continue;
+    const l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, by = 1 - smooth(hub.r * 0.6, hub.r + NIGH_M, Math.hypot(mx - hub.x, mz - hub.z));
+    stroke(0, a.x, a.z, b.x, b.z, road.half + 2.6, 0.24 + 0.14 * by, 0.24 + 0.14 * by);
+    for (let d = 0; d < l; d += 3.4) for (const side of [-1, 1]) { const q = (c: number): number => roll(n * 331 + i, Math.round(d) * 2 + side, 317 + c); if (q(0) > 0.34 + 0.4 * by) continue; const off = side * (road.half * 0.78 + q(1) * 1.5), m = d + q(2) * 3; place(0, a.x + ux * m - uz * off, a.z + uz * m + ux * off, ux, uz, 1.0 + 1.5 * q(3) * by, 1.8 + 2.4 * q(4), 0.9, q(5)); }
+  }
+  yield 0.25;
   for (const [n, q] of all.entries()) {
     const { t, x, z, sx, sz, hx, hz, dice } = q, much = q.town ? 0.6 : 1;
     if (t.front) { const [d, side, v] = t.front; place(0, x + sx * (hz + d * 0.36), z + sz * (hz + d * 0.36), sx, sz, side * 1.25, d, v * much, dice); }
@@ -162,7 +200,7 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
     if (t.fire) { place(0, x, z, sx, sz, hx + 2.6, hz + 2.1, 1, dice); place(0, x + (dice - 0.5) * 4, z + (((dice * 7.3) % 1) - 0.5) * 4, sx, sz, hx + 1.9, hz + 2.8, 0.8, 1 - dice); }
     // Further out the grass is only trodden down, and gives up in single spots.
     if (!q.town && (t.fire || t.front || t.round)) place(0, x + sx * hz * 0.6, z + sz * hz * 0.6, sx, sz, t.fire ? 7.5 : hx + 2.6, t.fire ? 6 : hz + 3.4, t.fire ? 0.40 : 0.26, 1 - dice);
-    if (t.rubble) place(1, x, z, sx, sz, hx + t.rubble[0] * 1.9, hz + t.rubble[0] * 1.9, 0.3 * t.rubble[1], 1 - dice);
+    if (t.rubble) place(1, x, z, sx, sz, hx + t.rubble[0] * 2.4, hz + t.rubble[0] * 2.6, 0.36 * t.rubble[1], 1 - dice);
     if (t.soot) place(2, x + WIND_X * 0.5 * t.soot[0], z + WIND_Z * 0.5 * t.soot[0], sx, sz, hx + t.soot[0], hz + t.soot[0], t.soot[1], dice);
     if (t.rubble) {
       const [r, v] = t.rubble, side = dice < 0.5 ? 1 : -1;
@@ -175,7 +213,7 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
       const across = Math.abs(WIND_X * sx + WIND_Z * sz) * hx + Math.abs(WIND_X * sz - WIND_Z * sx) * hz, deep = Math.abs(WIND_X * sz - WIND_Z * sx) * hx + Math.abs(WIND_X * sx + WIND_Z * sz) * hz;
       if (across > 0.6) place(3, x + WIND_X * (deep + 0.7), z + WIND_Z * (deep + 0.7), WIND_X, WIND_Z, across * 1.05 + 0.5, 1.7 + 0.8 * dice, t.lee, dice);
     }
-    if (t.camp && !q.town) { let best: Thing | null = null, near = CAMP_M ** 2; for (const f of fires) { const d = (f.x - x) ** 2 + (f.z - z) ** 2; if (d < near) { near = d; best = f; } } if (best) { path(x + sx * (hz + 0.7), z + sz * (hz + 0.7), best.x, best.z, 1.25, 0.95, dice); led.set(q, best); } }
+    if (t.camp && !q.town) { let best: Thing | null = null, near = CAMP_M ** 2; for (const f of fires) { const d = (f.x - x) ** 2 + (f.z - z) ** 2; if (d < near) { near = d; best = f; } } if (best) { path(x + sx * (hz + 0.7), z + sz * (hz + 0.7), best.x, best.z, 1.4, 1, dice); } }
     if (n % 24 === 23) yield 0.25 + (0.35 * n) / all.length;
   }
   // ── And where they all go from there ──
@@ -184,7 +222,9 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
     if (q.town || !(q.t.leads || q.t.fire) || q.x < x0 - ROAD_M || q.x > x1 + ROAD_M || q.z < z0 - ROAD_M || q.z > z1 + ROAD_M) continue;
     // Of two that stand side by side one has a way of its own, and the other goes over to him.
     const mate = gone.find((g) => (g.x - q.x) ** 2 + (g.z - q.z) ** 2 < 100), from: [number, number] = [q.x + q.sx * (q.t.fire ? 0 : q.hz + 0.6), q.z + q.sz * (q.t.fire ? 0 : q.hz + 0.6)], to = mate ? null : goal(q);
-    if (mate) path(...from, mate.x, mate.z, 0.8, 0.72, q.dice); else if (to) path(...from, ...to, 1.0, 0.86, q.dice);
+    if (mate) path(...from, mate.x, mate.z, 0.8, 0.72, q.dice); else if (to) path(...from, ...to, q.t.fire ? 1.5 : 1.25, 0.94, q.dice);
+    // Out of a camp there are always two ways: to the road, and to the water, the wood or wherever they would rather not be seen.
+    if (q.t.fire && !mate) { const a = to ? Math.atan2(to[0] - q.x, to[1] - q.z) : q.dice * 6.283, b = a + Math.PI + (q.dice - 0.5) * 1.2, far = 22 + 12 * q.dice, ex = q.x + Math.sin(b) * far, ez = q.z + Math.cos(b) * far; path(q.x, q.z, ...(goal(q, a) ?? [ex, ez]), 1.2, 0.84, 1 - q.dice); if (!to) path(q.x, q.z, q.x + Math.sin(a) * far, q.z + Math.cos(a) * far, 1.2, 0.8, q.dice); }
     gone.push({ x: from[0], z: from[1] }); if (n % 6 === 5) yield 0.6 + (0.38 * n) / all.length;
   }
   return out;
