@@ -1,85 +1,111 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (51 tests) 225352ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 7248ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2621ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2498ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 16202ms
-     ✓ has something for the other two classes as well 1379ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10484ms
-     ✓ has something for the other two classes as well 1802ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9841ms
-     ✓ has something for the other two classes as well 1167ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10564ms
-     ✓ has something for the other two classes as well 1447ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12621ms
-     ✓ has something for the other two classes as well 2157ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10859ms
-     ✓ has something for the other two classes as well 1517ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13010ms
-     ✓ has something for the other two classes as well 2305ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 17483ms
-     ✓ has something for the other two classes as well 1447ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7890ms
-     ✓ has something for the other two classes as well 1222ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11519ms
-     ✓ has something for the other two classes as well 1344ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9297ms
-     ✓ has something for the other two classes as well 1217ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7484ms
-     ✓ has something for the other two classes as well 1290ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11240ms
-     ✓ has something for the other two classes as well 1215ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8238ms
-     ✓ has something for the other two classes as well 1206ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7840ms
-     ✓ has something for the other two classes as well 1025ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9837ms
-     ✓ has something for the other two classes as well 1630ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3083ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 684ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 674ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 699ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1070ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1798ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 938ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 1203ms
-     ✓ a wave has somebody for each of those who are there 709ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1019ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 660ms
-     ✓ gives nobody the quest of another class 584ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 549ms
-     ✓ a stable takes one to every stone one has touched, its own included 705ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 621ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 3099ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 1017ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 467ms
+   ✓ merchants (2)
+     ✓ sell each class what was made for it, plain things first, and never at a loss 385ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 539ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  00:26:43
-   Duration  230.42s (tests 98%, transform 2%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 8806ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2280ms
+   ✓ errands (3)
+     ✓ the elder always has one of each kind, and one is played through from offer to meter 311ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 3623ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1414ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 316ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 98ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 56ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 4276ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4255ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8986ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5064ms
+     ✓ predicts Disengage to the centimetre 1864ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 25ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 78564ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 16070ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1084ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2185ms
+     ✓ is complete, reachable, readable and fair 2275ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 786ms
+     ✓ is complete, reachable, readable and fair 1899ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1746ms
+     ✓ is complete, reachable, readable and fair 1777ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1020ms
+     ✓ is complete, reachable, readable and fair 1627ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2828ms
+     ✓ is complete, reachable, readable and fair 2550ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2641ms
+     ✓ is complete, reachable, readable and fair 2015ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3172ms
+     ✓ is complete, reachable, readable and fair 2407ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2548ms
+     ✓ is complete, reachable, readable and fair 2253ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1692ms
+     ✓ is complete, reachable, readable and fair 1770ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2473ms
+     ✓ is complete, reachable, readable and fair 2158ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1026ms
+     ✓ is complete, reachable, readable and fair 1577ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1143ms
+     ✓ is complete, reachable, readable and fair 1435ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2099ms
+     ✓ is complete, reachable, readable and fair 2018ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1858ms
+     ✓ is complete, reachable, readable and fair 1588ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 993ms
+     ✓ is complete, reachable, readable and fair 1444ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1661ms
+     ✓ is complete, reachable, readable and fair 1827ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 81ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 94ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 7ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 319ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 14ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 5ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 24ms
+ ✓ packages/client/test/stall.test.ts (1 test) 407ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 405ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 45ms
+
+ Test Files  18 passed (18)
+      Tests  274 passed (274)
+   Start at  00:28:35
+   Duration  125.37s (tests 85%, import 9%, transform 6%)
 
